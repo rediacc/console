@@ -3,7 +3,7 @@
 Status: approved -- ASKED:2026-12-02 (operator rulings R1-R5 below: build it, and cover agent flows through the push notification system).
 Owner: d778be9d.
 First-Seen: 2026-12-02.
-Updated: 2026-12-02.
+Updated: 2026-12-26
 Priority: P1 -- the CLI's keyring device credential is a possession factor with no presence, so same-user malware or an unlocked stolen laptop can run a destructive or key-changing command with no human in the loop.
 Depends-On: PLAN-ai-security-fixes-mobile.md#PU2 -- only box AP11 (FCM delivery) reads the FCM v1 sender PU2 builds; every other box is no-dep and starts now.
 Concurrency: parallel -- wave 1: AP1; wave 2: AP2, AP4, AP12 (file-disjoint); wave 3: AP3 after AP2, AP5 after AP2 and AP4; wave 4: AP6 and AP7 after AP3 and AP5, AP8 after AP5 (both edit routes/configs.ts), AP14 after AP4; AP9 after AP8; wave 5: AP10 after AP9, AP11 after PU2, AP13 after AP12 and LP-hostinger; then LP-bench.
@@ -19,6 +19,8 @@ Live-Proof: bench, hostinger -- the request routes, the approve page, Web Push a
 - R5 (ASKED:2026-12-02): an approval request raised by an MCP grant may be approved only by the grant's owner.
 - R6 (ASKED:2026-12-03T07:56Z, answer "Push token + passkey"): Decline is reachable without a sign-in only with the push capability token, and it needs a passkey assertion. The push payload carries HMAC(server key, request id) in the URL fragment, so a decline from the notification needs no session; a CLI-printed link declines with one passkey tap. A decline never rests on the request id alone or on the match code, because the id is a randomUUID (122 bits) with a 10 minute TTL and the real exposure is an id leaked through CLI output or request logs. The decide route keeps its per-IP limit (20 per minute) and adds a failure limit per request id. The audit method is `session|passkey|link` with the IP recorded for `link`, and the CLI reports a link decline distinctly ("declined from the notification").
 - R7 (ASKED:2026-12-03T07:25Z, answer "Plan it now"): the step fingerprint becomes keyed (HMAC) under a key the CLI and the machine share and the server lacks, because the plain per-value hash lets a weak secret be guessed from the server database. Every stored fingerprint (recipe grants, fix plans, action approvals) changes at once; no dual path.
+- R8 (ASKED:2026-12-26T14:0xZ, side session ai): the question in a terminal comes with 5.0.0. One switch per organization (`organizations.terminal_approval`), on for organizations created from 5.0.0 on, off for older ones, turned off with a passkey. The commands are those of the web console, and four runs that show or enroll a secret. Without a terminal, or without a passkey, rdc ends at once with an error. There is no exemption for scripts, nor for a computer linked with a machine secret; an owner turns the switch off for such an organization. The part of D3 by which an original repository alone asks does not hold for the terminal any more. Only rdc from 5.0.0 on is told to ask. It guards against mistakes, since the check is in rdc itself.
+  AP9 is covered by MA9, and AP13 by MA2, of PLAN-machine-access-approvals.md. Both stay open here until the steps there are done.
 
 ## Context (checked 2026-12-02 against the tree)
 

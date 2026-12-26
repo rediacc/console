@@ -3,7 +3,7 @@
 Status: approved -- ASKED:2026-12-10T20:03Z (operator: "approved! prompte it!"; rulings recorded on worklist #97503b91 and in private/account/docs/security/machine-access-and-approvals.md)
 Owner: d778be9d
 First-Seen: 2026-12-10
-Updated: 2026-12-10
+Updated: 2026-12-26
 Priority: P1 -- a key stolen from the hosted executor's memory is today worth a member's full pass for up to 8 hours from any Cloudflare tenant's address, background flows and connector grants reach machines with that same pass, and no approval reaches a person who is away from the console
 Depends-On: PLAN-config-unlock-security.md -- the authority, passes, notices and sealed slices this plan extends (F1-F6 landed; F7 open); PLAN-cli-approval-tap.md -- the request table, approve page and receipt (AP1-AP3 landed), and AP6, AP8, AP9, AP12, AP13 which this plan extends and does not duplicate; PLAN-rmcp-remote-worker.md -- the connector endpoint and grants; PLAN-org-security-levels.md -- the 2FA requirement and the checklist the onboarding view filters; PLAN-ai-ask-form.md -- the form and its secret fields
 Concurrency: parallel -- wave 1: MA1, MA4, MA8, MA11, MA12, MA14, MA17, MA18 (file-disjoint); wave 2: MA2, MA3, MA5, MA15; wave 3: MA6, MA7, MA9, MA10, MA13; wave 4: MA16, MA19, MA20; live boxes after MA20. Boxes that extend a PLAN-cli-approval-tap box start only after that box lands. At most 8 writers at once
@@ -27,6 +27,11 @@ Minutes are approximate; the worklist item holds the exact ones.
 - R11 (ASKED:2026-12-10T20:5xZ) The onboarding carries the 2FA and encrypted-config steps, and one header warning bar pushes incomplete setup.
 - R12 (ASKED:2026-12-10T21:0xZ) Connectors have no directory listing. The user copies a personal address. Grants start read-only with no work window.
 - R13 (ASKED:2026-12-10T21:0xZ) "all seem complicated, we must document the final flow in private/account/docs". Simpler wins.
+- R14 (ASKED:2026-12-26T14:0xZ, side session ai) This plan owns the design of approval where no person is present. Another plan names it and builds nothing of its own. Nothing new of it comes with 5.0.0.
+- R15 (ASKED:2026-12-26T14:0xZ) `REDIACC_ALLOW_GRAND_REPO` and `REDIACC_ALLOW_CLUSTER_OPS` stay as they are in 5.0.0. They say whether an AI agent may touch an original or a cluster at all; the passkey says that a person agreed to one command. Both apply, and where no account is connected they are the only guard. No session removes, merges or renames them. Whether they end for configs from the vault is decided once an agent's command can be redeemed (R18).
+- R16 (ASKED:2026-12-26T14:0xZ) The deciding code stays on the account server: the store of requests, the check of the passkey, who may approve, single use and the switch. rdc is the party that is checked and holds no such part. The rules both need are in `packages/shared/src/approval` and stay there.
+- R17 (ASKED:2026-12-26T14:0xZ) R5 is confirmed: no dependency on Apple or Google. The app shows waiting requests when it is opened and polls while it is open, and the doorbell pings (R6, MA11). The FCM and browser push that exist are optional, are off without their credential, and nothing may need them.
+- R18 (ASKED:2026-12-26T14:0xZ) After 5.0.0, in this order, each written as a step here before it is built: an agent's command in a terminal ends at once with the id of the request and the match code, and the same command redeems it after the approval, bound to the digest of the command, one piece of code with AP6; the work windows of MA7 and MA9, with an answer to how long a request of the night lives; fewer ways to skip a question; one rule for "does this ask" instead of three places that a table test holds equal; the check on the machine (MA2); the ceiling of a machine secret (D6 of PLAN-cli-approval-tap.md). Known for the first one: `command-policy.ts` takes a person for present when stdin or stderr is a terminal, so an agent with a pseudo-terminal waits ten minutes.
 
 ## Context
 

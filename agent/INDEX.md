@@ -507,7 +507,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ciquick-gate-contract.md` | approved | 83 | 1 | 17 | 23138 |
 | `agent/plans/PLAN-ciquick-green-then-batch.md` | approved | 35 | 0 | 7 | 7950 |
 | `agent/plans/PLAN-citation-fragility.md` | compacted | 49 | 0 | 6 | 5260 |
-| `agent/plans/PLAN-cli-approval-tap.md` | approved | 152 | 6 | 13 | 36260 |
+| `agent/plans/PLAN-cli-approval-tap.md` | approved | 154 | 6 | 13 | 37141 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4367 |
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 69 | 1 | 16 | 12455 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 172 | 9 | 21 | 47940 |
@@ -618,7 +618,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
 | `agent/plans/PLAN-local-load-github-feed.md` | approved | 76 | 4 | 8 | 26753 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4488 |
-| `agent/plans/PLAN-machine-access-approvals.md` | approved | 216 | 20 | 11 | 30993 |
+| `agent/plans/PLAN-machine-access-approvals.md` | approved | 221 | 20 | 11 | 33049 |
 | `agent/plans/PLAN-mcp-outside-ai.md` | approved | 73 | 7 | 0 | 7769 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 350 | 2 | 21 | 61010 |
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 67 | 1 | 5 | 13023 |
