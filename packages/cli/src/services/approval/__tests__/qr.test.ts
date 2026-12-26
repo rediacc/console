@@ -3,13 +3,14 @@
  * `qrcode` package draws for the same text, and the terminal lines are drawn only where a person reads them.
  */
 
+import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { qrLines, qrLinesFor, qrModules } from '../qr.js';
 
 /** Made by `qrcode` 1.5.4 (byte mode, correction M): the text, the modules per side, and each row as a base-36 number. */
 const GOLDEN: [string, number, string][] = [
   [
-    'https://eu.rediacc.cloud/account/approve/1b4e28ba-2fa1-11d2-883f-0016d3cca427',
+    `${WK_ACCOUNT_DEFAULT_ORIGIN}/account/approve/1b4e28ba-2fa1-11d2-883f-0016d3cca427`,
     37,
     '1qnqiydb w29vfpd 1a2o28gt 1a30rhp9 1a2jq3x9 w6vimv5 1qt5f2wv 5x14hs 1ax6czgc 17uwgqaq q9gqwnn f7j3gsp 1ev5illj jr0iie8 ha7em7v 685ji29 7o8g35j 8cta80a 162xznqn npnqho9 1k7vcjtg 1dclxami 1g03ylbt zqv7g1c 1dywv9sl 12ruaglo y9wcskr 11tejxmr 101ukiri 64zjtk 1qosv713 waoeejf 1a2nyx9x 1a17h6u1 1a1cv827 w6ba4b5 1qvr7xzz',
   ],

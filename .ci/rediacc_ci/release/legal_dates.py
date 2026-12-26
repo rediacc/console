@@ -257,7 +257,9 @@ def site_day(page: str, get: legal_notice.Fetch) -> str | None:
     if not found:
         return None
     try:
-        return datetime.datetime.strptime(found[0], "%B %d, %Y").date().isoformat()  # noqa: DTZ007 -- a day has no zone
+        # A day has no zone; the zone is only named so that no reader takes the local one.
+        day = datetime.datetime.strptime(found[0] + " +0000", "%B %d, %Y %z")
+        return day.date().isoformat()
     except ValueError:
         raise legal_notice.UnreadableError("%s shows the date '%s'" % (page, found[0])) from None
 

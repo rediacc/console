@@ -33,12 +33,13 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci.core import bao_env
 from rediacc_ci.release import mldsa65
+from rediacc_ci.well_known import RELEASE_MANIFEST_CONTEXT
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
 SELF = "rediacc_ci.release.sign_manifest"
-CONTEXT = b"rediacc/release-manifest/v1"
+CONTEXT = RELEASE_MANIFEST_CONTEXT.encode()
 SIGNED = "signed"
 KEY_ID = "keyId"
 ENVELOPE_FIELDS = ("algorithm", KEY_ID, "payload", "signature")

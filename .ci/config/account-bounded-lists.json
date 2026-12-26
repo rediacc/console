@@ -781,12 +781,6 @@
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     },
     {
-      "file": "components/identity/SocialSignIn.tsx",
-      "site": "SocialSignIn providers.map",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MA of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
       "file": "components/machines/CpuCeilingNotice.tsx",
       "site": "CpuCeilingNotice over.map",
       "kind": "debt",
@@ -803,6 +797,24 @@
       "site": "SignedLaterInvoices (plans ?? []).map",
       "kind": "bounded",
       "reason": "BLOCKER: each entry is a card with a table of its own periods, no row; the server answers at most 100 signed order forms, those that wait for a person first (MOST_PLANS in src/services/later-invoice-views.ts)"
+    },
+    {
+      "file": "pages/ConfigIsolation.tsx",
+      "site": "ConfigIsolation [...new Set(others?.map((m) => m.readIn))].map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one block for each store that a member of this change reads in: the organization store when isolation is turned on, one for each team of the organization when it is turned off (src/services/config-isolation.service.ts), and the people in a block have their own list"
+    },
+    {
+      "file": "pages/admin/SecurityIncidents.tsx",
+      "site": "AdminSecurityIncidents current.stages.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the stages of one incident are those of its regimes, a fixed list in packages/shared/src/incident of a few for each regime"
+    },
+    {
+      "file": "pages/admin/SubscriptionAddons.tsx",
+      "site": "AddOnsPanel view.available.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the options of one select are the add-ons of the price list in the code (src/pricing/catalog.default.ts), one today"
     }
   ]
 }

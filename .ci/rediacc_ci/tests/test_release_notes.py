@@ -507,3 +507,14 @@ def test_the_shipped_config_is_well_formed():
     assert set(config["groups"].values()) <= set(rn.GROUP_ORDER)
     for glob in (g for repo in config["repos"].values() for g in repo["internal"]):
         assert set(glob) & set("?[]{}") == set(), glob
+
+
+def test_a_short_none_is_refused_only_where_a_note_is_owed():
+    paths = ["src/routes/x.ts"]
+    body = "\n\nRelease-Note: none -- tests\n"
+    assert rn.refusal("test(x): a test" + body, paths, "private/account") == ""
+    assert "at least" in rn.refusal("fix(x): a fault" + body, paths, "private/account")
+    # A note with words is judged on every commit, since it is printed.
+    assert rn.refusal(
+        "test(x): a test\n\nRelease-Note: " + "a" * 201 + "\n", paths, "private/account"
+    )

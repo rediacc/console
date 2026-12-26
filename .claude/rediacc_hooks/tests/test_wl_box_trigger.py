@@ -126,7 +126,7 @@ def test_a_row_needs_a_trigger_line_a_known_state_a_pointer_and_a_note(tmp_path)
     root = _root(tmp_path, FX.replace(TRIGGER, ""))
     bare = FX.replace(TRIGGER, "")
     good = ["fileline:docs/m.md:1"]
-    cases = (
+    cases: tuple[tuple[str, str, list[str], str], ...] = (
         (bare, "fired", good, "a note"),
         (FX, "maybe", good, "a note"),
         (FX, "fired", [], "a note"),

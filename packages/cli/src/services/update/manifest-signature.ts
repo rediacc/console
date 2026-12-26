@@ -8,6 +8,7 @@
  * A manifest with no `signed` member is still accepted, so a client keeps updating until every channel publishes a signed one (PLAN-fu-signed-updates UM5 ends that).
  */
 
+import { WK_RELEASE_MANIFEST_CONTEXT } from '@rediacc/shared/config/well-known.generated';
 import {
   importMldsaPublicKey,
   MLDSA65_ALGORITHM,
@@ -16,7 +17,7 @@ import {
 import type { UpdateManifest } from '../../types/index.js';
 import { debugLog } from '../../utils/debug.js';
 
-export const RELEASE_MANIFEST_CONTEXT = 'rediacc/release-manifest/v1';
+export const RELEASE_MANIFEST_CONTEXT = WK_RELEASE_MANIFEST_CONTEXT;
 
 type PinnedKeys = Readonly<Record<string, string>>;
 

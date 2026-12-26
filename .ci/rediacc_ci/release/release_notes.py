@@ -411,12 +411,15 @@ def refusal(
     found = parse(msg)
     if len(found) > 1:
         return "carries %d `%s:` trailers; one per commit" % (len(found), KEY)
-    if found:
-        problems = note_problems(found[0], config)
-        return "invalid `%s:` trailer: %s" % (KEY, "; ".join(problems)) if problems else ""
     subject = msg.split("\n", 1)[0]
     head = subject_of(subject)
-    if head is None or not required(subject, paths, repo, config):
+    owed = head is not None and required(subject, paths, repo, config)
+    # A commit that owes no note is admitted without a trailer, so a reason that is given, however short, is enough there.
+    brief = found and found[0].none and found[0].reason and not found[0].multiline
+    if found and not (brief and not owed):
+        problems = note_problems(found[0], config)
+        return "invalid `%s:` trailer: %s" % (KEY, "; ".join(problems)) if problems else ""
+    if head is None or not owed:
         return ""
     shown = customer_paths(paths, repo, config)
     listed = ", ".join(shown[:3]) + (" ..." if len(shown) > 3 else "")

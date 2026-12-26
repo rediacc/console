@@ -25,13 +25,13 @@ from rediacc_ci.release import (
     mldsa65,
     sign_manifest,
 )
-from rediacc_ci.well_known import GH_ORIGIN, GH_REPO, RELEASES_ORIGIN
+from rediacc_ci.well_known import GH_ORIGIN, GH_REPO, RELEASE_MANIFEST_CONTEXT, RELEASES_ORIGIN
 
 if TYPE_CHECKING:
     import pathlib
 
 SEED = bytes(range(32))
-CONTEXT = b"rediacc/release-manifest/v1"
+CONTEXT = RELEASE_MANIFEST_CONTEXT.encode()
 MESSAGE = b'{"keyId":"x","version":"1.2.3"}'
 # SHA-256 of the public key Node derives from SEED.
 NODE_PUBLIC_KEY_SHA256 = "d666806e11cee19a7c989f7445f90dd419cf4d2d51db8c0fdb4c0f0a542238c9"
