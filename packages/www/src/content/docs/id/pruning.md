@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: id
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Pruning
@@ -62,7 +62,7 @@ Proses ini menampilkan GUID, ukuran, dan umur setiap image serta konfigurasi yan
 `rdc config prune` hanya bekerja pada file konfigurasi lokal, tanpa SSH. Perintah ini membersihkan tiga kelompok:
 
 1. **Entri cache sertifikat** yang repositori, mesin, atau GUID-nya tidak lagi ada di konfigurasi.
-2. **Repositori arsip yang kedaluwarsa**, yaitu yang dihapus lebih dari 90 hari lalu. Entri yang lebih muda disimpan dan dilaporkan dengan sisa hari, karena masing-masing menyimpan kunci disk yang membuka cadangan repositorinya.
+2. **Repositori arsip yang kedaluwarsa**, yaitu yang dihapus lebih dari 90 hari lalu, jika entri lain di konfigurasi memiliki kunci disk yang sama. Entri yang menyimpan satu-satunya salinan sebuah kunci disk tetap disimpan, setua apa pun, dan perintah menyebutkan namanya. Entri yang lebih muda dilaporkan dengan sisa hari.
 3. **Referensi menggantung**: mesin yang terikat ke strategi yang tidak lagi ada, dan filter strategi yang menyebut repositori yang tidak lagi ada. Repositori dalam daftar `--include` suatu strategi pencadangan baru dikeluarkan jika sudah dihapus, atau setelah ada pertanyaan, karena aplikasi yang diganti namanya akan kehilangan pencadangannya. Jika nama barunya sudah pasti, daftar mengikutinya. Nama terakhir dalam daftar selalu dipertahankan, karena daftar kosong berarti semua repositori asli.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Flag | Efek |
 |------|--------|
-| `--purge-archived` | Hapus setiap repositori arsip beserta kunci disknya, tanpa memperhatikan masa tenggang. Setelah itu cadangan repositori tersebut tidak dapat dibuka lagi. Meminta konfirmasi lebih dulu, dan agen ditolak |
-| `--orphan-repos` | Hapus entri repositori yang tidak ditempatkan di mesin mana pun. Kunci disknya hilang selamanya, jadi jalankan `rdc config reconcile` lebih dulu |
+| `--purge-archived` | Hapus setiap repositori arsip beserta kunci disknya, berapa pun umurnya. Setelah itu cadangan repositori tersebut tidak dapat dibuka lagi. Perintah menampilkan setiap entri, menandai yang menyimpan satu-satunya salinan sebuah kunci, dan meminta seseorang mengetikkan jumlah entri. Agen ditolak |
+| `--orphan-repos` | Pindahkan entri repositori yang tidak ditempatkan di mesin mana pun ke arsip. Setiap entri tetap menyimpan kunci disk dan rahasia repositorinya. AI hanya boleh melakukannya dengan persetujuan seseorang. Jalankan `rdc config reconcile` lebih dulu |
 | `--gone-machine-repos` | Arsipkan entri yang ditempatkan di mesin yang tidak lagi ada di konfigurasi. Hanya memilih kelompok ini |
 
 Sumber daya aktif, kredensial, blok akun, dan known hosts tidak pernah disentuh.
@@ -84,7 +84,7 @@ Sumber daya aktif, kredensial, blok akun, dan known hosts tidak pernah disentuh.
 ## Keamanan
 
 - **Beberapa konfigurasi.** Kedua flag membaca setiap file konfigurasi di komputer, sehingga repositori di `production.json` tetap selamat dari prune terhadap `staging.json`. Konfigurasi yang sudah usang tidak lagi memberi perlindungan itu.
-- **Entri arsip.** Repositori yang dihapus dengan `--archive-config` dapat dipulihkan dengan `rdc repo admin archive restore <guid>` selama 90 hari, asalkan cadangannya masih disimpan. Setelah itu kedua perintah prune menghapus entrinya.
+- **Entri arsip.** Repositori yang dihapus dengan `--archive-config` dapat dipulihkan dengan `rdc repo admin archive restore <guid>`. Setelah 90 hari kedua perintah prune menghapus entrinya, kecuali jika entri itu menyimpan satu-satunya salinan kunci disknya. Entri seperti itu hanya hilang jika seseorang menghapusnya secara permanen dengan `rdc repo admin archive purge <guid>`.
 - **Masa tenggang untuk image.** Kedua flag membiarkan image repositori arsip di mesin selama 7 hari, kecuali `--force` diberikan. `--grace-days` diutamakan daripada `defaults.pruneGraceDays`, yang diutamakan daripada nilai 7. Atur nilai default dengan `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Pengaturan ini tidak mempersingkat masa 90 hari tersebut. Jika jam komputer dan jam mesin berbeda, yang lebih awal yang dipakai.
 - **Seluruh mesin dan datastore.** `rdc machine deprovision` dan `rdc datastore delete` ditolak selama ada image di dalamnya yang tidak disebut oleh konfigurasi saat ini, atau jika daftar image tidak dapat diambil. `--force` tidak mengubah hal itu. Mesin yang sudah tidak ada atau tidak lagi merespons dikeluarkan dari konfigurasi dengan `rdc machine remove`, yang tidak menghancurkan apa pun.
 

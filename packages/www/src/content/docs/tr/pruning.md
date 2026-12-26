@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "1c98de2c43a3357e"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Temizleme
@@ -63,7 +63,7 @@ Bir fork'u `rdc repo up` ile başlatmak onun fork olduğunu kaydeder ve `--prune
 `rdc config prune` yalnızca yerel yapılandırma dosyası üzerinde, SSH olmadan çalışır. Üç kovayı temizler:
 
 1. Deposu, makinesi veya GUID'i artık yapılandırmada olmayan **sertifika önbelleği girdileri**.
-2. 90 günden uzun süre önce silinmiş **süresi dolmuş arşivlenmiş depolar**. Daha yeni girdiler korunur ve kalan günlerle bildirilir, çünkü her biri deposunun yedeklerini açan disk anahtarını içerir.
+2. Yapılandırmadaki başka bir girdide aynı disk anahtarı varsa, 90 günden uzun süre önce silinmiş **süresi dolmuş arşivlenmiş depolar**. Bir disk anahtarının tek kopyasını içeren girdi ne kadar eski olursa olsun kalır ve komut onun adını bildirir. Daha yeni girdiler kalan günlerle bildirilir.
 3. **Sarkan başvurular**: artık var olmayan bir stratejiye bağlı bir makine ve artık var olmayan bir depoyu adlandıran strateji filtreleri. Bir yedek stratejisinin `--include` listesindeki bir depo yalnızca silinmişse ya da bir soru sorulduktan sonra listeden çıkarılır, çünkü adı değiştirilen bir uygulama yedeğini kaybederdi. Yeni adı kesin olarak belliyse liste bu adı izler. Bir listedeki son ad her zaman kalır, çünkü boş bir liste tüm özgün depolar anlamına gelir.
 
 ```bash
@@ -76,8 +76,8 @@ rdc config prune --refs-only
 
 | Bayrak | Etki |
 |------|--------|
-| `--purge-archived` | Ek süreye bakmadan arşivlenmiş her depoyu disk anahtarıyla birlikte siler. Bu depoların yedekleri artık açılamaz. Önce sorar, ajanlar reddedilir |
-| `--orphan-repos` | Hiçbir makineye yerleştirilmemiş depo girdilerini kaldırır. Disk anahtarları kalıcı olarak kaybolur; bu yüzden önce `rdc config reconcile` çalıştırın |
+| `--purge-archived` | Ne kadar eski olduğuna bakmadan arşivlenmiş her depoyu disk anahtarıyla birlikte siler. Bu depoların yedekleri artık açılamaz. Komut her birini listeler, bir anahtarın tek kopyalarını işaretler ve bir kişiden kayıt sayısını yazmasını ister. Ajanlar reddedilir |
+| `--orphan-repos` | Hiçbir makineye yerleştirilmemiş depo girdilerini arşive taşır. Her biri disk anahtarını ve depo gizli değerlerini korur. Bir yapay zekâ bunu yalnızca bir kişinin onayıyla yapar. Önce `rdc config reconcile` çalıştırın |
 | `--gone-machine-repos` | Artık yapılandırmada olmayan bir makineye yerleştirilmiş girdileri arşivler. Yalnızca bu kovayı seçer |
 
 Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere asla dokunulmaz.
@@ -85,7 +85,7 @@ Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere a
 ## Güvenlik
 
 - **Birden fazla yapılandırma.** Her iki bayrak da bilgisayardaki her yapılandırma dosyasını okur; bu yüzden `production.json` içindeki bir depo, `staging.json` karşısında yapılan bir temizlikte korunur. Eski bir yapılandırma bu korumayı kaybeder.
-- **Arşivlenmiş girdiler.** `--archive-config` ile kaldırılan bir depo 90 gün boyunca `rdc repo admin archive restore <guid>` ile geri yüklenebilir. Yedekleri de bu süre boyunca saklanır. Sonrasında her iki temizleme komutu da girdiyi siler.
+- **Arşivlenmiş girdiler.** `--archive-config` ile kaldırılan bir depo `rdc repo admin archive restore <guid>` ile geri yüklenebilir. 90 gün sonra her iki temizleme komutu da girdiyi siler; ancak girdi disk anahtarının tek kopyasını içeriyorsa silmez. Böyle bir girdi yalnızca bir kişi onu `rdc repo admin archive purge <guid>` ile kalıcı olarak sildiğinde kaybolur.
 - **İmajlar için ek süre.** `--force` verilmedikçe her iki bayrak da arşivlenmiş bir deponun imajını makinede 7 gün bırakır. `--grace-days`, `defaults.pruneGraceDays` değerinden, o da 7'den önceliklidir. Varsayılanı `rdc config field set --pointer /defaults/pruneGraceDays --new 14` ile ayarlayın. Bu, 90 günü kısaltmaz. Bilgisayarın ve makinenin saatleri farklıysa daha geride olan saat esas alınır.
 - **Bütün makineler ve veri depoları.** `rdc machine deprovision` ve `rdc datastore delete`, içindeki bir imajın adı mevcut yapılandırmada yoksa ya da imajlar listelenemiyorsa reddedilir. `--force` bunu değiştirmez. Artık var olmayan veya yanıt vermeyen bir makine yapılandırmadan `rdc machine remove` ile çıkarılır; bu komut hiçbir şeyi yok etmez.
 

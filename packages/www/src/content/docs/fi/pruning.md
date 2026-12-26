@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: fi
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Siivous
@@ -62,7 +62,7 @@ Ajo luettelee jokaisen levykuvan GUID-tunnuksen, koon ja iän sekä lukemansa ko
 `rdc config prune` käsittelee vain paikallista konfiguraatiotiedostoa, ilman SSH:ta. Se siivoaa kolme ryhmää:
 
 1. **Varmennevälimuistin merkinnät**, joiden säilöä, konetta tai GUID-tunnusta ei enää ole konfiguraatiossa.
-2. **Vanhentuneet arkistoidut säilöt**, jotka on poistettu yli 90 päivää sitten. Nuoremmat merkinnät säilytetään ja ilmoitetaan jäljellä olevine päivineen, koska kussakin on levyavain, joka avaa säilönsä varmuuskopiot.
+2. **Vanhentuneet arkistoidut säilöt**, jotka on poistettu yli 90 päivää sitten, kun konfiguraation toisella merkinnällä on sama levyavain. Merkintä, jossa on levyavaimen ainoa kopio, säilyy, olipa se kuinka vanha tahansa, ja komento nimeää sen. Nuoremmat merkinnät ilmoitetaan jäljellä olevine päivineen.
 3. **Roikkuvat viittaukset**: kone, joka on sidottu strategiaan, jota ei enää ole, ja strategiasuodattimet, jotka nimeävät säilön, jota ei enää ole. Varmuuskopiointistrategian `--include`-luettelossa oleva säilö poistetaan luettelosta vain, jos säilö on poistettu, tai kysymyksen jälkeen, koska uudelleen nimetty sovellus menettäisi varmuuskopionsa. Kun sen uusi nimi on varma, luettelo päivittyy sen mukaan. Luettelon viimeinen nimi jää aina, koska tyhjä luettelo tarkoittaa kaikkia alkuperäisiä.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Valitsin | Vaikutus |
 |------|--------|
-| `--purge-archived` | Poistaa jokaisen arkistoidun säilön levyavaimineen lisäajasta riippumatta. Näiden säilöjen varmuuskopioita ei sen jälkeen voi enää avata. Kysyy ensin, ja agenteilta toiminto evätään |
-| `--orphan-repos` | Poistaa säilömerkinnät, joita ei ole sijoitettu millekään koneelle. Niiden levyavaimet menetetään lopullisesti, joten aja ensin `rdc config reconcile` |
+| `--purge-archived` | Poistaa jokaisen arkistoidun säilön levyavaimineen iästä riippumatta. Näiden säilöjen varmuuskopioita ei sen jälkeen voi enää avata. Komento luettelee jokaisen, merkitsee avaimen ainoat kopiot ja pyytää ihmistä kirjoittamaan merkintöjen lukumäärän. Agenteilta toiminto evätään |
+| `--orphan-repos` | Siirtää arkistoon säilömerkinnät, joita ei ole sijoitettu millekään koneelle. Jokainen säilyttää levyavaimensa ja säilön salaisuudet. Tekoäly tekee tämän vain ihmisen hyväksynnällä. Aja ensin `rdc config reconcile` |
 | `--gone-machine-repos` | Arkistoi merkinnät, jotka on sijoitettu koneelle, jota ei enää ole konfiguraatiossa. Valitsee vain tämän ryhmän |
 
 Aktiivisiin resursseihin, tunnistetietoihin, tililohkoon ja tunnettuihin isäntiin ei koskaan kosketa.
@@ -84,7 +84,7 @@ Aktiivisiin resursseihin, tunnistetietoihin, tililohkoon ja tunnettuihin isänti
 ## Turvallisuus
 
 - **Useita konfiguraatioita.** Molemmat valitsimet lukevat jokaisen tietokoneella olevan konfiguraatiotiedoston, joten tiedostossa `production.json` oleva säilö säilyy, kun siivous ajetaan konfiguraatiolla `staging.json`. Vanhentunut konfiguraatio ei anna tätä suojaa.
-- **Arkistoidut merkinnät.** Valitsimella `--archive-config` poistetun säilön voi palauttaa komennolla `rdc repo admin archive restore <guid>` 90 päivän ajan, niin kauan kuin sen varmuuskopiot säilytetään. Sen jälkeen molemmat siivouskomennot poistavat merkinnän.
+- **Arkistoidut merkinnät.** Valitsimella `--archive-config` poistetun säilön voi palauttaa komennolla `rdc repo admin archive restore <guid>`. 90 päivän jälkeen molemmat siivouskomennot poistavat merkinnän, paitsi jos siinä on sen levyavaimen ainoa kopio. Tällainen merkintä poistuu vain, kun ihminen poistaa sen pysyvästi komennolla `rdc repo admin archive purge <guid>`.
 - **Levykuvien lisäaika.** Kumpikin valitsin jättää arkistoidun säilön levykuvan koneelle 7 päiväksi, ellei `--force`-valitsinta anneta. `--grace-days` menee asetuksen `defaults.pruneGraceDays` edelle, ja se puolestaan arvon 7 edelle. Aseta oletus komennolla `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Se ei lyhennä 90 päivän aikaa. Jos tietokoneen ja koneen kellot poikkeavat toisistaan, aikaisempi aika ratkaisee.
 - **Kokonaiset koneet ja tietovarastot.** `rdc machine deprovision` ja `rdc datastore delete` hylätään, jos nykyinen konfiguraatio ei nimeä jotakin sisällä olevaa levykuvaa tai jos levykuvia ei voi luetella. `--force` ei muuta tätä. Kone, jota ei enää ole tai joka ei enää vastaa, poistetaan konfiguraatiosta komennolla `rdc machine remove`, joka ei tuhoa mitään.
 

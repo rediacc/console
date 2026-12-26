@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: lt
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Išvalymas
@@ -62,7 +62,7 @@ Paleidimas išvardija kiekvieno atvaizdo GUID, dydį bei amžių ir perskaitytas
 `rdc config prune` dirba tik su vietiniu konfigūracijos failu, be SSH. Ji išvalo tris grupes:
 
 1. **Sertifikatų podėlio įrašus**, kurių saugyklos, įrenginio ar GUID konfigūracijoje nebėra.
-2. **Pasibaigusio galiojimo archyvuotas saugyklas**, ištrintas daugiau nei prieš 90 dienų. Naujesni įrašai paliekami ir rodomi su likusių dienų skaičiumi, nes kiekviename yra disko raktas, atveriantis tos saugyklos atsargines kopijas.
+2. **Pasibaigusio galiojimo archyvuotas saugyklas**, ištrintas daugiau nei prieš 90 dienų, kai kitas konfigūracijos įrašas turi tą patį disko raktą. Įrašas, kuriame yra vienintelė disko rakto kopija, lieka, kad ir koks senas būtų, o komanda jį nurodo. Naujesni įrašai rodomi su likusių dienų skaičiumi.
 3. **Kabančias nuorodas**: įrenginį, susietą su nebeegzistuojančia strategija, ir strategijų filtrus, įvardijančius nebeegzistuojančią saugyklą. Saugykla, esanti atsarginių kopijų strategijos `--include` sąraše, iš jo išbraukiama tik tada, kai ji ištrinta, arba po klausimo, nes pervadinta programa netektų atsarginės kopijos. Kai naujas jos pavadinimas yra tikras, sąrašas perima jį. Paskutinis sąrašo pavadinimas visada lieka, nes tuščias sąrašas reiškia visus originalus.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Parinktis | Poveikis |
 |------|--------|
-| `--purge-archived` | Ištrina kiekvieną archyvuotą saugyklą su jos disko raktu, nepaisant lengvatinio laikotarpio. Tų saugyklų atsarginių kopijų tada nebegalima atverti. Pirmiausia paklausia, o agentams neleidžiama |
-| `--orphan-repos` | Pašalina saugyklų įrašus, nepriskirtus jokiam įrenginiui. Jų disko raktai prarandami visam laikui, todėl pirmiausia paleiskite `rdc config reconcile` |
+| `--purge-archived` | Ištrina kiekvieną archyvuotą saugyklą su jos disko raktu, nepaisant amžiaus. Tų saugyklų atsarginių kopijų tada nebegalima atverti. Komanda išvardija kiekvieną, pažymi tas, kuriose yra vienintelės rakto kopijos, ir paprašo žmogaus įvesti įrašų skaičių. Agentams neleidžiama |
+| `--orphan-repos` | Perkelia į archyvą saugyklų įrašus, nepriskirtus jokiam įrenginiui. Kiekvienas išlaiko savo disko raktą ir saugyklos paslaptis. AI tai daro tik žmogui patvirtinus. Pirmiausia paleiskite `rdc config reconcile` |
 | `--gone-machine-repos` | Archyvuoja įrašus, priskirtus įrenginiui, kurio konfigūracijoje nebėra. Apima tik šią grupę |
 
 Aktyvūs ištekliai, prisijungimo duomenys, paskyros blokas ir žinomi serveriai (known hosts) niekada neliečiami.
@@ -84,7 +84,7 @@ Aktyvūs ištekliai, prisijungimo duomenys, paskyros blokas ir žinomi serveriai
 ## Saugumas
 
 - **Kelios konfigūracijos.** Abi parinktys skaito kiekvieną konfigūracijos failą kompiuteryje, todėl saugykla, esanti `production.json`, išlieka valant pagal `staging.json`. Pasenusi konfigūracija šios apsaugos netenka.
-- **Archyvuoti įrašai.** Saugyklą, pašalintą su `--archive-config`, galima atkurti komanda `rdc repo admin archive restore <guid>` 90 dienų, kol saugomos jos atsarginės kopijos. Po to abi išvalymo komandos įrašą ištrina.
+- **Archyvuoti įrašai.** Saugyklą, pašalintą su `--archive-config`, galima atkurti komanda `rdc repo admin archive restore <guid>`. Po 90 dienų abi išvalymo komandos įrašą ištrina, nebent jame yra vienintelė jo disko rakto kopija. Toks įrašas dingsta tik tada, kai žmogus jį negrįžtamai ištrina komanda `rdc repo admin archive purge <guid>`.
 - **Lengvatinis laikotarpis atvaizdams.** Abi parinktys archyvuotos saugyklos atvaizdą įrenginyje palieka 7 dienoms, nebent nurodyta `--force`. `--grace-days` turi viršenybę prieš `defaults.pruneGraceDays`, o ši prieš 7. Numatytąją reikšmę nustatykite komanda `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Ji nesutrumpina 90 dienų. Kai kompiuterio ir įrenginio laikrodžiai skiriasi, galioja ankstesnis laikas.
 - **Ištisi įrenginiai ir duomenų talpyklos.** `rdc machine deprovision` ir `rdc datastore delete` atmetamos, kol viduje yra atvaizdas, kurio neįvardija dabartinė konfigūracija, arba kai atvaizdų nepavyksta išvardyti. `--force` to nekeičia. Įrenginys, kurio nebėra arba kuris nebeatsako, iš konfigūracijos pašalinamas su `rdc machine remove`, kuri nieko nesunaikina.
 

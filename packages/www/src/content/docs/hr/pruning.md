@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: hr
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Čišćenje
@@ -62,7 +62,7 @@ Pokretanje ispisuje GUID, veličinu i starost svake slike te konfiguracije koje 
 `rdc config prune` radi samo s lokalnom konfiguracijskom datotekom, bez SSH-a. Čisti tri skupine:
 
 1. **Unose predmemorije certifikata** čiji repozitorij, stroj ili GUID više nisu u konfiguraciji.
-2. **Istekle arhivirane repozitorije**, izbrisane prije više od 90 dana. Mlađi unosi ostaju i prikazuju se s brojem preostalih dana jer svaki sadrži ključ diska koji otvara sigurnosne kopije svog repozitorija.
+2. **Istekle arhivirane repozitorije**, izbrisane prije više od 90 dana, kada drugi unos u konfiguraciji ima isti ključ diska. Unos koji sadrži jedinu kopiju ključa diska ostaje, koliko god bio star, a naredba ga imenuje. Mlađi unosi prikazuju se s brojem preostalih dana.
 3. **Viseće reference**: stroj vezan uz strategiju koja više ne postoji i filtre strategija koji navode repozitorij koji više ne postoji. Repozitorij na popisu `--include` strategije sigurnosnog kopiranja uklanja se s popisa samo ako je izbrisan ili nakon pitanja, jer bi preimenovana aplikacija ostala bez sigurnosne kopije. Kad je njezin novi naziv siguran, popis ga preuzima. Posljednji naziv na popisu uvijek ostaje jer prazan popis znači sve izvornike.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Zastavica | Učinak |
 |------|--------|
-| `--purge-archived` | Briše sve arhivirane repozitorije s ključem diska, bez obzira na razdoblje odgode. Sigurnosne kopije tih repozitorija tada se više ne mogu otvoriti. Najprije traži potvrdu, a agenti se odbijaju |
-| `--orphan-repos` | Uklanja unose repozitorija koji nisu ni na jednom stroju. Njihovi se ključevi diska trajno gube, zato najprije pokrenite `rdc config reconcile` |
+| `--purge-archived` | Briše sve arhivirane repozitorije s ključem diska, bez obzira na starost. Sigurnosne kopije tih repozitorija tada se više ne mogu otvoriti. Naredba ispisuje svaki od njih, označava jedine kopije ključa i traži od osobe da upiše broj unosa. Agenti se odbijaju |
+| `--orphan-repos` | Premješta u arhivu unose repozitorija koji nisu ni na jednom stroju. Svaki zadržava svoj ključ diska i tajne repozitorija. AI agent to radi samo uz odobrenje osobe. Najprije pokrenite `rdc config reconcile` |
 | `--gone-machine-repos` | Arhivira unose smještene na stroj koji više nije u konfiguraciji. Odabire samo ovu skupinu |
 
 Aktivni resursi, vjerodajnice, blok korisničkog računa i poznati poslužitelji (known hosts) nikad se ne diraju.
@@ -84,7 +84,7 @@ Aktivni resursi, vjerodajnice, blok korisničkog računa i poznati poslužitelji
 ## Sigurnost
 
 - **Više konfiguracija.** Obje zastavice čitaju svaku konfiguracijsku datoteku na računalu, pa repozitorij iz `production.json` preživi čišćenje prema `staging.json`. Uz zastarjelu konfiguraciju ta zaštita ne vrijedi.
-- **Arhivirani unosi.** Repozitorij uklonjen s `--archive-config` može se obnoviti naredbom `rdc repo admin archive restore <guid>` unutar 90 dana, dok se čuvaju njegove sigurnosne kopije. Nakon toga obje naredbe za čišćenje brišu unos.
+- **Arhivirani unosi.** Repozitorij uklonjen s `--archive-config` može se obnoviti naredbom `rdc repo admin archive restore <guid>`. Nakon 90 dana obje naredbe za čišćenje brišu unos, osim ako sadrži jedinu kopiju svojeg ključa diska. Takav unos nestaje samo kada ga osoba trajno izbriše naredbom `rdc repo admin archive purge <guid>`.
 - **Razdoblje odgode za slike.** Obje zastavice ostavljaju sliku arhiviranog repozitorija na stroju 7 dana, osim ako se zada `--force`. `--grace-days` ima prednost pred `defaults.pruneGraceDays`, a ta postavka pred vrijednošću 7. Zadanu vrijednost postavite naredbom `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Time se ne skraćuje razdoblje od 90 dana. Kad se satovi računala i stroja razlikuju, vrijedi ranije vrijeme.
 - **Cijeli strojevi i spremišta podataka.** `rdc machine deprovision` i `rdc datastore delete` odbijaju se dok se unutra nalazi slika koju trenutačna konfiguracija ne navodi ili kad se slike ne mogu ispisati. `--force` to ne mijenja. Stroj koji više ne postoji ili više ne odgovara uklanja se iz konfiguracije naredbom `rdc machine remove`, koja ništa ne uništava.
 

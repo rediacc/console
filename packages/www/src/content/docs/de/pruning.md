@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: de
-sourceHash: "1c98de2c43a3357e"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Bereinigung
@@ -63,7 +63,7 @@ Der Lauf listet GUID, Größe und Alter jedes Images sowie die gelesenen Configs
 `rdc config prune` arbeitet nur an der lokalen Config-Datei, ohne SSH. Es bereinigt drei Bereiche:
 
 1. **Einträge im Zertifikats-Cache**, deren Repository, Maschine oder GUID nicht mehr in der Config steht.
-2. **Abgelaufene archivierte Repositories**, die vor mehr als 90 Tagen gelöscht wurden. Jüngere Einträge bleiben erhalten und werden mit den verbleibenden Tagen gemeldet, denn jeder enthält den Datenträgerschlüssel, der die Backups seines Repositorys öffnet.
+2. **Abgelaufene archivierte Repositories**, die vor mehr als 90 Tagen gelöscht wurden, wenn ein anderer Eintrag der Config denselben Datenträgerschlüssel hat. Ein Eintrag, der die einzige Kopie eines Datenträgerschlüssels enthält, bleibt, egal wie alt er ist, und der Befehl nennt ihn. Jüngere Einträge werden mit den verbleibenden Tagen gemeldet.
 3. **Hängende Referenzen**: eine Maschine, die an eine nicht mehr existierende Strategie gebunden ist, und Strategiefilter, die ein nicht mehr existierendes Repository nennen. Ein Repository in der `--include`-Liste einer Backup-Strategie wird nur dann herausgenommen, wenn es gelöscht wurde, oder nach einer Rückfrage, weil eine umbenannte App sonst ihr Backup verlieren würde. Steht ihr neuer Name sicher fest, übernimmt die Liste ihn. Der letzte Name einer Liste bleibt immer stehen, da eine leere Liste alle Originale bedeutet.
 
 ```bash
@@ -76,8 +76,8 @@ rdc config prune --refs-only
 
 | Flag | Wirkung |
 |------|--------|
-| `--purge-archived` | Jedes archivierte Repository samt Datenträgerschlüssel löschen, unabhängig von der Kulanzfrist. Backups dieser Repositorys lassen sich danach nicht mehr öffnen. Fragt vorher nach, Agenten werden abgewiesen |
-| `--orphan-repos` | Repository-Einträge entfernen, die auf keiner Maschine liegen. Ihre Datenträgerschlüssel gehen dauerhaft verloren, führen Sie daher zuerst `rdc config reconcile` aus |
+| `--purge-archived` | Jedes archivierte Repository samt Datenträgerschlüssel löschen, unabhängig vom Alter. Backups dieser Repositorys lassen sich danach nicht mehr öffnen. Der Befehl listet jedes auf, markiert die einzigen Kopien eines Schlüssels und fordert eine Person auf, die Anzahl der Einträge einzutippen. Agenten werden abgewiesen |
+| `--orphan-repos` | Repository-Einträge, die auf keiner Maschine liegen, ins Archiv verschieben. Jeder behält seinen Datenträgerschlüssel und seine Repository-Secrets. Eine KI tut dies nur mit der Zustimmung eines Menschen. Führen Sie zuerst `rdc config reconcile` aus |
 | `--gone-machine-repos` | Einträge archivieren, die auf einer Maschine liegen, die nicht mehr in der Config steht. Wählt nur diesen Bereich |
 
 Aktive Ressourcen, Credentials, der Account-Block und Known Hosts werden nie berührt.
@@ -85,7 +85,7 @@ Aktive Ressourcen, Credentials, der Account-Block und Known Hosts werden nie ber
 ## Sicherheit
 
 - **Mehrere Configs.** Beide Flags lesen jede Config-Datei auf dem Computer, sodass ein Repository in `production.json` eine Bereinigung gegen `staging.json` übersteht. Eine veraltete Config verliert diesen Schutz.
-- **Archivierte Einträge.** Ein Repository, das mit `--archive-config` entfernt wurde, lässt sich 90 Tage lang mit `rdc repo admin archive restore <guid>` wiederherstellen, so lange bleiben auch seine Backups erhalten. Danach löschen beide Bereinigungsbefehle den Eintrag.
+- **Archivierte Einträge.** Ein Repository, das mit `--archive-config` entfernt wurde, lässt sich mit `rdc repo admin archive restore <guid>` wiederherstellen. Nach 90 Tagen löschen beide Bereinigungsbefehle den Eintrag, es sei denn, er enthält die einzige Kopie seines Datenträgerschlüssels. Ein solcher Eintrag verschwindet nur, wenn ihn eine Person mit `rdc repo admin archive purge <guid>` endgültig löscht.
 - **Kulanzfrist für Images.** Beide Flags lassen das Image eines archivierten Repositorys 7 Tage auf der Maschine, außer `--force` wird angegeben. `--grace-days` hat Vorrang vor `defaults.pruneGraceDays`, das Vorrang vor 7 hat. Den Standard setzen Sie mit `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Die 90 Tage verkürzt das nicht. Gehen die Uhren von Computer und Maschine unterschiedlich, zählt die Uhr, die nachgeht.
 - **Ganze Maschinen und Datastores.** `rdc machine deprovision` und `rdc datastore delete` werden abgelehnt, solange ein Image darin nicht von der aktuellen Config genannt wird oder wenn sich die Images nicht auflisten lassen. `--force` ändert daran nichts. Eine Maschine, die nicht mehr existiert oder nicht mehr antwortet, entfernen Sie mit `rdc machine remove` aus der Config, was nichts zerstört.
 

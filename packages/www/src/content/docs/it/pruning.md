@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: it
-sourceHash: "1c98de2c43a3357e"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Pulizia
@@ -63,7 +63,7 @@ L'esecuzione elenca il GUID, la dimensione e l'età di ogni immagine e le config
 `rdc config prune` agisce solo sul file di configurazione locale, senza SSH. Pulisce tre gruppi:
 
 1. **Voci della cache dei certificati** il cui repository, macchina o GUID non è più nella configurazione.
-2. **Repository archiviati scaduti**, eliminati da più di 90 giorni. Le voci più recenti vengono conservate e riportate con i giorni rimanenti, perché ognuna contiene la chiave del disco che apre i backup del suo repository.
+2. **Repository archiviati scaduti**, eliminati da più di 90 giorni, quando un'altra voce della configurazione ha la stessa chiave del disco. Una voce che contiene l'unica copia di una chiave del disco resta, per quanto sia vecchia, e il comando la nomina. Le voci più recenti vengono riportate con i giorni rimanenti.
 3. **Riferimenti pendenti**: una macchina associata a una strategia che non esiste più, e filtri di strategia che nominano un repository che non esiste più. Un repository nell'elenco `--include` di una strategia di backup viene tolto solo quando è stato eliminato, oppure dopo una domanda, perché un'applicazione che è stata rinominata perderebbe il suo backup. Quando il suo nuovo nome è certo, l'elenco lo segue. L'ultimo nome di un elenco resta sempre, perché un elenco vuoto significa tutti gli originali.
 
 ```bash
@@ -76,8 +76,8 @@ rdc config prune --refs-only
 
 | Flag | Effetto |
 |------|--------|
-| `--purge-archived` | Elimina ogni repository archiviato con la sua chiave del disco, a prescindere dalla tolleranza. I backup di questi repository non si potranno più aprire. Chiede prima conferma e rifiuta gli agenti |
-| `--orphan-repos` | Rimuove le voci di repository che non sono collocate su nessuna macchina. Le loro chiavi del disco vanno perse per sempre, quindi esegui prima `rdc config reconcile` |
+| `--purge-archived` | Elimina ogni repository archiviato con la sua chiave del disco, a prescindere dall'età. I backup di questi repository non si potranno più aprire. Il comando li elenca uno per uno, contrassegna le uniche copie di una chiave e chiede a una persona di digitare il numero di record. Gli agenti vengono rifiutati |
+| `--orphan-repos` | Sposta nell'archivio le voci di repository che non sono collocate su nessuna macchina. Ognuna conserva la sua chiave del disco e i segreti del repository. Un'IA lo fa solo con l'approvazione di una persona. Esegui prima `rdc config reconcile` |
 | `--gone-machine-repos` | Archivia le voci collocate su una macchina non più presente nella configurazione. Seleziona solo questo gruppo |
 
 Risorse attive, credenziali, il blocco dell'account e gli host noti non vengono mai toccati.
@@ -85,7 +85,7 @@ Risorse attive, credenziali, il blocco dell'account e gli host noti non vengono 
 ## Sicurezza
 
 - **Più configurazioni.** Entrambi i flag leggono ogni file di configurazione sul computer, quindi un repository in `production.json` sopravvive a una pulizia eseguita contro `staging.json`. Una configurazione obsoleta perde questa protezione.
-- **Voci archiviate.** Un repository rimosso con `--archive-config` può essere ripristinato con `rdc repo admin archive restore <guid>` per 90 giorni, il tempo per cui si conservano i suoi backup. Poi entrambi i comandi di pulizia eliminano la voce.
+- **Voci archiviate.** Un repository rimosso con `--archive-config` può essere ripristinato con `rdc repo admin archive restore <guid>`. Dopo 90 giorni entrambi i comandi di pulizia eliminano la voce, a meno che non contenga l'unica copia della sua chiave del disco. Una voce del genere sparisce solo quando una persona la elimina definitivamente con `rdc repo admin archive purge <guid>`.
 - **Periodo di tolleranza delle immagini.** Entrambi i flag lasciano sulla macchina l'immagine di un repository archiviato per 7 giorni, a meno che non si passi `--force`. `--grace-days` prevale su `defaults.pruneGraceDays`, che prevale su 7. Imposta il valore predefinito con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Non accorcia i 90 giorni. Quando gli orologi del computer e della macchina differiscono, conta l'orologio che è più indietro.
 - **Macchine e datastore interi.** `rdc machine deprovision` e `rdc datastore delete` vengono rifiutati se al loro interno c'è un'immagine che la configurazione attuale non nomina, o quando non si riesce a elencare le immagini. `--force` non cambia questo. Una macchina che non esiste più o non risponde più si rimuove dalla configurazione con `rdc machine remove`, che non distrugge nulla.
 

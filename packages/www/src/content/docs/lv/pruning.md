@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: lv
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Tīrīšana
@@ -62,7 +62,7 @@ Izpilde uzskaita katra attēla GUID, lielumu un vecumu, kā arī nolasītās kon
 `rdc config prune` darbojas tikai ar lokālo konfigurācijas failu, bez SSH. Tā iztīra trīs grupas:
 
 1. **Sertifikātu kešatmiņas ieraksti**, kuru repozitorijs, ierīce vai GUID konfigurācijā vairs nav.
-2. **Novecojuši arhivēti repozitoriji**, kas dzēsti vairāk nekā pirms 90 dienām. Jaunāki ieraksti tiek paturēti un parādīti ar atlikušo dienu skaitu, jo katrā ir diska atslēga, kas atver sava repozitorija rezerves kopijas.
+2. **Novecojuši arhivēti repozitoriji**, kas dzēsti vairāk nekā pirms 90 dienām, ja citam konfigurācijas ierakstam ir tāda pati diska atslēga. Ieraksts, kurā ir vienīgā diska atslēgas kopija, paliek, lai cik vecs tas būtu, un komanda to nosauc. Jaunāki ieraksti tiek parādīti ar atlikušo dienu skaitu.
 3. **Nederīgas atsauces**: ierīce, kas piesaistīta vairs neesošai stratēģijai, un stratēģiju filtri, kuros nosaukts vairs neesošs repozitorijs. Repozitoriju no rezerves kopēšanas stratēģijas `--include` saraksta izņem tikai tad, ja tas ir izdzēsts, vai pēc jautājuma, jo pārdēvēta lietotne zaudētu savu rezerves kopēšanu. Ja tās jaunais nosaukums ir droši zināms, saraksts tam seko. Saraksta pēdējais nosaukums vienmēr paliek, jo tukšs saraksts nozīmē visus sākotnējos repozitorijus.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Karodziņš | Ko dara |
 |------|--------|
-| `--purge-archived` | Dzēš visus arhivētos repozitorijus ar to diska atslēgām neatkarīgi no saudzēšanas termiņa. Šo repozitoriju rezerves kopijas tad vairs nevar atvērt. Vispirms jautā, un aģentiem tiek atteikts |
-| `--orphan-repos` | Noņem repozitoriju ierakstus, kas nav izvietoti nevienā ierīcē. To disku atslēgas tiek neatgriezeniski zaudētas, tāpēc vispirms izpildiet `rdc config reconcile` |
+| `--purge-archived` | Dzēš visus arhivētos repozitorijus ar to diska atslēgām neatkarīgi no to vecuma. Šo repozitoriju rezerves kopijas tad vairs nevar atvērt. Komanda uzskaita katru, atzīmē tos, kuros ir atslēgas vienīgā kopija, un lūdz cilvēkam ievadīt ierakstu skaitu. Aģentiem tiek atteikts |
+| `--orphan-repos` | Pārvieto arhīvā repozitoriju ierakstus, kas nav izvietoti nevienā ierīcē. Katrs saglabā savu diska atslēgu un repozitorija noslēpumus. MI to dara tikai ar cilvēka apstiprinājumu. Vispirms izpildiet `rdc config reconcile` |
 | `--gone-machine-repos` | Arhivē ierakstus, kas izvietoti konfigurācijā vairs neesošā ierīcē. Atlasa tikai šo grupu |
 
 Aktīvie resursi, piekļuves dati, konta bloks un zināmie resursdatori nekad netiek aiztikti.
@@ -84,7 +84,7 @@ Aktīvie resursi, piekļuves dati, konta bloks un zināmie resursdatori nekad ne
 ## Drošība
 
 - **Vairākas konfigurācijas.** Abi karodziņi nolasa visus datora konfigurācijas failus, tāpēc repozitorijs no faila `production.json` saglabājas, arī ja tīrāt ar `staging.json`. Ja konfigurācija ir novecojusi, šīs aizsardzības nav.
-- **Arhivēti ieraksti.** Ar `--archive-config` noņemtu repozitoriju 90 dienu laikā var atjaunot ar `rdc repo admin archive restore <guid>`, kamēr tiek glabātas tā rezerves kopijas. Pēc tam abas tīrīšanas komandas ierakstu dzēš.
+- **Arhivēti ieraksti.** Ar `--archive-config` noņemtu repozitoriju var atjaunot ar `rdc repo admin archive restore <guid>`. Pēc 90 dienām abas tīrīšanas komandas ierakstu dzēš, ja vien tajā nav tā diska atslēgas vienīgā kopija. Šāds ieraksts pazūd tikai tad, kad cilvēks to neatgriezeniski izdzēš ar `rdc repo admin archive purge <guid>`.
 - **Attēlu saudzēšanas termiņš.** Abi karodziņi arhivēta repozitorija attēlu atstāj ierīcē 7 dienas, ja vien nav norādīts `--force`. Vispirms ņem vērā `--grace-days`, tad `defaults.pruneGraceDays`, un tikai tad 7 dienu noklusējumu. Noklusējumu iestata ar `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Tas nesaīsina 90 dienu termiņu. Ja datora un ierīces pulksteņi atšķiras, ņem vērā agrāko laiku.
 - **Veselas ierīces un datu krātuves.** `rdc machine deprovision` un `rdc datastore delete` tiek noraidītas, kamēr tajās ir attēls, ko pašreizējā konfigurācija nenosauc, vai kad attēlus nevar uzskaitīt. `--force` to nemaina. Ierīci, kuras vairs nav vai kura vairs neatbild, no konfigurācijas izņem ar `rdc machine remove`, kas neko neiznīcina.
 

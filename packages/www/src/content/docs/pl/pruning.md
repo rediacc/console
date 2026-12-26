@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: pl
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Czyszczenie
@@ -62,7 +62,7 @@ Przebieg wyświetla GUID, rozmiar i wiek każdego obrazu oraz odczytane konfigur
 `rdc config prune` działa tylko na lokalnym pliku konfiguracji, bez SSH. Czyści trzy grupy:
 
 1. **Wpisy pamięci podręcznej certyfikatów**, których repozytorium, maszyny lub GUID nie ma już w konfiguracji.
-2. **Wygasłe zarchiwizowane repozytoria**, usunięte ponad 90 dni temu. Młodsze wpisy są zachowywane i wyświetlane z liczbą pozostałych dni, ponieważ każdy zawiera klucz dysku, który otwiera kopie zapasowe swojego repozytorium.
+2. **Wygasłe zarchiwizowane repozytoria**, usunięte ponad 90 dni temu, jeśli inny wpis konfiguracji ma ten sam klucz dysku. Wpis, który zawiera jedyną kopię klucza dysku, zostaje, bez względu na to, jak jest stary, a polecenie go wymienia. Młodsze wpisy są wyświetlane z liczbą pozostałych dni.
 3. **Wiszące odwołania**: maszynę przypisaną do strategii, która już nie istnieje, oraz filtry strategii wskazujące repozytorium, którego już nie ma. Repozytorium z listy `--include` strategii kopii zapasowej jest z niej usuwane tylko wtedy, gdy zostało usunięte, albo po zadaniu pytania, ponieważ aplikacja o zmienionej nazwie straciłaby swoją kopię zapasową. Gdy jej nowa nazwa jest pewna, lista zostaje do niej dostosowana. Ostatnia nazwa na liście zawsze zostaje, ponieważ pusta lista oznacza wszystkie oryginały.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Opcja | Działanie |
 |------|--------|
-| `--purge-archived` | Usuwa każde zarchiwizowane repozytorium wraz z kluczem dysku, niezależnie od okresu ochronnego. Kopii zapasowych tych repozytoriów nie da się potem otworzyć. Najpierw pyta, a agentom odmawia |
-| `--orphan-repos` | Usuwa wpisy repozytoriów nieprzypisanych do żadnej maszyny. Ich klucze dysków przepadają na zawsze, więc najpierw uruchom `rdc config reconcile` |
+| `--purge-archived` | Usuwa każde zarchiwizowane repozytorium wraz z kluczem dysku, niezależnie od wieku. Kopii zapasowych tych repozytoriów nie da się potem otworzyć. Polecenie wyświetla każde z nich, oznacza jedyne kopie klucza i prosi osobę o wpisanie liczby wpisów. Agentom odmawia |
+| `--orphan-repos` | Przenosi do archiwum wpisy repozytoriów nieprzypisanych do żadnej maszyny. Każdy zachowuje swój klucz dysku i sekrety repozytorium. AI robi to tylko po zatwierdzeniu przez osobę. Najpierw uruchom `rdc config reconcile` |
 | `--gone-machine-repos` | Archiwizuje wpisy przypisane do maszyny, której nie ma już w konfiguracji. Wybiera tylko tę grupę |
 
 Aktywne zasoby, poświadczenia, blok konta i znane hosty zawsze pozostają nietknięte.
@@ -84,7 +84,7 @@ Aktywne zasoby, poświadczenia, blok konta i znane hosty zawsze pozostają nietk
 ## Bezpieczeństwo
 
 - **Wiele konfiguracji.** Obie opcje odczytują każdy plik konfiguracji na komputerze, więc repozytorium z `production.json` przetrwa czyszczenie uruchomione z konfiguracją `staging.json`. Nieaktualna konfiguracja traci tę ochronę.
-- **Wpisy zarchiwizowane.** Repozytorium usunięte z `--archive-config` można przywrócić poleceniem `rdc repo admin archive restore <guid>` przez 90 dni, o ile zachowały się jego kopie zapasowe. Potem oba polecenia czyszczenia usuwają wpis.
+- **Wpisy zarchiwizowane.** Repozytorium usunięte z `--archive-config` można przywrócić poleceniem `rdc repo admin archive restore <guid>`. Po 90 dniach oba polecenia czyszczenia usuwają wpis, chyba że zawiera on jedyną kopię swojego klucza dysku. Taki wpis znika tylko wtedy, gdy osoba usunie go trwale poleceniem `rdc repo admin archive purge <guid>`.
 - **Okres ochronny obrazów.** Obie opcje zostawiają obraz zarchiwizowanego repozytorium na maszynie przez 7 dni, chyba że podano `--force`. `--grace-days` ma pierwszeństwo przed `defaults.pruneGraceDays`, a to przed wartością 7. Domyślną wartość ustawisz poleceniem `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Nie skraca to 90 dni. Gdy zegary komputera i maszyny się różnią, liczy się wcześniejszy czas.
 - **Całe maszyny i magazyny danych.** `rdc machine deprovision` i `rdc datastore delete` są odrzucane, dopóki w środku jest obraz, którego bieżąca konfiguracja nie wymienia, lub gdy nie da się wyświetlić listy obrazów. `--force` tego nie zmienia. Maszynę, której już nie ma lub która przestała odpowiadać, usuwa się z konfiguracji poleceniem `rdc machine remove`, które niczego nie niszczy.
 

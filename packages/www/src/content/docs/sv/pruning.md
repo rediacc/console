@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sv
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Rensning
@@ -62,7 +62,7 @@ Körningen listar GUID, storlek och ålder för varje avbildning samt de konfigu
 `rdc config prune` arbetar bara med den lokala konfigurationsfilen, utan SSH. Den städar tre grupper:
 
 1. **Poster i certifikatcachen** vars repository, maskin eller GUID inte längre finns i konfigurationen.
-2. **Utgångna arkiverade repositoryn**, borttagna för mer än 90 dagar sedan. Yngre poster behålls och rapporteras med antalet dagar som återstår, eftersom var och en innehåller disknyckeln som öppnar repositoryts säkerhetskopior.
+2. **Utgångna arkiverade repositoryn**, borttagna för mer än 90 dagar sedan, när en annan post i konfigurationen har samma disknyckel. En post som innehåller den enda kopian av en disknyckel blir kvar, hur gammal den än är, och kommandot namnger den. Yngre poster rapporteras med antalet dagar som återstår.
 3. **Hängande referenser**: en maskin som är knuten till en strategi som inte längre finns, och strategifilter som nämner ett repository som inte längre finns. Ett repository i `--include`-listan i en säkerhetskopieringsstrategi tas bara bort ur listan när det har raderats, eller efter en fråga, eftersom en app som har bytt namn annars skulle förlora sin säkerhetskopiering. När det nya namnet är säkert följer listan med. Det sista namnet i en lista finns alltid kvar, eftersom en tom lista betyder alla original.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Flagga | Effekt |
 |------|--------|
-| `--purge-archived` | Tar bort alla arkiverade repositoryn med deras disknycklar, oavsett respittid. Säkerhetskopior av de repositoryna kan sedan inte längre öppnas. Frågar först, och agenter nekas |
-| `--orphan-repos` | Tar bort repositoryposter som inte är placerade på någon maskin. Deras disknycklar går förlorade för gott, så kör `rdc config reconcile` först |
+| `--purge-archived` | Tar bort alla arkiverade repositoryn med deras disknycklar, oavsett ålder. Säkerhetskopior av de repositoryna kan sedan inte längre öppnas. Kommandot listar vart och ett, markerar de enda kopiorna av en nyckel och ber en person att skriva antalet poster. Agenter nekas |
+| `--orphan-repos` | Flyttar repositoryposter som inte är placerade på någon maskin till arkivet. Var och en behåller sin disknyckel och repositoryts hemligheter. En AI gör detta endast med en persons godkännande. Kör `rdc config reconcile` först |
 | `--gone-machine-repos` | Arkiverar poster som är placerade på en maskin som inte längre finns i konfigurationen. Väljer bara den här gruppen |
 
 Aktiva resurser, inloggningsuppgifter, kontoblocket och kända värdar rörs aldrig.
@@ -84,7 +84,7 @@ Aktiva resurser, inloggningsuppgifter, kontoblocket och kända värdar rörs ald
 ## Säkerhet
 
 - **Flera konfigurationer.** Båda flaggorna läser alla konfigurationsfiler på datorn, så ett repository i `production.json` överlever en rensning mot `staging.json`. En inaktuell konfiguration förlorar det skyddet.
-- **Arkiverade poster.** Ett repository som tagits bort med `--archive-config` kan återställas med `rdc repo admin archive restore <guid>` i 90 dagar, så länge dess säkerhetskopior finns kvar. Därefter tar båda rensningskommandona bort posten.
+- **Arkiverade poster.** Ett repository som tagits bort med `--archive-config` kan återställas med `rdc repo admin archive restore <guid>`. Efter 90 dagar tar båda rensningskommandona bort posten, om den inte innehåller den enda kopian av sin disknyckel. En sådan post försvinner först när en person tar bort den permanent med `rdc repo admin archive purge <guid>`.
 - **Respittid för avbildningar.** Båda flaggorna låter avbildningen av ett arkiverat repository ligga kvar på maskinen i 7 dagar, om inte `--force` anges. `--grace-days` går före `defaults.pruneGraceDays`, som går före 7. Ställ in standardvärdet med `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Det förkortar inte de 90 dagarna. När datorns och maskinens klockor inte visar samma tid räknas den tidigare tiden.
 - **Hela maskiner och datalager.** `rdc machine deprovision` och `rdc datastore delete` nekas så länge en avbildning i dem inte nämns i den aktuella konfigurationen, eller när avbildningarna inte kan listas. `--force` ändrar inte på det. En maskin som är borta eller inte längre svarar tar du bort ur konfigurationen med `rdc machine remove`, som inte förstör något.
 

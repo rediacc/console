@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: nl
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Opschonen
@@ -62,7 +62,7 @@ De uitvoering toont de GUID, grootte en leeftijd van elke image en de gelezen co
 `rdc config prune` werkt alleen op het lokale configuratiebestand, zonder SSH. De opdracht ruimt drie groepen op:
 
 1. **Vermeldingen in de certificaatcache** waarvan de repository, machine of GUID niet meer in de configuratie staat.
-2. **Verlopen gearchiveerde repository's**, meer dan 90 dagen geleden verwijderd. Jongere vermeldingen blijven bewaard en worden gemeld met het aantal resterende dagen, omdat elke de schijfsleutel bevat die de back-ups van haar repository opent.
+2. **Verlopen gearchiveerde repository's**, meer dan 90 dagen geleden verwijderd, als een andere vermelding in de configuratie dezelfde schijfsleutel heeft. Een vermelding die de enige kopie van een schijfsleutel bevat, blijft staan, hoe oud ze ook is, en de opdracht noemt haar. Jongere vermeldingen worden gemeld met het aantal resterende dagen.
 3. **Verwijzingen naar niets**: een machine die aan een strategie is gekoppeld die niet meer bestaat, en strategiefilters die een repository noemen die niet meer bestaat. Een repository in de `--include`-lijst van een back-upstrategie wordt alleen uit de lijst gehaald als ze is verwijderd, of na een vraag, omdat een app die een andere naam heeft gekregen, anders haar back-up zou verliezen. Als de nieuwe naam zeker is, wordt de lijst daaraan aangepast. De laatste naam van een lijst blijft altijd staan, omdat een lege lijst alle originelen betekent.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Optie | Effect |
 |------|--------|
-| `--purge-archived` | Verwijdert elke gearchiveerde repository met haar schijfsleutel, ongeacht de respijtperiode. Back-ups van deze repository's kunnen dan niet meer worden geopend. Vraagt eerst om bevestiging, en agents worden geweigerd |
-| `--orphan-repos` | Verwijdert repositoryvermeldingen die op geen enkele machine staan. Hun schijfsleutels gaan voorgoed verloren, dus voer eerst `rdc config reconcile` uit |
+| `--purge-archived` | Verwijdert elke gearchiveerde repository met haar schijfsleutel, ongeacht de leeftijd. Back-ups van deze repository's kunnen dan niet meer worden geopend. De opdracht toont ze allemaal, markeert de enige kopieën van een sleutel en vraagt een mens het aantal vermeldingen te typen. Agents worden geweigerd |
+| `--orphan-repos` | Verplaatst repositoryvermeldingen die op geen enkele machine staan naar het archief. Elke vermelding behoudt haar schijfsleutel en haar repositorygeheimen. Een AI doet dit alleen met goedkeuring van een mens. Voer eerst `rdc config reconcile` uit |
 | `--gone-machine-repos` | Archiveert vermeldingen die staan op een machine die niet meer in de configuratie voorkomt. Selecteert alleen deze groep |
 
 Actieve resources, inloggegevens, het accountblok en bekende hosts worden nooit aangeraakt.
@@ -84,7 +84,7 @@ Actieve resources, inloggegevens, het accountblok en bekende hosts worden nooit 
 ## Veiligheid
 
 - **Meerdere configuraties.** Beide opties lezen elk configuratiebestand op de computer, dus een repository in `production.json` overleeft het opschonen met `staging.json`. Een verouderde configuratie biedt die bescherming niet.
-- **Gearchiveerde vermeldingen.** Een repository die met `--archive-config` is verwijderd, kan 90 dagen lang worden hersteld met `rdc repo admin archive restore <guid>`, zolang haar back-ups worden bewaard. Daarna verwijderen beide opschoonopdrachten de vermelding.
+- **Gearchiveerde vermeldingen.** Een repository die met `--archive-config` is verwijderd, kan worden hersteld met `rdc repo admin archive restore <guid>`. Na 90 dagen verwijderen beide opschoonopdrachten de vermelding, tenzij ze de enige kopie van haar schijfsleutel bevat. Zo'n vermelding verdwijnt alleen als een mens haar definitief verwijdert met `rdc repo admin archive purge <guid>`.
 - **Respijtperiode voor images.** Beide opties laten de image van een gearchiveerde repository 7 dagen op de machine staan, tenzij `--force` is opgegeven. `--grace-days` gaat voor `defaults.pruneGraceDays`, en die gaat voor 7. Stel de standaard in met `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Dat verkort de 90 dagen niet. Als de klokken van de computer en de machine verschillen, telt de vroegste tijd.
 - **Hele machines en datastores.** `rdc machine deprovision` en `rdc datastore delete` worden geweigerd zolang er een image in staat die de huidige configuratie niet noemt, of als de images niet kunnen worden opgevraagd. `--force` verandert daar niets aan. Een machine die niet meer bestaat of niet meer antwoordt, haalt u uit de configuratie met `rdc machine remove`, dat niets vernietigt.
 

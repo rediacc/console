@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sk
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Prečisťovanie
@@ -62,7 +62,7 @@ Príkaz vypíše GUID, veľkosť a vek každého obrazu a konfigurácie, ktoré 
 `rdc config prune` pracuje iba s lokálnym konfiguračným súborom, bez SSH. Čistí tri skupiny:
 
 1. **Záznamy v cache certifikátov**, ktorých repozitár, stroj alebo GUID už v konfigurácii nie je.
-2. **Archivované repozitáre po lehote**, odstránené pred viac ako 90 dňami. Mladšie záznamy sa ponechajú a vypíšu sa so zostávajúcimi dňami, pretože každý z nich uchováva kľúč disku, ktorý otvára zálohy jeho repozitára.
+2. **Archivované repozitáre po lehote**, odstránené pred viac ako 90 dňami, ak má iný záznam v konfigurácii rovnaký kľúč disku. Záznam, ktorý uchováva jedinú kópiu kľúča disku, zostáva bez ohľadu na svoj vek a príkaz uvedie jeho názov. Mladšie záznamy sa vypíšu so zostávajúcimi dňami.
 3. **Neplatné odkazy**: stroj naviazaný na stratégiu, ktorá už neexistuje, a filtre stratégií s názvom repozitára, ktorý už neexistuje. Repozitár v zozname `--include` stratégie zálohovania sa z neho vyradí, iba ak bol odstránený, alebo po otázke, pretože premenovaná aplikácia by prišla o zálohu. Keď je jej nový názov istý, zoznam ho prevezme. Posledný názov v zozname vždy zostáva, pretože prázdny zoznam znamená všetky originály.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Prepínač | Účinok |
 |------|--------|
-| `--purge-archived` | Odstráni každý archivovaný repozitár aj s kľúčom disku bez ohľadu na lehotu. Zálohy týchto repozitárov sa potom už nedajú otvoriť. Najprv sa spýta a agentov odmietne |
-| `--orphan-repos` | Odstráni záznamy repozitárov, ktoré nie sú umiestnené na žiadnom stroji. Ich kľúče diskov sa natrvalo stratia, preto najprv spustite `rdc config reconcile` |
+| `--purge-archived` | Odstráni každý archivovaný repozitár aj s kľúčom disku bez ohľadu na vek. Zálohy týchto repozitárov sa potom už nedajú otvoriť. Príkaz vypíše každý z nich, označí jediné kópie kľúča a vyžiada od človeka, aby napísal počet záznamov. Agentov odmietne |
+| `--orphan-repos` | Presunie do archívu záznamy repozitárov, ktoré nie sú umiestnené na žiadnom stroji. Každý si ponechá kľúč disku a tajomstvá repozitára. AI to urobí iba so schválením človeka. Najprv spustite `rdc config reconcile` |
 | `--gone-machine-repos` | Archivuje záznamy umiestnené na stroji, ktorý už v konfigurácii nie je. Vyberá iba túto skupinu |
 
 Aktívnych zdrojov, prihlasovacích údajov, bloku účtu a známych hostiteľov sa príkaz nikdy nedotkne.
@@ -84,7 +84,7 @@ Aktívnych zdrojov, prihlasovacích údajov, bloku účtu a známych hostiteľov
 ## Bezpečnosť
 
 - **Viac konfigurácií.** Oba prepínače čítajú všetky konfiguračné súbory v počítači, takže repozitár v `production.json` prežije prečistenie voči `staging.json`. Zastaraná konfigurácia túto ochranu stráca.
-- **Archivované záznamy.** Repozitár odstránený s `--archive-config` sa dá 90 dní obnoviť príkazom `rdc repo admin archive restore <guid>`, pokiaľ sa uchovávajú jeho zálohy. Potom oba prečisťovacie príkazy záznam odstránia.
+- **Archivované záznamy.** Repozitár odstránený s `--archive-config` sa dá obnoviť príkazom `rdc repo admin archive restore <guid>`. Po 90 dňoch oba prečisťovacie príkazy záznam odstránia, ak neuchováva jedinú kópiu svojho kľúča disku. Takýto záznam zmizne, iba keď ho človek natrvalo odstráni príkazom `rdc repo admin archive purge <guid>`.
 - **Dodatočná lehota pre obrazy.** Oba prepínače ponechajú obraz archivovaného repozitára na stroji 7 dní, pokiaľ nezadáte `--force`. `--grace-days` má prednosť pred `defaults.pruneGraceDays` a tá má prednosť pred hodnotou 7. Predvolenú hodnotu nastavíte príkazom `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. 90 dní to neskracuje. Ak sa hodiny počítača a stroja líšia, platí skorší čas.
 - **Celé stroje a dátové úložiská.** `rdc machine deprovision` a `rdc datastore delete` sa odmietnu, kým je vnútri obraz, ktorý aktuálna konfigurácia neuvádza, alebo keď sa obrazy nedajú vypísať. `--force` na tom nič nemení. Stroj, ktorý už neexistuje alebo už neodpovedá, sa z konfigurácie odstráni príkazom `rdc machine remove`, ktorý nič neničí.
 

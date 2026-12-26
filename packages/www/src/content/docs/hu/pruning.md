@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: hu
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # Takarítás
@@ -62,7 +62,7 @@ A futás felsorolja minden lemezkép GUID-ját, méretét és korát, valamint a
 Az `rdc config prune` csak a helyi konfigurációs fájlon dolgozik, SSH nélkül. Három csoportot takarít:
 
 1. **Tanúsítvány-gyorsítótár bejegyzései**, amelyek adattára, gépe vagy GUID-ja már nincs a konfigurációban.
-2. **Lejárt archivált adattárak**, amelyeket több mint 90 napja töröltek. A fiatalabb bejegyzések megmaradnak, és a hátralévő napokkal együtt jelennek meg, mert mindegyik őrzi azt a lemezkulcsot, amely az adattára mentéseit megnyitja.
+2. **Lejárt archivált adattárak**, amelyeket több mint 90 napja töröltek, ha a konfiguráció egy másik bejegyzésében ugyanaz a lemezkulcs szerepel. Az a bejegyzés, amely egy lemezkulcs egyetlen másolatát őrzi, megmarad, bármilyen régi is, és a parancs megnevezi. A fiatalabb bejegyzések a hátralévő napokkal együtt jelennek meg.
 3. **Lógó hivatkozások**: már nem létező stratégiához kötött gép, és már nem létező adattárat megnevező stratégiaszűrők. Egy mentési stratégia `--include` listájában szereplő adattár csak akkor kerül ki a listából, ha törölték, vagy rákérdezés után, mert egy átnevezett alkalmazás különben elveszítené a mentését. Ha az új neve biztosan ismert, a lista követi azt. A lista utolsó neve mindig megmarad, mert az üres lista az összes eredetit jelenti.
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | Kapcsoló | Hatás |
 |------|--------|
-| `--purge-archived` | Töröl minden archivált adattárat a lemezkulcsával együtt, a türelmi időtől függetlenül. Ezeknek az adattáraknak a mentéseit ezután nem lehet megnyitni. Előbb rákérdez, és az ügynököket elutasítja |
-| `--orphan-repos` | Eltávolítja az egyetlen gépre sem helyezett adattárbejegyzéseket. A lemezkulcsaik végleg elvesznek, ezért előbb futtassa az `rdc config reconcile` parancsot |
+| `--purge-archived` | Töröl minden archivált adattárat a lemezkulcsával együtt, a korától függetlenül. Ezeknek az adattáraknak a mentéseit ezután nem lehet megnyitni. A parancs mindegyiket felsorolja, megjelöli azokat, amelyek egy kulcs egyetlen másolatát őrzik, és egy személytől a bejegyzések számának beírását kéri. Az ügynököket elutasítja |
+| `--orphan-repos` | Az egyetlen gépre sem helyezett adattárbejegyzéseket az archívumba helyezi. Mindegyik megtartja a lemezkulcsát és az adattár titkait. Egy AI ezt csak egy személy jóváhagyásával teheti meg. Előbb futtassa az `rdc config reconcile` parancsot |
 | `--gone-machine-repos` | Archiválja a konfigurációban már nem szereplő gépre helyezett bejegyzéseket. Csak ezt a csoportot választja ki |
 
 Az aktív erőforrásokhoz, a hitelesítő adatokhoz, a fiókblokkhoz és az ismert gazdagépekhez soha nem nyúl.
@@ -84,7 +84,7 @@ Az aktív erőforrásokhoz, a hitelesítő adatokhoz, a fiókblokkhoz és az ism
 ## Biztonság
 
 - **Több konfiguráció.** Mindkét kapcsoló a számítógép minden konfigurációs fájlját beolvassa, így a `production.json` fájlban lévő adattár megmarad, ha a takarítás a `staging.json` alapján fut. Elavult konfigurációnál ez a védelem elvész.
-- **Archivált bejegyzések.** Az `--archive-config` kapcsolóval eltávolított adattár 90 napig visszaállítható az `rdc repo admin archive restore <guid>` paranccsal, amíg a mentései megmaradnak. Ezután mindkét takarítóparancs törli a bejegyzést.
+- **Archivált bejegyzések.** Az `--archive-config` kapcsolóval eltávolított adattár az `rdc repo admin archive restore <guid>` paranccsal visszaállítható. 90 nap után mindkét takarítóparancs törli a bejegyzést, kivéve, ha az a lemezkulcsa egyetlen másolatát őrzi. Az ilyen bejegyzés csak akkor törlődik, ha egy személy véglegesen törli az `rdc repo admin archive purge <guid>` paranccsal.
 - **A lemezképek türelmi ideje.** Mindkét kapcsoló 7 napig a gépen hagyja az archivált adattár lemezképét, hacsak nem adja meg a `--force` kapcsolót. A `--grace-days` elsőbbséget élvez a `defaults.pruneGraceDays` beállítással szemben, az pedig a 7 nappal szemben. Az alapértéket az `rdc config field set --pointer /defaults/pruneGraceDays --new 14` paranccsal állíthatja be. Ez nem rövidíti le a 90 napot. Ha a számítógép és a gép órája eltér, a korábbi időpont számít.
 - **Teljes gépek és datastore-ok.** Az `rdc machine deprovision` és az `rdc datastore delete` parancsot a rendszer elutasítja, amíg van bennük olyan lemezkép, amelyet az aktuális konfiguráció nem nevez meg, vagy ha a lemezképek nem listázhatók. A `--force` ezen nem változtat. A már nem létező vagy nem válaszoló gépet az `rdc machine remove` paranccsal veheti ki a konfigurációból. Ez a parancs semmit sem semmisít meg.
 

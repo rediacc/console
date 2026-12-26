@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: zh-Hant
-sourceHash: "1c98de2c43a3357e"
+sourceHash: "a63464e9e3a3cc7c"
 ---
 
 # 清理
@@ -62,7 +62,7 @@ rdc machine prune server-1 --prune-unknown
 `rdc config prune` 只處理本機設定檔，不使用 SSH。它清理三類內容：
 
 1. **憑證快取項目**：其儲存庫、機器或 GUID 已不在設定檔中。
-2. **過期的封存儲存庫**：刪除超過 90 天者。較新的項目會保留，並回報剩餘天數，因為每個項目都保存著能開啟該儲存庫備份的磁碟金鑰。
+2. **過期的封存儲存庫**：刪除超過 90 天，且設定檔中另有項目具有相同磁碟金鑰者。保存著某個磁碟金鑰唯一副本的項目，無論多舊都會保留，指令會指出其名稱。較新的項目會回報剩餘天數。
 3. **懸空參照**：機器綁定的策略已不存在，或策略篩選條件指定的儲存庫已不存在。備份策略 `--include` 清單中的儲存庫，只有在它已被刪除，或經過詢問之後，才會從清單中移除，因為改了名稱的應用程式會因此失去備份。確定它的新名稱時，清單會跟著更新。清單的最後一個名稱一定會保留，因為空白清單代表所有原始儲存庫。
 
 ```bash
@@ -75,8 +75,8 @@ rdc config prune --refs-only
 
 | 旗標 | 作用 |
 |------|--------|
-| `--purge-archived` | 刪除所有封存的儲存庫及其磁碟金鑰，不論寬限期。之後這些儲存庫的備份將無法再開啟。執行前會先詢問，代理程式會遭拒絕 |
-| `--orphan-repos` | 移除未放置在任何機器上的儲存庫項目。其磁碟金鑰會永久遺失，因此請先執行 `rdc config reconcile` |
+| `--purge-archived` | 刪除所有封存的儲存庫及其磁碟金鑰，不論存在多久。之後這些儲存庫的備份將無法再開啟。指令會逐一列出，標示金鑰的唯一副本，並要求人員輸入紀錄筆數。代理程式會遭拒絕 |
+| `--orphan-repos` | 將未放置在任何機器上的儲存庫項目移入封存。每個項目都保留其磁碟金鑰與儲存庫機密。AI 只有在人員核准後才能執行此操作。請先執行 `rdc config reconcile` |
 | `--gone-machine-repos` | 封存所屬機器已不在設定檔中的項目。只處理這一類 |
 
 使用中的資源、認證資訊、帳戶區塊與已知主機絕不會被更動。
@@ -84,7 +84,7 @@ rdc config prune --refs-only
 ## 安全注意事項
 
 - **多個設定檔。** 兩個旗標都會讀取這台電腦上的每個設定檔，因此記錄在 `production.json` 中的儲存庫，在針對 `staging.json` 清理時仍會保留。過時的設定檔會失去這層保護。
-- **封存項目。** 以 `--archive-config` 移除的儲存庫，在 90 天內只要其備份仍保留著，就能用 `rdc repo admin archive restore <guid>` 還原。之後兩個清理指令都會刪除該項目。
+- **封存項目。** 以 `--archive-config` 移除的儲存庫，可用 `rdc repo admin archive restore <guid>` 還原。90 天後，兩個清理指令都會刪除該項目，但若它保存著自身磁碟金鑰的唯一副本則除外。這類項目只有在人員以 `rdc repo admin archive purge <guid>` 永久刪除時才會移除。
 - **映像檔的寬限期。** 除非加上 `--force`，這兩個旗標都會讓封存儲存庫的映像檔在機器上保留 7 天。`--grace-days` 優先於 `defaults.pruneGraceDays`，後者又優先於 7。以 `rdc config field set --pointer /defaults/pruneGraceDays --new 14` 設定預設值。它不會縮短那 90 天。當電腦與機器的時鐘不一致時，以較早的時間為準。
 - **整台機器與資料儲存區。** 只要裡面有映像檔未在目前的設定檔中指名，或無法列出映像檔，`rdc machine deprovision` 與 `rdc datastore delete` 就會遭拒絕。`--force` 也無法改變這一點。已經不存在或不再回應的機器，請用 `rdc machine remove` 從設定檔中移除，這個指令不會銷毀任何東西。
 

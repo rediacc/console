@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: es
-sourceHash: "1c98de2c43a3357e"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Limpieza
@@ -63,7 +63,7 @@ La ejecución enumera el GUID, el tamaño y la antigüedad de cada imagen y las 
 `rdc config prune` trabaja solo sobre el archivo de configuración local, sin SSH. Limpia tres grupos:
 
 1. **Entradas de la caché de certificados** cuyo repositorio, máquina o GUID ya no está en la configuración.
-2. **Repositorios archivados caducados**, eliminados hace más de 90 días. Las entradas más recientes se conservan y se notifican con los días restantes, porque cada una contiene la clave de disco que abre las copias de seguridad de su repositorio.
+2. **Repositorios archivados caducados**, eliminados hace más de 90 días, cuando otra entrada de la configuración tiene la misma clave de disco. Una entrada que contiene la única copia de una clave de disco se conserva, por antigua que sea, y el comando la nombra. Las entradas más recientes se notifican con los días restantes.
 3. **Referencias colgantes**: una máquina vinculada a una estrategia que ya no existe, y filtros de estrategia que nombran un repositorio que ya no existe. Un repositorio de la lista `--include` de una estrategia de copia de seguridad solo se quita cuando se ha eliminado, o después de una pregunta, porque una aplicación a la que se cambió el nombre perdería su copia de seguridad. Cuando se sabe con certeza su nombre nuevo, la lista lo adopta. El último nombre de una lista siempre se queda, ya que una lista vacía significa todos los originales.
 
 ```bash
@@ -76,8 +76,8 @@ rdc config prune --refs-only
 
 | Opción | Efecto |
 |------|--------|
-| `--purge-archived` | Elimina todos los repositorios archivados con su clave de disco, sin tener en cuenta la gracia. Las copias de seguridad de estos repositorios ya no se podrán abrir. Pregunta antes y rechaza a los agentes |
-| `--orphan-repos` | Elimina las entradas de repositorios que no están en ninguna máquina. Sus claves de disco se pierden para siempre, así que ejecuta antes `rdc config reconcile` |
+| `--purge-archived` | Elimina todos los repositorios archivados con su clave de disco, sin tener en cuenta la antigüedad. Las copias de seguridad de estos repositorios ya no se podrán abrir. El comando muestra cada uno, marca las únicas copias de una clave y pide a una persona que escriba el número de registros. Se rechaza a los agentes |
+| `--orphan-repos` | Mueve al archivo las entradas de repositorios que no están en ninguna máquina. Cada una conserva su clave de disco y los secretos del repositorio. Una IA solo hace esto con la aprobación de una persona. Ejecuta antes `rdc config reconcile` |
 | `--gone-machine-repos` | Archiva las entradas situadas en una máquina que ya no está en la configuración. Selecciona solo este grupo |
 
 Los recursos activos, las credenciales, el bloque de cuenta y los hosts conocidos nunca se tocan.
@@ -85,7 +85,7 @@ Los recursos activos, las credenciales, el bloque de cuenta y los hosts conocido
 ## Seguridad
 
 - **Varias configuraciones.** Las dos opciones leen todos los archivos de configuración del ordenador, así que un repositorio en `production.json` sobrevive a una limpieza contra `staging.json`. Una configuración obsoleta pierde esa protección.
-- **Entradas archivadas.** Un repositorio eliminado con `--archive-config` se puede restaurar con `rdc repo admin archive restore <guid>` durante 90 días, el mismo tiempo que se conservan sus copias de seguridad. Después, ambos comandos de limpieza eliminan la entrada.
+- **Entradas archivadas.** Un repositorio eliminado con `--archive-config` se puede restaurar con `rdc repo admin archive restore <guid>`. Pasados 90 días, ambos comandos de limpieza eliminan la entrada, salvo que contenga la única copia de su clave de disco. Una entrada así solo desaparece cuando una persona la elimina definitivamente con `rdc repo admin archive purge <guid>`.
 - **Periodo de gracia de las imágenes.** Las dos opciones dejan la imagen de un repositorio archivado en la máquina durante 7 días, salvo que se indique `--force`. `--grace-days` prevalece sobre `defaults.pruneGraceDays`, que prevalece sobre 7. Define el valor predeterminado con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. No acorta los 90 días. Cuando los relojes del ordenador y de la máquina difieren, cuenta el más atrasado.
 - **Máquinas y datastores completos.** `rdc machine deprovision` y `rdc datastore delete` se rechazan mientras la configuración actual no nombre alguna imagen que hay dentro, o cuando no se pueden listar las imágenes. `--force` no cambia eso. Una máquina que ya no existe o que ya no responde se quita de la configuración con `rdc machine remove`, que no destruye nada.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: fr
-sourceHash: "1c98de2c43a3357e"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Nettoyage
@@ -63,7 +63,7 @@ L'exécution liste le GUID, la taille et l'âge de chaque image, ainsi que les c
 `rdc config prune` ne travaille que sur le fichier de configuration local, sans SSH. Il nettoie trois catégories :
 
 1. **Les entrées du cache de certificats** dont le dépôt, la machine ou le GUID ne figure plus dans la configuration.
-2. **Les dépôts archivés expirés**, supprimés depuis plus de 90 jours. Les entrées plus récentes sont conservées et signalées avec les jours restants, car chacune contient la clé de disque qui ouvre les sauvegardes de son dépôt.
+2. **Les dépôts archivés expirés**, supprimés depuis plus de 90 jours, lorsqu'une autre entrée de la configuration a la même clé de disque. Une entrée qui détient la seule copie d'une clé de disque reste, quel que soit son âge, et la commande la nomme. Les entrées plus récentes sont signalées avec les jours restants.
 3. **Les références pendantes** : une machine liée à une stratégie qui n'existe plus, et des filtres de stratégie qui nomment un dépôt qui n'existe plus. Un dépôt de la liste `--include` d'une stratégie de sauvegarde n'en est retiré que s'il a été supprimé, ou après une question, car une application renommée perdrait sa sauvegarde. Quand son nouveau nom est certain, la liste le reprend. Le dernier nom d'une liste reste toujours, puisqu'une liste vide signifie tous les originaux.
 
 ```bash
@@ -76,8 +76,8 @@ rdc config prune --refs-only
 
 | Option | Effet |
 |------|--------|
-| `--purge-archived` | Supprimer tous les dépôts archivés avec leur clé de disque, quel que soit le délai de grâce. Les sauvegardes de ces dépôts ne pourront plus être ouvertes. Demande confirmation, et les agents sont refusés |
-| `--orphan-repos` | Supprimer les entrées de dépôts qui ne sont placées sur aucune machine. Leurs clés de disque sont perdues pour de bon : exécutez donc d'abord `rdc config reconcile` |
+| `--purge-archived` | Supprimer tous les dépôts archivés avec leur clé de disque, quel que soit leur âge. Les sauvegardes de ces dépôts ne pourront plus être ouvertes. La commande liste chacun d'eux, marque les seules copies d'une clé et demande à une personne de saisir le nombre d'enregistrements. Les agents sont refusés |
+| `--orphan-repos` | Déplacer dans l'archive les entrées de dépôts qui ne sont placées sur aucune machine. Chacune garde sa clé de disque et ses secrets de dépôt. Une IA ne le fait qu'avec l'approbation d'une personne. Exécutez d'abord `rdc config reconcile` |
 | `--gone-machine-repos` | Archiver les entrées placées sur une machine qui n'est plus dans la configuration. Sélectionne uniquement cette catégorie |
 
 Les ressources actives, les identifiants, le bloc de compte et les hôtes connus ne sont jamais touchés.
@@ -85,7 +85,7 @@ Les ressources actives, les identifiants, le bloc de compte et les hôtes connus
 ## Sécurité
 
 - **Plusieurs configurations.** Les deux options lisent tous les fichiers de configuration de l'ordinateur : un dépôt dans `production.json` survit donc à un nettoyage lancé avec `staging.json`. Une configuration périmée perd cette protection.
-- **Entrées archivées.** Un dépôt supprimé avec `--archive-config` peut être restauré avec `rdc repo admin archive restore <guid>` pendant 90 jours, la durée de conservation de ses sauvegardes. Ensuite, les deux commandes de nettoyage suppriment l'entrée.
+- **Entrées archivées.** Un dépôt supprimé avec `--archive-config` peut être restauré avec `rdc repo admin archive restore <guid>`. Après 90 jours, les deux commandes de nettoyage suppriment l'entrée, sauf si elle détient la seule copie de sa clé de disque. Une telle entrée ne disparaît que lorsqu'une personne la supprime définitivement avec `rdc repo admin archive purge <guid>`.
 - **Délai de grâce des images.** Les deux options laissent l'image d'un dépôt archivé sur la machine pendant 7 jours, sauf si `--force` est donné. `--grace-days` l'emporte sur `defaults.pruneGraceDays`, qui l'emporte sur 7. Définissez la valeur par défaut avec `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Cela ne raccourcit pas les 90 jours. Quand les horloges de l'ordinateur et de la machine diffèrent, c'est la plus en retard qui compte.
 - **Machines et datastores entiers.** `rdc machine deprovision` et `rdc datastore delete` sont refusés tant qu'une image qui s'y trouve n'est pas nommée par la configuration actuelle, ou quand les images ne peuvent pas être listées. `--force` n'y change rien. Une machine qui a disparu ou ne répond plus se retire de la configuration avec `rdc machine remove`, qui ne détruit rien.
 

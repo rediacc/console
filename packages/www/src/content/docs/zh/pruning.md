@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: zh
-sourceHash: "1c98de2c43a3357e"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # 清理
@@ -63,7 +63,7 @@ rdc machine prune server-1 --prune-unknown
 `rdc config prune` 只作用于本地配置文件，不使用 SSH。它清理三类内容：
 
 1. **证书缓存条目**，其仓库、机器或 GUID 已不在配置中。
-2. **已过期的归档仓库**，即删除超过 90 天的仓库。较新的条目会保留，并连同剩余天数一起报告，因为每个条目都保存着打开其仓库备份的磁盘密钥。
+2. **已过期的归档仓库**，即删除超过 90 天、且配置中另有条目持有相同磁盘密钥的仓库。持有某个磁盘密钥唯一副本的条目无论多旧都会保留，命令会指出它的名称。较新的条目会连同剩余天数一起报告。
 3. **悬空引用**：绑定到已不存在的策略的机器，以及指名已不存在仓库的策略过滤条件。备份策略的 `--include` 列表中的仓库，只有在它已被删除时，或经过询问确认之后，才会从列表中移除，因为否则改了名的应用会失去备份。当它的新名称可以确定时，列表会随之更新。列表中的最后一个名称总会保留，因为空列表表示所有原始仓库。
 
 ```bash
@@ -76,8 +76,8 @@ rdc config prune --refs-only
 
 | 参数 | 作用 |
 |------|--------|
-| `--purge-archived` | 无论宽限期如何，删除所有归档仓库及其磁盘密钥。之后将无法再打开这些仓库的备份。执行前会先询问，代理会被拒绝 |
-| `--orphan-repos` | 移除未放置在任何机器上的仓库条目。它们的磁盘密钥会永久丢失，所以请先运行 `rdc config reconcile` |
+| `--purge-archived` | 无论归档了多久，删除所有归档仓库及其磁盘密钥。之后将无法再打开这些仓库的备份。命令会逐一列出这些仓库，标记出密钥的唯一副本，并要求由人输入条目数量。代理会被拒绝 |
+| `--orphan-repos` | 将未放置在任何机器上的仓库条目移入归档。每个条目都保留其磁盘密钥和仓库密钥。AI 只有经人批准才能执行此操作。请先运行 `rdc config reconcile` |
 | `--gone-machine-repos` | 归档放置在已不在配置中的机器上的条目。只选择这一类 |
 
 活跃的资源、凭证、账户块和已知主机从不会被触及。
@@ -85,7 +85,7 @@ rdc config prune --refs-only
 ## 安全
 
 - **多个配置。** 两个参数都会读取计算机上的每个配置文件，所以 `production.json` 中的仓库在针对 `staging.json` 的清理中得以保留。过时的配置会失去这种保护。
-- **归档条目。** 用 `--archive-config` 移除的仓库，在 90 天内都可以用 `rdc repo admin archive restore <guid>` 恢复，其备份也保留同样长的时间。之后两条清理命令都会删除该条目。
+- **归档条目。** 用 `--archive-config` 移除的仓库可以用 `rdc repo admin archive restore <guid>` 恢复。90 天后，两条清理命令都会删除该条目，除非它持有其磁盘密钥的唯一副本。这样的条目只有在由人用 `rdc repo admin archive purge <guid>` 永久删除时才会删除。
 - **镜像的宽限期。** 除非给出 `--force`，否则两个参数都会把归档仓库的镜像在机器上保留 7 天。`--grace-days` 优先于 `defaults.pruneGraceDays`，后者优先于 7。用 `rdc config field set --pointer /defaults/pruneGraceDays --new 14` 设置默认值。这不会缩短 90 天。当计算机与机器的时钟不一致时，以较早的时间为准。
 - **整台机器和整个数据存储。** 只要其中还有当前配置未提及的镜像，或者无法列出镜像，`rdc machine deprovision` 和 `rdc datastore delete` 就会被拒绝。`--force` 也不能改变这一点。已经不存在或不再响应的机器，用 `rdc machine remove` 从配置中移除，该命令不会销毁任何东西。
 

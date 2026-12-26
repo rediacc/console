@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: et
-sourceHash: "1c98de2c43a3357e"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Kärpimine
@@ -63,7 +63,7 @@ Käivitus loetleb iga tõmmise GUID-i, suuruse ja vanuse ning loetud konfigurats
 `rdc config prune` töötab ainult kohaliku konfiguratsioonifailiga, ilma SSH-ta. See puhastab kolm ämbrit:
 
 1. **Sertifikaadivahemälu kirjed**, mille hoidlat, masinat või GUID-i enam konfiguratsioonis pole.
-2. **Aegunud arhiveeritud hoidlad**, mis kustutati üle 90 päeva tagasi. Uuemad kirjed säilitatakse ja teatatakse koos allesjäänud päevadega, sest igaühes on kettavõti, mis avab selle hoidla varukoopiad.
+2. **Aegunud arhiveeritud hoidlad**, mis kustutati üle 90 päeva tagasi, kui konfiguratsiooni mõnel teisel kirjel on sama kettavõti. Kirje, milles on kettavõtme ainus koopia, jääb alles, ükskõik kui vana see on, ja käsk nimetab selle. Uuemad kirjed teatatakse koos allesjäänud päevadega.
 3. **Rippuvad viited**: masin, mis on seotud strateegiaga, mida enam pole, ja strateegiafiltrid, mis nimetavad hoidlat, mida enam pole. Varundusstrateegia `--include` loendist võetakse hoidla välja ainult siis, kui see on kustutatud, või pärast küsimist, sest ümber nimetatud rakendus kaotaks oma varukoopia. Kui selle uus nimi on kindel, läheb loend sellega kaasa. Loendi viimane nimi jääb alati alles, sest tühi loend tähendab kõiki originaale.
 
 ```bash
@@ -76,8 +76,8 @@ rdc config prune --refs-only
 
 | Lipp | Mõju |
 |------|--------|
-| `--purge-archived` | Kustuta kõik arhiveeritud hoidlad koos kettavõtmega, armuajast olenemata. Nende hoidlate varukoopiaid ei saa pärast enam avada. Küsib enne kinnitust, agentidele keeldutakse |
-| `--orphan-repos` | Eemalda hoidlakirjed, mis pole paigutatud ühelegi masinale. Nende kettavõtmed lähevad jäädavalt kaotsi, seega käivita esmalt `rdc config reconcile` |
+| `--purge-archived` | Kustuta kõik arhiveeritud hoidlad koos kettavõtmega, vanusest olenemata. Nende hoidlate varukoopiaid ei saa pärast enam avada. Käsk loetleb need kõik, märgib võtme ainsad koopiad ja palub inimesel sisestada kirjete arvu. Agentidele keeldutakse |
+| `--orphan-repos` | Teisalda arhiivi hoidlakirjed, mis pole paigutatud ühelegi masinale. Igaüks säilitab oma kettavõtme ja hoidla saladused. Tehisaru teeb seda ainult inimese heakskiidul. Käivita esmalt `rdc config reconcile` |
 | `--gone-machine-repos` | Arhiveeri kirjed, mis on paigutatud masinale, mida konfiguratsioonis enam pole. Valib ainult selle ämbri |
 
 Aktiivseid ressursse, mandaate, kontoplokki ja teadaolevaid hoste ei puututa kunagi.
@@ -85,7 +85,7 @@ Aktiivseid ressursse, mandaate, kontoplokki ja teadaolevaid hoste ei puututa kun
 ## Ohutus
 
 - **Mitu konfiguratsiooni.** Mõlemad lipud loevad arvuti iga konfiguratsioonifaili, seega jääb hoidla failis `production.json` kärpimisest vastu `staging.json` ellu. Aegunud konfiguratsioon kaotab selle kaitse.
-- **Arhiveeritud kirjed.** Hoidla, mis eemaldati lipuga `--archive-config`, saab taastada käsuga `rdc repo admin archive restore <guid>` 90 päeva jooksul, sama kaua säilivad ka selle varukoopiad. Seejärel kustutavad mõlemad kärpimiskäsud kirje.
+- **Arhiveeritud kirjed.** Hoidla, mis eemaldati lipuga `--archive-config`, saab taastada käsuga `rdc repo admin archive restore <guid>`. 90 päeva möödudes kustutavad mõlemad kärpimiskäsud kirje, välja arvatud juhul, kui selles on kettavõtme ainus koopia. Selline kirje kaob ainult siis, kui inimene kustutab selle jäädavalt käsuga `rdc repo admin archive purge <guid>`.
 - **Tõmmiste armuaeg.** Mõlemad lipud jätavad arhiveeritud hoidla tõmmise masinasse 7 päevaks, kui pole antud `--force`. `--grace-days` võidab `defaults.pruneGraceDays`, mis võidab 7. Sea vaikeväärtus käsuga `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. See 90 päeva ei lühenda. Kui arvuti ja masina kellad erinevad, loeb see kell, mis on taga.
 - **Terved masinad ja andmehoidlad.** Käskudest `rdc machine deprovision` ja `rdc datastore delete` keeldutakse, kui seal on mõni tõmmis, mida praegune konfiguratsioon ei nimeta, või kui tõmmiseid ei saa loetleda. `--force` seda ei muuda. Masin, mida enam pole või mis enam ei vasta, eemaldatakse konfiguratsioonist käsuga `rdc machine remove`, mis ei hävita midagi.
 
