@@ -83,6 +83,15 @@ const ON = words('/en/partners?country={country}#partner-application');
 const cardsOf = (country: string, resellers: Resellers, say = ON) =>
   answerOf(viewOf(rows, country), country, say, regions, resellers).cards.map(toHtml);
 
+/** A stand-in of the whole file: a group of tests that takes away its own leaves this one in place. */
+const OF_THE_FILE = '__OF_THE_FILE__';
+beforeAll(() => {
+  vi.stubGlobal(OF_THE_FILE, true);
+});
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -223,11 +232,17 @@ describe('the price page', () => {
 });
 
 describe('the switch of the build', () => {
+  // Set and put back by hand: vitest can only take away all stand-ins of the file at once.
+  const before = Object.getOwnPropertyDescriptor(globalThis, '__APP_VERSION__');
   beforeAll(() => {
-    vi.stubGlobal('__APP_VERSION__', '0.0.0-test');
+    Object.defineProperty(globalThis, '__APP_VERSION__', {
+      value: '0.0.0-test',
+      configurable: true,
+    });
   });
   afterAll(() => {
-    vi.unstubAllGlobals();
+    Reflect.deleteProperty(globalThis, '__APP_VERSION__');
+    if (before) Object.defineProperty(globalThis, '__APP_VERSION__', before);
   });
   const footer = () =>
     renderToStaticMarkup(<Footer lang="en" newsletter={null} placeMenu={null} />);
@@ -251,6 +266,11 @@ describe('the switch of the build', () => {
     expect(page).toContain('<PartnerApplicationForm lang={lang} client:load />');
     expect(page).toContain('resellerFormOn()');
   });
+});
+
+it('the switch of the build leaves the other stand-ins of the file in place, and none of its own', () => {
+  expect(globalThis).toHaveProperty(OF_THE_FILE, true);
+  expect(globalThis).not.toHaveProperty('__APP_VERSION__');
 });
 
 const said = en.pages.partners.reseller;

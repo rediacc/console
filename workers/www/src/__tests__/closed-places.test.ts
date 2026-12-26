@@ -78,8 +78,16 @@ describe('downloads', () => {
 test('the Cloudflare rule for the release files says the same', () => {
   const file = new URL('../../../../.ci/config/cf-waf-rules.json', import.meta.url);
   const { closedPlaces } = JSON.parse(readFileSync(file.pathname, 'utf8')) as {
-    closedPlaces: { countries: string[]; status: number; body: string; redirectPath: string };
+    closedPlaces: {
+      variant: string;
+      countries: string[];
+      status: number;
+      body: string;
+      redirectPath: string;
+    };
   };
+  // Only the redirect leads to the 451 with the reason; a plain block is a 403 that reads as a failed download.
+  expect(closedPlaces.variant).toBe('redirect');
   expect(closedPlaces.countries).toEqual([...CLOSED_PLACES]);
   expect(closedPlaces.status).toBe(CLOSED_PLACE_STATUS);
   expect(closedPlaces.body).toBe(DOWNLOAD_REFUSAL);

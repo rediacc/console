@@ -12,15 +12,27 @@ import {
 const FIRST = KNOWN_LANGUAGES.slice(0, 13);
 const WITH_TAIWAN = [...FIRST, 'zh-Hant'] as const;
 
+/** The open languages by name, on purpose not taken from the list: the answers are compared with these words. */
+const OPEN = (
+  'en de es fr ja ar ru tr zh et ko pt it ' +
+  'nl pl sv da fi cs sk sl hr hu ro bg el lv lt zh-Hant id th'
+).split(' ');
+
 describe('the list of languages', () => {
   it('offers no language outside the list of open ones, and English in its place', () => {
     // Today every known language is open, so the first thirteen stand for the open list.
     const later = KNOWN_LANGUAGES.slice(FIRST.length);
     expect(later).toHaveLength(18);
     for (const code of later) expect(matchLanguage(code, FIRST), code).toBeUndefined();
-    for (const code of KNOWN_LANGUAGES)
-      expect(getSupportedLanguage(code), code).toBe(isSupportedLanguage(code) ? code : 'en');
-    for (const code of ['no', 'tlh', 'xx-YY']) expect(getSupportedLanguage(code), code).toBe('en');
+    expect([...SUPPORTED_LANGUAGES]).toEqual(OPEN);
+    for (const code of OPEN) {
+      expect(isSupportedLanguage(code), code).toBe(true);
+      expect(getSupportedLanguage(code), code).toBe(code);
+    }
+    for (const code of ['no', 'tlh', 'xx-YY']) {
+      expect(isSupportedLanguage(code), code).toBe(false);
+      expect(getSupportedLanguage(code), code).toBe('en');
+    }
     expect(KNOWN_LANGUAGES.slice(0, SUPPORTED_LANGUAGES.length)).toEqual([...SUPPORTED_LANGUAGES]);
     expect(KNOWN_LANGUAGES).toHaveLength(31);
   });
@@ -52,7 +64,7 @@ describe('matchLanguage', () => {
     (tag) => {
       expect(matchLanguage(tag, FIRST)).toBeUndefined();
       expect(matchLanguage(tag, WITH_TAIWAN)).toBe('zh-Hant');
-      expect(getSupportedLanguage(tag)).toBe(isSupportedLanguage('zh-Hant') ? 'zh-Hant' : 'en');
+      expect(getSupportedLanguage(tag)).toBe('zh-Hant');
     }
   );
 

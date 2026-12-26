@@ -20,7 +20,7 @@
  */
 
 /**
- * The OPEN site locales. A hidden language is not in here, so no page or menu shows it and no check of texts reads it.
+ * The OPEN site locales. A hidden language is not in here, so no page or menu shows it and no check of texts reads it unless `--locale` names it.
  *
  * ORDER: this is the ordering 15 of the 16 declarations it replaces already used, kept
  * deliberately rather than sorted. Nothing found so far depends on the order, but "found

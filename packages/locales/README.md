@@ -6,13 +6,11 @@ The one declaration of the site's locale set.
 
 `site-locales.json` holds one entry for each language: its code, its own name, the flag, the tags and a `stage`.
 
-- `hidden`: planned. No page, address, menu, sitemap or mail shows it, and the checks of texts leave it out until it opens. Only `KNOWN_LOCALES` names it: for the checks of the list itself, and for reading a tag.
+- `hidden`: planned. No page, address, menu, sitemap or mail shows it. The checks of texts pass over it, so its texts may be half written, until it opens or until `--locale` names it: `npx tsx scripts/gates/check-translation-completeness.ts --locale pl` and `npx tsx scripts/gates/check-glossary.ts --locale pl` judge that one language, hidden or open. Only `KNOWN_LOCALES` names it: for the checks of the list itself, and for reading a tag.
 - `open`: website, portal, orders, mails and legal pages speak it.
 - `englishForNow` names the surfaces (`search`, `docs`, `blog`, `media`, `cli` for the command reference, `agent`, `operator`) that answer in English until their texts follow. It may already stand on a hidden entry.
 
 To open a language, set its `stage` to `open` and run `npx tsx scripts/gen/gen-locale-list.ts`. It writes the literals and static imports that follow from the list. `npm run check:ci-locale-sources` is red while one of them is stale or a text of an open language is missing.
-
-`npx tsx scripts/gates/check-translation-completeness.ts --locale pl` judges one language alone, hidden or open.
 
 `SITE_LOCALES` are the open languages, `KNOWN_LOCALES` all of them, `localesOn('docs')` those with texts of their own on a surface, and `localeStage('pl', 'docs')` answers for one. To read a tag from a cookie, a header or a setting, use `matchLanguage` in `@rediacc/shared/i18n/types`: `zh-Hant` is a text of its own and never falls back to `zh`.
 

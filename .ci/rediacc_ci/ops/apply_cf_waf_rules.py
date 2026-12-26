@@ -11,7 +11,7 @@ WHAT IT DOES, per zone in the config:
   3. With `--dry-run`, prints one line per rule (`create`, `update` or `unchanged`) and the rule body, and writes nothing. Without credentials the dry run prints the planned rules alone and says that it compared nothing.
   4. Otherwise creates the entrypoint (PUT) when the zone has none, appends a missing rule (POST), and replaces a drifted one (PATCH). Rules it does not own (no matching `ref`) are left alone.
 
-THE CLOSED PLACES. `closedPlaces` becomes one rule of the apex zone for requests to the release host from a listed country, but for the open prefixes. Its `variant` says how it refuses: `redirect` sends them to the page of the website Worker that answers 451 (any plan), `block` is Cloudflare's plain 403 (any plan), `block-451` answers 451 with the text itself (Pro or higher). An unknown country and Tor are not in the list and pass. It is reconciled by `ref` like the rate rules.
+THE CLOSED PLACES. `closedPlaces` becomes one rule of the apex zone for requests to the release host from a listed country, but for the open prefixes. Its `variant` says how it refuses: `redirect` sends them to the page of the website Worker that answers 451 (any plan), `block-451` answers 451 with the text itself (Pro or higher). `block`, Cloudflare's plain 403, is refused: nobody could tell it from another 403, so a person would never learn the reason. An unknown country and Tor are not in the list and pass. It is reconciled by `ref` like the rate rules.
 
 More than one rule carrying one `ref` is a failure, never a guess.
 
@@ -143,7 +143,9 @@ def closed_places_rule(rule: dict) -> tuple[str, dict]:
             "action_parameters": {"from_value": target},
         }
     if variant == "block":
-        return CUSTOM_PHASE, {**body, "action": "block"}
+        raise ApplyError(
+            "closedPlaces: variant 'block' answers a plain 403, which rdc and the install scripts can only report as a failed download, without the law as the reason; use 'redirect'"
+        )
     if variant == "block-451":
         response = {
             "status_code": int(rule["status"]),
@@ -330,6 +332,9 @@ def run(dry_run: bool, root: Path | None = None, transport: Transport | None = N
     hosts = account_hosts(root)
     for zone in config["zones"]:
         refuse_foreign_hosts(zone, hosts)
+    # Built before the first write, so a refused variant leaves every zone as it was.
+    closed = config.get("closedPlaces")
+    closed_rule = closed_places_rule(closed) if closed else None
     if transport is None and (not dry_run or has_credentials()):
         transport = curl_transport()
     print("account hosts: %s" % " ".join(hosts))
@@ -340,9 +345,8 @@ def run(dry_run: bool, root: Path | None = None, transport: Transport | None = N
         wanted = [rule_body(rule, hosts, plan) for rule in config["rules"]]
         for line in apply_zone(zone, wanted, transport, dry_run):
             print(line)
-    closed = config.get("closedPlaces")
-    if closed:
-        phase, rule = closed_places_rule(closed)
+    if closed and closed_rule:
+        phase, rule = closed_rule
         for line in apply_zone(closed["zone"], [rule], transport, dry_run, phase):
             print(line)
     return 0

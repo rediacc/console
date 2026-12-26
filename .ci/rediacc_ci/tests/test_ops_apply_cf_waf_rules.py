@@ -222,12 +222,23 @@ def test_the_live_variant_works_on_the_free_plan() -> None:
     assert target["target_url"] == {"value": SITE_ORIGIN + "/closed-country"}
 
 
-def test_the_plain_block_has_no_custom_answer_and_the_pro_variant_answers_451() -> None:
-    phase, plain = closed_rule("block")
+def test_the_plain_block_is_refused_because_it_hides_the_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with pytest.raises(w.ApplyError, match="without the law as the reason"):
+        closed_rule("block")
+    blocked = {**CONFIG, "closedPlaces": {**CLOSED, "variant": "block"}}
+    monkeypatch.setattr(w, "load_config", lambda _root: blocked)
+    fake = FakeCloudflare(None)
+    with pytest.raises(w.ApplyError, match="use 'redirect'"):
+        w.run(False, ROOT, fake)
+    assert fake.calls == [], "nothing is written before the refusal"
+
+
+def test_the_pro_variant_answers_451() -> None:
+    phase, pro = closed_rule("block-451")
     assert phase == "http_request_firewall_custom"
-    assert (plain["action"], plain["expression"]) == ("block", CLOSED_EXPRESSION)
-    assert "action_parameters" not in plain
-    _, pro = closed_rule("block-451")
+    assert (pro["action"], pro["expression"]) == ("block", CLOSED_EXPRESSION)
     response = pro["action_parameters"]["response"]
     assert (response["status_code"], response["content_type"]) == (451, "text/plain")
     assert len(response["content"].encode()) <= 2048, "Cloudflare's limit for a custom answer"
