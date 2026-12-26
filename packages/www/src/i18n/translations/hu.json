@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Miért fizessek, ha saját kiszolgálókat hozok?",
-            "answer": "A csomag díja azt fedezi, amit a Rediacc üzemeltet és nyújt: a fiókportált és az API-t, fizetős csomagoknál rendelkezésre állási vállalással; a Rediacc által üzemeltetett konzolt és annak AI-kreditjeit; a Rediacc által üzemeltetett mentési tárhelyet; a gépei által használt licenceket és a velük járó korlátokat; valamint a támogatást. Amit Ön hoz, annak a használatát soha nem mérjük és nem számlázzuk: a kiszolgálóit, a mentési tárhelyét, az AI-kulcsát és a GPU-ját."
+            "answer": "A csomag díja azt fedezi, amit a Rediacc üzemeltet és nyújt: a fiókportált és az API-t, fizetős csomagoknál rendelkezésre állási vállalással; a Rediacc által üzemeltetett konzolt; a Rediacc által üzemeltetett mentési tárhelyet; a gépei által használt licenceket és a velük járó korlátokat; valamint a támogatást. Amit Ön hoz, annak a használatát soha nem mérjük és nem számlázzuk: a kiszolgálóit, a mentési tárhelyét, az AI-kulcsát és a GPU-ját."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "AI-modellek a konzolhoz",
-            "tip": "Saját AI-szolgáltatói kulcs minden konzolt tartalmazó csomagban. Az Enterprise a Rediacc által biztosított modelleket is használhatja, saját kulcs nélkül: számla ellenében vásárolt kreditek, {{credits}} kredit = {{usd}} {{currency}}, {{months}} hónapig érvényes. A fel nem használt krediteket csak akkor térítjük vissza, ha leállítjuk a Rediacc AI-t, ha a szerződés miattunk szűnik meg, vagy ha jogszabály előírja; az eseteket a Visszatérítési szabályzat sorolja fel. Napi és beszélgetésenkénti korlát érvényes."
+            "tip": "Saját AI-szolgáltatói kulcs minden konzolt tartalmazó csomagban. A Rediacc által biztosított, saját kulcs nélkül használható modellek csak az Enterprise csomaghoz vannak tervben."
           },
           "sla": {
             "label": "Rendelkezésre állási vállalás",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Nincs időkorlát",
           "container": "{{vcpu}} vCPU-s, {{gib}} GiB-os konténer",
           "ownKey": "Saját AI-kulcs",
-          "credits": "Rediacc AI-kreditek, számla ellenében előre fizetve",
+          "credits": "Modellek a Rediacctól: tervben",
           "uptime": "{{percent}}% rendelkezésre állás",
           "serviceCredits": "Szolgáltatási jóváírás elmaradás esetén",
           "passPrice": "{{monthly}}/hó vagy {{annual}}/év",

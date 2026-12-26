@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Zašto plaćati ako donosim vlastite poslužitelje?",
-            "answer": "Paketom plaćate ono što Rediacc hostira i pruža: portal korisničkog računa i API, uz obvezu dostupnosti na plaćenim paketima; konzolu koju hostira Rediacc i njezine AI kredite; pohranu sigurnosnih kopija koju hostira Rediacc; licence koje koriste vaši strojevi i ograničenja koja idu uz njih; i podršku. Ono što donosite nikad se ne mjeri i ne naplaćuje: vaši poslužitelji, vaša pohrana za kopije, vaš AI ključ i vaš GPU."
+            "answer": "Paketom plaćate ono što Rediacc hostira i pruža: portal korisničkog računa i API, uz obvezu dostupnosti na plaćenim paketima; konzolu koju hostira Rediacc; pohranu sigurnosnih kopija koju hostira Rediacc; licence koje koriste vaši strojevi i ograničenja koja idu uz njih; i podršku. Ono što donosite nikad se ne mjeri i ne naplaćuje: vaši poslužitelji, vaša pohrana za kopije, vaš AI ključ i vaš GPU."
           },
           {
             "id": "enterprise",
@@ -1499,7 +1499,7 @@
           },
           "ai": {
             "label": "AI modeli za konzolu",
-            "tip": "Vlastiti ključ AI pružatelja na svakom paketu s konzolom. Enterprise može koristiti i modele koje pruža Rediacc, bez vlastitog ključa: krediti se kupuju po računu, {{credits}} kredita = {{usd}} {{currency}}, vrijede {{months}} mjeseci. Novac za neiskorištene kredite vraćamo samo ako ukinemo Rediacc AI, ako ugovor prestane zbog nas ili ako to zahtijeva zakon; slučajeve navodi Politika povrata novca. Vrijede dnevna ograničenja i ograničenja po razgovoru."
+            "tip": "Vlastiti ključ AI pružatelja na svakom paketu s konzolom. Modeli koje pruža Rediacc, bez vlastitog ključa, planirani su samo za Enterprise."
           },
           "sla": {
             "label": "Obveza dostupnosti",
@@ -1559,7 +1559,7 @@
           "noTimeLimit": "Bez vremenskog ograničenja",
           "container": "{{vcpu}} vCPU, spremnik od {{gib}} GiB",
           "ownKey": "Vaš vlastiti AI ključ",
-          "credits": "Rediacc AI krediti, plaćeni unaprijed po računu",
+          "credits": "Rediacc modeli: planirano",
           "uptime": "{{percent}} % dostupnosti",
           "serviceCredits": "Kredit za uslugu ako se ne ispuni",
           "passPrice": "{{monthly}}/mj. ili {{annual}}/god.",

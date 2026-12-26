@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Varför betala om jag har egna servrar?",
-            "answer": "Med en plan betalar du för det som Rediacc driver och tillhandahåller: kontoportalen och API:et, med ett åtagande om drifttid för betalda planer, konsolen hos Rediacc och dess AI-krediter, lagring för säkerhetskopior hos Rediacc, de licenser dina maskiner använder och gränserna som följer med dem, samt support. Det du själv står för mäts eller debiteras aldrig: dina servrar, din lagring för säkerhetskopior, din AI-nyckel och din GPU."
+            "answer": "Med en plan betalar du för det som Rediacc driver och tillhandahåller: kontoportalen och API:et, med ett åtagande om drifttid för betalda planer, konsolen hos Rediacc, lagring för säkerhetskopior hos Rediacc, de licenser dina maskiner använder och gränserna som följer med dem, samt support. Det du själv står för mäts eller debiteras aldrig: dina servrar, din lagring för säkerhetskopior, din AI-nyckel och din GPU."
           },
           {
             "id": "enterprise",
@@ -1499,7 +1499,7 @@
           },
           "ai": {
             "label": "AI-modeller för konsolen",
-            "tip": "Din egen nyckel från en AI-leverantör i alla planer med konsolen. Enterprise kan också använda modeller från Rediacc, utan egen nyckel: krediter som köps mot faktura, {{credits}} krediter = {{usd}} {{currency}}, giltiga i {{months}} månader. Vi återbetalar oanvända krediter endast om vi upphör med Rediacc AI, om avtalet upphör på grund av oss eller om lagen kräver det; Återbetalningspolicyn anger i vilka fall. Gränser per dag och per konversation gäller."
+            "tip": "Din egen nyckel från en AI-leverantör i alla planer med konsolen. Modeller från Rediacc, utan egen nyckel, är planerade endast för Enterprise."
           },
           "sla": {
             "label": "Åtagande om drifttid",
@@ -1559,7 +1559,7 @@
           "noTimeLimit": "Ingen tidsgräns",
           "container": "Container med {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Din egen AI-nyckel",
-          "credits": "Rediacc AI-krediter, förbetalda mot faktura",
+          "credits": "Modeller från Rediacc: planerade",
           "uptime": "{{percent}} % drifttid",
           "serviceCredits": "Tjänstekrediter om det inte uppfylls",
           "passPrice": "{{monthly}}/mån eller {{annual}}/år",

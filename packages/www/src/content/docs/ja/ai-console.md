@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: ja
-sourceHash: "99be1229ad320713"
-sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
+sourceHash: "864f7ec66547b679"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 ウェブポータルには、AI関連の3つのページがあります。アシスタントチャット、チャットが利用するプロバイダーの一覧、そしてモデルの使用量とRediacc AIのクレジット残高を示すページです。チャットは暗号化されたconfigからAIプロファイルを読み取るため、configがロックされている間は送信できません（[Config Storage](/ja/docs/config-storage)）。
@@ -39,7 +39,7 @@ AIは間違えることがあります。一部の手順の前には確認が入
 
 ## Rediacc AI
 
-Rediacc AIを使う場合、組織が独自のプロバイダーキーを用意する必要はありません。モデルはRediaccが選び、呼び出しの料金はクレジットで支払います。Rediacc AIは、Enterpriseプランで、モデルのプロバイダーが認めている国において提供されます。
+Rediacc AIはEnterpriseプラン向けに計画中で、まだ利用できません。利用する場合、組織が独自のプロバイダーキーを用意する必要はありません。モデルはRediaccが選び、呼び出しの料金はクレジットで支払います。Enterpriseプランで、モデルのプロバイダーが認めている国において提供する予定です。
 
 1. 所有者または管理者が**/account/ai-credits**を開き、組織としてRediacc AIに関する文面に同意します。メンバーは文面を読むことができます。
 2. 同意は、同じページで、または[contact@rediacc.com](mailto:contact@rediacc.com)へのメールで撤回できます。撤回すると、その組織のRediacc AIは停止します。

@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Hvorfor betale, når jeg har mine egne servere?",
-            "answer": "Med en plan betaler du for det, Rediacc hoster og leverer: kontoportalen og API'et, med en oppetidsforpligtelse på betalte planer; konsollen hostet af Rediacc og dens AI-kreditter; backuplager hostet af Rediacc; de licenser, dine maskiner bruger, og de grænser, der følger med dem; og support. Det, du selv har med, bliver aldrig målt eller opkrævet: dine servere, dit backuplager, din AI-nøgle og din GPU."
+            "answer": "Med en plan betaler du for det, Rediacc hoster og leverer: kontoportalen og API'et, med en oppetidsforpligtelse på betalte planer; konsollen hostet af Rediacc; backuplager hostet af Rediacc; de licenser, dine maskiner bruger, og de grænser, der følger med dem; og support. Det, du selv har med, bliver aldrig målt eller opkrævet: dine servere, dit backuplager, din AI-nøgle og din GPU."
           },
           {
             "id": "enterprise",
@@ -1499,7 +1499,7 @@
           },
           "ai": {
             "label": "AI-modeller til konsollen",
-            "tip": "Din egen nøgle til en AI-udbyder på alle planer med konsollen. Enterprise kan også bruge modeller, som Rediacc stiller til rådighed, uden egen nøgle: kreditter købt på faktura, {{credits}} kreditter = {{usd}} {{currency}}, gyldige i {{months}} måneder. Vi tilbagebetaler kun ubrugte kreditter, hvis vi indstiller Rediacc AI, hvis aftalen ophører på grund af os, eller hvis loven kræver det; Tilbagebetalingspolitikken nævner tilfældene. Der gælder lofter pr. dag og pr. samtale."
+            "tip": "Din egen nøgle til en AI-udbyder på alle planer med konsollen. Modeller, som Rediacc stiller til rådighed, uden egen nøgle, er kun planlagt for Enterprise."
           },
           "sla": {
             "label": "Oppetidsforpligtelse",
@@ -1559,7 +1559,7 @@
           "noTimeLimit": "Ingen tidsgrænse",
           "container": "Container med {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Din egen AI-nøgle",
-          "credits": "Rediacc AI-kreditter, forudbetalt på faktura",
+          "credits": "Modeller fra Rediacc: planlagt",
           "uptime": "{{percent}} % oppetid",
           "serviceCredits": "Servicekreditter, hvis den ikke overholdes",
           "passPrice": "{{monthly}}/md. eller {{annual}}/år",

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci ([Penyimpanan Konfigurasi](/id/docs/config-storage)).
@@ -38,7 +38,7 @@ Penyedia terbatas pada satu konfigurasi. Penyedia organisasi berlaku untuk setia
 
 ## Rediacc AI
 
-Dengan Rediacc AI, organisasi tidak memerlukan kunci penyedia sendiri. Rediacc memilih modelnya, dan pemanggilan dibayar dengan kredit. Layanan ini ditawarkan dengan paket Enterprise, di negara-negara yang diizinkan oleh penyedia model.
+Rediacc AI direncanakan untuk paket Enterprise dan belum tersedia. Dengannya, organisasi tidak memerlukan kunci penyedia sendiri. Rediacc memilih modelnya, dan pemanggilan dibayar dengan kredit. Layanan ini akan ditawarkan dengan paket Enterprise, di negara-negara yang diizinkan oleh penyedia model.
 
 1. Pemilik atau administrator membuka **/account/ai-credits** dan menyetujui teks tentang Rediacc AI untuk organisasi. Anggota dapat membaca teks itu.
 2. Persetujuan dapat ditarik di halaman yang sama atau lewat email ke [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI lalu berhenti untuk organisasi tersebut.

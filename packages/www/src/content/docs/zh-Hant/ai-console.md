@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: zh-Hant
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 入口網站有三個 AI 頁面：助理聊天、聊天所使用的供應商清單，以及回報模型用量與 Rediacc AI 點數餘額的頁面。聊天會從加密的設定檔讀取 AI 設定，因此設定檔鎖定時無法傳送訊息（[設定檔儲存空間](/zh-Hant/docs/config-storage)）。
@@ -38,7 +38,7 @@ AI 可能出錯。它在某些步驟前會詢問，其他步驟可能不經詢�
 
 ## Rediacc AI
 
-使用 Rediacc AI，組織不需要自己的供應商金鑰。模型由 Rediacc 選擇，呼叫以點數支付。它隨 Enterprise 方案提供，限於模型供應商允許的國家／地區。
+Rediacc AI 規劃於 Enterprise 方案提供，尚未推出。使用它時，組織不需要自己的供應商金鑰。模型由 Rediacc 選擇，呼叫以點數支付。它將隨 Enterprise 方案提供，限於模型供應商允許的國家／地區。
 
 1. 擁有者或管理員開啟 **/account/ai-credits**，代表組織接受關於 Rediacc AI 的文字。成員可以閱讀該文字。
 2. 同意可以在同一頁面撤回，或寄電子郵件至 [contact@rediacc.com](mailto:contact@rediacc.com) 撤回。Rediacc AI 隨即對該組織停用。

@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Mengapa membayar jika saya membawa server sendiri?",
-            "answer": "Sebuah paket mencakup biaya untuk apa yang di-hosting dan disediakan Rediacc: portal akun dan API, dengan komitmen uptime pada paket berbayar; konsol yang di-hosting Rediacc beserta kredit AI-nya; penyimpanan cadangan yang di-hosting Rediacc; lisensi yang dipakai mesin Anda beserta batas yang menyertainya; dan dukungan. Apa yang Anda bawa sendiri tidak pernah diukur atau ditagih: server Anda, penyimpanan cadangan Anda, kunci AI Anda, dan GPU Anda."
+            "answer": "Sebuah paket mencakup biaya untuk apa yang di-hosting dan disediakan Rediacc: portal akun dan API, dengan komitmen uptime pada paket berbayar; konsol yang di-hosting Rediacc; penyimpanan cadangan yang di-hosting Rediacc; lisensi yang dipakai mesin Anda beserta batas yang menyertainya; dan dukungan. Apa yang Anda bawa sendiri tidak pernah diukur atau ditagih: server Anda, penyimpanan cadangan Anda, kunci AI Anda, dan GPU Anda."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "Model AI untuk konsol",
-            "tip": "Kunci penyedia AI Anda sendiri pada setiap paket yang memiliki konsol. Enterprise juga dapat memakai model yang disediakan Rediacc, tanpa kunci sendiri: kredit dibeli lewat faktur, {{credits}} kredit = {{usd}} {{currency}}, berlaku {{months}} bulan. Kami mengembalikan dana untuk kredit yang tidak terpakai hanya jika kami menghentikan Rediacc AI, jika perjanjian berakhir karena kami, atau jika hukum mewajibkannya; Kebijakan Pengembalian Dana menyebutkan kasus-kasusnya. Berlaku batas harian dan batas per percakapan."
+            "tip": "Kunci penyedia AI Anda sendiri pada setiap paket yang memiliki konsol. Model yang disediakan Rediacc, tanpa kunci Anda sendiri, hanya direncanakan untuk Enterprise."
           },
           "sla": {
             "label": "Komitmen uptime",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Tanpa batas waktu",
           "container": "{{vcpu}} vCPU, kontainer {{gib}} GiB",
           "ownKey": "Kunci AI Anda sendiri",
-          "credits": "Kredit Rediacc AI, dibayar di muka lewat faktur",
+          "credits": "Model dari Rediacc: direncanakan",
           "uptime": "Uptime {{percent}}%",
           "serviceCredits": "Kredit layanan jika tidak terpenuhi",
           "passPrice": "{{monthly}}/bln atau {{annual}}/thn",

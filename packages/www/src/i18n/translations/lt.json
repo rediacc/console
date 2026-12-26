@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Kodėl mokėti, jei naudoju savo serverius?",
-            "answer": "Planu mokate už tai, ką Rediacc prižiūri savo debesijoje ir teikia: paskyros portalą ir API, mokamuose planuose su pasiekiamumo įsipareigojimu; Rediacc debesijos konsolę ir jos DI kreditus; atsarginių kopijų duomenų saugyklą Rediacc debesijoje; licencijas, kurias naudoja jūsų įrenginiai, ir su jomis susijusias ribas; ir pagalbą. Tai, ką atsinešate patys, niekada nematuojama ir neapmokestinama: jūsų serveriai, atsarginių kopijų duomenų saugykla, DI raktas ir GPU."
+            "answer": "Planu mokate už tai, ką Rediacc prižiūri savo debesijoje ir teikia: paskyros portalą ir API, mokamuose planuose su pasiekiamumo įsipareigojimu; Rediacc debesijos konsolę; atsarginių kopijų duomenų saugyklą Rediacc debesijoje; licencijas, kurias naudoja jūsų įrenginiai, ir su jomis susijusias ribas; ir pagalbą. Tai, ką atsinešate patys, niekada nematuojama ir neapmokestinama: jūsų serveriai, atsarginių kopijų duomenų saugykla, DI raktas ir GPU."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "DI modeliai konsolei",
-            "tip": "Savo DI tiekėjo raktas kiekviename plane su konsole. Enterprise taip pat gali naudoti Rediacc teikiamus modelius be savo rakto: kreditai perkami pagal sąskaitą faktūrą, {{credits}} kreditų = {{usd}} {{currency}}, galioja {{months}} mėn. Pinigus už nepanaudotus kreditus grąžiname tik tada, jei nutraukiame Rediacc AI teikimą, jei sutartis baigiasi dėl mūsų arba jei to reikalauja įstatymas; atvejai nurodyti Pinigų grąžinimo politikoje. Taikomos dienos ir pokalbio ribos."
+            "tip": "Savo DI tiekėjo raktas kiekviename plane su konsole. Rediacc teikiami modeliai be savo rakto planuojami tik Enterprise planui."
           },
           "sla": {
             "label": "Pasiekiamumo įsipareigojimas",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Be laiko ribos",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteineris",
           "ownKey": "Jūsų DI raktas",
-          "credits": "Rediacc AI kreditai, apmokami iš anksto pagal sąskaitą faktūrą",
+          "credits": "Rediacc modeliai: planuojama",
           "uptime": "{{percent}} % pasiekiamumas",
           "serviceCredits": "Paslaugų kreditai, jei nesilaikoma",
           "passPrice": "{{monthly}}/mėn. arba {{annual}}/metus",

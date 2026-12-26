@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Miksi maksaa, jos tuon omat palvelimeni?",
-            "answer": "Paketilla maksat siitä, mitä Rediacc ylläpitää ja tarjoaa: tiliportaalin ja API:n, joilla on maksullisissa paketeissa käytettävyyssitoumus; Rediaccin ylläpitämän konsolin ja sen tekoälykrediitit; Rediaccin ylläpitämän varmuuskopiotilan; koneidesi käyttämät lisenssit ja niihin kuuluvat rajat; sekä tuen. Sitä, minkä tuot itse, ei koskaan mitata eikä veloiteta: palvelimesi, varmuuskopiotilasi, tekoälyavaimesi ja GPU:si."
+            "answer": "Paketilla maksat siitä, mitä Rediacc ylläpitää ja tarjoaa: tiliportaalin ja API:n, joilla on maksullisissa paketeissa käytettävyyssitoumus; Rediaccin ylläpitämän konsolin; Rediaccin ylläpitämän varmuuskopiotilan; koneidesi käyttämät lisenssit ja niihin kuuluvat rajat; sekä tuen. Sitä, minkä tuot itse, ei koskaan mitata eikä veloiteta: palvelimesi, varmuuskopiotilasi, tekoälyavaimesi ja GPU:si."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "Konsolin tekoälymallit",
-            "tip": "Oma tekoälypalvelun avaimesi jokaisessa paketissa, jossa on konsoli. Enterprise voi käyttää myös Rediaccin tarjoamia malleja ilman omaa avainta: krediitit ostetaan laskulla, {{credits}} krediittiä = {{usd}} {{currency}}, voimassa {{months}} kuukautta. Palautamme maksun käyttämättömistä krediiteistä vain, jos lopetamme Rediacc AI:n, jos sopimus päättyy meistä johtuvasta syystä tai jos laki sitä edellyttää; Maksunpalautuskäytäntö nimeää tapaukset. Päivä- ja keskustelukohtaiset ylärajat ovat voimassa."
+            "tip": "Oma tekoälypalvelun avaimesi jokaisessa paketissa, jossa on konsoli. Rediaccin tarjoamat mallit, joihin et tarvitse omaa avainta, ovat suunnitteilla vain Enterpriseen."
           },
           "sla": {
             "label": "Käytettävyyssitoumus",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Ei aikarajaa",
           "container": "{{vcpu}} vCPU:n ja {{gib}} GiB:n kontti",
           "ownKey": "Oma tekoälyavaimesi",
-          "credits": "Rediacc AI -krediitit, maksettu ennakkoon laskulla",
+          "credits": "Mallit Rediaccilta: suunnitteilla",
           "uptime": "Käytettävyys {{percent}} %",
           "serviceCredits": "Palveluhyvitys, jos ei toteudu",
           "passPrice": "{{monthly}}/kk tai {{annual}}/v",

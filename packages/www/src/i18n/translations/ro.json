@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "De ce să plătesc dacă folosesc propriile servere?",
-            "answer": "Un plan plătește ceea ce Rediacc găzduiește și furnizează: portalul de cont și API, cu angajament de disponibilitate la planurile plătite; consola găzduită de Rediacc și creditele ei AI; stocarea de backup găzduită de Rediacc; licențele folosite de sistemele dumneavoastră și limitele aferente; și asistența. Ce aduceți dumneavoastră nu se măsoară și nu se taxează: serverele, stocarea de backup, cheia AI și GPU-ul."
+            "answer": "Un plan plătește ceea ce Rediacc găzduiește și furnizează: portalul de cont și API, cu angajament de disponibilitate la planurile plătite; consola găzduită de Rediacc; stocarea de backup găzduită de Rediacc; licențele folosite de sistemele dumneavoastră și limitele aferente; și asistența. Ce aduceți dumneavoastră nu se măsoară și nu se taxează: serverele, stocarea de backup, cheia AI și GPU-ul."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "Modele AI pentru consolă",
-            "tip": "Cheia dumneavoastră de la un furnizor AI în orice plan cu consolă. Enterprise poate folosi și modele oferite de Rediacc, fără o cheie proprie: credite cumpărate pe factură, {{credits}} de credite = {{usd}} {{currency}}, valabile {{months}} luni. Rambursăm creditele nefolosite numai dacă oprim Rediacc AI, dacă contractul încetează din cauza noastră sau dacă legea o cere; Politica de rambursare enumeră cazurile. Se aplică limite zilnice și pe conversație."
+            "tip": "Cheia dumneavoastră de la un furnizor AI în orice plan cu consolă. Modelele oferite de Rediacc, fără o cheie proprie, sunt planificate doar pentru Enterprise."
           },
           "sla": {
             "label": "Angajament de disponibilitate",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Fără limită de timp",
           "container": "container cu {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Cheia dumneavoastră AI",
-          "credits": "Credite Rediacc AI, plătite în avans pe factură",
+          "credits": "Modele de la Rediacc: planificate",
           "uptime": "{{percent}}% disponibilitate",
           "serviceCredits": "Credite pentru servicii la nerespectare",
           "passPrice": "{{monthly}}/lună sau {{annual}}/an",

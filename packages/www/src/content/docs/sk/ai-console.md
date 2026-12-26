@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sk
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Webový portál má tri stránky AI: chat s asistentom, zoznam poskytovateľov, z ktorého chat čerpá, a stránku, ktorá ukazuje využívanie modelov a zostatok kreditu Rediacc AI. Chat číta svoj profil AI zo šifrovanej konfigurácie, preto sa správy nedajú odosielať, kým je konfigurácia zamknutá ([Úložisko konfigurácií](/sk/docs/config-storage)).
@@ -38,7 +38,7 @@ Poskytovatelia patria ku konfigurácii. Poskytovatelia organizácie platia pre k
 
 ## Rediacc AI
 
-S Rediacc AI organizácia nepotrebuje vlastný kľúč poskytovateľa. Model vyberá Rediacc a požiadavky sa platia kreditmi. Ponúka sa s balíkom Enterprise, v krajinách, ktoré povoľuje poskytovateľ modelu.
+Rediacc AI je plánované pre balík Enterprise a zatiaľ nie je dostupné. S ním organizácia nepotrebuje vlastný kľúč poskytovateľa. Model vyberá Rediacc a požiadavky sa platia kreditmi. Bude sa ponúkať s balíkom Enterprise, v krajinách, ktoré povoľuje poskytovateľ modelu.
 
 1. Vlastník alebo správca otvorí **/account/ai-credits** a prijme text o Rediacc AI za organizáciu. Členovia si môžu text prečítať.
 2. Súhlas možno odvolať na tej istej stránke alebo e-mailom na [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI sa potom pre organizáciu zastaví.

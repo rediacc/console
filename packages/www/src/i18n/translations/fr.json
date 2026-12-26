@@ -2949,7 +2949,7 @@
           },
           "ai": {
             "label": "Modèles d'IA pour la console",
-            "tip": "Votre propre clé de fournisseur d'IA sur chaque forfait avec la console. Enterprise peut aussi utiliser des modèles que Rediacc fournit, sans clé propre : crédits achetés sur facture, {{credits}} crédits = {{usd}} {{currency}}, valables {{months}} mois. Nous remboursons les crédits non utilisés uniquement si nous arrêtons Rediacc AI, si le contrat prend fin à cause de nous ou si la loi l'exige ; la Politique de remboursement énumère les cas. Des plafonds quotidiens et par conversation s'appliquent."
+            "tip": "Votre propre clé de fournisseur d'IA sur chaque forfait avec la console. Les modèles que Rediacc fournit, sans votre propre clé, sont en projet pour Enterprise uniquement."
           },
           "sla": {
             "label": "Engagement de disponibilité",
@@ -3009,7 +3009,7 @@
           "noTimeLimit": "Sans limite de durée",
           "container": "Conteneur {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Votre propre clé d'IA",
-          "credits": "Crédits Rediacc AI, prépayés sur facture",
+          "credits": "Modèles de Rediacc : en projet",
           "uptime": "{{percent}} % de disponibilité",
           "serviceCredits": "Crédits de service en cas de manquement",
           "passPrice": "{{monthly}}/mois ou {{annual}}/an",
@@ -3222,7 +3222,7 @@
           },
           {
             "id": "byo",
-            "answer": "Un forfait paie ce que Rediacc héberge et fournit : le portail de compte et l'API, avec un engagement de disponibilité sur les forfaits payants ; la console hébergée par Rediacc et ses crédits IA ; le stockage de sauvegarde hébergé par Rediacc ; les licences qu'utilisent vos machines et les limites qui les accompagnent ; et le support. Ce que vous apportez n'est jamais mesuré ni facturé : vos serveurs, votre stockage de sauvegarde, votre clé IA et votre GPU.",
+            "answer": "Un forfait paie ce que Rediacc héberge et fournit : le portail de compte et l'API, avec un engagement de disponibilité sur les forfaits payants ; la console hébergée par Rediacc ; le stockage de sauvegarde hébergé par Rediacc ; les licences qu'utilisent vos machines et les limites qui les accompagnent ; et le support. Ce que vous apportez n'est jamais mesuré ni facturé : vos serveurs, votre stockage de sauvegarde, votre clé IA et votre GPU.",
             "question": "Pourquoi payer si j'apporte mes propres serveurs ?"
           },
           {

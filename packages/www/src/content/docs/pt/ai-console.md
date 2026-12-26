@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: pt
-sourceHash: "99be1229ad320713"
-sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
+sourceHash: "864f7ec66547b679"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de modelos e o saldo de créditos da Rediacc AI. O chat lê o seu perfil de IA a partir da configuração encriptada, pelo que o envio fica desativado enquanto a configuração estiver bloqueada ([Armazenamento de Configuração](/pt/docs/config-storage)).
@@ -39,7 +39,7 @@ Os fornecedores têm o âmbito de uma configuração. Os fornecedores da organiz
 
 ## Rediacc AI
 
-Com a Rediacc AI, uma organização não precisa de uma chave de fornecedor própria. A Rediacc escolhe o modelo, e os pedidos são pagos com créditos. É disponibilizada com o plano Enterprise, nos países que o fornecedor do modelo permite.
+A Rediacc AI está planeada para o plano Enterprise e ainda não está disponível. Com ela, uma organização não precisa de uma chave de fornecedor própria. A Rediacc escolhe o modelo, e os pedidos são pagos com créditos. Será disponibilizada com o plano Enterprise, nos países que o fornecedor do modelo permite.
 
 1. Um proprietário ou administrador abre **/account/ai-credits** e aceita o texto sobre a Rediacc AI em nome da organização. Os membros podem ler o texto.
 2. O consentimento pode ser retirado na mesma página ou por mensagem de correio eletrónico para [contact@rediacc.com](mailto:contact@rediacc.com). A Rediacc AI é então desativada para a organização.

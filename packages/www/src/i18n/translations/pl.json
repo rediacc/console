@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Po co płacić, skoro mam własne serwery?",
-            "answer": "Płacisz za to, co Rediacc hostuje i dostarcza: portal konta i API, ze zobowiązaniem do dostępności w planach płatnych; konsolę hostowaną przez Rediacc i jej kredyty AI; magazyn kopii hostowany przez Rediacc; licencje używane przez twoje maszyny i związane z nimi limity; oraz pomoc techniczną. Twoich własnych zasobów nigdy nie mierzymy i nie pobieramy za nie opłat: serwerów, magazynu kopii, klucza AI i GPU."
+            "answer": "Płacisz za to, co Rediacc hostuje i dostarcza: portal konta i API, ze zobowiązaniem do dostępności w planach płatnych; konsolę hostowaną przez Rediacc; magazyn kopii hostowany przez Rediacc; licencje używane przez twoje maszyny i związane z nimi limity; oraz pomoc techniczną. Twoich własnych zasobów nigdy nie mierzymy i nie pobieramy za nie opłat: serwerów, magazynu kopii, klucza AI i GPU."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "Modele AI dla konsoli",
-            "tip": "Twój własny klucz dostawcy AI w każdym planie z konsolą. Enterprise może też używać modeli udostępnianych przez Rediacc, bez własnego klucza: kredyty kupowane na fakturę, {{credits}} kredytów = {{usd}} {{currency}}, ważne {{months}} miesięcy. Pieniądze za niewykorzystane kredyty zwracamy tylko wtedy, gdy zakończymy świadczenie Rediacc AI, gdy umowa zakończy się z naszej przyczyny albo gdy wymaga tego prawo; przypadki te wymieniają Zasady zwrotu płatności. Obowiązują limity dzienne i na rozmowę."
+            "tip": "Twój własny klucz dostawcy AI w każdym planie z konsolą. Modele udostępniane przez Rediacc, bez własnego klucza, są planowane tylko dla Enterprise."
           },
           "sla": {
             "label": "Zobowiązanie do dostępności",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Bez limitu czasu",
           "container": "kontener {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Twój własny klucz AI",
-          "credits": "Kredyty Rediacc AI, przedpłacone na fakturę",
+          "credits": "Modele od Rediacc: planowane",
           "uptime": "dostępność {{percent}}%",
           "serviceCredits": "Rekompensata w usługach przy niedotrzymaniu",
           "passPrice": "{{monthly}}/mies. lub {{annual}}/rok",

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana ([Pohrana konfiguracija](/hr/docs/config-storage)).
@@ -38,7 +38,7 @@ Pružatelji vrijede unutar jedne konfiguracije. Pružatelji organizacije vrijede
 
 ## Rediacc AI
 
-Uz Rediacc AI organizaciji ne treba vlastiti ključ pružatelja. Rediacc bira model, a zahtjevi se plaćaju kreditima. Nudi se uz paket Enterprise, u državama koje dopušta pružatelj modela.
+Rediacc AI je planiran za paket Enterprise i još nije dostupan. Uz njega organizaciji ne treba vlastiti ključ pružatelja. Rediacc bira model, a zahtjevi se plaćaju kreditima. Nudit će se uz paket Enterprise, u državama koje dopušta pružatelj modela.
 
 1. Vlasnik ili administrator otvara **/account/ai-credits** i za organizaciju prihvaća tekst o usluzi Rediacc AI. Članovi mogu pročitati tekst.
 2. Privola se može povući na istoj stranici ili e-porukom na [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI tada prestaje raditi za organizaciju.

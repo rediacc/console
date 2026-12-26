@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "99be1229ad320713"
-sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
+sourceHash: "864f7ec66547b679"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/en/docs/config-storage)).
@@ -39,7 +39,7 @@ Sağlayıcılar bir yapılandırmaya bağlıdır. Kuruluş sağlayıcıları, ke
 
 ## Rediacc AI
 
-Rediacc AI ile bir kuruluşun kendi sağlayıcı anahtarına ihtiyacı yoktur. Modeli Rediacc seçer ve çağrıların ücreti kredilerle ödenir. Enterprise planıyla, model sağlayıcısının izin verdiği ülkelerde sunulur.
+Rediacc AI, Enterprise planı için planlanıyor ve henüz kullanıma sunulmadı. Onunla bir kuruluşun kendi sağlayıcı anahtarına ihtiyacı yoktur. Modeli Rediacc seçer ve çağrıların ücreti kredilerle ödenir. Enterprise planıyla, model sağlayıcısının izin verdiği ülkelerde sunulacaktır.
 
 1. Bir sahip veya yönetici **/account/ai-credits** sayfasını açar ve Rediacc AI hakkındaki metni kuruluş adına kabul eder. Üyeler metni okuyabilir.
 2. Onay aynı sayfadan veya [contact@rediacc.com](mailto:contact@rediacc.com) adresine e-posta gönderilerek geri çekilebilir. Bunun üzerine Rediacc AI kuruluş için kapatılır.

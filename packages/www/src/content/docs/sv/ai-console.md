@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sv
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Rediacc AI-krediter. Chatten läser sin AI-profil från den krypterade konfigurationen, så det går inte att skicka meddelanden när konfigurationen är låst ([Konfigurationslagring](/sv/docs/config-storage)).
@@ -38,7 +38,7 @@ Leverantörer gäller en viss konfiguration. Organisationens leverantörer gäll
 
 ## Rediacc AI
 
-Med Rediacc AI behöver en organisation ingen egen leverantörsnyckel. Rediacc väljer modellen, och anropen betalas med krediter. Det erbjuds med Enterprise-planen, i de länder som leverantören av modellen tillåter.
+Rediacc AI är planerat för Enterprise-planen och ännu inte tillgängligt. Med det behöver en organisation ingen egen leverantörsnyckel. Rediacc väljer modellen, och anropen betalas med krediter. Det kommer att erbjudas med Enterprise-planen, i de länder som leverantören av modellen tillåter.
 
 1. En ägare eller administratör öppnar **/account/ai-credits** och godkänner texten om Rediacc AI för organisationen. Medlemmar kan läsa texten.
 2. Samtycket kan återkallas på samma sida eller med ett mejl till [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI stängs då av för organisationen.

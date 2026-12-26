@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Why pay if I bring my own servers?",
-            "answer": "A plan pays for what Rediacc hosts and provides: the account portal and API, with an uptime commitment on paid plans; the Rediacc-hosted console and its AI credits; Rediacc-hosted backup storage; the licenses your machines use and the limits that come with them; and support. What you bring is never metered or charged: your servers, your backup storage, your AI key and your GPU."
+            "answer": "A plan pays for what Rediacc hosts and provides: the account portal and API, with an uptime commitment on paid plans; the Rediacc-hosted console; Rediacc-hosted backup storage; the licenses your machines use and the limits that come with them; and support. What you bring is never metered or charged: your servers, your backup storage, your AI key and your GPU."
           },
           {
             "id": "enterprise",
@@ -1499,7 +1499,7 @@
           },
           "ai": {
             "label": "AI models for the console",
-            "tip": "Your own AI provider key on every plan with the console. Enterprise can also use models that Rediacc provides, without a key of its own: credits bought by invoice, {{credits}} credits = {{usd}} {{currency}}, valid {{months}} months. We refund unused credits only if we stop Rediacc AI, if the contract ends because of us, or if the law requires it; the Refund Policy names the cases. Daily and per-conversation caps apply."
+            "tip": "Your own AI provider key on every plan with the console. Models that Rediacc provides, without a key of your own, are planned for Enterprise only."
           },
           "sla": {
             "label": "Uptime commitment",
@@ -1559,7 +1559,7 @@
           "noTimeLimit": "No time limit",
           "container": "{{vcpu}} vCPU, {{gib}} GiB container",
           "ownKey": "Your own AI key",
-          "credits": "Rediacc AI credits, prepaid by invoice",
+          "credits": "Models from Rediacc: planned",
           "uptime": "{{percent}}% uptime",
           "serviceCredits": "Service credits if missed",
           "passPrice": "{{monthly}}/mo or {{annual}}/yr",

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "99be1229ad320713"
-sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
+sourceHash: "864f7ec66547b679"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).
@@ -39,7 +39,7 @@ Pakkujad on ulatatud konfiguratsioonile. Organisatsiooni pakkujad kehtivad igale
 
 ## Rediacc AI
 
-Rediacc AI-ga ei vaja organisatsioon oma pakkuja võtit. Rediacc valib mudeli ja päringute eest tasutakse krediitidega. Seda pakutakse Enterprise paketiga riikides, mida mudeli pakkuja lubab.
+Rediacc AI on Enterprise paketile kavas ega ole veel saadaval. Sellega ei vaja organisatsioon oma pakkuja võtit. Rediacc valib mudeli ja päringute eest tasutakse krediitidega. Seda hakatakse pakkuma Enterprise paketiga riikides, mida mudeli pakkuja lubab.
 
 1. Omanik või administraator avab lehe **/account/ai-credits** ja nõustub organisatsiooni nimel Rediacc AI kohta käiva tekstiga. Liikmed saavad teksti lugeda.
 2. Nõusoleku saab tagasi võtta samal lehel või e-kirjaga aadressil [contact@rediacc.com](mailto:contact@rediacc.com). Seejärel lülitatakse Rediacc AI organisatsiooni jaoks välja.

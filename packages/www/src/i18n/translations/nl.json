@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Waarom betalen als ik mijn eigen servers meebreng?",
-            "answer": "Een abonnement betaalt voor wat Rediacc host en levert: het accountportaal en de API, met een uptimetoezegging bij betaalde abonnementen; de door Rediacc gehoste console en de AI-credits daarvan; door Rediacc gehoste back-upopslag; de licenties die uw machines gebruiken en de limieten die daarbij horen; en ondersteuning. Wat u zelf meebrengt, wordt nooit gemeten of in rekening gebracht: uw servers, uw back-upopslag, uw AI-sleutel en uw GPU."
+            "answer": "Een abonnement betaalt voor wat Rediacc host en levert: het accountportaal en de API, met een uptimetoezegging bij betaalde abonnementen; de door Rediacc gehoste console; door Rediacc gehoste back-upopslag; de licenties die uw machines gebruiken en de limieten die daarbij horen; en ondersteuning. Wat u zelf meebrengt, wordt nooit gemeten of in rekening gebracht: uw servers, uw back-upopslag, uw AI-sleutel en uw GPU."
           },
           {
             "id": "enterprise",
@@ -1499,7 +1499,7 @@
           },
           "ai": {
             "label": "AI-modellen voor de console",
-            "tip": "Uw eigen sleutel van een AI-provider bij elk abonnement met de console. Enterprise kan ook modellen gebruiken die Rediacc levert, zonder eigen sleutel: credits op factuur gekocht, {{credits}} credits = {{usd}} {{currency}}, {{months}} maanden geldig. We betalen ongebruikte credits alleen terug als we met Rediacc AI stoppen, als de overeenkomst door ons toedoen eindigt, of als de wet dat vereist; het Terugbetalingsbeleid noemt de gevallen. Er gelden limieten per dag en per gesprek."
+            "tip": "Uw eigen sleutel van een AI-provider bij elk abonnement met de console. Modellen die Rediacc levert, zonder eigen sleutel, zijn alleen voor Enterprise gepland."
           },
           "sla": {
             "label": "Uptimetoezegging",
@@ -1559,7 +1559,7 @@
           "noTimeLimit": "Geen tijdslimiet",
           "container": "Container met {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Uw eigen AI-sleutel",
-          "credits": "Rediacc AI-credits, vooraf betaald op factuur",
+          "credits": "Modellen van Rediacc: gepland",
           "uptime": "{{percent}}% uptime",
           "serviceCredits": "Servicetegoed bij niet halen",
           "passPrice": "{{monthly}}/mnd of {{annual}}/jr",

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: da
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Webportalen har tre AI-sider: chatten med assistenten, listen over udbydere, som chatten bruger, og en side, der viser modelforbruget og saldoen for Rediacc AI-kreditter. Chatten henter sin AI-profil fra den krypterede konfiguration, så du kan ikke sende beskeder, mens konfigurationen er låst ([Konfigurationslager](/da/docs/config-storage)).
@@ -38,7 +38,7 @@ Udbydere gælder for en konfiguration. Organisationens udbydere gælder for alle
 
 ## Rediacc AI
 
-Med Rediacc AI behøver en organisation ingen egen udbydernøgle. Rediacc vælger modellen, og kaldene betales med kreditter. Det tilbydes med Enterprise-planen i de lande, som udbyderen af modellen tillader.
+Rediacc AI er planlagt for Enterprise-planen og ikke tilgængelig endnu. Med den behøver en organisation ingen egen udbydernøgle. Rediacc vælger modellen, og kaldene betales med kreditter. Den vil blive tilbudt med Enterprise-planen i de lande, som udbyderen af modellen tillader.
 
 1. En ejer eller administrator åbner **/account/ai-credits** og accepterer teksten om Rediacc AI for organisationen. Medlemmer kan læse teksten.
 2. Samtykket kan trækkes tilbage på samme side eller med en e-mail til [contact@rediacc.com](mailto:contact@rediacc.com). Så stopper Rediacc AI for organisationen.

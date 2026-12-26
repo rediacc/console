@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: nl
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo van de Rediacc AI-credits. De chat leest zijn AI-profiel uit de versleutelde configuratie, dus verzenden is uitgeschakeld zolang de configuratie vergrendeld is ([Configuratieopslag](/nl/docs/config-storage)).
@@ -38,7 +38,7 @@ Providers gelden per configuratie. Providers van de organisatie gelden voor elk 
 
 ## Rediacc AI
 
-Met Rediacc AI heeft een organisatie geen eigen providersleutel nodig. Rediacc kiest het model, en de aanroepen worden met credits betaald. Het wordt aangeboden bij het Enterprise-abonnement, in de landen die de provider van het model toestaat.
+Rediacc AI is gepland voor het Enterprise-abonnement en nog niet beschikbaar. Daarmee heeft een organisatie geen eigen providersleutel nodig. Rediacc kiest het model, en de aanroepen worden met credits betaald. Het zal worden aangeboden bij het Enterprise-abonnement, in de landen die de provider van het model toestaat.
 
 1. Een eigenaar of beheerder opent **/account/ai-credits** en aanvaardt voor de organisatie de tekst over Rediacc AI. Leden kunnen de tekst lezen.
 2. De toestemming kan op dezelfde pagina of per e-mail naar [contact@rediacc.com](mailto:contact@rediacc.com) worden ingetrokken. Rediacc AI stopt dan voor de organisatie.

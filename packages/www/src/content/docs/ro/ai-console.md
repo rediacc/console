@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată ([Stocarea configurațiilor](/ro/docs/config-storage)).
@@ -38,7 +38,7 @@ Furnizorii sunt definiți pe configurație. Furnizorii organizației se aplică 
 
 ## Rediacc AI
 
-Cu Rediacc AI, o organizație nu are nevoie de o cheie de furnizor proprie. Rediacc alege modelul, iar cererile se plătesc cu credite. Este oferit cu planul Enterprise, în țările pe care le permite furnizorul modelului.
+Rediacc AI este planificat pentru planul Enterprise și încă nu este disponibil. Cu el, o organizație nu are nevoie de o cheie de furnizor proprie. Rediacc alege modelul, iar cererile se plătesc cu credite. Va fi oferit cu planul Enterprise, în țările pe care le permite furnizorul modelului.
 
 1. Un proprietar sau un administrator deschide **/account/ai-credits** și acceptă pentru organizație textul despre Rediacc AI. Membrii pot citi textul.
 2. Consimțământul poate fi retras pe aceeași pagină sau printr-un e-mail la [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI se oprește apoi pentru organizație.

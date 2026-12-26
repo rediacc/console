@@ -2953,7 +2953,7 @@
           },
           "ai": {
             "label": "KI-Modelle für die Konsole",
-            "tip": "Ihr eigener Schlüssel eines KI-Anbieters in jedem Tarif mit Konsole. Enterprise kann außerdem Modelle nutzen, die Rediacc bereitstellt, ohne eigenen Schlüssel: Guthaben wird per Rechnung gekauft, {{credits}} Guthabeneinheiten = {{usd}} {{currency}}, {{months}} Monate gültig. Ungenutztes Guthaben erstatten wir nur, wenn wir Rediacc AI einstellen, wenn der Vertrag aus Gründen endet, die bei uns liegen, oder wenn das Gesetz es verlangt; die Erstattungsrichtlinie nennt die Fälle. Es gelten Limits pro Tag und pro Unterhaltung."
+            "tip": "Ihr eigener Schlüssel eines KI-Anbieters in jedem Tarif mit Konsole. Modelle, die Rediacc bereitstellt, ohne eigenen Schlüssel, sind nur für Enterprise geplant."
           },
           "sla": {
             "label": "Verfügbarkeitszusage",
@@ -3013,7 +3013,7 @@
           "noTimeLimit": "Ohne Zeitlimit",
           "container": "Container mit {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Eigener KI-Schlüssel",
-          "credits": "Guthaben für Rediacc AI, im Voraus per Rechnung bezahlt",
+          "credits": "Modelle von Rediacc: geplant",
           "uptime": "{{percent}} % Verfügbarkeit",
           "serviceCredits": "Servicegutschriften bei Nichteinhaltung",
           "passPrice": "{{monthly}}/Monat oder {{annual}}/Jahr",
@@ -3226,7 +3226,7 @@
           },
           {
             "id": "byo",
-            "answer": "Ein Tarif bezahlt das, was Rediacc hostet und bereitstellt: das Kontoportal und die API, in kostenpflichtigen Tarifen mit Verfügbarkeitszusage; die von Rediacc gehostete Konsole und ihr KI-Guthaben; von Rediacc gehosteten Backup-Speicher; die Lizenzen, die Ihre Maschinen nutzen, und die dazugehörigen Limits; und Support. Was Sie selbst mitbringen, wird nie gemessen oder berechnet: Ihre Server, Ihr Backup-Speicher, Ihr KI-Schlüssel und Ihre GPU.",
+            "answer": "Ein Tarif bezahlt das, was Rediacc hostet und bereitstellt: das Kontoportal und die API, in kostenpflichtigen Tarifen mit Verfügbarkeitszusage; die von Rediacc gehostete Konsole; von Rediacc gehosteten Backup-Speicher; die Lizenzen, die Ihre Maschinen nutzen, und die dazugehörigen Limits; und Support. Was Sie selbst mitbringen, wird nie gemessen oder berechnet: Ihre Server, Ihr Backup-Speicher, Ihr KI-Schlüssel und Ihre GPU.",
             "question": "Warum zahlen, wenn ich eigene Server mitbringe?"
           },
           {

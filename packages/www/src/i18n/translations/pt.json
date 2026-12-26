@@ -2934,7 +2934,7 @@
           },
           "ai": {
             "label": "Modelos de IA para a consola",
-            "tip": "A sua própria chave de fornecedor de IA em todos os planos com consola. O Enterprise pode também usar modelos que a Rediacc fornece, sem chave própria: créditos comprados mediante fatura, {{credits}} créditos = {{usd}} {{currency}}, válidos durante {{months}} meses. Reembolsamos créditos não utilizados apenas se deixarmos de fornecer a Rediacc AI, se o contrato terminar por nossa causa ou se a lei o exigir; a Política de Reembolso indica os casos. Aplicam-se limites diários e por conversa."
+            "tip": "A sua própria chave de fornecedor de IA em todos os planos com consola. Os modelos que a Rediacc fornece, sem chave própria, estão planeados apenas para o Enterprise."
           },
           "sla": {
             "label": "Compromisso de disponibilidade",
@@ -2994,7 +2994,7 @@
           "noTimeLimit": "Sem limite de tempo",
           "container": "Contentor de {{vcpu}} vCPU e {{gib}} GiB",
           "ownKey": "A sua própria chave de IA",
-          "credits": "Créditos da Rediacc AI, pré-pagos mediante fatura",
+          "credits": "Modelos da Rediacc: planeados",
           "uptime": "{{percent}}% de disponibilidade",
           "serviceCredits": "Créditos de serviço se não for cumprido",
           "passPrice": "{{monthly}}/mês ou {{annual}}/ano",
@@ -3207,7 +3207,7 @@
           },
           {
             "id": "byo",
-            "answer": "Um plano paga o que a Rediacc aloja e fornece: o portal da conta e a API, com um compromisso de disponibilidade nos planos pagos; a consola alojada pela Rediacc e os seus créditos de IA; o armazenamento de backups alojado pela Rediacc; as licenças que as suas máquinas usam e os limites que as acompanham; e o suporte. O que traz consigo nunca é medido nem cobrado: os seus servidores, o seu armazenamento de backups, a sua chave de IA e a sua GPU.",
+            "answer": "Um plano paga o que a Rediacc aloja e fornece: o portal da conta e a API, com um compromisso de disponibilidade nos planos pagos; a consola alojada pela Rediacc; o armazenamento de backups alojado pela Rediacc; as licenças que as suas máquinas usam e os limites que as acompanham; e o suporte. O que traz consigo nunca é medido nem cobrado: os seus servidores, o seu armazenamento de backups, a sua chave de IA e a sua GPU.",
             "question": "Porquê pagar se uso os meus próprios servidores?"
           },
           {

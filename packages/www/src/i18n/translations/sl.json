@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Zakaj plačati, če uporabljam svoje strežnike?",
-            "answer": "S paketom plačate, kar Rediacc gosti in zagotavlja: portal uporabniškega računa in API z zavezo o razpoložljivosti pri plačljivih paketih; konzolo, ki jo gosti Rediacc, in njene kredite za UI; shrambo varnostnih kopij, ki jo gosti Rediacc; licence, ki jih uporabljajo vaši stroji, in z njimi povezane omejitve; ter podporo. Tistega, kar prinesete sami, nikoli ne merimo in ne zaračunamo: vaših strežnikov, vaše shrambe varnostnih kopij, vašega ključa za UI in vaše grafične kartice."
+            "answer": "S paketom plačate, kar Rediacc gosti in zagotavlja: portal uporabniškega računa in API z zavezo o razpoložljivosti pri plačljivih paketih; konzolo, ki jo gosti Rediacc; shrambo varnostnih kopij, ki jo gosti Rediacc; licence, ki jih uporabljajo vaši stroji, in z njimi povezane omejitve; ter podporo. Tistega, kar prinesete sami, nikoli ne merimo in ne zaračunamo: vaših strežnikov, vaše shrambe varnostnih kopij, vašega ključa za UI in vaše grafične kartice."
           },
           {
             "id": "enterprise",
@@ -1499,7 +1499,7 @@
           },
           "ai": {
             "label": "Modeli UI za konzolo",
-            "tip": "Vaš lastni ključ ponudnika UI v vsakem paketu s konzolo. Enterprise lahko uporablja tudi modele, ki jih zagotavlja Rediacc, brez lastnega ključa: krediti, kupljeni po računu, {{credits}} kreditov = {{usd}} {{currency}}, veljavnost v mesecih: {{months}}. Plačilo za neporabljene kredite vrnemo samo, če Rediacc AI ukinemo, če se pogodba konča zaradi nas ali če to zahteva zakon; primere navaja Politika vračil plačil. Veljajo dnevne omejitve in omejitve na pogovor."
+            "tip": "Vaš lastni ključ ponudnika UI v vsakem paketu s konzolo. Modeli, ki jih zagotavlja Rediacc, brez lastnega ključa, so načrtovani samo za Enterprise."
           },
           "sla": {
             "label": "Zaveza o razpoložljivosti",
@@ -1559,7 +1559,7 @@
           "noTimeLimit": "Brez časovne omejitve",
           "container": "Vsebnik: {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Vaš lastni ključ za UI",
-          "credits": "Krediti Rediacc AI, predplačilo po računu",
+          "credits": "Modeli Rediacc: načrtovano",
           "uptime": "{{percent}} % razpoložljivost",
           "serviceCredits": "Dobroimetje za storitve, če ni dosežena",
           "passPrice": "{{monthly}}/mes. ali {{annual}}/leto",

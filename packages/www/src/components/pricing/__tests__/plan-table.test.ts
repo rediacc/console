@@ -373,10 +373,7 @@ describe('the fold', () => {
       );
     }
     expect(lines('ai', 'business')).toEqual(['Your own AI key']);
-    expect(lines('ai', 'enterprise')).toEqual([
-      'Your own AI key',
-      'Rediacc AI credits, prepaid by invoice',
-    ]);
+    expect(lines('ai', 'enterprise')).toEqual(['Your own AI key', 'Models from Rediacc: planned']);
   });
 
   it('commits uptime on the paid subscriptions only, and grants the grace period above the floor', () => {

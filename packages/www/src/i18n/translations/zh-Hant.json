@@ -931,7 +931,7 @@
           {
             "id": "byo",
             "question": "既然自備伺服器，為何還要付費？",
-            "answer": "方案費用涵蓋 Rediacc 代管和提供的項目：帳戶入口網站與 API（付費方案附正常運作時間承諾）、Rediacc 代管的主控台及其 AI 點數、Rediacc 代管的備份儲存空間、您機器使用的授權及其附帶上限，以及支援。您自備的東西絕不計量也不收費：您的伺服器、備份儲存空間、AI 金鑰與 GPU。"
+            "answer": "方案費用涵蓋 Rediacc 代管和提供的項目：帳戶入口網站與 API（付費方案附正常運作時間承諾）、Rediacc 代管的主控台、Rediacc 代管的備份儲存空間、您機器使用的授權及其附帶上限，以及支援。您自備的東西絕不計量也不收費：您的伺服器、備份儲存空間、AI 金鑰與 GPU。"
           },
           {
             "id": "enterprise",
@@ -1489,7 +1489,7 @@
           },
           "ai": {
             "label": "主控台的 AI 模型",
-            "tip": "每個含主控台的方案都可使用您自己的 AI 供應商金鑰。Enterprise 也可使用 Rediacc 提供的模型，不需自有金鑰：點數以發票購買，{{credits}} 點數 = {{usd}} {{currency}}，有效期 {{months}} 個月。未使用的點數僅在我們停止 Rediacc AI、契約因我們而終止，或法律要求時退款；各情形載於退款政策。設有每日與每次對話上限。"
+            "tip": "每個含主控台的方案都可使用您自己的 AI 供應商金鑰。由 Rediacc 提供、不需自有金鑰的模型，僅規劃於 Enterprise 提供。"
           },
           "sla": {
             "label": "正常運作時間承諾",
@@ -1549,7 +1549,7 @@
           "noTimeLimit": "無時間限制",
           "container": "{{vcpu}} vCPU、{{gib}} GiB 容器",
           "ownKey": "自己的 AI 金鑰",
-          "credits": "Rediacc AI 點數，以發票預付",
+          "credits": "Rediacc 提供的模型：規劃中",
           "uptime": "{{percent}}% 正常運作時間",
           "serviceCredits": "未達標時提供服務抵用金",
           "passPrice": "{{monthly}}/月或 {{annual}}/年",

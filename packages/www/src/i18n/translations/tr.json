@@ -2928,7 +2928,7 @@
           },
           "ai": {
             "label": "Konsol için yapay zekâ modelleri",
-            "tip": "Konsol içeren her planda kendi yapay zekâ sağlayıcı anahtarınız. Enterprise, kendi anahtarı olmadan Rediacc'ın sağladığı modelleri de kullanabilir: krediler faturayla satın alınır, {{credits}} kredi = {{usd}} {{currency}}, {{months}} ay geçerlidir. Kullanılmayan kredilerin bedelini yalnızca Rediacc AI hizmetini durdurursak, sözleşme bizden kaynaklanan bir nedenle sona ererse veya yasa gerektirirse iade ederiz; bu durumlar İade Politikasında belirtilir. Günlük ve sohbet başına üst sınırlar uygulanır."
+            "tip": "Konsol içeren her planda kendi yapay zekâ sağlayıcı anahtarınız. Kendi anahtarınız olmadan Rediacc'ın sağladığı modeller yalnızca Enterprise için planlanıyor."
           },
           "sla": {
             "label": "Çalışma süresi taahhüdü",
@@ -2988,7 +2988,7 @@
           "noTimeLimit": "Süre sınırı yok",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteyner",
           "ownKey": "Kendi yapay zekâ anahtarınız",
-          "credits": "Rediacc AI kredisi, faturayla ön ödemeli",
+          "credits": "Rediacc modelleri: planlanıyor",
           "uptime": "%{{percent}} çalışma süresi",
           "serviceCredits": "Karşılanmazsa hizmet kredisi",
           "passPrice": "Aylık {{monthly}} veya yıllık {{annual}}",
@@ -3201,7 +3201,7 @@
           },
           {
             "id": "byo",
-            "answer": "Bir plan, Rediacc'ın barındırdığı ve sağladığı şeylerin karşılığıdır: ücretli planlarda erişilebilirlik taahhüdüyle birlikte hesap portalı ve API; Rediacc tarafından barındırılan konsol ve onun yapay zekâ kredileri; Rediacc tarafından barındırılan yedekleme depolaması; makinelerinizin kullandığı lisanslar ve bunlarla gelen limitler; ve destek. Kendi getirdikleriniz hiçbir zaman ölçülmez ve ücretlendirilmez: sunucularınız, yedekleme depolamanız, yapay zekâ anahtarınız ve GPU'nuz.",
+            "answer": "Bir plan, Rediacc'ın barındırdığı ve sağladığı şeylerin karşılığıdır: ücretli planlarda erişilebilirlik taahhüdüyle birlikte hesap portalı ve API; Rediacc tarafından barındırılan konsol; Rediacc tarafından barındırılan yedekleme depolaması; makinelerinizin kullandığı lisanslar ve bunlarla gelen limitler; ve destek. Kendi getirdikleriniz hiçbir zaman ölçülmez ve ücretlendirilmez: sunucularınız, yedekleme depolamanız, yapay zekâ anahtarınız ve GPU'nuz.",
             "question": "Kendi sunucularımı kullanıyorsam neden ödeyeyim?"
           },
           {

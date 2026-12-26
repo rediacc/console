@@ -2931,7 +2931,7 @@
           },
           "ai": {
             "label": "控制台 AI 模型",
-            "tip": "所有带控制台的方案都可使用你自己的 AI 服务商密钥。Enterprise 还可以使用 Rediacc 提供的模型，无需自己的密钥：额度通过发票购买，{{credits}} 个额度 = {{usd}} {{currency}}，有效期 {{months}} 个月。仅当我们停止 Rediacc AI、合同因我们的原因结束或法律要求时，我们才退还未使用的额度；具体情形见退款政策。设有每日上限和单次对话上限。"
+            "tip": "所有带控制台的方案都可使用你自己的 AI 服务商密钥。由 Rediacc 提供、无需自己密钥的模型，仅计划面向 Enterprise。"
           },
           "sla": {
             "label": "可用性承诺",
@@ -2991,7 +2991,7 @@
           "noTimeLimit": "不限时长",
           "container": "{{vcpu}} vCPU、{{gib}} GiB 容器",
           "ownKey": "自有 AI 密钥",
-          "credits": "Rediacc AI 额度，通过发票预付",
+          "credits": "Rediacc 提供的模型：计划中",
           "uptime": "{{percent}}% 可用性",
           "serviceCredits": "未达标提供服务抵扣",
           "passPrice": "{{monthly}}/月 或 {{annual}}/年",
@@ -3204,7 +3204,7 @@
           },
           {
             "id": "byo",
-            "answer": "方案费用对应的是 Rediacc 托管和提供的内容：账户门户和 API（付费方案含可用性承诺）；Rediacc 托管的控制台及其 AI 额度；Rediacc 托管的备份存储；你的机器所用的许可证及相应限制；以及支持服务。你自带的东西从不计量也不收费：你的服务器、你的备份存储、你的 AI 密钥和你的 GPU。",
+            "answer": "方案费用对应的是 Rediacc 托管和提供的内容：账户门户和 API（付费方案含可用性承诺）；Rediacc 托管的控制台；Rediacc 托管的备份存储；你的机器所用的许可证及相应限制；以及支持服务。你自带的东西从不计量也不收费：你的服务器、你的备份存储、你的 AI 密钥和你的 GPU。",
             "question": "我用自己的服务器，为什么还要付费？"
           },
           {

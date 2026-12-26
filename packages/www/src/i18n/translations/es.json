@@ -2949,7 +2949,7 @@
           },
           "ai": {
             "label": "Modelos de IA para la consola",
-            "tip": "Tu propia clave de proveedor de IA en todos los planes con consola. Enterprise también puede usar modelos que proporciona Rediacc, sin clave propia: créditos comprados por factura, {{credits}} créditos = {{usd}} {{currency}}, válidos {{months}} meses. Solo reembolsamos los créditos no usados si dejamos de ofrecer Rediacc AI, si el contrato termina por causa nuestra o si la ley lo exige; la Política de reembolso nombra los casos. Se aplican límites diarios y por conversación."
+            "tip": "Tu propia clave de proveedor de IA en todos los planes con consola. Los modelos que proporciona Rediacc, sin clave propia, están en proyecto solo para Enterprise."
           },
           "sla": {
             "label": "Compromiso de disponibilidad",
@@ -3009,7 +3009,7 @@
           "noTimeLimit": "Sin límite de tiempo",
           "container": "Contenedor de {{vcpu}} vCPU y {{gib}} GiB",
           "ownKey": "Tu propia clave de IA",
-          "credits": "Créditos de Rediacc AI, prepago por factura",
+          "credits": "Modelos de Rediacc: en proyecto",
           "uptime": "{{percent}} % de disponibilidad",
           "serviceCredits": "Créditos de servicio si no se cumple",
           "passPrice": "{{monthly}}/mes o {{annual}}/año",
@@ -3222,7 +3222,7 @@
           },
           {
             "id": "byo",
-            "answer": "Un plan paga lo que Rediacc aloja y proporciona: el portal de cuentas y la API, con compromiso de disponibilidad en los planes de pago; la consola alojada por Rediacc y sus créditos de IA; el almacenamiento de copias de seguridad alojado por Rediacc; las licencias que usan tus máquinas y los límites que las acompañan; y el soporte. Lo que aportas tú nunca se mide ni se cobra: tus servidores, tu almacenamiento de copias, tu clave de IA y tu GPU.",
+            "answer": "Un plan paga lo que Rediacc aloja y proporciona: el portal de cuentas y la API, con compromiso de disponibilidad en los planes de pago; la consola alojada por Rediacc; el almacenamiento de copias de seguridad alojado por Rediacc; las licencias que usan tus máquinas y los límites que las acompañan; y el soporte. Lo que aportas tú nunca se mide ni se cobra: tus servidores, tu almacenamiento de copias, tu clave de IA y tu GPU.",
             "question": "¿Por qué pagar si uso mis propios servidores?"
           },
           {

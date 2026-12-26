@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käyttämä palveluntarjoajien luettelo ja sivu, joka raportoi mallien käytön ja Rediacc AI -krediittien saldon. Keskustelu lukee tekoälyprofiilinsa salatusta konfiguraatiosta, joten lähettäminen ei ole käytössä, kun konfiguraatio on lukittu ([Konfiguraatiovarasto](/fi/docs/config-storage)).
@@ -38,7 +38,7 @@ Palveluntarjoajat on rajattu konfiguraatioon. Organisaation palveluntarjoajat ko
 
 ## Rediacc AI
 
-Rediacc AI:ta käytettäessä organisaatio ei tarvitse omaa palveluntarjoajan avainta. Rediacc valitsee mallin, ja pyynnöt maksetaan krediiteillä. Sitä tarjotaan Enterprise-paketin kanssa niissä maissa, jotka mallin palveluntarjoaja sallii.
+Rediacc AI on suunnitteilla Enterprise-pakettiin eikä vielä saatavilla. Sitä käytettäessä organisaatio ei tarvitse omaa palveluntarjoajan avainta. Rediacc valitsee mallin, ja pyynnöt maksetaan krediiteillä. Sitä tullaan tarjoamaan Enterprise-paketin kanssa niissä maissa, jotka mallin palveluntarjoaja sallii.
 
 1. Omistaja tai ylläpitäjä avaa sivun **/account/ai-credits** ja hyväksyy organisaation puolesta Rediacc AI:ta koskevan tekstin. Jäsenet voivat lukea tekstin.
 2. Suostumuksen voi peruuttaa samalla sivulla tai sähköpostilla osoitteeseen [contact@rediacc.com](mailto:contact@rediacc.com). Sen jälkeen Rediacc AI lakkaa toimimasta organisaatiolle.

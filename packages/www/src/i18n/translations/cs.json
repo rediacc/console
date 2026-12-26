@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Proč platit, když mám vlastní servery?",
-            "answer": "Tarifem platíte za to, co Rediacc hostuje a poskytuje: portál účtu a API, u placených tarifů se závazkem dostupnosti; konzoli hostovanou u Rediacc a její AI kredity; úložiště záloh hostované u Rediacc; licence, které vaše stroje používají, a s nimi spojené limity; a podporu. To, co si přinesete sami, se nikdy neměří ani neúčtuje: vaše servery, úložiště záloh, AI klíč a GPU."
+            "answer": "Tarifem platíte za to, co Rediacc hostuje a poskytuje: portál účtu a API, u placených tarifů se závazkem dostupnosti; konzoli hostovanou u Rediacc; úložiště záloh hostované u Rediacc; licence, které vaše stroje používají, a s nimi spojené limity; a podporu. To, co si přinesete sami, se nikdy neměří ani neúčtuje: vaše servery, úložiště záloh, AI klíč a GPU."
           },
           {
             "id": "enterprise",
@@ -1499,7 +1499,7 @@
           },
           "ai": {
             "label": "AI modely pro konzoli",
-            "tip": "Váš vlastní klíč od poskytovatele AI v každém tarifu s konzolí. Enterprise může bez vlastního klíče používat i modely od Rediacc: kredity nakoupené na fakturu, {{credits}} kreditů = {{usd}} {{currency}}, platnost {{months}} měsíců. Platbu za nevyužité kredity vracíme jen tehdy, pokud ukončíme Rediacc AI, pokud smlouva skončí kvůli nám nebo pokud to vyžaduje zákon; případy uvádějí Zásady vracení plateb. Platí denní limity a limity na konverzaci."
+            "tip": "Váš vlastní klíč od poskytovatele AI v každém tarifu s konzolí. Modely od Rediacc, bez vlastního klíče, jsou plánované jen pro Enterprise."
           },
           "sla": {
             "label": "Závazek dostupnosti",
@@ -1559,7 +1559,7 @@
           "noTimeLimit": "Bez časového limitu",
           "container": "Kontejner {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Váš vlastní AI klíč",
-          "credits": "Kredity Rediacc AI, předplacené na fakturu",
+          "credits": "Modely od Rediacc: plánované",
           "uptime": "Dostupnost {{percent}} %",
           "serviceCredits": "Servisní kredity při nesplnění",
           "passPrice": "{{monthly}}/měs. nebo {{annual}}/rok",

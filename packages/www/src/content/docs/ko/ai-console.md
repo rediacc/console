@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: ko
-sourceHash: "99be1229ad320713"
-sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
+sourceHash: "864f7ec66547b679"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 웹 포털에는 세 개의 AI 페이지가 있습니다. 어시스턴트 채팅, 채팅이 사용하는 공급자 목록, 모델 사용량과 Rediacc AI 크레딧 잔액을 보여 주는 페이지입니다. 채팅은 암호화된 구성에서 AI 프로필을 읽으므로, 구성이 잠겨 있는 동안에는 전송이 비활성화됩니다([구성 스토리지](/en/docs/config-storage)).
@@ -39,7 +39,7 @@ AI는 틀릴 수 있습니다. 일부 단계 전에는 묻고, 다른 단계는 
 
 ## Rediacc AI
 
-Rediacc AI를 사용하면 조직에 자체 공급자 키가 필요하지 않습니다. 모델은 Rediacc가 선택하며 호출 비용은 크레딧으로 지불합니다. Enterprise 요금제에서, 모델 공급자가 허용하는 국가에 제공됩니다.
+Rediacc AI는 Enterprise 요금제용으로 계획 중이며 아직 사용할 수 없습니다. 이를 사용하면 조직에 자체 공급자 키가 필요하지 않습니다. 모델은 Rediacc가 선택하며 호출 비용은 크레딧으로 지불합니다. Enterprise 요금제에서, 모델 공급자가 허용하는 국가에 제공할 예정입니다.
 
 1. 소유자나 관리자가 **/account/ai-credits**를 열고 조직을 대신하여 Rediacc AI에 관한 문구에 동의합니다. 구성원은 문구를 읽을 수 있습니다.
 2. 동의는 같은 페이지에서 또는 [contact@rediacc.com](mailto:contact@rediacc.com)으로 이메일을 보내 철회할 수 있습니다. 그러면 해당 조직의 Rediacc AI가 중지됩니다.

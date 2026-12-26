@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Prečo platiť, ak mám vlastné servery?",
-            "answer": "Balíkom platíte za to, čo Rediacc hostuje a poskytuje: portál účtu a API so záväzkom dostupnosti pri platených balíkoch, konzolu hosťovanú v Rediacc a jej AI kredity, úložisko záloh hosťované v Rediacc, licencie, ktoré používajú vaše stroje, a limity, ktoré k nim patria, a podporu. To, čo si prinesiete sami, sa nikdy nemeria ani neúčtuje: vaše servery, úložisko záloh, kľúč k AI a GPU."
+            "answer": "Balíkom platíte za to, čo Rediacc hostuje a poskytuje: portál účtu a API so záväzkom dostupnosti pri platených balíkoch, konzolu hosťovanú v Rediacc, úložisko záloh hosťované v Rediacc, licencie, ktoré používajú vaše stroje, a limity, ktoré k nim patria, a podporu. To, čo si prinesiete sami, sa nikdy nemeria ani neúčtuje: vaše servery, úložisko záloh, kľúč k AI a GPU."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "Modely AI pre konzolu",
-            "tip": "Vlastný kľúč od poskytovateľa AI v každom balíku s konzolou. Enterprise môže používať aj modely od Rediacc bez vlastného kľúča: kredity kúpené na faktúru, {{credits}} kreditov = {{usd}} {{currency}}, platnosť v mesiacoch: {{months}}. Nevyužité kredity preplácame len vtedy, ak zastavíme Rediacc AI, ak sa zmluva skončí z dôvodu na našej strane alebo ak to vyžaduje zákon; prípady uvádzajú Zásady vrátenia platieb. Platia denné limity a limity na konverzáciu."
+            "tip": "Vlastný kľúč od poskytovateľa AI v každom balíku s konzolou. Modely od Rediacc bez vlastného kľúča sú plánované len pre Enterprise."
           },
           "sla": {
             "label": "Záväzok dostupnosti",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Bez časového limitu",
           "container": "Kontajner: {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Vlastný kľúč k AI",
-          "credits": "Kredity Rediacc AI, predplatené na faktúru",
+          "credits": "Modely od Rediacc: plánované",
           "uptime": "Dostupnosť {{percent}} %",
           "serviceCredits": "Kredity pri nedodržaní",
           "passPrice": "{{monthly}}/mes. alebo {{annual}}/rok",

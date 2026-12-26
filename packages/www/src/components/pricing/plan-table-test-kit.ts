@@ -43,7 +43,7 @@ const TEMPLATES: Record<string, string> = {
   container: '{{vcpu}} vCPU, {{gib}} GiB container',
   containerUpTo: 'Up to {{vcpu}} vCPU, {{gib}} GiB container',
   ownKey: 'Your own AI key',
-  credits: 'Rediacc AI credits, prepaid by invoice',
+  credits: 'Models from Rediacc: planned',
   uptime: '{{percent}}% uptime',
   serviceCredits: 'Service credits if missed',
   unpaidGrace: 'Free plan {{days}} days after an unpaid due date',

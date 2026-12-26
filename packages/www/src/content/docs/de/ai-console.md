@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "99be1229ad320713"
-sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
+sourceHash: "864f7ec66547b679"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Guthaben für Rediacc AI ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist ([Config Storage](/de/docs/config-storage)).
@@ -39,7 +39,7 @@ Anbieter gelten pro Config. Organisationsanbieter gelten für jedes Team ohne ei
 
 ## Rediacc AI
 
-Mit Rediacc AI braucht eine Organisation keinen eigenen Anbieterschlüssel. Rediacc wählt das Modell, und die Aufrufe werden mit Guthaben bezahlt. Angeboten wird es mit dem Enterprise-Tarif, in den Ländern, die der Anbieter des Modells erlaubt.
+Rediacc AI ist für den Enterprise-Tarif geplant und noch nicht verfügbar. Damit braucht eine Organisation keinen eigenen Anbieterschlüssel. Rediacc wählt das Modell, und die Aufrufe werden mit Guthaben bezahlt. Angeboten wird es künftig mit dem Enterprise-Tarif, in den Ländern, die der Anbieter des Modells erlaubt.
 
 1. Ein Inhaber oder Administrator öffnet **/account/ai-credits** und nimmt den Text zu Rediacc AI für die Organisation an. Mitglieder können den Text lesen.
 2. Die Einwilligung kann auf derselben Seite oder per E-Mail an [contact@rediacc.com](mailto:contact@rediacc.com) widerrufen werden. Rediacc AI wird dann für die Organisation abgeschaltet.

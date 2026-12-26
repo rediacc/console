@@ -2928,7 +2928,7 @@
           },
           "ai": {
             "label": "Konsooli AI-mudelid",
-            "tip": "Sinu enda AI-pakkuja võti igas konsooliga paketis. Enterprise saab kasutada ka Rediacci pakutavaid mudeleid ilma oma võtmeta: krediidid ostetakse arve alusel, {{credits}} krediiti = {{usd}} {{currency}}, kehtivad {{months}} kuud. Kasutamata krediitide eest tagastame raha ainult siis, kui lõpetame Rediacc AI, kui leping lõpeb meie tõttu või kui seadus seda nõuab; juhud on nimetatud tagastuspoliitikas. Kehtivad päevased ja vestluspõhised piirangud."
+            "tip": "Sinu enda AI-pakkuja võti igas konsooliga paketis. Rediacci pakutavad mudelid, ilma oma võtmeta, on kavas ainult Enterprise'ile."
           },
           "sla": {
             "label": "Käideldavuse lubadus",
@@ -2988,7 +2988,7 @@
           "noTimeLimit": "Ajapiiranguta",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteiner",
           "ownKey": "Sinu enda AI-võti",
-          "credits": "Rediacc AI krediit, ettemaks arve alusel",
+          "credits": "Rediacci mudelid: kavas",
           "uptime": "{{percent}}% käideldavus",
           "serviceCredits": "Teenusekrediit, kui ei täideta",
           "passPrice": "{{monthly}}/kuu või {{annual}}/aasta",
@@ -3201,7 +3201,7 @@
           },
           {
             "id": "byo",
-            "answer": "Pakett maksab selle eest, mida Rediacc majutab ja pakub: kontoportaal ja API, tasulistes pakettides koos käideldavuse lubadusega; Rediacci majutatud konsool ja selle AI-krediit; Rediacci majutatud varunduse salvestusruum; litsentsid, mida sinu masinad kasutavad, koos nendega kaasnevate piirangutega; ning tugi. Seda, mille tood ise, ei mõõdeta ega arveldata kunagi: sinu serverid, sinu varunduse salvestusruum, sinu AI-võti ja sinu GPU.",
+            "answer": "Pakett maksab selle eest, mida Rediacc majutab ja pakub: kontoportaal ja API, tasulistes pakettides koos käideldavuse lubadusega; Rediacci majutatud konsool; Rediacci majutatud varunduse salvestusruum; litsentsid, mida sinu masinad kasutavad, koos nendega kaasnevate piirangutega; ning tugi. Seda, mille tood ise, ei mõõdeta ega arveldata kunagi: sinu serverid, sinu varunduse salvestusruum, sinu AI-võti ja sinu GPU.",
             "question": "Miks maksta, kui mul on oma serverid?"
           },
           {

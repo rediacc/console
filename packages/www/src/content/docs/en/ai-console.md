@@ -46,7 +46,7 @@ Providers are scoped to a config. Organization providers apply to every team wit
 
 <!-- proof: rediacc-ai-limits, rediacc-ai-consent -->
 
-With Rediacc AI, an organization needs no provider key of its own. Rediacc chooses the model, and the calls are paid with credits. It is offered with the Enterprise plan, in the countries that the provider of the model allows.
+Rediacc AI is planned for the Enterprise plan and not available yet. With it, an organization needs no provider key of its own. Rediacc chooses the model, and the calls are paid with credits. It will be offered with the Enterprise plan, in the countries that the provider of the model allows.
 
 1. An owner or administrator opens **/account/ai-credits** and accepts the text on Rediacc AI for the organization. Members can read the text.
 2. The consent can be withdrawn on the same page or by email to [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI then stops for the organization.

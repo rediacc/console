@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena ([Shramba konfiguracij](/sl/docs/config-storage)).
@@ -38,7 +38,7 @@ Ponudniki veljajo za posamezno konfiguracijo. Ponudniki organizacije veljajo za 
 
 ## Rediacc AI
 
-Z Rediacc AI organizacija ne potrebuje lastnega ključa ponudnika. Model izbere Rediacc, zahteve pa se plačajo s krediti. Na voljo je s paketom Enterprise, in sicer v državah, ki jih dovoljuje ponudnik modela.
+Rediacc AI je načrtovan za paket Enterprise in še ni na voljo. Z njim organizacija ne potrebuje lastnega ključa ponudnika. Model izbere Rediacc, zahteve pa se plačajo s krediti. Na voljo bo s paketom Enterprise, in sicer v državah, ki jih dovoljuje ponudnik modela.
 
 1. Lastnik ali skrbnik odpre **/account/ai-credits** in za organizacijo sprejme besedilo o Rediacc AI. Člani lahko besedilo preberejo.
 2. Privolitev je mogoče preklicati na isti strani ali z e-poštnim sporočilom na [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI se nato za organizacijo izklopi.

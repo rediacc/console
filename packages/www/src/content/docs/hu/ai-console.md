@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hu
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasználatot és a Rediacc AI kreditegyenlegét mutatja. A csevegés a titkosított konfigurációból olvassa be az AI-profilját, ezért zárolt konfiguráció esetén a küldés le van tiltva ([Konfigurációtár](/hu/docs/config-storage)).
@@ -38,7 +38,7 @@ A szolgáltatók egy konfigurációhoz tartoznak. A szervezeti szolgáltatók mi
 
 ## Rediacc AI
 
-A Rediacc AI esetében a szervezetnek nincs szüksége saját szolgáltatói kulcsra. A modellt a Rediacc választja ki, a kéréseket pedig kreditekkel kell fizetni. Az Enterprise csomagban érhető el, a modell szolgáltatója által engedélyezett országokban.
+A Rediacc AI az Enterprise csomaghoz tervben van, de még nem elérhető. Vele a szervezetnek nincs szüksége saját szolgáltatói kulcsra. A modellt a Rediacc választja ki, a kéréseket pedig kreditekkel kell fizetni. Az Enterprise csomagban lesz elérhető, a modell szolgáltatója által engedélyezett országokban.
 
 1. Egy tulajdonos vagy adminisztrátor megnyitja a **/account/ai-credits** oldalt, és a szervezet nevében elfogadja a Rediacc AI-ról szóló szöveget. A tagok elolvashatják a szöveget.
 2. A hozzájárulás visszavonható ugyanezen az oldalon vagy a [contact@rediacc.com](mailto:contact@rediacc.com) címre küldött e-mailben. Ekkor a Rediacc AI leáll a szervezet számára.

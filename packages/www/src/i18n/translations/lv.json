@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Kāpēc maksāt, ja serveri ir mani?",
-            "answer": "Plāns sedz to, ko Rediacc mitina un nodrošina: konta portālu un API ar pieejamības saistībām maksas plānos; Rediacc mitinātu konsoli un tās MI kredītus; Rediacc mitinātu rezerves kopiju krātuvi; licences, ko izmanto jūsu ierīces, un ar tām noteiktos ierobežojumus; un atbalstu. To, ko nodrošināt paši, nekad neuzskaita un par to neprasa maksu: jūsu serverus, rezerves kopiju krātuvi, MI atslēgu un GPU."
+            "answer": "Plāns sedz to, ko Rediacc mitina un nodrošina: konta portālu un API ar pieejamības saistībām maksas plānos; Rediacc mitinātu konsoli; Rediacc mitinātu rezerves kopiju krātuvi; licences, ko izmanto jūsu ierīces, un ar tām noteiktos ierobežojumus; un atbalstu. To, ko nodrošināt paši, nekad neuzskaita un par to neprasa maksu: jūsu serverus, rezerves kopiju krātuvi, MI atslēgu un GPU."
           },
           {
             "id": "enterprise",
@@ -1502,7 +1502,7 @@
           },
           "ai": {
             "label": "MI modeļi konsolei",
-            "tip": "Sava MI pakalpojumu sniedzēja atslēga visos plānos ar konsoli. Enterprise var izmantot arī Rediacc nodrošinātos modeļus bez savas atslēgas: kredītus pērk ar rēķinu, {{credits}} kredīti = {{usd}} {{currency}}, derīgi {{months}} mēnešus. Par neizmantotiem kredītiem naudu atmaksājam tikai tad, ja mēs pārtraucam Rediacc AI, ja līgums beidzas mūsu dēļ vai ja to prasa tiesību akti; gadījumi ir nosaukti Naudas atmaksas politikā. Ir dienas un vienas sarunas ierobežojumi."
+            "tip": "Sava MI pakalpojumu sniedzēja atslēga visos plānos ar konsoli. Rediacc nodrošinātie modeļi bez savas atslēgas ir plānoti tikai Enterprise."
           },
           "sla": {
             "label": "Pieejamības saistības",
@@ -1562,7 +1562,7 @@
           "noTimeLimit": "Bez laika ierobežojuma",
           "container": "Konteiners ar {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Jūsu pašu MI atslēga",
-          "credits": "Rediacc AI kredīti, priekšapmaksa ar rēķinu",
+          "credits": "Rediacc modeļi: plānots",
           "uptime": "{{percent}} % pieejamība",
           "serviceCredits": "Pakalpojuma kredīti, ja neizpilda",
           "passPrice": "{{monthly}}/mēn. vai {{annual}}/gadā",

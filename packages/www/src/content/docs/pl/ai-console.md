@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pl
-sourceHash: "99be1229ad320713"
+sourceHash: "864f7ec66547b679"
 ---
 
 Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kredytów Rediacc AI. Czat odczytuje swój profil AI z zaszyfrowanej konfiguracji, więc wysyłanie jest wyłączone, dopóki konfiguracja jest zablokowana ([Magazyn konfiguracji](/pl/docs/config-storage)).
@@ -38,7 +38,7 @@ Dostawcy obowiązują w obrębie jednej konfiguracji. Dostawcy organizacji dotyc
 
 ## Rediacc AI
 
-Z Rediacc AI organizacja nie potrzebuje własnego klucza dostawcy. Model wybiera Rediacc, a za wywołania płaci się kredytami. Usługa jest dostępna w planie Enterprise, w krajach, na które zezwala dostawca modelu.
+Rediacc AI jest planowane dla planu Enterprise i nie jest jeszcze dostępne. Dzięki tej usłudze organizacja nie potrzebuje własnego klucza dostawcy. Model wybiera Rediacc, a za wywołania płaci się kredytami. Usługa będzie dostępna w planie Enterprise, w krajach, na które zezwala dostawca modelu.
 
 1. Właściciel lub administrator otwiera **/account/ai-credits** i akceptuje w imieniu organizacji tekst dotyczący Rediacc AI. Członkowie mogą przeczytać ten tekst.
 2. Zgodę można wycofać na tej samej stronie lub e-mailem na adres [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI przestaje wtedy działać dla organizacji.
