@@ -58,8 +58,10 @@ function commandText(entry: CommandEntry): string {
   return [entry.path, entry.path, entry.purpose, ...entry.terms].join('\n');
 }
 
+/** The headings above a part are for the reader: ranked, they would lift every part below them for their words. */
 function docText(entry: DocEntry): string {
-  return [entry.title, entry.heading, entry.heading, entry.text].join('\n');
+  const own = entry.heading.split(' > ').at(-1) ?? entry.heading;
+  return [entry.title, own, own, entry.text].join('\n');
 }
 
 /** Docs pages the index leaves out (build-search-index.ts `SKIPPED_DOCS`): they exist all the same. */

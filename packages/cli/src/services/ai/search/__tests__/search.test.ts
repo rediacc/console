@@ -57,6 +57,23 @@ describe('createKnowledgeSearch', () => {
     );
   });
 
+  it('shows the headings above a part of a page, and does not rank by them', async () => {
+    const part = (heading: string, text: string) => ({
+      ...{ title: 'Rules', heading, url: '/en/docs/rules#part', text },
+    });
+    const search = searchOf({
+      ...INDEX,
+      docs: [
+        part('Restore later > Labels', 'Labels mark a container.'),
+        part('Restore a backup', 'A backup is restored to a machine.'),
+      ],
+    });
+    const restore = await search.search('restore later', 'docs');
+    expect(restore.docs.map(({ heading }) => heading)).toEqual(['Restore a backup']);
+    const labels = searchAnswer(await search.search('labels', 'docs'), 'docs');
+    expect(labels).toContain('Rules: Restore later > Labels');
+  });
+
   it('shows the kind asked for, and a mix by default', async () => {
     const search = searchOf(INDEX);
     const any = await search.search('repository');

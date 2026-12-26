@@ -240,15 +240,29 @@ function pieces(text: string): string[] {
   return out;
 }
 
-/** The chunks of one page: its sections, a short one joined to the next, a long one cut. */
+/** Between a heading and the one above it; knowledge/search.ts ranks only what stands behind the last one. */
+const UNDER = ' > ';
+
+/**
+ * The chunks of one page: its sections, a short one joined to the next, a long one cut. A section below another one
+ * carries the headings above it: "Checkpoint flows" alone reads as true today, "In a later version > Checkpoint flows"
+ * does not.
+ */
 export function chunksOf(file: string, source: string): IndexedDoc[] {
   const front = /^---\n([\s\S]*?)\n---\n?/.exec(source);
   const slug = file.replace(/\.mdx?$/, '');
   const title = /^title:\s*"?(.*?)"?\s*$/m.exec(front?.[1] ?? '')?.[1] ?? slug;
-  const sections: { heading: string; text: string }[] = [];
+  const sections: { heading: string; anchor: string; text: string }[] = [];
+  const above: string[] = [];
   for (const part of plain(front ? source.slice(front[0].length) : source).split(/\n(?=#{1,3} )/)) {
     const first = part.split('\n')[0] ?? '';
-    const heading = /^#{1,3} /.test(first) ? first.replace(/^#+\s*/, '').trim() : title;
+    const mark = /^(#{1,3}) +(.*)$/.exec(first);
+    const own = mark?.[2]?.trim() ?? title;
+    // The heading of the page itself is the title, which every chunk has beside this.
+    const level = (mark?.[1]?.length ?? 1) - 2;
+    above.length = Math.max(0, Math.min(above.length, level));
+    const heading = [...above.filter(Boolean), own].join(UNDER);
+    if (level >= 0) above[level] = own;
     const text = part.replace(/^#{1,3} .*\n?/, '').trim();
     if (!text) continue;
     const previous = sections.at(-1);
@@ -256,14 +270,14 @@ export function chunksOf(file: string, source: string): IndexedDoc[] {
     if (previous && previous.text.length < CHUNK_MIN_CHARS && joined <= CHUNK_MAX_CHARS) {
       previous.text = `${previous.text}\n\n${heading}: ${text}`;
     } else {
-      sections.push({ heading, text });
+      sections.push({ heading, anchor: own === title ? '' : `#${anchorOf(own)}`, text });
     }
   }
-  return sections.flatMap(({ heading, text }) =>
+  return sections.flatMap(({ heading, anchor, text }) =>
     pieces(text).map((piece) => ({
       title,
       heading,
-      url: `/en/docs/${slug}${heading === title ? '' : `#${anchorOf(heading)}`}`,
+      url: `/en/docs/${slug}${anchor}`,
       text: piece,
     }))
   );

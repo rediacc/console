@@ -5000,7 +5000,7 @@
     },
     {
       "title": "Account Management",
-      "heading": "Invite a member",
+      "heading": "Members and roles > Invite a member",
       "url": "/en/docs/account-management#invite-a-member",
       "text": "1. Open **Organization > Members** in the portal.\n2. Enter the work email under **Invite Member**.\n3. Select **Send Invite**. The invitation stays pending until accepted.\n\nPending invitations count toward the user limit of the plan. Removing a member revokes their API tokens and config storage tokens at once.\n\nTeams: Teams scope resources inside an organization. Every organization starts with a default team.\n\n![Team Structure](/img/account-team-structure.svg)\n\n| Team role | Capabilities |\n|---|---|\n| Team Admin | Add and remove members of the team |\n| Member | Use the resources of the team |\n\nOrganization owners and admins can reach every team without being members."
     },
@@ -5048,7 +5048,7 @@
     },
     {
       "title": "Account Security & API",
-      "heading": "When the IP address changes",
+      "heading": "API tokens > When the IP address changes",
       "url": "/en/docs/account-security#when-the-ip-address-changes",
       "text": "A token is refused from any address other than its own, for example after an ISP assigns a new one.\n\n- **Interactive terminal with 2FA on.** The CLI asks for the 6-digit code, moves the token to the new address and repeats the command. Backup codes are not accepted for a move.\n- **Scripts and CI.** The command fails and names two fixes: run any `rdc` command once in an interactive terminal, such as `rdc auth status`, and enter the code, or run `rdc auth login`.\n- **2FA off.** The token cannot move. `rdc auth login` issues a new one.\n- **Wrong codes.** 5 wrong codes within 15 minutes lock the move, first for 5 minutes and then twice as long each time, up to 1 hour. After 4 locks the token cannot move until the next `rdc auth login`.\n\nEach move appears in the portal activity log with the old and new address."
     },
@@ -5290,17 +5290,17 @@
       "title": "AGENTS.md Template for AI Assistants",
       "heading": "AGENTS.md Template for AI Assistants",
       "url": "/en/docs/agents-md-template",
-      "text": "AI coding assistants invent `rdc` flags that do not exist and cannot map a repository name to a machine without asking. A short instruction file fixes both. Paste the block below into the project's `CLAUDE.md`, `.cursorrules` or whichever file the tool reads.\n\nTemplate: ```markdown\n\nRediacc Infrastructure: Self-hosted platform. Each machine runs Docker-based repositories with encrypted, isolated environments.\n\nCLI Tool: rdc: Install: curl -fsSL https://www.rediacc.com/install.sh | bash\n\nKey Flags: - --output json (or -o json): machine-readable output\n- --yes (or -y): skip confirmations\n- --quiet (or -q): suppress informational output\n- --fields name,status: limit output keys\n- Output is JSON automatically when piped (no terminal)"
+      "text": "AI coding assistants invent `rdc` flags that do not exist and cannot map a repository name to a machine without asking. A short instruction file fixes both. Paste the block below into the project's `CLAUDE.md`, `.cursorrules` or whichever file the tool reads.\n\nTemplate: ```markdown\n\nRediacc Infrastructure: Self-hosted platform. Each machine runs Docker-based repositories with encrypted, isolated environments.\n\nCLI Tool: rdc: Install: curl -fsSL https://www.rediacc.com/install.sh | bash\n\nCLI Tool: rdc > Key Flags: - --output json (or -o json): machine-readable output\n- --yes (or -y): skip confirmations\n- --quiet (or -q): suppress informational output\n- --fields name,status: limit output keys\n- Output is JSON automatically when piped (no terminal)"
     },
     {
       "title": "AGENTS.md Template for AI Assistants",
-      "heading": "JSON Envelope",
+      "heading": "CLI Tool: rdc > JSON Envelope",
       "url": "/en/docs/agents-md-template#json-envelope",
-      "text": "{\"success\": true, \"command\": \"...\", \"data\": ..., \"errors\": null, \"warnings\": [], \"metrics\": {\"duration_ms\": N}}\nOn error: success is false and errors holds {code, message, retryable, guidance}.\nRelay errors[].next.options[].run to the user verbatim.\n\nCommon Operations: rdc machine status <machine> -o json\nrdc machine status <machine> --containers -o json\nrdc machine health <machine> -o json\nrdc repo up <repo>@<machine> --yes\nrdc repo down <repo>@<machine> --yes\nrdc term connect <repo>@<machine>\nrdc term connect <machine> -c \"command\"\nrdc repo sync upload <repo>@<machine> --local ./path\nrdc repo sync download <repo>@<machine> --local ./path\nrdc --help-all"
+      "text": "{\"success\": true, \"command\": \"...\", \"data\": ..., \"errors\": null, \"warnings\": [], \"metrics\": {\"duration_ms\": N}}\nOn error: success is false and errors holds {code, message, retryable, guidance}.\nRelay errors[].next.options[].run to the user verbatim.\n\nCLI Tool: rdc > Common Operations: rdc machine status <machine> -o json\nrdc machine status <machine> --containers -o json\nrdc machine health <machine> -o json\nrdc repo up <repo>@<machine> --yes\nrdc repo down <repo>@<machine> --yes\nrdc term connect <repo>@<machine>\nrdc term connect <machine> -c \"command\"\nrdc repo sync upload <repo>@<machine> --local ./path\nrdc repo sync download <repo>@<machine> --local ./path\nrdc --help-all"
     },
     {
       "title": "AGENTS.md Template for AI Assistants",
-      "heading": "Rules",
+      "heading": "CLI Tool: rdc > Rules",
       "url": "/en/docs/agents-md-template#rules",
       "text": "- Use --output json when parsing output\n- Use --yes in automated workflows\n- Use --dry-run before repo up, repo down and repo delete\n- Never run rdc config edit; change one field with rdc config field set --current\n- Change a grand (production) repository only when the human exported REDIACC_ALLOW_GRAND_REPO\n```\n\nCustomize: 1. Replace `<machine>` and `<repo>` with real names.\n2. Run `rdc repo list` to list repositories with their machines and GUIDs.\n3. Run `rdc machine status <machine>` to confirm a machine is reachable.\n4. Run `rdc --help-all` to see every command."
     },
@@ -5344,13 +5344,13 @@
       "title": "Cursor Setup Guide",
       "heading": ".cursorrules Configuration",
       "url": "/en/docs/ai-agents-cursor#cursorrules-configuration",
-      "text": "Create `.cursorrules` in your project root with the Rediacc infrastructure context. See the full [AGENTS.md template](/en/docs/agents-md-template) for a complete version.\n\nThe key sections to include:\n\n- CLI tool name (`rdc`) and installation\n- Common commands with `--output json` flag\n- Architecture overview (repository isolation, Docker daemons)\n\nTerminal Integration: Cursor can execute `rdc` commands through its integrated terminal. Common patterns:\n\nChecking Status: Ask Cursor: *\"Check the status of my production server\"*\n\nCursor runs in terminal:\n```bash\nrdc machine status prod-1 -o json\n```"
+      "text": "Create `.cursorrules` in your project root with the Rediacc infrastructure context. See the full [AGENTS.md template](/en/docs/agents-md-template) for a complete version.\n\nThe key sections to include:\n\n- CLI tool name (`rdc`) and installation\n- Common commands with `--output json` flag\n- Architecture overview (repository isolation, Docker daemons)\n\nTerminal Integration: Cursor can execute `rdc` commands through its integrated terminal. Common patterns:\n\nTerminal Integration > Checking Status: Ask Cursor: *\"Check the status of my production server\"*\n\nCursor runs in terminal:\n```bash\nrdc machine status prod-1 -o json\n```"
     },
     {
       "title": "Cursor Setup Guide",
-      "heading": "Deploying Changes",
+      "heading": "Terminal Integration > Deploying Changes",
       "url": "/en/docs/ai-agents-cursor#deploying-changes",
-      "text": "Ask Cursor: *\"Deploy the updated nextcloud config\"*\n\nCursor runs in terminal:\n```bash\nrdc repo up nextcloud@prod-1 --yes\n```\n\nViewing Logs: Ask Cursor: *\"Show me the recent mail container logs\"*\n\nCursor runs in terminal:\n```bash\nrdc repo logs mail@prod-1 -c mail-postfix --lines 100\n```\n\nWorkspace Settings: For team projects, add Rediacc-specific Cursor settings to `.cursor/settings.json`:\n\n```json\n{\n  \"terminal.defaultProfile\": \"bash\",\n  \"ai.customInstructions\": \"Use rdc CLI for all infrastructure operations. Always use --output json when parsing results.\"\n}\n```"
+      "text": "Ask Cursor: *\"Deploy the updated nextcloud config\"*\n\nCursor runs in terminal:\n```bash\nrdc repo up nextcloud@prod-1 --yes\n```\n\nTerminal Integration > Viewing Logs: Ask Cursor: *\"Show me the recent mail container logs\"*\n\nCursor runs in terminal:\n```bash\nrdc repo logs mail@prod-1 -c mail-postfix --lines 100\n```\n\nWorkspace Settings: For team projects, add Rediacc-specific Cursor settings to `.cursor/settings.json`:\n\n```json\n{\n  \"terminal.defaultProfile\": \"bash\",\n  \"ai.customInstructions\": \"Use rdc CLI for all infrastructure operations. Always use --output json when parsing results.\"\n}\n```"
     },
     {
       "title": "Cursor Setup Guide",
@@ -5372,19 +5372,19 @@
     },
     {
       "title": "JSON Output Reference",
-      "heading": "Codes from MCP tool calls",
+      "heading": "Errors > Codes from MCP tool calls",
       "url": "/en/docs/ai-agents-json-output#codes-from-mcp-tool-calls",
       "text": "An MCP tool result carries the same error code in `structuredContent.code`. Besides the codes of the CLI contract, the MCP layer raises five of its own, and the hosted server adds `REDIACC_RATE_LIMITED`.\n\n| Code | Meaning |\n|------|---------|\n| `REDIACC_GRANT_EXPIRED` | The grant's expiry passed. The result carries a `reauthUrl` for a new one. |\n| `REDIACC_GRANT_REVOKED` | The grant was revoked in the account. |\n| `REDIACC_KEY_ROTATED` | The config key rotated since the grant was made, so the grant needs re-authorization. |\n| `POLICY_DENIED` | The opt-in or the organization's policy ceiling does not allow the tool. |\n| `NEEDS_CONFIRMATION` | The call needs the user's confirmation before it runs. |\n| `REDIACC_RATE_LIMITED` | More than 60 calls in a minute, or more than 5 at the same time, for one grant. The message names the seconds to wait. |\n\nAn executor running a config-changing command can also answer `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` or `AUDIT_UNAVAILABLE`, and a session the executor lost answers `EXECUTOR_SESSION_UNKNOWN`. See [Proxy & Executor](/en/docs/proxy-and-executor)."
     },
     {
       "title": "JSON Output Reference",
-      "heading": "Structured next-action hints",
+      "heading": "Errors > Structured next-action hints",
       "url": "/en/docs/ai-agents-json-output#structured-next-action-hints",
       "text": "For errors such as `PRECONDITION_MISMATCH`, `next` lists the exact commands to offer the user. An agent relays `next.options[].run` verbatim and never invents its own command.\n\n```json\n{\n  \"errors\": [{\n    \"code\": \"PRECONDITION_MISMATCH\",\n    \"message\": \"--current digest mismatch\",\n    \"next\": {\n      \"summary\": \"Provide the current value or acknowledge rotation.\",\n      \"options\": [\n        { \"description\": \"Look at the digest of the current value again, then retry with --current -, which reads the value from stdin\",\n          \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" }\n      ]\n    }\n  }]\n}\n```\n\n`next.summary` is a one-line decision, `next.options[]` holds the alternatives, and each option has a `description` and a `run` command."
     },
     {
       "title": "JSON Output Reference",
-      "heading": "Failure hint and feedback",
+      "heading": "Errors > Failure hint and feedback",
       "url": "/en/docs/ai-agents-json-output#failure-hint-and-feedback",
       "text": "After a failed command (any non-zero exit except a usage error), `rdc` prints `Unexpected? rdc feedback report --last` to stderr. In JSON output the same pointer joins `next.options[]`. The hint is absent for usage errors and for failing `rdc feedback` commands. Setting `REDIACC_FEEDBACK_HINT=0` turns it off.\n\n`rdc feedback report` prints exactly what would be sent. Nothing is sent until `--yes` is passed or a person confirms.\n\nDry run: These commands accept `--dry-run` and report what would happen with `\"dryRun\": true` in `data`: `repo up`, `repo down`, `repo delete`, `repo sync upload` and `repo sync download`. Other commands that accept it are listed in `rdc <command> --help`.\n\n```bash\nrdc repo delete mail@prod-1 --dry-run -o json\n```"
     },
@@ -5536,13 +5536,19 @@
       "title": "MCP Server Setup",
       "heading": "Local server",
       "url": "/en/docs/ai-agents-mcp#local-server",
-      "text": "`rdc mcp serve` starts an MCP server over stdio. The agent spawns it as a subprocess, and each tool call runs the matching `rdc` command with the existing configuration and SSH keys. Nothing is kept between calls.\n\nClaude Code: 1. Add the server to the project's `.mcp.json`:\n\n```json\n{\n  \"mcpServers\": {\n    \"rdc\": {\n      \"command\": \"rdc\",\n      \"args\": [\"mcp\", \"serve\"]\n    }\n  }\n}\n```\n\n2. To use a named config, append `\"--config\", \"production\"` to `args`.\n3. Restart Claude Code so it loads the server."
+      "text": "`rdc mcp serve` starts an MCP server over stdio. The agent spawns it as a subprocess, and each tool call runs the matching `rdc` command with the existing configuration and SSH keys. Nothing is kept between calls.\n\nLocal server > Claude Code: 1. Add the server to the project's `.mcp.json`:\n\n```json\n{\n  \"mcpServers\": {\n    \"rdc\": {\n      \"command\": \"rdc\",\n      \"args\": [\"mcp\", \"serve\"]\n    }\n  }\n}\n```\n\n2. To use a named config, append `\"--config\", \"production\"` to `args`.\n3. Restart Claude Code so it loads the server."
     },
     {
       "title": "MCP Server Setup",
-      "heading": "Cursor",
+      "heading": "Local server > Cursor",
       "url": "/en/docs/ai-agents-mcp#cursor",
-      "text": "1. Open Settings, then MCP Servers, then Add Server.\n2. Set the name to `rdc`, the command to `rdc mcp serve` and the transport to stdio.\n\nOptions: | Option | Default | Description |\n|--------|---------|-------------|\n| `--config <name>` | Default config | Named config for every command |\n| `--timeout <ms>` | `120000` | Command timeout in milliseconds |\n\nA command that outlives its window returns a job handle. The agent follows it with `job_wait` and `job_logs` until the job finishes.\n\nRemote server: One MCP server runs per region. Each agent connects to the URL of one grant, which names a config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Interactive clients such as claude.ai sign in with OAuth, and headless agents send an agent bearer token. Credentials, token lifetimes, regions and rate limits are in [Remote MCP server](/en/docs/ai-agents-mcp-remote)."
+      "text": "1. Open Settings, then MCP Servers, then Add Server.\n2. Set the name to `rdc`, the command to `rdc mcp serve` and the transport to stdio.\n\nLocal server > Options: | Option | Default | Description |\n|--------|---------|-------------|\n| `--config <name>` | Default config | Named config for every command |\n| `--timeout <ms>` | `120000` | Command timeout in milliseconds |\n\nA command that outlives its window returns a job handle. The agent follows it with `job_wait` and `job_logs` until the job finishes."
+    },
+    {
+      "title": "MCP Server Setup",
+      "heading": "Remote server",
+      "url": "/en/docs/ai-agents-mcp#remote-server",
+      "text": "One MCP server runs per region. Each agent connects to the URL of one grant, which names a config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Interactive clients such as claude.ai sign in with OAuth, and headless agents send an agent bearer token. Credentials, token lifetimes, regions and rate limits are in [Remote MCP server](/en/docs/ai-agents-mcp-remote)."
     },
     {
       "title": "MCP Server Setup",
@@ -5570,9 +5576,9 @@
     },
     {
       "title": "AI Agent Integration Overview",
-      "heading": "1. AGENTS.md / CLAUDE.md Template",
+      "heading": "Integration Approaches > 1. AGENTS.md / CLAUDE.md Template",
       "url": "/en/docs/ai-agents-overview#1-agentsmd--claudemd-template",
-      "text": "The fastest way to get started. Copy our [AGENTS.md template](/en/docs/agents-md-template) into your project root:\n\n- `CLAUDE.md` for Claude Code\n- `.cursorrules` for Cursor\n- `.windsurfrules` for Windsurf\n\nDrop it in and the agent has the full command reference, the architecture context, and the conventions it needs to work without guessing.\n\n2. JSON Output Pipeline: When agents call `rdc` in a subshell, output automatically switches to JSON (non-TTY detection). Every JSON response uses a consistent envelope:\n\n```json\n{\n  \"success\": true,\n  \"command\": \"machine query\",\n  \"data\": { ... },\n  \"errors\": null,\n  \"warnings\": [],\n  \"metrics\": { \"duration_ms\": 42 }\n}\n```\n\nError responses include `retryable` and `guidance` fields:\n\n```json\n{\n  \"success\": false,\n  \"errors\": [{\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Machine \\\"prod-2\\\" not found\",\n    \"retryable\": false,\n    \"guidance\": \"Verify the resource name with \\\"rdc machine status\\\" or \\\"rdc repo list\\\"\"\n  }]\n}\n```"
+      "text": "The fastest way to get started. Copy our [AGENTS.md template](/en/docs/agents-md-template) into your project root:\n\n- `CLAUDE.md` for Claude Code\n- `.cursorrules` for Cursor\n- `.windsurfrules` for Windsurf\n\nDrop it in and the agent has the full command reference, the architecture context, and the conventions it needs to work without guessing.\n\nIntegration Approaches > 2. JSON Output Pipeline: When agents call `rdc` in a subshell, output automatically switches to JSON (non-TTY detection). Every JSON response uses a consistent envelope:\n\n```json\n{\n  \"success\": true,\n  \"command\": \"machine query\",\n  \"data\": { ... },\n  \"errors\": null,\n  \"warnings\": [],\n  \"metrics\": { \"duration_ms\": 42 }\n}\n```\n\nError responses include `retryable` and `guidance` fields:\n\n```json\n{\n  \"success\": false,\n  \"errors\": [{\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Machine \\\"prod-2\\\" not found\",\n    \"retryable\": false,\n    \"guidance\": \"Verify the resource name with \\\"rdc machine status\\\" or \\\"rdc repo list\\\"\"\n  }]\n}\n```"
     },
     {
       "title": "AI Agent Integration Overview",
@@ -5624,7 +5630,7 @@
     },
     {
       "title": "Secrets, Redaction and Forks for AI Agents",
-      "heading": "Next-action hints",
+      "heading": "The `--current` precondition > Next-action hints",
       "url": "/en/docs/ai-agents-safety-secrets#next-action-hints",
       "text": "A failed precondition returns an `errors[].next` object in the JSON envelope. An agent relays `next.options[].run` verbatim to the human rather than inventing a command. The rotation option is for the human to run, and it is refused to the agent. The field layout is in [JSON output](/en/docs/ai-agents-json-output#structured-next-action-hints)."
     },
@@ -5924,9 +5930,9 @@
     },
     {
       "title": "Backup Download",
-      "heading": "Interrupted runs",
+      "heading": "Download from a machine > Interrupted runs",
       "url": "/en/docs/backup-download#interrupted-runs",
-      "text": "The state file records `status`, which stays `incomplete` (not usable) until a run is verified. After an interruption, run the same command again. Only the differences are sent, and it exits 0 once the status is `complete`.\n\nRequirements and drives: The transfer needs rsync 3.1.3 or newer locally, with no SFTP fallback. On macOS run `brew install rsync`, because the bundled openrsync cannot run it. On Windows, install MSYS2 with rsync, or use the desktop app. FAT32 cannot hold a file over 4 GiB, and the run is refused. exFAT without sparse-file support stores the full apparent size."
+      "text": "The state file records `status`, which stays `incomplete` (not usable) until a run is verified. After an interruption, run the same command again. Only the differences are sent, and it exits 0 once the status is `complete`.\n\nDownload from a machine > Requirements and drives: The transfer needs rsync 3.1.3 or newer locally, with no SFTP fallback. On macOS run `brew install rsync`, because the bundled openrsync cannot run it. On Windows, install MSYS2 with rsync, or use the desktop app. FAT32 cannot hold a file over 4 GiB, and the run is refused. exFAT without sparse-file support stores the full apparent size."
     },
     {
       "title": "Backup Download",
@@ -6292,13 +6298,13 @@
       "title": "Banking Continuity During Blackout",
       "heading": "Crisis Impact",
       "url": "/en/docs/blackout#crisis-impact",
-      "text": "The IT service disruption led to:\n* **Financial transactions were delayed** across the country\n* Critical business data was out of reach for hours\n* Major e-commerce platforms were completely down\n* Customer service systems failed across multiple industries\n\nRediacc Solution: This is how a bank could prepare with a second site on another continent:\n\n![Banking Continuity During Blackout](/img/blackout-continuity.svg)\n\n1. **Intercontinental Data Mirroring**: * Copies of the core banking databases go to data centers in the United States **on a schedule**\n* Each copy is as old as its last run. Later changes are not in it"
+      "text": "The IT service disruption led to:\n* **Financial transactions were delayed** across the country\n* Critical business data was out of reach for hours\n* Major e-commerce platforms were completely down\n* Customer service systems failed across multiple industries\n\nRediacc Solution: This is how a bank could prepare with a second site on another continent:\n\n![Banking Continuity During Blackout](/img/blackout-continuity.svg)\n\nRediacc Solution > 1. **Intercontinental Data Mirroring**: * Copies of the core banking databases go to data centers in the United States **on a schedule**\n* Each copy is as old as its last run. Later changes are not in it"
     },
     {
       "title": "Banking Continuity During Blackout",
-      "heading": "2. **Seamless Operational Transition**",
+      "heading": "Rediacc Solution > 2. **Seamless Operational Transition**",
       "url": "/en/docs/blackout#2-seamless-operational-transition",
-      "text": "* When the Spanish servers lose power, the team **starts the copies** on the U.S. servers and points the domain to them\n* Customers see an interruption until the copies run and the domain has switched\n\n3. **Remote Service Continuation**: * Call centers in unaffected countries could reach the replicated systems and keep supporting customers\n* Mobile banking apps would stay functional by connecting to the alternative data centers\n\nPotential Outcome: **Business Continuity:**\n* A bank with a copy in another region can serve customers again while the local power is still out\n\n**Continuity of Service:**\n* It could keep processing transactions while institutions without a second region could not\n\n**Financial Protection:**\n* It would avoid the transaction-failure losses that accrue for every hour a payment system is down\n* Changes made after the last copy stay on the Spanish servers until the power returns"
+      "text": "* When the Spanish servers lose power, the team **starts the copies** on the U.S. servers and points the domain to them\n* Customers see an interruption until the copies run and the domain has switched\n\nRediacc Solution > 3. **Remote Service Continuation**: * Call centers in unaffected countries could reach the replicated systems and keep supporting customers\n* Mobile banking apps would stay functional by connecting to the alternative data centers\n\nPotential Outcome: **Business Continuity:**\n* A bank with a copy in another region can serve customers again while the local power is still out\n\n**Continuity of Service:**\n* It could keep processing transactions while institutions without a second region could not\n\n**Financial Protection:**\n* It would avoid the transaction-failure losses that accrue for every hour a payment system is down\n* Changes made after the last copy stay on the Spanish servers until the power returns"
     },
     {
       "title": "Checkpoints and history",
@@ -6544,13 +6550,13 @@
       "title": "Cross Backup Strategy",
       "heading": "Crisis Impact",
       "url": "/en/docs/cross-backup#crisis-impact",
-      "text": "After a customer call:\n* It is noticed that **services are not working**\n* A **disk failure** is detected\n* When checking the remote backup server, it is understood that **the last backup was taken 3 weeks ago**\n\n**Results:**\n* Manual disk recovery attempts **fail**\n* Due to 3 weeks of data loss, **customer contracts are canceled**\n* The organization's **reputation is seriously damaged**\n\nRediacc Solution: ![Cross Backup Strategy](/img/cross-backup.svg)\n\n1. **First Backup**: * The first time 20 TB of data is transferred to a remote server, it takes 2 weeks"
+      "text": "After a customer call:\n* It is noticed that **services are not working**\n* A **disk failure** is detected\n* When checking the remote backup server, it is understood that **the last backup was taken 3 weeks ago**\n\n**Results:**\n* Manual disk recovery attempts **fail**\n* Due to 3 weeks of data loss, **customer contracts are canceled**\n* The organization's **reputation is seriously damaged**\n\nRediacc Solution: ![Cross Backup Strategy](/img/cross-backup.svg)\n\nRediacc Solution > 1. **First Backup**: * The first time 20 TB of data is transferred to a remote server, it takes 2 weeks"
     },
     {
       "title": "Cross Backup Strategy",
-      "heading": "2. **Hourly Cross Backups**",
+      "heading": "Rediacc Solution > 2. **Hourly Cross Backups**",
       "url": "/en/docs/cross-backup#2-hourly-cross-backups",
-      "text": "* Every hour, the copy on the other machine is brought **up to date**, but **only changed data** is transferred\n\n3. **Preparation for Disaster Scenarios**: * Data can be backed up even to **intercontinental** servers\n* If the main machine crashes, the copy from the last hourly run can be started on the other machine\n\nResult: **Time Saving:**\n* After the first transfer, each run sends **only the changed data**, not the 20 TB again\n* A failure can lose the changes since the last run, **up to 1 hour** when the runs finish on time\n\n**Cost Reduction:**\n* Each hourly run uses only the bandwidth its changes need\n\n**Business Continuity:**\n* If the main server crashes, the copy starts on the second server. How long that takes depends on the application"
+      "text": "* Every hour, the copy on the other machine is brought **up to date**, but **only changed data** is transferred\n\nRediacc Solution > 3. **Preparation for Disaster Scenarios**: * Data can be backed up even to **intercontinental** servers\n* If the main machine crashes, the copy from the last hourly run can be started on the other machine\n\nResult: **Time Saving:**\n* After the first transfer, each run sends **only the changed data**, not the 20 TB again\n* A failure can lose the changes since the last run, **up to 1 hour** when the runs finish on time\n\n**Cost Reduction:**\n* Each hourly run uses only the bandwidth its changes need\n\n**Business Continuity:**\n* If the main server crashes, the copy starts on the second server. How long that takes depends on the application"
     },
     {
       "title": "Data Regions",
@@ -6628,7 +6634,7 @@
       "title": "DORA Provider Information Sheet",
       "heading": "Provider identity",
       "url": "/en/docs/dora-provider-sheet#provider-identity",
-      "text": "| Field | Value |\n|---|---|\n| Legal name | {{legalName}} |\n| Country of registration | Estonia |\n| Register | {{registerName}} |\n| Registry code | {{registryCode}} |\n| EUID | To be confirmed against the Estonian business register extract; supplied on request |\n| VAT number | {{vatNumber}} |\n| Registered address | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonia |\n| LEI | None held |\n\nServices and register types: | Service | What it is | Register service type |\n|---|---|---|\n| Hosted account service | The account portal and API at `<region>.rediacc.cloud`: sign-in, organizations, subscriptions, license issuance, encrypted configuration storage, hosted backup storage, incident records, the hosted command service and the AI Assistant. | S19, hosted service |\n| On-premise software | The `rdc` CLI and the Rediacc agent on the server, run by the financial entity on its own machines. Repository data stays on those machines. | S13 (software license) with S03 (ICT project management and support) where support is bought |"
+      "text": "| Field | Value |\n|---|---|\n| Legal name | {{legalName}} |\n| Country of registration | Estonia |\n| Register | {{registerName}} |\n| Registry code | {{registryCode}} |\n| EUID | To be confirmed against the Estonian business register extract; supplied on request |\n| VAT number | {{vatNumber}} |\n| Registered address | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonia |\n| LEI | None held |\n\nServices and data locations > Services and register types: | Service | What it is | Register service type |\n|---|---|---|\n| Hosted account service | The account portal and API at `<region>.rediacc.cloud`: sign-in, organizations, subscriptions, license issuance, encrypted configuration storage, hosted backup storage, incident records, the hosted command service and the AI Assistant. | S19, hosted service |\n| On-premise software | The `rdc` CLI and the Rediacc agent on the server, run by the financial entity on its own machines. Repository data stays on those machines. | S13 (software license) with S03 (ICT project management and support) where support is bought |"
     },
     {
       "title": "DORA Provider Information Sheet",
@@ -6638,49 +6644,49 @@
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "On-premise option",
+      "heading": "Services and data locations > On-premise option",
       "url": "/en/docs/dora-provider-sheet#on-premise-option",
       "text": "Repositories, their Docker daemons and their data run on machines the financial entity operates, and `rdc` reaches them over SSH. Rediacc processes running repository data only where the entity uses [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) or the AI Assistant. Hosted backups, when used, are stored by Rediacc encrypted with keys the customer holds. Use of the hosted account service remains optional for license, configuration and backup features. See [Architecture](/en/docs/architecture) and [Data Sovereignty](/en/docs/legal-data-sovereignty)."
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Data locations",
+      "heading": "Services and data locations > Data locations",
       "url": "/en/docs/dora-provider-sheet#data-locations",
       "text": "An account lives in one region and stays there. The region is chosen at sign-up and cannot be changed afterward.\n\n| Region | Domain | Location | Placement guarantee |\n|---|---|---|---|\n| Europe | `eu.rediacc.cloud` | European Union | Configuration, hosted backup and audit file storage under the EU jurisdiction, enforced by Cloudflare. Database placement is a location hint. |\n| United States | `us.rediacc.cloud` | Eastern North America | Location hints, best effort |\n| Asia Pacific | `asia.rediacc.cloud` | Asia Pacific | Location hints, best effort |\n\nLocations are Cloudflare regions, not named data centers. Transactional email for the Asia Pacific region leaves from the EU endpoint. Details are in [Data Regions](/en/docs/data-regions)."
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Subcontractors",
+      "heading": "Subcontractors and notice periods > Subcontractors",
       "url": "/en/docs/dora-provider-sheet#subcontractors",
       "text": "The list matches section 7 of the [Data Processing Agreement](/en/data-processing-agreement). All entries are direct subcontractors of Rediacc (rank 1 in the chain). The Data Processing Agreement names no deeper rank."
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Subcontractors",
+      "heading": "Subcontractors and notice periods > Subcontractors",
       "url": "/en/docs/dora-provider-sheet#subcontractors",
       "text": "| Subcontractor | Country | Rank | Function |\n|---|---|---|---|\n| Cloudflare, Inc. | United States; global network | 1 | Hosting of the account portal and API (Workers), the account database (D1), backup storage hosted by Rediacc and object storage (R2), content delivery, DNS, bot protection on forms (Turnstile), the containers of the hosted command service and the AI Assistant, and the storage of activity reports (Analytics Engine). Only if the customer has accepted the text on Rediacc AI: passing the chat on to Anthropic (AI Gateway), and the log of these calls, without questions and answers |\n| Amazon Web Services, Inc. (Amazon Simple Email Service) | The AWS region that serves the account region | 1 | Delivery of transactional email such as sign-in links, notices and invoices |\n| Hostinger | European Union (virtual servers) | 1 | Telemetry and observability endpoint that receives telemetry data and service logs |\n| Anthropic Ireland, Limited | Ireland; processing in the United States, Europe, Asia and Australia, storage in the United States; for safety checks, support and security incidents also in other countries where Anthropic or its group works | 1 | Only if the customer ha"
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Subcontractors",
+      "heading": "Subcontractors and notice periods > Subcontractors",
       "url": "/en/docs/dora-provider-sheet#subcontractors",
       "text": "s accepted the text on Rediacc AI: answering the chat with an AI model |"
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Subcontractors",
+      "heading": "Subcontractors and notice periods > Subcontractors",
       "url": "/en/docs/dora-provider-sheet#subcontractors",
       "text": "A model provider that a customer connects to the AI Assistant or to its own AI agent is not a subcontractor, because the customer chooses it and has the contract with it. The providers of Rediacc AI are subcontractors, because Rediacc chooses them and has the contract with them."
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Notice periods",
+      "heading": "Subcontractors and notice periods > Notice periods",
       "url": "/en/docs/dora-provider-sheet#notice-periods",
       "text": "| Event | Period |\n|---|---|\n| Adding or replacing a subcontractor | At least 30 days before the change, by updating the Data Processing Agreement and notifying the account email. A reasonable objection within that period can lead to termination of the affected services with a refund of prepaid fees. For Rediacc AI, an owner or administrator authorizes the two companies named in its text by accepting it, and they can work from that moment. |\n| Material change to the Terms of Service | At least 30 days before it takes effect |\n| Price change | At least 30 days (monthly) or 60 days (annual) before the billing period in which it applies |\n| Cure of a material breach before termination | 30 days after a notice in text form |\n| Account data export after termination | Within 30 days, then deletion from active systems |\n| Security incident at Rediacc | Early warning within 24 hours and notification within 72 hours, both counted from Rediacc's awareness, and a final report within one month of the notification. See [Security Incident Response](/en/docs/security-incident-response). |"
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Notice periods",
+      "heading": "Subcontractors and notice periods > Notice periods",
       "url": "/en/docs/dora-provider-sheet#notice-periods",
       "text": "A best-effort first notice within 4 hours of Rediacc's awareness for organizations on a DORA profile is planned and not shipped. It stays a best effort, not a guarantee, until a named backup and a second page route exist. Until it ships, the 24-hour early warning applies to every organization."
     },
@@ -6688,13 +6694,13 @@
       "title": "DORA Provider Information Sheet",
       "heading": "Governing law",
       "url": "/en/docs/dora-provider-sheet#governing-law",
-      "text": "The Terms of Service are governed by the laws of the Republic of Estonia. Subject to the dispute provisions of the Terms, the Harju County Court (Harju Maakohus) in Tallinn has exclusive jurisdiction. The arbitration section applies only to customers whose principal place of business is in the United States.\n\nIncident contact: | Purpose | Contact |\n|---|---|\n| Security incidents and vulnerability reports | [security@rediacc.com](mailto:security@rediacc.com) |\n| Contract, data protection and subcontractor questions | [contact@rediacc.com](mailto:contact@rediacc.com) |\n\nIncident notices from Rediacc reach the owners, admins and the security contact of an affected organization in the portal and by email. A separate DORA contact address per organization is planned and not shipped."
+      "text": "The Terms of Service are governed by the laws of the Republic of Estonia. Subject to the dispute provisions of the Terms, the Harju County Court (Harju Maakohus) in Tallinn has exclusive jurisdiction. The arbitration section applies only to customers whose principal place of business is in the United States.\n\nIncident notices and contact > Incident contact: | Purpose | Contact |\n|---|---|\n| Security incidents and vulnerability reports | [security@rediacc.com](mailto:security@rediacc.com) |\n| Contract, data protection and subcontractor questions | [contact@rediacc.com](mailto:contact@rediacc.com) |\n\nIncident notices from Rediacc reach the owners, admins and the security contact of an affected organization in the portal and by email. A separate DORA contact address per organization is planned and not shipped."
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Planned and not shipped",
+      "heading": "Incident notices and contact > Planned and not shipped",
       "url": "/en/docs/dora-provider-sheet#planned-and-not-shipped",
-      "text": "- A best-effort first notice within 4 hours of awareness for organizations on a DORA profile.\n- A DORA contact address per organization as an incident notice recipient.\n- DORA incident report drafts in the Commission templates, for the financial entity's own reporting.\n- Rediacc's identification block (legal name, registry code, EUID, LEI when held) printed on each incident notice.\n\nWhat stays with the financial entity: - The register of information and its criticality assessment.\n- Classification of incidents and the choice of what to file with the competent authority.\n- Contract terms beyond this sheet, the testing program and management body information."
+      "text": "- A best-effort first notice within 4 hours of awareness for organizations on a DORA profile.\n- A DORA contact address per organization as an incident notice recipient.\n- DORA incident report drafts in the Commission templates, for the financial entity's own reporting.\n- Rediacc's identification block (legal name, registry code, EUID, LEI when held) printed on each incident notice.\n\nIncident notices and contact > What stays with the financial entity: - The register of information and its criticality assessment.\n- Classification of incidents and the choice of what to file with the competent authority.\n- Contract terms beyond this sheet, the testing program and management body information."
     },
     {
       "title": "Dynamic Resource Scaling",
@@ -6706,13 +6712,13 @@
       "title": "Dynamic Resource Scaling",
       "heading": "Crisis Impact",
       "url": "/en/docs/dynamic-resource-scaling#crisis-impact",
-      "text": "* AI training times **extend 2-3 times**, projects are delayed\n* Engineers experience **productivity loss** while waiting for resources\n* The organization faces the risk of **gradually losing its competitive advantage**\n\nRediacc Solution: System engineer Yüksel develops **a hybrid model** with Rediacc:\n\n![Hybrid Cloud Scaling](/img/hybrid-cloud-scaling.svg)\n\n1. **Instant Cloud Migration**: * During office hours, on-premise services are cloned to the cloud **with all data and configurations**\n\n2. **Dynamic Scaling**: * Servers in the cloud environment are rented **as much as needed for AI training**\n* Processing power grows with the number of servers rented"
+      "text": "* AI training times **extend 2-3 times**, projects are delayed\n* Engineers experience **productivity loss** while waiting for resources\n* The organization faces the risk of **gradually losing its competitive advantage**\n\nRediacc Solution: System engineer Yüksel develops **a hybrid model** with Rediacc:\n\n![Hybrid Cloud Scaling](/img/hybrid-cloud-scaling.svg)\n\nRediacc Solution > 1. **Instant Cloud Migration**: * During office hours, on-premise services are cloned to the cloud **with all data and configurations**"
     },
     {
       "title": "Dynamic Resource Scaling",
-      "heading": "3. **Night Synchronization**",
-      "url": "/en/docs/dynamic-resource-scaling#3-night-synchronization",
-      "text": "* At the end of the workday, the team **pulls the cloud copy back** to the on-premise environment\n* Engineers working at night continue their operations with **up-to-date data**\n\nResult: **Cost Advantage:**\n* Cloud servers are rented **by the hour**, only while they are needed\n* The need to upgrade on-premise servers **was eliminated**\n\n**Performance Increase:**\n* Training runs on rented servers and no longer waits for the on-premise ones\n* Engineers no longer wait for a free server during office hours\n\n**Flexible Working:**\n* The pulled copy replaces the on-premise one, so work happens on **one side at a time**\n* The night shift works with **the state of the last pull**"
+      "heading": "Rediacc Solution > 2. **Dynamic Scaling**",
+      "url": "/en/docs/dynamic-resource-scaling#2-dynamic-scaling",
+      "text": "* Servers in the cloud environment are rented **as much as needed for AI training**\n* Processing power grows with the number of servers rented\n\nRediacc Solution > 3. **Night Synchronization**: * At the end of the workday, the team **pulls the cloud copy back** to the on-premise environment\n* Engineers working at night continue their operations with **up-to-date data**\n\nResult: **Cost Advantage:**\n* Cloud servers are rented **by the hour**, only while they are needed\n* The need to upgrade on-premise servers **was eliminated**\n\n**Performance Increase:**\n* Training runs on rented servers and no longer waits for the on-premise ones\n* Engineers no longer wait for a free server during office hours\n\n**Flexible Working:**\n* The pulled copy replaces the on-premise one, so work happens on **one side at a time**\n* The night shift works with **the state of the last pull**"
     },
     {
       "title": "Experimental VMs",
@@ -7216,13 +7222,13 @@
       "title": "Legacy Database Scaling",
       "heading": "Crisis Impact",
       "url": "/en/docs/legacy-database-scaling#crisis-impact",
-      "text": "* Customers are complaining due to **slow query times**\n* Server costs are increasing, but **performance is not satisfactory**\n* Risk of **reputation loss** increases in a competitive market\n\nRediacc Solution: System engineer Yüksel uses the cross-backup feature of Rediacc:\n\n![Legacy DB Scaling](/img/legacy-scaling.svg)\n\n1. **Regular Data Copies**: * Changes in the legacy database were transferred to other servers **at 10-15 minute intervals**\n* **Only changed data** is transferred, not the whole database"
+      "text": "* Customers are complaining due to **slow query times**\n* Server costs are increasing, but **performance is not satisfactory**\n* Risk of **reputation loss** increases in a competitive market\n\nRediacc Solution: System engineer Yüksel uses the cross-backup feature of Rediacc:\n\n![Legacy DB Scaling](/img/legacy-scaling.svg)\n\nRediacc Solution > 1. **Regular Data Copies**: * Changes in the legacy database were transferred to other servers **at 10-15 minute intervals**\n* **Only changed data** is transferred, not the whole database"
     },
     {
       "title": "Legacy Database Scaling",
-      "heading": "2. **Query Distribution**",
+      "heading": "Rediacc Solution > 2. **Query Distribution**",
       "url": "/en/docs/legacy-database-scaling#2-query-distribution",
-      "text": "* Read queries were **distributed to multiple machines**\n* Write operations were kept **in the main database** to ensure consistency\n\n3. **Low-Cost Scaling**: * The legacy system was supported with additional servers **without being changed**\n* No need for new hardware acquisition → **Cloud servers were rented hourly** for cost optimization\n\nResult: **Performance Increase:**\n* Read queries are spread over several servers, so the main database has fewer to answer\n* More servers for read queries can be added when needed\n\n**Cost Control:**\n* The legacy system did not have to be rewritten → **Financial resources were preserved**\n\n**Time Gain:**\n* Neither a rewrite nor a move to another database is needed\n* The copies are up to 15 minutes old. That fits reports and searches, not queries that need the newest data"
+      "text": "* Read queries were **distributed to multiple machines**\n* Write operations were kept **in the main database** to ensure consistency\n\nRediacc Solution > 3. **Low-Cost Scaling**: * The legacy system was supported with additional servers **without being changed**\n* No need for new hardware acquisition → **Cloud servers were rented hourly** for cost optimization\n\nResult: **Performance Increase:**\n* Read queries are spread over several servers, so the main database has fewer to answer\n* More servers for read queries can be added when needed\n\n**Cost Control:**\n* The legacy system did not have to be rewritten → **Financial resources were preserved**\n\n**Time Gain:**\n* Neither a rewrite nor a move to another database is needed\n* The copies are up to 15 minutes old. That fits reports and searches, not queries that need the newest data"
     },
     {
       "title": "CCPA Compliance",
@@ -7454,7 +7460,7 @@
     },
     {
       "title": "NIS2 and DORA",
-      "heading": "Incident reporting",
+      "heading": "NIS2 > Incident reporting",
       "url": "/en/docs/legal-nis2-dora#incident-reporting",
       "text": "Declare incident records the moment of awareness and runs three clocks from it: 24 hours for the early warning, 72 hours for the notification, and one calendar month after the notification for the final report. Each stage is prepared as a signed report in PDF, JSON and STIX 2.1, with a field map to the Directive.\n\nWhether an incident is significant, and what is sent to the CSIRT or competent authority, stays the customer's judgement and filing. See [Incident Response](/en/docs/incident-response) and [Incident Reports](/en/docs/incident-reports)."
     },
@@ -7472,7 +7478,7 @@
     },
     {
       "title": "NIS2 and DORA",
-      "heading": "Testing against a fork",
+      "heading": "DORA > Testing against a fork",
       "url": "/en/docs/legal-nis2-dora#testing-against-a-fork",
       "text": "1. Fork the production repository with `rdc repo fork`.\n2. Run the tests against the fork.\n3. Delete the fork with `rdc repo delete name:tag`.\n\nThe fork is a same-machine copy that holds production data, so access controls and any sanitization apply to it as to production.\n\nRelated: - [Compliance overview](/en/docs/legal-overview)\n- [Backup Destinations](/en/docs/backup-destinations)\n- [Security Incident Response](/en/docs/security-incident-response)"
     },
@@ -7910,13 +7916,13 @@
     },
     {
       "title": "Monitoring: Storage Health and Scrub",
-      "heading": "About fragmentation",
+      "heading": "Storage health report > About fragmentation",
       "url": "/en/docs/monitoring-storage#about-fragmentation",
       "text": "The Frag column reads high under database and container workloads and does not predict read speed on SSDs. There is deliberately no defragment command: defragmenting would stop forks and snapshots from sharing data and can inflate pool usage.\n\nWeekly scrub: Every machine runs an integrity scrub of its datastore weekly, on Sunday at 02:00 machine time with a random delay of up to an hour, at idle I/O priority. Expect about 8 minutes per 100 GB on SSD. The schedule is set up automatically when the Rediacc agent is installed or updated.\n\nThe last result appears as `scrub_status` in `rdc machine status server-1 --system --output json`.\n\n| Status | Meaning |\n|---|---|\n| `ok` | Last scrub found no errors |\n| `never_run` | The scrub is scheduled but has not run yet |\n| `overdue` | Last scrub was over 14 days ago |\n| `errors_found` | Checksum mismatches; see `total_errors` and `uncorrectable` |\n| `failed` | The scrub exited with an error |\n\nUncorrectable blocks cannot be repaired, because a single-disk datastore holds no second copy. Restore the affected repository from the latest backup ([Backup and restore](/en/docs/backup-restore))."
     },
     {
       "title": "Monitoring: Storage Health and Scrub",
-      "heading": "Run a scrub now",
+      "heading": "Weekly scrub > Run a scrub now",
       "url": "/en/docs/monitoring-storage#run-a-scrub-now",
       "text": "After a power failure or disk migration:\n\n```bash\nrdc term connect server-1 -c \"sudo systemctl start rediacc-scrub.service\"\n```\n\nThe command ends when the scrub is done and prints no result. Read the result in `scrub_status`.\n\nRelated: - [Monitoring](/en/docs/monitoring)\n- [Repositories](/en/docs/repositories)\n- [Limits](/en/docs/limits)"
     },
@@ -8300,7 +8306,7 @@
     },
     {
       "title": "Partner Customers, Deals and Offers",
-      "heading": "Undo a wrong acceptance",
+      "heading": "Customers > Undo a wrong acceptance",
       "url": "/en/docs/partner-portal-customers#undo-a-wrong-acceptance",
       "text": "If the wrong account accepted, a partner admin opens the customer page and selects **Wrong account?**. The customer waits again, old links stop working and a new link can be sent. The portal refuses this while the customer has an active test license (revoke it first), an issued offer (archive it first) or a running paid license (contact support). Support also handles a customer who was connected before customer links existed.\n\nTest licenses: The customer page at **/account/partner/customers/:id** shows contact details and test licenses. The actions below need an accepted customer.\n\n- **Send login link** emails the customer a sign-in link.\n- **Issue test license** is for a customer who is seriously considering Enterprise. It runs for a chosen number of days, up to a maximum. There is one test license per customer; one that was issued by mistake can be revoked within 24 hours and issued again. The partner has a limit on how many run at the same time.\n- Each license can be downloaded, emailed again or revoked. Revoking ends the customer's access.\n\nCustomers see their test license in the Test licenses tab described in [Subscription & Licensing](/en/docs/subscription-licensing)."
     },
@@ -8498,7 +8504,7 @@
     },
     {
       "title": "Portal Notices and Email Notifications",
-      "heading": "Popups",
+      "heading": "Notices > Popups",
       "url": "/en/docs/portal-notifications#popups",
       "text": "A new notice also appears as a popup at the bottom right of the portal, in one tab of the browser at a time. Notices that existed before the first visit in a browser do not pop up.\n\n- **Mark as read** clears the notice and the bell count.\n- **Close** hides the popup and leaves the notice unread.\n- Info and warning popups hide after 10 seconds, paused on hover and focus. Critical popups stay until acted on.\n- At most three show at once, and a `+N more` opens the bell.\n\nThe switch **Show new notices as popups** under **In the portal** on the Notifications page turns popups off. The bell is unchanged."
     },
@@ -8666,19 +8672,19 @@
     },
     {
       "title": "Pruning",
-      "heading": "Delete repository images",
+      "heading": "Machine prune > Delete repository images",
       "url": "/en/docs/pruning#delete-repository-images",
       "text": "Two opt-in flags also delete repository images. Both check first: a repository mounted or running on the machine is reported and skipped, and `--force-delete-mounted` overrides that.\n\n- `--orphaned-repos` is coarse. It deletes every image that no config file in `~/.config/rediacc/` names, forks made by other tools included.\n- `--prune-unknown` is surgical, and the choice for routine cleanup. It deletes only images that are in none of those config files and carry no fork mark in the machine's state mirror.\n\nAn image a config names is never deleted, and neither is the image a configured fork descends from. To remove such a parent, delete its forks first: the run names them. `--force` only ends the grace period of archived images. It skips no question. Of a config stored on the account server, both the server's copy and the local file are read, so a local edit that is not uploaded yet counts too. A config that cannot be read refuses the run, with `--force` too, and the command exits non-zero."
     },
     {
       "title": "Pruning",
-      "heading": "Delete repository images",
+      "heading": "Machine prune > Delete repository images",
       "url": "/en/docs/pruning#delete-repository-images",
       "text": "Right before each delete the machine and every config are read again. An image that was mounted, restored or registered meanwhile is skipped, and the run says why. When a config can no longer be read partway, the run stops, reports what it deleted and what it left, in JSON too, and exits 1.\n\nIn the web console, and through `rdc serve`, a run reads one config only. It lists the images that config archived itself and deletes none. Run the command with `rdc` on a computer to delete them."
     },
     {
       "title": "Pruning",
-      "heading": "Delete unknown images with `--prune-unknown`",
+      "heading": "Machine prune > Delete unknown images with `--prune-unknown`",
       "url": "/en/docs/pruning#delete-unknown-images-with---prune-unknown",
       "text": "```bash\nrdc machine prune server-1 --prune-unknown --dry-run\nrdc machine prune server-1 --prune-unknown\n```\n\nRepositories created before the state mirror existed and not remounted since show as `unknown` in `rdc repo list -m`, whatever they are. Review the dry run before deleting.\n\nStarting a fork with `rdc repo up` records that it is a fork, and `--prune-unknown` never deletes a recorded fork. Only a repository that a config names can be started this way. An original repository is protected only by a config that this computer can read. When an image on the list belongs to a config on another computer, do not run the command here without `--dry-run`: the run can delete that image.\n\nThe run lists the GUID, size and age of each image and the configs it read. Configs on other computers are not among them, so an image one of those uses can be on the list."
     },
@@ -9070,35 +9076,35 @@
       "title": "Requirements",
       "heading": "Server",
       "url": "/en/docs/requirements#server",
-      "text": "The server runs the Rediacc agent as root. It keeps each repository encrypted and gives each one its own isolated Docker daemon. For which tool runs where, see [The CLI and the server agent](/en/docs/cli-and-server-agent).\n\nSupported operating systems: Five distributions are tested on every pull request and are the only ones supported. All run on `x86_64`.\n\n| OS | Version | Kernel | Mandatory access control |\n|----|---------|--------|--------------------------|\n| Ubuntu | 24.04 LTS (recommended) | 6.8 | AppArmor |\n| Debian | 13 | 6.12 | AppArmor available |\n| Fedora | 43 | 6.12 | SELinux enforcing |\n| openSUSE Leap | 16.0 | 6.4+ | AppArmor |\n| Oracle Linux | 10, with UEK | UEK | SELinux enforcing |\n\nOther systemd distributions with Docker may work, but can break on upgrade without notice.\n\nRediacc's encrypted storage needs a kernel storage module that the stock RHEL 10 kernel does not ship, so Rocky Linux 10, AlmaLinux 10 and RHEL 10 cannot be servers. Oracle Linux 10 can, because its Unbreakable Enterprise Kernel (UEK) includes it."
+      "text": "The server runs the Rediacc agent as root. It keeps each repository encrypted and gives each one its own isolated Docker daemon. For which tool runs where, see [The CLI and the server agent](/en/docs/cli-and-server-agent).\n\nServer > Supported operating systems: Five distributions are tested on every pull request and are the only ones supported. All run on `x86_64`.\n\n| OS | Version | Kernel | Mandatory access control |\n|----|---------|--------|--------------------------|\n| Ubuntu | 24.04 LTS (recommended) | 6.8 | AppArmor |\n| Debian | 13 | 6.12 | AppArmor available |\n| Fedora | 43 | 6.12 | SELinux enforcing |\n| openSUSE Leap | 16.0 | 6.4+ | AppArmor |\n| Oracle Linux | 10, with UEK | UEK | SELinux enforcing |\n\nOther systemd distributions with Docker may work, but can break on upgrade without notice.\n\nRediacc's encrypted storage needs a kernel storage module that the stock RHEL 10 kernel does not ship, so Rocky Linux 10, AlmaLinux 10 and RHEL 10 cannot be servers. Oracle Linux 10 can, because its Unbreakable Enterprise Kernel (UEK) includes it."
     },
     {
       "title": "Requirements",
-      "heading": "Oracle Linux 10: enable Landlock",
+      "heading": "Server > Oracle Linux 10: enable Landlock",
       "url": "/en/docs/requirements#oracle-linux-10-enable-landlock",
-      "text": "Landlock is built into UEK but is missing from the default boot list, and repository shells and transfers need it. Add it, then reboot:\n\n```bash\nsudo grubby --update-kernel=ALL --args=\"lsm=$(cat /sys/kernel/security/lsm),landlock\"\n```\n\nSecurity policies: Setup installs no custom SELinux policy or AppArmor profile. Repository containers run under the host's default container policy on every supported OS. The one exception is a container labelled for checkpoint and restore, which runs without AppArmor confinement. Hosts that need stricter container confinement must configure it before deploying. See [Rules of Rediacc](/en/docs/rules-of-rediacc) and [Troubleshooting](/en/docs/troubleshooting) for denials during setup."
+      "text": "Landlock is built into UEK but is missing from the default boot list, and repository shells and transfers need it. Add it, then reboot:\n\n```bash\nsudo grubby --update-kernel=ALL --args=\"lsm=$(cat /sys/kernel/security/lsm),landlock\"\n```\n\nServer > Security policies: Setup installs no custom SELinux policy or AppArmor profile. Repository containers run under the host's default container policy on every supported OS. The one exception is a container labelled for checkpoint and restore, which runs without AppArmor confinement. Hosts that need stricter container confinement must configure it before deploying. See [Rules of Rediacc](/en/docs/rules-of-rediacc) and [Troubleshooting](/en/docs/troubleshooting) for denials during setup."
     },
     {
       "title": "Requirements",
-      "heading": "Account and resources",
+      "heading": "Server > Account and resources",
       "url": "/en/docs/requirements#account-and-resources",
       "text": "- A user with `sudo` rights, preferably passwordless\n- The workstation's public key in `~/.ssh/authorized_keys`\n- At least 20 GB of free disk, more for larger workloads\n- Internet access to pull Docker images, or a private registry"
     },
     {
       "title": "Requirements",
-      "heading": "Installed by setup",
+      "heading": "Server > Installed by setup",
       "url": "/en/docs/requirements#installed-by-setup",
       "text": "`rdc machine setup` installs Docker, containerd, the disk encryption tools and the Rediacc agent. None of them needs manual installation. With `--offline`, Docker and its tools must already be present.\n\n**More than one machine.** One server is enough to start. Growing past it takes up to four steps, each optional:"
     },
     {
       "title": "Requirements",
-      "heading": "Installed by setup",
+      "heading": "Server > Installed by setup",
       "url": "/en/docs/requirements#installed-by-setup",
       "text": "1. **One server.** `rdc machine setup` creates a local datastore on the server's own disk. See [Datastores](/en/docs/setup-datastore).\n2. **Several servers.** `rdc repo push <repo> --to <machine>` copies a repository to another server, and `rdc repo migrate <repo> --to <machine>` moves it there with only a brief stop. See [Machine-to-Machine Copies](/en/docs/backup-restore-machine-copy) and [Migrate a repository](/en/docs/repositories-migrate).\n3. **Shared storage.** A datastore on an external Ceph cluster spreads its data over many disks and machines. One machine holds it at a time, and `rdc datastore attach <datastore> --to <machine>` moves it to another, so a failed machine's storage can be taken over (`--force` fences a holder that did not give it up cleanly). See [Use Ceph for shared storage](/en/docs/setup-datastore#use-ceph-for-shared-storage).\n4. **Clusters.** `rdc cluster create` builds a Kubernetes (k3s) cluster. With its volumes on Ceph, `rdc cluster fork` and `rdc cluster migrate` copy or move a whole running cluster to other machines on the same Ceph storage. See [Kubernetes](/en/docs/kubernetes) and [Kubernetes clusters](/en/docs/kubernetes-clusters)."
     },
     {
       "title": "Requirements",
-      "heading": "Installed by setup",
+      "heading": "Server > Installed by setup",
       "url": "/en/docs/requirements#installed-by-setup",
       "text": "Each cluster node counts as one machine. See [Machines and Clusters](/en/docs/subscription-licensing-slots#clusters)."
     },
@@ -9124,11 +9130,11 @@
       "title": "Risk-Free Upgrades",
       "heading": "Rediacc Solution",
       "url": "/en/docs/risk-free-upgrades#rediacc-solution",
-      "text": "Here is what changes with Rediacc:\n\n![Risk-Free Upgrades](/img/risk-free-upgrades.svg)\n\n1. **Instant Cloning**: * A **clone of the 100 TB database is created within seconds**\n* Upgrade tests are performed **without affecting the live system**\n\n2. **Scheduled Backups**: * An hourly [backup strategy](/en/docs/backup-restore-schedules) keeps a restore point for every hour, and each run uploads only the cells that changed\n* A failed step in the rehearsal is repeated from a fresh fork; the backups are the restore points for the live system, not a record of which step failed"
+      "text": "Here is what changes with Rediacc:\n\n![Risk-Free Upgrades](/img/risk-free-upgrades.svg)\n\nRediacc Solution > 1. **Instant Cloning**: * A **clone of the 100 TB database is created within seconds**\n* Upgrade tests are performed **without affecting the live system**\n\nRediacc Solution > 2. **Scheduled Backups**: * An hourly [backup strategy](/en/docs/backup-restore-schedules) keeps a restore point for every hour, and each run uploads only the cells that changed\n* A failed step in the rehearsal is repeated from a fresh fork; the backups are the restore points for the live system, not a record of which step failed"
     },
     {
       "title": "Risk-Free Upgrades",
-      "heading": "3. **Promote**",
+      "heading": "Rediacc Solution > 3. **Promote**",
       "url": "/en/docs/risk-free-upgrades#3-promote",
       "text": "* If the upgrade fails on the fork, **the live environment is not affected**\n* If it succeeds, `rdc repo promote` swaps the fork's data in under the live repository's identity and keeps the old data as a backup fork, so a promote of that fork reverts\n* The promote stops both repositories for the swap, and writes the live system took after the fork are not in the promoted data unless the upgrade is repeated on the live repository or writes are frozen first (`rdc repo freeze`)\n\nResult: **Time and Cost Savings:**\n* A full copy to rehearse on took **seconds instead of a multi-day backup**; the first backup of 100 TB still takes as long as the upload\n\n**Risk-Free Upgrade:**\n* Errors were found on the fork first, **before the live system was touched**\n\n**Short, Planned Downtime:**\n* The only outage is the stop and swap of the promote, instead of a weekend window"
     },
@@ -9296,7 +9302,7 @@
     },
     {
       "title": "Security Advisories",
-      "heading": "Approving from an alert",
+      "heading": "Approvals > Approving from an alert",
       "url": "/en/docs/security-advisories#approving-from-an-alert",
       "text": "1. Open the alert, which goes to `/account/approve/` with the request.\n2. Read the plan, shown before anything is asked.\n3. Approve with a passkey bound to that request. Without a passkey, the signed-in session and a step-up check are used.\n\nThe same page approves commands raised by the CLI, with a match code. Approve only when it matches the code shown where the command ran. An expired request cannot be approved.\n\nCuration (root): `/account/admin/advisories` is the authoring page of the root installation. It lists source records, edits curated advisories, previews them against probe fixtures and publishes or withdraws them. **Draft with AI** uses Rediacc credits. A broadcast flag opens a case for every team."
     },
@@ -9374,7 +9380,7 @@
     },
     {
       "title": "Security Model: Agents and Policy",
-      "heading": "On-premise",
+      "heading": "Agents and remote MCP > On-premise",
       "url": "/en/docs/security-model-agents#on-premise",
       "text": "On-premise installs have no hosted component in the path. Host access replaces the hosted-service boundary, and tool calls run on the customer's own command service.\n\nPolicy: ![Policy ceiling](/img/security-policy-ceiling.svg)\n\nAn agent acts only where the human opt-in and the intersected organization and team policy both allow it.\n\nThe policy is a separate sealed record. The server cannot read it, and a replayed or swapped record fails its integrity check.\n\n- **Who writes it.** Only an organization owner or admin writes the organization policy. A team admin, owner or admin writes that team's policy.\n- **How.** A write needs 2FA, an elevated session and an approval.\n- **Who reads it.** Every member and every command service serving them.\n- **Locks.** A setting the organization locks is ignored in a team policy.\n- **No policy.** A config with no policy record uses a default by role: owners and admins may act, members may not."
     },
@@ -9590,13 +9596,13 @@
     },
     {
       "title": "Server Reference",
-      "heading": "Run a command in a container",
+      "heading": "Common tasks > Run a command in a container",
       "url": "/en/docs/server-reference#run-a-command-in-a-container",
-      "text": "```bash\nrdc repo exec my-app -c {container} -i -- bash\n```\n\nRecreate services after a configuration change: Run `rdc repo up` again from the workstation:\n\n```bash\nrdc repo up my-app\n```\n\nChanged containers are recreated. Inside a repository shell, `renet compose -- up -d`, run from the directory containing `docker-compose.yml`, does the same for one service.\n\nFind which daemon runs a container: ```bash\nrdc machine status server-1\n```\n\nThe report lists each repository with its containers. `rdc repo status my-app` narrows it to one repository."
+      "text": "```bash\nrdc repo exec my-app -c {container} -i -- bash\n```\n\nCommon tasks > Recreate services after a configuration change: Run `rdc repo up` again from the workstation:\n\n```bash\nrdc repo up my-app\n```\n\nChanged containers are recreated. Inside a repository shell, `renet compose -- up -d`, run from the directory containing `docker-compose.yml`, does the same for one service.\n\nCommon tasks > Find which daemon runs a container: ```bash\nrdc machine status server-1\n```\n\nThe report lists each repository with its containers. `rdc repo status my-app` narrows it to one repository."
     },
     {
       "title": "Server Reference",
-      "heading": "Create and start a repository",
+      "heading": "Common tasks > Create and start a repository",
       "url": "/en/docs/server-reference#create-and-start-a-repository",
       "text": "1. Create it. Repositories are encrypted by default:\n\n   ```bash\n   rdc repo create my-app -m server-1 --size 2G\n   ```\n\n2. Add `docker-compose.yml` and a `Rediaccfile` to the repository.\n3. Start it:\n\n   ```bash\n   rdc repo up my-app\n   ```\n\nTips: - Run compose from the directory that holds `docker-compose.yml`.\n- Never change a service's address slot in `.rediacc.json` after deployment.\n- Run `rdc machine prune server-1 --dry-run` now and then to find leftover resources.\n- Take a backup snapshot before risky changes (`rdc backup snapshot`).\n- Losing a repository's password means losing its data."
     },
@@ -9728,9 +9734,9 @@
     },
     {
       "title": "Services",
-      "heading": "Order and layout",
+      "heading": "The Rediaccfile > Order and layout",
       "url": "/en/docs/services#order-and-layout",
-      "text": "`up` runs the root first, then subdirectories A to Z. `down` runs subdirectories Z to A, then the root. Independent service groups each get a subdirectory with its own Rediaccfile and compose file.\n\nEnvironment: | Variable | Description |\n|---|---|\n| `REDIACC_WORKING_DIR` | Mount path of the repository |\n| `REDIACC_REPOSITORY` | Repository GUID |\n| `REDIACC_NETWORK_ID` | Identifier of the repository's isolated environment |\n| `DOCKER_HOST` | The repository's own Docker daemon |\n| `{SERVICE}_IP` | Address of each service, such as `POSTGRES_IP` |\n\nHealth, repair, timeouts and shutdown behaviour are in [Rediaccfile lifecycle](/en/docs/services-lifecycle)."
+      "text": "`up` runs the root first, then subdirectories A to Z. `down` runs subdirectories Z to A, then the root. Independent service groups each get a subdirectory with its own Rediaccfile and compose file.\n\nThe Rediaccfile > Environment: | Variable | Description |\n|---|---|\n| `REDIACC_WORKING_DIR` | Mount path of the repository |\n| `REDIACC_REPOSITORY` | Repository GUID |\n| `REDIACC_NETWORK_ID` | Identifier of the repository's isolated environment |\n| `DOCKER_HOST` | The repository's own Docker daemon |\n| `{SERVICE}_IP` | Address of each service, such as `POSTGRES_IP` |\n\nHealth, repair, timeouts and shutdown behaviour are in [Rediaccfile lifecycle](/en/docs/services-lifecycle)."
     },
     {
       "title": "Services",
@@ -10144,11 +10150,11 @@
       "title": "Time Travel Recovery",
       "heading": "Rediacc Solution",
       "url": "/en/docs/time-travel-recovery#rediacc-solution",
-      "text": "Here's the time-machine setup Mehmet builds with Rediacc:\n\n![Time Travel Recovery](/img/time-travel-recovery.svg)\n\n1. **Snapshots**: * A backup strategy takes a snapshot of the repository every hour, and a retention policy keeps the snapshots for longer than 3 weeks\n* These snapshots also cover the moments just before the data was deleted\n\n2. **Going Back in Time**: * Mehmet picks a time just before the deletion with `rdc backup restore --at`\n* The snapshot from 3 weeks ago is restored under a new name, beside the live database. How long that takes depends on its size"
+      "text": "Here's the time-machine setup Mehmet builds with Rediacc:\n\n![Time Travel Recovery](/img/time-travel-recovery.svg)\n\nRediacc Solution > 1. **Snapshots**: * A backup strategy takes a snapshot of the repository every hour, and a retention policy keeps the snapshots for longer than 3 weeks\n* These snapshots also cover the moments just before the data was deleted\n\nRediacc Solution > 2. **Going Back in Time**: * Mehmet picks a time just before the deletion with `rdc backup restore --at`\n* The snapshot from 3 weeks ago is restored under a new name, beside the live database. How long that takes depends on its size"
     },
     {
       "title": "Time Travel Recovery",
-      "heading": "3. **Complete Recovery**",
+      "heading": "Rediacc Solution > 3. **Complete Recovery**",
       "url": "/en/docs/time-travel-recovery#3-complete-recovery",
       "text": "* The restored copy still holds the deleted rows. Mehmet copies them back into the live database\n* A restore does not bring back the secrets stored in Rediacc. Mehmet sets the ones the copy needs again with `rdc repo secret set`\n\nResult: * The deleted rows are **back in the live database**\n* The live database **kept running** during the restore\n* Each hourly snapshot stored **only the data that had changed**"
     },
@@ -10178,7 +10184,7 @@
     },
     {
       "title": "Tools",
-      "heading": "VS Code in the browser",
+      "heading": "Use VS Code > VS Code in the browser",
       "url": "/en/docs/tools#vs-code-in-the-browser",
       "text": "Without a local VS Code, serve the editor from inside the repository sandbox and open it in any browser:\n\n```bash\nrdc vscode connect my-app --browser\n```\n\nThe editor server is installed on the machine once and runs inside the sandbox, so the file tree and terminal see exactly what the repository sees. An SSH tunnel and a per-session URL open the browser. The server keeps running after the tunnel closes, so a reconnect reuses it. Manage it with `rdc vscode serve status my-app` and `rdc vscode serve stop my-app`.\n\n| Option | Description |\n|--------|-------------|\n| `--no-open` | Print the URL instead of opening the browser |\n| `--url-only` | Print one URL line for scripts and hold the tunnel |\n| `--server-provider <id>` | `openvscode` (default) or `code-server` |\n| `--server-archive <file>` | Install from a tarball already on the machine, with no internet |"
     },
@@ -10606,11 +10612,11 @@
       "title": "Backups That Copy Only What Changed",
       "heading": "Crisis Impact",
       "url": "/en/docs/zero-cost-backup#crisis-impact",
-      "text": "* Storage costs became **unsustainable** for the IT budget\n* Backup windows exceeded available maintenance time\n* System performance degraded during backup operations\n* Risk of data loss increased due to incomplete backups\n\nRediacc Solution: Mehmet found Rediacc. With it:\n\n![Backup Diagram](/img/backup-optimization.svg)\n\nSmart Backup Technology: * Every backup can be restored like a **full backup**, but only **changed data** is physically stored\n* For example, if there are **average daily changes of 100 GB** in a 10 TB database, the system **records only those 100 GB**\n* Every snapshot **restores directly**, without a chain of increments. Secrets stored in Rediacc do not come back with it and are set again with `rdc repo secret set`"
+      "text": "* Storage costs became **unsustainable** for the IT budget\n* Backup windows exceeded available maintenance time\n* System performance degraded during backup operations\n* Risk of data loss increased due to incomplete backups\n\nRediacc Solution: Mehmet found Rediacc. With it:\n\n![Backup Diagram](/img/backup-optimization.svg)\n\nRediacc Solution > Smart Backup Technology: * Every backup can be restored like a **full backup**, but only **changed data** is physically stored\n* For example, if there are **average daily changes of 100 GB** in a 10 TB database, the system **records only those 100 GB**\n* Every snapshot **restores directly**, without a chain of increments. Secrets stored in Rediacc do not come back with it and are set again with `rdc repo secret set`"
     },
     {
       "title": "Backups That Copy Only What Changed",
-      "heading": "Key Advantages",
+      "heading": "Rediacc Solution > Key Advantages",
       "url": "/en/docs/zero-cost-backup#key-advantages",
       "text": "**1. Cost Savings**\n* With **100 GB** of daily changes, a month of daily backups adds **about 3 TB** to the first 10 TB, instead of **300 TB** of daily full copies\n\n**2. Works With Any Stack**\n* Rediacc backs up the whole disk of a repository, so it works with any database that runs there, for example **MySQL, PostgreSQL, MongoDB** or SQL Server\n* No need for **separate know-how** for different systems\n\n**3. Faster Cycles, Less Hardware**\n* Later backups upload only what changed, so they take less time than the first\n* In this example, each later backup copies **99% less data** than a full copy (100 GB instead of 10 TB)"
     },

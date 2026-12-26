@@ -155,6 +155,32 @@ describe('the docs chunks', () => {
   });
 });
 
+it('a docs chunk below another heading carries the headings above it, and the link keeps its own', () => {
+  const words = (what: string) => `${what} ${'word '.repeat(120).trim()}.`;
+  const page = [
+    '---\ntitle: "Live Migration Rules"\n---',
+    '# Live Migration Rules',
+    words('Refused in this version.'),
+    '## In a later version',
+    '### Opt in with a label',
+    words('The label.'),
+    '### Checkpoint flows',
+    words('Saves the memory.'),
+    '## Related',
+    words('Other pages.'),
+  ].join('\n\n');
+  const chunks = chunksOf('rules-of-rediacc-criu.md', page);
+  expect(chunks.map(({ heading, url }) => [heading, url.split('#')[1] ?? ''])).toEqual([
+    ['Live Migration Rules', ''],
+    ['In a later version > Opt in with a label', 'opt-in-with-a-label'],
+    ['In a later version > Checkpoint flows', 'checkpoint-flows'],
+    ['Related', 'related'],
+  ]);
+  // A short section that is joined to the one before it says where it stands too.
+  const short = chunksOf('t.md', '---\ntitle: T\n---\n\n## A\n\nOne.\n\n## B\n\n### C\n\nTwo.\n');
+  expect(short.map(({ text }) => text)).toEqual(['One.\n\nB > C: Two.']);
+});
+
 it('a docs chunk leaves out the proof comment of a page, and keeps other braces', () => {
   const page = (comment: string) => `---\ntitle: T\n---\n\n## A\n${comment}\n\nText.\n`;
   const text = (comment: string) => chunksOf('t.mdx', page(comment)).map((c) => c.text);
