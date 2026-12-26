@@ -24263,8 +24263,8 @@
   {
     "id": "search-62414",
     "content": "7.6 wait",
-    "body": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code rdc job wait <job-id> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -m, --machine <name> | Target machine name (optional when this config holds a ticket for the job) | No | - | | --timeout <duration> | Stop waiting after this long (30s, 5m, 2h; a bare number is seconds). The job keeps running. | No | - | <a id=\"cli-local-job-wait-card\"></a> Questions this command answers wait for a job resume following a job block until the job finishes get the exit code of a job reattach to a detached job Use it to wait for a job resume following a job <a id=\"cli-local-job-dismiss\"></a>",
-    "excerpt": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code rdc job wait <job-id> [options] | Flag | Description | R...",
+    "body": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code. When the job succeeded and a step after it is still owed, it exits with 1 rdc job wait <job-id> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -m, --machine <name> | Target machine name (optional when this config holds a ticket for the job) | No | - | | --timeout <duration> | Stop waiting after this long (30s, 5m, 2h; a bare number is seconds). The job keeps running. | No | - | <a id=\"cli-local-job-wait-card\"></a> Questions this command answers wait for a job resume following a job block until the job finishes get the exit code of a job reattach to a detached job Use it to wait for a job resume following a job <a id=\"cli-local-job-dismiss\"></a>",
+    "excerpt": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code. When the job succeeded and a step after it is still owe...",
     "category": "Documentation",
     "page": "/sv/docs/cli-application",
     "fragment": "76-wait",
