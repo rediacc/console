@@ -1,6 +1,6 @@
 ---
 title: Single Sign-On and Linked Accounts
-description: Sign in with Google, GitHub, Microsoft or GitLab, or through SAML or LDAP on a self-hosted server, link accounts, and how sessions stay bound to one organization.
+description: Sign in with Google, GitHub, Microsoft or GitLab, through an organization's own OpenID Connect provider, or through SAML or LDAP on a self-hosted server. Also covers linked accounts and how sessions stay bound to one organization.
 category: Guides
 tags:
   - account

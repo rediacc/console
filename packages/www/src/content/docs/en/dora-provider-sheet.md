@@ -25,7 +25,7 @@ proofs:
     hash: '80a9dcb02cb5'
 ---
 
-This sheet lists what a financial entity under [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) usually copies into its register of information about an ICT third-party service provider (Implementing Regulation (EU) 2024/2956, templates B_02.02, B_05.01 and B_05.02). It states what Rediacc provides today. Items that are planned and not shipped are marked as planned. Classification of the service, the criticality assessment and the register itself stay with the financial entity. For the regulatory mapping, see [NIS2 and DORA](/en/docs/legal-nis2-dora).
+This sheet lists what a financial entity under [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) usually copies into its register of information about an ICT third-party service provider (Implementing Regulation (EU) 2024/2956, templates B_02.02, B_05.01 and B_05.02). It states what Rediacc provides today. Classification of the service, the criticality assessment and the register itself stay with the financial entity. For the regulatory mapping, see [NIS2 and DORA](/en/docs/legal-nis2-dora).
 
 ## Provider identity
 
