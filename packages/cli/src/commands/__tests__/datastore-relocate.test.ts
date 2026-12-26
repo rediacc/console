@@ -82,6 +82,8 @@ vi.mock('../../utils/errors.js', async () => {
 });
 
 const { registerDatastoreCommands } = await import('../datastore.js');
+const { resolveStepHandler } = await import('../../services/jobs/steps.js');
+const { outputService } = await import('../../services/core/output.js');
 
 const CEPH_RECORD = {
   name: 'tier1',
@@ -294,9 +296,9 @@ describe('datastore attach --force — the machine that had the datastore is gon
         setImmediate(() => vi.advanceTimersByTime(131_000));
         return new Promise(() => undefined);
       });
-      await runAttach('tier1', 'machine-b', ['--force']);
+      await runAttach('tier1', 'machine-b', ['--force', '--old-machine-is-gone']);
       expect(steps().at(-1)).toBe('datastore_attach@machine-b');
-      expect(dispatched().at(-1)?.params).toMatchObject({ force: true });
+      expect(dispatched().at(-1)?.params).toMatchObject({ force: true, old_machine_is_gone: true });
     });
 
     it('it is gone by now: the takeover goes on', async () => {
@@ -311,11 +313,60 @@ describe('datastore attach --force — the machine that had the datastore is gon
     it('it refuses, because apps still run there: the move stops, and nothing is shut out', async () => {
       mockGetDatastore.mockResolvedValue(RBD);
       detach(() => Promise.resolve({ success: false, error: 'holders still present' }));
-      await runAttach('tier1', 'machine-b', ['--force']);
-      expect(process.exitCode).toBe(1);
-      expect(stepWarnings.join('\n')).toMatch(/holders still present/);
+      await expect(runAttach('tier1', 'machine-b', ['--force'])).rejects.toThrow(
+        /holders still present/
+      );
       expect(steps()).not.toContain('datastore_attach@machine-b');
+      // The failure belongs to the command. A step reported as failed would stay on the ticket and run again days later.
+      expect(stepWarnings).toEqual([]);
     });
+  });
+
+  it('a forced move that is found later runs nothing and says how to repeat it', async () => {
+    const step = await resolveStepHandler('relocateDatastore');
+    const found = (params: Record<string, string | boolean>) =>
+      step({
+        jobId: 'j1',
+        machine: 'machine-a',
+        state: 'succeeded',
+        output: JSON.stringify([CEPH_RECORD]),
+        params: { datastore: 'tier1', to: 'machine-b', detach: true, ...params },
+      });
+    await found({ force: true, forcedMove: 'of-another-process' });
+    await found({ force: true }); // planned by an rdc from before the id
+    expect(steps()).toEqual([]);
+    expect(vi.mocked(outputService.warn).mock.calls.flat().join('\n')).toContain(
+      'rdc datastore attach tier1 --to machine-b --force'
+    );
+    // Also the one this process has carried out itself.
+    mockGetDatastore.mockResolvedValue(RBD);
+    await runAttach('tier1', 'machine-b', ['--force']);
+    const [call] = mockExecute.mock.calls.filter(([o]) => o.jobSteps?.length);
+    const { params } = call[0].jobSteps[0];
+    expect(params).toMatchObject({ force: true, forcedMove: expect.any(String) });
+    mockExecute.mockClear();
+    await found(params);
+    expect(steps()).toEqual([]);
+    // Control: without --force the step still runs for whoever finds it.
+    await found({});
+    expect(steps()).toContain('datastore_attach@machine-b');
+  });
+
+  it('a machine that was installed anew has no row: the target gets it from the config', async () => {
+    mockGetDatastore.mockResolvedValue(RBD);
+    mockExecute.mockResolvedValue({ success: true, stdout: '[]' });
+    await runAttach('tier1', 'machine-b', ['--force']);
+    expect(steps()).toEqual([
+      'datastore_list@machine-a',
+      'datastore_adopt@machine-b',
+      'datastore_attach@machine-b',
+    ]);
+    expect(dispatched().at(-1)?.params).toMatchObject({ force: true });
+    expect(outputService.warn).toHaveBeenCalledWith(expect.stringContaining('does not know it'));
+    // Control: without --force the missing row still stops the move.
+    mockExecute.mockClear();
+    await runRefusedAttach(/not in machine-a's registry/);
+    expect(steps()).toEqual(['datastore_list@machine-a']);
   });
 
   it('hands the word about an old machine on, and only together with --force', async () => {

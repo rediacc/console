@@ -12,6 +12,7 @@
  * infrastructure act, not a repo act. Reads are class A.
  */
 
+import { randomUUID } from 'node:crypto';
 import { DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
@@ -46,6 +47,7 @@ import {
   bindStepHandler,
   type PlannedStep,
   planStep,
+  type StepContext,
   type StepHandler,
 } from '../services/jobs/steps.js';
 import { assertDatastoreDeletable } from '../services/repo/datastore-delete-guard.js';
@@ -230,7 +232,7 @@ async function enableClientCsi(
 }
 
 /**
- * `datastore attach --force` when the machine that had the datastore does not answer: give the target the registry row,
+ * `datastore attach --force` when the machine that had the datastore does not answer, or was installed anew and has no row of it: give the target the registry row,
  * built from the config, which names the pool and the image. The row otherwise has to come from the old holder, so the
  * takeover the flag exists for could not start (renet names this command when it refuses a datastore of another machine,
  * private/renet/pkg/datastore/owner.go). renet fills in the mount path, and reads the identity off the datastore itself.
@@ -239,19 +241,18 @@ async function adoptFromConfig(
   ref: string,
   record: Awaited<ReturnType<typeof getDatastore>>,
   holder: string,
+  why: string,
   to: string,
   debug?: boolean
 ): Promise<void> {
   const { backend } = record;
   if (backend?.kind !== 'rbd' || record.parent || parseDatastoreRef(ref).tag !== undefined) {
     throw new ValidationError(
-      `Machine "${holder}" does not answer, and datastore "${ref}" cannot be taken over without it: only a datastore ` +
+      `Machine "${holder}" ${why}, and datastore "${ref}" cannot be taken over without it: only a datastore ` +
         'on Ceph that is not a fork can. Nothing has been changed.'
     );
   }
-  outputService.warn(
-    `Machine "${holder}" does not answer. Taking datastore "${ref}" over from it.`
-  );
+  outputService.warn(`Machine "${holder}" ${why}. Taking datastore "${ref}" over from it.`);
   const row = {
     name: ref,
     backend: 'ceph',
@@ -274,8 +275,12 @@ async function adoptFromConfig(
 /** The failures that say a machine is not there. Any other one, a refused key included, comes from a machine that is. */
 const NOT_THERE = new Set(['EGRESS_UNREACHABLE', 'SSH_REFUSED', 'SSH_HANDSHAKE_TIMEOUT']);
 
-/** Whether the machine that holds a datastore answers. Asked only for `--force`. */
-async function answers(machine: string, debug?: boolean): Promise<boolean> {
+/** Why the machine that holds a datastore cannot hand its row over, undefined when it can. Asked only for `--force`. */
+async function cannotHandOver(
+  machine: string,
+  ref: string,
+  debug?: boolean
+): Promise<string | undefined> {
   const res = await getExecutor().execute({
     functionName: 'datastore_list',
     machineName: machine,
@@ -283,8 +288,11 @@ async function answers(machine: string, debug?: boolean): Promise<boolean> {
     debug,
     captureOutput: true,
   });
-  if (res.success) return true;
-  if (res.errorCode && NOT_THERE.has(res.errorCode)) return false;
+  if (res.success) {
+    const rows = parseCapturedJson<{ name: string }[]>(res.stdout ?? '');
+    return rows.some((row) => row.name === ref) ? undefined : 'does not know it any more';
+  }
+  if (res.errorCode && NOT_THERE.has(res.errorCode)) return 'does not answer';
   throw new Error(
     `Machine "${machine}" has the datastore and is there, but does not say what it holds: ${res.error}. Nothing has been changed.`
   );
@@ -392,13 +400,57 @@ async function attachFromStep(
 }
 
 /**
+ * The forced moves this process was told to make, by the id in their step, with what stopped them. `--force` belongs to the
+ * person who typed it. A step that failed stays on its ticket for a week and any later rdc command would run it again: it
+ * would take the datastore from a machine that has been repaired since. So only the waiting command runs a forced move, once,
+ * and its failure is thrown there instead of left on the ticket (as `cluster evict` does).
+ */
+const forcedMoves = new Map<string, Error | undefined>();
+
+/** Run `move` as the one command that may carry out the forced step with this id. */
+async function asForcedMove<T>(id: string, move: () => Promise<T>): Promise<T> {
+  forcedMoves.set(id, undefined);
+  try {
+    const result = await move();
+    const failure = forcedMoves.get(id);
+    if (failure) throw failure;
+    return result;
+  } finally {
+    forcedMoves.delete(id);
+  }
+}
+
+/**
  * The relocation tail of `datastore attach --to <machine>` (PLAN-detached-jobs J19). The relocation alternates
  * machines and each call consumes the one before (the source record feeds the target's adopt, and the adopt comes
  * before the detach), so it is not a static successor and renet has no compound function for it. The first job is the
  * `datastore_list` read on the holder; this step is the client-driven rest: adopt on the target, detach on the holder
  * (an attached datastore only), attach on the target, then the routing hint.
  */
-bindStepHandler('relocateDatastore', async ({ params, machine, output, finishedAt }) => {
+bindStepHandler('relocateDatastore', async (ctx) => {
+  if (!boolParam(ctx.params.force)) return relocateDatastore(ctx);
+  const id = String(ctx.params.forcedMove);
+  if (!forcedMoves.has(id)) {
+    const { datastore, to } = ctx.params;
+    outputService.warn(
+      `The move of datastore "${datastore}" to "${to}" by force did not finish, and nothing was done about it now. ` +
+        `If it is still wanted, repeat: rdc datastore attach ${datastore} --to ${to} --force`
+    );
+    return;
+  }
+  try {
+    await relocateDatastore(ctx);
+  } catch (error) {
+    forcedMoves.set(id, error instanceof Error ? error : new Error(String(error)));
+  }
+});
+
+async function relocateDatastore({
+  params,
+  machine,
+  output,
+  finishedAt,
+}: StepContext): Promise<void> {
   const ref = String(params.datastore);
   const to = String(params.to);
   const debug = boolParam(params.debug);
@@ -409,7 +461,7 @@ bindStepHandler('relocateDatastore', async ({ params, machine, output, finishedA
     if (await detachHolder(machine, ref, force, debug)) force = false;
   }
   await attachFromStep(ref, to, { ...params, force }, strParam(params.lastHolder), finishedAt);
-});
+}
 
 /** The attach leg of `datastore fork --attach-to`: the fork is the ticket's job, the attach follows it. The job wrote the fork's registry row on its own machine only, so another machine gets the row first. */
 bindStepHandler('attachForkedDatastore', async ({ params, machine, finishedAt }) => {
@@ -667,8 +719,12 @@ function registerAttach(datastore: Command): void {
           }
           const holder = current ?? entry?.lastHolder;
           let relocateFrom = holder === options.to ? undefined : holder;
-          if (relocateFrom && options.force && !(await answers(relocateFrom, options.debug))) {
-            await adoptFromConfig(ref, record, relocateFrom, options.to, options.debug);
+          const why =
+            relocateFrom && options.force
+              ? await cannotHandOver(relocateFrom, ref, options.debug)
+              : undefined;
+          if (relocateFrom && why) {
+            await adoptFromConfig(ref, record, relocateFrom, why, options.to, options.debug);
             relocateFrom = undefined;
           }
           if (relocateFrom) {
@@ -678,29 +734,32 @@ function registerAttach(datastore: Command): void {
                 t('commands.datastore.attach.relocating', { ref, from: current, to: options.to })
               );
             }
-            const relocation = await dispatchAsJob(
-              'datastore attach',
-              'datastore_list',
-              relocateFrom,
-              {},
-              [
-                planStep('relocateDatastore', {
-                  datastore: ref,
-                  to: options.to,
-                  detach: current !== undefined,
-                  ...(options.writes && { writes: options.writes }),
-                  ...(options.cowSize && { cowSize: options.cowSize }),
-                  ...(options.force && { force: true }),
-                  ...(options.oldMachineIsGone && { oldMachineIsGone: true }),
-                  ...(options.auto === false && { noAuto: true }),
-                  ...(entry?.lastHolder && { lastHolder: entry.lastHolder }),
-                  ...(options.debug && { debug: true }),
-                }),
-              ],
-              options.debug,
-              true
-            );
-            settledPending(relocation);
+            const from = relocateFrom;
+            const id = randomUUID();
+            const move = () =>
+              dispatchAsJob(
+                'datastore attach',
+                'datastore_list',
+                from,
+                {},
+                [
+                  planStep('relocateDatastore', {
+                    datastore: ref,
+                    to: options.to,
+                    detach: current !== undefined,
+                    ...(options.writes && { writes: options.writes }),
+                    ...(options.cowSize && { cowSize: options.cowSize }),
+                    ...(options.force && { force: true, forcedMove: id }),
+                    ...(options.oldMachineIsGone && { oldMachineIsGone: true }),
+                    ...(options.auto === false && { noAuto: true }),
+                    ...(entry?.lastHolder && { lastHolder: entry.lastHolder }),
+                    ...(options.debug && { debug: true }),
+                  }),
+                ],
+                options.debug,
+                true
+              );
+            settledPending(await (options.force ? asForcedMove(id, move) : move()));
             return;
           }
 

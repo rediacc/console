@@ -34,7 +34,19 @@ function balanced(text: string, start: number): string {
   return text.slice(start, i - 1);
 }
 
-/** The top-level keys of an object literal's body; a spread is skipped, since its keys are not literal. */
+/** The keys a spread may add: those of every object literal in `...(cond && { a: 1 })` or `...(cond ? { a } : { b })`. An argument of a call is none. */
+function spreadKeys(spread: string): string[] {
+  const keys: string[] = [];
+  const literal = /(?:&&|\|\||\?|:|\.\.\.|[^\w$)\]]\()\s*\{/g;
+  for (let m = literal.exec(spread); m; m = literal.exec(spread)) {
+    const body = balanced(spread, literal.lastIndex);
+    keys.push(...topLevelKeys(body));
+    literal.lastIndex += body.length;
+  }
+  return keys;
+}
+
+/** The top-level keys of an object literal's body, with those of its spreads. */
 function topLevelKeys(body: string): string[] {
   const parts: string[] = [];
   let depth = 0;
@@ -50,8 +62,10 @@ function topLevelKeys(body: string): string[] {
   parts.push(token);
   return parts
     .map((p) => p.replace(/\/\/.*$/gm, '').trim())
-    .filter((p) => p && !p.startsWith('...'))
-    .map((p) => /^([A-Za-z_$][\w$]*)/.exec(p)?.[1] ?? p);
+    .filter((p) => p)
+    .flatMap((p) =>
+      p.startsWith('...') ? spreadKeys(p) : [/^([A-Za-z_$][\w$]*)/.exec(p)?.[1] ?? p]
+    );
 }
 
 /** Every `planStep('<name>', { ... })` in `text`, with the keys it passes. */
@@ -76,6 +90,21 @@ describe('planStep params are declared by their step', () => {
   it('control: a call passing an undeclared key is caught', () => {
     expect(undeclared("planStep('renderBackupStatus', { machine: m, nope: 1 })")).toEqual([
       'renderBackupStatus.nope',
+    ]);
+  });
+
+  it('control: a key in a spread is caught, and the argument of a call in one is none', () => {
+    const spreads = `planStep('step2', {
+      a,
+      ...(b && { c: { d: 1 }, ...(e && { f }) }),
+      ...(g ? { h } : { i: 1 }),
+      ...{ j },
+      ...k,
+      ...(l === undefined ? {} : m({ n })),
+    })`;
+    expect(literalPlanSteps(spreads)[0].keys).toEqual(['a', 'c', 'f', 'h', 'i', 'j']);
+    expect(undeclared("planStep('relocateDatastore', { ...(x && { nope: true }) })")).toEqual([
+      'relocateDatastore.nope',
     ]);
   });
 

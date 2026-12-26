@@ -295,7 +295,19 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'relocateDatastore',
     'success',
-    ['datastore', 'to', 'detach', 'writes', 'cowSize', 'force', 'noAuto', 'lastHolder', 'debug'],
+    [
+      'datastore',
+      'to',
+      'detach',
+      'writes',
+      'cowSize',
+      'force',
+      'forcedMove',
+      'oldMachineIsGone',
+      'noAuto',
+      'lastHolder',
+      'debug',
+    ],
     () => import('../../commands/datastore.js'),
     true
   ),
