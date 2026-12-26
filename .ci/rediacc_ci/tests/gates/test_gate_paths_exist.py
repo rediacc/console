@@ -136,7 +136,13 @@ def extract_literals(rel_path: str, root: pathlib.Path = ROOT) -> list[tuple[str
     for number, line in enumerate(text.split("\n"), start=1):
         if is_py and line.startswith("def selftest("):
             in_self = True
+        # The controls of a TypeScript gate, the same table of made-up paths: from the function to the brace that closes it, so what follows is read again.
+        if rel_path.endswith(".ts") and line.startswith(
+            ("function selftest(", "async function selftest(")
+        ):
+            in_self = True
         if in_self:
+            in_self = is_py or line != "}"
             continue
         if is_py:
             quotes = line.count('"""') + line.count("'''")
@@ -313,6 +319,25 @@ def test_unit_test_fixture_names_are_out_of_the_scan_but_a_tooling_file_is_in(ga
         gate.assert_contains(dead, "scripts/tool.ts", "the dead literal in tooling is reported")
         gate.assert_not_contains(dead, "unit.test.ts", "the same literal in a unit test is not")
     gate.log_pass("__tests__ fixtures are skipped and tooling files are still scanned")
+
+
+def test_a_typescript_selftest_is_out_but_the_code_around_it_is_in(gate):
+    """The controls of a TypeScript gate name made-up files, like those of a Python gate. Only the body of `selftest` is skipped: the same dead literal before and after it is still reported."""
+    dead_line = FIXTURE_BODY.strip()
+    with harness.temp_dir() as tmp:
+        tree = tmp / "tree"
+        (tree / "scripts").mkdir(parents=True)
+        for head in (
+            "function selftest(): number {",
+            "async function selftest(): Promise<number> {",
+        ):
+            (tree / "scripts" / "gate.ts").write_text(
+                "\n".join([dead_line, head, "  " + dead_line, "}", dead_line, ""]),
+                encoding="utf-8",
+            )
+            lines = [number for _, number, _ in extract_literals("scripts/gate.ts", tree)]
+            gate.assert_eq(lines, [1, 5], "%s: only the lines around the body are read" % head)
+    gate.log_pass("made-up paths in a TypeScript selftest are skipped, the code around it is read")
 
 
 def test_no_dead_path_constants(gate):

@@ -1566,7 +1566,7 @@ function selftest(): number {
       sentenceIn(d, texts, '1999-01-01');
       // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
       fs.writeFileSync(
-        path.join(d, 'packages/www/public/legal/archive', 'terms-of-service-2999-01-01.txt'),
+        path.join(d, 'packages/www/public/legal/archive/terms-of-service-2999-01-01.txt'),
         'Other words.'
       );
     },

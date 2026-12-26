@@ -1644,7 +1644,7 @@ function main(): void {
     },
   ];
 
-  // Only the mails keep their list of legal texts in the submodule. All other lists are files of this repository, which is there when the submodule is not.
+  // Only the mails keep their list of legal texts in the submodule. All other lists, the word lists of the mails too (docs/i18n/glossary), are files of this repository, which is there when the submodule is not.
   const siteList = readLocaleList(REPO_ROOT);
   const rootOf = (name: string) => (name === 'account-emails' ? submoduleRoot() : REPO_ROOT);
 
