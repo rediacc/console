@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: es
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediacc se ejecuta en las máquinas del propio cliente. Los datos de los repositorios permanecen en esas máquinas durante los forks y los despliegues, y el cliente es a la vez responsable y encargado del tratamiento de esos datos. Rediacc es el encargado del tratamiento de lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA, cuando el cliente los usa. Las copias de seguridad alojadas se guardan cifradas, y las claves las tiene el cliente. Las páginas de esta sección relacionan las capacidades técnicas de Rediacc con normativas concretas, con enlaces al texto oficial.
@@ -38,7 +38,7 @@ Todas las páginas de marcos remiten a las mismas capacidades.
 - **Copia de seguridad cifrada.** `rdc repo push` y `rdc repo pull` mueven volúmenes cifrados por SSH. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations).
 - **Registro de auditoría.** Se registran la autenticación, los tokens de API, las operaciones del almacén de configuración, las licencias y las operaciones de máquinas de la CLI. Los administradores de la organización los leen en la página de actividad del portal; la exportación se facilita bajo petición a través de soporte.
 - **Almacén de configuración opcional.** Las configuraciones se cifran en el cliente antes de subirse, y el servidor guarda solo texto cifrado. Consulta [Almacenamiento de configuración](/es/docs/config-storage).
-- **Pruebas de incidentes.** Los planes de pago añaden registros de flujos de red por repositorio, una línea de tiempo de investigación y relojes de incidentes. Consulta [Respuesta a incidentes](/es/docs/incident-response).
+- **Pruebas de incidentes.** Los planes de pago añaden relojes de incidentes. Los registros de flujos de red por repositorio están previstos y todavía no están disponibles en las cuentas que aloja Rediacc. Consulta [Respuesta a incidentes](/es/docs/incident-response).
 
 ## Qué no se cubre
 

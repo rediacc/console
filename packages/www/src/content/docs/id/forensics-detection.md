@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: id
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Forensik: deteksi
 
-Dengan perekaman saja, apa yang terjadi baru terlihat setelah ada yang memeriksanya. Deteksi memeriksa catatan saat catatan itu tiba, sehingga repositori yang mulai mengirim data keluar ditandai selagi hal itu terjadi. Setiap repositori dibandingkan dengan riwayatnya sendiri, tidak pernah dengan ambang tetap yang sama untuk semua.
+Dengan perekaman saja, apa yang terjadi baru terlihat setelah ada yang memeriksanya. Deteksi memeriksa catatan saat catatan itu tiba, sehingga repositori yang mulai mengirim data keluar ditandai selagi hal itu terjadi. Setiap repositori dibandingkan dengan riwayatnya sendiri, tidak pernah dengan ambang tetap yang sama untuk semua. Pada akun yang di-hosting Rediacc, deteksi direncanakan dan belum tersedia.
 
 ## Pemicu lonjakan
 

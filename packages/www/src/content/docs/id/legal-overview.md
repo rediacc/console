@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: id
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc berjalan di mesin milik pelanggan sendiri. Data repositori tetap berada di mesin tersebut selama fork dan deployment, dan pelanggan adalah pengendali sekaligus prosesor data itu. Rediacc adalah prosesor untuk apa yang dibaca [layanan perintah yang di-hosting](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) dan obrolan AI, ketika pelanggan menggunakannya. Cadangan yang di-hosting disimpan dalam keadaan terenkripsi, dan pelanggan memegang kuncinya. Halaman-halaman di bagian ini memetakan kemampuan teknis Rediacc ke regulasi tertentu, disertai tautan ke teks resminya.
@@ -37,7 +37,7 @@ Setiap halaman kerangka kepatuhan merujuk pada kemampuan yang sama.
 - **Cadangan terenkripsi.** `rdc repo push` dan `rdc repo pull` memindahkan volume terenkripsi lewat SSH. Lihat [Tujuan Cadangan](/id/docs/backup-destinations).
 - **Log audit.** Autentikasi, token API, operasi penyimpanan konfigurasi, lisensi, dan operasi mesin lewat CLI direkam. Admin organisasi membacanya di halaman Aktivitas di portal; ekspor diberikan atas permintaan melalui dukungan.
 - **Penyimpanan konfigurasi opsional.** Konfigurasi dienkripsi di klien sebelum diunggah, dan server hanya menyimpan ciphertext. Lihat [Penyimpanan Konfigurasi](/id/docs/config-storage).
-- **Bukti insiden.** Paket berbayar menambahkan catatan aliran jaringan per repositori, lini masa investigasi, dan penghitung waktu insiden. Lihat [Respons Insiden](/id/docs/incident-response).
+- **Bukti insiden.** Paket berbayar menambahkan penghitung waktu insiden. Catatan aliran jaringan per repositori direncanakan dan belum tersedia pada akun yang di-hosting Rediacc. Lihat [Respons Insiden](/id/docs/incident-response).
 
 ## Yang Tidak Dicakup
 

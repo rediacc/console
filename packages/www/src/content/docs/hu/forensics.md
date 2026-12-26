@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: hu
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forenzika
 
-A forenzika két kérdésre válaszol, ha egy adattáron belüli szoftvert feltörtek: mikor vittek el adatot, és milyen adatot. A Rediacc nem tudja befoltozni egy harmadik féltől származó szoftver rését, ezért olyan bizonyítékot rögzít, amely túléli a feltörést. A gépen futó gyűjtő az adattáron kívülre írja a bejegyzéseket, amelyek olyan tárhelyre kerülnek, amelyet az ügyfél adminisztrátorai nem tudnak módosítani.
+A forenzika két kérdésre válaszol, ha egy adattáron belüli szoftvert feltörtek: mikor vittek el adatot, és milyen adatot. A Rediacc nem tudja befoltozni egy harmadik féltől származó szoftver rését, ezért olyan bizonyítékot rögzít, amely túléli a feltörést. A gépen futó gyűjtő az adattáron kívülre írja a bejegyzéseket, amelyek olyan tárhelyre kerülnek, amelyet az ügyfél adminisztrátorai nem tudnak módosítani. A Rediacc által üzemeltetett fiókokban ez a tárhely tervben van, de még nem elérhető, ezért ott nem őrzünk bejegyzéseket.
 
 A bejegyzések a mennyiséget, a célt és az időzítést bizonyítják, a tartalmat nem. Az [incidenskezelési munkafolyamat](/hu/docs/incident-response) ezeket olvassa, az [incidensjelentések](/hu/docs/incident-reports) pedig aláírt dokumentummá alakítják őket a hatóság számára.
 

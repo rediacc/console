@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: lv
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 un DORA nosaka kiberdrošības un darbības noturības prasības kritiskajām nozarēm un ES finanšu sektoram. Rediacc nodrošina tehniskos kontroles pasākumus un pierādījumus par incidentiem. Atzīšana par būtisku vienību, riska novērtējumi un iesniegumi iestādēm paliek organizācijas ziņā.
@@ -19,7 +19,7 @@ NIS2 un DORA nosaka kiberdrošības un darbības noturības prasības kritiskaj�
 | Prasība | Rediacc iespēja |
 |-------------|--------------------|
 | Riska pārvaldība (21. pants) | Katra repozitorija šifrēšana glabāšanā, repozitoriju savstarpēja izolācija, piekļuve ierīcēm tikai ar SSH, audita žurnāls. |
-| Incidentu risināšana (21. panta 2. punkta b) apakšpunkts) | Maksas plānos katra repozitorija tīkla plūsmas ieraksti tam izvēlētajā līmenī un izmeklēšanas laika līnija. Plūsmas ieraksti rāda apjomu un galamērķi, nevis saturu. |
+| Incidentu risināšana (21. panta 2. punkta b) apakšpunkts) | Katra repozitorija tīkla plūsmas ieraksti un izmeklēšanas laika līnija ar tiem ir plānoti maksas plāniem un vēl nav pieejami Rediacc mitinātajos kontos. Plūsmas ieraksti rāda apjomu un galamērķi, nevis saturu. |
 | Darbības nepārtrauktība (21. panta 2. punkta c) apakšpunkts) | `rdc repo push` un `rdc repo pull` šifrētiem rezerves kopiju galamērķiem, kā arī atzarojumi atgriešanai iepriekšējā stāvoklī. |
 | Piegādes ķēde (21. panta 2. punkta d) apakšpunkts) | Repozitoriju dati paliek klienta ierīcēs, izņemot mitinātās rezerves kopijas un to, ko nolasa [mitinātais komandu pakalpojums](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) un MI tērzēšana. Mitinātās rezerves kopijas tiek glabātas šifrētas pie ASV uzņēmuma Cloudflare. Rediacc konta pakalpojums joprojām ir piegādātājs, ja vien klients to nedarbina pats. Ar Rediacc AI Anthropic ir vēl viens piegādātājs ķēdē. |
 | Tīkla drošība (21. panta 2. punkta e) apakšpunkts) | Katram repozitorijam savs Docker dēmons un tīkls. |
@@ -41,7 +41,7 @@ Vai incidents ir būtisks un ko nosūtīt CSIRT vai kompetentajai iestādei, izl
 |-------------|--------------------|
 | IKT riska pārvaldība (6. pants) | Šifrēšana, izolācija, audita žurnāls un rezerves kopijas kā tehniskās kontroles slānis. |
 | Aizsardzība (9. pants) | Katra repozitorija šifrēšana glabāšanā, repozitoriju savstarpēja izolācija, piekļuve tikai ar SSH. |
-| Atklāšana (10. pants) | Anomāliju detektori izsniedz drošības paziņojumu par neparastu datplūsmu, salīdzinot ar katra repozitorija apgūto parasto līmeni. Tie nepierāda pārkāpumu un aptver tikai repozitorijus, kam maksas plānā ir ieslēgta plūsmu tveršana. Audita žurnāls ļauj pārskatīt darbības pa lietotājiem un komandām. |
+| Atklāšana (10. pants) | Anomāliju detektori neparastai datplūsmai ir plānoti un vēl nav pieejami Rediacc mitinātajos kontos. Audita žurnāls ļauj pārskatīt darbības pa lietotājiem un komandām. |
 | Reaģēšana un atkopšana (11. pants) | Atzarojumi atgriešanai iepriekšējā stāvoklī un atkopšanas testēšanai, kā arī rezerves kopijas vairākos galamērķos. |
 | IKT trešo personu risks (28.-30. pants) | Repozitoriju dati paliek iestādes infrastruktūrā, izņemot mitinātās rezerves kopijas un to, ko nolasa mitinātais komandu pakalpojums un MI tērzēšana. Mitinātās rezerves kopijas tiek glabātas šifrētas pie ASV uzņēmuma Cloudflare. Rediacc konta pakalpojuma izmantošana joprojām var būt jāreģistrē kā IKT pakalpojums. |
 | Noturības testēšana (24.-27. pants) | Testējiet atzarojumā, nevis produkcijas vidē. |

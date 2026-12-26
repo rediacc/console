@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: ro
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA) stabilește standardele din SUA pentru protecția informațiilor medicale protejate (PHI) deținute de entitățile vizate și de partenerii lor de afaceri. Text integral: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc oferă măsuri tehnice de protecție. Conformitatea cu HIPAA cere în pl
 | Cerință | Capacitate Rediacc |
 |-------------|--------------------|
 | Accesul personalului | Tokenuri API cu domeniu limitat și acces pe echipe, cu revocarea tokenurilor la scoaterea din echipă. |
-| Incidente de securitate | Jurnalul de audit consemnează cine ce a făcut pentru operațiunile pe care le acoperă. În planurile plătite, înregistrările de flux și o cronologie a investigației aduc dovezi în plus, arătând volumul și destinația, nu conținutul. Nu se generează niciun raport specific HIPAA. |
+| Incidente de securitate | Jurnalul de audit consemnează cine ce a făcut pentru operațiunile pe care le acoperă. Înregistrările de flux pentru planurile plătite, care arată volumul și destinația, nu conținutul, sunt planificate și încă indisponibile în conturile găzduite de Rediacc. Nu se generează niciun raport specific HIPAA. |
 | Planificare pentru situații neprevăzute | Backup criptat cu mai multe destinații, prin `rdc repo push` și `rdc repo pull`, și forkuri pentru recuperare. |
 | Securitatea spațiilor și a dispozitivelor | Clientul controlează sistemele. Un depozit nemontat este un volum criptat care nu poate fi citit fără datele de autentificare. |
 

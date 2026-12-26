@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: nl
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 De Health Insurance Portability and Accountability Act (HIPAA) stelt Amerikaanse normen voor de beveiliging van beschermde gezondheidsinformatie (PHI) in handen van betrokken instellingen en hun zakenpartners. Volledige tekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc levert technische waarborgen. Voor naleving van HIPAA zijn ook beleid, r
 | Eis | Mogelijkheid van Rediacc |
 |-------------|--------------------|
 | Toegang van medewerkers | API-tokens met beperkt bereik en toegang per team, waarbij tokens worden ingetrokken bij verwijdering uit een team. |
-| Beveiligingsincidenten | Het auditlogboek registreert wie wat heeft gedaan voor de bewerkingen die het omvat. Bij betaalde abonnementen voegen stroomrecords en een tijdlijn voor onderzoek bewijs toe, met omvang en bestemming, niet de inhoud. Er wordt geen HIPAA-specifiek rapport gemaakt. |
+| Beveiligingsincidenten | Het auditlogboek registreert wie wat heeft gedaan voor de bewerkingen die het omvat. Stroomrecords voor betaalde abonnementen, die omvang en bestemming tonen en niet de inhoud, zijn gepland en nog niet beschikbaar voor de accounts die Rediacc host. Er wordt geen HIPAA-specifiek rapport gemaakt. |
 | Noodplanning | Versleutelde back-up naar meerdere bestemmingen met `rdc repo push` en `rdc repo pull`, en forks voor herstel. |
 | Beveiliging van faciliteiten en apparaten | De klant beheert de machines. Een niet-aangekoppelde repository is een versleuteld volume dat zonder de schijfsleutel niet leesbaar is. |
 

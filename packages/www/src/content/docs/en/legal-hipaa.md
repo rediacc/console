@@ -29,7 +29,7 @@ Rediacc supplies technical safeguards. HIPAA compliance also needs policies, ris
 | Requirement | Rediacc capability |
 |-------------|--------------------|
 | Workforce access | Scoped API tokens and team-based access, with tokens revoked on team removal. |
-| Security incidents | The audit log records who did what for the operations it covers. On paid plans, flow records and an investigation timeline add evidence, showing volume and destination, not content. No HIPAA-specific report is generated. |
+| Security incidents | The audit log records who did what for the operations it covers. Flow records for paid plans, which show volume and destination and not content, are planned and not available yet on the accounts that Rediacc hosts. No HIPAA-specific report is generated. |
 | Contingency planning | Encrypted multi-destination backup with `rdc repo push` and `rdc repo pull`, and forks for recovery. |
 | Facility and device security | The customer controls the machines. An unmounted repository is an encrypted volume unreadable without the credentials. |
 

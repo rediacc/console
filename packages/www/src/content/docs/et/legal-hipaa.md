@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: et
-sourceHash: "7629cdf19d597bc2"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA) seab USA standardid kaitstud terviseandmete (PHI) kaitsmiseks, mida hoiavad hõlmatud üksused ja nende ärikaaslased. Täistekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -31,7 +31,7 @@ Rediacc pakub tehnilisi kaitsemeetmeid. HIPAA vastavus vajab ka poliitikaid, ris
 | Nõue | Rediacci võimekus |
 |-------------|--------------------|
 | Töötajate ligipääs | Ulatatud API tokenid ja meeskonnapõhine ligipääs, tokenid tühistatakse meeskonnast eemaldamisel. |
-| Turvaintsidendid | Auditilogi salvestab, kes mida tegi, hõlmatud toimingute puhul. Tasulistel pakettidel lisavad voogkirjed ja uurimise ajajoon tõendeid, näidates mahtu ja sihtkohta, mitte sisu. HIPAA-spetsiifilist aruannet ei genereerita. |
+| Turvaintsidendid | Auditilogi salvestab, kes mida tegi, hõlmatud toimingute puhul. Tasuliste pakettide voogkirjed, mis näitavad mahtu ja sihtkohta, mitte sisu, on kavas ega ole Rediacci majutatud kontodel veel saadaval. HIPAA-spetsiifilist aruannet ei genereerita. |
 | Tegevuse jätkuvuse planeerimine | Krüptitud mitme sihtkohaga varukoopia käskudega `rdc repo push` ja `rdc repo pull` ning hargnemised taastamiseks. |
 | Rajatise ja seadmete turvalisus | Masinaid kontrollib klient. Lahtihaagitud hoidla on krüptitud köide, mis on ilma mandaatideta loetamatu. |
 

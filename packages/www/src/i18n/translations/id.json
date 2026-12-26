@@ -7084,7 +7084,7 @@
             {
               "title": "Simpan buktinya",
               "icon": "arrow-right-circle",
-              "description": "Aplikasi shop yang diserang tetap seperti semula. Pada paket berbayar, menyatakan insiden akan mempertahankan catatannya untuk penyelidikan dan menyimpan snapshot-nya.",
+              "description": "Aplikasi shop yang diserang tetap seperti semula. Pada paket berbayar, menyatakan insiden akan menyimpan snapshot-nya untuk penyelidikan.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7167,7 +7167,7 @@
           },
           "evidenceKept": {
             "heading": "Salinan yang diserang tetap ada untuk penyelidikan",
-            "body": "Tidak ada yang dibangun ulang di atas repositori yang diserang. Pada paket berbayar, menyatakan insiden akan mempertahankan catatannya dan menyimpan salinan repositori yang diserang."
+            "body": "Tidak ada yang dibangun ulang di atas repositori yang diserang. Pada paket berbayar, menyatakan insiden akan menyimpan salinan repositori yang diserang."
           },
           "deleteWaits": {
             "heading": "Kredensial mesin yang diretas hanya bisa menambah cadangan",

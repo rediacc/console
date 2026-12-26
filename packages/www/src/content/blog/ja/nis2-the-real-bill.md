@@ -22,7 +22,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "7419365a8352f124"
+sourceHash: "0c292d142c9c1d3c"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -114,7 +114,7 @@ Rediaccは、データプレーンのカテゴリーを、顧客自身のサー�
 | テストデータまたはマスキングのライセンス | 人員の研修と意識向上(Article 21(2)(g)) |
 | バックアップベンダーのインスタントリカバリのライセンス | 全社的なMFA。Rediaccは自社ポータル用に認証アプリによる2FAを提供していますが、企業向けMFAプラットフォームではありません |
 | | ペンテスト。Rediaccが提供するのは対象環境であって、テストではありません |
-| | Article 23のためのSIEMとSOC。有料プランではRediaccがフロー記録、インシデントのタイムライン、署名付きの段階別報告書の下書きを追加しますが、運用上の報告の層ではありません |
+| | Article 23のためのSIEMとSOC。有料プランではRediaccがインシデントのタイムライン、署名付きの段階別報告書の下書きを追加しますが（フロー記録は計画中です）、運用上の報告の層ではありません |
 | | IaaS事業者。Rediaccはインフラの上で動くもので、インフラの代わりではありません |
 | | プログラムを運営する人々 |
 

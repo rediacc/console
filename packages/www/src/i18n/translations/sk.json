@@ -7076,7 +7076,7 @@
             {
               "title": "Zachovajte dôkazy",
               "icon": "arrow-right-circle",
-              "description": "Napadnutý repozitár shop zostane, ako bol. V platených balíkoch sa po vyhlásení incidentu jeho záznamy zadržia na vyšetrovanie a uchová sa jeho snímka.",
+              "description": "Napadnutý repozitár shop zostane, ako bol. V platených balíkoch sa po vyhlásení incidentu na vyšetrovanie uchová jeho snímka.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7159,7 +7159,7 @@
           },
           "evidenceKept": {
             "heading": "Napadnutá kópia zostáva na vyšetrovanie",
-            "body": "Napadnutý repozitár sa ničím neprepisuje. V platených balíkoch sa po vyhlásení incidentu jeho záznamy zadržia a uchová sa kópia napadnutého repozitára."
+            "body": "Napadnutý repozitár sa ničím neprepisuje. V platených balíkoch sa po vyhlásení incidentu uchová kópia napadnutého repozitára."
           },
           "deleteWaits": {
             "heading": "Prístupové údaje napadnutého stroja umožňujú zálohy iba pridávať",

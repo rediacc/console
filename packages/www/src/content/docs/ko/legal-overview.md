@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: ko
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediacc는 고객 자신의 머신에서 실행됩니다. 리포지터리 데이터는 포크와 배포 중에도 그 머신에 머물며, 고객은 그 데이터의 컨트롤러이자 처리자입니다. 고객이 [호스팅 명령 서비스](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)와 AI 채팅을 사용할 때 이들이 읽는 내용에 대해서는 Rediacc가 처리자입니다. 호스팅 백업은 암호화되어 저장되며 키는 고객이 보유합니다. 이 섹션의 페이지들은 Rediacc의 기술적 기능을 공식 원문 링크와 함께 개별 규정에 대응시킵니다.
@@ -38,7 +38,7 @@ Rediacc는 고객 자신의 머신에서 실행됩니다. 리포지터리 데이
 - **암호화된 백업.** `rdc repo push`와 `rdc repo pull`은 암호화된 볼륨을 SSH로 옮깁니다. [백업 대상](/ko/docs/backup-destinations)을 참고하세요.
 - **감사 로그.** 인증, API 토큰, 구성 저장소 작업, 라이선스, CLI 머신 작업이 기록됩니다. 조직 관리자는 포털 활동 페이지에서 이를 읽고, 내보내기는 요청 시 지원팀을 통해 제공됩니다.
 - **선택적 구성 저장소.** 구성은 업로드 전에 클라이언트에서 암호화되며 서버에는 암호문만 있습니다. [구성 스토리지](/ko/docs/config-storage)를 참고하세요.
-- **인시던트 증거.** 유료 요금제는 리포지터리별 네트워크 플로 기록, 조사 타임라인, 인시던트 시계를 더합니다. [인시던트 대응](/ko/docs/incident-response)을 참고하세요.
+- **인시던트 증거.** 유료 요금제는 인시던트 시계를 더합니다. 리포지터리별 네트워크 플로 기록은 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다. [인시던트 대응](/ko/docs/incident-response)을 참고하세요.
 
 ## 다루지 않는 것
 

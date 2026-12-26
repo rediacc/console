@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: es
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Análisis forense: detección
 
-La captura por sí sola muestra lo ocurrido cuando alguien lo consulta. La detección examina los registros a medida que llegan, de modo que un repositorio que empieza a sacar datos se señala mientras ocurre. Cada repositorio se compara con su propio historial, nunca con un umbral fijo para todos.
+La captura por sí sola muestra lo ocurrido cuando alguien lo consulta. La detección examina los registros a medida que llegan, de modo que un repositorio que empieza a sacar datos se señala mientras ocurre. Cada repositorio se compara con su propio historial, nunca con un umbral fijo para todos. En las cuentas que aloja Rediacc, la detección está prevista y todavía no está disponible.
 
 ## El disparador por picos
 

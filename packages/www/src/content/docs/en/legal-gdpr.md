@@ -36,7 +36,7 @@ Copies on other machines, backups at other destinations and exports remain the c
 
 ## Breach Notification
 
-On paid plans, Incident Response records network flow data for chosen repositories, supplies an investigation timeline, and starts the 24-hour and 72-hour clocks when an incident is declared. The month for the final report counts from the notification. Flow records show volume and destination, not content. Whether a breach is notifiable, and what is filed, stays the controller's judgement. See [Incident Reports](/en/docs/incident-reports).
+On paid plans, Incident Response starts the 24-hour and 72-hour clocks when an incident is declared. The month for the final report counts from the notification. Network flow records for chosen repositories are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content. Whether a breach is notifiable, and what is filed, stays the controller's judgement. See [Incident Reports](/en/docs/incident-reports).
 
 ## Non-Production Copies
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: da
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 Databeskyttelsesforordningen (GDPR) regulerer, hvordan personoplysninger om personer i EU indsamles, behandles og opbevares. Fuld tekst: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopier på andre maskiner, sikkerhedskopier på andre destinationer og eksporter
 
 ## Anmeldelse af brud
 
-På betalte planer registrerer Hændelseshåndtering data om netværksflows for valgte repositories, leverer en tidslinje til undersøgelsen og starter urene på 24 timer og 72 timer, når en hændelse erklæres. Måneden for den endelige rapport regnes fra underretningen. Flowdata viser mængde og destination, ikke indhold. Om et brud skal anmeldes, og hvad der indberettes, afgør den dataansvarlige. Se [Hændelsesrapporter](/da/docs/incident-reports).
+På betalte planer starter Hændelseshåndtering urene på 24 timer og 72 timer, når en hændelse erklæres. Måneden for den endelige rapport regnes fra underretningen. Data om netværksflows for valgte repositories er planlagt og ikke tilgængelige endnu på de konti, som Rediacc hoster. De viser mængde og destination, ikke indhold. Om et brud skal anmeldes, og hvad der indberettes, afgør den dataansvarlige. Se [Hændelsesrapporter](/da/docs/incident-reports).
 
 ## Kopier uden for produktion
 

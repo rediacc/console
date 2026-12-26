@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-有料プランでは、インシデントを宣言すると24時間と72時間の時計が動き出し、最終報告の1か月は通知から数えます。Rediaccは記録された証拠から3段階の報告書を、署名付きJSON、STIX 2.1、PDFとして生成します([インシデント報告](/ja/docs/incident-reports))。ネットワークのフロー記録が示すのは量と宛先であり、内容ではありません([フォレンジック](/ja/docs/forensics))。
+有料プランでは、インシデントを宣言すると24時間と72時間の時計が動き出し、最終報告の1か月は通知から数えます。Rediaccは記録された証拠から3段階の報告書を、署名付きJSON、STIX 2.1、PDFとして生成します([インシデント報告](/ja/docs/incident-reports))。ネットワークのフロー記録は、Rediaccがホストするアカウントでは計画段階で、まだ利用できません。フロー記録が示すのは量と宛先であり、内容ではありません([フォレンジック](/ja/docs/forensics))。
 
 ## 証拠
 
@@ -137,7 +137,7 @@ rdc repo up shop:serving-2026-05-09
 | スナップショットに `proven` の印を付けるリストアテスト | スモークテストと、各アプリにとって「動いている」とは何を意味するかの定義 |
 | Webコンソールまたは `--proxy` を通じて実行されたすべてのコマンドの日付入り履歴 | ランブック。いつフォークし、フェイルオーバーし、顧客に知らせ、法執行機関に連絡するか |
 | インシデントの時計と、署名付きの段階別報告書の下書き(有料プラン) | インシデントが報告対象かどうかの判断と、当局への提出 |
-| キャプチャを有効にしたリポジトリでのフロー記録と異常通知(有料プラン) | SIEMと24時間365日のSOC。現時点でSplunk、Datadog、Sentinelのコネクターは提供していません |
+| 有料プラン向けに計画中：キャプチャを有効にしたリポジトリでのフロー記録と異常通知 | SIEMと24時間365日のSOC。現時点でSplunk、Datadog、Sentinelのコネクターは提供していません |
 
 限界はあと2つあります。フォークはホストのカーネルを共有するので、カーネルやOSのアップグレードはこの方法ではテストできません。また、アプリの稼働中に作ったコピーはクラッシュ整合、つまり電源断の直後と同じ状態なので、起動時のデータベースの復旧もドリルがテストする対象の一部です。
 

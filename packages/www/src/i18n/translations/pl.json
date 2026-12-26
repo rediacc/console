@@ -7082,7 +7082,7 @@
             {
               "title": "Zachowaj dowody",
               "icon": "arrow-right-circle",
-              "description": "Zaatakowane repozytorium shop zostaje bez zmian. W płatnych planach zgłoszenie incydentu zabezpiecza jego zapisy na potrzeby dochodzenia i zachowuje jego migawkę.",
+              "description": "Zaatakowane repozytorium shop zostaje bez zmian. W płatnych planach ogłoszenie incydentu zachowuje jego migawkę na potrzeby dochodzenia.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7165,7 +7165,7 @@
           },
           "evidenceKept": {
             "heading": "Zaatakowana kopia zostaje do dochodzenia",
-            "body": "Nic nie jest odbudowywane na zaatakowanym repozytorium. W płatnych planach zgłoszenie incydentu zabezpiecza jego zapisy i zachowuje kopię zaatakowanego repozytorium."
+            "body": "Nic nie jest odbudowywane na zaatakowanym repozytorium. W płatnych planach ogłoszenie incydentu zachowuje kopię zaatakowanego repozytorium."
           },
           "deleteWaits": {
             "heading": "Poświadczenia zhakowanej maszyny pozwalają tylko dodawać kopie",

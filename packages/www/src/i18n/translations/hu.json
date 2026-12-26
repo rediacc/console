@@ -7090,7 +7090,7 @@
             {
               "title": "A bizonyítékok megőrzése",
               "icon": "arrow-right-circle",
-              "description": "A megtámadott shop úgy marad, ahogy volt. Fizetős csomagokban az incidens bejelentése megőrzi a hozzá tartozó bejegyzéseket a kivizsgáláshoz, és eltesz róla egy pillanatképet.",
+              "description": "A megtámadott shop úgy marad, ahogy volt. Fizetős csomagokban az incidens bejelentése eltesz róla egy pillanatképet a kivizsgáláshoz.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7173,7 +7173,7 @@
           },
           "evidenceKept": {
             "heading": "A megtámadott példány megmarad a kivizsgáláshoz",
-            "body": "Semmi nem épül újra a megtámadott adattárra. Fizetős csomagokban az incidens bejelentése megőrzi a hozzá tartozó bejegyzéseket, és eltesz egy másolatot a megtámadott adattárról."
+            "body": "Semmi nem épül újra a megtámadott adattárra. Fizetős csomagokban az incidens bejelentése eltesz egy másolatot a megtámadott adattárról."
           },
           "deleteWaits": {
             "heading": "Egy feltört gép hitelesítő adatai csak új mentéseket adhatnak hozzá",

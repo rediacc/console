@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: id
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Respons insiden
 
-Alur kerja ini mencakup insiden di dalam repositori milik pelanggan sendiri. Alur ini membaca catatan yang dijelaskan di [Forensik](/id/docs/forensics). Insiden pada sistem milik Rediacc mengikuti [Respons insiden keamanan](/id/docs/security-incident-response).
+Alur kerja ini mencakup insiden di dalam repositori milik pelanggan sendiri. Alur ini membaca catatan yang dijelaskan di [Forensik](/id/docs/forensics). Pada akun yang di-hosting Rediacc, catatan ini direncanakan dan belum tersedia. Insiden pada sistem milik Rediacc mengikuti [Respons insiden keamanan](/id/docs/security-incident-response).
 
 ## Akses
 

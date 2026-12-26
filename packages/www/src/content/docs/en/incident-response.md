@@ -12,7 +12,7 @@ language: en
 
 # Incident response
 
-This workflow covers an incident inside a customer's own repositories. It reads the records described in [Forensics](/en/docs/forensics). Incidents in Rediacc's own systems follow [Security incident response](/en/docs/security-incident-response).
+This workflow covers an incident inside a customer's own repositories. It reads the records described in [Forensics](/en/docs/forensics). On the accounts that Rediacc hosts, these records are planned and not available yet. Incidents in Rediacc's own systems follow [Security incident response](/en/docs/security-incident-response).
 
 ## Access
 

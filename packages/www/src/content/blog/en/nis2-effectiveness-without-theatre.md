@@ -118,7 +118,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF ([Incident reports](/en/docs/incident-reports)). Network flow records show volume and destination, not content ([Forensics](/en/docs/forensics)).
+On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF ([Incident reports](/en/docs/incident-reports)). Network flow records are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content ([Forensics](/en/docs/forensics)).
 
 ## Proof
 
@@ -134,7 +134,7 @@ On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and th
 | Restore tests that mark a snapshot `proven` | The smoke tests and what "working" means for each app |
 | A dated history of every command run through the web console or `--proxy` | The runbooks: when to fork, fail over, tell customers, call law enforcement |
 | Incident clocks and signed staged report drafts (paid plans) | Deciding whether an incident is reportable, and filing it with the authority |
-| Flow records and anomaly notices on repositories with capture enabled (paid plans) | A SIEM and a 24x7 SOC: no Splunk, Datadog or Sentinel connector ships today |
+| Planned for paid plans: flow records and anomaly notices on repositories with capture enabled | A SIEM and a 24x7 SOC: no Splunk, Datadog or Sentinel connector ships today |
 
 Two more limits. A fork shares the host's kernel, so kernel and OS upgrades are not tested this way. And a copy made while the app runs is crash-consistent, the same state as after a power cut, so database recovery on start is part of what the drill tests.
 

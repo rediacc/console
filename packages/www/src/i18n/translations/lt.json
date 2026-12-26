@@ -7096,7 +7096,7 @@
             {
               "title": "Išsaugokite įrodymus",
               "icon": "arrow-right-circle",
-              "description": "Užpulta shop lieka tokia, kokia buvo. Mokamuose planuose paskelbus incidentą jos įrašai išsaugomi tyrimui ir paliekama jos momentinė kopija.",
+              "description": "Užpulta shop lieka tokia, kokia buvo. Mokamuose planuose paskelbus incidentą tyrimui paliekama jos momentinė kopija.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7179,7 +7179,7 @@
           },
           "evidenceKept": {
             "heading": "Užpulta kopija lieka tyrimui",
-            "body": "Ant užpultos saugyklos nieko neatstatoma. Mokamuose planuose paskelbus incidentą jos įrašai išsaugomi ir paliekama užpultos saugyklos kopija."
+            "body": "Ant užpultos saugyklos nieko neatstatoma. Mokamuose planuose paskelbus incidentą paliekama užpultos saugyklos kopija."
           },
           "deleteWaits": {
             "heading": "Su įsilaužto įrenginio prieigos duomenimis galima tik pridėti atsargines kopijas",

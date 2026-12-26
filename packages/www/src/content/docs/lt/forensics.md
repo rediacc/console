@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: lt
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Ekspertizė
 
-Kai pažeidžiama saugykloje veikianti programinė įranga, ekspertizė atsako į du klausimus: kada paimti duomenys ir kokie. Rediacc negali užtaisyti trečiosios šalies programinės įrangos spragos, todėl įrašo įrodymus, išliekančius po pažeidimo. Įrenginyje veikiantis rinktuvas rašo įrašus už saugyklos ribų, ir jie nusiunčiami į duomenų saugyklą, kurios kliento administratoriai negali keisti.
+Kai pažeidžiama saugykloje veikianti programinė įranga, ekspertizė atsako į du klausimus: kada paimti duomenys ir kokie. Rediacc negali užtaisyti trečiosios šalies programinės įrangos spragos, todėl įrašo įrodymus, išliekančius po pažeidimo. Įrenginyje veikiantis rinktuvas rašo įrašus už saugyklos ribų, ir jie nusiunčiami į duomenų saugyklą, kurios kliento administratoriai negali keisti. Rediacc debesijoje laikomose paskyrose ši duomenų saugykla planuojama ir dar neprieinama, todėl ten jokie įrašai nesaugomi.
 
 Įrašai įrodo apimtį, paskirties vietą ir laiką, o ne turinį. [Incidento eiga](/lt/docs/incident-response) juos naudoja, o [incidentų ataskaitos](/lt/docs/incident-reports) paverčia juos pasirašytais dokumentais priežiūros institucijai.
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: fr
-sourceHash: "a0e6498565264559"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "d4e6bb4cc1513199"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 NIS2 et DORA fixent des exigences de cybersécurité et de résilience opérationnelle pour les secteurs critiques et le secteur financier de l'UE. Rediacc fournit des mesures techniques et des preuves d'incident. La classification en entité essentielle, les évaluations des risques et les déclarations restent à la charge de l'organisation.
@@ -20,7 +20,7 @@ La [Directive (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) co
 | Exigence | Capacité de Rediacc |
 |-------------|--------------------|
 | Gestion des risques (art. 21) | Chiffrement au repos par dépôt, isolation par dépôt, accès aux machines uniquement par SSH, journal d'audit. |
-| Gestion des incidents (art. 21(2)(b)) | Sur les forfaits payants, enregistrements de flux réseau par dépôt à un niveau choisi pour chaque dépôt, et chronologie d'investigation. Les enregistrements de flux montrent le volume et la destination, pas le contenu. |
+| Gestion des incidents (art. 21(2)(b)) | Les enregistrements de flux réseau par dépôt, et une chronologie d'investigation avec eux, sont prévus pour les forfaits payants et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Les enregistrements de flux montrent le volume et la destination, pas le contenu. |
 | Continuité des activités (art. 21(2)(c)) | `rdc repo push` et `rdc repo pull` vers des destinations de sauvegarde chiffrées, et forks pour le retour arrière. |
 | Chaîne d'approvisionnement (art. 21(2)(d)) | Les données des dépôts restent sur les machines du client, à l'exception des sauvegardes hébergées et de ce que lisent [le service de commandes hébergé](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et le chat IA. Les sauvegardes hébergées sont stockées chiffrées chez Cloudflare, une entreprise américaine. Le service de comptes de Rediacc reste un fournisseur, sauf si le client l'exploite lui-même. Avec Rediacc AI, Anthropic est un fournisseur de plus dans la chaîne. |
 | Sécurité réseau (art. 21(2)(e)) | Un daemon Docker et un réseau par dépôt. |
@@ -42,7 +42,7 @@ Le [Règlement (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) c
 |-------------|--------------------|
 | Gestion du risque lié aux TIC (art. 6) | Chiffrement, isolation, journal d'audit et sauvegarde comme couche de contrôle technique. |
 | Protection (art. 9) | Chiffrement au repos par dépôt, isolation par dépôt, accès uniquement par SSH. |
-| Détection (art. 10) | Les détecteurs d'anomalies émettent un avis de sécurité pour un trafic inhabituel par rapport à une référence apprise pour chaque dépôt. Ils ne prouvent pas une violation et ne couvrent que les dépôts dont la capture de flux est active sur un forfait payant. Le journal d'audit permet une revue par utilisateur et par équipe. |
+| Détection (art. 10) | Les détecteurs d'anomalies pour le trafic inhabituel sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Le journal d'audit permet une revue par utilisateur et par équipe. |
 | Réponse et rétablissement (art. 11) | Forks pour le retour arrière et les tests de reprise, plus sauvegarde vers plusieurs destinations. |
 | Risque lié aux tiers TIC (art. 28-30) | Les données des dépôts restent sur l'infrastructure de l'établissement, à l'exception des sauvegardes hébergées et de ce que lisent le service de commandes hébergé et le chat IA. Les sauvegardes hébergées sont stockées chiffrées chez Cloudflare, une entreprise américaine. L'utilisation du service de comptes de Rediacc peut tout de même devoir être enregistrée comme service TIC. |
 | Tests de résilience (art. 24-27) | Testez sur un fork plutôt que sur la production. |

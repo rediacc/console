@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: hr
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forenzika
 
-Forenzika odgovara na dva pitanja nakon što je softver unutar repozitorija kompromitiran: kada su podaci odneseni i koji podaci. Rediacc ne može zatvoriti propust u softveru treće strane, pa bilježi dokaze koji preživljavaju kompromitaciju. Sakupljač na stroju sprema zapise izvan repozitorija, a oni se šalju u pohranu koju administratori kupca ne mogu mijenjati.
+Forenzika odgovara na dva pitanja nakon što je softver unutar repozitorija kompromitiran: kada su podaci odneseni i koji podaci. Rediacc ne može zatvoriti propust u softveru treće strane, pa bilježi dokaze koji preživljavaju kompromitaciju. Sakupljač na stroju sprema zapise izvan repozitorija, a oni se šalju u pohranu koju administratori kupca ne mogu mijenjati. Na korisničkim računima koje hostira Rediacc ta je pohrana planirana i još nije dostupna, pa se ondje zapisi ne čuvaju.
 
 Zapisi dokazuju količinu, odredište i vrijeme, a ne sadržaj. [Postupak za incidente](/hr/docs/incident-response) čita ih, a [izvješća o incidentima](/hr/docs/incident-reports) pretvaraju ih u potpisane dokumente za regulatora.
 

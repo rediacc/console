@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediacc müşterinin kendi makinelerinde çalışır. Depo verileri fork'lar ve dağıtımlar sırasında bu makinelerde kalır ve müşteri hem veri sorumlusu hem veri işleyendir. Müşteri bunları kullandığında, [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları için veri işleyen Rediacc'tır. Barındırılan yedekler şifreli saklanır ve anahtarlar müşteridedir. Bu bölümdeki sayfalar Rediacc'ın teknik yeteneklerini, resmi metne bağlantılarla birlikte belirli düzenlemelerle eşleştirir.
@@ -38,7 +38,7 @@ Her çerçeve sayfası aynı yeteneklere geri eşlenir.
 - **Şifreli yedek.** `rdc repo push` ve `rdc repo pull`, şifreli birimleri SSH üzerinden taşır. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations).
 - **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Kuruluş yöneticileri bunları portal etkinlik sayfasından okur; dışa aktarma, istek üzerine destek aracılığıyla sağlanır.
 - **İsteğe bağlı yapılandırma deposu.** Yapılandırmalar yüklenmeden önce istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
-- **Olay kanıtı.** Ücretli planlar depo başına ağ akışı kayıtları, bir soruşturma zaman çizelgesi ve olay sayaçları ekler. Bkz. [Olay Müdahalesi](/tr/docs/incident-response).
+- **Olay kanıtı.** Ücretli planlar olay sayaçları ekler. Depo başına ağ akışı kayıtları planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Bkz. [Olay Müdahalesi](/tr/docs/incident-response).
 
 ## Kapsanmayanlar
 

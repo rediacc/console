@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: pt
-sourceHash: "a0e6498565264559"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "d4e6bb4cc1513199"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 A NIS2 e a DORA estabelecem requisitos de cibersegurança e de resiliência operacional para os setores críticos e para o setor financeiro da UE. O Rediacc fornece controlos técnicos e provas de incidentes. A classificação como entidade essencial, as avaliações de risco e as notificações continuam a cargo da organização.
@@ -20,7 +20,7 @@ A [Diretiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) abra
 | Requisito | Capacidade do Rediacc |
 |-------------|--------------------|
 | Gestão de riscos (art. 21.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso às máquinas apenas por SSH, registo de auditoria. |
-| Tratamento de incidentes (art. 21.º, n.º 2, alínea b) | Nos planos pagos, registos de fluxos de rede por repositório num nível escolhido por repositório e uma linha cronológica de investigação. Os registos de fluxo mostram o volume e o destino, não o conteúdo. |
+| Tratamento de incidentes (art. 21.º, n.º 2, alínea b) | Os registos de fluxos de rede por repositório e uma linha cronológica de investigação com eles estão planeados para os planos pagos e ainda não estão disponíveis nas contas alojadas pela Rediacc. Os registos de fluxo mostram o volume e o destino, não o conteúdo. |
 | Continuidade das atividades (art. 21.º, n.º 2, alínea c) | `rdc repo push` e `rdc repo pull` para destinos de backup encriptados, e forks para reversão. |
 | Cadeia de abastecimento (art. 21.º, n.º 2, alínea d) | Os dados dos repositórios ficam nas máquinas do cliente, exceto os backups alojados e o que [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA leem. Os backups alojados são guardados encriptados na Cloudflare, uma empresa norte-americana. O serviço de conta do Rediacc continua a ser um fornecedor, a menos que o cliente o execute. Com a Rediacc AI, a Anthropic é mais um fornecedor na cadeia. |
 | Segurança das redes (art. 21.º, n.º 2, alínea e) | Um daemon Docker e uma rede por repositório. |
@@ -42,7 +42,7 @@ O [Regulamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) a
 |-------------|--------------------|
 | Gestão do risco das TIC (art. 6.º) | Encriptação, isolamento, registo de auditoria e backup como camada de controlo técnico. |
 | Proteção (art. 9.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso apenas por SSH. |
-| Deteção (art. 10.º) | Os detetores de anomalias emitem um aviso de segurança perante tráfego invulgar face a uma base aprendida por repositório. Não provam uma violação e abrangem apenas os repositórios com captura de fluxos num plano pago. O registo de auditoria apoia a revisão por utilizador e por equipa. |
+| Deteção (art. 10.º) | Os detetores de anomalias para tráfego invulgar estão planeados e ainda não estão disponíveis nas contas alojadas pela Rediacc. O registo de auditoria apoia a revisão por utilizador e por equipa. |
 | Resposta e recuperação (art. 11.º) | Forks para reversão e testes de recuperação, além de backup em vários destinos. |
 | Risco de terceiros das TIC (art. 28.º a 30.º) | Os dados dos repositórios ficam na infraestrutura da instituição, exceto os backups alojados e o que o serviço de comandos alojado e o chat com IA leem. Os backups alojados são guardados encriptados na Cloudflare, uma empresa norte-americana. A utilização do serviço de conta do Rediacc pode ainda ter de ser registada como serviço de TIC. |
 | Testes de resiliência (art. 24.º a 27.º) | Teste num fork em vez da produção. |

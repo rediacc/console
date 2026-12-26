@@ -12,7 +12,7 @@ language: en
 
 # Forensics: detection
 
-Capture alone shows what happened after someone looks. Detection looks at the records as they arrive, so a repository that starts moving data out is flagged while it happens. Each repository is compared with its own history, never with a fixed threshold for all.
+Capture alone shows what happened after someone looks. Detection looks at the records as they arrive, so a repository that starts moving data out is flagged while it happens. Each repository is compared with its own history, never with a fixed threshold for all. On the accounts that Rediacc hosts, detection is planned and not available yet.
 
 ## The spike trigger
 

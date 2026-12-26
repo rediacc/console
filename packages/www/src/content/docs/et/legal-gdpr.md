@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "b9ae2b397b837c6b"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "4e6639f4d91efa43"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 Isikuandmete kaitse üldmäärus (GDPR) reguleerib, kuidas EL-i isikute isikuandmeid kogutakse, töödeldakse ja salvestatakse. Täistekst: [määrus (EL) 2016/679](https://gdpr-info.eu/).
@@ -38,7 +38,7 @@ Koopiad teistes masinates, varukoopiad teistes sihtkohtades ja eksportid jääva
 
 ## Rikkumisest teatamine
 
-Tasulistel pakettidel salvestab intsidentidele reageerimine valitud hoidlate võrguvoo andmeid, annab uurimise ajajoone ning käivitab 24-tunni ja 72-tunni kellad, kui intsident deklareeritakse. Lõpparuande kuud arvestatakse teavitusest. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. See, kas rikkumine kuulub teatamisele ja mida esitatakse, jääb vastutava töötleja hinnangule. Vaata [Intsidendiaruanded](/et/docs/incident-reports).
+Tasulistel pakettidel käivitab intsidentidele reageerimine 24-tunni ja 72-tunni kellad, kui intsident deklareeritakse. Lõpparuande kuud arvestatakse teavitusest. Valitud hoidlate võrguvoo kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Need näitavad mahtu ja sihtkohta, mitte sisu. See, kas rikkumine kuulub teatamisele ja mida esitatakse, jääb vastutava töötleja hinnangule. Vaata [Intsidendiaruanded](/et/docs/incident-reports).
 
 ## Mitte-tootmiskoopiad
 

@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: sv
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA) fastställer amerikanska standarder för skydd av skyddade hälsouppgifter (PHI) hos omfattade verksamheter och deras affärspartner. Fullständig text: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc tillhandahåller tekniska skyddsåtgärder. Efterlevnad av HIPAA kräver
 | Krav | Vad Rediacc gör |
 |-------------|--------------------|
 | Personalens åtkomst | API-tokens med avgränsade behörigheter och teambaserad åtkomst, där tokens återkallas när någon tas bort från teamet. |
-| Säkerhetsincidenter | Granskningsloggen registrerar vem som gjorde vad för de åtgärder den omfattar. I betalda planer ger flödesposter och en tidslinje för utredningen ytterligare underlag som visar volym och mål, inte innehåll. Ingen särskild HIPAA-rapport skapas. |
+| Säkerhetsincidenter | Granskningsloggen registrerar vem som gjorde vad för de åtgärder den omfattar. Flödesposter för betalda planer, som visar volym och mål och inte innehåll, är planerade och ännu inte tillgängliga på konton som Rediacc driver. Ingen särskild HIPAA-rapport skapas. |
 | Beredskapsplanering | Krypterad säkerhetskopiering till flera mål med `rdc repo push` och `rdc repo pull`, och forkar för återställning. |
 | Säkerhet för lokaler och enheter | Kunden styr maskinerna. Ett repository som inte är monterat är en krypterad volym som inte går att läsa utan inloggningsuppgifterna. |
 

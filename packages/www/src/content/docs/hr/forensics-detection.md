@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: hr
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Forenzika: otkrivanje
 
-Samo bilježenje pokazuje što se dogodilo tek kad netko pogleda. Otkrivanje pregledava zapise čim stignu, pa se repozitorij koji počne iznositi podatke označi dok se to događa. Svaki se repozitorij uspoređuje s vlastitom poviješću, nikad s jednim fiksnim pragom za sve.
+Samo bilježenje pokazuje što se dogodilo tek kad netko pogleda. Otkrivanje pregledava zapise čim stignu, pa se repozitorij koji počne iznositi podatke označi dok se to događa. Svaki se repozitorij uspoređuje s vlastitom poviješću, nikad s jednim fiksnim pragom za sve. Na korisničkim računima koje hostira Rediacc otkrivanje je planirano i još nije dostupno.
 
 ## Okidač na skok prometa
 

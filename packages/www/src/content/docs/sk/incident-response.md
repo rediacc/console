@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: sk
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Reakcia na incidenty
 
-Tento postup sa týka incidentu vo vlastných repozitároch zákazníka. Vychádza zo záznamov opísaných na stránke [Forenzika](/sk/docs/forensics). Incidenty vo vlastných systémoch Rediacc sa riadia stránkou [Reakcia na bezpečnostné incidenty](/sk/docs/security-incident-response).
+Tento postup sa týka incidentu vo vlastných repozitároch zákazníka. Vychádza zo záznamov opísaných na stránke [Forenzika](/sk/docs/forensics). V účtoch hosťovaných v Rediacc sú tieto záznamy plánované a zatiaľ nie sú dostupné. Incidenty vo vlastných systémoch Rediacc sa riadia stránkou [Reakcia na bezpečnostné incidenty](/sk/docs/security-incident-response).
 
 ## Prístup
 

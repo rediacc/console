@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: ja
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # インシデント対応
 
-このワークフローは、お客様自身のリポジトリ内のインシデントを対象とします。[フォレンジック](/ja/docs/forensics)で説明しているレコードを読み取ります。Rediacc自身のシステムで起きたインシデントは、[セキュリティインシデント対応](/ja/docs/security-incident-response)に従います。
+このワークフローは、お客様自身のリポジトリ内のインシデントを対象とします。[フォレンジック](/ja/docs/forensics)で説明しているレコードを読み取ります。Rediaccがホストするアカウントでは、これらのレコードは計画段階で、まだ利用できません。Rediacc自身のシステムで起きたインシデントは、[セキュリティインシデント対応](/ja/docs/security-incident-response)に従います。
 
 ## アクセス
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: it
-sourceHash: "b9ae2b397b837c6b"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "4e6639f4d91efa43"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 Il Regolamento generale sulla protezione dei dati (GDPR) disciplina come vengono raccolti, trattati e conservati i dati personali delle persone nell'UE. Testo integrale: [Regolamento (UE) 2016/679](https://gdpr-info.eu/).
@@ -38,7 +38,7 @@ Le copie su altre macchine, i backup su altre destinazioni e le esportazioni res
 
 ## Notifica di violazione
 
-Nei piani a pagamento, la risposta agli incidenti registra i dati dei flussi di rete per i repository scelti, fornisce una timeline dell'indagine e avvia i timer di 24 ore e 72 ore quando viene dichiarato un incidente. Il mese per il report finale decorre dalla notifica. Un record di flusso mostra volume e destinazione, non il contenuto. Stabilire se una violazione sia notificabile, e cosa venga presentato, resta una valutazione del titolare del trattamento. Vedi [Report di incidente](/it/docs/incident-reports).
+Nei piani a pagamento, la risposta agli incidenti avvia i timer di 24 ore e 72 ore quando viene dichiarato un incidente. Il mese per il report finale decorre dalla notifica. I record dei flussi di rete per i repository scelti sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Mostrano volume e destinazione, non il contenuto. Stabilire se una violazione sia notificabile, e cosa venga presentato, resta una valutazione del titolare del trattamento. Vedi [Report di incidente](/it/docs/incident-reports).
 
 ## Copie non di produzione
 

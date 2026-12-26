@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: pl
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Ustawa Health Insurance Portability and Accountability Act (HIPAA) ustanawia w USA standardy zabezpieczania chronionych informacji zdrowotnych (PHI) przechowywanych przez podmioty objęte ustawą i ich partnerów biznesowych. Pełny tekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc dostarcza zabezpieczenia techniczne. Zgodność z HIPAA wymaga też zasa
 | Wymóg | Możliwości Rediacc |
 |-------------|--------------------|
 | Dostęp pracowników | Tokeny API o ograniczonym zakresie i dostęp oparty na zespołach, z unieważnianiem tokenów po usunięciu z zespołu. |
-| Incydenty bezpieczeństwa | Dziennik audytu zapisuje, kto co zrobił w objętych nim operacjach. W planach płatnych zapisy przepływów i oś czasu dochodzenia dodają dowody, pokazując ilość danych i ich cel, a nie treść. Nie jest generowany żaden raport specyficzny dla HIPAA. |
+| Incydenty bezpieczeństwa | Dziennik audytu zapisuje, kto co zrobił w objętych nim operacjach. Zapisy przepływów dla planów płatnych, które pokazują ilość danych i ich cel, a nie treść, są planowane i na kontach hostowanych przez Rediacc nie są jeszcze dostępne. Nie jest generowany żaden raport specyficzny dla HIPAA. |
 | Planowanie awaryjne | Szyfrowane kopie zapasowe do wielu miejsc za pomocą `rdc repo push` i `rdc repo pull` oraz forki do odtwarzania. |
 | Bezpieczeństwo obiektów i urządzeń | Klient kontroluje maszyny. Niezamontowane repozytorium to zaszyfrowany wolumin, którego nie da się odczytać bez danych uwierzytelniających. |
 

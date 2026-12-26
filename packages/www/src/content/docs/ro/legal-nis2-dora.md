@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: ro
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 și DORA stabilesc cerințe de securitate cibernetică și de reziliență operațională pentru sectoarele critice și pentru sectorul financiar din UE. Rediacc oferă controale tehnice și dovezi pentru incidente. Încadrarea ca entitate esențială, evaluările de risc și raportările rămân în sarcina organizației.
@@ -19,7 +19,7 @@ NIS2 și DORA stabilesc cerințe de securitate cibernetică și de reziliență 
 | Cerință | Capabilitatea Rediacc |
 |-------------|--------------------|
 | Gestionarea riscurilor (art. 21) | Criptare în repaus pentru fiecare depozit, izolare pentru fiecare depozit, acces la sisteme doar prin SSH, jurnal de audit. |
-| Gestionarea incidentelor (art. 21 alin. (2) lit. (b)) | La planurile plătite, înregistrări ale fluxurilor de rețea pentru fiecare depozit, la un nivel ales pentru fiecare, și o cronologie pentru investigație. Înregistrările fluxurilor arată volumul și destinația, nu conținutul. |
+| Gestionarea incidentelor (art. 21 alin. (2) lit. (b)) | Înregistrările fluxurilor de rețea pentru fiecare depozit și o cronologie pentru investigație bazată pe ele sunt planificate pentru planurile plătite și încă indisponibile în conturile găzduite de Rediacc. Înregistrările fluxurilor arată volumul și destinația, nu conținutul. |
 | Continuitatea activității (art. 21 alin. (2) lit. (c)) | `rdc repo push` și `rdc repo pull` către destinații de backup criptate și forkuri pentru revenire. |
 | Lanțul de aprovizionare (art. 21 alin. (2) lit. (d)) | Datele depozitelor rămân pe sistemele clientului, cu excepția backupurilor găzduite și a ceea ce citesc [serviciul de comenzi găzduit](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) și chatul AI. Backupurile găzduite sunt stocate criptat la Cloudflare, o companie din SUA. Serviciul de conturi Rediacc rămâne un furnizor, cu excepția cazului în care clientul îl rulează singur. Cu Rediacc AI, Anthropic este un furnizor în plus în lanț. |
 | Securitatea rețelei (art. 21 alin. (2) lit. (e)) | Un daemon Docker și o rețea pentru fiecare depozit. |
@@ -41,7 +41,7 @@ Dacă un incident este semnificativ și ce se trimite către CSIRT sau autoritat
 |-------------|--------------------|
 | Gestionarea riscurilor TIC (art. 6) | Criptare, izolare, jurnal de audit și backup ca strat de control tehnic. |
 | Protecție (art. 9) | Criptare în repaus pentru fiecare depozit, izolare pentru fiecare depozit, acces doar prin SSH. |
-| Detectare (art. 10) | Detectoarele de anomalii emit o notificare de securitate pentru trafic neobișnuit față de o linie de bază învățată pentru fiecare depozit. Ele nu dovedesc o încălcare a securității și acoperă doar depozitele cu captură de fluxuri pe un plan plătit. Jurnalul de audit permite verificarea pe utilizator și pe echipă. |
+| Detectare (art. 10) | Detectoarele de anomalii pentru trafic neobișnuit sunt planificate și încă indisponibile în conturile găzduite de Rediacc. Jurnalul de audit permite verificarea pe utilizator și pe echipă. |
 | Răspuns și recuperare (art. 11) | Forkuri pentru revenire și testarea recuperării, plus backup în mai multe destinații. |
 | Riscul TIC generat de terți (art. 28-30) | Datele depozitelor rămân în infrastructura instituției, cu excepția backupurilor găzduite și a ceea ce citesc serviciul de comenzi găzduit și chatul AI. Backupurile găzduite sunt stocate criptat la Cloudflare, o companie din SUA. Este posibil ca utilizarea serviciului de conturi Rediacc să trebuiască totuși înregistrată ca serviciu TIC. |
 | Testarea rezilienței (art. 24-27) | Testați pe un fork, nu în producție. |

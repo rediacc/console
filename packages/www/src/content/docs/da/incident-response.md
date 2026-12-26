@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: da
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Hændelseshåndtering
 
-Dette forløb dækker en hændelse i en kundes egne repositories. Det læser de registreringer, der er beskrevet i [Efterforskningsdata](/da/docs/forensics). Hændelser i Rediaccs egne systemer følger [Håndtering af sikkerhedshændelser](/da/docs/security-incident-response).
+Dette forløb dækker en hændelse i en kundes egne repositories. Det læser de registreringer, der er beskrevet i [Efterforskningsdata](/da/docs/forensics). På de konti, som Rediacc hoster, er disse registreringer planlagt og ikke tilgængelige endnu. Hændelser i Rediaccs egne systemer følger [Håndtering af sikkerhedshændelser](/da/docs/security-incident-response).
 
 ## Adgang
 

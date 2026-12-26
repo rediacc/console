@@ -7071,7 +7071,7 @@
             {
               "title": "Spara bevisen",
               "icon": "arrow-right-circle",
-              "description": "Den angripna shop finns kvar som den var. I betalda planer låser en incidentanmälan dess poster för utredningen och sparar en ögonblicksbild av den.",
+              "description": "Den angripna shop finns kvar som den var. I betalda planer sparas en ögonblicksbild av den för utredningen när en incident deklareras.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7154,7 +7154,7 @@
           },
           "evidenceKept": {
             "heading": "Den angripna kopian finns kvar för utredningen",
-            "body": "Inget byggs upp ovanpå det angripna repositoryt. I betalda planer låser en incidentanmälan dess poster och sparar en kopia av det angripna repositoryt."
+            "body": "Inget byggs upp ovanpå det angripna repositoryt. I betalda planer sparas en kopia av det angripna repositoryt när en incident deklareras."
           },
           "deleteWaits": {
             "heading": "En hackad maskins behörighet kan bara lägga till säkerhetskopior",

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: sk
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forenzika
 
-Forenzika odpovedá na dve otázky po tom, čo je napadnutý softvér v repozitári: kedy boli údaje odcudzené a ktoré údaje. Rediacc nedokáže zaplátať dieru v softvéri tretích strán, preto zaznamenáva dôkazy, ktoré napadnutie prežijú. Zberač na stroji zapisuje záznamy mimo repozitára a tie sa odosielajú do úložiska, ktoré správcovia zákazníka nemôžu meniť.
+Forenzika odpovedá na dve otázky po tom, čo je napadnutý softvér v repozitári: kedy boli údaje odcudzené a ktoré údaje. Rediacc nedokáže zaplátať dieru v softvéri tretích strán, preto zaznamenáva dôkazy, ktoré napadnutie prežijú. Zberač na stroji zapisuje záznamy mimo repozitára a tie sa odosielajú do úložiska, ktoré správcovia zákazníka nemôžu meniť. V účtoch hosťovaných v Rediacc je toto úložisko plánované a zatiaľ nie je dostupné, takže sa tam neuchovávajú žiadne záznamy.
 
 Záznamy preukazujú objem, cieľ a čas, nie obsah. Číta ich [postup pri incidente](/sk/docs/incident-response) a [správy o incidentoch](/sk/docs/incident-reports) z nich robia podpísané dokumenty pre regulačný orgán.
 

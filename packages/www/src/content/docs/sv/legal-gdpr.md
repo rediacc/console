@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: sv
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 Den allmänna dataskyddsförordningen (GDPR) styr hur personuppgifter om personer i EU samlas in, behandlas och lagras. Fullständig text: [Förordning (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopior på andra maskiner, säkerhetskopior på andra mål och exporter är kund
 
 ## Anmälan av personuppgiftsincident
 
-I betalda planer registrerar Incident Response data om nätverksflöden för valda repositoryn, ger en tidslinje för utredningen och startar klockorna på 24 timmar och 72 timmar när en incident deklareras. Månaden för slutrapporten räknas från anmälan. Flödesposterna visar volym och mål, inte innehåll. Om en incident måste anmälas, och vad som lämnas in, är fortfarande den personuppgiftsansvariges bedömning. Se [Incidentrapporter](/sv/docs/incident-reports).
+I betalda planer startar Incident Response klockorna på 24 timmar och 72 timmar när en incident deklareras. Månaden för slutrapporten räknas från anmälan. Data om nätverksflöden för valda repositoryn är planerade och ännu inte tillgängliga på konton som Rediacc driver. De visar volym och mål, inte innehåll. Om en incident måste anmälas, och vad som lämnas in, är fortfarande den personuppgiftsansvariges bedömning. Se [Incidentrapporter](/sv/docs/incident-reports).
 
 ## Kopior utanför produktion
 

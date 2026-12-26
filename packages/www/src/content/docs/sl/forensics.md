@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: sl
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forenzika
 
-Ko je programska oprema znotraj repozitorija ogrožena, forenzika odgovori na dve vprašanji: kdaj so bili podatki odneseni in kateri podatki. Rediacc ne more zapreti luknje v programski opremi tretjih oseb, zato beleži dokaze, ki preživijo ogrozitev. Zbiralnik na stroju zapise piše zunaj repozitorija, od tam pa se pošljejo v shrambo, ki je skrbniki stranke ne morejo spreminjati.
+Ko je programska oprema znotraj repozitorija ogrožena, forenzika odgovori na dve vprašanji: kdaj so bili podatki odneseni in kateri podatki. Rediacc ne more zapreti luknje v programski opremi tretjih oseb, zato beleži dokaze, ki preživijo ogrozitev. Zbiralnik na stroju zapise piše zunaj repozitorija, od tam pa se pošljejo v shrambo, ki je skrbniki stranke ne morejo spreminjati. Pri uporabniških računih, ki jih gosti Rediacc, je ta shramba načrtovana in še ni na voljo, zato se tam zapisi ne hranijo.
 
 Zapisi dokazujejo količino, cilj in čas, ne pa vsebine. Bere jih [postopek ob incidentu](/sl/docs/incident-response), [poročila o incidentih](/sl/docs/incident-reports) pa jih spremenijo v podpisane dokumente za regulatorja.
 

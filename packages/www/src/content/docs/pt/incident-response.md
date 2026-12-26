@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: pt
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # Resposta a incidentes
 
-Este fluxo cobre um incidente dentro dos repositórios do próprio cliente. Lê os registos descritos em [Forense](/pt/docs/forensics). Os incidentes nos sistemas do próprio Rediacc seguem a [Resposta a incidentes de segurança](/pt/docs/security-incident-response).
+Este fluxo cobre um incidente dentro dos repositórios do próprio cliente. Lê os registos descritos em [Forense](/pt/docs/forensics). Nas contas alojadas pela Rediacc, estes registos estão planeados e ainda não estão disponíveis. Os incidentes nos sistemas do próprio Rediacc seguem a [Resposta a incidentes de segurança](/pt/docs/security-incident-response).
 
 ## Acesso
 

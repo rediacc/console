@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: pt
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Forense: deteção
 
-A captura, por si só, mostra o que aconteceu depois de alguém olhar. A deteção olha para os registos à medida que chegam, pelo que um repositório que começa a enviar dados para fora é assinalado enquanto isso acontece. Cada repositório é comparado com o seu próprio histórico, nunca com um limiar fixo para todos.
+A captura, por si só, mostra o que aconteceu depois de alguém olhar. A deteção olha para os registos à medida que chegam, pelo que um repositório que começa a enviar dados para fora é assinalado enquanto isso acontece. Cada repositório é comparado com o seu próprio histórico, nunca com um limiar fixo para todos. Nas contas alojadas pela Rediacc, a deteção está planeada e ainda não está disponível.
 
 ## O gatilho de pico
 

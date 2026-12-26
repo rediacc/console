@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: hu
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Forenzika: észlelés
 
-A rögzítés önmagában csak azután mutatja meg, mi történt, hogy valaki megnézi. Az észlelés a beérkezéskor vizsgálja a rekordokat, így az az adattár, amely adatokat kezd kijuttatni, még közben jelzést kap. Minden adattárat a saját előzményeihez hasonlít, soha nem egy mindegyikre azonos küszöbértékhez.
+A rögzítés önmagában csak azután mutatja meg, mi történt, hogy valaki megnézi. Az észlelés a beérkezéskor vizsgálja a rekordokat, így az az adattár, amely adatokat kezd kijuttatni, még közben jelzést kap. Minden adattárat a saját előzményeihez hasonlít, soha nem egy mindegyikre azonos küszöbértékhez. A Rediacc által üzemeltetett fiókokban az észlelés tervben van, de még nem elérhető.
 
 ## A kiugrásjelző
 

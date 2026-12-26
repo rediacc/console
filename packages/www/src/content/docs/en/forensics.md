@@ -12,7 +12,7 @@ language: en
 
 # Forensics
 
-Forensics answers two questions after software inside a repository is compromised: when was data taken, and which data. Rediacc cannot close a hole in third-party software, so it records evidence that survives the compromise. A collector on the machine writes the records outside the repository, and they are shipped to storage that the customer's administrators cannot modify.
+Forensics answers two questions after software inside a repository is compromised: when was data taken, and which data. Rediacc cannot close a hole in third-party software, so it records evidence that survives the compromise. A collector on the machine writes the records outside the repository, and they are shipped to storage that the customer's administrators cannot modify. On the accounts that Rediacc hosts, this storage is planned and not available yet, so no records are kept there.
 
 Records prove volume, destination and timing, not content. The [incident workflow](/en/docs/incident-response) reads them, and [incident reports](/en/docs/incident-reports) turn them into signed documents for a regulator.
 

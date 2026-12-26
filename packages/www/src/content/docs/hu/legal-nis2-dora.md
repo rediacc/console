@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: hu
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 A NIS2 és a DORA kiberbiztonsági és működési rezilienciára vonatkozó követelményeket ír elő a kritikus ágazatok és az EU pénzügyi szektora számára. A Rediacc műszaki kontrollokat és incidensbizonyítékokat biztosít. Az alapvető szervezetté minősítés, a kockázatértékelés és a bejelentések a szervezet feladatai maradnak.
@@ -19,7 +19,7 @@ Az [(EU) 2022/2555 irányelv](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) az
 | Követelmény | A Rediacc képessége |
 |-------------|--------------------|
 | Kockázatkezelés (21. cikk) | Adattáranként titkosítás nyugalmi állapotban, adattáranként elkülönítés, gépelérés csak SSH-n, auditnapló. |
-| Incidenskezelés (21. cikk (2) bekezdés b) pont) | Fizetős csomagokban adattáranként hálózatifolyam-bejegyzések, adattáranként választott szinten, és vizsgálati idővonal. A folyambejegyzések a mennyiséget és a célt mutatják, a tartalmat nem. |
+| Incidenskezelés (21. cikk (2) bekezdés b) pont) | Az adattáranként rögzített hálózatifolyam-bejegyzések és a hozzájuk tartozó vizsgálati idővonal a fizetős csomagokhoz tervben vannak, de a Rediacc által üzemeltetett fiókokban még nem elérhetők. A folyambejegyzések a mennyiséget és a célt mutatják, a tartalmat nem. |
 | Üzletmenet-folytonosság (21. cikk (2) bekezdés c) pont) | `rdc repo push` és `rdc repo pull` titkosított mentési célhelyekre, valamint forkok a visszagörgetéshez. |
 | Ellátási lánc (21. cikk (2) bekezdés d) pont) | Az adattárak adatai az ügyfél gépein maradnak, kivéve az üzemeltetett biztonsági mentéseket és azt, amit [az üzemeltetett parancsszolgáltatás](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) és az AI-csevegés beolvas. Az üzemeltetett mentések titkosítva a Cloudflare, egy amerikai vállalat rendszerében tárolódnak. A Rediacc fiókszolgáltatása beszállító marad, hacsak nem az ügyfél üzemelteti. A Rediacc AI esetében az Anthropic további beszállító a láncban. |
 | Hálózatbiztonság (21. cikk (2) bekezdés e) pont) | Adattáranként egy Docker-démon és hálózat. |
@@ -41,7 +41,7 @@ Az [(EU) 2022/2554 rendelet](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) a b
 |-------------|--------------------|
 | IKT-kockázatkezelés (6. cikk) | Titkosítás, elkülönítés, auditnapló és mentés mint műszaki kontrollréteg. |
 | Védelem (9. cikk) | Adattáranként titkosítás nyugalmi állapotban, adattáranként elkülönítés, elérés csak SSH-n. |
-| Észlelés (10. cikk) | Az anomáliaérzékelők biztonsági értesítést adnak, ha a forgalom szokatlan az adattár megtanult alapértékéhez képest. Nem bizonyítják, hogy betörés történt, és csak a fizetős csomagban folyamrögzítéssel rendelkező adattárakra terjednek ki. Az auditnapló felhasználónkénti és csapatonkénti áttekintést támogat. |
+| Észlelés (10. cikk) | A szokatlan forgalmat jelző anomáliaérzékelők tervben vannak, de a Rediacc által üzemeltetett fiókokban még nem elérhetők. Az auditnapló felhasználónkénti és csapatonkénti áttekintést támogat. |
 | Reagálás és helyreállítás (11. cikk) | Forkok a visszagörgetéshez és a helyreállítás teszteléséhez, valamint több célhelyre történő mentés. |
 | Harmadik féltől eredő IKT-kockázat (28-30. cikk) | Az adattárak adatai az intézmény infrastruktúráján maradnak, kivéve az üzemeltetett biztonsági mentéseket és azt, amit az üzemeltetett parancsszolgáltatás és az AI-csevegés beolvas. Az üzemeltetett mentések titkosítva a Cloudflare, egy amerikai vállalat rendszerében tárolódnak. A Rediacc fiókszolgáltatásának használatát ettől még IKT-szolgáltatásként nyilván kellhet tartani. |
 | Rezilienciatesztelés (24-27. cikk) | Tesztelés forkon az éles rendszer helyett. |

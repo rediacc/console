@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: sv
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forensik
 
-Forensiken svarar på två frågor när programvara i ett repository har komprometterats: när togs data, och vilka data. Rediacc kan inte täppa till ett hål i programvara från tredje part, så den registrerar bevis som överlever intrånget. En insamlare på maskinen skriver posterna utanför repositoryt, och de skickas till lagring som kundens administratörer inte kan ändra.
+Forensiken svarar på två frågor när programvara i ett repository har komprometterats: när togs data, och vilka data. Rediacc kan inte täppa till ett hål i programvara från tredje part, så den registrerar bevis som överlever intrånget. En insamlare på maskinen skriver posterna utanför repositoryt, och de skickas till lagring som kundens administratörer inte kan ändra. På konton som Rediacc driver är denna lagring planerad och ännu inte tillgänglig, så inga poster sparas där.
 
 Posterna styrker volym, destination och tidpunkt, inte innehåll. [Incidenthantering](/sv/docs/incident-response) läser dem, och [incidentrapporterna](/sv/docs/incident-reports) gör dem till signerade dokument för en tillsynsmyndighet.
 

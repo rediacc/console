@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: tr
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # Olay müdahalesi
 
-Bu iş akışı, bir müşterinin kendi depolarındaki bir olayı kapsar. [Adli Bilişim](/en/docs/forensics) sayfasında anlatılan kayıtları okur. Rediacc'ın kendi sistemlerindeki olaylar [Güvenlik olayı müdahalesi](/en/docs/security-incident-response) sayfasını izler.
+Bu iş akışı, bir müşterinin kendi depolarındaki bir olayı kapsar. [Adli Bilişim](/en/docs/forensics) sayfasında anlatılan kayıtları okur. Rediacc'ın barındırdığı hesaplarda bu kayıtlar planlanıyor ve henüz kullanıma sunulmadı. Rediacc'ın kendi sistemlerindeki olaylar [Güvenlik olayı müdahalesi](/en/docs/security-incident-response) sayfasını izler.
 
 ## Erişim
 

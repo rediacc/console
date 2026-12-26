@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: ro
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc rulează pe sistemele proprii ale clientului. Datele depozitelor rămân pe aceste sisteme în timpul forkurilor și al implementărilor, iar clientul este atât operatorul, cât și persoana împuternicită pentru ele. Pentru ceea ce citesc [serviciul de comenzi găzduit](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) și chatul AI atunci când clientul le folosește, Rediacc este persoana împuternicită. Backupurile găzduite sunt stocate criptat, iar cheile sunt la client. Paginile din această secțiune pun în legătură capabilitățile tehnice ale Rediacc cu anumite reglementări, cu linkuri către textul oficial.
@@ -37,7 +37,7 @@ Fiecare pagină despre un cadru de reglementare se sprijină pe aceleași capabi
 - **Backup criptat.** `rdc repo push` și `rdc repo pull` mută volume criptate prin SSH. Consultați [Destinații de backup](/ro/docs/backup-destinations).
 - **Jurnal de audit.** Se înregistrează autentificarea, tokenurile API, operațiunile din spațiul de configurații, licențierea și operațiunile CLI pe sisteme. Administratorii organizației le citesc pe pagina de activitate din portal; un export se furnizează la cerere, prin asistență.
 - **Spațiu de configurații opțional.** Configurațiile sunt criptate pe partea de client înainte de încărcare, iar serverul deține doar text cifrat. Consultați [Stocarea configurațiilor](/ro/docs/config-storage).
-- **Dovezi pentru incidente.** Planurile plătite adaugă înregistrări ale fluxurilor de rețea pentru fiecare depozit, o cronologie pentru investigație și termene de raportare a incidentelor. Consultați [Răspunsul la incidente](/ro/docs/incident-response).
+- **Dovezi pentru incidente.** Planurile plătite adaugă termene de raportare a incidentelor. Înregistrările fluxurilor de rețea pentru fiecare depozit sunt planificate și încă indisponibile în conturile găzduite de Rediacc. Consultați [Răspunsul la incidente](/ro/docs/incident-response).
 
 ## Ce nu este acoperit
 

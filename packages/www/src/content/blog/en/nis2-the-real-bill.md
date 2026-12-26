@@ -111,7 +111,7 @@ The right column is longer than the left. That is the honest shape of what NIS2 
 | Test-data or masking licence | Personnel training and awareness (Article 21(2)(g)) |
 | Instant-recovery licence at the backup vendor | Company-wide MFA; Rediacc offers authenticator-app 2FA for its own portal, not a corporate MFA platform |
 | | Pen testing; Rediacc gives the target environment, not the testing |
-| | SIEM and SOC for Article 23; on paid plans Rediacc adds flow records, an incident timeline and signed staged report drafts, not the operational reporting layer |
+| | SIEM and SOC for Article 23; on paid plans Rediacc adds an incident timeline and signed staged report drafts (flow records are planned), not the operational reporting layer |
 | | The IaaS provider; Rediacc runs on infrastructure, not instead of it |
 | | The people who run the programme |
 

@@ -7074,7 +7074,7 @@
             {
               "title": "Säilytä todisteet",
               "icon": "arrow-right-circle",
-              "description": "Hyökkäyksen kohteeksi joutunut shop-säilö pysyy ennallaan. Maksullisissa paketeissa tietoturvapoikkeaman ilmoittaminen säilyttää sen tietueet tutkintaa varten ja pitää siitä tilannevedoksen.",
+              "description": "Hyökkäyksen kohteeksi joutunut shop-säilö pysyy ennallaan. Maksullisissa paketeissa tietoturvapoikkeaman ilmoittaminen säilyttää siitä tilannevedoksen tutkintaa varten.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7157,7 +7157,7 @@
           },
           "evidenceKept": {
             "heading": "Hyökkäyksen kohteeksi joutunut kopio säilyy tutkintaa varten",
-            "body": "Hyökkäyksen kohteeksi joutuneen säilön päälle ei rakenneta mitään uudelleen. Maksullisissa paketeissa tietoturvapoikkeaman ilmoittaminen säilyttää sen tietueet ja pitää siitä kopion."
+            "body": "Hyökkäyksen kohteeksi joutuneen säilön päälle ei rakenneta mitään uudelleen. Maksullisissa paketeissa tietoturvapoikkeaman ilmoittaminen säilyttää kopion hyökkäyksen kohteeksi joutuneesta säilöstä."
           },
           "deleteWaits": {
             "heading": "Murretun koneen tunnuksilla voi vain lisätä varmuuskopioita",

@@ -26,7 +26,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "7419365a8352f124"
+sourceHash: "0c292d142c9c1d3c"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -118,7 +118,7 @@ La columna de la derecha es más larga que la de la izquierda. Esa es la forma h
 | Licencia de datos de prueba o enmascaramiento | Formación y concienciación del personal (artículo 21(2)(g)) |
 | Licencia de recuperación instantánea del proveedor de copias de seguridad | MFA para toda la empresa; Rediacc ofrece 2FA con aplicación de autenticación para su propio portal, no una plataforma de MFA corporativa |
 | | Pentesting; Rediacc aporta el entorno objetivo, no las pruebas |
-| | SIEM y SOC para el artículo 23; en los planes de pago Rediacc añade registros de flujo, una línea de tiempo del incidente y borradores firmados de los informes por etapas, no la capa operativa de notificación |
+| | SIEM y SOC para el artículo 23; en los planes de pago Rediacc añade una línea de tiempo del incidente y borradores firmados de los informes por etapas (los registros de flujo están en proyecto), no la capa operativa de notificación |
 | | El proveedor IaaS; Rediacc funciona sobre la infraestructura, no en su lugar |
 | | Las personas que llevan el programa |
 

@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-In den kostenpflichtigen Tarifen startet ein gemeldeter Vorfall die Fristen von 24 Stunden und 72 Stunden, und der Monat für den Abschlussbericht zählt ab der Meldung an die zuständige Behörde. Rediacc erzeugt aus den aufgezeichneten Nachweisen die drei gestuften Berichte als signiertes JSON, STIX 2.1 oder PDF ([Vorfallsberichte](/de/docs/incident-reports)). Netzwerk-Flow-Aufzeichnungen zeigen Volumen und Ziel, nicht den Inhalt ([Forensik](/de/docs/forensics)).
+In den kostenpflichtigen Tarifen startet ein erklärter Vorfall die Fristen von 24 Stunden und 72 Stunden, und der Monat für den Abschlussbericht zählt ab der Meldung an die zuständige Behörde. Rediacc erzeugt aus den aufgezeichneten Nachweisen die drei gestuften Berichte als signiertes JSON, STIX 2.1 oder PDF ([Vorfallsberichte](/de/docs/incident-reports)). Netzwerk-Flow-Aufzeichnungen sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Sie zeigen Volumen und Ziel, nicht den Inhalt ([Forensik](/de/docs/forensics)).
 
 ## Belege
 
@@ -137,7 +137,7 @@ In den kostenpflichtigen Tarifen startet ein gemeldeter Vorfall die Fristen von 
 | Wiederherstellungstests, die einen Snapshot als `proven` markieren | Die Smoke-Tests und was „funktioniert“ für jede App bedeutet |
 | Einen datierten Verlauf jedes Befehls, der über die Webkonsole oder `--proxy` lief | Die Runbooks: wann geforkt, umgeschaltet, Kunden informiert und die Polizei gerufen wird |
 | Vorfallsfristen und signierte Entwürfe der gestuften Berichte (kostenpflichtige Tarife) | Die Entscheidung, ob ein Vorfall meldepflichtig ist, und die Meldung bei der Behörde |
-| Flow-Aufzeichnungen und Anomaliehinweise für Repositories mit aktivierter Erfassung (kostenpflichtige Tarife) | Ein SIEM und ein 24x7-SOC: Einen Konnektor für Splunk, Datadog oder Sentinel gibt es derzeit nicht |
+| Für kostenpflichtige Tarife geplant: Flow-Aufzeichnungen und Anomaliehinweise für Repositories mit aktivierter Erfassung | Ein SIEM und ein 24x7-SOC: Einen Konnektor für Splunk, Datadog oder Sentinel gibt es derzeit nicht |
 
 Zwei weitere Grenzen. Ein Fork teilt sich den Kernel des Hosts, daher lassen sich Kernel- und Betriebssystem-Upgrades auf diesem Weg nicht testen. Und eine Kopie, die bei laufender App entsteht, ist absturzkonsistent, also im selben Zustand wie nach einem Stromausfall. Die Wiederherstellung der Datenbank beim Start gehört daher zu dem, was die Übung testet.
 

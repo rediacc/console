@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: fr
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Investigation numérique
 
-L'investigation numérique répond à deux questions après la compromission d'un logiciel à l'intérieur d'un dépôt : quand des données ont été prises, et lesquelles. Rediacc ne peut pas combler une faille dans un logiciel tiers, il enregistre donc des preuves qui survivent à la compromission. Un collecteur sur la machine écrit les enregistrements hors du dépôt, et ils sont envoyés vers un stockage que les administrateurs du client ne peuvent pas modifier.
+L'investigation numérique répond à deux questions après la compromission d'un logiciel à l'intérieur d'un dépôt : quand des données ont été prises, et lesquelles. Rediacc ne peut pas combler une faille dans un logiciel tiers, il enregistre donc des preuves qui survivent à la compromission. Un collecteur sur la machine écrit les enregistrements hors du dépôt, et ils sont envoyés vers un stockage que les administrateurs du client ne peuvent pas modifier. Sur les comptes que Rediacc héberge, ce stockage est prévu et n'est pas encore disponible, aucun enregistrement n'y est donc conservé.
 
 Les enregistrements prouvent le volume, la destination et l'horaire, pas le contenu. Le [workflow d'incident](/fr/docs/incident-response) les lit, et les [rapports d'incident](/fr/docs/incident-reports) les transforment en documents signés destinés à une autorité de contrôle.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: hu
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 A Rediacc az ügyfél saját gépein fut. Az adattárak adatai forkok és telepítések során is ezeken a gépeken maradnak, és ezek tekintetében az ügyfél egyszerre adatkezelő és adatfeldolgozó. Arra, amit [az üzemeltetett parancsszolgáltatás](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) és az AI-csevegés beolvas, amikor az ügyfél használja őket, a Rediacc az adatfeldolgozó. Az üzemeltetett tárhelyre készülő biztonsági mentések titkosítva tárolódnak, és a kulcsok az ügyfélnél vannak. Ennek a résznek az oldalai a Rediacc műszaki képességeit feleltetik meg egyes jogszabályoknak, a hivatalos szövegre mutató linkekkel.
@@ -37,7 +37,7 @@ Minden keretrendszer oldala ugyanazokra a képességekre vezethető vissza.
 - **Titkosított mentés.** Az `rdc repo push` és az `rdc repo pull` titkosított köteteket mozgat SSH-n keresztül. Lásd: [Mentési célhelyek](/hu/docs/backup-destinations).
 - **Auditnapló.** Rögzíti a hitelesítést, az API-tokeneket, a konfigurációtár műveleteit, a licencelést és a CLI gépműveleteit. A szervezet adminisztrátorai a portál Tevékenység oldalán olvashatják; exportot kérésre a támogatás ad.
 - **Választható konfigurációtár.** A konfigurációk feltöltés előtt a kliensoldalon titkosítódnak, a kiszolgáló csak titkosított adatot tárol. Lásd: [Konfigurációtár](/hu/docs/config-storage).
-- **Incidensbizonyítékok.** A fizetős csomagok adattáranként hálózatifolyam-bejegyzéseket, vizsgálati idővonalat és incidenshatáridőket adnak. Lásd: [Incidenskezelés](/hu/docs/incident-response).
+- **Incidensbizonyítékok.** A fizetős csomagok incidenshatáridőket adnak. Az adattáranként rögzített hálózatifolyam-bejegyzések tervben vannak, de a Rediacc által üzemeltetett fiókokban még nem elérhetők. Lásd: [Incidenskezelés](/hu/docs/incident-response).
 
 ## Mit nem fed le
 

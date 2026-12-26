@@ -7081,7 +7081,7 @@
             {
               "title": "Ohranite dokaze",
               "icon": "arrow-right-circle",
-              "description": "Napadeni shop ostane tak, kot je bil. V plačljivih paketih razglasitev incidenta ohrani njegove zapise za preiskavo in shrani njegov posnetek stanja.",
+              "description": "Napadeni shop ostane tak, kot je bil. V plačljivih paketih razglasitev incidenta shrani njegov posnetek stanja za preiskavo.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7164,7 +7164,7 @@
           },
           "evidenceKept": {
             "heading": "Napadena kopija ostane za preiskavo",
-            "body": "Čez napadeni repozitorij se nič ne postavi znova. V plačljivih paketih razglasitev incidenta ohrani njegove zapise in shrani kopijo napadenega repozitorija."
+            "body": "Čez napadeni repozitorij se nič ne postavi znova. V plačljivih paketih razglasitev incidenta shrani kopijo napadenega repozitorija."
           },
           "deleteWaits": {
             "heading": "S poverilnicami napadenega stroja je mogoče le dodajati varnostne kopije",

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: da
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 og DORA stiller krav til cybersikkerhed og operationel modstandsdygtighed i kritiske sektorer og i EU's finansielle sektor. Rediacc leverer tekniske kontroller og beviser ved hændelser. Klassificering som væsentlig enhed, risikovurderinger og indberetninger forbliver organisationens ansvar.
@@ -19,7 +19,7 @@ NIS2 og DORA stiller krav til cybersikkerhed og operationel modstandsdygtighed i
 | Krav | Det kan Rediacc |
 |-------------|--------------------|
 | Risikostyring (art. 21) | Kryptering i hvile pr. repository, isolation pr. repository, adgang til maskinen kun via SSH, revisionslog. |
-| Håndtering af hændelser (art. 21, stk. 2, litra b) | På betalte planer: poster om netværksflows pr. repository på et niveau, der vælges pr. repository, og en tidslinje til undersøgelsen. Flowposter viser mængde og destination, ikke indhold. |
+| Håndtering af hændelser (art. 21, stk. 2, litra b) | Poster om netværksflows pr. repository og en tidslinje til undersøgelsen med dem er planlagt for betalte planer og ikke tilgængelige endnu på de konti, som Rediacc hoster. Flowposter viser mængde og destination, ikke indhold. |
 | Driftskontinuitet (art. 21, stk. 2, litra c) | `rdc repo push` og `rdc repo pull` til krypterede destinationer for sikkerhedskopier, og forks til tilbagerulning. |
 | Forsyningskæde (art. 21, stk. 2, litra d) | Repository-data bliver på kundens maskiner, bortset fra hostede sikkerhedskopier og det, som [den hostede kommandotjeneste](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) og AI-chatten læser. Hostede sikkerhedskopier gemmes krypteret hos Cloudflare, en amerikansk virksomhed. Rediaccs kontotjeneste er fortsat en leverandør, medmindre kunden selv driver den. Med Rediacc AI er Anthropic endnu en leverandør i kæden. |
 | Netværkssikkerhed (art. 21, stk. 2, litra e) | Én Docker-daemon og ét netværk pr. repository. |
@@ -41,7 +41,7 @@ Om en hændelse er væsentlig, og hvad der sendes til CSIRT'en eller den kompete
 |-------------|--------------------|
 | IKT-risikostyring (art. 6) | Kryptering, isolation, revisionslog og sikkerhedskopiering som det tekniske kontrollag. |
 | Beskyttelse (art. 9) | Kryptering i hvile pr. repository, isolation pr. repository, adgang kun via SSH. |
-| Opdagelse (art. 10) | Detektorer for afvigelser udsender en sikkerhedsmeddelelse ved usædvanlig trafik i forhold til et indlært udgangspunkt for hvert repository. De beviser ikke et brud og dækker kun repositories med registrering af flows på en betalt plan. Revisionsloggen understøtter gennemgang pr. bruger og pr. team. |
+| Opdagelse (art. 10) | Detektorer for afvigelser ved usædvanlig trafik er planlagt og ikke tilgængelige endnu på de konti, som Rediacc hoster. Revisionsloggen understøtter gennemgang pr. bruger og pr. team. |
 | Reaktion og genopretning (art. 11) | Forks til tilbagerulning og test af gendannelse samt sikkerhedskopiering til flere destinationer. |
 | IKT-risiko hos tredjeparter (art. 28-30) | Repository-data bliver på institutionens infrastruktur, bortset fra hostede sikkerhedskopier og det, som den hostede kommandotjeneste og AI-chatten læser. Hostede sikkerhedskopier gemmes krypteret hos Cloudflare, en amerikansk virksomhed. Brugen af Rediaccs kontotjeneste skal muligvis stadig registreres som en IKT-tjeneste. |
 | Test af modstandsdygtighed (art. 24-27) | Test mod en fork i stedet for produktionen. |

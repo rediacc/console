@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: hr
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc radi na strojevima samog kupca. Podaci repozitorija ostaju na tim strojevima tijekom forkova i postavljanja, a kupac je i voditelj obrade i izvršitelj obrade tih podataka. Za ono što [hostirana usluga naredbi](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) i AI razgovor čitaju kada ih kupac koristi izvršitelj obrade je Rediacc. Hostirane sigurnosne kopije pohranjuju se šifrirane, a ključeve drži kupac. Stranice u ovom odjeljku povezuju tehničke mogućnosti sustava Rediacc s konkretnim propisima, uz poveznice na službene tekstove.
@@ -37,7 +37,7 @@ Svaka stranica o okviru oslanja se na iste mogućnosti.
 - **Šifrirane sigurnosne kopije.** `rdc repo push` i `rdc repo pull` premještaju šifrirane volumene putem SSH-a. Pogledajte [Odredišta sigurnosnih kopija](/hr/docs/backup-destinations).
 - **Revizijski dnevnik.** Bilježe se autentikacija, API tokeni, operacije spremišta konfiguracija, licenciranje i CLI operacije na strojevima. Administratori organizacije čitaju ih na stranici Aktivnost na portalu; izvoz se dobiva na zahtjev putem podrške.
 - **Neobavezno spremište konfiguracija.** Konfiguracije se šifriraju na klijentu prije prijenosa, a poslužitelj drži samo šifrirani sadržaj. Pogledajte [Pohrana konfiguracija](/hr/docs/config-storage).
-- **Dokazi o incidentima.** Plaćeni paketi dodaju zapise o mrežnom toku po repozitoriju, vremensku crtu istrage i rokove za incidente. Pogledajte [Odgovor na incident](/hr/docs/incident-response).
+- **Dokazi o incidentima.** Plaćeni paketi dodaju rokove za incidente. Zapisi o mrežnom toku po repozitoriju planirani su i još nisu dostupni na korisničkim računima koje hostira Rediacc. Pogledajte [Odgovor na incident](/hr/docs/incident-response).
 
 ## Što nije obuhvaćeno
 

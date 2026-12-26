@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: ro
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Răspunsul la incidente
 
-Acest flux de lucru se referă la un incident din depozitele proprii ale unui client. Folosește înregistrările descrise în [Analiza criminalistică](/ro/docs/forensics). Incidentele din propriile sisteme ale Rediacc urmează procedura din [Răspunsul la incidente de securitate](/ro/docs/security-incident-response).
+Acest flux de lucru se referă la un incident din depozitele proprii ale unui client. Folosește înregistrările descrise în [Analiza criminalistică](/ro/docs/forensics). În conturile găzduite de Rediacc, aceste înregistrări sunt planificate și încă indisponibile. Incidentele din propriile sisteme ale Rediacc urmează procedura din [Răspunsul la incidente de securitate](/ro/docs/security-incident-response).
 
 ## Acces
 

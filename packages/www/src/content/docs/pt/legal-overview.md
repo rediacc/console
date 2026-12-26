@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: pt
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 O Rediacc corre nas máquinas do próprio cliente. Os dados dos repositórios ficam nessas máquinas durante forks e implementações, e o cliente é simultaneamente responsável pelo tratamento e subcontratante desses dados. O Rediacc é o subcontratante do que [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA leem, quando o cliente os utiliza. Os backups alojados são guardados encriptados, e o cliente detém as chaves. As páginas desta secção relacionam as capacidades técnicas do Rediacc com regulamentos específicos, com ligações para o texto oficial.
@@ -38,7 +38,7 @@ Todas as páginas de quadros de referência remetem para as mesmas capacidades.
 - **Backup encriptado.** O `rdc repo push` e o `rdc repo pull` movem volumes encriptados por SSH. Consulte [Destinos de Backup](/pt/docs/backup-destinations).
 - **Registo de auditoria.** A autenticação, os tokens de API, as operações do armazenamento de configuração, o licenciamento e as operações de máquinas pela CLI ficam registados. Os administradores da organização leem-nos na página de atividade do portal; uma exportação é fornecida a pedido através do suporte.
 - **Armazenamento de configuração opcional.** As configurações são encriptadas no cliente antes do envio, e o servidor guarda apenas texto cifrado. Consulte [Armazenamento de Configuração](/pt/docs/config-storage).
-- **Provas de incidentes.** Os planos pagos acrescentam registos de fluxos de rede por repositório, uma linha cronológica de investigação e relógios de incidentes. Consulte [Resposta a Incidentes](/pt/docs/incident-response).
+- **Provas de incidentes.** Os planos pagos acrescentam relógios de incidentes. Os registos de fluxos de rede por repositório estão planeados e ainda não estão disponíveis nas contas alojadas pela Rediacc. Consulte [Resposta a Incidentes](/pt/docs/incident-response).
 
 ## O que não está abrangido
 

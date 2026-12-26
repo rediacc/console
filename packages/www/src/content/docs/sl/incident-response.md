@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: sl
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Odziv na incidente
 
-Ta postopek velja za incident v repozitorijih stranke. Uporablja zapise, opisane v [Forenzika](/sl/docs/forensics). Za incidente v lastnih sistemih Rediacc velja [Odziv na varnostne incidente](/sl/docs/security-incident-response).
+Ta postopek velja za incident v repozitorijih stranke. Uporablja zapise, opisane v [Forenzika](/sl/docs/forensics). Pri uporabniških računih, ki jih gosti Rediacc, so ti zapisi načrtovani in še niso na voljo. Za incidente v lastnih sistemih Rediacc velja [Odziv na varnostne incidente](/sl/docs/security-incident-response).
 
 ## Dostop
 

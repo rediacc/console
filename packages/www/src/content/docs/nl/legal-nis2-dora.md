@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: nl
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 en DORA stellen eisen aan cyberbeveiliging en operationele weerbaarheid voor kritieke sectoren en de financiële sector van de EU. Rediacc levert technische maatregelen en bewijs bij incidenten. De indeling als essentiële entiteit, risicobeoordelingen en meldingen blijven bij de organisatie.
@@ -19,7 +19,7 @@ NIS2 en DORA stellen eisen aan cyberbeveiliging en operationele weerbaarheid voo
 | Eis | Wat Rediacc biedt |
 |-------------|--------------------|
 | Risicobeheer (art. 21) | Versleuteling in rust per repository, isolatie per repository, toegang tot machines alleen via SSH, auditlogboek. |
-| Incidentenbehandeling (art. 21(2)(b)) | Bij betaalde abonnementen: records van netwerkstromen per repository op een per repository gekozen niveau, en een tijdlijn voor onderzoek. Stroomrecords tonen volume en bestemming, niet de inhoud. |
+| Incidentenbehandeling (art. 21(2)(b)) | Records van netwerkstromen per repository en een bijbehorende tijdlijn voor onderzoek zijn gepland voor betaalde abonnementen en nog niet beschikbaar voor de accounts die Rediacc host. Stroomrecords tonen volume en bestemming, niet de inhoud. |
 | Bedrijfscontinuïteit (art. 21(2)(c)) | `rdc repo push` en `rdc repo pull` naar versleutelde back-upbestemmingen, en forks om terug te draaien. |
 | Toeleveringsketen (art. 21(2)(d)) | Repositorygegevens blijven op de machines van de klant, behalve gehoste back-ups en wat [de gehoste opdrachtdienst](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) en de AI-chat lezen. Gehoste back-ups worden versleuteld opgeslagen bij Cloudflare, een Amerikaans bedrijf. De accountdienst van Rediacc blijft een leverancier, tenzij de klant die dienst zelf draait. Bij Rediacc AI is Anthropic een verdere leverancier in de keten. |
 | Netwerkbeveiliging (art. 21(2)(e)) | Eén Docker-daemon en netwerk per repository. |
@@ -41,7 +41,7 @@ De klant beoordeelt zelf of een incident significant is, en bepaalt en verstuurt
 |-------------|--------------------|
 | ICT-risicobeheer (art. 6) | Versleuteling, isolatie, auditlogboek en back-up als technische beheerslaag. |
 | Bescherming (art. 9) | Versleuteling in rust per repository, isolatie per repository, toegang alleen via SSH. |
-| Detectie (art. 10) | Anomaliedetectoren geven een beveiligingsmelding bij ongewoon verkeer ten opzichte van een per repository geleerde uitgangswaarde. Ze bewijzen geen inbreuk en dekken alleen repository's met vastlegging van stromen op een betaald abonnement. Het auditlogboek ondersteunt controle per gebruiker en per team. |
+| Detectie (art. 10) | Anomaliedetectoren voor ongewoon verkeer zijn gepland en nog niet beschikbaar voor de accounts die Rediacc host. Het auditlogboek ondersteunt controle per gebruiker en per team. |
 | Respons en herstel (art. 11) | Forks voor terugdraaien en hersteltests, plus back-up naar meerdere bestemmingen. |
 | ICT-risico van derden (art. 28-30) | Repositorygegevens blijven op de infrastructuur van de instelling, behalve gehoste back-ups en wat de gehoste opdrachtdienst en de AI-chat lezen. Gehoste back-ups worden versleuteld opgeslagen bij Cloudflare, een Amerikaans bedrijf. Het gebruik van de accountdienst van Rediacc moet mogelijk nog als ICT-dienst worden geregistreerd. |
 | Weerbaarheidstests (art. 24-27) | Test tegen een fork in plaats van tegen productie. |

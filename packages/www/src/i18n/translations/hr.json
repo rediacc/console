@@ -7079,7 +7079,7 @@
             {
               "title": "Sačuvajte dokaze",
               "icon": "arrow-right-circle",
-              "description": "Napadnuti shop ostaje kakav je bio. U plaćenim paketima prijava incidenta zadržava njegove zapise za istragu i čuva njegovu snimku stanja.",
+              "description": "Napadnuti shop ostaje kakav je bio. U plaćenim paketima prijava incidenta čuva njegovu snimku stanja za istragu.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7162,7 +7162,7 @@
           },
           "evidenceKept": {
             "heading": "Napadnuta kopija ostaje za istragu",
-            "body": "Ništa se ne gradi preko napadnutog repozitorija. U plaćenim paketima prijava incidenta zadržava njegove zapise i čuva kopiju napadnutog repozitorija."
+            "body": "Ništa se ne gradi preko napadnutog repozitorija. U plaćenim paketima prijava incidenta čuva kopiju napadnutog repozitorija."
           },
           "deleteWaits": {
             "heading": "Vjerodajnice hakiranog stroja mogu samo dodavati kopije",

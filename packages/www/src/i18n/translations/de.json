@@ -7898,7 +7898,7 @@
             },
             {
               "title": "Beweise sichern",
-              "description": "Der angegriffene Shop bleibt, wie er war. In bezahlten Tarifen sichert das Ausrufen eines Vorfalls seine Aufzeichnungen für die Untersuchung und bewahrt einen Snapshot davon auf.",
+              "description": "Der angegriffene Shop bleibt, wie er war. In bezahlten Tarifen bewahrt das Ausrufen eines Vorfalls einen Snapshot davon für die Untersuchung auf.",
               "command": "rdc incident declare shop",
               "icon": "arrow-right-circle"
             }
@@ -7996,7 +7996,7 @@
           },
           "evidenceKept": {
             "heading": "Die angegriffene Kopie bleibt für die Untersuchung",
-            "body": "Über dem angegriffenen Repository wird nichts neu aufgebaut. In bezahlten Tarifen sichert das Ausrufen eines Vorfalls seine Aufzeichnungen und bewahrt eine Kopie des angegriffenen Repositorys auf."
+            "body": "Über dem angegriffenen Repository wird nichts neu aufgebaut. In bezahlten Tarifen bewahrt das Ausrufen eines Vorfalls eine Kopie des angegriffenen Repositorys auf."
           },
           "deleteWaits": {
             "heading": "Die Zugangsdaten einer gehackten Maschine können Backups nur hinzufügen",

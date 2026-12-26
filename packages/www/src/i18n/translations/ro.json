@@ -7086,7 +7086,7 @@
             {
               "title": "Păstrați dovezile",
               "icon": "arrow-right-circle",
-              "description": "Aplicația shop atacată rămâne așa cum era. În planurile plătite, declararea unui incident îi păstrează înregistrările pentru investigație, împreună cu un instantaneu al ei.",
+              "description": "Aplicația shop atacată rămâne așa cum era. În planurile plătite, declararea unui incident păstrează un instantaneu al ei pentru investigație.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7169,7 +7169,7 @@
           },
           "evidenceKept": {
             "heading": "Copia atacată rămâne pentru investigație",
-            "body": "Nimic nu este reconstruit peste depozitul atacat. Pe planurile plătite, declararea unui incident îi păstrează înregistrările și o copie a depozitului atacat."
+            "body": "Nimic nu este reconstruit peste depozitul atacat. Pe planurile plătite, declararea unui incident păstrează o copie a depozitului atacat."
           },
           "deleteWaits": {
             "heading": "Datele de autentificare ale unui sistem compromis pot doar să adauge backupuri",

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: de
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Forensik
 
-Die Forensik beantwortet zwei Fragen, nachdem Software in einem Repository kompromittiert wurde: Wann wurden Daten entnommen, und welche. Rediacc kann kein Loch in Software von Drittanbietern schließen, daher zeichnet es Beweise auf, die die Kompromittierung überstehen. Ein Collector auf der Maschine schreibt die Datensätze außerhalb des Repositorys, und sie werden in einen Speicher übertragen, den die Administratoren des Kunden nicht ändern können.
+Die Forensik beantwortet zwei Fragen, nachdem Software in einem Repository kompromittiert wurde: Wann wurden Daten entnommen, und welche. Rediacc kann kein Loch in Software von Drittanbietern schließen, daher zeichnet es Beweise auf, die die Kompromittierung überstehen. Ein Collector auf der Maschine schreibt die Datensätze außerhalb des Repositorys, und sie werden in einen Speicher übertragen, den die Administratoren des Kunden nicht ändern können. Auf den von Rediacc gehosteten Konten ist dieser Speicher geplant und noch nicht verfügbar, dort werden also keine Datensätze aufbewahrt.
 
 Die Datensätze belegen Volumen, Ziel und Zeitpunkt, nicht den Inhalt. Der [Vorfall-Workflow](/de/docs/incident-response) liest sie, und [Vorfallberichte](/de/docs/incident-reports) machen daraus signierte Dokumente für eine Aufsichtsbehörde.
 

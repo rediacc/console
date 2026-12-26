@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: pl
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Analiza śledcza
 
-Analiza śledcza odpowiada na dwa pytania po przejęciu oprogramowania wewnątrz repozytorium: kiedy zabrano dane i które dane. Rediacc nie może załatać dziury w oprogramowaniu innej firmy, więc rejestruje dowody, które przetrwają włamanie. Kolektor na maszynie zapisuje rekordy poza repozytorium, a potem trafiają one do magazynu, którego administratorzy klienta nie mogą modyfikować.
+Analiza śledcza odpowiada na dwa pytania po przejęciu oprogramowania wewnątrz repozytorium: kiedy zabrano dane i które dane. Rediacc nie może załatać dziury w oprogramowaniu innej firmy, więc rejestruje dowody, które przetrwają włamanie. Kolektor na maszynie zapisuje rekordy poza repozytorium, a potem trafiają one do magazynu, którego administratorzy klienta nie mogą modyfikować. Na kontach hostowanych przez Rediacc ten magazyn jest planowany i nie jest jeszcze dostępny, więc żadne rekordy nie są tam przechowywane.
 
 Rekordy dowodzą, ile danych wysłano, dokąd i kiedy, ale nie dowodzą ich treści. Odczytuje je [procedura reagowania na incydenty](/pl/docs/incident-response), a [raporty o incydentach](/pl/docs/incident-reports) zamieniają je w podpisane dokumenty dla organu nadzorczego.
 

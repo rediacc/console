@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: lt
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 ir DORA nustato kibernetinio saugumo ir veiklos atsparumo reikalavimus ypatingos svarbos sektoriams ir ES finansų sektoriui. Rediacc teikia technines kontrolės priemones ir incidentų įrodymus. Priskyrimas esminiams subjektams, rizikos vertinimai ir pranešimų teikimas lieka organizacijos atsakomybe.
@@ -19,7 +19,7 @@ NIS2 ir DORA nustato kibernetinio saugumo ir veiklos atsparumo reikalavimus ypat
 | Reikalavimas | Rediacc galimybė |
 |-------------|--------------------|
 | Rizikos valdymas (21 str.) | Kiekvienos saugyklos šifravimas saugant, saugyklų izoliavimas, prieiga prie įrenginio tik per SSH, audito žurnalas. |
-| Incidentų valdymas (21 str. 2 d. b p.) | Mokamuose planuose kiekvienos saugyklos tinklo srauto įrašai kiekvienai saugyklai pasirinktu lygiu ir tyrimo laiko juosta. Srauto įrašai rodo apimtį ir paskirties vietą, o ne turinį. |
+| Incidentų valdymas (21 str. 2 d. b p.) | Kiekvienos saugyklos tinklo srauto įrašai ir su jais tyrimo laiko juosta planuojami mokamiems planams ir Rediacc debesijoje laikomose paskyrose dar neprieinami. Srauto įrašai rodo apimtį ir paskirties vietą, o ne turinį. |
 | Veiklos tęstinumas (21 str. 2 d. c p.) | `rdc repo push` ir `rdc repo pull` į šifruotas atsarginių kopijų paskirties vietas bei atšakos grįžimui atgal. |
 | Tiekimo grandinė (21 str. 2 d. d p.) | Saugyklų duomenys lieka kliento įrenginiuose, išskyrus debesijos atsargines kopijas ir tai, ką perskaito [debesijos komandų paslauga](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ir DI pokalbis. Debesijos atsarginės kopijos saugomos užšifruotos pas JAV įmonę Cloudflare. Rediacc paskyrų paslauga lieka tiekėju, nebent klientas ją paleidžia pats. Naudojant Rediacc AI, Anthropic yra dar vienas tiekėjas grandinėje. |
 | Tinklo saugumas (21 str. 2 d. e p.) | Po vieną Docker demoną ir tinklą kiekvienai saugyklai. |
@@ -41,7 +41,7 @@ Ar incidentas reikšmingas ir ką siųsti CSIRT ar kompetentingai institucijai, 
 |-------------|--------------------|
 | IRT rizikos valdymas (6 str.) | Šifravimas, izoliavimas, audito žurnalas ir atsarginės kopijos kaip techninės kontrolės lygmuo. |
 | Apsauga (9 str.) | Kiekvienos saugyklos šifravimas saugant, saugyklų izoliavimas, prieiga tik per SSH. |
-| Aptikimas (10 str.) | Anomalijų detektoriai pateikia saugumo pranešimą apie neįprastą srautą, palyginti su išmoktu kiekvienos saugyklos įprastu lygiu. Jie neįrodo pažeidimo ir apima tik saugyklas, kurių srautas fiksuojamas mokamame plane. Audito žurnalas leidžia peržiūrėti pagal naudotoją ir komandą. |
+| Aptikimas (10 str.) | Neįprasto srauto anomalijų detektoriai planuojami ir Rediacc debesijoje laikomose paskyrose dar neprieinami. Audito žurnalas leidžia peržiūrėti pagal naudotoją ir komandą. |
 | Reagavimas ir atkūrimas (11 str.) | Atšakos grįžimui atgal ir atkūrimo testavimui bei atsarginės kopijos keliose paskirties vietose. |
 | Trečiųjų šalių IRT rizika (28-30 str.) | Saugyklų duomenys lieka įstaigos infrastruktūroje, išskyrus debesijos atsargines kopijas ir tai, ką perskaito debesijos komandų paslauga ir DI pokalbis. Debesijos atsarginės kopijos saugomos užšifruotos pas JAV įmonę Cloudflare. Rediacc paskyrų paslaugos naudojimą vis tiek gali reikėti registruoti kaip IRT paslaugą. |
 | Atsparumo testavimas (24-27 str.) | Testuokite su atšaka, o ne su gamybine aplinka. |

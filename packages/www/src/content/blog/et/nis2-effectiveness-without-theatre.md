@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kellad ning lõpparuande kuud arvestatakse teavitusest. Rediacc koostab salvestatud tõenditest kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
+Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kellad ning lõpparuande kuud arvestatakse teavitusest. Rediacc koostab salvestatud tõenditest kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Need näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
 
 ## Tõendid
 
@@ -137,7 +137,7 @@ Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kel
 | Taastetestid, mis märgivad hetktõmmise `proven` | Suitsutestid ja see, mida „töötab" iga rakenduse puhul tähendab |
 | Dateeritud ajalugu igast käsust, mis käivitati veebikonsooli või `--proxy` kaudu | Tegevusjuhendid: millal forkida, ümber lülituda, kliente teavitada, õiguskaitset kaasata |
 | Intsidendikellad ja allkirjastatud etapiviisiliste aruannete mustandid (tasulised paketid) | Otsus, kas intsident on teatamiskohustuslik, ja selle esitamine asutusele |
-| Voogude kirjed ja anomaaliateated hoidlatel, kus salvestamine on lubatud (tasulised paketid) | SIEM ja ööpäevaringne SOC: Splunki, Datadogi ega Sentineli konnektorit täna ei tarnita |
+| Tasulistele pakettidele on kavas voogude kirjed ja anomaaliateated hoidlatel, kus salvestamine on lubatud | SIEM ja 24x7 SOC: Splunki, Datadogi ega Sentineli konnektorit täna ei tarnita |
 
 Veel kaks piiri. Fork jagab hosti tuuma, nii et tuuma ja operatsioonisüsteemi uuendusi sel viisil ei testita. Ja koopia, mis tehakse rakenduse töötamise ajal, on krahhikindel ehk samas olekus nagu pärast voolukatkestust, nii et andmebaasi taastumine käivitumisel on osa sellest, mida harjutus testib.
 

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: lv
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Kriminālistika
 
-Ja repozitorijā esoša programmatūra ir kompromitēta, kriminālistika atbild uz diviem jautājumiem: kad dati tika izņemti un kuri dati. Rediacc nevar novērst ievainojamību trešās puses programmatūrā, tāpēc tas reģistrē pierādījumus, kas saglabājas pēc kompromitēšanas. Ierīcē esošs vācējs glabā ierakstus ārpus repozitorija, un tie tiek nosūtīti uz krātuvi, ko klienta administratori nevar mainīt.
+Ja repozitorijā esoša programmatūra ir kompromitēta, kriminālistika atbild uz diviem jautājumiem: kad dati tika izņemti un kuri dati. Rediacc nevar novērst ievainojamību trešās puses programmatūrā, tāpēc tas reģistrē pierādījumus, kas saglabājas pēc kompromitēšanas. Ierīcē esošs vācējs glabā ierakstus ārpus repozitorija, un tie tiek nosūtīti uz krātuvi, ko klienta administratori nevar mainīt. Rediacc mitinātajos kontos šī krātuve ir plānota un vēl nav pieejama, tāpēc ieraksti tur netiek glabāti.
 
 Ieraksti pierāda apjomu, galamērķi un laiku, nevis saturu. [Reaģēšana uz incidentiem](/lv/docs/incident-response) šos ierakstus izmanto, un [incidentu ziņojumi](/lv/docs/incident-reports) tos pārvērš parakstītos dokumentos uzraudzības iestādei.
 

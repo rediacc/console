@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: tr
-sourceHash: "7629cdf19d597bc2"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA), kapsanan kuruluşların ve iş ortaklarının elindeki korunan sağlık bilgilerinin (PHI) güvence altına alınması için ABD standartlarını belirler. Tam metin: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -31,7 +31,7 @@ Rediacc teknik güvenceler sağlar. HIPAA uyumluluğu ayrıca hiçbir yazılım�
 | Gereksinim | Rediacc yeteneği |
 |-------------|--------------------|
 | İş gücü erişimi | Kapsamlı API token'ları ve ekip tabanlı erişim; ekipten çıkarmada token'lar iptal edilir. |
-| Güvenlik olayları | Denetim günlüğü, kapsadığı işlemler için kimin ne yaptığını kaydeder. Ücretli planlarda akış kayıtları ve bir soruşturma zaman çizelgesi, içeriği değil hacmi ve hedefi gösteren kanıt ekler. HIPAA'ya özgü bir rapor üretilmez. |
+| Güvenlik olayları | Denetim günlüğü, kapsadığı işlemler için kimin ne yaptığını kaydeder. Ücretli planlar için akış kayıtları, içeriği değil hacmi ve hedefi gösterir; bunlar planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. HIPAA'ya özgü bir rapor üretilmez. |
 | Acil durum planlaması | `rdc repo push` ve `rdc repo pull` ile şifreli çok hedefli yedekleme ve kurtarma için fork'lar. |
 | Tesis ve cihaz güvenliği | Makineleri müşteri denetler. Bağlı olmayan bir depo, kimlik bilgileri olmadan okunamayan şifreli bir birimdir. |
 

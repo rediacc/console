@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: nl
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 De Algemene verordening gegevensbescherming (AVG) regelt hoe persoonsgegevens van personen in de EU worden verzameld, verwerkt en opgeslagen. Volledige tekst: [Verordening (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopieën op andere machines, back-ups op andere bestemmingen en exports moet de 
 
 ## Melding van inbreuken
 
-Bij betaalde abonnementen registreert Incident Response netwerkstroomgegevens voor gekozen repository's, levert het een tijdlijn voor onderzoek en start het de klokken van 24 uur en 72 uur wanneer een incident wordt gemeld. De maand voor het eindverslag telt vanaf de melding aan de bevoegde instantie. Stroomrecords tonen omvang en bestemming, niet de inhoud. Of een inbreuk gemeld moet worden en wat wordt ingediend, blijft het oordeel van de verwerkingsverantwoordelijke. Zie [Incidentrapporten](/nl/docs/incident-reports).
+Bij betaalde abonnementen start Incident Response de klokken van 24 uur en 72 uur wanneer een incident wordt gemeld. De maand voor het eindverslag telt vanaf de melding aan de bevoegde instantie. Netwerkstroomgegevens voor gekozen repository's zijn gepland en nog niet beschikbaar voor de accounts die Rediacc host. Ze tonen omvang en bestemming, niet de inhoud. Of een inbreuk gemeld moet worden en wat wordt ingediend, blijft het oordeel van de verwerkingsverantwoordelijke. Zie [Incidentrapporten](/nl/docs/incident-reports).
 
 ## Kopieën buiten productie
 

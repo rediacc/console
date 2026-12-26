@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Ücretli planlarda, ilan edilen bir olay 24 saatlik ve 72 saatlik sayaçları başlatır; nihai rapor için bir aylık süre ise bildirimden itibaren işler. Rediacc kaydedilen kanıtlardan üç aşamalı raporu imzalı JSON, STIX 2.1 ya da PDF olarak üretir ([Olay raporları](/tr/docs/incident-reports)). Ağ akış kayıtları içeriği değil, hacmi ve hedefi gösterir ([Adli inceleme](/tr/docs/forensics)).
+Ücretli planlarda, ilan edilen bir olay 24 saatlik ve 72 saatlik sayaçları başlatır; nihai rapor için bir aylık süre ise bildirimden itibaren işler. Rediacc kaydedilen kanıtlardan üç aşamalı raporu imzalı JSON, STIX 2.1 ya da PDF olarak üretir ([Olay raporları](/tr/docs/incident-reports)). Ağ akış kayıtları planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Bu kayıtlar içeriği değil, hacmi ve hedefi gösterir ([Adli inceleme](/tr/docs/forensics)).
 
 ## Kanıt
 
@@ -137,7 +137,7 @@ rdc repo up shop:serving-2026-05-09
 | Bir anlık görüntüyü `proven` olarak işaretleyen geri yükleme testleri | Duman testleri ve her uygulama için "çalışıyor"un ne anlama geldiği |
 | Web konsolu ya da `--proxy` üzerinden çalıştırılan her komutun tarihli geçmişi | Runbook'lar: ne zaman fork'lanacağı, yük devredileceği, müşterilere haber verileceği, kolluğa başvurulacağı |
 | Olay sayaçları ve imzalı aşamalı rapor taslakları (ücretli planlar) | Bir olayın bildirilmesi gerekip gerekmediğine karar vermek ve onu yetkili makama iletmek |
-| Yakalama etkin depolarda akış kayıtları ve anomali bildirimleri (ücretli planlar) | Bir SIEM ve 7/24 bir SOC: bugün Splunk, Datadog ya da Sentinel bağlayıcısı sunulmuyor |
+| Ücretli planlar için planlanıyor: yakalama etkin depolarda akış kayıtları ve anomali bildirimleri | Bir SIEM ve 7/24 bir SOC: bugün Splunk, Datadog ya da Sentinel bağlayıcısı sunulmuyor |
 
 İki sınır daha var. Fork sunucunun çekirdeğini paylaşır, bu yüzden çekirdek ve işletim sistemi yükseltmeleri bu şekilde test edilmez. Ayrıca uygulama çalışırken alınan bir kopya çökme tutarlıdır, yani elektrik kesintisinden sonraki durumun aynısıdır; bu yüzden başlangıçtaki veritabanı kurtarması da tatbikatın test ettiği şeylerin bir parçasıdır.
 

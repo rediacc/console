@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: et
-sourceHash: "a0e6498565264559"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "d4e6bb4cc1513199"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriitilistele sektoritele ja EL-i finantssektorile. Rediacc pakub tehnilisi kontrolle ja intsidenditõendeid. Põhiüksusena klassifitseerimine, riskihindamised ja esitamised jäävad organisatsioonile.
@@ -20,7 +20,7 @@ NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriit
 | Nõue | Rediacci võimekus |
 |-------------|--------------------|
 | Riskijuhtimine (art. 21) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-masinaligipääs, auditilogi. |
-| Intsidentide käsitlemine (art. 21(2)(b)) | Tasulistel pakettidel hoidlapõhised võrguvoo kirjed hoidla kohta valitud tasemel ja uurimise ajajoon. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. |
+| Intsidentide käsitlemine (art. 21(2)(b)) | Hoidlapõhised võrguvoo kirjed ja nendel põhinev uurimise ajajoon on tasulistele pakettidele kavas ega ole Rediacci majutatud kontodel veel saadaval. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. |
 | Tegevuse jätkuvus (art. 21(2)(c)) | `rdc repo push` ja `rdc repo pull` krüptitud varukoopia sihtkohtadesse ning hargnemised tagasipööramiseks. |
 | Tarneahel (art. 21(2)(d)) | Hoidla andmed jäävad kliendi masinatesse, välja arvatud majutatud varukoopiad ja see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad. Majutatud varukoopiaid hoitakse krüptitult Cloudflare'is, mis on USA ettevõte. Rediacci kontoteenus jääb tarnijaks, välja arvatud juhul, kui klient käitab seda ise. Rediacc AI puhul on Anthropic ahelas veel üks tarnija. |
 | Võrguturvalisus (art. 21(2)(e)) | Üks Dockeri deemon ja võrk hoidla kohta. |
@@ -42,7 +42,7 @@ See, kas intsident on oluline ja mida CSIRT-ile või pädevale asutusele saadeta
 |-------------|--------------------|
 | IKT riskijuhtimine (art. 6) | Krüptimine, eraldatus, auditilogi ja varukoopia tehnilise kontrollikihina. |
 | Kaitse (art. 9) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-ligipääs. |
-| Tuvastamine (art. 10) | Anomaaliatuvastajad tõstavad ebatavalise liikluse korral turvateate õpitud hoidlapõhise alusjoone vastu. Need ei tõesta rikkumist ja katavad ainult hoidlaid, millel on tasulisel paketil voojäädvustus. Auditilogi toetab kasutaja- ja meeskonnapõhist ülevaatust. |
+| Tuvastamine (art. 10) | Ebatavalise liikluse anomaaliatuvastajad on kavas ega ole Rediacci majutatud kontodel veel saadaval. Auditilogi toetab kasutaja- ja meeskonnapõhist ülevaatust. |
 | Reageerimine ja taaste (art. 11) | Hargnemised tagasipööramiseks ja taaste testimiseks ning mitme sihtkohaga varukoopia. |
 | Kolmanda osapoole IKT risk (art. 28-30) | Hoidla andmed jäävad asutuse infrastruktuurile, välja arvatud majutatud varukoopiad ja see, mida majutatud käsuteenus ja AI-vestlus loevad. Majutatud varukoopiaid hoitakse krüptitult Cloudflare'is, mis on USA ettevõte. Rediacci kontoteenuse kasutamine võib siiski vajada registreerimist IKT-teenusena. |
 | Vastupidavuse testimine (art. 24-27) | Testi tootmise asemel hargnemise vastu. |

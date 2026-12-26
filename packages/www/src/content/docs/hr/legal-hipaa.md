@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: hr
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Zakon o prenosivosti i odgovornosti zdravstvenog osiguranja (Health Insurance Portability and Accountability Act, HIPAA) postavlja američke standarde za čuvanje zaštićenih zdravstvenih podataka (PHI) koje drže obuhvaćeni subjekti i njihovi poslovni suradnici. Cijeli tekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc pruža tehničke zaštitne mjere. Za usklađenost s HIPAA-om potrebni su
 | Zahtjev | Što pruža Rediacc |
 |-------------|--------------------|
 | Pristup zaposlenika | API tokeni ograničenog opsega i pristup po timovima, uz opoziv tokena pri uklanjanju iz tima. |
-| Sigurnosni incidenti | Revizijski dnevnik bilježi tko je što napravio kod operacija koje obuhvaća. U plaćenim paketima zapisi o tokovima i vremenska crta istrage dodaju dokaze, koji pokazuju količinu i odredište, a ne sadržaj. Ne izrađuje se nijedno izvješće posebno za HIPAA. |
+| Sigurnosni incidenti | Revizijski dnevnik bilježi tko je što napravio kod operacija koje obuhvaća. Zapisi o tokovima za plaćene pakete, koji pokazuju količinu i odredište, a ne sadržaj, planirani su i još nisu dostupni na korisničkim računima koje hostira Rediacc. Ne izrađuje se nijedno izvješće posebno za HIPAA. |
 | Planiranje za izvanredne situacije | Šifrirane sigurnosne kopije na više odredišta naredbama `rdc repo push` i `rdc repo pull` te forkovi za oporavak. |
 | Sigurnost prostora i uređaja | Strojevi su pod kontrolom kupca. Nemontirani repozitorij šifrirani je volumen koji se bez vjerodajnica ne može pročitati. |
 

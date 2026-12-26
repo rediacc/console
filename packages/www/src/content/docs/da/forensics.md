@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: da
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Efterforskningsdata
 
-Når software inde i et repository er blevet kompromitteret, besvarer efterforskningsdata to spørgsmål: hvornår blev der taget data, og hvilke data var det? Rediacc kan ikke lukke et hul i software fra tredjepart, så det registrerer beviser, der overlever kompromitteringen. En opsamler på maskinen skriver posterne uden for repositoryet, og de sendes til lagerplads, som kundens administratorer ikke kan ændre.
+Når software inde i et repository er blevet kompromitteret, besvarer efterforskningsdata to spørgsmål: hvornår blev der taget data, og hvilke data var det? Rediacc kan ikke lukke et hul i software fra tredjepart, så det registrerer beviser, der overlever kompromitteringen. En opsamler på maskinen skriver posterne uden for repositoryet, og de sendes til lagerplads, som kundens administratorer ikke kan ændre. På de konti, som Rediacc hoster, er denne lagerplads planlagt og ikke tilgængelig endnu, så der gemmes ingen poster der.
 
 Posterne beviser mængde, destination og tidspunkt, ikke indhold. [Arbejdsgangen for hændelser](/da/docs/incident-response) læser dem, og [hændelsesrapporter](/da/docs/incident-reports) gør dem til signerede dokumenter til en myndighed.
 

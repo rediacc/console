@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: es
-sourceHash: "7629cdf19d597bc2"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 La Health Insurance Portability and Accountability Act (HIPAA) establece las normas de Estados Unidos para salvaguardar la información de salud protegida (PHI) que manejan las entidades cubiertas y sus socios comerciales. Texto completo: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -31,7 +31,7 @@ Rediacc aporta salvaguardas técnicas. El cumplimiento de HIPAA también necesit
 | Requisito | Capacidad de Rediacc |
 |-------------|--------------------|
 | Acceso del personal | Tokens de API con ámbito y acceso basado en equipos, con los tokens revocados al quitar a alguien de un equipo. |
-| Incidentes de seguridad | El registro de auditoría anota quién hizo qué en las operaciones que cubre. En los planes de pago, los registros de flujos y una línea de tiempo de investigación aportan pruebas, que muestran volumen y destino, no contenido. No se genera ningún informe específico de HIPAA. |
+| Incidentes de seguridad | El registro de auditoría anota quién hizo qué en las operaciones que cubre. Los registros de flujos para los planes de pago, que muestran volumen y destino y no contenido, están previstos y todavía no están disponibles en las cuentas que aloja Rediacc. No se genera ningún informe específico de HIPAA. |
 | Planificación de contingencias | Copia de seguridad cifrada con varios destinos mediante `rdc repo push` y `rdc repo pull`, y forks para la recuperación. |
 | Seguridad de instalaciones y dispositivos | El cliente controla las máquinas. Un repositorio desmontado es un volumen cifrado ilegible sin las credenciales. |
 

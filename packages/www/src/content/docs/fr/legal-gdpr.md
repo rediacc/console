@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: fr
-sourceHash: "b9ae2b397b837c6b"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "4e6639f4d91efa43"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 Le Règlement général sur la protection des données (RGPD) encadre la collecte, le traitement et le stockage des données personnelles des personnes dans l'UE. Texte complet : [Règlement (UE) 2016/679](https://gdpr-info.eu/).
@@ -38,7 +38,7 @@ Les copies sur d'autres machines, les sauvegardes vers d'autres destinations et 
 
 ## Notification de violation
 
-Sur les forfaits payants, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation et lance les horloges de 24 heures et 72 heures lorsqu'un incident est déclaré. Le mois pour le rapport final court à partir de la notification. Les enregistrements de flux montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir [Rapports d'incident](/fr/docs/incident-reports).
+Sur les forfaits payants, la réponse aux incidents lance les horloges de 24 heures et 72 heures lorsqu'un incident est déclaré. Le mois pour le rapport final court à partir de la notification. Les enregistrements de flux réseau des dépôts choisis sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Ils montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir [Rapports d'incident](/fr/docs/incident-reports).
 
 ## Copies hors production
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: id
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 General Data Protection Regulation (GDPR) mengatur cara Data Pribadi individu di Uni Eropa dikumpulkan, diproses, dan disimpan. Teks lengkap: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Salinan di mesin lain, cadangan di tujuan lain, dan hasil ekspor tetap harus dih
 
 ## Pemberitahuan pelanggaran
 
-Pada paket berbayar, Incident Response merekam data aliran jaringan untuk repositori yang dipilih, menyediakan lini masa investigasi, dan memulai penghitung waktu 24 jam dan 72 jam saat insiden dinyatakan. Jangka satu bulan untuk laporan akhir dihitung sejak pemberitahuan. Catatan aliran menunjukkan volume dan tujuan, bukan isinya. Apakah suatu pelanggaran wajib diberitahukan, dan apa yang dilaporkan, tetap menjadi penilaian pengendali. Lihat [Laporan Insiden](/id/docs/incident-reports).
+Pada paket berbayar, Incident Response memulai penghitung waktu 24 jam dan 72 jam saat insiden dinyatakan. Jangka satu bulan untuk laporan akhir dihitung sejak pemberitahuan. Catatan aliran jaringan untuk repositori yang dipilih direncanakan dan belum tersedia pada akun yang di-hosting Rediacc. Catatan itu menunjukkan volume dan tujuan, bukan isinya. Apakah suatu pelanggaran wajib diberitahukan, dan apa yang dilaporkan, tetap menjadi penilaian pengendali. Lihat [Laporan Insiden](/id/docs/incident-reports).
 
 ## Salinan non-produksi
 

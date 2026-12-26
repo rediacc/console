@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: fi
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Forensiikka: havaitseminen
 
-Pelkkä tallennus näyttää, mitä tapahtui, vasta kun joku katsoo. Havaitseminen tarkastelee tietueita sitä mukaa kuin ne saapuvat, joten säilö, joka alkaa siirtää tietoja ulos, merkitään tapahtuman ollessa käynnissä. Jokaista säilöä verrataan sen omaan historiaan, ei koskaan kaikille yhteiseen kiinteään kynnysarvoon.
+Pelkkä tallennus näyttää, mitä tapahtui, vasta kun joku katsoo. Havaitseminen tarkastelee tietueita sitä mukaa kuin ne saapuvat, joten säilö, joka alkaa siirtää tietoja ulos, merkitään tapahtuman ollessa käynnissä. Jokaista säilöä verrataan sen omaan historiaan, ei koskaan kaikille yhteiseen kiinteään kynnysarvoon. Havaitseminen on suunnitteilla eikä vielä saatavilla Rediaccin ylläpitämillä tileillä.
 
 ## Piikkilaukaisin
 

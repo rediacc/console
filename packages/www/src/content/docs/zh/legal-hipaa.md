@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: zh
-sourceHash: "7629cdf19d597bc2"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 《健康保险流通与责任法案》（HIPAA）为受保实体及其业务伙伴所持有的受保护健康信息（PHI）设定了美国的保护标准。全文：[Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)。
@@ -31,7 +31,7 @@ Rediacc 提供技术保障措施。HIPAA 合规还需要政策、风险分析、
 | 要求 | Rediacc 功能 |
 |-------------|--------------------|
 | 工作人员访问 | 限定范围的 API 令牌和基于团队的访问，团队成员被移除时令牌会被吊销。 |
-| 安全事件 | 对于其涵盖的操作，审计日志会记录谁做了什么。在付费方案中，流量记录和调查时间线提供额外的证据，显示数据量和目的地，而不是内容。不会生成针对 HIPAA 的专门报告。 |
+| 安全事件 | 对于其涵盖的操作，审计日志会记录谁做了什么。付费方案的流量记录显示数据量和目的地而不是内容，正在计划中，在 Rediacc 托管的账户上尚不可用。不会生成针对 HIPAA 的专门报告。 |
 | 应急计划 | 使用 `rdc repo push` 和 `rdc repo pull` 进行加密的多目的地备份，并使用分叉进行恢复。 |
 | 设施和设备安全 | 机器由客户控制。未挂载的仓库是一个加密卷，没有凭证就无法读取。 |
 

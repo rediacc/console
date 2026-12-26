@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: tr
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Adli Bilişim
 
-Adli bilişim, bir depodaki yazılım ele geçirildikten sonra iki soruyu yanıtlar: veri ne zaman alındı ve hangi veri. Rediacc üçüncü taraf yazılımdaki bir açığı kapatamaz; bu yüzden ele geçirilmeden sağ çıkan kanıt kaydeder. Makinedeki bir toplayıcı kayıtları deponun dışına yazar ve kayıtlar, müşterinin yöneticilerinin değiştiremeyeceği depolamaya gönderilir.
+Adli bilişim, bir depodaki yazılım ele geçirildikten sonra iki soruyu yanıtlar: veri ne zaman alındı ve hangi veri. Rediacc üçüncü taraf yazılımdaki bir açığı kapatamaz; bu yüzden ele geçirilmeden sağ çıkan kanıt kaydeder. Makinedeki bir toplayıcı kayıtları deponun dışına yazar ve kayıtlar, müşterinin yöneticilerinin değiştiremeyeceği depolamaya gönderilir. Rediacc'ın barındırdığı hesaplarda bu depolama planlanıyor ve henüz kullanıma sunulmadı, bu yüzden orada hiçbir kayıt tutulmaz.
 
 Kayıtlar içeriği değil; hacmi, hedefi ve zamanlamayı kanıtlar. [Olay iş akışı](/en/docs/incident-response) bunları okur ve [olay raporları](/en/docs/incident-reports) bunları bir düzenleyici kurum için imzalı belgelere dönüştürür.
 

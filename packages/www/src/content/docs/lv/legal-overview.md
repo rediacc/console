@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: lv
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc darbojas paša klienta ierīcēs. Atzarošanas un izvietošanas laikā repozitoriju dati paliek šajās ierīcēs, un klients ir gan to pārzinis, gan apstrādātājs. Attiecībā uz to, ko nolasa [mitinātais komandu pakalpojums](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) un MI tērzēšana, kad klients tos izmanto, apstrādātājs ir Rediacc. Mitinātās rezerves kopijas glabā šifrētas, un atslēgas ir klientam. Šīs sadaļas lapas parāda Rediacc tehnisko iespēju atbilstību konkrētiem noteikumiem, ar saitēm uz oficiālo tekstu.
@@ -37,7 +37,7 @@ Katra ietvara lapa balstās uz tām pašām iespējām.
 - **Šifrētas rezerves kopijas.** `rdc repo push` un `rdc repo pull` pārvieto šifrētus sējumus pa SSH. Skatiet [Rezerves kopiju galamērķi](/lv/docs/backup-destinations).
 - **Audita žurnāls.** Tiek reģistrēta autentifikācija, API pilnvaras, konfigurāciju krātuves darbības, licencēšana un ar CLI veiktās ierīču darbības. Organizācijas administratori žurnālu skata portāla aktivitātes lapā; eksportu pēc pieprasījuma izsniedz atbalsts.
 - **Neobligāta konfigurāciju krātuve.** Konfigurācijas pirms augšupielādes tiek šifrētas klienta pusē, un serveris glabā tikai šifrētus datus. Skatiet [Konfigurāciju krātuve](/lv/docs/config-storage).
-- **Pierādījumi par incidentiem.** Maksas plānos papildus ir tīkla plūsmas ieraksti katram repozitorijam, izmeklēšanas laika līnija un incidentu termiņu atskaite. Skatiet [Reaģēšana uz incidentiem](/lv/docs/incident-response).
+- **Pierādījumi par incidentiem.** Maksas plānos papildus ir incidentu termiņu atskaite. Katra repozitorija tīkla plūsmas ieraksti ir plānoti un vēl nav pieejami Rediacc mitinātajos kontos. Skatiet [Reaģēšana uz incidentiem](/lv/docs/incident-response).
 
 ## Uz ko tas neattiecas
 

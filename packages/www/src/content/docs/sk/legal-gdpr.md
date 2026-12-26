@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: sk
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 Všeobecné nariadenie o ochrane údajov (GDPR) upravuje, ako sa získavajú, spracúvajú a uchovávajú osobné údaje osôb v EÚ. Plné znenie: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kópie na iných strojoch, zálohy v iných cieľoch a exporty musí odstrániť
 
 ## Oznámenie porušenia
 
-V platených balíkoch zaznamenáva funkcia Incident Response údaje o sieťových tokoch pre vybrané repozitáre, poskytuje časovú os na vyšetrovanie a po vyhlásení incidentu spustí odpočet lehôt 24 hodín a 72 hodín. Mesiac na záverečnú správu plynie od oznámenia. Záznamy tokov ukazujú objem a cieľ, nie obsah. Či sa porušenie musí oznámiť a čo treba podať, posudzuje prevádzkovateľ. Pozrite si stránku [Správy o incidentoch](/sk/docs/incident-reports).
+V platených balíkoch funkcia Incident Response po vyhlásení incidentu spustí odpočet lehôt 24 hodín a 72 hodín. Mesiac na záverečnú správu plynie od oznámenia. Záznamy sieťových tokov pre vybrané repozitáre sú v účtoch hosťovaných v Rediacc plánované a zatiaľ nie sú dostupné. Ukazujú objem a cieľ, nie obsah. Či sa porušenie musí oznámiť a čo treba podať, posudzuje prevádzkovateľ. Pozrite si stránku [Správy o incidentoch](/sk/docs/incident-reports).
 
 ## Neprodukčné kópie
 

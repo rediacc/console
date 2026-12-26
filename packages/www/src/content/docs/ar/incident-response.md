@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: ar
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # الاستجابة للحوادث
 
-يغطي سير العمل هذا حادثة داخل مستودعات العميل نفسه. يقرأ السجلات الموصوفة في [التحليل الجنائي](/ar/docs/forensics). أما الحوادث في أنظمة Rediacc نفسها فتتبع [الاستجابة للحوادث الأمنية](/ar/docs/security-incident-response).
+يغطي سير العمل هذا حادثة داخل مستودعات العميل نفسه. يقرأ السجلات الموصوفة في [التحليل الجنائي](/ar/docs/forensics). وفي الحسابات التي تستضيفها Rediacc، هذه السجلات مخطط لها وغير متاحة بعد. أما الحوادث في أنظمة Rediacc نفسها فتتبع [الاستجابة للحوادث الأمنية](/ar/docs/security-incident-response).
 
 ## الوصول
 

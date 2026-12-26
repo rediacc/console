@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: pl
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 Ogólne rozporządzenie o ochronie danych (RODO) reguluje, jak dane osobowe osób w UE są zbierane, przetwarzane i przechowywane. Pełny tekst: [Rozporządzenie (UE) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopie na innych maszynach, kopie zapasowe w innych miejscach i eksporty klient m
 
 ## Zgłaszanie naruszeń
 
-W planach płatnych Incident Response rejestruje dane o przepływach sieciowych dla wybranych repozytoriów, dostarcza oś czasu dochodzenia i po zgłoszeniu incydentu uruchamia zegary 24 godzin i 72 godzin. Miesiąc na sprawozdanie końcowe liczy się od zgłoszenia go właściwemu organowi. Zapisy przepływów pokazują ilość danych i ich cel, a nie treść. To, czy naruszenie podlega zgłoszeniu i co się zgłasza, pozostaje oceną administratora. Zobacz [Raporty o incydentach](/pl/docs/incident-reports).
+W planach płatnych Incident Response po ogłoszeniu incydentu uruchamia zegary 24 godzin i 72 godzin. Miesiąc na sprawozdanie końcowe liczy się od zgłoszenia go właściwemu organowi. Zapisy przepływów sieciowych dla wybranych repozytoriów są planowane i na kontach hostowanych przez Rediacc nie są jeszcze dostępne. Pokazują ilość danych i ich cel, a nie treść. To, czy naruszenie podlega zgłoszeniu i co się zgłasza, pozostaje oceną administratora. Zobacz [Raporty o incydentach](/pl/docs/incident-reports).
 
 ## Kopie nieprodukcyjne
 

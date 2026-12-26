@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: ro
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Analiza criminalistică
 
-Analiza criminalistică răspunde la două întrebări după ce un software dintr-un depozit a fost compromis: când au fost luate datele și ce date au fost luate. Rediacc nu poate închide o breșă dintr-un software terț, așa că înregistrează dovezi care rezistă compromiterii. Un colector de pe sistem scrie înregistrările în afara depozitului, iar ele sunt trimise într-o stocare pe care administratorii clientului nu o pot modifica.
+Analiza criminalistică răspunde la două întrebări după ce un software dintr-un depozit a fost compromis: când au fost luate datele și ce date au fost luate. Rediacc nu poate închide o breșă dintr-un software terț, așa că înregistrează dovezi care rezistă compromiterii. Un colector de pe sistem scrie înregistrările în afara depozitului, iar ele sunt trimise într-o stocare pe care administratorii clientului nu o pot modifica. În conturile găzduite de Rediacc, această stocare este planificată și încă indisponibilă, deci acolo nu se păstrează înregistrări.
 
 Înregistrările dovedesc volumul, destinația și momentul, nu conținutul. [Fluxul de incident](/ro/docs/incident-response) le citește, iar [rapoartele de incident](/ro/docs/incident-reports) le transformă în documente semnate pentru o autoritate de reglementare.
 

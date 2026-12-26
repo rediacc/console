@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: de
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediacc läuft auf den eigenen Maschinen des Kunden. Repository-Daten bleiben bei Forks und Deployments auf diesen Maschinen, und der Kunde ist dafür zugleich Verantwortlicher und Auftragsverarbeiter. Für das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen, wenn der Kunde sie nutzt, ist Rediacc der Auftragsverarbeiter. Gehostete Backups werden verschlüsselt gespeichert, und die Schlüssel hält der Kunde. Die Seiten in diesem Abschnitt ordnen die technischen Fähigkeiten von Rediacc bestimmten Vorschriften zu, mit Links zum offiziellen Text.
@@ -38,7 +38,7 @@ Jede Seite zu einem Rahmenwerk verweist auf dieselben Fähigkeiten zurück.
 - **Verschlüsseltes Backup.** `rdc repo push` und `rdc repo pull` bewegen verschlüsselte Volumes über SSH. Siehe [Backup-Ziele](/de/docs/backup-destinations).
 - **Audit-Log.** Authentifizierung, API-Token, Config-Store-Vorgänge, Lizenzierung und CLI-Maschinenvorgänge werden festgehalten. Organisations-Admins lesen sie auf der Aktivitätsseite des Portals; ein Export wird auf Anfrage über den Support bereitgestellt.
 - **Optionaler Config-Store.** Configs werden vor dem Upload auf dem Client verschlüsselt, und der Server hält nur Chiffretext. Siehe [Config Storage](/de/docs/config-storage).
-- **Vorfallbeweise.** Kostenpflichtige Tarife ergänzen Netzwerk-Flow-Datensätze pro Repository, eine Untersuchungs-Zeitleiste und Vorfall-Uhren. Siehe [Reaktion auf Vorfälle](/de/docs/incident-response).
+- **Vorfallbeweise.** Kostenpflichtige Tarife ergänzen Vorfall-Uhren. Netzwerk-Flow-Datensätze pro Repository sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Siehe [Reaktion auf Vorfälle](/de/docs/incident-response).
 
 ## Was nicht abgedeckt ist
 

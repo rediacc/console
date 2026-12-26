@@ -7898,7 +7898,7 @@
             },
             {
               "title": "Conserver les preuves",
-              "description": "Le shop attaqué reste tel quel. Sur les forfaits payants, déclarer un incident conserve ses enregistrements pour l'enquête et garde un instantané de celui-ci.",
+              "description": "Le shop attaqué reste tel quel. Sur les forfaits payants, déclarer un incident garde un instantané de celui-ci pour l'enquête.",
               "command": "rdc incident declare shop",
               "icon": "arrow-right-circle"
             }
@@ -7996,7 +7996,7 @@
           },
           "evidenceKept": {
             "heading": "La copie attaquée reste disponible pour l'enquête",
-            "body": "Rien n'est reconstruit par-dessus le dépôt attaqué. Sur les forfaits payants, déclarer un incident conserve ses enregistrements et garde une copie du dépôt attaqué."
+            "body": "Rien n'est reconstruit par-dessus le dépôt attaqué. Sur les forfaits payants, déclarer un incident garde une copie du dépôt attaqué."
           },
           "deleteWaits": {
             "heading": "Les identifiants d'une machine piratée ne peuvent qu'ajouter des sauvegardes",

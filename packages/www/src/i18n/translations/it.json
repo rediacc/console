@@ -7906,7 +7906,7 @@
             },
             {
               "title": "Conserva le prove",
-              "description": "Lo shop attaccato resta com'era. Nei piani a pagamento, dichiarare un incidente ne conserva i registri per l'indagine e ne tiene uno snapshot.",
+              "description": "Lo shop attaccato resta com'era. Nei piani a pagamento, dichiarare un incidente ne tiene uno snapshot per l'indagine.",
               "command": "rdc incident declare shop",
               "icon": "arrow-right-circle"
             }
@@ -8004,7 +8004,7 @@
           },
           "evidenceKept": {
             "heading": "La copia attaccata resta per l'indagine",
-            "body": "Nulla viene ricostruito sopra il repository attaccato. Nei piani a pagamento, dichiarare un incidente ne conserva i registri e tiene una copia del repository attaccato."
+            "body": "Nulla viene ricostruito sopra il repository attaccato. Nei piani a pagamento, dichiarare un incidente tiene una copia del repository attaccato."
           },
           "deleteWaits": {
             "heading": "Le credenziali di una macchina violata possono solo aggiungere backup",

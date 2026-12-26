@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: de
-sourceHash: "7629cdf19d597bc2"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Der Health Insurance Portability and Accountability Act (HIPAA) legt US-Standards für die Absicherung geschützter Gesundheitsinformationen (PHI) fest, die von betroffenen Einrichtungen und deren Geschäftspartnern gehalten werden. Volltext: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -31,7 +31,7 @@ Rediacc liefert technische Schutzmaßnahmen. Für die HIPAA-Konformität braucht
 | Anforderung | Rediacc-Fähigkeit |
 |-------------|--------------------|
 | Zugriff der Mitarbeiter | API-Token mit Scope und teambasierter Zugriff, wobei Token beim Entfernen aus dem Team widerrufen werden. |
-| Sicherheitsvorfälle | Das Audit-Log hält fest, wer bei den abgedeckten Vorgängen was getan hat. Bei kostenpflichtigen Tarifen ergänzen Flow-Datensätze und eine Untersuchungs-Zeitleiste Beweise, die Volumen und Ziel zeigen, nicht den Inhalt. Ein HIPAA-spezifischer Bericht wird nicht erzeugt. |
+| Sicherheitsvorfälle | Das Audit-Log hält fest, wer bei den abgedeckten Vorgängen was getan hat. Flow-Datensätze für kostenpflichtige Tarife, die Volumen und Ziel zeigen und nicht den Inhalt, sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Ein HIPAA-spezifischer Bericht wird nicht erzeugt. |
 | Notfallplanung | Verschlüsseltes Backup mit mehreren Zielen über `rdc repo push` und `rdc repo pull` sowie Forks für die Wiederherstellung. |
 | Anlagen- und Geräteschutz | Der Kunde kontrolliert die Maschinen. Ein nicht eingebundenes Repository ist ein verschlüsseltes Volume, das ohne die Credentials nicht lesbar ist. |
 

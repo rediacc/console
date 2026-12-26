@@ -7080,7 +7080,7 @@
             {
               "title": "Saglabājiet pierādījumus",
               "icon": "arrow-right-circle",
-              "description": "Uzbrukumā cietušais shop paliek, kāds bija. Maksas plānos, piesakot incidentu, tā ieraksti tiek saglabāti izmeklēšanai un tiek paturēts tā momentuzņēmums.",
+              "description": "Uzbrukumā cietušais shop paliek, kāds bija. Maksas plānos, piesakot incidentu, tiek paturēts tā momentuzņēmums izmeklēšanai.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7163,7 +7163,7 @@
           },
           "evidenceKept": {
             "heading": "Uzbrukumā cietusī kopija paliek izmeklēšanai",
-            "body": "Nekas netiek veidots no jauna virsū uzbrukumā cietušajam repozitorijam. Maksas plānos, piesakot incidentu, tā ieraksti tiek saglabāti un tiek paturēta cietušā repozitorija kopija."
+            "body": "Nekas netiek veidots no jauna virsū uzbrukumā cietušajam repozitorijam. Maksas plānos, piesakot incidentu, tiek paturēta cietušā repozitorija kopija."
           },
           "deleteWaits": {
             "heading": "Uzlauztas ierīces piekļuves dati var tikai pievienot rezerves kopijas",

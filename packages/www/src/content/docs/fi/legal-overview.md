@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: fi
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc toimii asiakkaan omilla koneilla. Säilöjen data pysyy näillä koneilla haarauttamisen ja käyttöönottojen aikana, ja asiakas on sekä sen rekisterinpitäjä että käsittelijä. Rediacc on käsittelijä siltä osin, mitä [Rediaccin ylläpitämä komentopalvelu](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja tekoälychat lukevat, kun asiakas käyttää niitä. Rediaccin ylläpitämät varmuuskopiot tallennetaan salattuina, ja avaimet ovat asiakkaalla. Tämän osion sivut yhdistävät Rediaccin tekniset ominaisuudet tiettyihin säädöksiin ja linkittävät virallisiin teksteihin.
@@ -37,7 +37,7 @@ Jokainen viitekehyssivu pohjautuu samoihin ominaisuuksiin.
 - **Salattu varmuuskopiointi.** `rdc repo push` ja `rdc repo pull` siirtävät salattuja taltioita SSH:n yli. Katso [Varmuuskopioinnin kohteet](/fi/docs/backup-destinations).
 - **Auditointiloki.** Todennus, API-tunnukset, konfiguraatiovaraston toiminnot, lisensointi ja CLI:n konetoiminnot kirjataan. Organisaation ylläpitäjät lukevat ne portaalin Tapahtumat-sivulla. Vienti toimitetaan pyynnöstä tuen kautta.
 - **Valinnainen konfiguraatiovarasto.** Konfiguraatiot salataan asiakaspäässä ennen lähettämistä, ja palvelimella on vain salattua dataa. Katso [Konfiguraatiovarasto](/fi/docs/config-storage).
-- **Näyttö poikkeamista.** Maksullisissa paketeissa on lisäksi säilökohtaiset liikennetietueet, tutkinnan aikajana ja poikkeamien määräajat. Katso [Poikkeamiin reagointi](/fi/docs/incident-response).
+- **Näyttö poikkeamista.** Maksullisissa paketeissa on lisäksi poikkeamien määräajat. Säilökohtaiset liikennetietueet ovat suunnitteilla eivätkä vielä saatavilla Rediaccin ylläpitämillä tileillä. Katso [Poikkeamiin reagointi](/fi/docs/incident-response).
 
 ## Mitä tämä ei kata
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: sv
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 och DORA ställer krav på cybersäkerhet och operativ motståndskraft för kritiska sektorer och EU:s finanssektor. Rediacc ger tekniska kontroller och bevis vid incidenter. Klassificeringen som väsentlig entitet, riskbedömningarna och anmälningarna ligger kvar hos organisationen.
@@ -19,7 +19,7 @@ NIS2 och DORA ställer krav på cybersäkerhet och operativ motståndskraft för
 | Krav | Funktion i Rediacc |
 |-------------|--------------------|
 | Riskhantering (art. 21) | Kryptering i vila per repository, isolering per repository, åtkomst till maskiner endast via SSH, granskningslogg. |
-| Incidenthantering (art. 21.2 b) | I betalda planer poster över nätverksflöden per repository, på en nivå som väljs för varje repository, och en tidslinje för utredningen. Flödesposterna visar volym och destination, inte innehåll. |
+| Incidenthantering (art. 21.2 b) | Poster över nätverksflöden per repository och en tidslinje för utredningen med dem är planerade för betalda planer och ännu inte tillgängliga på konton som Rediacc driver. Flödesposterna visar volym och destination, inte innehåll. |
 | Driftskontinuitet (art. 21.2 c) | `rdc repo push` och `rdc repo pull` till krypterade mål för säkerhetskopior, och forkar för återgång. |
 | Leveranskedjan (art. 21.2 d) | Repositoryts data stannar på kundens maskiner, utom säkerhetskopiorna hos Rediacc och det som [den hostade kommandotjänsten](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) och AI-chatten läser. Säkerhetskopiorna hos Rediacc lagras krypterade hos Cloudflare, ett amerikanskt företag. Rediaccs kontotjänst är fortfarande en leverantör, om inte kunden driver den själv. Med Rediacc AI är Anthropic ytterligare en leverantör i kedjan. |
 | Nätverkssäkerhet (art. 21.2 e) | En Docker-daemon och ett nätverk per repository. |
@@ -41,7 +41,7 @@ Om en incident är betydande, och vad som skickas till CSIRT-enheten eller den b
 |-------------|--------------------|
 | Hantering av IKT-risker (art. 6) | Kryptering, isolering, granskningslogg och säkerhetskopiering som det tekniska kontrollskiktet. |
 | Skydd (art. 9) | Kryptering i vila per repository, isolering per repository, åtkomst endast via SSH. |
-| Upptäckt (art. 10) | Avvikelsedetektorer utlöser en säkerhetsvarning vid ovanlig trafik jämfört med en inlärd normalnivå per repository. De bevisar inte något intrång och omfattar bara repositoryn med insamling av flöden i en betald plan. Granskningsloggen stöder genomgång per användare och per team. |
+| Upptäckt (art. 10) | Avvikelsedetektorer för ovanlig trafik är planerade och ännu inte tillgängliga på konton som Rediacc driver. Granskningsloggen stöder genomgång per användare och per team. |
 | Åtgärder och återställning (art. 11) | Forkar för återgång och test av återställning, samt säkerhetskopiering till flera mål. |
 | IKT-tredjepartsrisk (art. 28-30) | Repositoryts data stannar på institutionens infrastruktur, utom säkerhetskopiorna hos Rediacc och det som den hostade kommandotjänsten och AI-chatten läser. Säkerhetskopiorna hos Rediacc lagras krypterade hos Cloudflare, ett amerikanskt företag. Användningen av Rediaccs kontotjänst kan ändå behöva registreras som en IKT-tjänst. |
 | Testning av motståndskraft (art. 24-27) | Testa mot en fork i stället för mot produktionen. |

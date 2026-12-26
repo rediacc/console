@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: pt
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Forense
 
-A forense responde a duas perguntas depois de o software dentro de um repositório ser comprometido: quando foram retirados dados e quais. O Rediacc não consegue fechar uma falha em software de terceiros, por isso regista provas que sobrevivem ao comprometimento. Um coletor na máquina escreve os registos fora do repositório, e estes são enviados para um armazenamento que os administradores do cliente não podem modificar.
+A forense responde a duas perguntas depois de o software dentro de um repositório ser comprometido: quando foram retirados dados e quais. O Rediacc não consegue fechar uma falha em software de terceiros, por isso regista provas que sobrevivem ao comprometimento. Um coletor na máquina escreve os registos fora do repositório, e estes são enviados para um armazenamento que os administradores do cliente não podem modificar. Nas contas alojadas pela Rediacc, este armazenamento está planeado e ainda não está disponível, pelo que ali não são guardados registos.
 
 Os registos comprovam o volume, o destino e a hora, não o conteúdo. O [fluxo de incidentes](/pt/docs/incident-response) lê-os, e os [relatórios de incidentes](/pt/docs/incident-reports) transformam-nos em documentos assinados para um regulador.
 

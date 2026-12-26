@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: sl
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 in DORA določata zahteve glede kibernetske varnosti in operativne odpornosti za kritične sektorje in finančni sektor EU. Rediacc zagotavlja tehnične kontrole in dokaze o incidentih. Za razvrstitev med bistvene subjekte, ocene tveganja in prijave ostaja odgovorna organizacija.
@@ -19,7 +19,7 @@ NIS2 in DORA določata zahteve glede kibernetske varnosti in operativne odpornos
 | Zahteva | Zmožnost Rediacc |
 |-------------|--------------------|
 | Obvladovanje tveganj (člen 21) | Šifriranje v mirovanju za vsak repozitorij, izolacija vsakega repozitorija, dostop do strojev samo prek SSH, revizijski dnevnik. |
-| Obvladovanje incidentov (člen 21(2)(b)) | Pri plačljivih paketih zapisi o omrežnih tokovih za vsak repozitorij na ravni, izbrani za vsak repozitorij, in časovnica preiskave. Zapisi o tokovih pokažejo količino in cilj, ne vsebine. |
+| Obvladovanje incidentov (člen 21(2)(b)) | Zapisi o omrežnih tokovih za vsak repozitorij in z njimi časovnica preiskave so načrtovani za plačljive pakete in pri uporabniških računih, ki jih gosti Rediacc, še niso na voljo. Zapisi o tokovih pokažejo količino in cilj, ne vsebine. |
 | Neprekinjeno poslovanje (člen 21(2)(c)) | `rdc repo push` in `rdc repo pull` na šifrirane cilje varnostnih kopij ter forki za povrnitev. |
 | Dobavna veriga (člen 21(2)(d)) | Podatki repozitorija ostanejo na strojih stranke, razen gostovanih varnostnih kopij in tistega, kar prebereta [gostovana ukazna storitev](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) in klepet z UI. Gostovane varnostne kopije so shranjene šifrirane pri podjetju Cloudflare iz ZDA. Storitev uporabniških računov Rediacc ostane dobavitelj, razen če jo poganja stranka. Pri Rediacc AI je Anthropic še en dobavitelj v verigi. |
 | Varnost omrežij (člen 21(2)(e)) | En demon Docker in eno omrežje za vsak repozitorij. |
@@ -41,7 +41,7 @@ Ali je incident pomemben in kaj se pošlje skupini CSIRT ali pristojnemu organu,
 |-------------|--------------------|
 | Obvladovanje tveganj IKT (člen 6) | Šifriranje, izolacija, revizijski dnevnik in varnostne kopije kot plast tehničnih kontrol. |
 | Zaščita (člen 9) | Šifriranje v mirovanju za vsak repozitorij, izolacija vsakega repozitorija, dostop samo prek SSH. |
-| Zaznavanje (člen 10) | Detektorji anomalij sprožijo varnostno obvestilo ob neobičajnem prometu glede na naučeno izhodišče posameznega repozitorija. Ne dokazujejo kršitve in zajemajo samo repozitorije z zajemom tokov v plačljivem paketu. Revizijski dnevnik omogoča pregled po uporabnikih in ekipah. |
+| Zaznavanje (člen 10) | Detektorji anomalij za neobičajen promet so načrtovani in pri uporabniških računih, ki jih gosti Rediacc, še niso na voljo. Revizijski dnevnik omogoča pregled po uporabnikih in ekipah. |
 | Odziv in obnovitev (člen 11) | Forki za povrnitev in preizkus obnovitve ter varnostne kopije na več ciljev. |
 | Tveganja IKT pri tretjih osebah (členi 28-30) | Podatki repozitorija ostanejo na infrastrukturi ustanove, razen gostovanih varnostnih kopij in tistega, kar prebereta gostovana ukazna storitev in klepet z UI. Gostovane varnostne kopije so shranjene šifrirane pri podjetju Cloudflare iz ZDA. Uporabo storitve uporabniških računov Rediacc je morda še vedno treba registrirati kot storitev IKT. |
 | Preizkušanje odpornosti (členi 24-27) | Preizkušajte na forku namesto na produkciji. |

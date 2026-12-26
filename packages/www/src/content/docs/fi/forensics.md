@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: fi
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forensiikka
 
-Forensiikka vastaa kahteen kysymykseen sen jälkeen, kun säilön sisällä oleva ohjelmisto on murrettu: milloin dataa vietiin ja mitä dataa. Rediacc ei voi paikata kolmannen osapuolen ohjelmiston aukkoa, joten se tallentaa näyttöä, joka säilyy murron yli. Koneella toimiva kerääjä kirjoittaa tietueet säilön ulkopuolelle, ja ne lähetetään tallennustilaan, jota asiakkaan ylläpitäjät eivät voi muokata.
+Forensiikka vastaa kahteen kysymykseen sen jälkeen, kun säilön sisällä oleva ohjelmisto on murrettu: milloin dataa vietiin ja mitä dataa. Rediacc ei voi paikata kolmannen osapuolen ohjelmiston aukkoa, joten se tallentaa näyttöä, joka säilyy murron yli. Koneella toimiva kerääjä kirjoittaa tietueet säilön ulkopuolelle, ja ne lähetetään tallennustilaan, jota asiakkaan ylläpitäjät eivät voi muokata. Tämä tallennustila on suunnitteilla eikä vielä saatavilla Rediaccin ylläpitämillä tileillä, joten siellä ei säilytetä tietueita.
 
 Tietueet todistavat määrän, kohteen ja ajankohdan, eivät sisältöä. [Poikkeamien käsittelyprosessi](/fi/docs/incident-response) lukee niitä, ja [poikkeamaraportit](/fi/docs/incident-reports) muuttavat ne allekirjoitetuiksi asiakirjoiksi viranomaiselle.
 

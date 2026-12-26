@@ -8,8 +8,8 @@ tags:
 subcategory: regulations
 order: 3
 language: fr
-sourceHash: "7629cdf19d597bc2"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 La loi Health Insurance Portability and Accountability Act (HIPAA) fixe les normes américaines de sauvegarde des informations de santé protégées (PHI) détenues par les entités couvertes et leurs associés. Texte complet : [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -31,7 +31,7 @@ Rediacc fournit des garanties techniques. La conformité HIPAA exige aussi des p
 | Exigence | Capacité de Rediacc |
 |-------------|--------------------|
 | Accès du personnel | Tokens d'API limités et accès par équipe, les tokens étant révoqués au retrait d'une équipe. |
-| Incidents de sécurité | Le journal d'audit enregistre qui a fait quoi pour les opérations qu'il couvre. Sur les forfaits payants, les enregistrements de flux et une chronologie d'investigation ajoutent des preuves, montrant le volume et la destination, pas le contenu. Aucun rapport propre à HIPAA n'est généré. |
+| Incidents de sécurité | Le journal d'audit enregistre qui a fait quoi pour les opérations qu'il couvre. Les enregistrements de flux pour les forfaits payants, qui montrent le volume et la destination et non le contenu, sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Aucun rapport propre à HIPAA n'est généré. |
 | Plan de continuité | Sauvegarde chiffrée vers plusieurs destinations avec `rdc repo push` et `rdc repo pull`, et forks pour la reprise. |
 | Sécurité des locaux et des appareils | Le client contrôle les machines. Un dépôt démonté est un volume chiffré illisible sans les identifiants. |
 

@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: it
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediacc gira sulle macchine del cliente. Ogni dato dei repository resta su quelle macchine durante fork e distribuzioni, e il cliente ne è sia titolare sia responsabile del trattamento. Rediacc è il responsabile del trattamento di ciò che leggono [il servizio di comandi ospitato](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e la chat IA, quando il cliente li usa. I backup ospitati sono conservati cifrati, e le chiavi le detiene il cliente. Le pagine di questa sezione associano le funzionalità tecniche di Rediacc a normative specifiche, con link al testo ufficiale.
@@ -38,7 +38,7 @@ Ogni pagina di framework rimanda alle stesse funzionalità.
 - **Backup cifrato.** `rdc repo push` e `rdc repo pull` spostano volumi cifrati via SSH. Vedi [Destinazioni di backup](/it/docs/backup-destinations).
 - **Registro di audit.** Vengono registrati autenticazione, token API, operazioni sull'archivio di configurazione, licenze e operazioni sulle macchine dalla CLI. Gli admin dell'organizzazione li leggono dalla pagina delle attività del portale; un'esportazione è disponibile su richiesta tramite il supporto.
 - **Archivio di configurazione facoltativo.** Le configurazioni vengono cifrate sul client prima del caricamento, e il server conserva solo testo cifrato. Vedi [Archivio di configurazione](/it/docs/config-storage).
-- **Prove sugli incidenti.** Un piano a pagamento aggiunge record dei flussi di rete per repository, una timeline dell'indagine e i timer degli incidenti. Vedi [Risposta agli incidenti](/it/docs/incident-response).
+- **Prove sugli incidenti.** Un piano a pagamento aggiunge i timer degli incidenti. I record dei flussi di rete per repository sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Vedi [Risposta agli incidenti](/it/docs/incident-response).
 
 ## Cosa non è coperto
 

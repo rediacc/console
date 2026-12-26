@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: zh
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 取证
 
-当仓库内部的软件被攻陷之后，取证回答两个问题：数据是什么时候被拿走的，拿走的是哪些数据。Rediacc 无法堵住第三方软件的漏洞，所以它记录的是在被攻陷之后依然有效的证据。机器上的采集器把记录写到仓库之外，并把它们传送到客户的管理员无法修改的存储中。
+当仓库内部的软件被攻陷之后，取证回答两个问题：数据是什么时候被拿走的，拿走的是哪些数据。Rediacc 无法堵住第三方软件的漏洞，所以它记录的是在被攻陷之后依然有效的证据。机器上的采集器把记录写到仓库之外，并把它们传送到客户的管理员无法修改的存储中。在 Rediacc 托管的账户上，这种存储正在计划中，尚不可用，因此那里不保存任何记录。
 
 记录证明的是数据量、目的地和时间，而不是内容。[事件工作流](/zh/docs/incident-response)会读取这些记录，[事件报告](/zh/docs/incident-reports)则把它们变成可提交给监管机构的签名文档。
 

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: fi
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Poikkeamiin reagointi
 
-Tämä työnkulku koskee poikkeamaa asiakkaan omissa säilöissä. Se lukee tietueet, jotka kuvataan sivulla [Forensiikka](/fi/docs/forensics). Rediaccin omien järjestelmien poikkeamat käsitellään sivun [Tietoturvapoikkeamien käsittely](/fi/docs/security-incident-response) mukaan.
+Tämä työnkulku koskee poikkeamaa asiakkaan omissa säilöissä. Se lukee tietueet, jotka kuvataan sivulla [Forensiikka](/fi/docs/forensics). Rediaccin ylläpitämillä tileillä nämä tietueet ovat suunnitteilla eivätkä vielä saatavilla. Rediaccin omien järjestelmien poikkeamat käsitellään sivun [Tietoturvapoikkeamien käsittely](/fi/docs/security-incident-response) mukaan.
 
 ## Käyttöoikeus
 

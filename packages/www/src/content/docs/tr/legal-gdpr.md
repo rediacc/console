@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "b9ae2b397b837c6b"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "4e6639f4d91efa43"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 Genel Veri Koruma Tüzüğü (GDPR), AB'deki kişilerin kişisel verilerinin nasıl toplanacağını, işleneceğini ve saklanacağını düzenler. Tam metin: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -38,7 +38,7 @@ Diğer makinelerdeki kopyalar, diğer hedeflerdeki yedekler ve dışa aktarımla
 
 ## İhlal Bildirimi
 
-Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde 24 saatlik ve 72 saatlik sayaçları başlatır. Nihai rapor için bir aylık süre yetkili makama yapılan bildirimden itibaren işler. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. [Olay Raporları](/tr/docs/incident-reports).
+Ücretli planlarda Olay Müdahalesi, bir olay bildirildiğinde 24 saatlik ve 72 saatlik sayaçları başlatır. Nihai rapor için bir aylık süre yetkili makama yapılan bildirimden itibaren işler. Seçilen depolar için ağ akışı kayıtları planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Bu kayıtlar içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. [Olay Raporları](/tr/docs/incident-reports).
 
 ## Üretim Dışı Kopyalar
 

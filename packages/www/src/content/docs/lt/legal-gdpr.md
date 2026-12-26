@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: lt
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 Bendrasis duomenų apsaugos reglamentas (BDAR) nustato, kaip renkami, tvarkomi ir saugomi ES esančių asmenų asmens duomenys. Visas tekstas: [Reglamentas (ES) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopijas kituose įrenginiuose, atsargines kopijas kitose paskirties vietose ir e
 
 ## Pranešimas apie pažeidimą
 
-Mokamuose planuose funkcija Incident Response įrašo pasirinktų saugyklų tinklo srautų duomenis, pateikia tyrimo eigą laiko tvarka ir, paskelbus incidentą, paleidžia 24 valandų ir 72 valandų laikmačius. Galutinės ataskaitos mėnuo skaičiuojamas nuo pranešimo. Srautų įrašai rodo duomenų kiekį ir paskirtį, bet ne turinį. Ar apie pažeidimą reikia pranešti ir kas pateikiama, sprendžia duomenų valdytojas. Žr. [Incidentų ataskaitos](/lt/docs/incident-reports).
+Mokamuose planuose funkcija Incident Response, paskelbus incidentą, paleidžia 24 valandų ir 72 valandų laikmačius. Galutinės ataskaitos mėnuo skaičiuojamas nuo pranešimo. Pasirinktų saugyklų tinklo srautų įrašai planuojami ir Rediacc debesijoje laikomose paskyrose dar neprieinami. Jie rodo duomenų kiekį ir paskirtį, bet ne turinį. Ar apie pažeidimą reikia pranešti ir kas pateikiama, sprendžia duomenų valdytojas. Žr. [Incidentų ataskaitos](/lt/docs/incident-reports).
 
 ## Ne gamybinės kopijos
 

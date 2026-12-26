@@ -7087,7 +7087,7 @@
             {
               "title": "Bewaar het bewijs",
               "icon": "arrow-right-circle",
-              "description": "De aangevallen shop blijft zoals hij was. Meldt u bij een betaald abonnement een incident, dan blijven de gegevens ervan bewaard voor het onderzoek, met een snapshot van de shop.",
+              "description": "De aangevallen shop blijft zoals hij was. Meldt u bij een betaald abonnement een incident, dan blijft er een snapshot van de shop bewaard voor het onderzoek.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7170,7 +7170,7 @@
           },
           "evidenceKept": {
             "heading": "De aangevallen kopie blijft voor het onderzoek",
-            "body": "Er wordt niets over de aangevallen repository heen opgebouwd. Meldt u bij een betaald abonnement een incident, dan blijven de gegevens ervan bewaard, met een kopie van de aangevallen repository."
+            "body": "Er wordt niets over de aangevallen repository heen opgebouwd. Meldt u bij een betaald abonnement een incident, dan blijft er een kopie van de aangevallen repository bewaard."
           },
           "deleteWaits": {
             "heading": "Met de inloggegevens van een gehackte machine kunnen alleen back-ups worden toegevoegd",

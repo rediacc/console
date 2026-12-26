@@ -22,7 +22,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "7419365a8352f124"
+sourceHash: "0c292d142c9c1d3c"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -114,7 +114,7 @@ Rediacc는 고객 자신의 서버에서 실행되는 제품 하나로 데이터
 | 테스트 데이터 또는 마스킹 라이선스 | 인력 교육 및 인식 제고(Article 21(2)(g)) |
 | 백업 공급업체의 즉시 복구 라이선스 | 전사 MFA. Rediacc는 자체 포털용 인증 앱 2FA를 제공할 뿐, 기업용 MFA 플랫폼이 아닙니다 |
 | | 침투 테스트. Rediacc는 테스트 대상 환경을 제공할 뿐, 테스트 자체는 하지 않습니다 |
-| | Article 23을 위한 SIEM과 SOC. 유료 플랜에서 Rediacc는 플로 기록, 인시던트 타임라인, 서명된 단계별 보고서 초안을 더하지만, 운영 차원의 보고 계층은 아닙니다 |
+| | Article 23을 위한 SIEM과 SOC. 유료 플랜에서 Rediacc는 인시던트 타임라인, 서명된 단계별 보고서 초안을 더하지만(플로 기록은 계획 중), 운영 차원의 보고 계층은 아닙니다 |
 | | IaaS 제공업체. Rediacc는 인프라를 대신하는 것이 아니라 인프라 위에서 실행됩니다 |
 | | 프로그램을 운영하는 사람들 |
 

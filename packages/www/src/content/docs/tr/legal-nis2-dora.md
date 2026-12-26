@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: tr
-sourceHash: "a0e6498565264559"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "d4e6bb4cc1513199"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 NIS2 ve DORA, kritik sektörler ve AB finans sektörü için siber güvenlik ve operasyonel dayanıklılık gereksinimleri belirler. Rediacc teknik kontroller ve olay kanıtı sağlar. Temel kuruluş olarak sınıflandırma, risk değerlendirmeleri ve bildirimler kuruluşta kalır.
@@ -20,7 +20,7 @@ NIS2 ve DORA, kritik sektörler ve AB finans sektörü için siber güvenlik ve 
 | Gereksinim | Rediacc yeteneği |
 |-------------|--------------------|
 | Risk yönetimi (Madde 21) | Depo başına durağan şifreleme, depo başına yalıtım, yalnızca SSH ile makine erişimi, denetim günlüğü. |
-| Olay yönetimi (Madde 21(2)(b)) | Ücretli planlarda, depo başına seçilen seviyede depo başına ağ akışı kayıtları ve bir soruşturma zaman çizelgesi. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. |
+| Olay yönetimi (Madde 21(2)(b)) | Depo başına ağ akışı kayıtları ve bunlarla bir soruşturma zaman çizelgesi ücretli planlar için planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. |
 | İş sürekliliği (Madde 21(2)(c)) | Şifreli yedek hedeflerine `rdc repo push` ve `rdc repo pull`, geri alma için fork'lar. |
 | Tedarik zinciri (Madde 21(2)(d)) | Depo verileri, barındırılan yedekler ile [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları dışında müşterinin makinelerinde kalır. Barındırılan yedekler bir ABD şirketi olan Cloudflare'de şifreli olarak saklanır. Müşteri kendisi çalıştırmadığı sürece Rediacc'in hesap servisi bir tedarikçi olarak kalır. Rediacc AI ile Anthropic, zincirdeki bir başka tedarikçidir. |
 | Ağ güvenliği (Madde 21(2)(e)) | Depo başına bir Docker daemon'u ve ağ. |
@@ -42,7 +42,7 @@ Bir olayın önemli olup olmadığı ve CSIRT'e veya yetkili makama ne gönderil
 |-------------|--------------------|
 | BİT risk yönetimi (Madde 6) | Teknik kontrol katmanı olarak şifreleme, yalıtım, denetim günlüğü ve yedekleme. |
 | Koruma (Madde 9) | Depo başına durağan şifreleme, depo başına yalıtım, yalnızca SSH erişimi. |
-| Algılama (Madde 10) | Anomali algılayıcıları, öğrenilmiş depo başına taban çizgisine karşı olağandışı trafik için bir güvenlik bildirimi üretir. Bir ihlali kanıtlamazlar ve yalnızca ücretli bir planda akış yakalaması açık olan depoları kapsarlar. Denetim günlüğü kullanıcı ve ekip başına incelemeyi destekler. |
+| Algılama (Madde 10) | Olağandışı trafik için anomali algılayıcıları planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Denetim günlüğü kullanıcı ve ekip başına incelemeyi destekler. |
 | Müdahale ve kurtarma (Madde 11) | Geri alma ve kurtarma testi için fork'lar, ayrıca çok hedefli yedekleme. |
 | Üçüncü taraf BİT riski (Madde 28-30) | Depo verileri, barındırılan yedekler ile barındırılan komut hizmetinin ve yapay zekâ sohbetinin okudukları dışında kurumun altyapısında kalır. Barındırılan yedekler bir ABD şirketi olan Cloudflare'de şifreli olarak saklanır. Rediacc hesap servisinin kullanımının yine de bir BİT servisi olarak kaydedilmesi gerekebilir. |
 | Dayanıklılık testi (Madde 24-27) | Üretim yerine bir fork üzerinde test edin. |

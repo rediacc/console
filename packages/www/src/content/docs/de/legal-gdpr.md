@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: de
-sourceHash: "b9ae2b397b837c6b"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "4e6639f4d91efa43"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 Die Datenschutz-Grundverordnung (DSGVO) regelt, wie personenbezogene Daten von Personen in der EU erhoben, verarbeitet und gespeichert werden. Volltext: [Verordnung (EU) 2016/679](https://gdpr-info.eu/).
@@ -38,7 +38,7 @@ Kopien auf anderen Maschinen, Backups an anderen Zielen und Exporte muss weiterh
 
 ## Meldung von Verletzungen
 
-Bei kostenpflichtigen Tarifen zeichnet die Reaktion auf Vorfälle Netzwerk-Flow-Daten für gewählte Repositories auf, liefert eine Untersuchungs-Zeitleiste und startet die Uhren für 24 Stunden und 72 Stunden, wenn ein Vorfall erklärt wird. Der Monat für den Abschlussbericht zählt ab der Meldung. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. Ob eine Verletzung meldepflichtig ist und was eingereicht wird, bleibt die Einschätzung des Verantwortlichen. Siehe [Vorfallberichte](/de/docs/incident-reports).
+Bei kostenpflichtigen Tarifen startet die Reaktion auf Vorfälle die Uhren für 24 Stunden und 72 Stunden, wenn ein Vorfall erklärt wird. Der Monat für den Abschlussbericht zählt ab der Meldung. Netzwerk-Flow-Datensätze für gewählte Repositories sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Sie zeigen Volumen und Ziel, nicht den Inhalt. Ob eine Verletzung meldepflichtig ist und was eingereicht wird, bleibt die Einschätzung des Verantwortlichen. Siehe [Vorfallberichte](/de/docs/incident-reports).
 
 ## Kopien außerhalb der Produktion
 

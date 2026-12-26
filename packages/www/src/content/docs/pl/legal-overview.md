@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: pl
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc działa na własnych maszynach klienta. Dane repozytoriów pozostają na tych maszynach podczas forków i wdrożeń, a klient jest zarówno ich administratorem, jak i podmiotem przetwarzającym. W odniesieniu do tego, co odczytują [hostowana usługa poleceń](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) i czat AI, gdy klient z nich korzysta, podmiotem przetwarzającym jest Rediacc. Hostowane kopie zapasowe są przechowywane w postaci zaszyfrowanej, a klucze ma klient. Strony w tym dziale zestawiają możliwości techniczne Rediacc z konkretnymi przepisami i zawierają linki do oficjalnych tekstów.
@@ -37,7 +37,7 @@ Każda strona o ramach zgodności odnosi się do tych samych możliwości.
 - **Zaszyfrowane kopie zapasowe.** `rdc repo push` i `rdc repo pull` przenoszą zaszyfrowane woluminy przez SSH. Zobacz [Miejsca docelowe kopii zapasowych](/pl/docs/backup-destinations).
 - **Dziennik audytu.** Rejestrowane są uwierzytelnianie, tokeny API, operacje na magazynie konfiguracji, licencjonowanie i operacje CLI na maszynach. Administratorzy organizacji czytają go na stronie aktywności w portalu; eksport udostępnia na prośbę pomoc techniczna.
 - **Opcjonalny magazyn konfiguracji.** Konfiguracje są szyfrowane po stronie klienta przed przesłaniem, a serwer przechowuje tylko szyfrogram. Zobacz [Magazyn konfiguracji](/pl/docs/config-storage).
-- **Dowody z incydentów.** Plany płatne dodają rekordy przepływów sieciowych dla każdego repozytorium, oś czasu dochodzenia i liczenie terminów dla incydentów. Zobacz [Reagowanie na incydenty](/pl/docs/incident-response).
+- **Dowody z incydentów.** Plany płatne dodają liczenie terminów dla incydentów. Rekordy przepływów sieciowych dla każdego repozytorium są planowane i na kontach hostowanych przez Rediacc nie są jeszcze dostępne. Zobacz [Reagowanie na incydenty](/pl/docs/incident-response).
 
 ## Czego to nie obejmuje
 

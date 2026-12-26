@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: id
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forensik
 
-Forensik menjawab dua pertanyaan setelah perangkat lunak di dalam repositori disusupi: kapan data diambil, dan data yang mana. Rediacc tidak dapat menutup celah keamanan pada perangkat lunak pihak ketiga, sehingga Rediacc merekam bukti yang tetap ada setelah penyusupan. Pengumpul data (collector) di mesin menulis catatan di luar repositori, dan catatan itu dikirim ke penyimpanan yang tidak dapat diubah oleh administrator pelanggan.
+Forensik menjawab dua pertanyaan setelah perangkat lunak di dalam repositori disusupi: kapan data diambil, dan data yang mana. Rediacc tidak dapat menutup celah keamanan pada perangkat lunak pihak ketiga, sehingga Rediacc merekam bukti yang tetap ada setelah penyusupan. Pengumpul data (collector) di mesin menulis catatan di luar repositori, dan catatan itu dikirim ke penyimpanan yang tidak dapat diubah oleh administrator pelanggan. Pada akun yang di-hosting Rediacc, penyimpanan ini direncanakan dan belum tersedia, sehingga tidak ada catatan yang disimpan di sana.
 
 Catatan membuktikan volume, tujuan, dan waktu, bukan isi. [Alur kerja insiden](/id/docs/incident-response) membacanya, dan [laporan insiden](/id/docs/incident-reports) mengubahnya menjadi dokumen bertanda tangan untuk regulator.
 

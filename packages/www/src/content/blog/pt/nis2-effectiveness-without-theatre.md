@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Nos planos pagos, um incidente declarado inicia os relógios de 24 horas e 72 horas, e o mês para o relatório final conta a partir da notificação. O Rediacc gera os três relatórios faseados a partir das provas registadas, em JSON assinado, STIX 2.1 ou PDF ([Relatórios de incidentes](/pt/docs/incident-reports)). Os registos de fluxos de rede mostram volume e destino, não conteúdo ([Análise forense](/pt/docs/forensics)).
+Nos planos pagos, um incidente declarado inicia os relógios de 24 horas e 72 horas, e o mês para o relatório final conta a partir da notificação. O Rediacc gera os três relatórios faseados a partir das provas registadas, em JSON assinado, STIX 2.1 ou PDF ([Relatórios de incidentes](/pt/docs/incident-reports)). Os registos de fluxos de rede estão planeados e ainda não estão disponíveis nas contas alojadas pela Rediacc. Mostram volume e destino, não conteúdo ([Análise forense](/pt/docs/forensics)).
 
 ## Provas
 
@@ -137,7 +137,7 @@ Nos planos pagos, um incidente declarado inicia os relógios de 24 horas e 72 ho
 | Testes de restauro que marcam um snapshot como `proven` | Os smoke tests e o que "a funcionar" significa para cada aplicação |
 | Um histórico datado de cada comando executado através da consola web ou de `--proxy` | Os runbooks: quando fazer fork, quando fazer failover, quando avisar os clientes, quando chamar as autoridades policiais |
 | Relógios de incidente e rascunhos assinados dos relatórios faseados (planos pagos) | Decidir se um incidente é notificável e submetê-lo à autoridade |
-| Registos de fluxos e avisos de anomalias nos repositórios com captura ativa (planos pagos) | Um SIEM e um SOC 24x7: hoje não existe conector para Splunk, Datadog ou Sentinel |
+| Planeados para os planos pagos: registos de fluxos e avisos de anomalias nos repositórios com captura ativa | Um SIEM e um SOC 24x7: hoje não existe conector para Splunk, Datadog ou Sentinel |
 
 Mais dois limites. Um fork partilha o kernel do host, por isso as atualizações do kernel e do sistema operativo não são testadas desta forma. E uma cópia feita com a aplicação em execução é crash-consistent, o mesmo estado que depois de um corte de energia, por isso a recuperação da base de dados no arranque faz parte do que o exercício testa.
 

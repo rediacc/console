@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: id
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA) menetapkan standar AS untuk melindungi protected health information (PHI, informasi kesehatan yang dilindungi) yang dipegang oleh covered entity dan business associate mereka. Teks lengkap: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc menyediakan pengamanan teknis. Kepatuhan HIPAA juga memerlukan kebijakan
 | Persyaratan | Kemampuan Rediacc |
 |-------------|--------------------|
 | Akses tenaga kerja | Token API dengan cakupan terbatas dan akses berbasis tim, dengan token dicabut saat anggota dikeluarkan dari tim. |
-| Insiden keamanan | Log audit mencatat siapa melakukan apa untuk operasi yang dicakupnya. Pada paket berbayar, catatan aliran dan lini masa investigasi menambah bukti, yang menunjukkan volume dan tujuan, bukan isinya. Tidak ada laporan khusus HIPAA yang dibuat. |
+| Insiden keamanan | Log audit mencatat siapa melakukan apa untuk operasi yang dicakupnya. Catatan aliran untuk paket berbayar, yang menunjukkan volume dan tujuan, bukan isinya, direncanakan dan belum tersedia pada akun yang di-hosting Rediacc. Tidak ada laporan khusus HIPAA yang dibuat. |
 | Perencanaan kontingensi | Pencadangan terenkripsi ke banyak tujuan dengan `rdc repo push` dan `rdc repo pull`, serta fork untuk pemulihan. |
 | Keamanan fasilitas dan perangkat | Pelanggan menguasai mesinnya. Repositori yang tidak dipasang adalah volume terenkripsi yang tidak dapat dibaca tanpa kredensial. |
 

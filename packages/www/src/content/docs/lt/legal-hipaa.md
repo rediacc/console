@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: lt
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Sveikatos draudimo perkeliamumo ir atskaitomybės aktas (HIPAA) nustato JAV standartus, kaip reguliuojami subjektai ir jų verslo partneriai turi užtikrinti saugomos sveikatos informacijos (PHI) apsaugą. Visas tekstas: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc suteikia technines apsaugos priemones. Atitikčiai HIPAA taip pat reikia
 | Reikalavimas | Rediacc galimybė |
 |-------------|--------------------|
 | Darbuotojų prieiga | Apibrėžtos apimties API žetonai ir komandomis grįsta prieiga; pašalinus iš komandos, žetonai atšaukiami. |
-| Saugumo incidentai | Audito žurnale įrašoma, kas atliko kiekvieną jo apimamą operaciją. Mokamuose planuose srautų įrašai ir tyrimo eiga laiko tvarka suteikia papildomų įrodymų: rodo duomenų kiekį ir paskirtį, bet ne turinį. Speciali HIPAA ataskaita nerengiama. |
+| Saugumo incidentai | Audito žurnale įrašoma, kas atliko kiekvieną jo apimamą operaciją. Mokamų planų srautų įrašai, kurie rodo duomenų kiekį ir paskirtį, bet ne turinį, planuojami ir Rediacc debesijoje laikomose paskyrose dar neprieinami. Speciali HIPAA ataskaita nerengiama. |
 | Nenumatytų atvejų planavimas | Šifruotos atsarginės kopijos keliose paskirties vietose su `rdc repo push` ir `rdc repo pull`, taip pat atšakos atkūrimui. |
 | Patalpų ir įrangos saugumas | Įrenginius kontroliuoja klientas. Neprijungta saugykla yra šifruotas tomas, kurio be prisijungimo duomenų perskaityti neįmanoma. |
 

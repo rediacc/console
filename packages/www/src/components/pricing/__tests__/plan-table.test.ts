@@ -256,7 +256,7 @@ describe('the fold', () => {
 
   it('keeps only rows a plan or the code backs, in a staircase per section', () => {
     const rows = Object.values(FOLD_SECTIONS).flat();
-    expect(rows).toHaveLength(23);
+    expect(rows).toHaveLength(22);
     for (const gone of [
       'permissionGroups',
       'ceph',

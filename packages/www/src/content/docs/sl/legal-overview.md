@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: sl
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc teče na lastnih strojih stranke. Podatki repozitorijev ostanejo na teh strojih med forkanjem in uvedbami, stranka pa je hkrati njihov upravljavec in obdelovalec. Za tisto, kar [gostovana ukazna storitev](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) in klepet z UI prebereta, kadar ju stranka uporablja, je Rediacc obdelovalec. Gostovane varnostne kopije so shranjene šifrirane, ključe pa ima stranka. Strani v tem razdelku tehnične zmožnosti Rediacc povezujejo s posameznimi predpisi, s povezavami na uradna besedila.
@@ -37,7 +37,7 @@ Vsaka stran o okviru se opira na iste zmožnosti.
 - **Šifrirane varnostne kopije.** `rdc repo push` in `rdc repo pull` prek SSH prenašata šifrirane nosilce. Glejte [Cilji varnostnih kopij](/sl/docs/backup-destinations).
 - **Revizijski dnevnik.** Beležijo se preverjanje pristnosti, žetoni API, operacije shrambe konfiguracij, licenciranje in operacije CLI na strojih. Skrbniki organizacije jih berejo na strani dejavnosti v portalu; izvoz zagotovi podpora na zahtevo.
 - **Izbirna shramba konfiguracij.** Konfiguracije se pred nalaganjem šifrirajo pri odjemalcu, strežnik pa hrani samo šifrirano besedilo. Glejte [Shramba konfiguracij](/sl/docs/config-storage).
-- **Dokazi o incidentih.** Plačljivi paketi dodajo zapise o omrežnih tokovih za vsak repozitorij, časovnico preiskave in roke za incidente. Glejte [Odziv na incidente](/sl/docs/incident-response).
+- **Dokazi o incidentih.** Plačljivi paketi dodajo roke za incidente. Zapisi o omrežnih tokovih za vsak repozitorij so načrtovani in pri uporabniških računih, ki jih gosti Rediacc, še niso na voljo. Glejte [Odziv na incidente](/sl/docs/incident-response).
 
 ## Česa to ne zajema
 

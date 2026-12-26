@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: zh
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediacc 运行在客户自己的机器上。在分叉和部署期间，仓库数据始终保留在这些机器上，客户既是这些数据的控制者，也是处理者。当客户使用[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天时，对于这两者读取的内容，Rediacc 是处理者。托管备份以加密形式存储，密钥由客户持有。本节的各页把 Rediacc 的技术能力对应到具体的法规，并附上官方文本的链接。
@@ -38,7 +38,7 @@ Rediacc 运行在客户自己的机器上。在分叉和部署期间，仓库数
 - **加密备份。** `rdc repo push` 和 `rdc repo pull` 通过 SSH 传输加密的卷。参见[备份目标位置](/zh/docs/backup-destinations)。
 - **审计日志。** 记录身份验证、API 令牌、配置存储操作、许可和 CLI 机器操作。组织管理员可在门户活动页面读取；如需导出，可通过支持渠道申请。
 - **可选的配置存储。** 配置在上传之前在客户端加密，服务器只持有密文。参见[配置存储](/zh/docs/config-storage)。
-- **事件证据。** 付费方案增加了每个仓库的网络流量记录、调查时间线和事件计时。参见[事件响应](/zh/docs/incident-response)。
+- **事件证据。** 付费方案增加了事件计时。每个仓库的网络流量记录正在计划中，在 Rediacc 托管的账户上尚不可用。参见[事件响应](/zh/docs/incident-response)。
 
 ## 不在涵盖范围内的内容
 

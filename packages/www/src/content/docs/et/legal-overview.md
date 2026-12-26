@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediacc töötab kliendi enda masinatel. Hoidla andmed jäävad nendesse masinatesse hargnemiste ja juurutuste ajal ning klient on nende nii vastutav kui volitatud töötleja. Selle puhul, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad, kui klient neid kasutab, on volitatud töötleja Rediacc. Majutatud varukoopiaid hoitakse krüptituna ja võtmed on kliendi käes. Selle jaotise lehed vastendavad Rediacci tehnilisi võimekusi konkreetsetele regulatsioonidele, koos linkidega ametlikule tekstile.
@@ -38,7 +38,7 @@ Iga raamistiku leht vastendub tagasi samadele võimekustele.
 - **Krüptitud varukoopia.** `rdc repo push` ja `rdc repo pull` liigutavad krüptitud köiteid SSH kaudu. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations).
 - **Auditilogi.** Autentimine, API tokenid, konfiguratsioonisalve toimingud, litsentsimine ja CLI masinatoimingud salvestatakse. Organisatsiooni administraatorid loevad neid portaali tegevuslehelt; eksport antakse taotluse korral toe kaudu.
 - **Valikuline konfiguratsioonisalv.** Konfiguratsioonid krüptitakse kliendis enne üleslaadimist ja server hoiab ainult šifritesti. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).
-- **Intsidenditõendid.** Tasulised paketid lisavad hoidlapõhised võrguvoo kirjed, uurimise ajajoone ja intsidendikellad. Vaata [Intsidentidele reageerimine](/et/docs/incident-response).
+- **Intsidenditõendid.** Tasulised paketid lisavad intsidendikellad. Hoidlapõhised võrguvoo kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Vaata [Intsidentidele reageerimine](/et/docs/incident-response).
 
 ## Mis ei ole kaetud
 

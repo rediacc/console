@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: hu
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 A Health Insurance Portability and Accountability Act (HIPAA) az Egyesült Államokban ír elő követelményeket azoknak a védett egészségügyi adatoknak (PHI) a védelmére, amelyeket az érintett szervezetek (covered entities) és üzleti partnereik (business associates) kezelnek. A teljes szöveg: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ A Rediacc technikai biztosítékokat nyújt. A HIPAA-megfeleléshez irányelvek,
 | Követelmény | A Rediacc képessége |
 |-------------|--------------------|
 | Munkatársak hozzáférése | Korlátozott hatókörű API-tokenek és csapatalapú hozzáférés; a csapatból való eltávolításkor a tokeneket visszavonja a rendszer. |
-| Biztonsági incidensek | Az auditnapló rögzíti, ki mit tett azoknál a műveleteknél, amelyeket lefed. Fizetős csomagokban a forgalmi rekordok és a kivizsgálási idővonal további bizonyítékot ad, a mennyiséget és a célt mutatva, a tartalmat nem. HIPAA-specifikus jelentés nem készül. |
+| Biztonsági incidensek | Az auditnapló rögzíti, ki mit tett azoknál a műveleteknél, amelyeket lefed. A fizetős csomagok forgalmi rekordjai, amelyek a mennyiséget és a célt mutatják, a tartalmat nem, a Rediacc által üzemeltetett fiókokban tervben vannak, de még nem elérhetők. HIPAA-specifikus jelentés nem készül. |
 | Vészhelyzeti tervezés | Titkosított, több célhelyre irányuló biztonsági mentés az `rdc repo push` és `rdc repo pull` parancsokkal, valamint forkok a helyreállításhoz. |
 | Létesítmény- és eszközbiztonság | A gépek felett az ügyfél rendelkezik. A leválasztott adattár titkosított kötet, amely a hitelesítő adatok nélkül nem olvasható. |
 

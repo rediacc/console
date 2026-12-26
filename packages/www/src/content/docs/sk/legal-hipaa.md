@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: sk
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Americký zákon Health Insurance Portability and Accountability Act (HIPAA) stanovuje normy na zabezpečenie chránených zdravotných údajov (PHI), ktoré majú zdravotnícke subjekty podliehajúce zákonu a ich obchodní spolupracovníci. Plné znenie: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc poskytuje technické ochranné opatrenia. Súlad s HIPAA vyžaduje aj po
 | Požiadavka | Funkcia Rediacc |
 |-------------|--------------------|
 | Prístup pracovníkov | Tokeny API s obmedzeným rozsahom a prístup podľa tímov, pričom po odobratí z tímu sa tokeny zrušia. |
-| Bezpečnostné incidenty | Auditný záznam zaznamenáva, kto čo urobil, pre operácie, ktoré pokrýva. V platených balíkoch pridávajú dôkazy záznamy tokov a časová os vyšetrovania, ktoré ukazujú objem a cieľ, nie obsah. Žiadne hlásenie špecifické pre HIPAA sa nevytvára. |
+| Bezpečnostné incidenty | Auditný záznam zaznamenáva, kto čo urobil, pre operácie, ktoré pokrýva. Záznamy tokov pre platené balíky, ktoré ukazujú objem a cieľ, nie obsah, sú v účtoch hosťovaných v Rediacc plánované a zatiaľ nie sú dostupné. Žiadne hlásenie špecifické pre HIPAA sa nevytvára. |
 | Plánovanie pre mimoriadne situácie | Šifrované zálohovanie do viacerých cieľov cez `rdc repo push` a `rdc repo pull` a forky na obnovu. |
 | Bezpečnosť priestorov a zariadení | Stroje má pod kontrolou zákazník. Odpojený repozitár je šifrovaný zväzok, ktorý sa bez prihlasovacích údajov nedá čítať. |
 

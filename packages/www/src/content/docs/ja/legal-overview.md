@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: ja
-sourceHash: "8eba9cb43fcd79c9"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 Rediaccは、お客様自身のマシンで動作します。リポジトリデータは、フォークとデプロイの間も、それらのマシンにとどまり、お客様がその管理者であり、処理者でもあります。お客様が利用する場合に[ホスト型コマンドサービス](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)とAIチャットが読み取るものについては、Rediaccが処理者です。ホスト型バックアップは暗号化して保存され、キーはお客様が保持します。このセクションのページは、Rediaccの技術的な機能を、公式の条文へのリンクとともに、個別の規制に対応づけています。
@@ -38,7 +38,7 @@ Rediaccは、お客様自身のマシンで動作します。リポジトリデ�
 - **暗号化されたバックアップ。** `rdc repo push`と`rdc repo pull`は、暗号化されたボリュームをSSHで移動します。[バックアップ先](/ja/docs/backup-destinations)を参照してください。
 - **監査ログ。** 認証、APIトークン、configストアの操作、ライセンス、CLIのマシン操作が記録されます。組織の管理者は、ポータルのアクティビティページで読み取れます。エクスポートは、サポートへの依頼により提供されます。
 - **オプションのconfigストア。** configはアップロード前にクライアント側で暗号化され、サーバーが保持するのは暗号文だけです。[Config Storage](/ja/docs/config-storage)を参照してください。
-- **インシデントの証拠。** 有料プランでは、リポジトリごとのネットワークフローのレコード、調査のタイムライン、インシデントのクロックが加わります。[インシデント対応](/ja/docs/incident-response)を参照してください。
+- **インシデントの証拠。** 有料プランでは、インシデントのクロックが加わります。リポジトリごとのネットワークフローのレコードは、Rediaccがホストするアカウントでは計画段階で、まだ利用できません。[インシデント対応](/ja/docs/incident-response)を参照してください。
 
 ## 対象外のもの
 

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: lv
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Kriminālistika: atklāšana
 
-Tveršana viena pati parāda notikušo tikai pēc tam, kad kāds paskatās. Atklāšana aplūko ierakstus, tiklīdz tie pienāk, tāpēc repozitorijs, kas sāk izvadīt datus, tiek atzīmēts, kamēr tas notiek. Katru repozitoriju salīdzina ar tā paša vēsturi, nevis ar visiem vienādu fiksētu slieksni.
+Tveršana viena pati parāda notikušo tikai pēc tam, kad kāds paskatās. Atklāšana aplūko ierakstus, tiklīdz tie pienāk, tāpēc repozitorijs, kas sāk izvadīt datus, tiek atzīmēts, kamēr tas notiek. Katru repozitoriju salīdzina ar tā paša vēsturi, nevis ar visiem vienādu fiksētu slieksni. Rediacc mitinātajos kontos atklāšana ir plānota un vēl nav pieejama.
 
 ## Lēciena trigeris
 

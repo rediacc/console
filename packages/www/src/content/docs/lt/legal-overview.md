@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: lt
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc veikia kliento įrenginiuose. Kuriant atšakas ir diegiant saugyklų duomenys lieka tuose įrenginiuose, o klientas yra ir jų valdytojas, ir tvarkytojas. To, ką [debesijos komandų paslauga](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ir DI pokalbis perskaito, kai klientas jais naudojasi, tvarkytojas yra Rediacc. Rediacc debesijoje laikomos atsarginės kopijos saugomos užšifruotos, o raktus turi klientas. Šio skyriaus puslapiuose Rediacc techninės galimybės siejamos su konkrečiais teisės aktais, pateikiant nuorodas į oficialų tekstą.
@@ -37,7 +37,7 @@ Kiekvienas sistemos puslapis remiasi tomis pačiomis galimybėmis.
 - **Šifruota atsarginė kopija.** `rdc repo push` ir `rdc repo pull` perkelia šifruotus tomus per SSH. Žr. [Atsarginių kopijų paskirties vietos](/lt/docs/backup-destinations).
 - **Audito žurnalas.** Įrašomi autentifikavimas, API žetonai, konfigūracijų duomenų saugyklos operacijos, licencijavimas ir CLI operacijos įrenginiuose. Organizacijos administratoriai juos skaito portalo veiklos puslapyje; eksportas pateikiamas paprašius per pagalbą.
 - **Pasirenkama konfigūracijų duomenų saugykla.** Konfigūracijos užšifruojamos kliento pusėje prieš įkeliant, o serveris laiko tik šifruotą tekstą. Žr. [Konfigūracijų duomenų saugykla](/lt/docs/config-storage).
-- **Incidentų įrodymai.** Mokami planai prideda kiekvienos saugyklos tinklo srauto įrašus, tyrimo laiko juostą ir incidentų terminų skaičiavimą. Žr. [Reagavimas į incidentus](/lt/docs/incident-response).
+- **Incidentų įrodymai.** Mokami planai prideda incidentų terminų skaičiavimą. Kiekvienos saugyklos tinklo srauto įrašai planuojami ir Rediacc debesijoje laikomose paskyrose dar neprieinami. Žr. [Reagavimas į incidentus](/lt/docs/incident-response).
 
 ## Ko tai neapima
 

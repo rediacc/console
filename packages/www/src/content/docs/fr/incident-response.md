@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: fr
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # Réponse aux incidents
 
-Ce workflow couvre un incident à l'intérieur des propres dépôts d'un client. Il lit les enregistrements décrits dans [Investigation numérique](/fr/docs/forensics). Les incidents dans les propres systèmes de Rediacc suivent [Réponse aux incidents de sécurité](/fr/docs/security-incident-response).
+Ce workflow couvre un incident à l'intérieur des propres dépôts d'un client. Il lit les enregistrements décrits dans [Investigation numérique](/fr/docs/forensics). Sur les comptes que Rediacc héberge, ces enregistrements sont prévus et ne sont pas encore disponibles. Les incidents dans les propres systèmes de Rediacc suivent [Réponse aux incidents de sécurité](/fr/docs/security-incident-response).
 
 ## Accès
 

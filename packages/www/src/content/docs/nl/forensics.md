@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: nl
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forensisch onderzoek
 
-Forensisch onderzoek beantwoordt twee vragen nadat software in een repository is gecompromitteerd: wanneer zijn er gegevens weggehaald, en welke. Rediacc kan geen gat in software van derden dichten, dus legt Rediacc bewijs vast dat de compromittering overleeft. Een collector op de machine schrijft de records buiten de repository, en ze worden verzonden naar opslag die de beheerders van de klant niet kunnen wijzigen.
+Forensisch onderzoek beantwoordt twee vragen nadat software in een repository is gecompromitteerd: wanneer zijn er gegevens weggehaald, en welke. Rediacc kan geen gat in software van derden dichten, dus legt Rediacc bewijs vast dat de compromittering overleeft. Een collector op de machine schrijft de records buiten de repository, en ze worden verzonden naar opslag die de beheerders van de klant niet kunnen wijzigen. Voor de accounts die Rediacc host, is deze opslag gepland en nog niet beschikbaar, dus worden daar geen records bewaard.
 
 De records bewijzen volume, bestemming en tijdstip, niet de inhoud. De [werkwijze bij incidenten](/nl/docs/incident-response) leest ze, en [incidentrapporten](/nl/docs/incident-reports) maken er ondertekende documenten voor een toezichthouder van.
 

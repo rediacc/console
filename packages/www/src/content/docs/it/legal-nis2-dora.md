@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: it
-sourceHash: "a0e6498565264559"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "d4e6bb4cc1513199"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 NIS2 e DORA stabiliscono requisiti di cibersicurezza e di resilienza operativa per i settori critici e per il settore finanziario dell'UE. Rediacc fornisce controlli tecnici e prove sugli incidenti. La classificazione come soggetto essenziale, le valutazioni del rischio e le notifiche restano all'organizzazione.
@@ -20,7 +20,7 @@ La [Direttiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) ri
 | Requisito | Funzionalità di Rediacc |
 |-------------|--------------------|
 | Gestione del rischio (art. 21) | Cifratura a riposo per repository, isolamento per repository, accesso alle macchine solo via SSH, registro di audit. |
-| Gestione degli incidenti (art. 21(2)(b)) | Nei piani a pagamento, record dei flussi di rete per repository a un livello scelto per ciascun repository, e una timeline dell'indagine. Un record di flusso mostra volume e destinazione, non il contenuto. |
+| Gestione degli incidenti (art. 21(2)(b)) | I record dei flussi di rete per repository e una timeline dell'indagine basata su di essi sono previsti per i piani a pagamento e non sono ancora disponibili sugli account ospitati da Rediacc. Un record di flusso mostra volume e destinazione, non il contenuto. |
 | Continuità operativa (art. 21(2)(c)) | `rdc repo push` e `rdc repo pull` verso destinazioni di backup cifrate, e fork per il rollback. |
 | Catena di fornitura (art. 21(2)(d)) | I dati dei repository restano sulle macchine del cliente, tranne i backup ospitati e ciò che leggono [il servizio di comandi ospitato](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e la chat IA. I backup in hosting sono archiviati cifrati presso Cloudflare, un'azienda statunitense. Il servizio account di Rediacc resta un fornitore, a meno che non lo gestisca il cliente. Con Rediacc AI, Anthropic è un ulteriore fornitore nella catena. |
 | Sicurezza di rete (art. 21(2)(e)) | Un daemon Docker e una rete per repository. |
@@ -42,7 +42,7 @@ Il [Regolamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 
 |-------------|--------------------|
 | Gestione del rischio ICT (art. 6) | Cifratura, isolamento, registro di audit e backup come livello di controllo tecnico. |
 | Protezione (art. 9) | Cifratura a riposo per repository, isolamento per repository, accesso solo via SSH. |
-| Rilevamento (art. 10) | Un rilevatore di anomalie genera un avviso di sicurezza per il traffico insolito rispetto a una baseline appresa per ciascun repository. Non dimostra una violazione e copre solo i repository con cattura dei flussi attiva in un piano a pagamento. Il registro di audit supporta la revisione per utente e per team. |
+| Rilevamento (art. 10) | I rilevatori di anomalie per il traffico insolito sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Il registro di audit supporta la revisione per utente e per team. |
 | Risposta e ripristino (art. 11) | Fork per il rollback e i test di ripristino, più backup su più destinazioni. |
 | Rischio ICT di terze parti (art. 28-30) | Ogni dato dei repository resta sull'infrastruttura dell'istituzione, tranne i backup ospitati e ciò che leggono il servizio di comandi ospitato e la chat IA. I backup in hosting sono archiviati cifrati presso Cloudflare, un'azienda statunitense. L'uso del servizio account di Rediacc potrebbe comunque dover essere registrato come servizio ICT. |
 | Test di resilienza (art. 24-27) | Esegui i test su un fork invece che sulla produzione. |

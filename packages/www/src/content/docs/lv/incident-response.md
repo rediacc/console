@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: lv
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Reaģēšana uz incidentiem
 
-Šī darbplūsma attiecas uz incidentu klienta paša repozitorijos. Tā izmanto ierakstus, kas aprakstīti lapā [Kriminālistika](/lv/docs/forensics). Incidentiem Rediacc sistēmās skatiet [Reaģēšana uz drošības incidentiem](/lv/docs/security-incident-response).
+Šī darbplūsma attiecas uz incidentu klienta paša repozitorijos. Tā izmanto ierakstus, kas aprakstīti lapā [Kriminālistika](/lv/docs/forensics). Rediacc mitinātajos kontos šie ieraksti ir plānoti un vēl nav pieejami. Incidentiem Rediacc sistēmās skatiet [Reaģēšana uz drošības incidentiem](/lv/docs/security-incident-response).
 
 ## Piekļuve
 

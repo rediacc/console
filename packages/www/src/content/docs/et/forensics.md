@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: et
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kriminalistika
 
-Kriminalistika vastab kahele küsimusele pärast seda, kui hoidla sees olev tarkvara on kompromiteeritud: millal andmeid võeti ja milliseid. Rediacc ei saa kolmanda osapoole tarkvara auku sulgeda, seega salvestab see tõendeid, mis kompromiteerimise üle elavad. Masinas olev koguja kirjutab kirjed väljapoole hoidlat ja need saadetakse salvestusse, mida kliendi administraatorid muuta ei saa.
+Kriminalistika vastab kahele küsimusele pärast seda, kui hoidla sees olev tarkvara on kompromiteeritud: millal andmeid võeti ja milliseid. Rediacc ei saa kolmanda osapoole tarkvara auku sulgeda, seega salvestab see tõendeid, mis kompromiteerimise üle elavad. Masinas olev koguja kirjutab kirjed väljapoole hoidlat ja need saadetakse salvestusse, mida kliendi administraatorid muuta ei saa. Rediacci majutatud kontodel on see salvestus kavas ega ole veel saadaval, seega seal kirjeid ei hoita.
 
 Kirjed tõestavad mahtu, sihtkohta ja ajastust, mitte sisu. [Intsidendi töövoog](/et/docs/incident-response) loeb neid ja [intsidendiaruanded](/et/docs/incident-reports) muudavad need regulaatorile allkirjastatud dokumentideks.
 

@@ -7897,7 +7897,7 @@
             },
             {
               "title": "Conserva las pruebas",
-              "description": "La tienda atacada se queda como estaba. En los planes de pago, declarar un incidente conserva sus registros para la investigación y guarda una instantánea de ella.",
+              "description": "La tienda atacada se queda como estaba. En los planes de pago, declarar un incidente guarda una instantánea de ella para la investigación.",
               "command": "rdc incident declare shop",
               "icon": "arrow-right-circle"
             }
@@ -7995,7 +7995,7 @@
           },
           "evidenceKept": {
             "heading": "La copia atacada se queda para la investigación",
-            "body": "No se reconstruye nada sobre el repositorio atacado. En los planes de pago, declarar un incidente conserva sus registros y guarda una copia del repositorio atacado."
+            "body": "No se reconstruye nada sobre el repositorio atacado. En los planes de pago, declarar un incidente guarda una copia del repositorio atacado."
           },
           "deleteWaits": {
             "heading": "Las credenciales de una máquina hackeada solo pueden añadir copias",

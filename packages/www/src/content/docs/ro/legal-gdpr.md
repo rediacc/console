@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: ro
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 Regulamentul general privind protecția datelor (GDPR) reglementează modul în care sunt colectate, prelucrate și stocate datele cu caracter personal ale persoanelor din UE. Text integral: [Regulamentul (UE) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Copiile de pe alte sisteme, backupurile de la alte destinații și exporturile t
 
 ## Notificarea încălcărilor
 
-În planurile plătite, Răspunsul la incidente înregistrează date despre fluxurile de rețea pentru depozitele alese, oferă o cronologie a investigației și pornește cronometrele de 24 de ore și 72 de ore când este declarat un incident. Luna pentru raportul final se calculează de la notificare. Înregistrările de flux arată volumul și destinația, nu conținutul. Dacă o încălcare trebuie notificată și ce se depune rămân la aprecierea operatorului. Vedeți [Rapoarte de incident](/ro/docs/incident-reports).
+În planurile plătite, Răspunsul la incidente pornește cronometrele de 24 de ore și 72 de ore când este declarat un incident. Luna pentru raportul final se calculează de la notificare. Înregistrările fluxurilor de rețea pentru depozitele alese sunt planificate și încă indisponibile în conturile găzduite de Rediacc. Ele arată volumul și destinația, nu conținutul. Dacă o încălcare trebuie notificată și ce se depune rămân la aprecierea operatorului. Vedeți [Rapoarte de incident](/ro/docs/incident-reports).
 
 ## Copii care nu sunt de producție
 

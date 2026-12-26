@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: sk
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc beží na vlastných strojoch zákazníka. Údaje repozitárov zostávajú na týchto strojoch počas forkov aj nasadení a zákazník je ich prevádzkovateľom aj sprostredkovateľom. Pri tom, čo čítajú [hosťovaná služba príkazov](/sk/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) a AI chat, keď ich zákazník používa, je sprostredkovateľom Rediacc. Hosťované zálohy sa ukladajú šifrované a kľúče má zákazník. Stránky v tejto časti priraďujú technické funkcie Rediacc ku konkrétnym predpisom s odkazmi na oficiálne znenie.
@@ -37,7 +37,7 @@ Každá stránka rámca vychádza z rovnakých funkcií.
 - **Šifrované zálohovanie.** `rdc repo push` a `rdc repo pull` prenášajú šifrované zväzky cez SSH. Pozrite si [Ciele zálohovania](/sk/docs/backup-destinations).
 - **Auditný záznam.** Zaznamenávajú sa prihlásenia, tokeny API, operácie úložiska konfigurácií, licencovanie a operácie CLI na strojoch. Správcovia organizácie ich čítajú na stránke aktivity v portáli; export poskytne podpora na požiadanie.
 - **Voliteľné úložisko konfigurácií.** Konfigurácie sa pred nahraním šifrujú na strane klienta a server drží iba šifrovaný text. Pozrite si [Úložisko konfigurácií](/sk/docs/config-storage).
-- **Dôkazy o incidentoch.** Platené balíky pridávajú záznamy sieťových tokov každého repozitára, časovú os vyšetrovania a lehoty incidentu. Pozrite si [Reakciu na incidenty](/sk/docs/incident-response).
+- **Dôkazy o incidentoch.** Platené balíky pridávajú lehoty incidentu. Záznamy sieťových tokov každého repozitára sú plánované a v účtoch hosťovaných v Rediacc zatiaľ nie sú dostupné. Pozrite si [Reakciu na incidenty](/sk/docs/incident-response).
 
 ## Čo pokryté nie je
 

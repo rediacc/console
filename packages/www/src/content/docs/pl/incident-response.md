@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: pl
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Reagowanie na incydenty
 
-Ta procedura dotyczy incydentu w repozytoriach klienta. Korzysta z danych opisanych na stronie [Analiza śledcza](/pl/docs/forensics). Incydenty w systemach samego Rediacc opisuje strona [Reagowanie na incydenty bezpieczeństwa](/pl/docs/security-incident-response).
+Ta procedura dotyczy incydentu w repozytoriach klienta. Korzysta z danych opisanych na stronie [Analiza śledcza](/pl/docs/forensics). Na kontach hostowanych przez Rediacc te dane są planowane i nie są jeszcze dostępne. Incydenty w systemach samego Rediacc opisuje strona [Reagowanie na incydenty bezpieczeństwa](/pl/docs/security-incident-response).
 
 ## Dostęp
 

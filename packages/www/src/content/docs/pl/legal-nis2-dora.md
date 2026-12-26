@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: pl
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 i DORA ustanawiają wymagania dotyczące cyberbezpieczeństwa i odporności operacyjnej dla sektorów krytycznych i unijnego sektora finansowego. Rediacc dostarcza środki techniczne i dowody z incydentów. Kwalifikacja jako podmiot kluczowy, ocena ryzyka i zgłoszenia pozostają po stronie organizacji.
@@ -19,7 +19,7 @@ NIS2 i DORA ustanawiają wymagania dotyczące cyberbezpieczeństwa i odporności
 | Wymaganie | Możliwość Rediacc |
 |-------------|--------------------|
 | Zarządzanie ryzykiem (art. 21) | Szyfrowanie danych w spoczynku osobno dla każdego repozytorium, izolacja repozytoriów, dostęp do maszyn tylko przez SSH, dziennik audytu. |
-| Obsługa incydentów (art. 21 ust. 2 lit. b) | W planach płatnych rekordy przepływów sieciowych dla każdego repozytorium, na poziomie wybieranym dla repozytorium, oraz oś czasu dochodzenia. Rekordy przepływów pokazują ilość i cel, nie treść. |
+| Obsługa incydentów (art. 21 ust. 2 lit. b) | Rekordy przepływów sieciowych dla każdego repozytorium i związana z nimi oś czasu dochodzenia są planowane dla planów płatnych i na kontach hostowanych przez Rediacc nie są jeszcze dostępne. Rekordy przepływów pokazują ilość i cel, nie treść. |
 | Ciągłość działania (art. 21 ust. 2 lit. c) | `rdc repo push` i `rdc repo pull` do zaszyfrowanych miejsc docelowych kopii zapasowych oraz forki do wycofywania zmian. |
 | Łańcuch dostaw (art. 21 ust. 2 lit. d) | Dane repozytoriów pozostają na maszynach klienta, z wyjątkiem hostowanych kopii zapasowych oraz tego, co odczytują [hostowana usługa poleceń](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) i czat AI. Hostowane kopie zapasowe są przechowywane w postaci zaszyfrowanej w Cloudflare, firmie z USA. Usługa konta Rediacc pozostaje dostawcą, chyba że klient sam ją prowadzi. W przypadku Rediacc AI Anthropic jest w łańcuchu kolejnym dostawcą. |
 | Bezpieczeństwo sieci (art. 21 ust. 2 lit. e) | Osobny demon Docker i osobna sieć dla każdego repozytorium. |
@@ -41,7 +41,7 @@ To, czy incydent jest poważny, i co trafia do CSIRT lub właściwego organu, za
 |-------------|--------------------|
 | Zarządzanie ryzykiem związanym z ICT (art. 6) | Szyfrowanie, izolacja, dziennik audytu i kopie zapasowe jako warstwa zabezpieczeń technicznych. |
 | Ochrona (art. 9) | Szyfrowanie w spoczynku osobno dla każdego repozytorium, izolacja repozytoriów, dostęp tylko przez SSH. |
-| Wykrywanie (art. 10) | Detektory anomalii wysyłają powiadomienie o bezpieczeństwie przy nietypowym ruchu w porównaniu z wyuczoną normą danego repozytorium. Nie dowodzą naruszenia i obejmują tylko repozytoria z rejestrowaniem przepływów w planie płatnym. Dziennik audytu pozwala na przegląd według użytkownika i zespołu. |
+| Wykrywanie (art. 10) | Detektory anomalii dla nietypowego ruchu są planowane i na kontach hostowanych przez Rediacc nie są jeszcze dostępne. Dziennik audytu pozwala na przegląd według użytkownika i zespołu. |
 | Reagowanie i odtwarzanie (art. 11) | Forki do wycofywania zmian i testów odtwarzania oraz kopie zapasowe w wielu miejscach docelowych. |
 | Ryzyko ze strony zewnętrznych dostawców ICT (art. 28-30) | Dane repozytoriów pozostają w infrastrukturze instytucji, z wyjątkiem hostowanych kopii zapasowych oraz tego, co odczytują hostowana usługa poleceń i czat AI. Hostowane kopie zapasowe są przechowywane w postaci zaszyfrowanej w Cloudflare, firmie z USA. Korzystanie z usługi konta Rediacc może mimo to wymagać zarejestrowania jako usługa ICT. |
 | Testowanie odporności (art. 24-27) | Testy na forku zamiast na produkcji. |

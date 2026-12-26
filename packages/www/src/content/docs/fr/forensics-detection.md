@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: fr
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Investigation numérique : détection
 
-La capture seule montre ce qui s'est passé une fois que quelqu'un regarde. La détection examine les enregistrements au fur et à mesure de leur arrivée : un dépôt qui commence à faire sortir des données est donc signalé pendant que cela se produit. Chaque dépôt est comparé à son propre historique, jamais à un seuil fixe commun à tous.
+La capture seule montre ce qui s'est passé une fois que quelqu'un regarde. La détection examine les enregistrements au fur et à mesure de leur arrivée : un dépôt qui commence à faire sortir des données est donc signalé pendant que cela se produit. Chaque dépôt est comparé à son propre historique, jamais à un seuil fixe commun à tous. Sur les comptes que Rediacc héberge, la détection est prévue et n'est pas encore disponible.
 
 ## Le déclencheur de pic
 

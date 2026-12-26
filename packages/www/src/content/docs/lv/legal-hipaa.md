@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: lv
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Veselības apdrošināšanas pārnesamības un atbildības likums (HIPAA) nosaka ASV standartus aizsargājamās veselības informācijas (PHI) aizsardzībai, ko glabā likuma aptvertās struktūras un to darījumu partneri. Pilns teksts: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc nodrošina tehniskos aizsardzības pasākumus. Atbilstībai HIPAA vajadz
 | Prasība | Rediacc iespēja |
 |-------------|--------------------|
 | Darbinieku piekļuve | API pilnvaras ar ierobežotu tvērumu un piekļuve pa komandām; noņemot no komandas, pilnvaras tiek atsauktas. |
-| Drošības incidenti | Audita žurnāls reģistrē, kurš ko darīja tajās darbībās, ko tas aptver. Maksas plānos pierādījumus papildina plūsmas ieraksti un izmeklēšanas laika līnija, kas rāda apjomu un galamērķi, nevis saturu. Īpašs HIPAA pārskats netiek veidots. |
+| Drošības incidenti | Audita žurnāls reģistrē, kurš ko darīja tajās darbībās, ko tas aptver. Plūsmas ieraksti maksas plāniem, kas rāda apjomu un galamērķi, nevis saturu, ir plānoti un vēl nav pieejami Rediacc mitinātajos kontos. Īpašs HIPAA pārskats netiek veidots. |
 | Darbības nepārtrauktības plānošana | Šifrētas rezerves kopijas vairākos galamērķos ar `rdc repo push` un `rdc repo pull` un atzarojumi atjaunošanai. |
 | Telpu un iekārtu drošība | Ierīces pārvalda klients. Nepiemontēts repozitorijs ir šifrēts sējums, ko bez piekļuves datiem nevar izlasīt. |
 

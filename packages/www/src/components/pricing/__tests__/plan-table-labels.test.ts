@@ -72,6 +72,10 @@ describe('bring your own', () => {
 });
 
 describe('rows that say something', () => {
+  it('has no row for the storage of forensic records, which is planned', () => {
+    expect(Object.values(FOLD_SECTIONS).flat()).not.toContain('forensics');
+  });
+
   it('keeps no fold row where every plan reads the same (an all-tick or all-dash row says nothing)', () => {
     for (const row of Object.values(FOLD_SECTIONS).flat()) {
       const texts = new Set(FOLD_COLUMNS.map((col) => words(row, col)));

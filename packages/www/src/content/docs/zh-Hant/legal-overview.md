@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: zh-Hant
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc 在客戶自己的機器上執行。分叉與部署期間，儲存庫資料都留在這些機器上，客戶同時是這些資料的控管者與處理者。就[代管指令服務](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)與 AI 聊天在客戶使用時所讀取的內容而言，Rediacc 是處理者。代管備份以加密形式儲存，金鑰由客戶持有。本節各頁面將 Rediacc 的技術能力對應到特定法規，並附上官方條文連結。
@@ -37,7 +37,7 @@ Rediacc 在客戶自己的機器上執行。分叉與部署期間，儲存庫資
 - **加密備份。** `rdc repo push` 與 `rdc repo pull` 透過 SSH 搬移加密磁碟區。請參閱[備份目的地](/zh-Hant/docs/backup-destinations)。
 - **稽核紀錄。** 身分驗證、API 權杖、設定檔儲存區操作、授權作業與 CLI 的機器操作都會記錄。組織管理員可在入口網站的「活動」頁面讀取；如需匯出，可向支援團隊申請。
 - **選用的設定檔儲存區。** 設定檔在上傳前於用戶端加密，伺服器只持有密文。請參閱[設定檔儲存空間](/zh-Hant/docs/config-storage)。
-- **事件證據。** 付費方案另提供每個儲存庫的網路流量紀錄、調查時間軸與事件計時。請參閱[事件應變](/zh-Hant/docs/incident-response)。
+- **事件證據。** 付費方案另提供事件計時。每個儲存庫的網路流量紀錄規劃中，在 Rediacc 代管的帳戶上尚未提供。請參閱[事件應變](/zh-Hant/docs/incident-response)。
 
 ## 未涵蓋的部分
 

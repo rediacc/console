@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: it
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # Risposta agli incidenti
 
-Questo flusso di lavoro riguarda un incidente all'interno dei repository del cliente. Legge i record descritti in [Forensics](/it/docs/forensics). Gli incidenti nei sistemi di Rediacc seguono invece la [Risposta agli incidenti di sicurezza](/it/docs/security-incident-response).
+Questo flusso di lavoro riguarda un incidente all'interno dei repository del cliente. Legge i record descritti in [Forensics](/it/docs/forensics). Sugli account ospitati da Rediacc, questi record sono previsti e non sono ancora disponibili. Gli incidenti nei sistemi di Rediacc seguono invece la [Risposta agli incidenti di sicurezza](/it/docs/security-incident-response).
 
 ## Accesso
 

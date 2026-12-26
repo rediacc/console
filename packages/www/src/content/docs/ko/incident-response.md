@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: ko
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # 인시던트 대응
 
-이 워크플로는 고객 자신의 리포지터리 안에서 일어난 인시던트를 다룹니다. [포렌식](/en/docs/forensics)에 설명된 기록을 읽습니다. Rediacc 자체 시스템의 인시던트는 [보안 인시던트 대응](/en/docs/security-incident-response)을 따릅니다.
+이 워크플로는 고객 자신의 리포지터리 안에서 일어난 인시던트를 다룹니다. [포렌식](/en/docs/forensics)에 설명된 기록을 읽습니다. Rediacc가 호스팅하는 계정에서는 이 기록이 계획 중이며 아직 사용할 수 없습니다. Rediacc 자체 시스템의 인시던트는 [보안 인시던트 대응](/en/docs/security-incident-response)을 따릅니다.
 
 ## 접근
 

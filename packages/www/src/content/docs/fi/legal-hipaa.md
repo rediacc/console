@@ -8,7 +8,7 @@ tags:
 subcategory: regulations
 order: 3
 language: fi
-sourceHash: "7629cdf19d597bc2"
+sourceHash: "25d5c42c279aecac"
 ---
 
 Health Insurance Portability and Accountability Act (HIPAA) asettaa Yhdysvaltain vaatimukset suojattujen terveystietojen (PHI) turvaamiselle, kun niitä säilyttävät lain piiriin kuuluvat toimijat ja niiden liikekumppanit. Koko teksti: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
@@ -30,7 +30,7 @@ Rediacc tarjoaa teknisiä suojatoimia. HIPAA-vaatimustenmukaisuus edellyttää l
 | Vaatimus | Rediaccin ominaisuus |
 |-------------|--------------------|
 | Henkilöstön pääsy | Rajatut API-tunnukset ja tiimiperusteinen pääsy, jossa tunnukset mitätöidään, kun jäsen poistetaan tiimistä. |
-| Tietoturvapoikkeamat | Auditointiloki kirjaa, kuka teki mitä niissä toiminnoissa, jotka se kattaa. Maksullisissa paketeissa liikennetietueet ja tutkinnan aikajana tuovat lisää näyttöä. Ne näyttävät määrän ja kohteen, eivät sisältöä. HIPAA-kohtaista raporttia ei tuoteta. |
+| Tietoturvapoikkeamat | Auditointiloki kirjaa, kuka teki mitä niissä toiminnoissa, jotka se kattaa. Maksullisten pakettien liikennetietueet, jotka näyttävät määrän ja kohteen eivätkä sisältöä, ovat suunnitteilla eivätkä vielä saatavilla Rediaccin ylläpitämillä tileillä. HIPAA-kohtaista raporttia ei tuoteta. |
 | Valmiussuunnittelu | Salattu varmuuskopiointi useisiin kohteisiin komennoilla `rdc repo push` ja `rdc repo pull` sekä haaraumat toipumiseen. |
 | Tilojen ja laitteiden turvallisuus | Asiakas hallitsee koneita. Irrotettu säilö on salattu taltio, jota ei voi lukea ilman tunnistetietoja. |
 

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: sk
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Forenzika: detekcia
 
-Samotné zachytávanie ukáže, čo sa stalo, až keď sa niekto pozrie. Detekcia sleduje záznamy priebežne, takže repozitár, ktorý začne odosielať údaje von, sa označí ešte počas toho. Každý repozitár sa porovnáva s vlastnou históriou, nikdy s pevným prahom pre všetky.
+Samotné zachytávanie ukáže, čo sa stalo, až keď sa niekto pozrie. Detekcia sleduje záznamy priebežne, takže repozitár, ktorý začne odosielať údaje von, sa označí ešte počas toho. Každý repozitár sa porovnáva s vlastnou históriou, nikdy s pevným prahom pre všetky. V účtoch hosťovaných v Rediacc je detekcia plánovaná a zatiaľ nie je dostupná.
 
 ## Spúšťač pri špičke
 

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: it
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Forensics
 
-La forensics risponde a due domande dopo la compromissione di un software all'interno di un repository: quando sono stati sottratti i dati e quali. Rediacc non può chiudere una falla nel software di terze parti, quindi registra prove che sopravvivono alla compromissione. Un collector sulla macchina scrive i record fuori dal repository, e vengono inviati a uno storage che gli amministratori del cliente non possono modificare.
+La forensics risponde a due domande dopo la compromissione di un software all'interno di un repository: quando sono stati sottratti i dati e quali. Rediacc non può chiudere una falla nel software di terze parti, quindi registra prove che sopravvivono alla compromissione. Un collector sulla macchina scrive i record fuori dal repository, e vengono inviati a uno storage che gli amministratori del cliente non possono modificare. Sugli account ospitati da Rediacc, questo storage è previsto e non è ancora disponibile, quindi lì non viene conservato alcun record.
 
 Le prove dimostrano volume, destinazione e tempi, non il contenuto. Le leggono il [flusso di lavoro degli incidenti](/it/docs/incident-response), mentre i [report di incidente](/it/docs/incident-reports) le trasformano in documenti firmati per un'autorità di controllo.
 

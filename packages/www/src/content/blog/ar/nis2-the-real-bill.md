@@ -26,7 +26,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "7419365a8352f124"
+sourceHash: "0c292d142c9c1d3c"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -118,7 +118,7 @@ translatedFrom: en
 | ترخيص بيانات الاختبار أو الإخفاء | تدريب الموظفين وتوعيتهم (المادة 21(2)(g)) |
 | ترخيص الاستعادة الفورية لدى مورد النسخ الاحتياطي | المصادقة متعددة العوامل على مستوى الشركة، إذ يقدّم Rediacc مصادقة ثنائية عبر تطبيق المصادقة لبوابته الخاصة، لا منصة MFA مؤسسية |
 | | اختبار الاختراق، إذ يقدّم Rediacc البيئة المستهدفة لا الاختبار |
-| | SIEM وSOC للمادة 23، إذ يضيف Rediacc في الخطط المدفوعة سجلات التدفق والخط الزمني للحادثة ومسودات تقارير مرحلية موقّعة، لا طبقة الإبلاغ التشغيلية |
+| | SIEM وSOC للمادة 23، إذ يضيف Rediacc في الخطط المدفوعة الخط الزمني للحادثة ومسودات تقارير مرحلية موقّعة (سجلات التدفق مخطط لها)، لا طبقة الإبلاغ التشغيلية |
 | | مزوّد IaaS، فـ Rediacc يعمل على البنية التحتية لا بدلًا منها |
 | | الأشخاص الذين يديرون البرنامج |
 

@@ -18,7 +18,7 @@ NIS2 and DORA set cybersecurity and operational resilience requirements for crit
 | Requirement | Rediacc capability |
 |-------------|--------------------|
 | Risk management (Art. 21) | Per-repository encryption at rest, per-repository isolation, SSH-only machine access, audit log. |
-| Incident handling (Art. 21(2)(b)) | On paid plans, per-repository network flow records at a level chosen per repository, and an investigation timeline. Flow records show volume and destination, not content. |
+| Incident handling (Art. 21(2)(b)) | Per-repository network flow records and an investigation timeline with them are planned for paid plans and not available yet on the accounts that Rediacc hosts. Flow records show volume and destination, not content. |
 | Business continuity (Art. 21(2)(c)) | `rdc repo push` and `rdc repo pull` to encrypted backup destinations, and forks for rollback. |
 | Supply chain (Art. 21(2)(d)) | Repository data stays on the customer's machines, except hosted backups and what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read. Hosted backups are stored encrypted at Cloudflare, a US company. Rediacc's account service remains a supplier, unless the customer runs it. With Rediacc AI, Anthropic is a further supplier in the chain. |
 | Network security (Art. 21(2)(e)) | One Docker daemon and network per repository. |
@@ -40,7 +40,7 @@ Whether an incident is significant, and what is sent to the CSIRT or competent a
 |-------------|--------------------|
 | ICT risk management (Art. 6) | Encryption, isolation, audit log and backup as the technical control layer. |
 | Protection (Art. 9) | Per-repository encryption at rest, per-repository isolation, SSH-only access. |
-| Detection (Art. 10) | Anomaly detectors raise a security notice for unusual traffic against a learned per-repository baseline. They do not prove a breach and cover only repositories with flow capture on a paid plan. The audit log supports per-user and per-team review. |
+| Detection (Art. 10) | Anomaly detectors for unusual traffic are planned and not available yet on the accounts that Rediacc hosts. The audit log supports per-user and per-team review. |
 | Response and recovery (Art. 11) | Forks for rollback and recovery testing, plus multi-destination backup. |
 | Third-party ICT risk (Art. 28-30) | Repository data stays on the institution's infrastructure, except hosted backups and what the hosted command service and the AI chat read. Hosted backups are stored encrypted at Cloudflare, a US company. Use of the Rediacc account service may still need to be registered as an ICT service. |
 | Resilience testing (Art. 24-27) | Test against a fork instead of production. |

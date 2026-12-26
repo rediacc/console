@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: sv
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Forensik: upptäckt
 
-Med enbart insamling syns det som har hänt först när någon tittar. Upptäckten granskar posterna när de kommer in, så ett repository som börjar föra ut data flaggas medan det pågår. Varje repository jämförs med sin egen historik, aldrig med ett fast tröskelvärde för alla.
+Med enbart insamling syns det som har hänt först när någon tittar. Upptäckten granskar posterna när de kommer in, så ett repository som börjar föra ut data flaggas medan det pågår. Varje repository jämförs med sin egen historik, aldrig med ett fast tröskelvärde för alla. På konton som Rediacc driver är upptäckten planerad och ännu inte tillgänglig.
 
 ## Utlösaren för toppar
 

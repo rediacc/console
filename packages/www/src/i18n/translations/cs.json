@@ -7067,7 +7067,7 @@
             {
               "title": "Uchování důkazů",
               "icon": "arrow-right-circle",
-              "description": "Napadený repozitář shop zůstane tak, jak byl. V placených tarifech vyhlášení incidentu zadrží jeho záznamy pro vyšetřování a uchová jeho snímek.",
+              "description": "Napadený repozitář shop zůstane tak, jak byl. V placených tarifech vyhlášení incidentu uchová jeho snímek pro vyšetřování.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7150,7 +7150,7 @@
           },
           "evidenceKept": {
             "heading": "Napadená kopie zůstává pro vyšetřování",
-            "body": "Napadený repozitář se ničím nepřepisuje. V placených tarifech vyhlášení incidentu zadrží jeho záznamy a uchová kopii napadeného repozitáře."
+            "body": "Napadený repozitář se ničím nepřepisuje. V placených tarifech vyhlášení incidentu uchová kopii napadeného repozitáře."
           },
           "deleteWaits": {
             "heading": "Přístupové údaje napadeného stroje umí zálohy jen přidávat",

@@ -233,7 +233,8 @@ export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> 
   // Customer-supplied rows whose plans differ: the customer's own servers and GPU work the same on every plan, so the
   // line under the table says it once instead of two rows of identical ticks.
   byo: ['byoBackup', 'byoAiKey'],
-  backup: ['backupStorage', 'destinations', 'retention', 'window', 'forensics'],
+  // Storage for forensic records is planned, so it has no row.
+  backup: ['backupStorage', 'destinations', 'retention', 'window'],
   console: ['agents', 'console', 'ai'],
   // Requiring the company sign-in for everyone, with directory sync, has no row: nothing turns it on yet (PLAN-identity-sso E1 to E6).
   // Repository ownership protection sits with the other security rows: it holds on every plan with an organization.

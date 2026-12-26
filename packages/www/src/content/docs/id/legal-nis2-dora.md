@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: id
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 dan DORA menetapkan persyaratan keamanan siber dan ketahanan operasional untuk sektor kritis dan sektor keuangan Uni Eropa. Rediacc menyediakan kontrol teknis dan bukti insiden. Klasifikasi sebagai entitas esensial, penilaian risiko, dan pelaporan tetap menjadi urusan organisasi.
@@ -19,7 +19,7 @@ NIS2 dan DORA menetapkan persyaratan keamanan siber dan ketahanan operasional un
 | Persyaratan | Kemampuan Rediacc |
 |-------------|--------------------|
 | Manajemen risiko (Art. 21) | Enkripsi saat disimpan per repositori, isolasi per repositori, akses mesin hanya lewat SSH, log audit. |
-| Penanganan insiden (Art. 21(2)(b)) | Pada paket berbayar, catatan aliran jaringan per repositori pada tingkat yang dipilih per repositori, dan lini masa investigasi. Catatan aliran menunjukkan volume dan tujuan, bukan isi. |
+| Penanganan insiden (Art. 21(2)(b)) | Catatan aliran jaringan per repositori dan lini masa investigasi yang menyertainya direncanakan untuk paket berbayar dan belum tersedia pada akun yang di-hosting Rediacc. Catatan aliran menunjukkan volume dan tujuan, bukan isi. |
 | Kelangsungan bisnis (Art. 21(2)(c)) | `rdc repo push` dan `rdc repo pull` ke tujuan cadangan terenkripsi, serta fork untuk rollback. |
 | Rantai pasok (Art. 21(2)(d)) | Data repositori tetap di mesin pelanggan, kecuali cadangan yang di-hosting serta apa yang dibaca [layanan perintah yang di-hosting](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) dan obrolan AI. Cadangan yang di-hosting disimpan terenkripsi di Cloudflare, sebuah perusahaan AS. Layanan akun Rediacc tetap merupakan pemasok, kecuali pelanggan menjalankannya sendiri. Dengan Rediacc AI, Anthropic adalah pemasok tambahan dalam rantai tersebut. |
 | Keamanan jaringan (Art. 21(2)(e)) | Satu daemon Docker dan satu jaringan per repositori. |
@@ -41,7 +41,7 @@ Apakah suatu insiden signifikan, dan apa yang dikirim ke CSIRT atau otoritas ber
 |-------------|--------------------|
 | Manajemen risiko TIK (Art. 6) | Enkripsi, isolasi, log audit, dan cadangan sebagai lapisan kontrol teknis. |
 | Perlindungan (Art. 9) | Enkripsi saat disimpan per repositori, isolasi per repositori, akses hanya lewat SSH. |
-| Deteksi (Art. 10) | Detektor anomali memunculkan pemberitahuan keamanan untuk lalu lintas yang tidak biasa dibandingkan dengan pola normal tiap repositori yang telah dipelajari. Detektor tidak membuktikan adanya pembobolan dan hanya mencakup repositori dengan perekaman aliran pada paket berbayar. Log audit mendukung peninjauan per pengguna dan per tim. |
+| Deteksi (Art. 10) | Detektor anomali untuk lalu lintas yang tidak biasa direncanakan dan belum tersedia pada akun yang di-hosting Rediacc. Log audit mendukung peninjauan per pengguna dan per tim. |
 | Respons dan pemulihan (Art. 11) | Fork untuk rollback dan pengujian pemulihan, ditambah cadangan ke beberapa tujuan. |
 | Risiko TIK pihak ketiga (Art. 28-30) | Data repositori tetap di infrastruktur lembaga, kecuali cadangan yang di-hosting serta apa yang dibaca layanan perintah yang di-hosting dan obrolan AI. Cadangan yang di-hosting disimpan terenkripsi di Cloudflare, sebuah perusahaan AS. Penggunaan layanan akun Rediacc mungkin tetap perlu didaftarkan sebagai layanan TIK. |
 | Pengujian ketahanan (Art. 24-27) | Uji terhadap fork, bukan terhadap produksi. |

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: lt
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 ---
 
 # Ekspertizė: aptikimas
 
-Vien fiksavimas parodo, kas nutiko, tik kai kas nors pažiūri. Aptikimas įrašus peržiūri jiems atkeliaujant, todėl saugykla, pradėjusi siųsti duomenis į išorę, pažymima tuo metu, kai tai vyksta. Kiekviena saugykla lyginama su savo istorija, o ne su visoms bendra fiksuota riba.
+Vien fiksavimas parodo, kas nutiko, tik kai kas nors pažiūri. Aptikimas įrašus peržiūri jiems atkeliaujant, todėl saugykla, pradėjusi siųsti duomenis į išorę, pažymima tuo metu, kai tai vyksta. Kiekviena saugykla lyginama su savo istorija, o ne su visoms bendra fiksuota riba. Rediacc debesijoje laikomose paskyrose aptikimas planuojamas ir dar neprieinamas.
 
 ## Staigaus šuolio trigeris
 

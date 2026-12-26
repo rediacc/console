@@ -7863,7 +7863,7 @@
             },
             {
               "title": "Kanıtı koruyun",
-              "description": "Saldırıya uğrayan shop olduğu gibi kalır. Ücretli planlarda bir olay bildirmek, kayıtlarını inceleme için saklar ve bir anlık görüntüsünü tutar.",
+              "description": "Saldırıya uğrayan shop olduğu gibi kalır. Ücretli planlarda bir olay bildirmek, inceleme için bir anlık görüntüsünü tutar.",
               "command": "rdc incident declare shop",
               "icon": "arrow-right-circle"
             }
@@ -7961,7 +7961,7 @@
           },
           "evidenceKept": {
             "heading": "Saldırıya uğrayan kopya inceleme için kalır",
-            "body": "Saldırıya uğrayan repository'nin üzerine hiçbir şey yeniden inşa edilmez. Ücretli planlarda bir olay bildirmek, kayıtlarını saklar ve saldırıya uğrayan repository'nin bir kopyasını tutar."
+            "body": "Saldırıya uğrayan repository'nin üzerine hiçbir şey yeniden inşa edilmez. Ücretli planlarda bir olay bildirmek, saldırıya uğrayan repository'nin bir kopyasını tutar."
           },
           "deleteWaits": {
             "heading": "Ele geçirilmiş bir makinenin kimlik bilgileri yalnızca yedek ekleyebilir",

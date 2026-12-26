@@ -7065,7 +7065,7 @@
             {
               "title": "Bevar beviserne",
               "icon": "arrow-right-circle",
-              "description": "Den angrebne shop bliver, som den var. Erklærer du en hændelse på en betalt plan, fastholdes dens optegnelser til undersøgelsen, og der gemmes et snapshot af den.",
+              "description": "Den angrebne shop bliver, som den var. Erklærer du en hændelse på en betalt plan, gemmes der et snapshot af den til undersøgelsen.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7148,7 +7148,7 @@
           },
           "evidenceKept": {
             "heading": "Den angrebne kopi bliver stående til undersøgelsen",
-            "body": "Intet bygges op oven på det angrebne repository. Erklærer du en hændelse på en betalt plan, fastholdes dens optegnelser, og der gemmes en kopi af det angrebne repository."
+            "body": "Intet bygges op oven på det angrebne repository. Erklærer du en hændelse på en betalt plan, gemmes der en kopi af det angrebne repository."
           },
           "deleteWaits": {
             "heading": "Adgangsoplysninger fra en hacket maskine kan kun tilføje sikkerhedskopier",

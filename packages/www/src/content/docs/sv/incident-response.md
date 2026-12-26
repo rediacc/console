@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: sv
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Incidenthantering
 
-Det här arbetsflödet gäller en incident i kundens egna repositoryn. Det läser posterna som beskrivs i [Forensik](/sv/docs/forensics). Incidenter i Rediaccs egna system följer [Hantering av säkerhetsincidenter](/sv/docs/security-incident-response).
+Det här arbetsflödet gäller en incident i kundens egna repositoryn. Det läser posterna som beskrivs i [Forensik](/sv/docs/forensics). På konton som Rediacc driver är dessa poster planerade och ännu inte tillgängliga. Incidenter i Rediaccs egna system följer [Hantering av säkerhetsincidenter](/sv/docs/security-incident-response).
 
 ## Åtkomst
 

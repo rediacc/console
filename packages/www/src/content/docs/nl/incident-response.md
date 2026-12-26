@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: nl
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Incidentrespons
 
-Deze werkwijze gaat over een incident in de eigen repository's van een klant. Ze leest de gegevens die in [Forensisch onderzoek](/nl/docs/forensics) zijn beschreven. Incidenten in de eigen systemen van Rediacc volgen [Reactie op beveiligingsincidenten](/nl/docs/security-incident-response).
+Deze werkwijze gaat over een incident in de eigen repository's van een klant. Ze leest de gegevens die in [Forensisch onderzoek](/nl/docs/forensics) zijn beschreven. Voor de accounts die Rediacc host, zijn deze gegevens gepland en nog niet beschikbaar. Incidenten in de eigen systemen van Rediacc volgen [Reactie op beveiligingsincidenten](/nl/docs/security-incident-response).
 
 ## Toegang
 

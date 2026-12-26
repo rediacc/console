@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: et
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # Intsidentidele reageerimine
 
-See töövoog katab intsidendi kliendi enda hoidlates. See loeb lehel [Kriminalistika](/et/docs/forensics) kirjeldatud kirjeid. Intsidendid Rediacci enda süsteemides järgivad lehte [Turvaintsidentidele reageerimine](/et/docs/security-incident-response).
+See töövoog katab intsidendi kliendi enda hoidlates. See loeb lehel [Kriminalistika](/et/docs/forensics) kirjeldatud kirjeid. Rediacci majutatud kontodel on need kirjed kavas ega ole veel saadaval. Intsidendid Rediacci enda süsteemides järgivad lehte [Turvaintsidentidele reageerimine](/et/docs/security-incident-response).
 
 ## Ligipääs
 

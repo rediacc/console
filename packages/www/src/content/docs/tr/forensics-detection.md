@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: tr
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Adli bilişim: algılama
 
-Tek başına yakalama, yalnızca biri baktıktan sonra neler olduğunu gösterir. Algılama kayıtlara geldikleri anda bakar; böylece veri dışarı taşımaya başlayan bir depo, olay sürerken işaretlenir. Her depo, hepsi için sabit bir eşikle değil, kendi geçmişiyle karşılaştırılır.
+Tek başına yakalama, yalnızca biri baktıktan sonra neler olduğunu gösterir. Algılama kayıtlara geldikleri anda bakar; böylece veri dışarı taşımaya başlayan bir depo, olay sürerken işaretlenir. Her depo, hepsi için sabit bir eşikle değil, kendi geçmişiyle karşılaştırılır. Rediacc'ın barındırdığı hesaplarda algılama planlanıyor ve henüz kullanıma sunulmadı.
 
 ## Ani artış tetikleyicisi
 

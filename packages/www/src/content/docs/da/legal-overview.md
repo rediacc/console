@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: da
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc kører på kundens egne maskiner. Repository-data bliver på disse maskiner under forks og udrulning, og kunden er både dataansvarlig og databehandler for dem. Rediacc er databehandler for det, som [den hostede kommandotjeneste](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) og AI-chatten læser, når kunden bruger dem. Hostede sikkerhedskopier gemmes krypteret, og kunden har nøglerne. Siderne i dette afsnit kobler Rediaccs tekniske funktioner til konkrete regelsæt med links til den officielle tekst.
@@ -37,7 +37,7 @@ Siden for hvert regelsæt bygger på de samme funktioner.
 - **Krypteret sikkerhedskopiering.** `rdc repo push` og `rdc repo pull` flytter krypterede volumener over SSH. Se [Destinationer for sikkerhedskopier](/da/docs/backup-destinations).
 - **Revisionslog.** Godkendelse ved login, API-tokens, handlinger i konfigurationslageret, licensering og maskinhandlinger fra CLI'en registreres. Administratorer i organisationen læser dem på portalens aktivitetsside; en eksport leveres efter anmodning til supporten.
 - **Valgfrit konfigurationslager.** Konfigurationer krypteres på klienten før upload, og serveren har kun krypteret tekst. Se [Konfigurationslager](/da/docs/config-storage).
-- **Beviser ved hændelser.** Betalte planer tilføjer poster om netværksflows pr. repository, en tidslinje til undersøgelsen og frister for hændelser. Se [Hændelseshåndtering](/da/docs/incident-response).
+- **Beviser ved hændelser.** Betalte planer tilføjer frister for hændelser. Poster om netværksflows pr. repository er planlagt og ikke tilgængelige endnu på de konti, som Rediacc hoster. Se [Hændelseshåndtering](/da/docs/incident-response).
 
 ## Hvad der ikke er dækket
 

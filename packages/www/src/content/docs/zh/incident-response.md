@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: zh
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # 事件响应
 
-此工作流程适用于发生在客户自己仓库内的事件。它读取[取证](/zh/docs/forensics)中描述的记录。Rediacc 自身系统中的事件遵循[安全事件响应](/zh/docs/security-incident-response)。
+此工作流程适用于发生在客户自己仓库内的事件。它读取[取证](/zh/docs/forensics)中描述的记录。在 Rediacc 托管的账户上，这些记录正在计划中，尚不可用。Rediacc 自身系统中的事件遵循[安全事件响应](/zh/docs/security-incident-response)。
 
 ## 访问
 

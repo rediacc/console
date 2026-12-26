@@ -7871,7 +7871,7 @@
             },
             {
               "title": "Guardar as provas",
-              "description": "A loja atacada fica como estava. Nos planos pagos, declarar um incidente retém os seus registos para a investigação e guarda um snapshot dela.",
+              "description": "A loja atacada fica como estava. Nos planos pagos, declarar um incidente guarda um snapshot dela para a investigação.",
               "command": "rdc incident declare shop",
               "icon": "arrow-right-circle"
             }
@@ -7969,7 +7969,7 @@
           },
           "evidenceKept": {
             "heading": "A cópia atacada fica para a investigação",
-            "body": "Nada é reconstruído sobre o repositório atacado. Nos planos pagos, declarar um incidente retém os seus registos e guarda uma cópia do repositório atacado."
+            "body": "Nada é reconstruído sobre o repositório atacado. Nos planos pagos, declarar um incidente guarda uma cópia do repositório atacado."
           },
           "deleteWaits": {
             "heading": "As credenciais de uma máquina invadida só conseguem adicionar backups",

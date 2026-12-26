@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: zh-Hant
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # 事件應變
 
-本流程適用於客戶自有儲存庫內部發生的事件。它讀取[鑑識](/zh-Hant/docs/forensics)中描述的紀錄。Rediacc 自身系統的事件則依[資安事件應變](/zh-Hant/docs/security-incident-response)處理。
+本流程適用於客戶自有儲存庫內部發生的事件。它讀取[鑑識](/zh-Hant/docs/forensics)中描述的紀錄。在 Rediacc 代管的帳戶上，這些紀錄規劃中，尚未提供。Rediacc 自身系統的事件則依[資安事件應變](/zh-Hant/docs/security-incident-response)處理。
 
 ## 存取權限
 

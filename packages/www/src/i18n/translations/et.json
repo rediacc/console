@@ -7855,7 +7855,7 @@
             },
             {
               "title": "Säilita tõendid",
-              "description": "Rünnatud shop jääb samaks, nagu ta oli. Tasulistel pakettidel hoiab intsidendi deklareerimine selle kirjeid uurimiseks alles ja säilitab sellest hetktõmmise.",
+              "description": "Rünnatud shop jääb samaks, nagu ta oli. Tasulistel pakettidel säilitab intsidendi deklareerimine sellest uurimiseks hetktõmmise.",
               "command": "rdc incident declare shop",
               "icon": "arrow-right-circle"
             }
@@ -7949,7 +7949,7 @@
           },
           "evidenceKept": {
             "heading": "Rünnatud koopia jääb uurimiseks alles",
-            "body": "Rünnatud hoidla peale ei ehitata midagi uuesti. Tasulistel pakettidel hoiab intsidendi deklareerimine selle kirjeid alles ja säilitab rünnatud hoidla koopia."
+            "body": "Rünnatud hoidla peale ei ehitata midagi uuesti. Tasulistel pakettidel säilitab intsidendi deklareerimine rünnatud hoidla koopia."
           },
           "deleteWaits": {
             "heading": "Häkitud masina mandaadid saavad varukoopiaid ainult lisada",

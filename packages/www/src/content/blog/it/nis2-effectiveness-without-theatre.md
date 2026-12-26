@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore e delle 72 ore, e il mese per la relazione finale decorre dalla notifica. Rediacc genera le tre relazioni previste a partire dalle prove registrate, come JSON firmato, STIX 2.1 o PDF ([Report sugli incidenti](/it/docs/incident-reports)). I record dei flussi di rete mostrano volume e destinazione, non il contenuto ([Analisi forense](/it/docs/forensics)).
+Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore e delle 72 ore, e il mese per la relazione finale decorre dalla notifica. Rediacc genera le tre relazioni previste a partire dalle prove registrate, come JSON firmato, STIX 2.1 o PDF ([Report sugli incidenti](/it/docs/incident-reports)). I record dei flussi di rete sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Mostrano volume e destinazione, non il contenuto ([Analisi forense](/it/docs/forensics)).
 
 ## Prove
 
@@ -137,7 +137,7 @@ Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 o
 | Test di ripristino che marcano uno snapshot come `proven` | Gli smoke test e che cosa significa "funzionante" per ogni app |
 | Una cronologia datata di ogni comando eseguito tramite la console web o `--proxy` | I runbook: quando fare il fork, quando fare il failover, quando avvisare i clienti, quando chiamare le forze dell'ordine |
 | Orologi degli incidenti e bozze firmate delle relazioni previste (piani a pagamento) | Decidere se un incidente va notificato, e notificarlo all'autorità |
-| Record dei flussi e avvisi di anomalia sui repository con la cattura attiva (piani a pagamento) | Un SIEM e un SOC 24x7: oggi non è disponibile alcun connettore per Splunk, Datadog o Sentinel |
+| In progetto per i piani a pagamento: record dei flussi e avvisi di anomalia sui repository con la cattura attiva | Un SIEM e un SOC 24x7: oggi non è disponibile alcun connettore per Splunk, Datadog o Sentinel |
 
 Altri due limiti. Un fork condivide il kernel dell'host, quindi gli aggiornamenti del kernel e del sistema operativo non si testano in questo modo. E una copia fatta mentre l'app gira è crash-consistent, lo stesso stato che si avrebbe dopo un'interruzione di corrente, quindi il recupero del database all'avvio fa parte di ciò che l'esercitazione mette alla prova.
 

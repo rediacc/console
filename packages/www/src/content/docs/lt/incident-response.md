@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: lt
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Reagavimas į incidentus
 
-Ši eiga skirta incidentui paties kliento saugyklose. Ji naudoja įrašus, aprašytus puslapyje [Ekspertizė](/lt/docs/forensics). Incidentai pačios Rediacc sistemose nagrinėjami pagal [Reagavimą į saugumo incidentus](/lt/docs/security-incident-response).
+Ši eiga skirta incidentui paties kliento saugyklose. Ji naudoja įrašus, aprašytus puslapyje [Ekspertizė](/lt/docs/forensics). Rediacc debesijoje laikomose paskyrose šie įrašai planuojami ir dar neprieinami. Incidentai pačios Rediacc sistemose nagrinėjami pagal [Reagavimą į saugumo incidentus](/lt/docs/security-incident-response).
 
 ## Prieiga
 

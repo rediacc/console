@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: de
-sourceHash: "72dffd2c44125713"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "2b2f2e3174c1cb70"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
 # Reaktion auf Vorfälle
 
-Dieser Workflow betrifft einen Vorfall in den eigenen Repositories eines Kunden. Er liest die Datensätze, die unter [Forensik](/de/docs/forensics) beschrieben sind. Vorfälle in den eigenen Systemen von Rediacc folgen der [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response).
+Dieser Workflow betrifft einen Vorfall in den eigenen Repositories eines Kunden. Er liest die Datensätze, die unter [Forensik](/de/docs/forensics) beschrieben sind. Auf den von Rediacc gehosteten Konten sind diese Datensätze geplant und noch nicht verfügbar. Vorfälle in den eigenen Systemen von Rediacc folgen der [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response).
 
 ## Zugriff
 

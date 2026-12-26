@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9
 language: es
-sourceHash: "6f687fad0d09695d"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "a4fb641949a85020"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Análisis forense
 
-El análisis forense responde a dos preguntas cuando se compromete el software de dentro de un repositorio: cuándo se llevaron los datos y cuáles. Rediacc no puede cerrar un agujero en software de terceros, así que registra pruebas que sobreviven al compromiso. Un recolector en la máquina escribe los registros fuera del repositorio, y se envían a un almacenamiento que los administradores del cliente no pueden modificar.
+El análisis forense responde a dos preguntas cuando se compromete el software de dentro de un repositorio: cuándo se llevaron los datos y cuáles. Rediacc no puede cerrar un agujero en software de terceros, así que registra pruebas que sobreviven al compromiso. Un recolector en la máquina escribe los registros fuera del repositorio, y se envían a un almacenamiento que los administradores del cliente no pueden modificar. En las cuentas que aloja Rediacc, este almacenamiento está previsto y todavía no está disponible, así que allí no se conserva ningún registro.
 
 Los registros prueban el volumen, el destino y el momento, no el contenido. El [flujo de incidentes](/es/docs/incident-response) los lee, y los [informes de incidentes](/es/docs/incident-reports) los convierten en documentos firmados para un regulador.
 

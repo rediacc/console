@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: lv
-sourceHash: "b9ae2b397b837c6b"
+sourceHash: "4e6639f4d91efa43"
 ---
 
 Vispārīgā datu aizsardzības regula (VDAR) nosaka, kā ES tiek vākti, apstrādāti un glabāti fizisku personu dati. Pilns teksts: [Regula (ES) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopijas citās ierīcēs, rezerves kopijas citos galamērķos un eksporti klient
 
 ## Paziņošana par pārkāpumu
 
-Maksas plānos reaģēšana uz incidentiem reģistrē izvēlēto repozitoriju tīkla plūsmas datus, sniedz izmeklēšanas laika līniju un, kad tiek pasludināts incidents, iedarbina 24 stundu un 72 stundu pulksteņus. Galīgā ziņojuma mēnesi skaita no paziņojuma. Plūsmas ieraksti rāda apjomu un galamērķi, nevis saturu. Vai par pārkāpumu jāpaziņo un kas jāiesniedz, izlemj pārzinis. Skatiet [Incidentu ziņojumi](/lv/docs/incident-reports).
+Maksas plānos reaģēšana uz incidentiem iedarbina 24 stundu un 72 stundu pulksteņus, kad tiek pasludināts incidents. Galīgā ziņojuma mēnesi skaita no paziņojuma. Izvēlēto repozitoriju tīkla plūsmas ieraksti ir plānoti un vēl nav pieejami Rediacc mitinātajos kontos. Tie rāda apjomu un galamērķi, nevis saturu. Vai par pārkāpumu jāpaziņo un kas jāiesniedz, izlemj pārzinis. Skatiet [Incidentu ziņojumi](/lv/docs/incident-reports).
 
 ## Kopijas ārpus produkcijas vides
 

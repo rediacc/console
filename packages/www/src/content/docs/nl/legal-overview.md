@@ -7,7 +7,7 @@ tags:
 subcategory: foundations
 order: 0
 language: nl
-sourceHash: "8eba9cb43fcd79c9"
+sourceHash: "3ac5b816ec5cb564"
 ---
 
 Rediacc draait op de eigen machines van de klant. Repositorygegevens blijven op die machines bij forks en deployments, en de klant is er zowel verwerkingsverantwoordelijke als verwerker van. Voor wat [de gehoste opdrachtdienst](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) en de AI-chat lezen wanneer de klant ze gebruikt, is Rediacc de verwerker. Gehoste back-ups worden versleuteld opgeslagen, en de klant heeft de sleutels. De pagina's in dit onderdeel koppelen de technische mogelijkheden van Rediacc aan specifieke regelgeving, met links naar de officiële tekst.
@@ -37,7 +37,7 @@ Elke pagina over een kader verwijst terug naar dezelfde mogelijkheden.
 - **Versleutelde back-up.** `rdc repo push` en `rdc repo pull` verplaatsen versleutelde volumes via SSH. Zie [Back-upbestemmingen](/nl/docs/backup-destinations).
 - **Auditlogboek.** Authenticatie, API-tokens, bewerkingen in de configuratieopslag, licenties en machinebewerkingen van de CLI worden vastgelegd. Beheerders van de organisatie lezen ze op de activiteitenpagina van het portaal; een export wordt op verzoek geleverd via de ondersteuning.
 - **Optionele configuratieopslag.** Configuraties worden vóór het uploaden op de client versleuteld, en de server bewaart alleen versleutelde tekst. Zie [Configuratieopslag](/nl/docs/config-storage).
-- **Bewijs bij incidenten.** Betaalde abonnementen voegen records van netwerkstromen per repository, een tijdlijn voor onderzoek en incidentklokken toe. Zie [Incidentrespons](/nl/docs/incident-response).
+- **Bewijs bij incidenten.** Betaalde abonnementen voegen incidentklokken toe. Records van netwerkstromen per repository zijn gepland en nog niet beschikbaar voor de accounts die Rediacc host. Zie [Incidentrespons](/nl/docs/incident-response).
 
 ## Wat niet wordt gedekt
 

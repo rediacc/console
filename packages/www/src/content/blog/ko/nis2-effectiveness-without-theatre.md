@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-유료 플랜에서는 인시던트를 선언하면 24시간과 72시간 시계가 시작되며, 최종 보고서의 1개월은 통지 시점부터 계산합니다. Rediacc가 기록된 증거로 세 단계 보고서를 서명된 JSON, STIX 2.1 또는 PDF로 생성합니다([인시던트 보고서](/ko/docs/incident-reports)). 네트워크 플로 기록은 내용이 아니라 양과 목적지를 보여 줍니다([포렌식](/ko/docs/forensics)).
+유료 플랜에서는 인시던트를 선언하면 24시간과 72시간 시계가 시작되며, 최종 보고서의 1개월은 통지 시점부터 계산합니다. Rediacc가 기록된 증거로 세 단계 보고서를 서명된 JSON, STIX 2.1 또는 PDF로 생성합니다([인시던트 보고서](/ko/docs/incident-reports)). 네트워크 플로 기록은 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다. 네트워크 플로 기록은 내용이 아니라 양과 목적지를 보여 줍니다([포렌식](/ko/docs/forensics)).
 
 ## 증거
 
@@ -137,7 +137,7 @@ rdc repo up shop:serving-2026-05-09
 | 스냅샷을 `proven`으로 표시하는 복원 테스트 | 스모크 테스트, 그리고 앱마다 "동작한다"의 의미 |
 | 웹 콘솔이나 `--proxy`로 실행한 모든 명령의 날짜별 기록 | 런북: 언제 포크하고, 페일오버하고, 고객에게 알리고, 수사 기관에 연락할지 |
 | 인시던트 시계와 서명된 단계별 보고서 초안(유료 플랜) | 인시던트가 보고 대상인지 판단하고 당국에 신고하는 일 |
-| 캡처를 켠 리포지터리의 플로 기록과 이상 징후 알림(유료 플랜) | SIEM과 24시간 SOC: 현재 Splunk, Datadog, Sentinel 커넥터는 제공되지 않음 |
+| 유료 플랜용으로 계획 중: 캡처를 켠 리포지터리의 플로 기록과 이상 징후 알림 | SIEM과 24시간 SOC: 현재 Splunk, Datadog, Sentinel 커넥터는 제공되지 않음 |
 
 한계가 두 가지 더 있습니다. 포크는 호스트의 커널을 공유하므로 커널과 OS 업그레이드는 이 방식으로 테스트되지 않습니다. 그리고 앱이 실행되는 동안 만든 복사본은 크래시 일관성을 가지며, 전원이 꺼진 직후와 같은 상태입니다. 따라서 시작 시 데이터베이스 복구도 훈련이 테스트하는 대상의 일부입니다.
 

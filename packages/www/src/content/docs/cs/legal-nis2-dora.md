@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: cs
-sourceHash: "a0e6498565264559"
+sourceHash: "d4e6bb4cc1513199"
 ---
 
 NIS2 a DORA stanovují požadavky na kybernetickou bezpečnost a provozní odolnost pro kritická odvětví a finanční sektor EU. Rediacc dodává technická opatření a důkazy k incidentům. Zařazení mezi základní subjekty, posouzení rizik a podání zůstávají na organizaci.
@@ -19,7 +19,7 @@ NIS2 a DORA stanovují požadavky na kybernetickou bezpečnost a provozní odoln
 | Požadavek | Co nabízí Rediacc |
 |-------------|--------------------|
 | Řízení rizik (čl. 21) | Šifrování uložených dat a izolace pro každý repozitář zvlášť, přístup ke strojům jen přes SSH, auditní log. |
-| Řešení incidentů (čl. 21 odst. 2 písm. b)) | U placených tarifů záznamy síťových toků každého repozitáře na úrovni, kterou pro něj zvolíte, a časová osa vyšetřování. Záznamy toků ukazují objem a cíl, ne obsah. |
+| Řešení incidentů (čl. 21 odst. 2 písm. b)) | Záznamy síťových toků každého repozitáře a časová osa vyšetřování, která z nich vychází, jsou plánované pro placené tarify a na účtech, které hostuje Rediacc, zatím nejsou dostupné. Záznamy toků ukazují objem a cíl, ne obsah. |
 | Kontinuita provozu (čl. 21 odst. 2 písm. c)) | `rdc repo push` a `rdc repo pull` do šifrovaných cílů záloh a forky pro návrat zpět. |
 | Dodavatelský řetězec (čl. 21 odst. 2 písm. d)) | Data repozitářů zůstávají na strojích zákazníka, s výjimkou hostovaných záloh a toho, co čtou [hostovaná příkazová služba](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) a AI chat. Hostované zálohy jsou uloženy šifrované u Cloudflare, americké společnosti. Služba účtů Rediacc zůstává dodavatelem, pokud ji zákazník neprovozuje sám. S Rediacc AI je dalším dodavatelem v řetězci Anthropic. |
 | Bezpečnost sítě (čl. 21 odst. 2 písm. e)) | Každý repozitář má vlastního démona Dockeru a vlastní síť. |
@@ -41,7 +41,7 @@ Zda je incident významný a co se odešle týmu CSIRT nebo příslušnému org�
 |-------------|--------------------|
 | Řízení rizik v oblasti IKT (čl. 6) | Šifrování, izolace, auditní log a zálohy jako vrstva technických opatření. |
 | Ochrana (čl. 9) | Šifrování uložených dat a izolace pro každý repozitář zvlášť, přístup jen přes SSH. |
-| Detekce (čl. 10) | Detektory anomálií vydávají bezpečnostní upozornění při provozu, který se liší od obvyklého stavu naučeného pro každý repozitář. Nedokazují narušení bezpečnosti a pokrývají jen repozitáře se záznamem toků v placeném tarifu. Auditní log umožňuje kontrolu podle uživatelů a týmů. |
+| Detekce (čl. 10) | Detektory anomálií pro neobvyklý provoz jsou plánované a na účtech, které hostuje Rediacc, zatím nejsou dostupné. Auditní log umožňuje kontrolu podle uživatelů a týmů. |
 | Reakce a obnova (čl. 11) | Forky pro návrat zpět a zkoušku obnovy, navíc zálohy do více cílů. |
 | Riziko spojené s třetími stranami v IKT (čl. 28-30) | Data repozitářů zůstávají na infrastruktuře instituce, s výjimkou hostovaných záloh a toho, co čtou hostovaná příkazová služba a AI chat. Hostované zálohy jsou uloženy šifrované u Cloudflare, americké společnosti. Používání služby účtů Rediacc může být přesto potřeba zaregistrovat jako službu IKT. |
 | Testování odolnosti (čl. 24-27) | Testujte na forku místo na produkci. |

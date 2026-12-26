@@ -7069,7 +7069,7 @@
             {
               "title": "Keep the evidence",
               "icon": "arrow-right-circle",
-              "description": "The attacked shop stays as it was. On paid plans, declaring an incident holds its records for the investigation and keeps a snapshot of it.",
+              "description": "The attacked shop stays as it was. On paid plans, declaring an incident keeps a snapshot of it for the investigation.",
               "command": "rdc incident declare shop"
             }
           ]
@@ -7152,7 +7152,7 @@
           },
           "evidenceKept": {
             "heading": "The attacked copy stays for the investigation",
-            "body": "Nothing is rebuilt over the attacked repository. On paid plans, declaring an incident holds its records and keeps a copy of the attacked repository."
+            "body": "Nothing is rebuilt over the attacked repository. On paid plans, declaring an incident keeps a copy of the attacked repository."
           },
           "deleteWaits": {
             "heading": "A hacked machine's credentials can only add backups",

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: de
-sourceHash: "17f24deae4c1d0b2"
+sourceHash: "1863590d94209bbb"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Forensik: Erkennung
 
-Die Erfassung allein zeigt erst, was geschehen ist, wenn jemand hinsieht. Die Erkennung betrachtet die Datensätze, sobald sie eintreffen, sodass ein Repository, das Daten nach außen zu schieben beginnt, noch während des Vorgangs markiert wird. Jedes Repository wird mit seinem eigenen Verlauf verglichen, nie mit einer festen Schwelle für alle.
+Die Erfassung allein zeigt erst, was geschehen ist, wenn jemand hinsieht. Die Erkennung betrachtet die Datensätze, sobald sie eintreffen, sodass ein Repository, das Daten nach außen zu schieben beginnt, noch während des Vorgangs markiert wird. Jedes Repository wird mit seinem eigenen Verlauf verglichen, nie mit einer festen Schwelle für alle. Auf den von Rediacc gehosteten Konten ist die Erkennung geplant und noch nicht verfügbar.
 
 ## Der Spike-Trigger
 

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 10
 language: hu
-sourceHash: "72dffd2c44125713"
+sourceHash: "2b2f2e3174c1cb70"
 ---
 
 # Incidenskezelés
 
-Ez a folyamat az ügyfél saját adattáraiban történt incidensre vonatkozik. A [Forenzika](/hu/docs/forensics) oldalon leírt nyilvántartásokat használja. A Rediacc saját rendszereiben történt incidenseket a [Biztonsági incidensek kezelése](/hu/docs/security-incident-response) oldal szerint kezeljük.
+Ez a folyamat az ügyfél saját adattáraiban történt incidensre vonatkozik. A [Forenzika](/hu/docs/forensics) oldalon leírt nyilvántartásokat használja. A Rediacc által üzemeltetett fiókokban ezek a nyilvántartások tervben vannak, de még nem elérhetők. A Rediacc saját rendszereiben történt incidenseket a [Biztonsági incidensek kezelése](/hu/docs/security-incident-response) oldal szerint kezeljük.
 
 ## Hozzáférés
 

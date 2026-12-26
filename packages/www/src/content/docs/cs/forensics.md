@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9
 language: cs
-sourceHash: "6f687fad0d09695d"
+sourceHash: "a4fb641949a85020"
 ---
 
 # Forenzní analýza
 
-Forenzní analýza odpovídá na dvě otázky po kompromitaci softwaru uvnitř repozitáře: kdy byla data odnesena a která data to byla. Rediacc nedokáže opravit zranitelnost v softwaru třetí strany, proto zaznamenává důkazy, které kompromitaci přečkají. Sběrač na stroji zapisuje záznamy mimo repozitář a ty se odesílají do úložiště, které správci zákazníka nemohou měnit.
+Forenzní analýza odpovídá na dvě otázky po kompromitaci softwaru uvnitř repozitáře: kdy byla data odnesena a která data to byla. Rediacc nedokáže opravit zranitelnost v softwaru třetí strany, proto zaznamenává důkazy, které kompromitaci přečkají. Sběrač na stroji zapisuje záznamy mimo repozitář a ty se odesílají do úložiště, které správci zákazníka nemohou měnit. Na účtech, které hostuje Rediacc, je toto úložiště plánované a zatím není dostupné, takže se tam žádné záznamy neuchovávají.
 
 Záznamy dokazují objem, cíl a čas, ne obsah. Pracuje s nimi [postup reakce na incident](/cs/docs/incident-response) a [zprávy o incidentu](/cs/docs/incident-reports) z nich vytvářejí podepsané dokumenty pro regulační orgán.
 

@@ -22,7 +22,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "7419365a8352f124"
+sourceHash: "0c292d142c9c1d3c"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -114,7 +114,7 @@ Sağ sütun soldakinden daha uzun. NIS2'nin maliyetinin dürüst görünümü bu
 | Test verisi ya da maskeleme lisansı | Personel eğitimi ve farkındalık (Madde 21(2)(g)) |
 | Yedekleme tedarikçisindeki anında kurtarma lisansı | Şirket genelinde MFA; Rediacc kendi portalı için kimlik doğrulama uygulamasıyla 2FA sunar, kurumsal bir MFA platformu değil |
 | | Sızma testi; Rediacc testi değil, hedef ortamı verir |
-| | Madde 23 için SIEM ve SOC; ücretli planlarda Rediacc akış kayıtları, bir olay zaman çizelgesi ve imzalı aşamalı rapor taslakları ekler, operasyonel raporlama katmanını değil |
+| | Madde 23 için SIEM ve SOC; ücretli planlarda Rediacc bir olay zaman çizelgesi ve imzalı aşamalı rapor taslakları ekler (akış kayıtları planlanıyor), operasyonel raporlama katmanını değil |
 | | IaaS sağlayıcısı; Rediacc altyapının yerine değil, üzerinde çalışır |
 | | Programı yürüten insanlar |
 

@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "1219fcbaa29cbe22"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "649bd2e37a1cd569"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures et 72 heures, et le mois pour le rapport final court à partir de la notification. Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
+Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures et 72 heures, et le mois pour le rapport final court à partir de la notification. Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Ils montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
 
 ## Preuves
 
@@ -137,7 +137,7 @@ Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 
 | Des tests de restauration qui marquent un snapshot `proven` | Les tests de fumée et ce que « fonctionner » signifie pour chaque application |
 | Un historique daté de chaque commande lancée via la console web ou `--proxy` | Les runbooks : quand forker, basculer, prévenir les clients, appeler les forces de l'ordre |
 | Des comptes à rebours d'incident et des brouillons signés des rapports successifs (forfaits payants) | Décider si un incident doit être notifié, et le déclarer auprès de l'autorité |
-| Des enregistrements de flux et des alertes d'anomalie sur les dépôts où la capture est activée (forfaits payants) | Un SIEM et un SOC 24h/24, 7j/7 : aucun connecteur Splunk, Datadog ou Sentinel n'est fourni aujourd'hui |
+| En projet pour les forfaits payants : des enregistrements de flux et des alertes d'anomalie sur les dépôts où la capture est activée | Un SIEM et un SOC 24x7 : aucun connecteur Splunk, Datadog ou Sentinel n'est fourni aujourd'hui |
 
 Deux autres limites. Un fork partage le noyau de l'hôte ; les mises à jour du noyau et du système d'exploitation ne sont donc pas testées ainsi. Et une copie faite pendant que l'application tourne est cohérente comme après un crash, dans le même état qu'après une coupure de courant : la récupération de la base de données au démarrage fait donc partie de ce que l'exercice teste.
 
