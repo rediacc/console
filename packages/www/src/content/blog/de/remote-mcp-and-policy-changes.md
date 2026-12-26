@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 translatedFrom: en
 ---
 
@@ -75,7 +75,7 @@ Diese Grenzen setzt der Dienst durch, und sie sind in der [Referenz zu Remote MC
 - **Ein durchgesickerter Zugangsnachweis handelt wie seine Person.** Die URL allein öffnet nichts. Bis der Grant abläuft oder widerrufen wird, kann ein durchgesickerter Zugangsnachweis auf dieser einen Config alles tun, was sein Ersteller tun konnte. Er öffnet keine andere Config der Organisation und nichts außerhalb des Executors seiner Region.
 - **Werkzeugausgaben gehen an den Modellanbieter.** Alles, was der Agent liest, geht an den KI-Anbieter, den der Nutzer verbindet. Rediacc wählt diesen Anbieter nicht aus.
 - **Vor diesem Release gespeicherte Policy wird abgelehnt.** Ein Owner oder Admin muss sie neu schreiben. Schreibvorgänge an Configs über den gehosteten Executor werden vor dem Speichern gegen die Policy-Obergrenze geprüft.
-- **Lokale Agenten behalten dieselbe Obergrenze.** `REDIACC_ALLOW_CONFIG_EDIT` schaltet einen lokalen Agenten weiterhin für Config-Änderungen an den genannten Einträgen frei, und zwar nur innerhalb dessen, was die Policy erlaubt.
+- **Lokale Agenten behalten dieselbe Obergrenze.** `rdc config edit` wird jedem lokalen Agenten verweigert, und keine Umgebungsvariable gibt es frei. Ein Mensch führt es an einem Terminal aus. Einzelne Felder lassen sich weiterhin mit `rdc config field set` ändern, ein geheimes nur mit seinem aktuellen Wert.
 
 ## Nächster Schritt
 

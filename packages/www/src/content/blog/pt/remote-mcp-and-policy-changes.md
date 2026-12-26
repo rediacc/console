@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 translatedFrom: en
 ---
 
@@ -75,7 +75,7 @@ Estes limites são impostos pelo serviço e estão documentados na [referência 
 - **Uma credencial que vaze age como a sua pessoa.** O URL sozinho não abre nada. Até a concessão expirar ou ser revogada, uma credencial que vaze pode fazer o que o seu criador podia fazer nessa única config. Não abre nenhuma outra config da organização nem nada fora do executor da sua região.
 - **O resultado das ferramentas chega ao fornecedor do modelo.** Tudo o que o agente lê vai para o fornecedor de IA que o utilizador liga. O Rediacc não escolhe esse fornecedor.
 - **A política guardada antes desta versão é recusada.** Um proprietário ou administrador volta a escrevê-la. As escritas de config feitas através do executor alojado são verificadas contra o teto de política antes de serem guardadas.
-- **Os agentes locais mantêm o mesmo teto.** O `REDIACC_ALLOW_CONFIG_EDIT` continua a autorizar um agente local a editar a config nas entradas que indica, e apenas dentro do que a política permite.
+- **Os agentes locais mantêm o mesmo teto.** O `rdc config edit` é recusado a todos os agentes locais, e nenhuma variável de ambiente o permite. É uma pessoa que o executa num terminal. Os campos individuais continuam a poder ser alterados com `rdc config field set`, um campo secreto apenas com o seu valor atual.
 
 ## Próximo passo
 

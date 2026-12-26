@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 translatedFrom: en
 ---
 
@@ -75,7 +75,7 @@ translatedFrom: en
 - **유출된 자격 증명은 만든 사람으로 동작합니다.** URL만으로는 아무것도 열리지 않습니다. 권한 부여가 만료되거나 폐기될 때까지, 유출된 자격 증명은 만든 사람이 그 구성 하나에서 할 수 있는 일을 할 수 있습니다. 조직의 다른 구성은 열 수 없고, 해당 리전의 실행기 밖에 있는 것에도 닿지 않습니다.
 - **도구 출력은 모델 제공업체로 갑니다.** 에이전트가 읽는 내용은 사용자가 연결한 AI 제공업체로 전송됩니다. 그 제공업체는 Rediacc가 정하지 않습니다.
 - **이번 릴리스 이전에 저장된 정책은 거부됩니다.** 소유자나 관리자가 다시 작성해야 합니다. 호스팅 실행기를 통한 구성 쓰기는 저장 전에 정책 상한에 맞는지 검사됩니다.
-- **로컬 에이전트도 같은 상한을 따릅니다.** `REDIACC_ALLOW_CONFIG_EDIT`는 여전히 로컬 에이전트가 지정된 항목에 대해 구성을 수정하도록 허용하며, 정책이 허락하는 범위 안에서만 가능합니다.
+- **로컬 에이전트도 같은 상한을 따릅니다.** `rdc config edit`은 모든 로컬 에이전트에게 거부되며, 이를 허용하는 환경 변수는 없습니다. 사람이 터미널에서 실행합니다. 개별 필드는 여전히 `rdc config field set`으로 변경할 수 있고, 비밀 필드는 현재 값을 함께 제시할 때만 변경할 수 있습니다.
 
 ## 다음 단계
 

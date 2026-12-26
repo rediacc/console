@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 translatedFrom: en
 ---
 
@@ -75,7 +75,7 @@ Questi limiti sono applicati dal servizio e documentati nel [riferimento dell'MC
 - **Una credenziale trapelata agisce come la sua persona.** L'URL da solo non apre nulla. Finché il grant non scade o non viene revocato, una credenziale trapelata può fare ciò che il suo creatore poteva fare su quell'unica configurazione. Non apre nessun'altra configurazione dell'organizzazione e niente al di fuori dell'executor della sua regione.
 - **L'output degli strumenti arriva al provider del modello.** Tutto ciò che l'agente legge va al provider IA che l'utente collega. Rediacc non sceglie quel provider.
 - **La policy salvata prima di questa release viene rifiutata.** Un proprietario o un admin la riscrive. Le scritture di configurazione fatte tramite l'executor ospitato vengono confrontate con il tetto di policy prima di essere salvate.
-- **Gli agenti locali mantengono lo stesso tetto.** `REDIACC_ALLOW_CONFIG_EDIT` abilita ancora un agente locale alle modifiche di configurazione per le voci che indica, e solo entro ciò che la policy consente.
+- **Gli agenti locali mantengono lo stesso tetto.** `rdc config edit` viene rifiutato a ogni agente locale, e nessuna variabile d'ambiente lo consente. Lo esegue una persona in un terminale. I singoli campi si possono ancora modificare con `rdc config field set`, un campo segreto solo con il suo valore attuale.
 
 ## Prossimo passo
 

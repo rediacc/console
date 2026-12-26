@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 translatedFrom: en
 ---
 
@@ -75,7 +75,7 @@ Bu sınırlar servis tarafından uygulanır ve [uzak MCP başvurusunda](/tr/docs
 - **Sızan bir kimlik bilgisi sahibi gibi hareket eder.** URL tek başına hiçbir şey açmaz. Grant'in süresi dolana ya da grant iptal edilene kadar, sızan bir kimlik bilgisi oluşturan kişinin o tek yapılandırmada yapabildiği her şeyi yapabilir. Kuruluşun başka hiçbir yapılandırmasını ve kendi bölgesinin yürütücüsü dışında hiçbir şeyi açmaz.
 - **Araç çıktısı model sağlayıcısına ulaşır.** Ajanın okuduğu her şey, kullanıcının bağladığı yapay zekâ sağlayıcısına gider. O sağlayıcıyı Rediacc seçmez.
 - **Bu sürümden önce kaydedilen politika reddedilir.** Bir sahip ya da yönetici onu yeniden yazar. Barındırılan yürütücü üzerinden yapılan yapılandırma yazmaları, kaydedilmeden önce politika tavanına göre kontrol edilir.
-- **Yerel ajanlar aynı tavanı korur.** `REDIACC_ALLOW_CONFIG_EDIT`, yerel bir ajana adlandırdığı girdiler için ve yalnızca politikanın izin verdiği sınırlar içinde yapılandırma düzenleme izni vermeye devam eder.
+- **Yerel ajanlar aynı tavanı korur.** `rdc config edit` her yerel ajan için reddedilir ve hiçbir ortam değişkeni bunu açmaz. Bu komutu bir insan terminalde çalıştırır. Tek tek alanlar `rdc config field set` ile değiştirilebilir, gizli bir alan ise yalnızca geçerli değeri verilirse.
 
 ## Sonraki adım
 

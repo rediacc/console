@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 ---
 
 > **En bref.** Pour les équipes qui veulent qu'un agent IA travaille sur leurs serveurs, l'inquiétude est simple : une fois connecté, que peut-il voir et modifier ? Avec le MCP distant, l'agent reçoit une URL qui donne accès à une seule configuration, il agit avec les droits de la personne qui l'a créée, et ses jetons durent au plus 1 heure.
@@ -74,7 +74,7 @@ Ces limites sont appliquées par le service et documentées dans la [référence
 - **Un identifiant d'accès qui fuit agit comme sa personne.** L'URL seule n'ouvre rien. Tant que l'autorisation n'a pas expiré ou n'a pas été révoquée, un identifiant d'accès qui a fuité peut faire ce que son créateur pouvait faire sur cette seule configuration. Il n'ouvre aucune autre configuration de l'organisation, ni rien en dehors de l'exécuteur de sa région.
 - **La sortie des outils parvient au fournisseur du modèle.** Tout ce que l'agent lit part chez le fournisseur d'IA que l'utilisateur connecte. Rediacc ne choisit pas ce fournisseur.
 - **Une politique enregistrée avant cette version est refusée.** Un propriétaire ou un administrateur doit la réécrire. Les écritures de configuration faites via l'exécuteur hébergé sont vérifiées par rapport au plafond de politique avant d'être enregistrées.
-- **Les agents locaux gardent le même plafond.** `REDIACC_ALLOW_CONFIG_EDIT` autorise toujours un agent local à modifier la configuration pour les entrées qu'il désigne, et seulement dans les limites de la politique.
+- **Les agents locaux gardent le même plafond.** `rdc config edit` est refusé à tout agent local, et aucune variable d'environnement ne l'autorise. Une personne l'exécute dans un terminal. Des champs isolés peuvent toujours être modifiés avec `rdc config field set`, un champ secret seulement avec sa valeur actuelle.
 
 ## Prochaine étape
 

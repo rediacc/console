@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 translatedFrom: en
 ---
 
@@ -75,7 +75,7 @@ Neid piiranguid jõustab teenus ja need on kirjas [kaug-MCP viites](/et/docs/ai-
 - **Lekkinud juurdepääsumandaat tegutseb oma inimesena.** URL üksi ei ava midagi. Kuni luba aegub või tühistatakse, saab lekkinud juurdepääsumandaat teha seda, mida selle looja sai teha selles ühes konfiguratsioonis. See ei ava ühtegi teist organisatsiooni konfiguratsiooni ega midagi väljaspool oma piirkonna täiturit.
 - **Tööriistade väljund jõuab mudelipakkujani.** Mida iganes agent loeb, läheb AI pakkujale, kelle kasutaja ühendab. Rediacc seda pakkujat ei vali.
 - **Enne seda väljalaset salvestatud poliitika lükatakse tagasi.** Omanik või administraator kirjutab selle uuesti. Majutatud täituri kaudu tehtud konfiguratsioonikirjutusi kontrollitakse enne salvestamist poliitikalae vastu.
-- **Kohalikel agentidel on sama lagi.** `REDIACC_ALLOW_CONFIG_EDIT` annab kohalikule agendile endiselt nõusoleku muuta konfiguratsioonis kirjeid, mida see nimetab, ja ainult selle piires, mida poliitika lubab.
+- **Kohalikel agentidel on sama lagi.** `rdc config edit` on igale kohalikule agendile keelatud ja ükski keskkonnamuutuja seda ei luba. Selle käivitab inimene terminalis. Üksikuid välju saab endiselt muuta käsuga `rdc config field set`, salajast välja ainult koos selle praeguse väärtusega.
 
 ## Järgmine samm
 

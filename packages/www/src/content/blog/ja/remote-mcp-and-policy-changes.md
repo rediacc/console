@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 translatedFrom: en
 ---
 
@@ -75,7 +75,7 @@ CLIのそばで動くエージェントには、ローカルサーバー `rdc mc
 - **漏れた認証情報は担当する人として動作します。** URLだけでは何も開けません。グラントが期限切れになるか取り消されるまで、漏れた認証情報は、その1つのconfigについて、作成者ができることを実行できます。組織の他のconfigは開けず、そのリージョンのエグゼキューターの外にあるものにも届きません。
 - **ツールの出力はモデルの提供元に届きます。** エージェントが読んだものはすべて、ユーザーが接続したAIの提供元に送られます。その提供元を選ぶのはRediaccではありません。
 - **このリリースより前に保存されたポリシーは拒否されます。** 所有者または管理者が改めて書き込んでください。ホスト型のエグゼキューターを通じたconfigの書き込みは、保存される前にポリシーの上限と照合されます。
-- **ローカルのエージェントにも同じ上限が適用されます。** `REDIACC_ALLOW_CONFIG_EDIT` は引き続き、指定したエントリについてローカルのエージェントにconfigの編集を許可しますが、それもポリシーが認める範囲内に限られます。
+- **ローカルのエージェントにも同じ上限が適用されます。** `rdc config edit` はすべてのローカルエージェントに対して拒否され、これを許可する環境変数はありません。人がターミナルで実行します。個々のフィールドは引き続き `rdc config field set` で変更できますが、シークレットのフィールドは現在の値を示した場合に限られます。
 
 ## 次のステップ
 

@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "5631188ab1518d45"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "d449abea6d55334a"
+sourceCommit: "68b3981089cc7d0510c6f056c3e436bd850372b5"
 ---
 
 > **En resumen.** Para los equipos que quieren que un agente de IA trabaje en sus servidores, la preocupación es sencilla: una vez conectado, ¿qué puede ver y cambiar el agente? Con MCP remoto, el agente recibe una URL que llega a una sola configuración, actúa con los derechos de la persona que la creó y usa tokens que duran como mucho 1 hora.
@@ -74,7 +74,7 @@ El servicio aplica estos límites, documentados en la [referencia de MCP remoto]
 - **Una credencial filtrada actúa como su persona.** La URL por sí sola no abre nada. Hasta que la concesión caduca o se revoca, una credencial filtrada puede hacer lo que su creador podía hacer en esa única configuración. No abre ninguna otra configuración de la organización ni nada fuera del ejecutor de su región.
 - **La salida de las herramientas llega al proveedor del modelo.** Todo lo que lee el agente va al proveedor de IA que conecta el usuario. Rediacc no elige ese proveedor.
 - **La política guardada antes de esta versión se rechaza.** Un propietario o un administrador tiene que volver a escribirla. Las escrituras de configuración hechas a través del ejecutor alojado se comprueban contra el techo de política antes de guardarse.
-- **Los agentes locales mantienen el mismo techo.** `REDIACC_ALLOW_CONFIG_EDIT` sigue autorizando a un agente local a editar la configuración de las entradas que nombra, y solo dentro de lo que permite la política.
+- **Los agentes locales mantienen el mismo techo.** `rdc config edit` se rechaza para todo agente local, y ninguna variable de entorno lo habilita. Lo ejecuta una persona en un terminal. Los campos sueltos se pueden seguir cambiando con `rdc config field set`, y uno secreto solo con su valor actual.
 
 ## Siguiente paso
 
