@@ -34,6 +34,7 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 | Näha konfiguratsiooni pitseeritud osade arvu (iga masin, hoidla ja AI-pakkuja on omaette osa, samuti seaded ja võtmed) ning seega näha, et mõni osa lisati või eemaldati | Näha osa nime |
 | Keelduda konfiguratsioonidest ja nende ajaloost, neid viivitada või kustutada | Serveerida ühe konfiguratsiooni sisu teise omana ega seda muuta, ilma et seade seda märkaks |
 | Serveerida vana versiooni seadmele, mis pole uuemat kunagi näinud | Serveerida CLI-le versiooni, mis on vanem kui see, mille see juba nägi |
+| Peita versiooni teie eest või hoida alles koopiat kustutatud versioonist | Esitada üht versiooni teise pähe |
 
 ## Brauseris
 

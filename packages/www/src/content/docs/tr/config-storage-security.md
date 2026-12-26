@@ -34,6 +34,7 @@ Kişinin kendi kilidi açık tarayıcısındaki geliştirici araçları, kilit a
 | Bir yapılandırmanın mühürlü bölümlerinin sayısını görmek (her makine, depo ve yapay zekâ sağlayıcısı kendi başına bir bölümdür; ayarlar ve anahtarlar da öyle) ve böylece bir bölümün eklendiğini veya kaldırıldığını görmek | Bir bölümün adını görmek |
 | Yapılandırmaları ve geçmişlerini reddetmek, geciktirmek veya silmek | Bir yapılandırmanın içeriğini cihazın fark etmeden başkasınınki olarak sunmak veya düzenlemek |
 | Daha yeni bir sürümü hiç görmemiş bir cihaza eski bir sürüm sunmak | CLI'a, zaten gördüğü sürümden daha eski bir sürüm sunmak |
+| Bir sürümü sizden gizlemek veya sildiğiniz bir sürümün kopyasını tutmak | Bir sürümü başka bir sürüm gibi göstermek |
 
 ## Tarayıcıda
 

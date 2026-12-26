@@ -34,6 +34,7 @@ Las herramientas de desarrollo del propio navegador desbloqueado de una persona,
 | Ver el número de partes selladas de una configuración (cada máquina, repositorio y proveedor de IA es una parte propia, y también los ajustes y las claves), y así ver que se ha añadido o quitado una parte | Ver el nombre de una parte |
 | Rechazar, retrasar o eliminar configuraciones y su historial | Servir el contenido de una configuración como si fuera de otra, ni modificarlo, sin que el dispositivo lo detecte |
 | Servir una versión antigua a un dispositivo que nunca vio una más reciente | Servir a la CLI una versión anterior a una que ya vio |
+| Ocultarte una versión o guardar una copia de una que borraste | Hacer pasar una versión por otra |
 
 ## En el navegador
 

@@ -34,6 +34,7 @@ As ferramentas de programador no navegador desbloqueado da própria pessoa, um s
 | Ver o número de partes seladas de uma configuração (cada máquina, repositório e fornecedor de IA é uma parte própria, tal como as definições e as chaves) e, assim, ver que uma parte foi acrescentada ou removida | Ver o nome de uma parte |
 | Recusar, atrasar ou eliminar configurações e o seu histórico | Servir o conteúdo de uma configuração como se fosse de outra, nem editá-lo, sem que o dispositivo o detete |
 | Servir uma versão antiga a um dispositivo que nunca viu uma mais recente | Servir à CLI uma versão mais antiga do que uma que ela já viu |
+| Ocultar-lhe uma versão ou guardar uma cópia de uma que apagou | Fazer passar uma versão por outra |
 
 ## No navegador
 

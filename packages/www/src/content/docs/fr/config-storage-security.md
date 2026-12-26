@@ -34,6 +34,7 @@ Les outils de développement dans le navigateur déverrouillé d'une personne, u
 | Voir le nombre de parties scellées d'une configuration (chaque machine, dépôt et fournisseur d'IA est une partie à part, de même que les paramètres et les clés), et voir ainsi qu'une partie a été ajoutée ou retirée | Voir le nom d'une partie |
 | Refuser, retarder ou supprimer des configurations et leur historique | Servir le contenu d'une configuration à la place d'une autre, ou le modifier, sans que l'appareil le détecte |
 | Servir une ancienne version à un appareil qui n'en a jamais vu de plus récente | Servir à la CLI une version plus ancienne que celle qu'elle a déjà vue |
+| Vous cacher une version, ou garder une copie d'une version effacée | Faire passer une version pour une autre |
 
 ## Dans le navigateur
 

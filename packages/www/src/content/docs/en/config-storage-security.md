@@ -32,6 +32,7 @@ Developer tools on a person's own unlocked browser, a script running in the page
 | See the number of sealed parts of a config (each machine, repository and AI provider is a part of its own, and so are settings and keys), and so see that a part was added or removed | See the name of a part |
 | Refuse, delay or delete configs and their history | Serve one config's content as another's, or edit it, without the device detecting it |
 | Serve an old version to a device that never saw a newer one | Serve the CLI a version older than one it already saw |
+| Hide a version from you, or keep a copy of one you erased | Pass one version off as another |
 
 ## In the browser
 

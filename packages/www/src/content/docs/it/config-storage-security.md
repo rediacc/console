@@ -34,6 +34,7 @@ Gli strumenti per sviluppatori sul browser sbloccato di una persona, uno script 
 | Vedere il numero di parti sigillate di una configurazione (ogni macchina, repository e fornitore di IA è una parte a sé, come anche le impostazioni e le chiavi), e vedere così che una parte è stata aggiunta o rimossa | Vedere il nome di una parte |
 | Rifiutare, ritardare o eliminare le configurazioni e la loro cronologia | Servire il contenuto di una configurazione come se fosse di un'altra, o modificarlo, senza che il dispositivo se ne accorga |
 | Servire una versione vecchia a un dispositivo che non ne ha mai vista una più recente | Servire alla CLI una versione più vecchia di una che ha già visto |
+| Nasconderti una versione o conservare una copia di una che hai cancellato | Far passare una versione per un'altra |
 
 ## Nel browser
 
