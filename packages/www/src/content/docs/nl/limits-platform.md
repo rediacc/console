@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: nl
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Ondersteunde systemen en limieten van checkpoints
@@ -31,7 +32,7 @@ Alle vijf systemen bieden de kernelfuncties die Rediacc nodig heeft, waaronder c
 
 ## Limieten van checkpoint en herstel
 
-`--checkpoint` wordt in deze versie niet geaccepteerd. De app start vanaf zijn schijf. Wat de optie tot nu toe nodig had, staat beschreven in [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu).
+`--checkpoint` wordt in deze versie niet geaccepteerd. De app start vanaf zijn schijf. Wat dat voor een app betekent, staat in [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu).
 
 ## Gerelateerd
 

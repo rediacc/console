@@ -1,6 +1,6 @@
 ---
 title: "Live-migraation säännöt"
-description: "Mitä rdc tekee valitsimilla --checkpoint ja --skip-checkpoint tässä versiossa ja mitä valitsin --checkpoint on tähän asti vaatinut."
+description: "Konttien keskusmuistia ei tallenneta tässä versiossa: mitä --checkpoint tekee ja mitä se tarkoittaa sovellukselle."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: fi
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Live-migraation säännöt
 
-> Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään. Tällä sivulla kuvataan, mitä saattaa palata jossakin myöhemmässä versiossa.
+> Käynnissä olevien konttien keskusmuistia ei tässä versiossa tallenneta eikä palauteta. Jokainen sovellus käynnistyy levyltään.
 
 | Komento | Vaikutus |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Hylätään tässä versiossa. Sovellus käynnistyy levyltään. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Hylätään tässä versiossa. Sovellus käynnistyy levyltään. |
 | `rdc repo up <repo> --skip-checkpoint` | Ei vaikutusta tässä versiossa: sovellus käynnistyy aina levyltään. |
+| `renet hub start --checkpoint` ja label `rediacc.hub.checkpoint` | Ei vaikutusta tässä versiossa: käyttämätön kontti poistetaan ja sen työtila säilyy. |
+| Label `rediacc.checkpoint=true` | Ei vaikutusta tässä versiossa: se ei tallenna mitään eikä anna kontille lisäoikeuksia. Sovelluksen käynnistys ilmoittaa tästä. |
 
-## Myöhemmässä versiossa
+## Mitä tämä tarkoittaa sovellukselle
 
-Valitsin saattaa palata jossakin myöhemmässä versiossa. Tähän asti se on vaatinut seuraavaa.
+- **Keskusmuisti häviää pysäytyksessä.** Se, mikä on kontilla vain keskusmuistissa, on poissa pysäytyksen, siirron tai toisella koneella tehdyn käynnistyksen jälkeen, eikä haarauma saa sitä. Säilytä taltiolla kaikki, minkä täytyy säilyä.
+- **Myös yhteydet katkeavat.** Jokaisen pysyvän yhteyden (tietokantapoolit, websocketit, jonot) on muodostuttava itsestään uudelleen. Käytä kirjastoja, jotka tekevät niin.
+- **Käynnissä olevan sovelluksen kopio** sisältää sen, mikä levyllä on sillä hetkellä, kuten sähkökatkon jälkeen. Jos haluat kopion, jossa on kaikki, pysäytä sovellus ensin.
+- **Oikeudet.** Palvelu, joka tarvitsee itselleen capabilityn, kuten `NET_ADMIN`, nimeää sen compose-tiedostossaan `cap_add`-kohdassa. Kohdassa [Capability-labelit](/fi/docs/services-privileges#capability-labels) kerrotaan, mitkä hyväksytään.
+- **Uudelleenkäynnistyskäytäntöjä** hallitaan automaattisesti. Älä muuta niitä.
+- **Osoitteet.** Yhdistä muihin palveluihin palvelun nimellä, älä Dockerin DNS-nimillä.
 
-Tarkistuspiste ja palautus (CRIU) tallentaa käynnissä olevien konttien muistin tilan, jotta ne jatkavat siitä, mihin jäivät, samalla tai toisella koneella. Toiminto otetaan käyttöön erikseen jokaiselle kontille, ja sovellusten on kestettävä palautuksen aiheuttamat yhteyksien katkeamiset.
+## Aiemman version tallentama keskusmuisti
 
-### Ota käyttöön labelilla
-
-Lisää `rediacc.checkpoint=true` jokaiseen konttiin, jonka prosessien tila pitää säilyttää. Kontit ilman labelia, kuten tietokannat ja välimuistit, käynnistyvät alusta ja toipuvat omilla keinoillaan (write-ahead-loki tai append-only-tiedosto). CRIU:n asentaa `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Älä aseta CRIU:n tarvitsemia capabilityja käsin. `renet compose` lisää merkitylle kontille vähimmäistarpeen: muutaman lisäcapabilityn ja isäntäkoneen käyttäjänimiavaruuden, ilman AppArmor-rajoitusta. Kontit ilman labelia säilyttävät tiukemmat oletusasetukset. Dockerin oletusarvoinen seccomp-profiili pysyy käytössä.
-
-### Tarkistuspisteen käyttötavat
-
-`repo up` palauttaa tarkistuspisteen tiedot automaattisesti, kun niitä on. Muistivedos palautetaan vain, jos levyllä ei ole ajettu mitään sen ottamisen jälkeen. Muuten sovellus käynnistyy levyltään, ja rdc ilmoittaa siitä. Palautus noudattaa composen `depends_on`-järjestystä: ensin tietokannat käynnistyvät ja läpäisevät kuntotarkistuksen, sitten merkityt sovelluskontit palautetaan.
-
-Palautetut prosessit, joilla on hallussaan emosäilön osoitteet, saavat yhteyden haarauman omiin palveluihin, joten ne käyttävät haarauman tietoja eivätkä koskaan emosäilön tietoja.
-
-### Kirjoita sovellukset, jotka selviävät palautuksesta
-
-- **TCP-yhteydet ovat palautuksen jälkeen vanhentuneita.** Mikään tuettu tapa ei säilytä avoimia yhteyksiä, joten sovelluksen on jokaisessa pysyvässä yhteydessä (tietokantapoolit, websocketit, jonot) käsiteltävä `ECONNRESET` ja yhdistettävä uudelleen.
-- Käytä yhteyspoolikirjastoja, jotka yhdistävät uudelleen automaattisesti.
-- Lisää turvaverkko kirjastojen sisäisille vanhentuneen socketin virheille, esimerkiksi `uncaughtException`-käsittelijä Node.js:ssä.
-- Älä muuta uudelleenkäynnistyskäytäntöjä. Niitä hallitaan automaattisesti.
-- Yhdistä muihin palveluihin palvelun nimellä, älä Dockerin DNS-nimillä.
-
-[Heartbeat-malli](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) on viitetoteutus.
-
-### Tarkistuspisteiden ja palautuksen rajat
-
-Tarkistuspisteillä on nämä rajoitukset:
-
-- **Ydin.** Linux 6.1 tai uudempi molemmilla koneilla.
-- **Isäntäverkko.** Konteista, joilla on mukautettu verkkokonfiguraatio, ei voi ottaa tarkistuspistettä.
-- **Muisti.** Tarkistuspiste on yhtä suuri kuin prosessin käyttämä keskusmuisti. Prosessi, joka pitää välimuistissa 4 Gt, tuottaa 4 Gt:n tarkistuspisteen.
-- **Live-haarauma samalla koneella.** `rdc repo fork <name> --tag <tag> --checkpoint` ja sen jälkeen `rdc repo up` toimivat, kun emo on käynnissä. Palautetut prosessit ohjataan emon osoitteista haarauman omiin osoitteisiin, ja palautetun TCP-yhteyden ensimmäinen uudelleenkäyttö epäonnistuu silti.
+Sovelluksella voi vielä olla tallessa keskusmuistin sisältö, jonka aiempi versio on tallentanut. Seuraava käynnistys ei käytä sitä: se siirtää sen syrjään taltiolla, ja sovellus käynnistyy levyltään. Käynnistys ilmoittaa komennon, joka poistaa sen.
 
 ## Aiheeseen liittyvää
 

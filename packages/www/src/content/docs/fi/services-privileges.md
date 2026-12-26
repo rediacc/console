@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: fi
-sourceHash: "cdaecf96720e54a1"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Oikeudet ja capabilityt
@@ -63,8 +64,9 @@ Kontit käynnistyvät pienimmällä joukolla Linux-capabilityja. Palvelu pyytä�
 
 | Label | Myöntää | Käyttötarkoitus |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-tarkistuspiste ja palautus. Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Katso [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` ja `/dev/net/tun` | WireGuard-asiakas kontin sisällä |
+
+Compose-tiedosto voi myös nimetä capabilityn `NET_ADMIN`, `SYS_PTRACE` tai `CHECKPOINT_RESTORE` `cap_add`-kohdassa. Kaikki muut capabilityt hylätään.
 
 ```yaml
 services:

@@ -1,6 +1,6 @@
 ---
 title: "Pravidla živé migrace"
-description: "Co rdc v této verzi dělá s --checkpoint a --skip-checkpoint a co tento přepínač dosud vyžadoval."
+description: "Paměť kontejnerů se v této verzi neukládá: co dělá --checkpoint a co to znamená pro aplikaci."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: cs
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pravidla živé migrace
 
-> `--checkpoint` se v této verzi nepřijímá. Aplikace se spustí ze svého disku. Tato stránka popisuje, co se v některé pozdější verzi může vrátit.
+> Paměť běžících kontejnerů se v této verzi neukládá ani neobnovuje. Každá aplikace se spustí ze svého disku.
 
 | Příkaz | Účinek |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | V této verzi se odmítá. Aplikace se spustí ze svého disku. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | V této verzi se odmítá. Aplikace se spustí ze svého disku. |
 | `rdc repo up <repo> --skip-checkpoint` | V této verzi nemá žádný účinek: aplikace se vždy spustí ze svého disku. |
+| `renet hub start --checkpoint` a štítek `rediacc.hub.checkpoint` | V této verzi nemá žádný účinek: nečinný kontejner se odstraní a jeho pracovní prostor zůstane. |
+| Štítek `rediacc.checkpoint=true` | V této verzi nemá žádný účinek: nic neukládá a nedává kontejneru žádná práva navíc. Start aplikace to oznámí. |
 
-## V pozdější verzi
+## Co to znamená pro aplikaci
 
-Přepínač se v některé pozdější verzi může vrátit. Dosud vyžadoval následující.
+- **Paměť končí zastavením.** Co kontejner drží jen v paměti, je po zastavení, přesunu nebo spuštění na jiném stroji pryč a fork to nedostane. Co musí přežít, ukládejte do svazku.
+- **Končí i spojení.** Každé trvalé spojení (pooly databáze, websockety, fronty) se musí samo znovu připojit. Používejte knihovny, které to umějí.
+- **Kopie běžící aplikace** obsahuje to, co je v tu chvíli na disku, jako po výpadku proudu. Pokud má kopie obsahovat všechno, aplikaci nejprve zastavte.
+- **Práva.** Služba, která sama pro sebe potřebuje capability jako `NET_ADMIN`, ji uvede ve svém souboru compose pomocí `cap_add`. Které se přijímají, popisují [Štítky capabilities](/cs/docs/services-privileges#capability-labels).
+- **Zásady restartu** se spravují automaticky. Neměňte je.
+- **Adresy.** K ostatním službám se připojujte podle názvu služby, ne podle DNS názvů Dockeru.
 
-Checkpoint a obnovení (CRIU) uloží stav paměti běžících kontejnerů, takže pokračují tam, kde skončily, na stejném nebo na jiném stroji. Zapíná se pro každý kontejner zvlášť a aplikace musí snést přerušená spojení, která obnovení způsobí.
+## Paměť uložená dřívější verzí
 
-### Zapnutí štítkem
-
-Přidejte `rediacc.checkpoint=true` každému kontejneru, jehož stav procesů se má zachovat. Kontejnery bez štítku, například databáze a mezipaměti, se spustí načisto a zotaví se vlastními mechanismy (write-ahead log nebo append-only soubor). CRIU nainstaluje `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Nenastavujte capabilities pro CRIU ručně. `renet compose` přidá minimum, které označený kontejner potřebuje: malou sadu capabilities navíc, vypnuté omezení AppArmor a uživatelský jmenný prostor hostitele. Kontejnery bez štítku si ponechávají přísnější výchozí nastavení. Výchozí profil seccomp Dockeru zůstává v platnosti.
-
-### Postupy s checkpointem
-
-`repo up` obnoví data checkpointu automaticky, pokud existují. Obraz paměti se obnoví jen tehdy, když na disku od jeho pořízení nic neběželo. Jinak se aplikace spustí ze svého disku a rdc to oznámí. Obnovení se řídí `depends_on` v compose: nejprve se spustí databáze a počká se, až budou v pořádku, potom se obnoví označené aplikační kontejnery.
-
-Obnovené procesy, které drží adresy původního repozitáře, se dostanou na služby samotného forku, takže používají data forku a nikdy data původního repozitáře.
-
-### Pište aplikace, které obnovení přežijí
-
-- **Spojení TCP jsou po obnovení neplatná.** Žádný podporovaný postup nezachovává navázaná spojení, takže každé trvalé spojení (pooly databáze, websockety, fronty) musí ošetřit `ECONNRESET` a připojit se znovu.
-- Používejte knihovny pro pooly spojení, které se připojují znovu automaticky.
-- Přidejte pojistku pro chyby zastaralých socketů vyvolané uvnitř knihoven, například obsluhu `uncaughtException` v Node.js.
-- Zásady restartu neměňte. Spravují se automaticky.
-- K ostatním službám se připojujte podle názvu služby, ne podle DNS názvů Dockeru.
-
-Referenční implementací je [šablona heartbeat](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat).
-
-### Omezení checkpointů a obnovení
-
-Pro checkpointy platí tato omezení:
-
-- **Jádro.** Linux 6.1 nebo novější na obou strojích.
-- **Hostitelská síť.** U kontejnerů s vlastní konfigurací sítě nelze vytvořit checkpoint.
-- **Paměť.** Checkpoint je tak velký jako rezidentní paměť procesu. Proces, který drží v mezipaměti 4 GB, vytvoří checkpoint o velikosti 4 GB.
-- **Fork za běhu na stejném stroji.** `rdc repo fork <name> --tag <tag> --checkpoint` a následné `rdc repo up` funguje i za běhu původního repozitáře. Obnovené procesy se přesměrují z adres původního repozitáře na vlastní adresy forku a první opětovné použití obnoveného spojení TCP přesto selže.
+Aplikace může mít stále paměť, kterou uložila dřívější verze. Další start ji nepoužije: odloží ji stranou ve svazku a aplikace se spustí ze svého disku. Při startu se vypíše příkaz, který ji smaže.
 
 ## Související
 

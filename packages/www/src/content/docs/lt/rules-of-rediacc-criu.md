@@ -1,6 +1,6 @@
 ---
 title: "Perkėlimo veikiant taisyklės"
-description: "Ką rdc šioje versijoje daro su --checkpoint ir --skip-checkpoint ir ko šiai parinkčiai reikėjo iki šiol."
+description: "Konteinerių atmintis šioje versijoje neišsaugoma: ką daro --checkpoint ir ką tai reiškia programai."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: lt
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Perkėlimo veikiant taisyklės
 
-> Parinktis `--checkpoint` šioje versijoje nepriimama. Programa paleidžiama iš savo disko. Šiame puslapyje aprašyta, kas vėlesnėje versijoje galbūt sugrįš.
+> Veikiančių konteinerių atmintis šioje versijoje nei išsaugoma, nei atkuriama. Kiekviena programa paleidžiama iš savo disko.
 
 | Komanda | Poveikis |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Šioje versijoje atmetama. Programa paleidžiama iš savo disko. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Šioje versijoje atmetama. Programa paleidžiama iš savo disko. |
 | `rdc repo up <repo> --skip-checkpoint` | Šioje versijoje neturi poveikio: programa visada paleidžiama iš savo disko. |
+| `renet hub start --checkpoint` ir žyma `rediacc.hub.checkpoint` | Šioje versijoje neturi poveikio: neveiklus konteineris pašalinamas, o jo darbo aplinka išlieka. |
+| Žyma `rediacc.checkpoint=true` | Šioje versijoje neturi poveikio: ji nieko neišsaugo ir nesuteikia konteineriui jokių papildomų teisių. Apie tai pranešama paleidžiant programą. |
 
-## Vėlesnėje versijoje
+## Ką tai reiškia programai
 
-Ši parinktis vėlesnėje versijoje galbūt sugrįš. Štai ko jai reikėjo iki šiol.
+- **Sustabdžius atmintis dingsta.** Ką konteineris laiko tik atmintyje, to nebelieka po sustabdymo, perkėlimo ar paleidimo kitame įrenginyje, ir atšaka to negauna. Ką būtina išsaugoti, laikykite tome.
+- **Ryšiai taip pat nutrūksta.** Kiekvienas nuolatinis ryšys (duomenų bazių telkiniai, websocket ryšiai, eilės) turi pats prisijungti iš naujo. Naudokite bibliotekas, kurios tai daro.
+- **Veikiančios programos kopijoje** yra tai, kas tuo metu yra diske, kaip staiga dingus elektrai. Jei reikia kopijos, kurioje būtų viskas, pirmiausia sustabdykite programą.
+- **Teisės.** Paslauga, kuriai pačiai reikia galimybės, pavyzdžiui, `NET_ADMIN`, nurodo ją savo compose faile per `cap_add`. Kurios galimybės priimamos, nurodyta skyriuje [Galimybių žymos](/lt/docs/services-privileges#capability-labels).
+- **Paleidimo iš naujo politikos** valdomos automatiškai. Jų nekeiskite.
+- **Adresai.** Prie kitų paslaugų junkitės pagal paslaugos pavadinimą, o ne pagal Docker DNS vardus.
 
-Kontrolinių taškų mechanizmas (CRIU) išsaugo veikiančių konteinerių atminties būseną, kad jie tęstų darbą nuo ten, kur sustojo, tame pačiame ar kitame įrenginyje. Jis įjungiamas atskirai kiekvienam konteineriui, o programos turi atlaikyti atkūrimo sukeliamus ryšių nutrūkimus.
+## Ankstesnės versijos išsaugota atmintis
 
-### Įjungimas žyma
-
-Pridėkite `rediacc.checkpoint=true` kiekvienam konteineriui, kurio procesų būseną reikia išsaugoti. Konteineriai be šios žymos, pavyzdžiui, duomenų bazės ir podėliai, paleidžiami iš naujo ir atsikuria savo priemonėmis (išankstinio įrašymo žurnalu arba failu, į kurį tik pridedama įrašų). CRIU įdiegia `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-CRIU galimybių (capabilities) nenustatykite rankiniu būdu. `renet compose` pažymėtam konteineriui prideda tik būtiniausia: nedidelį papildomų galimybių rinkinį, išjungtą AppArmor apribojimą ir serverio naudotojų vardų sritį. Konteineriams be žymos lieka griežtesnės numatytosios nuostatos. Numatytasis Docker seccomp profilis lieka galioti.
-
-### Kontrolinių taškų eigos
-
-`repo up` kontrolinio taško duomenis, jei jų yra, atkuria automatiškai. Atminties atvaizdas atkuriamas tik tada, kai nuo jo užfiksavimo diske niekas neveikė. Kitaip programa paleidžiama iš savo disko, ir rdc apie tai praneša. Atkuriant laikomasi compose `depends_on`: pirmiausia paleidžiamos duomenų bazės ir palaukiama, kol jos taps sveikos, tada atkuriami pažymėti programų konteineriai.
-
-Atkurti procesai, turintys pirminės saugyklos adresus, pasiekia pačios atšakos paslaugas, todėl naudoja atšakos, o ne pirminės saugyklos duomenis.
-
-### Kaip kurti programas, kurios veikia ir po atkūrimo
-
-- **Po atkūrimo TCP ryšiai nebegalioja.** Nė viena palaikoma eiga neišsaugo užmegztų ryšių, todėl kiekvienas nuolatinis ryšys (duomenų bazių telkiniai, websocket ryšiai, eilės) turi apdoroti `ECONNRESET` ir prisijungti iš naujo.
-- Naudokite ryšių telkinių bibliotekas, kurios automatiškai prisijungia iš naujo.
-- Pridėkite apsaugą nuo bibliotekų viduje kylančių negaliojančio lizdo klaidų, pavyzdžiui, `uncaughtException` doroklę Node.js programoje.
-- Paleidimo iš naujo politikų nekeiskite. Jos valdomos automatiškai.
-- Prie kitų paslaugų junkitės pagal paslaugos pavadinimą, o ne pagal Docker DNS vardus.
-
-[Heartbeat šablonas](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) yra pavyzdinis įgyvendinimas.
-
-### Kontrolinių taškų ir atkūrimo iš jų ribos
-
-Kontroliniams taškams taikomi šie apribojimai:
-
-- **Branduolys.** Linux 6.1 ar naujesnis abiejuose įrenginiuose.
-- **Pagrindinio kompiuterio tinklas.** Konteinerių su pasirinktinėmis tinklo konfigūracijomis kontrolinio taško padaryti negalima.
-- **Atmintis.** Kontrolinis taškas yra tokio dydžio, kiek proceso rezidentinės atminties. Procesas, podėlyje laikantis 4 GB, sukuria 4 GB kontrolinį tašką.
-- **Veikiančios saugyklos atšaka tame pačiame įrenginyje.** `rdc repo fork <name> --tag <tag> --checkpoint`, o po jos `rdc repo up`, veikia ir pirminės saugyklos nesustabdžius. Atkurti procesai nukreipiami iš pirminės saugyklos adresų į pačios atšakos adresus, o pirmas pakartotinis atkurto TCP ryšio panaudojimas vis tiek nepavyksta.
+Programa vis dar gali turėti ankstesnės versijos išsaugotą atmintį. Kitas paleidimas jos nenaudoja: ją atideda į šalį tome, o programa paleidžiama iš savo disko. Paleidžiant nurodoma komanda, kuri ją ištrina.
 
 ## Susiję puslapiai
 

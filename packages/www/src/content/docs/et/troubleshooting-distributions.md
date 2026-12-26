@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: et
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Probleemide lahendamine: distributsioonid
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Teadaolev juhtum on kontrollpunkt ja taastamine: sildiga `rediacc.checkpoint=true` konteinerid töötavad automaatselt piiranguteta. Muud profiili seadistust pole vaja. Vaata [Rediacci reeglid](/et/docs/rules-of-rediacc).
+Teenus, mille profiil blokeerib, võib oma compose-failis määrata `security_opt: [apparmor=unconfined]`. Siis töötab see ilma selle kaitseta, seega tee nii ainult seal, kus miski muu ei aita. Vaata [Rediacci reeglid](/et/docs/rules-of-rediacc).
 
 ## Paketihalduri vead
 

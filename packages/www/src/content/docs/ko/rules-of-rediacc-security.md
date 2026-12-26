@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ko
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 보안 규칙
@@ -39,7 +39,7 @@ AI 에이전트는 기본적으로 포크 전용 모드로 작업합니다. 리�
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, 표준 컨테이너 컨텍스트, 추가 정책 없음 |
 | Debian 13 | AppArmor를 쓸 수 있지만 모든 도메인에 강제되지는 않음. Docker 프로파일은 그대로 적용 |
 
-유일한 예외는 `rediacc.checkpoint=true` 레이블이 붙은 컨테이너로, AppArmor 제한 없이 실행됩니다([라이브 마이그레이션 규칙](/ko/docs/rules-of-rediacc-criu) 참고). 설정이 SELinux 거부로 실패하면 [문제 해결](/ko/docs/troubleshooting)을 참고하세요.
+서비스는 compose 파일에 `security_opt: [apparmor=unconfined]`를 지정한 경우에만 AppArmor 프로파일에서 벗어납니다. 설정이 SELinux 거부로 실패하면 [문제 해결](/ko/docs/troubleshooting)을 참고하세요.
 
 ## 관련 문서
 

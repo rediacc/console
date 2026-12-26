@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: fr
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Systèmes pris en charge et limites des points de contrôle
@@ -32,7 +32,7 @@ Les cinq systèmes fournissent les fonctionnalités du noyau dont Rediacc a beso
 
 ## Limites du point de contrôle et de la restauration
 
-`--checkpoint` n'est pas accepté dans cette version. L'application démarre à partir de son disque. Ce que l'option exigeait jusqu'à présent est décrit dans [Règles de la migration à chaud](/fr/docs/rules-of-rediacc-criu).
+`--checkpoint` n'est pas accepté dans cette version. L'application démarre à partir de son disque. [Règles de la migration à chaud](/fr/docs/rules-of-rediacc-criu) explique ce que cela signifie pour une application.
 
 ## Voir aussi
 

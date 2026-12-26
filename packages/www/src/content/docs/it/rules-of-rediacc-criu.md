@@ -1,6 +1,6 @@
 ---
 title: "Regole della migrazione live"
-description: "Cosa fa rdc con --checkpoint e --skip-checkpoint in questa versione, e cosa richiedeva l'opzione finora."
+description: "In questa versione la memoria dei container non viene salvata: cosa fa --checkpoint e cosa significa per un'app."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: it
-sourceHash: "9bf150bef905c00f"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regole della migrazione live
 
-> `--checkpoint` non è accettato in questa versione. L'app si avvia dal suo disco. Questa pagina descrive ciò che potrebbe tornare in una versione successiva.
+> In questa versione la memoria dei container in esecuzione non viene né salvata né ripristinata. Ogni app si avvia dal suo disco.
 
 | Comando | Effetto |
 |---------|--------|
@@ -24,48 +24,21 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Viene rifiutato in questa versione. L'app si avvia dal suo disco. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Viene rifiutato in questa versione. L'app si avvia dal suo disco. |
 | `rdc repo up <repo> --skip-checkpoint` | Nessun effetto in questa versione: l'app si avvia sempre dal suo disco. |
+| `renet hub start --checkpoint` e l'etichetta `rediacc.hub.checkpoint` | Nessun effetto in questa versione: un container inattivo viene rimosso e il suo workspace resta. |
+| L'etichetta `rediacc.checkpoint=true` | Nessun effetto in questa versione: non salva nulla e non dà al container alcun diritto in più. L'avvio dell'app lo segnala. |
 
-## In una versione successiva
+## Cosa significa per un'app
 
-L'opzione potrebbe tornare in una versione successiva. Ecco cosa richiedeva finora.
+- **Con un arresto la memoria si perde.** Ciò che un container tiene solo in memoria si perde dopo un arresto, uno spostamento o un avvio su un'altra macchina, e un fork non lo riceve. Tieni in un volume tutto ciò che deve sopravvivere.
+- **Finiscono anche le connessioni.** Ogni connessione duratura (pool di database, websocket, code) deve riconnettersi da sola. Usa librerie che lo fanno.
+- **Una copia di un'app in esecuzione** contiene ciò che è sul disco in quel momento, come dopo un'interruzione di corrente. Per una copia che contenga tutto, ferma prima l'app.
+- **Diritti.** Un servizio che ha bisogno per sé di una capability come `NET_ADMIN` la indica nel suo file compose con `cap_add`. [Etichette di capability](/it/docs/services-privileges#capability-labels) dice quali sono accettate.
+- **Le policy di riavvio** vengono gestite automaticamente. Lasciale stare.
+- **Indirizzi.** Connettiti agli altri servizi tramite il nome del servizio, non tramite i nomi DNS di Docker.
 
-Checkpoint e ripristino (CRIU) salvano lo stato di memoria dei container in esecuzione perché proseguano da dove si erano fermati, sulla stessa macchina o su un'altra. È facoltativo per container, e le applicazioni devono tollerare le interruzioni di connessione che un ripristino causa.
+## Memoria salvata da una versione precedente
 
-### Aderire con un'etichetta
-
-Aggiungi `rediacc.checkpoint=true` a ogni container di cui va conservato lo stato del processo. Un container senza l'etichetta, come un database o una cache, riparte da zero e si riprende con i propri meccanismi (un write-ahead log o un append-only file). CRIU viene installato da `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Non impostare a mano le capability CRIU. `renet compose` aggiunge il minimo necessario a un container con l'etichetta: un piccolo insieme di capability aggiuntive, nessun confinamento AppArmor e il namespace utente dell'host. Un container senza l'etichetta mantiene la postura più rigida predefinita. Il profilo seccomp predefinito di Docker resta in vigore.
-
-### Flussi di checkpoint
-
-`repo up` ripristina automaticamente i dati del checkpoint quando esistono. L'immagine della memoria viene ricaricata solo se sul disco non è stato eseguito nulla da quando è stata acquisita. Altrimenti l'app si avvia dal suo disco, e rdc lo segnala. Il ripristino segue il `depends_on` di compose: prima partono e diventano integri i database, poi vengono ripristinati i container applicativi con l'etichetta.
-
-Un processo ripristinato che mantiene gli indirizzi del genitore raggiunge invece i servizi propri del fork, quindi usa i dati del fork e mai quelli del genitore.
-
-### Scrivere applicazioni che sopravvivono a un ripristino
-
-- **Dopo un ripristino le connessioni TCP sono obsolete.** Nessun flusso supportato preserva le connessioni stabilite, quindi ogni connessione persistente (pool di database, websocket, code) deve gestire `ECONNRESET` e riconnettersi.
-- Usa librerie di connection pool che si riconnettono automaticamente.
-- Aggiungi una rete di sicurezza per gli errori di socket obsoleto sollevati dagli interni delle librerie, come un gestore `uncaughtException` in Node.js.
-- Lascia stare le policy di riavvio. Vengono gestite automaticamente.
-- Connettiti agli altri servizi tramite il nome del servizio, non tramite i nomi DNS di Docker.
-
-Il [template heartbeat](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) è un'implementazione di riferimento.
-
-### Limiti di checkpoint e ripristino
-
-I checkpoint hanno questi vincoli:
-
-- **Kernel.** Linux 6.1 o successivo su entrambe le macchine.
-- **Rete host.** Un container con configurazioni di rete personalizzate non può essere sottoposto a checkpoint.
-- **Memoria.** Il checkpoint ha la dimensione della memoria residente del processo. Un processo che mette in cache 4 GB produce un checkpoint da 4 GB.
-- **Fork live sulla stessa macchina.** `rdc repo fork <name> --tag <tag> --checkpoint` seguito da `rdc repo up` funziona mentre il genitore è in esecuzione. Ogni processo ripristinato viene reindirizzato dagli indirizzi del genitore a quelli propri del fork, e il primo riuso di una connessione TCP ripristinata fallisce comunque.
+Un'app può ancora conservare la memoria salvata da una versione precedente. L'avvio successivo non la usa: la mette da parte nel volume, e l'app si avvia dal suo disco. L'avvio indica il comando che la elimina.
 
 ## Correlati
 

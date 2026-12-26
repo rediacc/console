@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: ru
-sourceHash: "cdaecf96720e54a1"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Привилегии и capabilities
@@ -64,8 +64,9 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | Метка | Выдаёт | Для чего |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Контрольные точки и восстановление через CRIU. `--checkpoint` не принимается в этой версии. См. [Правила живой миграции](/ru/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` и `/dev/net/tun` | Клиент WireGuard внутри контейнера |
+
+В compose-файле можно также указать `NET_ADMIN`, `SYS_PTRACE` или `CHECKPOINT_RESTORE` в `cap_add`. Все остальные capabilities отклоняются.
 
 ```yaml
 services:

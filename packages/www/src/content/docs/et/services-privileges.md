@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: et
-sourceHash: "cdaecf96720e54a1"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Õigused ja võimekused
@@ -64,8 +64,9 @@ Konteinerid käivituvad minimaalse Linuxi võimekuste hulgaga. Teenus küsib roh
 
 | Silt | Annab | Kasuta |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrollpunkt ja taastamine. Selles versioonis valikut `--checkpoint` vastu ei võeta. Vaata [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` ja `/dev/net/tun` | WireGuardi klient konteineri sees |
+
+Võimekuse `NET_ADMIN`, `SYS_PTRACE` või `CHECKPOINT_RESTORE` saab nimetada ka compose-failis võtme `cap_add` all. Kõik muud võimekused lükatakse tagasi.
 
 ```yaml
 services:

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: de
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Unterstützte Systeme und Checkpoint-Limits
@@ -32,7 +32,7 @@ Alle fünf Systeme bieten die Kernel-Funktionen, die Rediacc benötigt, darunter
 
 ## Limits bei Checkpoint und Wiederherstellung
 
-`--checkpoint` wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus. Was die Option bisher vorausgesetzt hat, ist unter [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu) beschrieben.
+`--checkpoint` wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus. Was das für eine App bedeutet, steht unter [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu).
 
 ## Verwandte Themen
 

@@ -1,6 +1,6 @@
 ---
 title: "实时迁移规则"
-description: "在此版本中 rdc 如何处理 --checkpoint 和 --skip-checkpoint，以及该选项此前需要什么。"
+description: "此版本不保存容器的内存：--checkpoint 有什么作用，以及这对应用意味着什么。"
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: zh
-sourceHash: "9bf150bef905c00f"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 实时迁移规则
 
-> 此版本不接受 `--checkpoint`。应用从其磁盘启动。本页描述的是在以后的版本中可能回归的内容。
+> 在此版本中，运行中容器的内存既不会保存，也不会恢复。每个应用都从其磁盘启动。
 
 | 命令 | 作用 |
 |---------|--------|
@@ -24,48 +24,21 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | 此版本会拒绝执行。应用从其磁盘启动。 |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | 此版本会拒绝执行。应用从其磁盘启动。 |
 | `rdc repo up <repo> --skip-checkpoint` | 在此版本中不起作用：应用始终从其磁盘启动。 |
+| `renet hub start --checkpoint` 和标签 `rediacc.hub.checkpoint` | 在此版本中不起作用：空闲容器会被移除，其工作区保留。 |
+| 标签 `rediacc.checkpoint=true` | 在此版本中不起作用：它不保存任何内容，也不会给容器任何额外权限。应用启动时会说明这一点。 |
 
-## 在以后的版本中
+## 这对应用意味着什么
 
-该选项可能会在以后的版本中回归。以下是此前使用它所需的条件。
+- **内存内容随停止而消失。** 容器仅保存在内存中的内容，在停止、移动或在另一台机器上启动之后就没有了，分叉也得不到它。必须保留的内容请存放在卷中。
+- **连接也会中断。** 每个持久连接（数据库连接池、websocket、队列）都必须能自行重新连接。请使用能做到这一点的库。
+- **运行中应用的副本**包含的是那一刻磁盘上的内容，就像断电之后一样。如需包含全部内容的副本，请先停止应用。
+- **权限。** 服务如果自身需要某项能力（例如 `NET_ADMIN`），就在其 compose 文件中用 `cap_add` 写明。可接受哪些能力，请参见[能力标签](/zh/docs/services-privileges#capability-labels)。
+- **重启策略**会被自动管理。不要改动它们。
+- **地址。** 通过服务名称而不是 Docker DNS 名称连接其他服务。
 
-检查点和恢复（CRIU）会保存运行中容器的内存状态，使它们可以在同一台机器或另一台机器上从停止的地方继续运行。它按容器选择启用，应用必须能够容忍恢复所引起的连接重置。
+## 早期版本保存的内存
 
-### 用标签选择启用
-
-给每个需要保留进程状态的容器添加 `rediacc.checkpoint=true`。没有该标签的容器，例如数据库和缓存，会重新启动，并通过各自的机制恢复（预写日志或只追加文件）。CRIU 由 `rdc machine setup` 安装。
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-不要手动设置 CRIU 的能力。`renet compose` 会添加带标签容器所需的最低限度内容：少量额外的能力、没有 AppArmor 约束，以及主机用户命名空间。没有标签的容器保持更严格的默认姿态。Docker 默认的 seccomp 配置文件保持不变。
-
-### 检查点流程
-
-当检查点数据存在时，`repo up` 会自动恢复它。内存镜像只有在其生成之后磁盘上没有运行过任何程序时才会恢复。否则应用从其磁盘启动，rdc 会说明这一点。恢复遵循 compose 的 `depends_on`：数据库先启动并变为健康，然后才恢复带标签的应用容器。
-
-持有父仓库地址的已恢复进程会改为访问分叉自己的服务，所以它们使用分叉的数据，绝不会使用父仓库的数据。
-
-### 编写能经受恢复的应用
-
-- **恢复之后 TCP 连接是失效的。** 没有任何受支持的流程会保留已建立的连接，所以每个持久连接（数据库连接池、websocket、队列）都必须处理 `ECONNRESET` 并重新连接。
-- 使用会自动重新连接的连接池库。
-- 为库内部抛出的失效套接字错误添加兜底措施，例如 Node.js 中的 `uncaughtException` 处理程序。
-- 不要动重启策略。它们会被自动管理。
-- 通过服务名称而不是 Docker DNS 名称连接其他服务。
-
-[心跳模板](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat)是一个参考实现。
-
-### 检查点和恢复的限制
-
-检查点有这些约束：
-
-- **内核。** 两台机器都需要 Linux 6.1 或更高版本。
-- **主机网络。** 使用自定义网络配置的容器无法做检查点。
-- **内存。** 检查点的大小与进程的常驻内存相当。缓存 4 GB 的进程会产生 4 GB 的检查点。
-- **同一机器上的实时分叉。** 在父仓库运行期间，`rdc repo fork <name> --tag <tag> --checkpoint` 之后再执行 `rdc repo up` 是可行的。恢复的进程会从父仓库的地址被重定向到分叉自己的地址，而恢复的 TCP 连接的第一次重用仍然会失败。
+应用可能仍保留着早期版本保存的内存内容。下次启动不会使用它：启动过程会把它移开并保留在卷中，应用从其磁盘启动。启动时会给出删除它的命令。
 
 ## 相关内容
 

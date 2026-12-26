@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: hu
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Hibaelhárítás: disztribúciók
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Az ellenőrzőpont és a visszaállítás az ismert eset: a `rediacc.checkpoint=true` címkéjű konténerek automatikusan korlátozás nélkül futnak. Más profilbeállítás nem szükséges. Lásd: [A Rediacc szabályai](/hu/docs/rules-of-rediacc).
+Az a szolgáltatás, amelyet a profil blokkol, megadhatja a compose-fájljában a `security_opt: [apparmor=unconfined]` beállítást. Ekkor e védelem nélkül fut, ezért csak ott tegye ezt, ahol más nem segít. Lásd: [A Rediacc szabályai](/hu/docs/rules-of-rediacc).
 
 ## Csomagkezelő-hibák
 

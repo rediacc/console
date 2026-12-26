@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: et
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Turvareeglid
@@ -39,7 +39,7 @@ AI agendid töötavad vaikimisi ainult-hargnemise režiimis. Igal hoidlal on oma
 | Fedora 43, Oracle Linux 10 | SELinux jõustavas režiimis, standardne konteineri kontekst; lisapoliitikat pole |
 | Debian 13 | AppArmor on saadaval, kuid kõigil domeenidel jõustamata; Dockeri profiil kehtib endiselt |
 
-Ainus erand on konteiner sildiga `rediacc.checkpoint=true`, mis töötab ilma AppArmori piiramiseta (vt [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu)). Kui seadistus ebaõnnestub SELinuxi keeldude tõttu, vaata [Probleemide lahendamine](/et/docs/troubleshooting).
+Teenus väljub AppArmori profiili alt ainult siis, kui selle compose-failis on `security_opt: [apparmor=unconfined]`. Kui seadistus ebaõnnestub SELinuxi keeldude tõttu, vaata [Probleemide lahendamine](/et/docs/troubleshooting).
 
 ## Seotud
 

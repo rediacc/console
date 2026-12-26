@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: de
-sourceHash: "cdaecf96720e54a1"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Privilegien und Capabilities
@@ -64,8 +64,9 @@ Container starten mit einem minimalen Satz von Linux-Capabilities. Ein Dienst fo
 
 | Label | Gewährt | Verwenden für |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-Checkpoint und -Wiederherstellung. `--checkpoint` wird in dieser Version nicht akzeptiert. Siehe [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` und `/dev/net/tun` | Einen WireGuard-Client im Container |
+
+Eine Compose-Datei kann `NET_ADMIN`, `SYS_PTRACE` oder `CHECKPOINT_RESTORE` auch in `cap_add` nennen. Jede andere Capability wird abgelehnt.
 
 ```yaml
 services:

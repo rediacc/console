@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: cs
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pravidla Rediacc
@@ -72,7 +73,7 @@ Povýšení otestovaného forku je bezpečný způsob aktualizace: vytvořte for
 | Chyba | Správně |
 |---------|---------|
 | `docker compose` v Rediaccfile | `renet compose` |
-| `privileged: true` | Není potřeba; kontejnery s checkpointem dostávají konkrétní capabilities |
+| `privileged: true` | Není potřeba. O jednotlivé capabilities služba žádá [štítkem nebo pomocí `cap_add`](/cs/docs/services-privileges#capability-labels) |
 | Holé IP adresy v uložené konfiguraci | Názvy služeb, které se správně přeloží v každém forku |
 | `rdc term connect -c` jako obejití nefunkčního příkazu | Nahlaste selhání pomocí `rdc feedback report` |
 | Pozůstatky po odstranění starým způsobem | `rdc machine prune <machine>` |

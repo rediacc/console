@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ja
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 要件
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### セキュリティポリシー
 
-セットアップは、独自のSELinuxポリシーやAppArmorのプロファイルをインストールしません。リポジトリのコンテナーは、すべての対応OSで、ホストの既定のコンテナーポリシーのもとで動作します。唯一の例外は、チェックポイントとリストア用にラベルを付けたコンテナーで、AppArmorによる制限なしで動作します。より厳格なコンテナーの制限が必要なホストは、デプロイの前に設定する必要があります。セットアップ中の拒否については、[Rediaccのルール](/ja/docs/rules-of-rediacc)と[トラブルシューティング](/ja/docs/troubleshooting)を参照してください。
+セットアップは、独自のSELinuxポリシーやAppArmorのプロファイルをインストールしません。リポジトリのコンテナーは、すべての対応OSで、ホストの既定のコンテナーポリシーのもとで動作します。サービスがAppArmorのプロファイルから外れるのは、そのcomposeファイルで`security_opt: [apparmor=unconfined]`を指定した場合だけです。より厳格なコンテナーの制限が必要なホストは、デプロイの前に設定する必要があります。セットアップ中の拒否については、[Rediaccのルール](/ja/docs/rules-of-rediacc)と[トラブルシューティング](/ja/docs/troubleshooting)を参照してください。
 
 ### アカウントとリソース
 

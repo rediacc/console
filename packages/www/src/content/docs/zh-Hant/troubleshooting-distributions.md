@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: zh-Hant
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 疑難排解：發行版
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-已知情況是檢查點與還原：標記 `rediacc.checkpoint=true` 的容器會自動以不受限制（unconfined）方式執行。不需要另外設定 AppArmor 設定檔。請參閱 [Rediacc 規則](/zh-Hant/docs/rules-of-rediacc)。
+遭 AppArmor 設定檔封鎖的服務，可以在其 compose 檔案中寫明 `security_opt: [apparmor=unconfined]`。如此一來，它會在沒有這層保護的情況下執行，因此只有在別無他法時才這麼做。請參閱 [Rediacc 規則](/zh-Hant/docs/rules-of-rediacc)。
 
 ## 套件管理工具錯誤
 

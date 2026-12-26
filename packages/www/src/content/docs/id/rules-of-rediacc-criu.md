@@ -1,6 +1,6 @@
 ---
 title: "Aturan Migrasi Langsung"
-description: "Apa yang dilakukan rdc dengan --checkpoint dan --skip-checkpoint di versi ini, dan apa yang dibutuhkan opsi --checkpoint selama ini."
+description: "Memori kontainer tidak disimpan di versi ini: apa yang dilakukan --checkpoint, dan apa artinya bagi sebuah aplikasi."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: id
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Aturan Migrasi Langsung
 
-> `--checkpoint` tidak diterima di versi ini. Aplikasi dimulai dari disknya. Halaman ini menjelaskan hal yang mungkin kembali di versi mendatang.
+> Memori kontainer yang sedang berjalan tidak disimpan maupun dikembalikan di versi ini. Setiap aplikasi dimulai dari disknya.
 
 | Perintah | Pengaruh |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Ditolak di versi ini. Aplikasi dimulai dari disknya. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Ditolak di versi ini. Aplikasi dimulai dari disknya. |
 | `rdc repo up <repo> --skip-checkpoint` | Tidak berpengaruh di versi ini: aplikasi selalu dimulai dari disknya. |
+| `renet hub start --checkpoint` dan label `rediacc.hub.checkpoint` | Tidak berpengaruh di versi ini: kontainer yang idle dihapus, dan ruang kerjanya tetap ada. |
+| Label `rediacc.checkpoint=true` | Tidak berpengaruh di versi ini: label ini tidak menyimpan apa pun dan tidak memberi kontainer hak tambahan. Saat aplikasi dimulai, hal itu diberitahukan. |
 
-## Di versi mendatang
+## Artinya bagi sebuah aplikasi
 
-Opsi ini mungkin kembali di versi mendatang. Inilah yang dibutuhkannya selama ini.
+- **Isi memori hilang saat kontainer berhenti.** Apa yang hanya ada di memori kontainer hilang setelah kontainer dihentikan, dipindahkan, atau dimulai di mesin lain, dan fork tidak mendapatkannya. Simpan di volume apa pun yang harus tetap ada.
+- **Koneksi juga berakhir.** Setiap koneksi yang bertahan lama (pool database, websocket, antrean) harus menyambung ulang sendiri. Gunakan pustaka yang melakukannya.
+- **Salinan aplikasi yang sedang berjalan** berisi apa yang ada di disk pada saat itu, seperti setelah listrik padam. Untuk salinan yang berisi semuanya, hentikan aplikasi terlebih dahulu.
+- **Hak.** Layanan yang memerlukan capability seperti `NET_ADMIN` untuk dirinya sendiri mencantumkannya di file compose-nya dengan `cap_add`. [Label capability](/id/docs/services-privileges#capability-labels) menjelaskan mana saja yang diterima.
+- **Restart policy** dikelola secara otomatis. Biarkan apa adanya.
+- **Alamat.** Sambungkan ke layanan lain dengan nama layanan, bukan dengan nama DNS Docker.
 
-Checkpoint dan pemulihan (CRIU) menyimpan keadaan memori kontainer yang sedang berjalan sehingga kontainer melanjutkan dari titik terakhirnya, di mesin yang sama atau di mesin lain. Fitur ini diaktifkan secara opsional per kontainer, dan aplikasi harus mampu menoleransi reset koneksi yang ditimbulkan oleh pemulihan.
+## Memori yang disimpan versi sebelumnya
 
-### Mengaktifkan dengan label
-
-Tambahkan `rediacc.checkpoint=true` pada setiap kontainer yang keadaan prosesnya perlu dipertahankan. Kontainer tanpa label tersebut, seperti database dan cache, dimulai dari awal dan pulih melalui mekanismenya sendiri (write-ahead log atau append-only file). CRIU diinstal oleh `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Jangan mengatur capability CRIU secara manual. `renet compose` menambahkan kebutuhan minimum untuk kontainer berlabel: sekumpulan kecil capability tambahan, tanpa pembatasan AppArmor, dan user namespace milik host. Kontainer tanpa label tetap memakai pengaturan default yang lebih ketat. Profil seccomp default Docker tetap berlaku.
-
-### Alur checkpoint
-
-`repo up` memulihkan data checkpoint secara otomatis jika ada. Image memori hanya dipulihkan jika tidak ada yang berjalan di disk sejak image itu diambil. Jika tidak, aplikasi dimulai dari disknya, dan rdc memberitahukannya. Pemulihan mengikuti `depends_on` pada compose: database dimulai dan menjadi sehat lebih dulu, lalu kontainer aplikasi berlabel dipulihkan.
-
-Proses hasil pemulihan yang memegang alamat milik induk akan mencapai layanan milik fork sendiri, sehingga memakai data fork dan tidak pernah data induk.
-
-### Menulis aplikasi yang tahan terhadap pemulihan
-
-- **Koneksi TCP tidak berlaku lagi setelah pemulihan.** Tidak satu pun alur yang didukung mempertahankan koneksi yang sudah terbentuk, sehingga setiap koneksi persisten (pool database, websocket, antrean) harus menangani `ECONNRESET` dan menyambung ulang.
-- Gunakan pustaka connection pool yang menyambung ulang secara otomatis.
-- Tambahkan jaring pengaman untuk kesalahan soket usang (stale socket) yang dimunculkan oleh bagian dalam pustaka, misalnya handler `uncaughtException` di Node.js.
-- Biarkan restart policy apa adanya. Kebijakan itu dikelola secara otomatis.
-- Sambungkan ke layanan lain dengan nama layanan, bukan dengan nama DNS Docker.
-
-[Templat heartbeat](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) adalah contoh implementasi acuan.
-
-### Batasan checkpoint dan pemulihan
-
-Checkpoint memiliki batasan berikut:
-
-- **Kernel.** Linux 6.1 atau lebih baru di kedua mesin.
-- **Jaringan host.** Kontainer dengan konfigurasi jaringan kustom tidak dapat di-checkpoint.
-- **Memori.** Ukuran checkpoint sama dengan memori residen proses. Proses yang menyimpan cache 4 GB menghasilkan checkpoint 4 GB.
-- **Fork langsung di mesin yang sama.** `rdc repo fork <name> --tag <tag> --checkpoint` diikuti `rdc repo up` berfungsi selagi induk berjalan. Proses yang dipulihkan dialihkan dari alamat induk ke alamat milik fork, dan pemakaian ulang pertama atas koneksi TCP yang dipulihkan masih gagal.
+Sebuah aplikasi mungkin masih memiliki memori yang disimpan oleh versi sebelumnya. Saat dimulai berikutnya, aplikasi tidak memakainya: memori itu disisihkan di dalam volume, dan aplikasi dimulai dari disknya. Perintah untuk menghapusnya ditampilkan saat aplikasi dimulai.
 
 ## Terkait
 

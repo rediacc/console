@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: pt
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Sistemas Suportados e Limites de Checkpoint
@@ -32,7 +32,7 @@ Os cinco sistemas oferecem as funcionalidades do kernel de que o Rediacc precisa
 
 ## Limites do checkpoint e do restauro
 
-`--checkpoint` não é aceite nesta versão. A aplicação arranca a partir do seu disco. O que a opção exigia até agora está descrito em [Regras de Migração em Direto](/pt/docs/rules-of-rediacc-criu).
+`--checkpoint` não é aceite nesta versão. A aplicação arranca a partir do seu disco. [Regras de Migração em Direto](/pt/docs/rules-of-rediacc-criu) explica o que isso significa para uma aplicação.
 
 ## Relacionado
 

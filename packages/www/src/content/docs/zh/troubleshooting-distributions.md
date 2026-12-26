@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: zh
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 故障排除：发行版
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-检查点和恢复是已知的情况：标记为 `rediacc.checkpoint=true` 的容器会自动以不受约束的方式运行。不需要其他配置文件设置。参见 [Rediacc 规则](/zh/docs/rules-of-rediacc)。
+被 AppArmor 配置文件阻止的服务，可以在其 compose 文件中写明 `security_opt: [apparmor=unconfined]`。这样它将在没有这层保护的情况下运行，所以只有在别无他法时才这样做。参见 [Rediacc 规则](/zh/docs/rules-of-rediacc)。
 
 ## 包管理器错误
 

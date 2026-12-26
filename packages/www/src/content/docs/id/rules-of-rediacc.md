@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: id
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Aturan Rediacc
@@ -72,7 +73,7 @@ Mem-promote fork yang sudah diuji adalah jalur upgrade yang aman: fork, upgrade 
 | Kesalahan | Sebagai gantinya |
 |---------|---------|
 | `docker compose` di Rediaccfile | `renet compose` |
-| `privileged: true` | Tidak diperlukan; kontainer checkpoint mendapat capability tertentu |
+| `privileged: true` | Tidak diperlukan. Layanan meminta capability satu per satu dengan [label atau `cap_add`](/id/docs/services-privileges#capability-labels) |
 | IP mentah dalam konfigurasi tersimpan | Nama layanan, yang di-resolve dengan benar di setiap fork |
 | `rdc term connect -c` untuk mengakali perintah yang gagal | Laporkan kegagalan dengan `rdc feedback report` |
 | Sisa-sisa setelah penghapusan cara lama | `rdc machine prune <machine>` |

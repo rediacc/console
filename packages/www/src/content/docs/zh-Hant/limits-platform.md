@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: zh-Hant
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 支援的系統與檢查點限制
@@ -31,7 +32,7 @@ sourceHash: "3d91bf5fb2f17272"
 
 ## 檢查點與還原的限制
 
-此版本不接受 `--checkpoint`。應用程式會從自己的磁碟啟動。該選項此前需要的條件記載於[即時遷移規則](/zh-Hant/docs/rules-of-rediacc-criu)。
+此版本不接受 `--checkpoint`。應用程式會從自己的磁碟啟動。這對應用程式有何影響，請參閱[即時遷移規則](/zh-Hant/docs/rules-of-rediacc-criu)。
 
 ## 相關內容
 

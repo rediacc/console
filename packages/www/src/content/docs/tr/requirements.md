@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: tr
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Gereksinimler
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Güvenlik politikaları
 
-Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo konteynerleri, desteklenen her işletim sisteminde ana makinenin varsayılan konteyner politikası altında çalışır. Tek istisna, kontrol noktası ve geri yükleme için etiketlenmiş ve AppArmor kısıtlaması olmadan çalışan bir konteynerdir. Daha sıkı konteyner kısıtlaması gereken ana makineler bunu dağıtımdan önce yapılandırmalıdır. Kurulum sırasındaki reddetmeler için bkz. [Rediacc Kuralları](/tr/docs/rules-of-rediacc) ve [Sorun Giderme](/tr/docs/troubleshooting).
+Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo konteynerleri, desteklenen her işletim sisteminde ana makinenin varsayılan konteyner politikası altında çalışır. Bir servis, yalnızca compose dosyası `security_opt: [apparmor=unconfined]` belirttiğinde AppArmor profilinden çıkar. Daha sıkı konteyner kısıtlaması gereken ana makineler bunu dağıtımdan önce yapılandırmalıdır. Kurulum sırasındaki reddetmeler için bkz. [Rediacc Kuralları](/tr/docs/rules-of-rediacc) ve [Sorun Giderme](/tr/docs/troubleshooting).
 
 ### Hesap ve kaynaklar
 

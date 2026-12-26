@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: sl
-sourceHash: "cdaecf96720e54a1"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pravice in zmožnosti
@@ -63,8 +64,9 @@ Vsebniki se zaženejo z minimalnim naborom zmožnosti Linux. Storitev zahteva ve
 
 | Oznaka | Dodeli | Uporaba |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Kontrolne točke in obnovitev s CRIU. Možnost `--checkpoint` v tej različici ni sprejeta. Glejte [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` in `/dev/net/tun` | Odjemalec WireGuard v vsebniku |
+
+Datoteka compose lahko `NET_ADMIN`, `SYS_PTRACE` ali `CHECKPOINT_RESTORE` navede tudi v `cap_add`. Vse druge zmožnosti so zavrnjene.
 
 ```yaml
 services:

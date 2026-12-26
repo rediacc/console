@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: lt
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Trikčių šalinimas: distribucijos
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Žinomas atvejis yra kontroliniai taškai ir atkūrimas iš jų: konteineriai su žyma `rediacc.checkpoint=true` automatiškai veikia be apribojimų (unconfined). Kito profilių konfigūravimo nereikia. Žr. [Rediacc taisyklės](/lt/docs/rules-of-rediacc).
+Paslauga, kurią profilis blokuoja, savo compose faile gali nurodyti `security_opt: [apparmor=unconfined]`. Tada ji veikia be šios apsaugos, todėl taip darykite tik ten, kur niekas kita nepadeda. Žr. [Rediacc taisyklės](/lt/docs/rules-of-rediacc).
 
 ## Paketų tvarkytuvės klaidos
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: pl
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Zasady bezpieczeństwa
@@ -38,7 +39,7 @@ Agenci AI domyślnie pracują tylko na forkach. Każde repozytorium ma własny k
 | Fedora 43, Oracle Linux 10 | SELinux w trybie enforcing, standardowy kontekst kontenerów; bez dodatkowej polityki |
 | Debian 13 | AppArmor dostępny, ale niewymuszany we wszystkich domenach; profil Dockera nadal obowiązuje |
 
-Jedynym wyjątkiem jest kontener z etykietą `rediacc.checkpoint=true`, który działa bez ograniczeń AppArmor (zobacz [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu)). Jeśli konfiguracja maszyny kończy się odmowami SELinux, zobacz [Rozwiązywanie problemów](/pl/docs/troubleshooting).
+Usługa przestaje podlegać profilowi AppArmor tylko wtedy, gdy jej plik compose zawiera `security_opt: [apparmor=unconfined]`. Jeśli konfiguracja maszyny kończy się odmowami SELinux, zobacz [Rozwiązywanie problemów](/pl/docs/troubleshooting).
 
 ## Powiązane
 

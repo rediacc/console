@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: fi
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Tietoturvasäännöt
@@ -38,7 +39,7 @@ Tekoälyagentit toimivat oletuksena vain haaraumissa. Jokaisella säilöllä on 
 | Fedora 43, Oracle Linux 10 | SELinux enforcing-tilassa, vakiokonttikonteksti, ei ylimääräistä käytäntöä |
 | Debian 13 | AppArmor saatavilla, mutta sitä ei pakoteta kaikissa suojausalueissa (domain); Docker-profiili on silti käytössä |
 
-Ainoa poikkeus on kontti, jolla on label `rediacc.checkpoint=true`: se toimii ilman AppArmor-rajoitusta (katso [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu)). Jos koneen käyttöönotto epäonnistuu SELinux-estojen takia, katso [Vianmääritys](/fi/docs/troubleshooting).
+Palvelu poistuu AppArmor-profiilin piiristä vain, kun sen compose-tiedostossa on `security_opt: [apparmor=unconfined]`. Jos koneen käyttöönotto epäonnistuu SELinux-estojen takia, katso [Vianmääritys](/fi/docs/troubleshooting).
 
 ## Aiheeseen liittyvää
 

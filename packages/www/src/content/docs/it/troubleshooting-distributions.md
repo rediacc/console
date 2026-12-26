@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: it
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Risoluzione dei problemi: distribuzioni
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Checkpoint e ripristino sono il caso noto: i container con l'etichetta `rediacc.checkpoint=true` girano automaticamente senza confinamento. Non serve alcuna altra configurazione di profilo. Vedi [Regole di Rediacc](/it/docs/rules-of-rediacc).
+Un servizio bloccato dal profilo può indicare `security_opt: [apparmor=unconfined]` nel suo file compose. A quel punto gira senza questa protezione, quindi fallo solo quando nient'altro funziona. Vedi [Regole di Rediacc](/it/docs/rules-of-rediacc).
 
 ## Errori del gestore di pacchetti
 

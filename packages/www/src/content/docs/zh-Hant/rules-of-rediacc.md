@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh-Hant
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediacc 規則
@@ -72,7 +73,7 @@ down() {
 | 錯誤 | 正確做法 |
 |---------|---------|
 | 在 Rediaccfile 中使用 `docker compose` | `renet compose` |
-| `privileged: true` | 不需要；檢查點容器會取得特定的能力（capabilities） |
+| `privileged: true` | 不需要。服務透過[標籤或 `cap_add`](/zh-Hant/docs/services-privileges#capability-labels) 要求個別的能力（capabilities） |
 | 在儲存的設定中使用原始 IP | 使用服務名稱，在每個分叉中都能正確解析 |
 | 用 `rdc term connect -c` 繞過失敗的指令 | 用 `rdc feedback report` 回報失敗 |
 | 舊版刪除方式留下的殘留物 | `rdc machine prune <machine>` |

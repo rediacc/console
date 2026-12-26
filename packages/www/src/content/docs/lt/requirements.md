@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: lt
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Reikalavimai
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Saugumo politikos
 
-Sąranka neįdiegia jokios savos SELinux politikos ar AppArmor profilio. Visose palaikomose OS saugyklų konteineriai veikia pagal pagrindinio kompiuterio numatytąją konteinerių politiką. Vienintelė išimtis yra konteineris, pažymėtas kontroliniam taškui ir atkūrimui: jis veikia be AppArmor apribojimų. Serveriuose, kuriems reikia griežtesnio konteinerių apribojimo, jį reikia sukonfigūruoti prieš diegiant. Jei per sąranką prieiga atmetama, žr. [Rediacc taisyklės](/lt/docs/rules-of-rediacc) ir [Trikčių šalinimas](/lt/docs/troubleshooting).
+Sąranka neįdiegia jokios savos SELinux politikos ar AppArmor profilio. Visose palaikomose OS saugyklų konteineriai veikia pagal pagrindinio kompiuterio numatytąją konteinerių politiką. Paslauga veikia be AppArmor profilio apribojimų tik tada, kai jos compose faile nurodyta `security_opt: [apparmor=unconfined]`. Serveriuose, kuriems reikia griežtesnio konteinerių apribojimo, jį reikia sukonfigūruoti prieš diegiant. Jei per sąranką prieiga atmetama, žr. [Rediacc taisyklės](/lt/docs/rules-of-rediacc) ir [Trikčių šalinimas](/lt/docs/troubleshooting).
 
 ### Paskyra ir ištekliai
 

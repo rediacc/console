@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: lv
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediacc noteikumi
@@ -72,7 +73,7 @@ Pārbaudīta atzarojuma paaugstināšana (promote) ir drošs atjaunināšanas ce
 | Kļūda | Tā vietā |
 |---------|---------|
 | `docker compose` failā Rediaccfile | `renet compose` |
-| `privileged: true` | Nav vajadzīgs; kontrolpunktu konteineri saņem konkrētas spējas |
+| `privileged: true` | Nav vajadzīgs. Pakalpojums atsevišķas spējas pieprasa ar [etiķeti vai `cap_add`](/lv/docs/services-privileges#capability-labels) |
 | IP adreses saglabātā konfigurācijā | Pakalpojumu nosaukumi, kas katrā atzarojumā norāda uz pareizo adresi |
 | `rdc term connect -c`, lai apietu neizdevušos komandu | Ziņojiet par kļūmi ar `rdc feedback report` |
 | Atlikumi pēc dzēšanas vecajā veidā | `rdc machine prune <machine>` |

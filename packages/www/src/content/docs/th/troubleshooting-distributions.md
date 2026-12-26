@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: th
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # การแก้ปัญหา: ดิสทริบิวชัน
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-กรณีที่ทราบกันคือเช็กพอยต์และการกู้คืน คอนเทนเนอร์ที่ติดเลเบล `rediacc.checkpoint=true` จะรันแบบ unconfined โดยอัตโนมัติ ไม่ต้องกำหนดค่าโปรไฟล์อื่น ดู[กฎของ Rediacc](/th/docs/rules-of-rediacc)
+บริการที่ถูกโปรไฟล์นี้บล็อกสามารถระบุ `security_opt: [apparmor=unconfined]` ในไฟล์ compose ของตัวเองได้ จากนั้นบริการจะรันโดยไม่มีการป้องกันนี้ จึงควรทำเฉพาะเมื่อไม่มีวิธีอื่นช่วยได้ ดู[กฎของ Rediacc](/th/docs/rules-of-rediacc)
 
 ## ข้อผิดพลาดของตัวจัดการแพ็กเกจ
 

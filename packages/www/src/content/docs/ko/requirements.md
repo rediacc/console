@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ko
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 요구 사항
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### 보안 정책
 
-설정은 사용자 정의 SELinux 정책이나 AppArmor 프로파일을 설치하지 않습니다. 리포지터리 컨테이너는 지원되는 모든 OS에서 호스트의 기본 컨테이너 정책 아래 실행됩니다. 유일한 예외는 체크포인트와 복원용 레이블이 붙은 컨테이너이며, AppArmor 제한 없이 실행됩니다. 컨테이너에 더 엄격한 제한이 필요한 호스트는 배포 전에 직접 구성해야 합니다. 설정 중 거부는 [Rediacc의 규칙](/ko/docs/rules-of-rediacc)과 [문제 해결](/ko/docs/troubleshooting)을 참고하세요.
+설정은 사용자 정의 SELinux 정책이나 AppArmor 프로파일을 설치하지 않습니다. 리포지터리 컨테이너는 지원되는 모든 OS에서 호스트의 기본 컨테이너 정책 아래 실행됩니다. 서비스는 compose 파일에 `security_opt: [apparmor=unconfined]`를 지정한 경우에만 AppArmor 프로파일에서 벗어납니다. 컨테이너에 더 엄격한 제한이 필요한 호스트는 배포 전에 직접 구성해야 합니다. 설정 중 거부는 [Rediacc의 규칙](/ko/docs/rules-of-rediacc)과 [문제 해결](/ko/docs/troubleshooting)을 참고하세요.
 
 ### 계정과 리소스
 

@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: de
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Fehlerbehebung: Distributionen
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Checkpoint und Wiederherstellung ist der bekannte Fall: Container mit dem Label `rediacc.checkpoint=true` laufen automatisch uneingeschränkt. Weitere Profilkonfiguration ist nicht nötig. Siehe [Regeln von Rediacc](/de/docs/rules-of-rediacc).
+Ein Dienst, den das Profil blockiert, kann in seiner Compose-Datei `security_opt: [apparmor=unconfined]` angeben. Er läuft dann ohne diesen Schutz, tun Sie das also nur, wenn nichts anderes hilft. Siehe [Regeln von Rediacc](/de/docs/rules-of-rediacc).
 
 ## Fehler des Paketmanagers
 

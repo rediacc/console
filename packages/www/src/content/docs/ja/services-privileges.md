@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: ja
-sourceHash: "cdaecf96720e54a1"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 権限とケーパビリティ
@@ -64,8 +64,9 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | ラベル | 付与するもの | 用途 |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`、`SYS_PTRACE`、`NET_ADMIN` | CRIUのチェックポイントとリストア。`--checkpoint`はこのバージョンでは受け付けられません。[ライブマイグレーションのルール](/ja/docs/rules-of-rediacc-criu)を参照してください |
 | `rediacc.wireguard=true` | `NET_ADMIN`と`/dev/net/tun` | コンテナー内のWireGuardクライアント |
+
+composeファイルでは、`cap_add`に`NET_ADMIN`、`SYS_PTRACE`、`CHECKPOINT_RESTORE`を指定することもできます。それ以外のケーパビリティはすべて拒否されます。
 
 ```yaml
 services:

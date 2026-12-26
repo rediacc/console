@@ -1,6 +1,6 @@
 ---
 title: "Zasady migracji na żywo"
-description: "Co rdc robi z --checkpoint i --skip-checkpoint w tej wersji i czego ta opcja wymagała do tej pory."
+description: "Pamięć kontenerów nie jest zapisywana w tej wersji: co robi --checkpoint i co to oznacza dla aplikacji."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: pl
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Zasady migracji na żywo
 
-> Opcja `--checkpoint` nie jest przyjmowana w tej wersji. Aplikacja startuje ze swojego dysku. Ta strona opisuje to, co może wrócić w późniejszej wersji.
+> Pamięć działających kontenerów nie jest w tej wersji ani zapisywana, ani przywracana. Każda aplikacja startuje ze swojego dysku.
 
 | Polecenie | Efekt |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | W tej wersji polecenie jest odrzucane. Aplikacja startuje ze swojego dysku. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | W tej wersji polecenie jest odrzucane. Aplikacja startuje ze swojego dysku. |
 | `rdc repo up <repo> --skip-checkpoint` | Nie ma efektu w tej wersji: aplikacja zawsze startuje ze swojego dysku. |
+| `renet hub start --checkpoint` i etykieta `rediacc.hub.checkpoint` | Nie ma efektu w tej wersji: bezczynny kontener jest usuwany, a jego przestrzeń robocza pozostaje. |
+| Etykieta `rediacc.checkpoint=true` | Nie ma efektu w tej wersji: niczego nie zapisuje i nie daje kontenerowi żadnych dodatkowych uprawnień. Informuje o tym start aplikacji. |
 
-## W późniejszej wersji
+## Co to oznacza dla aplikacji
 
-Ta opcja może wrócić w późniejszej wersji. Oto, czego wymagała do tej pory.
+- **Pamięć znika wraz z zatrzymaniem.** To, co kontener trzyma tylko w pamięci, przepada po zatrzymaniu, przeniesieniu lub uruchomieniu na innej maszynie, a fork tego nie dostaje. Wszystko, co musi przetrwać, przechowuj w woluminie.
+- **Połączenia też się kończą.** Każde trwałe połączenie (pule baz danych, websockety, kolejki) musi samo połączyć się ponownie. Używaj bibliotek, które to robią.
+- **Kopia działającej aplikacji** zawiera to, co w tym momencie jest na dysku, tak jak po nagłym zaniku zasilania. Aby kopia zawierała wszystko, najpierw zatrzymaj aplikację.
+- **Uprawnienia.** Usługa, która potrzebuje dla siebie capability takiej jak `NET_ADMIN`, wymienia ją w swoim pliku compose za pomocą `cap_add`. Które są akceptowane, opisują [Etykiety capabilities](/pl/docs/services-privileges#capability-labels).
+- **Polityki restartu** są zarządzane automatycznie. Nie zmieniaj ich.
+- **Adresy.** Łącz się z innymi usługami po nazwie usługi, a nie po nazwach DNS Dockera.
 
-Punkt kontrolny i przywracanie (CRIU) zapisują stan pamięci działających kontenerów, aby mogły kontynuować od miejsca, w którym się zatrzymały, na tej samej lub innej maszynie. Włącza się to osobno dla każdego kontenera, a aplikacje muszą tolerować zerwane połączenia, które powoduje przywrócenie.
+## Pamięć zapisana przez wcześniejszą wersję
 
-### Włącz za pomocą etykiety
-
-Dodaj `rediacc.checkpoint=true` do każdego kontenera, którego stan procesów ma zostać zachowany. Kontenery bez tej etykiety, takie jak bazy danych i pamięci podręczne, startują od nowa i odtwarzają się własnymi mechanizmami (dziennik zapisu z wyprzedzeniem lub plik tylko do dopisywania). CRIU instaluje `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Nie ustawiaj ręcznie uprawnień (capabilities) CRIU. `renet compose` dodaje minimum, którego potrzebuje oznaczony kontener: mały zestaw dodatkowych capabilities, brak ograniczeń AppArmor i przestrzeń nazw użytkowników hosta. Kontenery bez etykiety zachowują bardziej restrykcyjne ustawienia domyślne. Domyślny profil seccomp Dockera pozostaje włączony.
-
-### Przebiegi z punktami kontrolnymi
-
-`repo up` automatycznie przywraca dane punktu kontrolnego, jeśli istnieją. Obraz pamięci jest przywracany tylko wtedy, gdy od chwili jego utworzenia nic nie działało na dysku. W przeciwnym razie aplikacja startuje ze swojego dysku, a rdc o tym informuje. Przywracanie uwzględnia `depends_on` z compose: najpierw startują bazy danych i przechodzą kontrolę stanu, potem przywracane są oznaczone kontenery aplikacji.
-
-Przywrócone procesy, które mają zapisane adresy oryginału, trafiają zamiast tego do własnych usług forka, więc używają danych forka, a nigdy danych oryginału.
-
-### Pisz aplikacje, które przetrwają przywrócenie
-
-- **Połączenia TCP po przywróceniu są nieaktualne.** Żaden obsługiwany przebieg nie zachowuje nawiązanych połączeń, więc każde trwałe połączenie (pule baz danych, websockety, kolejki) musi obsłużyć `ECONNRESET` i połączyć się ponownie.
-- Używaj bibliotek puli połączeń, które łączą się ponownie automatycznie.
-- Dodaj zabezpieczenie przed błędami nieaktualnych gniazd zgłaszanymi wewnątrz bibliotek, na przykład obsługę `uncaughtException` w Node.js.
-- Nie zmieniaj polityk restartu. Są zarządzane automatycznie.
-- Łącz się z innymi usługami po nazwie usługi, a nie po nazwach DNS Dockera.
-
-[Szablon heartbeat](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) to implementacja referencyjna.
-
-### Ograniczenia punktów kontrolnych i przywracania
-
-Punkty kontrolne mają następujące ograniczenia:
-
-- **Jądro.** Linux 6.1 lub nowszy na obu maszynach.
-- **Sieć hosta.** Kontenerów z niestandardową konfiguracją sieci nie można objąć punktem kontrolnym.
-- **Pamięć.** Punkt kontrolny jest tak duży jak pamięć rezydentna procesu. Proces buforujący 4 GB daje punkt kontrolny o rozmiarze 4 GB.
-- **Fork na żywo na tej samej maszynie.** `rdc repo fork <name> --tag <tag> --checkpoint`, a potem `rdc repo up`, działa, gdy oryginał jest uruchomiony. Przywrócone procesy są przekierowywane z adresów oryginału na adresy forka, a pierwsze ponowne użycie przywróconego połączenia TCP nadal się nie udaje.
+Aplikacja może nadal mieć pamięć zapisaną przez wcześniejszą wersję. Następny start jej nie używa: odkłada ją na bok w woluminie, a aplikacja startuje ze swojego dysku. Przy starcie podawane jest polecenie, które ją usuwa.
 
 ## Powiązane
 

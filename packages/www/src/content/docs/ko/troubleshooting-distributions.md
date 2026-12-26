@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ko
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 문제 해결: 배포판
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-알려진 사례는 체크포인트와 복원입니다. `rediacc.checkpoint=true` 레이블이 붙은 컨테이너는 자동으로 제한 없이 실행됩니다. 그 외의 프로파일 설정은 필요 없습니다. [Rediacc의 규칙](/ko/docs/rules-of-rediacc)을 참고하세요.
+프로파일이 차단하는 서비스는 compose 파일에 `security_opt: [apparmor=unconfined]`를 지정할 수 있습니다. 그러면 서비스가 이 보호 없이 실행되므로, 다른 방법이 전혀 통하지 않을 때만 사용하세요. [Rediacc의 규칙](/ko/docs/rules-of-rediacc)을 참고하세요.
 
 ## 패키지 관리자 오류
 

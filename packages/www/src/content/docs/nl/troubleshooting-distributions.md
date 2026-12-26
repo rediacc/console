@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: nl
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Problemen oplossen: distributies
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Checkpoint en herstel is het bekende geval: containers met het label `rediacc.checkpoint=true` draaien automatisch unconfined. Verdere profielconfiguratie is niet nodig. Zie [Regels van Rediacc](/nl/docs/rules-of-rediacc).
+Een dienst die door het profiel wordt geblokkeerd, kan in zijn compose-bestand `security_opt: [apparmor=unconfined]` noemen. De dienst draait dan zonder deze bescherming, dus doe dit alleen als niets anders helpt. Zie [Regels van Rediacc](/nl/docs/rules-of-rediacc).
 
 ## Fouten van de pakketbeheerder
 

@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: sl
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Podprti sistemi in omejitve kontrolnih točk
@@ -31,7 +32,7 @@ Vseh pet sistemov zagotavlja funkcije jedra, ki jih Rediacc potrebuje, vključno
 
 ## Omejitve kontrolnih točk in obnovitve
 
-Možnost `--checkpoint` v tej različici ni sprejeta. Aplikacija se zažene s svojega diska. Kaj je možnost doslej potrebovala, je opisano na strani [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu).
+Možnost `--checkpoint` v tej različici ni sprejeta. Aplikacija se zažene s svojega diska. Kaj to pomeni za aplikacijo, je opisano na strani [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu).
 
 ## Povezane strani
 

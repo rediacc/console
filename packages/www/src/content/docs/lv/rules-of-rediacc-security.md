@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: lv
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Drošības noteikumi
@@ -38,7 +39,7 @@ MI aģenti pēc noklusējuma strādā tikai ar atzarojumiem. Katram repozitorija
 | Fedora 43, Oracle Linux 10 | SELinux piemērošanas režīmā, standarta konteinera konteksts; papildu politikas nav |
 | Debian 13 | AppArmor pieejams, bet netiek piemērots visos domēnos; Docker profils tomēr ir spēkā |
 
-Vienīgais izņēmums ir konteiners ar etiķeti `rediacc.checkpoint=true`, kas darbojas bez AppArmor ierobežojumiem (skatiet [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu)). Ja iestatīšana neizdodas ar SELinux atteikumiem, skatiet [Problēmu novēršana](/lv/docs/troubleshooting).
+Pakalpojums darbojas bez AppArmor profila ierobežojumiem tikai tad, ja tā compose failā ir norādīts `security_opt: [apparmor=unconfined]`. Ja iestatīšana neizdodas ar SELinux atteikumiem, skatiet [Problēmu novēršana](/lv/docs/troubleshooting).
 
 ## Saistītās lapas
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: hr
-sourceHash: "cdaecf96720e54a1"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Ovlasti i capabilities
@@ -63,8 +64,9 @@ Spremnici počinju s minimalnim skupom Linux capabilities. Usluga traži više p
 
 | Oznaka | Dodjeljuje | Namjena |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrolna točka i obnova. Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Pogledajte [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` i `/dev/net/tun` | WireGuard klijent unutar spremnika |
+
+Compose datoteka može i u `cap_add` navesti `NET_ADMIN`, `SYS_PTRACE` ili `CHECKPOINT_RESTORE`. Svaka druga capability se odbija.
 
 ```yaml
 services:

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: hu
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Biztonsági szabályok
@@ -38,7 +39,7 @@ Az `rdc machine setup` nem telepít egyedi SELinux-irányelvet vagy AppArmor-pro
 | Fedora 43, Oracle Linux 10 | SELinux kényszerítő módban, szabványos konténerkontextus; nincs külön irányelv |
 | Debian 13 | Az AppArmor elérhető, de nem minden tartományon érvényesül; a Docker-profil ettől még érvényes |
 
-Az egyetlen kivétel a `rediacc.checkpoint=true` címkéjű konténer, amely AppArmor-korlátozás nélkül fut (lásd: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu)). Ha a beállítás SELinux-tiltások miatt meghiúsul, lásd: [Hibaelhárítás](/hu/docs/troubleshooting).
+Egy szolgáltatás csak akkor kerül ki az AppArmor-profil alól, ha a compose-fájlja megadja a `security_opt: [apparmor=unconfined]` beállítást. Ha a beállítás SELinux-tiltások miatt meghiúsul, lásd: [Hibaelhárítás](/hu/docs/troubleshooting).
 
 ## Kapcsolódó oldalak
 

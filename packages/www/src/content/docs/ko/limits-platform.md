@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: ko
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 지원 시스템과 체크포인트 한도
@@ -32,7 +32,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 ## 체크포인트와 복원 한도
 
-`--checkpoint`는 이 버전에서 허용되지 않습니다. 앱은 디스크에서 시작됩니다. 지금까지 이 옵션에 필요했던 것은 [라이브 마이그레이션 규칙](/ko/docs/rules-of-rediacc-criu)에 설명되어 있습니다.
+`--checkpoint`는 이 버전에서 허용되지 않습니다. 앱은 디스크에서 시작됩니다. 이것이 앱에 어떤 의미인지는 [라이브 마이그레이션 규칙](/ko/docs/rules-of-rediacc-criu)에서 설명합니다.
 
 ## 관련 문서
 

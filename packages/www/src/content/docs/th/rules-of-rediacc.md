@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: th
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # กฎของ Rediacc
@@ -72,7 +73,7 @@ down() {
 | ข้อผิดพลาด | สิ่งที่ควรทำแทน |
 |---------|---------|
 | ใช้ `docker compose` ใน Rediaccfile | `renet compose` |
-| `privileged: true` | ไม่จำเป็น คอนเทนเนอร์เช็กพอยต์ได้รับ capability เฉพาะอยู่แล้ว |
+| `privileged: true` | ไม่จำเป็น บริการขอ capability ทีละรายการได้ด้วย[เลเบลหรือ `cap_add`](/th/docs/services-privileges#capability-labels) |
 | ใช้ IP ตรงๆ ในการกำหนดค่าที่เก็บไว้ | ชื่อบริการ ซึ่งชี้ไปยังที่ที่ถูกต้องในทุกฟอร์ก |
 | ใช้ `rdc term connect -c` เพื่อเลี่ยงคำสั่งที่ล้มเหลว | รายงานความล้มเหลวด้วย `rdc feedback report` |
 | มีสิ่งค้างหลังการลบแบบเก่า | `rdc machine prune <machine>` |

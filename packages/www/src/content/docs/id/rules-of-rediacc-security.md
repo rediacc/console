@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: id
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Aturan Keamanan
@@ -38,7 +39,7 @@ Agen AI secara default bekerja dalam mode hanya fork. Setiap repositori memiliki
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, konteks kontainer standar; tanpa kebijakan tambahan |
 | Debian 13 | AppArmor tersedia tetapi tidak diberlakukan pada semua domain; profil Docker tetap berlaku |
 
-Satu-satunya pengecualian adalah kontainer berlabel `rediacc.checkpoint=true`, yang berjalan tanpa pembatasan AppArmor (lihat [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu)). Jika penyiapan gagal karena penolakan SELinux, lihat [Pemecahan Masalah](/id/docs/troubleshooting).
+Sebuah layanan keluar dari profil AppArmor hanya jika file compose-nya mencantumkan `security_opt: [apparmor=unconfined]`. Jika penyiapan gagal karena penolakan SELinux, lihat [Pemecahan Masalah](/id/docs/troubleshooting).
 
 ## Terkait
 

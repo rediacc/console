@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ro
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regulile Rediacc
@@ -72,7 +73,7 @@ Promovarea unui fork testat este calea sigură de actualizare: creați un fork, 
 | Greșeală | Ce folosiți în schimb |
 |---------|---------|
 | `docker compose` în Rediaccfile | `renet compose` |
-| `privileged: true` | Nu este necesar; containerele cu punct de control primesc capabilități specifice |
+| `privileged: true` | Nu este necesar. Un serviciu cere capabilități individuale printr-o [etichetă sau prin `cap_add`](/ro/docs/services-privileges#capability-labels) |
 | IP-uri directe în configurația salvată | Numele serviciilor, care se rezolvă corect în orice fork |
 | `rdc term connect -c` pentru a ocoli o comandă care eșuează | Raportați eșecul cu `rdc feedback report` |
 | Resturi după o ștergere în modul vechi | `rdc machine prune <machine>` |

@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: hr
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rješavanje problema: distribucije
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Poznat slučaj su kontrolne točke i obnova: spremnici s oznakom `rediacc.checkpoint=true` automatski rade bez ograničenja profila. Drugo konfiguriranje profila nije potrebno. Pogledajte [Pravila za Rediacc](/hr/docs/rules-of-rediacc).
+Usluga koju profil blokira može u svojoj compose datoteci navesti `security_opt: [apparmor=unconfined]`. Tada radi bez te zaštite, stoga to učinite samo tamo gdje ništa drugo ne pomaže. Pogledajte [Pravila za Rediacc](/hr/docs/rules-of-rediacc).
 
 ## Pogreške upravitelja paketa
 

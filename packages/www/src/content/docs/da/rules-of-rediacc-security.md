@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: da
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Sikkerhedsregler
@@ -38,7 +39,7 @@ AI-agenter arbejder som standard kun i forks. Hvert repository har sin egen SSH-
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, standardkontekst for containere; ingen ekstra politik |
 | Debian 13 | AppArmor er tilgængelig, men håndhæves ikke på alle domæner; Docker-profilen gælder stadig |
 
-Den eneste undtagelse er en container med labelen `rediacc.checkpoint=true`, som kører uden AppArmor-begrænsning (se [Regler for live-migrering](/da/docs/rules-of-rediacc-criu)). Mislykkes opsætningen, fordi SELinux afviser noget, så se [Fejlfinding](/da/docs/troubleshooting).
+En tjeneste er kun uden for AppArmor-profilen, når dens compose-fil angiver `security_opt: [apparmor=unconfined]`. Mislykkes opsætningen, fordi SELinux afviser noget, så se [Fejlfinding](/da/docs/troubleshooting).
 
 ## Relateret
 

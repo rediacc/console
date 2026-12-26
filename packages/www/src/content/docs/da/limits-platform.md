@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: da
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Understøttede systemer og grænser for checkpoint
@@ -31,7 +32,7 @@ Alle fem systemer har de kernefunktioner, Rediacc har brug for, herunder cgroups
 
 ## Grænser for checkpoint og gendannelse
 
-`--checkpoint` accepteres ikke i denne version. Appen starter fra sin disk. Hvad flaget krævede indtil nu, er beskrevet i [Regler for live-migrering](/da/docs/rules-of-rediacc-criu).
+`--checkpoint` accepteres ikke i denne version. Appen starter fra sin disk. [Regler for live-migrering](/da/docs/rules-of-rediacc-criu) forklarer, hvad det betyder for en app.
 
 ## Relateret
 

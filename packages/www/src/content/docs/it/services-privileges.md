@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: it
-sourceHash: "cdaecf96720e54a1"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Privilegi e capability
@@ -64,8 +64,9 @@ Ogni container parte con un insieme minimo di capability Linux. Un servizio ne c
 
 | Etichetta | Concede | Da usare per |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Checkpoint e ripristino CRIU. `--checkpoint` non è accettato in questa versione. Vedi [Regole della migrazione live](/it/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` e `/dev/net/tun` | Un client WireGuard dentro il container |
+
+Un file compose può anche indicare `NET_ADMIN`, `SYS_PTRACE` o `CHECKPOINT_RESTORE` in `cap_add`. Ogni altra capability viene rifiutata.
 
 ```yaml
 services:

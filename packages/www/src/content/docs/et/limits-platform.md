@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: et
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Toetatud süsteemid ja kontrollpunkti piirangud
@@ -32,7 +32,7 @@ Kõik viis süsteemi pakuvad tuuma funktsioone, mida Rediacc vajab, sealhulgas c
 
 ## Kontrollpunkti ja taastamise piirangud
 
-Selles versioonis valikut `--checkpoint` vastu ei võeta. Rakendus käivitub oma kettalt. Seda, mida see valik seni vajas, kirjeldab leht [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu).
+Selles versioonis valikut `--checkpoint` vastu ei võeta. Rakendus käivitub oma kettalt. Leht [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu) selgitab, mida see rakenduse jaoks tähendab.
 
 ## Seotud
 

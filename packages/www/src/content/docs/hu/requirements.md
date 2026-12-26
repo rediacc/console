@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: hu
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Követelmények
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Biztonsági irányelvek
 
-A beállítás nem telepít egyéni SELinux-irányelvet vagy AppArmor-profilt. Az adattárak konténerei minden támogatott operációs rendszeren a gazdagép alapértelmezett konténerirányelve alatt futnak. Az egyetlen kivétel az ellenőrzőpont és visszaállítás céljára megcímkézett konténer, amely AppArmor-korlátozás nélkül fut. Ahol szigorúbb konténerkorlátozás kell, azt a telepítés előtt kell beállítani. A beállítás közbeni elutasításokról lásd [A Rediacc szabályai](/hu/docs/rules-of-rediacc) és [Hibaelhárítás](/hu/docs/troubleshooting).
+A beállítás nem telepít egyéni SELinux-irányelvet vagy AppArmor-profilt. Az adattárak konténerei minden támogatott operációs rendszeren a gazdagép alapértelmezett konténerirányelve alatt futnak. Egy szolgáltatás csak akkor kerül ki az AppArmor-profil alól, ha a compose-fájlja megadja a `security_opt: [apparmor=unconfined]` beállítást. Ahol szigorúbb konténerkorlátozás kell, azt a telepítés előtt kell beállítani. A beállítás közbeni elutasításokról lásd [A Rediacc szabályai](/hu/docs/rules-of-rediacc) és [Hibaelhárítás](/hu/docs/troubleshooting).
 
 ### Fiók és erőforrások
 

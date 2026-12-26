@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: zh-Hant
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 安全規則
@@ -38,7 +39,7 @@ AI 代理程式預設以僅限分叉模式工作。每個儲存庫有自己的 S
 | Fedora 43、Oracle Linux 10 | SELinux 強制模式，標準容器情境；無額外政策 |
 | Debian 13 | AppArmor 可用，但並非在所有受控範圍都強制執行；Docker 設定檔仍然適用 |
 
-唯一的例外是標記 `rediacc.checkpoint=true` 的容器，它在不受 AppArmor 限制的情況下執行（請參閱[即時遷移規則](/zh-Hant/docs/rules-of-rediacc-criu)）。如果建置因 SELinux 拒絕而失敗，請參閱[疑難排解](/zh-Hant/docs/troubleshooting)。
+只有當服務的 compose 檔案寫明 `security_opt: [apparmor=unconfined]` 時，該服務才會脫離 AppArmor 設定檔。如果建置因 SELinux 拒絕而失敗，請參閱[疑難排解](/zh-Hant/docs/troubleshooting)。
 
 ## 相關內容
 

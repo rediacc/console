@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: nl
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Vereisten
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Beveiligingsbeleid
 
-De installatie voegt geen aangepast SELinux-beleid of AppArmor-profiel toe. Containers van repository's draaien op elk ondersteund besturingssysteem onder het standaard containerbeleid van de host. De enige uitzondering is een container met een label voor checkpoint en restore, die zonder AppArmor-beperking draait. Hosts die een strengere beperking van containers nodig hebben, moeten die vóór het deployen configureren. Zie [Regels van Rediacc](/nl/docs/rules-of-rediacc) en [Problemen oplossen](/nl/docs/troubleshooting) bij weigeringen tijdens de installatie.
+De installatie voegt geen aangepast SELinux-beleid of AppArmor-profiel toe. Containers van repository's draaien op elk ondersteund besturingssysteem onder het standaard containerbeleid van de host. Een dienst valt alleen buiten het AppArmor-profiel als zijn compose-bestand `security_opt: [apparmor=unconfined]` noemt. Hosts die een strengere beperking van containers nodig hebben, moeten die vóór het deployen configureren. Zie [Regels van Rediacc](/nl/docs/rules-of-rediacc) en [Problemen oplossen](/nl/docs/troubleshooting) bij weigeringen tijdens de installatie.
 
 ### Account en resources
 

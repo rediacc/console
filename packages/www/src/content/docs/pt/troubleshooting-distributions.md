@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: pt
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Resolução de problemas: distribuições
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-O checkpoint e restauro é o caso conhecido: os contentores com a etiqueta `rediacc.checkpoint=true` correm sem confinamento automaticamente. Não é preciso nenhuma outra configuração de perfis. Consulte [Regras do Rediacc](/pt/docs/rules-of-rediacc).
+Um serviço que o perfil bloqueia pode indicar `security_opt: [apparmor=unconfined]` no seu ficheiro compose. Passa então a correr sem esta proteção, por isso faça-o apenas onde nada mais ajudar. Consulte [Regras do Rediacc](/pt/docs/rules-of-rediacc).
 
 ## Erros do gestor de pacotes
 

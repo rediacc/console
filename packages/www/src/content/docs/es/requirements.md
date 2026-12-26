@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: es
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Requisitos
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Políticas de seguridad
 
-La configuración no instala ninguna política de SELinux ni perfil de AppArmor personalizados. Los contenedores de los repositorios se ejecutan bajo la política de contenedores predeterminada del host en todos los sistemas operativos compatibles. La única excepción es un contenedor etiquetado para punto de control y restauración, que se ejecuta sin confinamiento de AppArmor. Los hosts que necesiten un confinamiento de contenedores más estricto deben configurarlo antes de desplegar. Consulta [Reglas de Rediacc](/es/docs/rules-of-rediacc) y [Solución de problemas](/es/docs/troubleshooting) para las denegaciones durante la configuración.
+La configuración no instala ninguna política de SELinux ni perfil de AppArmor personalizados. Los contenedores de los repositorios se ejecutan bajo la política de contenedores predeterminada del host en todos los sistemas operativos compatibles. Un servicio solo sale del perfil de AppArmor cuando su archivo compose indica `security_opt: [apparmor=unconfined]`. Los hosts que necesiten un confinamiento de contenedores más estricto deben configurarlo antes de desplegar. Consulta [Reglas de Rediacc](/es/docs/rules-of-rediacc) y [Solución de problemas](/es/docs/troubleshooting) para las denegaciones durante la configuración.
 
 ### Cuenta y recursos
 

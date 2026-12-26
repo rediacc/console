@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: zh
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 支持的系统与检查点限制
@@ -32,7 +32,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 ## 检查点和恢复的限制
 
-此版本不接受 `--checkpoint`。应用从其磁盘启动。该选项此前需要什么，请参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)。
+此版本不接受 `--checkpoint`。应用从其磁盘启动。这对应用意味着什么，请参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)。
 
 ## 相关内容
 

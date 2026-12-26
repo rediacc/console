@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediaccのルール
@@ -73,7 +73,7 @@ down() {
 | 間違い | 代わりに |
 |---------|-----------|
 | Rediaccfileでの`docker compose` | `renet compose` |
-| `privileged: true` | 不要です。チェックポイントのコンテナーには、特定のケーパビリティが与えられます |
+| `privileged: true` | 不要です。サービスは、[ラベルまたは`cap_add`](/ja/docs/services-privileges#capability-labels)で、個々のケーパビリティを要求します |
 | 保存された設定にある生のIP | サービス名。すべてのフォークで正しく解決されます |
 | 失敗するコマンドを回避するための`rdc term connect -c` | `rdc feedback report`で、失敗を報告します |
 | 従来の削除の後に残ったもの | `rdc machine prune <machine>` |

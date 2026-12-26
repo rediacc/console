@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: tr
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Desteklenen Sistemler ve Kontrol Noktası Limitleri
@@ -32,7 +32,7 @@ Beş sistemin hepsi, cgroups v2 dahil Rediacc'ın ihtiyaç duyduğu çekirdek ö
 
 ## Kontrol noktası ve geri yükleme limitleri
 
-`--checkpoint` bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar. Seçeneğin şimdiye kadar neler gerektirdiği [Canlı Taşıma Kuralları](/tr/docs/rules-of-rediacc-criu) sayfasında anlatılıyor.
+`--checkpoint` bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar. Bunun bir uygulama için ne anlama geldiğini [Canlı Taşıma Kuralları](/tr/docs/rules-of-rediacc-criu) sayfası anlatıyor.
 
 ## İlgili sayfalar
 

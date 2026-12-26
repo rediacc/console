@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: sv
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Systemkrav
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Säkerhetspolicyer
 
-Installationen lägger inte in någon egen SELinux-policy eller AppArmor-profil. Containrarna i ett repository körs under värdens standardpolicy för containrar på alla operativsystem som stöds. Det enda undantaget är en container med etikett för kontrollpunkter och återställning, som körs utan begränsning från AppArmor. Värdar som behöver strängare begränsning av containrar måste konfigurera det före driftsättning. Se [Rediaccs regler](/sv/docs/rules-of-rediacc) och [Felsökning](/sv/docs/troubleshooting) om nekad åtkomst under installationen.
+Installationen lägger inte in någon egen SELinux-policy eller AppArmor-profil. Containrarna i ett repository körs under värdens standardpolicy för containrar på alla operativsystem som stöds. En tjänst undantas från AppArmor-profilen bara när dess compose-fil anger `security_opt: [apparmor=unconfined]`. Värdar som behöver strängare begränsning av containrar måste konfigurera det före driftsättning. Se [Rediaccs regler](/sv/docs/rules-of-rediacc) och [Felsökning](/sv/docs/troubleshooting) om nekad åtkomst under installationen.
 
 ### Konto och resurser
 

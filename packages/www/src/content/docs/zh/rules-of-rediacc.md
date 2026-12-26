@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediacc 规则
@@ -73,7 +73,7 @@ down() {
 | 错误 | 正确做法 |
 |---------|---------|
 | 在 Rediaccfile 中使用 `docker compose` | `renet compose` |
-| `privileged: true` | 不需要；检查点容器会获得特定的能力 |
+| `privileged: true` | 不需要。服务通过[标签或 `cap_add`](/zh/docs/services-privileges#capability-labels) 请求单项能力 |
 | 在已存储的配置中使用原始 IP | 使用服务名称，它们在每个分叉中都能正确解析 |
 | 用 `rdc term connect -c` 绕过失败的命令 | 用 `rdc feedback report` 报告该失败 |
 | 旧版删除之后的残留 | `rdc machine prune <machine>` |

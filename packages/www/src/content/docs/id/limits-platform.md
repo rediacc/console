@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: id
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Sistem yang Didukung dan Batas Checkpoint
@@ -31,7 +32,7 @@ Kelima sistem menyediakan fitur kernel yang dibutuhkan Rediacc, termasuk cgroups
 
 ## Batasan checkpoint dan pemulihan
 
-`--checkpoint` tidak diterima di versi ini. Aplikasi dimulai dari disknya. Apa yang dibutuhkan opsi tersebut selama ini dijelaskan di [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu).
+`--checkpoint` tidak diterima di versi ini. Aplikasi dimulai dari disknya. [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu) menjelaskan artinya bagi sebuah aplikasi.
 
 ## Terkait
 

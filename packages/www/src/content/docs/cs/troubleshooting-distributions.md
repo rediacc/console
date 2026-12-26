@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: cs
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Řešení potíží: distribuce
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Známým případem jsou checkpointy a jejich obnovení: kontejnery se štítkem `rediacc.checkpoint=true` běží automaticky bez omezení AppArmor (unconfined). Žádná další konfigurace profilů není potřeba. Viz [Pravidla Rediacc](/cs/docs/rules-of-rediacc).
+Služba, kterou profil blokuje, může ve svém souboru compose uvést `security_opt: [apparmor=unconfined]`. Pak běží bez této ochrany, proto to udělejte jen tam, kde nic jiného nepomůže. Viz [Pravidla Rediacc](/cs/docs/rules-of-rediacc).
 
 ## Chyby správce balíčků
 

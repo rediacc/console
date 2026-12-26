@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: fi
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Vaatimukset
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Tietoturvakäytännöt
 
-Käyttöönotto ei asenna omaa SELinux-käytäntöä eikä AppArmor-profiilia. Säilön kontit ajetaan jokaisessa tuetussa käyttöjärjestelmässä isännän oletuskonttikäytännöllä. Ainoa poikkeus on tarkistuspisteitä ja palautusta varten merkitty kontti, joka toimii ilman AppArmor-rajoitusta. Jos isäntä tarvitsee tiukemman konttien rajoituksen, se on määritettävä ennen sovellusten käyttöönottoa. Koneen käyttöönoton aikaisista estoista kerrotaan sivuilla [Rediaccin säännöt](/fi/docs/rules-of-rediacc) ja [Vianmääritys](/fi/docs/troubleshooting).
+Käyttöönotto ei asenna omaa SELinux-käytäntöä eikä AppArmor-profiilia. Säilön kontit ajetaan jokaisessa tuetussa käyttöjärjestelmässä isännän oletuskonttikäytännöllä. Palvelu poistuu AppArmor-profiilin piiristä vain, kun sen compose-tiedostossa on `security_opt: [apparmor=unconfined]`. Jos isäntä tarvitsee tiukemman konttien rajoituksen, se on määritettävä ennen sovellusten käyttöönottoa. Koneen käyttöönoton aikaisista estoista kerrotaan sivuilla [Rediaccin säännöt](/fi/docs/rules-of-rediacc) ja [Vianmääritys](/fi/docs/troubleshooting).
 
 ### Tili ja resurssit
 

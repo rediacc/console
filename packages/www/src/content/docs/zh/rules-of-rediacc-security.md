@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: zh
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 安全规则
@@ -39,7 +39,7 @@ AI 代理默认以仅分叉模式工作。每个仓库都有自己的 SSH 密钥
 | Fedora 43、Oracle Linux 10 | SELinux enforcing，标准容器上下文；没有额外策略 |
 | Debian 13 | 可使用 AppArmor，但并非对所有域强制执行；Docker 配置文件仍然适用 |
 
-唯一的例外是标记为 `rediacc.checkpoint=true` 的容器，它在没有 AppArmor 约束的情况下运行（参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)）。如果设置因 SELinux 拒绝而失败，请参见[故障排除](/zh/docs/troubleshooting)。
+只有当服务的 compose 文件写明 `security_opt: [apparmor=unconfined]` 时，该服务才会脱离 AppArmor 配置文件。如果设置因 SELinux 拒绝而失败，请参见[故障排除](/zh/docs/troubleshooting)。
 
 ## 相关内容
 

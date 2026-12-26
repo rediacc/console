@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: sv
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediaccs regler
@@ -72,7 +73,7 @@ Att befordra (promote) en testad fork är det säkra sättet att uppgradera: for
 | Misstag | Gör så här i stället |
 |---------|---------|
 | `docker compose` i Rediaccfile | `renet compose` |
-| `privileged: true` | Behövs inte; containrar med kontrollpunkter får särskilda capabilities |
+| `privileged: true` | Behövs inte. En tjänst begär enskilda capabilities med en [etikett eller `cap_add`](/sv/docs/services-privileges#capability-labels) |
 | IP-adresser direkt i sparad konfiguration | Tjänstenamn, som löses upp rätt i varje fork |
 | `rdc term connect -c` för att gå runt ett kommando som misslyckas | Rapportera felet med `rdc feedback report` |
 | Rester efter en borttagning på det gamla sättet | `rdc machine prune <machine>` |

@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: fi
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Vianmääritys: jakelut
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Tunnettu tapaus ovat tarkistuspisteet ja palautus: kontit, joilla on label `rediacc.checkpoint=true`, ajetaan automaattisesti ilman rajoituksia (unconfined). Muita profiilimäärityksiä ei tarvita. Katso [Rediaccin säännöt](/fi/docs/rules-of-rediacc).
+Jos profiili estää palvelun, palvelun compose-tiedostoon voi lisätä `security_opt: [apparmor=unconfined]`. Palvelu toimii sitten ilman tätä suojausta, joten tee näin vain, jos mikään muu ei auta. Katso [Rediaccin säännöt](/fi/docs/rules-of-rediacc).
 
 ## Paketinhallinnan virheet
 

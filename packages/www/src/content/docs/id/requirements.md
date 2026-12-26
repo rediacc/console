@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: id
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Persyaratan
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Kebijakan keamanan
 
-Penyiapan tidak memasang kebijakan SELinux atau profil AppArmor khusus. Kontainer repositori berjalan di bawah kebijakan kontainer default milik host di setiap OS yang didukung. Satu-satunya pengecualian adalah kontainer berlabel untuk checkpoint dan restore, yang berjalan tanpa pembatasan AppArmor. Host yang memerlukan pembatasan kontainer lebih ketat harus mengonfigurasinya sebelum deployment. Untuk penolakan saat penyiapan, lihat [Aturan Rediacc](/id/docs/rules-of-rediacc) dan [Pemecahan masalah](/id/docs/troubleshooting).
+Penyiapan tidak memasang kebijakan SELinux atau profil AppArmor khusus. Kontainer repositori berjalan di bawah kebijakan kontainer default milik host di setiap OS yang didukung. Sebuah layanan keluar dari profil AppArmor hanya jika file compose-nya mencantumkan `security_opt: [apparmor=unconfined]`. Host yang memerlukan pembatasan kontainer lebih ketat harus mengonfigurasinya sebelum deployment. Untuk penolakan saat penyiapan, lihat [Aturan Rediacc](/id/docs/rules-of-rediacc) dan [Pemecahan masalah](/id/docs/troubleshooting).
 
 ### Akun dan sumber daya
 

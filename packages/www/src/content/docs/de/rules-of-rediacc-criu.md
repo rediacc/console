@@ -1,6 +1,6 @@
 ---
 title: "Regeln für die Live-Migration"
-description: "Was rdc in dieser Version mit --checkpoint und --skip-checkpoint macht und was die Option bisher vorausgesetzt hat."
+description: "Der Arbeitsspeicher von Containern wird in dieser Version nicht gesichert: was --checkpoint macht und was das für eine App bedeutet."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: de
-sourceHash: "9bf150bef905c00f"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regeln für die Live-Migration
 
-> `--checkpoint` wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus. Diese Seite beschreibt, was in einer späteren Version zurückkommen könnte.
+> Der Arbeitsspeicher laufender Container wird in dieser Version weder gesichert noch zurückgespielt. Jede App startet von ihrem Datenträger aus.
 
 | Befehl | Wirkung |
 |---------|--------|
@@ -24,48 +24,21 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Wird in dieser Version abgelehnt. Die App startet von ihrem Datenträger aus. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Wird in dieser Version abgelehnt. Die App startet von ihrem Datenträger aus. |
 | `rdc repo up <repo> --skip-checkpoint` | Ohne Wirkung in dieser Version: Die App startet immer von ihrem Datenträger aus. |
+| `renet hub start --checkpoint` und das Label `rediacc.hub.checkpoint` | Ohne Wirkung in dieser Version: Ein Container im Leerlauf wird entfernt, und sein Workspace bleibt erhalten. |
+| Das Label `rediacc.checkpoint=true` | Ohne Wirkung in dieser Version: Es sichert nichts und gibt dem Container keine zusätzlichen Rechte. Beim Start der App wird das gemeldet. |
 
-## In einer späteren Version
+## Was das für eine App bedeutet
 
-Die Option könnte in einer späteren Version zurückkommen. Folgendes hat sie bisher vorausgesetzt.
+- **Mit einem Stopp geht der Inhalt des Arbeitsspeichers verloren.** Was ein Container nur im Arbeitsspeicher hält, ist nach einem Stopp, einem Umzug oder einem Start auf einer anderen Maschine weg, und auch ein Fork erhält es nicht. Bewahren Sie alles, was erhalten bleiben muss, in einem Volume auf.
+- **Auch Verbindungen enden.** Jede dauerhafte Verbindung (Datenbank-Pools, Websockets, Queues) muss sich selbst neu verbinden. Nutzen Sie Bibliotheken, die das tun.
+- **Eine Kopie einer laufenden App** enthält, was in diesem Moment auf dem Datenträger steht, wie nach einem Stromausfall. Für eine Kopie, die alles enthält, stoppen Sie zuerst die App.
+- **Rechte.** Ein Dienst, der für sich selbst eine Capability wie `NET_ADMIN` braucht, nennt sie in seiner Compose-Datei mit `cap_add`. Welche akzeptiert werden, steht unter [Capability-Labels](/de/docs/services-privileges#capability-labels).
+- **Neustart-Richtlinien** werden automatisch verwaltet. Lassen Sie sie in Ruhe.
+- **Adressen.** Verbinden Sie sich mit anderen Diensten über den Dienstnamen, nicht über Docker-DNS-Namen.
 
-Checkpoint und Wiederherstellung (CRIU) sichert den Speicherzustand laufender Container, damit sie dort weitermachen, wo sie gestoppt wurden, auf derselben oder einer anderen Maschine. Es ist pro Container ein Opt-in, und Anwendungen müssen die Verbindungsabbrüche vertragen, die eine Wiederherstellung verursacht.
+## Arbeitsspeicher, den eine frühere Version gesichert hat
 
-### Mit einem Label zustimmen
-
-Fügen Sie `rediacc.checkpoint=true` zu jedem Container hinzu, dessen Prozesszustand erhalten bleiben soll. Container ohne das Label, etwa Datenbanken und Caches, starten neu und erholen sich über ihre eigenen Mechanismen (ein Write-ahead-Log oder eine Append-only-Datei). CRIU wird von `rdc machine setup` installiert.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Setzen Sie CRIU-Capabilities nicht von Hand. `renet compose` ergänzt das Minimum, das ein gelabelter Container braucht: einige zusätzliche Capabilities, keine AppArmor-Einschränkung und den Benutzer-Namespace des Hosts. Container ohne das Label behalten die strengere Standardhaltung. Das Standard-Seccomp-Profil von Docker bleibt bestehen.
-
-### Checkpoint-Abläufe
-
-`repo up` stellt Checkpoint-Daten automatisch wieder her, wenn sie existieren. Das Speicherabbild wird nur dann zurückgespielt, wenn seit seiner Erstellung nichts auf dem Datenträger gelaufen ist. Andernfalls startet die App von ihrem Datenträger aus, und rdc meldet das. Die Wiederherstellung folgt dem Compose-`depends_on`: Datenbanken starten und werden zuerst gesund, danach werden gelabelte Anwendungs-Container wiederhergestellt.
-
-Wiederhergestellte Prozesse, die die Adressen des Originals halten, erreichen stattdessen die eigenen Dienste des Forks, sodass sie die Daten des Forks nutzen und nie die des Originals.
-
-### Anwendungen schreiben, die eine Wiederherstellung überstehen
-
-- **TCP-Verbindungen sind nach einer Wiederherstellung veraltet.** Kein unterstützter Ablauf bewahrt aufgebaute Verbindungen, daher muss jede dauerhafte Verbindung (Datenbank-Pools, Websockets, Queues) `ECONNRESET` behandeln und sich neu verbinden.
-- Nutzen Sie Connection-Pool-Bibliotheken, die sich automatisch neu verbinden.
-- Ergänzen Sie ein Sicherheitsnetz für Fehler veralteter Sockets, die aus dem Inneren von Bibliotheken kommen, etwa einen `uncaughtException`-Handler in Node.js.
-- Lassen Sie Neustart-Richtlinien in Ruhe. Sie werden automatisch verwaltet.
-- Verbinden Sie sich mit anderen Diensten über den Dienstnamen, nicht über Docker-DNS-Namen.
-
-Das [Heartbeat-Template](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) ist eine Referenzimplementierung.
-
-### Limits bei Checkpoint und Wiederherstellung
-
-Für Checkpoints gelten diese Einschränkungen:
-
-- **Kernel.** Linux 6.1 oder neuer auf beiden Maschinen.
-- **Host-Netzwerk.** Container mit benutzerdefinierten Netzwerkkonfigurationen lassen sich nicht per Checkpoint sichern.
-- **Speicher.** Der Checkpoint ist so groß wie der residente Speicher des Prozesses. Ein Prozess, der 4 GB cacht, erzeugt einen Checkpoint von 4 GB.
-- **Live-Fork auf derselben Maschine.** `rdc repo fork <name> --tag <tag> --checkpoint` gefolgt von `rdc repo up` funktioniert, während das Original läuft. Wiederhergestellte Prozesse werden von den Adressen des Originals auf die des Forks umgeleitet, und die erste Wiederverwendung einer wiederhergestellten TCP-Verbindung schlägt weiterhin fehl.
+Eine App kann noch Arbeitsspeicher-Inhalte enthalten, die eine frühere Version gesichert hat. Der nächste Start verwendet sie nicht: Er legt sie im Volume beiseite, und die App startet von ihrem Datenträger aus. Der Start nennt den Befehl, der sie löscht.
 
 ## Verwandte Themen
 

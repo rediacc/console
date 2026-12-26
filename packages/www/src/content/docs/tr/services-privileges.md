@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: tr
-sourceHash: "cdaecf96720e54a1"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Ayrıcalıklar ve yetenekler
@@ -64,8 +64,9 @@ Konteynerler asgari bir Linux yetenek kümesiyle başlar. Bir servis daha fazlas
 
 | Etiket | Verdiği | Ne için kullanılır |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrol noktası ve geri yükleme. `--checkpoint` bu sürümde kabul edilmiyor. Bkz. [Canlı Taşıma Kuralları](/tr/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` ve `/dev/net/tun` | Konteyner içinde bir WireGuard istemcisi |
+
+Bir compose dosyası `cap_add` içinde `NET_ADMIN`, `SYS_PTRACE` veya `CHECKPOINT_RESTORE` de belirtebilir. Diğer tüm yetenekler reddedilir.
 
 ```yaml
 services:

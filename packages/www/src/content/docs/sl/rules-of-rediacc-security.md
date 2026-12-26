@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: sl
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Varnostna pravila
@@ -38,7 +39,7 @@ Agenti UI privzeto delajo samo na forkih. Vsak repozitorij ima svoj ključ SSH i
 | Fedora 43, Oracle Linux 10 | SELinux v načinu enforcing, standardni kontekst vsebnika; brez dodatnega pravilnika |
 | Debian 13 | AppArmor je na voljo, vendar ni uveljavljen na vseh domenah; profil Docker še vedno velja |
 
-Edina izjema je vsebnik z oznako `rediacc.checkpoint=true`, ki teče brez omejitve AppArmor (glejte [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu)). Če nastavitev ne uspe zaradi zavrnitev SELinux, glejte [Odpravljanje težav](/sl/docs/troubleshooting).
+Storitev teče brez omejitve s profilom AppArmor samo takrat, ko njena datoteka compose navaja `security_opt: [apparmor=unconfined]`. Če nastavitev ne uspe zaradi zavrnitev SELinux, glejte [Odpravljanje težav](/sl/docs/troubleshooting).
 
 ## Povezane strani
 

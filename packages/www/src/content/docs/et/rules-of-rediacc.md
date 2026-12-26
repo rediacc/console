@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediacci reeglid
@@ -73,7 +73,7 @@ Testitud hargnemise edendamine on ohutu uuenduse tee: hargne, uuenda hargnemist,
 | Viga | Selle asemel |
 |---------|---------|
 | `docker compose` Rediaccfile'is | `renet compose` |
-| `privileged: true` | Pole vaja; kontrollpunkti konteinerid saavad konkreetsed võimekused |
+| `privileged: true` | Pole vaja. Teenus küsib üksikuid võimekusi [sildi või `cap_add` abil](/et/docs/services-privileges#capability-labels) |
 | Toored IP-d salvestatud konfiguratsioonis | Teenuste nimed, mis lahenduvad igas hargnemises õigesti |
 | `rdc term connect -c` ebaõnnestuva käsu ümbersõiduks | Teata tõrkest käsuga `rdc feedback report` |
 | Jäägid pärast pärand-kustutamist | `rdc machine prune <machine>` |

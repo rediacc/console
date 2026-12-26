@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ro
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Cerințe
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Politici de securitate
 
-Configurarea nu instalează nicio politică SELinux și niciun profil AppArmor personalizat. Containerele depozitelor rulează sub politica implicită de containere a gazdei pe toate sistemele de operare acceptate. Singura excepție este un container etichetat pentru puncte de control și restaurare, care rulează fără restricțiile AppArmor. Gazdele care au nevoie de o izolare mai strictă a containerelor trebuie să o configureze înainte de implementare. Vedeți [Regulile Rediacc](/ro/docs/rules-of-rediacc) și [Depanare](/ro/docs/troubleshooting) pentru refuzurile apărute în timpul configurării.
+Configurarea nu instalează nicio politică SELinux și niciun profil AppArmor personalizat. Containerele depozitelor rulează sub politica implicită de containere a gazdei pe toate sistemele de operare acceptate. Un serviciu iese de sub profilul AppArmor numai atunci când fișierul său compose specifică `security_opt: [apparmor=unconfined]`. Gazdele care au nevoie de o izolare mai strictă a containerelor trebuie să o configureze înainte de implementare. Vedeți [Regulile Rediacc](/ro/docs/rules-of-rediacc) și [Depanare](/ro/docs/troubleshooting) pentru refuzurile apărute în timpul configurării.
 
 ### Cont și resurse
 

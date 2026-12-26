@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: el
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Κανόνες ασφαλείας
@@ -38,7 +39,7 @@ sourceHash: "92afe2bc30b4bc06"
 | Fedora 43, Oracle Linux 10 | SELinux σε λειτουργία enforcing, τυπικό context κοντέινερ, χωρίς πρόσθετη πολιτική |
 | Debian 13 | Το AppArmor είναι διαθέσιμο αλλά δεν επιβάλλεται σε όλους τους τομείς. Το προφίλ του Docker εφαρμόζεται κανονικά |
 
-Η μόνη εξαίρεση είναι ένα κοντέινερ με ετικέτα `rediacc.checkpoint=true`, το οποίο εκτελείται χωρίς περιορισμό AppArmor (δείτε [Κανόνες ζωντανής μετεγκατάστασης](/el/docs/rules-of-rediacc-criu)). Αν η ρύθμιση αποτύχει με αρνήσεις SELinux, δείτε [Αντιμετώπιση προβλημάτων](/el/docs/troubleshooting).
+Μια υπηρεσία βγαίνει από το προφίλ AppArmor μόνο όταν το αρχείο compose της ορίζει `security_opt: [apparmor=unconfined]`. Αν η ρύθμιση αποτύχει με αρνήσεις SELinux, δείτε [Αντιμετώπιση προβλημάτων](/el/docs/troubleshooting).
 
 ## Σχετικά
 

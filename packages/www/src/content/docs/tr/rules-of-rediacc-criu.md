@@ -1,6 +1,6 @@
 ---
 title: "Canlı Taşıma Kuralları"
-description: "rdc'nin bu sürümde --checkpoint ve --skip-checkpoint ile ne yaptığı ve seçeneğin şimdiye kadar neler gerektirdiği."
+description: "Konteynerlerin belleği bu sürümde kaydedilmez: --checkpoint ne yapar ve bu bir uygulama için ne anlama gelir."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: tr
-sourceHash: "9bf150bef905c00f"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Canlı Taşıma Kuralları
 
-> `--checkpoint` bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar. Bu sayfa, sonraki bir sürümde geri gelebilecekleri anlatır.
+> Çalışan konteynerlerin belleği bu sürümde ne kaydedilir ne de geri yüklenir. Her uygulama kendi diskinden başlar.
 
 | Komut | Etki |
 |---------|--------|
@@ -24,48 +24,21 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Bu sürümde reddediliyor. Uygulama kendi diskinden başlar. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Bu sürümde reddediliyor. Uygulama kendi diskinden başlar. |
 | `rdc repo up <repo> --skip-checkpoint` | Bu sürümde etkisi yoktur: uygulama her zaman kendi diskinden başlar. |
+| `renet hub start --checkpoint` ve `rediacc.hub.checkpoint` etiketi | Bu sürümde etkisi yoktur: boştaki konteyner kaldırılır, çalışma alanı kalır. |
+| `rediacc.checkpoint=true` etiketi | Bu sürümde etkisi yoktur: hiçbir şey kaydetmez ve konteynere ek hak vermez. Uygulamanın başlatılması bunu bildirir. |
 
-## Sonraki bir sürümde
+## Bunun bir uygulama için anlamı
 
-Seçenek sonraki bir sürümde geri gelebilir. Şimdiye kadar gerektirdikleri şunlardı.
+- **Bellek durdurmayla sona erer.** Bir konteynerin yalnızca bellekte tuttuğu şeyler bir durdurma, bir taşıma veya başka bir makinede başlatma sonrasında kaybolur ve fork bunları almaz. Kalması gereken her şeyi bir birimde tutun.
+- **Bağlantılar da sona erer.** Her kalıcı bağlantı (veritabanı havuzları, websocket'ler, kuyruklar) kendiliğinden yeniden bağlanmalıdır. Bunu yapan kütüphaneler kullanın.
+- **Çalışan bir uygulamanın kopyası**, elektrik kesintisinden sonraki gibi, o anda diskte ne varsa onu içerir. Her şeyi içeren bir kopya için önce uygulamayı durdurun.
+- **Haklar.** Kendisi için `NET_ADMIN` gibi bir yeteneğe ihtiyaç duyan bir servis, bunu compose dosyasında `cap_add` ile belirtir. Hangilerinin kabul edildiğini [Yetenek etiketleri](/tr/docs/services-privileges#capability-labels) bölümü açıklar.
+- **Yeniden başlatma politikaları** otomatik yönetilir. Onlara dokunmayın.
+- **Adresler.** Diğer servislere Docker DNS adlarıyla değil, servis adıyla bağlanın.
 
-Kontrol noktası ve geri yükleme (CRIU), çalışan konteynerlerin bellek durumunu kaydeder; böylece konteynerler kaldıkları yerden, aynı makinede ya da başka bir makinede devam eder. Konteyner başına isteğe bağlıdır ve uygulamalar, bir geri yüklemenin neden olduğu bağlantı sıfırlamalarına dayanabilmelidir.
+## Önceki bir sürümün kaydettiği bellek
 
-### Bir etiketle katılma
-
-Süreç durumunun korunması gereken her konteynere `rediacc.checkpoint=true` ekleyin. Veritabanları ve önbellekler gibi etiketsiz konteynerler sıfırdan başlar ve kendi mekanizmalarıyla (bir write-ahead log veya yalnızca eklemeli bir dosya) kurtarılır. CRIU, `rdc machine setup` tarafından kurulur.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-CRIU yeteneklerini elle ayarlamayın. `renet compose`, etiketli bir konteynerin ihtiyaç duyduğu en azı ekler: küçük bir ek yetenek kümesi, AppArmor kısıtlaması olmaması ve ana makine kullanıcı ad alanı. Etiketsiz konteynerler daha sıkı varsayılan duruşunu korur. Docker'ın varsayılan seccomp profili yerinde kalır.
-
-### Kontrol noktası akışları
-
-`repo up`, kontrol noktası verisi varsa onu otomatik geri yükler. Bellek görüntüsü, yalnızca alındığı andan beri diskte hiçbir şey çalışmadıysa geri yüklenir. Aksi halde uygulama kendi diskinden başlar ve rdc bunu bildirir. Geri yükleme compose `depends_on` sırasını izler: önce veritabanları başlar ve sağlıklı hâle gelir, ardından etiketli uygulama konteynerleri geri yüklenir.
-
-Üst deponun adreslerini tutan geri yüklenmiş süreçler bunun yerine fork'un kendi servislerine ulaşır; böylece fork'un verisini kullanır ve üst deponunkini asla kullanmaz.
-
-### Geri yüklemeden sağ çıkan uygulamalar yazma
-
-- **TCP bağlantıları geri yüklemeden sonra bayattır.** Desteklenen hiçbir akış kurulmuş bağlantıları korumaz; bu yüzden her kalıcı bağlantı (veritabanı havuzları, websocket'ler, kuyruklar) `ECONNRESET` durumunu işlemeli ve yeniden bağlanmalıdır.
-- Otomatik yeniden bağlanan bağlantı havuzu kütüphaneleri kullanın.
-- Kütüphane iç yapıları tarafından oluşturulan bayat soket hataları için Node.js'teki bir `uncaughtException` işleyicisi gibi bir güvenlik ağı ekleyin.
-- Yeniden başlatma politikalarına dokunmayın. Otomatik yönetilirler.
-- Diğer servislere Docker DNS adlarıyla değil, servis adıyla bağlanın.
-
-[Kalp atışı şablonu](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) bir başvuru uygulamasıdır.
-
-### Kontrol noktası ve geri yükleme limitleri
-
-Kontrol noktalarının şu kısıtları vardır:
-
-- **Çekirdek.** Her iki makinede de Linux 6.1 veya daha yenisi.
-- **Ana makine ağı.** Özel ağ yapılandırmalarındaki konteynerler kontrol noktasına alınamaz.
-- **Bellek.** Kontrol noktası, sürecin yerleşik belleği kadar büyüktür. 4 GB önbelleğe alan bir süreç 4 GB'lık bir kontrol noktası üretir.
-- **Aynı makinede canlı fork.** `rdc repo fork <name> --tag <tag> --checkpoint` ve ardından `rdc repo up`, üst depo çalışırken çalışır. Geri yüklenen süreçler üst deponun adreslerinden fork'un kendi adreslerine yönlendirilir ve geri yüklenen bir TCP bağlantısının ilk yeniden kullanımı yine de başarısız olur.
+Bir uygulama, önceki bir sürümün kaydettiği belleği hâlâ barındırıyor olabilir. Sonraki başlatma onu kullanmaz: birimin içinde kenara ayırır ve uygulama kendi diskinden başlar. Başlatma, onu silen komutu bildirir.
 
 ## İlgili sayfalar
 

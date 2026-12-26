@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ar
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # استكشاف الأخطاء: التوزيعات
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-نقطة التفتيش والاستعادة هي الحالة المعروفة: الحاويات الموسومة `rediacc.checkpoint=true` تعمل دون تقييد تلقائياً. ولا حاجة إلى إعداد ملف آخر. راجع [قواعد Rediacc](/ar/docs/rules-of-rediacc).
+الخدمة التي يحجبها ملف AppArmor يمكنها أن تذكر `security_opt: [apparmor=unconfined]` في ملف compose الخاص بها. وعندئذ تعمل دون هذه الحماية، فلا تفعل ذلك إلا حيث لا ينفع شيء آخر. راجع [قواعد Rediacc](/ar/docs/rules-of-rediacc).
 
 ## أخطاء مدير الحزم
 

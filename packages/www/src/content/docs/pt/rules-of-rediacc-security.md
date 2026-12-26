@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: pt
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regras de Segurança
@@ -39,7 +39,7 @@ O `rdc machine setup` não instala nenhuma política SELinux nem perfil AppArmor
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, contexto de contentor padrão; sem política adicional |
 | Debian 13 | AppArmor disponível mas não imposto em todos os domínios; o perfil Docker continua a aplicar-se |
 
-A única exceção é um contentor com a etiqueta `rediacc.checkpoint=true`, que corre sem confinamento AppArmor (consulte [Regras de Migração em Direto](/pt/docs/rules-of-rediacc-criu)). Se o setup falhar com recusas do SELinux, consulte [Resolução de Problemas](/pt/docs/troubleshooting).
+Um serviço só sai do perfil AppArmor quando o seu ficheiro compose indica `security_opt: [apparmor=unconfined]`. Se o setup falhar com recusas do SELinux, consulte [Resolução de Problemas](/pt/docs/troubleshooting).
 
 ## Relacionado
 

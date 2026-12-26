@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: bg
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Правилата на Rediacc
@@ -41,6 +42,7 @@ down() {
   renet compose -- down
 }
 ```
+
 ## Compose
 
 - **Използвайте `renet compose`, никога `docker compose`.** Това е командата на агента на Rediacc на машината и тя прилага мрежова изолация, мрежа на хоста, отделни адреси за услугите и етикети на услугите.
@@ -71,7 +73,7 @@ down() {
 | Грешка | Вместо това |
 |---------|---------|
 | `docker compose` в Rediaccfile | `renet compose` |
-| `privileged: true` | Не е нужно; контейнерите с контролни точки получават конкретни capabilities |
+| `privileged: true` | Не е нужно. Услугата иска отделни capabilities с [етикет или `cap_add`](/bg/docs/services-privileges#capability-labels) |
 | Директни IP адреси в запазена конфигурация | Имена на услуги, които се разрешават правилно във всяко разклонение |
 | `rdc term connect -c` за заобикаляне на неуспешна команда | Съобщете за грешката с `rdc feedback report` |
 | Остатъци след изтриване по стария начин | `rdc machine prune <machine>` |

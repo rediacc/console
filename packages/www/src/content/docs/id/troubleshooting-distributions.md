@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: id
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pemecahan masalah: distribusi
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Checkpoint dan pemulihan adalah kasus yang sudah dikenal: kontainer berlabel `rediacc.checkpoint=true` otomatis berjalan tanpa pembatasan (unconfined). Tidak ada konfigurasi profil lain yang diperlukan. Lihat [Aturan Rediacc](/id/docs/rules-of-rediacc).
+Layanan yang diblokir oleh profil tersebut dapat mencantumkan `security_opt: [apparmor=unconfined]` di file compose-nya. Layanan itu lalu berjalan tanpa perlindungan ini, jadi lakukan hanya jika tidak ada cara lain yang membantu. Lihat [Aturan Rediacc](/id/docs/rules-of-rediacc).
 
 ## Kesalahan pengelola paket
 

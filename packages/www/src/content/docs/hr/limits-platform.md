@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: hr
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Podržani sustavi i ograničenja kontrolnih točaka
@@ -31,7 +32,7 @@ Svih pet sustava pruža značajke jezgre potrebne sustavu Rediacc, uključujući
 
 ## Ograničenja kontrolnih točaka i obnove
 
-Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska. Što je toj zastavici dosad bilo potrebno, opisuje stranica [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu).
+Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska. Što to znači za aplikaciju, opisuje stranica [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu).
 
 ## Povezano
 

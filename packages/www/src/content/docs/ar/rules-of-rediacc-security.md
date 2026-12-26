@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ar
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # قواعد الأمان
@@ -39,7 +39,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | Fedora 43 وOracle Linux 10 | SELinux مُفعَّل بالإنفاذ، وسياق حاويات قياسي؛ دون سياسة إضافية |
 | Debian 13 | AppArmor متاح لكنه غير مفروض على كل النطاقات؛ ويظل ملف Docker ساريّاً |
 
-الاستثناء الوحيد حاوية موسومة `rediacc.checkpoint=true`، تعمل دون تقييد AppArmor (راجع [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu)). وإذا فشل الإعداد بسبب رفض SELinux، فراجع [استكشاف الأخطاء](/ar/docs/troubleshooting).
+لا تخرج خدمة من ملف AppArmor إلا عندما يذكر ملف compose الخاص بها `security_opt: [apparmor=unconfined]`. وإذا فشل الإعداد بسبب رفض SELinux، فراجع [استكشاف الأخطاء](/ar/docs/troubleshooting).
 
 ## ذات صلة
 

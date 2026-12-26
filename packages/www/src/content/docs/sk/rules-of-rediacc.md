@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: sk
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pravidlá Rediacc
@@ -72,7 +73,7 @@ Povýšenie otestovaného forku je bezpečný spôsob aktualizácie: urobte fork
 | Chyba | Namiesto toho |
 |---------|---------|
 | `docker compose` v Rediaccfile | `renet compose` |
-| `privileged: true` | Netreba; kontajnery s kontrolným bodom dostanú konkrétne capabilities |
+| `privileged: true` | Netreba. O jednotlivé capabilities služba žiada [štítkom alebo cez `cap_add`](/sk/docs/services-privileges#capability-labels) |
 | Priame IP adresy v uloženej konfigurácii | Názvy služieb, ktoré sa správne preložia v každom forku |
 | `rdc term connect -c` na obídenie zlyhávajúceho príkazu | Nahláste zlyhanie cez `rdc feedback report` |
 | Pozostatky po odstránení starším spôsobom | `rdc machine prune <machine>` |

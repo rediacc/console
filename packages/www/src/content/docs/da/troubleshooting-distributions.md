@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: da
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Fejlfinding: distributioner
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Checkpoint og gendannelse er det kendte tilfælde: containere med labelen `rediacc.checkpoint=true` kører automatisk uden begrænsninger. Der kræves ingen anden konfiguration af profiler. Se [Reglerne for Rediacc](/da/docs/rules-of-rediacc).
+En tjeneste, som profilen blokerer, kan angive `security_opt: [apparmor=unconfined]` i sin compose-fil. Den kører så uden denne beskyttelse, så gør det kun, hvor intet andet hjælper. Se [Reglerne for Rediacc](/da/docs/rules-of-rediacc).
 
 ## Fejl i pakkehåndteringen
 

@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: sk
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Riešenie problémov: distribúcie
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Známym prípadom je vytvorenie a obnovenie kontrolného bodu: kontajnery so štítkom `rediacc.checkpoint=true` bežia automaticky bez obmedzenia profilom. Iná konfigurácia profilov nie je potrebná. Pozrite si stránku [Pravidlá Rediacc](/sk/docs/rules-of-rediacc).
+Služba, ktorú profil blokuje, môže vo svojom súbore compose uviesť `security_opt: [apparmor=unconfined]`. Potom beží bez tejto ochrany, preto to urobte len tam, kde nič iné nepomôže. Pozrite si stránku [Pravidlá Rediacc](/sk/docs/rules-of-rediacc).
 
 ## Chyby správcu balíčkov
 

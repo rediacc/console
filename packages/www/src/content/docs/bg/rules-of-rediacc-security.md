@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: bg
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Правила за сигурност
@@ -38,7 +39,7 @@ AI агентите по подразбиране работят само с р�
 | Fedora 43, Oracle Linux 10 | SELinux в режим enforcing, стандартен контекст за контейнери; без допълнителна политика |
 | Debian 13 | AppArmor е наличен, но не се налага за всички домейни; профилът на Docker пак важи |
 
-Единственото изключение е контейнер с етикет `rediacc.checkpoint=true`, който работи без ограничаване от AppArmor (вижте [Правила за миграция на живо](/bg/docs/rules-of-rediacc-criu)). Ако инсталацията се провали с откази от SELinux, вижте [Отстраняване на проблеми](/bg/docs/troubleshooting).
+Услуга излиза от профила на AppArmor само когато нейният compose файл посочва `security_opt: [apparmor=unconfined]`. Ако инсталацията се провали с откази от SELinux, вижте [Отстраняване на проблеми](/bg/docs/troubleshooting).
 
 ## Свързани теми
 

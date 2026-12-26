@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: zh
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 要求
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### 安全策略
 
-设置过程不会安装自定义的 SELinux 策略或 AppArmor 配置文件。在每个受支持的操作系统上，仓库容器都在主机默认的容器策略下运行。唯一的例外是为检查点和恢复而标记的容器，它在没有 AppArmor 约束的情况下运行。需要更严格容器约束的主机，必须在部署之前自行配置。设置期间出现拒绝时，请参见 [Rediacc 规则](/zh/docs/rules-of-rediacc)和[故障排除](/zh/docs/troubleshooting)。
+设置过程不会安装自定义的 SELinux 策略或 AppArmor 配置文件。在每个受支持的操作系统上，仓库容器都在主机默认的容器策略下运行。只有当服务的 compose 文件写明 `security_opt: [apparmor=unconfined]` 时，该服务才会脱离 AppArmor 配置文件。需要更严格容器约束的主机，必须在部署之前自行配置。设置期间出现拒绝时，请参见 [Rediacc 规则](/zh/docs/rules-of-rediacc)和[故障排除](/zh/docs/troubleshooting)。
 
 ### 账户与资源
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: tr
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Güvenlik Kuralları
@@ -39,7 +39,7 @@ Yapay zekâ ajanları varsayılan olarak yalnızca fork modunda çalışır. Her
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, standart konteyner bağlamı; ek politika yok |
 | Debian 13 | AppArmor mevcut ama tüm alanlarda zorlanmaz; Docker profili yine de uygulanır |
 
-Tek istisna, AppArmor kısıtlaması olmadan çalışan `rediacc.checkpoint=true` etiketli bir konteynerdir (bkz. [Canlı Taşıma Kuralları](/tr/docs/rules-of-rediacc-criu)). Kurulum SELinux reddetmeleriyle başarısız olursa bkz. [Sorun Giderme](/tr/docs/troubleshooting).
+Bir servis, yalnızca compose dosyası `security_opt: [apparmor=unconfined]` belirttiğinde AppArmor profilinden çıkar. Kurulum SELinux reddetmeleriyle başarısız olursa bkz. [Sorun Giderme](/tr/docs/troubleshooting).
 
 ## İlgili sayfalar
 

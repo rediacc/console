@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: ar
-sourceHash: "3d91bf5fb2f17272"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # الأنظمة المدعومة وحدود نقاط التفتيش
@@ -32,7 +32,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 ## حدود نقطة التفتيش والاستعادة
 
-`--checkpoint` غير مقبول في هذا الإصدار. يبدأ التطبيق من قرصه. ما كان الخيار يتطلبه حتى الآن موصوف في [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu).
+`--checkpoint` غير مقبول في هذا الإصدار. يبدأ التطبيق من قرصه. توضّح [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu) ما يعنيه ذلك للتطبيق.
 
 ## ذات صلة
 

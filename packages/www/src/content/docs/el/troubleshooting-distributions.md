@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: el
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Αντιμετώπιση προβλημάτων: διανομές
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Η γνωστή περίπτωση είναι τα σημεία ελέγχου και η επαναφορά: τα κοντέινερ με την ετικέτα `rediacc.checkpoint=true` εκτελούνται αυτόματα χωρίς περιορισμό (unconfined). Δεν χρειάζεται άλλη διαμόρφωση προφίλ. Δείτε [Κανόνες του Rediacc](/el/docs/rules-of-rediacc).
+Μια υπηρεσία που μπλοκάρεται από το προφίλ μπορεί να ορίσει `security_opt: [apparmor=unconfined]` στο αρχείο compose της. Τότε εκτελείται χωρίς αυτή την προστασία, γι' αυτό κάντε το μόνο όταν δεν βοηθά τίποτα άλλο. Δείτε [Κανόνες του Rediacc](/el/docs/rules-of-rediacc).
 
 ## Σφάλματα του διαχειριστή πακέτων
 

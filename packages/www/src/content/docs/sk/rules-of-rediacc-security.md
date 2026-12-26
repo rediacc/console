@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: sk
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Bezpečnostné pravidlá
@@ -38,7 +39,7 @@ AI agenti pracujú predvolene iba s forkami. Každý repozitár má vlastný kľ
 | Fedora 43, Oracle Linux 10 | SELinux v režime enforcing, štandardný kontext kontajnerov, žiadna ďalšia politika |
 | Debian 13 | AppArmor je dostupný, ale nevynucuje sa na všetkých doménach. Profil Docker sa uplatňuje naďalej |
 
-Jedinou výnimkou je kontajner so štítkom `rediacc.checkpoint=true`, ktorý beží bez obmedzenia AppArmor (pozrite si [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu)). Ak nastavenie zlyhá, pretože SELinux odmietol prístup, pozrite si [Riešenie problémov](/sk/docs/troubleshooting).
+Služba prestane podliehať profilu AppArmor len vtedy, keď jej súbor compose uvádza `security_opt: [apparmor=unconfined]`. Ak nastavenie zlyhá, pretože SELinux odmietol prístup, pozrite si [Riešenie problémov](/sk/docs/troubleshooting).
 
 ## Súvisiace
 

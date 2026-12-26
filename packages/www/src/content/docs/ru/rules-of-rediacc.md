@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ru
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Правила Rediacc
@@ -73,7 +73,7 @@ down() {
 | Ошибка | Вместо этого |
 |---------|---------|
 | `docker compose` в Rediaccfile | `renet compose` |
-| `privileged: true` | Не нужно; контейнеры с контрольными точками получают конкретные capabilities |
+| `privileged: true` | Не нужно. Сервис запрашивает отдельные capabilities [меткой или через `cap_add`](/ru/docs/services-privileges#capability-labels) |
 | Голые IP-адреса в сохранённой конфигурации | Имена сервисов, которые правильно разрешаются в каждом форке |
 | `rdc term connect -c` для обхода сбойной команды | Сообщите о сбое через `rdc feedback report` |
 | Остатки после устаревшего удаления | `rdc machine prune <machine>` |

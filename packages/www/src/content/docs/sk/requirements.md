@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: sk
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Požiadavky
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Bezpečnostné politiky
 
-Nastavenie stroja nepridáva žiadnu vlastnú politiku SELinux ani profil AppArmor. Kontajnery repozitárov bežia na každom podporovanom OS pod predvolenou kontajnerovou politikou hostiteľa. Jedinou výnimkou je kontajner so štítkom na vytvorenie a obnovenie kontrolného bodu, ktorý beží bez obmedzenia AppArmor. Hostitelia, ktorí potrebujú prísnejšie obmedzenie kontajnerov, ho musia nastaviť pred nasadením. Pri zamietnutiach počas nastavenia pozrite si stránky [Pravidlá Rediacc](/sk/docs/rules-of-rediacc) a [Riešenie problémov](/sk/docs/troubleshooting).
+Nastavenie stroja nepridáva žiadnu vlastnú politiku SELinux ani profil AppArmor. Kontajnery repozitárov bežia na každom podporovanom OS pod predvolenou kontajnerovou politikou hostiteľa. Služba prestane podliehať profilu AppArmor len vtedy, keď jej súbor compose uvádza `security_opt: [apparmor=unconfined]`. Hostitelia, ktorí potrebujú prísnejšie obmedzenie kontajnerov, ho musia nastaviť pred nasadením. Pri zamietnutiach počas nastavenia pozrite si stránky [Pravidlá Rediacc](/sk/docs/rules-of-rediacc) a [Riešenie problémov](/sk/docs/troubleshooting).
 
 ### Účet a zdroje
 

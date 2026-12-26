@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: el
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Κανόνες του Rediacc
@@ -72,7 +73,7 @@ down() {
 | Λάθος | Αντί γι' αυτό |
 |---------|---------|
 | `docker compose` στο Rediaccfile | `renet compose` |
-| `privileged: true` | Δεν χρειάζεται. Τα κοντέινερ με σημείο ελέγχου λαμβάνουν συγκεκριμένες δυνατότητες (capabilities) |
+| `privileged: true` | Δεν χρειάζεται. Μια υπηρεσία ζητά μεμονωμένες δυνατότητες (capabilities) με [ετικέτα ή `cap_add`](/el/docs/services-privileges#capability-labels) |
 | Σκέτες διευθύνσεις IP σε αποθηκευμένη διαμόρφωση | Ονόματα υπηρεσιών, που επιλύονται σωστά σε κάθε fork |
 | `rdc term connect -c` για να παρακάμψετε μια εντολή που αποτυγχάνει | Αναφέρετε την αποτυχία με `rdc feedback report` |
 | Υπολείμματα μετά από διαγραφή παλαιού τύπου | `rdc machine prune <machine>` |

@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: ro
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Sisteme acceptate și limitele punctelor de control
@@ -31,7 +32,7 @@ Toate cele cinci sisteme oferă funcțiile de kernel de care Rediacc are nevoie,
 
 ## Limitele pentru punctele de control și restaurare
 
-Opțiunea `--checkpoint` nu este acceptată în această versiune. Aplicația pornește de pe discul ei. Ce cerea opțiunea până acum este descris în [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu).
+Opțiunea `--checkpoint` nu este acceptată în această versiune. Aplicația pornește de pe discul ei. [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu) explică ce înseamnă asta pentru o aplicație.
 
 ## Pagini conexe
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: es
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Reglas de seguridad
@@ -39,7 +39,7 @@ Los agentes de IA trabajan por defecto en modo solo fork. Cada repositorio tiene
 | Fedora 43, Oracle Linux 10 | SELinux en modo enforcing, contexto de contenedor estándar; sin política adicional |
 | Debian 13 | AppArmor disponible pero no aplicado a todos los dominios; el perfil de Docker se sigue aplicando |
 
-La única excepción es un contenedor etiquetado con `rediacc.checkpoint=true`, que se ejecuta sin confinamiento de AppArmor (consulta [Reglas de migración en vivo](/es/docs/rules-of-rediacc-criu)). Si la configuración falla por denegaciones de SELinux, consulta [Solución de problemas](/es/docs/troubleshooting).
+Un servicio solo sale del perfil de AppArmor cuando su archivo compose indica `security_opt: [apparmor=unconfined]`. Si la configuración falla por denegaciones de SELinux, consulta [Solución de problemas](/es/docs/troubleshooting).
 
 ## Relacionado
 

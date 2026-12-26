@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: da
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Reglerne for Rediacc
@@ -72,7 +73,7 @@ At forfremme en testet fork er den sikre vej til en opgradering: Lav en fork, op
 | Fejl | Gør i stedet |
 |---------|---------|
 | `docker compose` i Rediaccfile | `renet compose` |
-| `privileged: true` | Ikke nødvendigt; containere med checkpoint får bestemte capabilities |
+| `privileged: true` | Ikke nødvendigt. En tjeneste beder om enkelte capabilities med en [label eller `cap_add`](/da/docs/services-privileges#capability-labels) |
 | Rå IP-adresser i gemt konfiguration | Tjenestenavne, som giver den rigtige adresse i alle forks |
 | `rdc term connect -c` for at komme uden om en kommando, der fejler | Rapportér fejlen med `rdc feedback report` |
 | Rester efter en sletning på den gamle måde | `rdc machine prune <machine>` |

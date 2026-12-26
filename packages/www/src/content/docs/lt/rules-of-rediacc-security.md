@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: lt
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Saugumo taisyklės
@@ -38,7 +39,7 @@ DI agentai pagal numatytuosius nustatymus dirba tik atšakų režimu. Kiekviena 
 | Fedora 43, Oracle Linux 10 | SELinux veikia priverstiniu režimu, standartinis konteinerio kontekstas; papildomos politikos nėra |
 | Debian 13 | AppArmor yra, bet taikomas ne visoms sritims; Docker profilis vis tiek galioja |
 
-Vienintelė išimtis yra konteineris su žyma `rediacc.checkpoint=true`, veikiantis be AppArmor apribojimo (žr. [Perkėlimo veikiant taisyklės](/lt/docs/rules-of-rediacc-criu)). Jei sąranka nepavyksta dėl SELinux draudimų, žr. [Trikčių šalinimas](/lt/docs/troubleshooting).
+Paslauga veikia be AppArmor profilio apribojimų tik tada, kai jos compose faile nurodyta `security_opt: [apparmor=unconfined]`. Jei sąranka nepavyksta dėl SELinux draudimų, žr. [Trikčių šalinimas](/lt/docs/troubleshooting).
 
 ## Susiję puslapiai
 

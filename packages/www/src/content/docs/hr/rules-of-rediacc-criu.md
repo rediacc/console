@@ -1,6 +1,6 @@
 ---
 title: "Pravila za migraciju uživo"
-description: "Što rdc u ovoj verziji radi sa zastavicama --checkpoint i --skip-checkpoint te što je zastavici --checkpoint dosad bilo potrebno."
+description: "Memorija spremnika u ovoj se verziji ne sprema: što radi --checkpoint i što to znači za aplikaciju."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: hr
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pravila za migraciju uživo
 
-> Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska. Ova stranica opisuje što bi se u nekoj kasnijoj verziji moglo vratiti.
+> Memorija pokrenutih spremnika u ovoj se verziji ne sprema niti vraća. Svaka se aplikacija pokreće sa svojeg diska.
 
 | Naredba | Učinak |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | U ovoj se verziji odbija. Aplikacija se pokreće sa svojeg diska. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | U ovoj se verziji odbija. Aplikacija se pokreće sa svojeg diska. |
 | `rdc repo up <repo> --skip-checkpoint` | U ovoj verziji nema učinka: aplikacija se uvijek pokreće sa svojeg diska. |
+| `renet hub start --checkpoint` i oznaka `rediacc.hub.checkpoint` | U ovoj verziji nema učinka: neaktivni se spremnik uklanja, a njegov radni prostor ostaje. |
+| Oznaka `rediacc.checkpoint=true` | U ovoj verziji nema učinka: ne sprema ništa i ne daje spremniku nikakva dodatna prava. To se javlja pri pokretanju aplikacije. |
 
-## U kasnijoj verziji
+## Što to znači za aplikaciju
 
-Ta bi se zastavica u nekoj kasnijoj verziji mogla vratiti. Ovo joj je dosad bilo potrebno.
+- **Memorija nestaje zaustavljanjem.** Ono što spremnik drži samo u memoriji gubi se nakon zaustavljanja, premještanja ili pokretanja na drugom stroju, a fork to ne dobiva. Sve što mora ostati sačuvano držite u volumenu.
+- **Veze se također prekidaju.** Svaka trajna veza (poolovi veza s bazom, websocketi, redovi čekanja) mora se sama ponovno spojiti. Koristite biblioteke koje to rade.
+- **Kopija pokrenute aplikacije** sadrži ono što je u tom trenutku na disku, kao nakon nestanka struje. Za kopiju koja sadrži sve najprije zaustavite aplikaciju.
+- **Prava.** Usluga kojoj za vlastite potrebe treba capability poput `NET_ADMIN` navodi je u svojoj compose datoteci pomoću `cap_add`. [Oznake za capabilities](/hr/docs/services-privileges#capability-labels) navode koje se prihvaćaju.
+- **Politikama ponovnog pokretanja** upravlja se automatski. Ne dirajte ih.
+- **Adrese.** Na druge se usluge spajajte po nazivu usluge, a ne po Docker DNS nazivima.
 
-Kontrolna točka i obnova (CRIU) spremaju stanje memorije pokrenutih spremnika kako bi nastavili gdje su stali, na istom ili drugom stroju. Uključuje se za svaki spremnik zasebno, a aplikacije moraju podnijeti prekide veza koje obnova uzrokuje.
+## Memorija koju je spremila ranija verzija
 
-### Uključivanje oznakom
-
-Dodajte `rediacc.checkpoint=true` svakom spremniku čije stanje procesa treba sačuvati. Spremnici bez te oznake, primjerice baze podataka i predmemorije, pokreću se ispočetka i oporavljaju vlastitim mehanizmima (write-ahead dnevnik ili append-only datoteka). CRIU instalira `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Nemojte ručno postavljati capabilities za CRIU. `renet compose` dodaje minimum potreban označenom spremniku: mali skup dodatnih capabilities, bez AppArmor ograničenja i korisnički imenski prostor domaćina. Spremnici bez oznake zadržavaju stroži zadani način rada. Zadani seccomp profil za Docker ostaje na snazi.
-
-### Tijekovi s kontrolnom točkom
-
-`repo up` automatski obnavlja podatke kontrolne točke ako postoje. Slika memorije obnavlja se samo ako na disku ništa nije radilo otkad je snimljena. Inače se aplikacija pokreće sa svojeg diska, a rdc to javlja. Obnova poštuje `depends_on` iz compose datoteke: najprije se pokreću baze podataka i postaju ispravne, a zatim se obnavljaju označeni aplikacijski spremnici.
-
-Obnovljeni procesi koji drže adrese izvornika umjesto toga dolaze do vlastitih usluga forka, pa koriste podatke forka, a nikada podatke izvornika.
-
-### Aplikacije koje preživljavaju obnovu
-
-- **TCP veze nakon obnove više ne vrijede.** Nijedan podržani tijek ne čuva uspostavljene veze, pa svaka trajna veza (poolovi veza s bazom, websocketi, redovi čekanja) mora obraditi `ECONNRESET` i ponovno se spojiti.
-- Koristite biblioteke za pool veza koje se automatski ponovno spajaju.
-- Dodajte zaštitnu mrežu za pogreške zastarjelih socketa koje podižu unutarnji dijelovi biblioteka, primjerice obrađivač `uncaughtException` u Node.js-u.
-- Ne dirajte politike ponovnog pokretanja. Njima se upravlja automatski.
-- Na druge se usluge spajajte po nazivu usluge, a ne po Docker DNS nazivima.
-
-[Predložak heartbeat](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) referentna je implementacija.
-
-### Ograničenja kontrolnih točaka i obnove
-
-Kontrolne točke imaju ova ograničenja:
-
-- **Jezgra.** Linux 6.1 ili noviji na oba stroja.
-- **Mreža domaćina.** Za spremnike s prilagođenim mrežnim konfiguracijama ne mogu se stvoriti kontrolne točke.
-- **Memorija.** Kontrolna točka velika je koliko i rezidentna memorija procesa. Proces koji u predmemoriji drži 4 GB daje kontrolnu točku od 4 GB.
-- **Fork uživo na istom stroju.** `rdc repo fork <name> --tag <tag> --checkpoint`, a zatim `rdc repo up`, radi dok je izvornik pokrenut. Obnovljeni procesi preusmjeravaju se s adresa izvornika na vlastite adrese forka, a prva ponovna upotreba obnovljene TCP veze i dalje ne uspijeva.
+Aplikacija još može imati memoriju koju je spremila ranija verzija. Sljedeće pokretanje tu memoriju ne koristi: sklanja je na stranu unutar volumena, a aplikacija se pokreće sa svojeg diska. Pri pokretanju se navodi naredba koja je briše.
 
 ## Povezano
 

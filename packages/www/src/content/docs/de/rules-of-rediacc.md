@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regeln von Rediacc
@@ -73,7 +73,7 @@ Einen getesteten Fork zu übernehmen ist der sichere Upgrade-Weg: forken, den Fo
 | Fehler | Stattdessen |
 |---------|-------------|
 | `docker compose` im Rediaccfile | `renet compose` |
-| `privileged: true` | Nicht nötig, Checkpoint-Container erhalten bestimmte Capabilities |
+| `privileged: true` | Nicht nötig. Ein Dienst fordert einzelne Capabilities mit einem [Label oder `cap_add`](/de/docs/services-privileges#capability-labels) an |
 | Rohe IPs in gespeicherter Konfiguration | Dienstnamen, die in jedem Fork richtig aufgelöst werden |
 | `rdc term connect -c`, um einen fehlschlagenden Befehl zu umgehen | Den Fehler mit `rdc feedback report` melden |
 | Überbleibsel nach einem Legacy-Löschen | `rdc machine prune <machine>` |

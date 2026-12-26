@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: zh-Hant
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # 系統需求
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### 安全政策
 
-建置過程不會安裝自訂的 SELinux 政策或 AppArmor 設定檔。在每個支援的作業系統上，儲存庫容器都在主機的預設容器政策下執行。唯一的例外是標記為支援檢查點與還原的容器，它在沒有 AppArmor 限制的情況下執行。需要更嚴格容器限制的主機，必須在部署前自行設定。建置期間遭拒的情況，請參閱 [Rediacc 規則](/zh-Hant/docs/rules-of-rediacc)與[疑難排解](/zh-Hant/docs/troubleshooting)。
+建置過程不會安裝自訂的 SELinux 政策或 AppArmor 設定檔。在每個支援的作業系統上，儲存庫容器都在主機的預設容器政策下執行。只有當服務的 compose 檔案寫明 `security_opt: [apparmor=unconfined]` 時，該服務才會脫離 AppArmor 設定檔。需要更嚴格容器限制的主機，必須在部署前自行設定。建置期間遭拒的情況，請參閱 [Rediacc 規則](/zh-Hant/docs/rules-of-rediacc)與[疑難排解](/zh-Hant/docs/troubleshooting)。
 
 ### 帳戶與資源
 

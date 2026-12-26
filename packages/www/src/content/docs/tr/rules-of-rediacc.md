@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediacc Kuralları
@@ -73,7 +73,7 @@ Test edilmiş bir fork'u yükseltmek güvenli yükseltme yoludur: fork'layın, f
 | Hata | Bunun yerine |
 |---------|---------|
 | Rediaccfile'da `docker compose` | `renet compose` |
-| `privileged: true` | Gerekmez; kontrol noktası konteynerleri belirli yetenekler alır |
+| `privileged: true` | Gerekmez. Bir servis tek tek yetenekleri bir [etiket veya `cap_add`](/tr/docs/services-privileges#capability-labels) ile ister |
 | Saklanan yapılandırmada ham IP'ler | Her fork'ta doğru çözülen servis adları |
 | Başarısız bir komutu aşmak için `rdc term connect -c` | Başarısızlığı `rdc feedback report` ile bildirin |
 | Eski bir silmeden sonra kalıntılar | `rdc machine prune <machine>` |

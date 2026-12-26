@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ja
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # トラブルシューティング：ディストリビューション
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-チェックポイントとリストアは、既知のケースです。`rediacc.checkpoint=true`のラベルが付いたコンテナーは、自動的に制限なしで動作します。ほかのプロファイルの設定は不要です。[Rediaccのルール](/ja/docs/rules-of-rediacc)を参照してください。
+プロファイルによってブロックされるサービスは、composeファイルで`security_opt: [apparmor=unconfined]`を指定できます。その場合、サービスはこの保護なしで動作するため、ほかに解決できる方法がない場合にだけ指定してください。[Rediaccのルール](/ja/docs/rules-of-rediacc)を参照してください。
 
 ## パッケージマネージャーのエラー
 

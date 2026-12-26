@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: fr
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Règles de Rediacc
@@ -73,7 +73,7 @@ Promouvoir un fork testé est le chemin de mise à niveau sûr : forkez, mettez 
 | Erreur | À la place |
 |---------|---------|
 | `docker compose` dans le Rediaccfile | `renet compose` |
-| `privileged: true` | Inutile ; les conteneurs à point de contrôle reçoivent des capacités précises |
+| `privileged: true` | Inutile. Un service demande des capacités une par une avec un [label ou `cap_add`](/fr/docs/services-privileges#capability-labels) |
 | IP brutes dans la configuration stockée | Des noms de services, qui se résolvent correctement dans chaque fork |
 | `rdc term connect -c` pour contourner une commande en échec | Signalez l'échec avec `rdc feedback report` |
 | Restes après une suppression héritée | `rdc machine prune <machine>` |

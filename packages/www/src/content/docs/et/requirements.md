@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: et
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Nõuded
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Turvapoliitikad
 
-Seadistus ei paigalda kohandatud SELinuxi poliitikat ega AppArmori profiili. Hoidla konteinerid töötavad hosti vaikekonteineripoliitika all igas toetatud OS-is. Ainus erand on kontrollpunkti ja taastamise jaoks märgitud konteiner, mis töötab ilma AppArmori piiramiseta. Hostid, mis vajavad konteineri rangemat piiramist, peavad selle seadistama enne juurutamist. Seadistuse ajal ilmnevate keeldude kohta vaata [Rediacci reeglid](/et/docs/rules-of-rediacc) ja [Probleemide lahendamine](/et/docs/troubleshooting).
+Seadistus ei paigalda kohandatud SELinuxi poliitikat ega AppArmori profiili. Hoidla konteinerid töötavad hosti vaikekonteineripoliitika all igas toetatud OS-is. Teenus väljub AppArmori profiili alt ainult siis, kui selle compose-failis on `security_opt: [apparmor=unconfined]`. Hostid, mis vajavad konteineri rangemat piiramist, peavad selle seadistama enne juurutamist. Seadistuse ajal ilmnevate keeldude kohta vaata [Rediacci reeglid](/et/docs/rules-of-rediacc) ja [Probleemide lahendamine](/et/docs/troubleshooting).
 
 ### Konto ja ressursid
 

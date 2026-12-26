@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ja
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # セキュリティのルール
@@ -39,7 +39,7 @@ AIエージェントは、既定でフォークのみのモードで動作しま
 | Fedora 43、Oracle Linux 10 | SELinux enforcing、標準のコンテナーコンテキスト。追加のポリシーなし |
 | Debian 13 | AppArmorは利用可能ですが、すべてのドメインで強制されません。Dockerのプロファイルは適用されます |
 
-唯一の例外は、`rediacc.checkpoint=true`のラベルを付けたコンテナーで、AppArmorによる制限なしで動作します（[ライブマイグレーションのルール](/ja/docs/rules-of-rediacc-criu)を参照）。セットアップがSELinuxの拒否で失敗した場合は、[トラブルシューティング](/ja/docs/troubleshooting)を参照してください。
+サービスがAppArmorのプロファイルから外れるのは、そのcomposeファイルで`security_opt: [apparmor=unconfined]`を指定した場合だけです。セットアップがSELinuxの拒否で失敗した場合は、[トラブルシューティング](/ja/docs/troubleshooting)を参照してください。
 
 ## 関連ページ
 

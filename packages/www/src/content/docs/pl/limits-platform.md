@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: pl
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Obsługiwane systemy i ograniczenia punktów kontrolnych
@@ -31,7 +32,7 @@ Wszystkie pięć systemów zapewnia funkcje jądra potrzebne Rediacc, w tym cgro
 
 ## Ograniczenia punktów kontrolnych i przywracania
 
-Opcja `--checkpoint` nie jest przyjmowana w tej wersji. Aplikacja startuje ze swojego dysku. To, czego ta opcja wymagała do tej pory, opisano na stronie [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu).
+Opcja `--checkpoint` nie jest przyjmowana w tej wersji. Aplikacja startuje ze swojego dysku. Co to oznacza dla aplikacji, opisują [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu).
 
 ## Powiązane
 

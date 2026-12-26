@@ -1,6 +1,6 @@
 ---
 title: "Regler för livemigrering"
-description: "Vad rdc gör med --checkpoint och --skip-checkpoint i den här versionen, och vad flaggan har krävt hittills."
+description: "Containrarnas minne sparas inte i den här versionen: vad --checkpoint gör, och vad det innebär för en app."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: sv
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regler för livemigrering
 
-> `--checkpoint` accepteras inte i den här versionen. Appen startar från sin disk. Den här sidan beskriver sådant som kan komma tillbaka i en senare version.
+> Minnet i containrar som körs varken sparas eller läggs tillbaka i den här versionen. Varje app startar från sin disk.
 
 | Kommando | Effekt |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Nekas i den här versionen. Appen startar från sin disk. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Nekas i den här versionen. Appen startar från sin disk. |
 | `rdc repo up <repo> --skip-checkpoint` | Ingen effekt i den här versionen: appen startar alltid från sin disk. |
+| `renet hub start --checkpoint` och etiketten `rediacc.hub.checkpoint` | Ingen effekt i den här versionen: en inaktiv container tas bort och dess arbetsyta finns kvar. |
+| Etiketten `rediacc.checkpoint=true` | Ingen effekt i den här versionen: den sparar ingenting och ger containern inga extra rättigheter. Det meddelas när appen startar. |
 
-## I en senare version
+## Vad det innebär för en app
 
-Flaggan kan komma tillbaka i en senare version. Det här har den krävt hittills.
+- **Minnet försvinner vid ett stopp.** Det som en container bara har i minnet är borta efter ett stopp, en flytt eller en start på en annan maskin, och en fork får det inte. Spara det som måste finnas kvar i en volym.
+- **Även anslutningar bryts.** Varje beständig anslutning (databaspooler, websockets, köer) måste själv ansluta igen. Använd bibliotek som gör det.
+- **En kopia av en app som körs** innehåller det som finns på disken i det ögonblicket, som efter ett strömavbrott. Vill du ha en kopia som innehåller allt, stoppa appen först.
+- **Rättigheter.** En tjänst som själv behöver en capability som `NET_ADMIN` anger den i sin compose-fil med `cap_add`. Vilka som accepteras står under [Etiketter för capabilities](/sv/docs/services-privileges#capability-labels).
+- **Omstartspolicyerna** hanteras automatiskt. Rör dem inte.
+- **Adresser.** Anslut till andra tjänster med tjänstens namn, inte med Dockers DNS-namn.
 
-Kontrollpunkter och återställning (CRIU) sparar minnestillståndet i containrar som körs så att de fortsätter där de stannade, på samma maskin eller på en annan. Funktionen slås på per container, och applikationerna måste klara att anslutningar bryts vid en återställning.
+## Minne som en tidigare version har sparat
 
-### Slå på med en etikett
-
-Lägg till `rediacc.checkpoint=true` på varje container vars processtillstånd ska bevaras. Containrar utan etiketten, till exempel databaser och cachar, startar om från början och återhämtar sig med sina egna mekanismer (en write-ahead-logg eller en append-only-fil). CRIU installeras av `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Ange inte CRIU-behörigheter (capabilities) för hand. `renet compose` lägger till det minsta som en märkt container behöver: en liten uppsättning extra capabilities, ingen begränsning från AppArmor och värdens användarnamnrymd. Containrar utan etiketten behåller den striktare standardinställningen. Dockers standardprofil för seccomp gäller fortfarande.
-
-### Flöden för kontrollpunkter
-
-`repo up` återställer data från kontrollpunkter automatiskt när det finns sådana. Minnesavbildningen läggs tillbaka bara om inget har körts på disken sedan den togs. Annars startar appen från sin disk, och rdc talar om det. Återställningen följer `depends_on` i compose: databaserna startar och blir friska först, därefter återställs de märkta applikationscontainrarna.
-
-Återställda processer som har kvar originalets adresser når i stället forkens egna tjänster, så de använder forkens data och aldrig originalets.
-
-### Skriv applikationer som klarar en återställning
-
-- **TCP-anslutningar är inaktuella efter en återställning.** Inget flöde som stöds bevarar öppna anslutningar, så varje beständig anslutning (databaspooler, websockets, köer) måste hantera `ECONNRESET` och ansluta igen.
-- Använd bibliotek för anslutningspooler som återansluter automatiskt.
-- Lägg in ett skyddsnät för fel från inaktuella sockets som uppstår inne i bibliotek, till exempel en hanterare för `uncaughtException` i Node.js.
-- Rör inte omstartspolicyerna. De hanteras automatiskt.
-- Anslut till andra tjänster med tjänstens namn, inte med Dockers DNS-namn.
-
-[Heartbeat-mallen](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) är en referensimplementation.
-
-### Gränser för kontrollpunkter och återställning
-
-Kontrollpunkter har följande begränsningar:
-
-- **Kärna.** Linux 6.1 eller senare på båda maskinerna.
-- **Värdnätverk.** Det går inte att skapa en kontrollpunkt för containrar med anpassade nätverkskonfigurationer.
-- **Minne.** Kontrollpunkten är lika stor som processens minne i RAM. En process som cachar 4 GB ger en kontrollpunkt på 4 GB.
-- **Fork i drift på samma maskin.** `rdc repo fork <name> --tag <tag> --checkpoint` följt av `rdc repo up` fungerar medan originalet körs. Återställda processer styrs om från originalets adresser till forkens egna, och den första återanvändningen av en återställd TCP-anslutning misslyckas ändå.
+En app kan fortfarande ha minne kvar som en tidigare version har sparat. Nästa start använder det inte: den lägger det åt sidan i volymen, och appen startar från sin disk. Vid starten anges kommandot som raderar det.
 
 ## Relaterat
 

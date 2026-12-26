@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: ar
-sourceHash: "cdaecf96720e54a1"
-sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # الصلاحيات والقدرات
@@ -64,8 +64,9 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | التسمية | تمنح | تُستخدم لـ |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE` و`SYS_PTRACE` و`NET_ADMIN` | نقطة التفتيش والاستعادة بـ CRIU. `--checkpoint` غير مقبول في هذا الإصدار. راجع [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` و`/dev/net/tun` | عميل WireGuard داخل الحاوية |
+
+ويمكن لملف compose أيضًا أن يذكر `NET_ADMIN` أو `SYS_PTRACE` أو `CHECKPOINT_RESTORE` في `cap_add`. وكل قدرة أخرى مرفوضة.
 
 ```yaml
 services:

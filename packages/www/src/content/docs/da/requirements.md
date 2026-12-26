@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: da
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Systemkrav
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Sikkerhedspolitikker
 
-Opsætningen installerer ingen egen SELinux-politik eller AppArmor-profil. Containere i repositories kører under værtens standardpolitik for containere på alle understøttede operativsystemer. Den eneste undtagelse er en container mærket til checkpoint og gendannelse, som kører uden begrænsning fra AppArmor. Værter, der kræver strengere begrænsning af containere, skal konfigurere det før udrulningen. Se [Reglerne for Rediacc](/da/docs/rules-of-rediacc) og [Fejlfinding](/da/docs/troubleshooting) ved afvisninger under opsætningen.
+Opsætningen installerer ingen egen SELinux-politik eller AppArmor-profil. Containere i repositories kører under værtens standardpolitik for containere på alle understøttede operativsystemer. En tjeneste er kun uden for AppArmor-profilen, når dens compose-fil angiver `security_opt: [apparmor=unconfined]`. Værter, der kræver strengere begrænsning af containere, skal konfigurere det før udrulningen. Se [Reglerne for Rediacc](/da/docs/rules-of-rediacc) og [Fejlfinding](/da/docs/troubleshooting) ved afvisninger under opsætningen.
 
 ### Konto og ressourcer
 

@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ar
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # المتطلبات
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### سياسات الأمان
 
-لا يثبّت الإعداد سياسة SELinux مخصصة ولا ملف AppArmor. تعمل حاويات المستودعات تحت سياسة الحاويات الافتراضية للمضيف على كل نظام تشغيل مدعوم. والاستثناء الوحيد حاوية موسومة لنقطة التفتيش والاستعادة، تعمل دون تقييد AppArmor. والمضيفات التي تحتاج إلى تقييد أشد للحاويات يجب أن تضبطه قبل النشر. راجع [قواعد Rediacc](/ar/docs/rules-of-rediacc) و[استكشاف الأخطاء](/ar/docs/troubleshooting) لحالات الرفض أثناء الإعداد.
+لا يثبّت الإعداد سياسة SELinux مخصصة ولا ملف AppArmor. تعمل حاويات المستودعات تحت سياسة الحاويات الافتراضية للمضيف على كل نظام تشغيل مدعوم. ولا تخرج خدمة من ملف AppArmor إلا عندما يذكر ملف compose الخاص بها `security_opt: [apparmor=unconfined]`. والمضيفات التي تحتاج إلى تقييد أشد للحاويات يجب أن تضبطه قبل النشر. راجع [قواعد Rediacc](/ar/docs/rules-of-rediacc) و[استكشاف الأخطاء](/ar/docs/troubleshooting) لحالات الرفض أثناء الإعداد.
 
 ### الحساب والموارد
 

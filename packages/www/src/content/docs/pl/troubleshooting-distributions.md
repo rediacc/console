@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: pl
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rozwiązywanie problemów: dystrybucje
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Znany przypadek to punkty kontrolne i przywracanie: kontenery z etykietą `rediacc.checkpoint=true` automatycznie działają bez ograniczeń profilu. Żadna inna konfiguracja profili nie jest potrzebna. Zobacz [Zasady Rediacc](/pl/docs/rules-of-rediacc).
+Usługa, którą profil blokuje, może wpisać `security_opt: [apparmor=unconfined]` w swoim pliku compose. Działa wtedy bez tej ochrony, więc rób to tylko tam, gdzie nic innego nie pomaga. Zobacz [Zasady Rediacc](/pl/docs/rules-of-rediacc).
 
 ## Błędy menedżera pakietów
 

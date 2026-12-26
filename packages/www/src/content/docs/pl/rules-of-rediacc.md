@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: pl
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Zasady Rediacc
@@ -72,7 +73,7 @@ Promowanie przetestowanego forka to bezpieczna droga aktualizacji: utwórz fork,
 | Błąd | Zamiast tego |
 |---------|---------|
 | `docker compose` w pliku Rediaccfile | `renet compose` |
-| `privileged: true` | Niepotrzebne; kontenery z punktami kontrolnymi dostają konkretne capabilities |
+| `privileged: true` | Niepotrzebne. Usługa prosi o pojedyncze capabilities [etykietą lub przez `cap_add`](/pl/docs/services-privileges#capability-labels) |
 | Adresy IP wpisane wprost w zapisanej konfiguracji | Nazwy usług, które w każdym forku rozwiązują się poprawnie |
 | `rdc term connect -c`, aby obejść niedziałające polecenie | Zgłoś błąd poleceniem `rdc feedback report` |
 | Pozostałości po usunięciu w starym stylu | `rdc machine prune <machine>` |

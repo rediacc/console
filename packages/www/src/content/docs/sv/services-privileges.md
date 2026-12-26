@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: sv
-sourceHash: "cdaecf96720e54a1"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Behörigheter och capabilities
@@ -63,8 +64,9 @@ Containrar startar med en minimal uppsättning Linux-capabilities. En tjänst be
 
 | Etikett | Ger | Används för |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Kontrollpunkt och återställning med CRIU. `--checkpoint` accepteras inte i den här versionen. Se [Regler för livemigrering](/sv/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` och `/dev/net/tun` | En WireGuard-klient inuti containern |
+
+En compose-fil kan också ange `NET_ADMIN`, `SYS_PTRACE` eller `CHECKPOINT_RESTORE` i `cap_add`. Alla andra capabilities nekas.
 
 ```yaml
 services:

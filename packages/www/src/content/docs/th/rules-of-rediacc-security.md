@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: th
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # กฎด้านความปลอดภัย
@@ -38,7 +39,7 @@ sourceHash: "92afe2bc30b4bc06"
 | Fedora 43, Oracle Linux 10 | SELinux แบบ enforcing บริบทคอนเทนเนอร์มาตรฐาน ไม่มีนโยบายเพิ่ม |
 | Debian 13 | มี AppArmor แต่ไม่ได้บังคับใช้กับทุกโดเมน โปรไฟล์ของ Docker ยังมีผล |
 
-ข้อยกเว้นเดียวคือคอนเทนเนอร์ที่ติดเลเบล `rediacc.checkpoint=true` ซึ่งรันโดยไม่มีการจำกัดของ AppArmor (ดู [กฎการย้ายระบบขณะทำงาน](/th/docs/rules-of-rediacc-criu)) หากการตั้งค่าล้มเหลวเพราะ SELinux ปฏิเสธ ดู [การแก้ปัญหา](/th/docs/troubleshooting)
+บริการจะออกจากโปรไฟล์ AppArmor ก็ต่อเมื่อไฟล์ compose ของบริการระบุ `security_opt: [apparmor=unconfined]` เท่านั้น หากการตั้งค่าล้มเหลวเพราะ SELinux ปฏิเสธ ดู [การแก้ปัญหา](/th/docs/troubleshooting)
 
 ## ที่เกี่ยวข้อง
 

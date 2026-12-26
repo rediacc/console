@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ro
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Reguli de securitate
@@ -38,7 +39,7 @@ Agenții AI lucrează implicit numai pe forkuri. Fiecare depozit are propria che
 | Fedora 43, Oracle Linux 10 | SELinux în mod enforcing, context standard de container; fără politică suplimentară |
 | Debian 13 | AppArmor disponibil, dar neimpus pe toate domeniile; profilul Docker se aplică totuși |
 
-Singura excepție este un container cu eticheta `rediacc.checkpoint=true`, care rulează fără izolare AppArmor (consultați [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu)). Dacă configurarea eșuează cu refuzuri SELinux, consultați [Depanare](/ro/docs/troubleshooting).
+Un serviciu iese de sub profilul AppArmor numai atunci când fișierul său compose specifică `security_opt: [apparmor=unconfined]`. Dacă configurarea eșuează cu refuzuri SELinux, consultați [Depanare](/ro/docs/troubleshooting).
 
 ## Pagini conexe
 

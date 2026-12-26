@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: sl
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Zahteve
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Varnostni pravilniki
 
-Priprava stroja ne namesti lastnega pravilnika SELinux ali profila AppArmor. Vsebniki repozitorijev na vsakem podprtem OS tečejo po privzetem pravilniku gostitelja za vsebnike. Edina izjema je vsebnik z oznako za kontrolne točke in obnovitev, ki teče brez omejitve AppArmor. Na gostiteljih, ki potrebujejo strožjo omejitev vsebnikov, jo morate nastaviti pred uvedbo. Za zavrnitve med pripravo glejte [Pravila Rediacc](/sl/docs/rules-of-rediacc) in [Odpravljanje težav](/sl/docs/troubleshooting).
+Priprava stroja ne namesti lastnega pravilnika SELinux ali profila AppArmor. Vsebniki repozitorijev na vsakem podprtem OS tečejo po privzetem pravilniku gostitelja za vsebnike. Storitev teče brez omejitve s profilom AppArmor samo takrat, ko njena datoteka compose navaja `security_opt: [apparmor=unconfined]`. Na gostiteljih, ki potrebujejo strožjo omejitev vsebnikov, jo morate nastaviti pred uvedbo. Za zavrnitve med pripravo glejte [Pravila Rediacc](/sl/docs/rules-of-rediacc) in [Odpravljanje težav](/sl/docs/troubleshooting).
 
 ### Uporabniški račun in viri
 

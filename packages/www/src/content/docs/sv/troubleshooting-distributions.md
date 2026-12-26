@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: sv
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Felsökning: distributioner
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Kontrollpunkter och återställning är det kända fallet: containrar med etiketten `rediacc.checkpoint=true` körs automatiskt utan begränsningar (unconfined). Ingen annan konfiguration av profiler behövs. Se [Rediaccs regler](/sv/docs/rules-of-rediacc).
+En tjänst som blockeras av profilen kan ange `security_opt: [apparmor=unconfined]` i sin compose-fil. Den körs då utan detta skydd, så gör det bara när inget annat hjälper. Se [Rediaccs regler](/sv/docs/rules-of-rediacc).
 
 ## Fel i pakethanteraren
 

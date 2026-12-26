@@ -1,6 +1,6 @@
 ---
 title: "Pravila za selitev v živo"
-description: "Kaj rdc v tej različici naredi z možnostma --checkpoint in --skip-checkpoint ter kaj je možnost --checkpoint doslej potrebovala."
+description: "Pomnilnik vsebnikov se v tej različici ne shrani: kaj naredi --checkpoint in kaj to pomeni za aplikacijo."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: sl
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pravila za selitev v živo
 
-> Možnost `--checkpoint` v tej različici ni sprejeta. Aplikacija se zažene s svojega diska. Ta stran opisuje, kaj se morda vrne v kateri od poznejših različic.
+> Pomnilnik delujočih vsebnikov se v tej različici ne shrani in ne obnovi. Vsaka aplikacija se zažene s svojega diska.
 
 | Ukaz | Učinek |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | V tej različici zavrnjeno. Aplikacija se zažene s svojega diska. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | V tej različici zavrnjeno. Aplikacija se zažene s svojega diska. |
 | `rdc repo up <repo> --skip-checkpoint` | V tej različici nima učinka: aplikacija se vedno zažene s svojega diska. |
+| `renet hub start --checkpoint` in oznaka `rediacc.hub.checkpoint` | V tej različici nima učinka: nedejaven vsebnik se odstrani, njegov delovni prostor pa ostane. |
+| Oznaka `rediacc.checkpoint=true` | V tej različici nima učinka: ničesar ne shrani in vsebniku ne da nobenih dodatnih pravic. To se izpiše ob zagonu aplikacije. |
 
-## V poznejši različici
+## Kaj to pomeni za aplikacijo
 
-Možnost se morda vrne v kateri od poznejših različic. To je doslej potrebovala.
+- **Pomnilnik se z ustavitvijo izgubi.** Kar ima vsebnik samo v pomnilniku, po ustavitvi, premiku ali zagonu na drugem stroju izgine, in fork tega ne dobi. Kar mora preživeti, hranite na nosilcu.
+- **Tudi povezave se prekinejo.** Vsaka trajna povezava (bazeni povezav s podatkovno zbirko, websocketi, čakalne vrste) se mora znova vzpostaviti sama. Uporabljajte knjižnice, ki to počnejo.
+- **Kopija delujoče aplikacije** vsebuje to, kar je v tistem trenutku na disku, kot po izpadu elektrike. Če želite kopijo, ki vsebuje vse, aplikacijo najprej ustavite.
+- **Pravice.** Storitev, ki zase potrebuje zmožnost, kot je `NET_ADMIN`, jo navede v svoji datoteki compose s `cap_add`. Katere so sprejete, piše v razdelku [Oznake zmožnosti](/sl/docs/services-privileges#capability-labels).
+- **Pravila ponovnega zagona** se upravljajo samodejno. Ne spreminjajte jih.
+- **Naslovi.** Z drugimi storitvami se povezujte po imenu storitve, ne po imenih DNS, ki jih določi Docker.
 
-Kontrolne točke in obnovitev (CRIU) shranijo stanje pomnilnika delujočih vsebnikov, da nadaljujejo tam, kjer so se ustavili, na istem ali na drugem stroju. Funkcijo vklopite za vsak vsebnik posebej, aplikacije pa morajo prenesti ponastavitve povezav, ki jih povzroči obnovitev.
+## Pomnilnik, ki ga je shranila starejša različica
 
-### Vklop z oznako
-
-Vsakemu vsebniku, katerega stanje procesov želite ohraniti, dodajte `rediacc.checkpoint=true`. Vsebniki brez oznake, na primer podatkovne zbirke in predpomnilniki, se zaženejo na novo in se obnovijo z lastnimi mehanizmi (dnevnik vnaprejšnjega zapisovanja ali datoteka, v katero se samo dodaja). CRIU namesti `rdc machine setup`.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Zmožnosti za CRIU ne nastavljajte ročno. `renet compose` doda najmanj, kar označeni vsebnik potrebuje: majhen nabor dodatnih zmožnosti, brez omejitev AppArmor in uporabniški imenski prostor gostitelja. Vsebniki brez oznake ohranijo strožjo privzeto zaščito. Privzeti profil seccomp orodja Docker ostane v veljavi.
-
-### Postopki s kontrolnimi točkami
-
-`repo up` podatke kontrolne točke samodejno obnovi, kadar obstajajo. Slika pomnilnika se obnovi samo, če se od njenega zajema na disku ni nič izvajalo. Sicer se aplikacija zažene s svojega diska in rdc to sporoči. Obnovitev upošteva `depends_on` iz compose: najprej se zaženejo podatkovne zbirke in počaka, da prestanejo preverjanje stanja, nato se obnovijo označeni vsebniki aplikacij.
-
-Obnovljeni procesi, ki imajo naslove izvirnika, namesto tega dosežejo storitve samega forka, zato uporabljajo podatke forka in nikoli podatkov izvirnika.
-
-### Pišite aplikacije, ki preživijo obnovitev
-
-- **Povezave TCP so po obnovitvi zastarele.** Noben podprt postopek ne ohrani vzpostavljenih povezav, zato mora vsaka trajna povezava (bazeni povezav s podatkovno zbirko, websocketi, čakalne vrste) obravnavati `ECONNRESET` in se znova povezati.
-- Uporabljajte knjižnice za bazene povezav, ki se samodejno znova povežejo.
-- Dodajte varnostno mrežo za napake zastarelih vtičnic, ki jih sprožijo notranji deli knjižnic, na primer obravnavo `uncaughtException` v Node.js.
-- Pravil ponovnega zagona ne spreminjajte. Upravljajo se samodejno.
-- Z drugimi storitvami se povezujte po imenu storitve, ne po imenih DNS, ki jih določi Docker.
-
-[Predloga heartbeat](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) je referenčna izvedba.
-
-### Omejitve kontrolnih točk in obnovitve
-
-Kontrolne točke imajo te omejitve:
-
-- **Jedro.** Linux 6.1 ali novejši na obeh strojih.
-- **Gostiteljsko omrežje.** Za vsebnike s prilagojenimi omrežnimi nastavitvami kontrolne točke ni mogoče narediti.
-- **Pomnilnik.** Kontrolna točka je velika toliko kot rezidenčni pomnilnik procesa. Proces, ki predpomni 4 GB, ustvari kontrolno točko s 4 GB.
-- **Fork v živo na istem stroju.** `rdc repo fork <name> --tag <tag> --checkpoint`, ki mu sledi `rdc repo up`, deluje, medtem ko izvirnik teče. Obnovljeni procesi so preusmerjeni z naslovov izvirnika na lastne naslove forka, prva ponovna uporaba obnovljene povezave TCP pa še vedno ne uspe.
+Aplikacija ima lahko še vedno shranjen pomnilnik iz starejše različice. Naslednji zagon ga ne uporabi: odloži ga na stran na nosilcu, aplikacija pa se zažene s svojega diska. Ob zagonu se izpiše ukaz, ki ga izbriše.
 
 ## Povezane strani
 

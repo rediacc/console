@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: lt
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediacc taisyklės
@@ -72,7 +73,7 @@ Saugus atnaujinimo kelias yra išbandytos atšakos perkėlimas į pagrindinę: s
 | Klaida | Vietoj to |
 |---------|---------|
 | `docker compose` faile Rediaccfile | `renet compose` |
-| `privileged: true` | Nereikia; kontrolinių taškų konteineriai gauna konkrečias galimybes (capabilities) |
+| `privileged: true` | Nereikia. Paslauga atskirų galimybių (capabilities) prašo [žyma arba `cap_add`](/lt/docs/services-privileges#capability-labels) |
 | IP adresai išsaugotoje konfigūracijoje | Paslaugų pavadinimai, kurie teisingai atpažįstami kiekvienoje atšakoje |
 | `rdc term connect -c`, norint apeiti nepavykstančią komandą | Praneškite apie nesėkmę su `rdc feedback report` |
 | Likučiai po senojo tipo ištrynimo | `rdc machine prune <machine>` |

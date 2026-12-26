@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: sk
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Podporované systémy a obmedzenia kontrolných bodov
@@ -31,7 +32,7 @@ Všetkých päť systémov poskytuje funkcie jadra, ktoré Rediacc potrebuje, vr
 
 ## Obmedzenia vytvárania a obnovenia kontrolných bodov
 
-`--checkpoint` sa v tejto verzii neprijíma. Aplikácia sa spustí zo svojho disku. Čo prepínač doteraz vyžadoval, opisuje stránka [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu).
+`--checkpoint` sa v tejto verzii neprijíma. Aplikácia sa spustí zo svojho disku. Čo to znamená pre aplikáciu, opisuje stránka [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu).
 
 ## Súvisiace
 

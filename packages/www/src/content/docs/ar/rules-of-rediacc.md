@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ar
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # قواعد Rediacc
@@ -73,7 +73,7 @@ down() {
 | الخطأ | بدلاً منه |
 |---------|-----------|
 | `docker compose` في Rediaccfile | `renet compose` |
-| `privileged: true` | غير لازم؛ تتلقى حاويات نقطة التفتيش قدرات محددة |
+| `privileged: true` | غير لازم. تطلب الخدمة قدرات منفردة عبر [تسمية أو `cap_add`](/ar/docs/services-privileges#capability-labels) |
 | عناوين IP خام في الإعدادات المخزّنة | أسماء الخدمات، التي تُحَل بشكل صحيح في كل نسخة متفرعة |
 | `rdc term connect -c` للالتفاف على أمر فاشل | أبلغ عن الفشل بـ `rdc feedback report` |
 | بقايا بعد حذف قديم | `rdc machine prune <machine>` |

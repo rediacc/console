@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ru
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Устранение неполадок: дистрибутивы
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Известный случай это контрольные точки и восстановление: контейнеры с меткой `rediacc.checkpoint=true` автоматически запускаются без ограничений профиля. Другой настройки профилей не требуется. См. [Правила Rediacc](/ru/docs/rules-of-rediacc).
+Сервис, который блокируется профилем, может указать `security_opt: [apparmor=unconfined]` в своём compose-файле. Тогда он работает без этой защиты, поэтому делайте так только там, где ничто другое не помогает. См. [Правила Rediacc](/ru/docs/rules-of-rediacc).
 
 ## Ошибки менеджера пакетов
 

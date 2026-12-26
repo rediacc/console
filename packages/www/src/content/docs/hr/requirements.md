@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: hr
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Zahtjevi
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Sigurnosna pravila
 
-Postavljanje ne instalira vlastito SELinux pravilo ni AppArmor profil. Spremnici repozitorija na svakom podržanom OS-u rade prema zadanom pravilu hosta za spremnike. Jedina je iznimka spremnik s oznakom za kontrolne točke i obnovu, koji radi bez ograničenja sustava AppArmor. Hostovi kojima treba stroža izolacija spremnika moraju je konfigurirati prije postavljanja. Za odbijanja tijekom postavljanja pogledajte [Pravila za Rediacc](/hr/docs/rules-of-rediacc) i [Rješavanje problema](/hr/docs/troubleshooting).
+Postavljanje ne instalira vlastito SELinux pravilo ni AppArmor profil. Spremnici repozitorija na svakom podržanom OS-u rade prema zadanom pravilu hosta za spremnike. Usluga izlazi iz AppArmor profila samo kada njezina compose datoteka navodi `security_opt: [apparmor=unconfined]`. Hostovi kojima treba stroža izolacija spremnika moraju je konfigurirati prije postavljanja. Za odbijanja tijekom postavljanja pogledajte [Pravila za Rediacc](/hr/docs/rules-of-rediacc) i [Rješavanje problema](/hr/docs/troubleshooting).
 
 ### Korisnički račun i resursi
 

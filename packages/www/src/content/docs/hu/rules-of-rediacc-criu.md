@@ -1,6 +1,6 @@
 ---
 title: "Az élő átköltöztetés szabályai"
-description: "Mit tesz az rdc ebben a verzióban a --checkpoint és a --skip-checkpoint kapcsolóval, és mire volt szüksége eddig a --checkpoint kapcsolónak."
+description: "Ez a verzió nem menti el a konténerek memóriáját: mit tesz a --checkpoint, és mit jelent ez egy alkalmazás számára."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 5.2
 language: hu
-sourceHash: "9bf150bef905c00f"
+sourceHash: "a4eab4a6bc4c925a"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Az élő átköltöztetés szabályai
 
-> A `--checkpoint` kapcsolót ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul. Ez az oldal azt írja le, ami egy későbbi verzióban visszatérhet.
+> Ez a verzió a futó konténerek memóriáját sem nem menti el, sem nem állítja vissza. Minden alkalmazás a saját lemezéről indul.
 
 | Parancs | Hatás |
 |---------|--------|
@@ -23,48 +24,21 @@ sourceHash: "9bf150bef905c00f"
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Ez a verzió elutasítja. Az alkalmazás a saját lemezéről indul. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Ez a verzió elutasítja. Az alkalmazás a saját lemezéről indul. |
 | `rdc repo up <repo> --skip-checkpoint` | Ebben a verzióban nincs hatása: az alkalmazás mindig a saját lemezéről indul. |
+| `renet hub start --checkpoint` és a címke `rediacc.hub.checkpoint` | Ebben a verzióban nincs hatása: a tétlen konténer eltávolításra kerül, a munkaterülete pedig megmarad. |
+| A `rediacc.checkpoint=true` címke | Ebben a verzióban nincs hatása: semmit sem ment el, és nem ad a konténernek többletjogokat. Az alkalmazás indítása ezt jelzi. |
 
-## Egy későbbi verzióban
+## Mit jelent ez egy alkalmazás számára
 
-A kapcsoló egy későbbi verzióban visszatérhet. Eddig a következőkre volt szüksége.
+- **A memória a leállítással elvész.** Amit egy konténer csak a memóriában tart, az leállítás, átköltöztetés vagy másik gépen való indítás után eltűnik, és a fork sem kapja meg. Aminek meg kell maradnia, azt tartsa köteten.
+- **A kapcsolatok is megszakadnak.** Minden tartós kapcsolatnak (adatbázis-kapcsolatkészletek, websocketek, üzenetsorok) magától újra kell csatlakoznia. Használjon olyan könyvtárakat, amelyek ezt megteszik.
+- **Egy futó alkalmazás másolata** azt tartalmazza, ami abban a pillanatban a lemezen van, mint egy áramszünet után. Ha mindent tartalmazó másolatra van szüksége, előbb állítsa le az alkalmazást.
+- **Jogosultságok.** Az a szolgáltatás, amelynek saját magának van szüksége egy capabilityre, például a `NET_ADMIN` capabilityre, azt a compose-fájljában a `cap_add` alatt adja meg. Hogy melyek elfogadottak, azt a [Capability-címkék](/hu/docs/services-privileges#capability-labels) rész írja le.
+- **Az újraindítási szabályokat** a rendszer automatikusan kezeli. Ne módosítsa őket.
+- **Címek.** A többi szolgáltatáshoz a szolgáltatás nevével csatlakozzon, ne Docker DNS-nevekkel.
 
-Az ellenőrzőpont és visszaállítás (CRIU) elmenti a futó konténerek memóriaállapotát, így ott folytatják, ahol abbahagyták, ugyanazon a gépen vagy egy másikon. Konténerenként kell külön bekapcsolni, és az alkalmazásoknak el kell viselniük a visszaállítás okozta kapcsolatbontásokat.
+## Korábbi verzió által elmentett memória
 
-### Bekapcsolás címkével
-
-Adja hozzá a `rediacc.checkpoint=true` címkét minden olyan konténerhez, amelynek a folyamatállapotát meg kell tartani. A címke nélküli konténerek, például az adatbázisok és gyorsítótárak, tiszta lappal indulnak, és saját mechanizmusaikkal állnak helyre (előreíró napló vagy csak hozzáfűzhető fájl). A CRIU-t az `rdc machine setup` telepíti.
-
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Ne állítson be kézzel capabilityket a CRIU-hoz. A `renet compose` hozzáadja a címkézett konténerhez szükséges minimumot: néhány további capabilityt, az AppArmor-korlátozás nélküli futást és a gazdagép felhasználói névterét. A címke nélküli konténerek megtartják a szigorúbb alapbeállítást. A Docker alapértelmezett seccomp-profilja érvényben marad.
-
-### Ellenőrzőpontos folyamatok
-
-A `repo up` automatikusan visszaállítja az ellenőrzőpont adatait, ha vannak ilyenek. A memóriakép csak akkor kerül vissza, ha az elkészítése óta semmi sem futott a lemezen. Egyébként az alkalmazás a saját lemezéről indul, és az rdc ezt jelzi. A visszaállítás a compose `depends_on` sorrendjét követi: előbb az adatbázisok indulnak el, és ha már rendben működnek, visszaállnak a címkézett alkalmazáskonténerek.
-
-A visszaállított folyamatok a szülő címei helyett a fork saját szolgáltatásait érik el, így a fork adatait használják, soha nem a szülőét.
-
-### Írjon olyan alkalmazást, amely túléli a visszaállítást
-
-- **Visszaállítás után a TCP-kapcsolatok már nem élnek.** Egyetlen támogatott folyamat sem őrzi meg a felépített kapcsolatokat, ezért minden tartós kapcsolatnak (adatbázis-kapcsolatkészletek, websocketek, üzenetsorok) kezelnie kell az `ECONNRESET` hibát, és újra kell csatlakoznia.
-- Használjon olyan kapcsolatkészlet-könyvtárakat, amelyek automatikusan újracsatlakoznak.
-- Építsen be biztonsági hálót a könyvtárak belsejéből érkező, elavult socket okozta hibákra, például `uncaughtException` kezelőt Node.js-ben.
-- Ne módosítsa az újraindítási szabályokat. Ezeket a rendszer automatikusan kezeli.
-- A többi szolgáltatáshoz a szolgáltatás nevével csatlakozzon, ne Docker DNS-nevekkel.
-
-A [heartbeat sablon](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) referencia-megvalósítás.
-
-### Az ellenőrzőpont és a visszaállítás korlátai
-
-Az ellenőrzőpontokra ezek a korlátok érvényesek:
-
-- **Kernel.** Linux 6.1 vagy újabb mindkét gépen.
-- **Gazdagép-hálózat.** Az egyéni hálózati beállítású konténerekről nem készíthető ellenőrzőpont.
-- **Memória.** Az ellenőrzőpont akkora, mint a folyamat rezidens memóriája. A 4 GB-ot gyorsítótárazó folyamat 4 GB-os ellenőrzőpontot hoz létre.
-- **Élő fork ugyanazon a gépen.** Az `rdc repo fork <name> --tag <tag> --checkpoint`, majd az `rdc repo up` a szülő futása közben is működik. A visszaállított folyamatok a szülő címeiről a fork saját címeire irányulnak át, és egy visszaállított TCP-kapcsolat első újrahasználata még mindig sikertelen.
+Egy alkalmazás még tartalmazhat olyan memóriát, amelyet egy korábbi verzió mentett el. A következő indítás nem használja fel: a köteten belül félreteszi, és az alkalmazás a saját lemezéről indul. Az indítás megnevezi azt a parancsot, amely törli.
 
 ## Kapcsolódó oldalak
 

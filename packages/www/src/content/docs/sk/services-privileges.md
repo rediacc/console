@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: sk
-sourceHash: "cdaecf96720e54a1"
+sourceHash: "32fe226082cea8ec"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Oprávnenia a capabilities
@@ -63,8 +64,9 @@ Kontajnery sa spúšťajú s minimálnou sadou capabilities Linuxu. Služba si o
 
 | Štítok | Udeľuje | Na čo slúži |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Kontrolné body a obnovenie cez CRIU. `--checkpoint` sa v tejto verzii neprijíma. Pozrite [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` a `/dev/net/tun` | Klient WireGuard vo vnútri kontajnera |
+
+Súbor compose môže tiež uviesť `NET_ADMIN`, `SYS_PTRACE` alebo `CHECKPOINT_RESTORE` v `cap_add`. Každá iná capability sa odmietne.
 
 ```yaml
 services:

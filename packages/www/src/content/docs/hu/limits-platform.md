@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: hu
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Támogatott rendszerek és ellenőrzőpont-korlátok
@@ -31,7 +32,7 @@ Mind az öt rendszer biztosítja a Rediacc számára szükséges kernelfunkciók
 
 ## Az ellenőrzőpont és a visszaállítás korlátai
 
-A `--checkpoint` kapcsolót ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul. Azt, hogy a kapcsolónak eddig mire volt szüksége, a következő oldal írja le: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu).
+A `--checkpoint` kapcsolót ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul. Azt, hogy ez mit jelent egy alkalmazás számára, a következő oldal írja le: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu).
 
 ## Kapcsolódó oldalak
 

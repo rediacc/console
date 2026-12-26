@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: sl
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Odpravljanje težav: distribucije
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Znani primer so kontrolne točke in obnovitev: vsebniki z oznako `rediacc.checkpoint=true` se samodejno zaženejo brez omejitev profila. Druge nastavitve profilov niso potrebne. Glejte [Pravila Rediacc](/sl/docs/rules-of-rediacc).
+Storitev, ki jo profil blokira, lahko v svoji datoteki compose navede `security_opt: [apparmor=unconfined]`. Potem teče brez te zaščite, zato to storite le tam, kjer nič drugega ne pomaga. Glejte [Pravila Rediacc](/sl/docs/rules-of-rediacc).
 
 ## Napake upravljalnika paketov
 

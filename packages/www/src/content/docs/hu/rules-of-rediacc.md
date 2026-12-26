@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: hu
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # A Rediacc szabályai
@@ -72,7 +73,7 @@ A tesztelt fork előléptetése a biztonságos frissítési út: forkoljon, fris
 | Hiba | Helyette |
 |---------|---------|
 | `docker compose` a Rediaccfile-ban | `renet compose` |
-| `privileged: true` | Nincs rá szükség; az ellenőrzőpontos konténerek célzott capabilityket kapnak |
+| `privileged: true` | Nincs rá szükség. A szolgáltatás egyenként kér capabilityket egy [címkével vagy a `cap_add` beállítással](/hu/docs/services-privileges#capability-labels) |
 | Nyers IP-címek a tárolt konfigurációban | Szolgáltatásnevek, amelyek minden forkban helyesen oldódnak fel |
 | `rdc term connect -c` egy hibázó parancs megkerülésére | Jelentse a hibát az `rdc feedback report` paranccsal |
 | Maradványok egy régi módszerű törlés után | `rdc machine prune <machine>` |

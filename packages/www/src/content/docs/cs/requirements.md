@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: cs
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Požadavky
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Bezpečnostní pravidla
 
-Nastavení stroje neinstaluje žádné vlastní zásady SELinux ani profil AppArmor. Kontejnery repozitářů běží na všech podporovaných systémech pod výchozími zásadami hostitele pro kontejnery. Jedinou výjimkou je kontejner se štítkem pro checkpoint a obnovení, který běží bez omezení AppArmor. Pokud hostitel potřebuje přísnější omezení kontejnerů, musíte ho nastavit před nasazením. Odmítnutí během nastavení popisují [Pravidla Rediacc](/cs/docs/rules-of-rediacc) a [Řešení potíží](/cs/docs/troubleshooting).
+Nastavení stroje neinstaluje žádné vlastní zásady SELinux ani profil AppArmor. Kontejnery repozitářů běží na všech podporovaných systémech pod výchozími zásadami hostitele pro kontejnery. Služba přestane podléhat profilu AppArmor jen tehdy, když její soubor compose uvádí `security_opt: [apparmor=unconfined]`. Pokud hostitel potřebuje přísnější omezení kontejnerů, musíte ho nastavit před nasazením. Odmítnutí během nastavení popisují [Pravidla Rediacc](/cs/docs/rules-of-rediacc) a [Řešení potíží](/cs/docs/troubleshooting).
 
 ### Účet a prostředky
 

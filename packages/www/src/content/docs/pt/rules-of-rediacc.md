@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: pt
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regras do Rediacc
@@ -73,7 +73,7 @@ Promover um fork testado é o caminho seguro de atualização: fork, atualizar o
 | Erro | Em vez disso |
 |---------|---------|
 | `docker compose` no Rediaccfile | `renet compose` |
-| `privileged: true` | Não é necessário; os contentores com checkpoint recebem capacidades específicas |
+| `privileged: true` | Não é necessário. Um serviço pede capacidades uma a uma com uma [etiqueta ou `cap_add`](/pt/docs/services-privileges#capability-labels) |
 | IPs em bruto na configuração guardada | Nomes de serviços, que se resolvem corretamente em todos os forks |
 | `rdc term connect -c` para contornar um comando que falha | Comunique a falha com `rdc feedback report` |
 | Restos depois de uma eliminação antiga | `rdc machine prune <machine>` |

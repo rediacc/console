@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: nl
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Beveiligingsregels
@@ -38,7 +39,7 @@ AI-agents werken standaard in een modus met alleen forks. Elke repository heeft 
 | Fedora 43, Oracle Linux 10 | SELinux in de modus enforcing, standaard containercontext; geen extra beleid |
 | Debian 13 | AppArmor beschikbaar maar niet in alle domeinen afgedwongen; het Docker-profiel geldt wel |
 
-De enige uitzondering is een container met het label `rediacc.checkpoint=true`, die zonder AppArmor-afscherming draait (zie [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu)). Mislukt de setup met SELinux-weigeringen, zie dan [Problemen oplossen](/nl/docs/troubleshooting).
+Een dienst valt alleen buiten het AppArmor-profiel als zijn compose-bestand `security_opt: [apparmor=unconfined]` noemt. Mislukt de setup met SELinux-weigeringen, zie dan [Problemen oplossen](/nl/docs/troubleshooting).
 
 ## Gerelateerd
 

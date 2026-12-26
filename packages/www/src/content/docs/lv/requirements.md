@@ -7,7 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: lv
-sourceHash: "d5b45fda77dda0a1"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Prasības
@@ -54,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Drošības politikas
 
-Iestatīšana neinstalē ne pielāgotu SELinux politiku, ne AppArmor profilu. Katrā atbalstītajā OS repozitoriju konteineri darbojas ar resursdatora noklusējuma konteineru politiku. Vienīgais izņēmums ir konteiners ar etiķeti kontrolpunktiem un atjaunošanai, kas darbojas bez AppArmor ierobežojumiem. Resursdatoriem, kam vajadzīga stingrāka konteineru izolācija, tā jākonfigurē pirms izvietošanas. Par atteikumiem iestatīšanas laikā skatiet [Rediacc noteikumi](/lv/docs/rules-of-rediacc) un [Problēmu novēršana](/lv/docs/troubleshooting).
+Iestatīšana neinstalē ne pielāgotu SELinux politiku, ne AppArmor profilu. Katrā atbalstītajā OS repozitoriju konteineri darbojas ar resursdatora noklusējuma konteineru politiku. Pakalpojums darbojas bez AppArmor profila ierobežojumiem tikai tad, ja tā compose failā ir norādīts `security_opt: [apparmor=unconfined]`. Resursdatoriem, kam vajadzīga stingrāka konteineru izolācija, tā jākonfigurē pirms izvietošanas. Par atteikumiem iestatīšanas laikā skatiet [Rediacc noteikumi](/lv/docs/rules-of-rediacc) un [Problēmu novēršana](/lv/docs/troubleshooting).
 
 ### Konts un resursi
 

@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: lv
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Atbalstītās sistēmas un kontrolpunktu ierobežojumi
@@ -31,7 +32,7 @@ Visas piecas sistēmas nodrošina Rediacc vajadzīgās kodola iespējas, tostarp
 
 ## Kontrolpunktu un atjaunošanas ierobežojumi
 
-Opcija `--checkpoint` šajā versijā netiek pieņemta. Lietotne startē no sava diska. Kas opcijai līdz šim bija vajadzīgs, ir aprakstīts lapā [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu).
+Opcija `--checkpoint` šajā versijā netiek pieņemta. Lietotne startē no sava diska. Ko tas nozīmē lietotnei, ir aprakstīts lapā [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu).
 
 ## Saistītās lapas
 

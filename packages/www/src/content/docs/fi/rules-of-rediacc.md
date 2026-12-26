@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: fi
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediaccin säännöt
@@ -72,7 +73,7 @@ Testatun haarauman ylentäminen on turvallinen päivitystapa: haarauta, päivit�
 | Virhe | Tee näin |
 |---------|---------|
 | `docker compose` Rediaccfilessä | `renet compose` |
-| `privileged: true` | Ei tarpeen; kontit, joista otetaan tarkistuspiste, saavat tietyt capabilityt |
+| `privileged: true` | Ei tarpeen. Palvelu pyytää yksittäisiä capabilityja [labelilla tai `cap_add`-kohdalla](/fi/docs/services-privileges#capability-labels) |
 | Kiinteät IP-osoitteet tallennetussa konfiguraatiossa | Palvelujen nimet, jotka ratkeavat oikein jokaisessa haaraumassa |
 | `rdc term connect -c` epäonnistuvan komennon kiertämiseen | Ilmoita virheestä komennolla `rdc feedback report` |
 | Jäänteet vanhanmallisen poiston jälkeen | `rdc machine prune <machine>` |

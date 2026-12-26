@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ro
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Depanare: distribuții
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Cazul cunoscut este cel al punctelor de control și al restaurării: containerele etichetate `rediacc.checkpoint=true` rulează automat fără restricțiile AppArmor. Nu este necesară nicio altă configurare de profil. Consultați [Regulile Rediacc](/ro/docs/rules-of-rediacc).
+Un serviciu pe care profilul îl blochează poate specifica `security_opt: [apparmor=unconfined]` în fișierul său compose. Atunci rulează fără această protecție, așa că faceți acest lucru numai când nimic altceva nu ajută. Consultați [Regulile Rediacc](/ro/docs/rules-of-rediacc).
 
 ## Erori de manager de pachete
 

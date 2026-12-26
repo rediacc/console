@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: nl
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Regels van Rediacc
@@ -72,7 +73,7 @@ Een geteste fork promoveren is de veilige manier om te upgraden: fork, upgrade d
 | Fout | In plaats daarvan |
 |---------|---------|
 | `docker compose` in de Rediaccfile | `renet compose` |
-| `privileged: true` | Niet nodig; checkpointcontainers krijgen specifieke capabilities |
+| `privileged: true` | Niet nodig. Een dienst vraagt afzonderlijke capabilities aan met een [label of `cap_add`](/nl/docs/services-privileges#capability-labels) |
 | Kale IP-adressen in opgeslagen configuratie | Dienstnamen, die in elke fork juist worden omgezet |
 | `rdc term connect -c` om een falende opdracht te omzeilen | Meld de fout met `rdc feedback report` |
 | Resten na een verwijdering op de oude manier | `rdc machine prune <machine>` |

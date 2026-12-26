@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "da5fb5fdfe72b423"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Rediacc의 규칙
@@ -73,7 +73,7 @@ down() {
 | 실수 | 대신 |
 |---------|---------|
 | Rediaccfile의 `docker compose` | `renet compose` |
-| `privileged: true` | 필요 없음. 체크포인트 컨테이너는 특정 capability를 받음 |
+| `privileged: true` | 필요 없음. 서비스는 [레이블 또는 `cap_add`](/ko/docs/services-privileges#capability-labels)로 개별 capability를 요청함 |
 | 저장된 구성의 원시 IP | 서비스 이름. 모든 포크에서 올바르게 해석됨 |
 | 실패하는 명령을 우회하려고 `rdc term connect -c` 사용 | `rdc feedback report`로 실패를 보고 |
 | 레거시 삭제 후의 잔여물 | `rdc machine prune <machine>` |

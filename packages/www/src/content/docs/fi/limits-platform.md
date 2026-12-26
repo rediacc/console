@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: fi
-sourceHash: "3d91bf5fb2f17272"
+sourceHash: "a19b6b4d82c5a57e"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Tuetut järjestelmät ja tarkistuspisteiden rajat
@@ -31,7 +32,7 @@ Kaikki viisi järjestelmää tarjoavat Rediaccin tarvitsemat ytimen ominaisuudet
 
 ## Tarkistuspisteiden ja palautuksen rajat
 
-Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään. Se, mitä valitsin on tähän asti vaatinut, kuvataan sivulla [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu).
+Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään. Sivulla [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu) kerrotaan, mitä tämä tarkoittaa sovellukselle.
 
 ## Aiheeseen liittyvää
 

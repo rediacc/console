@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: hr
-sourceHash: "92afe2bc30b4bc06"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Sigurnosna pravila
@@ -38,7 +39,7 @@ AI agenti prema zadanim postavkama rade samo s forkovima. Svaki repozitorij ima 
 | Fedora 43, Oracle Linux 10 | SELinux u načinu enforcing, standardni kontekst spremnika; bez dodatnih pravila |
 | Debian 13 | AppArmor dostupan, ali se ne provodi na svim domenama; Docker profil i dalje vrijedi |
 
-Jedina je iznimka spremnik s oznakom `rediacc.checkpoint=true`, koji radi bez AppArmor ograničenja (pogledajte [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu)). Ako postavljanje ne uspije jer ga SELinux odbija, pogledajte [Rješavanje problema](/hr/docs/troubleshooting).
+Usluga izlazi iz AppArmor profila samo kada njezina compose datoteka navodi `security_opt: [apparmor=unconfined]`. Ako postavljanje ne uspije jer ga SELinux odbija, pogledajte [Rješavanje problema](/hr/docs/troubleshooting).
 
 ## Povezano
 

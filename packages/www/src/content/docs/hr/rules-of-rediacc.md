@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: hr
-sourceHash: "da5fb5fdfe72b423"
+sourceHash: "7005b5a9ed5e6928"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Pravila za Rediacc
@@ -72,7 +73,7 @@ Promicanje testiranog forka siguran je put za nadogradnju: napravite fork, nadog
 | Pogreška | Umjesto toga |
 |---------|---------|
 | `docker compose` u datoteci Rediaccfile | `renet compose` |
-| `privileged: true` | Nije potrebno; spremnici s kontrolnom točkom dobivaju određene capabilities |
+| `privileged: true` | Nije potrebno. Usluga traži pojedine capabilities pomoću [oznake ili `cap_add`](/hr/docs/services-privileges#capability-labels) |
 | Izravne IP adrese u spremljenoj konfiguraciji | Nazivi usluga, koji se u svakom forku ispravno razrješavaju |
 | `rdc term connect -c` kao zaobilaženje naredbe koja ne uspijeva | Prijavite neuspjeh s `rdc feedback report` |
 | Ostaci nakon brisanja na stari način | `rdc machine prune <machine>` |

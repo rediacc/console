@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ru
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Правила безопасности
@@ -39,7 +39,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | Fedora 43, Oracle Linux 10 | SELinux в принудительном режиме, стандартный контекст контейнера; без дополнительной политики |
 | Debian 13 | AppArmor доступен, но применяется не ко всем доменам; профиль Docker всё равно действует |
 
-Единственное исключение это контейнер с меткой `rediacc.checkpoint=true`, который работает без ограничений AppArmor (см. [Правила живой миграции](/ru/docs/rules-of-rediacc-criu)). Если настройка завершается отказами SELinux, см. [Устранение неполадок](/ru/docs/troubleshooting).
+Сервис выходит из-под профиля AppArmor только тогда, когда в его compose-файле указано `security_opt: [apparmor=unconfined]`. Если настройка завершается отказами SELinux, см. [Устранение неполадок](/ru/docs/troubleshooting).
 
 ## Связанные материалы
 

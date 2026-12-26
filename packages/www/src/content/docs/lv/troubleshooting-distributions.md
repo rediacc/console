@@ -7,7 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: lv
-sourceHash: "e515b837e4077ee5"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Problēmu novēršana: distribūcijas
@@ -33,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Zināmais gadījums ir kontrolpunkti un atjaunošana: konteineri ar etiķeti `rediacc.checkpoint=true` automātiski darbojas bez ierobežojuma profila. Cita profila konfigurācija nav vajadzīga. Skatiet [Rediacc noteikumi](/lv/docs/rules-of-rediacc).
+Pakalpojums, kuru profils bloķē, savā compose failā var norādīt `security_opt: [apparmor=unconfined]`. Tad tas darbojas bez šīs aizsardzības, tāpēc dariet to tikai tur, kur nekas cits nelīdz. Skatiet [Rediacc noteikumi](/lv/docs/rules-of-rediacc).
 
 ## Pakotņu pārvaldnieka kļūdas
 

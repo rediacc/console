@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: de
-sourceHash: "92afe2bc30b4bc06"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "35d07e89d15e1ca9"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Sicherheitsregeln
@@ -39,7 +39,7 @@ KI-Agenten arbeiten standardmäßig nur im Fork-Modus. Jedes Repository hat eine
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, Standard-Container-Kontext, keine zusätzliche Richtlinie |
 | Debian 13 | AppArmor verfügbar, aber nicht für alle Domains durchgesetzt, das Docker-Profil gilt weiterhin |
 
-Die einzige Ausnahme ist ein Container mit dem Label `rediacc.checkpoint=true`, der ohne AppArmor-Einschränkung läuft (siehe [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu)). Scheitert das Setup mit SELinux-Ablehnungen, siehe [Fehlerbehebung](/de/docs/troubleshooting).
+Ein Dienst verlässt das AppArmor-Profil nur, wenn seine Compose-Datei `security_opt: [apparmor=unconfined]` angibt. Scheitert das Setup mit SELinux-Ablehnungen, siehe [Fehlerbehebung](/de/docs/troubleshooting).
 
 ## Verwandte Themen
 

@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: tr
-sourceHash: "e515b837e4077ee5"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "7653baa98969ef41"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Sorun giderme: dağıtımlar
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Kontrol noktası ve geri yükleme bilinen durumdur: `rediacc.checkpoint=true` etiketli konteynerler otomatik olarak kısıtlamasız çalışır. Başka bir profil yapılandırması gerekmez. Bkz. [Rediacc Kuralları](/tr/docs/rules-of-rediacc).
+Profilin engellediği bir servis, compose dosyasında `security_opt: [apparmor=unconfined]` belirtebilir. O zaman bu koruma olmadan çalışır; bu yüzden bunu yalnızca başka hiçbir şey işe yaramadığında yapın. Bkz. [Rediacc Kuralları](/tr/docs/rules-of-rediacc).
 
 ## Paket yöneticisi hataları
 

@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: de
-sourceHash: "d5b45fda77dda0a1"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "cee47c05d74450cd"
+sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
 # Anforderungen
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Sicherheitsrichtlinien
 
-Das Setup installiert keine eigene SELinux-Richtlinie und kein eigenes AppArmor-Profil. Repository-Container laufen auf jedem unterstützten OS unter der Standard-Container-Richtlinie des Hosts. Die einzige Ausnahme ist ein Container, der für Checkpoint und Wiederherstellung gelabelt ist und ohne AppArmor-Einschränkung läuft. Hosts, die eine strengere Container-Einschränkung brauchen, müssen sie vor dem Deployment konfigurieren. Zu Ablehnungen beim Setup siehe [Regeln von Rediacc](/de/docs/rules-of-rediacc) und [Fehlerbehebung](/de/docs/troubleshooting).
+Das Setup installiert keine eigene SELinux-Richtlinie und kein eigenes AppArmor-Profil. Repository-Container laufen auf jedem unterstützten OS unter der Standard-Container-Richtlinie des Hosts. Ein Dienst verlässt das AppArmor-Profil nur, wenn seine Compose-Datei `security_opt: [apparmor=unconfined]` angibt. Hosts, die eine strengere Container-Einschränkung brauchen, müssen sie vor dem Deployment konfigurieren. Zu Ablehnungen beim Setup siehe [Regeln von Rediacc](/de/docs/rules-of-rediacc) und [Fehlerbehebung](/de/docs/troubleshooting).
 
 ### Konto und Ressourcen
 
