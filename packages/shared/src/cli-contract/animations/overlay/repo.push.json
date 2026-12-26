@@ -124,7 +124,7 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/local-executor-provision.ts:100",
       "packages/cli/src/services/executor/command-kind-session.ts:46",
-      "packages/cli/src/services/serve/server.ts:357",
+      "packages/cli/src/services/serve/server.ts:363",
       "private/account/src/routes/console.ts:1437"
     ]
   }

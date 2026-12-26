@@ -9,9 +9,10 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { t } from '../../i18n/index.js';
 import type { MachineConfig } from '../../types/index.js';
 import { assertResourceName, MachineConfigSchema, parseConfig } from '../../utils/config-schema.js';
-import { scanHostKeys } from '../../utils/host-keys.js';
+import { knownHostsFileContent, scanHostKeys } from '../../utils/host-keys.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { reachableAddress } from './public-address.js';
 
 export interface ExistingMachineInput {
   ip: string;
@@ -40,8 +41,20 @@ export async function addExistingMachine(
     t('commands.machine.add.success', { name, user: machineConfig.user, ip: machineConfig.ip })
   );
 
+  const sshPort = machineConfig.port ?? DEFAULTS.SSH.PORT;
+  const connectTo = await reachableAddress(machineConfig.ip, sshPort);
+  if (connectTo === undefined) {
+    // Non-fatal like a failed scan: the record stands, and a terminal in that network reads the keys.
+    outputService.warn(t('commands.machine.add.hostKeysNotRead', { name }));
+    return machineConfig;
+  }
   try {
-    const keyscan = await scanHostKeys(machineConfig.ip, machineConfig.port ?? DEFAULTS.SSH.PORT);
+    const scanned = await scanHostKeys(connectTo, sshPort);
+    // The lines name the address of the record, also when the scan went to the address it was checked to stand for.
+    const keyscan =
+      connectTo === machineConfig.ip
+        ? scanned
+        : knownHostsFileContent(scanned, { host: machineConfig.ip, port: sshPort }).trimEnd();
     await configService.updateMachine(name, { knownHosts: keyscan });
     outputService.info(t('commands.machine.scanKeys.keysScanned', { name }));
   } catch (error) {

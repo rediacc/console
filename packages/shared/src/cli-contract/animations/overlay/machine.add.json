@@ -58,14 +58,14 @@
     "cancelled": null
   },
   "backendGaps": [
-    "addExistingMachine writes the config record and scans host keys inline; neither emits step_start or step_done, and the host-key scan failure is a warning that leaves the run succeeded without pinned keys (packages/cli/src/services/machine/add-existing.ts:38-52).",
+    "addExistingMachine writes the config record and scans host keys inline; neither emits step_start or step_done, and the host-key scan failure is a warning that leaves the run succeeded without pinned keys (packages/cli/src/services/machine/add-existing.ts:39-65).",
     "A served run carries only the request legs (account, routing, executor_admit); the command itself is local to the config file, so there is no machine place and no real progress."
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/machine/add-existing.ts:38",
-      "packages/cli/src/services/machine/add-existing.ts:44",
-      "packages/cli/src/commands/machine/register.ts:258",
+      "packages/cli/src/services/machine/add-existing.ts:39",
+      "packages/cli/src/services/machine/add-existing.ts:52",
+      "packages/cli/src/commands/machine/add.ts:219",
       "packages/cli/src/services/serve/request-timing.ts:55"
     ]
   }

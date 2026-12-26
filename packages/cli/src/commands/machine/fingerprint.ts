@@ -8,7 +8,7 @@ import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { outputService } from '../../services/core/output.js';
 import { currentRequestContext } from '../../services/core/request-context.js';
-import { publicAddressOf, servedByHostedExecutor } from '../../services/machine/public-address.js';
+import { reachableAddress } from '../../services/machine/public-address.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import type { OutputFormat } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -30,18 +30,11 @@ export function portOf(value: string): number {
   return port;
 }
 
-/** The address to connect to. The hosted executor answers for public addresses only, and connects to the very address it checked. */
-async function addressToRead(ip: string, port: number): Promise<string> {
-  if (!servedByHostedExecutor()) return ip;
-  const address = await publicAddressOf(ip, port);
+async function readFingerprints(ip: string, port: number): Promise<FingerprintAnswer> {
+  const address = await reachableAddress(ip, port);
   if (address === undefined) {
     throw new ValidationError(t('commands.machine.fingerprint.notPublic'));
   }
-  return address;
-}
-
-async function readFingerprints(ip: string, port: number): Promise<FingerprintAnswer> {
-  const address = await addressToRead(ip, port);
   let scanned: string;
   try {
     scanned = await scanHostKeys(address, port);

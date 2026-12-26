@@ -5,6 +5,7 @@
 import { randomBytes } from 'node:crypto';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withExecutorPrincipal } from '../../../services/account/executor-principal.js';
 import {
   type CommandRequestContext,
   createOutputState,
@@ -49,6 +50,7 @@ vi.mock('../../../services/config/config-resources.js', () => ({
 const { registerAdd } = await import('../add.js');
 
 const PASSWORD = `pw-${randomBytes(9).toString('hex')}`;
+const PROVED = { sealed: true, approved: true };
 const PIN = `SHA256:${'A'.repeat(43)}`;
 const WHERE = ['--ip', '203.0.113.10', '--user', 'root'];
 const ANSWER = {
@@ -176,15 +178,34 @@ describe('--password', () => {
     expect(h.flow).not.toHaveBeenCalled();
   });
 
+  it('from a sealed request nobody approved: refused, and never quoted', async () => {
+    const { stdout, stderr, code } = await run(['--password', PASSWORD, '--host-key', PIN], {
+      proof: { sealed: true, approved: false },
+    });
+    expect(code).toBe(2);
+    expect(stdout + stderr).toContain('needs an approval');
+    expect(stdout + stderr).not.toContain(PASSWORD);
+    expect(h.flow).not.toHaveBeenCalled();
+  });
+
+  it('from an approved request that was not sealed: refused', async () => {
+    const { stdout, stderr } = await run(['--password', PASSWORD, '--host-key', PIN], {
+      proof: { sealed: false, approved: true },
+    });
+    expect(stdout + stderr).toContain('only from a sealed request');
+    expect(h.flow).not.toHaveBeenCalled();
+  });
+
   it('from a sealed request: handed over once, and the parsed command holds it no longer', async () => {
     const { stdout, stderr, code, add } = await run(['--password', PASSWORD, '--host-key', PIN], {
-      sealed: true,
+      proof: PROVED,
     });
     expect(code).toBe(0);
     expect(given).toEqual([PASSWORD]);
     expect(h.flow.mock.calls[0][0]).toEqual({
       name: 'web1',
       ip: '203.0.113.10',
+      connectTo: '203.0.113.10',
       user: 'root',
       port: 22,
       hostKey: PIN,
@@ -198,7 +219,7 @@ describe('--password', () => {
     ['no --host-key', []],
     ['a --host-key that is no fingerprint', ['--host-key', 'SHA256:short']],
   ])('from a sealed request with %s: refused', async (_name, args) => {
-    const { code, stdout } = await run(['--password', PASSWORD, ...args], { sealed: true });
+    const { code, stdout } = await run(['--password', PASSWORD, ...args], { proof: PROVED });
     expect(code).toBe(2);
     expect(stdout).toContain('--host-key');
     expect(h.flow).not.toHaveBeenCalled();
@@ -211,7 +232,7 @@ describe('the terminal options in a request', () => {
     '%j: an executor reads no variable of its own and asks nobody',
     async (args) => {
       process.env.ADD_TEST_PW = 'the executor’s own secret';
-      const { code, stdout } = await run([...args, '--host-key', PIN], { sealed: true });
+      const { code, stdout } = await run([...args, '--host-key', PIN], { proof: PROVED });
       expect(code).toBe(2);
       expect(stdout).toContain('only in your own terminal');
       expect(h.flow).not.toHaveBeenCalled();
@@ -220,10 +241,20 @@ describe('the terminal options in a request', () => {
 });
 
 describe('in a terminal', () => {
-  it('--password-env reads the variable', async () => {
+  it('--password-env reads the variable once and takes it out of the environment', async () => {
     process.env.ADD_TEST_PW = PASSWORD;
     await inTerminal(['--password-env', 'ADD_TEST_PW', '--host-key', PIN]);
     expect(given).toEqual([PASSWORD]);
+    // A child process started from here on does not inherit it.
+    expect(process.env).not.toHaveProperty('ADD_TEST_PW');
+  });
+
+  it('--password-env leaves the environment also when the key works and nobody asks for it', async () => {
+    process.env.ADD_TEST_PW = PASSWORD;
+    h.flow.mockResolvedValue({ ...ANSWER, keyInstalled: false, alreadyHadKey: true });
+    await inTerminal(['--password-env', 'ADD_TEST_PW', '--host-key', PIN]);
+    expect(h.flow).toHaveBeenCalledTimes(1);
+    expect(process.env).not.toHaveProperty('ADD_TEST_PW');
   });
 
   it('--password-env with an empty variable is refused', async () => {
@@ -263,12 +294,29 @@ describe('in a terminal', () => {
 });
 
 describe('before the server hears anything', () => {
-  const sealedAdd = () => run(['--password', PASSWORD, '--host-key', PIN], { sealed: true });
+  const sealedAdd = () => run(['--password', PASSWORD, '--host-key', PIN], { proof: PROVED });
 
   it('a name that is taken is refused', async () => {
     h.machines = { web1: {} };
     expect((await sealedAdd()).stdout).toContain('already a machine');
     expect(h.flow).not.toHaveBeenCalled();
+  });
+
+  it('the hosted executor refuses an address that is not public', async () => {
+    const args = ['--password', PASSWORD, '--host-key', PIN, '--ip', '10.0.0.5'];
+    const { stdout } = await withExecutorPrincipal({ tokenId: 't1' }, () =>
+      run(args, { proof: PROVED })
+    );
+    expect(stdout).toContain('only at a public address');
+    expect(h.flow).not.toHaveBeenCalled();
+  });
+
+  it('control: a daemon on a customer’s own server takes it', async () => {
+    const args = ['--password', PASSWORD, '--host-key', PIN, '--ip', '10.0.0.5'];
+    await withExecutorPrincipal({ tokenId: 't1', sealed: true }, () =>
+      run(args, { proof: PROVED })
+    );
+    expect(h.flow.mock.calls[0][0]).toMatchObject({ connectTo: '10.0.0.5' });
   });
 
   it('a config without a key is refused, and the executor offers no key file of its own', async () => {

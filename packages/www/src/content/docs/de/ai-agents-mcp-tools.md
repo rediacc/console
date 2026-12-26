@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "c3e4116e466a71cb"
+sourceHash: "97550dee35d638ff"
 sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
@@ -54,7 +54,7 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `cluster_status` | nein | Alle Cluster auflisten oder mit einem Clusternamen die vollständige Konfiguration dieses Clusters anzeigen. |
 | `config_access_list` | nein | Die Zugriffsschlüssel der Konfiguration auflisten. |
 | `config_prune` | ja | Ballast aus der lokalen Konfigurationsdatei `~/.config/rediacc/<config>.json` entfernen. |
-| `config_reconcile` | nein | Den lokalen Zustandsspeicher anhand dessen neu aufbauen, was die Maschine meldet. |
+| `config_reconcile` | ja | Den lokalen Zustandsspeicher anhand dessen neu aufbauen, was die Maschine meldet. |
 | `config_show` | nein | Details der aktuellen Konfiguration anzeigen. |
 | `datastore_list` | nein | Benannte Datastores auflisten, wo sie eingebunden sind und was sie enthalten. |
 | `datastore_snapshot_list` | nein | Die Snapshots eines Datastores auflisten. |
@@ -87,9 +87,9 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `machine_remove` | ja | Eine Maschine aus der Konfiguration entfernen. |
 | `machine_repos` | nein | Bereitgestellte Repositories auf einer Maschine auflisten. |
 | `machine_restart-services` | ja | Die Rediacc-Dienste auf einer Maschine, die noch eine ersetzte Version ausführen, nacheinander neu starten und jeweils bestätigen, dass sie die neue Version ausführen, bevor der nächste folgt. |
-| `machine_scan-keys` | nein | Die SSH-Hostschlüssel der Maschine in der lokalen Konfiguration erfassen. |
+| `machine_scan-keys` | ja | Die SSH-Hostschlüssel der Maschine in der Konfiguration erfassen und die dort vorhandenen ersetzen. |
 | `machine_services` | nein | Die von Rediacc verwalteten Dienste auf einer Maschine auflisten (Name, Zustand, Unterzustand, Neustartanzahl, Speicher, Repository als Name aufgelöst, Original in repository_guid). |
-| `machine_setup` | nein | Die Einrichtung einer Maschine abschließen: den Rediacc-Server-Agenten installieren und sie für das Hosten von Repositories vorbereiten. |
+| `machine_setup` | ja | Die Einrichtung einer Maschine abschließen: den Rediacc-Server-Agenten installieren und sie für das Hosten von Repositories vorbereiten. |
 | `machine_status` | nein | Verbindungsdetails (IP, Benutzer, Port, Datastore), Systeminformationen, Container (Repository als Name aufgelöst, Original in repository_guid, Domain, autoRoute), Dienste (Repository als Name aufgelöst), Repositories (Name aus GUID aufgelöst, Original in guid) und Ressourcennutzung einer Maschine abrufen. |
 | `provider_add` | nein | Einen Cloud-Anbieter hinzufügen. |
 | `provider_list` | nein | Konfigurierte Cloud-Anbieter für die Maschinenbereitstellung auflisten. |
@@ -121,7 +121,7 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `repo_secret_get` | nein | Den SHA-256-Digest eines Secrets anzeigen. |
 | `repo_secret_list` | nein | Secret-Schlüssel und -Modi auflisten (nie Werte, nie Digests). |
 | `repo_status` | nein | Repository-Status abrufen (Mount-Zustand, Docker-Daemon läuft, Container-Anzahl, Festplattennutzung). |
-| `repo_trim` | nein | Speicherplatz des Datastore-Pools aus eingebundenen Repositories freigeben (online, ohne Ausfallzeit). |
+| `repo_trim` | ja | Speicherplatz des Datastore-Pools aus eingebundenen Repositories freigeben (online, ohne Ausfallzeit). |
 | `repo_up` | ja | Ein Repository bereitstellen oder aktualisieren (führt die up()-Schritte des Rediaccfile aus und startet, was nicht läuft). |
 
 <!-- <<< translated-table -->

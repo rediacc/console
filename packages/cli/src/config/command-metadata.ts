@@ -21,8 +21,10 @@ interface McpMeta {
   excludeOptions?: string[];
   /** Commander positional args, or options by long name, that are optional in CLI but required in MCP. */
   requiredArgs?: string[];
-  /** Always append these raw argv fragments to the command (e.g., ['--force']). */
+  /** Always append these raw argv fragments to the command (e.g., ['--yes']). */
   appendArgs?: string[];
+  /** The stdio server runs the tool only after the person at the client confirmed that call; the yes of the model does not count. */
+  asksPerson?: true;
 }
 
 /**
@@ -504,8 +506,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       destructive: true,
       idempotent: false,
       timeout: 'write',
-      excludeOptions: ['debug'],
-      appendArgs: ['--force'],
+      excludeOptions: ['debug', 'force'],
+      asksPerson: true,
     },
   },
 
@@ -545,32 +547,32 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'machine setup': {
     mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        'Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running.',
+        'Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version, and a repository whose Docker daemon still runs an older layout is restarted, which stops its containers for a moment.',
       excludeOptions: ['debug'],
     },
   },
   'machine scan-keys': {
     mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        "Record the machine's SSH host keys in the local config. Required before any command can reach it.",
+        "Record the machine's SSH host keys in the config, in place of the ones it holds. Required before any command can reach the machine; dry_run only shows them.",
     },
   },
-  // ★ OPERATOR-RULED (unmapped by spec §5; ruled 2026-07-13): EXCLUDE both. `infra push` PROVISIONS CLOUD VMs AND SPENDS REAL MONEY. `infra set` is the loaded gun that `push` fires. An agent must not be able to both arm and pull.
+  // ★ OPERATOR-RULED (unmapped by spec §5; ruled 2026-07-13): EXCLUDE both. `infra push` changes the machine's proxy and the public DNS records, and `infra set` writes what `push` applies, so an agent must not be able to do either.
   'machine infra set': {
     mcpExcludeReason:
-      'Sets the infra block that `machine infra push` then acts on, which provisions cloud resources and spends real money. Arming and firing are both operator decisions.',
+      'Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.',
   },
   'machine infra push': {
     mcpExcludeReason:
-      'Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.',
+      'Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.',
   },
   // ★ OPERATOR-RULED (ASKED:2026-10-28T13:29Z, "Bar both from MCP"): EXCLUDE both. `access set` binds a key to a machine and `access push` writes that binding into the machine's authorized_keys, so an agent must not be able to widen or apply who can log in. `access show` stays callable.
   'machine access set': {
@@ -609,7 +611,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'machine infra tls clear': {
-    mcpExcludeReason: 'Destroys cached TLS key material. Irreversible, and it is key material.',
+    mcpExcludeReason: 'Removes the cached TLS key material. Key material is not agent surface.',
   },
 
   // Archived-record bookkeeping (config-plane; see COMMAND_PLANES).
@@ -933,7 +935,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'config reconcile': {
     mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
@@ -1153,7 +1155,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'repo trim': {
     mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       repoArg: 'ref',

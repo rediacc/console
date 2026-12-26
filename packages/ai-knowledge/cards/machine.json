@@ -78,7 +78,7 @@
     }
   },
   "machine add": {
-    "purpose": "Adds a machine to the current config.",
+    "purpose": "Adds a machine that is reachable over SSH to the config. For a new server with only a password, a person types it in the form; the password is never asked for in the conversation.",
     "for": ["add a machine", "register a server"],
     "notFor": [],
     "questions": [
@@ -89,18 +89,18 @@
       "include a host in the config"
     ],
     "heldOut": [4],
-    "aiDescription": "Adds a machine to the current config.",
+    "aiDescription": "Adds a machine that is reachable over SSH to the config. For a new server with only a password, a person types it in the form; the password is never asked for in the conversation.",
     "cliOnly": null,
     "sources": [
       {
-        "file": "packages/cli/src/commands/machine/register.ts",
+        "file": "packages/cli/src/commands/machine/add.ts",
         "symbol": "commands.machine.add.description"
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "3dba6271b19dd95ed35b7d1b95b5c767fc0f35ab42307769dae010ecbb798c63"
     }
   },
   "machine converge": {
@@ -150,9 +150,38 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "c72f9705001dc0f23ac1caaa5175602c9f16200539b829c7b77ec70fcc99f920"
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
+    }
+  },
+  "machine fingerprint": {
+    "purpose": "Shows the SSH host key fingerprints of an address before it is added as a machine.",
+    "for": ["show the fingerprint of a new server", "check a server before adding it"],
+    "notFor": [],
+    "questions": [
+      "show the fingerprint of a new server",
+      "check a server before adding it",
+      "what is the ssh fingerprint of this ip",
+      "compare the host key with my provider",
+      "is this really my new server"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the SSH host key fingerprints of an address before it is added as a machine. A person runs it and compares them with the ones of the provider.",
+    "cliOnly": {
+      "reason": "The comparison with the provider is made by a person.",
+      "line": "rdc machine fingerprint --ip <address>"
+    },
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/fingerprint.ts",
+        "symbol": "commands.machine.fingerprint.description"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "6e8d29b36f7f886fdcf856b583cdc451bf5de8a858da3f6ad5a6bbc4bf71010e"
     }
   },
   "machine gpu list": {
@@ -384,9 +413,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
     }
   },
   "machine provision": {
@@ -410,9 +439,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "c72f9705001dc0f23ac1caaa5175602c9f16200539b829c7b77ec70fcc99f920"
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
     }
   },
   "machine prune": {
@@ -467,9 +496,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
     }
   },
   "machine repair": {
@@ -530,7 +559,7 @@
     }
   },
   "machine scan-keys": {
-    "purpose": "Scans the SSH host keys of the machines in the current config.",
+    "purpose": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",
     "for": ["scan ssh host keys", "refresh host keys"],
     "notFor": [],
     "questions": [
@@ -541,7 +570,7 @@
       "collect host keys"
     ],
     "heldOut": [4],
-    "aiDescription": "Scans the SSH host keys of the machines in the current config.",
+    "aiDescription": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",
     "cliOnly": null,
     "sources": [
       {
@@ -550,9 +579,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
     }
   },
   "machine setup": {
@@ -576,9 +605,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
     }
   },
   "machine status": {

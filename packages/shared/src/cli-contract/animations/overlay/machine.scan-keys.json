@@ -58,11 +58,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/register.ts:113",
-      "packages/cli/src/commands/machine/register.ts:120",
-      "packages/cli/src/commands/machine/register.ts:165",
-      "packages/cli/src/commands/machine/register.ts:219",
+      "packages/cli/src/commands/machine/register.ts:114",
+      "packages/cli/src/commands/machine/register.ts:121",
+      "packages/cli/src/commands/machine/register.ts:166",
       "packages/cli/src/commands/machine/register.ts:220",
+      "packages/cli/src/commands/machine/register.ts:221",
       "packages/cli/src/utils/host-keys.ts:222"
     ]
   }

@@ -14,6 +14,7 @@ import {
 import { writeStdout } from '../services/core/request-context.js';
 import type { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
 import { askBeforeLoss } from '../utils/output-target.js';
+import { requirePerson } from '../utils/prompt.js';
 
 export interface SyncUploadOptions {
   team?: string;
@@ -227,6 +228,8 @@ export async function handleConfirmMode(
   options: { confirm?: boolean; dryRun?: boolean }
 ): Promise<boolean> {
   if (!options.confirm || options.dryRun) return true;
+  // `--confirm` asks for a person's look at the changes, so no `--yes` stands in for it.
+  requirePerson(t('commands.sync.confirmQuestion'));
 
   writeStdout(`${t('commands.sync.previewingChanges')}\n`);
 

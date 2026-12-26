@@ -8,14 +8,22 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  createDescriptionResolver,
+  loadEnglish,
+  walkContractCommands,
+} from '../../../scripts/lib/command-tree-lib.js';
+import { cli } from '../../cli.js';
 import { FORM_PERMIT_LIST } from '../../services/ai/form-tool.js';
 import { COMMAND_METADATA } from '../command-metadata.js';
 import {
   approvalTier,
   COMMAND_REVERSIBILITY,
   contractReversibility,
+  dangerOf,
   effectiveRow,
   flagsDisagree,
+  KNOWN_APART,
   permitRows,
   REVERSIBILITY_SIGNED_OFF,
   type ReversibilityInput,
@@ -52,7 +60,7 @@ function runGenerator(planted?: ReversibilityInput[]): { rc: number | null; stde
   return { rc: run.status, stderr: run.stderr };
 }
 
-/** The 18 commands whose two older flags disagreed (severity caution, MCP destructive). */
+/** The 18 commands of the signature, whose two older flags disagreed then (severity caution, MCP destructive). */
 const DISPUTED = [
   'backup reconcile',
   'backup repair',
@@ -74,6 +82,15 @@ const DISPUTED = [
   'repo up',
 ] as const;
 
+/** The commands that are severity caution and MCP destructive now: a change in place that is no loss, and `repo create`, whose annotation is stricter than its row. */
+const CAUTION_IN_PLACE = [
+  ...DISPUTED.filter((k) => k !== 'machine provision'),
+  'config reconcile',
+  'machine scan-keys',
+  'machine setup',
+  'repo trim',
+];
+
 function rowOf(pathKey: string): ReversibilityRow {
   const found = COMMAND_REVERSIBILITY[pathKey];
   if (!found) throw new Error(`no row for ${pathKey}`);
@@ -82,11 +99,14 @@ function rowOf(pathKey: string): ReversibilityRow {
 
 const sorted = (keys: string[]): string[] => [...keys].sort((a, b) => a.localeCompare(b));
 
-const onRepo = (row: ReversibilityRow): boolean =>
+const onRepo = (row: Pick<ReversibilityRow, 'touches'>): boolean =>
   row.touches === 'target' || row.touches === 'source-only';
 
 /** GR7's drafting rule: reads free, X a tap, destructive on a repo a tap on a grand and a click on a fork, the rest a click. */
-function draftedTiers(row: ReversibilityRow, severity: string): ReversibilityRow['permitKind'] {
+function draftedTiers(
+  row: Pick<ReversibilityRow, 'class' | 'touches'>,
+  severity: string
+): ReversibilityRow['permitKind'] {
   if (severity === 'none') return { grand: 'none', fork: 'none' };
   if (row.class === 'X') return { grand: 'tap', fork: 'tap' };
   if (severity === 'destructive' && onRepo(row)) return { grand: 'tap', fork: 'click' };
@@ -158,11 +178,157 @@ describe('reversibilityProblems', () => {
   });
 });
 
+describe('the tables agree about a command', () => {
+  /** The problems of one command whose live flags are replaced by `flags`. */
+  const problemsOf = (pathKey: string, flags: Partial<ReversibilityInput>): string[] => {
+    const live = liveInputs().find((i) => i.pathKey === pathKey);
+    if (!live) throw new Error(`no command ${pathKey}`);
+    return reversibilityProblems([{ ...live, ...flags }], { [pathKey]: rowOf(pathKey) });
+  };
+
+  it.each([
+    [
+      'machine setup',
+      { destructive: false },
+      'class U says destructive true, but its MCP annotation says destructive false',
+    ],
+    ['machine setup', { destructive: undefined }, 'aiAccess tool, but it has no MCP tool'],
+    ['config ssh set', { destructive: true }, 'aiAccess handoff, but it has an MCP tool'],
+    ['cluster create', { severity: 'caution' }, 'class X, but COMMAND_SEVERITY says caution'],
+    [
+      'machine scan-keys',
+      { severity: 'none' },
+      'COMMAND_SEVERITY says none, but the row says class U with click/click',
+    ],
+    [
+      'repo fork',
+      { destructive: false },
+      'its tables agree now, so its entry in KNOWN_APART (mcp-destructive) goes',
+    ],
+  ] as const)('control: %s with %j is named with both values', (pathKey, flags, problem) => {
+    expect(problemsOf(pathKey, {})).toEqual([]);
+    expect(problemsOf(pathKey, flags)).toEqual([`COMMAND_REVERSIBILITY["${pathKey}"]: ${problem}`]);
+  });
+
+  it('has two tools that read and still write a file or a record, and no other', () => {
+    const writes = Object.entries(COMMAND_METADATA)
+      .filter(([k, m]) => m.mcp?.timeout === 'write' && COMMAND_SEVERITY[k] === 'none')
+      .map(([k]) => k);
+    expect(sorted(writes)).toEqual(['backup check', 'incident export']);
+  });
+
+  it('refuses an option level that does not raise the level of its command', () => {
+    const live = rowOf('repo trim');
+    const low = { ...live, optionLevels: [{ ...live, options: ['docker'], severity: 'caution' }] };
+    const input = { pathKey: 'repo trim', severity: 'caution', destructive: true } as const;
+    expect(reversibilityProblems([input], { 'repo trim': low as ReversibilityRow })).toEqual([
+      'COMMAND_REVERSIBILITY["repo trim"]: --docker says U caution click/click, which does not raise the command\'s own U caution click/click',
+    ]);
+  });
+});
+
+describe('the levels of what a command does', () => {
+  it.each([
+    ['backup retention set', 'destructive', 'U', 'click'],
+    ['cluster create', 'destructive', 'X', 'tap'],
+    ['cluster fork', 'destructive', 'X', 'tap'],
+    ['cluster join', 'destructive', 'X', 'tap'],
+    ['cluster migrate', 'destructive', 'X', 'tap'],
+    ['config clear', 'destructive', 'U', 'click'],
+    ['config ssh set', 'destructive', 'U', 'click'],
+    ['auth logout', 'destructive', 'U', 'click'],
+    ['datastore attach', 'destructive', 'X', 'tap'],
+    ['datastore create', 'destructive', 'X', 'tap'],
+    ['machine provision', 'destructive', 'X', 'tap'],
+    ['machine scan-keys', 'caution', 'U', 'click'],
+    ['ops ssh', 'caution', 'U', 'click'],
+    ['plan redeem', 'caution', 'X', 'click'],
+    ['preview leave', 'caution', 'U', 'click'],
+    ['server backup', 'destructive', 'X', 'tap'],
+    ['term connect', 'caution', 'U', 'click'],
+    ['vscode cleanup', 'destructive', 'U', 'click'],
+  ] as const)('%s is %s, class %s, and needs a %s', (pathKey, severity, cls, tier) => {
+    expect(COMMAND_SEVERITY[pathKey]).toBe(severity);
+    expect(rowOf(pathKey).class).toBe(cls);
+    expect(approvalTier(rowOf(pathKey), undefined)).toBe(tier);
+  });
+});
+
+describe('the options that raise a level', () => {
+  const danger = (pathKey: string, params: Record<string, unknown>) =>
+    dangerOf(rowOf(pathKey), COMMAND_SEVERITY[pathKey] ?? 'none', params);
+
+  it.each([
+    ['backup strategy set', 'retention', 'destructive', 'U', 'click'],
+    ['backup verify', 'restore-test', 'caution', 'R', 'click'],
+    ['config prune', 'orphan-repos', 'destructive', 'X', 'tap'],
+    ['config prune', 'purge-archived', 'destructive', 'X', 'tap'],
+    ['machine status', 'sync-certs', 'caution', 'R', 'click'],
+    ['ops up', 'discard-disks', 'destructive', 'X', 'tap'],
+    ['ops up', 'discard-snapshots', 'destructive', 'X', 'tap'],
+    ['repo migrate', 'provision', 'destructive', 'X', 'tap'],
+    ['repo push', 'provision', 'destructive', 'X', 'tap'],
+    ['repo sync download', 'mirror', 'destructive', 'U', 'tap'],
+    ['repo sync upload', 'mirror', 'destructive', 'U', 'tap'],
+    ['repo trim', 'docker-volumes', 'destructive', 'U', 'tap'],
+    ['vault enable', 'force', 'destructive', 'U', 'click'],
+  ] as const)('%s --%s is %s, class %s, and needs a %s', (pathKey, option, severity, cls, tier) => {
+    const raised = danger(pathKey, { [option]: 'given' });
+    expect(raised).toMatchObject({ severity, class: cls });
+    expect(raised.permitKind.grand).toBe(tier);
+    const own = {
+      severity: COMMAND_SEVERITY[pathKey],
+      class: rowOf(pathKey).class,
+      permitKind: rowOf(pathKey).permitKind,
+    };
+    for (const off of [undefined, null, false, '', []]) {
+      expect(danger(pathKey, { [option]: off }), String(off)).toEqual(own);
+    }
+  });
+
+  const commands = walkContractCommands(cli, createDescriptionResolver(loadEnglish()));
+
+  /** Each option level that names an option its command does not have. */
+  const unknownOptions = (table: Readonly<Record<string, ReversibilityRow>>): string[] =>
+    Object.entries(table).flatMap(([pathKey, row]) => {
+      const flags = commands.find((c) => c.pathKey === pathKey)?.options.map((o) => o.flags) ?? [];
+      const longs = new Set(flags.map((f) => /--([a-z0-9-]+)/.exec(f)?.[1]));
+      return (row.optionLevels ?? [])
+        .flatMap((level) => level.options)
+        .filter((option) => !longs.has(option))
+        .map((option) => `${pathKey} --${option}`);
+    });
+
+  it('names only options its command has, and the check names one it does not', () => {
+    expect(unknownOptions(COMMAND_REVERSIBILITY)).toEqual([]);
+    expect(unknownOptions({ 'repo trim': rowOf('repo push') })).toEqual(['repo trim --provision']);
+  });
+
+  it('follows the drafting rule', () => {
+    for (const [pathKey, row] of Object.entries(COMMAND_REVERSIBILITY)) {
+      for (const level of row.optionLevels ?? []) {
+        const { touches } = row;
+        expect(level.permitKind, `${pathKey} --${level.options.join(' --')}`).toEqual(
+          draftedTiers({ class: level.class, touches }, level.severity)
+        );
+      }
+    }
+  });
+
+  it('stays in the table, as the reason does', () => {
+    const push = liveInputs().find((i) => i.pathKey === 'repo push');
+    if (!push) throw new Error('repo push missing');
+    expect(contractReversibility(push)).not.toHaveProperty('optionLevels');
+  });
+});
+
 describe('the union before a signature (control)', () => {
   const inputs = liveInputs();
 
-  it('finds exactly the 18 commands whose flags disagree', () => {
-    expect(sorted(inputs.filter(flagsDisagree).map((i) => i.pathKey))).toEqual(DISPUTED);
+  it('finds exactly the commands whose flags disagree', () => {
+    expect(sorted(inputs.filter(flagsDisagree).map((i) => i.pathKey))).toEqual(
+      sorted(CAUTION_IN_PLACE)
+    );
   });
 
   it('gives each of them at least class U and the destructive tiers when unsigned', () => {
@@ -250,6 +416,7 @@ describe('approval tiers of the signed table', () => {
   it('follows the drafting rule for every other row', () => {
     for (const [pathKey, severity] of Object.entries(COMMAND_SEVERITY)) {
       if ((DISPUTED as readonly string[]).includes(pathKey)) continue;
+      if (KNOWN_APART[pathKey]?.rule === 'irreversible') continue;
       // A `when` is a fact of one run; the rule is about the tiers without it.
       const { grand, fork } = rowOf(pathKey).permitKind;
       expect({ grand, fork }, pathKey).toEqual(draftedTiers(rowOf(pathKey), severity));

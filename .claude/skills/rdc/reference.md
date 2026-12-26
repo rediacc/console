@@ -98,7 +98,7 @@ Open a shell on a machine, or inside a repository with its Docker set up.
 
 ### rdc machine add <name>
 
-Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.
+Register an existing machine that is reachable over SSH. For a new server that only has a password, a person gives it once, at a terminal or in the form of the console; it puts the public SSH key of the config on the machine and is not saved.
 
 **Options:**
 
@@ -114,7 +114,7 @@ Register an existing machine you can reach over SSH. For a new server that only 
 
 ### rdc machine fingerprint
 
-Show the SSH host key fingerprints of a server before you add it, so you can compare them with the ones your provider shows. Changes nothing.
+Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing.
 
 **Options:**
 
@@ -311,7 +311,7 @@ Set infrastructure configuration for a machine (machine-specific: IPs, domain, p
 - `--tcp-ports <ports>`: TCP ports to forward (comma-separated, e.g., 25,143,465)
 - `--udp-ports <ports>`: UDP ports to forward (comma-separated, e.g., 53)
 
-> MCP excluded: Sets the infra block that `machine infra push` then acts on, which provisions cloud resources and spends real money. Arming and firing are both operator decisions.
+> MCP excluded: Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.
 
 ### rdc machine infra show <machine>
 
@@ -327,7 +327,7 @@ Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). R
 
 - `--debug`: Enable debug output
 
-> MCP excluded: Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.
+> MCP excluded: Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.
 
 ### rdc machine infra tls pull <machine>
 
@@ -360,7 +360,7 @@ Show cached certificate inventory
 
 Remove the certificate cache
 
-> MCP excluded: Destroys cached TLS key material. Irreversible, and it is key material.
+> MCP excluded: Removes the cached TLS key material. Key material is not agent surface.
 
 ### rdc machine access set <machine>
 

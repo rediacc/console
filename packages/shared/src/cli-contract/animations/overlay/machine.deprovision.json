@@ -104,7 +104,7 @@
       "packages/cli/src/services/account/licensed-machines.ts:206",
       "private/account/src/routes/machine-actions.ts:133",
       "packages/cli/src/commands/machine/provision.ts:93",
-      "packages/cli/src/commands/machine/provision.ts:106",
+      "packages/cli/src/commands/machine/provision.ts:99",
       "packages/cli/src/commands/machine/provision.ts:26"
     ]
   }

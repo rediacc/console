@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ko
-sourceHash: "c3e4116e466a71cb"
+sourceHash: "97550dee35d638ff"
 sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
@@ -54,7 +54,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `cluster_status` | 아니요 | 모든 클러스터를 나열하거나, 클러스터 이름을 주면 그 클러스터의 전체 구성을 표시합니다. |
 | `config_access_list` | 아니요 | 구성의 접근 키를 나열합니다 |
 | `config_prune` | 예 | ~/.config/rediacc/&lt;config&gt;.json의 로컬 구성 파일에서 불필요한 항목을 제거합니다. |
-| `config_reconcile` | 아니요 | 머신이 보고하는 내용으로 로컬 상태 영역을 다시 만듭니다. |
+| `config_reconcile` | 예 | 머신이 보고하는 내용으로 로컬 상태 영역을 다시 만듭니다. |
 | `config_show` | 아니요 | 현재 구성 세부 정보를 표시합니다 |
 | `datastore_list` | 아니요 | 이름 있는 데이터스토어, 연결된 위치, 담고 있는 것을 나열합니다. |
 | `datastore_snapshot_list` | 아니요 | 데이터스토어의 스냅샷을 나열합니다. |
@@ -87,9 +87,9 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `machine_remove` | 예 | 구성에서 머신을 제거합니다. |
 | `machine_repos` | 아니요 | 머신에 배포된 리포지터리를 나열합니다. |
 | `machine_restart-services` | 예 | 교체된 버전을 아직 실행하는 머신의 Rediacc 서비스를 한 번에 하나씩, 다음으로 넘어가기 전에 각각 새 버전으로 실행 중인지 확인하며 다시 시작합니다. |
-| `machine_scan-keys` | 아니요 | 머신의 SSH 호스트 키를 로컬 구성에 기록합니다. |
+| `machine_scan-keys` | 예 | 머신의 SSH 호스트 키를 구성에 기록하고, 이미 있는 키를 대체합니다. |
 | `machine_services` | 아니요 | 머신의 Rediacc 관리 서비스를 나열합니다(이름, 상태, 하위 상태, 재시작 횟수, 메모리, 이름으로 해석된 리포지터리와 repository_guid의 원본) |
-| `machine_setup` | 아니요 | 머신 온보딩을 마칩니다: Rediacc 서버 에이전트를 설치하고 리포지터리를 호스팅할 준비를 합니다. |
+| `machine_setup` | 예 | 머신 온보딩을 마칩니다: Rediacc 서버 에이전트를 설치하고 리포지터리를 호스팅할 준비를 합니다. |
 | `machine_status` | 아니요 | 머신의 연결 정보(ip, user, port, datastore), 시스템 정보, 컨테이너(이름으로 해석된 리포지터리와 repository_guid의 원본, 도메인, autoRoute), 서비스(이름으로 해석된 리포지터리), 리포지터리(GUID에서 해석된 이름과 guid의 원본), 리소스 사용량을 가져옵니다. |
 | `provider_add` | 아니요 | 클라우드 공급자를 추가합니다 |
 | `provider_list` | 아니요 | 머신 프로비저닝용으로 구성된 클라우드 공급자를 나열합니다 |
@@ -121,7 +121,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `repo_secret_get` | 아니요 | 시크릿의 SHA-256 다이제스트를 표시합니다. |
 | `repo_secret_list` | 아니요 | 시크릿 키와 모드를 나열합니다(값도 다이제스트도 절대 표시하지 않음). |
 | `repo_status` | 아니요 | 리포지터리 상태를 가져옵니다(마운트 상태, Docker 데몬 실행 여부, 컨테이너 수, 디스크 사용량). |
-| `repo_trim` | 아니요 | 마운트된 리포지터리에서 데이터스토어 풀 공간을 회수합니다(온라인, 다운타임 없음). |
+| `repo_trim` | 예 | 마운트된 리포지터리에서 데이터스토어 풀 공간을 회수합니다(온라인, 다운타임 없음). |
 | `repo_up` | 예 | 리포지터리를 배포하거나 업데이트합니다(Rediaccfile의 up() 단계를 실행하고 실행 중이 아닌 것을 시작). |
 
 <!-- <<< translated-table -->

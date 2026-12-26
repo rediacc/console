@@ -122,7 +122,9 @@ export type OptionTier = 'common' | 'advanced';
 /**
  * How much a command can cost the operator if run by mistake, so a console can
  * pick its confirmation step. `destructive` deletes or overwrites state that is
- * not trivially undone; `caution` changes state reversibly; `none` only reads.
+ * not trivially undone, or does what nothing takes back (it spends money, moves
+ * a machine or a cluster, gives a key out); `caution` changes state in another
+ * way; `none` only reads.
  * Curated for every command in packages/cli/src/config/command-safety.ts.
  */
 export type CommandSeverity = 'none' | 'caution' | 'destructive';

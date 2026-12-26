@@ -448,8 +448,8 @@
         "cluster",
         "create"
       ],
-      "severity": "caution",
-      "destructive": false,
+      "severity": "destructive",
+      "destructive": true,
       "bindings": {
         "machineOption": null,
         "repoOption": null,
@@ -496,8 +496,8 @@
         "cluster",
         "fork"
       ],
-      "severity": "caution",
-      "destructive": false,
+      "severity": "destructive",
+      "destructive": true,
       "bindings": {
         "machineOption": null,
         "repoOption": null,
@@ -512,8 +512,8 @@
         "cluster",
         "join"
       ],
-      "severity": "caution",
-      "destructive": false,
+      "severity": "destructive",
+      "destructive": true,
       "bindings": {
         "machineOption": null,
         "repoOption": null,
@@ -528,8 +528,8 @@
         "cluster",
         "migrate"
       ],
-      "severity": "caution",
-      "destructive": false,
+      "severity": "destructive",
+      "destructive": true,
       "bindings": {
         "machineOption": null,
         "repoOption": null,
@@ -783,8 +783,8 @@
         "datastore",
         "attach"
       ],
-      "severity": "caution",
-      "destructive": false,
+      "severity": "destructive",
+      "destructive": true,
       "bindings": {
         "machineOption": null,
         "repoOption": null,
@@ -799,8 +799,8 @@
         "datastore",
         "create"
       ],
-      "severity": "caution",
-      "destructive": false,
+      "severity": "destructive",
+      "destructive": true,
       "bindings": {
         "machineOption": "machine",
         "repoOption": null,
@@ -1442,8 +1442,8 @@
         "machine",
         "provision"
       ],
-      "severity": "caution",
-      "destructive": false,
+      "severity": "destructive",
+      "destructive": true,
       "bindings": {
         "machineOption": null,
         "repoOption": null,
@@ -1522,7 +1522,7 @@
         "machine",
         "scan-keys"
       ],
-      "severity": "none",
+      "severity": "caution",
       "destructive": false,
       "bindings": {
         "machineOption": null,

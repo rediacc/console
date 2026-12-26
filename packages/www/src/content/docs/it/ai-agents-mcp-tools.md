@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "c3e4116e466a71cb"
+sourceHash: "97550dee35d638ff"
 sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
@@ -54,7 +54,7 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `cluster_status` | no | Elenca tutti i cluster oppure, passando il nome di un cluster, mostra la sua configurazione completa. |
 | `config_access_list` | no | Elenca le chiavi di accesso della configurazione. |
 | `config_prune` | sì | Rimuove il superfluo dal file di configurazione locale `~/.config/rediacc/<config>.json`. |
-| `config_reconcile` | no | Ricostruisce il contenitore di stato locale a partire da ciò che riporta la macchina. |
+| `config_reconcile` | sì | Ricostruisce il contenitore di stato locale a partire da ciò che riporta la macchina. |
 | `config_show` | no | Mostra i dettagli della configurazione corrente. |
 | `datastore_list` | no | Elenca i datastore con nome, dove sono collegati e cosa contengono. |
 | `datastore_snapshot_list` | no | Elenca gli snapshot di un datastore. |
@@ -87,9 +87,9 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `machine_remove` | sì | Rimuove una macchina dalla configurazione. |
 | `machine_repos` | no | Elenca i repository distribuiti su una macchina. |
 | `machine_restart-services` | sì | Riavvia i servizi Rediacc su una macchina che eseguono ancora una versione sostituita, uno alla volta, confermando che ciascuno esegua la nuova versione prima di passare al successivo. |
-| `machine_scan-keys` | no | Registra nella configurazione locale le chiavi host SSH della macchina. |
+| `machine_scan-keys` | sì | Registra nella configurazione le chiavi host SSH della macchina, al posto di quelle già presenti. |
 | `machine_services` | no | Elenca i servizi gestiti da Rediacc su una macchina (nome, stato, sotto-stato, numero di riavvii, memoria, repository risolto nel nome con l'originale in repository_guid). |
-| `machine_setup` | no | Completa l'onboarding di una macchina: installa l'agente server di Rediacc e la prepara a ospitare repository. |
+| `machine_setup` | sì | Completa l'onboarding di una macchina: installa l'agente server di Rediacc e la prepara a ospitare repository. |
 | `machine_status` | no | Ottiene i dettagli di connessione (IP, utente, porta, datastore), le informazioni di sistema, i container (repository risolto nel nome, originale in repository_guid, dominio, autoRoute), i servizi (repository risolto nel nome), i repository (nome risolto dal GUID, originale in guid) e l'utilizzo delle risorse di una macchina. |
 | `provider_add` | no | Aggiunge un provider cloud. |
 | `provider_list` | no | Elenca i provider cloud configurati per il provisioning delle macchine. |
@@ -121,7 +121,7 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `repo_secret_get` | no | Mostra il digest SHA-256 di un segreto. |
 | `repo_secret_list` | no | Elenca chiavi e modalità dei segreti (mai i valori, mai i digest). |
 | `repo_status` | no | Ottiene lo stato di un repository (stato del mount, daemon Docker in esecuzione, numero di container, uso del disco). |
-| `repo_trim` | no | Recupera spazio dal pool del datastore dai repository montati (online, senza interruzioni). |
+| `repo_trim` | sì | Recupera spazio dal pool del datastore dai repository montati (online, senza interruzioni). |
 | `repo_up` | sì | Distribuisce o aggiorna un repository (esegue i passaggi up() del Rediaccfile, avvia ciò che non è in esecuzione). |
 
 <!-- <<< translated-table -->

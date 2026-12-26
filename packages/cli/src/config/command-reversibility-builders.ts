@@ -7,6 +7,7 @@
 import type {
   AiAccess,
   ApprovalTier,
+  CommandSeverity,
   CommandTouches,
   ContractReversibility,
   PermitKind,
@@ -15,6 +16,18 @@ import type {
 
 /** One row: the contract's reversibility fields plus the one-line reason the operator signed. */
 export interface ReversibilityRow extends ContractReversibility {
+  reason: string;
+  /** The options that raise the level of a run that sets them; absent when none does. */
+  optionLevels?: readonly OptionLevel[];
+}
+
+/** The level of a run that sets any of `options`, in place of the command's own. It is never lower. */
+export interface OptionLevel {
+  /** Long option names without dashes. */
+  options: readonly string[];
+  class: ReversibilityClass;
+  severity: CommandSeverity;
+  permitKind: PermitKind;
   reason: string;
 }
 
@@ -61,3 +74,20 @@ export function row(spec: RowSpec, permitKind: PermitKind, reason: string): Reve
 export function rowRp(spec: RowSpec, permitKind: PermitKind, reason: string): ReversibilityRow {
   return { ...row(spec, permitKind, reason), needsRecoveryPoint: true };
 }
+
+/** `base` with the options that raise its level. */
+export function withOptions(
+  base: ReversibilityRow,
+  ...optionLevels: readonly OptionLevel[]
+): ReversibilityRow {
+  return { ...base, optionLevels };
+}
+
+/** `--provision` of a transfer: the target machine is made at a cloud provider first. */
+export const PROVISIONS: OptionLevel = {
+  options: ['provision'],
+  class: 'X',
+  severity: 'destructive',
+  permitKind: TAP,
+  reason: 'Makes a new machine at a cloud provider, which costs money.',
+};

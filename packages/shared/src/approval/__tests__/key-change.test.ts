@@ -63,7 +63,7 @@ describe('key-change steps carry their targets readable', () => {
       nothingLeft: 'false',
     };
     const step = await keyChangeStep('vault versions erase', targets, KEY);
-    expect(new Set(Object.keys(step.params))).toEqual(new Set(Object.keys(targets)));
+    expect(new Set(Object.keys(step.params ?? {}))).toEqual(new Set(Object.keys(targets)));
     expect(plainValueSlots(step)).toEqual([]);
     expect(keyChangeTargetMismatch(step, 'vault versions erase', targets)).toBeNull();
     for (const [slot, other] of [

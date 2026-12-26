@@ -5,7 +5,7 @@
  * that key (services/machine/add-with-password.ts).
  *
  * WHERE A PASSWORD MAY COME FROM. A terminal names a variable or answers a hidden prompt. The value
- * itself, `--password`, is accepted only from a sealed request to an executor; a command line can be
+ * itself, `--password`, is accepted only from a sealed request that a person approved; a command line can be
  * read by every program on the computer, so there it is refused while it is parsed, before the
  * command, the proxy or a hook does anything.
  */
@@ -22,6 +22,7 @@ import {
   type ConfigKey,
   configKeyOf,
 } from '../../services/machine/add-with-password.js';
+import { reachableAddress } from '../../services/machine/public-address.js';
 import type { FirstLoginErrorCode } from '../../types/errors.js';
 import type { OutputFormat } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -53,7 +54,7 @@ const refusal = (message: string): ValidationError => new ValidationError(messag
 
 /** The sentence of each failure of the login (AddWithPasswordDeps.message). */
 const FAILURES: Record<
-  FirstLoginErrorCode | 'NOT_SAVED',
+  FirstLoginErrorCode | 'NOT_SAVED' | 'NOT_WRITTEN',
   (params: Record<string, string>) => string
 > = {
   HOST_KEY_CHANGED: (params) => t('commands.machine.add.refused.HOST_KEY_CHANGED', params),
@@ -63,16 +64,19 @@ const FAILURES: Record<
   PASSWORD_EXPIRED: (params) => t('commands.machine.add.refused.PASSWORD_EXPIRED', params),
   KEY_NOT_ACCEPTED: (params) => t('commands.machine.add.refused.KEY_NOT_ACCEPTED', params),
   UNREACHABLE: (params) => t('commands.machine.add.refused.UNREACHABLE', params),
+  NOT_WRITTEN: (params) => t('commands.machine.add.refused.NOT_WRITTEN', params),
   NOT_SAVED: (params) => t('commands.machine.add.refused.NOT_SAVED', params),
 };
 
-/** The parser of `--password`. The refusal never quotes the value. */
+/** The parser of `--password`: only a sealed request that a person approved carries one. The refusal never quotes the value. */
 function sealedOnly(value: string): string {
   const request = currentRequestContext();
   if (request === undefined)
     handleError(refusal(t('commands.machine.add.refused.passwordOnCommandLine')));
-  if (request.sealed !== true)
+  if (!request.proof?.sealed)
     handleError(refusal(t('commands.machine.add.refused.passwordNotSealed')));
+  if (!request.proof.approved)
+    handleError(refusal(t('commands.machine.add.refused.passwordNotApproved')));
   return value;
 }
 
@@ -138,20 +142,22 @@ async function configKey(): Promise<ConfigKey> {
   return key;
 }
 
-/** Hands the password over once. `options` is Commander's own store of the parsed values, so the parsed command holds no copy afterwards. */
+/**
+ * Hands the password over once. The value leaves its place at once, whether it is needed later or not:
+ * `options` is Commander's own store of the parsed values, and every child process of this run would
+ * inherit the variable.
+ */
 function passwordSource(options: AddOptions): () => Promise<string> {
-  let sealed = options.password;
+  const { passwordEnv } = options;
+  let held = passwordEnv === undefined ? options.password : process.env[passwordEnv];
   delete options.password;
+  if (passwordEnv !== undefined) delete process.env[passwordEnv];
   return async () => {
-    const { passwordEnv } = options;
-    if (passwordEnv !== undefined) {
-      const value = process.env[passwordEnv];
-      if (!value)
-        throw refusal(t('commands.machine.add.refused.passwordEnvEmpty', { name: passwordEnv }));
-      return value;
+    if (passwordEnv !== undefined && !held) {
+      throw refusal(t('commands.machine.add.refused.passwordEnvEmpty', { name: passwordEnv }));
     }
-    const value = sealed ?? (await askPassword(t('commands.machine.add.passwordPrompt')));
-    sealed = undefined;
+    const value = held ?? (await askPassword(t('commands.machine.add.passwordPrompt')));
+    held = undefined;
     if (!value) throw refusal(t('commands.machine.add.refused.passwordEmpty'));
     return value;
   };
@@ -176,10 +182,14 @@ async function addWithPassword(
     'machine config'
   );
   const port = portOf(options.port);
+  const connectTo = await reachableAddress(machine.ip, port);
+  if (connectTo === undefined) {
+    throw refusal(t('commands.machine.add.refused.addressNotPublic'));
+  }
   const key = await configKey();
   const hostKey = await confirmedHostKey({ ...options, ip: machine.ip }, port);
   const answer = await addMachineWithPassword(
-    { name, ip: machine.ip, user: machine.user, port, hostKey },
+    { name, ip: machine.ip, connectTo, user: machine.user, port, hostKey },
     {
       key,
       takePassword,

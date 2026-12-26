@@ -92,15 +92,8 @@ export function registerCloudCommands(machine: Command, _program: Command): void
         // Read before the machine leaves the config: afterwards its repos still name it, and nothing else can.
         const repoKeys = await reposOn(name);
         if (!options.force) {
-          const { createInterface } = await import('node:readline');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await new Promise<string>((resolve) => {
-            rl.question(`${t('commands.machine.deprovision.confirm', { name })} (y/N) `, resolve);
-          });
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            return;
-          }
+          const { askConfirm } = await import('../../utils/prompt.js');
+          if (!(await askConfirm(t('commands.machine.deprovision.confirm', { name })))) return;
         }
 
         await destroyCloudMachine(name, {

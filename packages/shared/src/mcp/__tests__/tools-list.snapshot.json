@@ -836,7 +836,7 @@
     },
     "annotations": {
       "readOnlyHint": false,
-      "destructiveHint": false,
+      "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
     }
@@ -1324,7 +1324,7 @@
   {
     "name": "machine_add",
     "title": "Machine add",
-    "description": "Register an existing machine you can reach over SSH.",
+    "description": "Register an existing machine that is reachable over SSH. For a new server that only has a password, a person gives it once, at a terminal or in the form of the console; it puts the public SSH key of the config on the machine and is not saved.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1431,10 +1431,6 @@
         "name": {
           "type": "string",
           "description": "Resource name"
-        },
-        "force": {
-          "type": "boolean",
-          "description": "Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs"
         },
         "archive_repos": {
           "type": "boolean",
@@ -1755,7 +1751,7 @@
   {
     "name": "machine_scan-keys",
     "title": "Machine scan-keys",
-    "description": "Record the machine's SSH host keys in the local config. Required before any command can reach it.",
+    "description": "Record the machine's SSH host keys in the config, in place of the ones it holds. Required before any command can reach the machine; dry_run only shows them.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1772,7 +1768,7 @@
     },
     "annotations": {
       "readOnlyHint": false,
-      "destructiveHint": false,
+      "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
     }
@@ -1802,7 +1798,7 @@
   {
     "name": "machine_setup",
     "title": "Machine setup",
-    "description": "Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running.",
+    "description": "Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version, and a repository whose Docker daemon still runs an older layout is restarted, which stops its containers for a moment.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1836,7 +1832,7 @@
     },
     "annotations": {
       "readOnlyHint": false,
-      "destructiveHint": false,
+      "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
     }
@@ -3071,7 +3067,7 @@
     },
     "annotations": {
       "readOnlyHint": false,
-      "destructiveHint": false,
+      "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
     }

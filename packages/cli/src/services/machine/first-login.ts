@@ -123,7 +123,7 @@ class PasswordAuth {
           this.answer(`${name} ${instructions}`, prompts, finish),
       };
     }
-    this.stop('PASSWORD_LOGIN_OFF', `the server offers ${this.methods.join(', ') || 'nothing'}`);
+    this.stop('PASSWORD_LOGIN_OFF', 'the server offers no login by password');
     return false;
   }
 
@@ -190,6 +190,10 @@ function endCode(error: Error & { code?: unknown }, tried: LoginAuth['kind'] | u
   return tried === 'password' ? 'PASSWORD_REFUSED' : 'KEY_REFUSED';
 }
 
+/** Why a connection ended. The text of a disconnect is the server's own, so it is never quoted. */
+const endDetail = (error: Error & { code?: unknown }): string =>
+  typeof error.code === 'number' ? 'the server ended the connection' : error.message;
+
 /** The server has no host key of the family it was asked for, or it showed one it cannot sign with. */
 const provesNoKey = (error: Error): boolean =>
   /no matching host key|signature verification failed/i.test(error.message);
@@ -241,7 +245,7 @@ function attempt(
     const onError = (error: Error & { code?: unknown }): void => {
       if (otherKey || provesNoKey(error)) return settle('other-key');
       const tried = keyTried || password?.spent ? auth.kind : undefined;
-      fail(endCode(error, tried), error.message, password?.methods);
+      fail(endCode(error, tried), endDetail(error), password?.methods);
     };
 
     client

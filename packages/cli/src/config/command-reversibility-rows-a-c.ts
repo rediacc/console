@@ -13,6 +13,7 @@ import {
   rowRp,
   TAP,
   TAP_ON_GRAND,
+  withOptions,
 } from './command-reversibility-builders.js';
 
 export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
@@ -29,27 +30,27 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   'advisory list': row('R local tool', FREE, 'List curated advisories. Reads only.'),
   'advisory show': row('R local tool', FREE, 'Show one curated advisory. Reads only.'),
   'auth login': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Authenticate via browser or API token. Changes state that its inverse command restores.'
   ),
   'auth logout': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Clear stored subscription token. Changes or removes local state in place.'
   ),
   'auth register': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Create an account in the browser (email pre-filled) and log in. Changes state that its inverse command restores.'
   ),
   'auth status': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'Show the identity, account server and token of this device. Reads only.'
   ),
   'auth token': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     "Mint a short-lived proxy:exec token from this device's login, for --proxy. Changes state that its inverse command restores."
   ),
@@ -170,10 +171,19 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     CLICK,
     'Remove a backup strategy or destination. Changes or removes local state in place.'
   ),
-  'backup strategy set': row(
-    'R local permit',
-    CLICK,
-    'Create or update a backup strategy. Changes state that its inverse command restores.'
+  'backup strategy set': withOptions(
+    row(
+      'R local permit',
+      CLICK,
+      'Create or update a backup strategy. Changes state that its inverse command restores.'
+    ),
+    {
+      options: ['retention'],
+      class: 'U',
+      severity: 'destructive',
+      permitKind: CLICK,
+      reason: 'The server deletes the stored snapshots the new rule does not keep.',
+    }
   ),
   'backup strategy show': row('R local tool', FREE, 'Show backup strategy details. Reads only.'),
   'backup strategy unbind': row(
@@ -201,10 +211,19 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     'Show backup storage quota, stored bytes, and per-repo usage. Reads only.'
   ),
-  'backup verify': row(
-    'R target tool',
-    FREE,
-    "Verify a repository's backup anchor against the backup store. Reads only."
+  'backup verify': withOptions(
+    row(
+      'R target tool',
+      FREE,
+      "Verify a repository's backup anchor against the backup store. Reads only."
+    ),
+    {
+      options: ['restore-test'],
+      class: 'R',
+      severity: 'caution',
+      permitKind: CLICK,
+      reason: 'Restores a copy under a name of its own, compares it and deletes it again.',
+    }
   ),
   'cluster create': row(
     'X machine never',
@@ -311,12 +330,12 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     'Open the active config in $EDITOR as a redacted JSONC projection. Changes state that its inverse command restores.'
   ),
   'config field get': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'Read a single config value by JSON Pointer. Reads only.'
   ),
   'config field list': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'List every registered sensitivity pointer template with its kind and commit/encrypt policy. Reads only.'
   ),
@@ -326,12 +345,12 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     'Rotate a sensitive value without --current. Changes or removes local state in place.'
   ),
   'config field set': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Write a config value at a JSON Pointer. Changes or removes local state in place.'
   ),
   'config field unset': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Delete a config value at a JSON Pointer. Changes or removes local state in place.'
   ),
@@ -347,24 +366,34 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config list': row('R local tool', FREE, 'List all config files. Reads only.'),
   'config master-password change': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Change the master password of a config. Changes state that its inverse command restores.'
   ),
   'config master-password remove': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Remove the master password from a config. Changes or removes local state in place.'
   ),
   'config master-password set': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Set a master password on a config. Changes state that its inverse command restores.'
   ),
-  'config prune': row(
-    'U local tool',
-    PRUNE,
-    'Sweep stale leftovers from the local config file. Changes or removes local state in place.'
+  'config prune': withOptions(
+    row(
+      'U local tool',
+      PRUNE,
+      'Sweep stale leftovers from the local config file. Changes or removes local state in place.'
+    ),
+    {
+      options: ['purge-archived', 'orphan-repos'],
+      class: 'X',
+      severity: 'destructive',
+      permitKind: TAP,
+      reason:
+        'Deletes the disk keys of repositories, and without its key a repository or a backup of it never opens again.',
+    }
   ),
   'config reconcile': row(
     'U machine tool',
@@ -377,16 +406,16 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     'Restore config from backup (.bak) file. Changes or removes local state in place.'
   ),
   'config seal off': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Opt a config out of sealing and keep its secrets in plaintext. Changes state that its inverse command restores.'
   ),
   'config seal on': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Seal a remote-enabled config under an OS keyring key. Changes state that its inverse command restores.'
   ),
-  'config seal status': row('R local tool', FREE, 'Show the seal mode of a config. Reads only.'),
+  'config seal status': row('R local handoff', FREE, 'Show the seal mode of a config. Reads only.'),
   'config set': row(
     'R local handoff',
     CLICK,
@@ -394,14 +423,18 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config show': row('R local tool', FREE, 'Show current config details. Reads only.'),
   'config ssh remove': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Remove SSH key from the current config. Changes or removes local state in place.'
   ),
   'config ssh set': row(
-    'R local tool',
+    'U local handoff',
     CLICK,
-    'Set SSH key for the current config. Changes state that its inverse command restores.'
+    'Set SSH key for the current config. Replaces the key it holds.'
   ),
-  'config ssh show': row('R local tool', FREE, 'Show current SSH key configuration. Reads only.'),
+  'config ssh show': row(
+    'R local handoff',
+    FREE,
+    'Show current SSH key configuration. Reads only.'
+  ),
 };

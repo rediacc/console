@@ -7,7 +7,7 @@ order: 2
 language: ru
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "f4c30ab59dddeeef"
+sourceHash: "b645219f5d5a4d15"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1210,6 +1210,10 @@ rdc machine add <name> [options]
 | `--ip <address>` | {{t:cli.options.machineIp}} | {{t:cliReference.optionLabels.yes}} | - |
 | `--user <username>` | {{t:cli.options.sshUser}} | {{t:cliReference.optionLabels.yes}} | - |
 | `--port <port>` | {{t:cli.options.sshPort}} | {{t:cliReference.optionLabels.no}} | `22` |
+| `--ask-password` | {{t:cli.commands.machine.add.optionAskPassword}} | {{t:cliReference.optionLabels.no}} | - |
+| `--password-env <var>` | {{t:cli.commands.machine.add.optionPasswordEnv}} | {{t:cliReference.optionLabels.no}} | - |
+| `--password <value>` | {{t:cli.commands.machine.add.optionPassword}} | {{t:cliReference.optionLabels.no}} | - |
+| `--host-key <fingerprint>` | {{t:cli.commands.machine.add.optionHostKey}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-machine-add-card"></a>
 
@@ -1744,6 +1748,36 @@ rdc machine enrol <machine> [options]
 | `--user <user>` | {{t:cli.commands.machine.enrol.optionUser}} | {{t:cliReference.optionLabels.no}} | `root` |
 | `--role <role>` | {{t:cli.commands.machine.enrol.optionRole}} | {{t:cliReference.optionLabels.no}} | `admin` |
 | `--notice-file <path>` | {{t:cli.commands.machine.enrol.optionNoticeFile}} | {{t:cliReference.optionLabels.no}} | - |
+
+
+<a id="cli-local-machine-fingerprint"></a>
+### 3.18 fingerprint
+
+{{t:cli.commands.machine.fingerprint.description}}
+
+```bash
+rdc machine fingerprint [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--ip <address>` | {{t:cli.commands.machine.fingerprint.optionIp}} | {{t:cliReference.optionLabels.yes}} | - |
+| `--port <port>` | {{t:cli.options.sshPort}} | {{t:cliReference.optionLabels.no}} | `22` |
+
+<a id="cli-local-machine-fingerprint-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- show the fingerprint of a new server
+- check a server before adding it
+- what is the ssh fingerprint of this ip
+- compare the host key with my provider
+- is this really my new server
+
+**{{t:cliReference.cardLabels.for}}**
+
+- show the fingerprint of a new server
+- check a server before adding it
 
 
 ---

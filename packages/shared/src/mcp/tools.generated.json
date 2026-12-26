@@ -1103,7 +1103,7 @@
         "additionalProperties": false
       },
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "readOnlyHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -1744,7 +1744,7 @@
     {
       "name": "machine_add",
       "command": "machine add",
-      "description": "Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.",
+      "description": "Register an existing machine that is reachable over SSH. For a new server that only has a password, a person gives it once, at a terminal or in the form of the console; it puts the public SSH key of the config on the machine and is not saved.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1865,10 +1865,6 @@
           "name": {
             "type": "string",
             "description": "Resource name"
-          },
-          "force": {
-            "type": "boolean",
-            "description": "Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs"
           },
           "archive_repos": {
             "type": "boolean",
@@ -2245,7 +2241,7 @@
     {
       "name": "machine_scan-keys",
       "command": "machine scan-keys",
-      "description": "Record the machine's SSH host keys in the local config. Required before any command can reach it.",
+      "description": "Record the machine's SSH host keys in the config, in place of the ones it holds. Required before any command can reach the machine; dry_run only shows them.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2261,7 +2257,7 @@
         "additionalProperties": false
       },
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "readOnlyHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -2302,7 +2298,7 @@
     {
       "name": "machine_setup",
       "command": "machine setup",
-      "description": "Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version, and a repository whose Docker daemon still runs an older layout is restarted, which stops its containers for a moment. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2335,7 +2331,7 @@
         "additionalProperties": false
       },
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "readOnlyHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -3730,7 +3726,7 @@
         "additionalProperties": false
       },
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "readOnlyHint": false,
         "idempotentHint": true,
         "openWorldHint": true

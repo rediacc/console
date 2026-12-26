@@ -780,7 +780,7 @@
         "unmanagedLine": "    not recreated: {{service}}: {{message}}"
       },
       "add": {
-        "description": "Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.",
+        "description": "Register an existing machine that is reachable over SSH. For a new server that only has a password, a person gives it once, at a terminal or in the form of the console; it puts the public SSH key of the config on the machine and is not saved.",
         "descriptionShort": "Add a machine to the current config",
         "optionPassword": "Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env",
         "optionPasswordEnv": "Read the login password from this environment variable, use it once and put the SSH key of the config on the machine",
@@ -789,12 +789,15 @@
         "passwordPrompt": "Login password (used once, not saved)",
         "confirmHostKey": "{{type}} host key of {{ip}}: {{fingerprint}}. Compare it with the one your provider shows. Is it the same?",
         "hostKeyNotConfirmed": "The host key was not confirmed. Nothing was sent to the server.",
+        "hostKeysNotRead": "The host keys of \"{{name}}\" were not read: this service reaches public addresses only, and not port 25. Run \"rdc machine scan-keys {{name}}\" in your terminal.",
         "keyInstalled": "The public SSH key of this config is on the machine. The password is no longer needed.",
         "keyAlreadyThere": "The SSH key of this config was accepted already. The password was not used.",
         "sudoNeedsPassword": "The user {{user}} needs a password for sudo, so \"rdc machine setup {{name}}\" will stop. Allow this user sudo without a password, or add the machine with the user root.",
         "refused": {
           "passwordOnCommandLine": "--password is not accepted on a command line, because other programs on this computer can read it there. Use --ask-password, or --password-env with the name of a variable.",
           "passwordNotSealed": "--password is accepted only from a sealed request. Nothing was done.",
+          "passwordNotApproved": "A login with a password needs an approval for this machine, address, user and fingerprint, and this request has none. Nothing was done.",
+          "addressNotPublic": "This service adds a machine with a password only at a public address, and not on port 25. For a server in your own network run the command in your terminal.",
           "terminalOnly": "--ask-password and --password-env work only in your own terminal, not in a request to an executor. Run the command without --proxy.",
           "passwordEmpty": "The password is empty. Nothing was sent to the server.",
           "passwordEnvEmpty": "The variable {{name}} is not set or is empty. Nothing was sent to the server.",
@@ -809,6 +812,7 @@
           "PASSWORD_EXPIRED": "The server wants a new password first. Log in once at your provider's console, set a new password, then try again.",
           "KEY_NOT_ACCEPTED": "The key was written to {{file}} of the user {{user}}, but the server refused the login with it. Its settings may forbid keys. The line stays there; it ends in \"{{comment}}\".",
           "UNREACHABLE": "The server at {{ip}} did not answer, or it closed the connection. After several failed logins a server can refuse every connection for a while: wait a minute, then try again.",
+          "NOT_WRITTEN": "The login worked, but the key could not be written to {{file}}. The machine was not saved.",
           "NOT_SAVED": "The machine \"{{name}}\" was not saved: {{error}}. Run the same command again: when the SSH key is on the machine, no password is needed."
         },
         "success": "Machine \"{{name}}\" added ({{user}}@{{ip}})",
@@ -1029,7 +1033,7 @@
         "passwordPrompt": "First-contact password (used once, never stored)"
       },
       "fingerprint": {
-        "description": "Show the SSH host key fingerprints of a server before you add it, so you can compare them with the ones your provider shows. Changes nothing.",
+        "description": "Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing.",
         "descriptionShort": "Show the SSH host key fingerprints of an address",
         "optionIp": "Address of the server",
         "unreachable": "Could not read the host keys of {{ip}}",
@@ -1202,7 +1206,7 @@
       "descriptionShort": "Deploy and manage encrypted repositories on machines",
       "machineOption": "Target machine name",
       "yesOption": "Skip confirmation for batch operations",
-      "batchConfirm": "{{action}} all {{count}} repos on \"{{machine}}\"? [y/N]",
+      "batchConfirm": "{{action}} all {{count}} repos on \"{{machine}}\"?",
       "noCredential": "Warning: Repository \"{{name}}\" has no credential set. Operations on encrypted repos may fail.",
       "certSync": {
         "updated": "ACME cert cache updated from {{machine}} ({{count}} certs)"
@@ -2869,6 +2873,7 @@
       "description": "Transfer files between local and remote repositories via rsync",
       "fetchingDetails": "Fetching connection details...",
       "previewingChanges": "\nPreviewing changes...\n",
+      "confirmQuestion": "Proceed with the sync?",
       "noChanges": "No changes to sync.",
       "cancelled": "Sync cancelled.",
       "dryRunHeader": "\nDry run - showing what would be transferred:\n",
@@ -4456,6 +4461,8 @@
       "confirmationRequired": "\"rdc {{command}}\" is destructive and would change \"{{name}}\", a grand (production) repository.\n\nAsk the user to confirm, then run the same command again with {{flag}} {{value}}.",
       "confirmTitle": "Confirm",
       "confirmDeclined": "The user did not confirm, so nothing ran.",
+      "personConfirms": "This cannot be undone: {{command}}\n\nA person confirms it first. Nothing has run yet.",
+      "personRuns": "{{reason}}\n\nThis client cannot ask the user. Ask the user to run the command in a terminal.",
       "confirmStale": "This confirmation no longer matches the call. Call the tool again to be asked again.",
       "confirmByArgument": "To go ahead, ask the user, then call {{tool}} again with the same arguments and confirm set to \"{{value}}\".",
       "dedicatedWrapper": "Agents cannot run \"{{program}}\" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  {{dedicated}}"

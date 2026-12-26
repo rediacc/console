@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "c3e4116e466a71cb"
+sourceHash: "97550dee35d638ff"
 sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
@@ -54,7 +54,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `cluster_status` | hayır | Tüm kümeleri listeler veya bir küme adı verilirse o kümenin tam yapılandırmasını gösterir. |
 | `config_access_list` | hayır | Yapılandırmanın erişim anahtarlarını listeler. |
 | `config_prune` | evet | Yerel yapılandırma dosyasındaki `~/.config/rediacc/<config>.json` gereksiz yükü temizler. |
-| `config_reconcile` | hayır | Yerel durum kovasını makinenin bildirdiklerinden yeniden oluşturur. |
+| `config_reconcile` | evet | Yerel durum kovasını makinenin bildirdiklerinden yeniden oluşturur. |
 | `config_show` | hayır | Geçerli yapılandırmanın ayrıntılarını gösterir. |
 | `datastore_list` | hayır | Adlandırılmış veri depolarını, nerelere bağlı olduklarını ve neler içerdiklerini listeler. |
 | `datastore_snapshot_list` | hayır | Bir veri deposunun anlık görüntülerini listeler. |
@@ -87,9 +87,9 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `machine_remove` | evet | Bir makineyi yapılandırmadan kaldırır. |
 | `machine_repos` | hayır | Bir makineye dağıtılmış depoları listeler. |
 | `machine_restart-services` | evet | Bir makinede hâlâ değiştirilmiş bir sürümü çalıştıran Rediacc hizmetlerini, bir sonrakine geçmeden önce her birinin yeni sürümle çalıştığını doğrulayarak tek tek yeniden başlatır. |
-| `machine_scan-keys` | hayır | Makinenin SSH ana makine anahtarlarını yerel yapılandırmaya kaydeder. |
+| `machine_scan-keys` | evet | Makinenin SSH ana makine anahtarlarını yapılandırmaya kaydeder ve oradakilerin yerine geçirir. |
 | `machine_services` | hayır | Bir makinedeki Rediacc tarafından yönetilen hizmetleri listeler (ad, durum, alt durum, yeniden başlatma sayısı, bellek, ada çözülmüş depo ve özgün değer repository_guid içinde). |
-| `machine_setup` | hayır | Bir makinenin kurulumunu tamamlar: Rediacc sunucu aracısını kurar ve makineyi depo barındırmaya hazırlar. |
+| `machine_setup` | evet | Bir makinenin kurulumunu tamamlar: Rediacc sunucu aracısını kurar ve makineyi depo barındırmaya hazırlar. |
 | `machine_status` | hayır | Bir makinenin bağlantı ayrıntılarını (IP, kullanıcı, port, veri deposu), sistem bilgisini, konteynerlerini (ada çözülmüş depo, özgün değer repository_guid içinde, alan adı, autoRoute), hizmetlerini (ada çözülmüş depo), depolarını (GUID'den çözülmüş ad, özgün değer guid içinde) ve kaynak kullanımını getirir. |
 | `provider_add` | hayır | Bir bulut sağlayıcısı ekler. |
 | `provider_list` | hayır | Makine sağlama için yapılandırılmış bulut sağlayıcılarını listeler. |
@@ -121,7 +121,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `repo_secret_get` | hayır | Bir sırrın SHA-256 özetini gösterir. |
 | `repo_secret_list` | hayır | Sır anahtarlarını ve kiplerini listeler (değerleri veya özetleri asla göstermez). |
 | `repo_status` | hayır | Bir deponun durumunu getirir (bağlama durumu, Docker arka plan hizmetinin çalışıp çalışmadığı, konteyner sayısı, disk kullanımı). |
-| `repo_trim` | hayır | Bağlı depolardan veri deposu havuzu alanını geri kazanır (çevrimiçi, kesintisiz). |
+| `repo_trim` | evet | Bağlı depolardan veri deposu havuzu alanını geri kazanır (çevrimiçi, kesintisiz). |
 | `repo_up` | evet | Bir depoyu dağıtır veya günceller (Rediaccfile'ın up() adımlarını çalıştırır, çalışmayanları başlatır). |
 
 <!-- <<< translated-table -->

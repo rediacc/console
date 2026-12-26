@@ -58,6 +58,8 @@ export interface ToolDef {
   attachWindowMs?: number;
   /** Repeat the command until `done` holds or the ceiling nears (job_wait); each run is a full child `rdc` call. */
   poll?: ToolPoll;
+  /** The tool runs only after the person at the client confirmed the call (COMMAND_METADATA mcp.asksPerson). */
+  asksPerson?: true;
   /** The tool takes a `page` argument that fetches the next page of a result above the page size. */
   pageable?: true;
 }
@@ -309,6 +311,7 @@ export function buildToolsFromContract(): ToolDef[] {
       timeoutClass: mcp.timeout,
       surface: meta.mcpSurface,
       repoArgField: mcp.repoArg,
+      ...(mcp.asksPerson ? { asksPerson: true as const } : {}),
     });
   }
 

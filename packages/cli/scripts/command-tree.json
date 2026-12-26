@@ -293,6 +293,30 @@
               "descriptionKey": "options.sshPort",
               "mandatory": false,
               "defaultValue": "22"
+            },
+            {
+              "flags": "--ask-password",
+              "descriptionKey": "commands.machine.add.optionAskPassword",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--password-env <var>",
+              "descriptionKey": "commands.machine.add.optionPasswordEnv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--password <value>",
+              "descriptionKey": "commands.machine.add.optionPassword",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--host-key <fingerprint>",
+              "descriptionKey": "commands.machine.add.optionHostKey",
+              "mandatory": false,
+              "defaultValue": null
             }
           ],
           "arguments": [
@@ -303,6 +327,26 @@
               "defaultValue": null
             }
           ],
+          "subcommands": []
+        },
+        {
+          "name": "fingerprint",
+          "descriptionKey": "commands.machine.fingerprint.description",
+          "options": [
+            {
+              "flags": "--ip <address>",
+              "descriptionKey": "commands.machine.fingerprint.optionIp",
+              "mandatory": true,
+              "defaultValue": null
+            },
+            {
+              "flags": "--port <port>",
+              "descriptionKey": "options.sshPort",
+              "mandatory": false,
+              "defaultValue": "22"
+            }
+          ],
+          "arguments": [],
           "subcommands": []
         },
         {

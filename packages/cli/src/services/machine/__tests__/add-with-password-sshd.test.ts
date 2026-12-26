@@ -69,6 +69,7 @@ describe.skipIf(process.platform !== 'linux')('machine add with a password, Open
       {
         name: 'web1',
         ip: '127.0.0.1',
+        connectTo: '127.0.0.1',
         user,
         port: box.port(server),
         hostKey: hostKey ?? fingerprint(first.key),

@@ -15,6 +15,7 @@ import {
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import { BackgroundEnvelopeSchema } from '@rediacc/shared/cli-contract/wire';
+import { shellQuote } from '@rediacc/shared/command-line/contract-index';
 import { DECISION_CODES, type DecisionCode } from '@rediacc/shared/policy';
 import { t } from '../../i18n/index.js';
 import { buildEnvelope } from '../../services/ai/guards/envelope.js';
@@ -386,6 +387,8 @@ export interface PolicyCall {
   tool: string;
   /** The tool arguments as the client sent them, `confirm` included. */
   args: Record<string, unknown>;
+  /** Only the person's own answer to the client's question confirms this call, never the `confirm` argument. */
+  asksPerson?: boolean;
 }
 
 /** A finished run to render, or the answer that replaces it. */
@@ -409,9 +412,34 @@ function confirmOf(call: PolicyCall): { value?: string } | { answer: CallToolRes
     return { value: state.value };
   }
   const { confirm } = call.args;
-  if (typeof confirm !== 'string' || confirm === '') return {};
+  if (call.asksPerson || typeof confirm !== 'string' || confirm === '') return {};
   // For a client that can elicit the model-supplied `confirm` argument is ignored: it is asked whenever the child needs a confirmation, and a child that needs none runs without one.
   return declaresFormElicitation(call.server, call.ctx) ? {} : { value: confirm };
+}
+
+/**
+ * The answer to a call that waits for the person: a question where the client can show one, else a refusal with
+ * the line the person runs. No child is started for either.
+ */
+export function personRefusal(call: PolicyCall, argv: string[]): ExecutionResult {
+  const line = ['rdc', ...argv].map(shellQuote).join(' ');
+  const reason = t('errors.agent.personConfirms', { command: line });
+  const canAsk = declaresFormElicitation(call.server, call.ctx);
+  return {
+    success: false,
+    command: argv.join(' '),
+    data: null,
+    errors: [{ code: 'VALIDATION_ERROR', message: reason }],
+    warnings: [],
+    duration_ms: 0,
+    decision: {
+      verdict: canAsk ? 'needs_confirmation' : 'deny',
+      code: 'CONFIRMATION_REQUIRED',
+      reason,
+      message: canAsk ? reason : t('errors.agent.personRuns', { reason }),
+      next: canAsk ? { confirm: { argument: 'confirm', value: line } } : { run: line },
+    },
+  };
 }
 
 /**

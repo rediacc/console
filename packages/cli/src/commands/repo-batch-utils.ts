@@ -1,4 +1,3 @@
-import readline from 'node:readline';
 import { getMachineContainers } from '@rediacc/shared/services/machine';
 import { t } from '../i18n/index.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
@@ -16,20 +15,10 @@ import { telemetryService } from '../services/telemetry/telemetry.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createRepoNameResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { askConfirm } from '../utils/prompt.js';
 import { resolveRepoTarget } from '../utils/repo-target.js';
 import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
-
-/** Prompt the user for batch confirmation. Returns true if confirmed. */
-function confirmBatch(action: string, count: number, machine: string): Promise<boolean> {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((resolve) => {
-    rl.question(`${t('commands.repo.batchConfirm', { action, count, machine })} `, (answer) => {
-      rl.close();
-      resolve(answer.toLowerCase() === 'y');
-    });
-  });
-}
 
 /**
  * Ensure DNS records exist for a repo's auto-route domain. Pure HTTP, needs
@@ -340,9 +329,12 @@ export async function handleDownAll(options: {
   }
 
   const repos = await configService.listRepositories();
-  if (!options.yes && !(await confirmBatch('Down', repos.length, machineName))) {
-    return;
-  }
+  const question = t('commands.repo.batchConfirm', {
+    action: 'Down',
+    count: repos.length,
+    machine: machineName,
+  });
+  if (!options.yes && !(await askConfirm(question))) return;
 
   outputService.info(t('commands.repo.down.allStarting', { machine: machineName }));
 

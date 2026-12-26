@@ -28,12 +28,10 @@ const ON_MACHINE: DecisionTarget = { machine: 'm1', isOpsVm: false };
 const ONLY_READS = ['backup snapshot', 'repo fork'] as const;
 
 /**
- * Known exceptions: they run with no card and are no pure reads. `backup check` restores one file to prove that
- * a snapshot opens. `machine scan-keys` stores the SSH identity of a server in the config and replaces the one
- * stored before, which a person should decide (reported 2026-12-24).
- * That changes: a replaced key will need a flag and an approval in every mode. Adjust this list with that change. No text may promise more than this list allows.
+ * The known exception: it runs with no card and is no pure read. `backup check` restores one file to prove that
+ * a snapshot opens. No text may promise more than this list allows.
  */
-const NO_CARD_AND_NO_PURE_READ = ['backup check', 'machine scan-keys'] as const;
+const NO_CARD_AND_NO_PURE_READ = ['backup check'] as const;
 
 /** What runs in a copy without a question: it can be undone, and nothing is lost by it. */
 const FREE_IN_A_COPY = [

@@ -177,15 +177,23 @@ describe('MCP tool definitions', () => {
       expect(argv).not.toContain('--name');
     });
 
-    it('machine_deprovision appends --force', () => {
+    it('no tool offers what only a person answers: repo down --all, and a sync with --confirm', () => {
+      const down = TOOLS.find((t) => t.name === 'repo_down')!;
+      expect(Object.keys(down.schema)).not.toContain('all');
+      expect(TOOLS.filter((t) => t.name.startsWith('repo_sync'))).toEqual([]);
+    });
+
+    it('machine_deprovision neither appends --force nor offers it, and waits for the person', () => {
       const tool = TOOLS.find((t) => t.name === 'machine_deprovision')!;
       // The reshape gave `machine deprovision` a positional <name>. The builder derives argv from the live Commander tree, so it followed on its own, this assertion is what had to catch up.
       expect(tool.command({ name: 'old-server' })).toEqual([
         'machine',
         'deprovision',
         'old-server',
-        '--force',
       ]);
+      expect(tool.schema).not.toHaveProperty('force');
+      expect(tool.schema).not.toHaveProperty('confirm');
+      expect(tool.asksPerson).toBe(true);
     });
   });
 

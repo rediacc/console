@@ -23,12 +23,13 @@ import type { DecisionTarget } from '@rediacc/shared/policy';
 import { grandTagsOf, resolveRepoKey } from '../config/config-resources-resolve.js';
 import { flattenRepositories } from '../config/resource-state.js';
 
-/** Destructive by severity, but what they stop or drop comes back with one command. */
+/** Destructive by severity, but what they stop or drop comes back with one command, or they make something new. */
 const COMES_BACK: ReadonlySet<string> = new Set([
   'config field unset',
   'job cancel',
   'job dismiss',
   'job gc',
+  'machine provision',
   'provider remove',
   'repo down',
 ]);

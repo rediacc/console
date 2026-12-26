@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "c3e4116e466a71cb"
+sourceHash: "97550dee35d638ff"
 sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
@@ -54,7 +54,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `cluster_status` | 否 | 列出所有集群；传入集群名称则显示该集群的完整配置。 |
 | `config_access_list` | 否 | 列出配置的访问密钥。 |
 | `config_prune` | 是 | 清理本地配置文件 `~/.config/rediacc/<config>.json` 中的冗余内容。 |
-| `config_reconcile` | 否 | 根据机器报告的信息重建本地状态存储。 |
+| `config_reconcile` | 是 | 根据机器报告的信息重建本地状态存储。 |
 | `config_show` | 否 | 显示当前配置的详细信息。 |
 | `datastore_list` | 否 | 列出命名的数据存储、它们挂载的位置以及所存内容。 |
 | `datastore_snapshot_list` | 否 | 列出数据存储的快照。 |
@@ -87,9 +87,9 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `machine_remove` | 是 | 将机器从配置中移除。 |
 | `machine_repos` | 否 | 列出机器上已部署的仓库。 |
 | `machine_restart-services` | 是 | 逐个重启机器上仍在运行已被替换版本的 Rediacc 服务，并在处理下一个之前确认每个都已运行新版本。 |
-| `machine_scan-keys` | 否 | 将机器的 SSH 主机密钥记录到本地配置。 |
+| `machine_scan-keys` | 是 | 将机器的 SSH 主机密钥记录到配置中，并替换其中已有的密钥。 |
 | `machine_services` | 否 | 列出机器上由 Rediacc 管理的服务（名称、状态、子状态、重启次数、内存、解析为名称的仓库，原始值在 repository_guid 中）。 |
-| `machine_setup` | 否 | 完成机器的接入：安装 Rediacc 服务器代理，并将其准备好用于托管仓库。 |
+| `machine_setup` | 是 | 完成机器的接入：安装 Rediacc 服务器代理，并将其准备好用于托管仓库。 |
 | `machine_status` | 否 | 获取机器的连接详情（IP、用户、端口、数据存储）、系统信息、容器（仓库解析为名称，原始值在 repository_guid 中，域名，autoRoute）、服务（仓库解析为名称）、仓库（由 GUID 解析出的名称，原始值在 guid 中）以及资源用量。 |
 | `provider_add` | 否 | 添加云服务提供商。 |
 | `provider_list` | 否 | 列出已配置的、用于机器供应的云服务提供商。 |
@@ -121,7 +121,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `repo_secret_get` | 否 | 显示密钥的 SHA-256 摘要。 |
 | `repo_secret_list` | 否 | 列出密钥的键名和模式（绝不显示值，也不显示摘要）。 |
 | `repo_status` | 否 | 获取仓库状态（挂载状态、Docker 守护进程是否运行、容器数量、磁盘用量）。 |
-| `repo_trim` | 否 | 从已挂载的仓库回收数据存储池空间（在线进行，零停机）。 |
+| `repo_trim` | 是 | 从已挂载的仓库回收数据存储池空间（在线进行，零停机）。 |
 | `repo_up` | 是 | 部署或更新仓库（运行 Rediaccfile 的 up() 步骤，启动尚未运行的部分）。 |
 
 <!-- <<< translated-table -->

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "c3e4116e466a71cb"
+sourceHash: "97550dee35d638ff"
 sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
@@ -54,7 +54,7 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `cluster_status` | ei | Loetleb kõik klastrid või näitab klastri nime andmisel selle klastri täielikku konfiguratsiooni. |
 | `config_access_list` | ei | Loetleb konfiguratsiooni ligipääsuvõtmed |
 | `config_prune` | jah | Eemaldab surnud kaalu kohalikust konfiguratsioonifailist ~/.config/rediacc/&lt;config&gt;.json. |
-| `config_reconcile` | ei | Ehitab kohaliku oleku ämbri uuesti selle põhjal, mida masin teatab. |
+| `config_reconcile` | jah | Ehitab kohaliku oleku ämbri uuesti selle põhjal, mida masin teatab. |
 | `config_show` | ei | Näitab praeguse konfiguratsiooni üksikasju |
 | `datastore_list` | ei | Loetleb nimega andmehoidlad, kuhu need on kinnitatud ja mida need hoiavad. |
 | `datastore_snapshot_list` | ei | Loetleb andmehoidla hetktõmmised. |
@@ -87,9 +87,9 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `machine_remove` | jah | Eemaldab masina konfiguratsioonist. |
 | `machine_repos` | ei | Loetleb masina juurutatud hoidlad. |
 | `machine_restart-services` | jah | Taaskäivitab masinas Rediacci teenused, mis veel asendatud versiooniga töötavad, ükshaaval, kinnitades enne järgmist, et igaüks töötab uue versiooniga. |
-| `machine_scan-keys` | ei | Salvestab masina SSH hostivõtmed kohalikku konfiguratsiooni. |
+| `machine_scan-keys` | jah | Salvestab masina SSH hostivõtmed konfiguratsiooni ja asendab seal olevad võtmed. |
 | `machine_services` | ei | Loetleb masinas Rediacci hallatavad teenused (nimi, olek, alamolek, taaskäivituste arv, mälu, hoidla nimeks lahendatud ja originaal väljal repository_guid) |
-| `machine_setup` | ei | Lõpetab masina sisseseadmise: paigaldab Rediacci serveriagendi ja valmistab selle hoidlaid majutama. |
+| `machine_setup` | jah | Lõpetab masina sisseseadmise: paigaldab Rediacci serveriagendi ja valmistab selle hoidlaid majutama. |
 | `machine_status` | ei | Annab masina ühenduse andmed (ip, kasutaja, port, andmehoidla), süsteemiteabe, konteinerid (hoidla nimeks lahendatud, originaal väljal repository_guid, domeen, autoRoute), teenused (hoidla nimeks lahendatud), hoidlad (nimi GUID-ist lahendatud, originaal väljal guid) ja ressursikasutuse. |
 | `provider_add` | ei | Lisab pilveteenuse pakkuja |
 | `provider_list` | ei | Loetleb masinate loomiseks seadistatud pilveteenuse pakkujad |
@@ -121,7 +121,7 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `repo_secret_get` | ei | Näitab saladuse SHA-256 sõrmejälge. |
 | `repo_secret_list` | ei | Loetleb saladuste võtmed ja režiimid (mitte kunagi väärtusi ega sõrmejälgi). |
 | `repo_status` | ei | Annab hoidla oleku (haakimise olek, Dockeri deemon töötab, konteinerite arv, kettakasutus). |
-| `repo_trim` | ei | Nõuab andmehoidla kogumi ruumi tagasi haagitud hoidlatest (võrgus, ilma seisakuta). |
+| `repo_trim` | jah | Nõuab andmehoidla kogumi ruumi tagasi haagitud hoidlatest (võrgus, ilma seisakuta). |
 | `repo_up` | jah | Juurutab/uuendab hoidla (käivitab Rediaccfile'i up() sammud, käivitab selle, mis ei tööta). |
 
 <!-- <<< translated-table -->

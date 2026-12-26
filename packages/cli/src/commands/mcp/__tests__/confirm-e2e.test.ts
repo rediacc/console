@@ -64,7 +64,7 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
-async function connect(elicit?: (message: string) => void): Promise<Client> {
+async function connect(elicit?: (message: string) => void, confirm = true): Promise<Client> {
   const server = new McpServer({ name: 'rdc', version: '0.0.0' }, MCP_SERVER_OPTIONS);
   registerAllTools(server, { defaultTimeoutMs: 1000 });
   servers.push(server);
@@ -75,7 +75,7 @@ async function connect(elicit?: (message: string) => void): Promise<Client> {
   if (elicit) {
     client.setRequestHandler('elicitation/create', (request) => {
       elicit(request.params.message);
-      return { action: 'accept' as const, content: { confirm: true } };
+      return { action: 'accept' as const, content: { confirm } };
     });
   }
   clients.push(client);
@@ -128,5 +128,62 @@ describe('a grand-guarded destructive tool, end to end', () => {
     })) as CallToolResult;
     expect(ran.isError).not.toBe(true);
     expect(mockExecFile).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('machine_deprovision, which waits for the person', () => {
+  const NAME = 'machine_deprovision';
+  const LINE = 'rdc machine deprovision old-1';
+
+  function childRuns() {
+    mockExecFile.mockImplementation(
+      (_cmd: string, _args: string[], _opts: unknown, callback: (...a: unknown[]) => void) =>
+        callback(null, { stdout: envelope(true, null), stderr: '' })
+    );
+  }
+
+  const deprovision = async (client: Client, extra: Record<string, unknown> = {}) =>
+    (await client.callTool({
+      name: NAME,
+      arguments: { name: 'old-1', ...extra },
+    })) as CallToolResult;
+
+  it.each([
+    ['plainly', {}],
+    ['with a confirm of its own', { confirm: LINE }],
+    ['with a yes and a force of its own', { yes: true, force: true }],
+  ])(
+    'refuses the AI that calls it %s where nobody can be asked, and starts no child',
+    async (_how, extra) => {
+      childRuns();
+      const refused = await deprovision(await connect(), extra);
+      expect(refused.isError).toBe(true);
+      expect(refused.structuredContent).toMatchObject({
+        code: 'CONFIRMATION_REQUIRED',
+        next: { run: LINE },
+      });
+      expect(mockExecFile).not.toHaveBeenCalled();
+    }
+  );
+
+  it('runs nothing when the person says no', async () => {
+    childRuns();
+    const asked: string[] = [];
+    const refused = await deprovision(await connect((message) => asked.push(message), false));
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toContain(LINE);
+    expect(refused.isError).toBe(true);
+    expect(mockExecFile).not.toHaveBeenCalled();
+  });
+
+  it('runs once after the yes of the person, without --force', async () => {
+    childRuns();
+    const ran = await deprovision(await connect(() => undefined));
+    expect(ran.isError).not.toBe(true);
+    expect(mockExecFile).toHaveBeenCalledTimes(1);
+    const argv = argvOf(mockExecFile.mock.calls[0]);
+    expect(argv).toContain('--yes');
+    expect(argv).not.toContain('--force');
+    expect(argv).not.toContain('--confirm-grand');
   });
 });

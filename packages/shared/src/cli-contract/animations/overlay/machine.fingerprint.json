@@ -1,0 +1,54 @@
+{
+  "command": "machine fingerprint",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-host-keys",
+      "titleKey": "console.animations.cmd.machine-fingerprint.steps.read-host-keys.title",
+      "detailKey": "console.animations.cmd.machine-fingerprint.steps.read-host-keys.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ip": {
+      "from": "args",
+      "path": "ip",
+      "required": true
+    },
+    "port": {
+      "from": "args",
+      "path": "port"
+    },
+    "keys": {
+      "from": "output",
+      "path": "keys",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-fingerprint.badge.read",
+      "summaryKey": "console.animations.cmd.machine-fingerprint.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-fingerprint.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The read is a direct SSH handshake from the CLI (scanHostKeys), not a renet call: no step events and no executor legs."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/fingerprint.ts:40",
+      "packages/cli/src/commands/machine/fingerprint.ts:69",
+      "packages/cli/src/utils/host-keys.ts:222"
+    ]
+  }
+}

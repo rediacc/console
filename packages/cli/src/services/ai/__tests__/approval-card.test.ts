@@ -100,10 +100,10 @@ describe('the level of a card', () => {
       })
       .map((c) => c.pathKey);
     expect(plain.sort((a, b) => (a < b ? -1 : 1))).toEqual([
-      'config field unset',
       'job cancel',
       'job dismiss',
       'job gc',
+      'machine provision',
       'provider remove',
       'repo down',
     ]);

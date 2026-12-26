@@ -71,11 +71,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/register.ts:277",
-      "packages/cli/src/commands/machine/register.ts:290",
-      "packages/cli/src/commands/machine/register.ts:293",
-      "packages/cli/src/commands/machine/register.ts:299",
-      "packages/cli/src/commands/machine/register.ts:302",
+      "packages/cli/src/commands/machine/register.ts:259",
+      "packages/cli/src/commands/machine/register.ts:272",
+      "packages/cli/src/commands/machine/register.ts:275",
+      "packages/cli/src/commands/machine/register.ts:281",
+      "packages/cli/src/commands/machine/register.ts:284",
       "packages/cli/src/services/machine/machine-remove-guard.ts:158",
       "packages/cli/src/commands/machine/provision.ts:25"
     ]

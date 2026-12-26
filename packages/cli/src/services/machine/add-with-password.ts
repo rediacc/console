@@ -73,7 +73,10 @@ export type SudoState = 'root' | 'ok' | 'needs-password';
 
 export interface AddWithPasswordInput {
   name: string;
+  /** The address as the person gave it, which is saved. */
   ip: string;
+  /** The address every login goes to: `ip`, or the one it was checked to stand for. */
+  connectTo: string;
   user: string;
   port: number;
   /** The confirmed fingerprint, `SHA256:...`. */
@@ -97,7 +100,10 @@ export interface AddWithPasswordDeps {
   takePassword(): Promise<string>;
   save(name: string, machine: MachineConfig & { knownHosts: string }): Promise<void>;
   /** The sentence of a failure. */
-  message(code: FirstLoginErrorCode | 'NOT_SAVED', params: Record<string, string>): string;
+  message(
+    code: FirstLoginErrorCode | 'NOT_SAVED' | 'NOT_WRITTEN',
+    params: Record<string, string>
+  ): string;
   login?: typeof loginPinned;
 }
 
@@ -119,7 +125,7 @@ class FirstContact {
     private readonly deps: AddWithPasswordDeps
   ) {
     this.target = {
-      host: input.ip,
+      host: input.connectTo,
       port: input.port,
       user: input.user,
       hostKey: input.hostKey,
@@ -158,14 +164,16 @@ class FirstContact {
     }
     const written = await runAndClose(result.session, (session) =>
       session.exec(INSTALL_KEY_COMMAND, `${this.deps.key.publicKey}\n`)
-    );
-    if (written.code === 0) {
+    ).catch(() => undefined);
+    if (written?.code === 0) {
       this.keyLine = { file: AUTHORIZED_KEYS_PATH, comment: this.deps.key.comment };
       return;
     }
-    const said = `${written.stderr}\n${written.stdout}`.trim();
-    if (asksForNewPassword(said)) throw this.refusal('PASSWORD_EXPIRED', said);
-    throw new Error(said || `writing ${AUTHORIZED_KEYS_PATH} exited ${written.code}`);
+    // The machine has the password by now, so none of its output is quoted from here on.
+    if (written && asksForNewPassword(`${written.stderr}\n${written.stdout}`)) {
+      throw this.refusal('PASSWORD_EXPIRED', 'the server wants a new password');
+    }
+    throw new Error(this.deps.message('NOT_WRITTEN', { file: AUTHORIZED_KEYS_PATH }));
   }
 
   /** A new connection with the key alone: the only proof that the key is accepted. */

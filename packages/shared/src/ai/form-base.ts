@@ -197,13 +197,16 @@ export function contractFields(entry: FieldsEntry): ContractField[] {
     ...entry.positionals.map(
       (p): ContractField => ({ name: p.name, shape: p.variadic ? 'list' : 'value' })
     ),
-    ...entry.options.map(
-      (o): ContractField => ({
-        name: o.long,
-        shape: optionShape(o),
-        ...(o.choices && o.choices.length > 0 ? { choices: o.choices } : {}),
-      })
-    ),
+    // An option for the caller's own terminal has no place in a form.
+    ...entry.options
+      .filter((o) => o.proxyCapable !== false)
+      .map(
+        (o): ContractField => ({
+          name: o.long,
+          shape: optionShape(o),
+          ...(o.choices && o.choices.length > 0 ? { choices: o.choices } : {}),
+        })
+      ),
   ];
 }
 

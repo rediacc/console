@@ -239,7 +239,8 @@ describe('formLayoutOf', () => {
         value: 'web1',
       },
     ]);
-    expect(layout.sections[0].fields).toEqual(['ip', 'user', 'port']);
+    // `ask-password` and `password-env` work in the caller's own terminal only.
+    expect(layout.sections[0].fields).toEqual(['ip', 'user', 'port', 'password', 'host-key']);
     expect(layout.sections[1].fields).not.toContain('name');
   });
 

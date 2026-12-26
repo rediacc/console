@@ -8,27 +8,29 @@ import {
   CLICK_ON_GRAND,
   DESTRUCTIVE,
   FREE,
+  PROVISIONS,
   PUSH,
   type ReversibilityRow,
   row,
   rowRp,
   TAP,
   TAP_ON_GRAND,
+  withOptions,
 } from './command-reversibility-builders.js';
 
 export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
   'repo admin archive list': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'List archived repository records. Reads only.'
   ),
   'repo admin archive purge': row(
-    'X local tool',
+    'X local handoff',
     TAP,
     'Permanently delete archived records. Irreversible: deletes data with no way back.'
   ),
   'repo admin archive restore': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Restore an archived record into the config. Changes state that its inverse command restores.'
   ),
@@ -38,12 +40,12 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     'Disable autostart for a repository (omit name to disable all). Changes state that its inverse command restores.'
   ),
   'repo admin autostart enable': row(
-    'R target tool',
+    'R target handoff',
     CLICK,
     'Enable autostart for a repository (omit name to enable all). Changes state that its inverse command restores.'
   ),
   'repo admin autostart list': row(
-    'R machine tool',
+    'R machine handoff',
     FREE,
     'List repositories with autostart enabled. Reads only.'
   ),
@@ -53,17 +55,17 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     'Check config refs against machine objects. Reads only.'
   ),
   'repo admin orphan adopt': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Make a config entry for a disk that no config names, with the disk key of another repository. Changes state that its inverse command restores.'
   ),
   'repo admin orphan delete': row(
-    'X machine tool',
+    'X machine handoff',
     TAP,
     'Delete one orphan repository image by GUID. Irreversible: a machine, cluster or datastore change, or money.'
   ),
   'repo admin orphan list': row(
-    'R machine tool',
+    'R machine handoff',
     FREE,
     'List the repository images on a machine and whether each one is an orphan that no config names. Reads only.'
   ),
@@ -77,7 +79,7 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     CLICK,
     'Apply a template to a repository. Changes the repo in place.'
   ),
-  'repo admin template list': row('R local tool', FREE, 'List available templates. Reads only.'),
+  'repo admin template list': row('R local handoff', FREE, 'List available templates. Reads only.'),
   'repo admin validate': row(
     'R target handoff',
     FREE,
@@ -175,12 +177,12 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     'Garbage-collect unreachable immutable commits on a machine. Changes the machine in place.'
   ),
   'repo gpu grant': row(
-    'R target tool',
+    'R target handoff',
     CLICK,
     'Grant a CDI device to a repository. Changes state that its inverse command restores.'
   ),
   'repo gpu revoke': row(
-    'R target tool',
+    'R target handoff',
     CLICK,
     'Revoke a CDI device from a repository. Changes state that its inverse command restores.'
   ),
@@ -201,14 +203,17 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     TAP_ON_GRAND,
     'Lifecycle-safe merge of a commit/fork into a working fork. Changes repo data in place; an original needs a recovery point first (R14).'
   ),
-  'repo migrate': rowRp(
-    'U target tool',
-    CLICK_ON_GRAND,
-    'Move a repository to another machine with a short stop. Changes repo data in place; an original needs a recovery point first (R14).'
+  'repo migrate': withOptions(
+    rowRp(
+      'U target tool',
+      CLICK_ON_GRAND,
+      'Move a repository to another machine with a short stop. Changes repo data in place; an original needs a recovery point first (R14).'
+    ),
+    PROVISIONS
   ),
   'repo opens': row('R local tool', FREE, "List a repository's recorded file opens. Reads only."),
   'repo policy get': row(
-    'R target tool',
+    'R target handoff',
     FREE,
     'Show size policy (machine default, repo override, effective). Reads only.'
   ),
@@ -223,12 +228,12 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     "Give a repository's up() and down() more reach. Changes state that its inverse command restores."
   ),
   'repo privilege revoke': row(
-    'R target tool',
+    'R target handoff',
     CLICK,
     'Withdraw a path or root grant from a repository. Changes state that its inverse command restores.'
   ),
   'repo privilege show': row(
-    'R target tool',
+    'R target handoff',
     FREE,
     "Show a repository's lifecycle grant. Reads only."
   ),
@@ -247,10 +252,13 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     TAP_ON_GRAND,
     'Pull repository from another machine. Changes repo data in place; an original needs a recovery point first (R14).'
   ),
-  'repo push': row(
-    'U source-only tool',
-    PUSH,
-    'Push repository to another machine. Overwrites the copy at its destination.'
+  'repo push': withOptions(
+    row(
+      'U source-only tool',
+      PUSH,
+      'Push repository to another machine. Overwrites the copy at its destination.'
+    ),
+    PROVISIONS
   ),
   'repo repair': rowRp(
     'U target handoff',
@@ -279,12 +287,12 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     'Resize a repository offline (grow or shrink). Changes repo data in place; an original needs a recovery point first (R14).'
   ),
   'repo route reset': row(
-    'R machine tool',
+    'R machine handoff',
     CLICK,
     "Point a grand repository's routes back at its own containers. Changes state that its inverse command restores."
   ),
   'repo route switch': row(
-    'R target tool',
+    'R target handoff',
     CLICK,
     "Point a grand repository's routes at one of its forks. Changes state that its inverse command restores."
   ),
@@ -295,12 +303,12 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'repo secret list': row('R local tool', FREE, 'List per-repo secret keys and modes. Reads only.'),
   'repo secret set': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Set or overwrite a per-repo secret. Changes or removes local state in place.'
   ),
   'repo secret unset': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Delete a per-repo secret. Changes or removes local state in place.'
   ),
@@ -309,30 +317,57 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     'Get repository status (mount state, Docker daemon running, container count, disk usage). Reads only.'
   ),
-  'repo sync download': row(
-    'R source-only handoff',
-    CLICK,
-    'Download files from a repository via rsync. Writes something new; the named repo is unchanged.'
+  'repo sync download': withOptions(
+    row(
+      'R source-only handoff',
+      CLICK,
+      'Download files from a repository via rsync. Writes something new; the named repo is unchanged.'
+    ),
+    {
+      options: ['mirror'],
+      class: 'U',
+      severity: 'destructive',
+      permitKind: DESTRUCTIVE,
+      reason: 'Deletes the local files the repository does not have.',
+    }
   ),
   'repo sync status': row(
     'R target handoff',
     FREE,
     'Compare local and remote files (dry-run). Reads only.'
   ),
-  'repo sync upload': row(
-    'U target handoff',
-    CLICK,
-    'Upload files to a repository via rsync. Changes the repo in place.'
+  'repo sync upload': withOptions(
+    row(
+      'U target handoff',
+      CLICK,
+      'Upload files to a repository via rsync. Changes the repo in place.'
+    ),
+    {
+      options: ['mirror'],
+      class: 'U',
+      severity: 'destructive',
+      permitKind: DESTRUCTIVE,
+      reason: 'Deletes the files of the repository that are not in the local directory.',
+    }
   ),
   'repo thaw': row(
     'R target handoff',
     CLICK,
     'Thaw a frozen repository. Changes state that its inverse command restores.'
   ),
-  'repo trim': rowRp(
-    'U target tool',
-    CLICK,
-    'Reclaim free space from repositories back to the pool. Changes repo data in place; an original needs a recovery point first (R14).'
+  'repo trim': withOptions(
+    rowRp(
+      'U target tool',
+      CLICK,
+      'Reclaim free space from repositories back to the pool. Changes repo data in place; an original needs a recovery point first (R14).'
+    ),
+    {
+      options: ['docker-volumes'],
+      class: 'U',
+      severity: 'destructive',
+      permitKind: DESTRUCTIVE,
+      reason: 'Deletes the Docker volumes no container uses, with the data in them.',
+    }
   ),
   'repo tunnel': row(
     'R target handoff',
@@ -350,9 +385,9 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     'Run as an executor for remote clients. Changes state that its inverse command restores.'
   ),
   'server backup': row(
-    'R machine handoff',
-    CLICK,
-    'Print the recovery bundle (the keys) of an installed server, or write it to a file. Changes state that its inverse command restores.'
+    'X machine handoff',
+    TAP,
+    'Print the recovery bundle (the keys) of an installed server, or write it to a file. A key that got out cannot be taken back.'
   ),
   'server bundle': row(
     'R machine handoff',
@@ -390,24 +425,24 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     "Propose stack labels from a repository's running containers. Reads only."
   ),
   'telemetry off': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Stop sending usage data from this device. Changes state that its inverse command restores.'
   ),
   'telemetry on': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Allow usage data from this device again. Changes state that its inverse command restores.'
   ),
   'telemetry status': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'Show whether usage data is sent, and why. Reads only.'
   ),
   'term connect': row(
-    'R target handoff',
+    'U target handoff',
     CLICK,
-    'Open a shell on a machine, or inside a repository with its Docker set up. Changes state that its inverse command restores.'
+    'Open a shell on a machine, or inside a repository with its Docker set up. The shell can change anything there.'
   ),
   'tools install': row(
     'R local handoff',
@@ -425,22 +460,31 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     'Check for and apply CLI updates. Changes state that its inverse command restores.'
   ),
   'vault disable': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Disconnect from remote storage and save config locally. Changes or removes local state in place.'
   ),
-  'vault enable': row(
-    'R local handoff',
-    CLICK,
-    'Link this config to remote encrypted storage. Changes state that its inverse command restores.'
+  'vault enable': withOptions(
+    row(
+      'R local handoff',
+      CLICK,
+      'Link this config to remote encrypted storage. Changes state that its inverse command restores.'
+    ),
+    {
+      options: ['force'],
+      class: 'U',
+      severity: 'destructive',
+      permitKind: CLICK,
+      reason: 'Replaces differing local content with the copy of the server, without a question.',
+    }
   ),
   'vault refresh': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Force re-fetch config from remote storage. Changes state that its inverse command restores.'
   ),
   'vault restore': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Publish an earlier version of this config as its newest version. Changes or removes local state in place.'
   ),
@@ -449,9 +493,9 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     CLICK,
     'Rotate the organization config-encryption key. Changes or removes local state in place.'
   ),
-  'vault status': row('R local tool', FREE, 'Show remote connection status. Reads only.'),
+  'vault status': row('R local handoff', FREE, 'Show remote connection status. Reads only.'),
   'vault versions': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'List the earlier versions of this config kept on the server. Reads only.'
   ),
@@ -461,12 +505,12 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     'Show the CLI version, channel and active license. Reads only.'
   ),
   'vscode check': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'Check VS Code installation and configuration. Reads only.'
   ),
   'vscode cleanup': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Remove VS Code SSH configurations. Changes or removes local state in place.'
   ),
@@ -480,19 +524,23 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     CLICK,
     "Expose a repository's VS Code at its public hostname. Changes state that its inverse command restores."
   ),
-  'vscode list': row('R local tool', FREE, 'List configured VS Code SSH connections. Reads only.'),
+  'vscode list': row(
+    'R local handoff',
+    FREE,
+    'List configured VS Code SSH connections. Reads only.'
+  ),
   'vscode serve status': row(
-    'R machine tool',
+    'R machine handoff',
     FREE,
     'Show whether the browser VS Code server is running. Reads only.'
   ),
   'vscode serve stop': row(
-    'R machine tool',
+    'R machine handoff',
     CLICK,
     'Stop the browser VS Code server. Changes state that its inverse command restores.'
   ),
   'vscode unexpose': row(
-    'R target tool',
+    'R target handoff',
     CLICK,
     "Stop a repository's exposed VS Code. Changes state that its inverse command restores."
   ),

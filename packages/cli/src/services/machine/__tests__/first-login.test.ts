@@ -110,6 +110,18 @@ describe('one attempt', () => {
     });
   });
 
+  it('the reason a server gives for hanging up is not quoted', async () => {
+    const server = await start(host.key, (ctx, _seen, hangUp) =>
+      ctx.method === 'password' ? hangUp(`no: ${ctx.password}`) : ctx.reject(['password'])
+    );
+    const result = await loginPinned(target(server), password());
+    expect(result).toMatchObject({
+      code: 'PASSWORD_REFUSED',
+      detail: 'the server ended the connection',
+    });
+    expect(JSON.stringify(result)).not.toContain(PASSWORD);
+  });
+
   it('a server that hangs up before the attempt is UNREACHABLE', async () => {
     const server = await start(host.key, (_ctx, _seen, hangUp) => hangUp());
     expect(await loginPinned(target(server), password())).toMatchObject({ code: 'UNREACHABLE' });

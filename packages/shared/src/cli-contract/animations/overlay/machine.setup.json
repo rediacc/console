@@ -89,12 +89,12 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/register.ts:452",
-      "packages/cli/src/commands/machine/register.ts:476",
-      "packages/cli/src/commands/machine/register.ts:501",
-      "packages/cli/src/commands/machine/register.ts:424",
-      "packages/cli/src/commands/machine/register.ts:429",
-      "packages/cli/src/commands/machine/register.ts:438",
+      "packages/cli/src/commands/machine/register.ts:434",
+      "packages/cli/src/commands/machine/register.ts:458",
+      "packages/cli/src/commands/machine/register.ts:483",
+      "packages/cli/src/commands/machine/register.ts:406",
+      "packages/cli/src/commands/machine/register.ts:411",
+      "packages/cli/src/commands/machine/register.ts:420",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:25",
       "packages/cli/src/services/executor/local-executor.ts:352",
       "packages/cli/src/services/executor/local-executor.ts:478",

@@ -6,7 +6,11 @@
  * command-metadata.ts: severity covers all commands, MCP metadata only some.
  *
  * Drafting rule: `destructive` deletes or overwrites state that is not
- * trivially undone; `caution` changes state reversibly; `none` reads.
+ * trivially undone, or does what nothing takes back (it spends money, moves a
+ * machine or a cluster, gives a key out); `caution` changes state in another
+ * way; `none` reads. An option that makes a run cost more is an option level of
+ * the command's row (command-reversibility-rows-*.ts), and
+ * `reversibilityProblems` keeps this table, the rows and the MCP annotations together.
  * The full list is put to the operator once (CS12).
  */
 
@@ -43,7 +47,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'backup retention': 'none',
   'backup retention clear': 'destructive',
   'backup retention preview': 'none',
-  'backup retention set': 'caution',
+  'backup retention set': 'destructive',
   'backup run': 'caution',
   'backup schedule': 'caution',
   'backup snapshot': 'caution',
@@ -60,13 +64,13 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'backup upload': 'caution',
   'backup usage': 'none',
   'backup verify': 'none',
-  'cluster create': 'caution',
+  'cluster create': 'destructive',
   'cluster destroy': 'destructive',
   'cluster evict': 'destructive',
-  'cluster fork': 'caution',
-  'cluster join': 'caution',
+  'cluster fork': 'destructive',
+  'cluster join': 'destructive',
   'cluster kubeconfig': 'none',
-  'cluster migrate': 'caution',
+  'cluster migrate': 'destructive',
   'cluster rehearse': 'caution',
   'cluster scale': 'destructive',
   'cluster snapshot create': 'caution',
@@ -111,10 +115,10 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'config set': 'caution',
   'config show': 'none',
   'config ssh remove': 'destructive',
-  'config ssh set': 'caution',
+  'config ssh set': 'destructive',
   'config ssh show': 'none',
-  'datastore attach': 'caution',
-  'datastore create': 'caution',
+  'datastore attach': 'destructive',
+  'datastore create': 'destructive',
   'datastore delete': 'destructive',
   'datastore detach': 'destructive',
   'datastore fork': 'caution',
@@ -164,12 +168,12 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'provider add': 'caution',
   'provider list': 'none',
   'provider remove': 'destructive',
-  'machine provision': 'caution',
+  'machine provision': 'destructive',
   'machine prune': 'destructive',
   'machine remove': 'destructive',
   'machine repair': 'caution',
   'machine restart-services': 'caution',
-  'machine scan-keys': 'none',
+  'machine scan-keys': 'caution',
   'machine setup': 'caution',
   'machine status': 'none',
   'mcp serve': 'caution',
@@ -179,7 +183,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'ops ssh': 'caution',
   'ops status': 'none',
   'ops up': 'caution',
-  'preview leave': 'none',
+  'preview leave': 'caution',
   'preview status': 'none',
   'preview use': 'caution',
   'repo admin archive list': 'none',
@@ -254,7 +258,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'repo tunnel': 'caution',
   'repo up': 'caution',
   serve: 'caution',
-  'server backup': 'caution',
+  'server backup': 'destructive',
   'server bundle': 'caution',
   'server install': 'caution',
   'server cert apply': 'caution',

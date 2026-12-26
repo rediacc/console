@@ -64,7 +64,8 @@ export async function askConfirm(message: string, defaultValue = false): Promise
   return answer;
 }
 
-function requirePerson(question: string): void {
+/** Refuse a question for a person at this computer where there is none, whatever `--yes` says. */
+export function requirePerson(question: string): void {
   if (!currentRequestContext() && process.stdin.isTTY === true) return;
   throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, t('errors.personNeeded', { question }));
 }

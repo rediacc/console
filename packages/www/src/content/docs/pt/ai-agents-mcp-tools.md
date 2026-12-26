@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: pt
-sourceHash: "c3e4116e466a71cb"
+sourceHash: "97550dee35d638ff"
 sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
@@ -53,7 +53,7 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `cluster_status` | não | Lista todos os clusters ou, com o nome de um cluster, mostra a respetiva configuração completa. |
 | `config_access_list` | não | Lista as chaves de acesso da configuração. |
 | `config_prune` | sim | Remove o que sobra do ficheiro de configuração local `~/.config/rediacc/<config>.json`. |
-| `config_reconcile` | não | Reconstrói o repositório de estado local a partir do que a máquina reporta. |
+| `config_reconcile` | sim | Reconstrói o repositório de estado local a partir do que a máquina reporta. |
 | `config_show` | não | Mostra os detalhes da configuração atual. |
 | `datastore_list` | não | Lista os datastores nomeados, onde estão anexados e o que contêm. |
 | `datastore_snapshot_list` | não | Lista os snapshots de um datastore. |
@@ -86,9 +86,9 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `machine_remove` | sim | Remove uma máquina da configuração. |
 | `machine_repos` | não | Lista os repositórios implementados numa máquina. |
 | `machine_restart-services` | sim | Reinicia os serviços do Rediacc numa máquina que ainda executam uma versão substituída, um de cada vez, confirmando que cada um executa a nova versão antes de passar ao seguinte. |
-| `machine_scan-keys` | não | Regista na configuração local as chaves de anfitrião SSH da máquina. |
+| `machine_scan-keys` | sim | Regista na configuração as chaves de anfitrião SSH da máquina, em substituição das que lá estão. |
 | `machine_services` | não | Lista os serviços geridos pelo Rediacc numa máquina (nome, estado, subestado, número de reinicializações, memória, repositório resolvido para o nome com o original em repository_guid). |
-| `machine_setup` | não | Conclui a integração de uma máquina: instala o agente de servidor do Rediacc e prepara-a para alojar repositórios. |
+| `machine_setup` | sim | Conclui a integração de uma máquina: instala o agente de servidor do Rediacc e prepara-a para alojar repositórios. |
 | `machine_status` | não | Obtém os detalhes de ligação (IP, utilizador, porta, datastore), as informações do sistema, os contentores (repositório resolvido para o nome, original em repository_guid, domínio, autoRoute), os serviços (repositório resolvido para o nome), os repositórios (nome resolvido a partir do GUID, original em guid) e a utilização de recursos de uma máquina. |
 | `provider_add` | não | Adiciona um fornecedor de nuvem. |
 | `provider_list` | não | Lista os fornecedores de nuvem configurados para o provisionamento de máquinas. |
@@ -120,7 +120,7 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `repo_secret_get` | não | Mostra o digest SHA-256 de um segredo. |
 | `repo_secret_list` | não | Lista as chaves e os modos dos segredos (nunca valores, nunca digests). |
 | `repo_status` | não | Obtém o estado de um repositório (estado da montagem, daemon do Docker em execução, número de contentores, utilização de disco). |
-| `repo_trim` | não | Recupera espaço do pool do datastore a partir de repositórios montados (online, sem indisponibilidade). |
+| `repo_trim` | sim | Recupera espaço do pool do datastore a partir de repositórios montados (online, sem indisponibilidade). |
 | `repo_up` | sim | Implementa ou atualiza um repositório (executa os passos up() do Rediaccfile e inicia o que não está em execução). |
 
 <!-- <<< translated-table -->

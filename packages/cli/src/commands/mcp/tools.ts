@@ -11,7 +11,12 @@ import { wireDescription, wireFieldDescription, wireTitle } from '@rediacc/share
 import { z } from 'zod';
 import { pageOf, RESULT_PAGE_CHARS } from '../../services/serve/result-page.js';
 import { CUSTOM_TOOLS } from './custom-tools.js';
-import { type ExecutionResult, executeRdcCommand, runUnderPolicy } from './executor.js';
+import {
+  type ExecutionResult,
+  executeRdcCommand,
+  personRefusal,
+  runUnderPolicy,
+} from './executor.js';
 import type { McpServerOptions } from './server.js';
 import {
   buildToolsFromContract,
@@ -135,9 +140,12 @@ async function executeTool(
   if (tool.poll) {
     result = await runPolled(tool.poll, run);
   } else {
-    const outcome = await runUnderPolicy({ server, ctx, tool: tool.name, args }, (confirm) =>
-      run(timeoutMs, confirm)
-    );
+    const call = { server, ctx, tool: tool.name, args, asksPerson: tool.asksPerson === true };
+    const outcome = await runUnderPolicy(call, (confirm) => {
+      if (!call.asksPerson) return run(timeoutMs, confirm);
+      // The yes stands for this call alone; the child takes it as its `--yes`, not as a `--confirm-grand` value.
+      return confirm === undefined ? Promise.resolve(personRefusal(call, argv)) : run(timeoutMs);
+    });
     if ('answer' in outcome) return outcome.answer;
     result = outcome.result;
   }

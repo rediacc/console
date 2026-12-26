@@ -32,7 +32,7 @@ export function stolenFace(victim: HostKey): ParsedKey {
 }
 
 /** `hangUp` ends the connection with a reason, as OpenSSH does after too many failures. */
-export type AuthRule = (ctx: AuthContext, seen: FakeSshd, hangUp: () => void) => void;
+export type AuthRule = (ctx: AuthContext, seen: FakeSshd, hangUp: (text?: string) => void) => void;
 
 /** Refuse everything but the password, which must be the given one. */
 export const passwordRule =
@@ -45,18 +45,40 @@ export const passwordRule =
   };
 
 const TOO_MANY_FAILURES = 14;
+const DISCONNECT = 1;
+
+interface DisconnectingProtocol {
+  disconnect(reason: number): void;
+  _packetRW: {
+    write: { allocStart: number; alloc(size: number): Buffer; finalize(packet: Buffer): Buffer };
+  };
+  _cipher: { encrypt(packet: Buffer): void };
+}
+
+/** Hang up with `text` as the reason; ssh2's own disconnect sends none, so that message is built here. */
+function disconnect(protocol: DisconnectingProtocol, text?: string): void {
+  if (text === undefined) return protocol.disconnect(TOO_MANY_FAILURES);
+  const { write } = protocol._packetRW;
+  const words = Buffer.from(text);
+  const at = write.allocStart;
+  const packet = write.alloc(1 + 4 + 4 + words.length + 4);
+  packet[at] = DISCONNECT;
+  packet.writeUInt32BE(TOO_MANY_FAILURES, at + 1);
+  packet.writeUInt32BE(words.length, at + 5);
+  packet.set(words, at + 9);
+  packet.writeUInt32BE(0, at + 9 + words.length);
+  protocol._cipher.encrypt(write.finalize(packet));
+}
 
 export function startFakeSshd(hostKey: ParsedKey, rule: AuthRule, port = 0): Promise<FakeSshd> {
   const open = new Set<{ end(): void }>();
   const server = new ssh2.Server({ hostKeys: [{ key: hostKey as never }] }, (client) => {
-    const { _protocol: protocol } = client as unknown as {
-      _protocol: { disconnect(reason: number): void };
-    };
+    const { _protocol: protocol } = client as unknown as { _protocol: DisconnectingProtocol };
     seen.connections += 1;
     open.add(client);
     client.on('authentication', (ctx) => {
       seen.attempts.push(ctx.method);
-      rule(ctx, seen, () => protocol.disconnect(TOO_MANY_FAILURES));
+      rule(ctx, seen, (text) => disconnect(protocol, text));
     });
     client.on('error', () => undefined);
     client.on('close', () => open.delete(client));

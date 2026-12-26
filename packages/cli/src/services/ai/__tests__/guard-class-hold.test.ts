@@ -40,9 +40,10 @@ describe('a command of class X', () => {
     }
   });
 
-  it('is told by its class, not by its severity: buying a server is one', () => {
-    const provision = irreversible.find(({ pathKey }) => pathKey === 'machine provision');
-    expect(provision?.severity).toBe('caution');
+  it('is told by its class, not by its severity: redeeming a code is one, as buying a server is', () => {
+    const severityOf = (path: string) => irreversible.find((c) => c.pathKey === path)?.severity;
+    expect(severityOf('plan redeem')).toBe('caution');
+    expect(severityOf('machine provision')).toBe('destructive');
   });
 
   it('control: its preview runs, and a change that can be undone follows the mode', async () => {

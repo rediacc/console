@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '42bf5cfc90d4208c';
+export const CLI_CONTRACT_VERSION = '5e9c91179f5b4c23';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "42bf5cfc90d4208c",
+  "version": "5e9c91179f5b4c23",
   "languages": [
     "en"
   ],
@@ -285,7 +285,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -322,7 +322,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -383,7 +383,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -420,7 +420,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -469,7 +469,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -2085,7 +2085,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Declare how many snapshots to keep. Every knob is replaced, not merged.",
       "summaryKey": "commands.backup.retention.set.descriptionShort",
       "summary": "Declare how many snapshots to keep",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--keep-last <n>",
@@ -3799,7 +3799,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Declare and provision a cluster: machines, Ceph pools, and Kubernetes. Pass --provider and --pool to declare in one step; a bare create provisions a cluster already declared.",
       "summaryKey": "commands.cluster.create.descriptionShort",
       "summary": "Provision a configured cluster",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--provider <provider>",
@@ -4244,7 +4244,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Clone an entire cluster, including its repos' data, into a new cluster. The nodes of the fork take new identities so it comes up on new addresses. The parent keeps running.",
       "summaryKey": "commands.cluster.fork.descriptionShort",
       "summary": "Clone a whole cluster (with data)",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--tag <tag>",
@@ -4382,7 +4382,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Adopt an existing registered machine as a Kubernetes agent node of a cluster, using the same CA-derived join token as anchor and rejoin.",
       "summaryKey": "commands.cluster.join.descriptionShort",
       "summary": "Add a machine to a cluster as an agent",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--cluster <name>",
@@ -4522,7 +4522,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and it starts again. Moving to a cluster on another Ceph storage is experimental.",
       "summaryKey": "commands.cluster.migrate.descriptionShort",
       "summary": "Move a whole cluster to another place",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--to <machine>",
@@ -5716,7 +5716,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -5776,7 +5776,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -5911,7 +5911,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -5972,7 +5972,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -6299,7 +6299,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -6358,7 +6358,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -6418,7 +6418,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -6751,7 +6751,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -6798,7 +6798,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -6845,7 +6845,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -6989,7 +6989,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -7019,7 +7019,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Set SSH key for the current config",
       "summaryKey": "commands.config.ssh.set.descriptionShort",
       "summary": "Set SSH key for the current config",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--key <path>",
@@ -7037,10 +7037,10 @@ export const CLI_CONTRACT: CliContract = {
       "positionals": [],
       "hasSubcommands": false,
       "reversibility": {
-        "class": "R",
+        "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -7078,7 +7078,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -7107,7 +7107,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Attach a datastore to a machine. Exactly one machine holds a datastore at a time, so attaching it somewhere else moves it: the old holder gives it up first, and a failed hand-off leaves the original attachment intact. A fork must say where its writes go.",
       "summaryKey": "commands.datastore.attach.descriptionShort",
       "summary": "Attach a datastore to a machine",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--to <machine>",
@@ -7254,7 +7254,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Create an additional named datastore on a machine. A local backend is a file-backed pool on that machine and stays there. An rbd backend lives in Ceph, so it can move to any machine that reaches the same cluster. Pass --cluster to make it a kubernetes-world datastore; that backref is fixed at creation.",
       "summaryKey": "commands.datastore.create.descriptionShort",
       "summary": "Create a named datastore on a machine",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -8949,7 +8949,7 @@ export const CLI_CONTRACT: CliContract = {
       "idempotent": true,
       "reversibility": {
         "class": "U",
-        "touches": "machine",
+        "touches": "local",
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
@@ -9823,7 +9823,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "config",
       "descriptionKey": "commands.machine.add.description",
-      "label": "Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.",
+      "label": "Register an existing machine that is reachable over SSH. For a new server that only has a password, a person gives it once, at a terminal or in the form of the console; it puts the public SSH key of the config on the machine and is not saved.",
       "summaryKey": "commands.machine.add.descriptionShort",
       "summary": "Add a machine to the current config",
       "severity": "caution",
@@ -9836,6 +9836,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": true,
           "defaultValue": null,
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "options.machineIp",
           "label": "Machine IP address or hostname"
         },
@@ -9847,6 +9848,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": true,
           "defaultValue": null,
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "options.sshUser",
           "label": "SSH username"
         },
@@ -9859,6 +9861,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": "22",
           "format": "port",
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "options.sshPort",
           "label": "SSH port"
         },
@@ -9906,6 +9909,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "commands.machine.add.optionHostKey",
           "label": "SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other"
         }
@@ -9917,7 +9921,8 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "options.name",
-          "label": "Resource name"
+          "label": "Resource name",
+          "display": "readable"
         }
       ],
       "hasSubcommands": false,
@@ -10307,7 +10312,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "other",
       "descriptionKey": "commands.machine.fingerprint.description",
-      "label": "Show the SSH host key fingerprints of a server before you add it, so you can compare them with the ones your provider shows. Changes nothing.",
+      "label": "Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing.",
       "summaryKey": "commands.machine.fingerprint.descriptionShort",
       "summary": "Show the SSH host key fingerprints of an address",
       "severity": "none",
@@ -10526,7 +10531,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
-      "mcpExcludeReason": "Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.",
+      "mcpExcludeReason": "Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.",
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -10654,7 +10659,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
-      "mcpExcludeReason": "Sets the infra block that `machine infra push` then acts on, which provisions cloud resources and spends real money. Arming and firing are both operator decisions.",
+      "mcpExcludeReason": "Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.",
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -10743,7 +10748,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
-      "mcpExcludeReason": "Destroys cached TLS key material. Irreversible, and it is key material.",
+      "mcpExcludeReason": "Removes the cached TLS key material. Key material is not agent surface.",
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -11054,7 +11059,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Provision a new machine on a cloud provider using OpenTofu",
       "summaryKey": "commands.machine.provision.descriptionShort",
       "summary": "Provision a new machine on a cloud provider using OpenTofu",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--provider <name>",
@@ -11644,7 +11649,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Scan SSH host keys for machines in the current config",
       "summaryKey": "commands.machine.scanKeys.descriptionShort",
       "summary": "Scan SSH host keys for machines in the current config",
-      "severity": "none",
+      "severity": "caution",
       "preview": {
         "flag": "dry-run",
         "polarity": "opt-in"
@@ -11673,16 +11678,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
       "reversibility": {
-        "class": "R",
+        "class": "U",
         "touches": "machine",
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "none",
-          "fork": "none"
+          "grand": "click",
+          "fork": "click"
         }
       },
       "timeout": "write",
@@ -12085,7 +12090,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -12193,7 +12198,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -12269,7 +12274,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "X",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "tap",
           "fork": "tap"
@@ -12318,7 +12323,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -12404,7 +12409,7 @@ export const CLI_CONTRACT: CliContract = {
       "positionals": [],
       "hasSubcommands": false,
       "reversibility": {
-        "class": "R",
+        "class": "U",
         "touches": "machine",
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
@@ -12461,7 +12466,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -12625,7 +12630,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -12684,7 +12689,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -12722,7 +12727,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -12782,7 +12787,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -12829,7 +12834,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -12873,10 +12878,10 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "hasSubcommands": false,
       "reversibility": {
-        "class": "R",
+        "class": "X",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -12954,7 +12959,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -13036,7 +13041,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -13100,7 +13105,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -13147,7 +13152,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -13176,7 +13181,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "List the servers that run the preview's server agent, ask, and switch exactly those back; then restore the previous rdc and re-license the repositories created on the preview from the real account. A server that cannot be reached stays listed; finish it later with --machine.",
       "summaryKey": "commands.preview.leave.descriptionShort",
       "summary": "Return to the published rdc and server agent",
-      "severity": "none",
+      "severity": "caution",
       "options": [
         {
           "flags": "--machine <name>",
@@ -13196,13 +13201,13 @@ export const CLI_CONTRACT: CliContract = {
       "positionals": [],
       "hasSubcommands": false,
       "reversibility": {
-        "class": "R",
+        "class": "U",
         "touches": "machine",
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "none",
-          "fork": "none"
+          "grand": "click",
+          "fork": "click"
         }
       },
       "interactive": true,
@@ -13236,7 +13241,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -13294,7 +13299,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -13683,7 +13688,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -13755,7 +13760,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "X",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "tap",
           "fork": "tap"
@@ -13815,7 +13820,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -13957,7 +13962,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -14043,7 +14048,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -14190,7 +14195,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -14288,7 +14293,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "X",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "tap",
           "fork": "tap"
@@ -14374,7 +14379,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -14643,7 +14648,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -16846,7 +16851,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -16914,7 +16919,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -17860,7 +17865,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -18321,7 +18326,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -18378,7 +18383,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -19642,7 +19647,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -19730,7 +19735,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -20041,7 +20046,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -20132,7 +20137,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -21335,7 +21340,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Print the recovery bundle (the keys) of an installed server, or write it to a file",
       "summaryKey": "commands.server.backup.descriptionShort",
       "summary": "Print the recovery bundle (the keys) of an installed server, or write it to a file",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--out <file>",
@@ -21412,13 +21417,13 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "reversibility": {
-        "class": "R",
+        "class": "X",
         "touches": "machine",
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Prints the server's private keys; they must not land in an agent transcript.",
@@ -22502,7 +22507,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -22539,7 +22544,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -22588,7 +22593,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -22689,7 +22694,7 @@ export const CLI_CONTRACT: CliContract = {
         "login"
       ],
       "reversibility": {
-        "class": "R",
+        "class": "U",
         "touches": "target",
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
@@ -22949,7 +22954,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -23091,7 +23096,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -23150,7 +23155,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -23238,7 +23243,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -23287,7 +23292,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -23388,7 +23393,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -23449,7 +23454,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -23747,7 +23752,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "local",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -23810,7 +23815,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "none",
           "fork": "none"
@@ -23872,7 +23877,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"
@@ -23940,7 +23945,7 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "target",
         "needsRecoveryPoint": false,
-        "aiAccess": "tool",
+        "aiAccess": "handoff",
         "permitKind": {
           "grand": "click",
           "fork": "click"

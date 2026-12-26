@@ -10,6 +10,7 @@ import {
   type ReversibilityRow,
   row,
   TAP,
+  withOptions,
 } from './command-reversibility-builders.js';
 
 export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
@@ -99,9 +100,9 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
     'Cancel a running detached job. Changes the machine in place.'
   ),
   'job dismiss': row(
-    'U machine tool',
+    'U local tool',
     CLICK,
-    'Give up on job tickets locally, with no machine call. Changes the machine in place.'
+    'Give up on job tickets locally, with no machine call. The steps they still owed are dropped.'
   ),
   'job gc': row(
     'U machine tool',
@@ -251,18 +252,24 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
     'Restart the Rediacc services onto the installed version. Changes the machine in place.'
   ),
   'machine scan-keys': row(
-    'R machine tool',
-    FREE,
-    'Scan SSH host keys for machines in the current config. Reads only.'
+    'U machine tool',
+    CLICK,
+    'Scan SSH host keys for machines in the current config. Replaces the recorded keys the machines are recognised by.'
   ),
   'machine setup': row(
     'U machine tool',
     CLICK,
     'Provision a remote machine for repositories. Changes the machine in place.'
   ),
-  'machine status': row('R machine tool', FREE, 'Show machine status. Reads only.'),
+  'machine status': withOptions(row('R machine tool', FREE, 'Show machine status. Reads only.'), {
+    options: ['sync-certs'],
+    class: 'R',
+    severity: 'caution',
+    permitKind: CLICK,
+    reason: 'Writes the certificates of the machine into the config.',
+  }),
   'mcp serve': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Start MCP server (stdio transport). Changes state that its inverse command restores.'
   ),
@@ -271,77 +278,82 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     "List the account's notices: license expiry, backup health, renewals, certificates and Terms. Reads only."
   ),
-  'ops check': row('R machine tool', FREE, 'Verify virtualization prerequisites. Reads only.'),
+  'ops check': row('R machine handoff', FREE, 'Verify virtualization prerequisites. Reads only.'),
   'ops down': row(
-    'X machine tool',
+    'X machine handoff',
     TAP,
     'Destroy VM cluster. Irreversible: a machine, cluster or datastore change, or money.'
   ),
   'ops setup': row(
-    'R machine tool',
+    'R machine handoff',
     CLICK,
     'Install virtualization prerequisites. Changes state that its inverse command restores.'
   ),
-  'ops ssh': row(
-    'R machine handoff',
-    CLICK,
-    'SSH into a VM. Changes state that its inverse command restores.'
-  ),
-  'ops status': row('R machine tool', FREE, 'Show VM cluster status. Reads only.'),
-  'ops up': row(
-    'R machine tool',
-    CLICK,
-    'Provision VM cluster locally. Changes state that its inverse command restores.'
+  'ops ssh': row('U machine handoff', CLICK, 'SSH into a VM. The shell can change anything on it.'),
+  'ops status': row('R machine handoff', FREE, 'Show VM cluster status. Reads only.'),
+  'ops up': withOptions(
+    row(
+      'R machine handoff',
+      CLICK,
+      'Provision VM cluster locally. Changes state that its inverse command restores.'
+    ),
+    {
+      options: ['discard-snapshots', 'discard-disks'],
+      class: 'X',
+      severity: 'destructive',
+      permitKind: TAP,
+      reason: 'Destroys the named VMs with their snapshots, or writes over their disks.',
+    }
   ),
   'plan machines extra': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Choose which machine counts as the extra one. Changes state that its inverse command restores.'
   ),
-  'plan machines list': row('R local tool', FREE, 'List the machines of the plan. Reads only.'),
+  'plan machines list': row('R local handoff', FREE, 'List the machines of the plan. Reads only.'),
   'plan machines remove': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Take a machine off the plan. Changes state that its inverse command restores.'
   ),
   'plan machines undo': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Take the removal of a machine back. Changes state that its inverse command restores.'
   ),
   'plan redeem': row(
-    'R local tool',
+    'X local handoff',
     CLICK,
-    'Redeem a campaign code for the organization. Changes state that its inverse command restores.'
+    'Redeem a campaign code for the organization. A code redeems once and cannot be given back.'
   ),
   'plan refresh': row(
-    'R machine tool',
+    'R machine handoff',
     CLICK,
     'Refresh licenses from the account server. Changes state that its inverse command restores.'
   ),
   'plan retire': row(
-    'U local tool',
+    'U local handoff',
     CLICK,
     'Retire the license of a repository that is gone, so it leaves the license counts and notices. Changes or removes local state in place.'
   ),
   'plan status': row(
-    'R machine tool',
+    'R machine handoff',
     FREE,
     'Show subscription, and license state for a machine. Reads only.'
   ),
   'plan upgrade': row(
-    'R local tool',
+    'R local handoff',
     FREE,
     'Open the portal page to upgrade the plan. Reads only.'
   ),
   'preview leave': row(
-    'R machine handoff',
-    FREE,
-    'Return to the published rdc and server agent. Reads only.'
+    'U machine handoff',
+    CLICK,
+    'Return to the published rdc and server agent. Replaces the program on this computer and on the servers of the preview.'
   ),
-  'preview status': row('R local tool', FREE, 'Show the active preview. Reads only.'),
+  'preview status': row('R local handoff', FREE, 'Show the active preview. Reads only.'),
   'preview use': row(
-    'R local tool',
+    'R local handoff',
     CLICK,
     'Switch to a preview. Changes state that its inverse command restores.'
   ),
