@@ -54,6 +54,34 @@ describe('key-change steps carry their targets readable', () => {
     });
   });
 
+  it('erasing old versions names the config, its team, every version and whether one is left, and no other list', async () => {
+    const targets = {
+      storeId: 's-a',
+      configId: 'c-1',
+      teamId: '',
+      versions: '2,3',
+      nothingLeft: 'false',
+    };
+    const step = await keyChangeStep('vault versions erase', targets, KEY);
+    expect(new Set(Object.keys(step.params))).toEqual(new Set(Object.keys(targets)));
+    expect(plainValueSlots(step)).toEqual([]);
+    expect(keyChangeTargetMismatch(step, 'vault versions erase', targets)).toBeNull();
+    for (const [slot, other] of [
+      ['storeId', 's-b'],
+      ['configId', 'c-2'],
+      ['teamId', 't-1'],
+      ['versions', '2,3,4'],
+      ['nothingLeft', 'true'],
+    ]) {
+      expect(
+        keyChangeTargetMismatch(step, 'vault versions erase', {
+          ...targets,
+          [slot as string]: other,
+        })
+      ).toEqual({ slot, why: 'differs' });
+    }
+  });
+
   it('a store policy step names the store, the policy and both of its values', async () => {
     const targets = {
       storeId: 's-a',
