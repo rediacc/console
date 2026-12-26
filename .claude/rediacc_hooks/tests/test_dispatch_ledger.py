@@ -21,6 +21,7 @@ import types
 import pytest
 
 from rediacc_hooks import commit_policy, dispatch, guards, hookio, lifecycle
+from rediacc_hooks.guards import block_session_kill as SESSION_KILL
 from rediacc_hooks.guards import block_unproven_bulk_transform as BULK
 
 SESSION = "0123abcd-test-session"
@@ -574,6 +575,19 @@ def test_the_scanner_sees_an_untimed_call_and_not_a_timed_one():
     assert untimed_calls("def f():\n    subprocess.Popen(['x'])\n") == [(2, "Popen", "f")]
     assert untimed_calls("import subprocess\nsubprocess.run(['git'], timeout=5)\n") == []
     assert untimed_calls("hookio.run(['git'])\n") == []
+
+
+def test_a_search_for_a_session_that_runs_out_of_time_counts_as_found(monkeypatch):
+    """block_session_kill asks grep whether a name hits a process of the session; no answer in time is no permission."""
+
+    def answer(rc):
+        return lambda argv, **_k: subprocess.CompletedProcess(argv, rc, stdout="", stderr="")
+
+    monkeypatch.setattr(SESSION_KILL.hookio, "run", answer(hookio.TIMED_OUT_RC))
+    assert SESSION_KILL._finds_session("vitest", whole_line=False) is True
+    # CONTROL: grep's own "nothing found" is the one answer that clears a name.
+    monkeypatch.setattr(SESSION_KILL.hookio, "run", answer(1))
+    assert SESSION_KILL._finds_session("vitest", whole_line=False) is False
 
 
 def test_no_untimed_subprocess_call_on_the_hook_path():
