@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
   "of": 5,
-  "generatedAt": "2026-12-26T08:21:58.250Z",
+  "generatedAt": "2026-12-26T12:26:21.528Z",
   "legs": [
     {
       "index": 1,
@@ -154,6 +154,8 @@
         "account-e2e:20-config-storage/20-19-new-customer.test.ts",
         "account-e2e:20-config-storage/20-20-erase-value.test.ts",
         "account-e2e:27-console/27-12-ai-no-config.test.ts",
+        "account-e2e:27-console/27-13-ai-names.test.ts",
+        "account-e2e:27-console/27-14-ai-tighten.test.ts",
         "account-e2e:27-partner-program/27-01-switches-off.test.ts",
         "account-e2e:27-partner-program/27-02-operator-opens.test.ts",
         "account-e2e:27-partner-program/27-03-introduction-to-payout.test.ts",

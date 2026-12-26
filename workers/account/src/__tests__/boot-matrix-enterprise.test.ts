@@ -287,10 +287,14 @@ describe('account boot matrix, enterprise company config', () => {
     expect(Object.keys(DUMMY).filter((k) => !fields.has(k))).toEqual([]);
   });
 
-  it('the rendered company config carries the forensics bucket var and no forensics secret', () => {
+  it('the rendered company config carries the forensics bucket and names the three secrets of its store', () => {
     const rendered = render();
     expect(rendered.config.vars.ACCOUNT_FORENSICS_S3_BUCKET).toMatch(/^forensics-/);
-    expect(rendered.secrets.filter((k) => k.startsWith('ACCOUNT_FORENSICS_S3_'))).toEqual([]);
+    expect(rendered.secrets.filter((k) => k.startsWith('ACCOUNT_FORENSICS_S3_'))).toEqual([
+      'ACCOUNT_FORENSICS_S3_ENDPOINT',
+      'ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID',
+      'ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY',
+    ]);
   });
 
   it(

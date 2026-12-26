@@ -153,10 +153,10 @@
     "failed": "Il menu non si è caricato. Controlla la connessione e riprova, oppure scegli qui una lingua."
   },
   "regionPicker": {
-    "title": "Dove vuoi archiviare i tuoi dati?",
+    "title": "Scegli la regione del tuo account",
     "subtitle": "Il tuo account, la fatturazione e le configurazioni appartengono alla regione che scegli.",
     "reassurance": "Le tue app e i loro dati girano sui tuoi server. Anche i backup ospitati da Rediacc sono conservati nella regione.",
-    "footer": "Scegli la regione più vicina a te o quella richiesta dalla tua organizzazione. Non può essere cambiata dopo la registrazione.",
+    "footer": "Scegli la regione più vicina a te o quella richiesta dalla tua organizzazione.",
     "footerNote": "Non è modificabile dopo la registrazione.",
     "resolving": "Sto cercando la tua regione...",
     "countdown": "Ti portiamo su {{region}} tra {{seconds}} secondi.",

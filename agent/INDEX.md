@@ -702,7 +702,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-settings-ui-migration.md` | approved | 88 | 7 | 4 | 45281 |
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
-| `agent/plans/PLAN-silent-failure-sweep.md` | approved | 224 | 0 | 10 | 31803 |
+| `agent/plans/PLAN-silent-failure-sweep.md` | approved | 224 | 0 | 10 | 31819 |
 | `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 193 | 2 | 10 | 42729 |
 | `agent/plans/PLAN-site-entry-points.md` | approved | 166 | 0 | 11 | 24807 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |

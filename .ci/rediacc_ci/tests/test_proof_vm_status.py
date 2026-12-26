@@ -146,7 +146,7 @@ def test_touched_head_without_receipt_is_pending_under_auto_never_success(
     assert fields["state"] == "pending"
     assert (
         fields["description"]
-        == "npm run vm:check -- --changed && PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status -- --pr %s"
+        == "npm run vm:check -- --changed && PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status --pr %s"
         % PR
     )
 

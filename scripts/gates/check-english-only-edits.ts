@@ -456,6 +456,7 @@ function main(argv: string[]): number {
   const unused = judged.filter((entry) => !result.used.has(entry));
   if (prune && unused.length > 0) {
     const kept = entries.filter((entry) => !unused.includes(entry));
+    // tree-write: safe only with --prune, which a person types; the check itself writes nothing
     fs.writeFileSync(list, `${JSON.stringify({ ...source, entries: kept }, null, 2)}\n`);
   }
   console.log(

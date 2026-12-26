@@ -258,7 +258,9 @@ function pruneSamples(top: string, now: number = Date.now()): void {
         const day = path.basename(d);
         return /^\d{4}-\d{2}-\d{2}$/.test(day) && day < cutoff;
       });
+      // tree-write: safe the folders of the samples in the home directory, outside the repository
       for (const d of old) fs.rmSync(d, { recursive: true, force: true });
+      // tree-write: safe the same folder, once it is empty
       if (old.length > 0 && fs.readdirSync(slug).length === 0) fs.rmdirSync(slug);
     } catch {
       // another run may be pruning the same folder; the next one finishes it

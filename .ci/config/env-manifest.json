@@ -2894,6 +2894,10 @@
         "REDIACC_TOFU",
         "XDG_STATE_HOME"
       ],
+      ".ci/rediacc_ci/ops/live_console_store.py": [
+        "REDIACC_BWS_PROFILES",
+        "ROOT_EMAIL"
+      ],
       ".ci/rediacc_ci/ops/live_proof.py": [
         "*n",
         "CF_EMAIL",
