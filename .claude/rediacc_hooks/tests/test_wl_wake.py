@@ -36,9 +36,17 @@ def _staffing(tmp_path, doc=None, name="staffing.json"):
     return path
 
 
+def _store(tmp_path):
+    """The worklist store of one case. A timer that fires reads the worklist, and that read writes one `md` event into a store that has none yet: without a private store a fresh checkout got `agent/worklist/_shared.jsonl` (GitHub run 52009317304)."""
+    path = pathlib.Path(tmp_path) / "store"
+    path.mkdir(exist_ok=True)
+    return path
+
+
 def _env(tmp_path, doc=None):
     return {
         "TMPDIR": str(tmp_path),
+        "WORKLIST_STORE_DIR": str(_store(tmp_path)),
         "PATH": "/usr/bin:/bin",
         "WL_STAFFING_STATE": str(_staffing(tmp_path, doc, "staffing-env.json")),
     }
@@ -48,6 +56,12 @@ def _env(tmp_path, doc=None):
 def _nothing_owed(monkeypatch, tmp_path):
     """Every in-process case reads a staffing state that owes nothing unless it plants its own."""
     monkeypatch.setenv("WL_STAFFING_STATE", str(_staffing(tmp_path, name="staffing-auto.json")))
+
+
+@pytest.fixture(autouse=True)
+def _private_store(monkeypatch, tmp_path):
+    """The in-process cases start `worklist.py` with this process's environment."""
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(_store(tmp_path)))
 
 
 def _wake(monkeypatch, tmp_path):
@@ -577,6 +591,10 @@ def test_wk21_an_arm_with_nothing_owed_proceeds(tmp_path):
     assert done.returncode == 0, (done.stdout, done.stderr)
     assert "ARMED:" in done.stdout, done.stdout
     assert "NOT ARMED" not in done.stdout, done.stdout
+    written = [p.name for p in _store(tmp_path).glob("*.jsonl")]
+    assert written == ["_shared.jsonl"], (
+        "the fired timer read another store than this case's own: %s" % written
+    )
 
 
 def test_wk22_a_pause_or_the_landing_tree_stands_the_gate_down(tmp_path):
@@ -610,6 +628,7 @@ def test_wk24_owed_ok_arms_and_records_the_reason_in_the_worklist(tmp_path):
         env_extra={
             "WORKLIST_SESSION_ID": ME + "-0000-0000-0000-000000000000",
             "CLAUDE_PROJECT_DIR": str(repo),
+            "WORKLIST_STORE_DIR": str(repo / "agent" / "worklist"),
         },
     )
     assert done.returncode == 0, (done.stdout, done.stderr)

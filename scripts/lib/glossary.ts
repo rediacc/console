@@ -84,7 +84,7 @@ export function standsIn(text: string, word: string): boolean {
 
 const AVOIDED = new WeakMap<Glossary, { inside: string[]; patterns: RegExp[] }>();
 
-/** Whether `standsIn` finds any avoided word of the list in `text`, with one search for all of them: a list has hundreds of words, and a language thousands of texts. */
+/** Whether `standsIn` finds any avoided word of the list in `text`, with a few searches in place of one for each word: a list has hundreds of words, and a language thousands of texts. */
 export function holdsAvoided(glossary: Glossary, text: string): boolean {
   let avoided = AVOIDED.get(glossary);
   if (!avoided) {
