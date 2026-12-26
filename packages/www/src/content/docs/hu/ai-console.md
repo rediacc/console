@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hu
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasználatot és a Rediacc AI kreditegyenlegét mutatja. A csevegés a titkosított konfigurációból olvassa be az AI-profilját, ezért zárolt konfiguráció esetén a küldés le van tiltva ([Konfigurációtár](/hu/docs/config-storage)).
@@ -35,6 +35,8 @@ A **/account/console/ai-providers** címen lévő lista határozza meg, mely mod
 3. A **Legyen alapértelmezett** gombbal állíthatja be, melyik profillal induljon az asszisztens. Az **Eltávolítás** törli a profilt a konfigurációból.
 
 A szolgáltatók egy konfigurációhoz tartoznak. A szervezeti szolgáltatók minden olyan csapatra érvényesek, amelynek nincs sajátja, a csapat saját szolgáltatói pedig elsőbbséget élveznek az adott csapatnál. A tulajdonosok és adminisztrátorok a szervezet szolgáltatóit kezelik, a csapatadminisztrátorok a saját csapatukét. Az ugyanezen az oldalon lévő modellirányelv-blokk korlátozza, hogy a tagok mely modelleket használhatják.
+
+Az asszisztens minden üzenettel elküldi a modellnek a portál nyelvét és az író személy szerepkörét. Egy tulajdonos vagy adminisztrátor bekapcsolhatja, hogy a személy neve, a csapatai neve és a szervezet neve is elküldésre kerüljön. Ez kezdetben ki van kapcsolva. E-mail-címeket nem teszünk hozzá. A modell megismételheti ezeket az adatokat egy válaszban, a válaszok pedig a csevegéssel együtt mentésre kerülnek.
 
 ## Rediacc AI
 

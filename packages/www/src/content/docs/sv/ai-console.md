@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sv
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Rediacc AI-krediter. Chatten läser sin AI-profil från den krypterade konfigurationen, så det går inte att skicka meddelanden när konfigurationen är låst ([Konfigurationslagring](/sv/docs/config-storage)).
@@ -35,6 +35,8 @@ Listan på **/account/console/ai-providers** bestämmer vilka modeller assistent
 3. Välj **Gör till standard** för att ange profilen som assistenten börjar med. **Ta bort** raderar den från konfigurationen.
 
 Leverantörer gäller en viss konfiguration. Organisationens leverantörer gäller alla team som inte har egna, och ett teams leverantörer går före för det teamet. Ägare och administratörer hanterar organisationens leverantörer, och teamadministratörer hanterar leverantörerna för sitt team. Modellpolicyn på samma sida begränsar vilka modeller medlemmarna får använda.
+
+Med varje meddelande skickar assistenten portalens språk och rollen för den person som skriver till modellen. En ägare eller administratör kan aktivera att även personens namn, namnen på personens team och organisationens namn skickas. Detta är avstängt från början. E-postadresser läggs inte till. Modellen kan upprepa dessa uppgifter i ett svar, och svaren sparas tillsammans med chatten.
 
 ## Rediacc AI
 

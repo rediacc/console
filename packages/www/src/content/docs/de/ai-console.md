@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "8d1c5b486690fdbc"
-sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
+sourceHash: "68b625fcf225de60"
+sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
 ---
 
 Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Guthaben für Rediacc AI ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist ([Config Storage](/de/docs/config-storage)).
@@ -36,6 +36,8 @@ Die Liste unter **/account/console/ai-providers** legt fest, welche Modelle der 
 3. Mit **Als Standard festlegen** legen Sie das Profil fest, mit dem der Assistent startet. **Entfernen** löscht es aus der Config.
 
 Anbieter gelten pro Config. Organisationsanbieter gelten für jedes Team ohne eigene, und Teamanbieter haben für dieses Team Vorrang. Owner und Admins verwalten die Anbieter der Organisation, Team-Admins die ihres Teams. Der Modellrichtlinien-Block auf derselben Seite schränkt ein, welche Modelle Mitglieder nutzen dürfen.
+
+Mit jeder Nachricht sendet der Assistent dem Modell die Sprache des Portals und die Rolle der Person, die schreibt. Ein Inhaber oder Administrator kann einschalten, dass auch der Name dieser Person, die Namen ihrer Teams und der Name der Organisation gesendet werden. Anfangs ist dies ausgeschaltet. E-Mail-Adressen werden nicht hinzugefügt. Das Modell kann diese Angaben in einer Antwort wiederholen, und Antworten werden mit dem Chat gespeichert.
 
 ## Rediacc AI
 

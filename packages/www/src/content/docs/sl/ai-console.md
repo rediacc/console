@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena ([Shramba konfiguracij](/sl/docs/config-storage)).
@@ -35,6 +35,8 @@ Seznam na **/account/console/ai-providers** določa, katere modele lahko pomočn
 3. Izberite **Nastavi kot privzetega**, da določite profil, s katerim pomočnik začne. **Odstrani** ga izbriše iz konfiguracije.
 
 Ponudniki veljajo za posamezno konfiguracijo. Ponudniki organizacije veljajo za vsako ekipo, ki nima svojih, ponudniki ekipe pa imajo pri tej ekipi prednost. Lastniki in skrbniki upravljajo ponudnike organizacije, skrbniki ekipe pa ponudnike svoje ekipe. Razdelek s pravilnikom o modelih na isti strani omeji, katere modele smejo uporabljati člani.
+
+Z vsakim sporočilom pomočnik pošlje modelu jezik portala in vlogo osebe, ki piše. Lastnik ali skrbnik lahko vklopi, da se pošljejo tudi ime te osebe, imena njenih ekip in ime organizacije. Na začetku je to izklopljeno. E-poštni naslovi se ne dodajajo. Model lahko te podatke ponovi v odgovoru, odgovori pa se shranijo skupaj s klepetom.
 
 ## Rediacc AI
 

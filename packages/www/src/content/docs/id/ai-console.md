@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci ([Penyimpanan Konfigurasi](/id/docs/config-storage)).
@@ -35,6 +35,8 @@ Daftar di **/account/console/ai-providers** menentukan model mana yang dapat dip
 3. Pilih **Jadikan default** untuk menetapkan profil awal asisten. **Hapus** menghapusnya dari konfigurasi.
 
 Penyedia terbatas pada satu konfigurasi. Penyedia organisasi berlaku untuk setiap tim yang tidak memiliki penyedia sendiri, dan penyedia tim didahulukan untuk tim tersebut. Pemilik dan admin mengelola penyedia organisasi, dan admin tim mengelola penyedia timnya. Blok kebijakan model di halaman yang sama membatasi model mana yang boleh dipakai anggota.
+
+Pada setiap pesan, asisten mengirim kepada model bahasa portal dan peran orang yang menulis. Pemilik atau admin dapat mengaktifkan agar nama orang itu, nama timnya, dan nama organisasi juga dikirim. Pada awalnya ini nonaktif. Alamat email tidak ditambahkan. Model dapat mengulang detail ini dalam jawaban, dan jawaban disimpan bersama obrolan.
 
 ## Rediacc AI
 

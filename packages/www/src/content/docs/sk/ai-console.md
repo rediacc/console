@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sk
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Webový portál má tri stránky AI: chat s asistentom, zoznam poskytovateľov, z ktorého chat čerpá, a stránku, ktorá ukazuje využívanie modelov a zostatok kreditu Rediacc AI. Chat číta svoj profil AI zo šifrovanej konfigurácie, preto sa správy nedajú odosielať, kým je konfigurácia zamknutá ([Úložisko konfigurácií](/sk/docs/config-storage)).
@@ -35,6 +35,8 @@ Zoznam na adrese **/account/console/ai-providers** určuje, ktoré modely môže
 3. Vyberte **Nastaviť ako predvolený**, ak má asistent začínať s týmto profilom. Tlačidlo **Odobrať** ho vymaže z konfigurácie.
 
 Poskytovatelia patria ku konfigurácii. Poskytovatelia organizácie platia pre každý tím, ktorý nemá vlastných, a poskytovatelia tímu majú v danom tíme prednosť. Vlastníci a správcovia spravujú poskytovateľov organizácie a správcovia tímu poskytovateľov svojho tímu. Blok s pravidlami modelov na tej istej stránke obmedzuje, ktoré modely môžu používať členovia.
+
+S každou správou asistent posiela modelu jazyk portálu a rolu osoby, ktorá píše. Vlastník alebo správca môže zapnúť, aby sa posielali aj meno tejto osoby, názvy jej tímov a názov organizácie. Na začiatku je to vypnuté. E-mailové adresy sa nepridávajú. Model môže tieto údaje zopakovať v odpovedi a odpovede sa ukladajú spolu s chatom.
 
 ## Rediacc AI
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lt
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą bei Rediacc AI kreditų likutį. Pokalbis savo DI profilį skaito iš užšifruotos konfigūracijos, todėl, kol konfigūracija užrakinta, siųsti negalima ([Konfigūracijų duomenų saugykla](/lt/docs/config-storage)).
@@ -35,6 +35,8 @@ Sąrašas **/account/console/ai-providers** nustato, kuriuos modelius gali naudo
 3. Pasirinkite **Padaryti numatytuoju**, kad asistentas pradėtų nuo šio profilio. **Pašalinti** ištrina jį iš konfigūracijos.
 
 Tiekėjai priskiriami konfigūracijai. Organizacijos tiekėjai galioja kiekvienai komandai, neturinčiai savų, o komandos tiekėjai tai komandai turi pirmenybę. Organizacijos tiekėjus tvarko savininkai ir administratoriai, o komandos tiekėjus tvarko tos komandos administratoriai. Tame pačiame puslapyje esantis modelių politikos blokas riboja, kuriuos modelius gali naudoti nariai.
+
+Su kiekvienu pranešimu asistentas siunčia modeliui portalo kalbą ir rašančio asmens vaidmenį. Savininkas ar administratorius gali įjungti, kad būtų siunčiami ir to asmens vardas bei pavardė, jo naudotojų komandų pavadinimai ir organizacijos pavadinimas. Iš pradžių tai išjungta. El. pašto adresai nepridedami. Modelis gali pakartoti šiuos duomenis atsakyme, o atsakymai išsaugomi kartu su pokalbiu.
 
 ## Rediacc AI
 

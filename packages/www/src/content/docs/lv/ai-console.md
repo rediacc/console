@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lv
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc AI kredītu atlikums. Tērzēšana savu MI profilu lasa no šifrētās konfigurācijas, tāpēc, kamēr konfigurācija ir bloķēta, sūtīšana nav pieejama ([Konfigurāciju krātuve](/lv/docs/config-storage)).
@@ -35,6 +35,8 @@ Saraksts adresē **/account/console/ai-providers** nosaka, kurus modeļus asiste
 3. Izvēlieties **Noteikt kā noklusējumu**, lai norādītu profilu, ar kuru asistents sāk. **Noņemt** to izdzēš no konfigurācijas.
 
 Sniedzēji attiecas uz konkrētu konfigurāciju. Organizācijas sniedzēji attiecas uz visām komandām, kurām nav savu, un komandas sniedzējiem šajā komandā ir priekšroka. Organizācijas sniedzējus pārvalda īpašnieki un administratori, komandas sniedzējus pārvalda komandas administratori. Modeļu politikas bloks tajā pašā lapā ierobežo, kurus modeļus dalībnieki drīkst lietot.
+
+Ar katru ziņojumu asistents nosūta modelim portāla valodu un rakstītāja lomu. Īpašnieks vai administrators var ieslēgt, lai tiktu nosūtīts arī šīs personas vārds un uzvārds, tās lietotāju komandu nosaukumi un organizācijas nosaukums. Sākumā tas ir izslēgts. E-pasta adreses netiek pievienotas. Modelis var atkārtot šīs ziņas atbildē, un atbildes tiek saglabātas kopā ar tērzēšanu.
 
 ## Rediacc AI
 

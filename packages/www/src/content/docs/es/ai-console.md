@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: es
-sourceHash: "8d1c5b486690fdbc"
-sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
+sourceHash: "68b625fcf225de60"
+sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
 ---
 
 El portal web incluye tres páginas de IA: el chat del asistente, la lista de proveedores que usa el chat y una página que informa del uso de modelos y del saldo de créditos de Rediacc AI. El chat lee su perfil de IA de la configuración cifrada, por lo que el envío queda desactivado mientras la configuración está bloqueada ([Almacenamiento de configuración](/es/docs/config-storage)).
@@ -36,6 +36,8 @@ La lista en **/account/console/ai-providers** decide qué modelos puede usar el 
 3. Selecciona **Usar como predeterminado** para fijar el perfil con el que arranca el asistente. **Quitar** lo elimina de la configuración.
 
 Los proveedores se aplican a una configuración. Los proveedores de la organización valen para todos los equipos que no tengan uno propio, y los proveedores del equipo tienen preferencia en ese equipo. Los propietarios y administradores gestionan los proveedores de la organización, y los administradores de equipo gestionan los de su equipo. El bloque de política de modelos de la misma página restringe qué modelos pueden usar los miembros.
+
+Con cada mensaje, el asistente envía al modelo el idioma del portal y el rol de la persona que escribe. Un propietario o administrador puede activar que se envíen también el nombre de esa persona, los nombres de sus equipos y el nombre de la organización. Al principio está desactivado. No se añaden direcciones de correo electrónico. El modelo puede repetir estos datos en una respuesta, y las respuestas se guardan con el chat.
 
 ## Rediacc AI
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată ([Stocarea configurațiilor](/ro/docs/config-storage)).
@@ -35,6 +35,8 @@ Lista de la **/account/console/ai-providers** stabilește ce modele poate folosi
 3. Selectați **Setare ca implicit** pentru a stabili profilul cu care pornește asistentul. **Eliminare** îl șterge din configurație.
 
 Furnizorii sunt definiți pe configurație. Furnizorii organizației se aplică fiecărei echipe care nu are furnizori proprii, iar furnizorii unei echipe au prioritate pentru acea echipă. Proprietarii și administratorii gestionează furnizorii organizației, iar administratorii de echipă îi gestionează pe cei ai echipei lor. Blocul cu politica de modele de pe aceeași pagină limitează modelele pe care le pot folosi membrii.
+
+Cu fiecare mesaj, asistentul trimite modelului limba portalului și rolul persoanei care scrie. Un proprietar sau un administrator poate activa trimiterea și a numelui persoanei, a numelor echipelor sale și a numelui organizației. La început, această opțiune este dezactivată. Adresele de e-mail nu se adaugă. Modelul poate repeta aceste detalii într-un răspuns, iar răspunsurile sunt salvate împreună cu chatul.
 
 ## Rediacc AI
 

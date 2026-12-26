@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pl
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kredytów Rediacc AI. Czat odczytuje swój profil AI z zaszyfrowanej konfiguracji, więc wysyłanie jest wyłączone, dopóki konfiguracja jest zablokowana ([Magazyn konfiguracji](/pl/docs/config-storage)).
@@ -35,6 +35,8 @@ Lista pod adresem **/account/console/ai-providers** określa, z jakich modeli mo
 3. Wybierz **Ustaw jako domyślny**, aby ustawić profil, z którym startuje asystent. **Usuń** kasuje go z konfiguracji.
 
 Dostawcy obowiązują w obrębie jednej konfiguracji. Dostawcy organizacji dotyczą każdego zespołu, który nie ma własnych, a dostawcy zespołu mają dla niego pierwszeństwo. Właściciele i administratorzy zarządzają dostawcami organizacji, a administratorzy zespołu zarządzają dostawcami swojego zespołu. Blok zasad modeli na tej samej stronie ogranicza, których modeli mogą używać członkowie.
+
+Z każdą wiadomością asystent wysyła modelowi język portalu i rolę osoby, która pisze. Właściciel lub administrator może włączyć, aby wysyłane były także imię i nazwisko tej osoby, nazwy jej zespołów oraz nazwa organizacji. Na początku jest to wyłączone. Adresy e-mail nie są dodawane. Model może powtórzyć te dane w odpowiedzi, a odpowiedzi są zapisywane razem z czatem.
 
 ## Rediacc AI
 

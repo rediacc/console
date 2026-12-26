@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käyttämä palveluntarjoajien luettelo ja sivu, joka raportoi mallien käytön ja Rediacc AI -krediittien saldon. Keskustelu lukee tekoälyprofiilinsa salatusta konfiguraatiosta, joten lähettäminen ei ole käytössä, kun konfiguraatio on lukittu ([Konfiguraatiovarasto](/fi/docs/config-storage)).
@@ -35,6 +35,8 @@ Luettelo osoitteessa **/account/console/ai-providers** päättää, mitä mallej
 3. Valitse **Aseta oletukseksi**, niin avustaja aloittaa tällä profiililla. **Poista** poistaa sen konfiguraatiosta.
 
 Palveluntarjoajat on rajattu konfiguraatioon. Organisaation palveluntarjoajat koskevat jokaista tiimiä, jolla ei ole omia, ja tiimin omat menevät kyseisen tiimin kohdalla edelle. Omistajat ja ylläpitäjät hallinnoivat organisaation palveluntarjoajia, ja tiimin ylläpitäjät hallinnoivat tiiminsä palveluntarjoajia. Saman sivun mallikäytäntöosio rajoittaa, mitä malleja jäsenet voivat käyttää.
+
+Jokaisen viestin mukana avustaja lähettää mallille portaalin kielen ja kirjoittajan roolin. Omistaja tai ylläpitäjä voi ottaa käyttöön sen, että myös kyseisen henkilön nimi, hänen tiimiensä nimet ja organisaation nimi lähetetään. Aluksi tämä ei ole käytössä. Sähköpostiosoitteita ei lisätä. Malli voi toistaa nämä tiedot vastauksessa, ja vastaukset tallennetaan keskustelun mukana.
 
 ## Rediacc AI
 

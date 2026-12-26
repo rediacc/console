@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "8d1c5b486690fdbc"
+sourceHash: "68b625fcf225de60"
 ---
 
 Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana ([Pohrana konfiguracija](/hr/docs/config-storage)).
@@ -35,6 +35,8 @@ Popis na adresi **/account/console/ai-providers** određuje koje modele asistent
 3. Odaberite **Postavi kao zadano** da biste odredili profil s kojim asistent počinje. **Ukloni** ga briše iz konfiguracije.
 
 Pružatelji vrijede unutar jedne konfiguracije. Pružatelji organizacije vrijede za svaki tim koji nema vlastite, a pružatelji tima imaju prednost za taj tim. Pružateljima organizacije upravljaju vlasnici i administratori, a pružateljima tima administratori tima. Blok s pravilima o modelima na istoj stranici ograničava koje modele članovi smiju koristiti.
+
+Uz svaku poruku asistent modelu šalje jezik portala i ulogu osobe koja piše. Vlasnik ili administrator može uključiti da se šalju i ime te osobe, nazivi timova kojima ta osoba pripada i naziv organizacije. To je na početku isključeno. Adrese e-pošte ne dodaju se. Model može ponoviti te podatke u odgovoru, a odgovori se spremaju uz razgovor.
 
 ## Rediacc AI
 

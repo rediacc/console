@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "8d1c5b486690fdbc"
-sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
+sourceHash: "68b625fcf225de60"
+sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
 ---
 
 Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/tr/docs/config-storage)).
@@ -36,6 +36,8 @@ Düzenlenen bir mesaj önceki sürümü saklar ve sürüm okları dallar arasın
 3. Asistanın başlayacağı profili belirlemek için **Varsayılan yap** öğesini seçin. **Kaldır** onu yapılandırmadan siler.
 
 Sağlayıcılar bir yapılandırmaya bağlıdır. Kuruluş sağlayıcıları, kendine ait olmayan her ekibe uygulanır; ekip sağlayıcıları ise o ekip için önceliklidir. Kuruluşun sağlayıcılarını sahipler ve yöneticiler, ekibinkileri ekip yöneticileri yönetir. Aynı sayfadaki model politikası bloğu, üyelerin hangi modelleri kullanabileceğini kısıtlar.
+
+Her mesajda asistan, modele portalın dilini ve yazan kişinin rolünü gönderir. Bir sahip veya yönetici, kişinin adının, ekiplerinin adlarının ve kuruluşun adının da gönderilmesini açabilir. Bu, başlangıçta kapalıdır. E-posta adresleri eklenmez. Model bu bilgileri bir yanıtta tekrarlayabilir ve yanıtlar sohbetle birlikte kaydedilir.
 
 ## Rediacc AI
 
