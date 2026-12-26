@@ -14,7 +14,7 @@ proofs:
     hash: 3907d3c6b833
   - id: require-route
     ref: private/account/src/routes/org-security.ts#orgSecurityRoute
-    hash: d42d016732ba
+    hash: '8fec72243d22'
   - id: grace-state
     ref: private/account/src/middleware/require-org-2fa.ts#orgTwoFactorState
     hash: aae523f5fa47
@@ -93,7 +93,7 @@ After two-factor setup shows the backup codes, the `I've saved my codes` button 
 ## Require two-factor
 <!-- proof: require-route -->
 
-An owner or admin turns on Require two-factor authentication on the Org security page. The change needs three things:
+An owner or admin turns on Require two-factor authentication on the Org security page, or confirms it with a passkey on a card in the [assistant chat](/en/docs/ai-console#portal-settings-in-the-chat). The change needs three things:
 
 - The actor has two-factor enabled. Without it, the request is refused.
 - An elevated session.

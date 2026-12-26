@@ -9,6 +9,18 @@ subcategory: account
 order: 17
 language: en
 proofs:
+  - id: chat-places
+    ref: private/account/web/src/components/ai/chat/PlaceButtons.tsx#PlaceButtons
+    hash: '361efaadccdc'
+  - id: chat-tips
+    ref: private/account/web/src/components/ai/chat/SafetyTips.tsx#openPoints
+    hash: '01e11b652120'
+  - id: chat-changes
+    ref: packages/shared/src/ai/portal-changes.ts#PORTAL_CHANGES
+    hash: 'ed9a294e12a7'
+  - id: chat-stricter
+    ref: private/account/web/src/components/ai/chat/TightenCard.tsx#TightenCard
+    hash: '7a2bebaf4ed9'
   - id: rediacc-ai-limits
     ref: packages/shared/src/ai/rediacc-tier.ts#CREDIT_REFUSAL_MESSAGES
     hash: 'cf678b7b1483'
@@ -33,6 +45,7 @@ The AI can be wrong. It asks before some steps, and other steps can run without 
 An edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider.
 
 ## Portal Settings in the Chat
+<!-- proof: chat-places, chat-tips, chat-changes, chat-stricter -->
 
 The chat can help with the portal itself. It answers with buttons and cards that the page draws, and nothing opens or changes before a click.
 
