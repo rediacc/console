@@ -4997,6 +4997,7 @@
       "configUnreadable": "Could not read the repositories and the archive of this config, so no image can be judged: {{error}}",
       "unknownLeft": "{{count}} image(s) not known to this config were left; for the full clean-up run 'rdc machine prune' on a computer with rdc, where all configs can be read.",
       "noOrphaned": "No orphaned entries found",
+      "lastKeysKept": "{{count}} archived record(s) older than 90 days stay, because each holds the only copy of a disk key. A person can delete one for good:",
       "serviceKeepsImages": "this service cannot read every config that may name the image, so it deletes none; run 'rdc machine prune <machine> --orphaned-repos' with rdc on a computer"
     },
     "planGuard": {

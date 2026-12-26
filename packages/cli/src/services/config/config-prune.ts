@@ -8,7 +8,8 @@
  *   2. Expired archived repositories, `resources.deletedRepositories[]`
  *      entries whose `deletedAt` is older than ARCHIVE_RETENTION_DAYS
  *      (90, as long as the server keeps their backups). Younger entries are
- *      kept: each holds the disk key that opens those backups.
+ *      kept, and so is one of any age that holds the only copy of a disk key:
+ *      a person purges it by its GUID.
  *   3. Dangling cross-references (machine→strategy, strategy→repo).
  *   4. References to a machine the config no longer has (#80f7476a): `state.licenseRefresh` and
  *      `pushState` entries are dropped (runtime records, no secrets); repository entries placed on
@@ -21,6 +22,7 @@
 
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { ArchivedRepository, RdcConfig } from '@rediacc/shared/config-schema';
+import { type KeyHolder, liveKeyHolders } from '@rediacc/shared/config-slices';
 import { t } from '../../i18n/index.js';
 import { parseRepoRef } from '../../utils/config-schema.js';
 import { ValidationError } from '../../utils/errors.js';
@@ -34,7 +36,7 @@ import {
   type RefsPruneResult,
 } from './config-refs-prune.js';
 import { configService } from './config-resources.js';
-import { ARCHIVE_RETENTION_DAYS } from './config-resources-archive.js';
+import { ARCHIVE_RETENTION_DAYS, expiredRecords } from './config-resources-archive.js';
 import { buildArchivedRecord } from './config-resources-resolve.js';
 import { storedGrandTag } from './grand-tag.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
@@ -80,11 +82,19 @@ export interface ArchiveGraceEntry {
   daysRemaining: number;
 }
 
+interface ArchiveClasses {
+  expired: ArchivedRepository[];
+  lastKeys: ArchivedRepository[];
+  inGrace: ArchiveGraceEntry[];
+}
+
 export interface ConfigPruneAnalysis {
   /** Cert names that would be (or were) removed from the cache. */
   staleCerts: CertPruneEntry[];
   /** Archived repos whose grace expired and would be (or were) purged. */
   expiredArchives: ArchivedRepository[];
+  /** Archived repos past their grace that stay, as the last holder of a disk key: a person purges one by its GUID. */
+  lastKeyArchives: ArchivedRepository[];
   /** Archived repos still in grace, kept, listed for visibility. */
   graceArchives: ArchiveGraceEntry[];
   /** Cross-reference values that would be (or were) dropped. */
@@ -258,20 +268,21 @@ export function pruneCertCacheBuckets(config: RdcConfig, anchors: ConfigAnchors)
   return removed;
 }
 
-/** Categorize archives by `deletedAt`: past ARCHIVE_RETENTION_DAYS, or still kept. */
+/**
+ * Categorize archives by `deletedAt`: still kept, or past ARCHIVE_RETENTION_DAYS. Of the latter, one whose disk key no other
+ * record and no `live` entry holds is kept as well (`lastKeys`).
+ */
 export function classifyArchives(
   archives: ArchivedRepository[],
+  live: readonly KeyHolder[],
   now: Date = new Date()
-): { expired: ArchivedRepository[]; inGrace: ArchiveGraceEntry[] } {
+): ArchiveClasses {
   const cutoffMs = now.getTime() - ARCHIVE_RETENTION_DAYS * MS_PER_DAY;
-  const expired: ArchivedRepository[] = [];
   const inGrace: ArchiveGraceEntry[] = [];
   for (const a of archives) {
     const ts = Date.parse(a.deletedAt);
     if (Number.isNaN(ts)) continue;
-    if (ts < cutoffMs) {
-      expired.push(a);
-    } else {
+    if (ts >= cutoffMs) {
       const daysAgo = Math.floor((now.getTime() - ts) / MS_PER_DAY);
       inGrace.push({
         name: a.name,
@@ -281,12 +292,13 @@ export function classifyArchives(
       });
     }
   }
-  return { expired, inGrace };
+  return { ...expiredRecords(archives, live, now.getTime()), inGrace };
 }
 
 const EMPTY_ANALYSIS: ConfigPruneAnalysis = {
   staleCerts: [],
   expiredArchives: [],
+  lastKeyArchives: [],
   graceArchives: [],
   droppedRefs: [],
   followedRefs: [],
@@ -326,9 +338,9 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
 
   const archive = [...(cfg.resources?.deletedRepositories ?? [])];
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
-  const arch = wantArchives
+  const arch: ArchiveClasses = wantArchives
     ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived))
-    : { expired: [] as ArchivedRepository[], inGrace: [] as ArchiveGraceEntry[] };
+    : { expired: [], lastKeys: [], inGrace: [] };
 
   const goneMachineRepos = findGoneMachineRepos(cfg);
   if (options.goneMachineRepos) archiveGoneMachineRepos(cfg, goneMachineRepos);
@@ -350,6 +362,7 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   return {
     staleCerts,
     expiredArchives: arch.expired,
+    lastKeyArchives: arch.lastKeys,
     graceArchives: arch.inGrace,
     droppedRefs: refs.dropped,
     followedRefs: refs.followed,
@@ -544,17 +557,14 @@ function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix:
 }
 
 /** Classify and remove expired archives from `cfg` in-place; return both lists. */
-function mutateAndExtractArchives(
-  cfg: RdcConfig,
-  purgeAll: boolean
-): { expired: ArchivedRepository[]; inGrace: ArchiveGraceEntry[] } {
+function mutateAndExtractArchives(cfg: RdcConfig, purgeAll: boolean): ArchiveClasses {
   const all = cfg.resources?.deletedRepositories ?? [];
-  const cls = purgeAll
-    ? { expired: all, inGrace: [] as ArchiveGraceEntry[] }
-    : classifyArchives(all);
+  const cls: ArchiveClasses = purgeAll
+    ? { expired: all, lastKeys: [], inGrace: [] }
+    : classifyArchives(all, liveKeyHolders(cfg.resources?.repositories));
   if (cfg.resources && cls.expired.length > 0) {
-    const expiredGuids = new Set(cls.expired.map((e) => e.repositoryGuid));
-    cfg.resources.deletedRepositories = all.filter((a) => !expiredGuids.has(a.repositoryGuid));
+    // By record, not by GUID: a repository that was restored and deleted again has a second, younger one.
+    cfg.resources.deletedRepositories = all.filter((a) => !cls.expired.includes(a));
     if (cfg.resources.deletedRepositories.length === 0) {
       delete cfg.resources.deletedRepositories;
     }

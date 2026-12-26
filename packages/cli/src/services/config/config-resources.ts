@@ -45,8 +45,8 @@ import {
 } from './config-cluster-logic.js';
 import { allocateNetworkIdInStore } from './config-network-id.js';
 import {
-  ARCHIVE_RETENTION_DAYS,
   boundArchive,
+  expiredRecords,
   takeArchivedRepository,
 } from './config-resources-archive.js';
 import {
@@ -483,7 +483,7 @@ class ConfigService extends ConfigAccessService {
     const deletedRepos = state.getDeletedRepositories();
     deletedRepos.push(buildArchivedRecord(repoName, repos[repoName]));
     delete repos[repoName];
-    await state.setRepositoriesAndArchive(repos, boundArchive(deletedRepos));
+    await state.setRepositoriesAndArchive(repos, boundArchive(deletedRepos, Object.values(repos)));
   }
 
   /**
@@ -501,7 +501,7 @@ class ConfigService extends ConfigAccessService {
     const deletedRepos = state.getDeletedRepositories();
     for (const key of archived) deletedRepos.push(buildArchivedRecord(key, repos[key]));
     for (const key of archived) delete repos[key];
-    await state.setRepositoriesAndArchive(repos, boundArchive(deletedRepos));
+    await state.setRepositoriesAndArchive(repos, boundArchive(deletedRepos, Object.values(repos)));
     return archived;
   }
 
@@ -532,16 +532,15 @@ class ConfigService extends ConfigAccessService {
     return all.length - kept.length;
   }
 
-  /** Drop the archived records older than ARCHIVE_RETENTION_DAYS; returns them. */
-  async purgeExpiredArchives(): Promise<ArchivedRepository[]> {
+  /** Drop the archived records older than ARCHIVE_RETENTION_DAYS, save the last holder of a disk key; returns both. */
+  async purgeExpiredArchives(): Promise<ReturnType<typeof expiredRecords>> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
-    const cutoff = Date.now() - ARCHIVE_RETENTION_DAYS * 86400000;
     const all = state.getDeletedRepositories();
-    const isExpired = (r: ArchivedRepository) => new Date(r.deletedAt).getTime() < cutoff;
-    const expired = all.filter(isExpired);
-    if (expired.length > 0) await state.setDeletedRepositories(all.filter((r) => !isExpired(r)));
-    return expired;
+    const old = expiredRecords(all, Object.values(state.getRepositories()));
+    const kept = all.filter((r) => !old.expired.includes(r));
+    if (old.expired.length > 0) await state.setDeletedRepositories(kept);
+    return old;
   }
 
   // ============================================================================

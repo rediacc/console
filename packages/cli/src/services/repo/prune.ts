@@ -342,16 +342,28 @@ export function printPruneAnalysis(analysis: PruneAnalysis, dryRun: boolean): vo
   }
 }
 
+/** Name the old records that stay for their disk key, each with the command by which a person deletes it for good. */
+export function sayLastKeys(records: readonly ArchivedRepository[]): void {
+  if (records.length === 0) return;
+  outputService.info(t('services.prune.lastKeysKept', { count: records.length }));
+  for (const record of records) {
+    const name = record.tag === 'latest' ? record.name : `${record.name}:${record.tag}`;
+    const command = `rdc repo admin archive purge ${record.repositoryGuid}`;
+    outputService.info(`  ${name} (${record.deletedAt.slice(0, 10)}): ${command}`);
+  }
+}
+
 /**
- * Drop archived records older than ARCHIVE_RETENTION_DAYS and return them. The grace of `machine prune` (7 days, or
+ * Drop archived records older than ARCHIVE_RETENTION_DAYS and return them; the last holder of a disk key stays and is named. The grace of `machine prune` (7 days, or
  * --grace-days) decides about images on the machine only: a record holds the disk key of its backups, which the server
  * keeps far longer.
  */
 export async function purgeExpiredArchives(): Promise<ArchivedRepository[]> {
-  const expired = await configService.purgeExpiredArchives();
+  const { expired, lastKeys } = await configService.purgeExpiredArchives();
   if (expired.length > 0) {
     outputService.info(`Purged ${expired.length} expired archived repositories`);
   }
 
+  sayLastKeys(lastKeys);
   return expired;
 }

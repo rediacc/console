@@ -68,7 +68,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     applyDefaults: async () => ({}),
     listRepositories: async () => [{ name: 'base', config: { repositoryGuid: KNOWN } }],
     listArchivedRepositories: async () => [],
-    purgeExpiredArchives: async () => [],
+    purgeExpiredArchives: async () => ({ expired: [], lastKeys: [] }),
   },
 }));
 vi.mock('../../adapters/config-file-storage.js', () => ({

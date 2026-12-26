@@ -7,12 +7,11 @@
 import type { ArchivedRepository } from '../config-schema/schemas.js';
 
 /**
- * How long an archived record is kept before an archive write drops it: the account server's
- * BACKUP_ORPHAN_RETENTION_DAYS (private/account/src/services/backup-gc.service.ts). A deleted
- * repository's lineage is orphaned on delete and deleted whole after that window, so past it the
- * archived credential decrypts nothing the server still holds, and the image's prune grace
- * (`defaults.pruneGraceDays`, 7 days) is long over. Every path that drops old records uses this one number: archive
- * writes, `rdc config prune` and `rdc machine prune`.
+ * How long an archived record is kept before an archive write, `rdc config prune` or `rdc machine prune` drops it: the
+ * account server's BACKUP_ORPHAN_RETENTION_DAYS (private/account/src/services/backup-gc.service.ts), which bounds the
+ * marked backups there. It says nothing about the disk key in the record. That key can open more than those backups: a
+ * copy on another machine or in a storage, or backups that were never marked. So age ends only a record whose key is
+ * held elsewhere (`withoutLastKeys`).
  */
 export const ARCHIVE_RETENTION_DAYS = 90;
 
@@ -25,39 +24,106 @@ function isForkRecord(record: ArchivedRepository): boolean {
   return !!record.grandGuid && record.grandGuid !== record.repositoryGuid;
 }
 
+/** A live entry of the config, as far as the archive asks about it: which disk key it holds. */
+export interface KeyHolder {
+  credential?: unknown;
+}
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The live entries of the repository families of a config, tag by tag. */
+export function liveKeyHolders(families: unknown): KeyHolder[] {
+  if (!isPlainObject(families)) return [];
+  return Object.values(families)
+    .flatMap((family) =>
+      isPlainObject(family) && isPlainObject(family.tags) ? Object.values(family.tags) : []
+    )
+    .filter(isPlainObject);
+}
+
+const keyOf = ({ credential }: KeyHolder): string | undefined =>
+  typeof credential === 'string' && credential !== '' ? credential : undefined;
+
 /**
- * The archive after an archive write, bounded so a repeated fork/delete or create/delete cycle cannot grow it without limit (vm:check left 663 records named `vmcheck-base` in one config).
- *
- * The archive exists so `config repository restore <guid>` can bring a record back, and so a backup taken before the delete stays decryptable: what a restore needs is the GUID plus the LUKS credential. Records are keyed by GUID, and every create and fork mints a new one, so a repeat never replaces an older record and deduping by GUID bounds nothing. Two rules bound it:
- *
- * - Any record older than ARCHIVE_RETENTION_DAYS is dropped (see there for why nothing a restore can use is lost).
- * - Fork records beyond the newest ARCHIVED_FORKS_PER_NAME per repository name are dropped. A fork's credential is its parent's (repo-fork.ts registers it so), so no key material goes with it, and a fork's backups ride the parent's lineage (repo-delete-settle.ts settleCloudBackups), which the parent's own record keeps. Grand records are never capped by count: each holds the only copy of a credential its orphaned backups need.
- *
- * A record with an unparseable `deletedAt` is kept. Order is preserved. `rdc config prune --gone-machine-repos` does not apply this: its buckets are selected one by one, and archive expiry belongs to the archives bucket.
+ * Of the records a bound would drop, the ones that may go: those whose disk key a live entry or a record that stays holds
+ * as well. The keys themselves are compared, since a fork can have a key of its own. The oldest goes first, so of records
+ * that share a key the newest stays. A record without a key stays, because nothing can be compared.
  */
-export function boundArchive(
-  records: ArchivedRepository[],
+function withoutLastKeys(
+  candidates: readonly ArchivedRepository[],
+  records: readonly ArchivedRepository[],
+  live: readonly KeyHolder[]
+): Set<ArchivedRepository> {
+  const keys = [...live, ...records].map(keyOf);
+  const holders = new Map(keys.map((key) => [key, keys.filter((k) => k === key).length]));
+  const dropped = new Set<ArchivedRepository>();
+  const oldestFirst = [...candidates].sort(
+    (a, b) => Date.parse(a.deletedAt) - Date.parse(b.deletedAt)
+  );
+  for (const record of oldestFirst) {
+    const key = keyOf(record);
+    const count = holders.get(key) ?? 0;
+    if (key === undefined || count < 2) continue;
+    holders.set(key, count - 1);
+    dropped.add(record);
+  }
+  return dropped;
+}
+
+/** The records past ARCHIVE_RETENTION_DAYS: those that may go, and those that stay as the last holder of their disk key. */
+export function expiredRecords(
+  records: readonly ArchivedRepository[],
+  live: readonly KeyHolder[],
   now: number = Date.now()
-): ArchivedRepository[] {
+): { expired: ArchivedRepository[]; lastKeys: ArchivedRepository[] } {
   const cutoff = now - ARCHIVE_RETENTION_DAYS * MS_PER_DAY;
-  const fresh = records.filter((r) => !(Date.parse(r.deletedAt) < cutoff));
+  const old = records.filter((r) => Date.parse(r.deletedAt) < cutoff);
+  const dropped = withoutLastKeys(old, records, live);
+  return {
+    expired: old.filter((r) => dropped.has(r)),
+    lastKeys: old.filter((r) => !dropped.has(r)),
+  };
+}
+
+/** The fork records beyond the newest ARCHIVED_FORKS_PER_NAME per repository name. */
+function forksPastTheCount(records: readonly ArchivedRepository[]): ArchivedRepository[] {
   const forksByName = new Map<string, ArchivedRepository[]>();
-  for (const record of fresh) {
+  for (const record of records) {
     // An unparseable deletedAt has no age to rank by, so the record is kept rather than counted toward the cap.
     if (!isForkRecord(record) || Number.isNaN(Date.parse(record.deletedAt))) continue;
     const list = forksByName.get(record.name) ?? [];
     list.push(record);
     forksByName.set(record.name, list);
   }
-  const dropped = new Set<ArchivedRepository>();
-  for (const list of forksByName.values()) {
+  return [...forksByName.values()].flatMap((list) =>
     // Newest first; records archived in the same millisecond rank by list position, later appended being newer.
-    const newestFirst = list
+    list
       .map((record, index) => ({ record, index, at: Date.parse(record.deletedAt) }))
       .sort((a, b) => b.at - a.at || b.index - a.index)
-      .map((entry) => entry.record);
-    for (const record of newestFirst.slice(ARCHIVED_FORKS_PER_NAME)) dropped.add(record);
-  }
+      .map((entry) => entry.record)
+      .slice(ARCHIVED_FORKS_PER_NAME)
+  );
+}
+
+/**
+ * The archive after an archive write, bounded so a repeated fork/delete or create/delete cycle cannot grow it without limit (vm:check left 663 records named `vmcheck-base` in one config).
+ *
+ * The archive exists so `repo admin archive restore <guid>` can bring a record back, and so a backup taken before the delete stays decryptable: what a restore needs is the GUID plus the LUKS credential. Records are keyed by GUID, and every create and fork mints a new one, so a repeat never replaces an older record and deduping by GUID bounds nothing. Two rules bound it, and neither drops a record that holds the only copy of a disk key (`withoutLastKeys`); only a person's purge ends such a record:
+ *
+ * - Records older than ARCHIVE_RETENTION_DAYS are dropped.
+ * - Fork records beyond the newest ARCHIVED_FORKS_PER_NAME per repository name are dropped. A fork's backups ride the parent's lineage (repo-delete-settle.ts settleCloudBackups). Grand records are never capped by count.
+ *
+ * `live` is every live entry of the same config, after the write. A record with an unparseable `deletedAt` is kept. Order is preserved. `rdc config prune --gone-machine-repos` does not apply this: its buckets are selected one by one, and archive expiry belongs to the archives bucket.
+ */
+export function boundArchive(
+  records: readonly ArchivedRepository[],
+  live: readonly KeyHolder[],
+  now: number = Date.now()
+): ArchivedRepository[] {
+  const expired = new Set(expiredRecords(records, live, now).expired);
+  const fresh = records.filter((r) => !expired.has(r));
+  const dropped = withoutLastKeys(forksPastTheCount(fresh), fresh, live);
   return fresh.filter((r) => !dropped.has(r));
 }
 

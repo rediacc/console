@@ -10,6 +10,9 @@ export {
   ARCHIVED_FORKS_PER_NAME,
   archivedRecordOf,
   boundArchive,
+  expiredRecords,
+  type KeyHolder,
+  liveKeyHolders,
 } from './archive.js';
 export { documentFromSections, wireSections } from './document.js';
 export {

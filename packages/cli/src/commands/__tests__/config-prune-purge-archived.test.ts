@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 const analysis = {
   staleCerts: [],
   expiredArchives: [],
+  lastKeyArchives: [],
   graceArchives: [],
   droppedRefs: [],
   followedRefs: [],

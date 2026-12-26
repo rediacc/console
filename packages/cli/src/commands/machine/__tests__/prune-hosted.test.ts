@@ -72,7 +72,7 @@ vi.mock('../../../services/config/config-resources.js', () => ({
     listArchivedRepositories: () => Promise.resolve(mocks.archived),
     purgeExpiredArchives: () => {
       mocks.purged += 1;
-      return Promise.resolve([]);
+      return Promise.resolve({ expired: [], lastKeys: [] });
     },
   },
 }));

@@ -15,6 +15,7 @@ import {
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
+import { sayLastKeys } from '../services/repo/prune.js';
 import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { personConfirms, personIsHere } from '../utils/person-here.js';
@@ -47,6 +48,7 @@ function renderArchives(analysis: ConfigPruneAnalysis, verb: string): void {
       );
     }
   }
+  sayLastKeys(analysis.lastKeyArchives);
   if (analysis.graceArchives.length > 0) {
     outputService.info(t('commands.config.prune.keptArchivesInGrace'));
     for (const g of analysis.graceArchives) {

@@ -74,6 +74,15 @@ describe('classifyArchives', () => {
         name: 'old',
         tag: 'latest',
         repositoryGuid: '11111111-1111-1111-1111-111111111111',
+        credential: 'held',
+        deletedAt: '2026-01-24T00:00:00Z',
+      },
+      // As old, and the last holder of its disk key
+      {
+        name: 'last-key',
+        tag: 'latest',
+        repositoryGuid: '44444444-4444-4444-8444-444444444444',
+        credential: 'only',
         deletedAt: '2026-01-24T00:00:00Z',
       },
       // 3 days ago, still kept
@@ -85,8 +94,10 @@ describe('classifyArchives', () => {
       },
     ];
 
-    const { expired, inGrace } = classifyArchives(archives, NOW);
+    const live = [{ credential: 'held' }];
+    const { expired, lastKeys, inGrace } = classifyArchives(archives, live, NOW);
     expect(expired.map((e) => e.name)).toEqual(['old']);
+    expect(lastKeys.map((e) => e.name)).toEqual(['last-key']);
     expect(inGrace).toHaveLength(1);
     expect(inGrace[0].name).toBe('recent');
     expect(inGrace[0].daysAgo).toBe(3);
@@ -102,7 +113,7 @@ describe('classifyArchives', () => {
         deletedAt: 'not-a-date',
       },
     ];
-    const { expired, inGrace } = classifyArchives(archives, NOW);
+    const { expired, inGrace } = classifyArchives(archives, [], NOW);
     expect(expired).toHaveLength(0);
     expect(inGrace).toHaveLength(0);
   });

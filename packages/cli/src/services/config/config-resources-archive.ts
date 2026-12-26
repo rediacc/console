@@ -57,4 +57,5 @@ export {
   ARCHIVE_RETENTION_DAYS,
   ARCHIVED_FORKS_PER_NAME,
   boundArchive,
+  expiredRecords,
 } from '@rediacc/shared/config-slices';

@@ -73,9 +73,13 @@ describe('config prune, and an app that was renamed by hand', () => {
       name: 'shop',
       tag: 'latest',
       repositoryGuid: '44444444-4444-4444-8444-444444444444',
+      credential: 'held',
       deletedAt,
     };
-    write(configWith({ deletedRepositories: [gone] }, {}));
+    const store = app('33333333-3333-4333-8333-333333333333');
+    Object.assign(store.tags.latest, { credential: 'held' });
+    const repositories = { mail: app('22222222-2222-4222-8222-222222222222'), store };
+    write(configWith({ repositories, deletedRepositories: [gone] }, {}));
     const { expiredArchives, keptRefs } = await applyConfigPrune();
     expect([expiredArchives.length, keptRefs]).toEqual([1, []]);
     expect(include()).toEqual(['mail']);

@@ -1,13 +1,12 @@
 /**
- * An archived record holds the disk key that opens the backups of a deleted repository, and the account server keeps
- * those backups 90 days. Both prunes used to drop the record after `pruneGraceDays` (7), so a restore a week after an
- * accidental delete had a backup and no key. The records now stay as long as the backups; 7 days is the grace of the
- * image on a machine only.
+ * An archived record holds the disk key of a deleted repository, often the only copy. Neither prune drops such a record,
+ * whatever its age: only a purge by a person that names it does. A record whose key is held elsewhere goes after 90 days;
+ * 7 days (`pruneGraceDays`) is the grace of the image on a machine only.
  */
 import type { ArchivedRepository, RdcConfig } from '@rediacc/shared/config-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ disk: undefined as unknown }));
+const h = vi.hoisted(() => ({ disk: undefined as unknown, said: [] as string[] }));
 const clone = <T>(v: T): T => structuredClone(v);
 
 vi.mock('../config/synced-write.js', () => ({
@@ -17,6 +16,10 @@ vi.mock('../config/synced-write.js', () => ({
   },
 }));
 vi.mock('../../adapters/config-file-storage.js', () => ({ configFileStorage: {} }));
+vi.mock('../core/output.js', () => {
+  const say = (line: string) => void h.said.push(line);
+  return { outputService: { info: say, warn: say, success: say } };
+});
 vi.mock('../config/config-base.js', () => ({
   ConfigServiceBase: class {
     requireSelfHosted() {}
@@ -29,6 +32,7 @@ vi.mock('../config/config-base.js', () => ({
     getResourceState() {
       const cfg = h.disk as RdcConfig;
       return Promise.resolve({
+        getRepositories: () => flattenRepositories(cfg.resources?.repositories, undefined),
         getDeletedRepositories: () => cfg.resources?.deletedRepositories ?? [],
         setDeletedRepositories: (next: ArchivedRepository[]) => {
           h.disk = { ...cfg, resources: { ...cfg.resources, deletedRepositories: next } };
@@ -39,6 +43,7 @@ vi.mock('../config/config-base.js', () => ({
   },
 }));
 
+const { flattenRepositories } = await import('../config/resource-state.js');
 const { applyConfigPrune } = await import('../config/config-prune.js');
 const { purgeExpiredArchives } = await import('../repo/prune.js');
 
@@ -54,6 +59,7 @@ const keys = () =>
   ((h.disk as RdcConfig).resources?.deletedRepositories ?? []).map((r) => r.credential);
 
 beforeEach(() => {
+  h.said = [];
   h.disk = {
     schemaVersion: 3,
     id: '00000000-0000-0000-0000-000000000000',
@@ -74,8 +80,49 @@ describe.each([
   ['config prune --archives-only', () => applyConfigPrune({ archivesOnly: true })],
   ['machine prune', () => purgeExpiredArchives()],
 ])('%s', (_name, prune) => {
-  it('keeps the disk key for 90 days, whatever pruneGraceDays says, and drops it after', async () => {
+  it('keeps every disk key that is held nowhere else, whatever its age', async () => {
+    await prune();
+    expect(keys()).toEqual(['key-week', 'key-last-day', 'key-gone']);
+  });
+
+  it('drops an old record whose key a live repository holds', async () => {
+    const cfg = h.disk as RdcConfig;
+    h.disk = {
+      ...cfg,
+      resources: {
+        ...cfg.resources,
+        repositories: {
+          shop: {
+            grand: 'latest',
+            tags: {
+              latest: {
+                repositoryGuid: '00000000-0000-4000-8000-000000000009',
+                credential: 'key-gone',
+              },
+            },
+          },
+        },
+      },
+    } as RdcConfig;
     await prune();
     expect(keys()).toEqual(['key-week', 'key-last-day']);
   });
+
+  it('drops the old record of a repository that was restored and deleted again, and not the new one', async () => {
+    const cfg = h.disk as RdcConfig;
+    const again = archived('gone', 2, 3);
+    h.disk = {
+      ...cfg,
+      resources: { deletedRepositories: [archived('gone', 91, 3), again] },
+    };
+    await prune();
+    expect((h.disk as RdcConfig).resources?.deletedRepositories).toEqual([again]);
+  });
+});
+
+it('machine prune names what it keeps for its key, with the command of a person', async () => {
+  await purgeExpiredArchives();
+  const said = h.said.join('\n');
+  expect(said).toContain('rdc repo admin archive purge 00000000-0000-4000-8000-000000000003');
+  expect(said).not.toContain('000000000001');
 });

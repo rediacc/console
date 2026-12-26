@@ -26,7 +26,7 @@
 
 import { leafPointer, leafSegments } from '../config-crypto/leaf-keys.js';
 import type { ArchivedRepository } from '../config-schema/schemas.js';
-import { archivedRecordOf, archiveKeyOf, boundArchive } from './archive.js';
+import { archivedRecordOf, archiveKeyOf, boundArchive, liveKeyHolders } from './archive.js';
 import { leafPointersOf } from './resolve.js';
 
 /** Move one tag of a repository family into the archive. */
@@ -355,8 +355,12 @@ function applyArchive(out: Record<string, unknown>, intent: ArchiveIntent): void
     ...(family.placement ? { placement: family.placement } : {}),
     ...takeRuntime(out, name, tag),
   };
-  out[ARCHIVE_SECTION] = boundArchive([...archive, archivedRecordOf(flat, name, tag, deletedAt)]);
   putOrDelete(out, pointer, withoutKey(tags, tag), (rest) => ({ ...family, tags: rest }));
+  // Bounded once the tag is gone, so that its own live entry is no holder of the disk key any more.
+  out[ARCHIVE_SECTION] = boundArchive(
+    [...archive, archivedRecordOf(flat, name, tag, deletedAt)],
+    liveKeyHolders(out[REPOSITORIES_SECTION])
+  );
 }
 
 /** Remove the runtime of one tag from these sections, in place, and answer it. */

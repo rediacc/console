@@ -17,6 +17,7 @@ const analysis = (options: { dropIncludes?: boolean }) => ({
   ...{
     staleCerts: [],
     expiredArchives: [],
+    lastKeyArchives: [],
     graceArchives: [],
     orphanRepos: [],
     orphanStateRepos: [],
