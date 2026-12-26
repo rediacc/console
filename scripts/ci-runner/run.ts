@@ -235,6 +235,31 @@ import { unitsFrom } from './unit-enumerators';
 import { leaseBase as recordedLeaseBase } from './verify-changed';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+/** The days a capture folder is kept; the durations it fed are in the duration cache by then. */
+const SAMPLES_KEEP_DAYS = 14;
+
+/** Delete the day folders under every checkout's folder of `top` that are older than SAMPLES_KEEP_DAYS, then a checkout folder left empty (each lease and clone has one of its own). Nothing else is touched; a folder that cannot be read or removed is left for the next run. */
+function pruneSamples(top: string, now: number = Date.now()): void {
+  const cutoff = new Date(now - SAMPLES_KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const dirsOf = (dir: string): string[] =>
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => path.join(dir, e.name));
+  for (const slug of fs.existsSync(top) ? dirsOf(top) : []) {
+    try {
+      const old = dirsOf(slug).filter((d) => {
+        const day = path.basename(d);
+        return /^\d{4}-\d{2}-\d{2}$/.test(day) && day < cutoff;
+      });
+      for (const d of old) fs.rmSync(d, { recursive: true, force: true });
+      if (old.length > 0 && fs.readdirSync(slug).length === 0) fs.rmdirSync(slug);
+    } catch {
+      // another run may be pruning the same folder; the next one finishes it
+    }
+  }
+}
+
 // Per-gate process sampling: ON by default, so each gate's peak RSS and CPU reach the duration cache the scheduler plans memory by (applyCaptures). CI_PROFILE=off disables it; CI_PROFILE_DIR redirects the capture folder. One run id per process, so a nested runner's lines are told apart.
 const PROFILE_OPTS = ((): { profileDir?: string; profileRunId?: string } => {
   if (process.env.CI_PROFILE === 'off') return {};
@@ -251,7 +276,9 @@ const PROFILE_OPTS = ((): { profileDir?: string; profileRunId?: string } => {
       // Time-based, durable, outside the tree: one folder per day, one per run.
       const slug = REPO_ROOT.replace(/^\/+/, '').replace(/\//g, '-');
       const day = new Date().toISOString().slice(0, 10);
-      dir = path.join(os.homedir(), '.claude', 'gate-samples', slug, day, runId);
+      const top = path.join(os.homedir(), '.claude', 'gate-samples');
+      pruneSamples(top);
+      dir = path.join(top, slug, day, runId);
     }
     fs.mkdirSync(dir, { recursive: true });
     process.env.CI_PROFILE_RUN = `${runId}\u0000${dir}`;
@@ -4242,6 +4269,27 @@ async function selftest(): Promise<number> {
     select(listSpecs, EMPTY_OPTS, () => {}).ids.size === 2,
     'CONTROL: with no flags select() must keep every gate, or --only proves nothing'
   );
+
+  // THE CAPTURE FOLDERS ARE PRUNED. Every run writes one under ~/.claude/gate-samples/<checkout>/<day>/, and each lease and clone has a checkout folder of its own, so without this they only ever grow.
+  const samplesTop = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-samples-'));
+  try {
+    const at = Date.parse('2026-12-26T12:00:00Z');
+    for (const rel of ['a/2026-12-11/r', 'a/2026-12-12/r', 'a/notes', 'gone/2026-11-01/r'])
+      fs.mkdirSync(path.join(samplesTop, rel), { recursive: true });
+    pruneSamples(samplesTop, at);
+    require_(
+      !fs.existsSync(path.join(samplesTop, 'a/2026-12-11')) &&
+        !fs.existsSync(path.join(samplesTop, 'gone')),
+      'a capture day older than 14 days, and a checkout folder it leaves empty, are deleted'
+    );
+    require_(
+      fs.existsSync(path.join(samplesTop, 'a/2026-12-12/r')) &&
+        fs.existsSync(path.join(samplesTop, 'a/notes')),
+      'CONTROL: a capture day inside 14 days and a folder that is no day stay'
+    );
+  } finally {
+    fs.rmSync(samplesTop, { recursive: true, force: true });
+  }
 
   // THE DURATION CACHE MUST NOT LEARN FROM FAILURES. It feeds the tier oracle in check-gate-manifest, which judges the FLOOR of `recent` -- so a single fast failure of a slow gate is indistinguishable from the gate becoming cheap, and demands it be moved into the pre-push lane forever. Both directions, because "records nothing" would pass the first assertion alone.
   const durDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-dur-'));
