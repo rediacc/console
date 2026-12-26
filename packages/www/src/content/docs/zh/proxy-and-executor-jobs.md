@@ -9,7 +9,7 @@ subcategory: architecture
 order: 4.2
 language: zh
 sourceHash: "5d54f2b562339fb8"
-sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
+sourceCommit: "6f53ade754bc4d862d71534073d628924fd4a04f"
 ---
 
 # 任务、票据与轮询
