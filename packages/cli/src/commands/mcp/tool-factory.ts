@@ -116,6 +116,8 @@ export function hasAttachWindow(cmd: Pick<ContractCommand, 'plane' | 'detachable
  * the contract's option list.
  */
 const GLOBAL_EXCLUDED_OPTIONS = new Set([
+  // Saves the memory of running containers for a later start: that stays with a person in a terminal.
+  'checkpoint',
   'output',
   'config',
   'lang',
