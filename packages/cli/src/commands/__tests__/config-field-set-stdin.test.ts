@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // `config field set --new -` reads the value from stdin (keeps a secret off argv); any other `--new` value is taken literally and never touches stdin. All values here are synthetic.
 
@@ -17,6 +17,11 @@ const { state } = vi.hoisted(() => ({
 }));
 
 const readStdinValue = vi.hoisted(() => vi.fn());
+const isatty = vi.hoisted(() => vi.fn(() => false));
+vi.mock('node:tty', async (original) => ({
+  ...(await original<typeof import('node:tty')>()),
+  isatty,
+}));
 vi.mock('../../utils/stdin.js', () => ({ readStdinValue }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: { getCurrent: vi.fn(async () => state.config), getCurrentName: () => 'test' },
@@ -84,6 +89,42 @@ describe('config field set --new', () => {
     await fieldSet('--');
     expect(readStdinValue).not.toHaveBeenCalled();
     expect(languageOf(state.applied[1])).toBe('--');
+  });
+});
+
+describe('config field rotate --new, by a person at a terminal', () => {
+  const tty = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
+  const tokenOf = (applied: unknown): unknown =>
+    (applied as { credentials: { cfDnsApiToken: unknown } }).credentials.cfDnsApiToken;
+  beforeEach(() => {
+    state.applied.length = 0;
+    readStdinValue.mockReset();
+    Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
+    isatty.mockReturnValue(true);
+  });
+  afterEach(() => {
+    isatty.mockReturnValue(false);
+    if (tty) Object.defineProperty(process.stdin, 'isTTY', tty);
+    else Reflect.deleteProperty(process.stdin, 'isTTY');
+  });
+
+  it('`-` takes the value from stdin and never becomes the secret itself', async () => {
+    readStdinValue.mockResolvedValue('typed-token');
+    await field(['rotate', '--pointer', TOKEN, '--new', '-']);
+    expect(readStdinValue).toHaveBeenCalledTimes(1);
+    expect(state.applied.map(tokenOf)).toEqual(['typed-token']);
+  });
+
+  it('an empty stdin changes nothing', async () => {
+    readStdinValue.mockResolvedValue('');
+    await expect(field(['rotate', '--pointer', TOKEN, '--new', '-'])).rejects.toThrow(/empty/);
+    expect(state.applied).toHaveLength(0);
+  });
+
+  it('a literal value is used as given (control)', async () => {
+    await field(['rotate', '--pointer', TOKEN, '--new', 'given-token']);
+    expect(readStdinValue).not.toHaveBeenCalled();
+    expect(state.applied.map(tokenOf)).toEqual(['given-token']);
   });
 });
 

@@ -6,9 +6,11 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkVerifier } from '../../services/core/master-password.js';
 import { handleMasterPasswordSetup } from '../config.js';
+
+vi.mock('../../utils/stdin.js', () => ({ readStdinValue: async () => PASSWORD }));
 
 const CONFIG_ID = '00000000-0000-4000-8000-000000000002';
 const PASSWORD = 'throwaway-init-password-1';
@@ -40,5 +42,14 @@ describe('handleMasterPasswordSetup with a password file', () => {
     expect(await checkVerifier(CONFIG_ID, verifier, result.encryption?.kdf, `${PASSWORD}\n`)).toBe(
       false
     );
+  });
+
+  it('reads the password from stdin for `--master-password -`, and never takes the `-` itself', async () => {
+    const result = await handleMasterPasswordSetup({ masterPassword: '-' }, () =>
+      Promise.resolve(CONFIG_ID)
+    );
+    const verifier = result.credentials?.masterPasswordVerifier ?? '';
+    expect(await checkVerifier(CONFIG_ID, verifier, result.encryption?.kdf, PASSWORD)).toBe(true);
+    expect(await checkVerifier(CONFIG_ID, verifier, result.encryption?.kdf, '-')).toBe(false);
   });
 });

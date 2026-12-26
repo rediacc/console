@@ -1080,7 +1080,7 @@
         "at": "2026-12-25",
         "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "aa332cae5fd57f2fba774a3e56e63c86c777f60407f4c0ac661e79e20830dbe7"
+      "sourcesHash": "95b4da03bf5902558da38ac336dedc7fa76bca3e34c1725d576776005aed6b2d"
     },
     "config field list": {
       "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
@@ -1107,7 +1107,7 @@
         "at": "2026-12-25",
         "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
       },
-      "sourcesHash": "6b3856325460f9ef2c070604f338d27d6259dd63fbaa66d2df2fa53a4df6f604"
+      "sourcesHash": "1e9a466d8a02dd71e9d8be98e44276fcdce9f3fdb04429f2bf14d2b569f5cf79"
     },
     "config field set": {
       "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any edit of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
@@ -1134,7 +1134,7 @@
         "at": "2026-12-25",
         "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
       },
-      "sourcesHash": "3a3dfb72ba32bd86aa355474fe47c6d5966719d13184748b6ae6b476fbca3bad"
+      "sourcesHash": "9f27f6e74d8983eb4c489a776aeae6075c42c1c6fa657ad401e200121a8e8abd"
     },
     "config field unset": {
       "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any removal of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
@@ -1161,7 +1161,7 @@
         "at": "2026-12-25",
         "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
       },
-      "sourcesHash": "2de1c3d5b19d78d17dd9d1a8c4e61bd45bdbb7596f02463c3dcec24a0c396c20"
+      "sourcesHash": "30759e14225fff6334af4f42a08a5e054118c0219d5f36bf92a9066c57d22552"
     },
     "config prune": {
       "purpose": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
@@ -1215,7 +1215,7 @@
         "at": "2026-12-25",
         "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "c682f60b08130af3e867441b59986a3ed49a38250368a097ddeb289ea78515f0"
+      "sourcesHash": "12aea0d34509d1199991a30bbd3d639f98ccb55b58bb3ddbaebf40c818315d19"
     },
     "config set": {
       "purpose": "Sets a default value; the keys are language, datastore-size and prune-grace-days.",
@@ -1242,7 +1242,7 @@
         "at": "2026-12-25",
         "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "763268094f23644ce9d0ad2a08c8dab5a34330e1e8801d6e580aea41abc3aa4d"
+      "sourcesHash": "6f8a7fc4aa3d9bc67f147c3bd72268971db654a7664974f39509d0cdf1a70988"
     },
     "config show": {
       "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
@@ -1269,7 +1269,7 @@
         "at": "2026-12-25",
         "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "048df6ee5655fe0c6c2f7510dd965ad849c2448dd5d85b7e483e42995d6df25b"
+      "sourcesHash": "9cfbbd60745501eebb9594b65c01364c3876791aa621db794fab1b6ac9607478"
     },
     "datastore attach": {
       "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",

@@ -249,7 +249,9 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
           throw new ValidationError(t('errors.agent.rotateNotSensitive', { pointer }));
         }
 
-        const newValue = parseValue(options.new);
+        const raw = options.new === '-' ? await readStdinValue() : options.new;
+        if (raw === '') throw new ValidationError(t('errors.repo.secret.emptyValue'));
+        const newValue = parseValue(raw);
         await writeField('config field rotate', config, pointer, newValue, { rotate: true });
 
         outputService.success(t('commands.config.field.rotate.success', { pointer }));

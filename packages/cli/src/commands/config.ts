@@ -71,7 +71,7 @@ export async function handleMasterPasswordSetup(
   options: { masterPassword?: string; masterPasswordFile?: string },
   loadConfigId: () => Promise<string>
 ): Promise<Partial<RdcConfig>> {
-  let password = options.masterPassword;
+  let password = options.masterPassword === '-' ? await readStdinValue() : options.masterPassword;
   if (options.masterPasswordFile !== undefined) {
     if (options.masterPasswordFile === '-') {
       password = await readStdinValue();

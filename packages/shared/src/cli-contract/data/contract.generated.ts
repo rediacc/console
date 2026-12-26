@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '5e9c91179f5b4c23';
+export const CLI_CONTRACT_VERSION = '711c2c557c3bc085';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "5e9c91179f5b4c23",
+  "version": "711c2c557c3bc085",
   "languages": [
     "en"
   ],
@@ -5828,7 +5828,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "sensitive": true,
           "descriptionKey": "commands.config.field.rotate.optionNew",
-          "label": "New value"
+          "label": "New value. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
@@ -6121,7 +6121,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.init.optionMasterPassword",
-          "label": "Encrypt resources with a master password"
+          "label": "Encrypt resources with a master password. Pass `-` to read it from stdin."
         },
         {
           "flags": "--master-password-file <path>",

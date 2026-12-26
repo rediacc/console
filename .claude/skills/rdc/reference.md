@@ -2054,7 +2054,7 @@ Create a new named config file
 
 - `--ssh-key <path>`: Path to SSH private key (e.g., ~/.ssh/id_rsa)
 - `--renet-path <path>`: Path to the Rediacc server agent binary (default: renet in PATH)
-- `--master-password <password>`: Encrypt resources with a master password
+- `--master-password <password>`: Encrypt resources with a master password. Pass `-` to read it from stdin.
 - `--master-password-file <path>`: Read the master password from a file (or - for stdin), which keeps it off the command line
 - `--server <url>`: Account server URL
 
@@ -2265,7 +2265,7 @@ Rotate a sensitive value without --current. Interactive TTY only; loudly audited
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the sensitive field (e.g. /credentials/cfDnsApiToken)
-- `--new <value>`: New value
+- `--new <value>`: New value. Pass `-` to read it from stdin.
 
 ### rdc config field list
 

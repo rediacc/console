@@ -1,5 +1,5 @@
 {
-  "version": "5e9c91179f5b4c23",
+  "version": "711c2c557c3bc085",
   "languages": [
     "en"
   ],
@@ -5820,7 +5820,7 @@
           "tier": "common",
           "sensitive": true,
           "descriptionKey": "commands.config.field.rotate.optionNew",
-          "label": "New value"
+          "label": "New value. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
@@ -6113,7 +6113,7 @@
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.init.optionMasterPassword",
-          "label": "Encrypt resources with a master password"
+          "label": "Encrypt resources with a master password. Pass `-` to read it from stdin."
         },
         {
           "flags": "--master-password-file <path>",
