@@ -45,6 +45,7 @@ import {
 } from './config-cluster-logic.js';
 import { allocateNetworkIdInStore } from './config-network-id.js';
 import {
+  archiveKeyOf,
   boundArchive,
   expiredRecords,
   takeArchivedRepository,
@@ -522,12 +523,12 @@ class ConfigService extends ConfigAccessService {
   }
 
   /** Delete the archived records of exactly these repositories, disk keys included; returns how many records went. */
-  async purgeArchivedRepositories(guids: readonly string[]): Promise<number> {
+  async purgeArchivedRepositories(records: readonly ArchivedRepository[]): Promise<number> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
     const all = state.getDeletedRepositories();
-    const wanted = new Set(guids);
-    const kept = all.filter((r) => !wanted.has(r.repositoryGuid));
+    const wanted = new Set(records.map(archiveKeyOf));
+    const kept = all.filter((r) => !wanted.has(archiveKeyOf(r)));
     if (kept.length < all.length) await state.setDeletedRepositories(kept);
     return all.length - kept.length;
   }

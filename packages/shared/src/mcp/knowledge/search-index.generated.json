@@ -8677,7 +8677,7 @@
       "title": "Pruning",
       "heading": "Config prune",
       "url": "/en/docs/pruning#config-prune",
-      "text": "| Flag | Effect |\n|------|--------|\n| `--purge-archived` | Delete every archived repository with its disk key, regardless of grace. Backups of these repositories can then no longer be opened. Asks first, and agents are refused |\n| `--orphan-repos` | Remove repository entries placed on no machine. Their disk keys are lost for good, so run `rdc config reconcile` first |\n| `--gone-machine-repos` | Archive entries placed on a machine no longer in the config. Selects only this bucket |\n\nActive resources, credentials, the account block and known hosts are never touched."
+      "text": "| Flag | Effect |\n|------|--------|\n| `--purge-archived` | Delete every archived repository with its disk key, regardless of age. Backups of these repositories can then no longer be opened. The command lists each one, marks the only copies of a key, and asks a person to type the number. Agents are refused |\n| `--orphan-repos` | Remove repository entries placed on no machine. Their disk keys are lost for good, so run `rdc config reconcile` first |\n| `--gone-machine-repos` | Archive entries placed on a machine no longer in the config. Selects only this bucket |\n\nActive resources, credentials, the account block and known hosts are never touched."
     },
     {
       "title": "Pruning",

@@ -56,6 +56,7 @@ export function findArchivedRepositories(
 export {
   ARCHIVE_RETENTION_DAYS,
   ARCHIVED_FORKS_PER_NAME,
+  archiveKeyOf,
   boundArchive,
   expiredRecords,
 } from '@rediacc/shared/config-slices';

@@ -74,7 +74,7 @@ rdc config prune --refs-only
 
 | Flag | Effect |
 |------|--------|
-| `--purge-archived` | Delete every archived repository with its disk key, regardless of grace. Backups of these repositories can then no longer be opened. Asks first, and agents are refused |
+| `--purge-archived` | Delete every archived repository with its disk key, regardless of age. Backups of these repositories can then no longer be opened. The command lists each one, marks the only copies of a key, and asks a person to type the number. Agents are refused |
 | `--orphan-repos` | Remove repository entries placed on no machine. Their disk keys are lost for good, so run `rdc config reconcile` first |
 | `--gone-machine-repos` | Archive entries placed on a machine no longer in the config. Selects only this bucket |
 

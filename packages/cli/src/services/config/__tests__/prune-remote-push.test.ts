@@ -16,6 +16,7 @@ interface Harness {
   cache: RdcConfig;
   serverVersion: number;
   pushed: RdcConfig[];
+  meanwhile?: RdcConfig;
 }
 
 const h = vi.hoisted((): Harness => ({ cache: undefined as never, serverVersion: 7, pushed: [] }));
@@ -46,6 +47,13 @@ const adapter = {
       sdkEpoch: 1,
     }),
   push: (doc: RdcConfig, current: number) => {
+    if (h.meanwhile) {
+      // Another device was first: its document is the server's now.
+      h.pushed.push(h.meanwhile);
+      h.meanwhile = undefined;
+      h.serverVersion = current + 1;
+      return Promise.reject(new RemoteVersionConflictError('Version conflict'));
+    }
     if (current !== h.serverVersion) return Promise.reject(new Error('unexpected version'));
     h.pushed.push(structuredClone(doc));
     h.serverVersion = current + 1;
@@ -67,7 +75,9 @@ vi.mock('../config-resources.js', async () => {
   return { configService: service };
 });
 
+import { RemoteVersionConflictError } from '../../../adapters/remote-config-adapter.js';
 import { applyConfigPrune } from '../config-prune.js';
+import { archiveKeyOf } from '../config-resources-archive.js';
 
 function config(): RdcConfig {
   return {
@@ -104,6 +114,7 @@ beforeEach(() => {
   h.cache = config();
   h.serverVersion = 7;
   h.pushed = [];
+  h.meanwhile = undefined;
 });
 
 describe('config prune on a remote-synced config', () => {
@@ -122,6 +133,22 @@ describe('config prune on a remote-synced config', () => {
 
     expect(Object.keys(h.cache.resources?.repositories ?? {})).toEqual(['shop']);
     expect(h.cache.resources?.deletedRepositories).toHaveLength(1);
+  });
+
+  it('a purge leaves what another device has archived since the list was shown', async () => {
+    const record = (n: number) => ({
+      ...{ name: `app${n}`, tag: 'latest', deletedAt: '2026-12-01T10:00:00.000Z' },
+      ...{ repositoryGuid: `00000000-0000-4000-8000-00000000000${n}`, credential: `key${n}` },
+    });
+    const withArchive = (...records: object[]) => {
+      const cfg = config();
+      return { ...cfg, resources: { ...cfg.resources, deletedRepositories: records } } as RdcConfig;
+    };
+    h.cache = withArchive(record(1), record(2));
+    h.meanwhile = withArchive(record(1), record(2), record(3));
+    const mayGo = new Set([record(1), record(2)].map(archiveKeyOf));
+    await applyConfigPrune({ purgeArchived: true, mayGo });
+    expect(h.pushed.at(-1)?.resources?.deletedRepositories).toMatchObject([record(3)]);
   });
 
   it('pushes nothing when there is nothing to prune', async () => {

@@ -64,17 +64,25 @@ export async function askConfirm(message: string, defaultValue = false): Promise
   return answer;
 }
 
+function requirePerson(question: string): void {
+  if (!currentRequestContext() && process.stdin.isTTY === true) return;
+  throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, t('errors.personNeeded', { question }));
+}
+
+/** What a person types as the answer to `message`, trimmed. As with `askInPerson`, neither `--yes` nor a served request answers. */
+export async function askTyped(message: string): Promise<string> {
+  requirePerson(message);
+  const prompt = await getPrompt();
+  const { answer } = await prompt([{ type: 'input', name: 'answer', message }]);
+  return String(answer).trim();
+}
+
 /**
  * A question whose answer only a person at this computer knows. `--yes` does not answer it, and neither does a served
  * request, which has nobody here.
  */
 export async function askInPerson(message: string): Promise<boolean> {
-  if (currentRequestContext() || process.stdin.isTTY !== true) {
-    throw new CliExitError(
-      ERROR_CODES.VALIDATION_ERROR,
-      t('errors.personNeeded', { question: message })
-    );
-  }
+  requirePerson(message);
   const prompt = await getPrompt();
   const { answer } = await prompt([{ type: 'confirm', name: 'answer', message, default: false }]);
   return answer;

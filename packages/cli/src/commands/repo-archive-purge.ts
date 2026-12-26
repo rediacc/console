@@ -4,18 +4,22 @@
  * An archived record holds the disk key of a deleted repository, often the only copy, and a backup opens with that key
  * alone. So a purge deletes exactly the record it was given, `--all` is the only way to delete more than one, the
  * question says what is lost, and an agent is refused whatever flags it passes: only a person may destroy a key.
- * `config prune --purge-archived` deletes the same records and goes through the same refusal and question.
+ * `config prune --purge-archived` deletes the same records as `--all` and goes through the same refusal and question.
  */
 
 import { t } from '../i18n/index.js';
 import type { BackupRunRecord } from '../services/backup/backup-runs-state.js';
 import { configService } from '../services/config/config-resources.js';
-import { findArchivedRepositories } from '../services/config/config-resources-archive.js';
+import {
+  archiveKeyOf,
+  findArchivedRepositories,
+} from '../services/config/config-resources-archive.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import { ERROR_CODES } from '../types/errors.js';
 import type { ArchivedRepository } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { isAiAsking } from '../utils/ai-asking.js';
 import { ambiguous, CliExitError, notFound } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
 
@@ -48,9 +52,60 @@ export function assertPersonPurges(command: string): void {
   throw purgeRefusal(command);
 }
 
-/** The question before every archived record goes. */
-export function purgeAllQuestion(count: number): string {
-  return t('commands.repo.admin.archive.purge.confirmAll', { count });
+/** Refuse an AI that wants the whole archive gone, at a terminal or in a served request. It hears of no command for it. */
+export function assertPersonPurgesAll(): void {
+  if (!isAiAsking()) return;
+  throw new CliExitError(
+    ERROR_CODES.PERMISSION_DENIED,
+    t('commands.repo.admin.archive.purge.allForPerson'),
+    { details: ['AGENT_BLOCKED'] }
+  );
+}
+
+/** Those of `going` whose disk key nothing else holds, neither a live repository nor a record that stays. */
+async function lastKeyHolders(
+  going: readonly ArchivedRepository[]
+): Promise<ReadonlySet<ArchivedRepository>> {
+  const archive = await configService.listArchivedRepositories();
+  const goes = new Set(going.map(archiveKeyOf));
+  const staying = archive.filter((r) => !goes.has(archiveKeyOf(r)));
+  const live = (await configService.listRepositories()).map((r) => r.config);
+  const held = new Set([...live, ...staying].map((r) => r.credential));
+  return new Set(going.filter((r) => r.credential && !held.has(r.credential)));
+}
+
+/**
+ * Ask a person before many records go: each is listed by name and GUID, the last holder of a disk key is marked, and the
+ * number has to be typed. `--yes` answers only when no last key is among them.
+ */
+export async function confirmPurgeAll(
+  going: readonly ArchivedRepository[],
+  options: Pick<ArchivePurgeOptions, 'yes'>
+): Promise<boolean> {
+  const last = await lastKeyHolders(going);
+  for (const record of going) {
+    const about = {
+      name: archivedRef(record),
+      guid: record.repositoryGuid,
+      deletedAt: record.deletedAt.slice(0, 10),
+    };
+    // A report, since the number that is asked for below makes sense only with this list, also with --quiet.
+    outputService.report(
+      last.has(record)
+        ? t('commands.repo.admin.archive.purge.listedLastKey', about)
+        : t('commands.repo.admin.archive.purge.listed', about)
+    );
+  }
+  if (options.yes && last.size === 0) return true;
+  if (options.yes) {
+    outputService.report(t('commands.repo.admin.archive.purge.yesNotEnough', { count: last.size }));
+  }
+  const count = going.length;
+  const question = t('commands.repo.admin.archive.purge.confirmAll', { count });
+  const { askTyped } = await import('../utils/prompt.js');
+  if ((await askTyped(question)) === String(count)) return true;
+  outputService.info(t('status.cancelled'));
+  return false;
 }
 
 /** Another record, live or archived, that holds the same disk key: its ref, or undefined. */
@@ -138,7 +193,8 @@ async function purgeOne(ref: string, options: ArchivePurgeOptions): Promise<void
   const archive = await configService.listArchivedRepositories();
   const record = selectOne(ref, archive);
   if (!(await confirmed(await purgeOneQuestion(record, archive), options))) return;
-  await configService.purgeArchivedRepositories([record.repositoryGuid]);
+  const same = archive.filter((r) => r.repositoryGuid === record.repositoryGuid);
+  await configService.purgeArchivedRepositories(same);
   outputService.success(
     t('commands.repo.admin.archive.purge.success', {
       name: archivedRef(record),
@@ -153,9 +209,9 @@ async function purgeAll(options: ArchivePurgeOptions): Promise<void> {
     outputService.info(t('commands.repo.admin.archive.purge.noArchived'));
     return;
   }
-  if (!(await confirmed(purgeAllQuestion(archive.length), options))) return;
+  if (!(await confirmPurgeAll(archive, options))) return;
   // Only the records the question counted: one archived meanwhile stays.
-  const count = await configService.purgeArchivedRepositories(archive.map((r) => r.repositoryGuid));
+  const count = await configService.purgeArchivedRepositories(archive);
   outputService.success(t('commands.repo.admin.archive.purge.successAll', { count }));
 }
 
@@ -163,8 +219,8 @@ export async function handleArchivePurge(
   ref: string | undefined,
   options: ArchivePurgeOptions
 ): Promise<void> {
-  const typed = [ref, options.all ? '--all' : undefined].filter(Boolean).join(' ');
-  assertPersonPurges(`rdc repo admin archive purge ${typed}`.trimEnd());
+  if (options.all) assertPersonPurgesAll();
+  assertPersonPurges(`rdc repo admin archive purge ${ref ?? ''}`.trimEnd());
   if (ref && options.all) {
     throw new ValidationError(t('commands.repo.admin.archive.purge.refAndAll'));
   }

@@ -45,6 +45,7 @@ vi.mock('../config/config-base.js', () => ({
 
 const { flattenRepositories } = await import('../config/resource-state.js');
 const { applyConfigPrune } = await import('../config/config-prune.js');
+const { archiveKeyOf } = await import('../config/config-resources-archive.js');
 const { purgeExpiredArchives } = await import('../repo/prune.js');
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -118,6 +119,17 @@ describe.each([
     await prune();
     expect((h.disk as RdcConfig).resources?.deletedRepositories).toEqual([again]);
   });
+});
+
+it('a purge of the archive takes the listed records alone, each by its GUID and its time', async () => {
+  const cfg = h.disk as RdcConfig;
+  const [week, lastDay, gone] = cfg.resources?.deletedRepositories ?? [];
+  const mayGo = new Set([week, gone].map(archiveKeyOf));
+  // `week` was restored and deleted again since the list was shown.
+  const again = { ...week, deletedAt: new Date().toISOString() };
+  h.disk = { ...cfg, resources: { deletedRepositories: [week, lastDay, gone, again] } };
+  await applyConfigPrune({ purgeArchived: true, mayGo });
+  expect((h.disk as RdcConfig).resources?.deletedRepositories).toEqual([lastDay, again]);
 });
 
 it('machine prune names what it keeps for its key, with the command of a person', async () => {

@@ -36,7 +36,11 @@ import {
   type RefsPruneResult,
 } from './config-refs-prune.js';
 import { configService } from './config-resources.js';
-import { ARCHIVE_RETENTION_DAYS, expiredRecords } from './config-resources-archive.js';
+import {
+  ARCHIVE_RETENTION_DAYS,
+  archiveKeyOf,
+  expiredRecords,
+} from './config-resources-archive.js';
 import { buildArchivedRecord } from './config-resources-resolve.js';
 import { storedGrandTag } from './grand-tag.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
@@ -54,6 +58,8 @@ export interface ConfigPruneOptions {
   refsOnly?: boolean;
   /** Drop in-grace archives too (mirrors `config repository purge-archived`). */
   purgeArchived?: boolean;
+  /** The only records that may go, by `archiveKeyOf`: those a person has seen. One that was archived since then stays. */
+  mayGo?: ReadonlySet<string>;
   /**
    * Remove repository entries that are placed on no machine. Opt-in: a repo
    * entry carries its LUKS credential and SSH key, so dropping one is
@@ -339,7 +345,7 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   const archive = [...(cfg.resources?.deletedRepositories ?? [])];
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
   const arch: ArchiveClasses = wantArchives
-    ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived), holdersAfter(cfg, options))
+    ? mutateAndExtractArchives(cfg, options, holdersAfter(cfg, options))
     : { expired: [], lastKeys: [], inGrace: [] };
 
   const goneMachineRepos = findGoneMachineRepos(cfg);
@@ -566,13 +572,15 @@ function holdersAfter(cfg: RdcConfig, options: ConfigPruneOptions): KeyHolder[] 
 /** Classify and remove expired archives from `cfg` in-place; return both lists. */
 function mutateAndExtractArchives(
   cfg: RdcConfig,
-  purgeAll: boolean,
+  { purgeArchived, mayGo }: ConfigPruneOptions,
   holders: readonly KeyHolder[]
 ): ArchiveClasses {
   const all = cfg.resources?.deletedRepositories ?? [];
-  const cls: ArchiveClasses = purgeAll
+  const found: ArchiveClasses = purgeArchived
     ? { expired: all, lastKeys: [], inGrace: [] }
     : classifyArchives(all, holders);
+  const expired = found.expired.filter((a) => mayGo?.has(archiveKeyOf(a)) ?? true);
+  const cls = { ...found, expired };
   if (cfg.resources && cls.expired.length > 0) {
     // By record, not by GUID: a repository that was restored and deleted again has a second, younger one.
     cfg.resources.deletedRepositories = all.filter((a) => !cls.expired.includes(a));

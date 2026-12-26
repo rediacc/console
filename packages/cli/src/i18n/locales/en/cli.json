@@ -270,7 +270,7 @@
         "certsOnlyOption": "Restrict to the ACME cert-cache bucket. Skips archive purging and cross-reference cleanup. Mutually exclusive with --archives-only and --refs-only.",
         "archivesOnlyOption": "Restrict to expired-archive purging. Skips cert-cache and cross-reference cleanup. Mutually exclusive with --certs-only and --refs-only.",
         "refsOnlyOption": "Restrict to dangling cross-references (machine→strategy, strategy→repo excludes/includes). Skips cert-cache and archives. Mutually exclusive with --certs-only and --archives-only.",
-        "purgeArchivedOption": "Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all', and asks first.",
+        "purgeArchivedOption": "Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all': only a person can do it, who sees every record and types their number.",
         "orphanReposOption": "Remove repository entries that are placed on no machine. Each entry holds that repo's credential and SSH key, so this is unrecoverable. Run 'rdc config reconcile' first so placement reflects the machines.",
         "foundOrphanRepos": "{{count}} repository entry/entries are placed on no machine:",
         "removedOrphanRepos": "{{count}} repository entry/entries {{verb}} removed (placed on no machine):",
@@ -1779,11 +1779,15 @@
             "confirmUnknown": "Delete the archived record of \"{{name}}\" ({{guid}}, deleted {{deletedAt}}) with its disk key for good? This config does not know whether backups of it exist. Any that do can then no longer be opened.",
             "confirmBackup": "Delete the archived record of \"{{name}}\" ({{guid}}, deleted {{deletedAt}}) with its disk key for good? This config recorded a backup of it on {{backupAt}}. Backups of it can then no longer be opened.",
             "confirmKeyHeld": "Delete the archived record of \"{{name}}\" ({{guid}}, deleted {{deletedAt}}) for good? \"{{holder}}\" holds the same disk key, so that key stays.",
-            "confirmAll": "Delete all {{count}} archived records with their disk keys for good? Backups of these repositories can then no longer be opened.",
+            "confirmAll": "This deletes all {{count}} archived records above with their disk keys for good. Backups of these repositories can then no longer be opened. Type {{count}} to go on:",
             "agentRefused": "Agents cannot purge archived records, because that destroys disk keys for good. Ask the user to run: {{command}}",
             "noArchived": "No archived repositories to purge",
             "success": "Deleted the archived record of \"{{name}}\" ({{guid}})",
-            "successAll": "Deleted {{count}} archived record(s) with their disk keys"
+            "successAll": "Deleted {{count}} archived record(s) with their disk keys",
+            "listed": "{{name}}  {{guid}}  deleted {{deletedAt}}",
+            "listedLastKey": "{{name}}  {{guid}}  deleted {{deletedAt}}  ONLY COPY of its disk key",
+            "yesNotEnough": "--yes does not answer this question, because {{count}} of the records hold the only copy of a disk key.",
+            "allForPerson": "Only a person at a terminal deletes the whole archive. Nothing was deleted."
           },
           "restore": {
             "descriptionShort": "Restore an archived record into the config",

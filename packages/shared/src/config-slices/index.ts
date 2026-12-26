@@ -9,6 +9,7 @@ export {
   ARCHIVE_RETENTION_DAYS,
   ARCHIVED_FORKS_PER_NAME,
   archivedRecordOf,
+  archiveKeyOf,
   boundArchive,
   expiredRecords,
   type KeyHolder,

@@ -24,8 +24,13 @@ const mocks = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
   agent: false,
   answer: true,
+  typed: '3',
   questions: [] as string[],
   said: [] as string[],
+  quiet: false,
+  /** What was said when the question came, and what another device archives at that moment. */
+  saidBefore: [] as string[],
+  meanwhile: [] as object[],
 }));
 
 vi.mock('../../adapters/config-file-storage.js', () => ({ configFileStorage: {} }));
@@ -56,6 +61,12 @@ vi.mock('../../utils/prompt.js', () => ({
     mocks.questions.push(question);
     return Promise.resolve(mocks.answer);
   },
+  askTyped: (question: string) => {
+    mocks.questions.push(question);
+    mocks.saidBefore = [...mocks.said];
+    mocks.archive = [...mocks.archive, ...(mocks.meanwhile as Row[])];
+    return Promise.resolve(mocks.typed);
+  },
 }));
 vi.mock('../../utils/errors.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/errors.js')>()),
@@ -63,14 +74,17 @@ vi.mock('../../utils/errors.js', async (importOriginal) => ({
     throw error;
   },
 }));
-vi.mock('../../services/core/output.js', () => ({
-  outputService: {
-    info: (text: string) => mocks.said.push(text),
-    success: (text: string) => mocks.said.push(text),
-    warn: (text: string) => mocks.said.push(text),
-    print: () => undefined,
-  },
-}));
+vi.mock('../../services/core/output.js', () => {
+  // As the real one: `--quiet` hides everything but a report.
+  const say = (text: string) => void (mocks.quiet || mocks.said.push(text));
+  return {
+    outputService: {
+      ...{ info: say, success: say, warn: say },
+      report: (text: string) => void mocks.said.push(text),
+      print: () => undefined,
+    },
+  };
+});
 
 const { createRepoAdminCommand } = await import('../repo-admin.js');
 
@@ -96,8 +110,8 @@ beforeEach(() => {
   mocks.state = {};
   mocks.agent = false;
   mocks.answer = true;
-  mocks.questions = [];
-  mocks.said = [];
+  mocks.typed = '3';
+  Object.assign(mocks, { questions: [], said: [], saidBefore: [], quiet: false, meanwhile: [] });
 });
 
 describe('repo admin archive purge <name>', () => {
@@ -163,6 +177,59 @@ describe('repo admin archive purge without a name', () => {
     expect(mocks.questions).toHaveLength(1);
     expect(mocks.questions[0]).toContain('3');
     expect(mocks.questions[0]).toMatch(/can then no longer be opened/);
+    expect(left()).toEqual([]);
+  });
+
+  it('--all lists each record, marks the last holder of a key, and takes nothing but the number', async () => {
+    mocks.live = { 'shop:latest': { repositoryGuid: 'live', credential: `key-${BLOG}` } };
+    mocks.typed = 'yes';
+    await purge('--all');
+    const line = (guid: string) => mocks.said.find((text) => text.includes(guid));
+    expect(line(SHOP)).toMatch(/^shop .*ONLY COPY/);
+    expect(line(SHOP_OLD)).toMatch(/^wiki:test .*ONLY COPY/);
+    expect(line(BLOG)).toMatch(/^blog .*2026-12-01$/);
+    expect(left()).toHaveLength(3);
+  });
+
+  it('the list stands before the question also with --quiet, and so does why --yes is no answer', async () => {
+    mocks.quiet = true;
+    await purge('--all', '--yes');
+    for (const guid of [SHOP, BLOG, SHOP_OLD]) {
+      expect(mocks.saidBefore.some((text) => text.includes(guid))).toBe(true);
+    }
+    expect(mocks.saidBefore.join()).toContain('--yes does not answer');
+  });
+
+  it('what is archived while the question stands stays, also when it is a listed app again', async () => {
+    const again = { ...row(SHOP, 'shop'), deletedAt: '2026-12-26T10:00:00.000Z' };
+    mocks.meanwhile = [again, row('new', 'new')];
+    await purge('--all');
+    expect(mocks.archive).toEqual(mocks.meanwhile);
+  });
+
+  it('two records with one key that nothing else holds are both the last', async () => {
+    mocks.archive = [row(SHOP, 'shop', 'a', 'same'), row(BLOG, 'shop', 'b', 'same')];
+    mocks.typed = '2';
+    await purge('--all', '--yes');
+    expect(mocks.said.filter((text) => text.includes('ONLY COPY'))).toHaveLength(2);
+    expect(mocks.questions).toHaveLength(1);
+    expect(left()).toEqual([]);
+  });
+
+  it('--yes answers only when no last key is among them', async () => {
+    mocks.typed = '';
+    await purge('--all', '--yes');
+    expect(mocks.said.join()).toContain('--yes does not answer');
+    expect(left()).toHaveLength(3);
+    mocks.questions = [];
+    mocks.live = Object.fromEntries(
+      mocks.archive.map((r, n) => [
+        `live${n}:latest`,
+        { repositoryGuid: `${n}`, credential: r.credential },
+      ])
+    );
+    await purge('--all', '--yes');
+    expect(mocks.questions).toEqual([]);
     expect(left()).toEqual([]);
   });
 
@@ -234,7 +301,7 @@ describe('the question of a purge', () => {
 });
 
 describe('an agent', () => {
-  it.each([[['shop', '--yes']], [['--all', '--yes']], [['shop']]])(
+  it.each([[['shop', '--yes']], [['shop']]])(
     'is refused %j with the command for a person, and nothing is deleted',
     async (args) => {
       mocks.agent = true;
@@ -247,4 +314,12 @@ describe('an agent', () => {
       expect(left()).toHaveLength(3);
     }
   );
+
+  it('hears of no way to delete the whole archive', async () => {
+    mocks.agent = true;
+    const refusal = await purge('--all', '--yes').catch((error: Error) => error.message);
+    expect(refusal).toContain('Only a person');
+    expect(refusal).not.toContain('rdc ');
+    expect(left()).toHaveLength(3);
+  });
 });

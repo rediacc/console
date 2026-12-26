@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '1a8235fbaae66d65';
+export const CLI_CONTRACT_VERSION = 'd49f56de40eb6db9';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "1a8235fbaae66d65",
+  "version": "d49f56de40eb6db9",
   "languages": [
     "en"
   ],
@@ -6506,7 +6506,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.config.prune.purgeArchivedOption",
-          "label": "Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all', and asks first."
+          "label": "Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all': only a person can do it, who sees every record and types their number."
         },
         {
           "flags": "--orphan-repos",

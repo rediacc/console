@@ -21,7 +21,7 @@ interface Refusal {
 }
 
 interface Site {
-  /** Number of `isAgentEnvironment` references in the file, import lines excluded. */
+  /** Number of `isAgentEnvironment` and `isAiAsking` references in the file, import lines excluded. */
   sites: number;
   refuses: Refusal[];
   /** Required when `refuses` is empty. */
@@ -47,13 +47,13 @@ const CLASSIFIED: Record<string, Site> = {
     ],
   },
   'repo-secret.ts': {
-    sites: 1,
+    sites: 2,
     refuses: [],
-    none: 'omits the secret digest from the agent view of a secret read, no option',
+    none: 'omits the secret digest from the agent view of a secret read, and names the way with --current alone after a refusal',
   },
   // `repo admin archive purge` is refused to an agent whole and is no MCP tool; `config prune` is one.
   'repo-archive-purge.ts': {
-    sites: 1,
+    sites: 2,
     refuses: [{ command: 'config prune', option: 'purge-archived' }],
   },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
@@ -115,11 +115,12 @@ function sourceFiles(dir: string): string[] {
 function countSites(text: string): number {
   return text.split('\n').filter((line) => {
     const trimmed = line.trim();
-    if (!trimmed.includes('isAgentEnvironment')) return false;
+    if (!/isAgentEnvironment|isAiAsking/.test(trimmed)) return false;
     if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) {
       return false;
     }
-    if (/\bimport\b/.test(trimmed) || /^isAgentEnvironment,?$/.test(trimmed)) return false;
+    if (/\bimport\b/.test(trimmed) || /^(isAgentEnvironment|isAiAsking),?$/.test(trimmed))
+      return false;
     return true;
   }).length;
 }
@@ -134,7 +135,7 @@ function scan(): Record<string, number> {
 }
 
 describe('agent-refused options', () => {
-  it('classifies every isAgentEnvironment call site under src/commands', () => {
+  it('classifies every place under src/commands that asks whether an agent is there', () => {
     const counts = Object.fromEntries(Object.entries(CLASSIFIED).map(([f, s]) => [f, s.sites]));
     expect(scan()).toEqual(counts);
   });
@@ -148,6 +149,7 @@ describe('agent-refused options', () => {
   it('counts references the way the scan expects (control)', () => {
     expect(countSites("import { isAgentEnvironment } from 'x';\n// isAgentEnvironment\n")).toBe(0);
     expect(countSites('  if (isAgentEnvironment()) {\n  agent: isAgentEnvironment,\n')).toBe(2);
+    expect(countSites('  if (!isAiAsking()) return;\n')).toBe(1);
   });
 
   // The refusing commands that are not MCP tools at all. Exact, so a tool renamed or mapped wrongly shows up as a new entry here, and a command that becomes a tool leaves the list and its schema is checked (review 2b807c97.1).
