@@ -18,7 +18,7 @@ import { writeProgress } from '../services/core/progress-output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { planStep } from '../services/jobs/steps.js';
 import { ERROR_CODES } from '../types/errors.js';
-import { CliExitError } from '../utils/cli-exit-error.js';
+import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -105,6 +105,25 @@ export async function handleDeleteSuccess(
 }
 
 /**
+ * A repository of a cluster lies where renet's delete does not look. An older renet found nothing there and said that all was
+ * done, and this command then settled its record, its licence and its backups, while the app ran on. So it is refused here
+ * too, whatever renet the machine has.
+ */
+function kubeDeleteRefusal(repository: string, cluster: string): CliExitError {
+  return stateMismatch(t('commands.repo.delete.kubeNotSupported', { repository, cluster }), {
+    next: {
+      summary: t('commands.repo.delete.kubeNotSupportedNext'),
+      options: [
+        {
+          description: t('commands.repo.delete.kubeNextDown'),
+          run: `rdc repo down ${repository}`,
+        },
+      ],
+    },
+  });
+}
+
+/**
  * Handle the repo delete action body (spec 03 §5.4): derive the machine (and the
  * kube arm) from the ref's placement, then resolve the STRICT destructive key so
  * a bare ambiguous ref fails closed (#495) rather than deleting the wrong repo.
@@ -132,6 +151,7 @@ export async function handleRepoDelete(
     const { name, repoKey, machineName, kubeCluster, imageAbsent } = await resolveRepoRef(ref, {
       absentOk: true,
     });
+    if (kubeCluster !== undefined) throw kubeDeleteRefusal(repoKey, kubeCluster);
     const { key: target, config: repoConfig } =
       await configService.resolveDestructiveTarget(repoKey);
     // Refused before anything is deleted: a fork's lineage is its parent's, and a purge would take the parent's backups with it.

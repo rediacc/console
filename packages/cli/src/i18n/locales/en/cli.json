@@ -1426,7 +1426,10 @@
         "purgeBackupsOption": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire",
         "purgeForkRefused": "\"{{repository}}\" is a fork and shares its backup lineage with its parent, so --purge-backups would delete the parent's backups too. Delete the fork without it.",
         "confirmMachineGone": "Machine \"{{machine}}\" of repository \"{{repository}}\" is no longer in this config, so nothing on a machine is touched. Archive the config entry of \"{{repository}}\"?",
-        "machineGoneArchived": "Archived the config entry of \"{{repository}}\": its machine \"{{machine}}\" is no longer in this config, so no machine was contacted"
+        "machineGoneArchived": "Archived the config entry of \"{{repository}}\": its machine \"{{machine}}\" is no longer in this config, so no machine was contacted",
+        "kubeNotSupported": "Refused: {{repository}} is a Kubernetes repository on cluster \"{{cluster}}\", and those cannot be deleted one by one yet. Nothing was stopped or deleted, and its record, license and backups stay as they are. Its data go only with its whole datastore ('rdc datastore delete') or cluster ('rdc cluster destroy {{cluster}}'), and those take every repository in them along.",
+        "kubeNotSupportedNext": "What works for a single one:",
+        "kubeNextDown": "Stop it and keep its data"
       },
       "commit": {
         "descriptionShort": "Freeze a working fork into a new immutable commit",

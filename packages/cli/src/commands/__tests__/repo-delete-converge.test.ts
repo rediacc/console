@@ -57,6 +57,7 @@ vi.mock('../../services/core/output.js', () => ({
     info: vi.fn(),
     success: vi.fn(),
     warn: vi.fn(),
+    error: vi.fn(),
     print: vi.fn(),
     setTimelineRendered: vi.fn(),
   },
@@ -112,6 +113,54 @@ const run = async (...args: string[]) => {
 };
 
 const base = { name: 'mautic', repoKey: 'mautic:readcap', machineName: 'hostinger' };
+
+/** A repository of a cluster cannot be deleted by itself. renet refuses it as well; an older one said that all was done. */
+describe('repo delete of a Kubernetes repository', () => {
+  beforeEach(() => {
+    failures.handled.length = 0;
+    installJob();
+    for (const step of [settle.entry, settle.backups, settle.license, reconcile.fn]) {
+      step.mockReset().mockResolvedValue(undefined);
+    }
+    resolve.exec
+      .mockReset()
+      .mockResolvedValue({ success: true, stdout: '', stderr: '', exitCode: 0 });
+    resolve.ref.mockReset();
+  });
+
+  it.each([
+    ['as a person', ['-y']],
+    ['with its config entry', ['--archive-config', '-y']],
+    ['with its backups', ['--purge-backups', '-y']],
+    ['as a dry run, which must not promise it', ['--dry-run']],
+  ])('is refused %s before anything, and nothing of it is settled', async (_what, flags) => {
+    for (const repoKey of ['shop', 'shop:test']) {
+      resolve.ref.mockResolvedValue({ ...base, repoKey, kubeCluster: 'c1', datastore: 'tier1' });
+      await expect(run(repoKey, ...flags)).rejects.toMatchObject({
+        exitCode: 12,
+        message: expect.stringMatching(
+          new RegExp(`kubeNotSupported.*"repository":"${repoKey}".*"cluster":"c1"`)
+        ),
+      });
+    }
+    expect(resolve.exec).not.toHaveBeenCalled();
+    for (const step of [settle.entry, settle.backups, settle.license, reconcile.fn]) {
+      expect(step).not.toHaveBeenCalled();
+    }
+  });
+
+  it('settles nothing either when only renet knows that it is one', async () => {
+    resolve.ref.mockResolvedValue(base);
+    resolve.exec.mockResolvedValue({ success: false, exitCode: 1, error: 'is a Kubernetes one' });
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+    await run('mautic:readcap', '-y');
+    expect(exit).toHaveBeenCalledWith(1);
+    exit.mockRestore();
+    for (const step of [settle.entry, settle.backups, settle.license, reconcile.fn]) {
+      expect(step).not.toHaveBeenCalled();
+    }
+  });
+});
 
 describe('repo delete converges after a partial failure', () => {
   beforeEach(() => {
