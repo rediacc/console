@@ -6,6 +6,8 @@ const m = vi.hoisted(() => ({
   serving: undefined as Record<string, unknown> | undefined,
   execute: vi.fn(),
   askConfirm: vi.fn(),
+  add: vi.fn(),
+  dropNetworkId: vi.fn(),
 }));
 
 vi.mock('../../i18n/index.js', () => ({
@@ -18,6 +20,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
     listRepositories: async () =>
       Object.entries(m.repos).map(([name, config]) => ({ name, config })),
   },
+}));
+vi.mock('../../services/config/pre-promote-entry.js', () => ({
+  addReplacedData: m.add,
+  dropNetworkId: m.dropNetworkId,
 }));
 vi.mock('../../utils/repo-executor.js', () => ({ executeRepoFunction: m.execute }));
 vi.mock('../../utils/prompt.js', () => ({ askConfirm: m.askConfirm }));
@@ -33,7 +39,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.person = true;
   m.repos = {
-    shop: { repositoryGuid: 'app' },
+    shop: { repositoryGuid: 'app', grandGuid: 'app', networkId: 2816 },
     'shop:old': { repositoryGuid: OLD, grandGuid: 'app', parentGuid: 'app' },
     'other:x': { repositoryGuid: 'x', grandGuid: 'other', parentGuid: 'other' },
   };
@@ -52,6 +58,17 @@ describe('repo up --take-network-back', () => {
     for (const shown of ['"since":"S"', '"appWritten":"A"', '"copyWritten":"C"']) {
       expect(question).toContain(shown);
     }
+    expect(question).not.toContain('copyWithoutEntry');
+    expect(m.execute.mock.calls[0][3]).toEqual({ name: 'app' });
+    // Its entry can have the network of the app from a command in the meantime.
+    expect(m.dropNetworkId).toHaveBeenCalledWith('shop:old', 2816);
+    expect(m.add).not.toHaveBeenCalled();
+  });
+
+  it('takes a copy of a restored app, which names the app as its parent only', async () => {
+    m.repos.shop = { repositoryGuid: 'app', grandGuid: 'gone' };
+    m.repos['shop:old'] = { repositoryGuid: OLD, grandGuid: 'gone', parentGuid: 'app' };
+    expect(await takeBackParams('shop', 'm1', 'shop:old')).toEqual({ take_network_back: OLD });
   });
 
   it('is refused to an agent before the machine is asked', async () => {
@@ -61,16 +78,28 @@ describe('repo up --take-network-back', () => {
     expect(m.askConfirm).not.toHaveBeenCalled();
   });
 
-  it.each(['other:x', 'shop', 'nobody'])('refuses %s, which is no copy of the app', async (ref) => {
+  it.each(['other:x', 'shop'])('refuses %s, also when the machine names it', async (ref) => {
+    m.serving = { guid: m.repos[ref].repositoryGuid, key_opens: true };
     await expect(takeBackParams('shop', 'm1', ref)).rejects.toThrow('notItsCopy');
     expect(m.askConfirm).not.toHaveBeenCalled();
   });
 
-  it.each([[undefined], [{ guid: 'x' }]])('refuses a copy that does not run there', async (now) => {
-    m.serving = now;
+  it('refuses when no copy runs there', async () => {
+    m.serving = undefined;
     await expect(takeBackParams('shop', 'm1', 'shop:old')).rejects.toThrow('copyDoesNotServe');
     expect(m.askConfirm).not.toHaveBeenCalled();
   });
+
+  it.each(['shop:old', 'shop:lost', '22222222-2222-4222-8222-222222222222'])(
+    'refuses %s when another one runs there, and names that one',
+    async (ref) => {
+      m.serving = { guid: 'unknown-copy', key_opens: true };
+      const refused = expect(takeBackParams('shop', 'm1', ref)).rejects;
+      await refused.toThrow(/otherCopyServes.*"serving":"unknown-copy"/);
+      expect(m.askConfirm).not.toHaveBeenCalled();
+      expect(m.add).not.toHaveBeenCalled();
+    }
+  );
 
   it('stops nothing after a no', async () => {
     m.askConfirm.mockResolvedValue(false);

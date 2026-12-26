@@ -1250,11 +1250,19 @@
         "optionTakeNetworkBack": "Stop the old copy that has run in the place of this app since a promote up to version 4.0.1, and start the app with its own data. Only a person at a terminal can say it. Nothing is deleted",
         "unknownTime": "an unknown time",
         "checkingCopy": "Looking at what runs in the place of {{name}}",
-        "notItsCopy": "{{copy}} is not known as a copy of {{name}} in this config, so nothing was stopped. Run the command with the config that made it",
+        "notItsCopy": "This config knows {{copy}} as something else than a copy of {{name}}, so nothing was stopped",
         "copyDoesNotServe": "{{copy}} does not run in the place of {{name}}, so there is nothing to take back. Start the app: rdc repo up {{name}}",
         "confirmTakeBack": "Stop {{copy}} and start {{name}} with its own data?\n{{copy}} has run in the place of {{name}} at least since {{since}}. What came in since, such as orders and mail, is only in {{copy}}, and the site will not show it.\nLast written: {{name}} {{appWritten}}, {{copy}} {{copyWritten}}.\nNothing is deleted. {{copy}} can be started beside it to bring the new entries over",
         "takeBackDeclined": "{{copy}} runs on as it is",
-        "askLostMark": "This config has made {{name}} as a copy of {{parent}}, but the machine calls it a real app. An older version can have lost that mark, or this is not the config of that app. Is {{name}} a copy of {{parent}}?"
+        "askLostMark": "This config has made {{name}} as a copy of {{parent}}, but the machine calls it a real app. An older version can have lost that mark, or this is not the config of that app. Is {{name}} a copy of {{parent}}?",
+        "notInConfig": "{{name}} is not in this config, so nothing was stopped",
+        "otherCopyServes": "{{copy}} does not run in the place of {{name}}, but {{serving}} does. Nothing was stopped. To stop that one: rdc repo up {{name}} --take-network-back {{serving}}",
+        "copyWithoutEntry": "This config has no entry for the old copy of {{name}}. The machine names it by its GUID, {{guid}}, and that is the one meant here. After a yes an entry is written for it, so that it can be started by a name.",
+        "copyArchived": "The entry of the old copy of {{name}}, GUID {{guid}}, was deleted from this config and is in its archive. To start the copy later, bring the entry back: rdc repo admin archive restore {{guid}}",
+        "copyEntryWritten": "The old copy {{guid}} has the name {{copy}} in this config now. To look at its data later: rdc repo up {{copy}}",
+        "keyOpensNotCopy": "Nothing was stopped and nothing was written. This config has no entry for the old copy {{copy}}, and the disk key of {{name}} does not open it. Once it is stopped, nobody could open its data with this config. Look for the config that has its entry, and run the command with that one",
+        "keyUnknown": "Nothing was stopped and nothing was written. This config has no entry for the old copy {{copy}}, and it could not be tested whether the disk key of {{name}} opens it: {{error}}. Without that key nobody could open its data once it is stopped",
+        "keyNotTested": "the renet on the machine did not answer that"
       },
       "mount": {
         "starting": "Mounting \"{{repository}}\" on \"{{machine}}\"...",

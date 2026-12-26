@@ -14,6 +14,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import type { PlannedStep } from '../services/jobs/steps.js';
+import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
 import { recordedDatastoreMount } from '../services/repo/repo-location.js';
 import { stateMismatch } from './cli-exit-error.js';
 import { renderLocalExecutionFailure } from './local-execution-failures.js';
@@ -127,7 +128,7 @@ export async function executeRepoFunction(
   if (result.success) {
     renderSuccess(result, messages.completed);
   } else if (!options.failureIsAnswer) {
-    renderFailure(result, { functionName, repoName, machineName, failed: messages.failed });
+    await renderFailure(result, { functionName, repoName, machineName, failed: messages.failed });
   }
 
   return result;
@@ -145,13 +146,15 @@ function renderSuccess(result: ExecuteResult, completed: string): void {
 }
 
 /**
- * A network-ID refusal on up/mount throws the text that names the holder and points to
- * `rdc config reconcile`; every other failure gets the generic rendering.
+ * A refusal for the old copy of an app throws the text with the names of this config. A network-ID
+ * refusal on up/mount throws the text that names the holder and points to `rdc config reconcile`; every other failure gets the generic rendering.
  */
-function renderFailure(
+async function renderFailure(
   result: ExecuteResult,
   ctx: { functionName: string; repoName: string; machineName: string; failed: string }
-): void {
+): Promise<void> {
+  const oldCopy = await oldCopyRefusal(result);
+  if (oldCopy !== undefined) throw stateMismatch(oldCopy);
   const conflict = NO_REALLOCATE_VERBS.has(ctx.functionName)
     ? parseNetworkIdConflict(result)
     : undefined;

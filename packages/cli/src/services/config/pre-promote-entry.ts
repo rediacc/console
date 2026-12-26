@@ -6,10 +6,13 @@
  * The name is chosen before the job, and the move is a step after it, which can run again or much later. By then another rdc can have taken
  * the name. So the step looks for the GUID and not for the name, and the choice and the move are one edit of the config that is written: it
  * runs inside the file's lock, or again on the fresh copy when another device has pushed first.
+ *
+ * A promote up to version 4.0.1 could lose that record. {@link addReplacedData} writes it again.
  */
 
-import type { RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
+import { forkSecrets, type RdcConfig, type RepoFamily } from '@rediacc/shared/config-schema';
 import { parseRepoRef } from '../../utils/config-schema.js';
+import { generateSSHKeyPair } from '../../utils/ssh-keygen.js';
 import { configService } from './config-resources.js';
 import { grandTagFor, PRE_PROMOTE_TAG } from './grand-tag.js';
 import { updateSyncedConfig } from './synced-write.js';
@@ -35,12 +38,14 @@ function nextTag(config: RdcConfig, name: string, wanted: string): string {
     : freeTag(config, name, wanted.replace(/^(pre-promote-\d{8})-\d+$/, '$1'));
 }
 
+const tagOfDay = (now: Date) =>
+  `${PRE_PROMOTE_TAG}${now.toISOString().slice(0, 10).replaceAll('-', '')}`;
+
 /** The key for what a promote of `fork` replaces today. A way back on the same day gets a name of its own too. */
 export async function choosePrePromoteKey(fork: string, now = new Date()): Promise<string> {
   const { name } = parseRepoRef(fork);
-  const date = now.toISOString().slice(0, 10).replaceAll('-', '');
   const config = await configService.getCurrent();
-  const base = `${PRE_PROMOTE_TAG}${date}`;
+  const base = tagOfDay(now);
   return `${name}:${config ? freeTag(config, name, base) : base}`;
 }
 
@@ -99,4 +104,81 @@ export async function keepReplacedData(
   });
   configService.resetResourceView();
   return `${name}:${written}`;
+}
+
+/** The key of the entry that has this GUID, in any family. */
+function keyOfGuid(config: RdcConfig, guid: string): string | undefined {
+  for (const [name, family] of Object.entries(config.resources?.repositories ?? {})) {
+    const tag = Object.keys(family.tags).find((t) => family.tags[t].repositoryGuid === guid);
+    if (tag !== undefined) return `${name}:${tag}`;
+  }
+  return undefined;
+}
+
+/**
+ * Write the entry of replaced data that a promote up to version 4.0.1 has lost from the config, as a fork of the app beside it, and return its
+ * key. It has the disk key of the app, which the caller has seen open the image. The SSH key pair of the lost entry is gone: it gets a new one,
+ * which the next start brings to the machine, and never that of the app. The network ID stays out: the machine knows it. An entry that has the
+ * GUID by now stays as it is.
+ */
+export async function addReplacedData(
+  appKey: string,
+  appGuid: string,
+  guid: string,
+  now = new Date()
+): Promise<string> {
+  const { name } = parseRepoRef(appKey);
+  const { privateKey: sshPrivateKey, publicKey: sshPublicKey } = generateSSHKeyPair();
+  let written = '';
+  await updateSyncedConfig(configService.getEffectiveConfigName(), (config) => {
+    const there = keyOfGuid(config, guid);
+    if (there !== undefined) {
+      written = there;
+      return config;
+    }
+    const family = familyIn(config, name);
+    const app = Object.values(family?.tags ?? {}).find((r) => r.repositoryGuid === appGuid);
+    if (!family || !app)
+      throw new Error(`Repository "${appKey}" (${appGuid}) is not in the config`);
+    const tag = freeTag(config, name, tagOfDay(now));
+    const secrets = forkSecrets(app.secrets);
+    const record = {
+      repositoryGuid: guid,
+      ...(app.credential !== undefined && { credential: app.credential }),
+      grandGuid: app.grandGuid ?? appGuid,
+      parentGuid: appGuid,
+      ...(secrets !== undefined && { secrets }),
+      sshPrivateKey,
+      sshPublicKey,
+    };
+    written = `${name}:${tag}`;
+    const tags = { ...family.tags, [tag]: record };
+    return {
+      ...config,
+      resources: {
+        ...config.resources,
+        repositories: { ...config.resources?.repositories, [name]: { ...family, tags } },
+      },
+    };
+  });
+  configService.resetResourceView();
+  return written;
+}
+
+/**
+ * Forget the network ID of an entry when it is `networkId`, that of its app: a command for the copy has read it from the machine while the copy
+ * ran in the place of the app. The next start asks the machine again.
+ */
+export async function dropNetworkId(key: string, networkId: number): Promise<void> {
+  if ((await configService.getRepository(key))?.networkId !== networkId) return;
+  const { name, tag } = parseRepoRef(key);
+  await updateSyncedConfig(configService.getEffectiveConfigName(), (config) => {
+    const family = config.state?.repos?.[name];
+    if (family?.[tag]?.networkId !== networkId) return config;
+    const runtime = { ...family[tag] };
+    delete runtime.networkId;
+    const repos = { ...config.state?.repos, [name]: { ...family, [tag]: runtime } };
+    return { ...config, state: { ...config.state, repos } };
+  });
+  configService.resetResourceView();
 }

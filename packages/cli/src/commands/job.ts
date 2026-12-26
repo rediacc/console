@@ -43,6 +43,7 @@ import { outstandingSteps, type StepRunReport } from '../services/jobs/run-job.j
 import { pendingStepNames } from '../services/jobs/steps.js';
 import type { Ticket } from '../services/jobs/ticket-store.js';
 import type { RenetAccess } from '../services/renet/renet-execution.js';
+import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
 import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
@@ -382,7 +383,7 @@ async function runJobLogs(jobId: string, options: MachineJobOptions): Promise<vo
       jobId,
       options.machine
     );
-    reportTerminalState(status);
+    await reportTerminalState(status);
   });
 }
 
@@ -425,7 +426,7 @@ async function runJobWait(requested: string, options: JobCommandOptions): Promis
     timeoutMs,
     onEvent: renderJobEvent,
   });
-  reportWaitOutcome(outcome, target, ticket.machine ?? options.machine ?? '');
+  await reportWaitOutcome(outcome, target, ticket.machine ?? options.machine ?? '');
   store.compactIfNeeded();
 }
 
@@ -445,19 +446,26 @@ function stepsExitCode(steps: StepRunReport, jobId: string): number {
   return currentExitCode() ?? 0;
 }
 
-function reportWaitOutcome(outcome: WaitOutcome, jobId: string, machine: string): void {
+/** Says how a job ended that did not succeed. A refusal that names repositories by GUID is said with the names of this config. */
+async function sayUnsuccessful(
+  jobId: string,
+  { state, error }: Pick<JobStatus, 'state' | 'error'>
+): Promise<void> {
+  const reason = (await oldCopyRefusal({ error })) ?? error ?? '';
+  outputService.warn(t('commands.job.finished.other', { jobId, state, error: reason }));
+}
+
+async function reportWaitOutcome(
+  outcome: WaitOutcome,
+  jobId: string,
+  machine: string
+): Promise<void> {
   switch (outcome.kind) {
     case 'finished':
       if (outcome.status.state === 'succeeded') {
         outputService.success(t('commands.job.finished.succeeded', { jobId }));
       } else {
-        outputService.warn(
-          t('commands.job.finished.other', {
-            jobId,
-            state: outcome.status.state,
-            error: outcome.status.error ?? '',
-          })
-        );
+        await sayUnsuccessful(jobId, outcome.status);
       }
       setExitCode(outcome.exitCode || stepsExitCode(outcome.steps, jobId));
       return;
@@ -479,19 +487,13 @@ function reportWaitOutcome(outcome: WaitOutcome, jobId: string, machine: string)
 }
 
 /** Print (and exit-code) a job's final outcome after a follow. */
-function reportTerminalState(status: JobStatus): void {
+async function reportTerminalState(status: JobStatus): Promise<void> {
   if (status.state === 'succeeded') {
     outputService.success(t('commands.job.finished.succeeded', { jobId: status.job_id }));
     return;
   }
 
-  outputService.warn(
-    t('commands.job.finished.other', {
-      jobId: status.job_id,
-      state: status.state,
-      error: status.error ?? '',
-    })
-  );
+  await sayUnsuccessful(status.job_id, status);
   setExitCode(status.exit_code ?? 1);
 }
 
