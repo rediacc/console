@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: pt
-sourceHash: "13f1b90e4666afc9"
-sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
+sourceHash: "4b0fbbc67679a59f"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Chaves e recuperação
@@ -22,7 +22,7 @@ Cada membro abre a configuração com as suas próprias chaves de desbloqueio e 
 |---|---|---|
 | **Chave de desbloqueio** | Uma passkey que produz um segredo PRF | Abre a configuração |
 | **Chave de aprovação** | Qualquer passkey | Assina as aprovações de comandos perigosos |
-| **Código de recuperação** | Código `RC1-` do kit de recuperação | Abre a configuração quando não há nenhuma passkey à mão |
+| **Código de recuperação** | Código `RC1-` do kit de recuperação | Abre a configuração quando não há nenhuma chave de desbloqueio à mão |
 
 Uma organização pode ativar **Exigir chaves de acesso** na página Cofre. Os membros passam então a desbloquear com uma passkey, e o código de recuperação é a única outra forma. As chaves de desbloqueio são adicionadas e removidas na página Cofre sem reencriptar nada.
 

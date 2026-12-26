@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung
@@ -50,7 +50,7 @@ Zwei Codes werden am Telefon oder persönlich verglichen: Der Admin gibt den Cod
 | Situation | Wiederherstellung |
 |---|---|
 | Verlorenes Gerät | Mit dem zweiten Entsperrschlüssel entsperren, dann einen Ersatz hinzufügen |
-| Verlorene Entsperrschlüssel | Mit dem Recovery-Kit entsperren, dann einen neuen Passkey registrieren |
+| Verlorene Entsperrschlüssel | Mit dem Recovery-Kit entsperren, dann einen neuen Entsperrschlüssel registrieren |
 | Verlorenes Kit | Von einem funktionierenden Entsperrschlüssel neu erzeugen, der alte Ausdruck funktioniert nicht mehr |
 | Alles verloren | Ein Owner oder Admin fügt das Mitglied erneut hinzu |
 | Der letzte Schlüsselinhaber verliert alles | Nicht wiederherstellbar, weshalb ein zweiter Entsperrschlüssel und ein zweiter Schlüsselinhaber verlangt werden |

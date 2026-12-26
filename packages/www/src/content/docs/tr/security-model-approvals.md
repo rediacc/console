@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma
@@ -50,7 +50,7 @@ Kuruluş anahtarını değiştirmenin dört etkisi vardır:
 | Durum | Kurtarma |
 |---|---|
 | Kayıp cihaz | İkinci kilit açma anahtarıyla kilidi açın, ardından bir yedek ekleyin |
-| Kaybolan kilit açma anahtarları | Kurtarma kitiyle kilidi açın, ardından yeni bir passkey kaydedin |
+| Kaybolan kilit açma anahtarları | Kurtarma kitiyle kilidi açın, ardından yeni bir kilit açma anahtarı kaydedin |
 | Kaybolan kit | Çalışan bir kilit açma anahtarından yeniden üretin; eski çıktı çalışmaz |
 | Her şey kayıp | Bir sahip veya yönetici üyeyi yeniden ekler |
 | Son anahtar sahibi her şeyi kaybeder | Kurtarılamaz; bu yüzden ikinci bir kilit açma anahtarı ve ikinci bir anahtar sahibi istenir |

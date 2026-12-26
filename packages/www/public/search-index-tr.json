@@ -9260,7 +9260,7 @@
   {
     "id": "search-65068",
     "content": "Anahtar türleri",
-    "body": "| Rol | Hangi passkey'ler | Ne yapar | |---|---|---| | Kilit açma anahtarı | PRF gizli değeri üreten bir passkey | Yapılandırmayı açar | | Onay anahtarı | Herhangi bir passkey | Tehlikeli komutlar için onayları imzalar | | Kurtarma kodu | Kurtarma kitindeki RC1- kodu | Elde passkey olmadığında yapılandırmayı açar | Bir kuruluş, Kasa sayfasında Geçiş anahtarını zorunlu kıl ayarını açabilir. Üyeler bu durumda kilidi bir passkey ile açar; diğer tek yol kurtarma kodudur. Kilit açma anahtarları, hiçbir şeyi yeniden şifrelemeden Kasa sayfasında eklenir ve kaldırılır.",
+    "body": "| Rol | Hangi passkey'ler | Ne yapar | |---|---|---| | Kilit açma anahtarı | PRF gizli değeri üreten bir passkey | Yapılandırmayı açar | | Onay anahtarı | Herhangi bir passkey | Tehlikeli komutlar için onayları imzalar | | Kurtarma kodu | Kurtarma kitindeki RC1- kodu | Elde kilit açma anahtarı olmadığında yapılandırmayı açar | Bir kuruluş, Kasa sayfasında Geçiş anahtarını zorunlu kıl ayarını açabilir. Üyeler bu durumda kilidi bir passkey ile açar; diğer tek yol kurtarma kodudur. Kilit açma anahtarları, hiçbir şeyi yeniden şifrelemeden Kasa sayfasında eklenir ve kaldırılır.",
     "excerpt": "| Rol | Hangi passkey'ler | Ne yapar | |---|---|---| | Kilit açma anahtarı | PRF gizli değeri üreten bir passkey | Yapılandırmayı açar | | Onay anahta...",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-keys",
@@ -20147,7 +20147,7 @@
   {
     "id": "search-66039",
     "content": "Nelerin kurtarılabilir olduğu",
-    "body": "Kilit açma ve kurtarma yolları | Durum | Kurtarma | |---|---| | Kayıp cihaz | İkinci kilit açma anahtarıyla kilidi açın, ardından bir yedek ekleyin | | Kaybolan kilit açma anahtarları | Kurtarma kitiyle kilidi açın, ardından yeni bir passkey kaydedin | | Kaybolan kit | Çalışan bir kilit açma anahtarından yeniden üretin; eski çıktı çalışmaz | | Her şey kayıp | Bir sahip veya yönetici üyeyi yeniden ekler | | Son anahtar sahibi her şeyi kaybeder | Kurtarılamaz; bu yüzden ikinci bir kilit açma anahtarı ve ikinci bir anahtar sahibi istenir | | Üye kaldırıldı | Anahtarları ve token'ları hemen gider | Sunucu, iki anahtar sahibinden azını ve hiç kurtarma kodu bırakmayacak bir kilit açma anahtarı silmeyi, üye kaldırmayı veya üye ayrılmasını reddeder.",
+    "body": "Kilit açma ve kurtarma yolları | Durum | Kurtarma | |---|---| | Kayıp cihaz | İkinci kilit açma anahtarıyla kilidi açın, ardından bir yedek ekleyin | | Kaybolan kilit açma anahtarları | Kurtarma kitiyle kilidi açın, ardından yeni bir kilit açma anahtarı kaydedin | | Kaybolan kit | Çalışan bir kilit açma anahtarından yeniden üretin; eski çıktı çalışmaz | | Her şey kayıp | Bir sahip veya yönetici üyeyi yeniden ekler | | Son anahtar sahibi her şeyi kaybeder | Kurtarılamaz; bu yüzden ikinci bir kilit açma anahtarı ve ikinci bir anahtar sahibi istenir | | Üye kaldırıldı | Anahtarları ve token'ları hemen gider | Sunucu, iki anahtar sahibinden azını ve hiç kurtarma kodu bırakmayacak bir kilit açma anahtarı silmeyi, üye kaldırmayı veya üye ayrılmasını reddeder.",
     "excerpt": "Kilit açma ve kurtarma yolları | Durum | Kurtarma | |---|---| | Kayıp cihaz | İkinci kilit açma anahtarıyla kilidi açın, ardından bir yedek ekleyin |...",
     "category": "Documentation",
     "page": "/tr/docs/security-model-approvals",

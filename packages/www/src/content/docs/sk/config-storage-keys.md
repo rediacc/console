@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: sk
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Kľúče a obnova úložiska konfigurácií
@@ -21,7 +21,7 @@ Každý člen otvára konfiguráciu vlastnými odomykacími kľúčmi a nebezpe�
 |---|---|---|
 | **Odomykací kľúč** | Prístupový kľúč, ktorý vytvára tajomstvo PRF | Otvára konfiguráciu |
 | **Schvaľovací kľúč** | Ľubovoľný prístupový kľúč | Podpisuje schválenia nebezpečných príkazov |
-| **Kód na obnovenie** | Kód `RC1-` zo súpravy na obnovenie | Otvorí konfiguráciu, keď nemáte po ruke prístupový kľúč |
+| **Kód na obnovenie** | Kód `RC1-` zo súpravy na obnovenie | Otvorí konfiguráciu, keď nemáte po ruke odomykací kľúč |
 
 Organizácia môže na stránke Trezor zapnúť voľbu **Vyžadovať prístupové kľúče**. Členovia potom odomykajú prístupovým kľúčom a jediným ďalším spôsobom je kód na obnovenie. Odomykacie kľúče sa pridávajú a odoberajú na stránke Trezor bez toho, aby sa čokoľvek znova šifrovalo.
 

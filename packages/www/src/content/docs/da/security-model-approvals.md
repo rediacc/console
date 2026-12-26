@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: da
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse
@@ -49,7 +49,7 @@ To koder sammenlignes under et opkald eller ansigt til ansigt: administratoren i
 | Situation | Gendannelse |
 |---|---|
 | Mistet enhed | Lås op med den ekstra oplåsningsnøgle, og tilføj derefter en erstatning |
-| Mistede oplåsningsnøgler | Lås op med gendannelsessættet, og tilmeld derefter en ny adgangsnøgle |
+| Mistede oplåsningsnøgler | Lås op med gendannelsessættet, og tilmeld derefter en ny oplåsningsnøgle |
 | Mistet sæt | Generer det igen fra en oplåsningsnøgle, der virker; den gamle udskrift holder op med at virke |
 | Alt er mistet | En ejer eller administrator tilføjer medlemmet igen |
 | Den sidste nøgleholder mister alt | Kan ikke gendannes, og derfor bedes der om en ekstra oplåsningsnøgle og en ekstra nøgleholder |

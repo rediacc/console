@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: lv
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Atslēgas un atkopšana
@@ -21,7 +21,7 @@ Katrs dalībnieks atver konfigurāciju ar savām atbloķēšanas atslēgām un b
 |---|---|---|
 | **Atbloķēšanas atslēga** | Piekļuves atslēga, kas rada PRF noslēpumu | Atver konfigurāciju |
 | **Apstiprināšanas atslēga** | Jebkura piekļuves atslēga | Paraksta bīstamu komandu apstiprinājumus |
-| **Atkopšanas kods** | `RC1-` kods no atkopšanas komplekta | Atver konfigurāciju, ja piekļuves atslēga nav pie rokas |
+| **Atkopšanas kods** | `RC1-` kods no atkopšanas komplekta | Atver konfigurāciju, ja atbloķēšanas atslēga nav pie rokas |
 
 Organizācija lapā Seifs var ieslēgt **Prasīt piekļuves atslēgas**. Tad dalībnieki atbloķē ar piekļuves atslēgu, un vienīgais cits veids ir atkopšanas kods. Atbloķēšanas atslēgas pievieno un noņem lapā Seifs, neko nešifrējot no jauna.
 

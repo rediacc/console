@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: sv
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Säkerhetsmodell: godkännanden, nyckelbyte och återställning
@@ -49,7 +49,7 @@ Två koder jämförs i ett samtal eller på plats: administratören skriver in v
 | Situation | Återställning |
 |---|---|
 | Förlorad enhet | Lås upp med den andra upplåsningsnyckeln och lägg sedan till en ersättare |
-| Förlorade upplåsningsnycklar | Lås upp med återställningskitet och registrera sedan en ny passkey |
+| Förlorade upplåsningsnycklar | Lås upp med återställningskitet och registrera sedan en ny upplåsningsnyckel |
 | Förlorat kit | Skapa det på nytt med en fungerande upplåsningsnyckel. Den gamla utskriften slutar fungera |
 | Allt förlorat | En ägare eller administratör lägger till medlemmen igen |
 | Den sista nyckelinnehavaren förlorar allt | Går inte att återställa, och därför efterfrågas en andra upplåsningsnyckel och en andra nyckelinnehavare |

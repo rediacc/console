@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: nl
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Sleutels en herstel
@@ -21,7 +21,7 @@ Elk lid opent de configuratie met eigen ontgrendelsleutels en keurt gevaarlijke 
 |---|---|---|
 | **Ontgrendelsleutel** | Een passkey die een PRF-geheim levert | Opent de configuratie |
 | **Goedkeuringssleutel** | Elke passkey | Ondertekent goedkeuringen voor gevaarlijke opdrachten |
-| **Herstelcode** | `RC1-`-code uit de herstelset | Opent de configuratie als er geen passkey bij de hand is |
+| **Herstelcode** | `RC1-`-code uit de herstelset | Opent de configuratie als er geen ontgrendelsleutel bij de hand is |
 
 Een organisatie kan **Passkeys verplichten** inschakelen op de pagina **Kluis**. Leden ontgrendelen dan met een passkey, en de herstelcode is de enige andere manier. Ontgrendelsleutels voegt u toe en verwijdert u op de pagina **Kluis**, zonder iets opnieuw te versleutelen.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: pl
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie
@@ -49,7 +49,7 @@ Dwa kody porównuje się przez telefon lub osobiście: administrator wpisuje kod
 | Sytuacja | Odzyskiwanie |
 |---|---|
 | Utracone urządzenie | Odblokuj drugim kluczem odblokowującym, a potem dodaj zastępczy |
-| Utracone klucze odblokowujące | Odblokuj zestawem odzyskiwania, a potem zarejestruj nowy klucz dostępu |
+| Utracone klucze odblokowujące | Odblokuj zestawem odzyskiwania, a potem zarejestruj nowy klucz odblokowujący |
 | Utracony zestaw | Wygeneruj go ponownie za pomocą działającego klucza odblokowującego; stary wydruk przestaje działać |
 | Utracone wszystko | Właściciel lub administrator dodaje członka ponownie |
 | Ostatni posiadacz klucza traci wszystko | Nie do odzyskania, dlatego prosimy o drugi klucz odblokowujący i drugiego posiadacza klucza |

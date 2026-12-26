@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: hu
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Kulcsok és helyreállítás
@@ -21,7 +21,7 @@ Minden tag a saját feloldókulcsaival nyitja meg a konfigurációt, és jóváh
 |---|---|---|
 | **Feloldókulcs** | Olyan passkey, amely PRF-titkot állít elő | Megnyitja a konfigurációt |
 | **Jóváhagyó kulcs** | Bármely passkey | Aláírja a veszélyes parancsok jóváhagyását |
-| **Helyreállítási kód** | A helyreállítási készlet `RC1-` kezdetű kódja | Megnyitja a konfigurációt, ha nincs kéznél passkey |
+| **Helyreállítási kód** | A helyreállítási készlet `RC1-` kezdetű kódja | Megnyitja a konfigurációt, ha nincs kéznél feloldókulcs |
 
 A szervezet a Széf oldalon bekapcsolhatja a **Passkey kötelezővé tétele** beállítást. A tagok ezután passkey-vel oldanak fel, és a helyreállítási kód az egyetlen másik mód. Feloldókulcsokat a Széf oldalon lehet hozzáadni és eltávolítani, újratitkosítás nélkül.
 

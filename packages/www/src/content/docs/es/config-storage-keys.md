@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: es
-sourceHash: "13f1b90e4666afc9"
-sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
+sourceHash: "4b0fbbc67679a59f"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Claves y recuperación
@@ -22,7 +22,7 @@ Cada miembro abre la configuración con sus propias claves de desbloqueo y aprue
 |---|---|---|
 | **Clave de desbloqueo** | Una passkey que genera un secreto PRF | Abre la configuración |
 | **Clave de aprobación** | Cualquier passkey | Firma las aprobaciones de comandos peligrosos |
-| **Código de recuperación** | Código `RC1-` del kit de recuperación | Abre la configuración cuando no hay ninguna passkey a mano |
+| **Código de recuperación** | Código `RC1-` del kit de recuperación | Abre la configuración cuando no hay ninguna clave de desbloqueo a mano |
 
 Una organización puede activar **Exigir llaves de acceso** en la página Bóveda. Los miembros desbloquean entonces con una passkey, y el código de recuperación es la única otra vía. Las claves de desbloqueo se añaden y se quitan en la página Bóveda sin volver a cifrar nada.
 

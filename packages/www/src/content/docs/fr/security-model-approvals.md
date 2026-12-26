@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fr
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Modèle de sécurité : approbations, changement de clé et récupération
@@ -50,7 +50,7 @@ Deux codes sont comparés par téléphone ou en personne : l'administrateur sais
 | Situation | Récupération |
 |---|---|
 | Appareil perdu | Déverrouiller avec la seconde clé de déverrouillage, puis ajouter un remplaçant |
-| Clés de déverrouillage perdues | Déverrouiller avec le kit de récupération, puis enrôler une nouvelle passkey |
+| Clés de déverrouillage perdues | Déverrouiller avec le kit de récupération, puis enrôler une nouvelle clé de déverrouillage |
 | Kit perdu | Le régénérer à partir d'une clé de déverrouillage valide ; l'ancienne impression cesse de fonctionner |
 | Tout est perdu | Un propriétaire ou un administrateur ajoute de nouveau le membre |
 | Le dernier détenteur de clés perd tout | Irrécupérable, c'est pourquoi une seconde clé de déverrouillage et un second détenteur de clés sont demandés |

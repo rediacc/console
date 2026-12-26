@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: fr
-sourceHash: "13f1b90e4666afc9"
-sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
+sourceHash: "4b0fbbc67679a59f"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Clés et récupération
@@ -22,7 +22,7 @@ Chaque membre ouvre la configuration avec ses propres clés de déverrouillage e
 |---|---|---|
 | **Clé de déverrouillage** | Une passkey qui produit un secret PRF | Ouvre la configuration |
 | **Clé d'approbation** | N'importe quelle passkey | Signe les approbations de commandes dangereuses |
-| **Code de récupération** | Code `RC1-` du kit de récupération | Ouvre la configuration quand aucune passkey n'est à portée de main |
+| **Code de récupération** | Code `RC1-` du kit de récupération | Ouvre la configuration quand aucune clé de déverrouillage n'est à portée de main |
 
 Une organisation peut activer **Exiger des clés d'accès** sur la page Coffre-fort. Les membres déverrouillent alors avec une passkey, et le code de récupération est le seul autre moyen. Les clés de déverrouillage s'ajoutent et se retirent sur la page Coffre-fort sans rien rechiffrer.
 

@@ -5887,7 +5887,7 @@
   {
     "id": "search-41497",
     "content": "Raktų tipai",
-    "body": "| Paskirtis | Kokie prieigos raktai | Ką jis daro | |---|---|---| | Atrakinimo raktas | Prieigos raktas, kuris sukuria PRF paslaptį | Atveria konfigūraciją | | Tvirtinimo raktas | Bet kuris prieigos raktas | Pasirašo pavojingų komandų patvirtinimus | | Atkūrimo kodas | RC1- kodas iš atkūrimo rinkinio | Atveria konfigūraciją, kai po ranka nėra prieigos rakto | Organizacija puslapyje „Seifas“ gali įjungti Reikalauti prieigos raktų. Tada nariai atrakina prieigos raktu, o vienintelis kitas būdas yra atkūrimo kodas. Atrakinimo raktai pridedami ir šalinami puslapyje „Seifas“, nieko nešifruojant iš naujo.",
+    "body": "| Paskirtis | Kokie prieigos raktai | Ką jis daro | |---|---|---| | Atrakinimo raktas | Prieigos raktas, kuris sukuria PRF paslaptį | Atveria konfigūraciją | | Tvirtinimo raktas | Bet kuris prieigos raktas | Pasirašo pavojingų komandų patvirtinimus | | Atkūrimo kodas | RC1- kodas iš atkūrimo rinkinio | Atveria konfigūraciją, kai po ranka nėra atrakinimo rakto | Organizacija puslapyje „Seifas“ gali įjungti Reikalauti prieigos raktų. Tada nariai atrakina prieigos raktu, o vienintelis kitas būdas yra atkūrimo kodas. Atrakinimo raktai pridedami ir šalinami puslapyje „Seifas“, nieko nešifruojant iš naujo.",
     "excerpt": "| Paskirtis | Kokie prieigos raktai | Ką jis daro | |---|---|---| | Atrakinimo raktas | Prieigos raktas, kuris sukuria PRF paslaptį | Atveria konfigūr...",
     "category": "Documentation",
     "page": "/lt/docs/config-storage-keys",
@@ -16649,7 +16649,7 @@
   {
     "id": "search-42457",
     "content": "Ką galima atkurti",
-    "body": "Atrakinimo ir atkūrimo keliai | Situacija | Atkūrimas | |---|---| | Prarastas įrenginys | Atrakinkite antru atrakinimo raktu ir pridėkite naują raktą vietoj prarastojo | | Prarasti atrakinimo raktai | Atrakinkite atkūrimo rinkiniu ir užregistruokite naują prieigos raktą | | Prarastas rinkinys | Sugeneruokite jį iš naujo veikiančiu atrakinimo raktu; senasis spaudinys nustoja galioti | | Prarasta viskas | Savininkas ar administratorius prideda narį iš naujo | | Paskutinis rakto turėtojas praranda viską | Atkurti neįmanoma, todėl prašoma antro atrakinimo rakto ir antro rakto turėtojo | | Narys pašalintas | Jo raktai ir žetonai nustoja galioti iš karto | Serveris neleidžia ištrinti atrakinimo rakto, pašalinti nario ar nariui išeiti, jei po to liktų mažiau nei du rakto turėtojai ir nebūtų atkūrimo kodo.",
+    "body": "Atrakinimo ir atkūrimo keliai | Situacija | Atkūrimas | |---|---| | Prarastas įrenginys | Atrakinkite antru atrakinimo raktu ir pridėkite naują raktą vietoj prarastojo | | Prarasti atrakinimo raktai | Atrakinkite atkūrimo rinkiniu ir užregistruokite naują atrakinimo raktą | | Prarastas rinkinys | Sugeneruokite jį iš naujo veikiančiu atrakinimo raktu; senasis spaudinys nustoja galioti | | Prarasta viskas | Savininkas ar administratorius prideda narį iš naujo | | Paskutinis rakto turėtojas praranda viską | Atkurti neįmanoma, todėl prašoma antro atrakinimo rakto ir antro rakto turėtojo | | Narys pašalintas | Jo raktai ir žetonai nustoja galioti iš karto | Serveris neleidžia ištrinti atrakinimo rakto, pašalinti nario ar nariui išeiti, jei po to liktų mažiau nei du rakto turėtojai ir nebūtų atkūrimo kodo.",
     "excerpt": "Atrakinimo ir atkūrimo keliai | Situacija | Atkūrimas | |---|---| | Prarastas įrenginys | Atrakinkite antru atrakinimo raktu ir pridėkite naują raktą...",
     "category": "Documentation",
     "page": "/lt/docs/security-model-approvals",

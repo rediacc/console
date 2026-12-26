@@ -5887,7 +5887,7 @@
   {
     "id": "search-24561",
     "content": "Avaintyypit",
-    "body": "| Rooli | Mitkä pääsyavaimet | Mitä se tekee | |---|---|---| | Avausavain | Pääsyavain, joka tuottaa PRF-salaisuuden | Avaa konfiguraation | | Hyväksyntäavain | Mikä tahansa pääsyavain | Allekirjoittaa vaarallisten komentojen hyväksynnät | | Palautuskoodi | RC1--koodi palautussarjasta | Avaa konfiguraation, kun pääsyavainta ei ole käsillä | Organisaatio voi ottaa Holvi-sivulla käyttöön asetuksen Vaadi pääsyavaimet. Silloin jäsenet avaavat lukituksen pääsyavaimella, ja ainoa muu tapa on palautuskoodi. Avausavaimia lisätään ja poistetaan Holvi-sivulla ilman, että mitään salataan uudelleen.",
+    "body": "| Rooli | Mitkä pääsyavaimet | Mitä se tekee | |---|---|---| | Avausavain | Pääsyavain, joka tuottaa PRF-salaisuuden | Avaa konfiguraation | | Hyväksyntäavain | Mikä tahansa pääsyavain | Allekirjoittaa vaarallisten komentojen hyväksynnät | | Palautuskoodi | RC1--koodi palautussarjasta | Avaa konfiguraation, kun avausavainta ei ole käsillä | Organisaatio voi ottaa Holvi-sivulla käyttöön asetuksen Vaadi pääsyavaimet. Silloin jäsenet avaavat lukituksen pääsyavaimella, ja ainoa muu tapa on palautuskoodi. Avausavaimia lisätään ja poistetaan Holvi-sivulla ilman, että mitään salataan uudelleen.",
     "excerpt": "| Rooli | Mitkä pääsyavaimet | Mitä se tekee | |---|---|---| | Avausavain | Pääsyavain, joka tuottaa PRF-salaisuuden | Avaa konfiguraation | | Hyväksy...",
     "category": "Documentation",
     "page": "/fi/docs/config-storage-keys",
@@ -16649,7 +16649,7 @@
   {
     "id": "search-25521",
     "content": "Mitä voidaan palauttaa",
-    "body": "Lukituksen avaamisen ja palautuksen reitit | Tilanne | Palautus | |---|---| | Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uusi kadonneen tilalle | | Kadonneet avausavaimet | Avaa lukitus palautussarjalla ja rekisteröi sitten uusi pääsyavain | | Kadonnut palautussarja | Luo se uudelleen toimivalla avausavaimella; vanha tuloste lakkaa toimimasta | | Kaikki kadonnut | Omistaja tai ylläpitäjä lisää jäsenen uudelleen | | Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään toista avausavainta ja toista avaimen haltijaa | | Jäsen poistettu | Hänen avaimensa ja tunnuksensa poistuvat heti | Palvelin epää avausavaimen poistamisen, jäsenen poistamisen tai jäsenen lähtemisen, jos sen jälkeen jäljelle jäisi alle kaksi avaimen haltijaa eikä palautuskoodia olisi.",
+    "body": "Lukituksen avaamisen ja palautuksen reitit | Tilanne | Palautus | |---|---| | Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uusi kadonneen tilalle | | Kadonneet avausavaimet | Avaa lukitus palautussarjalla ja rekisteröi sitten uusi avausavain | | Kadonnut palautussarja | Luo se uudelleen toimivalla avausavaimella; vanha tuloste lakkaa toimimasta | | Kaikki kadonnut | Omistaja tai ylläpitäjä lisää jäsenen uudelleen | | Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään toista avausavainta ja toista avaimen haltijaa | | Jäsen poistettu | Hänen avaimensa ja tunnuksensa poistuvat heti | Palvelin epää avausavaimen poistamisen, jäsenen poistamisen tai jäsenen lähtemisen, jos sen jälkeen jäljelle jäisi alle kaksi avaimen haltijaa eikä palautuskoodia olisi.",
     "excerpt": "Lukituksen avaamisen ja palautuksen reitit | Tilanne | Palautus | |---|---| | Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uu...",
     "category": "Documentation",
     "page": "/fi/docs/security-model-approvals",

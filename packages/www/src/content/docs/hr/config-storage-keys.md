@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: hr
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Ključevi i oporavak
@@ -21,7 +21,7 @@ Svaki član otvara konfiguraciju vlastitim ključevima za otključavanje, a opas
 |---|---|---|
 | **Ključ za otključavanje** | Pristupni ključ koji stvara PRF tajnu | Otvara konfiguraciju |
 | **Ključ za odobravanje** | Bilo koji pristupni ključ | Potpisuje odobrenja za opasne naredbe |
-| **Kod za oporavak** | Kod `RC1-` iz kompleta za oporavak | Otvara konfiguraciju kad pri ruci nema pristupnog ključa |
+| **Kod za oporavak** | Kod `RC1-` iz kompleta za oporavak | Otvara konfiguraciju kad pri ruci nema ključa za otključavanje |
 
 Organizacija može na stranici Trezor uključiti **Obavezni pristupni ključevi**. Članovi se tada otključavaju pristupnim ključem, a jedini je drugi način kod za oporavak. Ključevi za otključavanje dodaju se i uklanjaju na stranici Trezor, a pritom se ništa ne šifrira ponovno.
 

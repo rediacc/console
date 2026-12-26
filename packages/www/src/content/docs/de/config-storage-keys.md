@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: de
-sourceHash: "13f1b90e4666afc9"
-sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
+sourceHash: "4b0fbbc67679a59f"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Schlüssel und Wiederherstellung
@@ -22,7 +22,7 @@ Jedes Mitglied öffnet die Config mit eigenen Entsperrschlüsseln und gibt gefä
 |---|---|---|
 | **Entsperrschlüssel** | Ein Passkey, der ein PRF-Secret erzeugt | Öffnet die Config |
 | **Bestätigungsschlüssel** | Jeder Passkey | Signiert Freigaben für gefährliche Befehle |
-| **Wiederherstellungscode** | `RC1-`-Code aus dem Recovery-Kit | Öffnet die Config, wenn kein Passkey zur Hand ist |
+| **Wiederherstellungscode** | `RC1-`-Code aus dem Recovery-Kit | Öffnet die Config, wenn kein Entsperrschlüssel zur Hand ist |
 
 Eine Organisation kann auf der Seite Tresor **Passkeys verpflichtend machen** einschalten. Mitglieder entsperren dann mit einem Passkey, und der Recovery-Code ist der einzige andere Weg. Entsperrschlüssel werden auf der Seite Tresor hinzugefügt und entfernt, ohne dass etwas neu verschlüsselt wird.
 

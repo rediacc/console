@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: hu
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás
@@ -49,7 +49,7 @@ Két kódot hasonlítanak össze telefonon vagy személyesen: az adminisztrátor
 | Helyzet | Helyreállítás |
 |---|---|
 | Elveszett eszköz | Oldja fel a konfigurációt a második feloldókulccsal, majd adjon hozzá pótkulcsot |
-| Elveszett feloldókulcsok | Oldja fel a konfigurációt a helyreállítási készlettel, majd regisztráljon új passkey-t |
+| Elveszett feloldókulcsok | Oldja fel a konfigurációt a helyreállítási készlettel, majd regisztráljon új feloldókulcsot |
 | Elveszett készlet | Hozza létre újra egy működő feloldókulccsal; a régi kinyomtatott példány ezután nem működik |
 | Minden elveszett | Egy tulajdonos vagy adminisztrátor újra felveszi a tagot |
 | Az utolsó kulcsbirtokos mindent elveszít | Nem állítható helyre, ezért kér a rendszer második feloldókulcsot és második kulcsbirtokost |

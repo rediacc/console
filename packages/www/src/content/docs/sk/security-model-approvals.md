@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: sk
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Bezpečnostný model: schvaľovanie, zmena kľúča a obnova
@@ -49,7 +49,7 @@ Dva kódy sa porovnávajú telefonicky alebo osobne: správca zadá kód každé
 | Situácia | Obnova |
 |---|---|
 | Stratené zariadenie | Odomknite druhým odomykacím kľúčom a potom pridajte náhradu |
-| Stratené odomykacie kľúče | Odomknite súpravou na obnovenie a potom zaregistrujte nový prístupový kľúč |
+| Stratené odomykacie kľúče | Odomknite súpravou na obnovenie a potom zaregistrujte nový odomykací kľúč |
 | Stratená súprava | Vygenerujte ju znova pomocou funkčného odomykacieho kľúča. Starý výtlačok prestane platiť |
 | Stratené všetko | Vlastník alebo správca člena znova pridá |
 | Posledný držiteľ kľúča stratí všetko | Nedá sa obnoviť, preto Rediacc žiada o druhý odomykací kľúč a druhého držiteľa kľúča |

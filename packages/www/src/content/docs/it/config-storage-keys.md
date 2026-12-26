@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: it
-sourceHash: "13f1b90e4666afc9"
-sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
+sourceHash: "4b0fbbc67679a59f"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Chiavi e ripristino
@@ -22,7 +22,7 @@ Ogni membro apre la configurazione con le proprie chiavi di sblocco e approva i 
 |---|---|---|
 | **Chiave di sblocco** | Una passkey che produce un segreto PRF | Apre la configurazione |
 | **Chiave di approvazione** | Qualsiasi passkey | Firma le approvazioni dei comandi pericolosi |
-| **Codice di ripristino** | Codice `RC1-` del kit di ripristino | Apre la configurazione quando non si ha una passkey a portata di mano |
+| **Codice di ripristino** | Codice `RC1-` del kit di ripristino | Apre la configurazione quando non si ha una chiave di sblocco a portata di mano |
 
 Un'organizzazione può attivare **Richiedi chiavi di accesso** nella pagina Cassaforte. I membri sbloccano allora con una passkey, e il codice di ripristino è l'unica altra via. Le chiavi di sblocco si aggiungono e si rimuovono dalla pagina Cassaforte senza ricifrare nulla.
 

@@ -9260,7 +9260,7 @@
   {
     "id": "search-22728",
     "content": "Võtmetüübid",
-    "body": "| Roll | Millised pääsuvõtmed | Mida see teeb | |---|---|---| | Avamisvõti | Pääsuvõti, mis annab PRF-saladuse | Avab konfiguratsiooni | | Kinnitusvõti | Mis tahes pääsuvõti | Allkirjastab ohtlike käskude kinnitused | | Taastekood | RC1- kood taastekomplektist | Avab konfiguratsiooni, kui pääsuvõtit käepärast pole | Organisatsioon saab lehel Seif sisse lülitada valiku Nõua pääsuvõtmeid. Siis avavad liikmed pääsuvõtmega ja ainus muu võimalus on taastekood. Avamisvõtmeid lisatakse ja eemaldatakse lehel Seif midagi uuesti krüptimata.",
+    "body": "| Roll | Millised pääsuvõtmed | Mida see teeb | |---|---|---| | Avamisvõti | Pääsuvõti, mis annab PRF-saladuse | Avab konfiguratsiooni | | Kinnitusvõti | Mis tahes pääsuvõti | Allkirjastab ohtlike käskude kinnitused | | Taastekood | RC1- kood taastekomplektist | Avab konfiguratsiooni, kui avamisvõtit käepärast pole | Organisatsioon saab lehel Seif sisse lülitada valiku Nõua pääsuvõtmeid. Siis avavad liikmed pääsuvõtmega ja ainus muu võimalus on taastekood. Avamisvõtmeid lisatakse ja eemaldatakse lehel Seif midagi uuesti krüptimata.",
     "excerpt": "| Roll | Millised pääsuvõtmed | Mida see teeb | |---|---|---| | Avamisvõti | Pääsuvõti, mis annab PRF-saladuse | Avab konfiguratsiooni | | Kinnitusvõt...",
     "category": "Documentation",
     "page": "/et/docs/config-storage-keys",
@@ -20147,7 +20147,7 @@
   {
     "id": "search-23699",
     "content": "Mis on taastatav",
-    "body": "Avamise ja taaste teed | Olukord | Taaste | |---|---| | Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus | | Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus pääsuvõti | | Kaotatud komplekt | Loo see uuesti töötavast avamisvõtmest; vana väljaprint lakkab töötamast | | Kõik kaotatud | Omanik või administraator lisab liikme uuesti | | Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse teist avamisvõtit ja teist võtmehoidjat | | Liige eemaldatud | Tema võtmed ja tokenid kaovad kohe | Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahkumisest, mis jätaks alles vähem kui kaks võtmehoidjat ja taastekoodi pole.",
+    "body": "Avamise ja taaste teed | Olukord | Taaste | |---|---| | Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus | | Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus avamisvõti | | Kaotatud komplekt | Loo see uuesti töötavast avamisvõtmest; vana väljaprint lakkab töötamast | | Kõik kaotatud | Omanik või administraator lisab liikme uuesti | | Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse teist avamisvõtit ja teist võtmehoidjat | | Liige eemaldatud | Tema võtmed ja tokenid kaovad kohe | Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahkumisest, mis jätaks alles vähem kui kaks võtmehoidjat ja taastekoodi pole.",
     "excerpt": "Avamise ja taaste teed | Olukord | Taaste | |---|---| | Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus | | Kaotatud avamisvõtmed |...",
     "category": "Documentation",
     "page": "/et/docs/security-model-approvals",

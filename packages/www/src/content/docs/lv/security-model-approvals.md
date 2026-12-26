@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: lv
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana
@@ -49,7 +49,7 @@ Divus kodus salīdzina pa tālruni vai klātienē: administrators ieraksta katra
 | Situācija | Atkopšana |
 |---|---|
 | Pazaudēta ierīce | Atbloķējiet ar otru atbloķēšanas atslēgu un pēc tam pievienojiet aizstājēju |
-| Pazaudētas atbloķēšanas atslēgas | Atbloķējiet ar atkopšanas komplektu un pēc tam reģistrējiet jaunu piekļuves atslēgu |
+| Pazaudētas atbloķēšanas atslēgas | Atbloķējiet ar atkopšanas komplektu un pēc tam reģistrējiet jaunu atbloķēšanas atslēgu |
 | Pazaudēts komplekts | Izveidojiet to no jauna ar derīgu atbloķēšanas atslēgu; vecā izdruka vairs nedarbojas |
 | Pazaudēts viss | Īpašnieks vai administrators pievieno dalībnieku no jauna |
 | Pēdējais atslēgas turētājs pazaudē visu | Atkopt nevar, tāpēc tiek prasīta otra atbloķēšanas atslēga un otrs atslēgas turētājs |

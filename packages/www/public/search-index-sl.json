@@ -5887,7 +5887,7 @@
   {
     "id": "search-58433",
     "content": "Vrste ključev",
-    "body": "| Vloga | Kateri ključi za dostop | Kaj naredi | |---|---|---| | Ključ za odklepanje | Ključ za dostop, ki ustvari skrivnost PRF | Odpre konfiguracijo | | Ključ za odobritve | Kateri koli ključ za dostop | Podpisuje odobritve za nevarne ukaze | | Obnovitvena koda | Koda RC1- iz kompleta za obnovitev | Odpre konfiguracijo, kadar ni pri roki nobenega ključa za dostop | Organizacija lahko na strani Trezor vklopi Zahtevaj ključe za dostop. Člani nato odklepajo s ključem za dostop, edina druga možnost je obnovitvena koda. Ključi za odklepanje se dodajajo in odstranjujejo na strani Trezor brez ponovnega šifriranja.",
+    "body": "| Vloga | Kateri ključi za dostop | Kaj naredi | |---|---|---| | Ključ za odklepanje | Ključ za dostop, ki ustvari skrivnost PRF | Odpre konfiguracijo | | Ključ za odobritve | Kateri koli ključ za dostop | Podpisuje odobritve za nevarne ukaze | | Obnovitvena koda | Koda RC1- iz kompleta za obnovitev | Odpre konfiguracijo, kadar ni pri roki nobenega ključa za odklepanje | Organizacija lahko na strani Trezor vklopi Zahtevaj ključe za dostop. Člani nato odklepajo s ključem za dostop, edina druga možnost je obnovitvena koda. Ključi za odklepanje se dodajajo in odstranjujejo na strani Trezor brez ponovnega šifriranja.",
     "excerpt": "| Vloga | Kateri ključi za dostop | Kaj naredi | |---|---|---| | Ključ za odklepanje | Ključ za dostop, ki ustvari skrivnost PRF | Odpre konfiguracijo...",
     "category": "Documentation",
     "page": "/sl/docs/config-storage-keys",
@@ -16649,7 +16649,7 @@
   {
     "id": "search-59393",
     "content": "Kaj je mogoče obnoviti",
-    "body": "Poti odklepanja in obnovitve | Položaj | Obnovitev | |---|---| | Izgubljena naprava | Odklenite z drugim ključem za odklepanje in nato dodajte nadomestnega | | Izgubljeni ključi za odklepanje | Odklenite s kompletom za obnovitev in nato registrirajte nov ključ za dostop | | Izgubljen komplet | Ustvarite ga znova z delujočim ključem za odklepanje; stari izpis neha delovati | | Izgubljeno vse | Lastnik ali skrbnik znova doda člana | | Zadnji imetnik ključa izgubi vse | Ni mogoče obnoviti, zato se zahtevata drugi ključ za odklepanje in drugi imetnik ključa | | Član odstranjen | Njegovi ključi in žetoni takoj prenehajo veljati | Strežnik zavrne brisanje ključa za odklepanje, odstranitev člana ali izstop člana, po katerem bi ostala manj kot dva imetnika ključa in nobene obnovitvene kode.",
+    "body": "Poti odklepanja in obnovitve | Položaj | Obnovitev | |---|---| | Izgubljena naprava | Odklenite z drugim ključem za odklepanje in nato dodajte nadomestnega | | Izgubljeni ključi za odklepanje | Odklenite s kompletom za obnovitev in nato registrirajte nov ključ za odklepanje | | Izgubljen komplet | Ustvarite ga znova z delujočim ključem za odklepanje; stari izpis neha delovati | | Izgubljeno vse | Lastnik ali skrbnik znova doda člana | | Zadnji imetnik ključa izgubi vse | Ni mogoče obnoviti, zato se zahtevata drugi ključ za odklepanje in drugi imetnik ključa | | Član odstranjen | Njegovi ključi in žetoni takoj prenehajo veljati | Strežnik zavrne brisanje ključa za odklepanje, odstranitev člana ali izstop člana, po katerem bi ostala manj kot dva imetnika ključa in nobene obnovitvene kode.",
     "excerpt": "Poti odklepanja in obnovitve | Položaj | Obnovitev | |---|---| | Izgubljena naprava | Odklenite z drugim ključem za odklepanje in nato dodajte nadomes...",
     "category": "Documentation",
     "page": "/sl/docs/security-model-approvals",

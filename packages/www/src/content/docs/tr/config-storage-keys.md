@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: tr
-sourceHash: "13f1b90e4666afc9"
-sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
+sourceHash: "4b0fbbc67679a59f"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Anahtarlar ve kurtarma
@@ -22,7 +22,7 @@ Her üye yapılandırmayı kendi kilit açma anahtarlarıyla açar ve tehlikeli 
 |---|---|---|
 | **Kilit açma anahtarı** | PRF gizli değeri üreten bir passkey | Yapılandırmayı açar |
 | **Onay anahtarı** | Herhangi bir passkey | Tehlikeli komutlar için onayları imzalar |
-| **Kurtarma kodu** | Kurtarma kitindeki `RC1-` kodu | Elde passkey olmadığında yapılandırmayı açar |
+| **Kurtarma kodu** | Kurtarma kitindeki `RC1-` kodu | Elde kilit açma anahtarı olmadığında yapılandırmayı açar |
 
 Bir kuruluş, Kasa sayfasında **Geçiş anahtarını zorunlu kıl** ayarını açabilir. Üyeler bu durumda kilidi bir passkey ile açar; diğer tek yol kurtarma kodudur. Kilit açma anahtarları, hiçbir şeyi yeniden şifrelemeden Kasa sayfasında eklenir ve kaldırılır.
 

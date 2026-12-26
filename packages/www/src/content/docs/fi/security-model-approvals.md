@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: fi
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus
@@ -49,7 +49,7 @@ Kahta koodia verrataan puhelussa tai kasvotusten: ylläpitäjä kirjoittaa kunki
 | Tilanne | Palautus |
 |---|---|
 | Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uusi kadonneen tilalle |
-| Kadonneet avausavaimet | Avaa lukitus palautussarjalla ja rekisteröi sitten uusi pääsyavain |
+| Kadonneet avausavaimet | Avaa lukitus palautussarjalla ja rekisteröi sitten uusi avausavain |
 | Kadonnut palautussarja | Luo se uudelleen toimivalla avausavaimella; vanha tuloste lakkaa toimimasta |
 | Kaikki kadonnut | Omistaja tai ylläpitäjä lisää jäsenen uudelleen |
 | Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään toista avausavainta ja toista avaimen haltijaa |

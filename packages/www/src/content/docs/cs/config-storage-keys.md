@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: cs
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Klíče a obnova
@@ -21,7 +21,7 @@ Každý člen otevírá konfiguraci vlastními odemykacími klíči a nebezpečn
 |---|---|---|
 | **Odemykací klíč** | Přístupový klíč, který vytváří tajný údaj PRF | Otevírá konfiguraci |
 | **Schvalovací klíč** | Libovolný přístupový klíč | Podepisuje schválení nebezpečných příkazů |
-| **Obnovovací kód** | Kód `RC1-` z obnovovací sady | Otevírá konfiguraci, když není po ruce žádný přístupový klíč |
+| **Obnovovací kód** | Kód `RC1-` z obnovovací sady | Otevírá konfiguraci, když není po ruce žádný odemykací klíč |
 
 Organizace může na stránce Trezor zapnout volbu **Vyžadovat přístupové klíče**. Členové pak odemykají přístupovým klíčem a jedinou další cestou je obnovovací kód. Odemykací klíče se přidávají a odebírají na stránce Trezor a nic se přitom nemusí znovu šifrovat.
 

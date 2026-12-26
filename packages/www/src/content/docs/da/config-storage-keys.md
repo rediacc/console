@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: da
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Nøgler og gendannelse
@@ -21,7 +21,7 @@ Hvert medlem åbner konfigurationen med sine egne oplåsningsnøgler og godkende
 |---|---|---|
 | **Oplåsningsnøgle** | En adgangsnøgle, der frembringer en PRF-hemmelighed | Åbner konfigurationen |
 | **Godkendelsesnøgle** | En hvilken som helst adgangsnøgle | Signerer godkendelser af farlige kommandoer |
-| **Gendannelseskode** | `RC1-`-koden fra gendannelsessættet | Åbner konfigurationen, når der ikke er en adgangsnøgle ved hånden |
+| **Gendannelseskode** | `RC1-`-koden fra gendannelsessættet | Åbner konfigurationen, når der ikke er en oplåsningsnøgle ved hånden |
 
 En organisation kan slå **Kræv adgangsnøgler** til på siden Boks. Så låser medlemmerne op med en adgangsnøgle, og gendannelseskoden er den eneste anden vej. Oplåsningsnøgler tilføjes og fjernes på siden Boks, uden at noget krypteres igen.
 

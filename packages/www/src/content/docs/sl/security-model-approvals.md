@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: sl
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Varnostni model: odobritve, menjava ključa in obnovitev
@@ -49,7 +49,7 @@ Dve kodi se primerjata po telefonu ali osebno: skrbnik vnese kodo vsakega člana
 | Položaj | Obnovitev |
 |---|---|
 | Izgubljena naprava | Odklenite z drugim ključem za odklepanje in nato dodajte nadomestnega |
-| Izgubljeni ključi za odklepanje | Odklenite s kompletom za obnovitev in nato registrirajte nov ključ za dostop |
+| Izgubljeni ključi za odklepanje | Odklenite s kompletom za obnovitev in nato registrirajte nov ključ za odklepanje |
 | Izgubljen komplet | Ustvarite ga znova z delujočim ključem za odklepanje; stari izpis neha delovati |
 | Izgubljeno vse | Lastnik ali skrbnik znova doda člana |
 | Zadnji imetnik ključa izgubi vse | Ni mogoče obnoviti, zato se zahtevata drugi ključ za odklepanje in drugi imetnik ključa |

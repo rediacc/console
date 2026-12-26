@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: es
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Modelo de seguridad: aprobaciones, cambio de clave y recuperación
@@ -50,7 +50,7 @@ Se comparan dos códigos por teléfono o en persona: el administrador escribe el
 | Situación | Recuperación |
 |---|---|
 | Dispositivo perdido | Desbloquea con la segunda clave de desbloqueo y después añade un sustituto |
-| Claves de desbloqueo perdidas | Desbloquea con el kit de recuperación y después registra una passkey nueva |
+| Claves de desbloqueo perdidas | Desbloquea con el kit de recuperación y después registra una clave de desbloqueo nueva |
 | Kit perdido | Vuelve a generarlo con una clave de desbloqueo operativa; la copia impresa antigua deja de funcionar |
 | Todo perdido | Un propietario o administrador vuelve a añadir al miembro |
 | El último titular de claves lo pierde todo | Irrecuperable, por lo que se pide una segunda clave de desbloqueo y un segundo titular de claves |

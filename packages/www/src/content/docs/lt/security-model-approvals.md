@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: lt
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas
@@ -49,7 +49,7 @@ Du kodai palyginami telefonu arba gyvai: administratorius įveda kiekvieno nario
 | Situacija | Atkūrimas |
 |---|---|
 | Prarastas įrenginys | Atrakinkite antru atrakinimo raktu ir pridėkite naują raktą vietoj prarastojo |
-| Prarasti atrakinimo raktai | Atrakinkite atkūrimo rinkiniu ir užregistruokite naują prieigos raktą |
+| Prarasti atrakinimo raktai | Atrakinkite atkūrimo rinkiniu ir užregistruokite naują atrakinimo raktą |
 | Prarastas rinkinys | Sugeneruokite jį iš naujo veikiančiu atrakinimo raktu; senasis spaudinys nustoja galioti |
 | Prarasta viskas | Savininkas ar administratorius prideda narį iš naujo |
 | Paskutinis rakto turėtojas praranda viską | Atkurti neįmanoma, todėl prašoma antro atrakinimo rakto ir antro rakto turėtojo |

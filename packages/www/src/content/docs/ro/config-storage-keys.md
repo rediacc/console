@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: ro
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Chei și recuperare
@@ -21,7 +21,7 @@ Fiecare membru deschide configurația cu propriile chei de deblocare și aprobă
 |---|---|---|
 | **Cheie de deblocare** | O cheie de acces (passkey) care produce un secret PRF | Deschide configurația |
 | **Cheie de aprobare** | Orice cheie de acces | Semnează aprobările pentru comenzile periculoase |
-| **Cod de recuperare** | Codul `RC1-` din kitul de recuperare | Deschide configurația când nu aveți o cheie de acces la îndemână |
+| **Cod de recuperare** | Codul `RC1-` din kitul de recuperare | Deschide configurația când nu aveți o cheie de deblocare la îndemână |
 
 O organizație poate activa **Obligativitatea cheilor de acces** pe pagina Seif. Membrii deblochează atunci cu o cheie de acces, iar codul de recuperare este singura altă cale. Cheile de deblocare se adaugă și se elimină pe pagina **Seif** din portal, fără a recripta nimic.
 

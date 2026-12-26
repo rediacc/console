@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: cs
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Model zabezpečení: schvalování, změna klíče a obnova
@@ -49,7 +49,7 @@ Dva kódy se porovnávají po telefonu nebo osobně: správce zadá kód každé
 | Situace | Obnova |
 |---|---|
 | Ztracené zařízení | Odemkněte druhým odemykacím klíčem a přidejte náhradu |
-| Ztracené odemykací klíče | Odemkněte obnovovací sadou a zaregistrujte nový přístupový klíč |
+| Ztracené odemykací klíče | Odemkněte obnovovací sadou a zaregistrujte nový odemykací klíč |
 | Ztracená sada | Vygenerujte ji znovu pomocí funkčního odemykacího klíče; starý výtisk přestane platit |
 | Ztraceno vše | Vlastník nebo správce člena přidá znovu |
 | Poslední držitel klíče ztratí vše | Obnovit nelze, proto vás žádáme o druhý odemykací klíč a druhého držitele klíče |

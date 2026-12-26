@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: zh
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # 安全模型：审批、密钥更换与恢复
@@ -50,7 +50,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | 情况 | 恢复方式 |
 |---|---|
 | 丢失设备 | 用第二个解锁密钥解锁，然后添加替代设备 |
-| 丢失解锁密钥 | 用恢复套件解锁，然后注册新的通行密钥 |
+| 丢失解锁密钥 | 用恢复套件解锁，然后注册新的解锁密钥 |
 | 丢失套件 | 用可用的解锁密钥重新生成；旧的打印件将失效 |
 | 全部丢失 | 所有者或管理员重新添加该成员 |
 | 最后一位密钥持有者丢失了所有东西 | 无法恢复，这就是为什么要求有第二个解锁密钥和第二位密钥持有者 |

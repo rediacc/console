@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: hr
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Sigurnosni model: odobrenja, promjena ključa i oporavak
@@ -49,7 +49,7 @@ Dva se koda uspoređuju telefonski ili osobno: administrator upisuje kod svakog 
 | Situacija | Oporavak |
 |---|---|
 | Izgubljen uređaj | Otključajte drugim ključem za otključavanje, a zatim dodajte zamjenski |
-| Izgubljeni ključevi za otključavanje | Otključajte kompletom za oporavak, a zatim registrirajte novi pristupni ključ |
+| Izgubljeni ključevi za otključavanje | Otključajte kompletom za oporavak, a zatim registrirajte novi ključ za otključavanje |
 | Izgubljen komplet | Ponovno ga generirajte s pomoću ispravnog ključa za otključavanje; stari ispis prestaje vrijediti |
 | Sve je izgubljeno | Vlasnik ili administrator ponovno dodaje člana |
 | Posljednji nositelj ključa izgubi sve | Oporavak nije moguć, zato se traže drugi ključ za otključavanje i drugi nositelj ključa |

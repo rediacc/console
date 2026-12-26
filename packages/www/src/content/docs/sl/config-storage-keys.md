@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: sl
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Ključi in obnovitev
@@ -21,7 +21,7 @@ Vsak član odpre konfiguracijo z lastnimi ključi za odklepanje in nevarne ukaze
 |---|---|---|
 | **Ključ za odklepanje** | Ključ za dostop, ki ustvari skrivnost PRF | Odpre konfiguracijo |
 | **Ključ za odobritve** | Kateri koli ključ za dostop | Podpisuje odobritve za nevarne ukaze |
-| **Obnovitvena koda** | Koda `RC1-` iz kompleta za obnovitev | Odpre konfiguracijo, kadar ni pri roki nobenega ključa za dostop |
+| **Obnovitvena koda** | Koda `RC1-` iz kompleta za obnovitev | Odpre konfiguracijo, kadar ni pri roki nobenega ključa za odklepanje |
 
 Organizacija lahko na strani Trezor vklopi **Zahtevaj ključe za dostop**. Člani nato odklepajo s ključem za dostop, edina druga možnost je obnovitvena koda. Ključi za odklepanje se dodajajo in odstranjujejo na strani Trezor brez ponovnega šifriranja.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: nl
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel
@@ -49,7 +49,7 @@ Twee codes worden telefonisch of persoonlijk vergeleken: de beheerder typt de co
 | Situatie | Herstel |
 |---|---|
 | Apparaat kwijt | Ontgrendel met de tweede ontgrendelsleutel en voeg daarna een vervanging toe |
-| Ontgrendelsleutels kwijt | Ontgrendel met de herstelset en meld daarna een nieuwe passkey aan |
+| Ontgrendelsleutels kwijt | Ontgrendel met de herstelset en meld daarna een nieuwe ontgrendelsleutel aan |
 | Herstelset kwijt | Maak een nieuwe met een werkende ontgrendelsleutel; de oude afdruk werkt niet meer |
 | Alles kwijt | Een eigenaar of beheerder voegt het lid opnieuw toe |
 | De laatste sleutelhouder verliest alles | Niet te herstellen, daarom wordt om een tweede ontgrendelsleutel en een tweede sleutelhouder gevraagd |

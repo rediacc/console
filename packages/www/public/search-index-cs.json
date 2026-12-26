@@ -5887,7 +5887,7 @@
   {
     "id": "search-9742",
     "content": "Typy klíčů",
-    "body": "| Role | Které přístupové klíče | Co dělá | |---|---|---| | Odemykací klíč | Přístupový klíč, který vytváří tajný údaj PRF | Otevírá konfiguraci | | Schvalovací klíč | Libovolný přístupový klíč | Podepisuje schválení nebezpečných příkazů | | Obnovovací kód | Kód RC1- z obnovovací sady | Otevírá konfiguraci, když není po ruce žádný přístupový klíč | Organizace může na stránce Trezor zapnout volbu Vyžadovat přístupové klíče. Členové pak odemykají přístupovým klíčem a jedinou další cestou je obnovovací kód. Odemykací klíče se přidávají a odebírají na stránce Trezor a nic se přitom nemusí znovu šifrovat.",
+    "body": "| Role | Které přístupové klíče | Co dělá | |---|---|---| | Odemykací klíč | Přístupový klíč, který vytváří tajný údaj PRF | Otevírá konfiguraci | | Schvalovací klíč | Libovolný přístupový klíč | Podepisuje schválení nebezpečných příkazů | | Obnovovací kód | Kód RC1- z obnovovací sady | Otevírá konfiguraci, když není po ruce žádný odemykací klíč | Organizace může na stránce Trezor zapnout volbu Vyžadovat přístupové klíče. Členové pak odemykají přístupovým klíčem a jedinou další cestou je obnovovací kód. Odemykací klíče se přidávají a odebírají na stránce Trezor a nic se přitom nemusí znovu šifrovat.",
     "excerpt": "| Role | Které přístupové klíče | Co dělá | |---|---|---| | Odemykací klíč | Přístupový klíč, který vytváří tajný údaj PRF | Otevírá konfiguraci | | S...",
     "category": "Documentation",
     "page": "/cs/docs/config-storage-keys",
@@ -16649,7 +16649,7 @@
   {
     "id": "search-10702",
     "content": "Co lze obnovit",
-    "body": "Cesty odemknutí a obnovy | Situace | Obnova | |---|---| | Ztracené zařízení | Odemkněte druhým odemykacím klíčem a přidejte náhradu | | Ztracené odemykací klíče | Odemkněte obnovovací sadou a zaregistrujte nový přístupový klíč | | Ztracená sada | Vygenerujte ji znovu pomocí funkčního odemykacího klíče; starý výtisk přestane platit | | Ztraceno vše | Vlastník nebo správce člena přidá znovu | | Poslední držitel klíče ztratí vše | Obnovit nelze, proto vás žádáme o druhý odemykací klíč a druhého držitele klíče | | Člen odebrán | Jeho klíče a tokeny zanikají ihned | Server odmítne odstranění odemykacího klíče, odebrání člena i jeho odchod, pokud by poté zůstali méně než dva držitelé klíče a žádný obnovovací kód.",
+    "body": "Cesty odemknutí a obnovy | Situace | Obnova | |---|---| | Ztracené zařízení | Odemkněte druhým odemykacím klíčem a přidejte náhradu | | Ztracené odemykací klíče | Odemkněte obnovovací sadou a zaregistrujte nový odemykací klíč | | Ztracená sada | Vygenerujte ji znovu pomocí funkčního odemykacího klíče; starý výtisk přestane platit | | Ztraceno vše | Vlastník nebo správce člena přidá znovu | | Poslední držitel klíče ztratí vše | Obnovit nelze, proto vás žádáme o druhý odemykací klíč a druhého držitele klíče | | Člen odebrán | Jeho klíče a tokeny zanikají ihned | Server odmítne odstranění odemykacího klíče, odebrání člena i jeho odchod, pokud by poté zůstali méně než dva držitelé klíče a žádný obnovovací kód.",
     "excerpt": "Cesty odemknutí a obnovy | Situace | Obnova | |---|---| | Ztracené zařízení | Odemkněte druhým odemykacím klíčem a přidejte náhradu | | Ztracené odemy...",
     "category": "Documentation",
     "page": "/cs/docs/security-model-approvals",

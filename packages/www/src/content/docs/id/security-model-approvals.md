@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: id
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Model keamanan: persetujuan, pergantian kunci, dan pemulihan
@@ -49,7 +49,7 @@ Dua kode dicocokkan lewat panggilan atau secara langsung: admin mengetik kode se
 | Situasi | Pemulihan |
 |---|---|
 | Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan penggantinya |
-| Kunci pembuka hilang | Buka kunci dengan kit pemulihan, lalu daftarkan passkey baru |
+| Kunci pembuka hilang | Buka kunci dengan kit pemulihan, lalu daftarkan kunci pembuka baru |
 | Kit hilang | Buat ulang dari kunci pembuka yang masih berfungsi; cetakan lama tidak berlaku lagi |
 | Semuanya hilang | Pemilik atau admin menambahkan kembali anggota tersebut |
 | Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kunci pembuka kedua dan pemegang kunci kedua |

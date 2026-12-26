@@ -5887,7 +5887,7 @@
   {
     "id": "search-33029",
     "content": "Jenis kunci",
-    "body": "| Peran | Passkey yang mana | Fungsinya | |---|---|---| | Kunci pembuka | Passkey yang menghasilkan rahasia PRF | Membuka konfigurasi | | Kunci persetujuan | Passkey apa pun | Menandatangani persetujuan untuk perintah berbahaya | | Kode pemulihan | Kode RC1- dari kit pemulihan | Membuka konfigurasi saat passkey tidak tersedia | Organisasi dapat mengaktifkan Wajibkan passkey di halaman Brankas. Setelah itu anggota membuka kunci dengan passkey, dan kode pemulihan adalah satu-satunya cara lain. Kunci pembuka ditambahkan dan dihapus di halaman Brankas tanpa mengenkripsi ulang apa pun.",
+    "body": "| Peran | Passkey yang mana | Fungsinya | |---|---|---| | Kunci pembuka | Passkey yang menghasilkan rahasia PRF | Membuka konfigurasi | | Kunci persetujuan | Passkey apa pun | Menandatangani persetujuan untuk perintah berbahaya | | Kode pemulihan | Kode RC1- dari kit pemulihan | Membuka konfigurasi saat kunci pembuka tidak tersedia | Organisasi dapat mengaktifkan Wajibkan passkey di halaman Brankas. Setelah itu anggota membuka kunci dengan passkey, dan kode pemulihan adalah satu-satunya cara lain. Kunci pembuka ditambahkan dan dihapus di halaman Brankas tanpa mengenkripsi ulang apa pun.",
     "excerpt": "| Peran | Passkey yang mana | Fungsinya | |---|---|---| | Kunci pembuka | Passkey yang menghasilkan rahasia PRF | Membuka konfigurasi | | Kunci perset...",
     "category": "Documentation",
     "page": "/id/docs/config-storage-keys",
@@ -16649,7 +16649,7 @@
   {
     "id": "search-33989",
     "content": "Yang dapat dipulihkan",
-    "body": "Jalur pembukaan kunci dan pemulihan | Situasi | Pemulihan | |---|---| | Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan penggantinya | | Kunci pembuka hilang | Buka kunci dengan kit pemulihan, lalu daftarkan passkey baru | | Kit hilang | Buat ulang dari kunci pembuka yang masih berfungsi; cetakan lama tidak berlaku lagi | | Semuanya hilang | Pemilik atau admin menambahkan kembali anggota tersebut | | Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kunci pembuka kedua dan pemegang kunci kedua | | Anggota dihapus | Kunci dan tokennya langsung hilang | Server menolak penghapusan kunci pembuka, penghapusan anggota, atau keluarnya anggota yang akan menyisakan kurang dari dua pemegang kunci dan tanpa kode pemulihan.",
+    "body": "Jalur pembukaan kunci dan pemulihan | Situasi | Pemulihan | |---|---| | Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan penggantinya | | Kunci pembuka hilang | Buka kunci dengan kit pemulihan, lalu daftarkan kunci pembuka baru | | Kit hilang | Buat ulang dari kunci pembuka yang masih berfungsi; cetakan lama tidak berlaku lagi | | Semuanya hilang | Pemilik atau admin menambahkan kembali anggota tersebut | | Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kunci pembuka kedua dan pemegang kunci kedua | | Anggota dihapus | Kunci dan tokennya langsung hilang | Server menolak penghapusan kunci pembuka, penghapusan anggota, atau keluarnya anggota yang akan menyisakan kurang dari dua pemegang kunci dan tanpa kode pemulihan.",
     "excerpt": "Jalur pembukaan kunci dan pemulihan | Situasi | Pemulihan | |---|---| | Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan pengg...",
     "category": "Documentation",
     "page": "/id/docs/security-model-approvals",

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: et
-sourceHash: "13f1b90e4666afc9"
-sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
+sourceHash: "4b0fbbc67679a59f"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Võtmed ja taaste
@@ -22,7 +22,7 @@ Iga liige avab konfiguratsiooni oma avamisvõtmetega ja kinnitab ohtlikke käske
 |---|---|---|
 | **Avamisvõti** | Pääsuvõti, mis annab PRF-saladuse | Avab konfiguratsiooni |
 | **Kinnitusvõti** | Mis tahes pääsuvõti | Allkirjastab ohtlike käskude kinnitused |
-| **Taastekood** | `RC1-` kood taastekomplektist | Avab konfiguratsiooni, kui pääsuvõtit käepärast pole |
+| **Taastekood** | `RC1-` kood taastekomplektist | Avab konfiguratsiooni, kui avamisvõtit käepärast pole |
 
 Organisatsioon saab lehel Seif sisse lülitada valiku **Nõua pääsuvõtmeid**. Siis avavad liikmed pääsuvõtmega ja ainus muu võimalus on taastekood. Avamisvõtmeid lisatakse ja eemaldatakse lehel Seif midagi uuesti krüptimata.
 

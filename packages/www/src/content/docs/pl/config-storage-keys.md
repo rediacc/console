@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: pl
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Klucze i odzyskiwanie
@@ -21,7 +21,7 @@ Każdy członek otwiera konfigurację własnymi kluczami odblokowującymi, a nie
 |---|---|---|
 | **Klucz odblokowujący** | Klucz dostępu, który generuje sekret PRF | Otwiera konfigurację |
 | **Klucz zatwierdzający** | Dowolny klucz dostępu | Podpisuje zatwierdzenia niebezpiecznych poleceń |
-| **Kod odzyskiwania** | Kod `RC1-` z zestawu odzyskiwania | Otwiera konfigurację, gdy nie masz pod ręką klucza dostępu |
+| **Kod odzyskiwania** | Kod `RC1-` z zestawu odzyskiwania | Otwiera konfigurację, gdy nie masz pod ręką klucza odblokowującego |
 
 Organizacja może włączyć opcję **Wymagaj kluczy dostępu** na stronie Sejf. Członkowie odblokowują wtedy konfigurację kluczem dostępu, a kod odzyskiwania jest jedynym innym sposobem. Klucze odblokowujące dodaje się i usuwa na stronie Sejf bez ponownego szyfrowania czegokolwiek.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: ko
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # 보안 모델: 승인, 키 변경, 복구
@@ -50,7 +50,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | 상황 | 복구 |
 |---|---|
 | 기기 분실 | 두 번째 잠금 해제 키로 잠금을 해제한 뒤 교체 키를 추가 |
-| 잠금 해제 키 모두 분실 | 복구 키트로 잠금을 해제한 뒤 새 패스키를 등록 |
+| 잠금 해제 키 모두 분실 | 복구 키트로 잠금을 해제한 뒤 새 잠금 해제 키를 등록 |
 | 키트 분실 | 사용 가능한 잠금 해제 키로 다시 생성. 예전 출력본은 쓸 수 없게 됨 |
 | 모두 분실 | 소유자나 관리자가 구성원을 다시 추가 |
 | 마지막 키 보유자가 모두 분실 | 복구할 수 없음. 그래서 두 번째 잠금 해제 키와 두 번째 키 보유자를 요청함 |

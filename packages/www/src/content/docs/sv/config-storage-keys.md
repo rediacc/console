@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: sv
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Nycklar och återställning
@@ -21,7 +21,7 @@ Varje medlem öppnar konfigurationen med egna upplåsningsnycklar och godkänner
 |---|---|---|
 | **Upplåsningsnyckel** | En passkey som ger en PRF-hemlighet | Öppnar konfigurationen |
 | **Godkännandenyckel** | Valfri passkey | Signerar godkännanden av farliga kommandon |
-| **Återställningskod** | `RC1-`-kod ur återställningskitet | Öppnar konfigurationen när ingen passkey finns till hands |
+| **Återställningskod** | `RC1-`-kod ur återställningskitet | Öppnar konfigurationen när ingen upplåsningsnyckel finns till hands |
 
 En organisation kan slå på **Kräv passkeys** på sidan Valvet. Medlemmarna låser då upp med en passkey, och återställningskoden är det enda andra sättet. Upplåsningsnycklar läggs till och tas bort på sidan Valvet utan att något behöver krypteras om.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: it
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Modello di sicurezza: approvazioni, cambio della chiave e ripristino
@@ -50,7 +50,7 @@ Si confrontano due codici per telefono o di persona: l'admin scrive il codice di
 | Situazione | Ripristino |
 |---|---|
 | Dispositivo perso | Sblocca con la seconda chiave di sblocco, poi aggiungi un sostituto |
-| Chiavi di sblocco perse | Sblocca con il kit di ripristino, poi registra una nuova passkey |
+| Chiavi di sblocco perse | Sblocca con il kit di ripristino, poi registra una nuova chiave di sblocco |
 | Kit perso | Rigeneralo da una chiave di sblocco funzionante; la vecchia stampa smette di funzionare |
 | Tutto perso | Un proprietario o admin riaggiunge il membro |
 | L'ultimo titolare di chiavi perde tutto | Non recuperabile, ed è per questo che si chiedono una seconda chiave di sblocco e un secondo titolare di chiavi |

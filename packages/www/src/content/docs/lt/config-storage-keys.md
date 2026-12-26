@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: lt
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Raktai ir atkūrimas
@@ -21,7 +21,7 @@ Kiekvienas narys atveria konfigūraciją savo atrakinimo raktais, o pavojingas k
 |---|---|---|
 | **Atrakinimo raktas** | Prieigos raktas, kuris sukuria PRF paslaptį | Atveria konfigūraciją |
 | **Tvirtinimo raktas** | Bet kuris prieigos raktas | Pasirašo pavojingų komandų patvirtinimus |
-| **Atkūrimo kodas** | `RC1-` kodas iš atkūrimo rinkinio | Atveria konfigūraciją, kai po ranka nėra prieigos rakto |
+| **Atkūrimo kodas** | `RC1-` kodas iš atkūrimo rinkinio | Atveria konfigūraciją, kai po ranka nėra atrakinimo rakto |
 
 Organizacija puslapyje „Seifas“ gali įjungti **Reikalauti prieigos raktų**. Tada nariai atrakina prieigos raktu, o vienintelis kitas būdas yra atkūrimo kodas. Atrakinimo raktai pridedami ir šalinami puslapyje „Seifas“, nieko nešifruojant iš naujo.
 

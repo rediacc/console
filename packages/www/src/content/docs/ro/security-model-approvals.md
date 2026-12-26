@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: ro
-sourceHash: "603ffb0913a8a92e"
+sourceHash: "96b3df9a9269fc57"
 ---
 
 # Modelul de securitate: aprobări, schimbarea cheii și recuperare
@@ -49,7 +49,7 @@ Două coduri se compară la telefon sau față în față: administratorul intro
 | Situație | Recuperare |
 |---|---|
 | Dispozitiv pierdut | Deblocați cu a doua cheie de deblocare, apoi adăugați alta în locul celei pierdute |
-| Chei de deblocare pierdute | Deblocați cu kitul de recuperare, apoi înregistrați o cheie de acces nouă |
+| Chei de deblocare pierdute | Deblocați cu kitul de recuperare, apoi înregistrați o cheie de deblocare nouă |
 | Kit pierdut | Regenerați-l cu o cheie de deblocare funcțională; foaia tipărită veche nu mai funcționează |
 | Totul pierdut | Un proprietar sau un administrator adaugă din nou membrul |
 | Ultimul deținător de cheie pierde totul | Nu se mai poate recupera nimic, de aceea se cer o a doua cheie de deblocare și un al doilea deținător de cheie |

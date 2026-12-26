@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: id
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Kunci dan pemulihan
@@ -21,7 +21,7 @@ Setiap anggota membuka konfigurasi dengan kunci pembukanya sendiri dan menyetuju
 |---|---|---|
 | **Kunci pembuka** | Passkey yang menghasilkan rahasia PRF | Membuka konfigurasi |
 | **Kunci persetujuan** | Passkey apa pun | Menandatangani persetujuan untuk perintah berbahaya |
-| **Kode pemulihan** | Kode `RC1-` dari kit pemulihan | Membuka konfigurasi saat passkey tidak tersedia |
+| **Kode pemulihan** | Kode `RC1-` dari kit pemulihan | Membuka konfigurasi saat kunci pembuka tidak tersedia |
 
 Organisasi dapat mengaktifkan **Wajibkan passkey** di halaman **Brankas**. Setelah itu anggota membuka kunci dengan passkey, dan kode pemulihan adalah satu-satunya cara lain. Kunci pembuka ditambahkan dan dihapus di halaman **Brankas** tanpa mengenkripsi ulang apa pun.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "603ffb0913a8a92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "96b3df9a9269fc57"
+sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 ---
 
 # Turvamudel: kinnitused, võtmevahetus ja taaste
@@ -50,7 +50,7 @@ Kahte koodi võrreldakse telefonis või silmast silma: administraator sisestab i
 | Olukord | Taaste |
 |---|---|
 | Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus |
-| Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus pääsuvõti |
+| Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus avamisvõti |
 | Kaotatud komplekt | Loo see uuesti töötavast avamisvõtmest; vana väljaprint lakkab töötamast |
 | Kõik kaotatud | Omanik või administraator lisab liikme uuesti |
 | Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse teist avamisvõtit ja teist võtmehoidjat |

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: fi
-sourceHash: "13f1b90e4666afc9"
+sourceHash: "4b0fbbc67679a59f"
 ---
 
 # Konfiguraatiovaraston avaimet ja palautus
@@ -21,7 +21,7 @@ Jokainen jäsen avaa konfiguraation omilla avausavaimillaan ja hyväksyy vaarall
 |---|---|---|
 | **Avausavain** | Pääsyavain, joka tuottaa PRF-salaisuuden | Avaa konfiguraation |
 | **Hyväksyntäavain** | Mikä tahansa pääsyavain | Allekirjoittaa vaarallisten komentojen hyväksynnät |
-| **Palautuskoodi** | `RC1-`-koodi palautussarjasta | Avaa konfiguraation, kun pääsyavainta ei ole käsillä |
+| **Palautuskoodi** | `RC1-`-koodi palautussarjasta | Avaa konfiguraation, kun avausavainta ei ole käsillä |
 
 Organisaatio voi ottaa Holvi-sivulla käyttöön asetuksen **Vaadi pääsyavaimet**. Silloin jäsenet avaavat lukituksen pääsyavaimella, ja ainoa muu tapa on palautuskoodi. Avausavaimia lisätään ja poistetaan Holvi-sivulla ilman, että mitään salataan uudelleen.
 
