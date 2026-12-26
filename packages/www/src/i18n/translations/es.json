@@ -3383,7 +3383,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Personalizado",
-            "jobsPerMonth": "Según tu presupuesto (15.000 por defecto)",
+            "jobsPerMonth": "Según tu presupuesto (5.000 por licencia por defecto)",
             "repositories": "Sin límite",
             "repoSize": "Según tu presupuesto (1 TB por defecto)",
             "usersTeams": "Ilimitados"

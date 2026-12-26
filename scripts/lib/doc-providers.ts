@@ -42,7 +42,7 @@ import path from 'node:path';
 // @rediacc/shared exports map points at dist; the control test in remark-plan-limits.test.ts runs it that way.
 import { planDisplayName } from '../../packages/shared/src/subscription/plan-display-name.ts';
 import { PLAN_LIMIT_TABLE } from '../../packages/shared/src/subscription/plan-limit-table.ts';
-import { machinesCell } from './plan-limit-cells.ts';
+import { machinesCell, setupsCell } from './plan-limit-cells.ts';
 
 /**
  * Byte-order comparison, NOT `localeCompare`.
@@ -2588,7 +2588,7 @@ export const planLimitsProvider: Provider = {
         licenceRange(r.floatingLicences.min, r.floatingLicences.max),
         machinesCell(r),
         String(r.limits.maxRepositorySizeGb),
-        String(r.limits.maxRepoLicenseIssuancesPerMonth),
+        setupsCell(r),
         orNoLimit(r.caps.maxUsers),
         orNoLimit(r.caps.maxRepositories),
         orNoLimit(r.caps.maxCpusPerMachine),

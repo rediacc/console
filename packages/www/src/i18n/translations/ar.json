@@ -3372,7 +3372,7 @@
           },
           "enterprise": {
             "floatingLicenses": "مخصص",
-            "jobsPerMonth": "يُحدَّد في عرض السعر (الافتراضي 15,000)",
+            "jobsPerMonth": "يُحدَّد في عرض السعر (الافتراضي 5,000 لكل ترخيص)",
             "repositories": "بلا حدود",
             "repoSize": "يُحدَّد في عرض السعر (الافتراضي 1 TB)",
             "usersTeams": "غير محدود"

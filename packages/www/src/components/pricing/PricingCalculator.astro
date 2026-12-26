@@ -147,10 +147,11 @@ const ENTERPRISE_LIMIT_ROWS: Record<string, RowId> = {
   maxRepoLicenseIssuancesPerMonth: 'setups',
 };
 const enterpriseLimits = Object.fromEntries(
-  Object.entries(ENTERPRISE_LIMIT_ROWS).map(([key, row]) => [
-    key,
-    renderCell(row, 'enterprise', tableText, formattersFor(lang)).text,
-  ])
+  Object.entries(ENTERPRISE_LIMIT_ROWS).map(([key, row]) => {
+    const cell = renderCell(row, 'enterprise', tableText, formattersFor(lang));
+    // The figure alone: the sentence under it belongs to the table.
+    return [key, cell.type === 'text' ? cell.lines[0].text : cell.text];
+  })
 );
 
 /** Free Professional's user cap by the answer given (the resolver of an older account worker reports 10 for all). */

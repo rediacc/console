@@ -1109,7 +1109,7 @@
             "usersTeams": "Bez limitu"
           },
           "enterprise": {
-            "jobsPerMonth": "Określone w wycenie (domyślnie 15 000)",
+            "jobsPerMonth": "Określone w wycenie (domyślnie 5000 na licencję)",
             "repoSize": "Określone w wycenie (domyślnie 1 TB)",
             "repositories": "Bez limitu",
             "floatingLicenses": "Indywidualnie",

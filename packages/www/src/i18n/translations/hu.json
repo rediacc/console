@@ -1109,7 +1109,7 @@
             "usersTeams": "Korlátlan"
           },
           "enterprise": {
-            "jobsPerMonth": "Az árajánlatban rögzítve (alapértelmezés: 15 000)",
+            "jobsPerMonth": "Az árajánlatban rögzítve (alapértelmezés: 5000 licencenként)",
             "repoSize": "Az árajánlatban rögzítve (alapértelmezés: 1 TB)",
             "repositories": "Nincs korlát",
             "floatingLicenses": "Egyedi",

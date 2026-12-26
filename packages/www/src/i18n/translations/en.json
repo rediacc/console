@@ -1106,7 +1106,7 @@
             "usersTeams": "Unlimited"
           },
           "enterprise": {
-            "jobsPerMonth": "Set in your quote (default 15,000)",
+            "jobsPerMonth": "Set in your quote (default 5,000 per license)",
             "repoSize": "Set in your quote (default 1 TB)",
             "repositories": "No limit",
             "floatingLicenses": "Custom",
@@ -1575,6 +1575,8 @@
           "freeProUsers": "{{n}} ({{special}} for education and open-source projects)",
           "keyEverywhere": "Console, AI agents, local rdc and MCP",
           "repoOwnership": "Stays with your organization: no free account can take it over, and a paid one only as your security level allows.",
+          "quoteDefaultPerLicense": "Set in your quote (default {{value}} per license)",
+          "setupsShared": "Every license adds {{n}} server setups a month to one shared allowance for all your machines.",
           "quoteDefault": "Set in your quote (default {{value}})",
           "hostedQuoteDefault": "Rediacc-hosted set in your quote (default {{size}})"
         },

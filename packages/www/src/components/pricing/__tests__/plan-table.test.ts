@@ -87,10 +87,13 @@ describe('the visible rows', () => {
       `Set in your quote (default ${tb(PLAN_LIMITS.ENTERPRISE.maxRepositorySizeGb)})`
     );
     expect(words('repoSize', 'enterprise')).toBe('Set in your quote (default 1 TB)');
-    expect(words('setups', 'enterprise')).toBe('Set in your quote (default 15,000)');
-    expect(words('setups', 'enterprise')).toBe(
-      `Set in your quote (default ${en.number(PLAN_LIMITS.ENTERPRISE.maxRepoLicenseIssuancesPerMonth)})`
-    );
+    const setups = en.number(PLAN_LIMITS.ENTERPRISE.maxRepoLicenseIssuancesPerMonth);
+    expect(setups).toBe('5,000');
+    // Operator decision 2026-12-26: the figure is for each license, and all machines share the allowance.
+    expect(lines('setups', 'enterprise')).toEqual([
+      `Set in your quote (default ${setups} per license)`,
+      `Every license adds ${setups} server setups a month to one shared allowance for all your machines.`,
+    ]);
     expect(lines('backupStorage', 'enterprise')).toEqual([
       'Your own storage',
       'Rediacc-hosted set in your quote (default 2 TB)',
@@ -168,9 +171,9 @@ describe("the calculator's Enterprise limits (operator decision 2026-12-17)", ()
   );
 
   it('reads every Enterprise limit from the table cells, so both say the same words', () => {
-    expect(calculator).toContain(
-      "renderCell(row, 'enterprise', tableText, formattersFor(lang)).text"
-    );
+    expect(calculator).toContain("renderCell(row, 'enterprise', tableText, formattersFor(lang))");
+    // The first line, the figure: the sentence under it belongs to the table.
+    expect(calculator).toContain("cell.type === 'text' ? cell.lines[0].text : cell.text");
     for (const [key, row] of [
       ['maxUsers', 'users'],
       ['maxRepositories', 'repositories'],

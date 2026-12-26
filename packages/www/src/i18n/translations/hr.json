@@ -1106,7 +1106,7 @@
             "usersTeams": "Neograničeno"
           },
           "enterprise": {
-            "jobsPerMonth": "Određeno u ponudi (zadano 15.000)",
+            "jobsPerMonth": "Određeno u ponudi (zadano 5.000 po licenci)",
             "repoSize": "Određeno u ponudi (zadano 1 TB)",
             "repositories": "Bez ograničenja",
             "floatingLicenses": "Po mjeri",

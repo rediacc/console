@@ -1106,7 +1106,7 @@
             "usersTeams": "Ubegrænset"
           },
           "enterprise": {
-            "jobsPerMonth": "Fastsat i dit tilbud (standard 15.000)",
+            "jobsPerMonth": "Fastsat i dit tilbud (standard 5.000 pr. licens)",
             "repoSize": "Fastsat i dit tilbud (standard 1 TB)",
             "repositories": "Ingen grænse",
             "floatingLicenses": "Efter aftale",

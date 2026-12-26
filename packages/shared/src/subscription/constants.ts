@@ -78,7 +78,7 @@ export const PLAN_LIMITS: Record<
   },
   ENTERPRISE: {
     maxRepositorySizeGb: 1024,
-    maxRepoLicenseIssuancesPerMonth: 15000,
+    maxRepoLicenseIssuancesPerMonth: 5000,
     storageQuotaBytes: 2048 * 1024 ** 3,
     forensicsQuotaBytes: 512 * 1024 ** 3,
   },
@@ -540,14 +540,14 @@ export type PerLicenceDimension =
   'maxRepositories' | 'maxRepoLicenseIssuancesPerMonth' | 'storageQuotaBytes';
 
 /**
- * Which dimensions scale per floating licence, by plan code on the 'paid' basis (R5, R6): Professional and Business repositories, setups and hosted R2 are per licence. Users never scale. Free Professional sells no floating licences and scales nothing, whatever its machine ceiling (FREE_PROFESSIONAL_MACHINES_AT_ONCE); ENTERPRISE is quoted through the per-subscription overrides.
+ * Which dimensions scale per floating licence, by plan code on the 'paid' basis (R5, R6): Professional and Business repositories, setups and hosted R2 are per licence. Users never scale. Free Professional sells no floating licences and scales nothing, whatever its machine ceiling (FREE_PROFESSIONAL_MACHINES_AT_ONCE); Enterprise setups are per licence too (operator decision 2026-12-26); everything else of ENTERPRISE is quoted through the per-subscription overrides.
  */
 export const PLAN_PER_LICENCE_DIMENSIONS: Record<PlanCode, readonly PerLicenceDimension[]> = {
   FREE: [],
   COMMUNITY: [],
   PROFESSIONAL: ['maxRepositories', 'maxRepoLicenseIssuancesPerMonth', 'storageQuotaBytes'],
   BUSINESS: ['maxRepositories', 'maxRepoLicenseIssuancesPerMonth', 'storageQuotaBytes'],
-  ENTERPRISE: [],
+  ENTERPRISE: ['maxRepoLicenseIssuancesPerMonth'],
 } as const;
 
 /**

@@ -1109,7 +1109,7 @@
             "usersTeams": "Nelimitat"
           },
           "enterprise": {
-            "jobsPerMonth": "Stabilite în oferta de preț (implicit 15.000)",
+            "jobsPerMonth": "Stabilite în oferta de preț (implicit 5.000 pe licență)",
             "repoSize": "Stabilită în oferta de preț (implicit 1 TB)",
             "repositories": "Fără limită",
             "floatingLicenses": "Personalizat",

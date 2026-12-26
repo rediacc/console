@@ -1109,7 +1109,7 @@
             "usersTeams": "Tidak terbatas"
           },
           "enterprise": {
-            "jobsPerMonth": "Ditetapkan dalam penawaran harga Anda (default 15.000)",
+            "jobsPerMonth": "Ditetapkan dalam penawaran harga Anda (default 5.000 per lisensi)",
             "repoSize": "Ditetapkan dalam penawaran harga Anda (default 1 TB)",
             "repositories": "Tanpa batas",
             "floatingLicenses": "Khusus",

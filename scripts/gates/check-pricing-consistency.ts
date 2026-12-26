@@ -68,7 +68,7 @@ import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table'
 import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PAGE_ON_REQUEST_FROM } from '../../packages/www/src/components/pricing/quote-reasons.js';
 import { CATALOG } from '../../private/account/src/pricing/catalog.default.js';
 import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PDF_ON_REQUEST_FROM } from '../../private/account/src/pricing/quote-text.js';
-import { machinesCell } from '../lib/plan-limit-cells.js';
+import { machinesCell, setupsCell } from '../lib/plan-limit-cells.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -242,11 +242,14 @@ function isNoLimitText(raw: string): boolean {
 }
 
 /**
- * The value of an Enterprise default a quote may raise, as the pricing page writes it: `"Set in your quote (default 15,000)"`
- * is 15000, `"Set in your quote (default 1 TB)"` is 1024 (GB). Null when the cell is not in that form.
+ * The value of an Enterprise default a quote may raise, as the pricing page writes it: `"Set in your quote (default 5,000 per
+ * license)"` is 5000, `"Set in your quote (default 1 TB)"` is 1024 (GB). Null when the cell is not in that form.
  */
 function quoteDefaultValue(raw: string): number | null {
-  const m = /^Set in your quote \(default (\d[\d,]*(?:\.\d+)?)\s*(GB|TB)?\)$/i.exec(raw.trim());
+  const m =
+    /^Set in your quote \(default (\d[\d,]*(?:\.\d+)?)\s*(GB|TB)?(?: per license)?\)$/i.exec(
+      raw.trim()
+    );
   if (!m) return null;
   const n = Number(m[1].replace(/,/g, ''));
   return m[2]?.toUpperCase() === 'TB' ? n * 1024 : n;
@@ -604,7 +607,7 @@ function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
     expectText('Licenses', docLicenceCell(code));
     expectText('Machines', machinesCell(entry));
     expectText('Repository size (GB)', String(entry.limits.maxRepositorySizeGb));
-    expectText('Setups per month', String(entry.limits.maxRepoLicenseIssuancesPerMonth));
+    expectText('Setups per month', setupsCell(entry));
     expectCap('Users', entry.caps.maxUsers, `PLAN_LIMIT_TABLE.${code}.caps.maxUsers`);
     expectCap(
       'Repositories',
@@ -1129,7 +1132,7 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
   {
     rule: 'Enterprise setups without the quote form',
     plant: (s) => {
-      pricingCopy(s.en).technicalSummary.values.enterprise.jobsPerMonth = '15,000+';
+      pricingCopy(s.en).technicalSummary.values.enterprise.jobsPerMonth = '5,000+';
     },
   },
   {

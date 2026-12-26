@@ -1096,7 +1096,7 @@
             "usersTeams": "無限制"
           },
           "enterprise": {
-            "jobsPerMonth": "於報價單中訂定（預設 15,000）",
+            "jobsPerMonth": "於報價單中訂定（預設 每份授權 5,000）",
             "repoSize": "於報價單中訂定（預設 1 TB）",
             "repositories": "無上限",
             "floatingLicenses": "客製",

@@ -14,6 +14,9 @@ const TEMPLATES: Record<string, string> = {
   unlimited: 'No limit',
   quoted: 'Set in your quote',
   quoteDefault: 'Set in your quote (default {{value}})',
+  quoteDefaultPerLicense: 'Set in your quote (default {{value}} per license)',
+  setupsShared:
+    'Every license adds {{n}} server setups a month to one shared allowance for all your machines.',
   hostedQuoteDefault: 'Rediacc-hosted set in your quote (default {{size}})',
   included: 'Included',
   notIncluded: 'Not included',

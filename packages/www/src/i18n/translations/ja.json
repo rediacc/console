@@ -3380,7 +3380,7 @@
           },
           "enterprise": {
             "floatingLicenses": "カスタム",
-            "jobsPerMonth": "お見積もりで設定（デフォルト15,000）",
+            "jobsPerMonth": "お見積もりで設定（デフォルトライセンスあたり5,000）",
             "repositories": "無制限",
             "repoSize": "お見積もりで設定（デフォルト1 TB）",
             "usersTeams": "無制限"

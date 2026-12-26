@@ -1109,7 +1109,7 @@
             "usersTeams": "Rajoittamaton"
           },
           "enterprise": {
-            "jobsPerMonth": "Määritetään tarjouksessa (oletus 15 000)",
+            "jobsPerMonth": "Määritetään tarjouksessa (oletus 5 000 lisenssiä kohti)",
             "repoSize": "Määritetään tarjouksessa (oletus 1 Tt)",
             "repositories": "Ei rajaa",
             "floatingLicenses": "Räätälöity",

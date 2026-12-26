@@ -57,15 +57,24 @@ function quoteDefaultText(value: string, isRaisable: boolean | undefined, t: Tra
   return isRaisable ? t(`${V}.quoteDefault`, { value }) : value;
 }
 
+function countText(
+  { n, perLicense, raisable }: Extract<Fact, { kind: 'count' }>,
+  t: Translate,
+  f: Formatters
+): string {
+  const value = f.number(n);
+  // One sentence for both, because the two put together read wrong in several languages.
+  if (raisable && perLicense) return t(`${V}.quoteDefaultPerLicense`, { value });
+  return quoteDefaultText(perLicenseText(value, perLicense, t), raisable, t);
+}
+
 /** A fact in words. Every key is spelled out so the key-usage gates can see it. */
 export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
   switch (fact.kind) {
     case 'count':
-      return quoteDefaultText(
-        perLicenseText(f.number(fact.n), fact.perLicense, t),
-        fact.raisable,
-        t
-      );
+      return countText(fact, t, f);
+    case 'setupsShared':
+      return t(`${V}.setupsShared`, { n: f.number(fact.n) });
     case 'freeProUsers':
       return t(`${V}.freeProUsers`, {
         n: f.number(fact.n),

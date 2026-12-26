@@ -1106,7 +1106,7 @@
             "usersTeams": "Onbeperkt"
           },
           "enterprise": {
-            "jobsPerMonth": "Staat in uw offerte (standaard 15.000)",
+            "jobsPerMonth": "Staat in uw offerte (standaard 5.000 per licentie)",
             "repoSize": "Staat in uw offerte (standaard 1 TB)",
             "repositories": "Geen limiet",
             "floatingLicenses": "Op maat",

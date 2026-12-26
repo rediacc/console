@@ -1106,7 +1106,7 @@
             "usersTeams": "Neomezeně"
           },
           "enterprise": {
-            "jobsPerMonth": "Podle cenové nabídky (výchozí 15 000)",
+            "jobsPerMonth": "Podle cenové nabídky (výchozí 5 000 na licenci)",
             "repoSize": "Podle cenové nabídky (výchozí 1 TB)",
             "repositories": "Bez limitu",
             "floatingLicenses": "Individuálně",

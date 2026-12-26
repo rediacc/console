@@ -13,3 +13,9 @@ export const machinesCell = (r: PlanLimitRow): string => {
     ? String(r.machines.min)
     : `${MACHINES_PER_LICENSE} per license`;
 };
+
+/** The server setups a month: a number per license on a plan that sells licenses, its own number on the others. */
+export const setupsCell = (r: PlanLimitRow): string => {
+  const count = String(r.limits.maxRepoLicenseIssuancesPerMonth);
+  return r.perLicence.includes('maxRepoLicenseIssuancesPerMonth') ? `${count} per license` : count;
+};

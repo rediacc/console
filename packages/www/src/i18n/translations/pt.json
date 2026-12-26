@@ -3368,7 +3368,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Personalizado",
-            "jobsPerMonth": "Definido no seu orçamento (15 000 por predefinição)",
+            "jobsPerMonth": "Definido no seu orçamento (5.000 por licença por predefinição)",
             "repositories": "Sem limite",
             "repoSize": "Definido no seu orçamento (1 TB por predefinição)",
             "usersTeams": "Ilimitado"

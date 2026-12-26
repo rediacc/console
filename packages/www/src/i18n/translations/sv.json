@@ -1106,7 +1106,7 @@
             "usersTeams": "Obegränsat"
           },
           "enterprise": {
-            "jobsPerMonth": "Anges i din offert (standard 15 000)",
+            "jobsPerMonth": "Anges i din offert (standard 5 000 per licens)",
             "repoSize": "Anges i din offert (standard 1 TB)",
             "repositories": "Ingen gräns",
             "floatingLicenses": "Anpassat",

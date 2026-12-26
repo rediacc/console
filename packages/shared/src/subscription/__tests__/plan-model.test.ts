@@ -183,7 +183,9 @@ describe('R6: setups and hosted R2', () => {
         'storageQuotaBytes',
       ]);
     }
-    expect(getPerLicenceDimensions('ENTERPRISE')).toEqual([]);
+    // Enterprise: 5,000 setups for each licence too (operator decision 2026-12-26); the rest is quoted.
+    expect(getPlanBaseLimits('ENTERPRISE').maxRepoLicenseIssuancesPerMonth).toBe(5000);
+    expect(getPerLicenceDimensions('ENTERPRISE')).toEqual(['maxRepoLicenseIssuancesPerMonth']);
   });
 });
 
@@ -218,7 +220,7 @@ describe('Enterprise figures a quote may raise (operator decision 2026-12-17)', 
     ]);
     expect(PLAN_LIMITS.ENTERPRISE).toEqual({
       maxRepositorySizeGb: 1024,
-      maxRepoLicenseIssuancesPerMonth: 15000,
+      maxRepoLicenseIssuancesPerMonth: 5000,
       storageQuotaBytes: 2048 * GIB,
       forensicsQuotaBytes: 512 * GIB,
     });

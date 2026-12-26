@@ -3387,7 +3387,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Su misura",
-            "jobsPerMonth": "Definito nel preventivo (predefinito: 15.000)",
+            "jobsPerMonth": "Definito nel preventivo (predefinito: 5.000 per licenza)",
             "repositories": "Nessun limite",
             "repoSize": "Definito nel preventivo (predefinito: 1 TB)",
             "usersTeams": "Illimitati"

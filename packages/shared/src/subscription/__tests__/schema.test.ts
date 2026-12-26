@@ -61,7 +61,7 @@ describe('Subscription Schema Constants', () => {
 
     it('should have ENTERPRISE with highest limits', () => {
       expect(PLAN_LIMITS.ENTERPRISE.maxRepositorySizeGb).toBe(1024);
-      expect(PLAN_LIMITS.ENTERPRISE.maxRepoLicenseIssuancesPerMonth).toBe(15000);
+      expect(PLAN_LIMITS.ENTERPRISE.maxRepoLicenseIssuancesPerMonth).toBe(5000);
     });
   });
 

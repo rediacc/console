@@ -3387,7 +3387,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Individuell",
-            "jobsPerMonth": "Laut Ihrem Preisangebot (Standard 15.000)",
+            "jobsPerMonth": "Laut Ihrem Preisangebot (Standard 5.000 pro Lizenz)",
             "repositories": "Ohne Limit",
             "repoSize": "Laut Ihrem Preisangebot (Standard 1 TB)",
             "usersTeams": "Unbegrenzt"

@@ -1109,7 +1109,7 @@
             "usersTeams": "Neobmedzene"
           },
           "enterprise": {
-            "jobsPerMonth": "Určené v cenovej ponuke (predvolene 15 000)",
+            "jobsPerMonth": "Určené v cenovej ponuke (predvolene 5 000 na licenciu)",
             "repoSize": "Určené v cenovej ponuke (predvolene 1 TB)",
             "repositories": "Bez limitu",
             "floatingLicenses": "Na mieru",

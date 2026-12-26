@@ -1109,7 +1109,7 @@
             "usersTeams": "Neierobežoti"
           },
           "enterprise": {
-            "jobsPerMonth": "Noteikts cenu piedāvājumā (noklusējums 15 000)",
+            "jobsPerMonth": "Noteikts cenu piedāvājumā (noklusējums 5000 par licenci)",
             "repoSize": "Noteikts cenu piedāvājumā (noklusējums 1 TB)",
             "repositories": "Bez ierobežojuma",
             "floatingLicenses": "Pēc vienošanās",

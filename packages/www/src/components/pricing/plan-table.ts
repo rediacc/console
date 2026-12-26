@@ -288,6 +288,7 @@ export type Fact =
   | { kind: 'keyLocal' }
   | { kind: 'keyEverywhere' }
   | { kind: 'repoOwnership' }
+  | { kind: 'setupsShared'; n: number }
   | { kind: 'lines'; lines: Fact[] };
 
 export interface RetentionPart {

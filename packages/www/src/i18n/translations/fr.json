@@ -3383,7 +3383,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Sur mesure",
-            "jobsPerMonth": "Fixé dans votre devis (par défaut 15 000)",
+            "jobsPerMonth": "Fixé dans votre devis (par défaut 5 000 par licence)",
             "repositories": "Sans limite",
             "repoSize": "Fixé dans votre devis (par défaut 1 To)",
             "usersTeams": "Illimité"

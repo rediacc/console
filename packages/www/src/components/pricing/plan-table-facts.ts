@@ -150,13 +150,13 @@ function repositoriesFact({ column, limits, isFree }: FactContext): Fact {
 function setupsFact({ code, column, limits, isFree }: FactContext): Fact {
   // A free licence is not counted against a monthly allowance; the fair-use network limit applies.
   if (isFree) return { kind: 'fairUse' };
-  const fact: Fact = {
-    kind: 'count',
+  const fact = {
+    kind: 'count' as const,
     n: limits.maxRepoLicenseIssuancesPerMonth,
     perLicense: perLicence(column, 'maxRepoLicenseIssuancesPerMonth'),
   };
   return isEnterpriseQuoteRaisable(code, 'maxRepoLicenseIssuancesPerMonth')
-    ? { ...fact, raisable: true }
+    ? lines({ ...fact, raisable: true }, { kind: 'setupsShared', n: fact.n })
     : fact;
 }
 
