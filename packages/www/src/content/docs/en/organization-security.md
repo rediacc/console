@@ -201,6 +201,9 @@ The Security level card offers three presets. Standard is what an organization h
 | Step-up minimum | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | AI modes disabled | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH pass horizon (days) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Repository takeover by another organization | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Repository takeover sets how another paid organization may take over a repository that is bound to this one: with a proof of the repository key and then 7 or 30 days to object, or only with the approval of an owner or support. Taking over with a proof is not available yet, so at every level a transfer needs that approval today.
 
 The Hardened and Strict levels also make some security mails mandatory. The settings of the config store apply only to an organization that has one. A preset never touches the protections of the checklist, such as the passkey requirement or the security contact.
 

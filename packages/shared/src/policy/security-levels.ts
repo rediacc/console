@@ -94,7 +94,15 @@ export type SettingApply =
 
 export interface SecuritySetting {
   readonly key: string;
-  readonly class: 'identity' | 'session' | 'token' | 'membership' | 'notice' | 'config' | 'console';
+  readonly class:
+    | 'identity'
+    | 'session'
+    | 'token'
+    | 'membership'
+    | 'notice'
+    | 'config'
+    | 'console'
+    | 'repository';
   readonly scope: 'org' | 'store' | 'org-policy';
   readonly storage: SettingStorage;
   readonly apply: SettingApply;
@@ -114,6 +122,19 @@ export interface SecuritySetting {
     readonly iso27001: readonly Iso27001Control[];
   };
 }
+
+/**
+ * How a paid organization on the same account server may take a repository bound to this org
+ * (PLAN-free-tier-org-binding ruling R15), strongest first: owner or support approval only, or
+ * proof of possession followed by a 30-day or a 7-day window in which the owner and the security
+ * contact are mailed and can reject.
+ */
+export const REPOSITORY_TAKEOVER_POLICIES = [
+  'approval-only',
+  'possession-30d',
+  'possession-7d',
+] as const;
+export type RepositoryTakeoverPolicy = (typeof REPOSITORY_TAKEOVER_POLICIES)[number];
 
 export const SECURITY_SETTINGS = [
   {
@@ -257,6 +278,20 @@ export const SECURITY_SETTINGS = [
     tightenBy: 'none',
     weight: 5,
     controls: { soc2: ['CC6.2'], iso27001: ['A.5.16'] },
+  },
+  {
+    // FB9 (ruling R15): the path by which a paid org takes a repository bound to this org; Standard
+    // is proof of possession and a 7-day reject window, Strict admits only owner or support approval.
+    key: 'repository.takeover',
+    class: 'repository',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['repository_takeover'] },
+    apply: { mode: 'preset' },
+    direction: { order: REPOSITORY_TAKEOVER_POLICIES },
+    levels: { standard: 'possession-7d', hardened: 'possession-30d', strict: 'approval-only' },
+    tightenBy: 'none',
+    weight: 5,
+    controls: { soc2: ['CC6.2', 'CC6.3'], iso27001: ['A.5.15', 'A.5.18'] },
   },
   {
     key: 'config.maxIdleLockMinutes',
@@ -520,6 +555,31 @@ export function tightenOnly(
 
 /** An org's current values, keyed by registry key; an absent key is not applicable to the org. */
 export interface SecurityValues extends Partial<Record<SecuritySettingKey, unknown>> {}
+
+/** The takeover path an org's setting admits: possession with a reject window, or approval only. */
+export type RepositoryTakeover =
+  | { policy: 'possession-7d' | 'possession-30d'; path: 'possession'; windowDays: 7 | 30 }
+  | { policy: 'approval-only'; path: 'approval'; windowDays: null };
+
+const TAKEOVER_PATHS: Record<RepositoryTakeoverPolicy, RepositoryTakeover> = {
+  'possession-7d': { policy: 'possession-7d', path: 'possession', windowDays: 7 },
+  'possession-30d': { policy: 'possession-30d', path: 'possession', windowDays: 30 },
+  'approval-only': { policy: 'approval-only', path: 'approval', windowDays: null },
+};
+
+/**
+ * The takeover path and reject window of the org whose values these are (ruling R15). An absent
+ * or null value is an org that never touched the knob and reads Standard; any other value outside
+ * REPOSITORY_TAKEOVER_POLICIES throws INVALID_VALUE.
+ */
+export function resolveRepositoryTakeover(values: SecurityValues): RepositoryTakeover {
+  const raw = values['repository.takeover'];
+  const policy = raw ?? 'possession-7d';
+  if (typeof policy === 'string' && Object.hasOwn(TAKEOVER_PATHS, policy)) {
+    return { ...TAKEOVER_PATHS[policy as RepositoryTakeoverPolicy] };
+  }
+  throw invalid({ order: REPOSITORY_TAKEOVER_POLICIES }, raw);
+}
 
 function presetEntries(values: SecurityValues): SecuritySetting[] {
   for (const key of Object.keys(values)) {

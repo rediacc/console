@@ -81,6 +81,7 @@ Owners and admins set these controls for the whole organization on the Org secur
 | Step-up minimum | `config.stepupMinimum` | A.5.17, A.8.5 |
 | AI modes disabled | `console.aiModesDisabled` | A.8.2 |
 | SSH pass horizon (days) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Repository takeover by another organization | `repository.takeover` | A.5.15, A.5.18 |
 | Require passkey to unlock | `config.requirePasskey` | A.8.5 |
 | Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |
 | Team isolation | `config.teamIsolation` | A.5.15 |

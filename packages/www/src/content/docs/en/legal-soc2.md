@@ -80,6 +80,7 @@ Owners and admins set these controls for the whole organization on the Org secur
 | Step-up minimum | `config.stepupMinimum` | CC6.1 |
 | AI modes disabled | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH pass horizon (days) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Repository takeover by another organization | `repository.takeover` | CC6.2, CC6.3 |
 | Require passkey to unlock | `config.requirePasskey` | CC6.1 |
 | Separate approval key | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Team isolation | `config.teamIsolation` | CC6.1, CC6.3 |

@@ -55,6 +55,8 @@ describe('registry entries of the existing knobs (R2)', () => {
         // D1: invite domains and mandatory mails of D7, on org_security_settings
         'membership.inviteDomains',
         'notice.mandatorySecurityMails',
+        // FB9 (PLAN-free-tier-org-binding R15): the repository takeover path, on org_security_settings
+        'repository.takeover',
       ].sort(byText)
     );
   });
