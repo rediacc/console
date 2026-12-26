@@ -22,6 +22,8 @@ from rediacc_hooks.tests.fixtures.guards.loader import load_table
 
 DISPATCH = str(pathlib.Path(__file__).resolve().parents[1] / "dispatch.py")
 GUARD_ARGV = [sys.executable, DISPATCH, "block_unproven_bulk_transform"]
+# An exported GH_REPO names the repository of every `gh` command, so with one set the scratch repos below would count as this project. The cases judge the repos they build, whatever the shell of the runner holds.
+os.environ.pop("GH_REPO", None)
 
 BULK = 20  # must match BULK_FILE_THRESHOLD's default
 
