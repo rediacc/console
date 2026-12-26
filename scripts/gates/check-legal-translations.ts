@@ -51,6 +51,7 @@ import {
 } from '../gen/legal-translations.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
+import { gitIn, readAt } from '../lib/git-base.js';
 import {
   type Fault,
   fileOf,
@@ -73,7 +74,6 @@ import {
   WEBSITE_REGISTER,
   websiteSide,
 } from '../lib/legal-texts.js';
-import { gitIn, readAt } from '../lib/legal-texts-history.js';
 import { type LengthPair, shortened } from '../lib/legal-texts-length.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 import { inCi, requireSubmodule, submodulePath } from '../lib/submodule-presence.js';

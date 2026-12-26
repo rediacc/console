@@ -1,0 +1,569 @@
+{
+  "description": [
+    "Translations that are still right although their English text changed, each with its reason. Read by scripts/gates/check-english-only-edits.ts (check:ci-i18n-english-only), which prints the entry to add.",
+    "An entry counts only while the English text has the hash in \"english\": the first 12 digits of its SHA-256. The next change of the English asks again.",
+    "An entry that the present range does not need is no fault; `npm run check:ci-i18n-english-only -- --prune` removes those."
+  ],
+  "entries": [
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "pricing",
+        "technicalSummary",
+        "values",
+        "enterprise",
+        "repositories"
+      ],
+      "english": "f7fcff0d8fea",
+      "languages": [
+        "ja",
+        "zh"
+      ],
+      "reason": "\"Unlimited\" became \"No limit\"; the Japanese and the Chinese word for it mean both."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "downloads",
+        "installation",
+        "cli"
+      ],
+      "english": "74b84b4f009b",
+      "languages": [
+        "it"
+      ],
+      "reason": "Only the quoted command was corrected in English, and the Italian text already shows chmod +x filename in quotes."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "acceptableUsePolicy",
+        "sections",
+        "scope",
+        "content",
+        "0"
+      ],
+      "english": "7cd481bad05d",
+      "languages": [
+        "ar",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "zh"
+      ],
+      "reason": "These seven already said that the policy is written in English and that the English version governs; English now says it too."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "dataProcessingAgreement",
+        "sections",
+        "scope",
+        "content",
+        "0"
+      ],
+      "english": "269b180c3ef7",
+      "languages": [
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "zh"
+      ],
+      "reason": "These eight already closed with the sentences on the language of the agreement that are new in English."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "enterpriseLicense",
+        "sections",
+        "scope",
+        "content",
+        "0"
+      ],
+      "english": "2ecfea954d46",
+      "languages": [
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "zh"
+      ],
+      "reason": "These eight already said that the English version of this license governs, which the new end of the English text says."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "solutionPages",
+        "instantRecovery",
+        "problem",
+        "timeline",
+        "newSteps",
+        "0"
+      ],
+      "english": "7158000dfb1c",
+      "languages": [
+        "fr",
+        "it",
+        "ko",
+        "zh"
+      ],
+      "reason": "English only gained the article in \"Run the restore\"; the step in these languages names the same act."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "solutionPages",
+        "cloudOutageProtection",
+        "problem",
+        "timeline",
+        "oldSteps",
+        "1",
+        "text"
+      ],
+      "english": "b3fad48ead25",
+      "languages": [
+        "ar",
+        "fr",
+        "zh"
+      ],
+      "reason": "English only gained the article in \"Assess the damage\"; these three name the same step."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "solutionPages",
+        "auditTrail",
+        "techDiff",
+        "rediaccLabel"
+      ],
+      "english": "292a79bf7ae0",
+      "languages": [
+        "ar",
+        "es",
+        "fr",
+        "ja",
+        "ko",
+        "ru",
+        "tr",
+        "zh"
+      ],
+      "reason": "\"Audit trail\" became \"audit log\", and these eight already use their word for an audit log."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "solutionPages",
+        "dataSovereignty",
+        "howItWorks",
+        "steps",
+        "1",
+        "title"
+      ],
+      "english": "6c19114fbc53",
+      "languages": [
+        "it"
+      ],
+      "reason": "\"Tieni le chiavi\" means to keep the keys, which is what the new English title says."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "personaPages",
+        "forCtos",
+        "problem",
+        "timeline",
+        "oldSteps",
+        "2",
+        "text"
+      ],
+      "english": "7b15ee76ee3b",
+      "languages": [
+        "et",
+        "ja",
+        "ko"
+      ],
+      "reason": "English only gained the article in \"Find the backup\"; Estonian, Japanese and Korean have no articles."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "personaPages",
+        "forCtos",
+        "techDiff",
+        "rows",
+        "0",
+        "traditional"
+      ],
+      "english": "675bb57beccd",
+      "languages": [
+        "it"
+      ],
+      "reason": "English only gained the article before \"team\"; the Italian text already says \"con il team\"."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/onboarding.json",
+      "key": [
+        "stepLabels",
+        "createRepo"
+      ],
+      "english": "d30c78abd5e9",
+      "languages": [
+        "ja",
+        "ru"
+      ],
+      "reason": "The label says \"a repository\" now instead of \"one\", and these two already named the repository."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "nav",
+        "adminEvals"
+      ],
+      "english": "f3cd4884f863",
+      "languages": [
+        "de"
+      ],
+      "reason": "\"Eval\" became \"test\" in English; the German menu entry was \"Testlizenzen\" from the start."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "dashboard",
+        "stats",
+        "activeEvals"
+      ],
+      "english": "c3db35c8dcfd",
+      "languages": [
+        "de"
+      ],
+      "reason": "\"Aktive Testlizenzen\" is the literal German for the new \"Active test licenses\"."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "subtitle"
+      ],
+      "english": "3c8c10fcd1b0",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German subtitle already speaks of \"Testlizenzen\" of the organizations, as the English does now."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "detailSubtitle"
+      ],
+      "english": "403a19e6ee4f",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German list already names contact details, \"Testlizenzen\" and login links, the same three things."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "issueEval"
+      ],
+      "english": "0b9c9d48d4c4",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German button \"Testlizenz ausstellen\" already means to issue a test license."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "issueEvalModalTitle"
+      ],
+      "english": "94aaac68a050",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German title of the dialog already asks to issue a \"Testlizenz\", the new English word."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "evalIssued"
+      ],
+      "english": "635f19a875b7",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German message already reports that the \"Testlizenz\" was issued and sent by email."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "evalDurationTooLong"
+      ],
+      "english": "744669a41a52",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German limit already speaks of \"Testlizenzen\" and keeps the number of days as a placeholder."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "errorEvalActive"
+      ],
+      "english": "1992de557321",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German error already says that the customer has an active \"Testlizenz\"."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "licensesHeading"
+      ],
+      "english": "f3cd4884f863",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German heading over the licenses of a customer is already \"Testlizenzen\"."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "noLicenses"
+      ],
+      "english": "56113f142fa4",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German text of the empty list already says that no \"Testlizenzen\" were issued yet."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "customers",
+        "revokeConfirm"
+      ],
+      "english": "01274c856fb2",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German question already asks about the \"Testlizenz\" and names the loss of access."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "evalLicenses",
+        "title"
+      ],
+      "english": "f3cd4884f863",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German title of the page is already \"Testlizenzen\", which is the new English title."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "evalLicenses",
+        "subtitle"
+      ],
+      "english": "da3266d9b2db",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German subtitle already asks to download the \"Testlizenzen\" of the organization."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "evalLicenses",
+        "empty"
+      ],
+      "english": "d31075a54349",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German text of the empty page already says that there are no \"Testlizenzen\" yet."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "offers",
+        "nav",
+        "features"
+      ],
+      "english": "be68cae28b53",
+      "languages": [
+        "et",
+        "it",
+        "pt",
+        "ru"
+      ],
+      "reason": "These four menu entries already say that features are reduced, which \"Feature cuts\" says more plainly."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "evalOversightTitle"
+      ],
+      "english": "f3cd4884f863",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German title of the overview is already \"Testlizenzen\", as in English now."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "evalOversightSubtitle"
+      ],
+      "english": "3e4923e6f222",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German subtitle already speaks of \"Testlizenzen\" that partners have issued."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "detail",
+        "quotaMaxConcurrentLabel"
+      ],
+      "english": "93fa32c2fadc",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German label already means the highest number of \"Testlizenzen\" at the same time."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "detail",
+        "quotaSaveButton"
+      ],
+      "english": "237e964be7b8",
+      "languages": [
+        "ja",
+        "ko"
+      ],
+      "reason": "\"Quota\" became \"limits\" in English; the Japanese and the Korean button already say limit."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "evalOversight",
+        "empty"
+      ],
+      "english": "c3870d007624",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German text already says that no \"Testlizenzen\" exist to show."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "quoteDetail",
+        "featureCutsLabel"
+      ],
+      "english": "be68cae28b53",
+      "languages": [
+        "et",
+        "it",
+        "pt",
+        "ru"
+      ],
+      "reason": "\"Trade-downs\" became \"cuts\"; the label in these four languages already means a reduction of features."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "quoteDetail",
+        "featureCutsHint"
+      ],
+      "english": "50951891cc30",
+      "languages": [
+        "et",
+        "fr",
+        "it",
+        "pt"
+      ],
+      "reason": "The new English is only in the active voice; these four already say that the license does not enforce the reductions."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "grant",
+        "supersededEvalLabel"
+      ],
+      "english": "d3a28e3106da",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German label is already \"Testlizenz\", the word that English uses now."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "adminPartner",
+        "grant",
+        "supersededEvalValue"
+      ],
+      "english": "94103289a57a",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German text already says that the active \"Testlizenz\" was replaced."
+    },
+    {
+      "file": "private/account/src/i18n/locales/en/emails.json",
+      "key": [
+        "partnerEval",
+        "evalLicense",
+        "subject"
+      ],
+      "english": "667845888348",
+      "languages": [
+        "de"
+      ],
+      "reason": "The German subject of the mail already names a \"Testlizenz\" for the company."
+    }
+  ]
+}

@@ -307,6 +307,11 @@
       "id": "check:ci-guard-mutations-hooks",
       "reason": "Its hook arm runs the guard suites against the real repository, and the guards read git history no named ref pins (git status --porcelain --ignored, symbolic-ref HEAD, rev-parse HEAD, for-each-ref refs/remotes/; 4,163 unpinned history reads under trace-honest 2026-11-29), so the verdict can move with refs and commits while its declared paths stay byte-identical.",
       "kind": "history"
+    },
+    {
+      "id": "check:ci-i18n-english-only",
+      "reason": "Compares every translated text with the merge base of origin/main and HEAD, and the texts of private/account with the commit that this merge base records for it (cat-file, ls-tree, show), so its verdict moves with origin/main and with which commits the clone of the submodule holds, not with tracked file content alone.",
+      "kind": "history"
     }
   ]
 }

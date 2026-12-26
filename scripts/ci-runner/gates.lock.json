@@ -2991,6 +2991,55 @@
     }
   },
   {
+    "id": "check:ci-i18n-english-only",
+    "run": "npm run check:ci-i18n-english-only",
+    "gate": true,
+    "paths": [
+      ".ci/config/translations-still-right.json",
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/core/__init__.py",
+      ".ci/rediacc_ci/core/allowlist.py",
+      ".ci/rediacc_ci/paths.py",
+      ".npmrc",
+      "package.json",
+      "packages/cli/src/i18n/locales/**",
+      "packages/www/src/i18n/translations/**",
+      "private/account",
+      "scripts/gates/check-english-only-edits.ts",
+      "scripts/lib/blocker-validator.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/git-base.ts",
+      "scripts/lib/repo-root.ts",
+      "scripts/lib/runtmp.ts",
+      "scripts/lib/submodule-presence.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/core",
+      "scripts",
+      "scripts/gates",
+      "scripts/lib"
+    ],
+    "refs": [
+      "origin/main"
+    ],
+    "pathsOrigin": "declared",
+    "leaves": [
+      "scripts/gates/check-english-only-edits.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-i18n",
+      "step": "English-only edits"
+    }
+  },
+  {
     "id": "check:ci-i18n-locale-only",
     "run": "npm run check:ci-i18n-locale-only",
     "gate": true,
@@ -3005,6 +3054,7 @@
       "scripts/lib/controls.ts",
       "scripts/lib/crc32.ts",
       "scripts/lib/entry-point.ts",
+      "scripts/lib/git-base.ts",
       "tsconfig.json"
     ],
     "lists": [
@@ -3041,6 +3091,7 @@
       "scripts/gates/check-i18n-ledger-growth.ts",
       "scripts/lib/console.ts",
       "scripts/lib/controls.ts",
+      "scripts/lib/git-base.ts",
       "tsconfig.json"
     ],
     "lists": [
@@ -29098,6 +29149,7 @@
       "private/account",
       "scripts/gates/check-legal-translations.ts",
       "scripts/gen/legal-translations.ts",
+      "scripts/lib/git-base.ts",
       "scripts/lib/legal-texts*.ts",
       "tsconfig.json"
     ],

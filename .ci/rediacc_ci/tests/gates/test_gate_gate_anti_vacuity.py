@@ -106,6 +106,8 @@ REGISTRY: tuple[tuple[str, str], ...] = (
     # that moving or renaming the workflow tree cannot silently turn the closure test into a tautology over an empty set.
     # A DIFF gate with no baseline and no ledger measures nothing, and "measured nothing" must never read as "found nothing". Against the empty fixture both its inputs are gone, so it must refuse to run. Its first draft did the opposite: a wrong ledger path made the protected set empty, so it reported OK on a planted fabrication. Only a control caught that.
     ("check-locale-only-edits.ts", "Refusing to run"),
+    # repo-root.ts refuses at import, before the gate can say its own words, as for check-translation-completeness.ts above.
+    ("check-english-only-edits.ts", "VACUOUS anchor"),
     ("check-jq-boolean-default.ts", "Refusing to run"),
     # Its DOCS_DIR is a hardcoded path constant, so this is root pattern 1 verbatim: point it at a tree without packages/www/src/content/docs and the glob returns zero files, every loop iterates zero times, and it printed "All external links are valid". Measured on the empty fixture before the guard was added, not inferred from reading it.
     ("check-external-links.ts", "Refusing to run"),

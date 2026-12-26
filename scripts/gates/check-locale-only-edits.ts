@@ -74,6 +74,7 @@ import { WK_SITE_ORIGIN } from '../../packages/shared/src/config/well-known.gene
 import { type ControlCase, runControls } from '../lib/controls.js';
 import { flattenAndHash } from '../lib/crc32.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
+import { rangeArgs, resolveBase } from '../lib/git-base.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -107,22 +108,6 @@ function gitShow(ref: string, rel: string): string | null {
   } catch {
     return null;
   }
-}
-
-function resolveBase(explicit: string | null): string | null {
-  const candidates = explicit ? [explicit] : ['origin/main', 'HEAD'];
-  for (const ref of candidates) {
-    try {
-      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
-        cwd: REPO,
-        stdio: 'ignore',
-      });
-      return ref;
-    } catch {
-      /* try the next candidate */
-    }
-  }
-  return null;
 }
 
 /**
@@ -1690,19 +1675,10 @@ function selftest(): number {
 }
 
 function main(argv: string[]): number {
-  let explicitBase: string | null = null;
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--base') explicitBase = argv[++i] ?? null;
-    else if (argv[i] === '--selftest') {
-      const rc = selftest();
-      if (rc !== 0) return rc;
-    } else {
-      process.stderr.write(`unknown argument: ${argv[i]}\n`);
-      return 2;
-    }
-  }
+  const args = rangeArgs(argv, selftest);
+  if (typeof args === 'number') return args;
 
-  const base = resolveBase(explicitBase);
+  const base = resolveBase(REPO, args.base);
   if (!base) {
     // Fail rather than skip. A diff gate with no baseline measures nothing, and "measured nothing" must never be reported as "found nothing".
     process.stderr.write(

@@ -2214,7 +2214,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none   # see quality-branch
       - name: Initialize account submodule
-        run: git submodule update --init --depth 1 private/account
+        # check:ci-i18n-english-only compares with the commit of private/account that the merge base points to, and a clone of depth 1 does not have it.
+        run: |
+          git submodule update --init --depth 1 private/account
+          base="$(git merge-base HEAD origin/main)"
+          git -C private/account fetch --depth 1 origin "$(git rev-parse "$base:private/account")"
       # build-packages: the CLI docs step runs check:cli-docs, which imports the
       # LIVE Commander tree (packages/cli/src/cli.js) rather than a
       # hand-maintained list. That import pulls in kvm-provisioner.ts ->
@@ -2379,6 +2383,9 @@ jobs:
       - name: Em dash surfaces
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-em-dash-surfaces
+      - name: English-only edits
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-i18n-english-only
       - name: Glossary
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-glossary

@@ -2,7 +2,7 @@
  * What git knows about the legal texts: the words of an original that has changed since, and, for the first register, from
  * which original each translation was made (scripts/lib/legal-texts.ts).
  */
-import { execFileSync } from 'node:child_process';
+import { gitIn, readAt } from './git-base.js';
 import {
   fileOf,
   grouped,
@@ -14,24 +14,6 @@ import {
   type Side,
   versionOf,
 } from './legal-texts.js';
-
-export function gitIn(root: string, args: readonly string[]): string | null {
-  try {
-    return execFileSync('git', ['-C', root, ...args], {
-      encoding: 'utf8',
-      maxBuffer: 1 << 28,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-  } catch {
-    return null;
-  }
-}
-
-/** Reads the files of a side as they were in a commit. */
-export const readAt =
-  (root: string, commit: string): Read =>
-  (file) =>
-    gitIn(root, ['show', `${commit}:./${file}`]);
 
 /** The commits that touched one of the files, newest first. */
 export const commitsOf = (root: string, files: readonly string[]): string[] =>

@@ -57,6 +57,7 @@ import { fileURLToPath } from 'node:url';
 import { isKnownLocale, isSiteLocale } from '@rediacc/locales';
 import { refused } from '../lib/controls.js';
 import { leftToEnglish } from '../lib/english-for-now.js';
+import { rangeArgs, resolveBase } from '../lib/git-base.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -90,21 +91,6 @@ function gitShow(ref: string, rel: string): string | null {
   } catch {
     return null;
   }
-}
-
-function resolveBase(explicit: string | null): string | null {
-  for (const ref of explicit ? [explicit] : ['origin/main', 'HEAD']) {
-    try {
-      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
-        cwd: REPO,
-        stdio: 'ignore',
-      });
-      return ref;
-    } catch {
-      /* try the next candidate */
-    }
-  }
-  return null;
 }
 
 /**
@@ -213,19 +199,10 @@ function selftest(): number {
 }
 
 function main(argv: string[]): number {
-  let explicitBase: string | null = null;
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--base') explicitBase = argv[++i] ?? null;
-    else if (argv[i] === '--selftest') {
-      const rc = selftest();
-      if (rc !== 0) return rc;
-    } else {
-      process.stderr.write(`unknown argument: ${argv[i]}\n`);
-      return 2;
-    }
-  }
+  const args = rangeArgs(argv, selftest);
+  if (typeof args === 'number') return args;
 
-  const base = resolveBase(explicitBase);
+  const base = resolveBase(REPO, args.base);
   if (!base) {
     // Fail rather than skip. With no base every key looks new, or none does; either way
     // "measured nothing" must never be reported as "found nothing".
