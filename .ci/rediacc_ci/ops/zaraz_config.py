@@ -7,7 +7,7 @@
 
 Run it inside the OpenBao profile that holds the values:
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env exec --profile zaraz-config -- python3 -m rediacc_ci.ops.zaraz_config
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env exec --profile zaraz-config -- env PYTHONPATH=.ci python3 -m rediacc_ci.ops.zaraz_config
 
 WHY GIT AND NOT THE DASHBOARD. A tool added in the dashboard has no purpose, and Zaraz runs a tool without a purpose before the visitor agrees (Cloudflare, "Purposes and tools"). Which tools are on, and for what purpose, stands in packages/www/src/config/consent-tools.json, the list the website reads too; `check` is red when a tool visitors are asked about does not run. Here a tool without a purpose is refused before anything is sent, `check` finds one that was added by hand, and git keeps every version of what visitors agreed to.
 
