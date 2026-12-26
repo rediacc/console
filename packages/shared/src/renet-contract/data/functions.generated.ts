@@ -1268,7 +1268,7 @@ export const RENET_FUNCTIONS = [
   'setup',
 ] as const;
 
-export const RENET_FUNCTIONS_VERSION = 'v4.0.1-671-g5bcb54e0';
+export const RENET_FUNCTIONS_VERSION = 'v4.0.1-695-g6c97a520';
 
 export type RenetFunctionName = (typeof RENET_FUNCTIONS)[number];
 

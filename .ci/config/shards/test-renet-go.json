@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-26T13:32:49.434Z",
+  "generatedAt": "2026-12-26T22:21:59.934Z",
   "legs": [
     {
       "index": 1,
@@ -73,7 +73,6 @@
         "github.com/rediacc/renet/pkg/convergeguard",
         "github.com/rediacc/renet/pkg/credentials",
         "github.com/rediacc/renet/pkg/datastore",
-        "github.com/rediacc/renet/pkg/deleted",
         "github.com/rediacc/renet/pkg/detect",
         "github.com/rediacc/renet/pkg/detect/errcode",
         "github.com/rediacc/renet/pkg/detect/errtext",
