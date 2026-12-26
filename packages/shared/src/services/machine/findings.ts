@@ -208,6 +208,10 @@ export const FINDING_TABLE = {
     description: 'a proxy certificate expires in under 21 days (error under 7)',
     fix: fix('restart-traefik', 'auto-safe'),
   },
+  'datastore.problem': {
+    description:
+      'a named datastore is not mounted although it should be, or belongs to another machine by now; the text says what to do',
+  },
   'cert.store.unreadable': { description: 'the proxy certificate store could not be read' },
   'acme.challenge.cname-shared': {
     description: 'ACME challenge names share a CNAME end, so their renewals collide',

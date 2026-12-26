@@ -229,6 +229,58 @@ async function enableClientCsi(
   setExitCode(EXIT_CODES.INFRA_FAILED);
 }
 
+/**
+ * `datastore attach --force` when the machine that had the datastore does not answer: give the target the registry row,
+ * built from the config, which names the pool and the image. The row otherwise has to come from the old holder, so the
+ * takeover the flag exists for could not start (renet names this command when it refuses a datastore of another machine,
+ * private/renet/pkg/datastore/owner.go). renet fills in the mount path, and reads the identity off the datastore itself.
+ */
+async function adoptFromConfig(
+  ref: string,
+  record: Awaited<ReturnType<typeof getDatastore>>,
+  holder: string,
+  to: string,
+  debug?: boolean
+): Promise<void> {
+  const { backend } = record;
+  if (backend?.kind !== 'rbd' || record.parent || parseDatastoreRef(ref).tag !== undefined) {
+    throw new ValidationError(
+      `Machine "${holder}" does not answer, and datastore "${ref}" cannot be taken over without it: only a datastore ` +
+        'on Ceph that is not a fork can. Nothing has been changed.'
+    );
+  }
+  outputService.warn(
+    `Machine "${holder}" does not answer. Taking datastore "${ref}" over; "${holder}" is shut out of it and will leave it alone when it returns.`
+  );
+  const row = {
+    name: ref,
+    backend: 'ceph',
+    ceph: { pool: backend.pool, image: backend.image, clusterName: 'ceph' },
+    autoAttach: true,
+    ...(record.cluster && { cluster: record.cluster }),
+  };
+  await dispatch(
+    'datastore_adopt',
+    to,
+    {
+      name: ref,
+      record_b64: Buffer.from(JSON.stringify(row)).toString('base64'),
+      plain: true,
+    },
+    { debug }
+  );
+}
+
+/** Whether the machine that holds a datastore answers. Asked only for `--force`. */
+async function answers(machine: string, debug?: boolean): Promise<boolean> {
+  try {
+    await dispatch('datastore_list', machine, {}, { debug, capture: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function boolParam(value: unknown): boolean {
   return value === true;
 }
@@ -533,7 +585,8 @@ function registerAttach(datastore: Command): void {
           const state = await listDatastoreState();
           const entry = at(state, ref);
           const current = entry?.attachedTo;
-          if (current === options.to && entry?.writes === options.writes) {
+          const same = current === options.to && entry?.writes === options.writes;
+          if (same && !options.force) {
             outputService.success(
               t('commands.datastore.attach.noop', { ref, machine: options.to })
             );
@@ -543,12 +596,15 @@ function registerAttach(datastore: Command): void {
             }
             return;
           }
-          if (current === options.to) {
+          if (current === options.to && !same) {
             throw new ValidationError(t('errors.datastore.writesImmutable', { ref }));
           }
-          const relocateFrom =
-            current ??
-            (entry?.lastHolder && entry.lastHolder !== options.to ? entry.lastHolder : undefined);
+          const holder = current ?? entry?.lastHolder;
+          let relocateFrom = holder === options.to ? undefined : holder;
+          if (relocateFrom && options.force && !(await answers(relocateFrom, options.debug))) {
+            await adoptFromConfig(ref, record, relocateFrom, options.to, options.debug);
+            relocateFrom = undefined;
+          }
           if (relocateFrom) {
             // Relocation: the first job reads the holder's registry row (`datastore_list`); the rest (adopt, the detach of an attached holder, the attach, the routing hint) is the step that follows it. A DETACHED relocation has no detach, but the row exists only on the machine that last held the datastore (`lastHolder`), and a guessed holder would fence a live one.
             if (current) {

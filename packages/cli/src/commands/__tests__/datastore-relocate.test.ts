@@ -97,11 +97,11 @@ async function runDetach(ref: string, extra: string[] = []): Promise<void> {
   await program.parseAsync(['node', 'rdc', 'datastore', 'detach', ref, ...extra]);
 }
 
-async function runAttach(ref: string, to: string): Promise<void> {
+async function runAttach(ref: string, to: string, extra: string[] = []): Promise<void> {
   const program = new Command();
   program.exitOverride();
   registerDatastoreCommands(program);
-  await program.parseAsync(['node', 'rdc', 'datastore', 'attach', ref, '--to', to]);
+  await program.parseAsync(['node', 'rdc', 'datastore', 'attach', ref, '--to', to, ...extra]);
 }
 
 /** The bridge verbs dispatched, in call order, with the machine each ran on. */
@@ -210,6 +210,89 @@ describe('datastore attach — cross-machine relocation', () => {
     await runAttach('tier1', 'machine-b');
 
     expect(dispatched().map((d) => d.fn)).toEqual(['datastore_attach']);
+  });
+});
+
+describe('datastore attach --force — the machine that had the datastore is gone', () => {
+  const RBD = {
+    backend: { kind: 'rbd', pool: 'rediacc_rbd_pool', image: 'ds-tier1' },
+    cluster: 'c1',
+  };
+  const down = () =>
+    mockExecute.mockImplementation(({ machineName }: { machineName: string }) =>
+      Promise.resolve(
+        machineName === 'machine-a'
+          ? { success: false, error: 'connect ETIMEDOUT' }
+          : { success: true, stdout: '' }
+      )
+    );
+  const steps = () => dispatched().map((d) => `${d.fn}@${d.machine}`);
+
+  it.each([
+    ['attached there', { attachedTo: 'machine-a' }],
+    ['last held there', { lastHolder: 'machine-a' }],
+  ])('%s: the target gets the row from the config and attaches by force', async (_name, state) => {
+    mockGetDatastore.mockResolvedValue(RBD);
+    mockListDatastoreState.mockResolvedValue({ tier1: state });
+    down();
+    await runAttach('tier1', 'machine-b', ['--force']);
+    expect(steps()).toEqual([
+      'datastore_list@machine-a',
+      'datastore_adopt@machine-b',
+      'datastore_attach@machine-b',
+    ]);
+    const [, adopt, attach] = dispatched();
+    expect(JSON.parse(Buffer.from(String(adopt.params.record_b64), 'base64').toString())).toEqual({
+      name: 'tier1',
+      backend: 'ceph',
+      ceph: { pool: 'rediacc_rbd_pool', image: 'ds-tier1', clusterName: 'ceph' },
+      autoAttach: true,
+      cluster: 'c1',
+    });
+    expect(attach.params).toMatchObject({ name: 'tier1', force: true });
+    expect(mockSetDatastoreState).toHaveBeenCalledWith(
+      'tier1',
+      expect.objectContaining({ attachedTo: 'machine-b' })
+    );
+  });
+
+  it('control: without --force nothing is taken from a machine that does not answer', async () => {
+    mockGetDatastore.mockResolvedValue(RBD);
+    down();
+    await expect(runAttach('tier1', 'machine-b')).rejects.toThrow(/ETIMEDOUT/);
+    expect(steps()).toEqual(['datastore_list@machine-a']);
+  });
+
+  it('control: a machine that answers gives the datastore up itself, --force or not', async () => {
+    mockGetDatastore.mockResolvedValue(RBD);
+    await runAttach('tier1', 'machine-b', ['--force']);
+    expect(steps().slice(1)).toEqual([
+      'datastore_list@machine-a',
+      'datastore_adopt@machine-b',
+      'datastore_detach@machine-a',
+      'datastore_attach@machine-b',
+    ]);
+  });
+
+  it.each([
+    ['a local datastore', { backend: { kind: 'local', machine: 'machine-a', path: '/x' } }],
+    ['a fork', { ...RBD, parent: { datastore: 'tier0' } }],
+  ])('%s cannot be taken over, and nothing changes', async (_name, record) => {
+    mockGetDatastore.mockResolvedValue(record);
+    down();
+    const writes = 'parent' in record ? ['--writes', 'ceph'] : [];
+    await expect(runAttach('tier1', 'machine-b', ['--force', ...writes])).rejects.toThrow(
+      /cannot be taken over without it/
+    );
+    expect(steps()).toEqual(['datastore_list@machine-a']);
+  });
+
+  it('repeats a takeover the config already records, which without --force is nothing to do', async () => {
+    mockListDatastoreState.mockResolvedValue({ tier1: { attachedTo: 'machine-b' } });
+    await runAttach('tier1', 'machine-b');
+    expect(steps()).toEqual([]);
+    await runAttach('tier1', 'machine-b', ['--force']);
+    expect(steps()).toEqual(['datastore_attach@machine-b']);
   });
 });
 

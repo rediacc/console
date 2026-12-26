@@ -74,6 +74,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'repo.health.failed',
     'cert.expiry.near',
     'cert.store.unreadable',
+    'datastore.problem',
     'acme.challenge.cname-shared',
     'acme.challenge.unknown',
     'ops.targets.drift',

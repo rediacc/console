@@ -485,6 +485,13 @@ function getHealthMessage(exitCode: number): string {
   return messages[exitCode] ?? 'System has critical issues';
 }
 
+/** Named datastores the reconcile run could not mount, or that belong to another machine by now. The text says what to do. */
+function checkDatastoreProblems(listResult: ListResult, ctx: HealthCheckContext): void {
+  for (const { datastore, problem } of listResult.datastore_problems ?? []) {
+    issue(ctx, 2, problem, { code: 'datastore.problem', subject: datastore });
+  }
+}
+
 /**
  * Perform comprehensive health check on a machine.
  * Returns structured health data with CI-friendly exit codes.
@@ -533,6 +540,7 @@ export function getMachineHealth(
   const storageDetails = checkStorage(blockDevices, ctx);
   const repositoryDetails = checkRepositories(listResult, healthSummary, ctx);
   checkBackupCoverage(listResult, ctx);
+  checkDatastoreProblems(listResult, ctx);
   const licenseDetails = checkLicenses(listResult, ctx, options);
 
   return {
