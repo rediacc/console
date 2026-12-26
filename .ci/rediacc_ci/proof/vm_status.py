@@ -4,7 +4,7 @@ WHY A STATUS. The merge needs a VERIFIED vm:check receipt for the head, but a re
 
 TWO MODES.
 - `--pr <n>`: success only when `pr_vm_refusal` accepts the head (no VM side touched, or a VERIFIED receipt covers the head tree on every touched side). A refusal posts NOTHING, prints why and exits 1, so a stale or foreign receipt can never light the check.
-- `--pr <n> --auto` (the workflow `ops-vm-receipt.yml`, which has no receipts): success only when the head touches no VM side; otherwise `pending` whose description is the next step, `npm run vm:check -- --changed && npm run vm:status -- --pr <n>`. It never posts success on a touched head, whatever a local receipt says.
+- `--pr <n> --auto` (the workflow `ops-vm-receipt.yml`, which has no receipts): success only when the head touches no VM side; otherwise `pending` whose description is the next step, `npm run vm:check -- --changed && npm run vm:status -- --pr <n>`. It never posts success on a touched head, whatever a local receipt says, and it leaves a success that `--pr` already posted on the same sha: the ready flip starts the workflow again on an unchanged head.
 
 EVERY FAILURE NAMES ITSELF. A `gh` read or write that fails, a head sha that is no full sha, a head absent from the checkout and a status POST that is refused each exit 1 with a line saying which; none is folded into a pending or a success. `--dry-run` reads and judges and prints the status it would post, posting nothing.
 """
@@ -151,6 +151,26 @@ def head_of(number: str, run: Runner | None) -> str:
     return sha
 
 
+def standing_state(sha: str, run: Runner | None) -> str:
+    """The state of the newest `VM Receipt` status on `sha`, "" when it has none; raises `StatusError` when GitHub does not answer."""
+    got = gh_retry.gh(
+        [
+            "api",
+            "repos/%s/commits/%s/status" % (WK.GH_REPO, sha),
+            "--jq",
+            '[.statuses[] | select(.context == "%s") | .state][0] // ""' % CONTEXT,
+        ],
+        timeout=GH_TIMEOUT_S,
+        runner=run,
+    )
+    if not got.ok:
+        raise StatusError(
+            "reading the %s status of %s failed (rc %s): %s"
+            % (CONTEXT, sha[:12], got.returncode, got.stderr.strip())
+        )
+    return got.stdout_raw.strip()
+
+
 def post(sha: str, posting: Posting, run: Runner | None) -> None:
     """POST the commit status; raises `StatusError` when GitHub refuses it."""
     got = gh_retry.gh(
@@ -207,6 +227,12 @@ def main(
                 % (number, sha[:12], CONTEXT, judged.refusal)
             )
             return 1
+        if posting.state == "pending" and standing_state(sha, run) == "success":
+            log.info(
+                "PR #%s head %s already carries a %s success, left as it is"
+                % (number, sha[:12], CONTEXT)
+            )
+            return 0
         if args.dry_run:
             log.info(
                 "dry run: would post %s on %s: %s" % (posting.state, sha[:12], posting.description)

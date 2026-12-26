@@ -34,10 +34,18 @@ def git(root: pathlib.Path, *args: str) -> str:
 
 
 class FakeGh:
-    """Answers `pr view` with `head`, records every POST, and fails a POST when `post_rc` is set."""
+    """Answers `pr view` with `head` and a status read with `standing` (the state the head already carries), records every POST, and fails a POST when `post_rc` is set and a status read when `read_rc` is."""
 
-    def __init__(self, head: str, post_rc: int = 0, view_rc: int = 0) -> None:
+    def __init__(
+        self,
+        head: str,
+        post_rc: int = 0,
+        view_rc: int = 0,
+        standing: str = "",
+        read_rc: int = 0,
+    ) -> None:
         self.head, self.post_rc, self.view_rc = head, post_rc, view_rc
+        self.standing, self.read_rc = standing, read_rc
         self.posts: list[list[str]] = []
 
     def __call__(self, args: list[str], **_kw: Any) -> ghx.GhResult:
@@ -45,6 +53,11 @@ class FakeGh:
             if self.view_rc:
                 return ghx.GhResult(["gh", *args], self.view_rc, "", "gh: Not Found (HTTP 404)")
             return ghx.GhResult(["gh", *args], 0, self.head + "\n", "")
+        if args[0] == "api" and "POST" not in args:
+            assert args[1].endswith("/commits/%s/status" % self.head), args
+            if self.read_rc:
+                return ghx.GhResult(["gh", *args], self.read_rc, "", "gh: Not Found (HTTP 404)")
+            return ghx.GhResult(["gh", *args], 0, self.standing + "\n", "")
         if args[0] == "api":
             self.posts.append(args)
             return ghx.GhResult(
@@ -198,6 +211,27 @@ def test_the_auto_mode_ignores_a_local_receipt_on_a_touched_head(repo: pathlib.P
     gh = FakeGh(head)
     assert run_main(repo, gh, "--auto") == 0
     assert gh.fields()["state"] == "pending"
+
+
+def test_the_auto_mode_leaves_a_success_already_on_the_head(repo: pathlib.Path) -> None:
+    """`npm run vm:status` posts success on a draft's head, then the ready flip starts the workflow on the same sha: its `pending` would take the success back and hold the merge. Any other standing state is replaced."""
+    head = commit(repo, VM_PATH)
+    gh = FakeGh(head, standing="success")
+    assert run_main(repo, gh, "--auto") == 0
+    assert gh.posts == []
+    for standing in ("", "pending", "failure", "error"):
+        gh = FakeGh(head, standing=standing)
+        assert run_main(repo, gh, "--auto") == 0
+        assert gh.fields()["state"] == "pending"
+
+
+def test_an_unread_standing_status_is_named_and_posts_nothing(
+    repo: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    gh = FakeGh(commit(repo, VM_PATH), read_rc=1)
+    assert run_main(repo, gh, "--auto") == 1
+    assert gh.posts == []
+    assert "reading the VM Receipt status" in capsys.readouterr().err
 
 
 def test_unreadable_head_fails_loudly_and_posts_nothing(
