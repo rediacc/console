@@ -159,7 +159,8 @@ describe('vault disable', () => {
   // The list the CLI ships is a copy of this file (check_regions_sync.py).
   const file = join(import.meta.dirname, '..', '..', '..', '..', '..', 'regions.json');
   const rows = JSON.parse(readFileSync(file, 'utf8')).regions as {
-    bench: { retiredHosts?: string[] };
+    domain: string;
+    bench: { host: string; retiredHosts?: string[]; proxyHost?: string };
   }[];
   const [retiredHost] = rows.flatMap(({ bench }) => bench.retiredHosts ?? []);
   const retired = `https://${retiredHost}`;
@@ -187,6 +188,39 @@ describe('vault disable', () => {
       await unlink(server, local);
       await expect(unlink(server, local, governed)).rejects.toThrow('vaultDisable');
     });
+  });
+
+  // Operator ruling of 2026-12-26: only a person switches the vault off. Bench and this computer are the two exceptions.
+  it('is open to an agent on bench and on this computer, and on no other address', async () => {
+    const bench = rows.flatMap((row) => [row.bench.host, ...(row.bench.retiredHosts ?? [])]);
+    const exceptions = [
+      ...bench.map((host) => `https://${host}`),
+      'http://localhost',
+      'http://127.0.0.1',
+      'http://127.8.9.1:8080',
+      'http://[::1]:8080',
+    ];
+    const others = [
+      ...rows.map((row) => `https://${row.domain}`),
+      ...rows.flatMap(({ bench: { proxyHost } }) => (proxyHost ? [`https://${proxyHost}`] : [])),
+      ...bench.map((host) => `http://${host}`),
+      ...bench.map((host) => `https://${host}@vault.example.com`),
+      'https://localhost@vault.example.com',
+      'https://127.0.0.1.example.com',
+      'http://0.0.0.0',
+      'http://10.0.0.5',
+      'http://192.168.1.10:8080',
+      'http://[::ffff:10.0.0.5]',
+      'http://vault.local',
+    ];
+    const opened: string[] = [];
+    for (const server of [...exceptions, ...others]) {
+      const both = [unlink(server, true), unlink(server, false)];
+      const answers = await Promise.allSettled(both);
+      if (answers.some(({ status }) => status === 'fulfilled')) opened.push(server);
+    }
+    expect(rows.length).toBeGreaterThan(1);
+    expect(opened).toEqual(exceptions);
   });
 
   it('a device that recorded nothing may unlink bench, and no server of this computer', async () => {
