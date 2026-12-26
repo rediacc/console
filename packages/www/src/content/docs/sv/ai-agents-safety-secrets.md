@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: sv
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Känsliga ändringar följer regeln från `passwd(1)`: för att ändra en hemlighet måste du visa att du känner till det nuvarande värdet. Människor och agenter går genom samma spärr, utan någon genväg via tangentbordet. Hemligheter maskeras också vid läsning, så att en agent kan följa ett värde utan att se det.
 
 ## Förvillkoret `--current`
 
-1. Anroparen anger det nuvarande värdet i klartext med `--current "$OLD"`.
+1. Anroparen lämnar över det nuvarande värdet i klartext med `--current -`, via stdin.
 2. CLI:t hashar det och jämför hashen med digesten för det lagrade värdet.
 3. Om de stämmer överens skrivs ändringen. Om de inte stämmer överens nekas den och loggas.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` läser det nya värdet från stdin, vilket håller det borta från skalhistoriken och processlistan. Det gamla värdet i det här exemplet finns kvar på kommandoraden och i processlistan. `--current -` läser det från stdin i stället, men bara en av de två kan använda stdin i samma anrop. Därför får det nya värdet platsen på stdin, eftersom det gamla värdet slutar att fungera när ändringen har gått igenom. Samma form med `-` fungerar för `--value` i `rdc repo secret set`.
+`-` läser ett värde från stdin, vilket håller det borta från skalhistoriken och processlistan. Ett anrop läser ett enda värde. Därför tas det gamla värdet bort först, och `--current null` anger sedan att det inte finns något värde. För en hemlighet per repository är de två kommandona `rdc repo secret unset <repo> --key <KEY> --current -` och `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 En agent som aldrig har haft det gamla värdet kan inte klara spärren. Spärren stoppar tyst rotation, stoppar försök att lirka fram klartext (svaret med digesten innehåller ingen) och fångar att någon sätter ett testvärde från ett produktionsskal.
 
-För att rotera utan det gamla värdet kör en människa vid en interaktiv terminal `rdc config field rotate --pointer <pointer> --new <value>`, eller lägger till `--rotate-secret` i `rdc repo secret set`. Agenter och skript utan terminal behöver fortfarande `--current`.
+För att rotera utan det gamla värdet kör en människa vid en interaktiv terminal `rdc config field rotate --pointer <pointer> --new -`, eller lägger till `--rotate-secret` i `rdc repo secret set`. Agenter och skript utan terminal behöver fortfarande `--current`.
 
 För att lista de fält som en anropare måste behandla som känsliga kör du `rdc config field list --sensitive --output json`. Kommandot returnerar varje pekarmall och dess typ (`secret`, `credential`, `pii` eller `identifier`).
 

@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: id
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Perubahan sensitif mengikuti aturan `passwd(1)`: untuk mengubah rahasia, buktikan bahwa Anda tahu nilai yang sekarang. Manusia dan agen melewati gerbang yang sama, tanpa jalan pintas lewat keyboard. Rahasia juga disamarkan saat dibaca, sehingga agen dapat melacak sebuah nilai tanpa melihatnya.
 
 ## Prasyarat `--current`
 
-1. Pemanggil memberikan teks asli yang sekarang dengan `--current "$OLD"`.
+1. Pemanggil menyerahkan teks asli yang sekarang dengan `--current -`, melalui stdin.
 2. CLI menghitung hash-nya dan membandingkannya dengan digest nilai yang tersimpan.
 3. Jika cocok, perubahan ditulis. Jika tidak cocok, perubahan ditolak dan dicatat di audit.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` membaca nilai baru dari stdin, sehingga nilai itu tidak masuk ke riwayat shell dan daftar proses. Nilai lama dalam contoh ini tetap ada di baris perintah dan daftar proses. `--current -` membaca nilai lama dari stdin, tetapi hanya salah satu dari keduanya yang dapat memakai stdin dalam satu panggilan. Karena itu nilai baru yang memakai stdin, sebab nilai lama tidak berlaku lagi setelah perubahan diterapkan. Bentuk `-` yang sama berlaku untuk `--value` pada `rdc repo secret set`.
+`-` membaca nilai dari stdin, sehingga nilai itu tidak masuk ke riwayat shell dan daftar proses. Satu panggilan membaca satu nilai, jadi nilai lama dihapus terlebih dahulu, lalu `--current null` menyatakan bahwa tidak ada nilai. Untuk rahasia per repositori, kedua perintahnya adalah `rdc repo secret unset <repo> --key <KEY> --current -` dan `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Agen yang tidak pernah memiliki nilai lama tidak dapat melewati gerbang ini. Gerbang ini mencegah rotasi diam-diam, mencegah upaya mengorek teks asli (respons digest tidak membawanya), dan menangkap penyetelan nilai uji dari shell produksi.
 
-Untuk merotasi tanpa nilai lama, manusia di terminal interaktif menjalankan `rdc config field rotate --pointer <pointer> --new <value>`, atau menambahkan `--rotate-secret` pada `rdc repo secret set`. Agen dan skrip tanpa terminal tetap memerlukan `--current`.
+Untuk merotasi tanpa nilai lama, manusia di terminal interaktif menjalankan `rdc config field rotate --pointer <pointer> --new -`, atau menambahkan `--rotate-secret` pada `rdc repo secret set`. Agen dan skrip tanpa terminal tetap memerlukan `--current`.
 
 Untuk menampilkan field yang harus diperlakukan sensitif oleh pemanggil, jalankan `rdc config field list --sensitive --output json`. Perintah ini mengembalikan setiap templat pointer beserta jenisnya (`secret`, `credential`, `pii`, atau `identifier`).
 

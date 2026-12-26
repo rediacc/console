@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: zh
-sourceHash: "050aa30f2802986a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ad1b19a5069fd5c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 # RDC CLI 速查表
@@ -35,8 +35,8 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 | 命令 | 描述 |
 |---------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current ""` | 创建密钥；`--mode env\|file` 选择传递方式 |
-| `rdc repo secret set ... --current <prev>` | 在验证先前的值之后覆盖；`--rotate-secret` 跳过检查并会被审计 |
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | 创建密钥，值从 stdin 读取；`--mode env\|file` 选择传递方式 |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | 移除密钥，以从 stdin 读取的该密钥值作为证明；然后设置新值。`--rotate-secret` 跳过检查并会被审计 |
 | `rdc repo secret list <repo>` | 名称和传递方式 |
 | `rdc repo secret get <repo> --key <KEY>` | 摘要和方式 |
 | `rdc repo secret unset <repo> --key <KEY> --current <prev>` | 删除密钥 |

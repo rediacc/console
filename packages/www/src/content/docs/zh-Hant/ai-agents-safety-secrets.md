@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh-Hant
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 敏感的變更遵循 `passwd(1)` 的規則：要變更機密，必須證明自己知道目前的值。人與代理程式都要通過同一道關卡，在鍵盤前操作也無法繞過。機密在讀取時也會被遮蔽，因此代理程式可以追蹤某個值，卻看不到它。
 
 ## `--current` 前置條件
 
-1. 呼叫者以 `--current "$OLD"` 提供目前的明文。
+1. 呼叫者以 `--current -` 透過 stdin 傳入目前的明文。
 2. CLI 將它雜湊，並與已儲存值的摘要比對。
 3. 相符就寫入變更。不相符則拒絕，並記入稽核紀錄。
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` 從 stdin 讀取新值，使它不會出現在 shell 歷史紀錄與處理程序清單中。本範例中的舊值仍會留在命令列與處理程序清單中。`--current -` 則改從 stdin 讀取舊值，但一次呼叫中只有一個值能使用 stdin。請把 stdin 留給新值，因為變更生效後舊值就失效了。同樣的 `-` 寫法也適用於 `rdc repo secret set` 的 `--value`。
+`-` 從 stdin 讀取值，使它不會出現在 shell 歷史紀錄與處理程序清單中。一次呼叫只讀取一個值，因此要先移除舊值，接著再以 `--current null` 表明目前沒有值。對於個別儲存庫的機密，這兩個指令是 `rdc repo secret unset <repo> --key <KEY> --current -` 和 `rdc repo secret set <repo> --key <KEY> --value - --current ""`。
 
 從未取得舊值的代理程式無法通過這道關卡。這道關卡可阻擋悄悄輪替、阻擋試探明文（摘要回應中不含任何明文），也能攔下在正式環境 shell 中設定測試值的情況。
 
-若要在沒有舊值的情況下輪替，須由人在互動式終端機執行 `rdc config field rotate --pointer <pointer> --new <value>`，或在 `rdc repo secret set` 加上 `--rotate-secret`。沒有終端機的代理程式與指令稿仍然需要 `--current`。
+若要在沒有舊值的情況下輪替，須由人在互動式終端機執行 `rdc config field rotate --pointer <pointer> --new -`，或在 `rdc repo secret set` 加上 `--rotate-secret`。沒有終端機的代理程式與指令稿仍然需要 `--current`。
 
 若要列出呼叫者必須視為敏感的欄位，請執行 `rdc config field list --sensitive --output json`。它會傳回每個指標範本及其種類（`secret`、`credential`、`pii` 或 `identifier`）。
 

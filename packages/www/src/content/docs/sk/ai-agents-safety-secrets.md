@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: sk
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Citlivé zmeny sa riadia pravidlom `passwd(1)`: ak chcete zmeniť tajomstvo, preukážte, že poznáte aktuálnu hodnotu. Ľudia aj agenti prechádzajú tou istou bránou a nedá sa obísť ani z klávesnice. Tajomstvá sa maskujú aj pri čítaní, takže agent môže hodnotu sledovať bez toho, aby ju videl.
 
 ## Podmienka `--current`
 
-1. Volajúci zadá aktuálnu hodnotu v čitateľnej podobe cez `--current "$OLD"`.
+1. Volajúci odovzdá aktuálnu hodnotu v čitateľnej podobe cez `--current -`, teda cez stdin.
 2. CLI ju zahašuje a porovná haš s odtlačkom uloženej hodnoty.
 3. Pri zhode sa zmena zapíše. Pri nezhode sa odmietne a zaznamená v audite.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` číta novú hodnotu zo stdin, takže sa hodnota nedostane do histórie shellu ani do zoznamu procesov. Stará hodnota v tomto príklade zostáva na príkazovom riadku a v zozname procesov. `--current -` ju namiesto toho číta zo stdin, ale stdin môže v jednom volaní použiť iba jedna z nich, preto cez stdin zadajte novú hodnotu, keďže stará po zápise zmeny prestane platiť. Rovnaký tvar `-` funguje pre `--value` pri `rdc repo secret set`.
+`-` číta hodnotu zo stdin, takže sa nedostane do histórie shellu ani do zoznamu procesov. Jedno volanie prečíta jednu hodnotu, preto sa najprv odstráni stará a `--current null` potom hovorí, že žiadna nie je. Pre tajomstvo jednotlivého repozitára sú to tieto dva príkazy: `rdc repo secret unset <repo> --key <KEY> --current -` a `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Agent, ktorý starú hodnotu nikdy nemal, cez bránu neprejde. Brána blokuje tichú výmenu, blokuje zisťovanie čitateľnej hodnoty skúšaním (odpoveď s odtlačkom žiadnu neobsahuje) a zachytí nastavenie testovacej hodnoty z produkčného shellu.
 
-Na výmenu bez starej hodnoty spustí človek v interaktívnom termináli `rdc config field rotate --pointer <pointer> --new <value>` alebo pridá `--rotate-secret` k `rdc repo secret set`. Agenti a skripty bez terminálu stále potrebujú `--current`.
+Na výmenu bez starej hodnoty spustí človek v interaktívnom termináli `rdc config field rotate --pointer <pointer> --new -` alebo pridá `--rotate-secret` k `rdc repo secret set`. Agenti a skripty bez terminálu stále potrebujú `--current`.
 
 Zoznam polí, s ktorými musí volajúci zaobchádzať ako s citlivými, zobrazí `rdc config field list --sensitive --output json`. Vráti každú šablónu ukazovateľa a jej druh (`secret`, `credential`, `pii` alebo `identifier`).
 

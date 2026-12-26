@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: sl
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Za občutljive spremembe velja pravilo `passwd(1)`: če želite spremeniti skrivnost, dokažite, da poznate trenutno vrednost. Ljudje in agenti gredo skozi ista vrata, brez obvoda s tipkovnico. Skrivnosti se zakrijejo tudi pri branju, zato lahko agent vrednost spremlja, ne da bi jo videl.
 
 ## Predpogoj `--current`
 
-1. Klicatelj poda trenutno vrednost v berljivi obliki z `--current "$OLD"`.
+1. Klicatelj poda trenutno vrednost v berljivi obliki z `--current -`, prek stdin.
 2. CLI izračuna njeno zgoščeno vrednost in jo primerja z izvlečkom shranjene vrednosti.
 3. Ob ujemanju se sprememba zapiše. Ob neujemanju se zavrne in zabeleži v revizijski dnevnik.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` prebere novo vrednost iz stdin, zato je ni v zgodovini lupine in na seznamu procesov. Stara vrednost v tem primeru ostane v ukazni vrstici in na seznamu procesov. `--current -` jo namesto tega prebere iz stdin, vendar lahko v enem klicu stdin uporablja samo eden od obeh, zato mesto v stdin zasede nova vrednost, saj stara po uveljavitvi spremembe neha delovati. Enaka oblika `-` deluje za `--value` pri `rdc repo secret set`.
+`-` prebere vrednost iz stdin, zato je ni v zgodovini lupine in na seznamu procesov. En klic prebere eno vrednost, zato se najprej odstrani stara, `--current null` pa nato pove, da vrednosti ni. Za skrivnost posameznega repozitorija sta ta dva ukaza `rdc repo secret unset <repo> --key <KEY> --current -` in `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Agent, ki stare vrednosti nikoli ni imel, skozi ta vrata ne more. Vrata preprečijo tiho zamenjavo, preprečijo ugibanje vrednosti (odgovor z izvlečkom je ne vsebuje) in ujamejo nastavitev preizkusne vrednosti iz produkcijske lupine.
 
-Za zamenjavo brez stare vrednosti človek v interaktivnem terminalu zažene `rdc config field rotate --pointer <pointer> --new <value>` ali pa ukazu `rdc repo secret set` poda `--rotate-secret`. Agenti in skripti brez terminala še vedno potrebujejo `--current`.
+Za zamenjavo brez stare vrednosti človek v interaktivnem terminalu zažene `rdc config field rotate --pointer <pointer> --new -` ali pa ukazu `rdc repo secret set` poda `--rotate-secret`. Agenti in skripti brez terminala še vedno potrebujejo `--current`.
 
 Za seznam polj, ki jih mora klicatelj obravnavati kot občutljiva, zaženite `rdc config field list --sensitive --output json`. Vrne vsako predlogo kazalca in njeno vrsto (`secret`, `credential`, `pii` ali `identifier`).
 

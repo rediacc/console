@@ -7,8 +7,8 @@ tags:
 subcategory: cli-tools
 order: 3
 language: es
-sourceHash: "050aa30f2802986a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ad1b19a5069fd5c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 # Hoja de referencia de la CLI RDC
@@ -34,8 +34,8 @@ Credenciales de solo escritura para el momento del despliegue. `get` devuelve un
 
 | Comando | Descripción |
 |---------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current ""` | Crea un secreto; `--mode env\|file` elige cómo se entrega |
-| `rdc repo secret set ... --current <prev>` | Sobrescribe tras verificar el valor anterior; `--rotate-secret` omite la comprobación y se audita |
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Crea un secreto, con el valor desde la entrada estándar; `--mode env\|file` elige cómo se entrega |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Quita un secreto, con su valor desde la entrada estándar como prueba; después hay que definir el nuevo. `--rotate-secret` omite la comprobación y se audita |
 | `rdc repo secret list <repo>` | Nombres y modos de entrega |
 | `rdc repo secret get <repo> --key <KEY>` | Resumen y modo |
 | `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Elimina un secreto |

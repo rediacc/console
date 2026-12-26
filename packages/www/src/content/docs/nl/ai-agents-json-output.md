@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: nl
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Elke `rdc`-opdracht kan het resultaat als één JSON-envelop tonen, zodat een script of AI-agent een vaste structuur inleest in plaats van tekst. De uitvoer schakelt vanzelf over op JSON wanneer `rdc` zonder terminal draait (via een pipe, in een subshell of gestart door een agent). Voeg `--output json` (of `-o json`) toe om dit af te dwingen.
@@ -82,7 +82,7 @@ Bij fouten zoals `PRECONDITION_MISMATCH` noemt `next` precies de opdrachten die 
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

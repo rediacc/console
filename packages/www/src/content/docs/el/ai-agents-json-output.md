@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: el
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Κάθε εντολή `rdc` μπορεί να εμφανίσει το αποτέλεσμά της ως ένα περίβλημα JSON, ώστε ένα script ή ένας πράκτορας AI να αναλύει σταθερή δομή αντί για κείμενο. Η έξοδος γίνεται JSON από μόνη της όταν το `rdc` εκτελείται χωρίς τερματικό (με διοχέτευση, σε subshell ή από πράκτορα). Προσθέστε `--output json` (ή `-o json`) για να την επιβάλετε.
@@ -82,7 +82,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

@@ -8,28 +8,29 @@ tags:
 subcategory: ai-agents
 order: 36
 language: et
-sourceHash: "2b5eaaa54ec669bc"
-sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
+sourceHash: "d09efd4a7171761b"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 Tundlikud muudatused järgivad käsu `passwd(1)` reeglit: saladuse muutmiseks tõesta, et praegune väärtus on teada. Inimesed ja agendid läbivad sama värava, klaviatuurist möödapääsu pole. Saladused varjatakse ka lugemisel, nii et agent saab väärtust jälgida seda nägemata.
 
 ## Eeltingimus `--current`
 
-1. Kutsuja annab praeguse avateksti lipuga `--current "$OLD"`.
+1. Kutsuja annab praeguse avateksti üle lipuga `--current -`, standardsisendi kaudu.
 2. CLI räsib selle ja võrdleb räsi salvestatud väärtuse sõrmejäljega.
 3. Kokkulangevus kirjutab muudatuse. Mittekokkulangevus lükatakse tagasi ja auditeeritakse.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` loeb uue väärtuse standardsisendist, mis hoiab selle väljas käsuajaloost ja protsessiloendist. Selles näites jääb vana väärtus käsureale ja protsessiloendisse. `--current -` loeb selle hoopis standardsisendist, kuid ühes kutses saab standardsisendit kasutada vaid üks väärtustest, seega võtab selle koha uus väärtus, sest vana väärtus lakkab muudatuse jõustudes kehtimast. Sama vorm `-` töötab ka lipu `--value` jaoks käsus `rdc repo secret set`.
+`-` loeb väärtuse standardsisendist, mis hoiab selle väljas käsuajaloost ja protsessiloendist. Üks kutse loeb ainult ühe väärtuse, seega eemaldatakse esmalt vana väärtus ja `--current null` ütleb seejärel, et väärtust ei ole. Hoidlapõhise saladuse puhul on need kaks käsku `rdc repo secret unset <repo> --key <KEY> --current -` ja `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Agent, kellel vana väärtust kunagi polnud, ei saa väravat läbida. Värav blokeerib vaikse rotatsiooni, blokeerib avateksti proovimise (sõrmejälje vastus seda ei sisalda) ja tabab testväärtuse seadmise tootmiskestast.
 
-Rotatsiooniks ilma vana väärtuseta käivitab inimene interaktiivses terminalis käsu `rdc config field rotate --pointer <pointer> --new <value>` või annab käsule `rdc repo secret set` lipu `--rotate-secret`. Agendid ja terminalita skriptid vajavad ikkagi lippu `--current`.
+Rotatsiooniks ilma vana väärtuseta käivitab inimene interaktiivses terminalis käsu `rdc config field rotate --pointer <pointer> --new -` või annab käsule `rdc repo secret set` lipu `--rotate-secret`. Agendid ja terminalita skriptid vajavad ikkagi lippu `--current`.
 
 Väljade loetlemiseks, mida kutsuja peab tundlikuks pidama, käivita `rdc config field list --sensitive --output json`. See tagastab iga viidamalli ja selle liigi (`secret`, `credential`, `pii` või `identifier`).
 

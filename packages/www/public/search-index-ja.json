@@ -598,7 +598,7 @@
   {
     "id": "search-2544",
     "content": "本番環境の認証情報をコピーに含めない",
-    "body": "この記事を最初に公開したとき、1つのギャップが残っていました。フォークはアプリのデータをコピーするので、そのデータ内に保存された有効なStripe、AWS、Railwayのキーも一緒についてきます。それらのキーを使った呼び出しは、外部サービスからは本番環境のものに見えます。 リポジトリごとのシークレットが、このギャップを塞ぎます。シークレットはリポジトリのデータとは別に保管されるので、フォークは空のシークレット一覧で始まり、そのコンテナは本番環境の認証情報なしで起動します。シークレットは書き込み専用です。rdc repo secret get が返すのはダイジェストであって値ではなく、これは人間にもエージェントにも同じです。エージェントはMCPを通じて、値を見ることなくシークレットの名前を一覧できます。 rdc repo secret set shop --key STRIPE_KEY --value \"<value>\" --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty 詳しい手順はリポジトリ § シークレットにあります。",
+    "body": "この記事を最初に公開したとき、1つのギャップが残っていました。フォークはアプリのデータをコピーするので、そのデータ内に保存された有効なStripe、AWS、Railwayのキーも一緒についてきます。それらのキーを使った呼び出しは、外部サービスからは本番環境のものに見えます。 リポジトリごとのシークレットが、このギャップを塞ぎます。シークレットはリポジトリのデータとは別に保管されるので、フォークは空のシークレット一覧で始まり、そのコンテナは本番環境の認証情報なしで起動します。シークレットは書き込み専用です。rdc repo secret get が返すのはダイジェストであって値ではなく、これは人間にもエージェントにも同じです。エージェントはMCPを通じて、値を見ることなくシークレットの名前を一覧できます。 rdc repo secret set shop --key STRIPE_KEY --value - --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty 詳しい手順はリポジトリ § シークレットにあります。",
     "excerpt": "この記事を最初に公開したとき、1つのギャップが残っていました。フォークはアプリのデータをコピーするので、そのデータ内に保存された有効なStripe、AWS、Railwayのキーも一緒についてきます。それらのキーを使った呼び出しは、外部サービスからは本番環境のものに見えます。 リポジトリごとのシークレ...",
     "category": "Blog",
     "page": "/ja/blog/i-tested-rediacc-against-the-pocketos-incident",
@@ -3293,7 +3293,7 @@
   {
     "id": "search-37030",
     "content": "構造化された次のアクションのヒント",
-    "body": "PRECONDITION_MISMATCHなどのエラーでは、nextにユーザーへ提示するコマンドが正確に列挙されます。エージェントはnext.options[].runをそのまま伝え、独自のコマンドを作ってはいけません。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Re-read current digest, then retry with --current\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summaryは1行の判断を示し、next.options[]は選択肢を保持します。各選択肢には、descriptionとrunコマンドがあります。",
+    "body": "PRECONDITION_MISMATCHなどのエラーでは、nextにユーザーへ提示するコマンドが正確に列挙されます。エージェントはnext.options[].runをそのまま伝え、独自のコマンドを作ってはいけません。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Look at the digest of the current value again, then retry with --current -, which reads the value from stdin\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summaryは1行の判断を示し、next.options[]は選択肢を保持します。各選択肢には、descriptionとrunコマンドがあります。",
     "excerpt": "PRECONDITION_MISMATCHなどのエラーでは、nextにユーザーへ提示するコマンドが正確に列挙されます。エージェントはnext.options[].runをそのまま伝え、独自のコマンドを作ってはいけません。 { \"errors\": [{ \"code\": \"PRECONDITION_MI...",
     "category": "Documentation",
     "page": "/ja/docs/ai-agents-json-output",
@@ -4019,8 +4019,8 @@
   {
     "id": "search-37095",
     "content": "`--current`の前提条件",
-    "body": "呼び出し元が、--current \"$OLD\"で現在の平文を渡します。 CLIがそれをハッシュ化し、保存されている値のダイジェストと比較します。 一致すれば変更が書き込まれます。不一致なら拒否され、監査ログに記録されます。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new -は新しい値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。この例では、古い値はコマンドラインとプロセス一覧に残ります。--current -を使うと古い値を標準入力から読み取れますが、1回の呼び出しで標準入力を使えるのはどちらか一方だけです。変更が反映されると古い値は使えなくなるため、標準入力は新しい値に使ってください。同じ-の形式は、rdc repo secret setの--valueでも使えます。 古い値を一度も持っていないエージェントは、このゲートを通過できません。このゲートにより、気づかれないままのローテーション、平文を探るプローブ（ダイジェストの応答には平文が含まれません）、本番のシェルからテスト用の値を設定してしまうミスを防げます。 古い値なしでローテーションするには、人が対話型ターミナルでrdc config field rotate --pointer <pointer> --new <value>を実行するか、rdc repo secret setに--rotate-secretを渡します。ターミナルのないエージェントとスクリプトには、引き続き--currentが必要です。 呼び出し元が機密として扱うべきフィールドを一覧表示するには、rdc config field list --sensitive --output jsonを実行します。各ポインターのテンプレートと種類（secret、credential、pii、identifier）が返ります。",
-    "excerpt": "呼び出し元が、--current \"$OLD\"で現在の平文を渡します。 CLIがそれをハッシュ化し、保存されている値のダイジェストと比較します。 一致すれば変更が書き込まれます。不一致なら拒否され、監査ログに記録されます。 rdc config field get --pointer /creden...",
+    "body": "呼び出し元は、--current -を使い、標準入力から現在の平文を渡します。 CLIがそれをハッシュ化し、保存されている値のダイジェストと比較します。 一致すれば変更が書き込まれます。不一致なら拒否され、監査ログに記録されます。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$OLD_CF_TOKEN\" | rdc config field unset --pointer /credentials/cfDnsApiToken --current - printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new - -は値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。1回の呼び出しで読み取る値は1つです。そのため、まず古い値を削除し、その後は--current nullで値がないことを示します。リポジトリごとのシークレットの場合、2つのコマンドはrdc repo secret unset <repo> --key <KEY> --current -とrdc repo secret set <repo> --key <KEY> --value - --current \"\"です。 古い値を一度も持っていないエージェントは、このゲートを通過できません。このゲートにより、気づかれないままのローテーション、平文を探るプローブ（ダイジェストの応答には平文が含まれません）、本番のシェルからテスト用の値を設定してしまうミスを防げます。 古い値なしでローテーションするには、人が対話型ターミナルでrdc config field rotate --pointer <pointer> --new -を実行するか、rdc repo secret setに--rotate-secretを渡します。ターミナルのないエージェントとスクリプトには、引き続き--currentが必要です。 呼び出し元が機密として扱うべきフィールドを一覧表示するには、rdc config field list --sensitive --output jsonを実行します。各ポインターのテンプレートと種類（secret、credential、pii、identifier）が返ります。",
+    "excerpt": "呼び出し元は、--current -を使い、標準入力から現在の平文を渡します。 CLIがそれをハッシュ化し、保存されている値のダイジェストと比較します。 一致すれば変更が書き込まれます。不一致なら拒否され、監査ログに記録されます。 rdc config field get --pointer /cr...",
     "category": "Documentation",
     "page": "/ja/docs/ai-agents-safety-secrets",
     "fragment": "the---current-precondition",
@@ -17487,7 +17487,7 @@
   {
     "id": "search-38280",
     "content": "リポジトリごとのシークレット",
-    "body": "書き込み専用の、デプロイ時の認証情報です。getが返すのはダイジェストで、値は返しません。フォークはシークレットを引き継がないため、フォークには明示的に設定します。リポジトリを参照してください。 | コマンド | 説明 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value <val> --current \"\" | シークレットを作成します。--mode env\\|fileで、受け渡し方法を選びます | | rdc repo secret set ... --current <prev> | 以前の値を確認してから上書きします。--rotate-secretは確認を省略し、監査されます | | rdc repo secret list <repo> | 名前と受け渡しのモード | | rdc repo secret get <repo> --key <KEY> | ダイジェストとモード | | rdc repo secret unset <repo> --key <KEY> --current <prev> | シークレットを削除します |",
+    "body": "書き込み専用の、デプロイ時の認証情報です。getが返すのはダイジェストで、値は返しません。フォークはシークレットを引き継がないため、フォークには明示的に設定します。リポジトリを参照してください。 | コマンド | 説明 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | シークレットを作成します。値は標準入力から読み取ります。--mode env\\|fileで、受け渡し方法を選びます | | rdc repo secret unset <repo> --key <KEY> --current - | シークレットを削除します。証明として、その値を標準入力から渡します。その後、新しい値を設定してください。--rotate-secretは確認を省略し、監査されます | | rdc repo secret list <repo> | 名前と受け渡しのモード | | rdc repo secret get <repo> --key <KEY> | ダイジェストとモード | | rdc repo secret unset <repo> --key <KEY> --current <prev> | シークレットを削除します |",
     "excerpt": "書き込み専用の、デプロイ時の認証情報です。getが返すのはダイジェストで、値は返しません。フォークはシークレットを引き継がないため、フォークには明示的に設定します。リポジトリを参照してください。 | コマンド | 説明 | |---------|-------------| | rdc repo s...",
     "category": "Documentation",
     "page": "/ja/docs/rdc-cheat-sheet",
@@ -24709,7 +24709,7 @@
   {
     "id": "search-38924",
     "content": "ステップ11: フォークは起動すらできない",
-    "body": "デプロイは意図的に失敗します：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。シークレットファイルは親のパスの下にあり、フォークのパスの下にはないため、Docker がマウントを拒否します。この失敗こそがデモです。本番の認証情報はフォークに追いかけません。偶然にすら。 テスト用にフォークにシークレットが必要な場合は、サンドボックスの値で明示的に設定します。例：rdc repo secret set my-app:test --key STRIPE_KEY --value sk_sandbox_yyy --mode file。これでフォークは Stripe サンドボックスと通信し、クリーンに起動します。本番の認証情報は本番から出ません。",
+    "body": "デプロイは意図的に失敗します：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。シークレットファイルは親のパスの下にあり、フォークのパスの下にはないため、Docker がマウントを拒否します。この失敗こそがデモです。本番の認証情報はフォークに追いかけません。偶然にすら。 テスト用にフォークにシークレットが必要な場合は、サンドボックスの値で明示的に設定します。例：rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file。これでフォークは Stripe サンドボックスと通信し、クリーンに起動します。本番の認証情報は本番から出ません。",
     "excerpt": "デプロイは意図的に失敗します：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。シークレットファイルは親のパスの下にあり、フォークのパスの下にはないため、Docker がマウントを拒否...",
     "category": "Documentation",
     "page": "/ja/docs/tutorial-managing-secrets",

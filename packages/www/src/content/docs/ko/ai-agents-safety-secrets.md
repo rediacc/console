@@ -8,28 +8,29 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ko
-sourceHash: "2b5eaaa54ec669bc"
-sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
+sourceHash: "d09efd4a7171761b"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 민감한 변경은 `passwd(1)` 규칙을 따릅니다. 시크릿을 바꾸려면 현재 값을 알고 있음을 증명해야 합니다. 사람과 에이전트가 같은 관문을 통과하며 키보드 우회는 없습니다. 시크릿은 읽을 때도 마스킹되므로, 에이전트는 값을 보지 않고도 값을 추적할 수 있습니다.
 
 ## `--current` 전제 조건
 
-1. 호출자가 `--current "$OLD"`로 현재 평문을 제공합니다.
+1. 호출자가 `--current -`로, 표준 입력을 통해 현재 평문을 전달합니다.
 2. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다.
 3. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -`는 표준 입력에서 새 값을 읽으므로 셸 기록과 프로세스 목록에 남지 않습니다. 이 예시에서 이전 값은 명령줄과 프로세스 목록에 남습니다. `--current -`를 쓰면 이전 값을 표준 입력에서 읽을 수 있지만, 한 번의 호출에서 표준 입력을 쓸 수 있는 값은 둘 중 하나뿐입니다. 변경이 적용되면 이전 값은 더 이상 쓸 수 없으므로 표준 입력은 새 값에 쓰세요. 같은 `-` 형태가 `rdc repo secret set`의 `--value`에도 동작합니다.
+`-`는 표준 입력에서 값을 읽으므로 값이 셸 기록과 프로세스 목록에 남지 않습니다. 한 번의 호출은 값 하나만 읽으므로 이전 값을 먼저 제거하고, 그다음에 `--current null`로 값이 없음을 알립니다. 리포지터리별 시크릿의 경우 두 명령은 `rdc repo secret unset <repo> --key <KEY> --current -`와 `rdc repo secret set <repo> --key <KEY> --value - --current ""`입니다.
 
 이전 값을 가진 적이 없는 에이전트는 관문을 만족시킬 수 없습니다. 이 관문은 조용한 교체를 막고, 평문을 알아내려는 탐색을 막고(다이제스트 응답에는 평문이 없음), 프로덕션 셸에서 테스트 값을 설정하는 실수를 잡아냅니다.
 
-이전 값 없이 교체하려면 대화형 터미널의 사람이 `rdc config field rotate --pointer <pointer> --new <value>`를 실행하거나, `rdc repo secret set`에 `--rotate-secret`을 줍니다. 터미널이 없는 에이전트와 스크립트는 여전히 `--current`가 필요합니다.
+이전 값 없이 교체하려면 대화형 터미널의 사람이 `rdc config field rotate --pointer <pointer> --new -`를 실행하거나, `rdc repo secret set`에 `--rotate-secret`을 줍니다. 터미널이 없는 에이전트와 스크립트는 여전히 `--current`가 필요합니다.
 
 호출자가 민감하게 다뤄야 하는 필드를 나열하려면 `rdc config field list --sensitive --output json`을 실행하세요. 각 포인터 템플릿과 그 종류(`secret`, `credential`, `pii`, `identifier`)를 돌려줍니다.
 

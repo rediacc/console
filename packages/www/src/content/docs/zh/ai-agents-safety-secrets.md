@@ -8,28 +8,29 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh
-sourceHash: "2b5eaaa54ec669bc"
-sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
+sourceHash: "d09efd4a7171761b"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 敏感更改遵循 `passwd(1)` 规则：要更改密钥，必须证明知道当前的值。人和代理走同一道关卡，没有键盘绕过的办法。读取时密钥也会被脱敏，因此代理可以跟踪某个值，却看不到它。
 
 ## `--current` 前置条件
 
-1. 调用方用 `--current "$OLD"` 提供当前的明文。
+1. 调用方用 `--current -`，通过 stdin 传入当前的明文。
 2. CLI 对其求哈希，并与已存储值的摘要比较。
 3. 匹配则写入更改。不匹配则被拒绝，并记入审计。
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。在这个示例中，旧值仍留在命令行和进程列表里。`--current -` 可改为从 stdin 读取旧值，但一次调用中只有一个值能使用 stdin，因此 stdin 留给新值，因为变更生效后旧值就不再有效。同样的 `-` 形式也适用于 `rdc repo secret set` 的 `--value`。
+`-` 从 stdin 读取值，使其不会出现在 shell 历史和进程列表中。一次调用只读取一个值，因此要先移除旧值，然后用 `--current null` 表明当前没有值。对于每仓库密钥，这两条命令是 `rdc repo secret unset <repo> --key <KEY> --current -` 和 `rdc repo secret set <repo> --key <KEY> --value - --current ""`。
 
 从未拿到旧值的代理无法通过这道关卡。这道关卡阻止了悄悄轮换，阻止了对明文的探测（摘要响应不含明文），也能拦下在生产 shell 中设置测试值的情况。
 
-要在没有旧值的情况下轮换，由人工在交互式终端中运行 `rdc config field rotate --pointer <pointer> --new <value>`，或给 `rdc repo secret set` 传入 `--rotate-secret`。没有终端的代理和脚本仍然需要 `--current`。
+要在没有旧值的情况下轮换，由人工在交互式终端中运行 `rdc config field rotate --pointer <pointer> --new -`，或给 `rdc repo secret set` 传入 `--rotate-secret`。没有终端的代理和脚本仍然需要 `--current`。
 
 要列出调用方必须视为敏感的字段，运行 `rdc config field list --sensitive --output json`。它会返回每个指针模板及其类型（`secret`、`credential`、`pii` 或 `identifier`）。
 

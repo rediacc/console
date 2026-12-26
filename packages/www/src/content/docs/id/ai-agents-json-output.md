@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: id
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Setiap perintah `rdc` dapat mencetak hasilnya sebagai satu amplop JSON, sehingga skrip atau agen AI mengurai bentuk yang tetap, bukan teks. Keluaran beralih ke JSON dengan sendirinya ketika `rdc` berjalan tanpa terminal (melalui pipe, dalam subshell, atau dijalankan oleh agen). Tambahkan `--output json` (atau `-o json`) untuk memaksanya.
@@ -82,7 +82,7 @@ Untuk kesalahan seperti `PRECONDITION_MISMATCH`, `next` mencantumkan perintah pe
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

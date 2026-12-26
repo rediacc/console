@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/repositories-secrets.md
-sourceHash: "3396e53065247e83"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "6a8c1d16197fcc6a"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 translatedFrom: en
 ---
 
@@ -104,7 +104,7 @@ Als wir diesen Beitrag zum ersten Mal veröffentlichten, blieb eine Lücke: Ein 
 Secrets pro Repository schließen diese Lücke. Ein Secret wird getrennt von den Daten des Repositorys gespeichert, daher startet ein Fork mit einer leeren Secret-Liste, und seine Container booten ohne Produktions-Zugangsdaten. Secrets sind nur schreibbar: `rdc repo secret get` liefert einen Digest, niemals den Wert, für Menschen und Agenten gleichermaßen. Agenten können Secret-Namen über MCP auflisten, ohne die Werte zu sehen.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value "<value>" --current ""
+rdc repo secret set shop --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
 rdc repo fork shop --tag agent-test
 rdc repo secret list shop:agent-test   # empty

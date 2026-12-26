@@ -8,28 +8,29 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ja
-sourceHash: "2b5eaaa54ec669bc"
-sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
+sourceHash: "d09efd4a7171761b"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 機密性の高い変更は、`passwd(1)`と同じルールに従います。シークレットを変更するには、現在の値を知っていることを証明しなければなりません。人もエージェントも同じゲートを通り、キーボードからの迂回路はありません。シークレットは読み取り時にもマスキングされるため、エージェントは値を見なくても追跡できます。
 
 ## `--current`の前提条件
 
-1. 呼び出し元が、`--current "$OLD"`で現在の平文を渡します。
+1. 呼び出し元は、`--current -`を使い、標準入力から現在の平文を渡します。
 2. CLIがそれをハッシュ化し、保存されている値のダイジェストと比較します。
 3. 一致すれば変更が書き込まれます。不一致なら拒否され、監査ログに記録されます。
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -`は新しい値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。この例では、古い値はコマンドラインとプロセス一覧に残ります。`--current -`を使うと古い値を標準入力から読み取れますが、1回の呼び出しで標準入力を使えるのはどちらか一方だけです。変更が反映されると古い値は使えなくなるため、標準入力は新しい値に使ってください。同じ`-`の形式は、`rdc repo secret set`の`--value`でも使えます。
+`-`は値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。1回の呼び出しで読み取る値は1つです。そのため、まず古い値を削除し、その後は`--current null`で値がないことを示します。リポジトリごとのシークレットの場合、2つのコマンドは`rdc repo secret unset <repo> --key <KEY> --current -`と`rdc repo secret set <repo> --key <KEY> --value - --current ""`です。
 
 古い値を一度も持っていないエージェントは、このゲートを通過できません。このゲートにより、気づかれないままのローテーション、平文を探るプローブ（ダイジェストの応答には平文が含まれません）、本番のシェルからテスト用の値を設定してしまうミスを防げます。
 
-古い値なしでローテーションするには、人が対話型ターミナルで`rdc config field rotate --pointer <pointer> --new <value>`を実行するか、`rdc repo secret set`に`--rotate-secret`を渡します。ターミナルのないエージェントとスクリプトには、引き続き`--current`が必要です。
+古い値なしでローテーションするには、人が対話型ターミナルで`rdc config field rotate --pointer <pointer> --new -`を実行するか、`rdc repo secret set`に`--rotate-secret`を渡します。ターミナルのないエージェントとスクリプトには、引き続き`--current`が必要です。
 
 呼び出し元が機密として扱うべきフィールドを一覧表示するには、`rdc config field list --sensitive --output json`を実行します。各ポインターのテンプレートと種類（`secret`、`credential`、`pii`、`identifier`）が返ります。
 

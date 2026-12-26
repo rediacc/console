@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: hu
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Az érzékeny módosítások a `passwd(1)` szabályát követik: egy titok megváltoztatásához bizonyítani kell, hogy ismeri a jelenlegi értéket. Az emberek és az ügynökök ugyanazon a kapun mennek át, és billentyűzetes kerülőút nincs. A titkok olvasáskor is ki vannak takarva, így egy ügynök nyomon követhet egy értéket anélkül, hogy látná.
 
 ## A `--current` előfeltétel
 
-1. A hívó a `--current "$OLD"` kapcsolóval megadja a jelenlegi értéket nyílt szövegként.
+1. A hívó a jelenlegi értéket nyílt szövegként a `--current -` kapcsolóval, a standard bemeneten adja át.
 2. A CLI kiszámítja a hash-ét, és összeveti a tárolt érték kivonatával.
 3. Ha egyeznek, a módosítás megtörténik. Ha nem egyeznek, a rendszer elutasítja és auditnaplóba írja.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-A `--new -` a standard bemenetről olvassa az új értéket, így az nem kerül be a shell előzményeibe és a folyamatlistába. A példában a régi érték a parancssorban és a folyamatlistában marad. A `--current -` ezt is a standard bemenetről olvasná, de egy hívásban csak az egyik használhatja a standard bemenetet, ezért azt az új érték kapja meg, hiszen a régi érték a módosítás után már nem működik. Ugyanez a `-` forma működik az `rdc repo secret set` `--value` kapcsolójánál is.
+A `-` a standard bemenetről olvassa be az értéket, így az nem kerül be a shell előzményeibe és a folyamatlistába. Egy hívás egy értéket olvas be, ezért először a régit kell eltávolítani, majd a `--current null` jelzi, hogy nincs érték. Adattáranként kezelt titok esetén a két parancs: `rdc repo secret unset <repo> --key <KEY> --current -` és `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Az az ügynök, amely soha nem ismerte a régi értéket, nem tud átmenni a kapun. A kapu megakadályozza a csendes titokcserét, megakadályozza a nyílt szöveg kipróbálgatását (a kivonatot tartalmazó válaszban nincs nyílt szöveg), és kiszűri, ha valaki éles környezet shelljéből állít be tesztértéket.
 
-Ha a régi érték nélkül szeretne cserélni, egy ember interaktív terminálban futtatja az `rdc config field rotate --pointer <pointer> --new <value>` parancsot, vagy az `rdc repo secret set` parancsnak megadja a `--rotate-secret` kapcsolót. Az ügynököknek és a terminál nélküli szkripteknek továbbra is szükségük van a `--current` kapcsolóra.
+Ha a régi érték nélkül szeretne cserélni, egy ember interaktív terminálban futtatja az `rdc config field rotate --pointer <pointer> --new -` parancsot, vagy az `rdc repo secret set` parancsnak megadja a `--rotate-secret` kapcsolót. Az ügynököknek és a terminál nélküli szkripteknek továbbra is szükségük van a `--current` kapcsolóra.
 
 Az érzékenyként kezelendő mezők listáját az `rdc config field list --sensitive --output json` parancs adja meg. Minden mutatósablont és annak típusát (`secret`, `credential`, `pii` vagy `identifier`) visszaadja.
 

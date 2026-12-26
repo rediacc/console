@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: lt
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Jautrūs pakeitimai atliekami pagal `passwd(1)` taisyklę: norėdami pakeisti paslaptį, įrodykite, kad žinote dabartinę jos reikšmę. Žmonėms ir agentams taikoma ta pati patikra, ir klaviatūra jos apeiti negalima. Skaitant paslaptys maskuojamos, todėl agentas gali sekti reikšmę jos nematydamas.
 
 ## Sąlyga `--current`
 
-1. Kvietėjas pateikia dabartinę reikšmę atviru tekstu su `--current "$OLD"`.
+1. Kvietėjas perduoda dabartinę reikšmę atviru tekstu su `--current -`, per stdin.
 2. CLI apskaičiuoja jos maišą ir palygina su įrašytos reikšmės santrauka.
 3. Jei sutampa, pakeitimas įrašomas. Jei nesutampa, jis atmetamas ir įrašomas į audito žurnalą.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` naują reikšmę nuskaito iš stdin, todėl ji nepatenka į komandų apvalkalo istoriją ir procesų sąrašą. Sena reikšmė šiame pavyzdyje lieka komandų eilutėje ir procesų sąraše. `--current -` ją taip pat nuskaito iš stdin, bet viename iškvietime stdin gali naudoti tik vienas iš šių dviejų parametrų, todėl stdin skirkite naujai reikšmei: sena, įsigaliojus pakeitimui, nebeveikia. Ta pati `-` forma veikia su `--value` komandoje `rdc repo secret set`.
+`-` nuskaito reikšmę iš stdin, todėl ji nepatenka į komandų apvalkalo istoriją ir procesų sąrašą. Vienas iškvietimas nuskaito vieną reikšmę, todėl pirmiausia pašalinama sena, o tada `--current null` nurodo, kad reikšmės nėra. Atskiros saugyklos paslapčiai šios dvi komandos yra `rdc repo secret unset <repo> --key <KEY> --current -` ir `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Agentas, niekada neturėjęs senos reikšmės, šios patikros neįveiks. Ji neleidžia nepastebimai pakeisti reikšmės, neleidžia išgauti atviro teksto (atsakyme su santrauka jo nėra) ir sustabdo, kai gamybinės aplinkos komandų eilutėje bandoma įrašyti bandomąją reikšmę.
 
-Norėdamas pakeisti reikšmę be senosios, žmogus interaktyviame terminale paleidžia `rdc config field rotate --pointer <pointer> --new <value>` arba komandai `rdc repo secret set` perduoda `--rotate-secret`. Agentams ir scenarijams be terminalo vis tiek reikia `--current`.
+Norėdamas pakeisti reikšmę be senosios, žmogus interaktyviame terminale paleidžia `rdc config field rotate --pointer <pointer> --new -` arba komandai `rdc repo secret set` perduoda `--rotate-secret`. Agentams ir scenarijams be terminalo vis tiek reikia `--current`.
 
 Laukų, kuriuos kvietėjas turi laikyti jautriais, sąrašą parodo `rdc config field list --sensitive --output json`. Komanda grąžina kiekvieną rodyklės šabloną ir jo rūšį (`secret`, `credential`, `pii` arba `identifier`).
 

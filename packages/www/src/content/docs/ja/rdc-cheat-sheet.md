@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ja
-sourceHash: "050aa30f2802986a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ad1b19a5069fd5c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 # RDC CLIチートシート
@@ -35,8 +35,8 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 | コマンド | 説明 |
 |---------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current ""` | シークレットを作成します。`--mode env\|file`で、受け渡し方法を選びます |
-| `rdc repo secret set ... --current <prev>` | 以前の値を確認してから上書きします。`--rotate-secret`は確認を省略し、監査されます |
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | シークレットを作成します。値は標準入力から読み取ります。`--mode env\|file`で、受け渡し方法を選びます |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | シークレットを削除します。証明として、その値を標準入力から渡します。その後、新しい値を設定してください。`--rotate-secret`は確認を省略し、監査されます |
 | `rdc repo secret list <repo>` | 名前と受け渡しのモード |
 | `rdc repo secret get <repo> --key <KEY>` | ダイジェストとモード |
 | `rdc repo secret unset <repo> --key <KEY> --current <prev>` | シークレットを削除します |

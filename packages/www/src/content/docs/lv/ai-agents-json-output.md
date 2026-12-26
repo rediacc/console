@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: lv
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Katra `rdc` komanda var izvadīt rezultātu kā vienu JSON apvalku, tāpēc skripts vai MI aģents apstrādā nemainīgu struktūru, nevis tekstu. Izvade pati pārslēdzas uz JSON, kad `rdc` darbojas bez termināļa (konveijerā, apakščaulā vai aģenta palaists). Pievienojiet `--output json` (vai `-o json`), lai to ieslēgtu vienmēr.
@@ -82,7 +82,7 @@ Tādām kļūdām kā `PRECONDITION_MISMATCH` laukā `next` ir uzskaitītas prec
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

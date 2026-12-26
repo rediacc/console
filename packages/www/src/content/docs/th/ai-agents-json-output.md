@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: th
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 ทุกคำสั่ง `rdc` แสดงผลเป็นโครงสร้าง JSON (envelope) หนึ่งชุดได้ สคริปต์หรือเอเจนต์ AI จึงอ่านรูปแบบที่ตายตัวแทนข้อความ เอาต์พุตจะเปลี่ยนเป็น JSON เองเมื่อ `rdc` รันโดยไม่มีเทอร์มินัล (ส่งต่อผ่าน pipe รันใน subshell หรือเอเจนต์เป็นผู้เรียก) เพิ่ม `--output json` (หรือ `-o json`) เพื่อบังคับใช้ JSON
@@ -82,7 +82,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

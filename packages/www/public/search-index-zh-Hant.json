@@ -598,7 +598,7 @@
   {
     "id": "search-5034",
     "content": "Keep production credentials out of the copy",
-    "body": "When we first published this post, one gap remained: a fork copies the app's data, and any live Stripe, AWS or Railway key stored in that data comes with it. Calls made with those keys look like production to the outside service. Per-repository secrets close that gap. A secret is stored apart from the repository's data, so a fork starts with an empty secret list and its containers boot with no production credentials. Secrets are write-only: rdc repo secret get returns a digest, never the value, to humans and agents alike. Agents can list secret names through MCP without seeing values. rdc repo secret set shop --key STRIPE_KEY --value \"<value>\" --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty The full how-to is in Repositories § Secrets.",
+    "body": "When we first published this post, one gap remained: a fork copies the app's data, and any live Stripe, AWS or Railway key stored in that data comes with it. Calls made with those keys look like production to the outside service. Per-repository secrets close that gap. A secret is stored apart from the repository's data, so a fork starts with an empty secret list and its containers boot with no production credentials. Secrets are write-only: rdc repo secret get returns a digest, never the value, to humans and agents alike. Agents can list secret names through MCP without seeing values. rdc repo secret set shop --key STRIPE_KEY --value - --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty The full how-to is in Repositories § Secrets.",
     "excerpt": "When we first published this post, one gap remained: a fork copies the app's data, and any live Stripe, AWS or Railway key stored in that data comes w...",
     "category": "Blog",
     "page": "/zh-Hant/blog/i-tested-rediacc-against-the-pocketos-incident",
@@ -2870,7 +2870,7 @@
   {
     "id": "search-68748",
     "content": "結構化的下一步提示",
-    "body": "對於 PRECONDITION_MISMATCH 之類的錯誤，next 會列出可提供給使用者的確切指令。代理程式應原封不動地轉達 next.options[].run，絕不可自行編造指令。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Re-read current digest, then retry with --current\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summary 是一行的決策摘要，next.options[] 列出可選擇的做法，每個選項都有 description 和 run 指令。",
+    "body": "對於 PRECONDITION_MISMATCH 之類的錯誤，next 會列出可提供給使用者的確切指令。代理程式應原封不動地轉達 next.options[].run，絕不可自行編造指令。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Look at the digest of the current value again, then retry with --current -, which reads the value from stdin\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summary 是一行的決策摘要，next.options[] 列出可選擇的做法，每個選項都有 description 和 run 指令。",
     "excerpt": "對於 PRECONDITION_MISMATCH 之類的錯誤，next 會列出可提供給使用者的確切指令。代理程式應原封不動地轉達 next.options[].run，絕不可自行編造指令。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"messag...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-agents-json-output",
@@ -3497,8 +3497,8 @@
   {
     "id": "search-68804",
     "content": "`--current` 前置條件",
-    "body": "呼叫者以 --current \"$OLD\" 提供目前的明文。 CLI 將它雜湊，並與已儲存值的摘要比對。 相符就寫入變更。不相符則拒絕，並記入稽核紀錄。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new - 從 stdin 讀取新值，使它不會出現在 shell 歷史紀錄與處理程序清單中。本範例中的舊值仍會留在命令列與處理程序清單中。--current - 則改從 stdin 讀取舊值，但一次呼叫中只有一個值能使用 stdin。請把 stdin 留給新值，因為變更生效後舊值就失效了。同樣的 - 寫法也適用於 rdc repo secret set 的 --value。 從未取得舊值的代理程式無法通過這道關卡。這道關卡可阻擋悄悄輪替、阻擋試探明文（摘要回應中不含任何明文），也能攔下在正式環境 shell 中設定測試值的情況。 若要在沒有舊值的情況下輪替，須由人在互動式終端機執行 rdc config field rotate --pointer <pointer> --new <value>，或在 rdc repo secret set 加上 --rotate-secret。沒有終端機的代理程式與指令稿仍然需要 --current。 若要列出呼叫者必須視為敏感的欄位，請執行 rdc config field list --sensitive --output json。它會傳回每個指標範本及其種類（secret、credential、pii 或 identifier）。",
-    "excerpt": "呼叫者以 --current \"$OLD\" 提供目前的明文。 CLI 將它雜湊，並與已儲存值的摘要比對。 相符就寫入變更。不相符則拒絕，並記入稽核紀錄。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$N...",
+    "body": "呼叫者以 --current - 透過 stdin 傳入目前的明文。 CLI 將它雜湊，並與已儲存值的摘要比對。 相符就寫入變更。不相符則拒絕，並記入稽核紀錄。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$OLD_CF_TOKEN\" | rdc config field unset --pointer /credentials/cfDnsApiToken --current - printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new - 從 stdin 讀取值，使它不會出現在 shell 歷史紀錄與處理程序清單中。一次呼叫只讀取一個值，因此要先移除舊值，接著再以 --current null 表明目前沒有值。對於個別儲存庫的機密，這兩個指令是 rdc repo secret unset <repo> --key <KEY> --current - 和 rdc repo secret set <repo> --key <KEY> --value - --current \"\"。 從未取得舊值的代理程式無法通過這道關卡。這道關卡可阻擋悄悄輪替、阻擋試探明文（摘要回應中不含任何明文），也能攔下在正式環境 shell 中設定測試值的情況。 若要在沒有舊值的情況下輪替，須由人在互動式終端機執行 rdc config field rotate --pointer <pointer> --new -，或在 rdc repo secret set 加上 --rotate-secret。沒有終端機的代理程式與指令稿仍然需要 --current。 若要列出呼叫者必須視為敏感的欄位，請執行 rdc config field list --sensitive --output json。它會傳回每個指標範本及其種類（secret、credential、pii 或 identifier）。",
+    "excerpt": "呼叫者以 --current - 透過 stdin 傳入目前的明文。 CLI 將它雜湊，並與已儲存值的摘要比對。 相符就寫入變更。不相符則拒絕，並記入稽核紀錄。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s'...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-agents-safety-secrets",
     "fragment": "the---current-precondition",
@@ -21211,7 +21211,7 @@
   {
     "id": "search-70384",
     "content": "步驟 11：分叉甚至無法啟動",
-    "body": "這次部署會失敗，而且是刻意的：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。機密檔案位於父儲存庫的路徑下，不在分叉的路徑下，因此 Docker 拒絕掛載。失敗本身就是示範：正式環境的認證資訊絕不會跟著分叉走，即使是意外也不會。 如果您想在分叉中用機密做測試，請在分叉上以沙箱值明確設定，例如 rdc repo secret set my-app:test --key STRIPE_KEY --value sk_sandbox_yyy --mode file。這樣分叉會連到 Stripe 沙箱並正常啟動。正式環境的認證資訊從未離開正式環境。",
+    "body": "這次部署會失敗，而且是刻意的：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。機密檔案位於父儲存庫的路徑下，不在分叉的路徑下，因此 Docker 拒絕掛載。失敗本身就是示範：正式環境的認證資訊絕不會跟著分叉走，即使是意外也不會。 如果您想在分叉中用機密做測試，請在分叉上以沙箱值明確設定，例如 rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file。這樣分叉會連到 Stripe 沙箱並正常啟動。正式環境的認證資訊從未離開正式環境。",
     "excerpt": "這次部署會失敗，而且是刻意的：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。機密檔案位於父儲存庫的路徑下，不在分叉的路徑下，因此 Docker 拒絕掛載。失敗本身就是示範：正式環境...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/tutorial-managing-secrets",
@@ -25684,7 +25684,7 @@
   {
     "id": "search-70767",
     "content": "Per-repo secrets",
-    "body": "Write-only deploy-time credentials. get returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See Repositories. | Command | Description | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value <val> --current \"\" | Create a secret; --mode env\\|file picks delivery | | rdc repo secret set ... --current <prev> | Overwrite after verifying the previous value; --rotate-secret skips the check and is audited | | rdc repo secret list <repo> | Names and delivery modes | | rdc repo secret get <repo> --key <KEY> | Digest and mode | | rdc repo secret unset <repo> --key <KEY> --current <prev> | Delete a secret |",
+    "body": "Write-only deploy-time credentials. get returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See Repositories. | Command | Description | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | Create a secret, with the value from stdin; --mode env\\|file picks delivery | | rdc repo secret unset <repo> --key <KEY> --current - | Take a secret out, with its value from stdin as the proof; then set the new one. --rotate-secret skips the check and is audited | | rdc repo secret list <repo> | Names and delivery modes | | rdc repo secret get <repo> --key <KEY> | Digest and mode | | rdc repo secret unset <repo> --key <KEY> --current <prev> | Delete a secret |",
     "excerpt": "Write-only deploy-time credentials. get returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See Repositor...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/rdc-cheat-sheet",

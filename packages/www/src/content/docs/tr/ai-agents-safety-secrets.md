@@ -8,28 +8,29 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "2b5eaaa54ec669bc"
-sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
+sourceHash: "d09efd4a7171761b"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 Hassas değişiklikler `passwd(1)` kuralını izler: bir gizli değeri değiştirmek için mevcut değeri bildiğinizi kanıtlayın. İnsanlar ve ajanlar aynı kapıdan geçer, klavye için bir atlama yolu yoktur. Gizli değerler okunurken de maskelenir; böylece bir ajan bir değeri görmeden takip edebilir.
 
 ## `--current` ön koşulu
 
-1. Çağıran, mevcut düz metni `--current "$OLD"` ile verir.
+1. Çağıran, mevcut düz metni `--current -` ile stdin üzerinden verir.
 2. CLI bunun özetini alır ve saklanan değerin özetiyle karşılaştırır.
 3. Eşleşirse değişiklik yazılır. Eşleşmezse reddedilir ve denetim günlüğüne işlenir.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` yeni değeri stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. Bu örnekte eski değer komut satırında ve süreç listesinde kalır. `--current -` onu stdin'den okur, ancak tek bir çağrıda stdin'i yalnızca biri kullanabilir; bu yüzden orayı yeni değer alır, çünkü değişiklik uygulandıktan sonra eski değer geçerliliğini yitirir. Aynı `-` biçimi `rdc repo secret set` komutundaki `--value` için de geçerlidir.
+`-` bir değeri stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. Bir çağrı tek bir değer okur; bu yüzden önce eski değer kaldırılır, ardından `--current null` mevcut bir değer olmadığını belirtir. Depo başına gizli değer için iki komut sırasıyla `rdc repo secret unset <repo> --key <KEY> --current -` ve `rdc repo secret set <repo> --key <KEY> --value - --current ""` komutlarıdır.
 
 Eski değere hiç sahip olmayan bir ajan bu kapıyı geçemez. Kapı sessiz döndürmeyi, düz metin yoklamasını (özet yanıtı düz metin taşımaz) ve bir üretim kabuğundan test değeri ayarlanmasını engeller.
 
-Eski değer olmadan döndürmek için etkileşimli bir terminaldeki insan `rdc config field rotate --pointer <pointer> --new <value>` çalıştırır ya da `rdc repo secret set` komutuna `--rotate-secret` verir. Terminali olmayan ajanlar ve betikler için yine de `--current` gerekir.
+Eski değer olmadan döndürmek için etkileşimli bir terminaldeki insan `rdc config field rotate --pointer <pointer> --new -` çalıştırır ya da `rdc repo secret set` komutuna `--rotate-secret` verir. Terminali olmayan ajanlar ve betikler için yine de `--current` gerekir.
 
 Çağıranın hassas saymak zorunda olduğu alanları listelemek için `rdc config field list --sensitive --output json` çalıştırın. Her işaretçi şablonunu ve türünü (`secret`, `credential`, `pii` veya `identifier`) döndürür.
 

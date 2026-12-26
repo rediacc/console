@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: zh-Hant
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 每個 `rdc` 指令都能將結果輸出為單一 JSON 封套，讓指令稿或 AI 代理程式解析固定的結構，而不是文字。當 `rdc` 在沒有終端機的情況下執行（透過管線、在子 shell 中或由代理程式啟動）時，輸出會自動切換為 JSON。加上 `--output json`（或 `-o json`）可強制使用 JSON。
@@ -82,7 +82,7 @@ MCP 工具結果在 `structuredContent.code` 中帶有相同的錯誤代碼。�
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

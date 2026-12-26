@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: sv
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Alla `rdc`-kommandon kan skriva ut sitt resultat som ett JSON-hölje, så att ett skript eller en AI-agent tolkar en fast struktur i stället för text. Utdata blir JSON automatiskt när `rdc` körs utan terminal (via pipe, i ett underskal eller startat av en agent). Lägg till `--output json` (eller `-o json`) för att tvinga fram det.
@@ -82,7 +82,7 @@ För fel som `PRECONDITION_MISMATCH` listar `next` de exakta kommandon som anvä
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

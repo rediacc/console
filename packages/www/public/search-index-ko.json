@@ -598,7 +598,7 @@
   {
     "id": "search-2710",
     "content": "프로덕션 자격 증명을 복사본 밖에 두기",
-    "body": "이 글을 처음 공개했을 때 허점이 하나 남아 있었습니다. 포크는 앱의 데이터를 복사하므로, 그 데이터 안에 저장된 실제 Stripe, AWS, Railway 키도 함께 따라옵니다. 그 키로 한 호출은 외부 서비스 입장에서 프로덕션과 구별되지 않습니다. 리포지터리별 시크릿이 이 허점을 막습니다. 시크릿은 리포지터리의 데이터와 따로 저장되므로, 포크는 빈 시크릿 목록으로 시작하고 그 컨테이너는 프로덕션 자격 증명 없이 부팅됩니다. 시크릿은 쓰기 전용입니다. rdc repo secret get은 사람에게든 에이전트에게든 값이 아니라 다이제스트만 돌려줍니다. 에이전트는 MCP를 통해 값을 보지 않고 시크릿 이름만 나열할 수 있습니다. rdc repo secret set shop --key STRIPE_KEY --value \"<value>\" --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty 전체 방법은 리포지터리 § 시크릿에 있습니다.",
+    "body": "이 글을 처음 공개했을 때 허점이 하나 남아 있었습니다. 포크는 앱의 데이터를 복사하므로, 그 데이터 안에 저장된 실제 Stripe, AWS, Railway 키도 함께 따라옵니다. 그 키로 한 호출은 외부 서비스 입장에서 프로덕션과 구별되지 않습니다. 리포지터리별 시크릿이 이 허점을 막습니다. 시크릿은 리포지터리의 데이터와 따로 저장되므로, 포크는 빈 시크릿 목록으로 시작하고 그 컨테이너는 프로덕션 자격 증명 없이 부팅됩니다. 시크릿은 쓰기 전용입니다. rdc repo secret get은 사람에게든 에이전트에게든 값이 아니라 다이제스트만 돌려줍니다. 에이전트는 MCP를 통해 값을 보지 않고 시크릿 이름만 나열할 수 있습니다. rdc repo secret set shop --key STRIPE_KEY --value - --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty 전체 방법은 리포지터리 § 시크릿에 있습니다.",
     "excerpt": "이 글을 처음 공개했을 때 허점이 하나 남아 있었습니다. 포크는 앱의 데이터를 복사하므로, 그 데이터 안에 저장된 실제 Stripe, AWS, Railway 키도 함께 따라옵니다. 그 키로 한 호출은 외부 서비스 입장에서 프로덕션과 구별되지 않습니다. 리포지터리별 시크...",
     "category": "Blog",
     "page": "/ko/blog/i-tested-rediacc-against-the-pocketos-incident",
@@ -3293,7 +3293,7 @@
   {
     "id": "search-39147",
     "content": "구조화된 다음 작업 힌트",
-    "body": "PRECONDITION_MISMATCH 같은 오류에서 next는 사용자에게 제안할 정확한 명령을 나열합니다. 에이전트는 next.options[].run을 그대로 전달하며 자신의 명령을 지어내지 않습니다. { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Re-read current digest, then retry with --current\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summary는 한 줄짜리 결정이고, next.options[]는 대안을 담으며, 각 옵션에는 description과 run 명령이 있습니다.",
+    "body": "PRECONDITION_MISMATCH 같은 오류에서 next는 사용자에게 제안할 정확한 명령을 나열합니다. 에이전트는 next.options[].run을 그대로 전달하며 자신의 명령을 지어내지 않습니다. { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Look at the digest of the current value again, then retry with --current -, which reads the value from stdin\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summary는 한 줄짜리 결정이고, next.options[]는 대안을 담으며, 각 옵션에는 description과 run 명령이 있습니다.",
     "excerpt": "PRECONDITION_MISMATCH 같은 오류에서 next는 사용자에게 제안할 정확한 명령을 나열합니다. 에이전트는 next.options[].run을 그대로 전달하며 자신의 명령을 지어내지 않습니다. { \"errors\": [{ \"code\": \"PRECONDITIO...",
     "category": "Documentation",
     "page": "/ko/docs/ai-agents-json-output",
@@ -4019,8 +4019,8 @@
   {
     "id": "search-39212",
     "content": "`--current` 전제 조건",
-    "body": "호출자가 --current \"$OLD\"로 현재 평문을 제공합니다. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다. rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new -는 표준 입력에서 새 값을 읽으므로 셸 기록과 프로세스 목록에 남지 않습니다. 이 예시에서 이전 값은 명령줄과 프로세스 목록에 남습니다. --current -를 쓰면 이전 값을 표준 입력에서 읽을 수 있지만, 한 번의 호출에서 표준 입력을 쓸 수 있는 값은 둘 중 하나뿐입니다. 변경이 적용되면 이전 값은 더 이상 쓸 수 없으므로 표준 입력은 새 값에 쓰세요. 같은 - 형태가 rdc repo secret set의 --value에도 동작합니다. 이전 값을 가진 적이 없는 에이전트는 관문을 만족시킬 수 없습니다. 이 관문은 조용한 교체를 막고, 평문을 알아내려는 탐색을 막고(다이제스트 응답에는 평문이 없음), 프로덕션 셸에서 테스트 값을 설정하는 실수를 잡아냅니다. 이전 값 없이 교체하려면 대화형 터미널의 사람이 rdc config field rotate --pointer <pointer> --new <value>를 실행하거나, rdc repo secret set에 --rotate-secret을 줍니다. 터미널이 없는 에이전트와 스크립트는 여전히 --current가 필요합니다. 호출자가 민감하게 다뤄야 하는 필드를 나열하려면 rdc config field list --sensitive --output json을 실행하세요. 각 포인터 템플릿과 그 종류(secret, credential, pii, identifier)를 돌려줍니다.",
-    "excerpt": "호출자가 --current \"$OLD\"로 현재 평문을 제공합니다. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다. rdc config field get --pointer /crede...",
+    "body": "호출자가 --current -로, 표준 입력을 통해 현재 평문을 전달합니다. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다. rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$OLD_CF_TOKEN\" | rdc config field unset --pointer /credentials/cfDnsApiToken --current - printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new - -는 표준 입력에서 값을 읽으므로 값이 셸 기록과 프로세스 목록에 남지 않습니다. 한 번의 호출은 값 하나만 읽으므로 이전 값을 먼저 제거하고, 그다음에 --current null로 값이 없음을 알립니다. 리포지터리별 시크릿의 경우 두 명령은 rdc repo secret unset <repo> --key <KEY> --current -와 rdc repo secret set <repo> --key <KEY> --value - --current \"\"입니다. 이전 값을 가진 적이 없는 에이전트는 관문을 만족시킬 수 없습니다. 이 관문은 조용한 교체를 막고, 평문을 알아내려는 탐색을 막고(다이제스트 응답에는 평문이 없음), 프로덕션 셸에서 테스트 값을 설정하는 실수를 잡아냅니다. 이전 값 없이 교체하려면 대화형 터미널의 사람이 rdc config field rotate --pointer <pointer> --new -를 실행하거나, rdc repo secret set에 --rotate-secret을 줍니다. 터미널이 없는 에이전트와 스크립트는 여전히 --current가 필요합니다. 호출자가 민감하게 다뤄야 하는 필드를 나열하려면 rdc config field list --sensitive --output json을 실행하세요. 각 포인터 템플릿과 그 종류(secret, credential, pii, identifier)를 돌려줍니다.",
+    "excerpt": "호출자가 --current -로, 표준 입력을 통해 현재 평문을 전달합니다. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다. rdc config field get --pointer...",
     "category": "Documentation",
     "page": "/ko/docs/ai-agents-safety-secrets",
     "fragment": "the---current-precondition",
@@ -17487,7 +17487,7 @@
   {
     "id": "search-40397",
     "content": "리포지터리별 시크릿",
-    "body": "쓰기 전용의 배포 시점 자격 증명입니다. get은 값이 아니라 다이제스트를 돌려줍니다. 포크는 시크릿을 물려받지 않으므로 포크에 명시적으로 설정하세요. 리포지터리를 참고하세요. | 명령 | 설명 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value <val> --current \"\" | 시크릿 생성. --mode env\\|file로 전달 방식 선택 | | rdc repo secret set ... --current <prev> | 이전 값을 확인한 뒤 덮어쓰기. --rotate-secret은 확인을 건너뛰며 감사됨 | | rdc repo secret list <repo> | 이름과 전달 모드 | | rdc repo secret get <repo> --key <KEY> | 다이제스트와 모드 | | rdc repo secret unset <repo> --key <KEY> --current <prev> | 시크릿 삭제 |",
+    "body": "쓰기 전용의 배포 시점 자격 증명입니다. get은 값이 아니라 다이제스트를 돌려줍니다. 포크는 시크릿을 물려받지 않으므로 포크에 명시적으로 설정하세요. 리포지터리를 참고하세요. | 명령 | 설명 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | 시크릿 생성. 값은 표준 입력에서 읽음. --mode env\\|file로 전달 방식 선택 | | rdc repo secret unset <repo> --key <KEY> --current - | 시크릿 제거. 표준 입력으로 전달한 해당 값이 증명이 됨. 그다음 새 값을 설정하세요. --rotate-secret은 확인을 건너뛰며 감사됨 | | rdc repo secret list <repo> | 이름과 전달 모드 | | rdc repo secret get <repo> --key <KEY> | 다이제스트와 모드 | | rdc repo secret unset <repo> --key <KEY> --current <prev> | 시크릿 삭제 |",
     "excerpt": "쓰기 전용의 배포 시점 자격 증명입니다. get은 값이 아니라 다이제스트를 돌려줍니다. 포크는 시크릿을 물려받지 않으므로 포크에 명시적으로 설정하세요. 리포지터리를 참고하세요. | 명령 | 설명 | |---------|-------------| | rdc repo se...",
     "category": "Documentation",
     "page": "/ko/docs/rdc-cheat-sheet",
@@ -24709,7 +24709,7 @@
   {
     "id": "search-41041",
     "content": "11단계: 포크는 시작조차 못합니다",
-    "body": "배포가 의도적으로 실패합니다: bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY. 시크릿 파일은 포크의 경로가 아닌 부모의 경로 아래에 있어서 Docker가 마운트를 거부합니다. 이 실패가 바로 데모입니다. 프로덕션 자격 증명은 실수로도 포크를 따라가지 않습니다. 테스트를 위해 포크에 시크릿이 필요하다면 포크에 명시적으로 샌드박스 값을 설정합니다. 예: rdc repo secret set my-app:test --key STRIPE_KEY --value sk_sandbox_yyy --mode file. 이제 포크는 Stripe 샌드박스와 통신하며 정상적으로 시작됩니다. 프로덕션 자격 증명은 프로덕션을 떠나지 않았습니다.",
+    "body": "배포가 의도적으로 실패합니다: bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY. 시크릿 파일은 포크의 경로가 아닌 부모의 경로 아래에 있어서 Docker가 마운트를 거부합니다. 이 실패가 바로 데모입니다. 프로덕션 자격 증명은 실수로도 포크를 따라가지 않습니다. 테스트를 위해 포크에 시크릿이 필요하다면 포크에 명시적으로 샌드박스 값을 설정합니다. 예: rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file. 이제 포크는 Stripe 샌드박스와 통신하며 정상적으로 시작됩니다. 프로덕션 자격 증명은 프로덕션을 떠나지 않았습니다.",
     "excerpt": "배포가 의도적으로 실패합니다: bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY. 시크릿 파일은 포크의 경로가 아닌 부모의 경로 아래에 있어서 Docker가 마운트를 거부...",
     "category": "Documentation",
     "page": "/ko/docs/tutorial-managing-secrets",

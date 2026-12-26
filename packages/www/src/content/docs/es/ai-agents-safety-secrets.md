@@ -8,28 +8,29 @@ tags:
 subcategory: ai-agents
 order: 36
 language: es
-sourceHash: "2b5eaaa54ec669bc"
-sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
+sourceHash: "d09efd4a7171761b"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 Los cambios sensibles siguen la regla de `passwd(1)`: para cambiar un secreto hay que demostrar que se conoce el valor actual. Las personas y los agentes pasan por la misma puerta, sin atajos de teclado. Además, los secretos se ocultan al leerlos, de modo que un agente puede seguir un valor sin verlo.
 
 ## La precondición `--current`
 
-1. Quien llama aporta el texto plano actual con `--current "$OLD"`.
+1. Quien llama entrega el texto plano actual con `--current -`, a través de la entrada estándar.
 2. La CLI calcula su hash y lo compara con el resumen del valor almacenado.
 3. Si coinciden, se escribe el cambio. Si no, se rechaza y se audita.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` lee el valor nuevo de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. En este ejemplo el valor antiguo sigue en la línea de comandos y en la lista de procesos. `--current -` lo lee en cambio de la entrada estándar, pero solo uno de los dos puede usarla en una misma llamada, así que el valor nuevo ocupa ese lugar, ya que el antiguo deja de valer cuando el cambio se aplica. La misma forma con `-` funciona para `--value` en `rdc repo secret set`.
+`-` lee un valor de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. Una llamada lee un solo valor, así que primero se quita el antiguo, y entonces `--current null` indica que no hay ninguno. Para un secreto por repositorio, los dos comandos son `rdc repo secret unset <repo> --key <KEY> --current -` y `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Un agente que nunca tuvo el valor antiguo no puede superar la puerta. La puerta impide la rotación silenciosa, impide sondear para obtener texto plano (la respuesta con el resumen no contiene ninguno) y detecta que se fije un valor de prueba desde una shell de producción.
 
-Para rotar sin el valor antiguo, una persona en una terminal interactiva ejecuta `rdc config field rotate --pointer <pointer> --new <value>`, o pasa `--rotate-secret` a `rdc repo secret set`. Los agentes y los scripts sin terminal siguen necesitando `--current`.
+Para rotar sin el valor antiguo, una persona en una terminal interactiva ejecuta `rdc config field rotate --pointer <pointer> --new -`, o pasa `--rotate-secret` a `rdc repo secret set`. Los agentes y los scripts sin terminal siguen necesitando `--current`.
 
 Para listar los campos que quien llama debe tratar como sensibles, ejecuta `rdc config field list --sensitive --output json`. Devuelve cada plantilla de puntero y su tipo (`secret`, `credential`, `pii` o `identifier`).
 

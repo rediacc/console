@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: fr
-sourceHash: "050aa30f2802986a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ad1b19a5069fd5c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 # Aide-mémoire de la CLI RDC
@@ -35,8 +35,8 @@ Identifiants de déploiement en écriture seule. `get` renvoie une empreinte, ja
 
 | Commande | Description |
 |---------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current ""` | Créer un secret ; `--mode env\|file` choisit le mode de livraison |
-| `rdc repo secret set ... --current <prev>` | Écraser après vérification de la valeur précédente ; `--rotate-secret` saute la vérification et est audité |
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Créer un secret, avec la valeur lue sur l'entrée standard ; `--mode env\|file` choisit le mode de livraison |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Retirer un secret, avec sa valeur lue sur l'entrée standard comme preuve ; définir ensuite le nouveau. `--rotate-secret` saute la vérification et est audité |
 | `rdc repo secret list <repo>` | Noms et modes de livraison |
 | `rdc repo secret get <repo> --key <KEY>` | Empreinte et mode |
 | `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Supprimer un secret |

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: hu
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Minden `rdc` parancs ki tudja írni az eredményét egyetlen JSON-borítékként, így a szkript vagy az AI-ügynök szöveg helyett rögzített szerkezetet dolgoz fel. A kimenet magától JSON-ra vált, ha az `rdc` terminál nélkül fut (csővezetékben, subshellben vagy ügynök által indítva). Az `--output json` (vagy `-o json`) kapcsolóval kikényszerítheti.
@@ -82,7 +82,7 @@ Az olyan hibáknál, mint a `PRECONDITION_MISMATCH`, a `next` mező felsorolja a
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

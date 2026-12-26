@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: lt
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Kiekviena `rdc` komanda gali išvesti rezultatą kaip vieną JSON struktūrą (envelope), todėl scenarijus ar DI agentas apdoroja pastovų formatą, o ne tekstą. Kai `rdc` veikia be terminalo (per konvejerį, vidiniame apvalkale arba paleista agento), išvestis į JSON persijungia savaime. Norėdami tai priverstinai įjungti, pridėkite `--output json` (arba `-o json`).
@@ -82,7 +82,7 @@ Esant tokioms klaidoms kaip `PRECONDITION_MISMATCH`, lauke `next` išvardytos ti
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

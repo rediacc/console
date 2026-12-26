@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ro
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Modificările sensibile urmează regula `passwd(1)`: pentru a schimba un secret, demonstrați că știți valoarea actuală. Oamenii și agenții trec prin același control, care nu poate fi ocolit de la tastatură. Secretele sunt mascate și la citire, astfel încât un agent poate urmări o valoare fără să o vadă.
 
 ## Condiția `--current`
 
-1. Apelantul furnizează valoarea actuală, în text clar, cu `--current "$OLD"`.
+1. Apelantul transmite valoarea actuală, în text clar, cu `--current -`, prin stdin.
 2. CLI calculează hash-ul și îl compară cu amprenta valorii stocate.
 3. Dacă se potrivește, modificarea este scrisă. Dacă nu se potrivește, este refuzată și înregistrată în audit.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` citește valoarea nouă de la stdin, astfel că ea nu ajunge în istoricul shellului și nici în lista de procese. Valoarea veche din acest exemplu rămâne în linia de comandă și în lista de procese. `--current -` o citește în schimb de la stdin, dar într-un apel numai una dintre cele două poate folosi stdin, așa că stdin se folosește pentru valoarea nouă: cea veche oricum nu mai funcționează după aplicarea modificării. Aceeași formă cu `-` funcționează pentru `--value` la `rdc repo secret set`.
+`-` citește o valoare de la stdin, astfel că ea nu ajunge în istoricul shellului și nici în lista de procese. Un apel citește o singură valoare, așa că întâi se elimină cea veche, iar apoi `--current null` spune că nu există niciuna. Pentru un secret al unui depozit, cele două comenzi sunt `rdc repo secret unset <repo> --key <KEY> --current -` și `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Un agent care nu a avut niciodată valoarea veche nu poate trece de control. Controlul blochează rotația neobservată, blochează încercările de a afla textul clar (răspunsul cu amprenta nu conține niciunul) și prinde situația în care se setează o valoare de test dintr-un shell de producție.
 
-Pentru rotație fără valoarea veche, o persoană aflată la un terminal interactiv rulează `rdc config field rotate --pointer <pointer> --new <value>` sau transmite `--rotate-secret` la `rdc repo secret set`. Agenții și scripturile fără terminal au în continuare nevoie de `--current`.
+Pentru rotație fără valoarea veche, o persoană aflată la un terminal interactiv rulează `rdc config field rotate --pointer <pointer> --new -` sau transmite `--rotate-secret` la `rdc repo secret set`. Agenții și scripturile fără terminal au în continuare nevoie de `--current`.
 
 Pentru a lista câmpurile pe care un apelant trebuie să le trateze ca sensibile, rulați `rdc config field list --sensitive --output json`. Comanda returnează fiecare șablon de pointer și tipul lui (`secret`, `credential`, `pii` sau `identifier`).
 

@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: hr
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Osjetljive promjene slijede pravilo naredbe `passwd(1)`: da biste promijenili tajnu, dokažite da poznajete trenutačnu vrijednost. Za ljude i agente vrijedi ista provjera i ne može se zaobići za tipkovnicom. Tajne se skrivaju i pri čitanju, pa agent može pratiti vrijednost, a da je ne vidi.
 
 ## Preduvjet `--current`
 
-1. Pozivatelj navodi trenutačni otvoreni tekst zastavicom `--current "$OLD"`.
+1. Pozivatelj predaje trenutačni otvoreni tekst zastavicom `--current -`, preko standardnog ulaza (stdin).
 2. CLI izračunava njegov hash i uspoređuje ga sa sažetkom spremljene vrijednosti.
 3. Ako se podudaraju, promjena se zapisuje. Ako se ne podudaraju, promjena se odbija i bilježi u revizijskom dnevniku.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` čita novu vrijednost sa standardnog ulaza (stdin), pa ona ne ostaje u povijesti ljuske ni na popisu procesa. Stara vrijednost u ovom primjeru ostaje u naredbenom retku i na popisu procesa. Uz `--current -` i ona se čita sa standardnog ulaza, ali u jednom pozivu standardni ulaz može koristiti samo jedna od te dvije vrijednosti. Zato ga ovdje koristi nova vrijednost, jer stara prestaje vrijediti čim se promjena provede. Isti oblik `-` radi i za `--value` kod naredbe `rdc repo secret set`.
+`-` čita vrijednost sa standardnog ulaza (stdin), pa ona ne ostaje u povijesti ljuske ni na popisu procesa. Jedan poziv čita jednu vrijednost, zato se najprije ukloni stara, a `--current null` zatim kaže da vrijednosti nema. Za tajnu pojedinog repozitorija te su dvije naredbe `rdc repo secret unset <repo> --key <KEY> --current -` i `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Agent koji nikad nije imao staru vrijednost ne može proći tu provjeru. Ona sprječava neprimjetnu rotaciju i pokušaje otkrivanja otvorenog teksta (odgovor sa sažetkom ne sadrži ga) te zaustavlja postavljanje probne vrijednosti iz produkcijske ljuske.
 
-Za rotaciju bez stare vrijednosti čovjek na interaktivnom terminalu pokreće `rdc config field rotate --pointer <pointer> --new <value>` ili naredbi `rdc repo secret set` dodaje `--rotate-secret`. Agentima i skriptama bez terminala i dalje je potreban `--current`.
+Za rotaciju bez stare vrijednosti čovjek na interaktivnom terminalu pokreće `rdc config field rotate --pointer <pointer> --new -` ili naredbi `rdc repo secret set` dodaje `--rotate-secret`. Agentima i skriptama bez terminala i dalje je potreban `--current`.
 
 Popis polja koja pozivatelj mora smatrati osjetljivima daje `rdc config field list --sensitive --output json`. Naredba vraća svaki predložak pokazivača i njegovu vrstu (`secret`, `credential`, `pii` ili `identifier`).
 

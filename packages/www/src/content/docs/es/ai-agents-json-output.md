@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: es
-sourceHash: "f2ea6e33683c8bb7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 Todos los comandos de `rdc` pueden imprimir su resultado como un único sobre JSON, de modo que un script o un agente de IA analice una estructura fija en lugar de texto. La salida cambia a JSON por sí sola cuando `rdc` se ejecuta sin terminal (por una tubería, en un subshell o lanzado por un agente). Añade `--output json` (o `-o json`) para forzarla.
@@ -83,7 +83,7 @@ En errores como `PRECONDITION_MISMATCH`, `next` lista los comandos exactos que s
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

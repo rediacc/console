@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: hr
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Svaka `rdc` naredba može ispisati rezultat kao jednu JSON omotnicu, tako da skripta ili AI agent obrađuju nepromjenjivu strukturu umjesto teksta. Izlaz sam prelazi na JSON kada se `rdc` izvodi bez terminala (kroz cijev, u podljusci ili kada ga pokrene agent). Dodajte `--output json` (ili `-o json`) kako biste ga prisilno uključili.
@@ -82,7 +82,7 @@ Kod pogrešaka kao što je `PRECONDITION_MISMATCH`, `next` navodi točne naredbe
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

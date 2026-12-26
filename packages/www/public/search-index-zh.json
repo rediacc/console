@@ -598,7 +598,7 @@
   {
     "id": "search-4868",
     "content": "让生产凭证留在副本之外",
-    "body": "本文最初发布时，还剩一个缺口：fork 会复制应用的数据，而数据里存放的任何线上 Stripe、AWS 或 Railway 密钥都会一并带过去。用这些密钥发起的调用，在外部服务看来就是生产环境。 按仓库密钥补上了这个缺口。密钥与仓库数据分开存放，所以 fork 启动时密钥列表是空的，它的容器启动时没有任何生产凭证。密钥是只写的：无论是人类还是智能体，rdc repo secret get 返回的都只是摘要，从不返回值。智能体可以通过 MCP 列出密钥名称，但看不到值。 rdc repo secret set shop --key STRIPE_KEY --value \"<value>\" --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty 完整的操作指引见 仓库 § 密钥。",
+    "body": "本文最初发布时，还剩一个缺口：fork 会复制应用的数据，而数据里存放的任何线上 Stripe、AWS 或 Railway 密钥都会一并带过去。用这些密钥发起的调用，在外部服务看来就是生产环境。 按仓库密钥补上了这个缺口。密钥与仓库数据分开存放，所以 fork 启动时密钥列表是空的，它的容器启动时没有任何生产凭证。密钥是只写的：无论是人类还是智能体，rdc repo secret get 返回的都只是摘要，从不返回值。智能体可以通过 MCP 列出密钥名称，但看不到值。 rdc repo secret set shop --key STRIPE_KEY --value - --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty 完整的操作指引见 仓库 § 密钥。",
     "excerpt": "本文最初发布时，还剩一个缺口：fork 会复制应用的数据，而数据里存放的任何线上 Stripe、AWS 或 Railway 密钥都会一并带过去。用这些密钥发起的调用，在外部服务看来就是生产环境。 按仓库密钥补上了这个缺口。密钥与仓库数据分开存放，所以 fork 启动时密钥列表是空的，它的容器启动时没...",
     "category": "Blog",
     "page": "/zh/blog/i-tested-rediacc-against-the-pocketos-incident",
@@ -3293,7 +3293,7 @@
   {
     "id": "search-66668",
     "content": "结构化的下一步操作提示",
-    "body": "对于 PRECONDITION_MISMATCH 之类的错误，next 会列出应提供给用户的确切命令。代理会原样转述 next.options[].run，绝不自行编造命令。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Re-read current digest, then retry with --current\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summary 是一行决策说明，next.options[] 列出各个备选方案，每个选项都有一个 description 和一条 run 命令。",
+    "body": "对于 PRECONDITION_MISMATCH 之类的错误，next 会列出应提供给用户的确切命令。代理会原样转述 next.options[].run，绝不自行编造命令。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--current digest mismatch\", \"next\": { \"summary\": \"Provide the current value or acknowledge rotation.\", \"options\": [ { \"description\": \"Look at the digest of the current value again, then retry with --current -, which reads the value from stdin\", \"run\": \"rdc repo secret get mail --key STRIPE_KEY\" } ] } }] } next.summary 是一行决策说明，next.options[] 列出各个备选方案，每个选项都有一个 description 和一条 run 命令。",
     "excerpt": "对于 PRECONDITION_MISMATCH 之类的错误，next 会列出应提供给用户的确切命令。代理会原样转述 next.options[].run，绝不自行编造命令。 { \"errors\": [{ \"code\": \"PRECONDITION_MISMATCH\", \"message\": \"--...",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-json-output",
@@ -4019,8 +4019,8 @@
   {
     "id": "search-66733",
     "content": "`--current` 前置条件",
-    "body": "调用方用 --current \"$OLD\" 提供当前的明文。 CLI 对其求哈希，并与已存储值的摘要比较。 匹配则写入更改。不匹配则被拒绝，并记入审计。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new - 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。在这个示例中，旧值仍留在命令行和进程列表里。--current - 可改为从 stdin 读取旧值，但一次调用中只有一个值能使用 stdin，因此 stdin 留给新值，因为变更生效后旧值就不再有效。同样的 - 形式也适用于 rdc repo secret set 的 --value。 从未拿到旧值的代理无法通过这道关卡。这道关卡阻止了悄悄轮换，阻止了对明文的探测（摘要响应不含明文），也能拦下在生产 shell 中设置测试值的情况。 要在没有旧值的情况下轮换，由人工在交互式终端中运行 rdc config field rotate --pointer <pointer> --new <value>，或给 rdc repo secret set 传入 --rotate-secret。没有终端的代理和脚本仍然需要 --current。 要列出调用方必须视为敏感的字段，运行 rdc config field list --sensitive --output json。它会返回每个指针模板及其类型（secret、credential、pii 或 identifier）。",
-    "excerpt": "调用方用 --current \"$OLD\" 提供当前的明文。 CLI 对其求哈希，并与已存储值的摘要比较。 匹配则写入更改。不匹配则被拒绝，并记入审计。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$N...",
+    "body": "调用方用 --current -，通过 stdin 传入当前的明文。 CLI 对其求哈希，并与已存储值的摘要比较。 匹配则写入更改。不匹配则被拒绝，并记入审计。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$OLD_CF_TOKEN\" | rdc config field unset --pointer /credentials/cfDnsApiToken --current - printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new - 从 stdin 读取值，使其不会出现在 shell 历史和进程列表中。一次调用只读取一个值，因此要先移除旧值，然后用 --current null 表明当前没有值。对于每仓库密钥，这两条命令是 rdc repo secret unset <repo> --key <KEY> --current - 和 rdc repo secret set <repo> --key <KEY> --value - --current \"\"。 从未拿到旧值的代理无法通过这道关卡。这道关卡阻止了悄悄轮换，阻止了对明文的探测（摘要响应不含明文），也能拦下在生产 shell 中设置测试值的情况。 要在没有旧值的情况下轮换，由人工在交互式终端中运行 rdc config field rotate --pointer <pointer> --new -，或给 rdc repo secret set 传入 --rotate-secret。没有终端的代理和脚本仍然需要 --current。 要列出调用方必须视为敏感的字段，运行 rdc config field list --sensitive --output json。它会返回每个指针模板及其类型（secret、credential、pii 或 identifier）。",
+    "excerpt": "调用方用 --current -，通过 stdin 传入当前的明文。 CLI 对其求哈希，并与已存储值的摘要比较。 匹配则写入更改。不匹配则被拒绝，并记入审计。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s'...",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-safety-secrets",
     "fragment": "the---current-precondition",
@@ -17487,8 +17487,8 @@
   {
     "id": "search-67918",
     "content": "每个仓库的密钥",
-    "body": "只写的部署时凭证。get 返回摘要，而不是值。分叉不继承任何密钥，所以请在分叉上显式设置。参见仓库。 | 命令 | 描述 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value <val> --current \"\" | 创建密钥；--mode env\\|file 选择传递方式 | | rdc repo secret set ... --current <prev> | 在验证先前的值之后覆盖；--rotate-secret 跳过检查并会被审计 | | rdc repo secret list <repo> | 名称和传递方式 | | rdc repo secret get <repo> --key <KEY> | 摘要和方式 | | rdc repo secret unset <repo> --key <KEY> --current <prev> | 删除密钥 |",
-    "excerpt": "只写的部署时凭证。get 返回摘要，而不是值。分叉不继承任何密钥，所以请在分叉上显式设置。参见仓库。 | 命令 | 描述 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value <val> --curr...",
+    "body": "只写的部署时凭证。get 返回摘要，而不是值。分叉不继承任何密钥，所以请在分叉上显式设置。参见仓库。 | 命令 | 描述 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | 创建密钥，值从 stdin 读取；--mode env\\|file 选择传递方式 | | rdc repo secret unset <repo> --key <KEY> --current - | 移除密钥，以从 stdin 读取的该密钥值作为证明；然后设置新值。--rotate-secret 跳过检查并会被审计 | | rdc repo secret list <repo> | 名称和传递方式 | | rdc repo secret get <repo> --key <KEY> | 摘要和方式 | | rdc repo secret unset <repo> --key <KEY> --current <prev> | 删除密钥 |",
+    "excerpt": "只写的部署时凭证。get 返回摘要，而不是值。分叉不继承任何密钥，所以请在分叉上显式设置。参见仓库。 | 命令 | 描述 | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current...",
     "category": "Documentation",
     "page": "/zh/docs/rdc-cheat-sheet",
     "fragment": "per-repo-secrets",
@@ -24709,7 +24709,7 @@
   {
     "id": "search-68562",
     "content": "第 11 步：Fork 甚至无法启动",
-    "body": "部署故意失败：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。密钥文件存在于父仓库的路径下，而非 fork 的，因此 Docker 拒绝挂载。这个失败就是演示本身：生产凭据永远不会跟随 fork，哪怕是意外。 如果你想在 fork 中使用密钥进行测试，用沙盒值在 fork 上单独设置，例如 rdc repo secret set my-app:test --key STRIPE_KEY --value sk_sandbox_yyy --mode file。这样 fork 与 Stripe 沙盒通信，可以正常启动。生产凭据从未离开生产环境。",
+    "body": "部署故意失败：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。密钥文件存在于父仓库的路径下，而非 fork 的，因此 Docker 拒绝挂载。这个失败就是演示本身：生产凭据永远不会跟随 fork，哪怕是意外。 如果你想在 fork 中使用密钥进行测试，用沙盒值在 fork 上单独设置，例如 rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file。这样 fork 与 Stripe 沙盒通信，可以正常启动。生产凭据从未离开生产环境。",
     "excerpt": "部署故意失败：bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY。密钥文件存在于父仓库的路径下，而非 fork 的，因此 Docker 拒绝挂载。这个失败就是演示本身：生产凭据永远不会跟...",
     "category": "Documentation",
     "page": "/zh/docs/tutorial-managing-secrets",

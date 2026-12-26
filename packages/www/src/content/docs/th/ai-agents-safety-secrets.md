@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: th
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 การเปลี่ยนข้อมูลละเอียดอ่อนใช้กฎเดียวกับ `passwd(1)` คือ จะเปลี่ยนข้อมูลลับได้ต้องพิสูจน์ว่ารู้ค่าปัจจุบัน ทั้งคนและเอเจนต์ต้องผ่านด่านเดียวกัน ไม่มีทางลัดด้วยคีย์บอร์ด ข้อมูลลับยังถูกปิดบังตอนอ่านด้วย เอเจนต์จึงติดตามค่าได้โดยไม่เห็นค่านั้น
 
 ## เงื่อนไข `--current`
 
-1. ผู้เรียกส่งค่าปัจจุบันแบบข้อความธรรมดาด้วย `--current "$OLD"`
+1. ผู้เรียกส่งค่าปัจจุบันแบบข้อความธรรมดาด้วย `--current -` ผ่าน stdin
 2. CLI แฮชค่านั้นและเทียบแฮชกับ digest ของค่าที่เก็บไว้
 3. ถ้าตรงกันจะเขียนการเปลี่ยนแปลง ถ้าไม่ตรงจะถูกปฏิเสธและบันทึกไว้ในบันทึกการตรวจสอบ
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` อ่านค่าใหม่จาก stdin ซึ่งทำให้ค่าไม่ไปอยู่ในประวัติเชลล์และรายการโปรเซส ค่าเก่าในตัวอย่างนี้ยังอยู่บนบรรทัดคำสั่งและในรายการโปรเซส `--current -` จะอ่านค่าเก่าจาก stdin แทน แต่ในการเรียกหนึ่งครั้ง มีเพียงตัวเลือกเดียวที่ใช้ stdin ได้ จึงให้ค่าใหม่ใช้ stdin เพราะค่าเก่าจะใช้ไม่ได้ทันทีที่การเปลี่ยนแปลงมีผล รูปแบบ `-` เดียวกันใช้ได้กับ `--value` ของ `rdc repo secret set`
+`-` อ่านค่าจาก stdin ซึ่งทำให้ค่าไม่ไปอยู่ในประวัติเชลล์และรายการโปรเซส การเรียกหนึ่งครั้งอ่านได้หนึ่งค่า จึงต้องเอาค่าเก่าออกก่อน จากนั้น `--current null` จะบอกว่าไม่มีค่าอยู่ สำหรับข้อมูลลับของแต่ละรีโพซิทอรี คำสั่งทั้งสองคือ `rdc repo secret unset <repo> --key <KEY> --current -` และ `rdc repo secret set <repo> --key <KEY> --value - --current ""`
 
 เอเจนต์ที่ไม่เคยมีค่าเก่าจะผ่านด่านนี้ไม่ได้ ด่านนี้ป้องกันการหมุนเวียนค่าอย่างเงียบๆ ป้องกันการลองเดาค่าจริง (คำตอบมีเพียง digest ไม่มีค่าจริง) และดักจับกรณีที่ตั้งค่าทดสอบจากเชลล์ของระบบจริง
 
-ถ้าจะหมุนเวียนค่าโดยไม่มีค่าเก่า คนที่ใช้เทอร์มินัลแบบโต้ตอบต้องรัน `rdc config field rotate --pointer <pointer> --new <value>` หรือส่ง `--rotate-secret` ให้ `rdc repo secret set` เอเจนต์และสคริปต์ที่ไม่มีเทอร์มินัลยังต้องใช้ `--current`
+ถ้าจะหมุนเวียนค่าโดยไม่มีค่าเก่า คนที่ใช้เทอร์มินัลแบบโต้ตอบต้องรัน `rdc config field rotate --pointer <pointer> --new -` หรือส่ง `--rotate-secret` ให้ `rdc repo secret set` เอเจนต์และสคริปต์ที่ไม่มีเทอร์มินัลยังต้องใช้ `--current`
 
 ถ้าต้องการดูรายการฟิลด์ที่ผู้เรียกต้องถือว่าละเอียดอ่อน ให้รัน `rdc config field list --sensitive --output json` คำสั่งจะคืนเทมเพลต pointer แต่ละรายการพร้อมประเภท (`secret`, `credential`, `pii` หรือ `identifier`)
 

@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: fi
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Arkaluonteiset muutokset noudattavat `passwd(1)`-sääntöä: salaisuuden voi vaihtaa vain todistamalla, että tietää nykyisen arvon. Ihmiset ja agentit kulkevat saman portin kautta, eikä sitä voi ohittaa näppäimistöllä. Salaisuudet myös peitetään luettaessa, joten agentti voi seurata arvoa näkemättä sitä.
 
 ## `--current`-ennakkoehto
 
-1. Kutsuja antaa nykyisen selväkielisen arvon valitsimella `--current "$OLD"`.
+1. Kutsuja antaa nykyisen selväkielisen arvon valitsimella `--current -` stdinin kautta.
 2. CLI laskee siitä tiivisteen ja vertaa sitä tallennetun arvon tiivisteeseen.
 3. Jos ne täsmäävät, muutos kirjoitetaan. Jos eivät, pyyntö hylätään ja siitä jää auditointimerkintä.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` lukee uuden arvon stdinistä, jolloin se ei päädy komentotulkin historiaan eikä prosessiluetteloon. Tässä esimerkissä vanha arvo jää komentoriville ja prosessiluetteloon. `--current -` lukee sen sen sijaan stdinistä, mutta yhdessä kutsussa vain toinen voi käyttää stdiniä. Siksi stdin annetaan uudelle arvolle, koska vanha arvo lakkaa toimimasta, kun muutos on tehty. Sama `-`-muoto toimii myös komennon `rdc repo secret set` valitsimessa `--value`.
+`-` lukee arvon stdinistä, jolloin se ei päädy komentotulkin historiaan eikä prosessiluetteloon. Yksi kutsu lukee yhden arvon, joten ensin vanha arvo poistetaan, ja sitten `--current null` kertoo, ettei arvoa ole. Säilökohtaisen salaisuuden kohdalla nämä kaksi komentoa ovat `rdc repo secret unset <repo> --key <KEY> --current -` ja `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Agentti, jolla ei ole koskaan ollut vanhaa arvoa, ei läpäise porttia. Portti estää huomaamattoman vaihtamisen, estää selväkielisen arvon onkimisen (tiivistevastaus ei sisällä sitä) ja huomaa tilanteen, jossa testiarvoa yritetään asettaa tuotannon komentotulkista.
 
-Kun arvo pitää vaihtaa ilman vanhaa arvoa, ihminen ajaa vuorovaikutteisessa päätteessä komennon `rdc config field rotate --pointer <pointer> --new <value>` tai antaa komennolle `rdc repo secret set` valitsimen `--rotate-secret`. Agentit ja skriptit, joilla ei ole päätettä, tarvitsevat edelleen valitsimen `--current`.
+Kun arvo pitää vaihtaa ilman vanhaa arvoa, ihminen ajaa vuorovaikutteisessa päätteessä komennon `rdc config field rotate --pointer <pointer> --new -` tai antaa komennolle `rdc repo secret set` valitsimen `--rotate-secret`. Agentit ja skriptit, joilla ei ole päätettä, tarvitsevat edelleen valitsimen `--current`.
 
 Saat luettelon kentistä, joita kutsujan on käsiteltävä arkaluonteisina, komennolla `rdc config field list --sensitive --output json`. Se palauttaa jokaisen osoitinmallin ja sen lajin (`secret`, `credential`, `pii` tai `identifier`).
 

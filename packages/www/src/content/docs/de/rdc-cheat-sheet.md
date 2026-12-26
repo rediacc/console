@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: de
-sourceHash: "050aa30f2802986a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ad1b19a5069fd5c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 # RDC-CLI-Spickzettel
@@ -35,8 +35,8 @@ Nur schreibbare Zugangsdaten zur Bereitstellungszeit. `get` liefert einen Digest
 
 | Befehl | Beschreibung |
 |---------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current ""` | Ein Secret anlegen, `--mode env\|file` wählt die Zustellung |
-| `rdc repo secret set ... --current <prev>` | Nach Prüfung des vorigen Werts überschreiben, `--rotate-secret` überspringt die Prüfung und wird protokolliert |
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Ein Secret mit dem Wert von stdin anlegen, `--mode env\|file` wählt die Zustellung |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Ein Secret entfernen, mit seinem Wert von stdin als Nachweis, danach das neue setzen. `--rotate-secret` überspringt die Prüfung und wird protokolliert |
 | `rdc repo secret list <repo>` | Namen und Zustellmodi |
 | `rdc repo secret get <repo> --key <KEY>` | Digest und Modus |
 | `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Ein Secret löschen |

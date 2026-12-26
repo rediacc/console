@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: lv
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Uz sensitīvām izmaiņām attiecas `passwd(1)` noteikums: lai mainītu noslēpumu, jāpierāda, ka pašreizējā vērtība ir zināma. Cilvēki un aģenti iet caur tiem pašiem vārtiem, un apiet tos no tastatūras nevar. Noslēpumus maskē arī nolasot, tāpēc aģents var sekot vērtībai, to neredzot.
 
 ## Priekšnosacījums `--current`
 
-1. Izsaucējs norāda pašreizējo vērtību atklātā tekstā ar `--current "$OLD"`.
+1. Izsaucējs nodod pašreizējo vērtību atklātā tekstā ar `--current -`, caur stdin.
 2. CLI aprēķina tās jaucējvērtību un salīdzina ar saglabātās vērtības jaucējvērtību.
 3. Ja tie sakrīt, izmaiņa tiek ierakstīta. Ja nesakrīt, tā tiek atteikta un reģistrēta auditā.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` nolasa jauno vērtību no stdin, tāpēc tā nenonāk čaulas vēsturē un procesu sarakstā. Šajā piemērā vecā vērtība paliek komandrindā un procesu sarakstā. `--current -` to nolasa no stdin, bet vienā izsaukumā stdin var izmantot tikai viens no abiem, tāpēc stdin vieta tiek jaunajai vērtībai, jo vecā vērtība pārstāj darboties, tiklīdz izmaiņa ir ierakstīta. Tā pati `-` forma darbojas ar `--value` komandā `rdc repo secret set`.
+`-` nolasa vērtību no stdin, tāpēc tā nenonāk čaulas vēsturē un procesu sarakstā. Viens izsaukums nolasa vienu vērtību, tāpēc vispirms tiek noņemta vecā vērtība, un pēc tam `--current null` norāda, ka vērtības nav. Atsevišķa repozitorija noslēpumam šīs divas komandas ir `rdc repo secret unset <repo> --key <KEY> --current -` un `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 Aģents, kuram vecā vērtība nekad nav bijusi, caur vārtiem netiks. Vārti neļauj klusi nomainīt vērtību, neļauj izzināt atklāto tekstu (atbildē ar jaucējvērtību tā nav) un noķer testa vērtības iestatīšanu no produkcijas vides čaulas.
 
-Lai nomainītu vērtību bez vecās, cilvēks interaktīvā terminālī izpilda `rdc config field rotate --pointer <pointer> --new <value>` vai komandai `rdc repo secret set` pievieno `--rotate-secret`. Aģentiem un skriptiem bez termināļa joprojām vajadzīgs `--current`.
+Lai nomainītu vērtību bez vecās, cilvēks interaktīvā terminālī izpilda `rdc config field rotate --pointer <pointer> --new -` vai komandai `rdc repo secret set` pievieno `--rotate-secret`. Aģentiem un skriptiem bez termināļa joprojām vajadzīgs `--current`.
 
 Lai uzskaitītu laukus, ar kuriem izsaucējam jārīkojas kā ar sensitīviem, izpildiet `rdc config field list --sensitive --output json`. Komanda atgriež katra rādītāja veidni un tā veidu (`secret`, `credential`, `pii` vai `identifier`).
 

@@ -8,27 +8,28 @@ tags:
 subcategory: ai-agents
 order: 36
 language: da
-sourceHash: "2b5eaaa54ec669bc"
+sourceHash: "d09efd4a7171761b"
 ---
 
 Følsomme ændringer følger reglen fra `passwd(1)`: for at ændre en hemmelighed skal man bevise, at man kender den nuværende værdi. Mennesker og agenter går gennem den samme port, og der er ingen genvej fra tastaturet. Hemmeligheder maskeres også, når de læses, så en agent kan følge en værdi uden at se den.
 
 ## Forudsætningen `--current`
 
-1. Kalderen angiver den nuværende værdi i klartekst med `--current "$OLD"`.
+1. Kalderen overdrager den nuværende værdi i klartekst med `--current -`, via stdin.
 2. CLI'en hasher den og sammenligner hashen med den gemte værdis digest.
 3. Ved et match gennemføres ændringen. Uden match afvises den, og det registreres i revisionsloggen.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` læser den nye værdi fra stdin, så den holdes ude af shellhistorikken og proceslisten. Den gamle værdi i dette eksempel står stadig på kommandolinjen og i proceslisten. `--current -` læser den fra stdin i stedet, men kun én af de to kan bruge stdin i samme kald. Derfor får den nye værdi pladsen i stdin, for den gamle værdi holder op med at virke, så snart ændringen er gennemført. Den samme form med `-` virker for `--value` på `rdc repo secret set`.
+`-` læser en værdi fra stdin, så den holdes ude af shellhistorikken og proceslisten. Ét kald læser én værdi. Derfor fjernes den gamle værdi først, og `--current null` angiver derefter, at der ikke er nogen værdi. For en hemmelighed pr. repository er de to kommandoer `rdc repo secret unset <repo> --key <KEY> --current -` og `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 En agent, der aldrig har haft den gamle værdi, kommer ikke gennem porten. Porten blokerer for skjult rotation, forhindrer forsøg på at gætte klartekst (svaret med digest indeholder ingen) og fanger det, hvis nogen sætter en testværdi fra en produktionsshell.
 
-For at rotere uden den gamle værdi kører et menneske ved en interaktiv terminal `rdc config field rotate --pointer <pointer> --new <value>` eller angiver `--rotate-secret` til `rdc repo secret set`. Agenter og scripts uden terminal skal stadig bruge `--current`.
+For at rotere uden den gamle værdi kører et menneske ved en interaktiv terminal `rdc config field rotate --pointer <pointer> --new -` eller angiver `--rotate-secret` til `rdc repo secret set`. Agenter og scripts uden terminal skal stadig bruge `--current`.
 
 For at få en liste over de felter, en kalder skal behandle som følsomme, skal du køre `rdc config field list --sensitive --output json`. Den returnerer hver pointerskabelon og dens type (`secret`, `credential`, `pii` eller `identifier`).
 

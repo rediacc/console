@@ -8,28 +8,29 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ar
-sourceHash: "2b5eaaa54ec669bc"
-sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
+sourceHash: "d09efd4a7171761b"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 تتبع التغييرات الحساسة قاعدة `passwd(1)`: لتغيير سر، أثبت أنك تعرف قيمته الحالية. يمرّ البشر والوكلاء عبر البوابة نفسها، دون أي التفاف عبر لوحة المفاتيح. وتُعتَّم الأسرار أيضاً عند القراءة، فيتتبّع الوكيل قيمة دون أن يراها.
 
 ## شرط `--current` المسبق
 
-1. يقدّم المستدعي النص الصريح الحالي بالخيار `--current "$OLD"`.
+1. يسلّم المستدعي النص الصريح الحالي بالخيار `--current -`، عبر stdin.
 2. يجزّئه CLI ويقارن التجزئة بتجزئة القيمة المخزّنة.
 3. التطابق يكتب التغيير. وعدم التطابق يُرفض ويُدقَّق.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-يقرأ `--new -` القيمة الجديدة من stdin، فلا تظهر في سجل الصدفة ولا في قائمة العمليات. وتبقى القيمة القديمة في هذا المثال في سطر الأوامر وفي قائمة العمليات. ويقرأ `--current -` القيمة القديمة من stdin بدلاً من ذلك، لكن لا يستطيع استخدام stdin في الاستدعاء الواحد إلا قيمة واحدة من القيمتين، لذا تشغل القيمة الجديدة هذا المكان، لأن القيمة القديمة تتوقف عن العمل بمجرد تطبيق التغيير. وتعمل الصيغة `-` نفسها مع `--value` في `rdc repo secret set`.
+تقرأ الصيغة `-` القيمة من stdin، فلا تظهر في سجل الصدفة ولا في قائمة العمليات. ويقرأ الاستدعاء الواحد قيمة واحدة، لذا تُزال القيمة القديمة أولاً، ثم يفيد `--current null` بأنه لا توجد قيمة. وللسر الخاص بمستودع واحد، الأمران هما `rdc repo secret unset <repo> --key <KEY> --current -` و`rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 لا يستطيع وكيل لم يملك القيمة القديمة يوماً أن يجتاز البوابة. تمنع البوابة التدوير الصامت، وتمنع التحسس بحثاً عن النص الصريح (فاستجابة التجزئة لا تحمل أيّاً منه)، وتكشف تعيين قيمة اختبار من صدفة إنتاج.
 
-للتدوير دون القيمة القديمة، يشغّل إنسان في طرفية تفاعلية `rdc config field rotate --pointer <pointer> --new <value>`، أو يمرّر `--rotate-secret` إلى `rdc repo secret set`. أما الوكلاء والسكربتات بلا طرفية فما زالوا يحتاجون `--current`.
+للتدوير دون القيمة القديمة، يشغّل إنسان في طرفية تفاعلية `rdc config field rotate --pointer <pointer> --new -`، أو يمرّر `--rotate-secret` إلى `rdc repo secret set`. أما الوكلاء والسكربتات بلا طرفية فما زالوا يحتاجون `--current`.
 
 لسرد الحقول التي يجب على المستدعي معاملتها كحساسة، شغّل `rdc config field list --sensitive --output json`. يعيد كل قالب مؤشر ونوعه (`secret` أو `credential` أو `pii` أو `identifier`).
 

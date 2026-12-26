@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/repositories-secrets.md
-sourceHash: "3396e53065247e83"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "6a8c1d16197fcc6a"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 translatedFrom: en
 ---
 
@@ -104,7 +104,7 @@ Total: 7.2s
 리포지터리별 시크릿이 이 허점을 막습니다. 시크릿은 리포지터리의 데이터와 따로 저장되므로, 포크는 빈 시크릿 목록으로 시작하고 그 컨테이너는 프로덕션 자격 증명 없이 부팅됩니다. 시크릿은 쓰기 전용입니다. `rdc repo secret get`은 사람에게든 에이전트에게든 값이 아니라 다이제스트만 돌려줍니다. 에이전트는 MCP를 통해 값을 보지 않고 시크릿 이름만 나열할 수 있습니다.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value "<value>" --current ""
+rdc repo secret set shop --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
 rdc repo fork shop --tag agent-test
 rdc repo secret list shop:agent-test   # empty

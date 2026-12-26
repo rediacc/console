@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/repositories-secrets.md
-sourceHash: "3396e53065247e83"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "6a8c1d16197fcc6a"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
@@ -103,7 +103,7 @@ Total: 7.2s
 الأسرار الخاصة بكل مستودع تسد هذه الثغرة. السر محفوظ بمعزل عن بيانات المستودع، فتبدأ النسخة المتفرعة بقائمة أسرار فارغة وتُقلع حاوياتها دون أي بيانات اعتماد إنتاجية. والأسرار للكتابة فقط: يعيد `rdc repo secret get` بصمة، لا القيمة أبدًا، للبشر والوكلاء على حد سواء. ويستطيع الوكلاء سرد أسماء الأسرار عبر MCP دون رؤية قيمها.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value "<value>" --current ""
+rdc repo secret set shop --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
 rdc repo fork shop --tag agent-test
 rdc repo secret list shop:agent-test   # empty

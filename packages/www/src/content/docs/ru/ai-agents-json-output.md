@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ru
-sourceHash: "f2ea6e33683c8bb7"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 Любая команда `rdc` может вывести результат в виде одного JSON-конверта, поэтому скрипт или ИИ-агент разбирает фиксированную структуру, а не текст. Вывод переключается на JSON сам, когда `rdc` запускается без терминала (в конвейере, в подоболочке или порождённый агентом). Добавьте `--output json` (или `-o json`), чтобы включить его принудительно.
@@ -83,7 +83,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }

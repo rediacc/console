@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: sk
-sourceHash: "f2ea6e33683c8bb7"
+sourceHash: "baed6a002b65c46c"
 ---
 
 Každý príkaz `rdc` dokáže vypísať výsledok ako jednu obálku JSON, takže skript alebo AI agent spracúva pevnú štruktúru namiesto textu. Keď `rdc` beží bez terminálu (s presmerovaným výstupom, v subshelli alebo spustený agentom), na JSON prepne sám. Vynútite ho pridaním `--output json` (alebo `-o json`).
@@ -82,7 +82,7 @@ Pri chybách ako `PRECONDITION_MISMATCH` pole `next` uvádza presné príkazy, k
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        { "description": "Re-read current digest, then retry with --current",
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
           "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }
