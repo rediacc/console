@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: cs
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopie mezi stroji
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Cíl. Název úložiště je odmítnut |
 | `--provision <provider>` | Pokud cíl chybí, vytvoří ho u poskytovatele cloudu |
-| `--checkpoint` | Nejdřív vytvoří checkpoint CRIU pro kontejnery se štítkem `rediacc.checkpoint=true` |
+| `--checkpoint` | V této verzi se nepřijímá. Aplikace se spustí ze svého disku |
 | `--force` | Přepíše existující zálohu |
 | `--bwlimit <limit>` | Omezení rychlosti přenosu, například `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Výslovně určí základní obraz nebo strategii blokového rozdílu |
@@ -67,7 +67,7 @@ Migrace přenáší ve dvou fázích: hromadně zkopíruje data za běhu repozit
 | Volba | Účinek |
 |--------|--------|
 | `--provision <provider>` | Vytvoří cíl u poskytovatele, například `hetzner` nebo `linode` |
-| `--checkpoint` | Přesune i paměť procesů |
+| `--checkpoint` | V této verzi se nepřijímá. Aplikace se spustí ze svého disku |
 | `--skip-dns` | Přeskočí aktualizaci záznamů DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Jako u push |
 

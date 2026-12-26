@@ -1,6 +1,6 @@
 ---
 title: Palaikomos sistemos ir kontrolinių taškų ribos
-description: Palaikomos operacinės sistemos, branduolio reikalavimai ir kontrolinių taškų bei atkūrimo iš jų apribojimai.
+description: "Palaikomos operacinės sistemos ir branduolio reikalavimai."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: lt
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Palaikomos sistemos ir kontrolinių taškų ribos
@@ -31,14 +31,7 @@ Visos penkios sistemos turi Rediacc reikalingas branduolio funkcijas, įskaitant
 
 ## Kontrolinių taškų ir atkūrimo iš jų ribos
 
-Perkėlimui veikiant su CRIU taikomi šie apribojimai:
-
-- **Reikia įjungti.** Kontroliniai taškai daromi tik konteineriams su žyma `rediacc.checkpoint=true`. Duomenų bazės ir būsenos nesaugančios paslaugos atkūrus paleidžiamos iš naujo.
-- **Branduolys.** Linux 6.1 ar naujesnis abiejuose įrenginiuose.
-- **Pagrindinio kompiuterio tinklas.** Konteinerių su pasirinktinėmis tinklo konfigūracijomis kontrolinio taško padaryti negalima.
-- **Atmintis.** Kontrolinis taškas yra tokio dydžio, kiek proceso rezidentinės atminties. Procesas, podėlyje laikantis 4 GB, sukuria 4 GB kontrolinį tašką.
-- **TCP ryšiai.** Aktyvūs ryšiai neišsaugomi. Atkurtas procesas mato uždarytus lizdus (sockets) ir turi prisijungti iš naujo.
-- **Veikiančios saugyklos atšaka tame pačiame įrenginyje.** `rdc repo fork <name> --tag <tag> --checkpoint`, o po jos `rdc repo up`, veikia ir pirminės saugyklos nesustabdžius. Atkurti procesai nukreipiami iš pirminės saugyklos adresų į pačios atšakos adresus, o pirmas pakartotinis atkurto TCP ryšio panaudojimas vis tiek nepavyksta.
+Parinktis `--checkpoint` šioje versijoje nepriimama. Programa paleidžiama iš savo disko. Ko šiai parinkčiai reikėjo iki šiol, aprašyta puslapyje [Perkėlimo veikiant taisyklės](/lt/docs/rules-of-rediacc-criu).
 
 ## Susiję puslapiai
 

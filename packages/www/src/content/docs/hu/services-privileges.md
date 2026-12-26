@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: hu
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Jogosultságok és capabilityk
@@ -63,7 +63,7 @@ A konténerek a Linux capabilityk minimális készletével indulnak. A szolgált
 
 | Címke | Mit ad | Mire való |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-ellenőrzőpont és visszaállítás |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-ellenőrzőpont és visszaállítás. A `--checkpoint` kapcsolót ez a verzió nem fogadja el. Lásd: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` és `/dev/net/tun` | WireGuard-kliens a konténeren belül |
 
 ```yaml

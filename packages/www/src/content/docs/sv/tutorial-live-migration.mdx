@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: sv
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Livemigrering
 
-> `rdc repo migrate` tar för närvarande inte emot `--checkpoint`, så appen startar om på den nya maskinen och dess minne flyttas inte med. Inspelningen visar en tidigare version.
+> `--checkpoint` accepteras inte i den här versionen. Appen startar från sin disk. Videon visar en tidigare version och säger att minnet följer med: numera startar appen om på den nya maskinen och dess minne flyttas inte med.
 
 Servrar byts ut: hårdvara åldras, leverantörer byts, driften flyttas till andra regioner. `rdc repo migrate` flyttar ett repository till en annan maskin med ett enda kommando. Demoappen `pulse` har en räknare i RAM och skriver sina slag till en databas.
 

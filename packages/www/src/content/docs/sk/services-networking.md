@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: sk
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Sieť služieb
@@ -56,7 +56,7 @@ Forky dostávajú trasy pod subdoménou rodiča, `{service}-fork-{tag}.{repo}.{m
 
 ## Politiky reštartu
 
-`restart: always`, `unless-stopped` a `on-failure` môžete v compose bez obáv ponechať. Rediacc ich na bežiacich kontajneroch nahradí hodnotou `restart: no`, aby reštart zo strany Docker nemohol pri vytváraní kontrolného bodu a obnovení rozbehnúť kontajner zo zastaraného stavu. Pôvodná hodnota sa uloží v `.rediacc.json` pod `services.<name>.restart_policy` a watchdog na úrovni stroja reštartuje zastavené kontajnery podľa nej.
+`restart: always`, `unless-stopped` a `on-failure` môžete v compose bez obáv ponechať. Rediacc ich na bežiacich kontajneroch nahradí hodnotou `restart: no`. Pôvodná hodnota sa uloží v `.rediacc.json` pod `services.<name>.restart_policy` a watchdog na úrovni stroja reštartuje zastavené kontajnery podľa nej.
 
 - Watchdog po zastavení čaká 30 sekúnd, aby nepôsobil proti človeku, ktorý práve spustil `docker stop`.
 - `on-failure` reštartuje iba po nenulovom návratovom kóde. Čisté zastavenie (kód 0) nie je zlyhanie a kontajner zostane zastavený.

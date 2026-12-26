@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: ko
-sourceHash: "2b1bddbd2c4e8891"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "cdaecf96720e54a1"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # 권한과 capability
@@ -64,7 +64,7 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | 레이블 | 부여하는 것 | 용도 |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU 체크포인트와 복원 |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU 체크포인트와 복원. `--checkpoint`는 이 버전에서 허용되지 않습니다. [라이브 마이그레이션 규칙](/ko/docs/rules-of-rediacc-criu)을 참고하세요 |
 | `rediacc.wireguard=true` | `NET_ADMIN`과 `/dev/net/tun` | 컨테이너 안의 WireGuard 클라이언트 |
 
 ```yaml

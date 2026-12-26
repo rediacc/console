@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: lv
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Rezerves kopijas lejupielāde
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Katra palaišana ieraksta savu failu, tāpēc agrākās kopijas saglabājas. Lai ietaupītu datu pārraidi un vietu, pievienojiet `--update`: tad jaunākā no agrākajām kopijām ar rsync deltu tiek pārveidota par jauno momentuzņēmumu, un mērķī vajag vietu vienai kopijai, nevis divām. Agrākā kopija pēc tam vairs nepastāv, un izvadē ir nosaukti abi momentuzņēmumi. `--update <file>` izvēlas citu kopiju. Vispirms tiek pārbaudīta brīvā vieta.
 
-Noderīgi karodziņi: `--all -m <machine>` kopē visus ierīces pamatrepozitorijus (`--include-forks` pievieno atzarojumus), `--bwlimit <rate>` ierobežo joslas platumu (`100Mbps`, `12.5M`), `--checkpoint` vispirms iesaldē repozitoriju, `--retries <n>` nosaka atkārtojumu skaitu pēc tīkla kļūmes (noklusējums 3), `--skip-verify` izlaiž sha256 salīdzināšanu, un `--skip-space-check` brīdina, nevis atsakās, ja brīvās vietas var nepietikt.
+Noderīgi karodziņi: `--all -m <machine>` kopē visus ierīces pamatrepozitorijus (`--include-forks` pievieno atzarojumus), `--bwlimit <rate>` ierobežo joslas platumu (`100Mbps`, `12.5M`), `--retries <n>` nosaka atkārtojumu skaitu pēc tīkla kļūmes (noklusējums 3), `--skip-verify` izlaiž sha256 salīdzināšanu, un `--skip-space-check` brīdina, nevis atsakās, ja brīvās vietas var nepietikt.
 
 ### Pārtraukta palaišana
 

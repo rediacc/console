@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lt
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopijos tarp įrenginių
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Paskirties vieta. Duomenų saugyklos pavadinimas atmetamas |
 | `--provision <provider>` | Jei paskirties įrenginio nėra, sukurti jį per debesijos teikėją |
-| `--checkpoint` | Pirmiausia sukurti CRIU kontrolinį tašką konteineriams su žyma `rediacc.checkpoint=true` |
+| `--checkpoint` | Šioje versijoje nepriimama. Programa paleidžiama iš savo disko |
 | `--force` | Perrašyti esamą atsarginę kopiją |
 | `--bwlimit <limit>` | Perdavimo spartos riba, pavyzdžiui, `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Aiškiai pasirinkti bazinį atvaizdą arba blokų skirtumų strategiją |
@@ -67,7 +67,7 @@ Perkėlimas vyksta dviem etapais: didžioji dalis nukopijuojama saugyklai veikia
 | Parinktis | Poveikis |
 |--------|--------|
 | `--provision <provider>` | Sukurti paskirties įrenginį per teikėją, pavyzdžiui, `hetzner` ar `linode` |
-| `--checkpoint` | Perkelti ir procesų atmintį |
+| `--checkpoint` | Šioje versijoje nepriimama. Programa paleidžiama iš savo disko |
 | `--skip-dns` | Neatnaujinti DNS įrašų |
 | `--bwlimit`, `--delta-base`, `--strategy` | Kaip siunčiant |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: hr
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Ovlasti i capabilities
@@ -63,7 +63,7 @@ Spremnici počinju s minimalnim skupom Linux capabilities. Usluga traži više p
 
 | Oznaka | Dodjeljuje | Namjena |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrolna točka i obnova |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrolna točka i obnova. Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Pogledajte [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` i `/dev/net/tun` | WireGuard klijent unutar spremnika |
 
 ```yaml

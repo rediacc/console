@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: th
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # สรุปคำสั่งสำรองข้อมูล
@@ -58,7 +58,7 @@ sourceHash: "22a622101e3c983b"
 | `rdc repo push <repo> --to <machine>` | คัดลอกไปยังเครื่องอื่นในรูปไฟล์ข้อมูลสำรอง (backup artifact) |
 | `rdc repo pull <repo>@<machine> --from <machine>` | ดึงจากเครื่องอื่น ใช้ `--up` เพื่อเริ่มทำงาน |
 | `rdc repo migrate <repo> --to <machine>` | ย้ายรีโพซิทอรีและอัปเดต DNS |
-| `--checkpoint` | ใช้กับ push, pull หรือ migrate: เก็บสถานะหน่วยความจำของโปรเซสไว้ |
+| `--checkpoint` | เวอร์ชันนี้ไม่รับตัวเลือกนี้ แอปจะเริ่มจากดิสก์ของตัวเอง |
 | `--provision <provider>` | สร้างเครื่องปลายทางที่ผู้ให้บริการคลาวด์ |
 | `--bwlimit <limit>` | จำกัดแบนด์วิดท์การถ่ายโอน เช่น `10M` |
 | `--skip-dns` | ใช้กับ migrate: ไม่เปลี่ยน DNS |

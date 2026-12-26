@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: es
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Descarga de copias de seguridad
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Cada ejecución escribe su propio archivo, así que las copias anteriores se conservan. Para ahorrar transferencia y espacio, añade `--update`: la ejecución convierte entonces la copia anterior más reciente en la nueva instantánea mediante un delta de rsync, y el destino necesita espacio para una copia, no para dos. La copia anterior deja de existir y la salida nombra ambas instantáneas. `--update <file>` elige otra copia. Primero se comprueba el espacio libre.
 
-Opciones útiles: `--all -m <machine>` copia todos los repositorios grand de la máquina (`--include-forks` añade los forks), `--bwlimit <rate>` limita el ancho de banda (`100Mbps`, `12.5M`), `--checkpoint` congela antes el repositorio, `--retries <n>` fija los reintentos tras un fallo de red (3 por defecto), `--skip-verify` omite la comparación sha256 y `--skip-space-check` avisa en lugar de rechazar cuando el espacio libre puede ser escaso.
+Opciones útiles: `--all -m <machine>` copia todos los repositorios grand de la máquina (`--include-forks` añade los forks), `--bwlimit <rate>` limita el ancho de banda (`100Mbps`, `12.5M`), `--retries <n>` fija los reintentos tras un fallo de red (3 por defecto), `--skip-verify` omite la comparación sha256 y `--skip-space-check` avisa en lugar de rechazar cuando el espacio libre puede ser escaso.
 
 ### Ejecuciones interrumpidas
 

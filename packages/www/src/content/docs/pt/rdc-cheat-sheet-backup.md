@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: pt
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Guia Rápido de Backups
@@ -59,7 +59,7 @@ Uma estratégia associa um destino, uma agenda e um modo. O `backup schedule` im
 | `rdc repo push <repo> --to <machine>` | Copia para outra máquina como artefacto de backup |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Obtém de outra máquina; `--up` inicia-o |
 | `rdc repo migrate <repo> --to <machine>` | Move um repositório e atualiza o DNS |
-| `--checkpoint` | No push, pull ou migrate: mantém o estado da memória dos processos |
+| `--checkpoint` | Não é aceite nesta versão. A aplicação arranca a partir do seu disco |
 | `--provision <provider>` | Cria o destino num fornecedor de nuvem |
 | `--bwlimit <limit>` | Limita a largura de banda da transferência, como `10M` |
 | `--skip-dns` | No migrate: deixa o DNS inalterado |

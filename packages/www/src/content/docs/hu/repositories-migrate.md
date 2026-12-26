@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: hu
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Adattár átköltöztetése
@@ -35,7 +35,7 @@ Alapértelmezés szerint a sikeres költöztetés után a forrás lemezképei t�
 |---|---|
 | `--to <place>` | Célgép vagy célfürt |
 | `--provision <provider>` | Először kiépíti a célt egy felhőszolgáltatónál, például `hetzner` vagy `linode` |
-| `--checkpoint` | A parancs egyelőre nem fogadja el. Az alkalmazás a célgépen a saját lemezéről, újonnan indul |
+| `--checkpoint` | Ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul |
 | `--bwlimit <limit>` | Átviteli korlát, például `12.5M`, `12Mi` vagy `100Mbps` |
 | `--skip-dns` | A DNS-rekordok változatlanok maradnak |
 | `--keep-source` | Sikeres költöztetés után megtartja a forrás lemezképeit |

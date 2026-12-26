@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: th
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # สิทธิ์และ capability
@@ -63,7 +63,7 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | เลเบล | สิ่งที่ให้ | ใช้สำหรับ |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | การทำเช็กพอยต์และกู้คืนด้วย CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | การทำเช็กพอยต์และกู้คืนด้วย CRIU เวอร์ชันนี้ไม่รับ `--checkpoint` ดู [กฎการย้ายระบบขณะทำงาน](/th/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` และ `/dev/net/tun` | ไคลเอนต์ WireGuard ภายในคอนเทนเนอร์ |
 
 ```yaml

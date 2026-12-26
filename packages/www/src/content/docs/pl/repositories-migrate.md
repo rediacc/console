@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: pl
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Migracja repozytorium
@@ -35,7 +35,7 @@ Domyślnie obrazy źródłowe są usuwane po udanym przeniesieniu. Aby je zachow
 |---|---|
 | `--to <place>` | Maszyna lub klaster docelowy |
 | `--provision <provider>` | Najpierw utwórz maszynę docelową u dostawcy chmury, na przykład `hetzner` lub `linode` |
-| `--checkpoint` | Na razie ta opcja nie jest przyjmowana. Na maszynie docelowej aplikacja startuje od nowa ze swojego dysku |
+| `--checkpoint` | W tej wersji nie jest przyjmowana. Aplikacja startuje ze swojego dysku |
 | `--bwlimit <limit>` | Limit przesyłania, na przykład `12.5M`, `12Mi` lub `100Mbps` |
 | `--skip-dns` | Nie zmieniaj rekordów DNS |
 | `--keep-source` | Zachowaj obrazy źródłowe po udanym przeniesieniu |

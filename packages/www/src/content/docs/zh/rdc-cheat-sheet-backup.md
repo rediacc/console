@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: zh
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 备份速查表
@@ -59,7 +59,7 @@ sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 | `rdc repo push <repo> --to <machine>` | 作为备份产物复制到另一台机器 |
 | `rdc repo pull <repo>@<machine> --from <machine>` | 从另一台机器拉取；`--up` 会启动它 |
 | `rdc repo migrate <repo> --to <machine>` | 迁移仓库并更新 DNS |
-| `--checkpoint` | 用于推送、拉取或迁移：保留进程内存状态 |
+| `--checkpoint` | 此版本不接受。应用从其磁盘启动 |
 | `--provision <provider>` | 在云提供商处创建目标 |
 | `--bwlimit <limit>` | 限制传输带宽，例如 `10M` |
 | `--skip-dns` | 用于迁移：不更改 DNS |

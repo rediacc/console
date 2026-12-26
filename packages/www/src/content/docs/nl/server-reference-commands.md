@@ -1,6 +1,6 @@
 ---
 title: "Serverreferentie: opdrachten"
-description: "De rdc-opdrachten voor repository's, compose, daemons, proxy, status, checkpoints en onderhoud op een server, en de paar opdrachten die op de server zelf draaien."
+description: "De rdc-opdrachten voor repository's, compose, daemons, proxy, status en onderhoud op een server, en de paar opdrachten die op de server zelf draaien."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: nl
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Serverreferentie: opdrachten
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Op de server melden `sudo renet proxy status`, `sudo renet proxy routes` en `sudo renet proxy health` de proxy, de routes en hun gezondheid. Routes komen uit containerlabels. Zie [Netwerken](/nl/docs/networking).
-
-## Checkpoints
-
-Een checkpoint slaat de toestand van draaiende containers op, zodat een fork of herstel ze kan hervatten waar ze waren. Leg er een vast tijdens het forken:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-De fork hervat de opgeslagen processen bij de eerste `rdc repo up`. De geheugenimage wordt alleen teruggezet als er sinds het maken ervan niets op de schijf heeft gedraaid. Anders start de app vanaf zijn schijf, en rdc meldt dat. Zie [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu).
 
 ## Back-ups
 

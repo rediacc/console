@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: it
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Cheat sheet dei backup
@@ -59,7 +59,7 @@ Una strategia lega una destinazione, una pianificazione e una modalità. `backup
 | `rdc repo push <repo> --to <machine>` | Copia su un'altra macchina come artefatto di backup |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Scarica da un'altra macchina; `--up` la avvia |
 | `rdc repo migrate <repo> --to <machine>` | Sposta un repository e aggiorna il DNS |
-| `--checkpoint` | Su push, pull o migrate: conserva lo stato della memoria dei processi |
+| `--checkpoint` | Non è accettato in questa versione. L'app si avvia dal suo disco |
 | `--provision <provider>` | Crea la destinazione presso un provider cloud |
 | `--bwlimit <limit>` | Limita la banda di trasferimento, come `10M` |
 | `--skip-dns` | Su migrate: lascia invariato il DNS |

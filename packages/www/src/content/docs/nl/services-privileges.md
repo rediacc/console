@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: nl
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Rechten en capabilities
@@ -63,7 +63,7 @@ Containers starten met een minimale set Linux-capabilities. Een dienst vraagt er
 
 | Label | Verleent | Gebruik voor |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-checkpoint en herstel |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-checkpoint en herstel. `--checkpoint` wordt in deze versie niet geaccepteerd. Zie [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` en `/dev/net/tun` | Een WireGuard-client in de container |
 
 ```yaml

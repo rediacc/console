@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: da
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Migrer et repository
@@ -35,7 +35,7 @@ Som standard slettes kildens images, når flytningen er lykkedes. Angiv `--keep-
 |---|---|
 | `--to <place>` | Destinationsmaskine eller klynge |
 | `--provision <provider>` | Klargør først målet via en cloududbyder, for eksempel `hetzner` eller `linode` |
-| `--checkpoint` | Accepteres foreløbig ikke. På målmaskinen starter appen forfra fra sin disk |
+| `--checkpoint` | Accepteres ikke i denne version. Appen starter fra sin disk |
 | `--bwlimit <limit>` | Loft for overførslen, for eksempel `12.5M`, `12Mi` eller `100Mbps` |
 | `--skip-dns` | Lad DNS-posterne være uændrede |
 | `--keep-source` | Behold kildens images efter en vellykket flytning |

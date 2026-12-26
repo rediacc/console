@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ar
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # ورقة مرجعية للنسخ الاحتياطي
@@ -59,7 +59,7 @@ sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 | `rdc repo push <repo> --to <machine>` | ينسخ إلى جهاز آخر كناتج نسخ احتياطي |
 | `rdc repo pull <repo>@<machine> --from <machine>` | يسحب من جهاز آخر؛ ويشغّله `--up` |
 | `rdc repo migrate <repo> --to <machine>` | ينقل مستودعاً ويحدّث DNS |
-| `--checkpoint` | عند الدفع أو السحب أو الترحيل: يحتفظ بحالة ذاكرة العمليات |
+| `--checkpoint` | غير مقبول في هذا الإصدار. يبدأ التطبيق من قرصه |
 | `--provision <provider>` | ينشئ الوجهة لدى مزوّد سحابة |
 | `--bwlimit <limit>` | يحدّ عرض نطاق النقل، مثل `10M` |
 | `--skip-dns` | عند الترحيل: يترك DNS دون تغيير |

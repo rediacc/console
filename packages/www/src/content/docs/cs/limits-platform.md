@@ -1,6 +1,6 @@
 ---
 title: Podporované systémy a omezení checkpointů
-description: Podporované operační systémy, požadavky na jádro a omezení při vytváření a obnovování checkpointů.
+description: "Podporované operační systémy a požadavky na jádro."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: cs
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Podporované systémy a omezení checkpointů
@@ -31,14 +31,7 @@ Všech pět systémů poskytuje funkce jádra, které Rediacc potřebuje, včetn
 
 ## Omezení checkpointů a obnovení
 
-Živá migrace s CRIU má tato omezení:
-
-- **Jen po zapnutí.** Checkpoint se vytváří jen u kontejnerů se štítkem `rediacc.checkpoint=true`. Databáze a bezstavové služby se při obnovení spustí načisto.
-- **Jádro.** Linux 6.1 nebo novější na obou strojích.
-- **Hostitelská síť.** U kontejnerů s vlastní konfigurací sítě nelze vytvořit checkpoint.
-- **Paměť.** Checkpoint je tak velký jako rezidentní paměť procesu. Proces, který drží v mezipaměti 4 GB, vytvoří checkpoint o velikosti 4 GB.
-- **Spojení TCP.** Aktivní spojení se nezachovají. Obnovený proces vidí uzavřené sockety a musí se znovu připojit.
-- **Fork za běhu na stejném stroji.** `rdc repo fork <name> --tag <tag> --checkpoint` a následné `rdc repo up` funguje i za běhu původního repozitáře. Obnovené procesy se přesměrují z adres původního repozitáře na vlastní adresy forku a první opětovné použití obnoveného spojení TCP přesto selže.
+`--checkpoint` se v této verzi nepřijímá. Aplikace se spustí ze svého disku. Co přepínač dosud vyžadoval, popisují [Pravidla živé migrace](/cs/docs/rules-of-rediacc-criu).
 
 ## Související
 

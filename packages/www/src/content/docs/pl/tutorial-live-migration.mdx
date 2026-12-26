@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: pl
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migracja na żywo
 
-> `rdc repo migrate` na razie nie przyjmuje `--checkpoint`, więc aplikacja uruchamia się ponownie na nowej maszynie, a jej pamięć nie jest przenoszona. Nagranie pokazuje wcześniejszą wersję.
+> Opcja `--checkpoint` nie jest przyjmowana w tej wersji. Aplikacja startuje ze swojego dysku. Film pokazuje wcześniejszą wersję i mówi, że pamięć przenosi się razem z aplikacją: teraz aplikacja uruchamia się ponownie na nowej maszynie, a jej pamięć nie jest przenoszona.
 
 Serwery się wymienia: sprzęt się starzeje, zmieniają się dostawcy i regiony. `rdc repo migrate` przenosi repozytorium na inną maszynę jednym poleceniem. Aplikacja demonstracyjna `pulse` trzyma licznik w pamięci RAM i zapisuje swoje sygnały w bazie danych.
 

@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: bg
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Кратка справка за резервните копия
@@ -58,7 +58,7 @@ sourceHash: "22a622101e3c983b"
 | `rdc repo push <repo> --to <machine>` | Копиране на друга машина като артефакт на резервно копие |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Изтегляне от друга машина, `--up` стартира хранилището |
 | `rdc repo migrate <repo> --to <machine>` | Преместване на хранилище и обновяване на DNS |
-| `--checkpoint` | При push, pull или migrate: запазване на състоянието на паметта на процесите |
+| `--checkpoint` | Не се приема в тази версия. Приложението стартира от своя диск |
 | `--provision <provider>` | Създаване на дестинацията при облачен доставчик |
 | `--bwlimit <limit>` | Ограничаване на скоростта на прехвърляне, например `10M` |
 | `--skip-dns` | При migrate: DNS остава непроменен |

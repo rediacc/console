@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: lv
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Pakalpojumu tīkls
@@ -56,7 +56,7 @@ Atzarojumi saņem maršrutus sākotnējā repozitorija apakšdomēnā: `{service
 
 ## Restartēšanas politikas
 
-`restart: always`, `unless-stopped` un `on-failure` compose failā var droši atstāt. Rediacc palaistajiem konteineriem tās aizstāj ar `restart: no`, lai Docker paša restartēšana kontrolpunktu veidošanas un atjaunošanas laikā nevarētu atsākt konteineru no novecojuša stāvokļa. Sākotnējā vērtība tiek glabāta failā `.rediacc.json` laukā `services.<name>.restart_policy`, un ierīces līmeņa uzraugs (watchdog) atbilstoši tai restartē apturētos konteinerus.
+`restart: always`, `unless-stopped` un `on-failure` compose failā var droši atstāt. Rediacc palaistajiem konteineriem tās aizstāj ar `restart: no`. Sākotnējā vērtība tiek glabāta failā `.rediacc.json` laukā `services.<name>.restart_policy`, un ierīces līmeņa uzraugs (watchdog) atbilstoši tai restartē apturētos konteinerus.
 
 - Uzraugs pēc apturēšanas nogaida 30 sekundes, lai netraucētu operatoram, kurš tikko izpildījis `docker stop`.
 - `on-failure` restartē tikai pēc izejas koda, kas nav nulle. Normāla apturēšana (kods 0) nav kļūme, un konteiners paliek apturēts.

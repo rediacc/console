@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: th
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # ย้ายรีโพซิทอรี
@@ -35,7 +35,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | เครื่องหรือคลัสเตอร์ปลายทาง |
 | `--provision <provider>` | สร้างเครื่องปลายทางผ่านผู้ให้บริการคลาวด์ก่อน เช่น `hetzner` หรือ `linode` |
-| `--checkpoint` | ขณะนี้ไม่รับตัวเลือกนี้ แอปจะเริ่มใหม่จากดิสก์ของตัวเองบนเครื่องปลายทาง |
+| `--checkpoint` | เวอร์ชันนี้ไม่รับตัวเลือกนี้ แอปจะเริ่มจากดิสก์ของตัวเอง |
 | `--bwlimit <limit>` | จำกัดความเร็วการถ่ายโอน เช่น `12.5M`, `12Mi` หรือ `100Mbps` |
 | `--skip-dns` | ไม่แก้ระเบียน DNS |
 | `--keep-source` | เก็บอิมเมจต้นทางไว้หลังย้ายสำเร็จ |

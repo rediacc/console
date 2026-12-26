@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: bg
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Хранилища
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` записва състоянието на работещите контейнери с етикет `rediacc.checkpoint=true`, преди да демонтира. За стартиране и спиране вижте [Услуги](/bg/docs/services).
+`--checkpoint` не се приема в тази версия. Приложението стартира от своя диск. За стартиране и спиране вижте [Услуги](/bg/docs/services).
 
 ## Проверка на състоянието и списък
 
@@ -104,5 +104,5 @@ rdc repo delete my-app
 - [Място за съхранение и размер](/bg/docs/repositories-storage): преоразмеряване, trim и автоматично разрастване
 - [Ограничения на ресурсите](/bg/docs/repositories-limits): памет, процесор, вход и изход и RAM том
 - [Тайни](/bg/docs/repositories-secrets): данни за достъп при внедряване
-- [Преместване на хранилище](/bg/docs/repositories-migrate): миграция на живо и почистване
+- [Преместване на хранилище](/bg/docs/repositories-migrate): протичане на преместването и почистване
 - [Услуги](/bg/docs/services)

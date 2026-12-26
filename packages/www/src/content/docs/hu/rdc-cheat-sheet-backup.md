@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: hu
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Biztonsági mentési puskalap
@@ -58,7 +58,7 @@ A stratégia egy célhelyet, egy ütemezést és egy módot köt össze. A `back
 | `rdc repo push <repo> --to <machine>` | Másolás másik gépre mentési artefaktumként |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Lekérés másik gépről; az `--up` elindítja |
 | `rdc repo migrate <repo> --to <machine>` | Adattár áthelyezése és a DNS frissítése |
-| `--checkpoint` | Push, pull vagy migrate esetén: a folyamatok memóriaállapotának megőrzése |
+| `--checkpoint` | Ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul |
 | `--provision <provider>` | A célgép létrehozása felhőszolgáltatónál |
 | `--bwlimit <limit>` | Az átviteli sávszélesség korlátozása, például `10M` |
 | `--skip-dns` | Migrate esetén: a DNS változatlan marad |

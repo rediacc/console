@@ -1,6 +1,6 @@
 ---
 title: 支持的系统与检查点限制
-description: 支持的操作系统、内核要求以及检查点和恢复的限制。
+description: "支持的操作系统和内核要求。"
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: zh
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # 支持的系统与检查点限制
@@ -32,14 +32,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 检查点和恢复的限制
 
-使用 CRIU 的实时迁移有这些约束：
-
-- **需要选择启用。** 只有标记为 `rediacc.checkpoint=true` 的容器才会做检查点。数据库和无状态服务在恢复时重新启动。
-- **内核。** 两台机器都需要 Linux 6.1 或更高版本。
-- **主机网络。** 使用自定义网络配置的容器无法做检查点。
-- **内存。** 检查点的大小与进程的常驻内存相当。缓存 4 GB 的进程会产生 4 GB 的检查点。
-- **TCP 连接。** 活动的连接不会保留。恢复的进程会看到已关闭的套接字，必须重新连接。
-- **同一机器上的实时分叉。** 在父仓库运行期间，`rdc repo fork <name> --tag <tag> --checkpoint` 之后再执行 `rdc repo up` 是可行的。恢复的进程会从父仓库的地址被重定向到分叉自己的地址，而恢复的 TCP 连接的第一次重用仍然会失败。
+此版本不接受 `--checkpoint`。应用从其磁盘启动。该选项此前需要什么，请参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)。
 
 ## 相关内容
 

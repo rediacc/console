@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: zh
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 仓库
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` 会在卸载之前，保存标记为 `rediacc.checkpoint=true` 的容器的运行状态。启动和停止请参见[服务](/zh/docs/services)。
+此版本不接受 `--checkpoint`。应用从其磁盘启动。启动和停止请参见[服务](/zh/docs/services)。
 
 ## 检查状态与列出
 
@@ -105,5 +105,5 @@ rdc repo delete my-app
 - [存储与容量规划](/zh/docs/repositories-storage)：调整大小、trim 和自动增长
 - [资源限制](/zh/docs/repositories-limits)：内存、CPU、I/O 和内存卷
 - [密钥](/zh/docs/repositories-secrets)：部署时的凭证
-- [迁移仓库](/zh/docs/repositories-migrate)：实时迁移与清理
+- [迁移仓库](/zh/docs/repositories-migrate)：迁移过程与清理
 - [服务](/zh/docs/services)

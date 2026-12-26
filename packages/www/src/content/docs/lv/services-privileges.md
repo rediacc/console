@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: lv
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Privilēģijas un spējas
@@ -63,7 +63,7 @@ Konteineri sāk darbu ar minimālu Linux spēju (capabilities) kopu. Pakalpojums
 
 | Etiķete | Piešķir | Lietojums |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrolpunkts un atjaunošana |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrolpunkts un atjaunošana. Opcija `--checkpoint` šajā versijā netiek pieņemta. Skatiet [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` un `/dev/net/tun` | WireGuard klients konteinerā |
 
 ```yaml

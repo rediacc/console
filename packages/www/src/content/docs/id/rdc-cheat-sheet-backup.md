@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: id
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Contekan Pencadangan
@@ -58,7 +58,7 @@ Strategi menggabungkan tujuan, jadwal, dan mode. `backup schedule` men-deploy st
 | `rdc repo push <repo> --to <machine>` | Salin ke mesin lain sebagai artefak cadangan |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Tarik dari mesin lain; `--up` menjalankannya |
 | `rdc repo migrate <repo> --to <machine>` | Pindahkan repositori dan perbarui DNS |
-| `--checkpoint` | Pada push, pull, atau migrate: pertahankan keadaan memori proses |
+| `--checkpoint` | Tidak diterima di versi ini. Aplikasi dimulai dari disknya |
 | `--provision <provider>` | Buat tujuan di penyedia cloud |
 | `--bwlimit <limit>` | Batasi bandwidth transfer, misalnya `10M` |
 | `--skip-dns` | Pada migrate: biarkan DNS tidak berubah |

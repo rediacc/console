@@ -1,6 +1,6 @@
 ---
 title: "Palvelinviite: komennot"
-description: "rdc-komennot palvelimen säilöille, composelle, daemoneille, välityspalvelimelle, tilalle, tarkistuspisteille ja ylläpidolle sekä muutama itse palvelimella ajettava komento."
+description: "rdc-komennot palvelimen säilöille, composelle, daemoneille, välityspalvelimelle, tilalle ja ylläpidolle sekä muutama itse palvelimella ajettava komento."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: fi
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Palvelinviite: komennot
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Palvelimella `sudo renet proxy status`, `sudo renet proxy routes` ja `sudo renet proxy health` raportoivat välityspalvelimen, sen reitit ja niiden kunnon. Reitit tulevat konttien labeleista. Katso [Verkko](/fi/docs/networking).
-
-## Tarkistuspisteet
-
-Tarkistuspiste tallentaa käynnissä olevien konttien tilan, joten haarauma tai palautus voi jatkaa niitä siitä, mihin ne jäivät. Ota tarkistuspiste haarautuksen yhteydessä:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Haarauma jatkaa tallennettuja prosesseja ensimmäisellä `rdc repo up` -komennollaan. Muistivedos palautetaan vain, jos levyllä ei ole ajettu mitään sen ottamisen jälkeen. Muuten sovellus käynnistyy levyltään, ja rdc ilmoittaa siitä. Katso [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu).
 
 ## Varmuuskopiot
 

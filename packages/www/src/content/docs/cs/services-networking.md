@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: cs
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Sítě služeb
@@ -56,7 +56,7 @@ Forky dostávají trasy pod subdoménou původního repozitáře, `{service}-for
 
 ## Pravidla restartování
 
-`restart: always`, `unless-stopped` a `on-failure` můžete v compose bez obav ponechat. Rediacc je na běžících kontejnerech nahrazuje hodnotou `restart: no`, aby Docker svým vlastním restartem nemohl během vytváření a obnovení checkpointu spustit kontejner ze zastaralého stavu. Původní hodnota se ukládá v `.rediacc.json` pod `services.<name>.restart_policy` a hlídací proces na úrovni stroje podle ní restartuje zastavené kontejnery.
+`restart: always`, `unless-stopped` a `on-failure` můžete v compose bez obav ponechat. Rediacc je na běžících kontejnerech nahrazuje hodnotou `restart: no`. Původní hodnota se ukládá v `.rediacc.json` pod `services.<name>.restart_policy` a hlídací proces na úrovni stroje podle ní restartuje zastavené kontejnery.
 
 - Hlídací proces po zastavení čeká 30 sekund, aby nešel proti obsluze, která právě spustila `docker stop`.
 - `on-failure` restartuje jen po nenulovém návratovém kódu. Čisté zastavení (kód 0) není selhání a kontejner zůstane zastavený.

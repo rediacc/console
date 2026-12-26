@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: lt
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Paslaugų tinklas
@@ -56,7 +56,7 @@ Atšakos gauna maršrutus pirminės saugyklos subdomene, `{service}-fork-{tag}.{
 
 ## Paleidimo iš naujo politikos
 
-`restart: always`, `unless-stopped` ir `on-failure` compose faile palikti saugu. Rediacc veikiančiuose konteineriuose jas pakeičia į `restart: no`, todėl paties Docker paleidimas iš naujo darant kontrolinį tašką ar iš jo atkuriant negali paleisti konteinerio iš pasenusios būsenos. Pradinė reikšmė saugoma `.rediacc.json` lauke `services.<name>.restart_policy`, o įrenginio lygmens sargas (watchdog) pagal ją iš naujo paleidžia sustojusius konteinerius.
+`restart: always`, `unless-stopped` ir `on-failure` compose faile palikti saugu. Rediacc veikiančiuose konteineriuose jas pakeičia į `restart: no`. Pradinė reikšmė saugoma `.rediacc.json` lauke `services.<name>.restart_policy`, o įrenginio lygmens sargas (watchdog) pagal ją iš naujo paleidžia sustojusius konteinerius.
 
 - Po sustojimo sargas palaukia 30 sekundžių, kad netrukdytų operatoriui, ką tik paleidusiam `docker stop`.
 - `on-failure` paleidžia iš naujo tik po nenulinio išėjimo kodo. Švarus sustabdymas (išėjimo kodas 0) nėra klaida, ir konteineris lieka sustabdytas.

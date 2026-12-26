@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hr
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopije između strojeva
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Odredište. Naziv pohrane se odbija |
 | `--provision <provider>` | Stvara odredište kod pružatelja usluga u oblaku ako ne postoji |
-| `--checkpoint` | Najprije stvara CRIU kontrolnu točku za spremnike s oznakom `rediacc.checkpoint=true` |
+| `--checkpoint` | U ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska |
 | `--force` | Prepisuje postojeću sigurnosnu kopiju |
 | `--bwlimit <limit>` | Ograničenje prijenosa, primjerice `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Izričit odabir osnovne slike ili strategije prijenosa promijenjenih blokova |
@@ -67,7 +67,7 @@ Premještanje prenosi podatke u dvije faze: glavnina se kopira dok repozitorij r
 | Opcija | Učinak |
 |--------|--------|
 | `--provision <provider>` | Stvara odredište kod pružatelja usluga kao što je `hetzner` ili `linode` |
-| `--checkpoint` | Premješta i memoriju procesa |
+| `--checkpoint` | U ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska |
 | `--skip-dns` | Preskače ažuriranje DNS zapisa |
 | `--bwlimit`, `--delta-base`, `--strategy` | Kao kod pusha |
 

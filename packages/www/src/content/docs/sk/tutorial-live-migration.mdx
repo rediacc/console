@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: sk
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migrácia za behu
 
-> `rdc repo migrate` zatiaľ `--checkpoint` neprijíma, takže sa aplikácia na novom stroji spustí znova a jej pamäť sa neprenesie. Záznam ukazuje staršiu verziu.
+> `--checkpoint` sa v tejto verzii neprijíma. Aplikácia sa spustí zo svojho disku. Video ukazuje staršiu verziu a hovorí, že pamäť sa prenáša spolu s aplikáciou: teraz sa aplikácia na novom stroji spustí znova a jej pamäť sa neprenesie.
 
 Servery sa vymieňajú: hardvér starne, poskytovatelia sa menia, regióny sa presúvajú. `rdc repo migrate` presunie repozitár na iný stroj jedným príkazom. Ukážková aplikácia `pulse` drží počítadlo v RAM a svoje údery zapisuje do databázy.
 

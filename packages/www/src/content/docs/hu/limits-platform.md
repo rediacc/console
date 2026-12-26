@@ -1,6 +1,6 @@
 ---
 title: Támogatott rendszerek és ellenőrzőpont-korlátok
-description: Támogatott operációs rendszerek, kernelkövetelmények, valamint az ellenőrzőpont és a visszaállítás korlátai.
+description: "Támogatott operációs rendszerek és kernelkövetelmények."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: hu
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Támogatott rendszerek és ellenőrzőpont-korlátok
@@ -31,14 +31,7 @@ Mind az öt rendszer biztosítja a Rediacc számára szükséges kernelfunkciók
 
 ## Az ellenőrzőpont és a visszaállítás korlátai
 
-A CRIU-val végzett élő átköltöztetésnek ezek a korlátai:
-
-- **Külön engedélyezendő.** Csak a `rediacc.checkpoint=true` címkéjű konténerekről készül ellenőrzőpont. Az adatbázisok és az állapot nélküli szolgáltatások visszaállításkor frissen indulnak.
-- **Kernel.** Linux 6.1 vagy újabb mindkét gépen.
-- **Gazdagép-hálózat.** Az egyéni hálózati beállítású konténerekről nem készíthető ellenőrzőpont.
-- **Memória.** Az ellenőrzőpont akkora, mint a folyamat rezidens memóriája. A 4 GB-ot gyorsítótárazó folyamat 4 GB-os ellenőrzőpontot hoz létre.
-- **TCP-kapcsolatok.** Az aktív kapcsolatok nem maradnak meg. A visszaállított folyamat lezárt socketeket lát, és újra kell csatlakoznia.
-- **Élő fork ugyanazon a gépen.** Az `rdc repo fork <name> --tag <tag> --checkpoint`, majd az `rdc repo up` a szülő futása közben is működik. A visszaállított folyamatok a szülő címeiről a fork saját címeire irányulnak át, és egy visszaállított TCP-kapcsolat első újrahasználata még mindig sikertelen.
+A `--checkpoint` kapcsolót ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul. Azt, hogy a kapcsolónak eddig mire volt szüksége, a következő oldal írja le: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu).
 
 ## Kapcsolódó oldalak
 

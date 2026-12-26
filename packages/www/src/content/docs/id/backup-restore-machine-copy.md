@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: id
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Penyalinan Antarmesin
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Tujuan. Nama penyimpanan ditolak |
 | `--provision <provider>` | Buat target melalui penyedia cloud jika belum ada |
-| `--checkpoint` | Buat checkpoint CRIU terlebih dahulu, untuk kontainer berlabel `rediacc.checkpoint=true` |
+| `--checkpoint` | Tidak diterima di versi ini. Aplikasi dimulai dari disknya |
 | `--force` | Timpa cadangan yang sudah ada |
 | `--bwlimit <limit>` | Batas transfer, seperti `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Pilih image dasar atau strategi block-delta secara eksplisit |
@@ -67,7 +67,7 @@ Migrasi mentransfer dalam dua fase, penyalinan massal saat repositori berjalan d
 | Opsi | Efek |
 |--------|--------|
 | `--provision <provider>` | Buat target melalui penyedia seperti `hetzner` atau `linode` |
-| `--checkpoint` | Pindahkan juga memori proses |
+| `--checkpoint` | Tidak diterima di versi ini. Aplikasi dimulai dari disknya |
 | `--skip-dns` | Lewati pembaruan catatan DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Sama seperti pada push |
 

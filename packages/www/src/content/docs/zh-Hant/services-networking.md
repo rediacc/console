@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: zh-Hant
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # 服務網路
@@ -56,7 +56,7 @@ services:
 
 ## 重新啟動政策
 
-`restart: always`、`unless-stopped` 與 `on-failure` 可以放心保留在 compose 中。Rediacc 在執行中的容器上將它們換成 `restart: no`，以免 Docker 本身的重新啟動機制在檢查點與還原期間，從過時的狀態恢復容器。原始值儲存在 `.rediacc.json` 的 `services.<name>.restart_policy` 之下，由機器層級的看門狗程式依此重新啟動停止的容器。
+`restart: always`、`unless-stopped` 與 `on-failure` 可以放心保留在 compose 中。Rediacc 在執行中的容器上將它們換成 `restart: no`。原始值儲存在 `.rediacc.json` 的 `services.<name>.restart_policy` 之下，由機器層級的看門狗程式依此重新啟動停止的容器。
 
 - 容器停止後，看門狗程式會等待 30 秒，以免和剛執行 `docker stop` 的維運人員相衝突。
 - `on-failure` 只在非零結束後重新啟動。正常停止（結束代碼 0）不算失敗，會保持停止。

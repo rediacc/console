@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: nl
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Live migratie
 
-> `rdc repo migrate` accepteert `--checkpoint` voorlopig niet. De app start dus opnieuw op de nieuwe machine en zijn geheugen verhuist niet mee. De opname toont een eerdere versie.
+> `--checkpoint` wordt in deze versie niet geaccepteerd. De app start vanaf zijn schijf. De video toont een eerdere versie en zegt dat het geheugen meeverhuist: nu start de app opnieuw op de nieuwe machine en zijn geheugen verhuist niet mee.
 
 Servers worden vervangen: hardware veroudert, providers veranderen, regio's verhuizen. `rdc repo migrate` verplaatst een repository met één opdracht naar een andere machine. De demo-app, `pulse`, houdt een teller in het RAM-geheugen bij en schrijft zijn tikken naar een database.
 

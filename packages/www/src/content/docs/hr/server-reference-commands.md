@@ -1,6 +1,6 @@
 ---
 title: "Referenca za poslužitelj: naredbe"
-description: "Naredbe rdc za repozitorije, compose, daemone, proxy, status, kontrolne točke i održavanje na poslužitelju te nekoliko naredbi koje se pokreću na samom poslužitelju."
+description: "Naredbe rdc za repozitorije, compose, daemone, proxy, status i održavanje na poslužitelju te nekoliko naredbi koje se pokreću na samom poslužitelju."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: hr
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Referenca za poslužitelj: naredbe
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Na poslužitelju `sudo renet proxy status`, `sudo renet proxy routes` i `sudo renet proxy health` prikazuju proxy, njegove rute i njihovu ispravnost. Rute nastaju iz oznaka spremnika. Pogledajte [Umrežavanje](/hr/docs/networking).
-
-## Kontrolne točke
-
-Kontrolna točka sprema stanje pokrenutih spremnika, pa ih fork ili obnova mogu nastaviti ondje gdje su stali. Snimite je pri forkanju:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Fork nastavlja spremljene procese pri svojem prvom `rdc repo up`. Slika memorije obnavlja se samo ako na disku ništa nije radilo otkad je snimljena. Inače se aplikacija pokreće sa svojeg diska, a rdc to javlja. Pogledajte [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu).
 
 ## Sigurnosne kopije
 

@@ -1,6 +1,6 @@
 ---
 title: Sistem yang Didukung dan Batas Checkpoint
-description: Sistem operasi yang didukung, persyaratan kernel, dan batasan checkpoint serta pemulihan.
+description: "Sistem operasi yang didukung dan persyaratan kernel."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: id
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Sistem yang Didukung dan Batas Checkpoint
@@ -31,14 +31,7 @@ Kelima sistem menyediakan fitur kernel yang dibutuhkan Rediacc, termasuk cgroups
 
 ## Batasan checkpoint dan pemulihan
 
-Migrasi langsung (live migration) dengan CRIU memiliki batasan berikut:
-
-- **Opt-in.** Hanya kontainer berlabel `rediacc.checkpoint=true` yang di-checkpoint. Database dan layanan stateless mulai dari awal saat dipulihkan.
-- **Kernel.** Linux 6.1 atau lebih baru di kedua mesin.
-- **Jaringan host.** Kontainer dengan konfigurasi jaringan kustom tidak dapat di-checkpoint.
-- **Memori.** Ukuran checkpoint sama dengan memori residen proses. Proses yang menyimpan cache 4 GB menghasilkan checkpoint 4 GB.
-- **Koneksi TCP.** Koneksi aktif tidak dipertahankan. Proses yang dipulihkan melihat soket tertutup dan harus tersambung ulang.
-- **Fork langsung di mesin yang sama.** `rdc repo fork <name> --tag <tag> --checkpoint` diikuti `rdc repo up` berfungsi selagi induk berjalan. Proses yang dipulihkan dialihkan dari alamat induk ke alamat milik fork, dan pemakaian ulang pertama atas koneksi TCP yang dipulihkan masih gagal.
+`--checkpoint` tidak diterima di versi ini. Aplikasi dimulai dari disknya. Apa yang dibutuhkan opsi tersebut selama ini dijelaskan di [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu).
 
 ## Terkait
 

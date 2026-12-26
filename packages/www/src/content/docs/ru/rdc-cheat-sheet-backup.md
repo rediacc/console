@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ru
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Шпаргалка по резервному копированию
@@ -59,7 +59,7 @@ sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 | `rdc repo push <repo> --to <machine>` | Скопировать на другую машину как артефакт резервной копии |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Получить с другой машины; `--up` запускает его |
 | `rdc repo migrate <repo> --to <machine>` | Перенести репозиторий и обновить DNS |
-| `--checkpoint` | При push, pull или migrate: сохранить состояние памяти процессов |
+| `--checkpoint` | Не принимается в этой версии. Приложение запускается со своего диска |
 | `--provision <provider>` | Создать назначение у облачного провайдера |
 | `--bwlimit <limit>` | Ограничить полосу передачи, например `10M` |
 | `--skip-dns` | При migrate: не менять DNS |

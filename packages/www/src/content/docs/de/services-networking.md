@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: de
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Dienst-Netzwerk
@@ -57,7 +57,7 @@ Forks erhalten Routen unter der Subdomain des Originals, `{service}-fork-{tag}.{
 
 ## Neustart-Richtlinien
 
-`restart: always`, `unless-stopped` und `on-failure` lassen sich bedenkenlos in Compose behalten. Rediacc ersetzt sie bei den laufenden Containern durch `restart: no`, sodass der eigene Neustart von Docker bei Checkpoint und Wiederherstellung keinen Container aus einem veralteten Zustand fortsetzen kann. Der ursprüngliche Wert wird in `.rediacc.json` unter `services.<name>.restart_policy` gespeichert, und ein Watchdog auf Maschinenebene startet gestoppte Container entsprechend neu.
+`restart: always`, `unless-stopped` und `on-failure` lassen sich bedenkenlos in Compose behalten. Rediacc ersetzt sie bei den laufenden Containern durch `restart: no`. Der ursprüngliche Wert wird in `.rediacc.json` unter `services.<name>.restart_policy` gespeichert, und ein Watchdog auf Maschinenebene startet gestoppte Container entsprechend neu.
 
 - Der Watchdog wartet nach einem Stopp 30 Sekunden, um nicht gegen einen Operator zu arbeiten, der gerade `docker stop` ausgeführt hat.
 - `on-failure` startet nur nach einem Exit ungleich null neu. Ein sauberer Stopp (Exit 0) ist kein Fehler und bleibt gestoppt.

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: de
-sourceHash: "2b1bddbd2c4e8891"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "cdaecf96720e54a1"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Privilegien und Capabilities
@@ -64,7 +64,7 @@ Container starten mit einem minimalen Satz von Linux-Capabilities. Ein Dienst fo
 
 | Label | Gewährt | Verwenden für |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-Checkpoint und -Wiederherstellung |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-Checkpoint und -Wiederherstellung. `--checkpoint` wird in dieser Version nicht akzeptiert. Siehe [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` und `/dev/net/tun` | Einen WireGuard-Client im Container |
 
 ```yaml

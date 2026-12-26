@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hu
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Gépek közötti másolás
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Cél. A tárhelynevet a parancs elutasítja |
 | `--provision <provider>` | A célgép létrehozása felhőszolgáltatón keresztül, ha hiányzik |
-| `--checkpoint` | Először CRIU ellenőrzőpont készítése a `rediacc.checkpoint=true` címkéjű konténerekhez |
+| `--checkpoint` | Ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul |
 | `--force` | Meglévő mentés felülírása |
 | `--bwlimit <limit>` | Átviteli korlát, például `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Az alaplemezkép vagy a blokkszintű delta stratégia kifejezett megadása |
@@ -67,7 +67,7 @@ A költöztetés két fázisban visz át adatot: tömeges másolás, miközben a
 | Kapcsoló | Hatás |
 |--------|--------|
 | `--provision <provider>` | A célgép létrehozása szolgáltatón keresztül, például `hetzner` vagy `linode` |
-| `--checkpoint` | A folyamatok memóriájának átvitele is |
+| `--checkpoint` | Ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul |
 | `--skip-dns` | A DNS-rekordok frissítésének kihagyása |
 | `--bwlimit`, `--delta-base`, `--strategy` | Ugyanaz, mint a küldésnél |
 

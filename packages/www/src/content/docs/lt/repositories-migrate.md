@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: lt
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Saugyklos perkėlimas
@@ -35,7 +35,7 @@ Pagal numatytuosius nustatymus, perkėlimui pavykus, šaltinio atvaizdai ištrin
 |---|---|
 | `--to <place>` | Paskirties įrenginys arba klasteris |
 | `--provision <provider>` | Pirmiausia parengti paskirties įrenginį per debesijos tiekėją, pavyzdžiui, `hetzner` arba `linode` |
-| `--checkpoint` | Kol kas nepriimama. Paskirties įrenginyje programa paleidžiama iš naujo iš savo disko |
+| `--checkpoint` | Šioje versijoje nepriimama. Programa paleidžiama iš savo disko |
 | `--bwlimit <limit>` | Perdavimo spartos riba, pavyzdžiui, `12.5M`, `12Mi` arba `100Mbps` |
 | `--skip-dns` | Nekeisti DNS įrašų |
 | `--keep-source` | Palikti šaltinio atvaizdus po sėkmingo perkėlimo |

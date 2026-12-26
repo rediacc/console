@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: th
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # การคัดลอกระหว่างเครื่อง
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | ปลายทาง ไม่รับชื่อพื้นที่จัดเก็บข้อมูล |
 | `--provision <provider>` | สร้างเครื่องปลายทางผ่านผู้ให้บริการคลาวด์หากยังไม่มี |
-| `--checkpoint` | สร้างเช็กพอยต์ CRIU ก่อน สำหรับคอนเทนเนอร์ที่ติดเลเบล `rediacc.checkpoint=true` |
+| `--checkpoint` | เวอร์ชันนี้ไม่รับตัวเลือกนี้ แอปจะเริ่มจากดิสก์ของตัวเอง |
 | `--force` | เขียนทับข้อมูลสำรองที่มีอยู่ |
 | `--bwlimit <limit>` | เพดานการรับส่งข้อมูล เช่น `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | เลือกอิมเมจฐานหรือกลยุทธ์ block-delta เอง |
@@ -67,7 +67,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | ตัวเลือก | ผล |
 |--------|--------|
 | `--provision <provider>` | สร้างเครื่องปลายทางผ่านผู้ให้บริการ เช่น `hetzner` หรือ `linode` |
-| `--checkpoint` | ย้ายหน่วยความจำของโปรเซสไปด้วย |
+| `--checkpoint` | เวอร์ชันนี้ไม่รับตัวเลือกนี้ แอปจะเริ่มจากดิสก์ของตัวเอง |
 | `--skip-dns` | ข้ามการอัปเดตระเบียน DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | ใช้เหมือนกับ push |
 

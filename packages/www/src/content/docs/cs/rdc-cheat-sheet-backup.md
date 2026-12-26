@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: cs
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Tahák pro zálohy
@@ -58,7 +58,7 @@ Strategie spojuje cíl, plán a režim. `backup schedule` nasadí přiřazené s
 | `rdc repo push <repo> --to <machine>` | Zkopíruje na jiný stroj jako zálohový artefakt |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Stáhne z jiného stroje; `--up` ho spustí |
 | `rdc repo migrate <repo> --to <machine>` | Přesune repozitář a aktualizuje DNS |
-| `--checkpoint` | U push, pull a migrate: zachová stav paměti procesů |
+| `--checkpoint` | V této verzi se nepřijímá. Aplikace se spustí ze svého disku |
 | `--provision <provider>` | Vytvoří cíl u poskytovatele cloudu |
 | `--bwlimit <limit>` | Omezí přenosovou rychlost, například `10M` |
 | `--skip-dns` | U migrate: ponechá DNS beze změny |

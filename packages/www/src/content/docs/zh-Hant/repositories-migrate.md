@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: zh-Hant
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # 遷移儲存庫
@@ -35,7 +35,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 目的地機器或叢集 |
 | `--provision <provider>` | 先透過雲端供應商佈建目標，例如 `hetzner` 或 `linode` |
-| `--checkpoint` | 目前不接受。應用程式在目標機器上從自己的磁碟全新啟動 |
+| `--checkpoint` | 此版本不接受。應用程式會從自己的磁碟啟動 |
 | `--bwlimit <limit>` | 傳輸速率上限，例如 `12.5M`、`12Mi` 或 `100Mbps` |
 | `--skip-dns` | 不變更 DNS 紀錄 |
 | `--keep-source` | 搬移成功後保留來源映像檔 |

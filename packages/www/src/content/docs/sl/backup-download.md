@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: sl
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Prenos varnostnih kopij
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Vsak zagon zapiše svojo datoteko, zato prejšnje kopije ostanejo. Če želite prihraniti prenos in prostor, dodajte `--update`: zagon takrat z razliko rsync spremeni najnovejšo prejšnjo kopijo v nov posnetek, na cilju pa zadošča prostor za eno kopijo, ne za dve. Starejše kopije potem ni več, izpis pa navede oba posnetka. `--update <file>` izbere drugo kopijo. Prosti prostor se preveri vnaprej.
 
-Uporabne zastavice: `--all -m <machine>` kopira vse glavne repozitorije na stroju (`--include-forks` doda forke), `--bwlimit <rate>` omeji pasovno širino (`100Mbps`, `12.5M`), `--checkpoint` najprej zamrzne repozitorij, `--retries <n>` določi število ponovnih poskusov po napaki omrežja (privzeto 3), `--skip-verify` preskoči primerjavo sha256, `--skip-space-check` pa ob morebitnem pomanjkanju prostora samo opozori, namesto da bi zavrnil.
+Uporabne zastavice: `--all -m <machine>` kopira vse glavne repozitorije na stroju (`--include-forks` doda forke), `--bwlimit <rate>` omeji pasovno širino (`100Mbps`, `12.5M`), `--retries <n>` določi število ponovnih poskusov po napaki omrežja (privzeto 3), `--skip-verify` preskoči primerjavo sha256, `--skip-space-check` pa ob morebitnem pomanjkanju prostora samo opozori, namesto da bi zavrnil.
 
 ### Prekinjeni zagoni
 

@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: sl
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Hitri pregled ukazov za varnostne kopije
@@ -58,7 +58,7 @@ Strategija povezuje cilj, urnik in način. `backup schedule` povezane strategije
 | `rdc repo push <repo> --to <machine>` | Kopira na drug stroj kot artefakt varnostne kopije |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Prevzame z drugega stroja; `--up` ga zažene |
 | `rdc repo migrate <repo> --to <machine>` | Premakne repozitorij in posodobi DNS |
-| `--checkpoint` | Pri push, pull ali migrate: ohrani stanje pomnilnika procesov |
+| `--checkpoint` | V tej različici ni sprejeta. Aplikacija se zažene s svojega diska |
 | `--provision <provider>` | Ustvari cilj pri ponudniku oblaka |
 | `--bwlimit <limit>` | Omeji pasovno širino prenosa, na primer `10M` |
 | `--skip-dns` | Pri migrate: pusti DNS nespremenjen |

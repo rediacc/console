@@ -1,6 +1,6 @@
 ---
 title: Podporované systémy a obmedzenia kontrolných bodov
-description: Podporované operačné systémy, požiadavky na jadro a obmedzenia vytvárania a obnovenia kontrolných bodov.
+description: "Podporované operačné systémy a požiadavky na jadro."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: sk
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Podporované systémy a obmedzenia kontrolných bodov
@@ -31,14 +31,7 @@ Všetkých päť systémov poskytuje funkcie jadra, ktoré Rediacc potrebuje, vr
 
 ## Obmedzenia vytvárania a obnovenia kontrolných bodov
 
-Migrácia za behu pomocou CRIU má tieto obmedzenia:
-
-- **Iba na výslovné zapnutie.** Kontrolný bod sa vytvára iba pre kontajnery so štítkom `rediacc.checkpoint=true`. Databázy a bezstavové služby sa pri obnovení spustia nanovo.
-- **Jadro.** Linux 6.1 alebo novší na oboch strojoch.
-- **Sieť hostiteľa.** Pre kontajnery s vlastnou konfiguráciou siete sa kontrolný bod vytvoriť nedá.
-- **Pamäť.** Kontrolný bod je taký veľký ako rezidentná pamäť procesu. Proces, ktorý má v cache 4 GB, vytvorí kontrolný bod s veľkosťou 4 GB.
-- **Spojenia TCP.** Aktívne spojenia sa nezachovajú. Obnovený proces uvidí zatvorené sockety a musí sa pripojiť znova.
-- **Fork za behu na tom istom stroji.** `rdc repo fork <name> --tag <tag> --checkpoint` a následne `rdc repo up` funguje, kým rodič beží. Obnovené procesy sa presmerujú z adries rodiča na vlastné adresy forku ale prvé opätovné použitie obnoveného spojenia TCP aj tak zlyhá.
+`--checkpoint` sa v tejto verzii neprijíma. Aplikácia sa spustí zo svojho disku. Čo prepínač doteraz vyžadoval, opisuje stránka [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu).
 
 ## Súvisiace
 

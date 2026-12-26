@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: zh
-sourceHash: "2b1bddbd2c4e8891"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "cdaecf96720e54a1"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # 权限与能力
@@ -64,7 +64,7 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | 标签 | 授予 | 适用于 |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`、`SYS_PTRACE`、`NET_ADMIN` | CRIU 检查点和恢复 |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`、`SYS_PTRACE`、`NET_ADMIN` | CRIU 检查点和恢复。此版本不接受 `--checkpoint`。参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` 和 `/dev/net/tun` | 容器内的 WireGuard 客户端 |
 
 ```yaml

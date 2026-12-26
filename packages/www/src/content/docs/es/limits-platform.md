@@ -1,6 +1,6 @@
 ---
 title: Sistemas compatibles y límites de los puntos de control
-description: Sistemas operativos compatibles, requisitos de kernel y las restricciones de los puntos de control y la restauración.
+description: "Sistemas operativos compatibles y requisitos de kernel."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: es
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Sistemas compatibles y límites de los puntos de control
@@ -32,14 +32,7 @@ Los cinco sistemas ofrecen las funciones del kernel que Rediacc necesita, entre 
 
 ## Límites de los puntos de control y la restauración
 
-La migración en vivo con CRIU tiene estas restricciones:
-
-- **Opcional.** Solo se aplican puntos de control a los contenedores con la etiqueta `rediacc.checkpoint=true`. Las bases de datos y los servicios sin estado arrancan de cero al restaurar.
-- **Kernel.** Linux 6.1 o posterior en ambas máquinas.
-- **Red del host.** Los contenedores con configuraciones de red personalizadas no admiten puntos de control.
-- **Memoria.** El punto de control ocupa tanto como la memoria residente del proceso. Un proceso que guarda 4 GB en caché produce un punto de control de 4 GB.
-- **Conexiones TCP.** Las conexiones activas no se conservan. El proceso restaurado ve sockets cerrados y debe volver a conectarse.
-- **Fork en vivo en la misma máquina.** `rdc repo fork <name> --tag <tag> --checkpoint` seguido de `rdc repo up` funciona mientras el original sigue en marcha. Los procesos restaurados se redirigen de las direcciones del original a las del propio fork, y la primera reutilización de una conexión TCP restaurada sigue fallando.
+`--checkpoint` no se acepta en esta versión. La aplicación arranca desde su disco. Lo que la opción requería hasta ahora se describe en [Reglas de migración en vivo](/es/docs/rules-of-rediacc-criu).
 
 ## Relacionado
 

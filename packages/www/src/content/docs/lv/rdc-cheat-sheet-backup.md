@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: lv
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Rezerves kopēšanas špikeris
@@ -58,7 +58,7 @@ Stratēģija saista galamērķi, grafiku un režīmu. `backup schedule` izvieto 
 | `rdc repo push <repo> --to <machine>` | Kopēt uz citu ierīci kā rezerves kopijas artefaktu |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Ielādēt no citas ierīces; `--up` to palaiž |
 | `rdc repo migrate <repo> --to <machine>` | Pārcelt repozitoriju un atjaunināt DNS |
-| `--checkpoint` | Izmantojot push, pull vai migrate: saglabāt procesu atmiņas stāvokli |
+| `--checkpoint` | Šajā versijā netiek pieņemta. Lietotne startē no sava diska |
 | `--provision <provider>` | Izveidot galamērķi pie mākoņpakalpojumu sniedzēja |
 | `--bwlimit <limit>` | Ierobežot pārsūtīšanas joslas platumu, piemēram, `10M` |
 | `--skip-dns` | Izmantojot migrate: nemainīt DNS |

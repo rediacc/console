@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: ro
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Depozite
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` salvează starea de rulare a containerelor cu eticheta `rediacc.checkpoint=true` înainte de demontare. Vedeți [Servicii](/ro/docs/services) pentru pornire și oprire.
+Opțiunea `--checkpoint` nu este acceptată în această versiune. Aplicația pornește de pe discul ei. Vedeți [Servicii](/ro/docs/services) pentru pornire și oprire.
 
 ## Verificarea stării și listare
 
@@ -104,5 +104,5 @@ rdc repo delete my-app
 - [Stocare și dimensionare](/ro/docs/repositories-storage): redimensionare, trim și creștere automată
 - [Limite de resurse](/ro/docs/repositories-limits): memorie, CPU, I/O și volum în RAM
 - [Secrete](/ro/docs/repositories-secrets): date de autentificare la implementare
-- [Migrarea unui depozit](/ro/docs/repositories-migrate): migrare live și curățare
+- [Migrarea unui depozit](/ro/docs/repositories-migrate): desfășurarea unei mutări și curățare
 - [Servicii](/ro/docs/services)

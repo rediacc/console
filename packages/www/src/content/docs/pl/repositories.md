@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: pl
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repozytoria
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` przed odmontowaniem zapisuje stan działających kontenerów z etykietą `rediacc.checkpoint=true`. O uruchamianiu i zatrzymywaniu zobacz [Usługi](/pl/docs/services).
+Opcja `--checkpoint` nie jest przyjmowana w tej wersji. Aplikacja startuje ze swojego dysku. O uruchamianiu i zatrzymywaniu zobacz [Usługi](/pl/docs/services).
 
 ## Sprawdź stan i wyświetl listę
 
@@ -104,5 +104,5 @@ Usunięcie niszczy repozytorium i jego dane i nie można go cofnąć. Wpis konfi
 - [Pamięć masowa i rozmiary](/pl/docs/repositories-storage): zmiana rozmiaru, przycinanie i automatyczne powiększanie
 - [Limity zasobów](/pl/docs/repositories-limits): pamięć, CPU, I/O i wolumin RAM
 - [Sekrety](/pl/docs/repositories-secrets): dane uwierzytelniające na czas wdrożenia
-- [Migracja repozytorium](/pl/docs/repositories-migrate): migracja na żywo i porządkowanie
+- [Migracja repozytorium](/pl/docs/repositories-migrate): przebieg przeniesienia i porządkowanie
 - [Usługi](/pl/docs/services)

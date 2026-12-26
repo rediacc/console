@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: cs
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repozitáře
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` před odpojením uloží běžící stav kontejnerů se štítkem `rediacc.checkpoint=true`. Spouštění a zastavování popisují [Služby](/cs/docs/services).
+`--checkpoint` se v této verzi nepřijímá. Aplikace se spustí ze svého disku. Spouštění a zastavování popisují [Služby](/cs/docs/services).
 
 ## Kontrola stavu a výpis
 
@@ -104,5 +104,5 @@ Odstraněním se repozitář a jeho data zničí a nelze to vrátit. Položka ko
 - [Úložiště a velikost](/cs/docs/repositories-storage): změna velikosti, trim a automatické zvětšování
 - [Limity prostředků](/cs/docs/repositories-limits): paměť, CPU, I/O a RAM svazek
 - [Tajné údaje](/cs/docs/repositories-secrets): přihlašovací údaje při nasazení
-- [Migrace repozitáře](/cs/docs/repositories-migrate): živá migrace a úklid
+- [Migrace repozitáře](/cs/docs/repositories-migrate): průběh přesunu a úklid
 - [Služby](/cs/docs/services)

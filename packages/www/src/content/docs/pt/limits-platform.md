@@ -1,6 +1,6 @@
 ---
 title: Sistemas Suportados e Limites de Checkpoint
-description: Sistemas operativos suportados, requisitos de kernel e as restrições do checkpoint e do restauro.
+description: "Sistemas operativos suportados e requisitos de kernel."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: pt
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Sistemas Suportados e Limites de Checkpoint
@@ -32,14 +32,7 @@ Os cinco sistemas oferecem as funcionalidades do kernel de que o Rediacc precisa
 
 ## Limites do checkpoint e do restauro
 
-A migração em direto com CRIU tem estas restrições:
-
-- **Por adesão.** Só os contentores com a etiqueta `rediacc.checkpoint=true` têm checkpoint. As bases de dados e os serviços sem estado arrancam de novo no restauro.
-- **Kernel.** Linux 6.1 ou posterior nas duas máquinas.
-- **Rede do anfitrião.** Os contentores com configurações de rede personalizadas não podem ter checkpoint.
-- **Memória.** O checkpoint é tão grande como a memória residente do processo. Um processo que mantenha 4 GB em cache produz um checkpoint de 4 GB.
-- **Ligações TCP.** As ligações ativas não são preservadas. O processo restaurado vê sockets fechados e tem de voltar a ligar-se.
-- **Fork em direto na mesma máquina.** O `rdc repo fork <name> --tag <tag> --checkpoint` seguido de `rdc repo up` funciona enquanto o original corre. Os processos restaurados são redirecionados dos endereços do original para os do próprio fork, e a primeira reutilização de uma ligação TCP restaurada continua a falhar.
+`--checkpoint` não é aceite nesta versão. A aplicação arranca a partir do seu disco. O que a opção exigia até agora está descrito em [Regras de Migração em Direto](/pt/docs/rules-of-rediacc-criu).
 
 ## Relacionado
 

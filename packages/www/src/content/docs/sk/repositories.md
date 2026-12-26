@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: sk
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repozitáre
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` pred odpojením uloží bežiaci stav kontajnerov so štítkom `rediacc.checkpoint=true`. O spúšťaní a zastavovaní pozrite si stránku [Služby](/sk/docs/services).
+`--checkpoint` sa v tejto verzii neprijíma. Aplikácia sa spustí zo svojho disku. O spúšťaní a zastavovaní pozrite si stránku [Služby](/sk/docs/services).
 
 ## Kontrola stavu a zoznam
 
@@ -104,5 +104,5 @@ Odstránenie zničí repozitár aj jeho údaje a nedá sa vrátiť. Položka kon
 - [Úložisko a veľkosť repozitára](/sk/docs/repositories-storage): zmena veľkosti, trim a automatické zväčšovanie
 - [Limity zdrojov repozitára](/sk/docs/repositories-limits): pamäť, CPU, I/O a RAM zväzok
 - [Tajomstvá repozitára](/sk/docs/repositories-secrets): prihlasovacie údaje pri nasadení
-- [Migrácia repozitára](/sk/docs/repositories-migrate): migrácia za behu a upratanie
+- [Migrácia repozitára](/sk/docs/repositories-migrate): priebeh presunu a upratanie
 - [Služby](/sk/docs/services)

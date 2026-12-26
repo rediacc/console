@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: zh
-sourceHash: "73f53f147456a337"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "02d49a06a05cba6a"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 在线迁移
 
-> `rdc repo migrate` 目前不接受 `--checkpoint`，因此应用会在新机器上重新启动，其内存不会随之迁移。录屏展示的是较早的版本。
+> 此版本不接受 `--checkpoint`。应用从其磁盘启动。视频展示的是较早的版本，并称内存会一起迁移：现在应用会在新机器上重新启动，其内存不会随之迁移。
 
 服务器总需要更换：硬件老化、供应商变更、区域迁移。`rdc repo migrate` 用一条命令将仓库迁移到另一台机器。演示应用 `pulse` 在内存中维护一个计数器，并把每次跳动写入数据库。
 

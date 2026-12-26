@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: fr
-sourceHash: "73f53f147456a337"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "02d49a06a05cba6a"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migration en direct
 
-> `rdc repo migrate` n'accepte pas `--checkpoint` pour le moment : une application redémarre donc sur la nouvelle machine et sa mémoire n'est pas transférée. L'enregistrement montre une version antérieure.
+> `--checkpoint` n'est pas accepté dans cette version. L'application démarre à partir de son disque. La vidéo montre une version antérieure et dit que la mémoire est transférée elle aussi : désormais, l'application redémarre sur la nouvelle machine et sa mémoire n'est pas transférée.
 
 Les serveurs se remplacent : le matériel vieillit, les fournisseurs changent, les régions évoluent. `rdc repo migrate` déplace un dépôt vers une autre machine avec une seule commande. L'application de démonstration, `pulse`, maintient un compteur en RAM et écrit ses battements dans une base de données.
 

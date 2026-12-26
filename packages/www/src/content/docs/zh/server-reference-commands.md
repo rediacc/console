@@ -1,6 +1,6 @@
 ---
 title: "服务器参考：命令"
-description: "用于服务器上仓库、compose、守护进程、代理、状态、检查点和维护的 rdc 命令，以及少数在服务器本身上运行的命令。"
+description: "用于服务器上仓库、compose、守护进程、代理、状态和维护的 rdc 命令，以及少数在服务器本身上运行的命令。"
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: zh
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 服务器参考：命令
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 在服务器上，`sudo renet proxy status`、`sudo renet proxy routes` 和 `sudo renet proxy health` 会报告代理、其路由以及路由的健康状况。路由来自容器标签。参见[网络](/zh/docs/networking)。
-
-## 检查点
-
-检查点会保存运行中容器的状态，让分叉或恢复后的仓库能从原处继续运行。可在分叉时捕获一个检查点：
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-分叉会在首次 `rdc repo up` 时恢复已保存的进程。内存镜像只有在其生成之后磁盘上没有运行过任何程序时才会恢复。否则应用从其磁盘启动，rdc 会说明这一点。参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)。
 
 ## 备份
 

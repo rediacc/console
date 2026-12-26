@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: hr
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Umrežavanje usluga
@@ -56,7 +56,7 @@ Forkovi dobivaju rute pod poddomenom izvornika, `{service}-fork-{tag}.{repo}.{ma
 
 ## Pravila ponovnog pokretanja
 
-`restart: always`, `unless-stopped` i `on-failure` možete bez brige ostaviti u compose datoteci. Rediacc ih na pokrenutim spremnicima zamjenjuje s `restart: no`, pa ponovno pokretanje koje izvodi sam Docker ne može nastaviti spremnik iz zastarjelog stanja tijekom izrade i vraćanja kontrolne točke. Izvorna vrijednost sprema se u `.rediacc.json` pod `services.<name>.restart_policy`, a nadzorni proces na razini stroja prema njoj ponovno pokreće zaustavljene spremnike.
+`restart: always`, `unless-stopped` i `on-failure` možete bez brige ostaviti u compose datoteci. Rediacc ih na pokrenutim spremnicima zamjenjuje s `restart: no`. Izvorna vrijednost sprema se u `.rediacc.json` pod `services.<name>.restart_policy`, a nadzorni proces na razini stroja prema njoj ponovno pokreće zaustavljene spremnike.
 
 - Nadzorni proces čeka 30 sekundi nakon zaustavljanja kako se ne bi sukobio s operaterom koji je upravo pokrenuo `docker stop`.
 - `on-failure` ponovno pokreće samo nakon izlaza s kodom različitim od nule. Uredno zaustavljanje (izlaz 0) nije neuspjeh i spremnik ostaje zaustavljen.

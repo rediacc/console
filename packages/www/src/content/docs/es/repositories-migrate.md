@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: es
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Migrar un repositorio
@@ -36,7 +36,7 @@ Por defecto, las imágenes de origen se eliminan cuando el traslado termina bien
 |---|---|
 | `--to <place>` | Máquina o clúster de destino |
 | `--provision <provider>` | Aprovisiona antes el destino mediante un proveedor de nube, por ejemplo `hetzner` o `linode` |
-| `--checkpoint` | Por ahora no se acepta. La aplicación arranca de cero desde su disco en el destino |
+| `--checkpoint` | No se acepta en esta versión. La aplicación arranca desde su disco |
 | `--bwlimit <limit>` | Límite de transferencia, por ejemplo `12.5M`, `12Mi` o `100Mbps` |
 | `--skip-dns` | Deja sin cambios los registros DNS |
 | `--keep-source` | Conserva las imágenes de origen tras un traslado correcto |

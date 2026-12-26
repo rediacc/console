@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Téléchargement de sauvegarde
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Chaque exécution écrit son propre fichier : les copies antérieures sont conservées. Pour économiser du transfert et de l'espace, ajoutez `--update` : l'exécution transforme alors la copie antérieure la plus récente en nouvel instantané par delta rsync, et la cible a besoin de la place d'une copie, pas de deux. L'ancienne copie n'existe plus ensuite, et la sortie nomme les deux instantanés. `--update <file>` choisit une autre copie. L'espace libre est vérifié d'abord.
 
-Options utiles : `--all -m <machine>` copie chaque dépôt grand de la machine (`--include-forks` ajoute les forks), `--bwlimit <rate>` plafonne la bande passante (`100Mbps`, `12.5M`), `--checkpoint` fige d'abord le dépôt, `--retries <n>` définit le nombre de nouvelles tentatives après un échec réseau (3 par défaut), `--skip-verify` saute la comparaison sha256 et `--skip-space-check` avertit au lieu de refuser lorsque l'espace libre peut être insuffisant.
+Options utiles : `--all -m <machine>` copie chaque dépôt grand de la machine (`--include-forks` ajoute les forks), `--bwlimit <rate>` plafonne la bande passante (`100Mbps`, `12.5M`), `--retries <n>` définit le nombre de nouvelles tentatives après un échec réseau (3 par défaut), `--skip-verify` saute la comparaison sha256 et `--skip-space-check` avertit au lieu de refuser lorsque l'espace libre peut être insuffisant.
 
 ### Exécutions interrompues
 

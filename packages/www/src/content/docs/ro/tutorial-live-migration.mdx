@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: ro
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migrare live
 
-> Deocamdată, `rdc repo migrate` nu acceptă `--checkpoint`, așa că o aplicație repornește pe noul sistem, iar memoria ei nu se mută. Înregistrarea arată o versiune anterioară.
+> Opțiunea `--checkpoint` nu este acceptată în această versiune. Aplicația pornește de pe discul ei. Videoclipul arată o versiune anterioară și spune că memoria se mută odată cu aplicația: acum aplicația repornește pe noul sistem, iar memoria ei nu se mută.
 
 Serverele se înlocuiesc: hardware-ul îmbătrânește, furnizorii se schimbă, regiunile se mută. `rdc repo migrate` mută un depozit pe alt sistem printr-o singură comandă. Aplicația demonstrativă, `pulse`, ține un contor în RAM și își scrie bătăile într-o bază de date.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fi
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopiointi koneelta koneelle
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Kohde. Varaston nimi hylätään |
 | `--provision <provider>` | Luo kohde pilvipalveluntarjoajan kautta, jos se puuttuu |
-| `--checkpoint` | Luo ensin CRIU-tarkistuspiste konteille, joilla on label `rediacc.checkpoint=true` |
+| `--checkpoint` | Ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään |
 | `--force` | Korvaa olemassa oleva varmuuskopio |
 | `--bwlimit <limit>` | Siirtonopeuden yläraja, esimerkiksi `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Valitse peruslevykuva tai lohkoerojen strategia itse |
@@ -67,7 +67,7 @@ Siirto tapahtuu kahdessa vaiheessa: ensin suurin osa kopioidaan säilön ollessa
 | Valitsin | Vaikutus |
 |--------|--------|
 | `--provision <provider>` | Luo kohde palveluntarjoajan, kuten `hetzner` tai `linode`, kautta |
-| `--checkpoint` | Siirrä myös prosessien muisti |
+| `--checkpoint` | Ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään |
 | `--skip-dns` | Ohita DNS-tietueiden päivitys |
 | `--bwlimit`, `--delta-base`, `--strategy` | Kuten lähetyksessä |
 

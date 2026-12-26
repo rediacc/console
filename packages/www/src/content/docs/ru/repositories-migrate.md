@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ru
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Перенос репозитория
@@ -36,7 +36,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | Целевая машина или кластер |
 | `--provision <provider>` | Сначала создать целевую машину у облачного провайдера, например `hetzner` или `linode` |
-| `--checkpoint` | Пока не принимается. На целевой машине приложение запускается заново со своего диска |
+| `--checkpoint` | Не принимается в этой версии. Приложение запускается со своего диска |
 | `--bwlimit <limit>` | Ограничение скорости передачи, например `12.5M`, `12Mi` или `100Mbps` |
 | `--skip-dns` | Не менять записи DNS |
 | `--keep-source` | Сохранить образы на источнике после успешного переноса |

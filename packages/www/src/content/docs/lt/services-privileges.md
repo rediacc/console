@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: lt
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Teisės ir galimybės
@@ -63,7 +63,7 @@ Konteineriai paleidžiami su minimaliu Linux galimybių (capabilities) rinkiniu.
 
 | Žyma | Suteikia | Kam naudoti |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontroliniam taškui ir atkūrimui |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontroliniam taškui ir atkūrimui. Parinktis `--checkpoint` šioje versijoje nepriimama. Žr. [Perkėlimo veikiant taisyklės](/lt/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` ir `/dev/net/tun` | WireGuard klientui konteineryje |
 
 ```yaml

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: id
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Hak istimewa dan capability
@@ -63,7 +63,7 @@ Kontainer dimulai dengan sekumpulan minimal capability Linux. Sebuah layanan mem
 
 | Label | Memberikan | Dipakai untuk |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Checkpoint dan pemulihan CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Checkpoint dan pemulihan CRIU. `--checkpoint` tidak diterima di versi ini. Lihat [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` dan `/dev/net/tun` | Klien WireGuard di dalam kontainer |
 
 ```yaml

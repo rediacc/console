@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: zh-Hant
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 即時遷移
 
-> `rdc repo migrate` 目前不接受 `--checkpoint`，因此應用程式會在新機器上重新啟動，其記憶體不會跟著搬移。錄影呈現的是較早的版本。
+> 此版本不接受 `--checkpoint`。應用程式會從自己的磁碟啟動。錄影呈現的是較早的版本，其中說記憶體會跟著搬移：現在應用程式會在新機器上重新啟動，其記憶體不會跟著搬移。
 
 伺服器總會需要更換：硬體老化、供應商更換、區域搬移。`rdc repo migrate` 用一個指令將儲存庫移到另一台機器。示範應用程式 `pulse` 在 RAM 中保存一個計數器，並將它的每次跳動寫入資料庫。
 

@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: fr
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Aide-mémoire des sauvegardes
@@ -59,7 +59,7 @@ Une stratégie lie une destination, une planification et un mode. `backup schedu
 | `rdc repo push <repo> --to <machine>` | Copier vers une autre machine comme artefact de sauvegarde |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Récupérer depuis une autre machine ; `--up` le démarre |
 | `rdc repo migrate <repo> --to <machine>` | Déplacer un dépôt et mettre à jour le DNS |
-| `--checkpoint` | Avec push, pull ou migrate : conserver l'état de la mémoire des processus |
+| `--checkpoint` | Non accepté dans cette version. L'application démarre à partir de son disque |
 | `--provision <provider>` | Créer la destination chez un fournisseur cloud |
 | `--bwlimit <limit>` | Limiter la bande passante du transfert, comme `10M` |
 | `--skip-dns` | Avec migrate : laisser le DNS inchangé |

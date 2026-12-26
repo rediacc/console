@@ -1,6 +1,6 @@
 ---
 title: "Referința serverului: comenzi"
-description: "Comenzile rdc pentru depozite, compose, daemoni, proxy, stare, puncte de control și întreținere pe un server, plus puținele comenzi rulate chiar pe server."
+description: "Comenzile rdc pentru depozite, compose, daemoni, proxy, stare și întreținere pe un server, plus puținele comenzi rulate chiar pe server."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ro
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Referința serverului: comenzi
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Pe server, `sudo renet proxy status`, `sudo renet proxy routes` și `sudo renet proxy health` arată informații despre proxy, rutele lui și starea lor. Rutele provin din etichetele containerelor. Consultați [Rețea](/ro/docs/networking).
-
-## Puncte de control
-
-Un punct de control salvează starea containerelor pornite, astfel încât un fork sau o restaurare să le poată relua de unde erau. Capturați unul în timp ce faceți forkul:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Forkul reia procesele salvate la primul său `rdc repo up`. Imaginea de memorie este restaurată numai dacă pe disc nu a mai rulat nimic de când a fost creată. Altfel, aplicația pornește de pe discul ei, iar rdc anunță acest lucru. Consultați [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu).
 
 ## Backupuri
 

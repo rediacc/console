@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: de
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Backup-Spickzettel
@@ -59,7 +59,7 @@ Eine Strategie bindet ein Ziel, einen Zeitplan und einen Modus. `backup schedule
 | `rdc repo push <repo> --to <machine>` | Als Backup-Artefakt auf eine andere Maschine kopieren |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Von einer anderen Maschine holen, `--up` startet es |
 | `rdc repo migrate <repo> --to <machine>` | Ein Repository verschieben und DNS aktualisieren |
-| `--checkpoint` | Bei Push, Pull oder Migrate: den Prozessspeicher-Zustand behalten |
+| `--checkpoint` | Wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus |
 | `--provision <provider>` | Das Ziel bei einem Cloud-Anbieter anlegen |
 | `--bwlimit <limit>` | Die Übertragungsbandbreite begrenzen, etwa `10M` |
 | `--skip-dns` | Bei Migrate: DNS unverändert lassen |

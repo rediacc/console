@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 备份下载
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 每次运行都会写入单独的文件，因此以前的副本会保留。为节省传输量和空间，可加上 `--update`：运行会通过 rsync 增量把最新的旧副本转换为新快照，目标位置只需要一份的空间，而不是两份。之后较旧的副本不再存在，输出会列出两个快照。`--update <file>` 可选择另一个副本。会先检查可用空间。
 
-常用参数：`--all -m <machine>` 复制机器上所有 grand 仓库（`--include-forks` 会加上分叉），`--bwlimit <rate>` 限制带宽（`100Mbps`、`12.5M`），`--checkpoint` 先冻结仓库，`--retries <n>` 设置网络故障后的重试次数（默认 3），`--skip-verify` 跳过 sha256 比较，`--skip-space-check` 在可用空间可能不足时只发出警告而不拒绝。
+常用参数：`--all -m <machine>` 复制机器上所有 grand 仓库（`--include-forks` 会加上分叉），`--bwlimit <rate>` 限制带宽（`100Mbps`、`12.5M`），`--retries <n>` 设置网络故障后的重试次数（默认 3），`--skip-verify` 跳过 sha256 比较，`--skip-space-check` 在可用空间可能不足时只发出警告而不拒绝。
 
 ### 被中断的运行
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: et
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Repositooriumid
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` salvestab sildiga `rediacc.checkpoint=true` konteinerite tööoleku enne lahtihaakimist. Käivitamise ja peatamise kohta vaata [Teenused](/et/docs/services).
+Selles versioonis valikut `--checkpoint` vastu ei võeta. Rakendus käivitub oma kettalt. Käivitamise ja peatamise kohta vaata [Teenused](/et/docs/services).
 
 ## Oleku kontroll ja loetlemine
 
@@ -105,5 +105,5 @@ Kustutamine hävitab hoidla ja selle andmed ning seda ei saa tagasi võtta. Harg
 - [Salvestus ja suuruse määramine](/et/docs/repositories-storage): suuruse muutmine, trim ja automaatne kasv
 - [Ressursipiirangud](/et/docs/repositories-limits): mälu, CPU, I/O ja RAM-köide
 - [Saladused](/et/docs/repositories-secrets): juurutusaja mandaadid
-- [Hoidla liigutamine](/et/docs/repositories-migrate): reaalajas migratsioon ja puhastus
+- [Hoidla liigutamine](/et/docs/repositories-migrate): liigutamise käik ja puhastus
 - [Teenused](/et/docs/services)

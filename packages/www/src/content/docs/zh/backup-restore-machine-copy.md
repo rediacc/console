@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh
-sourceHash: "19df592b8f855896"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "5dd0a8dd9f858783"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 机器间复制
@@ -34,7 +34,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`、`--to-machine <machine>` | 目标。存储名称会被拒绝 |
 | `--provision <provider>` | 目标不存在时，通过云提供商创建 |
-| `--checkpoint` | 先创建 CRIU 检查点，适用于标记为 `rediacc.checkpoint=true` 的容器 |
+| `--checkpoint` | 此版本不接受。应用从其磁盘启动 |
 | `--force` | 覆盖已有的备份 |
 | `--bwlimit <limit>` | 传输限速，例如 `10M` |
 | `--delta-base <guid>`、`--strategy <auto\|physical\|shared>` | 显式选择基础镜像或块差异策略 |
@@ -68,7 +68,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | 选项 | 作用 |
 |--------|--------|
 | `--provision <provider>` | 通过 `hetzner` 或 `linode` 等提供商创建目标 |
-| `--checkpoint` | 同时迁移进程内存 |
+| `--checkpoint` | 此版本不接受。应用从其磁盘启动 |
 | `--skip-dns` | 跳过更新 DNS 记录 |
 | `--bwlimit`、`--delta-base`、`--strategy` | 与推送相同 |
 

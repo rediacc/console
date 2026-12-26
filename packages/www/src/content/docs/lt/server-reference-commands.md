@@ -1,6 +1,6 @@
 ---
 title: "Serverio žinynas: komandos"
-description: "rdc komandos saugykloms, compose, demonams, tarpiniam serveriui, būsenai, kontroliniams taškams ir priežiūrai serveryje bei kelios pačiame serveryje vykdomos komandos."
+description: "rdc komandos saugykloms, compose, demonams, tarpiniam serveriui, būsenai ir priežiūrai serveryje bei kelios pačiame serveryje vykdomos komandos."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: lt
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Serverio žinynas: komandos
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Serveryje `sudo renet proxy status`, `sudo renet proxy routes` ir `sudo renet proxy health` parodo tarpinio serverio būseną, jo maršrutus ir jų būklę. Maršrutai sudaromi pagal konteinerių žymas. Žr. [Tinklas](/lt/docs/networking).
-
-## Kontroliniai taškai
-
-Kontrolinis taškas išsaugo veikiančių konteinerių būseną, kad atšaka ar atkūrimas galėtų juos tęsti nuo tos pačios vietos. Padarykite jį kurdami atšaką:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Atšaka tęsia išsaugotus procesus per pirmąjį `rdc repo up`. Atminties atvaizdas atkuriamas tik tada, kai nuo jo užfiksavimo diske niekas neveikė. Kitaip programa paleidžiama iš savo disko, ir rdc apie tai praneša. Žr. [Perkėlimo veikiant taisyklės](/lt/docs/rules-of-rediacc-criu).
 
 ## Atsarginės kopijos
 

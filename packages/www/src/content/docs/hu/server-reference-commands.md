@@ -1,6 +1,6 @@
 ---
 title: "Kiszolgálóreferencia: parancsok"
-description: "Az rdc parancsai az adattárakhoz, a compose-hoz, a démonokhoz, a proxyhoz, az állapothoz, az ellenőrzőpontokhoz és a karbantartáshoz a kiszolgálón, valamint a néhány magán a kiszolgálón futtatott parancs."
+description: "Az rdc parancsai az adattárakhoz, a compose-hoz, a démonokhoz, a proxyhoz, az állapothoz és a karbantartáshoz a kiszolgálón, valamint a néhány magán a kiszolgálón futtatott parancs."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: hu
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Kiszolgálóreferencia: parancsok
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 A kiszolgálón a `sudo renet proxy status`, a `sudo renet proxy routes` és a `sudo renet proxy health` a proxyról, az útvonalairól és azok állapotáról ad jelentést. Az útvonalak a konténercímkékből származnak. Lásd: [Hálózatkezelés](/hu/docs/networking).
-
-## Ellenőrzőpontok
-
-Az ellenőrzőpont elmenti a futó konténerek állapotát, így a fork vagy a visszaállítás onnan folytathatja őket, ahol tartottak. Forkolás közben így rögzíthet egyet:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-A fork az első `rdc repo up` futtatásakor folytatja az elmentett folyamatokat. A memóriakép csak akkor kerül vissza, ha az elkészítése óta semmi sem futott a lemezen. Egyébként az alkalmazás a saját lemezéről indul, és az rdc ezt jelzi. Lásd: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu).
 
 ## Biztonsági mentések
 

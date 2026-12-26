@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sl
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Selitev repozitorija
@@ -35,7 +35,7 @@ Privzeto se izvorne slike izbrišejo, ko selitev uspe. Če jih želite obdržati
 |---|---|
 | `--to <place>` | Ciljni stroj ali gruča |
 | `--provision <provider>` | Cilj najprej vzpostavi prek ponudnika v oblaku, na primer `hetzner` ali `linode` |
-| `--checkpoint` | Za zdaj ni sprejeta. Aplikacija se na cilju zažene na novo s svojega diska |
+| `--checkpoint` | V tej različici ni sprejeta. Aplikacija se zažene s svojega diska |
 | `--bwlimit <limit>` | Omejitev hitrosti prenosa, na primer `12.5M`, `12Mi` ali `100Mbps` |
 | `--skip-dns` | Zapisi DNS ostanejo nespremenjeni |
 | `--keep-source` | Po uspešni selitvi ohrani izvorne slike |

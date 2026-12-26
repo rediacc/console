@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ar
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # شبكات الخدمات
@@ -57,7 +57,7 @@ services:
 
 ## سياسات إعادة التشغيل
 
-يمكن إبقاء `restart: always` و`unless-stopped` و`on-failure` في compose بأمان. يستبدلها Rediacc بـ `restart: no` على الحاويات العاملة، فلا تستطيع إعادة تشغيل Docker نفسها استئناف حاوية من حالة قديمة أثناء نقطة التفتيش والاستعادة. وتُخزَّن القيمة الأصلية في `.rediacc.json` تحت `services.<name>.restart_policy`، ويعيد مراقب على مستوى الجهاز تشغيل الحاويات المتوقفة بحسبها.
+يمكن إبقاء `restart: always` و`unless-stopped` و`on-failure` في compose بأمان. يستبدلها Rediacc بـ `restart: no` على الحاويات العاملة. وتُخزَّن القيمة الأصلية في `.rediacc.json` تحت `services.<name>.restart_policy`، ويعيد مراقب على مستوى الجهاز تشغيل الحاويات المتوقفة بحسبها.
 
 - ينتظر المراقب 30 ثانية بعد الإيقاف حتى لا يعارض مشغّلاً شغّل `docker stop` للتو.
 - لا يعيد `on-failure` التشغيل إلا بعد خروج غير صفري. الإيقاف النظيف (الخروج 0) ليس فشلاً ويبقى متوقفاً.

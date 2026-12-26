@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: lt
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Atsarginės kopijos atsisiuntimas
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Kiekvienas vykdymas įrašo atskirą failą, todėl ankstesnės kopijos lieka. Norėdami sutaupyti perdavimo ir vietos, pridėkite `--update`: tada vykdymas naujausią ankstesnę kopiją rsync skirtumais paverčia nauja momentine kopija, ir paskirties vietoje pakanka vietos vienai kopijai, o ne dviem. Senesnės kopijos po to nebėra, o išvestyje nurodomos abi momentinės kopijos. `--update <file>` pasirenka kitą kopiją. Pirmiausia patikrinama laisva vieta.
 
-Naudingos parinktys: `--all -m <machine>` nukopijuoja kiekvieną įrenginio pagrindinę (grand) saugyklą (`--include-forks` prideda atšakas), `--bwlimit <rate>` riboja spartą (`100Mbps`, `12.5M`), `--checkpoint` pirmiausia užfiksuoja saugyklos būseną, `--retries <n>` nustato pakartojimų skaičių po tinklo trikties (numatyta 3), `--skip-verify` praleidžia sha256 palyginimą, o `--skip-space-check` tik įspėja, užuot atsisakiusi, kai laisvos vietos gali neužtekti.
+Naudingos parinktys: `--all -m <machine>` nukopijuoja kiekvieną įrenginio pagrindinę (grand) saugyklą (`--include-forks` prideda atšakas), `--bwlimit <rate>` riboja spartą (`100Mbps`, `12.5M`), `--retries <n>` nustato pakartojimų skaičių po tinklo trikties (numatyta 3), `--skip-verify` praleidžia sha256 palyginimą, o `--skip-space-check` tik įspėja, užuot atsisakiusi, kai laisvos vietos gali neužtekti.
 
 ### Nutrauktas vykdymas
 

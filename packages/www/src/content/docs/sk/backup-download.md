@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: sk
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Stiahnutie zálohy
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Každý beh zapíše vlastný súbor, takže staršie kópie zostávajú. Ak chcete ušetriť prenos aj miesto, pridajte `--update`: beh potom rozdielovým prenosom rsync zmení najnovšiu z doterajších kópií na novú snímku a v cieli treba miesto na jednu kópiu, nie na dve. Staršia kópia potom už neexistuje a výstup uvedie obe snímky. `--update <file>` vyberie inú kópiu. Najprv sa skontroluje voľné miesto.
 
-Užitočné prepínače: `--all -m <machine>` skopíruje každý hlavný (grand) repozitár na stroji (`--include-forks` pridá forky), `--bwlimit <rate>` obmedzí šírku pásma (`100Mbps`, `12.5M`), `--checkpoint` najprv zmrazí repozitár, `--retries <n>` nastaví počet opakovaní po výpadku siete (predvolene 3), `--skip-verify` preskočí porovnanie sha256 a `--skip-space-check` pri možnom nedostatku miesta iba upozorní namiesto odmietnutia.
+Užitočné prepínače: `--all -m <machine>` skopíruje každý hlavný (grand) repozitár na stroji (`--include-forks` pridá forky), `--bwlimit <rate>` obmedzí šírku pásma (`100Mbps`, `12.5M`), `--retries <n>` nastaví počet opakovaní po výpadku siete (predvolene 3), `--skip-verify` preskočí porovnanie sha256 a `--skip-space-check` pri možnom nedostatku miesta iba upozorní namiesto odmietnutia.
 
 ### Prerušené behy
 

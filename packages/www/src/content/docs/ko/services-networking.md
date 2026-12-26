@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ko
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # 서비스 네트워킹
@@ -57,7 +57,7 @@ services:
 
 ## 재시작 정책
 
-`restart: always`, `unless-stopped`, `on-failure`는 compose에 그대로 두어도 안전합니다. Rediacc는 실행 중인 컨테이너에서 이를 `restart: no`로 바꾸므로, 체크포인트와 복원 중에 Docker 자체의 재시작이 오래된 상태에서 컨테이너를 재개하는 일이 없습니다. 원래 값은 `.rediacc.json`의 `services.<name>.restart_policy`에 저장되며, 머신 수준 워치독이 이를 따라 중지된 컨테이너를 재시작합니다.
+`restart: always`, `unless-stopped`, `on-failure`는 compose에 그대로 두어도 안전합니다. Rediacc는 실행 중인 컨테이너에서 이를 `restart: no`로 바꿉니다. 원래 값은 `.rediacc.json`의 `services.<name>.restart_policy`에 저장되며, 머신 수준 워치독이 이를 따라 중지된 컨테이너를 재시작합니다.
 
 - 워치독은 운영자가 방금 `docker stop`을 실행한 것과 부딪히지 않도록 중지 후 30초를 기다립니다.
 - `on-failure`는 0이 아닌 종료 뒤에만 재시작합니다. 정상 중지(종료 코드 0)는 실패가 아니며 멈춘 채로 남습니다.

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: zh-Hant
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # 權限與能力
@@ -63,7 +63,7 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | 標籤 | 授予 | 用途 |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`、`SYS_PTRACE`、`NET_ADMIN` | CRIU 檢查點與還原 |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`、`SYS_PTRACE`、`NET_ADMIN` | CRIU 檢查點與還原。此版本不接受 `--checkpoint`。請參閱[即時遷移規則](/zh-Hant/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` 與 `/dev/net/tun` | 容器內的 WireGuard 用戶端 |
 
 ```yaml

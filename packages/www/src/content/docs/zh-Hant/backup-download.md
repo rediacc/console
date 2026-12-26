@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh-Hant
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # 備份下載
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 每次執行都會寫入獨立的檔案，因此先前的副本會保留。若要節省傳輸量與空間，請加上 `--update`：這次執行會以 rsync 差異將最新的舊副本變成新快照，目標位置只需容納一份副本，而不是兩份。之後舊副本即不存在，輸出會列出兩個快照的名稱。`--update <file>` 可指定另一份副本。指令會先檢查可用空間。
 
-實用旗標：`--all -m <machine>` 複製機器上的每個主儲存庫（加上 `--include-forks` 也包含分叉），`--bwlimit <rate>` 限制頻寬（`100Mbps`、`12.5M`），`--checkpoint` 先凍結儲存庫，`--retries <n>` 設定網路失敗後的重試次數（預設 3），`--skip-verify` 略過 sha256 比對，`--skip-space-check` 在可用空間可能不足時只警告而不拒絕。
+實用旗標：`--all -m <machine>` 複製機器上的每個主儲存庫（加上 `--include-forks` 也包含分叉），`--bwlimit <rate>` 限制頻寬（`100Mbps`、`12.5M`），`--retries <n>` 設定網路失敗後的重試次數（預設 3），`--skip-verify` 略過 sha256 比對，`--skip-space-check` 在可用空間可能不足時只警告而不拒絕。
 
 ### 中斷的執行
 

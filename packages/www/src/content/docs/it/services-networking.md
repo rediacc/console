@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: it
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Rete dei servizi
@@ -57,7 +57,7 @@ Un fork ottiene route sotto il sottodominio del genitore, `{service}-fork-{tag}.
 
 ## Policy di riavvio
 
-`restart: always`, `unless-stopped` e `on-failure` si possono tenere in compose senza rischi. Rediacc li sostituisce con `restart: no` sui container in esecuzione, così il riavvio proprio di Docker non può riprendere un container da uno stato obsoleto durante checkpoint e ripristino. Il valore originale viene memorizzato in `.rediacc.json` sotto `services.<name>.restart_policy`, e un watchdog a livello di macchina riavvia i container fermi in base a esso.
+`restart: always`, `unless-stopped` e `on-failure` si possono tenere in compose senza rischi. Rediacc li sostituisce con `restart: no` sui container in esecuzione. Il valore originale viene memorizzato in `.rediacc.json` sotto `services.<name>.restart_policy`, e un watchdog a livello di macchina riavvia i container fermi in base a esso.
 
 - Il watchdog attende 30 secondi dopo un arresto, così non contrasta un operatore che ha appena eseguito `docker stop`.
 - `on-failure` riavvia solo dopo un'uscita diversa da zero. Un arresto pulito (uscita 0) non è un errore e resta fermo.

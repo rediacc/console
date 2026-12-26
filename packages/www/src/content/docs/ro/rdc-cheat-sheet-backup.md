@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ro
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Fișă rapidă pentru backup
@@ -58,7 +58,7 @@ O strategie leagă o destinație, o programare și un mod. `backup schedule` imp
 | `rdc repo push <repo> --to <machine>` | Copiază pe alt sistem ca artefact de backup |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Preia de pe alt sistem; `--up` îl pornește |
 | `rdc repo migrate <repo> --to <machine>` | Mută un depozit și actualizează DNS |
-| `--checkpoint` | La push, pull sau migrate: păstrează starea din memorie a proceselor |
+| `--checkpoint` | Nu este acceptată în această versiune. Aplicația pornește de pe discul ei |
 | `--provision <provider>` | Creează destinația la un furnizor de cloud |
 | `--bwlimit <limit>` | Limitează lățimea de bandă a transferului, de exemplu `10M` |
 | `--skip-dns` | La migrate: lasă DNS neschimbat |

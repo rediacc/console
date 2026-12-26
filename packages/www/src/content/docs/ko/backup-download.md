@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 백업 다운로드
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 실행마다 별도의 파일을 쓰므로 이전 사본이 남습니다. 전송량과 공간을 아끼려면 `--update`를 붙이세요. 그러면 가장 최근의 이전 사본이 rsync 델타로 새 스냅샷으로 바뀌고, 대상에는 사본 두 개가 아니라 하나의 공간만 있으면 됩니다. 이전 사본은 남지 않으며, 출력에 두 스냅샷이 모두 표시됩니다. `--update <file>`로 다른 사본을 고를 수 있습니다. 여유 공간을 먼저 확인합니다.
 
-유용한 플래그: `--all -m <machine>`은 머신의 모든 그랜드 리포지터리를 복사하고(`--include-forks`는 포크 추가), `--bwlimit <rate>`는 대역폭 상한(`100Mbps`, `12.5M`), `--checkpoint`는 먼저 리포지터리를 동결하고, `--retries <n>`은 네트워크 실패 후 재시도 횟수(기본값 3), `--skip-verify`는 sha256 비교를 건너뛰고, `--skip-space-check`는 여유 공간이 모자랄 수 있을 때 거부하는 대신 경고합니다.
+유용한 플래그: `--all -m <machine>`은 머신의 모든 그랜드 리포지터리를 복사하고(`--include-forks`는 포크 추가), `--bwlimit <rate>`는 대역폭 상한(`100Mbps`, `12.5M`), `--retries <n>`은 네트워크 실패 후 재시도 횟수(기본값 3), `--skip-verify`는 sha256 비교를 건너뛰고, `--skip-space-check`는 여유 공간이 모자랄 수 있을 때 거부하는 대신 경고합니다.
 
 ### 중단된 실행
 

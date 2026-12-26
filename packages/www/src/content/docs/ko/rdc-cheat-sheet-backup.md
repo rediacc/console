@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ko
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 백업 치트 시트
@@ -59,7 +59,7 @@ sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 | `rdc repo push <repo> --to <machine>` | 백업 산출물로 다른 머신에 복사 |
 | `rdc repo pull <repo>@<machine> --from <machine>` | 다른 머신에서 풀. `--up`은 시작까지 수행 |
 | `rdc repo migrate <repo> --to <machine>` | 리포지터리를 옮기고 DNS를 갱신 |
-| `--checkpoint` | 푸시, 풀, 마이그레이션에서 프로세스 메모리 상태 유지 |
+| `--checkpoint` | 이 버전에서는 허용되지 않습니다. 앱은 디스크에서 시작됩니다 |
 | `--provision <provider>` | 클라우드 공급자에 대상을 생성 |
 | `--bwlimit <limit>` | `10M` 같은 전송 대역폭 제한 |
 | `--skip-dns` | 마이그레이션에서 DNS를 그대로 둠 |

@@ -1,6 +1,6 @@
 ---
 title: Obsługiwane systemy i ograniczenia punktów kontrolnych
-description: Obsługiwane systemy operacyjne, wymagania dotyczące jądra oraz ograniczenia punktów kontrolnych i przywracania.
+description: "Obsługiwane systemy operacyjne i wymagania dotyczące jądra."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: pl
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Obsługiwane systemy i ograniczenia punktów kontrolnych
@@ -31,14 +31,7 @@ Wszystkie pięć systemów zapewnia funkcje jądra potrzebne Rediacc, w tym cgro
 
 ## Ograniczenia punktów kontrolnych i przywracania
 
-Migracja na żywo z CRIU ma następujące ograniczenia:
-
-- **Tylko za zgodą (opt-in).** Punkty kontrolne obejmują tylko kontenery z etykietą `rediacc.checkpoint=true`. Bazy danych i usługi bezstanowe po przywróceniu startują od nowa.
-- **Jądro.** Linux 6.1 lub nowszy na obu maszynach.
-- **Sieć hosta.** Kontenerów z niestandardową konfiguracją sieci nie można objąć punktem kontrolnym.
-- **Pamięć.** Punkt kontrolny jest tak duży jak pamięć rezydentna procesu. Proces buforujący 4 GB daje punkt kontrolny o rozmiarze 4 GB.
-- **Połączenia TCP.** Aktywne połączenia nie są zachowywane. Przywrócony proces widzi zamknięte gniazda i musi połączyć się ponownie.
-- **Fork na żywo na tej samej maszynie.** `rdc repo fork <name> --tag <tag> --checkpoint`, a potem `rdc repo up`, działa, gdy oryginał jest uruchomiony. Przywrócone procesy są przekierowywane z adresów oryginału na adresy forka, a pierwsze ponowne użycie przywróconego połączenia TCP nadal się nie udaje.
+Opcja `--checkpoint` nie jest przyjmowana w tej wersji. Aplikacja startuje ze swojego dysku. To, czego ta opcja wymagała do tej pory, opisano na stronie [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu).
 
 ## Powiązane
 

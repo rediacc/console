@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: pt
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Rede dos serviços
@@ -57,7 +57,7 @@ Os forks recebem rotas sob o subdomínio do original, `{service}-fork-{tag}.{rep
 
 ## Políticas de reinício
 
-`restart: always`, `unless-stopped` e `on-failure` podem ser mantidos no compose com segurança. O Rediacc substitui-os por `restart: no` nos contentores em execução, para que o reinício do próprio Docker não possa retomar um contentor a partir de um estado obsoleto durante o checkpoint e o restauro. O valor original fica guardado no `.rediacc.json` em `services.<name>.restart_policy`, e um watchdog ao nível da máquina reinicia os contentores parados de acordo com ele.
+`restart: always`, `unless-stopped` e `on-failure` podem ser mantidos no compose com segurança. O Rediacc substitui-os por `restart: no` nos contentores em execução. O valor original fica guardado no `.rediacc.json` em `services.<name>.restart_policy`, e um watchdog ao nível da máquina reinicia os contentores parados de acordo com ele.
 
 - O watchdog espera 30 segundos depois de uma paragem para não lutar com um operador que acabou de executar `docker stop`.
 - O `on-failure` só reinicia depois de uma saída diferente de zero. Uma paragem limpa (saída 0) não é uma falha e fica parada.

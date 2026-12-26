@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: sk
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Ťahák k zálohovaniu
@@ -58,7 +58,7 @@ Stratégia spája cieľ, plán a režim. `backup schedule` nasadí priradené st
 | `rdc repo push <repo> --to <machine>` | Skopíruje na iný stroj ako artefakt zálohy |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Stiahne z iného stroja; `--up` ho spustí |
 | `rdc repo migrate <repo> --to <machine>` | Presunie repozitár a aktualizuje DNS |
-| `--checkpoint` | Pri push, pull alebo migrate: zachová stav pamäte procesov |
+| `--checkpoint` | V tejto verzii sa neprijíma. Aplikácia sa spustí zo svojho disku |
 | `--provision <provider>` | Vytvorí cieľ u poskytovateľa cloudu |
 | `--bwlimit <limit>` | Obmedzí šírku pásma prenosu, napríklad `10M` |
 | `--skip-dns` | Pri migrate: DNS zostane nezmenené |

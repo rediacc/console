@@ -1,6 +1,6 @@
 ---
 title: "サーバーリファレンス：コマンド"
-description: "サーバーのリポジトリ、compose、デーモン、プロキシ、ステータス、チェックポイント、メンテナンスを扱うrdcコマンドと、サーバー上で直接実行する少数のコマンド。"
+description: "サーバーのリポジトリ、compose、デーモン、プロキシ、ステータス、メンテナンスを扱うrdcコマンドと、サーバー上で直接実行する少数のコマンド。"
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ja
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # サーバーリファレンス：コマンド
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 サーバー上では、`sudo renet proxy status`、`sudo renet proxy routes`、`sudo renet proxy health`が、プロキシ、そのルート、ルートの正常性を報告します。ルートは、コンテナーのラベルから取得されます。[ネットワーク](/ja/docs/networking)を参照してください。
-
-## チェックポイント
-
-チェックポイントは実行中のコンテナーの状態を保存し、フォークやリストアがその時点から処理を再開できるようにします。フォーク時に取得するには、次のようにします。
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-フォークは、最初の`rdc repo up`で保存されたプロセスを再開します。メモリイメージが復元されるのは、取得してからディスク上で何も実行されていない場合に限られます。それ以外の場合、アプリはディスクから起動し、rdcがその旨を表示します。[ライブマイグレーションのルール](/ja/docs/rules-of-rediacc-criu)を参照してください。
 
 ## バックアップ
 

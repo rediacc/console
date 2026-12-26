@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: fr
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Migrer un dépôt
@@ -36,7 +36,7 @@ Par défaut, les images sources sont supprimées une fois le déplacement réuss
 |---|---|
 | `--to <place>` | Machine ou cluster de destination |
 | `--provision <provider>` | Provisionner d'abord la cible via un fournisseur cloud, par exemple `hetzner` ou `linode` |
-| `--checkpoint` | Non accepté pour le moment. L'application démarre à neuf à partir de son disque sur la cible |
+| `--checkpoint` | Non accepté dans cette version. L'application démarre à partir de son disque |
 | `--bwlimit <limit>` | Plafond de transfert, par exemple `12.5M`, `12Mi` ou `100Mbps` |
 | `--skip-dns` | Laisser les enregistrements DNS inchangés |
 | `--keep-source` | Conserver les images sources après un déplacement réussi |

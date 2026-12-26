@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: ro
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Privilegii și capabilități
@@ -63,7 +63,7 @@ Containerele pornesc cu un set minim de capabilități Linux. Un serviciu cere m
 
 | Etichetă | Acordă | Se folosește pentru |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Puncte de control și restaurare CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Puncte de control și restaurare CRIU. Opțiunea `--checkpoint` nu este acceptată în această versiune. Vedeți [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` și `/dev/net/tun` | Un client WireGuard în interiorul containerului |
 
 ```yaml

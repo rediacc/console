@@ -1,6 +1,6 @@
 ---
 title: "Server-Referenz: Befehle"
-description: "Die rdc-Befehle für Repositories, Compose, Daemons, Proxy, Status, Checkpoints und Wartung auf einem Server sowie die wenigen Befehle, die auf dem Server selbst laufen."
+description: "Die rdc-Befehle für Repositories, Compose, Daemons, Proxy, Status und Wartung auf einem Server sowie die wenigen Befehle, die auf dem Server selbst laufen."
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: de
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Server-Referenz: Befehle
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Auf dem Server melden `sudo renet proxy status`, `sudo renet proxy routes` und `sudo renet proxy health` den Proxy, seine Routen und deren Zustand. Routen stammen aus Container-Labels. Siehe [Netzwerk](/de/docs/networking).
-
-## Checkpoints
-
-Ein Checkpoint sichert den Zustand laufender Container, sodass ein Fork oder eine Wiederherstellung sie dort fortsetzen kann, wo sie waren. Erstellen Sie einen beim Forken:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Der Fork setzt die gesicherten Prozesse beim ersten `rdc repo up` fort. Das Speicherabbild wird nur dann zurückgespielt, wenn seit seiner Erstellung nichts auf dem Datenträger gelaufen ist. Andernfalls startet die App von ihrem Datenträger aus, und rdc meldet das. Siehe [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu).
 
 ## Backups
 

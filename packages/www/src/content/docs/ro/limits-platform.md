@@ -1,6 +1,6 @@
 ---
 title: Sisteme acceptate și limitele punctelor de control
-description: Sistemele de operare acceptate, cerințele de kernel și constrângerile pentru punctele de control și restaurare.
+description: "Sistemele de operare acceptate și cerințele de kernel."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: ro
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Sisteme acceptate și limitele punctelor de control
@@ -31,14 +31,7 @@ Toate cele cinci sisteme oferă funcțiile de kernel de care Rediacc are nevoie,
 
 ## Limitele pentru punctele de control și restaurare
 
-Migrarea live cu CRIU are următoarele constrângeri:
-
-- **Activare explicită.** Se creează un punct de control numai pentru containerele etichetate `rediacc.checkpoint=true`. Bazele de date și serviciile fără stare pornesc de la zero la restaurare.
-- **Kernel.** Linux 6.1 sau mai nou pe ambele sisteme.
-- **Rețea de tip host.** Pentru containerele cu configurații de rețea personalizate nu se poate crea un punct de control.
-- **Memorie.** Punctul de control are dimensiunea memoriei rezidente a procesului. Un proces care păstrează 4 GB în cache produce un punct de control de 4 GB.
-- **Conexiuni TCP.** Conexiunile active nu sunt păstrate. Procesul restaurat vede socketuri închise și trebuie să se reconecteze.
-- **Fork în funcționare pe același sistem.** `rdc repo fork <name> --tag <tag> --checkpoint` urmat de `rdc repo up` funcționează cât timp depozitul părinte rulează. Procesele restaurate sunt redirecționate de la adresele părintelui la cele proprii ale forkului, iar prima refolosire a unei conexiuni TCP restaurate eșuează în continuare.
+Opțiunea `--checkpoint` nu este acceptată în această versiune. Aplicația pornește de pe discul ei. Ce cerea opțiunea până acum este descris în [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu).
 
 ## Pagini conexe
 

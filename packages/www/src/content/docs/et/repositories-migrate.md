@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: et
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Hoidla migreerimine
@@ -36,7 +36,7 @@ Vaikimisi kustutatakse allika tõmmised pärast edukat liigutamist. Nende säili
 |---|---|
 | `--to <place>` | Sihtmasin või klaster |
 | `--provision <provider>` | Loo sihtmärk esmalt pilveteenuse pakkuja kaudu, näiteks `hetzner` või `linode` |
-| `--checkpoint` | Praegu seda vastu ei võeta. Rakendus käivitub sihtmasinas puhtalt oma kettalt |
+| `--checkpoint` | Selles versioonis seda vastu ei võeta. Rakendus käivitub oma kettalt |
 | `--bwlimit <limit>` | Ülekande ülempiir, näiteks `12.5M`, `12Mi` või `100Mbps` |
 | `--skip-dns` | Jäta DNS-kirjed muutmata |
 | `--keep-source` | Säilita allika tõmmised pärast edukat liigutamist |

@@ -1,6 +1,6 @@
 ---
 title: Toetatud süsteemid ja kontrollpunkti piirangud
-description: Toetatud operatsioonisüsteemid, tuumanõuded ning kontrollpunkti ja taastamise piirangud.
+description: "Toetatud operatsioonisüsteemid ja tuumanõuded."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: et
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Toetatud süsteemid ja kontrollpunkti piirangud
@@ -32,14 +32,7 @@ Kõik viis süsteemi pakuvad tuuma funktsioone, mida Rediacc vajab, sealhulgas c
 
 ## Kontrollpunkti ja taastamise piirangud
 
-CRIU-ga reaalajas migratsioonil on need piirangud:
-
-- **Vabatahtlik.** Kontrollpunkti tehakse ainult konteineritest, millel on silt `rediacc.checkpoint=true`. Andmebaasid ja olekuta teenused käivituvad taastamisel puhtalt.
-- **Tuum.** Linux 6.1 või uuem mõlemas masinas.
-- **Hostivõrk.** Kohandatud võrguseadistusega konteinerite kontrollpunkti ei saa teha.
-- **Mälu.** Kontrollpunkt on sama suur kui protsessi resident mälu. 4 GB vahemällu salvestav protsess annab 4 GB kontrollpunkti.
-- **TCP-ühendused.** Aktiivseid ühendusi ei säilitata. Taastatud protsess näeb suletud sokette ja peab uuesti ühenduma.
-- **Reaalajas hargnemine samas masinas.** `rdc repo fork <name> --tag <tag> --checkpoint` ja sellele järgnev `rdc repo up` töötab, kuni lähtehoidla töötab. Taastatud protsessid suunatakse lähtehoidla aadressidelt hargnemise enda aadressidele ning taastatud TCP-ühenduse esimene taaskasutus ikkagi ebaõnnestub.
+Selles versioonis valikut `--checkpoint` vastu ei võeta. Rakendus käivitub oma kettalt. Seda, mida see valik seni vajas, kirjeldab leht [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu).
 
 ## Seotud
 

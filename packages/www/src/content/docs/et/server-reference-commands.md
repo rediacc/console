@@ -1,6 +1,6 @@
 ---
 title: "Serveri viide: käsud"
-description: "rdc käsud hoidlate, compose'i, deemonite, proksi, oleku, kontrollpunktide ja hoolduse jaoks serveris ning need vähesed käsud, mis käivitatakse serveris endas."
+description: "rdc käsud hoidlate, compose'i, deemonite, proksi, oleku ja hoolduse jaoks serveris ning need vähesed käsud, mis käivitatakse serveris endas."
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: et
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Serveri viide: käsud
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Serveris teatavad `sudo renet proxy status`, `sudo renet proxy routes` ja `sudo renet proxy health` proksi, selle marsruutide ja nende tervise kohta. Marsruudid tulevad konteineri siltidest. Vaata [Võrgundus](/et/docs/networking).
-
-## Kontrollpunktid
-
-Kontrollpunkt salvestab töötavate konteinerite oleku, nii et hargnemine või taastamine saab need jätkata sealt, kus need olid. Jäädvusta see hargnemise ajal:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Hargnemine jätkab salvestatud protsesse oma esimesel käsul `rdc repo up`. Mälutõmmis taastatakse ainult siis, kui kettal pole pärast selle tegemist midagi töötanud. Muidu käivitub rakendus oma kettalt ja rdc teatab sellest. Vaata [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu).
 
 ## Varukoopiad
 

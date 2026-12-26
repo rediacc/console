@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 3.1
 language: et
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Varundamise spikker
@@ -58,7 +58,7 @@ Strateegia seob sihtkoha, ajakava ja režiimi. `backup schedule` juurutab seotud
 | `rdc repo push <repo> --to <machine>` | Kopeeri teise masinasse varukoopia artefaktina |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Tõmba teisest masinast; `--up` käivitab selle |
 | `rdc repo migrate <repo> --to <machine>` | Liiguta hoidla ja uuenda DNS |
-| `--checkpoint` | Käskudel push, pull või migrate: säilita protsessi mälu olek |
+| `--checkpoint` | Selles versioonis seda vastu ei võeta. Rakendus käivitub oma kettalt |
 | `--provision <provider>` | Loo sihtkoht pilveteenuse pakkujas |
 | `--bwlimit <limit>` | Piira ülekande ribalaiust, näiteks `10M` |
 | `--skip-dns` | Käsul migrate: jäta DNS muutmata |

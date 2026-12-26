@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: fi
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Oikeudet ja capabilityt
@@ -63,7 +63,7 @@ Kontit käynnistyvät pienimmällä joukolla Linux-capabilityja. Palvelu pyytä�
 
 | Label | Myöntää | Käyttötarkoitus |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-tarkistuspiste ja palautus |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU-tarkistuspiste ja palautus. Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Katso [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` ja `/dev/net/tun` | WireGuard-asiakas kontin sisällä |
 
 ```yaml

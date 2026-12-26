@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: nl
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Netwerk van diensten
@@ -56,7 +56,7 @@ Forks krijgen routes onder het subdomein van de bovenliggende repository, `{serv
 
 ## Herstartbeleid
 
-`restart: always`, `unless-stopped` en `on-failure` kunt u veilig in compose laten staan. Rediacc vervangt ze op de draaiende containers door `restart: no`, zodat de herstartfunctie van Docker zelf tijdens checkpoint en herstel geen container vanuit een verouderde toestand kan hervatten. De oorspronkelijke waarde wordt in `.rediacc.json` onder `services.<name>.restart_policy` opgeslagen, en een watchdog op machineniveau herstart gestopte containers volgens die waarde.
+`restart: always`, `unless-stopped` en `on-failure` kunt u veilig in compose laten staan. Rediacc vervangt ze op de draaiende containers door `restart: no`. De oorspronkelijke waarde wordt in `.rediacc.json` onder `services.<name>.restart_policy` opgeslagen, en een watchdog op machineniveau herstart gestopte containers volgens die waarde.
 
 - De watchdog wacht na een stop 30 seconden, zodat hij niet ingaat tegen een beheerder die net `docker stop` heeft uitgevoerd.
 - `on-failure` herstart alleen na een exitcode die niet nul is. Een nette stop (exit 0) is geen fout en blijft gestopt.

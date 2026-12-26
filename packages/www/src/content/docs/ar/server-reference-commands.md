@@ -1,6 +1,6 @@
 ---
 title: "مرجع الخادم: الأوامر"
-description: "أوامر rdc للمستودعات وcompose والخدمات الخلفية والوكيل والحالة ونقاط التفتيش والصيانة على الخادم، والأوامر القليلة التي تعمل على الخادم نفسه."
+description: "أوامر rdc للمستودعات وcompose والخدمات الخلفية والوكيل والحالة والصيانة على الخادم، والأوامر القليلة التي تعمل على الخادم نفسه."
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ar
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # مرجع الخادم: الأوامر
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 على الخادم، تبلّغ `sudo renet proxy status` و`sudo renet proxy routes` و`sudo renet proxy health` عن الوكيل ومساراته وصحتها. تأتي المسارات من تسميات الحاويات. راجع [الشبكات](/ar/docs/networking).
-
-## نقاط التفتيش
-
-تحفظ نقطة التفتيش حالة الحاويات العاملة، فتستطيع نسخة متفرعة أو عملية استعادة استئنافها من حيث كانت. التقط واحدة أثناء التفرّع:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-تستأنف النسخة المتفرعة العمليات المحفوظة عند أول `rdc repo up` لها. لا تُستعاد صورة الذاكرة إلا إذا لم يعمل أي شيء على القرص منذ أخذها. وإلا يبدأ التطبيق من قرصه، ويُبلغ rdc بذلك. راجع [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu).
 
 ## النسخ الاحتياطية
 

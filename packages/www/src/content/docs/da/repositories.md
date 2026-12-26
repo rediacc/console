@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: da
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repositories
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` gemmer den kørende tilstand for containere med labelen `rediacc.checkpoint=true` før afmontering. Se [Tjenester](/da/docs/services) om at starte og stoppe.
+`--checkpoint` accepteres ikke i denne version. Appen starter fra sin disk. Se [Tjenester](/da/docs/services) om at starte og stoppe.
 
 ## Kontrollér status og vis liste
 
@@ -104,5 +104,5 @@ Sletning ødelægger repositoryet og dets data og kan ikke fortrydes. En forks k
 - [Lagerplads og størrelse](/da/docs/repositories-storage): ændring af størrelse, trim og automatisk vækst
 - [Ressourcegrænser](/da/docs/repositories-limits): hukommelse, CPU, I/O og RAM-volumen
 - [Hemmeligheder](/da/docs/repositories-secrets): adgangsoplysninger ved udrulning
-- [Migrer et repository](/da/docs/repositories-migrate): live-migrering og oprydning
+- [Migrer et repository](/da/docs/repositories-migrate): forløbet af en flytning og oprydning
 - [Tjenester](/da/docs/services)

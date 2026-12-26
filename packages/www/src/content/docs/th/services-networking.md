@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: th
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # เครือข่ายของบริการ
@@ -56,7 +56,7 @@ services:
 
 ## นโยบายการรีสตาร์ต
 
-`restart: always`, `unless-stopped` และ `on-failure` คงไว้ใน compose ได้อย่างปลอดภัย Rediacc จะแทนที่ด้วย `restart: no` บนคอนเทนเนอร์ที่กำลังรัน เพื่อไม่ให้การรีสตาร์ตของ Docker เองทำให้คอนเทนเนอร์กลับมาจากสถานะเก่าระหว่างเช็กพอยต์และการกู้คืน ค่าเดิมเก็บไว้ใน `.rediacc.json` ที่ `services.<name>.restart_policy` และ watchdog ระดับเครื่องจะรีสตาร์ตคอนเทนเนอร์ที่หยุดตามค่านั้น
+`restart: always`, `unless-stopped` และ `on-failure` คงไว้ใน compose ได้อย่างปลอดภัย Rediacc จะแทนที่ด้วย `restart: no` บนคอนเทนเนอร์ที่กำลังรัน ค่าเดิมเก็บไว้ใน `.rediacc.json` ที่ `services.<name>.restart_policy` และ watchdog ระดับเครื่องจะรีสตาร์ตคอนเทนเนอร์ที่หยุดตามค่านั้น
 
 - watchdog รอ 30 วินาทีหลังการหยุด เพื่อไม่ขัดกับผู้ดูแลที่เพิ่งรัน `docker stop`
 - `on-failure` รีสตาร์ตเฉพาะเมื่อจบด้วยรหัสที่ไม่ใช่ศูนย์ การหยุดแบบเรียบร้อย (exit 0) ไม่ใช่ความล้มเหลว จึงคงหยุดอยู่

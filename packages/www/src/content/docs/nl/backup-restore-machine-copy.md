@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: nl
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopieën van machine naar machine
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Bestemming. Een opslagnaam wordt geweigerd |
 | `--provision <provider>` | Het doel via een cloudprovider aanmaken als het ontbreekt |
-| `--checkpoint` | Eerst een CRIU-checkpoint maken, voor containers met het label `rediacc.checkpoint=true` |
+| `--checkpoint` | Niet geaccepteerd in deze versie. De app start vanaf zijn schijf |
 | `--force` | Een bestaande back-up overschrijven |
 | `--bwlimit <limit>` | Limiet voor de overdracht, zoals `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | De basisimage of de strategie voor blokdelta's zelf kiezen |
@@ -67,7 +67,7 @@ Een migratie verloopt in twee fasen: een bulkkopie terwijl de repository draait 
 | Optie | Effect |
 |--------|--------|
 | `--provision <provider>` | Het doel aanmaken via een provider zoals `hetzner` of `linode` |
-| `--checkpoint` | Ook het procesgeheugen verplaatsen |
+| `--checkpoint` | Niet geaccepteerd in deze versie. De app start vanaf zijn schijf |
 | `--skip-dns` | Het bijwerken van DNS-records overslaan |
 | `--bwlimit`, `--delta-base`, `--strategy` | Zoals bij push |
 

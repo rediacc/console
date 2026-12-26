@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: et
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Teenuste võrgundus
@@ -57,7 +57,7 @@ Hargnemised saavad marsruudid lähtehoidla alamdomeeni all, `{service}-fork-{tag
 
 ## Taaskäivituspoliitikad
 
-`restart: always`, `unless-stopped` ja `on-failure` on ohutu compose'is alles jätta. Rediacc asendab need töötavatel konteineritel väärtusega `restart: no`, et Dockeri enda taaskäivitus ei saaks konteinerit kontrollpunkti ja taastamise ajal aegunud olekust jätkata. Algne väärtus salvestatakse faili `.rediacc.json` võtme `services.<name>.restart_policy` alla ja masinataseme valvur käivitab peatatud konteinerid selle järgi uuesti.
+`restart: always`, `unless-stopped` ja `on-failure` on ohutu compose'is alles jätta. Rediacc asendab need töötavatel konteineritel väärtusega `restart: no`. Algne väärtus salvestatakse faili `.rediacc.json` võtme `services.<name>.restart_policy` alla ja masinataseme valvur käivitab peatatud konteinerid selle järgi uuesti.
 
 - Valvur ootab pärast peatamist 30 sekundit, et mitte võidelda operaatoriga, kes just käivitas `docker stop`.
 - `on-failure` käivitab uuesti ainult nullist erineva väljumise järel. Puhas peatamine (väljumine 0) pole tõrge ja jääb peatatuks.

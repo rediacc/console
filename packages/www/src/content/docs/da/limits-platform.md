@@ -1,6 +1,6 @@
 ---
 title: Understøttede systemer og grænser for checkpoint
-description: Understøttede operativsystemer, krav til kernen og begrænsningerne ved checkpoint og gendannelse.
+description: "Understøttede operativsystemer og krav til kernen."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: da
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Understøttede systemer og grænser for checkpoint
@@ -31,14 +31,7 @@ Alle fem systemer har de kernefunktioner, Rediacc har brug for, herunder cgroups
 
 ## Grænser for checkpoint og gendannelse
 
-Live-migrering med CRIU har disse begrænsninger:
-
-- **Tilvalg.** Kun containere med labelen `rediacc.checkpoint=true` får et checkpoint. Databaser og tilstandsløse tjenester starter forfra ved gendannelse.
-- **Kerne.** Linux 6.1 eller nyere på begge maskiner.
-- **Værtsnetværk.** Containere med brugerdefinerede netværkskonfigurationer kan ikke få et checkpoint.
-- **Hukommelse.** Checkpointet er lige så stort som processens residente hukommelse. En proces, der cacher 4 GB, giver et checkpoint på 4 GB.
-- **TCP-forbindelser.** Aktive forbindelser bevares ikke. Den gendannede proces ser lukkede sockets og skal forbinde igen.
-- **Live-fork på samme maskine.** `rdc repo fork <name> --tag <tag> --checkpoint` efterfulgt af `rdc repo up` virker, mens det overordnede repository kører. Gendannede processer omdirigeres fra det overordnede repositorys adresser til forkens egne, og første genbrug af en gendannet TCP-forbindelse fejler stadig.
+`--checkpoint` accepteres ikke i denne version. Appen starter fra sin disk. Hvad flaget krævede indtil nu, er beskrevet i [Regler for live-migrering](/da/docs/rules-of-rediacc-criu).
 
 ## Relateret
 

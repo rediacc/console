@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: cs
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Stažení zálohy
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Každý běh zapisuje vlastní soubor, takže dřívější kopie zůstávají. Chcete-li ušetřit přenos i místo, přidejte `--update`: běh pak z nejnovější dřívější kopie pomocí rozdílů rsync vytvoří nový snímek a na cíli stačí místo pro jednu kopii, ne pro dvě. Starší kopie potom už neexistuje a výstup uvádí oba snímky. `--update <file>` vybere jinou kopii. Volné místo se kontroluje předem.
 
-Užitečné přepínače: `--all -m <machine>` zkopíruje všechny grand repozitáře na stroji (`--include-forks` přidá forky), `--bwlimit <rate>` omezí šířku pásma (`100Mbps`, `12.5M`), `--checkpoint` nejprve zmrazí repozitář, `--retries <n>` nastaví počet opakování po chybě sítě (výchozí 3), `--skip-verify` vynechá porovnání sha256 a `--skip-space-check` způsobí, že při možném nedostatku místa příkaz jen varuje a běh neodmítne.
+Užitečné přepínače: `--all -m <machine>` zkopíruje všechny grand repozitáře na stroji (`--include-forks` přidá forky), `--bwlimit <rate>` omezí šířku pásma (`100Mbps`, `12.5M`), `--retries <n>` nastaví počet opakování po chybě sítě (výchozí 3), `--skip-verify` vynechá porovnání sha256 a `--skip-space-check` způsobí, že při možném nedostatku místa příkaz jen varuje a běh neodmítne.
 
 ### Přerušené běhy
 

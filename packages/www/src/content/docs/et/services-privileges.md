@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.2
 language: et
-sourceHash: "2b1bddbd2c4e8891"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "cdaecf96720e54a1"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Õigused ja võimekused
@@ -64,7 +64,7 @@ Konteinerid käivituvad minimaalse Linuxi võimekuste hulgaga. Teenus küsib roh
 
 | Silt | Annab | Kasuta |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrollpunkt ja taastamine |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU kontrollpunkt ja taastamine. Selles versioonis valikut `--checkpoint` vastu ei võeta. Vaata [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` ja `/dev/net/tun` | WireGuardi klient konteineri sees |
 
 ```yaml

@@ -1,6 +1,6 @@
 ---
 title: Podržani sustavi i ograničenja kontrolnih točaka
-description: Podržani operacijski sustavi, zahtjevi za jezgru te ograničenja stvaranja i obnove kontrolnih točaka.
+description: "Podržani operacijski sustavi i zahtjevi za jezgru."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: hr
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Podržani sustavi i ograničenja kontrolnih točaka
@@ -31,14 +31,7 @@ Svih pet sustava pruža značajke jezgre potrebne sustavu Rediacc, uključujući
 
 ## Ograničenja kontrolnih točaka i obnove
 
-Premještanje uživo pomoću CRIU-a ima ova ograničenja:
-
-- **Na izričit zahtjev.** Kontrolne točke stvaraju se samo za spremnike s oznakom `rediacc.checkpoint=true`. Baze podataka i usluge bez stanja pri obnovi se pokreću ispočetka.
-- **Jezgra.** Linux 6.1 ili noviji na oba stroja.
-- **Mreža hosta.** Za spremnike s prilagođenim mrežnim konfiguracijama ne mogu se stvoriti kontrolne točke.
-- **Memorija.** Kontrolna točka velika je koliko i rezidentna memorija procesa. Proces koji u predmemoriji drži 4 GB daje kontrolnu točku od 4 GB.
-- **TCP veze.** Aktivne veze ne čuvaju se. Obnovljeni proces vidi zatvorene utičnice i mora se ponovno povezati.
-- **Fork uživo na istom stroju.** `rdc repo fork <name> --tag <tag> --checkpoint`, a zatim `rdc repo up`, radi dok je izvornik pokrenut. Obnovljeni procesi preusmjeravaju se s adresa izvornika na vlastite adrese forka, a prva ponovna upotreba obnovljene TCP veze i dalje ne uspijeva.
+Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska. Što je toj zastavici dosad bilo potrebno, opisuje stranica [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu).
 
 ## Povezano
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ko
-sourceHash: "19df592b8f855896"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "5dd0a8dd9f858783"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 머신 간 복사
@@ -34,7 +34,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | 대상. 스토리지 이름은 거부됩니다 |
 | `--provision <provider>` | 대상이 없으면 클라우드 공급자로 만듭니다 |
-| `--checkpoint` | `rediacc.checkpoint=true` 레이블이 붙은 컨테이너에 대해 먼저 CRIU 체크포인트를 만듭니다 |
+| `--checkpoint` | 이 버전에서는 허용되지 않습니다. 앱은 디스크에서 시작됩니다 |
 | `--force` | 기존 백업을 덮어씁니다 |
 | `--bwlimit <limit>` | `10M` 같은 전송 상한 |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | 베이스 이미지나 블록 델타 전략을 명시적으로 고릅니다 |
@@ -68,7 +68,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | 옵션 | 효과 |
 |--------|--------|
 | `--provision <provider>` | `hetzner`나 `linode` 같은 공급자로 대상을 만듭니다 |
-| `--checkpoint` | 프로세스 메모리도 함께 옮깁니다 |
+| `--checkpoint` | 이 버전에서는 허용되지 않습니다. 앱은 디스크에서 시작됩니다 |
 | `--skip-dns` | DNS 레코드 갱신을 건너뜁니다 |
 | `--bwlimit`, `--delta-base`, `--strategy` | 푸시와 같습니다 |
 

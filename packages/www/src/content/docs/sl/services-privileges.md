@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: sl
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Pravice in zmožnosti
@@ -63,7 +63,7 @@ Vsebniki se zaženejo z minimalnim naborom zmožnosti Linux. Storitev zahteva ve
 
 | Oznaka | Dodeli | Uporaba |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Kontrolne točke in obnovitev s CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Kontrolne točke in obnovitev s CRIU. Možnost `--checkpoint` v tej različici ni sprejeta. Glejte [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` in `/dev/net/tun` | Odjemalec WireGuard v vsebniku |
 
 ```yaml

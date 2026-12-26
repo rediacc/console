@@ -1,6 +1,6 @@
 ---
 title: "Dokumentacja serwera: polecenia"
-description: "Polecenia rdc dla repozytoriów, compose, demonów, proxy, statusu, punktów kontrolnych i konserwacji serwera oraz kilka poleceń uruchamianych na samym serwerze."
+description: "Polecenia rdc dla repozytoriów, compose, demonów, proxy, statusu i konserwacji serwera oraz kilka poleceń uruchamianych na samym serwerze."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: pl
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Dokumentacja serwera: polecenia
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Na serwerze `sudo renet proxy status`, `sudo renet proxy routes` i `sudo renet proxy health` pokazują proxy, jego trasy i ich stan. Trasy pochodzą z etykiet kontenerów. Zobacz [Sieć](/pl/docs/networking).
-
-## Punkty kontrolne
-
-Punkt kontrolny zapisuje stan działających kontenerów, aby fork lub przywrócenie mogły wznowić je w tym samym miejscu. Zapisz go podczas tworzenia forka:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Fork wznawia zapisane procesy przy pierwszym `rdc repo up`. Obraz pamięci jest przywracany tylko wtedy, gdy od chwili jego utworzenia nic nie działało na dysku. W przeciwnym razie aplikacja startuje ze swojego dysku, a rdc o tym informuje. Zobacz [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu).
 
 ## Kopie zapasowe
 

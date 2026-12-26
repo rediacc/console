@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: hr
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migracija uživo
 
-> `rdc repo migrate` za sada ne prihvaća `--checkpoint`, pa se aplikacija na novom stroju pokreće iznova, a njezina memorija se ne premješta. Snimka prikazuje raniju verziju.
+> Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska. Snimka prikazuje raniju verziju i kaže da se premješta i memorija: sada se aplikacija na novom stroju pokreće iznova, a njezina se memorija ne premješta.
 
 Poslužitelji se mijenjaju: hardver stari, mijenjaju se pružatelji usluga i regije. `rdc repo migrate` jednom naredbom premješta repozitorij na drugi stroj. Demo aplikacija `pulse` drži brojač u RAM-u i zapisuje njegove otkucaje u bazu podataka.
 

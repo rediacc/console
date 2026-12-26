@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: ja
-sourceHash: "73f53f147456a337"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "02d49a06a05cba6a"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # ライブマイグレーション
 
-> `rdc repo migrate` は現時点では `--checkpoint` を受け付けないため、アプリは新しいマシンで再起動し、メモリは移動しません。録画は以前のバージョンのものです。
+> `--checkpoint`はこのバージョンでは受け付けられません。アプリはディスクから起動します。動画は以前のバージョンのもので、メモリも一緒に移動すると説明していますが、現在はアプリが新しいマシンで再起動し、メモリは移動しません。
 
 サーバーは交換が必要になります。ハードウェアの老朽化、プロバイダーの変更、リージョンの移動。`rdc repo migrate` はリポジトリを1つのコマンドで別のマシンへ移行します。デモアプリの `pulse` はカウンターをメモリに保持し、その鼓動をデータベースに書き込みます。
 

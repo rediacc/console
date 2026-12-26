@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ro
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Copii între sisteme
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Destinația. Un nume de stocare este refuzat |
 | `--provision <provider>` | Creează ținta printr-un furnizor cloud, dacă lipsește |
-| `--checkpoint` | Creează mai întâi un punct de control CRIU, pentru containerele etichetate `rediacc.checkpoint=true` |
+| `--checkpoint` | Nu este acceptată în această versiune. Aplicația pornește de pe discul ei |
 | `--force` | Suprascrie un backup existent |
 | `--bwlimit <limit>` | Limita de transfer, de exemplu `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Alegeți explicit imaginea de bază sau strategia delta pe blocuri |
@@ -67,7 +67,7 @@ Migrarea transferă în două faze: o copiere masivă în timp ce depozitul rule
 | Opțiune | Efect |
 |--------|--------|
 | `--provision <provider>` | Creează ținta printr-un furnizor precum `hetzner` sau `linode` |
-| `--checkpoint` | Mută și memoria proceselor |
+| `--checkpoint` | Nu este acceptată în această versiune. Aplicația pornește de pe discul ei |
 | `--skip-dns` | Sare peste actualizarea înregistrărilor DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Ca la push |
 

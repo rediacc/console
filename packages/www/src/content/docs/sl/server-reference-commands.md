@@ -1,6 +1,6 @@
 ---
 title: "Strežniška referenca: ukazi"
-description: "Ukazi rdc za repozitorije, compose, demone, posredniški strežnik, stanje, kontrolne točke in vzdrževanje na strežniku ter nekaj ukazov, ki se zaženejo na samem strežniku."
+description: "Ukazi rdc za repozitorije, compose, demone, posredniški strežnik, stanje in vzdrževanje na strežniku ter nekaj ukazov, ki se zaženejo na samem strežniku."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sl
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Strežniška referenca: ukazi
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Na strežniku `sudo renet proxy status`, `sudo renet proxy routes` in `sudo renet proxy health` poročajo o posredniškem strežniku, njegovih poteh in njihovem stanju. Poti izhajajo iz oznak vsebnikov. Glejte [Omrežje](/sl/docs/networking).
-
-## Kontrolne točke
-
-Kontrolna točka shrani stanje delujočih vsebnikov, da ju fork ali obnovitev lahko nadaljujeta tam, kjer so bili. Zajamete jo med forkanjem:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Fork ob svojem prvem `rdc repo up` nadaljuje shranjene procese. Slika pomnilnika se obnovi samo, če se od njenega zajema na disku ni nič izvajalo. Sicer se aplikacija zažene s svojega diska in rdc to sporoči. Glejte [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu).
 
 ## Varnostne kopije
 

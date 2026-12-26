@@ -1,6 +1,6 @@
 ---
 title: Systèmes pris en charge et limites des points de contrôle
-description: "Systèmes d'exploitation pris en charge, exigences de noyau et contraintes du point de contrôle et de la restauration."
+description: "Systèmes d'exploitation pris en charge et exigences de noyau."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: fr
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Systèmes pris en charge et limites des points de contrôle
@@ -32,14 +32,7 @@ Les cinq systèmes fournissent les fonctionnalités du noyau dont Rediacc a beso
 
 ## Limites du point de contrôle et de la restauration
 
-La migration à chaud avec CRIU a ces contraintes :
-
-- **Sur adhésion.** Seuls les conteneurs étiquetés `rediacc.checkpoint=true` font l'objet d'un point de contrôle. Les bases de données et les services sans état démarrent à neuf à la restauration.
-- **Noyau.** Linux 6.1 ou plus récent sur les deux machines.
-- **Réseau de l'hôte.** Les conteneurs avec des configurations réseau personnalisées ne peuvent pas faire l'objet d'un point de contrôle.
-- **Mémoire.** Le point de contrôle est aussi gros que la mémoire résidente du processus. Un processus qui met 4 Go en cache produit un point de contrôle de 4 Go.
-- **Connexions TCP.** Les connexions actives ne sont pas conservées. Le processus restauré voit des sockets fermés et doit se reconnecter.
-- **Fork à chaud sur la même machine.** `rdc repo fork <name> --tag <tag> --checkpoint` suivi de `rdc repo up` fonctionne pendant que le parent tourne. Les processus restaurés sont redirigés des adresses du parent vers celles du fork, et la première réutilisation d'une connexion TCP restaurée échoue encore.
+`--checkpoint` n'est pas accepté dans cette version. L'application démarre à partir de son disque. Ce que l'option exigeait jusqu'à présent est décrit dans [Règles de la migration à chaud](/fr/docs/rules-of-rediacc-criu).
 
 ## Voir aussi
 

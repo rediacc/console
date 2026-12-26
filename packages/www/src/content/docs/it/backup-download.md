@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: it
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Download dei backup
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Ogni esecuzione scrive un file proprio, quindi le copie precedenti restano. Per risparmiare trasferimento e spazio, aggiungi `--update`: l'esecuzione trasforma allora la copia precedente più recente nel nuovo snapshot con un delta rsync, e la destinazione ha bisogno di spazio per una copia, non per due. La copia più vecchia poi non esiste più, e l'output indica entrambi gli snapshot. `--update <file>` sceglie un'altra copia. Lo spazio libero viene controllato prima.
 
-Flag utili: `--all -m <machine>` copia ogni repository grand della macchina (`--include-forks` aggiunge i fork), `--bwlimit <rate>` limita la banda (`100Mbps`, `12.5M`), `--checkpoint` congela prima il repository, `--retries <n>` imposta i tentativi dopo un errore di rete (predefinito 3), `--skip-verify` salta il confronto sha256 e `--skip-space-check` avvisa invece di rifiutare quando lo spazio libero potrebbe non bastare.
+Flag utili: `--all -m <machine>` copia ogni repository grand della macchina (`--include-forks` aggiunge i fork), `--bwlimit <rate>` limita la banda (`100Mbps`, `12.5M`), `--retries <n>` imposta i tentativi dopo un errore di rete (predefinito 3), `--skip-verify` salta il confronto sha256 e `--skip-space-check` avvisa invece di rifiutare quando lo spazio libero potrebbe non bastare.
 
 ### Esecuzioni interrotte
 

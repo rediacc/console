@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: de
-sourceHash: "73f53f147456a337"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "02d49a06a05cba6a"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Live-Migration
 
-> `rdc repo migrate` nimmt `--checkpoint` derzeit nicht an. Eine App startet daher auf der neuen Maschine neu, und ihr Speicherinhalt zieht nicht mit um. Die Aufnahme zeigt eine frühere Version.
+> `--checkpoint` wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus. Das Video zeigt eine frühere Version und sagt, dass der Speicherinhalt mit umzieht: Jetzt startet die App auf der neuen Maschine neu, und ihr Speicherinhalt zieht nicht mit um.
 
 Server werden ersetzt: Hardware altert, Anbieter wechseln, Regionen verschieben sich. `rdc repo migrate` verschiebt ein Repository mit einem einzigen Befehl auf eine andere Maschine. Die Demo-App `pulse` hält einen Zähler im RAM und schreibt ihre Herzschläge in eine Datenbank.
 

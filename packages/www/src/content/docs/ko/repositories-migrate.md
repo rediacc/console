@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ko
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 리포지터리 마이그레이션
@@ -36,7 +36,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 대상 머신 또는 클러스터 |
 | `--provision <provider>` | 먼저 클라우드 공급자(예: `hetzner`, `linode`)로 대상을 프로비저닝 |
-| `--checkpoint` | 현재는 허용되지 않습니다. 대상 머신에서 앱은 디스크에서 새로 시작됩니다 |
+| `--checkpoint` | 이 버전에서는 허용되지 않습니다. 앱은 디스크에서 시작됩니다 |
 | `--bwlimit <limit>` | 전송 상한. 예: `12.5M`, `12Mi`, `100Mbps` |
 | `--skip-dns` | DNS 레코드를 변경하지 않음 |
 | `--keep-source` | 이동에 성공한 뒤에도 소스 이미지를 보관 |

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: hu
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Adattárak
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-Az `rdc repo down --checkpoint` a leválasztás előtt elmenti a `rediacc.checkpoint=true` címkéjű konténerek futási állapotát. Az indításról és leállításról lásd a [Szolgáltatások](/hu/docs/services) oldalt.
+A `--checkpoint` kapcsolót ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul. Az indításról és leállításról lásd a [Szolgáltatások](/hu/docs/services) oldalt.
 
 ## Állapot ellenőrzése és listázás
 
@@ -104,5 +104,5 @@ A törlés megsemmisíti az adattárat és az adatait, és nem vonható vissza. 
 - [Tárhely és méretezés](/hu/docs/repositories-storage): átméretezés, trimmelés és automatikus növekedés
 - [Erőforráskorlátok](/hu/docs/repositories-limits): memória, CPU, I/O és RAM-kötet
 - [Titkok](/hu/docs/repositories-secrets): telepítéskori hitelesítő adatok
-- [Adattár átköltöztetése](/hu/docs/repositories-migrate): élő átköltöztetés és takarítás
+- [Adattár átköltöztetése](/hu/docs/repositories-migrate): az átköltöztetés menete és takarítás
 - [Szolgáltatások](/hu/docs/services)

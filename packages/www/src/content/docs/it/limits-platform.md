@@ -1,6 +1,6 @@
 ---
 title: Sistemi supportati e limiti dei checkpoint
-description: Sistemi operativi supportati, requisiti del kernel e vincoli di checkpoint e ripristino.
+description: "Sistemi operativi supportati e requisiti del kernel."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: it
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Sistemi supportati e limiti dei checkpoint
@@ -32,14 +32,7 @@ Tutti e cinque i sistemi offrono le funzionalità del kernel necessarie a Rediac
 
 ## Limiti di checkpoint e ripristino
 
-La migrazione live con CRIU ha questi vincoli:
-
-- **Esplicita.** Solo i container con l'etichetta `rediacc.checkpoint=true` vengono sottoposti a checkpoint. Database e servizi senza stato ripartono da zero al ripristino.
-- **Kernel.** Linux 6.1 o successivo su entrambe le macchine.
-- **Rete host.** Un container con configurazioni di rete personalizzate non può essere sottoposto a checkpoint.
-- **Memoria.** Il checkpoint ha la dimensione della memoria residente del processo. Un processo che mette in cache 4 GB produce un checkpoint da 4 GB.
-- **Connessioni TCP.** Le connessioni attive non vengono preservate. Il processo ripristinato vede socket chiusi e deve riconnettersi.
-- **Fork live sulla stessa macchina.** `rdc repo fork <name> --tag <tag> --checkpoint` seguito da `rdc repo up` funziona mentre il genitore è in esecuzione. Ogni processo ripristinato viene reindirizzato dagli indirizzi del genitore a quelli propri del fork, e il primo riuso di una connessione TCP ripristinata fallisce comunque.
+`--checkpoint` non è accettato in questa versione. L'app si avvia dal suo disco. Ciò che l'opzione richiedeva finora è descritto in [Regole della migrazione live](/it/docs/rules-of-rediacc-criu).
 
 ## Correlati
 

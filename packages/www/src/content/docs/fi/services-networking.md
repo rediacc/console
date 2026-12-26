@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: fi
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Palvelujen verkko
@@ -56,7 +56,7 @@ Haaraumat saavat reitit emon aliverkkotunnuksen alle, `{service}-fork-{tag}.{rep
 
 ## Uudelleenkäynnistyskäytännöt
 
-`restart: always`, `unless-stopped` ja `on-failure` voi turvallisesti jättää compose-tiedostoon. Rediacc korvaa ne käynnissä olevissa konteissa arvolla `restart: no`, jotta Dockerin oma uudelleenkäynnistys ei voi käynnistää konttia vanhentuneesta tilasta tarkistuspisteen ja palautuksen aikana. Alkuperäinen arvo tallennetaan tiedostoon `.rediacc.json` kohtaan `services.<name>.restart_policy`, ja konetason vahtikoira käynnistää pysähtyneet kontit uudelleen sen mukaisesti.
+`restart: always`, `unless-stopped` ja `on-failure` voi turvallisesti jättää compose-tiedostoon. Rediacc korvaa ne käynnissä olevissa konteissa arvolla `restart: no`. Alkuperäinen arvo tallennetaan tiedostoon `.rediacc.json` kohtaan `services.<name>.restart_policy`, ja konetason vahtikoira käynnistää pysähtyneet kontit uudelleen sen mukaisesti.
 
 - Vahtikoira odottaa pysähtymisen jälkeen 30 sekuntia, ettei se taistele juuri `docker stop` -komennon ajanutta ylläpitäjää vastaan.
 - `on-failure` käynnistää uudelleen vain, jos paluukoodi on muu kuin nolla. Hallittu pysäytys (paluukoodi 0) ei ole virhe, ja kontti pysyy pysäytettynä.

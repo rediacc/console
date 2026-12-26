@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sk
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Migrácia repozitára
@@ -35,7 +35,7 @@ Predvolene sa zdrojové obrazy po úspešnom presune odstránia. Ak si ich chcet
 |---|---|
 | `--to <place>` | Cieľový stroj alebo klaster |
 | `--provision <provider>` | Najprv vytvorí cieľ u poskytovateľa cloudu, napríklad `hetzner` alebo `linode` |
-| `--checkpoint` | Zatiaľ sa neprijíma. Aplikácia sa na cieli spustí nanovo zo svojho disku |
+| `--checkpoint` | V tejto verzii sa neprijíma. Aplikácia sa spustí zo svojho disku |
 | `--bwlimit <limit>` | Obmedzenie rýchlosti prenosu, napríklad `12.5M`, `12Mi` alebo `100Mbps` |
 | `--skip-dns` | Ponechá DNS záznamy bez zmeny |
 | `--keep-source` | Po úspešnom presune ponechá zdrojové obrazy |

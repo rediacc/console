@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: sv
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Ladda ned säkerhetskopior
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Varje körning skriver en egen fil, så tidigare kopior finns kvar. Lägg till `--update` för att spara överföring och utrymme: körningen gör då om den senaste tidigare kopian till den nya ögonblicksbilden med rsync-delta, och målet behöver plats för en kopia, inte två. Den äldre kopian finns inte längre efteråt, och utdata anger båda ögonblicksbilderna. `--update <file>` väljer en annan kopia. Det lediga utrymmet kontrolleras först.
 
-Användbara flaggor: `--all -m <machine>` kopierar alla grand-repositoryn på maskinen (`--include-forks` tar med forkar), `--bwlimit <rate>` begränsar bandbredden (`100Mbps`, `12.5M`), `--checkpoint` fryser repositoryt först, `--retries <n>` anger antalet nya försök efter ett nätverksfel (standard 3), `--skip-verify` hoppar över jämförelsen av sha256 och `--skip-space-check` varnar i stället för att vägra när det lediga utrymmet kan vara för litet.
+Användbara flaggor: `--all -m <machine>` kopierar alla grand-repositoryn på maskinen (`--include-forks` tar med forkar), `--bwlimit <rate>` begränsar bandbredden (`100Mbps`, `12.5M`), `--retries <n>` anger antalet nya försök efter ett nätverksfel (standard 3), `--skip-verify` hoppar över jämförelsen av sha256 och `--skip-space-check` varnar i stället för att vägra när det lediga utrymmet kan vara för litet.
 
 ### Avbrutna körningar
 

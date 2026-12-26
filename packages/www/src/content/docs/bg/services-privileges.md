@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: bg
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Права и capabilities
@@ -63,7 +63,7 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | Етикет | Дава | Ползвайте за |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Контролни точки и възстановяване с CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Контролни точки и възстановяване с CRIU. `--checkpoint` не се приема в тази версия. Вижте [Правила за миграция на живо](/bg/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` и `/dev/net/tun` | WireGuard клиент в контейнера |
 
 ```yaml

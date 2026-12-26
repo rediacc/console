@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ro
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Migrarea unui depozit
@@ -35,7 +35,7 @@ Implicit, imaginile de pe sursă sunt șterse după ce mutarea reușește. Trans
 |---|---|
 | `--to <place>` | Sistemul sau clusterul de destinație |
 | `--provision <provider>` | Provizionează mai întâi destinația printr-un furnizor de cloud, de exemplu `hetzner` sau `linode` |
-| `--checkpoint` | Deocamdată nu este acceptată. Pe sistemul țintă, aplicația pornește de la zero, de pe discul ei |
+| `--checkpoint` | Nu este acceptată în această versiune. Aplicația pornește de pe discul ei |
 | `--bwlimit <limit>` | Limita de transfer, de exemplu `12.5M`, `12Mi` sau `100Mbps` |
 | `--skip-dns` | Lasă înregistrările DNS neschimbate |
 | `--keep-source` | Păstrează imaginile de pe sursă după o mutare reușită |

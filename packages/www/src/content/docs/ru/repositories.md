@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ru
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Репозитории
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` перед размонтированием сохраняет рабочее состояние контейнеров с меткой `rediacc.checkpoint=true`. О запуске и остановке читайте в разделе [Сервисы](/ru/docs/services).
+`--checkpoint` не принимается в этой версии. Приложение запускается со своего диска. О запуске и остановке читайте в разделе [Сервисы](/ru/docs/services).
 
 ## Статус и список
 
@@ -105,5 +105,5 @@ rdc repo delete my-app
 - [Хранилище и размеры](/ru/docs/repositories-storage): изменение размера, trim и автоматический рост
 - [Лимиты ресурсов](/ru/docs/repositories-limits): память, CPU, ввод-вывод и RAM-том
 - [Секреты](/ru/docs/repositories-secrets): учётные данные на время развёртывания
-- [Перенос репозитория](/ru/docs/repositories-migrate): живая миграция и очистка
+- [Перенос репозитория](/ru/docs/repositories-migrate): ход переноса и очистка
 - [Сервисы](/ru/docs/services)

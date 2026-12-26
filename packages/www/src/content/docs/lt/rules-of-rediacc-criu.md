@@ -1,6 +1,6 @@
 ---
 title: "Perkėlimo veikiant taisyklės"
-description: "Pažymėkite konteinerius kontroliniams taškams ir atkūrimui ir kurkite programas, kurios veikia ir po atkūrimo."
+description: "Ką rdc šioje versijoje daro su --checkpoint ir --skip-checkpoint ir ko šiai parinkčiai reikėjo iki šiol."
 category: "Guides"
 tags:
   - containers
@@ -8,14 +8,29 @@ tags:
 subcategory: workloads
 order: 5.2
 language: lt
-sourceHash: "2ad4f41271fe5115"
+sourceHash: "9bf150bef905c00f"
 ---
 
 # Perkėlimo veikiant taisyklės
 
+> Parinktis `--checkpoint` šioje versijoje nepriimama. Programa paleidžiama iš savo disko. Šiame puslapyje aprašyta, kas vėlesnėje versijoje galbūt sugrįš.
+
+| Komanda | Poveikis |
+|---------|--------|
+| `rdc repo down <repo> --checkpoint` | Šioje versijoje atmetama. Programa paleidžiama iš savo disko. |
+| `rdc repo push <repo> --to <machine> --checkpoint` | Šioje versijoje atmetama. Programa paleidžiama iš savo disko. |
+| `rdc repo fork <repo> --tag <tag> --checkpoint` | Šioje versijoje atmetama. Programa paleidžiama iš savo disko. |
+| `rdc repo migrate <repo> --to <machine> --checkpoint` | Šioje versijoje atmetama. Programa paleidžiama iš savo disko. |
+| `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Šioje versijoje atmetama. Programa paleidžiama iš savo disko. |
+| `rdc repo up <repo> --skip-checkpoint` | Šioje versijoje neturi poveikio: programa visada paleidžiama iš savo disko. |
+
+## Vėlesnėje versijoje
+
+Ši parinktis vėlesnėje versijoje galbūt sugrįš. Štai ko jai reikėjo iki šiol.
+
 Kontrolinių taškų mechanizmas (CRIU) išsaugo veikiančių konteinerių atminties būseną, kad jie tęstų darbą nuo ten, kur sustojo, tame pačiame ar kitame įrenginyje. Jis įjungiamas atskirai kiekvienam konteineriui, o programos turi atlaikyti atkūrimo sukeliamus ryšių nutrūkimus.
 
-## Įjungimas žyma
+### Įjungimas žyma
 
 Pridėkite `rediacc.checkpoint=true` kiekvienam konteineriui, kurio procesų būseną reikia išsaugoti. Konteineriai be šios žymos, pavyzdžiui, duomenų bazės ir podėliai, paleidžiami iš naujo ir atsikuria savo priemonėmis (išankstinio įrašymo žurnalu arba failu, į kurį tik pridedama įrašų). CRIU įdiegia `rdc machine setup`.
 
@@ -26,21 +41,13 @@ labels:
 
 CRIU galimybių (capabilities) nenustatykite rankiniu būdu. `renet compose` pažymėtam konteineriui prideda tik būtiniausia: nedidelį papildomų galimybių rinkinį, išjungtą AppArmor apribojimą ir serverio naudotojų vardų sritį. Konteineriams be žymos lieka griežtesnės numatytosios nuostatos. Numatytasis Docker seccomp profilis lieka galioti.
 
-## Kontrolinių taškų eigos
+### Kontrolinių taškų eigos
 
-| Komanda | Poveikis |
-|---------|--------|
-| `rdc repo down <repo> --checkpoint` | Prieš sustabdant išsaugo procesų būseną. Kitas `repo up` ją atkuria. Tai pagrindinė eiga tame pačiame įrenginyje. |
-| `rdc repo push <repo> --to <machine> --checkpoint` | Užfiksuoja pažymėtų konteinerių atminties ir disko būseną ir perduoda tomą. Atkurkite paskirties įrenginyje. |
-| `rdc repo fork <repo> --tag <tag> --checkpoint` | Nuklonuoja veikiančios pirminės saugyklos būseną į atšaką. Atšakos `repo up` ją atkuria, kol pirminė saugykla tebeveikia. |
-| `rdc repo migrate <repo> --to <machine> --checkpoint` | Perkelia saugyklą kartu su procesų būsena. |
-| `rdc repo up <repo> --skip-checkpoint` | Nepaiso išsaugotos būsenos ir paleidžia iš naujo. |
-
-`repo up` kontrolinio taško duomenis, jei jų yra, atkuria automatiškai. Atkuriant laikomasi compose `depends_on`: pirmiausia paleidžiamos duomenų bazės ir palaukiama, kol jos taps sveikos, tada atkuriami pažymėti programų konteineriai.
+`repo up` kontrolinio taško duomenis, jei jų yra, atkuria automatiškai. Atminties atvaizdas atkuriamas tik tada, kai nuo jo užfiksavimo diske niekas neveikė. Kitaip programa paleidžiama iš savo disko, ir rdc apie tai praneša. Atkuriant laikomasi compose `depends_on`: pirmiausia paleidžiamos duomenų bazės ir palaukiama, kol jos taps sveikos, tada atkuriami pažymėti programų konteineriai.
 
 Atkurti procesai, turintys pirminės saugyklos adresus, pasiekia pačios atšakos paslaugas, todėl naudoja atšakos, o ne pirminės saugyklos duomenis.
 
-## Kaip kurti programas, kurios veikia ir po atkūrimo
+### Kaip kurti programas, kurios veikia ir po atkūrimo
 
 - **Po atkūrimo TCP ryšiai nebegalioja.** Nė viena palaikoma eiga neišsaugo užmegztų ryšių, todėl kiekvienas nuolatinis ryšys (duomenų bazių telkiniai, websocket ryšiai, eilės) turi apdoroti `ECONNRESET` ir prisijungti iš naujo.
 - Naudokite ryšių telkinių bibliotekas, kurios automatiškai prisijungia iš naujo.
@@ -49,6 +56,15 @@ Atkurti procesai, turintys pirminės saugyklos adresus, pasiekia pačios atšako
 - Prie kitų paslaugų junkitės pagal paslaugos pavadinimą, o ne pagal Docker DNS vardus.
 
 [Heartbeat šablonas](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) yra pavyzdinis įgyvendinimas.
+
+### Kontrolinių taškų ir atkūrimo iš jų ribos
+
+Kontroliniams taškams taikomi šie apribojimai:
+
+- **Branduolys.** Linux 6.1 ar naujesnis abiejuose įrenginiuose.
+- **Pagrindinio kompiuterio tinklas.** Konteinerių su pasirinktinėmis tinklo konfigūracijomis kontrolinio taško padaryti negalima.
+- **Atmintis.** Kontrolinis taškas yra tokio dydžio, kiek proceso rezidentinės atminties. Procesas, podėlyje laikantis 4 GB, sukuria 4 GB kontrolinį tašką.
+- **Veikiančios saugyklos atšaka tame pačiame įrenginyje.** `rdc repo fork <name> --tag <tag> --checkpoint`, o po jos `rdc repo up`, veikia ir pirminės saugyklos nesustabdžius. Atkurti procesai nukreipiami iš pirminės saugyklos adresų į pačios atšakos adresus, o pirmas pakartotinis atkurto TCP ryšio panaudojimas vis tiek nepavyksta.
 
 ## Susiję puslapiai
 

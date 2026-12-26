@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: hr
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repozitoriji
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` prije daemontiranja sprema stanje rada spremnika s oznakom `rediacc.checkpoint=true`. Za pokretanje i zaustavljanje pogledajte [Usluge](/hr/docs/services).
+Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska. Za pokretanje i zaustavljanje pogledajte [Usluge](/hr/docs/services).
 
 ## Provjera stanja i popis
 
@@ -104,5 +104,5 @@ Brisanje uništava repozitorij i njegove podatke i ne može se poništiti. Konfi
 - [Pohrana i veličina](/hr/docs/repositories-storage): promjena veličine, trim i automatsko povećavanje
 - [Ograničenja resursa](/hr/docs/repositories-limits): memorija, CPU, I/O i RAM volumen
 - [Tajne](/hr/docs/repositories-secrets): vjerodajnice u trenutku postavljanja
-- [Premještanje repozitorija](/hr/docs/repositories-migrate): migracija uživo i čišćenje
+- [Premještanje repozitorija](/hr/docs/repositories-migrate): tijek premještanja i čišćenje
 - [Usluge](/hr/docs/services)

@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: ko
-sourceHash: "73f53f147456a337"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "02d49a06a05cba6a"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 라이브 마이그레이션
 
-> `rdc repo migrate`는 현재 `--checkpoint`를 받지 않으므로, 앱은 새 머신에서 다시 시작되고 메모리는 옮겨지지 않습니다. 녹화 영상은 이전 버전을 보여 줍니다.
+> `--checkpoint`는 이 버전에서 허용되지 않습니다. 앱은 디스크에서 시작됩니다. 영상은 이전 버전을 보여 주며 메모리도 함께 옮겨진다고 말합니다. 하지만 지금은 앱이 새 머신에서 다시 시작되고 메모리는 옮겨지지 않습니다.
 
 서버는 교체됩니다. 하드웨어가 노후화되고, 공급자가 바뀌고, 리전이 이동합니다. `rdc repo migrate`는 명령 하나로 리포지터리를 다른 머신으로 이전합니다. 데모 앱 `pulse`는 카운터를 RAM에 유지하고, 박동을 데이터베이스에 기록합니다.
 

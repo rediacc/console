@@ -1,6 +1,6 @@
 ---
 title: Unterstützte Systeme und Checkpoint-Limits
-description: Unterstützte Betriebssysteme, Kernel-Anforderungen und die Einschränkungen von Checkpoint und Wiederherstellung.
+description: "Unterstützte Betriebssysteme und Kernel-Anforderungen."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: de
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Unterstützte Systeme und Checkpoint-Limits
@@ -32,14 +32,7 @@ Alle fünf Systeme bieten die Kernel-Funktionen, die Rediacc benötigt, darunter
 
 ## Limits bei Checkpoint und Wiederherstellung
 
-Live-Migration mit CRIU unterliegt diesen Einschränkungen:
-
-- **Opt-in.** Nur Container mit dem Label `rediacc.checkpoint=true` werden per Checkpoint gesichert. Datenbanken und zustandslose Dienste starten bei der Wiederherstellung neu.
-- **Kernel.** Linux 6.1 oder neuer auf beiden Maschinen.
-- **Host-Netzwerk.** Container mit benutzerdefinierten Netzwerkkonfigurationen lassen sich nicht per Checkpoint sichern.
-- **Speicher.** Der Checkpoint ist so groß wie der residente Speicher des Prozesses. Ein Prozess, der 4 GB cacht, erzeugt einen Checkpoint von 4 GB.
-- **TCP-Verbindungen.** Aktive Verbindungen bleiben nicht erhalten. Der wiederhergestellte Prozess sieht geschlossene Sockets und muss sich neu verbinden.
-- **Live-Fork auf derselben Maschine.** `rdc repo fork <name> --tag <tag> --checkpoint` gefolgt von `rdc repo up` funktioniert, während das Original läuft. Wiederhergestellte Prozesse werden von den Adressen des Originals auf die des Forks umgeleitet, und die erste Wiederverwendung einer wiederhergestellten TCP-Verbindung schlägt weiterhin fehl.
+`--checkpoint` wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus. Was die Option bisher vorausgesetzt hat, ist unter [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu) beschrieben.
 
 ## Verwandte Themen
 

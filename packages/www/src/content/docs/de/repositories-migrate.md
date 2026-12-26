@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: de
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Ein Repository migrieren
@@ -36,7 +36,7 @@ Standardmäßig werden die Quell-Images gelöscht, sobald der Umzug gelingt. Mit
 |---|---|
 | `--to <place>` | Zielmaschine oder -cluster |
 | `--provision <provider>` | Das Ziel zuvor über einen Cloud-Anbieter bereitstellen, zum Beispiel `hetzner` oder `linode` |
-| `--checkpoint` | Wird derzeit nicht akzeptiert. Die App startet auf dem Ziel frisch von ihrem Datenträger |
+| `--checkpoint` | Wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus |
 | `--bwlimit <limit>` | Übertragungslimit, zum Beispiel `12.5M`, `12Mi` oder `100Mbps` |
 | `--skip-dns` | DNS-Einträge unverändert lassen |
 | `--keep-source` | Die Quell-Images nach einem erfolgreichen Umzug behalten |

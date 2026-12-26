@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sl
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopije med stroji
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Cilj. Ime shrambe je zavrnjeno |
 | `--provision <provider>` | Če cilj manjka, ga ustvari prek ponudnika oblaka |
-| `--checkpoint` | Najprej ustvari kontrolno točko CRIU za vsebnike z oznako `rediacc.checkpoint=true` |
+| `--checkpoint` | V tej različici ni sprejeta. Aplikacija se zažene s svojega diska |
 | `--force` | Prepiše obstoječo varnostno kopijo |
 | `--bwlimit <limit>` | Omejitev prenosa, na primer `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Izrecna izbira osnovne slike ali strategije za razlike blokov |
@@ -67,7 +67,7 @@ Selitev prenaša v dveh fazah: množično kopiranje, medtem ko repozitorij teče
 | Možnost | Učinek |
 |--------|--------|
 | `--provision <provider>` | Ustvari cilj prek ponudnika, kot je `hetzner` ali `linode` |
-| `--checkpoint` | Prenese tudi pomnilnik procesov |
+| `--checkpoint` | V tej različici ni sprejeta. Aplikacija se zažene s svojega diska |
 | `--skip-dns` | Preskoči posodobitev zapisov DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Kot pri potiskanju |
 

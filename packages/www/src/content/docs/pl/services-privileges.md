@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: pl
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Uprawnienia i capabilities
@@ -63,7 +63,7 @@ Kontenery startują z minimalnym zestawem capabilities systemu Linux. Usługa pr
 
 | Etykieta | Przyznaje | Zastosowanie |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Tworzenie i przywracanie punktów kontrolnych CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Tworzenie i przywracanie punktów kontrolnych CRIU. Opcja `--checkpoint` nie jest przyjmowana w tej wersji. Zobacz [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` i `/dev/net/tun` | Klient WireGuard wewnątrz kontenera |
 
 ```yaml

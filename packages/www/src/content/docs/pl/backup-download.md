@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: pl
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Pobieranie kopii zapasowych
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Każde uruchomienie zapisuje własny plik, więc wcześniejsze kopie zostają. Aby oszczędzić transfer i miejsce, dodaj `--update`: uruchomienie przekształca wtedy najnowszą wcześniejszą kopię w nową migawkę za pomocą różnic rsync, a w miejscu docelowym wystarczy miejsce na jedną kopię, nie dwie. Starsza kopia przestaje wtedy istnieć, a wynik polecenia wymienia obie migawki. `--update <file>` wybiera inną kopię. Wolne miejsce jest sprawdzane najpierw.
 
-Przydatne opcje: `--all -m <machine>` kopiuje wszystkie repozytoria nadrzędne na maszynie (`--include-forks` dodaje forki), `--bwlimit <rate>` ogranicza przepustowość (`100Mbps`, `12.5M`), `--checkpoint` najpierw zamraża repozytorium, `--retries <n>` ustawia liczbę ponowień po błędzie sieci (domyślnie 3), `--skip-verify` pomija porównanie sha256, a `--skip-space-check` zamiast odmowy tylko ostrzega, gdy wolnego miejsca może zabraknąć.
+Przydatne opcje: `--all -m <machine>` kopiuje wszystkie repozytoria nadrzędne na maszynie (`--include-forks` dodaje forki), `--bwlimit <rate>` ogranicza przepustowość (`100Mbps`, `12.5M`), `--retries <n>` ustawia liczbę ponowień po błędzie sieci (domyślnie 3), `--skip-verify` pomija porównanie sha256, a `--skip-space-check` zamiast odmowy tylko ostrzega, gdy wolnego miejsca może zabraknąć.
 
 ### Przerwane uruchomienia
 

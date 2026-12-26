@@ -1,6 +1,6 @@
 ---
 title: "Referensi Server: Perintah"
-description: "Perintah rdc untuk repositori, compose, daemon, proxy, status, checkpoint, dan pemeliharaan di server, serta beberapa perintah yang dijalankan di server itu sendiri."
+description: "Perintah rdc untuk repositori, compose, daemon, proxy, status, dan pemeliharaan di server, serta beberapa perintah yang dijalankan di server itu sendiri."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: id
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Referensi Server: Perintah
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Di server, `sudo renet proxy status`, `sudo renet proxy routes`, dan `sudo renet proxy health` melaporkan proxy, rute-rutenya, dan kesehatan rute tersebut. Rute berasal dari label kontainer. Lihat [Jaringan](/id/docs/networking).
-
-## Checkpoint
-
-Checkpoint menyimpan keadaan kontainer yang sedang berjalan, sehingga fork atau pemulihan dapat melanjutkannya dari titik tersebut. Ambil checkpoint saat membuat fork:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Fork melanjutkan proses yang tersimpan pada `rdc repo up` pertamanya. Image memori hanya dipulihkan jika tidak ada yang berjalan di disk sejak image itu diambil. Jika tidak, aplikasi dimulai dari disknya, dan rdc memberitahukannya. Lihat [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu).
 
 ## Cadangan
 

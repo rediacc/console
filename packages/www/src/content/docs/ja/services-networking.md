@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ja
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # サービスのネットワーク
@@ -57,7 +57,7 @@ services:
 
 ## 再起動ポリシー
 
-`restart: always`、`unless-stopped`、`on-failure`は、composeにそのまま残しても安全です。Rediaccは、実行中のコンテナーでは、これらを`restart: no`に置き換えるため、Docker自身の再起動が、チェックポイントとリストアの間に、古い状態からコンテナーを再開してしまうことがありません。元の値は、`.rediacc.json`の`services.<name>.restart_policy`に保存され、マシンレベルのウォッチドッグが、それに従って、停止したコンテナーを再起動します。
+`restart: always`、`unless-stopped`、`on-failure`は、composeにそのまま残しても安全です。Rediaccは、実行中のコンテナーでは、これらを`restart: no`に置き換えます。元の値は、`.rediacc.json`の`services.<name>.restart_policy`に保存され、マシンレベルのウォッチドッグが、それに従って、停止したコンテナーを再起動します。
 
 - ウォッチドッグは、停止から30秒待ってから動くため、たった今`docker stop`を実行した運用担当者と争うことはありません。
 - `on-failure`が再起動するのは、0以外の終了コードの後だけです。正常な停止（終了コード0）は失敗ではなく、停止したままです。

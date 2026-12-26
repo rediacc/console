@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: pt
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Migrar um repositório
@@ -36,7 +36,7 @@ Por omissão, as imagens de origem são eliminadas depois de a mudança ter êxi
 |---|---|
 | `--to <place>` | Máquina ou cluster de destino |
 | `--provision <provider>` | Aprovisiona primeiro o destino através de um fornecedor de nuvem, por exemplo `hetzner` ou `linode` |
-| `--checkpoint` | Por agora não é aceite. No destino, a aplicação arranca de novo a partir do seu disco |
+| `--checkpoint` | Não é aceite nesta versão. A aplicação arranca a partir do seu disco |
 | `--bwlimit <limit>` | Limite de transferência, por exemplo `12.5M`, `12Mi` ou `100Mbps` |
 | `--skip-dns` | Deixa os registos DNS inalterados |
 | `--keep-source` | Mantém as imagens de origem depois de uma mudança bem-sucedida |

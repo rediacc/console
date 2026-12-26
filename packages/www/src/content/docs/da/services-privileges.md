@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: da
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Rettigheder og capabilities
@@ -63,7 +63,7 @@ Containere starter med et minimalt sæt Linux-capabilities. En tjeneste beder om
 
 | Label | Giver | Bruges til |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Checkpoint og gendannelse med CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Checkpoint og gendannelse med CRIU. `--checkpoint` accepteres ikke i denne version. Se [Regler for live-migrering](/da/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` og `/dev/net/tun` | En WireGuard-klient inde i containeren |
 
 ```yaml

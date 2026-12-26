@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: el
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Δικαιώματα και δυνατότητες
@@ -63,7 +63,7 @@ rdc repo privilege revoke my-app --path /srv/data
 
 | Ετικέτα | Δίνει | Χρήση για |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Σημεία ελέγχου και επαναφορά με CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Σημεία ελέγχου και επαναφορά με CRIU. Η επιλογή `--checkpoint` δεν γίνεται δεκτή σε αυτή την έκδοση. Δείτε [Κανόνες ζωντανής μετεγκατάστασης](/el/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` και `/dev/net/tun` | Πελάτη WireGuard μέσα στο κοντέινερ |
 
 ```yaml

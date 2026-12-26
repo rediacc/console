@@ -1,6 +1,6 @@
 ---
 title: 支援的系統與檢查點限制
-description: 支援的作業系統、核心需求，以及檢查點與還原的限制條件。
+description: "支援的作業系統與核心需求。"
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: zh-Hant
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # 支援的系統與檢查點限制
@@ -31,14 +31,7 @@ sourceHash: "1915c8ae616f4a08"
 
 ## 檢查點與還原的限制
 
-使用 CRIU 的即時遷移有下列限制：
-
-- **須自行啟用。** 只有標記 `rediacc.checkpoint=true` 的容器會建立檢查點。資料庫與無狀態服務在還原時會從頭啟動。
-- **核心。** 兩台機器都需要 Linux 6.1 以上。
-- **主機網路。** 使用自訂網路設定的容器無法建立檢查點。
-- **記憶體。** 檢查點大小等同處理程序的常駐記憶體。快取 4 GB 的處理程序會產生 4 GB 的檢查點。
-- **TCP 連線。** 不保留作用中的連線。還原後的處理程序會看到已關閉的 socket，必須重新連線。
-- **同一台機器的即時分叉。** 父儲存庫執行中時，可先執行 `rdc repo fork <name> --tag <tag> --checkpoint` 再執行 `rdc repo up`。還原的處理程序會從父儲存庫的位址重新導向到分叉自己的位址，但第一次重複使用還原的 TCP 連線仍會失敗。
+此版本不接受 `--checkpoint`。應用程式會從自己的磁碟啟動。該選項此前需要的條件記載於[即時遷移規則](/zh-Hant/docs/rules-of-rediacc-criu)。
 
 ## 相關內容
 

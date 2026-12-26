@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Varukoopia allalaadimine
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Iga käivitus kirjutab omaette faili, seega jäävad varasemad koopiad alles. Edastuse ja ruumi säästmiseks lisa `--update`: siis muudab käivitus uusima varasema koopia rsync'i deltaga uueks hetktõmmiseks ja sihtkoht vajab ruumi ühe koopia, mitte kahe jaoks. Vanemat koopiat pärast enam ei ole ja väljund nimetab mõlemat hetktõmmist. `--update <file>` valib teise koopia. Vaba ruumi kontrollitakse esmalt.
 
-Kasulikud lipud: `--all -m <machine>` kopeerib iga masina grand-hoidla (`--include-forks` lisab hargnemised), `--bwlimit <rate>` piirab ribalaiust (`100Mbps`, `12.5M`), `--checkpoint` külmutab hoidla esmalt, `--retries <n>` seab kordused pärast võrgutõrget (vaikimisi 3), `--skip-verify` jätab sha256 võrdluse vahele ja `--skip-space-check` hoiatab keeldumise asemel, kui vaba ruumi võib vähe olla.
+Kasulikud lipud: `--all -m <machine>` kopeerib iga masina grand-hoidla (`--include-forks` lisab hargnemised), `--bwlimit <rate>` piirab ribalaiust (`100Mbps`, `12.5M`), `--retries <n>` seab kordused pärast võrgutõrget (vaikimisi 3), `--skip-verify` jätab sha256 võrdluse vahele ja `--skip-space-check` hoiatab keeldumise asemel, kui vaba ruumi võib vähe olla.
 
 ### Katkenud käivitused
 

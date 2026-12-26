@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: fi
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Varmuuskopioinnin pikaohje
@@ -58,7 +58,7 @@ Strategia sitoo yhteen kohteen, ajastuksen ja tilan. `backup schedule` ottaa sid
 | `rdc repo push <repo> --to <machine>` | Kopioi toiselle koneelle varmuuskopiona |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Hae toiselta koneelta; `--up` käynnistää sen |
 | `rdc repo migrate <repo> --to <machine>` | Siirrä säilö ja päivitä DNS |
-| `--checkpoint` | Komennoissa push, pull ja migrate: säilytä prosessien muistin tila |
+| `--checkpoint` | Ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään |
 | `--provision <provider>` | Luo kohde pilvipalveluntarjoajalle |
 | `--bwlimit <limit>` | Rajoita siirtokaistaa, esimerkiksi `10M` |
 | `--skip-dns` | Komennossa migrate: jätä DNS ennalleen |

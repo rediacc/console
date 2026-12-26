@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: tr
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Depolar
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint`, bağlantıyı kesmeden önce `rediacc.checkpoint=true` etiketli konteynerlerin çalışma durumunu kaydeder. Başlatma ve durdurma için bkz. [Servisler](/en/docs/services).
+`--checkpoint` bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar. Başlatma ve durdurma için bkz. [Servisler](/tr/docs/services).
 
 ## Durumu denetleme ve listeleme
 
@@ -105,5 +105,5 @@ Silme, depoyu ve verisini yok eder ve geri alınamaz. Bir fork'un yapılandırma
 - [Depolama ve boyutlandırma](/en/docs/repositories-storage): yeniden boyutlandırma, trim ve otomatik büyüme
 - [Kaynak limitleri](/en/docs/repositories-limits): bellek, CPU, G/Ç ve RAM birimi
 - [Gizli değerler](/en/docs/repositories-secrets): dağıtım zamanı kimlik bilgileri
-- [Bir depoyu taşıma](/en/docs/repositories-migrate): canlı taşıma ve temizlik
+- [Bir depoyu taşıma](/tr/docs/repositories-migrate): taşımanın nasıl işlediği ve temizlik
 - [Servisler](/en/docs/services)

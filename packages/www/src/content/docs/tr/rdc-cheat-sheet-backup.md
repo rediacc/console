@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: tr
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Yedekleme Kopya Kağıdı
@@ -59,7 +59,7 @@ Bir strateji bir hedefi, bir zamanlamayı ve bir modu bağlar. `backup schedule`
 | `rdc repo push <repo> --to <machine>` | Başka bir makineye yedek yapıtı olarak kopyalar |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Başka bir makineden çeker; `--up` başlatır |
 | `rdc repo migrate <repo> --to <machine>` | Bir depoyu taşır ve DNS'i günceller |
-| `--checkpoint` | Push, pull veya migrate sırasında: süreç belleği durumunu korur |
+| `--checkpoint` | Bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar |
 | `--provision <provider>` | Hedefi bir bulut sağlayıcıda oluşturur |
 | `--bwlimit <limit>` | `10M` gibi aktarım bant genişliğini sınırlar |
 | `--skip-dns` | Migrate sırasında: DNS'i değiştirmez |

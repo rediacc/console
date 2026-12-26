@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: bg
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Мрежата на услугите
@@ -56,7 +56,7 @@ services:
 
 ## Политики за рестартиране
 
-`restart: always`, `unless-stopped` и `on-failure` могат спокойно да останат в compose. Rediacc ги заменя с `restart: no` на работещите контейнери, така че собственото рестартиране на Docker да не може да възобнови контейнер от остаряло състояние по време на checkpoint и възстановяване. Първоначалната стойност се пази в `.rediacc.json` под `services.<name>.restart_policy`, а watchdog на ниво машина рестартира спрените контейнери според нея.
+`restart: always`, `unless-stopped` и `on-failure` могат спокойно да останат в compose. Rediacc ги заменя с `restart: no` на работещите контейнери. Първоначалната стойност се пази в `.rediacc.json` под `services.<name>.restart_policy`, а watchdog на ниво машина рестартира спрените контейнери според нея.
 
 - Watchdog изчаква 30 секунди след спиране, за да не пречи на оператор, който току-що е изпълнил `docker stop`.
 - `on-failure` рестартира само след ненулев код за изход. Чистото спиране (код 0) не е грешка и контейнерът остава спрян.

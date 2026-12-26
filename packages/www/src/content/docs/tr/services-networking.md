@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: tr
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Servis ağ iletişimi
@@ -57,7 +57,7 @@ Fork'lar, üst deponun alt alan adı altında `{service}-fork-{tag}.{repo}.{mach
 
 ## Yeniden başlatma politikaları
 
-`restart: always`, `unless-stopped` ve `on-failure` compose'da bırakmak için güvenlidir. Rediacc, çalışan konteynerlerde bunları `restart: no` ile değiştirir; böylece Docker'ın kendi yeniden başlatması, kontrol noktası ve geri yükleme sırasında bir konteyneri bayat bir durumdan sürdüremez. Özgün değer `.rediacc.json` içinde `services.<name>.restart_policy` altında saklanır ve makine düzeyindeki bir bekçi durmuş konteynerleri ona göre yeniden başlatır.
+`restart: always`, `unless-stopped` ve `on-failure` compose'da bırakmak için güvenlidir. Rediacc, çalışan konteynerlerde bunları `restart: no` ile değiştirir. Özgün değer `.rediacc.json` içinde `services.<name>.restart_policy` altında saklanır ve makine düzeyindeki bir bekçi durmuş konteynerleri ona göre yeniden başlatır.
 
 - Bekçi, `docker stop` çalıştırmış bir operatörle çatışmamak için bir durdurmadan sonra 30 saniye bekler.
 - `on-failure` yalnızca sıfırdan farklı bir çıkıştan sonra yeniden başlatır. Temiz bir durdurma (çıkış 0) başarısızlık değildir ve durmuş kalır.

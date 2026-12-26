@@ -1,6 +1,6 @@
 ---
 title: "Serverreference: kommandoer"
-description: "Kommandoerne i rdc til repositories, compose, daemons, proxy, status, checkpoints og vedligeholdelse på en server og de få kommandoer, der køres på selve serveren."
+description: "Kommandoerne i rdc til repositories, compose, daemons, proxy, status og vedligeholdelse på en server og de få kommandoer, der køres på selve serveren."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: da
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Serverreference: kommandoer
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 På serveren viser `sudo renet proxy status`, `sudo renet proxy routes` og `sudo renet proxy health` proxyen, dens ruter og deres tilstand. Ruterne kommer fra containernes labels. Se [Netværk](/da/docs/networking).
-
-## Checkpoints
-
-Et checkpoint gemmer tilstanden i kørende containere, så en fork eller en gendannelse kan genoptage dem, hvor de var. Tag et, når du laver en fork:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Forken genoptager de gemte processer ved sin første `rdc repo up`. Hukommelsesbilledet gendannes kun, når intet har kørt på disken, siden det blev taget. Ellers starter appen fra sin disk, og rdc giver besked. Se [Regler for live-migrering](/da/docs/rules-of-rediacc-criu).
 
 ## Sikkerhedskopier
 

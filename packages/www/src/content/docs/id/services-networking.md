@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: id
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Jaringan layanan
@@ -56,7 +56,7 @@ Fork mendapat rute di bawah subdomain induknya, `{service}-fork-{tag}.{repo}.{ma
 
 ## Kebijakan restart
 
-`restart: always`, `unless-stopped`, dan `on-failure` aman dipertahankan di compose. Rediacc menggantinya dengan `restart: no` pada kontainer yang berjalan, sehingga restart milik Docker tidak dapat melanjutkan kontainer dari keadaan usang saat checkpoint dan pemulihan. Nilai asli disimpan di `.rediacc.json` di bawah `services.<name>.restart_policy`, dan watchdog tingkat mesin memulai ulang kontainer yang berhenti sesuai nilai itu.
+`restart: always`, `unless-stopped`, dan `on-failure` aman dipertahankan di compose. Rediacc menggantinya dengan `restart: no` pada kontainer yang berjalan. Nilai asli disimpan di `.rediacc.json` di bawah `services.<name>.restart_policy`, dan watchdog tingkat mesin memulai ulang kontainer yang berhenti sesuai nilai itu.
 
 - Watchdog menunggu 30 detik setelah penghentian agar tidak berebut dengan operator yang baru saja menjalankan `docker stop`.
 - `on-failure` hanya memulai ulang setelah keluar dengan kode bukan nol. Penghentian bersih (kode keluar 0) bukan kegagalan dan kontainer tetap berhenti.

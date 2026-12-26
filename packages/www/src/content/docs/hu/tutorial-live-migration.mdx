@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: hu
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Élő átköltöztetés
 
-> Az `rdc repo migrate` egyelőre nem fogadja el a `--checkpoint` kapcsolót, ezért az alkalmazás az új gépen újraindul, és a memóriája nem költözik át. A felvétel egy korábbi verziót mutat.
+> A `--checkpoint` kapcsolót ez a verzió nem fogadja el. Az alkalmazás a saját lemezéről indul. A videó egy korábbi verziót mutat, és azt mondja, hogy a memória is átköltözik: most az alkalmazás az új gépen újraindul, és a memóriája nem költözik át.
 
 A kiszolgálókat lecserélik: a hardver elöregszik, a szolgáltatók és a régiók változnak. Az `rdc repo migrate` egyetlen paranccsal átköltöztet egy adattárat egy másik gépre. A `pulse` demóalkalmazás a RAM-ban tart egy számlálót, és az ütemeit egy adatbázisba írja.
 

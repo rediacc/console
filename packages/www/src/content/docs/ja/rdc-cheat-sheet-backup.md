@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ja
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # バックアップのチートシート
@@ -59,7 +59,7 @@ sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 | `rdc repo push <repo> --to <machine>` | バックアップのアーティファクトとして、別のマシンにコピーします |
 | `rdc repo pull <repo>@<machine> --from <machine>` | 別のマシンからプルします。`--up`で起動します |
 | `rdc repo migrate <repo> --to <machine>` | リポジトリを移動し、DNSを更新します |
-| `--checkpoint` | プッシュ、プル、移行で：プロセスのメモリ状態を保持します |
+| `--checkpoint` | このバージョンでは受け付けられません。アプリはディスクから起動します |
 | `--provision <provider>` | クラウドプロバイダーに、宛先を作成します |
 | `--bwlimit <limit>` | `10M`など、転送の帯域幅を制限します |
 | `--skip-dns` | 移行で：DNSを変更しません |

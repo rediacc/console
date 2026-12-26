@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: ja
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # バックアップのダウンロード
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 実行のたびに別のファイルが書き込まれるため、以前のコピーは残ります。転送量と容量を節約するには、`--update`を付けます。すると、最新の以前のコピーがrsyncの差分で新しいスナップショットに作り替えられ、ターゲットに必要なのは2つ分ではなく1つ分の空き容量になります。古いコピーは残らず、出力には両方のスナップショットが表示されます。`--update <file>`で別のコピーを選べます。空き容量は最初に確認されます。
 
-便利なフラグ：`--all -m <machine>`はマシン上のすべてのgrandリポジトリをコピーします（`--include-forks`でフォークも対象になります）。`--bwlimit <rate>`は帯域幅を制限します（`100Mbps`、`12.5M`）。`--checkpoint`は先にリポジトリを凍結します。`--retries <n>`はネットワーク障害後の再試行回数を設定します（既定は3）。`--skip-verify`はsha256の比較を省略します。`--skip-space-check`は、空き容量が足りない可能性がある場合に、拒否せず警告を表示します。
+便利なフラグ：`--all -m <machine>`はマシン上のすべてのgrandリポジトリをコピーします（`--include-forks`でフォークも対象になります）。`--bwlimit <rate>`は帯域幅を制限します（`100Mbps`、`12.5M`）。`--retries <n>`はネットワーク障害後の再試行回数を設定します（既定は3）。`--skip-verify`はsha256の比較を省略します。`--skip-space-check`は、空き容量が足りない可能性がある場合に、拒否せず警告を表示します。
 
 ### 中断された実行
 

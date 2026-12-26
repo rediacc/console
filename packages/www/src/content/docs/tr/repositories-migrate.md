@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: tr
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Bir depoyu taşıma
@@ -36,7 +36,7 @@ Varsayılan olarak, taşıma başarılı olunca kaynak imajlar silinir. Onları 
 |---|---|
 | `--to <place>` | Hedef makine veya küme |
 | `--provision <provider>` | Önce hedefi `hetzner` veya `linode` gibi bir bulut sağlayıcı üzerinden sağlar |
-| `--checkpoint` | Şimdilik kabul edilmiyor. Uygulama hedefte kendi diskinden sıfırdan başlar |
+| `--checkpoint` | Bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar |
 | `--bwlimit <limit>` | `12.5M`, `12Mi` veya `100Mbps` gibi aktarım sınırı |
 | `--skip-dns` | DNS kayıtlarını değiştirmez |
 | `--keep-source` | Başarılı bir taşımadan sonra kaynak imajları korur |

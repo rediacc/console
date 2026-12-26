@@ -1,6 +1,6 @@
 ---
 title: Desteklenen Sistemler ve Kontrol Noktası Limitleri
-description: Desteklenen işletim sistemleri, çekirdek gereksinimleri ve kontrol noktası ile geri yüklemenin kısıtları.
+description: "Desteklenen işletim sistemleri ve çekirdek gereksinimleri."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: tr
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Desteklenen Sistemler ve Kontrol Noktası Limitleri
@@ -32,14 +32,7 @@ Beş sistemin hepsi, cgroups v2 dahil Rediacc'ın ihtiyaç duyduğu çekirdek ö
 
 ## Kontrol noktası ve geri yükleme limitleri
 
-CRIU ile canlı taşımanın şu kısıtları vardır:
-
-- **İsteğe bağlı.** Yalnızca `rediacc.checkpoint=true` etiketli konteynerler kontrol noktasına alınır. Veritabanları ve durumsuz servisler geri yüklemede sıfırdan başlar.
-- **Çekirdek.** Her iki makinede de Linux 6.1 veya daha yenisi.
-- **Ana makine ağı.** Özel ağ yapılandırmalarındaki konteynerler kontrol noktasına alınamaz.
-- **Bellek.** Kontrol noktası, sürecin yerleşik belleği kadar büyüktür. 4 GB önbelleğe alan bir süreç 4 GB'lık bir kontrol noktası üretir.
-- **TCP bağlantıları.** Etkin bağlantılar korunmaz. Geri yüklenen süreç kapalı soketler görür ve yeniden bağlanmalıdır.
-- **Aynı makinede canlı fork.** `rdc repo fork <name> --tag <tag> --checkpoint` ve ardından `rdc repo up`, üst depo çalışırken çalışır. Geri yüklenen süreçler üst deponun adreslerinden fork'un kendi adreslerine yönlendirilir ve geri yüklenen bir TCP bağlantısının ilk yeniden kullanımı yine de başarısız olur.
+`--checkpoint` bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar. Seçeneğin şimdiye kadar neler gerektirdiği [Canlı Taşıma Kuralları](/tr/docs/rules-of-rediacc-criu) sayfasında anlatılıyor.
 
 ## İlgili sayfalar
 

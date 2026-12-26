@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: bg
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Копия от машина на машина
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Дестинация. Име на място за съхранение се отхвърля |
 | `--provision <provider>` | Създаване на целта чрез облачен доставчик, ако липсва |
-| `--checkpoint` | Първо създаване на CRIU контролна точка за контейнерите с етикет `rediacc.checkpoint=true` |
+| `--checkpoint` | Не се приема в тази версия. Приложението стартира от своя диск |
 | `--force` | Презаписване на съществуващо резервно копие |
 | `--bwlimit <limit>` | Ограничение на скоростта на прехвърляне, например `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Изричен избор на базовия образ или на стратегията за блокова разлика |
@@ -67,7 +67,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | Опция | Действие |
 |--------|--------|
 | `--provision <provider>` | Създаване на целта чрез доставчик като `hetzner` или `linode` |
-| `--checkpoint` | Преместване и на паметта на процесите |
+| `--checkpoint` | Не се приема в тази версия. Приложението стартира от своя диск |
 | `--skip-dns` | Пропускане на актуализирането на DNS записите |
 | `--bwlimit`, `--delta-base`, `--strategy` | Както при изпращане |
 

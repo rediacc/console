@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: zh-Hant
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # 備份速查表
@@ -58,7 +58,7 @@ sourceHash: "22a622101e3c983b"
 | `rdc repo push <repo> --to <machine>` | 以備份成品的形式複製到另一台機器 |
 | `rdc repo pull <repo>@<machine> --from <machine>` | 從另一台機器拉取；`--up` 會啟動它 |
 | `rdc repo migrate <repo> --to <machine>` | 移動儲存庫並更新 DNS |
-| `--checkpoint` | 用於 push、pull 或 migrate：保留處理程序的記憶體狀態 |
+| `--checkpoint` | 此版本不接受。應用程式會從自己的磁碟啟動 |
 | `--provision <provider>` | 在雲端供應商建立目的地 |
 | `--bwlimit <limit>` | 限制傳輸頻寬，例如 `10M` |
 | `--skip-dns` | 用於 migrate：不變更 DNS |

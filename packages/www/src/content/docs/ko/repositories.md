@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ko
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 리포지터리
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint`는 언마운트하기 전에 `rediacc.checkpoint=true` 레이블이 붙은 컨테이너의 실행 상태를 저장합니다. 시작과 중지는 [서비스](/en/docs/services)를 참고하세요.
+`--checkpoint`는 이 버전에서 허용되지 않습니다. 앱은 디스크에서 시작됩니다. 시작과 중지는 [서비스](/ko/docs/services)를 참고하세요.
 
 ## 상태 확인과 나열
 
@@ -105,5 +105,5 @@ rdc repo delete my-app
 - [스토리지와 크기 조정](/en/docs/repositories-storage): 크기 조정, trim, 자동 확장
 - [리소스 한도](/en/docs/repositories-limits): 메모리, CPU, I/O, RAM 볼륨
 - [시크릿](/en/docs/repositories-secrets): 배포 시점의 자격 증명
-- [리포지터리 이동](/en/docs/repositories-migrate): 라이브 마이그레이션과 정리
+- [리포지터리 이동](/ko/docs/repositories-migrate): 이동 과정과 정리
 - [서비스](/en/docs/services)

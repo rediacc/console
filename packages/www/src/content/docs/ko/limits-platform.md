@@ -1,6 +1,6 @@
 ---
 title: 지원 시스템과 체크포인트 한도
-description: 지원되는 운영 체제, 커널 요구 사항, 체크포인트와 복원의 제약.
+description: "지원되는 운영 체제와 커널 요구 사항."
 category: Reference
 tags:
   - storage
@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.3
 language: ko
-sourceHash: "1915c8ae616f4a08"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3d91bf5fb2f17272"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # 지원 시스템과 체크포인트 한도
@@ -32,14 +32,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 체크포인트와 복원 한도
 
-CRIU를 이용한 라이브 마이그레이션에는 다음과 같은 제약이 있습니다.
-
-- **옵트인.** `rediacc.checkpoint=true` 레이블이 붙은 컨테이너만 체크포인트됩니다. 데이터베이스와 상태 비저장 서비스는 복원 시 새로 시작합니다.
-- **커널.** 두 머신 모두 Linux 6.1 이상.
-- **호스트 네트워킹.** 사용자 정의 네트워크 구성의 컨테이너는 체크포인트할 수 없습니다.
-- **메모리.** 체크포인트의 크기는 프로세스의 상주 메모리만큼입니다. 4GB를 캐시하는 프로세스는 4GB 체크포인트를 만듭니다.
-- **TCP 연결.** 활성 연결은 보존되지 않습니다. 복원된 프로세스는 닫힌 소켓을 보게 되며 다시 연결해야 합니다.
-- **같은 머신의 라이브 포크.** `rdc repo fork <name> --tag <tag> --checkpoint` 다음에 `rdc repo up`을 실행하면 부모가 실행 중인 동안에도 동작합니다. 복원된 프로세스는 부모의 주소에서 포크 자신의 주소로 리다이렉트되며, 복원된 TCP 연결을 처음 재사용하면 여전히 실패합니다.
+`--checkpoint`는 이 버전에서 허용되지 않습니다. 앱은 디스크에서 시작됩니다. 지금까지 이 옵션에 필요했던 것은 [라이브 마이그레이션 규칙](/ko/docs/rules-of-rediacc-criu)에 설명되어 있습니다.
 
 ## 관련 문서
 

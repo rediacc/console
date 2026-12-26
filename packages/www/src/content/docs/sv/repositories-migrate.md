@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sv
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Migrera ett repository
@@ -35,7 +35,7 @@ Som standard tas källavbildningarna bort när flytten har lyckats. Ange `--keep
 |---|---|
 | `--to <place>` | Maskin eller kluster som är mål |
 | `--provision <provider>` | Provisionera först målet hos en molnleverantör, till exempel `hetzner` eller `linode` |
-| `--checkpoint` | Accepteras inte för närvarande. På målet startar appen på nytt från sin disk |
+| `--checkpoint` | Accepteras inte i den här versionen. Appen startar från sin disk |
 | `--bwlimit <limit>` | Tak för överföringshastigheten, till exempel `12.5M`, `12Mi` eller `100Mbps` |
 | `--skip-dns` | Lämna DNS-posterna oförändrade |
 | `--keep-source` | Behåll källavbildningarna efter en lyckad flytt |

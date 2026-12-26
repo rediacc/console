@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: lv
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Repozitorija migrēšana
@@ -35,7 +35,7 @@ Pēc noklusējuma avota attēli tiek dzēsti, tiklīdz pārcelšana ir izdevusie
 |---|---|
 | `--to <place>` | Galamērķa ierīce vai klasteris |
 | `--provision <provider>` | Vispirms izveidot mērķi pie mākoņpakalpojumu sniedzēja, piemēram, `hetzner` vai `linode` |
-| `--checkpoint` | Pagaidām netiek pieņemta. Mērķa ierīcē lietotne sāk no jauna no sava diska |
+| `--checkpoint` | Šajā versijā netiek pieņemta. Lietotne startē no sava diska |
 | `--bwlimit <limit>` | Pārsūtīšanas ātruma ierobežojums, piemēram, `12.5M`, `12Mi` vai `100Mbps` |
 | `--skip-dns` | Nemainīt DNS ierakstus |
 | `--keep-source` | Paturēt avota attēlus pēc sekmīgas pārcelšanas |

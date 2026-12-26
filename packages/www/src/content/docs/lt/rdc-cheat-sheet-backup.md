@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: lt
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Atsarginių kopijų atmintinė
@@ -58,7 +58,7 @@ Strategija susieja paskirties vietą, tvarkaraštį ir režimą. `backup schedul
 | `rdc repo push <repo> --to <machine>` | Nukopijuoti į kitą įrenginį kaip atsarginės kopijos artefaktą |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Atsisiųsti saugyklą iš kito įrenginio; `--up` ją paleidžia |
 | `rdc repo migrate <repo> --to <machine>` | Perkelti saugyklą ir atnaujinti DNS |
-| `--checkpoint` | Su push, pull ar migrate: išsaugoti procesų atminties būseną |
+| `--checkpoint` | Šioje versijoje nepriimama. Programa paleidžiama iš savo disko |
 | `--provision <provider>` | Sukurti paskirties įrenginį pas debesijos teikėją |
 | `--bwlimit <limit>` | Apriboti perdavimo pralaidumą, pavyzdžiui, `10M` |
 | `--skip-dns` | Su migrate: nekeisti DNS |

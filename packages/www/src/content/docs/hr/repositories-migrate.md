@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: hr
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Premještanje repozitorija
@@ -35,7 +35,7 @@ Izvorne slike zadano se brišu nakon uspješnog premještanja. Proslijedite `--k
 |---|---|
 | `--to <place>` | Odredišni stroj ili klaster |
 | `--provision <provider>` | Najprije priprema cilj kod pružatelja usluga u oblaku, na primjer `hetzner` ili `linode` |
-| `--checkpoint` | Za sada se ne prihvaća. Aplikacija na odredištu kreće ispočetka sa svojeg diska |
+| `--checkpoint` | U ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska |
 | `--bwlimit <limit>` | Ograničenje prijenosa, na primjer `12.5M`, `12Mi` ili `100Mbps` |
 | `--skip-dns` | Ostavlja DNS zapise nepromijenjenima |
 | `--keep-source` | Zadržava izvorne slike nakon uspješnog premještanja |

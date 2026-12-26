@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: da
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Netværk for tjenester
@@ -56,7 +56,7 @@ Forks får ruter under det overordnede repositorys subdomæne, `{service}-fork-{
 
 ## Genstartspolitikker
 
-Det er sikkert at beholde `restart: always`, `unless-stopped` og `on-failure` i compose. Rediacc erstatter dem med `restart: no` på de kørende containere, så Dockers egen genstart ikke kan genoptage en container fra en forældet tilstand under checkpoint og gendannelse. Den oprindelige værdi gemmes i `.rediacc.json` under `services.<name>.restart_policy`, og en watchdog på maskinniveau genstarter stoppede containere i overensstemmelse med den.
+Det er sikkert at beholde `restart: always`, `unless-stopped` og `on-failure` i compose. Rediacc erstatter dem med `restart: no` på de kørende containere. Den oprindelige værdi gemmes i `.rediacc.json` under `services.<name>.restart_policy`, og en watchdog på maskinniveau genstarter stoppede containere i overensstemmelse med den.
 
 - Watchdoggen venter 30 sekunder efter et stop, så den ikke modarbejder en operatør, der lige har kørt `docker stop`.
 - `on-failure` genstarter kun efter en exitkode, der ikke er nul. Et rent stop (exit 0) er ikke en fejl, og containeren forbliver stoppet.

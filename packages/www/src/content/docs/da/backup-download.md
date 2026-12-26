@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: da
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Download af sikkerhedskopier
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Hver kørsel skriver sin egen fil, så tidligere kopier bliver liggende. Vil du spare overførsel og plads, så tilføj `--update`: kørslen laver så den nyeste tidligere kopi om til det nye snapshot med rsync-delta, og målet skal have plads til én kopi, ikke to. Den ældre kopi findes ikke længere bagefter, og outputtet nævner begge snapshots. `--update <file>` vælger en anden kopi. Den ledige plads kontrolleres først.
 
-Nyttige flag: `--all -m <machine>` kopierer alle grand-repositories på maskinen (`--include-forks` tilføjer forks), `--bwlimit <rate>` begrænser båndbredden (`100Mbps`, `12.5M`), `--checkpoint` fryser repositoryet først, `--retries <n>` angiver antallet af nye forsøg efter en netværksfejl (standard 3), `--skip-verify` springer sha256-sammenligningen over, og `--skip-space-check` advarer i stedet for at afvise, når der måske mangler ledig plads.
+Nyttige flag: `--all -m <machine>` kopierer alle grand-repositories på maskinen (`--include-forks` tilføjer forks), `--bwlimit <rate>` begrænser båndbredden (`100Mbps`, `12.5M`), `--retries <n>` angiver antallet af nye forsøg efter en netværksfejl (standard 3), `--skip-verify` springer sha256-sammenligningen over, og `--skip-space-check` advarer i stedet for at afvise, når der måske mangler ledig plads.
 
 ### Afbrudte kørsler
 

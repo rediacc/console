@@ -1,6 +1,6 @@
 ---
 title: "Referenční příručka serveru: příkazy"
-description: "Příkazy rdc pro repozitáře, compose, démony, proxy, stav, checkpointy a údržbu na serveru a několik příkazů spouštěných přímo na serveru."
+description: "Příkazy rdc pro repozitáře, compose, démony, proxy, stav a údržbu na serveru a několik příkazů spouštěných přímo na serveru."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: cs
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Referenční příručka serveru: příkazy
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Na serveru hlásí `sudo renet proxy status`, `sudo renet proxy routes` a `sudo renet proxy health` stav proxy, její trasy a jejich kondici. Trasy se odvozují ze štítků kontejnerů. Viz [Síť](/cs/docs/networking).
-
-## Checkpointy
-
-Checkpoint uloží stav běžících kontejnerů, takže fork nebo obnovení může pokračovat tam, kde byly. Zachytíte ho při vytváření forku:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Fork obnoví uložené procesy při prvním `rdc repo up`. Obraz paměti se obnoví jen tehdy, když na disku od jeho pořízení nic neběželo. Jinak se aplikace spustí ze svého disku a rdc to oznámí. Viz [Pravidla živé migrace](/cs/docs/rules-of-rediacc-criu).
 
 ## Zálohy
 

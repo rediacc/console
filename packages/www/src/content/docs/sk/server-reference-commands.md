@@ -1,6 +1,6 @@
 ---
 title: "Referencia servera: príkazy"
-description: "Príkazy rdc pre repozitáre, compose, démony, proxy, stav, kontrolné body a údržbu na serveri a niekoľko príkazov spúšťaných priamo na serveri."
+description: "Príkazy rdc pre repozitáre, compose, démony, proxy, stav a údržbu na serveri a niekoľko príkazov spúšťaných priamo na serveri."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sk
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Referencia servera: príkazy
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Na serveri informujú `sudo renet proxy status`, `sudo renet proxy routes` a `sudo renet proxy health` o proxy, jej trasách a ich stave. Trasy vznikajú zo štítkov kontajnerov. Pozrite si [Sieť](/sk/docs/networking).
-
-## Kontrolné body
-
-Kontrolný bod uloží stav bežiacich kontajnerov, takže fork alebo obnovenie môže pokračovať tam, kde boli. Vytvoríte ho pri forkovaní:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Fork obnoví uložené procesy pri prvom `rdc repo up`. Obraz pamäte sa obnoví len vtedy, keď na disku od jeho vytvorenia nič nebežalo. Inak sa aplikácia spustí zo svojho disku a rdc to oznámi. Pozrite si [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu).
 
 ## Zálohy
 

@@ -1,6 +1,6 @@
 ---
 title: Tuetut järjestelmät ja tarkistuspisteiden rajat
-description: Tuetut käyttöjärjestelmät, ydinvaatimukset sekä tarkistuspisteiden ja palautuksen rajoitukset.
+description: "Tuetut käyttöjärjestelmät ja ydinvaatimukset."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: fi
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Tuetut järjestelmät ja tarkistuspisteiden rajat
@@ -31,14 +31,7 @@ Kaikki viisi järjestelmää tarjoavat Rediaccin tarvitsemat ytimen ominaisuudet
 
 ## Tarkistuspisteiden ja palautuksen rajat
 
-CRIU:hun perustuvalla live-migraatiolla on nämä rajoitukset:
-
-- **Otetaan käyttöön erikseen.** Tarkistuspiste otetaan vain konteista, joilla on label `rediacc.checkpoint=true`. Tietokannat ja tilattomat palvelut käynnistyvät palautuksessa alusta.
-- **Ydin.** Linux 6.1 tai uudempi molemmilla koneilla.
-- **Isäntäverkko.** Konteista, joilla on mukautettu verkkokonfiguraatio, ei voi ottaa tarkistuspistettä.
-- **Muisti.** Tarkistuspiste on yhtä suuri kuin prosessin käyttämä keskusmuisti. Prosessi, joka pitää välimuistissa 4 Gt, tuottaa 4 Gt:n tarkistuspisteen.
-- **TCP-yhteydet.** Aktiivisia yhteyksiä ei säilytetä. Palautettu prosessi näkee suljetut socketit, ja sen on yhdistettävä uudelleen.
-- **Live-haarauma samalla koneella.** `rdc repo fork <name> --tag <tag> --checkpoint` ja sen jälkeen `rdc repo up` toimivat, kun emo on käynnissä. Palautetut prosessit ohjataan emon osoitteista haarauman omiin osoitteisiin, ja palautetun TCP-yhteyden ensimmäinen uudelleenkäyttö epäonnistuu silti.
+Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään. Se, mitä valitsin on tähän asti vaatinut, kuvataan sivulla [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu).
 
 ## Aiheeseen liittyvää
 

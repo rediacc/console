@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: zh
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 迁移仓库
@@ -36,7 +36,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 目标机器或集群 |
 | `--provision <provider>` | 先通过云提供商置备目标，例如 `hetzner` 或 `linode` |
-| `--checkpoint` | 目前不接受。应用在目标机器上从其磁盘全新启动 |
+| `--checkpoint` | 此版本不接受。应用从其磁盘启动 |
 | `--bwlimit <limit>` | 传输上限，例如 `12.5M`、`12Mi` 或 `100Mbps` |
 | `--skip-dns` | 不更改 DNS 记录 |
 | `--keep-source` | 迁移成功后保留源镜像 |

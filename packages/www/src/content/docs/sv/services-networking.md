@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: sv
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Tjänsternas nätverk
@@ -56,7 +56,7 @@ Forkar får rutter under originalets underdomän, `{service}-fork-{tag}.{repo}.{
 
 ## Policyer för omstart
 
-`restart: always`, `unless-stopped` och `on-failure` kan tryggt ligga kvar i compose. Rediacc ersätter dem med `restart: no` på containrarna som körs, så att Dockers egen omstart inte kan återuppta en container från ett inaktuellt tillstånd vid kontrollpunkt och återställning. Det ursprungliga värdet sparas i `.rediacc.json` under `services.<name>.restart_policy`, och en vakthund (watchdog) på maskinnivå startar om stoppade containrar enligt det.
+`restart: always`, `unless-stopped` och `on-failure` kan tryggt ligga kvar i compose. Rediacc ersätter dem med `restart: no` på containrarna som körs. Det ursprungliga värdet sparas i `.rediacc.json` under `services.<name>.restart_policy`, och en vakthund (watchdog) på maskinnivå startar om stoppade containrar enligt det.
 
 - Vakthunden väntar 30 sekunder efter ett stopp, så att den inte motarbetar en operatör som just har kört `docker stop`.
 - `on-failure` startar bara om efter en slutkod som inte är noll. Ett rent stopp (slutkod 0) är inget fel, och containern förblir stoppad.

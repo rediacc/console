@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: zh-Hant
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # 儲存庫
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` 會在卸載前儲存標有 `rediacc.checkpoint=true` 之容器的執行狀態。啟動與停止服務請參閱[服務](/zh-Hant/docs/services)。
+此版本不接受 `--checkpoint`。應用程式會從自己的磁碟啟動。啟動與停止服務請參閱[服務](/zh-Hant/docs/services)。
 
 ## 查看狀態與清單
 
@@ -104,5 +104,5 @@ rdc repo delete my-app
 - [儲存庫的儲存空間與容量](/zh-Hant/docs/repositories-storage)：調整大小、修剪與自動成長
 - [儲存庫的資源限制](/zh-Hant/docs/repositories-limits)：記憶體、CPU、I/O 與 RAM 磁碟區
 - [儲存庫機密](/zh-Hant/docs/repositories-secrets)：部署時的認證資訊
-- [遷移儲存庫](/zh-Hant/docs/repositories-migrate)：即時遷移與清理
+- [遷移儲存庫](/zh-Hant/docs/repositories-migrate)：遷移過程與清理
 - [服務](/zh-Hant/docs/services)

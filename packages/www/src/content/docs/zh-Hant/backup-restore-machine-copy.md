@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh-Hant
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # 機器對機器複製
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`、`--to-machine <machine>` | 目的地。儲存空間名稱會被拒絕 |
 | `--provision <provider>` | 目標不存在時，透過雲端供應商建立 |
-| `--checkpoint` | 先建立 CRIU 檢查點，適用於標記 `rediacc.checkpoint=true` 的容器 |
+| `--checkpoint` | 此版本不接受。應用程式會從自己的磁碟啟動 |
 | `--force` | 覆寫現有備份 |
 | `--bwlimit <limit>` | 傳輸上限，例如 `10M` |
 | `--delta-base <guid>`、`--strategy <auto\|physical\|shared>` | 明確指定基底映像檔或區塊差異策略 |
@@ -67,7 +67,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | 選項 | 作用 |
 |--------|--------|
 | `--provision <provider>` | 透過 `hetzner` 或 `linode` 等供應商建立目標 |
-| `--checkpoint` | 同時移動處理程序的記憶體 |
+| `--checkpoint` | 此版本不接受。應用程式會從自己的磁碟啟動 |
 | `--skip-dns` | 略過更新 DNS 紀錄 |
 | `--bwlimit`、`--delta-base`、`--strategy` | 與推送相同 |
 

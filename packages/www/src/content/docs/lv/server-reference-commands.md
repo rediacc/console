@@ -1,6 +1,6 @@
 ---
 title: "Servera uzziņa: komandas"
-description: "rdc komandas repozitorijiem, compose, dēmoniem, starpniekserverim, statusam, kontrolpunktiem un uzturēšanai serverī, kā arī dažas komandas, ko izpilda pašā serverī."
+description: "rdc komandas repozitorijiem, compose, dēmoniem, starpniekserverim, statusam un uzturēšanai serverī, kā arī dažas komandas, ko izpilda pašā serverī."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: lv
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Servera uzziņa: komandas
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Serverī `sudo renet proxy status`, `sudo renet proxy routes` un `sudo renet proxy health` ziņo par starpniekserveri, tā maršrutiem un to stāvokli. Maršruti rodas no konteineru etiķetēm. Skatiet [Tīkls](/lv/docs/networking).
-
-## Kontrolpunkti
-
-Kontrolpunkts saglabā strādājošu konteineru stāvokli, lai atzarojums vai atjaunošana tos varētu atsākt no vietas, kur tie bija. Izveidojiet to atzarošanas laikā:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Atzarojums atsāk saglabātos procesus pirmajā `rdc repo up`. Atmiņas attēlu atjauno tikai tad, ja kopš tā uzņemšanas diskā nekas nav darbināts. Citādi lietotne startē no sava diska, un rdc par to paziņo. Skatiet [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu).
 
 ## Rezerves kopijas
 

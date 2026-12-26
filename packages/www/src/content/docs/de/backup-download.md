@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Backup-Download
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Jeder Lauf schreibt eine eigene Datei, frühere Kopien bleiben also erhalten. Um Übertragung und Platz zu sparen, ergänzen Sie `--update`: Der Lauf wandelt dann die neueste frühere Kopie per rsync-Delta in den neuen Snapshot um, und das Ziel braucht Platz für eine Kopie, nicht für zwei. Die ältere Kopie gibt es danach nicht mehr, und die Ausgabe nennt beide Snapshots. `--update <file>` wählt eine andere Kopie. Der freie Speicherplatz wird vorab geprüft.
 
-Nützliche Flags: `--all -m <machine>` kopiert jedes Grand-Repository der Maschine (`--include-forks` nimmt Forks hinzu), `--bwlimit <rate>` begrenzt die Bandbreite (`100Mbps`, `12.5M`), `--checkpoint` friert das Repository zuerst ein, `--retries <n>` legt die Wiederholungen nach einem Netzwerkfehler fest (Standard 3), `--skip-verify` überspringt den sha256-Vergleich und `--skip-space-check` warnt, statt abzulehnen, wenn der freie Platz knapp sein könnte.
+Nützliche Flags: `--all -m <machine>` kopiert jedes Grand-Repository der Maschine (`--include-forks` nimmt Forks hinzu), `--bwlimit <rate>` begrenzt die Bandbreite (`100Mbps`, `12.5M`), `--retries <n>` legt die Wiederholungen nach einem Netzwerkfehler fest (Standard 3), `--skip-verify` überspringt den sha256-Vergleich und `--skip-space-check` warnt, statt abzulehnen, wenn der freie Platz knapp sein könnte.
 
 ### Unterbrochene Läufe
 

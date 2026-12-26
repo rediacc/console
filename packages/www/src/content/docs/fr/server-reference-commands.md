@@ -1,6 +1,6 @@
 ---
 title: "Référence du serveur : commandes"
-description: "Les commandes rdc pour les dépôts, compose, les daemons, le proxy, l'état, les points de contrôle et la maintenance sur un serveur, et les quelques commandes exécutées sur le serveur lui-même."
+description: "Les commandes rdc pour les dépôts, compose, les daemons, le proxy, l'état et la maintenance sur un serveur, et les quelques commandes exécutées sur le serveur lui-même."
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: fr
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Référence du serveur : commandes
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Sur le serveur, `sudo renet proxy status`, `sudo renet proxy routes` et `sudo renet proxy health` rendent compte du proxy, de ses routes et de leur santé. Les routes proviennent des labels des conteneurs. Voir [Réseau](/fr/docs/networking).
-
-## Points de contrôle
-
-Un point de contrôle enregistre l'état des conteneurs en marche, pour qu'un fork ou une restauration puisse les reprendre là où ils en étaient. Capturez-en un pendant le fork :
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Le fork reprend les processus enregistrés à son premier `rdc repo up`. L'image mémoire n'est rechargée que si rien ne s'est exécuté sur le disque depuis sa capture. Sinon l'application démarre à partir de son disque, et rdc le signale. Voir [Règles de la migration à chaud](/fr/docs/rules-of-rediacc-criu).
 
 ## Sauvegardes
 

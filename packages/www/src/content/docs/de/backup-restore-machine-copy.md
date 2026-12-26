@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: de
-sourceHash: "19df592b8f855896"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "5dd0a8dd9f858783"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Maschine-zu-Maschine-Kopien
@@ -34,7 +34,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Ziel. Ein Speichername wird abgelehnt |
 | `--provision <provider>` | Das Ziel über einen Cloud-Anbieter anlegen, falls es fehlt |
-| `--checkpoint` | Zuerst einen CRIU-Checkpoint erstellen, für Container mit dem Label `rediacc.checkpoint=true` |
+| `--checkpoint` | Wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus |
 | `--force` | Ein vorhandenes Backup überschreiben |
 | `--bwlimit <limit>` | Übertragungslimit, etwa `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Basis-Image oder Block-Delta-Strategie ausdrücklich wählen |
@@ -68,7 +68,7 @@ Die Migration überträgt in zwei Phasen, einer Massenkopie, während das Reposi
 | Option | Wirkung |
 |--------|--------|
 | `--provision <provider>` | Das Ziel über einen Anbieter wie `hetzner` oder `linode` anlegen |
-| `--checkpoint` | Auch den Prozessspeicher verschieben |
+| `--checkpoint` | Wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus |
 | `--skip-dns` | Die Aktualisierung der DNS-Einträge überspringen |
 | `--bwlimit`, `--delta-base`, `--strategy` | Wie beim Push |
 

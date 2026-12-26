@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: es
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Repositorios
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` guarda el estado en ejecución de los contenedores con la etiqueta `rediacc.checkpoint=true` antes de desmontar. Consulta [Servicios](/es/docs/services) para iniciar y detener.
+`--checkpoint` no se acepta en esta versión. La aplicación arranca desde su disco. Consulta [Servicios](/es/docs/services) para iniciar y detener.
 
 ## Comprobar el estado y listar
 
@@ -105,5 +105,5 @@ Eliminar destruye el repositorio y sus datos, y no se puede deshacer. La entrada
 - [Almacenamiento y tamaño](/es/docs/repositories-storage): redimensionar, trim y crecimiento automático
 - [Límites de recursos](/es/docs/repositories-limits): memoria, CPU, E/S y volumen en RAM
 - [Secretos](/es/docs/repositories-secrets): credenciales para el momento del despliegue
-- [Mover un repositorio](/es/docs/repositories-migrate): migración en vivo y limpieza
+- [Mover un repositorio](/es/docs/repositories-migrate): desarrollo de un traslado y limpieza
 - [Servicios](/es/docs/services)

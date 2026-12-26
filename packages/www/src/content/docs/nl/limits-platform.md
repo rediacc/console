@@ -1,6 +1,6 @@
 ---
 title: Ondersteunde systemen en limieten van checkpoints
-description: Ondersteunde besturingssystemen, kernelvereisten en de beperkingen van checkpoint en herstel.
+description: "Ondersteunde besturingssystemen en kernelvereisten."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: nl
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Ondersteunde systemen en limieten van checkpoints
@@ -31,14 +31,7 @@ Alle vijf systemen bieden de kernelfuncties die Rediacc nodig heeft, waaronder c
 
 ## Limieten van checkpoint en herstel
 
-Live migratie met CRIU heeft deze beperkingen:
-
-- **Opt-in.** Alleen containers met het label `rediacc.checkpoint=true` krijgen een checkpoint. Databases en staatloze diensten starten bij het herstel opnieuw op.
-- **Kernel.** Linux 6.1 of nieuwer op beide machines.
-- **Host-netwerk.** Van containers met aangepaste netwerkconfiguraties kan geen checkpoint worden gemaakt.
-- **Geheugen.** Het checkpoint is zo groot als het residente geheugen van het proces. Een proces dat 4 GB cachet, levert een checkpoint van 4 GB op.
-- **TCP-verbindingen.** Actieve verbindingen blijven niet behouden. Het herstelde proces ziet gesloten sockets en moet opnieuw verbinding maken.
-- **Live fork op dezelfde machine.** `rdc repo fork <name> --tag <tag> --checkpoint` gevolgd door `rdc repo up` werkt terwijl de bovenliggende repository draait. Herstelde processen worden van de adressen van de bovenliggende repository omgeleid naar die van de fork, en het eerste hergebruik van een herstelde TCP-verbinding mislukt nog steeds.
+`--checkpoint` wordt in deze versie niet geaccepteerd. De app start vanaf zijn schijf. Wat de optie tot nu toe nodig had, staat beschreven in [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu).
 
 ## Gerelateerd
 

@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 3.1
 language: es
-sourceHash: "22a622101e3c983b"
-sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
+sourceHash: "5b16280c66b92352"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Hoja de referencia de copias de seguridad
@@ -58,7 +58,7 @@ Una estrategia vincula un destino, una programación y un modo. `backup schedule
 | `rdc repo push <repo> --to <machine>` | Copia a otra máquina como un artefacto de copia de seguridad |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Descarga desde otra máquina; `--up` la inicia |
 | `rdc repo migrate <repo> --to <machine>` | Mueve un repositorio y actualiza el DNS |
-| `--checkpoint` | En push, pull o migrate: conserva el estado de la memoria de los procesos |
+| `--checkpoint` | No se acepta en esta versión. La aplicación arranca desde su disco |
 | `--provision <provider>` | Crea el destino en un proveedor de nube |
 | `--bwlimit <limit>` | Limita el ancho de banda de la transferencia, como `10M` |
 | `--skip-dns` | En migrate: deja el DNS sin cambios |

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: id
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repositori
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` menyimpan keadaan berjalan dari kontainer berlabel `rediacc.checkpoint=true` sebelum unmount. Untuk memulai dan menghentikan layanan, lihat [Layanan](/id/docs/services).
+`--checkpoint` tidak diterima di versi ini. Aplikasi dimulai dari disknya. Untuk memulai dan menghentikan layanan, lihat [Layanan](/id/docs/services).
 
 ## Memeriksa status dan menampilkan daftar
 
@@ -104,5 +104,5 @@ Penghapusan memusnahkan repositori beserta datanya dan tidak dapat dibatalkan. E
 - [Penyimpanan dan ukuran](/id/docs/repositories-storage): ubah ukuran, trim, dan pertumbuhan otomatis
 - [Batas sumber daya](/id/docs/repositories-limits): memori, CPU, I/O, dan volume RAM
 - [Rahasia](/id/docs/repositories-secrets): kredensial saat deployment
-- [Memigrasikan repositori](/id/docs/repositories-migrate): migrasi langsung dan pembersihan
+- [Memigrasikan repositori](/id/docs/repositories-migrate): jalannya pemindahan dan pembersihan
 - [Layanan](/id/docs/services)

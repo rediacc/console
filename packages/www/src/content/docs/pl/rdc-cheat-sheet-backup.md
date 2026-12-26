@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: pl
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Ściągawka: kopie zapasowe
@@ -58,7 +58,7 @@ Strategia łączy miejsce docelowe, harmonogram i tryb. `backup schedule` wdraż
 | `rdc repo push <repo> --to <machine>` | Skopiuj na inną maszynę jako artefakt kopii zapasowej |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Pobierz z innej maszyny; `--up` uruchamia repozytorium |
 | `rdc repo migrate <repo> --to <machine>` | Przenieś repozytorium i zaktualizuj DNS |
-| `--checkpoint` | Przy push, pull lub migrate: zachowaj stan pamięci procesów |
+| `--checkpoint` | W tej wersji nie jest przyjmowana. Aplikacja startuje ze swojego dysku |
 | `--provision <provider>` | Utwórz maszynę docelową u dostawcy chmury |
 | `--bwlimit <limit>` | Ogranicz przepustowość przesyłania, na przykład `10M` |
 | `--skip-dns` | Przy migrate: zostaw DNS bez zmian |

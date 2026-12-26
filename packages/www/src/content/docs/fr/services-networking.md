@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: fr
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # Réseau des services
@@ -57,7 +57,7 @@ Les forks obtiennent des routes sous le sous-domaine du parent, `{service}-fork-
 
 ## Politiques de redémarrage
 
-`restart: always`, `unless-stopped` et `on-failure` peuvent être gardés sans risque dans compose. Rediacc les remplace par `restart: no` sur les conteneurs en marche : le redémarrage propre de Docker ne peut donc pas relancer un conteneur depuis un état périmé pendant le point de contrôle et la restauration. La valeur d'origine est stockée dans `.rediacc.json` sous `services.<name>.restart_policy`, et un chien de garde au niveau de la machine redémarre les conteneurs arrêtés en conséquence.
+`restart: always`, `unless-stopped` et `on-failure` peuvent être gardés sans risque dans compose. Rediacc les remplace par `restart: no` sur les conteneurs en marche. La valeur d'origine est stockée dans `.rediacc.json` sous `services.<name>.restart_policy`, et un chien de garde au niveau de la machine redémarre les conteneurs arrêtés en conséquence.
 
 - Le chien de garde attend 30 secondes après un arrêt pour ne pas se battre avec un opérateur qui vient d'exécuter `docker stop`.
 - `on-failure` ne redémarre qu'après une sortie non nulle. Un arrêt propre (sortie 0) n'est pas un échec et reste arrêté.

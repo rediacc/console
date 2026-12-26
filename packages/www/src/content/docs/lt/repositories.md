@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: lt
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Saugyklos
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` prieš atjungdama išsaugo konteinerių, pažymėtų `rediacc.checkpoint=true`, veikimo būseną. Apie paleidimą ir stabdymą žr. [Paslaugos](/lt/docs/services).
+Parinktis `--checkpoint` šioje versijoje nepriimama. Programa paleidžiama iš savo disko. Apie paleidimą ir stabdymą žr. [Paslaugos](/lt/docs/services).
 
 ## Būsenos tikrinimas ir sąrašas
 
@@ -104,5 +104,5 @@ Ištrynimas sunaikina saugyklą ir jos duomenis, ir to atšaukti negalima. Atša
 - [Saugyklos vieta ir dydis](/lt/docs/repositories-storage): dydžio keitimas, trim ir automatinis didinimas
 - [Saugyklos išteklių ribos](/lt/docs/repositories-limits): atmintis, CPU, I/O ir RAM tomas
 - [Saugyklos paslaptys](/lt/docs/repositories-secrets): diegimo metu naudojami prisijungimo duomenys
-- [Saugyklos perkėlimas](/lt/docs/repositories-migrate): perkėlimas jai veikiant ir išvalymas
+- [Saugyklos perkėlimas](/lt/docs/repositories-migrate): perkėlimo eiga ir išvalymas
 - [Paslaugos](/lt/docs/services)

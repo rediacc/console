@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: hr
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Podsjetnik za sigurnosne kopije
@@ -58,7 +58,7 @@ Strategija povezuje odredište, raspored i način kopiranja. `backup schedule` p
 | `rdc repo push <repo> --to <machine>` | Kopira na drugi stroj kao artefakt sigurnosne kopije |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Dohvaća s drugog stroja; `--up` ga pokreće |
 | `rdc repo migrate <repo> --to <machine>` | Premješta repozitorij i ažurira DNS |
-| `--checkpoint` | Kod push, pull ili migrate: zadržava stanje memorije procesa |
+| `--checkpoint` | U ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska |
 | `--provision <provider>` | Stvara odredište kod pružatelja usluga u oblaku |
 | `--bwlimit <limit>` | Ograničava propusnost prijenosa, primjerice `10M` |
 | `--skip-dns` | Kod migrate: ostavlja DNS nepromijenjen |

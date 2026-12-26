@@ -1,6 +1,6 @@
 ---
 title: Podprti sistemi in omejitve kontrolnih točk
-description: Podprti operacijski sistemi, zahteve glede jedra ter omejitve kontrolnih točk in obnovitve.
+description: "Podprti operacijski sistemi in zahteve glede jedra."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: sl
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Podprti sistemi in omejitve kontrolnih točk
@@ -31,14 +31,7 @@ Vseh pet sistemov zagotavlja funkcije jedra, ki jih Rediacc potrebuje, vključno
 
 ## Omejitve kontrolnih točk in obnovitve
 
-Selitev v živo s CRIU ima te omejitve:
-
-- **Po izbiri.** Kontrolna točka se naredi samo za vsebnike z oznako `rediacc.checkpoint=true`. Podatkovne zbirke in storitve brez stanja se ob obnovitvi zaženejo na novo.
-- **Jedro.** Linux 6.1 ali novejši na obeh strojih.
-- **Gostiteljsko omrežje.** Za vsebnike s prilagojenimi omrežnimi nastavitvami kontrolne točke ni mogoče narediti.
-- **Pomnilnik.** Kontrolna točka je velika toliko kot rezidenčni pomnilnik procesa. Proces, ki predpomni 4 GB, ustvari kontrolno točko s 4 GB.
-- **Povezave TCP.** Dejavne povezave se ne ohranijo. Obnovljeni proces vidi zaprte vtičnice in se mora znova povezati.
-- **Fork v živo na istem stroju.** `rdc repo fork <name> --tag <tag> --checkpoint`, ki mu sledi `rdc repo up`, deluje, medtem ko izvirnik teče. Obnovljeni procesi so preusmerjeni z naslovov izvirnika na lastne naslove forka, prva ponovna uporaba obnovljene povezave TCP pa še vedno ne uspe.
+Možnost `--checkpoint` v tej različici ni sprejeta. Aplikacija se zažene s svojega diska. Kaj je možnost doslej potrebovala, je opisano na strani [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu).
 
 ## Povezane strani
 

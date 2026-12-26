@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: hu
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Biztonsági mentés letöltése
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Minden futás saját fájlt ír, ezért a korábbi másolatok megmaradnak. Az átvitel és a hely megtakarításához adja hozzá az `--update` kapcsolót: a futás ekkor a legújabb korábbi másolatot rsync-delta segítségével az új pillanatképpé alakítja, és a célhelyen csak egy másolatnyi hely kell, nem kettő. A régebbi másolat utána már nem létezik, a kimenet pedig mindkét pillanatképet megnevezi. Az `--update <file>` másik másolatot választ. A szabad helyet a parancs előbb ellenőrzi.
 
-Hasznos kapcsolók: az `--all -m <machine>` a gép minden grand adattárát lemásolja (az `--include-forks` a forkokat is hozzáveszi), a `--bwlimit <rate>` korlátozza a sávszélességet (`100Mbps`, `12.5M`), a `--checkpoint` előbb befagyasztja az adattárat, a `--retries <n>` a hálózati hiba utáni újrapróbálkozások számát állítja be (alapértelmezés szerint 3), a `--skip-verify` kihagyja a sha256-összehasonlítást, a `--skip-space-check` pedig elutasítás helyett figyelmeztet, ha a szabad hely esetleg kevés.
+Hasznos kapcsolók: az `--all -m <machine>` a gép minden grand adattárát lemásolja (az `--include-forks` a forkokat is hozzáveszi), a `--bwlimit <rate>` korlátozza a sávszélességet (`100Mbps`, `12.5M`), a `--retries <n>` a hálózati hiba utáni újrapróbálkozások számát állítja be (alapértelmezés szerint 3), a `--skip-verify` kihagyja a sha256-összehasonlítást, a `--skip-space-check` pedig elutasítás helyett figyelmeztet, ha a szabad hely esetleg kevés.
 
 ### Megszakított futások
 

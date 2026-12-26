@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: hr
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Preuzimanje sigurnosne kopije
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Svako pokretanje zapisuje vlastitu datoteku, pa ranije kopije ostaju. Da uštedite prijenos i prostor, dodajte `--update`: pokretanje tada rsync deltom pretvara najnoviju raniju kopiju u novu snimku, a na odredištu treba mjesta za jednu kopiju, ne dvije. Starija kopija nakon toga više ne postoji, a ispis navodi obje snimke. `--update <file>` bira drugu kopiju. Slobodni prostor provjerava se unaprijed.
 
-Korisne zastavice: `--all -m <machine>` kopira svaki grand repozitorij na stroju (`--include-forks` dodaje forkove), `--bwlimit <rate>` ograničava propusnost (`100Mbps`, `12.5M`), `--checkpoint` najprije zamrzne repozitorij, `--retries <n>` određuje broj ponovnih pokušaja nakon mrežne pogreške (zadano 3), `--skip-verify` preskače usporedbu sha256, a `--skip-space-check` samo upozorava umjesto da odbije kad slobodnog prostora možda nema dovoljno.
+Korisne zastavice: `--all -m <machine>` kopira svaki grand repozitorij na stroju (`--include-forks` dodaje forkove), `--bwlimit <rate>` ograničava propusnost (`100Mbps`, `12.5M`), `--retries <n>` određuje broj ponovnih pokušaja nakon mrežne pogreške (zadano 3), `--skip-verify` preskače usporedbu sha256, a `--skip-space-check` samo upozorava umjesto da odbije kad slobodnog prostora možda nema dovoljno.
 
 ### Prekinuta pokretanja
 

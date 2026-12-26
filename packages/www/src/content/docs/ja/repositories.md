@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ja
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # リポジトリ
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint`は、アンマウントの前に、`rediacc.checkpoint=true`のラベルが付いたコンテナーの実行状態を保存します。起動と停止については、[サービス](/ja/docs/services)を参照してください。
+`--checkpoint`はこのバージョンでは受け付けられません。アプリはディスクから起動します。起動と停止については、[サービス](/ja/docs/services)を参照してください。
 
 ## ステータスの確認と一覧表示
 
@@ -105,5 +105,5 @@ rdc repo delete my-app
 - [ストレージとサイズ](/ja/docs/repositories-storage)：リサイズ、trim、自動拡張
 - [リソース制限](/ja/docs/repositories-limits)：メモリ、CPU、I/O、RAMボリューム
 - [シークレット](/ja/docs/repositories-secrets)：デプロイ時の認証情報
-- [リポジトリを移動する](/ja/docs/repositories-migrate)：ライブマイグレーションと整理
+- [リポジトリを移動する](/ja/docs/repositories-migrate)：移動の流れと整理
 - [サービス](/ja/docs/services)

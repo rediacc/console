@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "081d4435f059ca03"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Yedek İndirme
@@ -28,7 +28,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Her çalıştırma kendi dosyasını yazar, yani önceki kopyalar kalır. Aktarımdan ve yerden tasarruf etmek için `--update` ekleyin: çalıştırma o zaman en yeni önceki kopyayı rsync farkıyla yeni anlık görüntüye dönüştürür ve hedefte iki değil, bir kopyalık yer gerekir. Eski kopya sonrasında kalmaz ve çıktı iki anlık görüntüyü de adlandırır. `--update <file>` başka bir kopya seçer. Boş alan önce denetlenir.
 
-Yararlı bayraklar: `--all -m <machine>` makinedeki her grand depoyu kopyalar (`--include-forks` fork'ları da ekler), `--bwlimit <rate>` bant genişliğini sınırlar (`100Mbps`, `12.5M`), `--checkpoint` depoyu önce dondurur, `--retries <n>` ağ hatasından sonraki deneme sayısını belirler (varsayılan 3), `--skip-verify` sha256 karşılaştırmasını atlar ve `--skip-space-check` boş alan yetersiz olabilirse reddetmek yerine uyarır.
+Yararlı bayraklar: `--all -m <machine>` makinedeki her grand depoyu kopyalar (`--include-forks` fork'ları da ekler), `--bwlimit <rate>` bant genişliğini sınırlar (`100Mbps`, `12.5M`), `--retries <n>` ağ hatasından sonraki deneme sayısını belirler (varsayılan 3), `--skip-verify` sha256 karşılaştırmasını atlar ve `--skip-space-check` boş alan yetersiz olabilirse reddetmek yerine uyarır.
 
 ### Yarıda kesilen çalıştırmalar
 

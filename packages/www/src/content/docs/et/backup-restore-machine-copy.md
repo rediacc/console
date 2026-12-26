@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: et
-sourceHash: "19df592b8f855896"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "5dd0a8dd9f858783"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Masinatevahelised koopiad
@@ -34,7 +34,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Sihtkoht. Salvestuse nimest keeldutakse |
 | `--provision <provider>` | Loo sihtmärk pilveteenuse pakkuja kaudu, kui see puudub |
-| `--checkpoint` | Tee esmalt CRIU kontrollpunkt konteineritele sildiga `rediacc.checkpoint=true` |
+| `--checkpoint` | Selles versioonis seda vastu ei võeta. Rakendus käivitub oma kettalt |
 | `--force` | Kirjuta olemasolev varukoopia üle |
 | `--bwlimit <limit>` | Ülekande ülempiir, näiteks `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Vali alustõmmis või plokkdelta strateegia selgesõnaliselt |
@@ -68,7 +68,7 @@ Migratsioon kannab üle kahes faasis: hulgikopeerimine, kuni hoidla töötab, ja
 | Valik | Mõju |
 |--------|--------|
 | `--provision <provider>` | Loo sihtmärk pakkuja kaudu, näiteks `hetzner` või `linode` |
-| `--checkpoint` | Liiguta ka protsessi mälu |
+| `--checkpoint` | Selles versioonis seda vastu ei võeta. Rakendus käivitub oma kettalt |
 | `--skip-dns` | Jäta DNS-kirjete uuendamine vahele |
 | `--bwlimit`, `--delta-base`, `--strategy` | Nagu pushil |
 

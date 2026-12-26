@@ -1,6 +1,6 @@
 ---
 title: "Sunucu Başvurusu: Komutlar"
-description: "Bir sunucudaki depolar, compose, daemon'lar, vekil sunucu, durum, kontrol noktaları ve bakım için rdc komutları ve sunucunun kendisinde çalışan birkaç komut."
+description: "Bir sunucudaki depolar, compose, daemon'lar, vekil sunucu, durum ve bakım için rdc komutları ve sunucunun kendisinde çalışan birkaç komut."
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: tr
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 
@@ -74,16 +74,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 Sunucuda `sudo renet proxy status`, `sudo renet proxy routes` ve `sudo renet proxy health` vekil sunucuyu, rotalarını ve bunların sağlığını bildirir. Rotalar konteyner etiketlerinden gelir. Bkz. [Ağ İletişimi](/en/docs/networking).
-
-## Kontrol noktaları
-
-Kontrol noktası, çalışan konteynerlerin durumunu kaydeder; böylece bir fork veya geri yükleme onları kaldıkları yerden sürdürebilir. Fork sırasında bir tane alın:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Fork, kaydedilen süreçleri ilk `rdc repo up` sırasında sürdürür. Bellek görüntüsü, yalnızca alındığı andan beri diskte hiçbir şey çalışmadıysa geri yüklenir. Aksi halde uygulama kendi diskinden başlar ve rdc bunu bildirir. Bkz. [Canlı Taşıma Kuralları](/en/docs/rules-of-rediacc-criu).
 
 ## Yedekler
 

@@ -1,6 +1,6 @@
 ---
 title: "Referência do Servidor: Comandos"
-description: "Os comandos rdc para repositórios, compose, daemons, proxy, estado, checkpoints e manutenção num servidor, e os poucos comandos executados no próprio servidor."
+description: "Os comandos rdc para repositórios, compose, daemons, proxy, estado e manutenção num servidor, e os poucos comandos executados no próprio servidor."
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: pt
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Referência do Servidor: Comandos
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 No servidor, `sudo renet proxy status`, `sudo renet proxy routes` e `sudo renet proxy health` informam sobre o proxy, as suas rotas e o estado de saúde delas. As rotas vêm das etiquetas dos contentores. Consulte [Rede](/pt/docs/networking).
-
-## Checkpoints
-
-Um checkpoint guarda o estado dos contentores em execução, para que um fork ou um restauro os possa retomar onde estavam. Capture um ao fazer o fork:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-O fork retoma os processos guardados no seu primeiro `rdc repo up`. A imagem de memória só é reposta se nada tiver sido executado no disco desde que foi captada. Caso contrário, a aplicação arranca a partir do seu disco, e o rdc indica-o. Consulte [Regras de Migração em Direto](/pt/docs/rules-of-rediacc-criu).
 
 ## Backups
 

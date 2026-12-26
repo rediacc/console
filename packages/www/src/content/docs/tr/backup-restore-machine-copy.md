@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: tr
-sourceHash: "19df592b8f855896"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "5dd0a8dd9f858783"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Makineden Makineye Kopyalar
@@ -34,7 +34,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Hedef. Bir depolama adı reddedilir |
 | `--provision <provider>` | Hedef yoksa bir bulut sağlayıcı üzerinden oluşturur |
-| `--checkpoint` | `rediacc.checkpoint=true` etiketli konteynerler için önce bir CRIU kontrol noktası oluşturur |
+| `--checkpoint` | Bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar |
 | `--force` | Mevcut bir yedeğin üzerine yazar |
 | `--bwlimit <limit>` | `10M` gibi aktarım sınırı |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Temel imajı veya blok farkı stratejisini açıkça seçer |
@@ -68,7 +68,7 @@ Taşıma iki aşamada aktarır: depo çalışırken toplu bir kopya ve fark içi
 | Seçenek | Etki |
 |--------|--------|
 | `--provision <provider>` | Hedefi `hetzner` veya `linode` gibi bir sağlayıcı üzerinden oluşturur |
-| `--checkpoint` | Süreç belleğini de taşır |
+| `--checkpoint` | Bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar |
 | `--skip-dns` | DNS kayıtlarının güncellenmesini atlar |
 | `--bwlimit`, `--delta-base`, `--strategy` | Push ile aynı |
 

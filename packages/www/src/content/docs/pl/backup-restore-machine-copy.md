@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: pl
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopie między maszynami
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Maszyna docelowa. Nazwa magazynu kopii jest odrzucana |
 | `--provision <provider>` | Tworzy maszynę docelową u dostawcy chmury, jeśli jej brakuje |
-| `--checkpoint` | Najpierw tworzy punkt kontrolny CRIU dla kontenerów z etykietą `rediacc.checkpoint=true` |
+| `--checkpoint` | W tej wersji nie jest przyjmowana. Aplikacja startuje ze swojego dysku |
 | `--force` | Nadpisuje istniejącą kopię zapasową |
 | `--bwlimit <limit>` | Limit przepustowości, na przykład `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Jawny wybór obrazu bazowego lub strategii różnic bloków |
@@ -67,7 +67,7 @@ Migracja przenosi dane w dwóch fazach: kopię masową, gdy repozytorium działa
 | Opcja | Działanie |
 |--------|--------|
 | `--provision <provider>` | Tworzy maszynę docelową u dostawcy, takiego jak `hetzner` lub `linode` |
-| `--checkpoint` | Przenosi też pamięć procesów |
+| `--checkpoint` | W tej wersji nie jest przyjmowana. Aplikacja startuje ze swojego dysku |
 | `--skip-dns` | Pomija aktualizację rekordów DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Jak przy push |
 

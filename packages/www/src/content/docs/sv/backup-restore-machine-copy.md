@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sv
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopior mellan maskiner
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Mål. Ett lagringsnamn nekas |
 | `--provision <provider>` | Skapa målet via en molnleverantör om det saknas |
-| `--checkpoint` | Skapa först en CRIU-kontrollpunkt för containrar med etiketten `rediacc.checkpoint=true` |
+| `--checkpoint` | Accepteras inte i den här versionen. Appen startar från sin disk |
 | `--force` | Skriv över en befintlig säkerhetskopia |
 | `--bwlimit <limit>` | Tak för överföringen, till exempel `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Välj basavbildning eller strategi för blockdelta uttryckligen |
@@ -67,7 +67,7 @@ Migreringen sker i två faser, en masskopiering medan repositoryt körs och ett 
 | Alternativ | Effekt |
 |--------|--------|
 | `--provision <provider>` | Skapa målet via en leverantör som `hetzner` eller `linode` |
-| `--checkpoint` | Flytta även processminnet |
+| `--checkpoint` | Accepteras inte i den här versionen. Appen startar från sin disk |
 | `--skip-dns` | Uppdatera inte DNS-poster |
 | `--bwlimit`, `--delta-base`, `--strategy` | Som för push |
 

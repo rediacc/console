@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: nl
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Een repository migreren
@@ -35,7 +35,7 @@ Standaard worden de bronimages verwijderd zodra de verplaatsing is gelukt. Geef 
 |---|---|
 | `--to <place>` | Doelmachine of doelcluster |
 | `--provision <provider>` | Eerst het doel inrichten via een cloudprovider, bijvoorbeeld `hetzner` of `linode` |
-| `--checkpoint` | Voorlopig niet geaccepteerd. Op het doel start de app schoon vanaf zijn schijf |
+| `--checkpoint` | Niet geaccepteerd in deze versie. De app start vanaf zijn schijf |
 | `--bwlimit <limit>` | Maximale overdrachtssnelheid, bijvoorbeeld `12.5M`, `12Mi` of `100Mbps` |
 | `--skip-dns` | DNS-records niet wijzigen |
 | `--keep-source` | De bronimages bewaren na een geslaagde verplaatsing |

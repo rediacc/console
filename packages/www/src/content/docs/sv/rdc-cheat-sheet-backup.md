@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: sv
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Lathund för säkerhetskopiering
@@ -58,7 +58,7 @@ En strategi kopplar ihop ett mål, ett schema och ett läge. `backup schedule` d
 | `rdc repo push <repo> --to <machine>` | Kopiera till en annan maskin som en säkerhetskopiefil |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Hämta från en annan maskin. `--up` startar det |
 | `rdc repo migrate <repo> --to <machine>` | Flytta ett repository och uppdatera DNS |
-| `--checkpoint` | Vid push, pull eller migrate: behåll processernas minnestillstånd |
+| `--checkpoint` | Accepteras inte i den här versionen. Appen startar från sin disk |
 | `--provision <provider>` | Skapa målet hos en molnleverantör |
 | `--bwlimit <limit>` | Begränsa bandbredden för överföringen, till exempel `10M` |
 | `--skip-dns` | Vid migrate: lämna DNS oförändrat |

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: th
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # รีโพซิทอรี
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` บันทึกสถานะการทำงานของคอนเทนเนอร์ที่มีเลเบล `rediacc.checkpoint=true` ก่อนเลิกเมานต์ การเริ่มและหยุดบริการดูที่[บริการ](/th/docs/services)
+เวอร์ชันนี้ไม่รับ `--checkpoint` แอปจะเริ่มจากดิสก์ของตัวเอง การเริ่มและหยุดบริการดูที่[บริการ](/th/docs/services)
 
 ## ตรวจสถานะและแสดงรายการ
 
@@ -104,5 +104,5 @@ rdc repo delete my-app
 - [พื้นที่จัดเก็บข้อมูลและขนาดของรีโพซิทอรี](/th/docs/repositories-storage): ปรับขนาด trim และการขยายอัตโนมัติ
 - [ขีดจำกัดทรัพยากรของรีโพซิทอรี](/th/docs/repositories-limits): หน่วยความจำ CPU I/O และโวลุ่มใน RAM
 - [ข้อมูลลับของรีโพซิทอรี](/th/docs/repositories-secrets): ข้อมูลรับรองตอนติดตั้งใช้งาน
-- [ย้ายรีโพซิทอรี](/th/docs/repositories-migrate): การย้ายระบบขณะทำงานและการล้างข้อมูลที่เหลือ
+- [ย้ายรีโพซิทอรี](/th/docs/repositories-migrate): ขั้นตอนการย้าย และการล้างข้อมูลที่เหลือ
 - [บริการ](/th/docs/services)

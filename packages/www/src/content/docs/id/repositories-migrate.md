@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: id
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Memigrasikan repositori
@@ -35,7 +35,7 @@ Secara default, image sumber dihapus setelah pemindahan berhasil. Berikan `--kee
 |---|---|
 | `--to <place>` | Mesin atau klaster tujuan |
 | `--provision <provider>` | Sediakan target lebih dulu melalui penyedia cloud, misalnya `hetzner` atau `linode` |
-| `--checkpoint` | Untuk saat ini tidak diterima. Di mesin tujuan, aplikasi dimulai dari awal dari disknya |
+| `--checkpoint` | Tidak diterima di versi ini. Aplikasi dimulai dari disknya |
 | `--bwlimit <limit>` | Batas transfer, misalnya `12.5M`, `12Mi`, atau `100Mbps` |
 | `--skip-dns` | Biarkan record DNS tidak berubah |
 | `--keep-source` | Pertahankan image sumber setelah pemindahan berhasil |

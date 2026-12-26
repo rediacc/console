@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fr
-sourceHash: "19df592b8f855896"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "5dd0a8dd9f858783"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Copies de machine à machine
@@ -34,7 +34,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Destination. Un nom de stockage est refusé |
 | `--provision <provider>` | Créer la cible via un fournisseur cloud si elle manque |
-| `--checkpoint` | Créer d'abord un point de contrôle CRIU, pour les conteneurs étiquetés `rediacc.checkpoint=true` |
+| `--checkpoint` | Non accepté dans cette version. L'application démarre à partir de son disque |
 | `--force` | Remplacer une sauvegarde existante |
 | `--bwlimit <limit>` | Plafond de transfert, comme `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Choisir explicitement l'image de base ou la stratégie de delta par blocs |
@@ -68,7 +68,7 @@ La migration transfère en deux phases, une copie en bloc pendant que le dépôt
 | Option | Effet |
 |--------|--------|
 | `--provision <provider>` | Créer la cible via un fournisseur comme `hetzner` ou `linode` |
-| `--checkpoint` | Déplacer aussi la mémoire des processus |
+| `--checkpoint` | Non accepté dans cette version. L'application démarre à partir de son disque |
 | `--skip-dns` | Ne pas mettre à jour les enregistrements DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Comme pour push |
 

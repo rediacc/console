@@ -1,6 +1,6 @@
 ---
 title: System som stöds och gränser för kontrollpunkter
-description: Operativsystem som stöds, krav på kärnan och begränsningar för kontrollpunkter och återställning.
+description: "Operativsystem som stöds och krav på kärnan."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: sv
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # System som stöds och gränser för kontrollpunkter
@@ -31,14 +31,7 @@ Alla fem systemen har de kärnfunktioner som Rediacc behöver, bland annat cgrou
 
 ## Gränser för kontrollpunkter och återställning
 
-Livemigrering med CRIU har följande begränsningar:
-
-- **Opt-in.** Bara containrar med etiketten `rediacc.checkpoint=true` får en kontrollpunkt. Databaser och tillståndslösa tjänster startar om från början vid återställning.
-- **Kärna.** Linux 6.1 eller senare på båda maskinerna.
-- **Värdnätverk.** Det går inte att skapa en kontrollpunkt för containrar med anpassade nätverkskonfigurationer.
-- **Minne.** Kontrollpunkten är lika stor som processens minne i RAM. En process som cachar 4 GB ger en kontrollpunkt på 4 GB.
-- **TCP-anslutningar.** Aktiva anslutningar bevaras inte. Den återställda processen ser stängda socketar och måste ansluta på nytt.
-- **Fork i drift på samma maskin.** `rdc repo fork <name> --tag <tag> --checkpoint` följt av `rdc repo up` fungerar medan originalet körs. Återställda processer styrs om från originalets adresser till forkens egna, och den första återanvändningen av en återställd TCP-anslutning misslyckas ändå.
+`--checkpoint` accepteras inte i den här versionen. Appen startar från sin disk. Vad flaggan har krävt hittills beskrivs i [Regler för livemigrering](/sv/docs/rules-of-rediacc-criu).
 
 ## Relaterat
 

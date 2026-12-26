@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: el
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Αντίγραφα από μηχάνημα σε μηχάνημα
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Προορισμός. Ένα όνομα αποθηκευτικού χώρου απορρίπτεται |
 | `--provision <provider>` | Δημιουργία του προορισμού μέσω παρόχου cloud, αν λείπει |
-| `--checkpoint` | Δημιουργία πρώτα ενός σημείου ελέγχου CRIU, για κοντέινερ με την ετικέτα `rediacc.checkpoint=true` |
+| `--checkpoint` | Δεν γίνεται δεκτή σε αυτή την έκδοση. Η εφαρμογή ξεκινά από τον δίσκο της |
 | `--force` | Αντικατάσταση υπάρχοντος αντιγράφου ασφαλείας |
 | `--bwlimit <limit>` | Ανώτατο όριο μεταφοράς, όπως `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Ρητή επιλογή της εικόνας βάσης ή της στρατηγικής διαφορών μπλοκ |
@@ -67,7 +67,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | Επιλογή | Αποτέλεσμα |
 |--------|--------|
 | `--provision <provider>` | Δημιουργία του προορισμού μέσω παρόχου όπως `hetzner` ή `linode` |
-| `--checkpoint` | Μετακίνηση και της μνήμης των διεργασιών |
+| `--checkpoint` | Δεν γίνεται δεκτή σε αυτή την έκδοση. Η εφαρμογή ξεκινά από τον δίσκο της |
 | `--skip-dns` | Παράλειψη της ενημέρωσης των εγγραφών DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Όπως στο push |
 

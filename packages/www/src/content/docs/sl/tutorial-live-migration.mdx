@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: sl
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Selitev v živo
 
-> `rdc repo migrate` za zdaj ne sprejme `--checkpoint`, zato se aplikacija na novem stroju zažene znova, njen pomnilnik pa se ne preseli. Posnetek prikazuje starejšo različico.
+> Možnost `--checkpoint` v tej različici ni sprejeta. Aplikacija se zažene s svojega diska. Posnetek prikazuje starejšo različico in pravi, da se preseli tudi pomnilnik: zdaj se aplikacija na novem stroju zažene znova, njen pomnilnik pa se ne preseli.
 
 Strežnike je treba zamenjati: strojna oprema se stara, ponudniki se menjajo, regije se selijo. `rdc repo migrate` z enim ukazom preseli repozitorij na drug stroj. Predstavitvena aplikacija `pulse` hrani števec v RAM in njegove utripe zapisuje v podatkovno zbirko.
 

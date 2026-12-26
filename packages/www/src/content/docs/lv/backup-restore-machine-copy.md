@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lv
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopēšana starp ierīcēm
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Galamērķis. Krātuves nosaukumu noraida |
 | `--provision <provider>` | Izveidot mērķi ar mākoņpakalpojumu sniedzēju, ja tā nav |
-| `--checkpoint` | Vispirms izveidot CRIU kontrolpunktu konteineriem ar etiķeti `rediacc.checkpoint=true` |
+| `--checkpoint` | Šajā versijā netiek pieņemta. Lietotne startē no sava diska |
 | `--force` | Pārrakstīt esošu rezerves kopiju |
 | `--bwlimit <limit>` | Pārsūtīšanas ātruma ierobežojums, piemēram, `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Pašiem norādīt bāzes attēlu vai bloku atšķirību stratēģiju |
@@ -67,7 +67,7 @@ Migrācija pārsūta divos posmos: lielākā daļa datu, kamēr repozitorijs dar
 | Opcija | Ko dara |
 |--------|--------|
 | `--provision <provider>` | Izveidot mērķi ar pakalpojumu sniedzēju, piemēram, `hetzner` vai `linode` |
-| `--checkpoint` | Pārvietot arī procesu atmiņu |
+| `--checkpoint` | Šajā versijā netiek pieņemta. Lietotne startē no sava diska |
 | `--skip-dns` | Neatjaunināt DNS ierakstus |
 | `--bwlimit`, `--delta-base`, `--strategy` | Kā nosūtīšanai |
 

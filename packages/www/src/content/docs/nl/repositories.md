@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: nl
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repository's
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` bewaart vóór het ontkoppelen de actieve toestand van containers met het label `rediacc.checkpoint=true`. Zie [Diensten](/nl/docs/services) voor starten en stoppen.
+`--checkpoint` wordt in deze versie niet geaccepteerd. De app start vanaf zijn schijf. Zie [Diensten](/nl/docs/services) voor starten en stoppen.
 
 ## De status controleren en repository's tonen
 
@@ -104,5 +104,5 @@ Verwijderen vernietigt de repository en haar gegevens en kan niet ongedaan worde
 - [Opslag en grootte](/nl/docs/repositories-storage): grootte wijzigen, trimmen en automatisch groeien
 - [Resourcelimieten](/nl/docs/repositories-limits): geheugen, CPU, I/O en RAM-volume
 - [Repositorygeheimen](/nl/docs/repositories-secrets): inloggegevens bij het deployen
-- [Een repository migreren](/nl/docs/repositories-migrate): live migratie en opruimen
+- [Een repository migreren](/nl/docs/repositories-migrate): het verloop van een verplaatsing en opruimen
 - [Diensten](/nl/docs/services)

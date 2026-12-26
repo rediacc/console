@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ja
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # リポジトリを移行する
@@ -36,7 +36,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 移行先のマシンまたはクラスター |
 | `--provision <provider>` | 先に、`hetzner`や`linode`などのクラウドプロバイダーを通じて、ターゲットをプロビジョニングします |
-| `--checkpoint` | 現時点では受け付けられません。移行先では、アプリはディスクから新しく起動します |
+| `--checkpoint` | このバージョンでは受け付けられません。アプリはディスクから起動します |
 | `--bwlimit <limit>` | `12.5M`、`12Mi`、`100Mbps`などの、転送の上限 |
 | `--skip-dns` | DNSレコードを変更しません |
 | `--keep-source` | 移動が成功した後も、移行元のイメージを残します |

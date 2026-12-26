@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: da
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Snydeark til sikkerhedskopiering
@@ -58,7 +58,7 @@ En strategi binder en destination, en tidsplan og en tilstand sammen. `backup sc
 | `rdc repo push <repo> --to <machine>` | Kopiér til en anden maskine som backupartefakt |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Hent fra en anden maskine. `--up` starter det |
 | `rdc repo migrate <repo> --to <machine>` | Flyt et repository, og opdater DNS |
-| `--checkpoint` | Ved push, pull eller migrate: bevar processernes hukommelsestilstand |
+| `--checkpoint` | Accepteres ikke i denne version. Appen starter fra sin disk |
 | `--provision <provider>` | Opret destinationen hos en cloududbyder |
 | `--bwlimit <limit>` | Begræns overførslens båndbredde, for eksempel `10M` |
 | `--skip-dns` | Ved migrate: lad DNS være uændret |

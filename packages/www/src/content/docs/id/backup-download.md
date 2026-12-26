@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: id
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Unduh Cadangan
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Setiap proses menulis file sendiri, sehingga salinan sebelumnya tetap ada. Untuk menghemat transfer dan ruang, tambahkan `--update`: proses kemudian mengubah salinan terbaru sebelumnya menjadi snapshot baru dengan delta rsync, dan tujuan hanya memerlukan ruang untuk satu salinan, bukan dua. Salinan yang lebih lama tidak ada lagi sesudahnya, dan keluaran menyebutkan kedua snapshot. `--update <file>` memilih salinan lain. Ruang kosong diperiksa terlebih dahulu.
 
-Flag yang berguna: `--all -m <machine>` menyalin setiap repositori grand di mesin (`--include-forks` menambahkan fork), `--bwlimit <rate>` membatasi bandwidth (`100Mbps`, `12.5M`), `--checkpoint` membekukan repositori terlebih dahulu, `--retries <n>` mengatur jumlah percobaan ulang setelah kegagalan jaringan (default 3), `--skip-verify` melewati perbandingan sha256, dan `--skip-space-check` hanya memperingatkan, bukan menolak, saat ruang kosong mungkin kurang.
+Flag yang berguna: `--all -m <machine>` menyalin setiap repositori grand di mesin (`--include-forks` menambahkan fork), `--bwlimit <rate>` membatasi bandwidth (`100Mbps`, `12.5M`), `--retries <n>` mengatur jumlah percobaan ulang setelah kegagalan jaringan (default 3), `--skip-verify` melewati perbandingan sha256, dan `--skip-space-check` hanya memperingatkan, bukan menolak, saat ruang kosong mungkin kurang.
 
 ### Proses yang terputus
 

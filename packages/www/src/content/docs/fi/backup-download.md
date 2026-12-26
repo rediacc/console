@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: fi
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Varmuuskopion lataaminen
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Jokainen ajo kirjoittaa oman tiedostonsa, joten aiemmat kopiot säilyvät. Säästät siirtoa ja tilaa lisäämällä valitsimen `--update`: ajo muuttaa silloin uusimman aiemman kopion uudeksi tilannevedokseksi rsync-erojen avulla, ja kohteeseen tarvitaan tilaa yhdelle kopiolle, ei kahdelle. Vanhempaa kopiota ei sen jälkeen enää ole, ja tuloste mainitsee kummankin tilannevedoksen. `--update <file>` valitsee jonkin muun kopion. Vapaa tila tarkistetaan ensin.
 
-Hyödyllisiä valitsimia: `--all -m <machine>` kopioi koneen jokaisen alkuperäisen säilön (`--include-forks` lisää haaraumat), `--bwlimit <rate>` rajoittaa kaistanleveyttä (`100Mbps`, `12.5M`), `--checkpoint` jäädyttää säilön ensin, `--retries <n>` asettaa uudelleenyritysten määrän verkkovirheen jälkeen (oletus 3), `--skip-verify` ohittaa sha256-vertailun ja `--skip-space-check` antaa varoituksen eikä kieltäydy, kun vapaa tila ei ehkä riitä.
+Hyödyllisiä valitsimia: `--all -m <machine>` kopioi koneen jokaisen alkuperäisen säilön (`--include-forks` lisää haaraumat), `--bwlimit <rate>` rajoittaa kaistanleveyttä (`100Mbps`, `12.5M`), `--retries <n>` asettaa uudelleenyritysten määrän verkkovirheen jälkeen (oletus 3), `--skip-verify` ohittaa sha256-vertailun ja `--skip-space-check` antaa varoituksen eikä kieltäydy, kun vapaa tila ei ehkä riitä.
 
 ### Keskeytyneet ajot
 

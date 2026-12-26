@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: sl
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Omrežje storitev
@@ -56,7 +56,7 @@ Forki dobijo poti pod poddomeno izvirnika, `{service}-fork-{tag}.{repo}.{machine
 
 ## Pravila ponovnega zagona
 
-`restart: always`, `unless-stopped` in `on-failure` lahko varno ostanejo v Compose. Rediacc jih na delujočih vsebnikih nadomesti z `restart: no`, da Docker med ustvarjanjem kontrolne točke in obnovitvijo iz nje vsebnika ne more sam znova zagnati iz zastarelega stanja. Prvotna vrednost je shranjena v `.rediacc.json` pod `services.<name>.restart_policy`, nadzornik na ravni stroja pa ustavljene vsebnike znova zažene po njej.
+`restart: always`, `unless-stopped` in `on-failure` lahko varno ostanejo v Compose. Rediacc jih na delujočih vsebnikih nadomesti z `restart: no`. Prvotna vrednost je shranjena v `.rediacc.json` pod `services.<name>.restart_policy`, nadzornik na ravni stroja pa ustavljene vsebnike znova zažene po njej.
 
 - Nadzornik po zaustavitvi počaka 30 sekund, da ne bi oviral skrbnika, ki je pravkar zagnal `docker stop`.
 - `on-failure` znova zažene samo po izhodu, različnem od nič. Čista zaustavitev (izhod 0) ni napaka in ostane ustavljena.

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: da
-sourceHash: "19df592b8f855896"
+sourceHash: "5dd0a8dd9f858783"
 ---
 
 # Kopier mellem maskiner
@@ -33,7 +33,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Destination. Navnet på et lager afvises |
 | `--provision <provider>` | Opret målet via en cloududbyder, hvis det mangler |
-| `--checkpoint` | Opret først et CRIU-checkpoint for containere med labelen `rediacc.checkpoint=true` |
+| `--checkpoint` | Accepteres ikke i denne version. Appen starter fra sin disk |
 | `--force` | Overskriv en eksisterende sikkerhedskopi |
 | `--bwlimit <limit>` | Loft for overførslen, for eksempel `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Vælg basisimaget eller strategien for blokdelta udtrykkeligt |
@@ -67,7 +67,7 @@ Migreringen overfører i to faser: en hovedkopiering, mens repositoryet kører, 
 | Valgmulighed | Virkning |
 |--------|--------|
 | `--provision <provider>` | Opret målet via en udbyder som `hetzner` eller `linode` |
-| `--checkpoint` | Flyt også processernes hukommelse |
+| `--checkpoint` | Accepteres ikke i denne version. Appen starter fra sin disk |
 | `--skip-dns` | Spring opdatering af DNS-poster over |
 | `--bwlimit`, `--delta-base`, `--strategy` | Som for push |
 

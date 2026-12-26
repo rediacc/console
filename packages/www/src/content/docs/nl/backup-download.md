@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: nl
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Back-up downloaden
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Elke uitvoering schrijft een eigen bestand, dus eerdere kopieën blijven bewaard. Voeg `--update` toe om minder te verzenden en ruimte te besparen: de uitvoering zet dan met een rsync-delta de nieuwste eerdere kopie om in de nieuwe snapshot, en op het doel is ruimte nodig voor één kopie in plaats van twee. De oudere kopie bestaat daarna niet meer, en de uitvoer noemt beide snapshots. Met `--update <file>` kiest u een andere kopie. De vrije ruimte wordt eerst gecontroleerd.
 
-Handige opties: `--all -m <machine>` kopieert elke grand-repository op de machine (`--include-forks` voegt de forks toe), `--bwlimit <rate>` begrenst de bandbreedte (`100Mbps`, `12.5M`), `--checkpoint` bevriest eerst de repository, `--retries <n>` stelt het aantal nieuwe pogingen na een netwerkfout in (standaard 3), `--skip-verify` slaat de sha256-vergelijking over en `--skip-space-check` waarschuwt in plaats van te weigeren wanneer de vrije ruimte mogelijk te klein is.
+Handige opties: `--all -m <machine>` kopieert elke grand-repository op de machine (`--include-forks` voegt de forks toe), `--bwlimit <rate>` begrenst de bandbreedte (`100Mbps`, `12.5M`), `--retries <n>` stelt het aantal nieuwe pogingen na een netwerkfout in (standaard 3), `--skip-verify` slaat de sha256-vergelijking over en `--skip-space-check` waarschuwt in plaats van te weigeren wanneer de vrije ruimte mogelijk te klein is.
 
 ### Onderbroken uitvoeringen
 

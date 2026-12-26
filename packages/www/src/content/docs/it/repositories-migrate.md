@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: it
-sourceHash: "43077971f9f377e3"
-sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
+sourceHash: "ffc1ffc8326b9148"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Migrare un repository
@@ -36,7 +36,7 @@ Per impostazione predefinita le immagini di origine vengono eliminate quando lo 
 |---|---|
 | `--to <place>` | Macchina o cluster di destinazione |
 | `--provision <provider>` | Esegue prima il provisioning della destinazione tramite un provider cloud, per esempio `hetzner` o `linode` |
-| `--checkpoint` | Per ora non è accettato. Sulla destinazione l'app riparte da zero dal suo disco |
+| `--checkpoint` | Non è accettato in questa versione. L'app si avvia dal suo disco |
 | `--bwlimit <limit>` | Limite di trasferimento, per esempio `12.5M`, `12Mi` o `100Mbps` |
 | `--skip-dns` | Lascia invariati i record DNS |
 | `--keep-source` | Conserva le immagini di origine dopo uno spostamento riuscito |

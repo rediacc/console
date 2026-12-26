@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: id
-sourceHash: "73f53f147456a337"
+sourceHash: "02d49a06a05cba6a"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,7 +17,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migrasi Langsung
 
-> `rdc repo migrate` untuk saat ini tidak menerima `--checkpoint`, jadi aplikasi dimulai ulang di mesin baru dan memorinya tidak ikut pindah. Rekaman menampilkan versi yang lebih lama.
+> `--checkpoint` tidak diterima di versi ini. Aplikasi dimulai dari disknya. Rekaman menampilkan versi yang lebih lama dan menyebutkan bahwa memori ikut pindah: sekarang aplikasi dimulai ulang di mesin baru, dan memorinya tidak ikut pindah.
 
 Server pasti diganti: perangkat keras menua, penyedia berganti, wilayah dipindah. `rdc repo migrate` memindahkan repositori ke mesin lain dengan satu perintah. Aplikasi demo, `pulse`, menyimpan penghitung di RAM dan menulis setiap detaknya ke database.
 

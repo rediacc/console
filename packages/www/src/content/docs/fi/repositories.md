@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: fi
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Säilöt
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` tallentaa niiden konttien, joilla on label `rediacc.checkpoint=true`, ajonaikaisen tilan ennen irrottamista. Käynnistämisestä ja pysäyttämisestä kerrotaan sivulla [Palvelut](/fi/docs/services).
+Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään. Käynnistämisestä ja pysäyttämisestä kerrotaan sivulla [Palvelut](/fi/docs/services).
 
 ## Tarkista tila ja luettele
 
@@ -104,5 +104,5 @@ Poistaminen tuhoaa säilön ja sen datan, eikä sitä voi kumota. Haarauman konf
 - [Tallennustila ja koon mitoitus](/fi/docs/repositories-storage): koon muuttaminen, trimmaus ja automaattinen kasvu
 - [Resurssirajat](/fi/docs/repositories-limits): muisti, CPU, I/O ja RAM-taltio
 - [Salaisuudet](/fi/docs/repositories-secrets): käyttöönoton aikaiset tunnistetiedot
-- [Säilön siirtäminen](/fi/docs/repositories-migrate): live-migraatio ja siivous
+- [Säilön siirtäminen](/fi/docs/repositories-migrate): siirron kulku ja siivous
 - [Palvelut](/fi/docs/services)

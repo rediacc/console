@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ru
-sourceHash: "19df592b8f855896"
-sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+sourceHash: "5dd0a8dd9f858783"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Копии между машинами
@@ -34,7 +34,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Назначение. Имя хранилища отклоняется |
 | `--provision <provider>` | Создать целевую машину у облачного провайдера, если её нет |
-| `--checkpoint` | Сначала создать контрольную точку CRIU для контейнеров с меткой `rediacc.checkpoint=true` |
+| `--checkpoint` | Не принимается в этой версии. Приложение запускается со своего диска |
 | `--force` | Перезаписать существующую резервную копию |
 | `--bwlimit <limit>` | Ограничение скорости передачи, например `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Явно выбрать базовый образ или стратегию блочной дельты |
@@ -68,7 +68,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | Параметр | Действие |
 |--------|--------|
 | `--provision <provider>` | Создать целевую машину через провайдера, например `hetzner` или `linode` |
-| `--checkpoint` | Перенести также память процессов |
+| `--checkpoint` | Не принимается в этой версии. Приложение запускается со своего диска |
 | `--skip-dns` | Не обновлять записи DNS |
 | `--bwlimit`, `--delta-base`, `--strategy` | Как у push |
 

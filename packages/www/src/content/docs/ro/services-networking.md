@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: ro
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Rețeaua serviciilor
@@ -56,7 +56,7 @@ Forkurile primesc rute sub subdomeniul părintelui, `{service}-fork-{tag}.{repo}
 
 ## Politici de repornire
 
-`restart: always`, `unless-stopped` și `on-failure` pot rămâne fără grijă în compose. Rediacc le înlocuiește cu `restart: no` pe containerele pornite, ca repornirea proprie a Docker să nu poată relua un container dintr-o stare veche în timpul creării unui punct de control sau al restaurării. Valoarea inițială este salvată în `.rediacc.json`, sub `services.<name>.restart_policy`, iar un watchdog la nivel de sistem repornește containerele oprite conform ei.
+`restart: always`, `unless-stopped` și `on-failure` pot rămâne fără grijă în compose. Rediacc le înlocuiește cu `restart: no` pe containerele pornite. Valoarea inițială este salvată în `.rediacc.json`, sub `services.<name>.restart_policy`, iar un watchdog la nivel de sistem repornește containerele oprite conform ei.
 
 - Watchdogul așteaptă 30 de secunde după o oprire, ca să nu intre în conflict cu un operator care tocmai a rulat `docker stop`.
 - `on-failure` repornește numai după un cod de ieșire diferit de zero. O oprire curată (ieșire 0) nu este un eșec și containerul rămâne oprit.

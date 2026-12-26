@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: sv
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repositoryn
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` sparar tillståndet för körande containrar med etiketten `rediacc.checkpoint=true` före avmonteringen. Se [Tjänster](/sv/docs/services) om att starta och stoppa.
+`--checkpoint` accepteras inte i den här versionen. Appen startar från sin disk. Se [Tjänster](/sv/docs/services) om att starta och stoppa.
 
 ## Kontrollera status och lista
 
@@ -104,5 +104,5 @@ Borttagningen förstör repositoryt och dess data och går inte att ångra. En f
 - [Lagring och storlek](/sv/docs/repositories-storage): ändra storlek, trimma och automatisk tillväxt
 - [Resursgränser](/sv/docs/repositories-limits): minne, CPU, I/O och RAM-volym
 - [Hemligheter](/sv/docs/repositories-secrets): inloggningsuppgifter vid driftsättning
-- [Migrera ett repository](/sv/docs/repositories-migrate): migrering i drift och rensning
+- [Migrera ett repository](/sv/docs/repositories-migrate): hur en flytt går till, och rensning
 - [Tjänster](/sv/docs/services)

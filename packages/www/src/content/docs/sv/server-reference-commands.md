@@ -1,6 +1,6 @@
 ---
 title: "Serverreferens: kommandon"
-description: "rdc-kommandona för repositoryn, compose, daemoner, proxy, status, kontrollpunkter och underhåll på en server, och de få kommandon som körs på själva servern."
+description: "rdc-kommandona för repositoryn, compose, daemoner, proxy, status och underhåll på en server, och de få kommandon som körs på själva servern."
 category: "Concepts"
 tags:
   - operations
@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sv
-sourceHash: "7cddf6671a5237c9"
+sourceHash: "ecd5150168eeeb3d"
 ---
 
 # Serverreferens: kommandon
@@ -72,16 +72,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 På servern visar `sudo renet proxy status`, `sudo renet proxy routes` och `sudo renet proxy health` proxyn, dess rutter och deras hälsa. Rutterna kommer från containrarnas etiketter. Se [Nätverk](/sv/docs/networking).
-
-## Kontrollpunkter
-
-En kontrollpunkt sparar tillståndet för containrar som körs, så att en fork eller återställning kan fortsätta där de var. Ta en när du forkar:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-Forken återupptar de sparade processerna vid sin första `rdc repo up`. Minnesavbildningen läggs tillbaka bara om inget har körts på disken sedan den togs. Annars startar appen från sin disk, och rdc talar om det. Se [Regler för livemigrering](/sv/docs/rules-of-rediacc-criu).
 
 ## Säkerhetskopior
 

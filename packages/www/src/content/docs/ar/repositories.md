@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ar
-sourceHash: "25834c9293c1dd8c"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "06f76ceeee616d81"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # المستودعات
@@ -38,7 +38,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-يحفظ `rdc repo down --checkpoint` حالة التشغيل للحاويات الموسومة `rediacc.checkpoint=true` قبل إلغاء التركيب. راجع [الخدمات](/ar/docs/services) للبدء والإيقاف.
+`--checkpoint` غير مقبول في هذا الإصدار. يبدأ التطبيق من قرصه. راجع [الخدمات](/ar/docs/services) للبدء والإيقاف.
 
 ## فحص الحالة والسرد
 
@@ -105,5 +105,5 @@ rdc repo delete my-app
 - [التخزين وتحديد الأحجام](/ar/docs/repositories-storage): تغيير الحجم والتقليم والنمو التلقائي
 - [حدود الموارد](/ar/docs/repositories-limits): الذاكرة ووحدة المعالجة والإدخال/الإخراج ووحدة الذاكرة العشوائية
 - [الأسرار](/ar/docs/repositories-secrets): بيانات اعتماد وقت النشر
-- [نقل مستودع](/ar/docs/repositories-migrate): الترحيل المباشر والتنظيف
+- [نقل مستودع](/ar/docs/repositories-migrate): سير عملية النقل، والتنظيف
 - [الخدمات](/ar/docs/services)

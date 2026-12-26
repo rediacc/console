@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.3
 language: zh
-sourceHash: "3cc17f5ccb1ce400"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc0a7e8031588f9e"
+sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 ---
 
 # 服务网络
@@ -57,7 +57,7 @@ services:
 
 ## 重启策略
 
-`restart: always`、`unless-stopped` 和 `on-failure` 可以放心地保留在 compose 中。Rediacc 会在运行的容器上把它们替换为 `restart: no`，这样 Docker 自己的重启就不会在检查点和恢复期间，从过时的状态恢复容器。原始值存放在 `.rediacc.json` 的 `services.<name>.restart_policy` 下，机器级别的看门狗会据此重启已停止的容器。
+`restart: always`、`unless-stopped` 和 `on-failure` 可以放心地保留在 compose 中。Rediacc 会在运行的容器上把它们替换为 `restart: no`。原始值存放在 `.rediacc.json` 的 `services.<name>.restart_policy` 下，机器级别的看门狗会据此重启已停止的容器。
 
 - 看门狗在停止之后等待 30 秒，这样就不会与刚刚运行了 `docker stop` 的运维人员相冲突。
 - `on-failure` 只在非零退出之后重启。正常停止（退出码 0）不算失败，会保持停止。

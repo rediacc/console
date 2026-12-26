@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: sv
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Behörigheter och capabilities
@@ -63,7 +63,7 @@ Containrar startar med en minimal uppsättning Linux-capabilities. En tjänst be
 
 | Etikett | Ger | Används för |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Kontrollpunkt och återställning med CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Kontrollpunkt och återställning med CRIU. `--checkpoint` accepteras inte i den här versionen. Se [Regler för livemigrering](/sv/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` och `/dev/net/tun` | En WireGuard-klient inuti containern |
 
 ```yaml

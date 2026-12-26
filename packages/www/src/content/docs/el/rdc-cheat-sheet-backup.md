@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: el
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Σύνοψη εντολών για αντίγραφα ασφαλείας
@@ -58,7 +58,7 @@ sourceHash: "22a622101e3c983b"
 | `rdc repo push <repo> --to <machine>` | Αντιγραφή σε άλλο μηχάνημα ως αντίγραφο ασφαλείας |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Λήψη από άλλο μηχάνημα. Το `--up` το εκκινεί |
 | `rdc repo migrate <repo> --to <machine>` | Μεταφορά ενός αποθετηρίου και ενημέρωση του DNS |
-| `--checkpoint` | Στο push, το pull ή το migrate: διατήρηση της κατάστασης μνήμης των διεργασιών |
+| `--checkpoint` | Δεν γίνεται δεκτή σε αυτή την έκδοση. Η εφαρμογή ξεκινά από τον δίσκο της |
 | `--provision <provider>` | Δημιουργία του προορισμού σε πάροχο cloud |
 | `--bwlimit <limit>` | Περιορισμός του εύρους ζώνης μεταφοράς, όπως `10M` |
 | `--skip-dns` | Στο migrate: το DNS μένει αμετάβλητο |

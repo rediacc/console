@@ -1,6 +1,6 @@
 ---
 title: "서버 레퍼런스: 명령"
-description: "서버의 리포지터리, compose, 데몬, 프록시, 상태, 체크포인트, 유지 관리를 위한 rdc 명령과, 서버 자체에서 실행하는 몇 가지 명령."
+description: "서버의 리포지터리, compose, 데몬, 프록시, 상태, 유지 관리를 위한 rdc 명령과, 서버 자체에서 실행하는 몇 가지 명령."
 category: "Concepts"
 tags:
   - operations
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ko
-sourceHash: "7cddf6671a5237c9"
-sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # 서버 레퍼런스: 명령
@@ -73,16 +73,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 서버에서는 `sudo renet proxy status`, `sudo renet proxy routes`, `sudo renet proxy health`가 프록시, 라우트, 라우트 상태를 보고합니다. 라우트는 컨테이너 레이블에서 옵니다. [네트워킹](/en/docs/networking)을 참고하세요.
-
-## 체크포인트
-
-체크포인트는 실행 중인 컨테이너의 상태를 저장하므로, 포크나 복원이 컨테이너를 멈춘 지점부터 다시 이어 갈 수 있습니다. 포크하면서 체크포인트를 함께 저장하세요.
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-포크는 첫 `rdc repo up`에서 저장된 프로세스를 다시 이어 갑니다. 메모리 이미지는 생성한 이후 디스크에서 아무것도 실행되지 않은 경우에만 복원됩니다. 그렇지 않으면 앱은 디스크에서 시작되며, rdc가 이를 알려 줍니다. [라이브 마이그레이션 규칙](/en/docs/rules-of-rediacc-criu)을 참고하세요.
 
 ## 백업
 

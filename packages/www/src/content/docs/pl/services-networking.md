@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: pl
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Sieć usług
@@ -56,7 +56,7 @@ Forki otrzymują trasy pod subdomeną oryginału: `{service}-fork-{tag}.{repo}.{
 
 ## Zasady restartu
 
-`restart: always`, `unless-stopped` i `on-failure` można bezpiecznie zostawić w compose. Rediacc zastępuje je w działających kontenerach przez `restart: no`, aby własny restart Dockera nie wznowił kontenera z nieaktualnego stanu podczas tworzenia punktu kontrolnego i przywracania. Pierwotna wartość jest zapisana w `.rediacc.json` pod `services.<name>.restart_policy`, a watchdog na poziomie maszyny restartuje zatrzymane kontenery zgodnie z nią.
+`restart: always`, `unless-stopped` i `on-failure` można bezpiecznie zostawić w compose. Rediacc zastępuje je w działających kontenerach przez `restart: no`. Pierwotna wartość jest zapisana w `.rediacc.json` pod `services.<name>.restart_policy`, a watchdog na poziomie maszyny restartuje zatrzymane kontenery zgodnie z nią.
 
 - Watchdog czeka 30 sekund po zatrzymaniu, aby nie walczyć z operatorem, który właśnie wykonał `docker stop`.
 - `on-failure` restartuje tylko po wyjściu z kodem innym niż zero. Czyste zatrzymanie (kod 0) nie jest błędem i kontener pozostaje zatrzymany.

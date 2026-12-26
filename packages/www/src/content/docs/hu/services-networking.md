@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.3
 language: hu
-sourceHash: "3cc17f5ccb1ce400"
+sourceHash: "fc0a7e8031588f9e"
 ---
 
 # Szolgáltatások hálózata
@@ -56,7 +56,7 @@ A forkok a szülő aldomainje alatt kapnak útvonalat: `{service}-fork-{tag}.{re
 
 ## Újraindítási szabályok
 
-A `restart: always`, `unless-stopped` és `on-failure` biztonsággal a compose-fájlban maradhat. A Rediacc a futó konténereken `restart: no` értékre cseréli őket, így a Docker saját újraindítása nem folytathat elavult állapotból egy konténert ellenőrzőpont készítése és visszaállítása közben. Az eredeti érték a `.rediacc.json` fájlban, a `services.<name>.restart_policy` alatt tárolódik, és egy gépszintű figyelőfolyamat (watchdog) eszerint indítja újra a leállt konténereket.
+A `restart: always`, `unless-stopped` és `on-failure` biztonsággal a compose-fájlban maradhat. A Rediacc a futó konténereken `restart: no` értékre cseréli őket. Az eredeti érték a `.rediacc.json` fájlban, a `services.<name>.restart_policy` alatt tárolódik, és egy gépszintű figyelőfolyamat (watchdog) eszerint indítja újra a leállt konténereket.
 
 - A watchdog a leállás után 30 másodpercet vár, hogy ne ütközzön az üzemeltetővel, aki éppen kiadta a `docker stop` parancsot.
 - Az `on-failure` csak nem nulla kilépés után indít újra. A tiszta leállás (0-s kilépés) nem hiba, a konténer leállva marad.

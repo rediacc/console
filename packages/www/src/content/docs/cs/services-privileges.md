@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5.2
 language: cs
-sourceHash: "2b1bddbd2c4e8891"
+sourceHash: "cdaecf96720e54a1"
 ---
 
 # Oprávnění a capabilities
@@ -63,7 +63,7 @@ Kontejnery začínají s minimální sadou linuxových capabilities. Služba si 
 
 | Štítek | Uděluje | K čemu slouží |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Checkpoint a obnovení pomocí CRIU |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | Checkpoint a obnovení pomocí CRIU. `--checkpoint` se v této verzi nepřijímá. Viz [Pravidla živé migrace](/cs/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` a `/dev/net/tun` | Klient WireGuard uvnitř kontejneru |
 
 ```yaml

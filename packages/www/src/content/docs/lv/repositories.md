@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: lv
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Repozitoriji
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` pirms atmontēšanas saglabā to konteineru darbības stāvokli, kam ir etiķete `rediacc.checkpoint=true`. Par palaišanu un apturēšanu skatiet [Pakalpojumi](/lv/docs/services).
+Opcija `--checkpoint` šajā versijā netiek pieņemta. Lietotne startē no sava diska. Par palaišanu un apturēšanu skatiet [Pakalpojumi](/lv/docs/services).
 
 ## Stāvokļa pārbaude un saraksts
 
@@ -104,5 +104,5 @@ Dzēšana iznīcina repozitoriju un tā datus, un to nevar atsaukt. Atzarojuma k
 - [Krātuve un izmēri](/lv/docs/repositories-storage): izmēra maiņa, trim un automātiska palielināšana
 - [Resursu ierobežojumi](/lv/docs/repositories-limits): atmiņa, CPU, I/O un RAM sējums
 - [Noslēpumi](/lv/docs/repositories-secrets): piekļuves dati izvietošanas laikā
-- [Repozitorija migrēšana](/lv/docs/repositories-migrate): migrācija darbības laikā un sakopšana
+- [Repozitorija migrēšana](/lv/docs/repositories-migrate): pārcelšanas gaita un sakopšana
 - [Pakalpojumi](/lv/docs/services)

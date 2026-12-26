@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4
 language: el
-sourceHash: "25834c9293c1dd8c"
+sourceHash: "06f76ceeee616d81"
 ---
 
 # Αποθετήρια
@@ -37,7 +37,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-Το `rdc repo down --checkpoint` αποθηκεύει την τρέχουσα κατάσταση των κοντέινερ με την ετικέτα `rediacc.checkpoint=true` πριν από την αποπροσάρτηση. Για την εκκίνηση και τη διακοπή, δείτε [Υπηρεσίες](/el/docs/services).
+Η επιλογή `--checkpoint` δεν γίνεται δεκτή σε αυτή την έκδοση. Η εφαρμογή ξεκινά από τον δίσκο της. Για την εκκίνηση και τη διακοπή, δείτε [Υπηρεσίες](/el/docs/services).
 
 ## Έλεγχος κατάστασης και λίστα
 
@@ -104,5 +104,5 @@ rdc repo delete my-app
 - [Αποθηκευτικός χώρος και μέγεθος](/el/docs/repositories-storage): αλλαγή μεγέθους, trim και αυτόματη αύξηση
 - [Όρια πόρων](/el/docs/repositories-limits): μνήμη, CPU, I/O και τόμος RAM
 - [Μυστικά](/el/docs/repositories-secrets): διαπιστευτήρια κατά την ανάπτυξη
-- [Μετεγκατάσταση αποθετηρίου](/el/docs/repositories-migrate): ζωντανή μετεγκατάσταση και εκκαθάριση
+- [Μετεγκατάσταση αποθετηρίου](/el/docs/repositories-migrate): η πορεία της μεταφοράς και εκκαθάριση
 - [Υπηρεσίες](/el/docs/services)

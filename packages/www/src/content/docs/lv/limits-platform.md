@@ -1,6 +1,6 @@
 ---
 title: "Atbalstītās sistēmas un kontrolpunktu ierobežojumi"
-description: "Atbalstītās operētājsistēmas, kodola prasības un kontrolpunktu un atjaunošanas ierobežojumi."
+description: "Atbalstītās operētājsistēmas un kodola prasības."
 category: Reference
 tags:
   - storage
@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: lv
-sourceHash: "1915c8ae616f4a08"
+sourceHash: "3d91bf5fb2f17272"
 ---
 
 # Atbalstītās sistēmas un kontrolpunktu ierobežojumi
@@ -31,14 +31,7 @@ Visas piecas sistēmas nodrošina Rediacc vajadzīgās kodola iespējas, tostarp
 
 ## Kontrolpunktu un atjaunošanas ierobežojumi
 
-Migrācijai darbības laikā ar CRIU ir šādi ierobežojumi:
-
-- **Jāieslēdz atsevišķi.** Kontrolpunktu veido tikai konteineriem ar etiķeti `rediacc.checkpoint=true`. Datubāzes un bezstāvokļa pakalpojumi atjaunošanā startē no jauna.
-- **Kodols.** Linux 6.1 vai jaunāks abās ierīcēs.
-- **Resursdatora tīkls.** Konteineriem ar pielāgotām tīkla konfigurācijām kontrolpunktu nevar izveidot.
-- **Atmiņa.** Kontrolpunkts ir tik liels, cik procesa rezidentā atmiņa. Process, kas kešo 4 GB, rada 4 GB kontrolpunktu.
-- **TCP savienojumi.** Aktīvie savienojumi netiek saglabāti. Atjaunotais process redz aizvērtas ligzdas, un tam jāsavienojas no jauna.
-- **Atzarojums darbības laikā tajā pašā ierīcē.** `rdc repo fork <name> --tag <tag> --checkpoint`, kam seko `rdc repo up`, darbojas, kamēr sākotnējais repozitorijs strādā. Atjaunotos procesus pāradresē no sākotnējā repozitorija adresēm uz atzarojuma adresēm, bet atjaunota TCP savienojuma pirmā atkārtotā izmantošana joprojām neizdodas.
+Opcija `--checkpoint` šajā versijā netiek pieņemta. Lietotne startē no sava diska. Kas opcijai līdz šim bija vajadzīgs, ir aprakstīts lapā [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu).
 
 ## Saistītās lapas
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ro
-sourceHash: "081d4435f059ca03"
+sourceHash: "a7b5d3a1952d18ee"
 ---
 
 # Descărcarea backupului
@@ -27,7 +27,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Fiecare execuție scrie un fișier propriu, deci copiile anterioare rămân. Pentru a economisi transfer și spațiu, adăugați `--update`: execuția transformă atunci cea mai nouă copie anterioară în noul instantaneu prin delta rsync, iar destinația are nevoie de loc pentru o singură copie, nu două. După aceea, copia mai veche nu mai există, iar rezultatul comenzii numește ambele instantanee. `--update <file>` alege altă copie. Spațiul liber este verificat mai întâi.
 
-Opțiuni utile: `--all -m <machine>` copiază toate depozitele grand de pe sistem (`--include-forks` adaugă forkurile), `--bwlimit <rate>` limitează lățimea de bandă (`100Mbps`, `12.5M`), `--checkpoint` îngheață mai întâi depozitul, `--retries <n>` stabilește numărul de reîncercări după o eroare de rețea (implicit 3), `--skip-verify` omite comparația sha256, iar `--skip-space-check` afișează un avertisment în loc să refuze când spațiul liber poate fi insuficient.
+Opțiuni utile: `--all -m <machine>` copiază toate depozitele grand de pe sistem (`--include-forks` adaugă forkurile), `--bwlimit <rate>` limitează lățimea de bandă (`100Mbps`, `12.5M`), `--retries <n>` stabilește numărul de reîncercări după o eroare de rețea (implicit 3), `--skip-verify` omite comparația sha256, iar `--skip-space-check` afișează un avertisment în loc să refuze când spațiul liber poate fi insuficient.
 
 ### Execuții întrerupte
 

@@ -9,7 +9,7 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: nl
-sourceHash: "22a622101e3c983b"
+sourceHash: "5b16280c66b92352"
 ---
 
 # Spiekbrief voor back-ups
@@ -58,7 +58,7 @@ Een strategie koppelt een bestemming, een planning en een modus. `backup schedul
 | `rdc repo push <repo> --to <machine>` | Als back-upartefact naar een andere machine kopiëren |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Van een andere machine ophalen; `--up` start de repository |
 | `rdc repo migrate <repo> --to <machine>` | Een repository verplaatsen en DNS bijwerken |
-| `--checkpoint` | Bij push, pull of migrate: de geheugentoestand van processen behouden |
+| `--checkpoint` | Niet geaccepteerd in deze versie. De app start vanaf zijn schijf |
 | `--provision <provider>` | De bestemming bij een cloudprovider aanmaken |
 | `--bwlimit <limit>` | De bandbreedte van de overdracht beperken, bijvoorbeeld `10M` |
 | `--skip-dns` | Bij migrate: DNS ongewijzigd laten |

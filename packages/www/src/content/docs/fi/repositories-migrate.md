@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: fi
-sourceHash: "43077971f9f377e3"
+sourceHash: "ffc1ffc8326b9148"
 ---
 
 # Säilön siirtäminen
@@ -35,7 +35,7 @@ Oletuksena lähdekoneen levykuvat poistetaan, kun siirto on onnistunut. Jos halu
 |---|---|
 | `--to <place>` | Kohdekone tai -klusteri |
 | `--provision <provider>` | Luo kohde ensin pilvipalveluntarjoajalta, esimerkiksi `hetzner` tai `linode` |
-| `--checkpoint` | Ei toistaiseksi hyväksytä. Sovellus käynnistyy kohteessa alusta omalta levyltään |
+| `--checkpoint` | Ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään |
 | `--bwlimit <limit>` | Siirtonopeuden yläraja, esimerkiksi `12.5M`, `12Mi` tai `100Mbps` |
 | `--skip-dns` | Jätä DNS-tietueet ennalleen |
 | `--keep-source` | Säilytä lähteen levykuvat onnistuneen siirron jälkeen |
