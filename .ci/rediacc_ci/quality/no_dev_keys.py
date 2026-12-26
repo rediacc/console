@@ -44,6 +44,8 @@ NAME_SCOPE = (
     "private/account/CLAUDE.md",
     "docs/",
 )
+# Under agent/ a record may name the retired switch; a script there may not.
+SCRIPTS = (".py", ".sh", ".ts", ".js", ".mjs")
 NAME_SKIP = (".ci/shadow/", ".ci/cache/")
 TEST_DIRS = frozenset({"tests", "__tests__", "test"})
 TEST_FILE = re.compile(r"^test_.*\.py$|_test\.go$|\.test\.tsx?$")
@@ -90,7 +92,7 @@ def tracked_files(root: Path) -> list[str]:
     for sub in SUBMODULES:
         if (root / sub / ".git").exists():
             files.extend("%s/%s" % (sub, name) for name in _ls_files(root / sub))
-        elif (root / sub).is_dir() and not any((root / sub).iterdir()):
+        elif (root / sub).is_dir() and not any(name.startswith(sub + "/") for name in files):
             raise GateError("the submodule %s is not checked out, so its files are unread" % sub)
     if not files:
         raise GateError("no tracked file under %s" % root)
@@ -113,10 +115,16 @@ def _store_names(root: Path) -> dict[str, list[str]]:
     mapped = _json(root, BWS_MAP_REL).get("secrets")
     if not mapped:
         raise GateError("%s maps no secret" % BWS_MAP_REL)
+    unrequested = _json(root, UNREQUESTED_REL).get("exemptions")
+    if unrequested is None:
+        raise GateError("%s holds no exemptions" % UNREQUESTED_REL)
+    secret = _json(root, MANIFEST_REL).get("shards", {}).get("secret")
+    if not secret:
+        raise GateError("%s holds no secret shard" % MANIFEST_REL)
     return {
         BWS_MAP_REL: list(mapped),
-        UNREQUESTED_REL: list(_json(root, UNREQUESTED_REL).get("exemptions", {})),
-        MANIFEST_REL: list(_json(root, MANIFEST_REL).get("shards", {}).get("secret", [])),
+        UNREQUESTED_REL: list(unrequested),
+        MANIFEST_REL: list(secret),
         SUPPLY_REL: _supply_stores(root),
     }
 
@@ -152,8 +160,9 @@ def _file_findings(root: Path) -> list[Finding]:
     out: list[Finding] = []
     for rel in tracked_files(root):
         named = rel.startswith(NAME_SCOPE) and not rel.startswith(NAME_SKIP)
+        record = rel.startswith("agent/") and not rel.endswith(SCRIPTS)
         switch = not (
-            rel.startswith((".github/workflows/", "agent/")) or rel.endswith(".md") or _is_test(rel)
+            record or rel.startswith(".github/workflows/") or rel.endswith(".md") or _is_test(rel)
         )
         if not (named or switch):
             continue

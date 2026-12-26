@@ -143,6 +143,34 @@ def test_a_missing_input_fails_closed(tmp_path, rel) -> None:
         no_dev_keys.findings(_tree(tmp_path, files))
 
 
+@pytest.mark.parametrize(
+    ("rel", "text"),
+    [
+        (".ci/config/bws-unrequested.json", json.dumps({"renamed": {}})),
+        (".ci/config/env-manifest.json", json.dumps({"shards": {"renamed": [JWT]}})),
+    ],
+    ids=["unrequested", "manifest"],
+)
+def test_a_renamed_list_fails_closed(tmp_path, rel, text) -> None:
+    with pytest.raises(no_dev_keys.GateError):
+        no_dev_keys.findings(_tree(tmp_path, {**_clean_tree(), rel: text}))
+
+
+def test_a_submodule_with_files_and_no_repository_fails_closed(tmp_path) -> None:
+    root = _tree(tmp_path, _clean_tree())
+    (root / "private/renet").mkdir(parents=True)
+    (root / "private/renet/main.go").write_text("package main\n", encoding="utf-8")
+    with pytest.raises(no_dev_keys.GateError):
+        no_dev_keys.findings(root)
+
+
+@pytest.mark.parametrize(
+    ("rel", "rules"), [("agent/d778be9d/run.sh", {"d"}), ("agent/worklist/x.jsonl", set())]
+)
+def test_the_keyless_switch_may_stand_in_a_record_and_not_in_a_script(tmp_path, rel, rules) -> None:
+    assert _rules(_tree(tmp_path, {**_clean_tree(), rel: KEYLESS + "=1\n"})) == rules
+
+
 def test_the_documented_module_command_judges_the_tree_as_the_wrapper_does() -> None:
     """A module without an entry point exits 0 on any tree, which reads as a pass."""
     wrapper = REPO / ".ci" / "scripts" / "quality" / "check_no_dev_keys.py"
