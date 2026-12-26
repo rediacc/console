@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: pt
-sourceHash: "e76a68871a2026e5"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "f0f7cffdf2673779"
+sourceCommit: "8a6c49a43d4fee1fa44aa4e2ccea0ba31c3ca8c0"
 ---
 
 # Segredos do repositório

@@ -7,7 +7,7 @@ order: 2
 language: tr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "3cbd57d51c855488"
+sourceHash: "642fe8f3cb619d19"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1771,8 +1771,8 @@ rdc machine fingerprint [options]
 - show the fingerprint of a new server
 - check a server before adding it
 - what is the ssh fingerprint of this ip
-- compare the host key with my provider
-- is this really my new server
+- compare the host key with the one of the provider
+- is this really the new server
 
 **{{t:cliReference.cardLabels.for}}**
 

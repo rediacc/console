@@ -2343,7 +2343,7 @@
         "show the fingerprint of a new server",
         "check a server before adding it",
         "what is the ssh fingerprint of this ip",
-        "compare the host key with my provider"
+        "compare the host key with the one of the provider"
       ]
     },
     {
@@ -9129,7 +9129,7 @@
       "title": "Repository secrets",
       "heading": "Manage secrets",
       "url": "/en/docs/repositories-secrets#manage-secrets",
-      "text": "```bash\nrdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --current \"\"\nrdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current \"\"\nrdc repo secret list my-app\nrdc repo secret get my-app --key DB_HOST        # key, mode and digest only\nrdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -\n```\n\n1. **Set** a new key with `--current \"\"`.\n2. **Unset** an existing key with `--current -` and its current value on stdin, as the proof that you know it. To **overwrite** a key, unset it first, then set the new value.\n3. **Rotate** without knowing the previous value by passing `--rotate-secret` instead. It is audited as a rotation. `--current` and `--rotate-secret` are mutually exclusive.\n\n`-` reads a value from stdin, which keeps it out of shell history and the process list. One call reads one value, which is why an overwrite takes two commands. A secret never stands on the command line. `DB_HOST` above is an address and no secret, so its value may stand there."
+      "text": "```bash\nrdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --current \"\"\nrdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current \"\"\nrdc repo secret list my-app\nrdc repo secret get my-app --key DB_HOST        # key, mode and digest only\nrdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -\n```\n\n1. **Set** a new key with `--current \"\"`.\n2. **Unset** an existing key with `--current -` and its current value on stdin, as the proof that it is known. To **overwrite** a key, unset it first, then set the new value.\n3. **Rotate** without knowing the previous value by passing `--rotate-secret` instead. It is audited as a rotation. `--current` and `--rotate-secret` are mutually exclusive.\n\n`-` reads a value from stdin, which keeps it out of shell history and the process list. One call reads one value, which is why an overwrite takes two commands. A secret never stands on the command line. `DB_HOST` above is an address and no secret, so its value may stand there."
     },
     {
       "title": "Repository secrets",

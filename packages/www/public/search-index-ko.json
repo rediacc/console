@@ -6989,7 +6989,7 @@
   {
     "id": "search-39618",
     "content": "3.18 fingerprint",
-    "body": "Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing. rdc machine fingerprint [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | --ip <address> | Address of the server | 예 | - | | --port <port> | SSH port | 아니오 | 22 | <a id=\"cli-local-machine-fingerprint-card\"></a> 이 명령이 답하는 질문 show the fingerprint of a new server check a server before adding it what is the ssh fingerprint of this ip compare the host key with my provider is this really my new server 용도 show the fingerprint of a new server check a server before adding it --- <a id=\"cli-local-group-cluster\"></a>",
+    "body": "Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing. rdc machine fingerprint [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | --ip <address> | Address of the server | 예 | - | | --port <port> | SSH port | 아니오 | 22 | <a id=\"cli-local-machine-fingerprint-card\"></a> 이 명령이 답하는 질문 show the fingerprint of a new server check a server before adding it what is the ssh fingerprint of this ip compare the host key with the one of the provider is this really the new server 용도 show the fingerprint of a new server check a server before adding it --- <a id=\"cli-local-group-cluster\"></a>",
     "excerpt": "Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing. rdc machine fing...",
     "category": "Documentation",
     "page": "/ko/docs/cli-application",

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: bg
-sourceHash: "e76a68871a2026e5"
+sourceHash: "f0f7cffdf2673779"
 ---
 
 # Тайни на хранилищата

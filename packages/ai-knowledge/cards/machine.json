@@ -163,8 +163,8 @@
       "show the fingerprint of a new server",
       "check a server before adding it",
       "what is the ssh fingerprint of this ip",
-      "compare the host key with my provider",
-      "is this really my new server"
+      "compare the host key with the one of the provider",
+      "is this really the new server"
     ],
     "heldOut": [4],
     "aiDescription": "Shows the SSH host key fingerprints of an address before it is added as a machine. A person runs it and compares them with the ones of the provider.",
