@@ -96,7 +96,7 @@
       "private/renet/cmd/renet/daemons_upgrade.go:61",
       "private/renet/cmd/renet/daemons_upgrade.go:193",
       "private/renet/cmd/renet/daemons_upgrade.go:567",
-      "packages/cli/src/commands/machine/restart-services.ts:183"
+      "packages/cli/src/commands/machine/restart-services.ts:206"
     ]
   }
 }

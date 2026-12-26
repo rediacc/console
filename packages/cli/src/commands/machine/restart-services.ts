@@ -24,8 +24,10 @@ import {
 import type { OutputFormat } from '../../types/index.js';
 import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
+import { loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { assertMachineExists } from '../_validate.js';
+import { repoNamerOf, withRepoNames } from './health-folds.js';
 
 interface RestartServicesOptions {
   includeDocker?: boolean;
@@ -133,17 +135,39 @@ async function resolveRepoNetworkId(
   return { networkId: config.networkId };
 }
 
+type RestartReport = ReturnType<typeof parseDaemonUpgradeJson>;
+
+/**
+ * The report with the names of the apps in its texts. renet knows them by GUID only, and its texts hold commands like
+ * `rdc repo up <guid>`, so a GUID that this config has no name for stays exactly as it is.
+ */
+async function withNames(report: RestartReport): Promise<RestartReport> {
+  const nameOf = repoNamerOf(await loadGuidMap(), undefined);
+  const named = (text: string): string => withRepoNames(text, nameOf, (guid) => guid);
+  const inError = <T extends { error?: string }>(entry: T): T =>
+    entry.error === undefined ? entry : { ...entry, error: named(entry.error) };
+  return {
+    ...report,
+    repos: report.repos.map(inError),
+    failed: report.failed.map(inError),
+    stale: report.stale.map((entry) =>
+      entry.reason === undefined ? entry : { ...entry, reason: named(entry.reason) }
+    ),
+  };
+}
+
 /**
  * Print the report of the `daemons-restart` job, as tables or as data, and settle the exit code:
  * `jobExitCode` (a failed job's), else 1 when a unit failed or an app that should run does not. Set before the print, so the JSON
  * envelope of a failed restart says success:false.
  */
-function renderRestartReport(
+async function renderRestartReport(
   machineName: string,
-  report: ReturnType<typeof parseDaemonUpgradeJson>,
+  raw: RestartReport,
   format: OutputFormat,
   jobExitCode?: number
-): void {
+): Promise<void> {
+  const report = await withNames(raw);
   const table = format === 'table';
   const isWell = report.failed.length === 0 && reposDown(report.repos).length === 0;
   if (jobExitCode !== undefined) setExitCode(jobExitCode);
@@ -168,8 +192,7 @@ function renderRestartReport(
 
 bindStepHandler('renderRestartServices', ({ machine, output, params }) => {
   const format: OutputFormat = params.json === true ? 'json' : getOutputFormat();
-  renderRestartReport(machine, parseRestartOutput(output), format);
-  return Promise.resolve();
+  return renderRestartReport(machine, parseRestartOutput(output), format);
 });
 
 async function runRestartServices(
@@ -209,17 +232,17 @@ async function runRestartServices(
     refuse(t('commands.machine.restartServices.repoRenetTooOld', { machine: machineName }), format);
     return;
   }
-  renderRestartFailure(machineName, outcome.result, format);
+  await renderRestartFailure(machineName, outcome.result, format);
 }
 
 /** A failed job still prints the report it left on stdout (the failed units), then exits non-zero. */
-function renderRestartFailure(
+async function renderRestartFailure(
   machineName: string,
   result: Parameters<typeof renderLocalExecutionFailure>[0],
   format: OutputFormat
-): void {
+): Promise<void> {
   try {
-    renderRestartReport(
+    await renderRestartReport(
       machineName,
       parseRestartOutput(result.stdout),
       format,

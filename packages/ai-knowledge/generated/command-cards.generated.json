@@ -2507,7 +2507,7 @@
         "at": "2026-12-26",
         "sourceHash": "847b56e33db978dcca3811b97da9560d193e2339822ac49336dd3e155f5fcb53"
       },
-      "sourcesHash": "9e84b4a8ce932c45ed562e75cd6bb689afe2a88f938c08331e8ba0a77a60f2c0"
+      "sourcesHash": "90ca98597d1232e9a9eb86231f420254ae7d375894e0e05c9704ad855ed7a43d"
     },
     "machine scan-keys": {
       "purpose": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",

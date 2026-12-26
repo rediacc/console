@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   renderFailure: vi.fn(),
   setExitCode: vi.fn(),
   repos: {} as Record<string, { networkId?: number }>,
+  names: {} as Record<string, string>,
   format: 'table',
 }));
 
@@ -47,7 +48,10 @@ vi.mock('../../../services/core/request-context.js', async (orig) => ({
   writeStderr: vi.fn(),
 }));
 vi.mock('../../../services/config/config-resources.js', () => ({
-  configService: { getRepository: async (ref: string) => mocks.repos[ref] },
+  configService: {
+    getRepository: async (ref: string) => mocks.repos[ref],
+    getRepositoryGuidMap: async () => mocks.names,
+  },
 }));
 vi.mock('../../../utils/local-execution-failures.js', () => ({
   renderLocalExecutionFailure: mocks.renderFailure,
@@ -71,6 +75,7 @@ beforeEach(() => {
   mocks.format = 'table';
   executed = [];
   answer = { ...OK, stdout: JSON.stringify({ processes: [], repos: [] }) };
+  mocks.names = {};
   mocks.repos = { mail: { networkId: 2880 }, bare: {} };
   restoreJobDeps = installJobDeps((options) => {
     executed.push(options as unknown as Executed);
@@ -229,6 +234,47 @@ describe('machine restart-services --repo', () => {
       await run('--include-docker');
       expect(mocks.setExitCode).not.toHaveBeenCalled();
       expect(mocks.success).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('the names of the apps in the texts of the report', () => {
+    const OPS = '152807f6-0000-4000-8000-000000000001';
+    const STRANGER = '99999999-0000-4000-8000-000000000009';
+    const process = (action: string, error: string) => ({
+      pid: 7,
+      unit: 'rediacc-docker-3000.service',
+      exe: '/usr/bin/renet',
+      action,
+      error,
+    });
+    const report = {
+      processes: [
+        process('failed', `start it with rdc repo up ${OPS}`),
+        process('stale', `waits for ${OPS.toUpperCase()}`),
+      ],
+      repos: [OPS, STRANGER].map((guid, i) => ({
+        unit: `rediacc-docker-${i}.service`,
+        network_id: i,
+        healthy: false,
+        containers: [],
+        error: `start it with rdc repo up ${guid}`,
+      })),
+    };
+
+    it.each([
+      ['a job that succeeded', OK],
+      ['a job that failed', { success: false, exitCode: 1, durationMs: 1 }],
+    ])('%s names each one, and a GUID without a name stays whole', async (_name, result) => {
+      mocks.names = { [OPS]: 'ops:latest' };
+      answer = { ...result, stdout: JSON.stringify(report) };
+      await run('--include-docker', '--json');
+      const [printed] = mocks.print.mock.calls[0];
+      expect(printed.failed[0].error).toBe('start it with rdc repo up ops');
+      expect(printed.stale[0].reason).toBe('waits for ops');
+      expect(printed.repos.map((repo: { error: string }) => repo.error)).toEqual([
+        'start it with rdc repo up ops',
+        `start it with rdc repo up ${STRANGER}`,
+      ]);
     });
   });
 

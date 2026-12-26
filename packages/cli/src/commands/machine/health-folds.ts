@@ -335,6 +335,13 @@ const REPO_GUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 /** What a GUID with no known name reads as. */
 export const NOT_IN_CONFIG = 'not in the config';
 
+/** The text with a name for every repository GUID; `unnamed` says what one without a name reads as. */
+export const withRepoNames = (
+  text: string,
+  nameOf: (guid: string) => string | undefined,
+  unnamed: (guid: string) => string
+): string => text.replaceAll(REPO_GUID, (guid) => nameOf(guid.toLowerCase()) ?? unnamed(guid));
+
 /**
  * Name every repository GUID the verdict's findings and issues carry (worklist 3b7bc3fd): a finding
  * that named a repo only by its GUID read as noise to the operator and to the assistant. `nameOf`
@@ -346,10 +353,7 @@ export function nameRepoGuids(
   nameOf: (guid: string) => string | undefined
 ): MachineHealthResult {
   const named = (text: string): string =>
-    text.replaceAll(
-      REPO_GUID,
-      (guid) => nameOf(guid.toLowerCase()) ?? `${guid} (${NOT_IN_CONFIG})`
-    );
+    withRepoNames(text, nameOf, (guid) => `${guid} (${NOT_IN_CONFIG})`);
   return {
     ...health,
     issues: health.issues.map(named),

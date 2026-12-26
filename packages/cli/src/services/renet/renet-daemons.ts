@@ -83,6 +83,8 @@ interface RepoHealth {
   healthy: boolean;
   /** Nothing of the app runs, and nobody knows whether a person has stopped it: an earlier renet started it last. No failure. */
   unsure?: true;
+  /** Nothing of the app ran before the restart either, so the restart has not lost it. An older renet does not say. */
+  wasDown?: true;
   containers: RepoContainerHealth[];
   error?: string;
 }
@@ -154,6 +156,7 @@ function parseRepoHealth(value: unknown): RepoHealth[] {
     networkId: Number(entry.network_id),
     healthy: entry.healthy === true,
     ...(entry.unsure === true && { unsure: true as const }),
+    ...(entry.was_down === true && { wasDown: true as const }),
     containers: (Array.isArray(entry.containers) ? entry.containers : [])
       .filter(isRecord)
       .map((c) => ({
@@ -191,9 +194,10 @@ function warnUnhealthyRepos(report: DaemonUpgradeReport): void {
     const said = report.failed.some((f) => f.unit === r.unit && f.error === r.error);
     const containers = r.containers.map((c) => `${c.name} ${c.state}/${c.health}`).join(', ');
     const error = r.error && !said ? `: ${r.error}` : '';
-    warnOnce(
-      `Repository not healthy after the restart: ${r.unit}${error} (containers: ${containers || 'none'})`
-    );
+    const what = r.wasDown
+      ? 'Did not run before the restart either'
+      : 'Repository not healthy after the restart';
+    warnOnce(`${what}: ${r.unit}${error} (containers: ${containers || 'none'})`);
   }
 }
 

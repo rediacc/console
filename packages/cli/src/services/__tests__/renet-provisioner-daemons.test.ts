@@ -17,6 +17,7 @@ const {
   parseDaemonUpgradeJson,
   parseStaleRenetProcesses,
   reportDaemonUpgrade,
+  reposDown,
   upgradeDaemons,
 } = await import('../renet/renet-daemons.js');
 const { REMOTE_RENET_PATH, renetProvisioner } = await import('../renet/renet-provisioner.js');
@@ -263,6 +264,29 @@ describe('per-repo health after a supervisor restart (C3)', () => {
     expect(warn).toHaveBeenCalledWith(
       'Repository not healthy after the restart: rediacc-docker-3000.service: db not healthy (containers: db running/unhealthy)'
     );
+  });
+
+  it('tells an app that did not run before from one that the restart has lost', () => {
+    const app = (network: number, more: object) => ({
+      unit: `rediacc-docker-${network}.service`,
+      network_id: network,
+      healthy: false,
+      error: `app ${network} does not run`,
+      containers: [],
+      ...more,
+    });
+    const repos = [app(3000, { was_down: true }), app(3064, { was_down: false }), app(3128, {})];
+    const report = parseDaemonUpgradeJson(JSON.stringify({ processes: [], repos }));
+    expect(report.repos.map((repo) => repo.wasDown)).toEqual([true, undefined, undefined]);
+    // It should run all the same, so it counts as down.
+    expect(reposDown(report.repos)).toHaveLength(3);
+    reportDaemonUpgrade({ ran: true, ...report });
+    const lost = 'Repository not healthy after the restart: rediacc-docker';
+    expect(warn.mock.calls.map(([line]) => line)).toEqual([
+      'Did not run before the restart either: rediacc-docker-3000.service: app 3000 does not run (containers: none)',
+      `${lost}-3064.service: app 3064 does not run (containers: none)`,
+      `${lost}-3128.service: app 3128 does not run (containers: none)`,
+    ]);
   });
 
   it('skips null entries instead of throwing away the whole report', () => {
