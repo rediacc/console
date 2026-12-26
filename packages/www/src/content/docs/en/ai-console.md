@@ -49,7 +49,7 @@ An edited message keeps the earlier version, and the version arrows move between
 
 The chat can help with the portal itself. It answers with buttons and cards that the page draws, and nothing opens or changes before a click.
 
-1. **Find a setting.** Ask where a setting is, for example "Where do I add a member?". The answer has a **Show me** button that opens the page and frames the setting for a moment. When a role cannot open a page, the chat says who can.
+1. **Find a setting.** Ask where a setting is, for example "Where are members added?". The answer has a **Show me** button that opens the page and frames the setting for a moment. When a role cannot open a page, the chat says who can.
 2. **Get safety tips.** Ask "What would make us safer?". Owners and admins see at most three open points of the [security checklist](/en/docs/organization-security), each with a button to its page. The browser makes this list, and the AI does not see it.
 3. **Change a personal setting.** Ask for another portal language, a dark or light look, or for pop-up notices on or off. A card shows the old and the new value. **Change** sets it, and **Undo** puts the old value back.
 4. **Make a rule stricter.** Owners and admins can require two-factor sign-in for everybody, or set a shorter idle time. The card says whom the rule affects first, and each change needs a passkey. A rule is made looser on its own page only.
