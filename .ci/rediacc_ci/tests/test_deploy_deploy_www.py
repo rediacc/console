@@ -962,6 +962,13 @@ def test_diagnostics_are_prefixed_with_the_module_name() -> None:
 # --- a preview answers /api/enterprise-lookup (found in the 2026-11-16 live run: 503 unavailable) ---
 
 
+def test_a_preview_names_each_setting_once_and_the_stopped_calls_by_a_valid_word() -> None:
+    """TOML refuses a key that stands twice, so the generated config is parsed; without a valid word for a stopped call the Worker logs an error each time."""
+    settings = tomllib.loads(port.preview_toml("pr-1", "db", "u"))["vars"]
+    assert settings["AI_STOPPED_CALLS"] == "floor"
+    assert settings["REDIACC_AI"] == "off"
+
+
 def test_a_preview_binds_the_lookup_namespace_and_no_account_worker() -> None:
     """The route answers 503 `unavailable` without the ENTERPRISE_LOOKUP namespace; the preview binds its own (no id, so wrangler provisions one) and never the production namespace id."""
     body = port.preview_toml("pr-1", "db", "u")

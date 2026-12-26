@@ -211,7 +211,6 @@ REGION = "eu"
 OPS_HEALTH_INGEST_URL = ""
 ACCOUNT_FORENSICS_S3_BUCKET = ""
 ACCOUNT_FORENSICS_S3_REGION = ""
-AI_STOPPED_CALLS = ""
 # WebAuthn binds to the preview's own workers.dev host, never a production relying party.
 WEBAUTHN_RP_ID = "%s.@PREVIEW_WORKERS_SUFFIX@"
 WEBAUTHN_ORIGIN = "https://%s.@PREVIEW_WORKERS_SUFFIX@"
