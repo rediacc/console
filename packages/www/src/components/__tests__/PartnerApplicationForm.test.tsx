@@ -1,6 +1,6 @@
 import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import type { ReactElement, ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../i18n/translations/en.json';
 import { COUNTRIES, partnerJoinUrl } from '../../utils/countries';
 import PartnerApplicationForm from '../PartnerApplicationForm';
@@ -126,6 +126,7 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
+afterAll(() => vi.unstubAllEnvs());
 
 const sentBody = () => JSON.parse((fetchMock.mock.calls[0]?.[1] as { body: string }).body);
 

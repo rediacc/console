@@ -7,7 +7,7 @@ import {
   RESELLER_NOTICE_VERSION,
 } from '@rediacc/shared/legal/reseller-application';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { resellerFormOn, resellerHref } from '../../config/reseller-switch';
 import en from '../../i18n/translations/en.json';
 import {
@@ -226,6 +226,9 @@ describe('the switch of the build', () => {
   beforeAll(() => {
     vi.stubGlobal('__APP_VERSION__', '0.0.0-test');
   });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
   const footer = () =>
     renderToStaticMarkup(<Footer lang="en" newsletter={null} placeMenu={null} />);
 
@@ -287,10 +290,12 @@ describe('the application', () => {
       renderToStaticMarkup(
         <ResellerForm lang={lang} words={formWords} mail="mail@example.com" country="AF" />
       );
-    const { objectTitle, others, version } = { ...RESELLER_NOTICE.de, version: '' };
-    expect(version).toBe('');
-    expect(html('de')).toContain(objectTitle);
-    expect(html('de')).toContain(others);
+    // Every part of the text whose version is sent stands in the form: a part left out would make the version untrue.
+    const parts = Object.values(RESELLER_NOTICE.de);
+    expect(parts).toHaveLength(12);
+    const shown = html('de');
+    for (const part of parts) expect(shown).toContain(renderToStaticMarkup(part));
+    expect(RESELLER_NOTICE_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}/);
     expect(html('de')).not.toContain('lang="en" dir="ltr"');
     // A language without a text of its own shows the English one, and says so to a screen reader.
     expect(noticeFor('tlh')).toEqual({
@@ -300,7 +305,7 @@ describe('the application', () => {
     expect(bodyOf(draft, { lang: 'ar' }).privacyVersion).toBe(RESELLER_NOTICE_VERSION);
     // The right to object stands apart and unfolded (GDPR, Article 21(4)).
     const folded = /<details[\s\S]*<\/details>/.exec(html('de'))![0];
-    expect(folded).not.toContain(objectTitle);
+    expect(folded).not.toContain(RESELLER_NOTICE.de.objectTitle);
   });
 
   it('starts with the country of the link, for the sale and for the company', () => {

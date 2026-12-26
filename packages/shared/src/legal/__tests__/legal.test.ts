@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../../i18n/types.js';
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
@@ -535,6 +535,11 @@ describe('the figures of Terms 6.4 to 6.6 and the Enterprise licence equal the c
 });
 
 describe('a company record without its optional values', () => {
+  afterEach(() => {
+    vi.doUnmock('../entity.generated.js');
+    vi.resetModules();
+  });
+
   it('the legal barrel reads the record, and no consent notice prints a missing value', async () => {
     vi.resetModules();
     vi.doMock('../entity.generated.js', () => ({
@@ -552,7 +557,5 @@ describe('a company record without its optional values', () => {
     );
     expect(texts.some((text) => text.includes('Fixture Seller'))).toBe(true);
     for (const text of texts) expect(text).not.toContain('undefined');
-    vi.doUnmock('../entity.generated.js');
-    vi.resetModules();
   });
 });

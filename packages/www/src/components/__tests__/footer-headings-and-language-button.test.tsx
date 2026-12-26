@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../../i18n/language-utils';
 import { createTranslator } from '../../i18n/utils';
 import Footer from '../Footer';
@@ -9,6 +9,9 @@ import NewsletterSignup from '../NewsletterSignup';
 
 beforeAll(() => {
   vi.stubGlobal('__APP_VERSION__', '0.0.0-test');
+});
+afterAll(() => {
+  vi.unstubAllGlobals();
 });
 
 describe.each(SUPPORTED_LANGUAGES)('the language button in %s', (lang) => {

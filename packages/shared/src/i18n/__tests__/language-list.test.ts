@@ -13,9 +13,14 @@ const FIRST = KNOWN_LANGUAGES.slice(0, 13);
 const WITH_TAIWAN = [...FIRST, 'zh-Hant'] as const;
 
 describe('the list of languages', () => {
-  it('knows the planned languages and offers none of them while they are hidden', () => {
-    const hidden = KNOWN_LANGUAGES.filter((code) => !isSupportedLanguage(code));
-    for (const code of hidden) expect(getSupportedLanguage(code)).toBe('en');
+  it('offers no language outside the list of open ones, and English in its place', () => {
+    // Today every known language is open, so the first thirteen stand for the open list.
+    const later = KNOWN_LANGUAGES.slice(FIRST.length);
+    expect(later).toHaveLength(18);
+    for (const code of later) expect(matchLanguage(code, FIRST), code).toBeUndefined();
+    for (const code of KNOWN_LANGUAGES)
+      expect(getSupportedLanguage(code), code).toBe(isSupportedLanguage(code) ? code : 'en');
+    for (const code of ['no', 'tlh', 'xx-YY']) expect(getSupportedLanguage(code), code).toBe('en');
     expect(KNOWN_LANGUAGES.slice(0, SUPPORTED_LANGUAGES.length)).toEqual([...SUPPORTED_LANGUAGES]);
     expect(KNOWN_LANGUAGES).toHaveLength(31);
   });
