@@ -74,6 +74,6 @@ Taşıma iki aşamada aktarır: depo çalışırken toplu bir kopya ve fark içi
 
 ## İlgili sayfalar
 
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Yedek İndirme](/en/docs/backup-download)
-- [Depolar](/en/docs/repositories)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Yedek İndirme](/tr/docs/backup-download)
+- [Depolar](/tr/docs/repositories)

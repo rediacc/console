@@ -80,8 +80,8 @@ down() {
 
 ## 관련 문서
 
-- 주소, 라우트, 스토리지는 [네트워킹 규칙](/en/docs/rules-of-rediacc-networking)
-- 체크포인트와 복원은 [라이브 마이그레이션 규칙](/en/docs/rules-of-rediacc-criu)
-- 암호화, 샌드박스, 호스트 정책은 [보안 규칙](/en/docs/rules-of-rediacc-security)
-- [서비스](/en/docs/services)
-- [마이그레이션 가이드](/en/docs/migration)
+- 주소, 라우트, 스토리지는 [네트워킹 규칙](/ko/docs/rules-of-rediacc-networking)
+- 체크포인트와 복원은 [라이브 마이그레이션 규칙](/ko/docs/rules-of-rediacc-criu)
+- 암호화, 샌드박스, 호스트 정책은 [보안 규칙](/ko/docs/rules-of-rediacc-security)
+- [서비스](/ko/docs/services)
+- [마이그레이션 가이드](/ko/docs/migration)

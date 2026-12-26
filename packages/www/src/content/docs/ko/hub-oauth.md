@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Hub OAuth
 
-Hub는 표준 OAuth2 공급자라면 무엇이든 사용할 수 있습니다. 설정은 Hub 서비스 옆의 `hub/.env`에 있는 환경 변수입니다. 설정 방법은 [Hub](/en/docs/hub)를 참고하세요.
+Hub는 표준 OAuth2 공급자라면 무엇이든 사용할 수 있습니다. 설정은 Hub 서비스 옆의 `hub/.env`에 있는 환경 변수입니다. 설정 방법은 [Hub](/ko/docs/hub)를 참고하세요.
 
 ## 변수
 
@@ -77,6 +77,6 @@ GitHub는 이 응답에 그룹을 보내지 않으므로 그룹 이름은 GitHub
 
 ## 관련 문서
 
-- [Hub](/en/docs/hub)
-- [Hub 구성](/en/docs/hub-configuration)
-- [Hub 운영](/en/docs/hub-operations)
+- [Hub](/ko/docs/hub)
+- [Hub 구성](/ko/docs/hub-configuration)
+- [Hub 운영](/ko/docs/hub-operations)

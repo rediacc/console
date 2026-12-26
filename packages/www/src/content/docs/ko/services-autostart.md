@@ -35,10 +35,10 @@ rdc repo admin autostart list -m server-1
 
 ## 부팅 후 복구
 
-주기적으로 도는 조정기가 부팅 뒤에 내려간 리포지터리를 복구합니다. [자동 시작 및 복구](/en/docs/autostart-recovery)를 참고하세요.
+주기적으로 도는 조정기가 부팅 뒤에 내려간 리포지터리를 복구합니다. [자동 시작 및 복구](/ko/docs/autostart-recovery)를 참고하세요.
 
 ## 관련 문서
 
-- [서비스](/en/docs/services)
-- [자동 시작 및 복구](/en/docs/autostart-recovery)
-- [리포지터리](/en/docs/repositories)
+- [서비스](/ko/docs/services)
+- [자동 시작 및 복구](/ko/docs/autostart-recovery)
+- [리포지터리](/ko/docs/repositories)

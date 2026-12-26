@@ -13,17 +13,17 @@ sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 
 # Hesap Yönetimi
 
-Bir hesap kaydettiğinizde otomatik olarak bir kuruluş oluşturulur. Kuruluş; makinelerin, depoların, aboneliklerin ve bunlar üzerinde çalışmaya davet edilen kişilerin en üst düzey kapsayıcısıdır. Hesap başına tam olarak bir kuruluş vardır ve her ekip ile kaynak ona bağlıdır. Planlar, faturalandırma ve lisanslama [Abonelik ve Lisanslama](/en/docs/subscription-licensing) sayfasında anlatılır.
+Bir hesap kaydettiğinizde otomatik olarak bir kuruluş oluşturulur. Kuruluş; makinelerin, depoların, aboneliklerin ve bunlar üzerinde çalışmaya davet edilen kişilerin en üst düzey kapsayıcısıdır. Hesap başına tam olarak bir kuruluş vardır ve her ekip ile kaynak ona bağlıdır. Planlar, faturalandırma ve lisanslama [Abonelik ve Lisanslama](/tr/docs/subscription-licensing) sayfasında anlatılır.
 
 ![Registration Flow](/img/account-registration-flow.svg)
 
 ## Kuruluşlar
 
-Her kuruluşun benzersiz bir adı (varsayılan olarak sahibin e-postası), bir aboneliği ve her üyenin otomatik katıldığı varsayılan bir ekibi vardır. Yeni hesaplar Ücretsiz planla başlar. Kayıt sırasında seçilen veri bölgesi kalıcıdır ve portaldaki bölge rozeti bunu gösterir. Bkz. [Veri Bölgeleri](/en/docs/data-regions).
+Her kuruluşun benzersiz bir adı (varsayılan olarak sahibin e-postası), bir aboneliği ve her üyenin otomatik katıldığı varsayılan bir ekibi vardır. Yeni hesaplar Ücretsiz planla başlar. Kayıt sırasında seçilen veri bölgesi kalıcıdır ve portaldaki bölge rozeti bunu gösterir. Bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## Plan limitleri
 
-Her plan, bir aboneliğin taşıdığı lisans sayısını ve bunlardan doğan limitleri belirler. Bir lisans en fazla 5 makineyi kapsar. Bir makinenin nasıl sayıldığı için [Makineler ve Kümeler](/en/docs/subscription-licensing-slots) sayfasına bakın.
+Her plan, bir aboneliğin taşıdığı lisans sayısını ve bunlardan doğan limitleri belirler. Bir lisans en fazla 5 makineyi kapsar. Bir makinenin nasıl sayıldığı için [Makineler ve Kümeler](/tr/docs/subscription-licensing-slots) sayfasına bakın.
 
 | Plan | Lisanslar | Makineler | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU |
 |---|---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükselte
 | Admin (Yönetici) | Üye davet etme ve çıkarma, ekipleri yönetme, API token'larını iptal etme |
 | Member (Üye) | Kuruluş verilerini görüntüleme, API token'ı oluşturma, atanan ekipleri kullanma |
 
-Faturalandırmayı yalnızca sahip yönetir: plan başlatma, fatura profilini değiştirme, yükseltme veya iptal etme. İptal edilen bir plan, ödenmiş dönemin sonuna kadar sürer ve hesap ardından Ücretsiz plana geçer. Bkz. [İptal ve cayma](/tr/docs/subscription-licensing#i̇ptal-ve-cayma).
+Faturalandırmayı yalnızca sahip yönetir: plan başlatma, fatura profilini değiştirme, yükseltme veya iptal etme. İptal edilen bir plan, ödenmiş dönemin sonuna kadar sürer ve hesap ardından Ücretsiz plana geçer. Bkz. [İptal ve cayma](/tr/docs/subscription-licensing#cancelling-and-withdrawing).
 
 ### Üye davet etme
 
@@ -70,7 +70,7 @@ Kuruluş sahipleri ve yöneticileri, üye olmadan tüm ekiplere erişebilir.
 
 ## İlgili sayfalar
 
-- [Hesap Güvenliği ve API](/en/docs/account-security)
-- [Abonelik ve Lisanslama](/en/docs/subscription-licensing)
-- [Yetki devri sertifikaları](/en/docs/license-chain-delegation)
-- [Portal Bildirimleri ve E-posta Bildirimleri](/en/docs/portal-notifications)
+- [Hesap Güvenliği ve API](/tr/docs/account-security)
+- [Abonelik ve Lisanslama](/tr/docs/subscription-licensing)
+- [Yetki devri sertifikaları](/tr/docs/license-chain-delegation)
+- [Portal Bildirimleri ve E-posta Bildirimleri](/tr/docs/portal-notifications)

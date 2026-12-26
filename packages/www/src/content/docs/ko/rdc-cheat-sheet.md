@@ -14,7 +14,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 # RDC CLI 치트 시트
 
-모든 배포에서 나오는 명령을 작업별로 묶었습니다. 리포지터리는 ref로 지정합니다. `name`, 포크는 `name:tag`, 선택적으로 `name@machine`입니다. 백업과 마이그레이션 명령은 [백업 치트 시트](/en/docs/rdc-cheat-sheet-backup)에 있습니다. 모든 옵션은 명령에 `--help`를 붙여 확인하세요.
+모든 배포에서 나오는 명령을 작업별로 묶었습니다. 리포지터리는 ref로 지정합니다. `name`, 포크는 `name:tag`, 선택적으로 `name@machine`입니다. 백업과 마이그레이션 명령은 [백업 치트 시트](/ko/docs/rdc-cheat-sheet-backup)에 있습니다. 모든 옵션은 명령에 `--help`를 붙여 확인하세요.
 
 ## 리포지터리 수명 주기
 
@@ -45,7 +45,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 리포지터리별 시크릿
 
-쓰기 전용의 배포 시점 자격 증명입니다. `get`은 값이 아니라 다이제스트를 돌려줍니다. 포크는 시크릿을 물려받지 않으므로 포크에 명시적으로 설정하세요. [리포지터리](/en/docs/repositories-secrets)를 참고하세요.
+쓰기 전용의 배포 시점 자격 증명입니다. `get`은 값이 아니라 다이제스트를 돌려줍니다. 포크는 시크릿을 물려받지 않으므로 포크에 명시적으로 설정하세요. [리포지터리](/ko/docs/repositories-secrets)를 참고하세요.
 
 | 명령 | 설명 |
 |---------|-------------|
@@ -96,7 +96,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 관련 문서
 
-- [백업 치트 시트](/en/docs/rdc-cheat-sheet-backup)
-- [CLI 레퍼런스](/en/docs/cli-application)
-- [도구](/en/docs/tools)
-- [문제 해결](/en/docs/troubleshooting)
+- [백업 치트 시트](/ko/docs/rdc-cheat-sheet-backup)
+- [CLI 레퍼런스](/ko/docs/cli-application)
+- [도구](/ko/docs/tools)
+- [문제 해결](/ko/docs/troubleshooting)

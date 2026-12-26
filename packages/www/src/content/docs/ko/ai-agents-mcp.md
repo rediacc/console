@@ -17,7 +17,7 @@ Model Context Protocol(MCP)을 쓰면 AI 에이전트가 셸 명령을 입력하
 | 서버 | 전송 | 시작 방법 | 도구 |
 |---|---|---|---|
 | 로컬 | stdio | `rdc mcp serve`, 에이전트가 생성 | 모든 도구 |
-| 원격 | Streamable HTTP | `https://mcp.<region>.rediacc.cloud/g/<grantId>` | [로컬 전용 도구](/en/docs/ai-agents-mcp-tools#local-only-tools)를 제외한 모두 |
+| 원격 | Streamable HTTP | `https://mcp.<region>.rediacc.cloud/g/<grantId>` | [로컬 전용 도구](/ko/docs/ai-agents-mcp-tools#local-only-tools)를 제외한 모두 |
 
 로컬 서버에는 `rdc`가 설치되어 있고 머신이 하나 이상 구성되어 있어야 합니다. 원격 서버에는 구성에 대한 권한 부여가 필요합니다.
 
@@ -59,11 +59,11 @@ Model Context Protocol(MCP)을 쓰면 AI 에이전트가 셸 명령을 입력하
 
 ## 원격 서버
 
-MCP 서버는 리전마다 하나씩 실행됩니다. 각 에이전트는 권한 부여 하나의 URL에 연결하며, 이 권한 부여는 구성, 만료, 범위를 정합니다. 범위에는 읽기 전용 플래그, 도구 허용 목록, 머신과 리포지터리 이름 패턴이 있습니다. claude.ai 같은 대화형 클라이언트는 OAuth로 로그인하고, 헤드리스 에이전트는 에이전트 베어러 토큰을 보냅니다. 자격 증명, 토큰 수명, 리전, 요청 제한은 [원격 MCP 서버](/en/docs/ai-agents-mcp-remote)에 있습니다.
+MCP 서버는 리전마다 하나씩 실행됩니다. 각 에이전트는 권한 부여 하나의 URL에 연결하며, 이 권한 부여는 구성, 만료, 범위를 정합니다. 범위에는 읽기 전용 플래그, 도구 허용 목록, 머신과 리포지터리 이름 패턴이 있습니다. claude.ai 같은 대화형 클라이언트는 OAuth로 로그인하고, 헤드리스 에이전트는 에이전트 베어러 토큰을 보냅니다. 자격 증명, 토큰 수명, 리전, 요청 제한은 [원격 MCP 서버](/ko/docs/ai-agents-mcp-remote)에 있습니다.
 
 ## 도구
 
-[도구 레퍼런스](/en/docs/ai-agents-mcp-tools)는 모든 도구를 설명, 파괴적 여부와 함께 나열하며 대화 예시도 담고 있습니다.
+[도구 레퍼런스](/ko/docs/ai-agents-mcp-tools)는 모든 도구를 설명, 파괴적 여부와 함께 나열하며 대화 예시도 담고 있습니다.
 
 에이전트가 연결되면 서버는 짧은 소개를 보냅니다. 원본과 포크가 무엇인지, 이 연결로 무엇을 할 수 있는지, 거부된 뒤에 무엇을 해야 하는지 알려 줍니다. `help` 도구는 모든 `rdc` 명령과 영어 문서를 검색합니다. 정확한 명령줄, 이를 실행하는 도구(있는 경우), 문서 페이지로 답합니다. 모든 연결에 포함되며 아무것도 변경하지 않습니다.
 
@@ -83,12 +83,12 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 2. 같은 터미널에서 에이전트를 시작합니다.
 
-에이전트가 세션 도중에 설정한 변수는 인정되지 않습니다. 리포지터리별 시크릿은 다이제스트로 읽을 수는 있지만 MCP를 통해 쓸 수는 없습니다. 에이전트는 오류의 `next.options[].run` 필드에 있는 명령을 사람에게 전달합니다. [AI 에이전트 안전](/en/docs/ai-agents-safety)과 [리포지터리](/en/docs/repositories-secrets)를 참고하세요.
+에이전트가 세션 도중에 설정한 변수는 인정되지 않습니다. 리포지터리별 시크릿은 다이제스트로 읽을 수는 있지만 MCP를 통해 쓸 수는 없습니다. 에이전트는 오류의 `next.options[].run` 필드에 있는 명령을 사람에게 전달합니다. [AI 에이전트 안전](/ko/docs/ai-agents-safety)과 [리포지터리](/ko/docs/repositories-secrets)를 참고하세요.
 
 에이전트가 읽는 텍스트(예: 파일이나 로그)에는 다른 사람이 쓴 지시가 들어 있을 수 있습니다. 포크에서는 에이전트가 사람에게 묻지 않고 그 지시를 따를 수 있으며, 포크에는 원본 데이터의 사본이 들어 있습니다. 신뢰할 수 없는 출처의 파일을 읽는 에이전트에는 읽기 전용 그랜트로 원격 서버를 사용하세요. 서버는 모든 변경을 거부하며, 에이전트는 리포지터리에서 자체 명령을 실행할 수 없습니다. 리포지터리 자체의 상태 점검은 시작할 수 있습니다.
 
 ## 관련 문서
 
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
-- [Claude Code 설정](/en/docs/ai-agents-claude-code)
-- [JSON 출력 레퍼런스](/en/docs/ai-agents-json-output)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)
+- [Claude Code 설정](/ko/docs/ai-agents-claude-code)
+- [JSON 출력 레퍼런스](/ko/docs/ai-agents-json-output)

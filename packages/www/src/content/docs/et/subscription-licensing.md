@@ -68,7 +68,7 @@ Töötab ka muutujate `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERVER` seadmine keskk
 | `rdc` versioon | Keelduda liiga vanadest versioonidest | Ei säilitata. Free License puhul 3 aastat koos nõustumisega |
 | Ainult Free License puhul nõustumine tingimustega ja kinnitus suletud riikide kohta | Tõend | Nõustumine 3 aastat, kinnitus 5 aastat selle andmise aasta lõpust |
 
-IP-aadressi litsentsiga ei salvestata. Free License puhul säilitatakse selle võtmega räsi 72 tundi. Aadressi riik otsustab, kas uus litsents on seal võimalik. Seda riiki säilitame sama kaua kui kinnitust. Vaata [Suletud riigid](/et/docs/installation#suletud-riigid).
+IP-aadressi litsentsiga ei salvestata. Free License puhul säilitatakse selle võtmega räsi 72 tundi. Aadressi riik otsustab, kas uus litsents on seal võimalik. Seda riiki säilitame sama kaua kui kinnitust. Vaata [Suletud riigid](/et/docs/installation#closed-countries).
 
 Litsentsipäring ei sisalda masinate ja rakenduste nimesid ega failide sisu. Eraldi kirjutab `rdc` teie organisatsiooni [tegevuslogi](/et/docs/account-security-activity): masina ja rakenduse nimi, käsk, selle tulemus ja veatekst, mida säilitatakse kolm kuud. [Oma kontoserveri](/et/docs/on-premise) puhul suhtlevad masinad ainult selle serveriga.
 

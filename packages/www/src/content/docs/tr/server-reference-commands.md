@@ -15,7 +15,7 @@ sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 
 # Sunucu Başvurusu: Komutlar
 
-Her sunucu görevi için iş istasyonundan çalışan, kimlik bilgilerini yöneten ve makineyi bulan bir `rdc` komutu vardır. Birkaç komut ise sunucunun kendisinde, bir Rediaccfile içinde veya `rdc term connect` ile açılan bir root kabuğunda çalışır. Tüm bayrakları görmek için herhangi bir komutu `--help` ile çalıştırın. İş akışları için bkz. [Sunucu Başvurusu](/en/docs/server-reference).
+Her sunucu görevi için iş istasyonundan çalışan, kimlik bilgilerini yöneten ve makineyi bulan bir `rdc` komutu vardır. Birkaç komut ise sunucunun kendisinde, bir Rediaccfile içinde veya `rdc term connect` ile açılan bir root kabuğunda çalışır. Tüm bayrakları görmek için herhangi bir komutu `--help` ile çalıştırın. İş akışları için bkz. [Sunucu Başvurusu](/tr/docs/server-reference).
 
 ## Depolar
 
@@ -73,11 +73,11 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-Sunucuda `sudo renet proxy status`, `sudo renet proxy routes` ve `sudo renet proxy health` vekil sunucuyu, rotalarını ve bunların sağlığını bildirir. Rotalar konteyner etiketlerinden gelir. Bkz. [Ağ İletişimi](/en/docs/networking).
+Sunucuda `sudo renet proxy status`, `sudo renet proxy routes` ve `sudo renet proxy health` vekil sunucuyu, rotalarını ve bunların sağlığını bildirir. Rotalar konteyner etiketlerinden gelir. Bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Yedekler
 
-`rdc backup snapshot` ile `rdc repo push` veya `rdc repo pull` kullanın. Bunlar kimlik bilgilerini ve makine çözümlemesini yönetir. Bkz. [Yedekleme ve Geri Yükleme](/en/docs/backup-restore).
+`rdc backup snapshot` ile `rdc repo push` veya `rdc repo pull` kullanın. Bunlar kimlik bilgilerini ve makine çözümlemesini yönetir. Bkz. [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore).
 
 ## Bakım
 
@@ -96,10 +96,10 @@ Bir depoya `rdc term connect my-app` veya `rdc vscode connect my-app` ile açıl
 
 ## Hub
 
-`renet hub`, sunucuda kullanıcı başına ortamları kurar ve yönetir. Bkz. [Hub](/en/docs/hub).
+`renet hub`, sunucuda kullanıcı başına ortamları kurar ve yönetir. Bkz. [Hub](/tr/docs/hub).
 
 ## İlgili sayfalar
 
-- [Sunucu Başvurusu](/en/docs/server-reference)
-- [Sunucu Başvurusu: depolama](/en/docs/server-reference-storage)
-- [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)
+- [Sunucu Başvurusu](/tr/docs/server-reference)
+- [Sunucu Başvurusu: depolama](/tr/docs/server-reference-storage)
+- [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent)

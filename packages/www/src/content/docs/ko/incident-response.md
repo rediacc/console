@@ -14,7 +14,7 @@ sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 
 # 인시던트 대응
 
-이 워크플로는 고객 자신의 리포지터리 안에서 일어난 인시던트를 다룹니다. [포렌식](/en/docs/forensics)에 설명된 기록을 읽습니다. Rediacc가 호스팅하는 계정에서는 이 기록이 계획 중이며 아직 사용할 수 없습니다. Rediacc 자체 시스템의 인시던트는 [보안 인시던트 대응](/en/docs/security-incident-response)을 따릅니다.
+이 워크플로는 고객 자신의 리포지터리 안에서 일어난 인시던트를 다룹니다. [포렌식](/ko/docs/forensics)에 설명된 기록을 읽습니다. Rediacc가 호스팅하는 계정에서는 이 기록이 계획 중이며 아직 사용할 수 없습니다. Rediacc 자체 시스템의 인시던트는 [보안 인시던트 대응](/ko/docs/security-incident-response)을 따릅니다.
 
 ## 접근
 
@@ -78,7 +78,7 @@ rdc incident declare mail --resume <id>
 rdc incident export <id> --out ./incident-evidence
 ```
 
-내보내기에는 인시던트 기록, 타임라인, 원시 증거 파일이 들어 있습니다. 체인은 그 과정에서 검증되며 결과는 `verification.json`에 있습니다. 증거에 공백이나 편집이 있으면 명령은 `1`로 종료됩니다. `--stage`를 주면 대신 서명된 보고서를 작성합니다([인시던트 보고서](/en/docs/incident-reports)).
+내보내기에는 인시던트 기록, 타임라인, 원시 증거 파일이 들어 있습니다. 체인은 그 과정에서 검증되며 결과는 `verification.json`에 있습니다. 증거에 공백이나 편집이 있으면 명령은 `1`로 종료됩니다. `--stage`를 주면 대신 서명된 보고서를 작성합니다([인시던트 보고서](/ko/docs/incident-reports)).
 
 ## 인시던트 종료
 
@@ -90,6 +90,6 @@ rdc incident close <id>
 
 ## 관련 문서
 
-- [포렌식](/en/docs/forensics)
-- [인시던트 보고서](/en/docs/incident-reports)
-- [보안 인시던트 대응](/en/docs/security-incident-response)
+- [포렌식](/ko/docs/forensics)
+- [인시던트 보고서](/ko/docs/incident-reports)
+- [보안 인시던트 대응](/ko/docs/security-incident-response)

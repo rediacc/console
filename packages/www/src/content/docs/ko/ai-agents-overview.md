@@ -28,7 +28,7 @@ Rediacc의 아키텍처는 에이전트에 잘 맞습니다.
 
 ### 1. AGENTS.md / CLAUDE.md 템플릿
 
-가장 빠르게 시작할 수 있는 방법입니다. [AGENTS.md 템플릿](/en/docs/agents-md-template)을 프로젝트 루트에 복사하세요.
+가장 빠르게 시작할 수 있는 방법입니다. [AGENTS.md 템플릿](/ko/docs/agents-md-template)을 프로젝트 루트에 복사하세요.
 
 - Claude Code용 `CLAUDE.md`
 - Cursor용 `.cursorrules`
@@ -77,12 +77,12 @@ Rediacc의 아키텍처는 에이전트에 잘 맞습니다.
 
 ## 안전성 및 가드레일
 
-CLI는 터미널 앞의 사람과 에이전트를 동일하게 처리하지 않습니다. 민감한 작업은 현재 상태의 증명(`--current` 플래그)이 필요하고, 설정 전체 편집은 재정의 없이 거부되며, 모든 거부는 감사 로그에 기록됩니다. [AI 에이전트 안전성 및 가드레일](/en/docs/ai-agents-safety) 문서에는 전체 방화벽 테이블, 지식 게이트 모델, 옵트인과 정책 상한의 동시 충족 규칙, 해시 체인 감사 로그가 설명되어 있습니다.
+CLI는 터미널 앞의 사람과 에이전트를 동일하게 처리하지 않습니다. 민감한 작업은 현재 상태의 증명(`--current` 플래그)이 필요하고, 설정 전체 편집은 재정의 없이 거부되며, 모든 거부는 감사 로그에 기록됩니다. [AI 에이전트 안전성 및 가드레일](/ko/docs/ai-agents-safety) 문서에는 전체 방화벽 테이블, 지식 게이트 모델, 옵트인과 정책 상한의 동시 충족 규칙, 해시 체인 감사 로그가 설명되어 있습니다.
 
 ## 다음 단계
 
-- [AI 에이전트 안전성 및 가드레일](/en/docs/ai-agents-safety), 에이전트가 할 수 있는 것과 없는 것, 지식 게이트, 감사 로그
-- [Claude Code 설정 가이드](/en/docs/ai-agents-claude-code), 단계별 Claude Code 설정 방법
-- [Cursor 설정 가이드](/en/docs/ai-agents-cursor), Cursor IDE 통합
-- [JSON 출력 참조](/en/docs/ai-agents-json-output), 전체 JSON 출력 문서
-- [AGENTS.md 템플릿](/en/docs/agents-md-template), 복사해서 바로 쓰는 에이전트 설정 템플릿
+- [AI 에이전트 안전성 및 가드레일](/ko/docs/ai-agents-safety), 에이전트가 할 수 있는 것과 없는 것, 지식 게이트, 감사 로그
+- [Claude Code 설정 가이드](/ko/docs/ai-agents-claude-code), 단계별 Claude Code 설정 방법
+- [Cursor 설정 가이드](/ko/docs/ai-agents-cursor), Cursor IDE 통합
+- [JSON 출력 참조](/ko/docs/ai-agents-json-output), 전체 JSON 출력 문서
+- [AGENTS.md 템플릿](/ko/docs/agents-md-template), 복사해서 바로 쓰는 에이전트 설정 템플릿

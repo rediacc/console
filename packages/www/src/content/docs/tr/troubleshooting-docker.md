@@ -33,7 +33,7 @@ Bir depo kabuğunda düz `docker run` ile başlatılan bir konteynerin yönlendi
 docker run --rm --network host -it ubuntu bash
 ```
 
-Üretim servisleri için bir Rediaccfile kullanın ([Servisler](/en/docs/services)).
+Üretim servisleri için bir Rediaccfile kullanın ([Servisler](/tr/docs/services)).
 
 ## Daemon bir Rediacc ajanı yükseltmesinden sonra başarısız oluyor
 
@@ -53,5 +53,5 @@ rdc machine health server-1
 
 ## İlgili sayfalar
 
-- [Sorun Giderme](/en/docs/troubleshooting)
-- [Servisler](/en/docs/services)
+- [Sorun Giderme](/tr/docs/troubleshooting)
+- [Servisler](/tr/docs/services)

@@ -69,7 +69,7 @@ CRIU 권한(capability)을 직접 설정하지 마세요. `renet compose`가 레
 
 ## 관련 문서
 
-- [Rediacc의 규칙](/en/docs/rules-of-rediacc)
-- [백업 및 복원](/en/docs/backup-restore)
-- [리포지터리](/en/docs/repositories)
-- [라이브 마이그레이션 튜토리얼](/en/docs/tutorial-live-migration)
+- [Rediacc의 규칙](/ko/docs/rules-of-rediacc)
+- [백업 및 복원](/ko/docs/backup-restore)
+- [리포지터리](/ko/docs/repositories)
+- [라이브 마이그레이션 튜토리얼](/ko/docs/tutorial-live-migration)

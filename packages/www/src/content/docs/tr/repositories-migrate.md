@@ -40,7 +40,7 @@ Varsayılan olarak, taşıma başarılı olunca kaynak imajlar silinir. Onları 
 | `--bwlimit <limit>` | `12.5M`, `12Mi` veya `100Mbps` gibi aktarım sınırı |
 | `--skip-dns` | DNS kayıtlarını değiştirmez |
 | `--keep-source` | Başarılı bir taşımadan sonra kaynak imajları korur |
-| `--delta-base <guid>`, `--strategy <strategy>` | Geçiş deltasının gelişmiş denetimi. Bkz. [delta aktarımı](/en/docs/repo-branching-delta) |
+| `--delta-base <guid>`, `--strategy <strategy>` | Geçiş deltasının gelişmiş denetimi. Bkz. [delta aktarımı](/tr/docs/repo-branching-delta) |
 
 ## Push mu taşıma mı
 
@@ -61,10 +61,10 @@ rdc machine prune server-1 --dry-run
 rdc machine prune server-1
 ```
 
-Yalnızca eşleşen depo imajı olmayan kaynaklar kaldırılır ve boş olmayan bağlama dizinleri asla kaldırılmaz. Tüm seçenekler için bkz. [Temizleme](/en/docs/pruning).
+Yalnızca eşleşen depo imajı olmayan kaynaklar kaldırılır ve boş olmayan bağlama dizinleri asla kaldırılmaz. Tüm seçenekler için bkz. [Temizleme](/tr/docs/pruning).
 
 ## İlgili sayfalar
 
-- [Depolar](/en/docs/repositories)
-- [Canlı taşıma eğitimi](/en/docs/tutorial-live-migration)
-- [Taşıma rehberi](/en/docs/migration)
+- [Depolar](/tr/docs/repositories)
+- [Canlı taşıma eğitimi](/tr/docs/tutorial-live-migration)
+- [Taşıma rehberi](/tr/docs/migration)

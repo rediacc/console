@@ -12,7 +12,7 @@ sourceHash: "5872c4e2491707fc"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-이 페이지는 자사 시스템 침해나 제품에서 적극적으로 악용되는 취약점처럼 Rediacc 자체에 보안 인시던트가 발생했을 때 일어나는 일을 설명합니다. 고객 자신의 리포지터리 안에서 일어난 인시던트는 고객이 조사하고 보고할 일이며, Rediacc는 증거 도구를 제공합니다([인시던트 대응](/en/docs/incident-response)). 외부에서 오는 취약점 신고는 [공개 정책](/en/docs/security-disclosure-policy)을 따릅니다.
+이 페이지는 자사 시스템 침해나 제품에서 적극적으로 악용되는 취약점처럼 Rediacc 자체에 보안 인시던트가 발생했을 때 일어나는 일을 설명합니다. 고객 자신의 리포지터리 안에서 일어난 인시던트는 고객이 조사하고 보고할 일이며, Rediacc는 증거 도구를 제공합니다([인시던트 대응](/ko/docs/incident-response)). 외부에서 오는 취약점 신고는 [공개 정책](/ko/docs/security-disclosure-policy)을 따릅니다.
 
 ## 단계
 
@@ -56,6 +56,6 @@ Rediacc에 영향을 주는 인시던트가 의심되는 사람은 누구든, Re
 
 ## 관련 문서
 
-- [취약점 공개 정책](/en/docs/security-disclosure-policy)
-- [인시던트 대응](/en/docs/incident-response)
-- [인시던트 보고서](/en/docs/incident-reports)
+- [취약점 공개 정책](/ko/docs/security-disclosure-policy)
+- [인시던트 대응](/ko/docs/incident-response)
+- [인시던트 보고서](/ko/docs/incident-reports)

@@ -14,7 +14,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 # 보안 모델
 
-이 페이지는 구성 스토리지가 무엇을 보호하는지, 어떤 키가 무엇을 여는지, 위험한 명령이 어떻게 승인되는지, 무엇을 복구할 수 있는지 설명합니다. 설정은 [구성 스토리지](/en/docs/config-storage)를, 세션과 토큰은 [계정 보안 및 API](/en/docs/account-security)를 참고하세요.
+이 페이지는 구성 스토리지가 무엇을 보호하는지, 어떤 키가 무엇을 여는지, 위험한 명령이 어떻게 승인되는지, 무엇을 복구할 수 있는지 설명합니다. 설정은 [구성 스토리지](/ko/docs/config-storage)를, 세션과 토큰은 [계정 보안 및 API](/ko/docs/account-security)를 참고하세요.
 
 ## 규칙
 
@@ -47,11 +47,11 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 승인과 패스키
 
-위험한 명령마다 승인 키를 한 번 탭해야 하며, 조직은 기간이 있는 예외를 허용할 수 있습니다. 역할과 모드는 [보안 모델: 승인, 키 변경, 복구](/en/docs/security-model-approvals)에 있습니다. 각 구성원은 복구 코드와 두 번째 잠금 해제 키를 보관합니다.
+위험한 명령마다 승인 키를 한 번 탭해야 하며, 조직은 기간이 있는 예외를 허용할 수 있습니다. 역할과 모드는 [보안 모델: 승인, 키 변경, 복구](/ko/docs/security-model-approvals)에 있습니다. 각 구성원은 복구 코드와 두 번째 잠금 해제 키를 보관합니다.
 
 ## 정책
 
-팀 정책으로 좁혀진 조직 정책은 에이전트가 할 수 있는 일의 상한입니다. 암호화되어 저장되므로 서버가 읽을 수 없습니다. 소유자와 관리자(그리고 자기 팀에 대해서는 팀 관리자)만 2단계 인증, 상승된 세션, 승인과 함께 이를 작성합니다. 자세한 내용은 [보안 모델: 에이전트와 정책](/en/docs/security-model-agents#policy)에 있습니다.
+팀 정책으로 좁혀진 조직 정책은 에이전트가 할 수 있는 일의 상한입니다. 암호화되어 저장되므로 서버가 읽을 수 없습니다. 소유자와 관리자(그리고 자기 팀에 대해서는 팀 관리자)만 2단계 인증, 상승된 세션, 승인과 함께 이를 작성합니다. 자세한 내용은 [보안 모델: 에이전트와 정책](/ko/docs/security-model-agents#policy)에 있습니다.
 
 ## 에이전트와 원격 MCP
 
@@ -59,16 +59,16 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 키 변경
 
-조직 키를 바꾸면 모든 구성의 키가 교체되며, 제거된 구성원은 아무것도 받지 못합니다([자세히](/en/docs/security-model-approvals#key-change)).
+조직 키를 바꾸면 모든 구성의 키가 교체되며, 제거된 구성원은 아무것도 받지 못합니다([자세히](/ko/docs/security-model-approvals#key-change)).
 
 ## 복구 가능한 것
 
-기기를 잃거나 잠금 해제 키를 잃은 경우는 두 번째 잠금 해제 키나 복구 키트로 복구할 수 있습니다. 모든 것을 잃은 구성원은 소유자나 관리자가 다시 추가합니다. 마지막 키 보유자가 모든 것을 잃으면 아무것도 복구할 수 없습니다. [복구](/en/docs/security-model-approvals#what-is-recoverable)를 참고하세요.
+기기를 잃거나 잠금 해제 키를 잃은 경우는 두 번째 잠금 해제 키나 복구 키트로 복구할 수 있습니다. 모든 것을 잃은 구성원은 소유자나 관리자가 다시 추가합니다. 마지막 키 보유자가 모든 것을 잃으면 아무것도 복구할 수 없습니다. [복구](/ko/docs/security-model-approvals#what-is-recoverable)를 참고하세요.
 
 ## 관련 문서
 
-- [보안 모델: 에이전트와 정책](/en/docs/security-model-agents)
-- [보안 모델: 승인, 키 변경, 복구](/en/docs/security-model-approvals)
-- [보안 모델: 콘솔과 브라우저](/en/docs/security-model-console)
-- [구성 스토리지](/en/docs/config-storage)
-- [계정 보안 및 API](/en/docs/account-security)
+- [보안 모델: 에이전트와 정책](/ko/docs/security-model-agents)
+- [보안 모델: 승인, 키 변경, 복구](/ko/docs/security-model-approvals)
+- [보안 모델: 콘솔과 브라우저](/ko/docs/security-model-console)
+- [구성 스토리지](/ko/docs/config-storage)
+- [계정 보안 및 API](/ko/docs/account-security)

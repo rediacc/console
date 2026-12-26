@@ -48,7 +48,7 @@ Un rinnovo può essere rifiutato con uno di questi codici. Un rifiuto lascia int
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Il certificato di delega allegato non ha superato i controlli, è scaduto o è stato revocato |
 | `LICENSE_IDENTITY_MISMATCH` | La macchina non è quella con licenza e i 40 giorni di tolleranza sono trascorsi |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | L'abbonamento richiede attenzione |
-| `MACHINE_REMOVED` | La macchina è stata rimossa dall'account. Vedi [Perché un rinnovo viene rifiutato](/it/docs/subscription-licensing-renewal#perché-un-rinnovo-viene-rifiutato) |
+| `MACHINE_REMOVED` | La macchina è stata rimossa dall'account. Vedi [Perché un rinnovo viene rifiutato](/it/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Il repository appartiene a un altro abbonamento |
 | `LICENSE_RENEWAL_FAILED` | Qualsiasi altro errore |
 

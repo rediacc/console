@@ -14,7 +14,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 # 커밋 병합과 정리
 
-`rdc repo merge`는 소스 커밋이나 포크를 대상 작업 포크로 가져옵니다. 결과는 복사본에서 만들어 교체하므로, 병합이 중단되어도 원래 대상은 그대로 남습니다. `rdc repo gc`와 `rdc repo admin fsck`는 커밋 저장소를 깔끔하게 유지합니다. 커밋과 브랜치의 모델은 [Git 방식 브랜칭](/en/docs/repo-branching)을 참고하세요.
+`rdc repo merge`는 소스 커밋이나 포크를 대상 작업 포크로 가져옵니다. 결과는 복사본에서 만들어 교체하므로, 병합이 중단되어도 원래 대상은 그대로 남습니다. `rdc repo gc`와 `rdc repo admin fsck`는 커밋 저장소를 깔끔하게 유지합니다. 커밋과 브랜치의 모델은 [Git 방식 브랜칭](/ko/docs/repo-branching)을 참고하세요.
 
 ## 병합
 
@@ -58,5 +58,5 @@ rdc repo admin fsck -m server-1
 
 ## 관련 문서
 
-- [Git 방식 브랜칭](/en/docs/repo-branching)
-- [rdc repo diff](/en/docs/repo-diff)
+- [Git 방식 브랜칭](/ko/docs/repo-branching)
+- [rdc repo diff](/ko/docs/repo-diff)

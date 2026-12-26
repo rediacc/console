@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Rediaccfile 수명 주기
 
-`up()`과 `down()` 외에도 Rediaccfile은 리포지터리의 상태를 보고하고 복구할 수 있습니다. 각 함수에는 시간 제한이 있으며, `down()`은 컨테이너가 멈추기 전에 항상 끝낼 기회를 얻습니다. 기본은 [서비스](/en/docs/services)에 있습니다.
+`up()`과 `down()` 외에도 Rediaccfile은 리포지터리의 상태를 보고하고 복구할 수 있습니다. 각 함수에는 시간 제한이 있으며, `down()`은 컨테이너가 멈추기 전에 항상 끝낼 기회를 얻습니다. 기본은 [서비스](/ko/docs/services)에 있습니다.
 
 ## 상태
 
@@ -41,7 +41,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 | `auto-with-backup` | `--with-backup`을 줄 때만, 스냅샷이 성공한 뒤에 실행 |
 | `operator-only` | 스스로는 절대 실행하지 않음. `rdc repo repair`는 먼저 묻거나 `--yes`를 받고, `rdc machine repair`는 절대 실행하지 않음 |
 
-선언이 없는 `repair()`는 `operator-only`입니다. `window=only`는 `--window-override`를 주지 않는 한 실행을 머신의 유지 관리 시간대([모니터링](/en/docs/monitoring#repair) 참고)로 제한합니다. 여러 줄이 등급을 선언하면 가장 제한적인 것이 반영됩니다.
+선언이 없는 `repair()`는 `operator-only`입니다. `window=only`는 `--window-override`를 주지 않는 한 실행을 머신의 유지 관리 시간대([모니터링](/ko/docs/monitoring#repair) 참고)로 제한합니다. 여러 줄이 등급을 선언하면 가장 제한적인 것이 반영됩니다.
 
 ## 제한 시간
 
@@ -71,6 +71,6 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 ## 관련 문서
 
-- [서비스](/en/docs/services)
-- [자동 시작 및 복구](/en/docs/autostart-recovery)
-- [모니터링](/en/docs/monitoring)
+- [서비스](/ko/docs/services)
+- [자동 시작 및 복구](/ko/docs/autostart-recovery)
+- [모니터링](/ko/docs/monitoring)

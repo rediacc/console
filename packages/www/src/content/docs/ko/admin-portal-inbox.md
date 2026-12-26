@@ -41,5 +41,5 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 관련 문서
 
-- [관리자 포털](/en/docs/admin-portal)
-- [파트너 관리](/en/docs/admin-portal-partners)
+- [관리자 포털](/ko/docs/admin-portal)
+- [파트너 관리](/ko/docs/admin-portal-partners)

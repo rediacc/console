@@ -103,7 +103,7 @@ Düzenleyici sunucusu makineye bir kez kurulur ve sandbox içinde çalışır; b
 
 ## İlgili sayfalar
 
-- [Depolar](/en/docs/repositories)
-- [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)
-- [Kopya Kağıdı](/en/docs/rdc-cheat-sheet)
-- [Sorun Giderme](/en/docs/troubleshooting)
+- [Depolar](/tr/docs/repositories)
+- [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent)
+- [Kopya Kağıdı](/tr/docs/rdc-cheat-sheet)
+- [Sorun Giderme](/tr/docs/troubleshooting)

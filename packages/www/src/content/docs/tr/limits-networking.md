@@ -53,5 +53,5 @@ Joker sertifikalar, depo başına ilk dağıtımda Let's Encrypt üzerinden, DNS
 
 ## İlgili sayfalar
 
-- [Ağ İletişimi](/en/docs/networking)
-- [Sınırlar ve Kotalar](/en/docs/limits)
+- [Ağ İletişimi](/tr/docs/networking)
+- [Sınırlar ve Kotalar](/tr/docs/limits)

@@ -46,9 +46,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ## 다음 단계
 
 1. 리포지터리에서 조사를 열어 타임라인에서 표시된 플로를 확인합니다.
-2. 인시던트를 선언해 증거를 동결합니다([인시던트 대응](/en/docs/incident-response)).
+2. 인시던트를 선언해 증거를 동결합니다([인시던트 대응](/ko/docs/incident-response)).
 
 ## 관련 문서
 
-- [포렌식](/en/docs/forensics)
-- [인시던트 대응](/en/docs/incident-response)
+- [포렌식](/ko/docs/forensics)
+- [인시던트 대응](/ko/docs/incident-response)

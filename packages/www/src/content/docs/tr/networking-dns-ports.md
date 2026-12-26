@@ -84,6 +84,6 @@ Bu giriş noktaları `--tcp-ports` olmadan da vardır. IPv4 giriş noktaları i�
 
 ## İlgili sayfalar
 
-- [Ağ İletişimi](/en/docs/networking)
-- [Yönlendirme etiketleri](/en/docs/networking-labels)
-- [TLS sertifikaları](/en/docs/networking-tls)
+- [Ağ İletişimi](/tr/docs/networking)
+- [Yönlendirme etiketleri](/tr/docs/networking-labels)
+- [TLS sertifikaları](/tr/docs/networking-tls)

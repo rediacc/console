@@ -72,10 +72,10 @@ Seadistus ei paigalda kohandatud SELinuxi poliitikat ega AppArmori profiili. Hoi
 
 1. **Üks server.** `rdc machine setup` loob kohaliku andmehoidla serveri enda kettale. Vaata [Andmehoidlad](/et/docs/setup-datastore).
 2. **Mitu serverit.** `rdc repo push <repo> --to <machine>` kopeerib hoidla teise serverisse ja `rdc repo migrate <repo> --to <machine>` viib selle sinna vaid lühikese peatusega. Vaata [Masinatevahelised koopiad](/et/docs/backup-restore-machine-copy) ja [Hoidla migreerimine](/et/docs/repositories-migrate).
-3. **Jagatud salvestus.** Välise Cephi klastri andmehoidla jaotab oma andmed paljude ketaste ja masinate vahel. Seda hoiab korraga üks masin ning `rdc datastore attach <datastore> --to <machine>` viib selle teisele, nii et rikkis masina salvestuse saab üle võtta (`--force` blokeerib hoidja, kes seda puhtalt ei loovutanud). Vaata [Cephi kasutamine jagatud salvestuseks](/et/docs/setup-datastore#cephi-kasutamine-jagatud-salvestuseks).
+3. **Jagatud salvestus.** Välise Cephi klastri andmehoidla jaotab oma andmed paljude ketaste ja masinate vahel. Seda hoiab korraga üks masin ning `rdc datastore attach <datastore> --to <machine>` viib selle teisele, nii et rikkis masina salvestuse saab üle võtta (`--force` blokeerib hoidja, kes seda puhtalt ei loovutanud). Vaata [Cephi kasutamine jagatud salvestuseks](/et/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Klastrid.** `rdc cluster create` ehitab Kubernetese (k3s) klastri. Kui selle köited on Cephis, kopeerivad `rdc cluster fork` ja `rdc cluster migrate` terve töötava klastri teistele samas Cephi salvestuses olevatele masinatele või viivad selle sinna. Vaata [Kubernetes](/et/docs/kubernetes) ja [Kubernetese klastrid](/et/docs/kubernetes-clusters).
 
-Iga klastri sõlm loetakse üheks masinaks. Vaata [Masinad ja klastrid](/et/docs/subscription-licensing-slots#klastrid).
+Iga klastri sõlm loetakse üheks masinaks. Vaata [Masinad ja klastrid](/et/docs/subscription-licensing-slots#clusters).
 
 ## Kohalikud virtuaalmasinad
 

@@ -75,5 +75,5 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 
 ## 관련 문서
 
-- [파트너 포털](/en/docs/partner-portal)
-- [파트너 관리](/en/docs/admin-portal-partners)
+- [파트너 포털](/ko/docs/partner-portal)
+- [파트너 관리](/ko/docs/admin-portal-partners)

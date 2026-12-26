@@ -38,7 +38,7 @@ Kui teenusepakkuja e-post ühtib olemasoleva Rediacci kontoga, ei lingita midagi
 - Brauseris on selle konto seanss juba olemas.
 - Sisestatakse konto e-posti aadressile saadetud 6-kohaline kood.
 
-Kontota e-post loob konto seal, kus registreerumine on avatud, ja e-post märgitakse tõendatuks. [Suletud riigist](/et/docs/installation#suletud-riigid) kontot ei looda. Riigis, kus konto on ainult tööalaseks kasutuseks, ei loo sotsiaalne sisselogimine kontot: esimene registreerumine vajab e-posti aadressi ja tööalase kasutuse kinnitust. Ettevõtterežiimis eksemplaris on registreerumine suletud ja sotsiaalne sisselogimine püsib väljas, kuni omanik selle sisse lülitab.
+Kontota e-post loob konto seal, kus registreerumine on avatud, ja e-post märgitakse tõendatuks. [Suletud riigist](/et/docs/installation#closed-countries) kontot ei looda. Riigis, kus konto on ainult tööalaseks kasutuseks, ei loo sotsiaalne sisselogimine kontot: esimene registreerumine vajab e-posti aadressi ja tööalase kasutuse kinnitust. Ettevõtterežiimis eksemplaris on registreerumine suletud ja sotsiaalne sisselogimine püsib väljas, kuni omanik selle sisse lülitab.
 
 Lehel **Seaded** on lingitud kontod loetletud. Lingi eemaldamine lõpetab kõik selle teenusepakkuja kaudu sisse logitud seansid. Ainsat järelejäänud sisenemisviisi ei saa lahti linkida, seega tuleb enne lisada parool või teine teenusepakkuja.
 

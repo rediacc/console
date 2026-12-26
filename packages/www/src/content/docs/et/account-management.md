@@ -45,7 +45,7 @@ Enterprise paketi hoidla suurus ja seadistusi kuus on vaikeväärtused, mida Ent
 | Administraator | Kutsub ja eemaldab liikmeid, haldab meeskondi, tühistab API tokeneid |
 | Liige | Vaatab organisatsiooni andmeid, loob API tokeneid, kasutab määratud meeskondi |
 
-Arvet haldab ainult omanik: paketi alustamine, arveldusprofiili muutmine, uuendamine või tühistamine. Üles öeldud pakett kehtib juba tasutud perioodi lõpuni ja seejärel läheb konto tasuta paketile. Vaata [Ülesütlemine ja taganemine](/et/docs/subscription-licensing#ülesütlemine-ja-taganemine).
+Arvet haldab ainult omanik: paketi alustamine, arveldusprofiili muutmine, uuendamine või tühistamine. Üles öeldud pakett kehtib juba tasutud perioodi lõpuni ja seejärel läheb konto tasuta paketile. Vaata [Ülesütlemine ja taganemine](/et/docs/subscription-licensing#cancelling-and-withdrawing).
 
 ### Liikme kutsumine
 

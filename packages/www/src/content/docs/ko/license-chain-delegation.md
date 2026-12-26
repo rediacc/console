@@ -61,6 +61,6 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 관련 문서
 
-- [라이선스 체인과 위임](/en/docs/license-chain)
-- [에어갭 갱신과 감사](/en/docs/license-chain-air-gapped)
-- [온프레미스 설치](/en/docs/on-premise)
+- [라이선스 체인과 위임](/ko/docs/license-chain)
+- [에어갭 갱신과 감사](/ko/docs/license-chain-air-gapped)
+- [온프레미스 설치](/ko/docs/on-premise)

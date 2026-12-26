@@ -14,7 +14,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 # Commit'leri birleştirme ve temizleme
 
-`rdc repo merge`, bir kaynak commit'i veya fork'u bir hedef çalışma fork'una getirir. Sonuç bir kopyada oluşturulur ve yerine takılır; bu yüzden yarıda kesilen bir birleştirme özgün hedefi bozulmadan bırakır. `rdc repo gc` ve `rdc repo admin fsck` commit deposunu düzenli tutar. Commit'lerin ve dalların arkasındaki model için bkz. [Git benzeri dallanma](/en/docs/repo-branching).
+`rdc repo merge`, bir kaynak commit'i veya fork'u bir hedef çalışma fork'una getirir. Sonuç bir kopyada oluşturulur ve yerine takılır; bu yüzden yarıda kesilen bir birleştirme özgün hedefi bozulmadan bırakır. `rdc repo gc` ve `rdc repo admin fsck` commit deposunu düzenli tutar. Commit'lerin ve dalların arkasındaki model için bkz. [Git benzeri dallanma](/tr/docs/repo-branching).
 
 ## Birleştirme
 
@@ -58,5 +58,5 @@ rdc repo admin fsck -m server-1
 
 ## İlgili sayfalar
 
-- [Git benzeri dallanma](/en/docs/repo-branching)
-- [rdc repo diff](/en/docs/repo-diff)
+- [Git benzeri dallanma](/tr/docs/repo-branching)
+- [rdc repo diff](/tr/docs/repo-diff)

@@ -25,7 +25,7 @@ Rediacc는 공개 취약점 소스를 지켜보고, 중요한 항목을 선별�
 
 ## 환경설정
 
-설정의 **Security advisories** 카드에서 최소 심각도, 건너뛸 구성 요소, 브로드캐스트 수신 여부를 정합니다. 브로드캐스트는 영향 여부를 점검하기 전에는 알 수 없으므로 모든 팀에 전달됩니다. 기본적으로 소유자와 팀 관리자에게 가며 사용자는 각자 수신을 거부할 수 있습니다. 스택 레이블이 있는 팀은 일치하는 권고도 받습니다([에이전트 운영](/en/docs/agentic-operations#stack-labels)).
+설정의 **Security advisories** 카드에서 최소 심각도, 건너뛸 구성 요소, 브로드캐스트 수신 여부를 정합니다. 브로드캐스트는 영향 여부를 점검하기 전에는 알 수 없으므로 모든 팀에 전달됩니다. 기본적으로 소유자와 팀 관리자에게 가며 사용자는 각자 수신을 거부할 수 있습니다. 스택 레이블이 있는 팀은 일치하는 권고도 받습니다([에이전트 운영](/ko/docs/agentic-operations#stack-labels)).
 
 ## 케이스 보드
 
@@ -40,7 +40,7 @@ Rediacc는 공개 취약점 소스를 지켜보고, 중요한 항목을 선별�
 
 ## 노출 점검
 
-`rdc advisory check <advisory-id> [<repo-ref>...]`는 모델 호출 없이 권고의 프로브를 컨테이너에 대해 실행하고, 컨테이너마다 판정을 내립니다. 노출됨, 취약하지만 도달 불가, 영향 없음, 알 수 없음(안전한 것으로 취급하지 않음) 중 하나입니다. [보안 권고: 점검과 수정](/en/docs/security-advisories-fixes#exposure-check)을 참고하세요.
+`rdc advisory check <advisory-id> [<repo-ref>...]`는 모델 호출 없이 권고의 프로브를 컨테이너에 대해 실행하고, 컨테이너마다 판정을 내립니다. 노출됨, 취약하지만 도달 불가, 영향 없음, 알 수 없음(안전한 것으로 취급하지 않음) 중 하나입니다. [보안 권고: 점검과 수정](/ko/docs/security-advisories-fixes#exposure-check)을 참고하세요.
 
 ## 수정 전략
 
@@ -66,6 +66,6 @@ Rediacc는 공개 취약점 소스를 지켜보고, 중요한 항목을 선별�
 
 ## 관련 문서
 
-- [보안 권고: 점검과 수정](/en/docs/security-advisories-fixes)
-- [에이전트 운영](/en/docs/agentic-operations)
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
+- [보안 권고: 점검과 수정](/ko/docs/security-advisories-fixes)
+- [에이전트 운영](/ko/docs/agentic-operations)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)

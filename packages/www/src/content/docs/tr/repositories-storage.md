@@ -69,10 +69,10 @@ Korumalar:
 - Hiçbir şey otomatik küçülmez. Üst sınırı düşürmek depo bağlı değilken elle yapılan bir `repo resize` olarak kalır.
 - Depo başına bir ayar makine genelindeki varsayılanı geçersiz kılar ve tekrarlanan bir `policy set` yalnızca verilen bayrakları değiştirir.
 
-Aynı komut [kaynak limitlerini](/en/docs/repositories-limits) de ayarlar.
+Aynı komut [kaynak limitlerini](/tr/docs/repositories-limits) de ayarlar.
 
 ## İlgili sayfalar
 
-- [Depolar](/en/docs/repositories)
-- [Temizleme](/en/docs/pruning)
-- [İzleme](/en/docs/monitoring)
+- [Depolar](/tr/docs/repositories)
+- [Temizleme](/tr/docs/pruning)
+- [İzleme](/tr/docs/monitoring)

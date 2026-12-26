@@ -14,7 +14,7 @@ sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 
 # 보안 모델: 승인, 키 변경, 복구
 
-이 페이지는 잠금 해제와 승인에 쓰이는 패스키, 위험한 명령의 승인 모드, 키 변경, 복구를 다룹니다. 전체 모델은 [보안 모델](/en/docs/security-model)에 있습니다.
+이 페이지는 잠금 해제와 승인에 쓰이는 패스키, 위험한 명령의 승인 모드, 키 변경, 복구를 다룹니다. 전체 모델은 [보안 모델](/ko/docs/security-model)에 있습니다.
 
 ## 패스키 역할
 
@@ -60,6 +60,6 @@ sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 
 ## 관련 문서
 
-- [보안 모델](/en/docs/security-model)
-- [보안 권고](/en/docs/security-advisories#approvals)
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
+- [보안 모델](/ko/docs/security-model)
+- [보안 권고](/ko/docs/security-advisories#approvals)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)

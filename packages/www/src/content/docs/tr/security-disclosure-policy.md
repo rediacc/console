@@ -67,7 +67,7 @@ Daha fazla zaman gerektiren bir bildirim bir açıklama ve yeni bir tarih alır.
 
 ## Koordineli ifşa
 
-Ayrıntılar düzeltmeyle birlikte, normalde ilk değerlendirmeden 90 gün içinde yayımlanır. Daha erken veya daha geç yayımlama isteyen bir bildiren bir tarih belirtir ve iki taraf bir tarihte anlaşır. Zaten sahada istismar edilen bir açık bir olay olarak ele alınır ([Güvenlik olayı müdahalesi](/en/docs/security-incident-response)).
+Ayrıntılar düzeltmeyle birlikte, normalde ilk değerlendirmeden 90 gün içinde yayımlanır. Daha erken veya daha geç yayımlama isteyen bir bildiren bir tarih belirtir ve iki taraf bir tarihte anlaşır. Zaten sahada istismar edilen bir açık bir olay olarak ele alınır ([Güvenlik olayı müdahalesi](/tr/docs/security-incident-response)).
 
 ## İtibar
 
@@ -75,5 +75,5 @@ Onaylanmış bir bildirim, bildirenin seçtiği ad veya takma adla sürüm notla
 
 ## İlgili sayfalar
 
-- [Güvenlik olayı müdahalesi](/en/docs/security-incident-response)
-- [Hesap güvenliği ve API](/en/docs/account-security)
+- [Güvenlik olayı müdahalesi](/tr/docs/security-incident-response)
+- [Hesap güvenliği ve API](/tr/docs/account-security)

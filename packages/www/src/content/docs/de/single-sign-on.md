@@ -38,7 +38,7 @@ Stimmt die E-Mail-Adresse des Anbieters mit einem vorhandenen Rediacc-Konto übe
 - Der Browser hat bereits eine Sitzung dieses Kontos.
 - Ein 6-stelliger Code, der an die E-Mail-Adresse des Kontos gesendet wurde, wird eingegeben.
 
-Gehört die E-Mail-Adresse zu keinem Konto, wird dort, wo die Registrierung offen ist, eines angelegt, und die E-Mail gilt als bestätigt. Aus einem [gesperrten Land](/de/docs/installation#gesperrte-länder) wird kein Konto angelegt. In einem Land, in dem ein Konto nur für die berufliche Nutzung ist, legt eine Anmeldung über ein soziales Konto kein Konto an: Die erste Registrierung braucht eine E-Mail-Adresse und eine Bestätigung der beruflichen Nutzung. In einer Instanz im Firmenmodus ist die Registrierung geschlossen, und die Anmeldung über soziale Konten bleibt aus, bis der Inhaber sie aktiviert.
+Gehört die E-Mail-Adresse zu keinem Konto, wird dort, wo die Registrierung offen ist, eines angelegt, und die E-Mail gilt als bestätigt. Aus einem [gesperrten Land](/de/docs/installation#closed-countries) wird kein Konto angelegt. In einem Land, in dem ein Konto nur für die berufliche Nutzung ist, legt eine Anmeldung über ein soziales Konto kein Konto an: Die erste Registrierung braucht eine E-Mail-Adresse und eine Bestätigung der beruflichen Nutzung. In einer Instanz im Firmenmodus ist die Registrierung geschlossen, und die Anmeldung über soziale Konten bleibt aus, bis der Inhaber sie aktiviert.
 
 Unter **Einstellungen** stehen die verknüpften Konten. Beim Aufheben einer Verknüpfung enden alle Sitzungen, die über diesen Anbieter angemeldet wurden. Der letzte verbleibende Zugang lässt sich nicht trennen. Zuerst muss ein Passwort oder ein anderer Anbieter hinzukommen.
 

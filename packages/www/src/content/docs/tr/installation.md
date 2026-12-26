@@ -83,7 +83,7 @@ sudo pacman -Sy rediacc-cli
 npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-latest.tgz
 ```
 
-Bu paket yöneticileri yalnızca CLI'ı kurar. Sunucu işletim sistemleri [Gereksinimler](/en/docs/requirements) sayfasında listelenir; Rocky ve Alma 10 CLI'ı çalıştırır ama sunucu olarak çalışmaz.
+Bu paket yöneticileri yalnızca CLI'ı kurar. Sunucu işletim sistemleri [Gereksinimler](/tr/docs/requirements) sayfasında listelenir; Rocky ve Alma 10 CLI'ı çalıştırır ama sunucu olarak çalışmaz.
 
 ## Docker
 
@@ -105,7 +105,7 @@ Etiketler: `:stable` (ayrıca `:latest`), `:edge` ve değiştirilemez bir sabitl
 
 ## Sürüm kanalları
 
-`stable`, `edge` üzerinde yedi gün geçtikten sonra bir sürüm alır; `edge`, main'e yapılan her birleştirmeyi alır. Önizleme derlemeleri bir `pr-N` kanalı kullanır. Kanal; kurulum betikleri, paket depoları, Docker etiketleri ve `rdc update` için aynı şekilde geçerlidir. Ödünleşimler için bkz. [Sürüm Kanalları](/en/docs/release-channels).
+`stable`, `edge` üzerinde yedi gün geçtikten sonra bir sürüm alır; `edge`, main'e yapılan her birleştirmeyi alır. Önizleme derlemeleri bir `pr-N` kanalı kullanır. Kanal; kurulum betikleri, paket depoları, Docker etiketleri ve `rdc update` için aynı şekilde geçerlidir. Ödünleşimler için bkz. [Sürüm Kanalları](/tr/docs/release-channels).
 
 Kurulum betikleri varsayılan olarak `edge` kanalını ya da mevcut bir yapılandırmada saklanan kanalı kullanır. Başka bir kanalı, betiği çalıştıran kabukta değişkeni ayarlayarak seçin:
 
@@ -165,7 +165,7 @@ Yanlışlıkla verilen bir ret durumunda, örneğin hatalı bir ağ adresi neden
 
 ## İlgili sayfalar
 
-- [Gereksinimler](/en/docs/requirements)
-- [Hızlı Başlangıç](/en/docs/quick-start)
-- [Sürüm Kanalları](/en/docs/release-channels)
-- [Araçlar](/en/docs/tools)
+- [Gereksinimler](/tr/docs/requirements)
+- [Hızlı Başlangıç](/tr/docs/quick-start)
+- [Sürüm Kanalları](/tr/docs/release-channels)
+- [Araçlar](/tr/docs/tools)

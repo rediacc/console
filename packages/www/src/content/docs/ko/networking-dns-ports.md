@@ -84,6 +84,6 @@ server-1.example.com                A     203.0.113.50
 
 ## 관련 문서
 
-- [네트워킹](/en/docs/networking)
-- [라우팅 레이블](/en/docs/networking-labels)
-- [TLS 인증서](/en/docs/networking-tls)
+- [네트워킹](/ko/docs/networking)
+- [라우팅 레이블](/ko/docs/networking-labels)
+- [TLS 인증서](/ko/docs/networking-tls)

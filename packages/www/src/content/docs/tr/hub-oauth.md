@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Hub OAuth
 
-Hub, standart herhangi bir OAuth2 sağlayıcısıyla çalışır. Ayarlar, Hub servisinin yanındaki `hub/.env` dosyasında ortam değişkenleridir. Kurulum için bkz. [Hub](/en/docs/hub).
+Hub, standart herhangi bir OAuth2 sağlayıcısıyla çalışır. Ayarlar, Hub servisinin yanındaki `hub/.env` dosyasında ortam değişkenleridir. Kurulum için bkz. [Hub](/tr/docs/hub).
 
 ## Değişkenler
 
@@ -77,6 +77,6 @@ Bir kullanıcıyı sağlayıcıdan kaldırmak bir sonraki oturum açmada geçerl
 
 ## İlgili sayfalar
 
-- [Hub](/en/docs/hub)
-- [Hub yapılandırması](/en/docs/hub-configuration)
-- [Hub işletimi](/en/docs/hub-operations)
+- [Hub](/tr/docs/hub)
+- [Hub yapılandırması](/tr/docs/hub-configuration)
+- [Hub işletimi](/tr/docs/hub-operations)

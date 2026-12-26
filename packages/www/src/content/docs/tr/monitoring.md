@@ -32,11 +32,11 @@ Rapor; sistem kaynaklarını, konteynerleri, systemd servislerini, disk sağlı�
 
 `findings` ve depo başına bir `repo_health` girdisi dahil tam rapor için `--output json` ekleyin.
 
-Sona ermesine 21 günden az kalan sertifikalar `cert.expiry.near` bulgusu üretir (bir uyarı, 7 günden azda hata). Vekil sunucu 30 gün önceden yeniler; bu yüzden bir uyarı, yenilemenin günlerdir başarısız olduğu anlamına gelir. `acme.challenge.cname-shared`, yenilemelerin çakışmasına yol açan DNS kayıtlarını işaretler. İkisi de [onarım](/en/docs/monitoring-repair) ile düzeltilir.
+Sona ermesine 21 günden az kalan sertifikalar `cert.expiry.near` bulgusu üretir (bir uyarı, 7 günden azda hata). Vekil sunucu 30 gün önceden yeniler; bu yüzden bir uyarı, yenilemenin günlerdir başarısız olduğu anlamına gelir. `acme.challenge.cname-shared`, yenilemelerin çakışmasına yol açan DNS kayıtlarını işaretler. İkisi de [onarım](/tr/docs/monitoring-repair) ile düzeltilir.
 
 ## Depo sağlığı
 
-Bir Rediaccfile bir `health()` işlevi tanımlayabilir: çıkış `0` tamam, `1` uyarı ve `2` hata anlamına gelir ([Servisler](/en/docs/services)).
+Bir Rediaccfile bir `health()` işlevi tanımlayabilir: çıkış `0` tamam, `1` uyarı ve `2` hata anlamına gelir ([Servisler](/tr/docs/services)).
 
 ```bash
 rdc repo health my-app@server-1
@@ -59,11 +59,11 @@ rdc repo health my-app@server-1
 
 ## Depolama sağlığı
 
-`rdc machine status server-1 --storage-health`, depo başına kotayı, ayırmayı, benzersiz ve paylaşılan veriyi ve geri kazanılabilir alanı, ayrıca bir havuz özetini bildirir. Bkz. [Depolama sağlığı ve scrub](/en/docs/monitoring-storage).
+`rdc machine status server-1 --storage-health`, depo başına kotayı, ayırmayı, benzersiz ve paylaşılan veriyi ve geri kazanılabilir alanı, ayrıca bir havuz özetini bildirir. Bkz. [Depolama sağlığı ve scrub](/tr/docs/monitoring-storage).
 
 ## Onarım
 
-`rdc machine repair`, sağlık bulguları için güvenli düzeltmeleri uygular ve yeniden denetler. Sınıflar, bakım pencereleri, depo onarımı ve ACME çapası [Onarım](/en/docs/monitoring-repair) sayfasındadır.
+`rdc machine repair`, sağlık bulguları için güvenli düzeltmeleri uygular ve yeniden denetler. Sınıflar, bakım pencereleri, depo onarımı ve ACME çapası [Onarım](/tr/docs/monitoring-repair) sayfasındadır.
 
 ## Tanılama
 
@@ -79,8 +79,8 @@ rdc doctor
 
 ## İlgili sayfalar
 
-- [İzleme: onarım](/en/docs/monitoring-repair)
-- [İzleme: depolama sağlığı ve scrub](/en/docs/monitoring-storage)
-- [Sorun Giderme](/en/docs/troubleshooting)
-- [Servisler](/en/docs/services)
-- [SIEM entegrasyonu](/en/docs/siem-integration)
+- [İzleme: onarım](/tr/docs/monitoring-repair)
+- [İzleme: depolama sağlığı ve scrub](/tr/docs/monitoring-storage)
+- [Sorun Giderme](/tr/docs/troubleshooting)
+- [Servisler](/tr/docs/services)
+- [SIEM entegrasyonu](/tr/docs/siem-integration)

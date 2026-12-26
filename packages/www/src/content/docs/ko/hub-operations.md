@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Hub 운영
 
-이 페이지는 실행 중인 Hub의 운영 작업을 다룹니다. 대시보드, 감사 로그, 방치된 사용자 데이터 정리입니다. 설치는 [Hub](/en/docs/hub)를 참고하세요.
+이 페이지는 실행 중인 Hub의 운영 작업을 다룹니다. 대시보드, 감사 로그, 방치된 사용자 데이터 정리입니다. 설치는 [Hub](/ko/docs/hub)를 참고하세요.
 
 ## 대시보드
 
@@ -78,7 +78,7 @@ sudo renet hub signout alice    # end one user's sign-in, --all for everyone
 
 ## 관련 문서
 
-- [Hub](/en/docs/hub)
-- [Hub 구성](/en/docs/hub-configuration)
-- [Hub OAuth](/en/docs/hub-oauth)
-- [백업 및 복원](/en/docs/backup-restore)
+- [Hub](/ko/docs/hub)
+- [Hub 구성](/ko/docs/hub-configuration)
+- [Hub OAuth](/ko/docs/hub-oauth)
+- [백업 및 복원](/ko/docs/backup-restore)

@@ -14,7 +14,7 @@ sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 
 # 보안 모델: 에이전트와 정책
 
-AI 에이전트는 원격 MCP URL을 통해 Rediacc에 연결합니다. 이 페이지는 그 URL이 접근할 수 있는 범위와 이를 제한하는 정책을 설명합니다. 전체 모델은 [보안 모델](/en/docs/security-model)에 있습니다.
+AI 에이전트는 원격 MCP URL을 통해 Rediacc에 연결합니다. 이 페이지는 그 URL이 접근할 수 있는 범위와 이를 제한하는 정책을 설명합니다. 전체 모델은 [보안 모델](/ko/docs/security-model)에 있습니다.
 
 ## 에이전트와 원격 MCP
 
@@ -28,7 +28,7 @@ AI 에이전트는 원격 MCP URL을 통해 Rediacc에 연결합니다. 이 페�
 - **제한.** 에이전트는 정책을 수정하거나, 시크릿 값을 읽거나, 자신의 권한 부여를 넓힐 수 없습니다.
 - **피해 범위.** URL만으로는 아무것도 열리지 않습니다. 유출된 자격 증명은 권한 부여가 만료되거나 폐기될 때까지 그 사용자로서 해당 구성 하나에 대해 동작합니다. 계정 포털에서 폐기하세요.
 
-도구 출력은 사용자가 연결한 모델 제공자에게 전달되며, 제공자는 Rediacc가 정하지 않습니다. [AI 에이전트 안전](/en/docs/ai-agents-safety)을 참고하세요.
+도구 출력은 사용자가 연결한 모델 제공자에게 전달되며, 제공자는 Rediacc가 정하지 않습니다. [AI 에이전트 안전](/ko/docs/ai-agents-safety)을 참고하세요.
 
 ### 온프레미스
 
@@ -50,6 +50,6 @@ AI 에이전트는 원격 MCP URL을 통해 Rediacc에 연결합니다. 이 페�
 
 ## 관련 문서
 
-- [보안 모델](/en/docs/security-model)
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
-- [보안 모델: 콘솔과 브라우저](/en/docs/security-model-console)
+- [보안 모델](/ko/docs/security-model)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)
+- [보안 모델: 콘솔과 브라우저](/ko/docs/security-model-console)

@@ -67,6 +67,6 @@ sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 
 ## 관련 문서
 
-- [MCP 서버 설정](/en/docs/ai-agents-mcp)
-- [도구 레퍼런스](/en/docs/ai-agents-mcp-tools)
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
+- [MCP 서버 설정](/ko/docs/ai-agents-mcp)
+- [도구 레퍼런스](/ko/docs/ai-agents-mcp-tools)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)

@@ -13,7 +13,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Sorun giderme: dağıtımlar
 
-Desteklenen sunucu işletim sistemleri Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 ve Oracle Linux 10'dur ([Gereksinimler](/en/docs/requirements)). Güvenlik politikası ve paket yöneticisi bakımından farklılaşırlar. Çoğu kurulum değişmeden çalışır; aşağıdaki durumlar istisnaları kapsar.
+Desteklenen sunucu işletim sistemleri Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 ve Oracle Linux 10'dur ([Gereksinimler](/tr/docs/requirements)). Güvenlik politikası ve paket yöneticisi bakımından farklılaşırlar. Çoğu kurulum değişmeden çalışır; aşağıdaki durumlar istisnaları kapsar.
 
 ## SELinux reddetmeleri
 
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Kontrol noktası ve geri yükleme bilinen durumdur: `rediacc.checkpoint=true` etiketli konteynerler otomatik olarak kısıtlamasız çalışır. Başka bir profil yapılandırması gerekmez. Bkz. [Rediacc Kuralları](/en/docs/rules-of-rediacc).
+Kontrol noktası ve geri yükleme bilinen durumdur: `rediacc.checkpoint=true` etiketli konteynerler otomatik olarak kısıtlamasız çalışır. Başka bir profil yapılandırması gerekmez. Bkz. [Rediacc Kuralları](/tr/docs/rules-of-rediacc).
 
 ## Paket yöneticisi hataları
 
@@ -48,9 +48,9 @@ Kontrol noktası ve geri yükleme bilinen durumdur: `rediacc.checkpoint=true` et
 
 RHEL 10, Rocky Linux 10 ve AlmaLinux 10 üzerinde `rdc machine setup`, `failed to load` ve `module` ifadelerini içeren bir iletiyle durur. Rediacc'ın depolama için ihtiyaç duyduğu bir çekirdek modülü eksiktir.
 
-Stok RHEL 10 çekirdeği bu modül olmadan gelir; bu bir dağıtım kararıdır, Rediacc hatası değildir. Bunun yerine Oracle Linux 10 kullanın: varsayılan Unbreakable Enterprise Kernel'i bu modülü içerir. Bkz. [Gereksinimler](/en/docs/requirements).
+Stok RHEL 10 çekirdeği bu modül olmadan gelir; bu bir dağıtım kararıdır, Rediacc hatası değildir. Bunun yerine Oracle Linux 10 kullanın: varsayılan Unbreakable Enterprise Kernel'i bu modülü içerir. Bkz. [Gereksinimler](/tr/docs/requirements).
 
 ## İlgili sayfalar
 
-- [Sorun Giderme](/en/docs/troubleshooting)
-- [Gereksinimler](/en/docs/requirements)
+- [Sorun Giderme](/tr/docs/troubleshooting)
+- [Gereksinimler](/tr/docs/requirements)

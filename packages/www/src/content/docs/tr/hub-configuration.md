@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Hub Yapılandırması
 
-Hub'ın tüm davranışı, Hub servisindeki etiketlerle ayarlanır. Gizli değerler `hub/.env` içine aittir, asla etiketlere değil. Kurulum için bkz. [Hub](/en/docs/hub).
+Hub'ın tüm davranışı, Hub servisindeki etiketlerle ayarlanır. Gizli değerler `hub/.env` içine aittir, asla etiketlere değil. Kurulum için bkz. [Hub](/tr/docs/hub).
 
 ## Rotalar
 
@@ -87,6 +87,6 @@ Hub'ı `--checkpoint` ve sıfırdan farklı bir `--idle-timeout` ile başlatın.
 
 ## İlgili sayfalar
 
-- [Hub](/en/docs/hub)
-- [Hub OAuth](/en/docs/hub-oauth)
-- [Hub işletimi](/en/docs/hub-operations)
+- [Hub](/tr/docs/hub)
+- [Hub OAuth](/tr/docs/hub-oauth)
+- [Hub işletimi](/tr/docs/hub-operations)

@@ -14,7 +14,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 # Ayrıcalıklar ve yetenekler
 
-`up()` ve `down()`, root olarak değil, evrensel kullanıcı (`rediacc`) olarak, nerede okuyabileceklerini ve yazabileceklerini sınırlayan bir sandbox içinde çalışır. Ortam işlev için kurulur: [Servisler](/en/docs/services) sayfasında listelenen değişkenler, deponun `REDIACC_SECRET_*` değerleri ve asgari bir `PATH`. `sudo` her durumda kullanılamaz. Çekirdeğinde sandbox bulunmayan bir makine, `up()` ve `down()` işlevlerini kısıtlamasız çalıştırmak yerine reddeder.
+`up()` ve `down()`, root olarak değil, evrensel kullanıcı (`rediacc`) olarak, nerede okuyabileceklerini ve yazabileceklerini sınırlayan bir sandbox içinde çalışır. Ortam işlev için kurulur: [Servisler](/tr/docs/services) sayfasında listelenen değişkenler, deponun `REDIACC_SECRET_*` değerleri ve asgari bir `PATH`. `sudo` her durumda kullanılamaz. Çekirdeğinde sandbox bulunmayan bir makine, `up()` ve `down()` işlevlerini kısıtlamasız çalıştırmak yerine reddeder.
 
 ## Nelerin başarısız olduğu ve nasıl düzeltileceği
 
@@ -27,7 +27,7 @@ Bir satır varsayılandan fazlasına ihtiyaç duyduğunda sandbox'ın hatasıyla
 | Bağlama noktasında `.env` veya başka dosyalar yazar | Çalışır, dosyalar evrensel kullanıcıya ait olur | Yok |
 | Korunan bir sistem yolunu veya bir blok aygıtını okur | `Permission denied` | Bir operatörden yol izni isteyin |
 | Bir dosya gizli değerini doğrudan okur | `Permission denied` | Compose `secrets:` veya env modunda bir gizli değer kullanın |
-| Aygıt izni olmadan `nvidia-smi` | Aygıt eksik | Aygıta izin verin, bkz. [GPU'lar](/en/docs/gpu) |
+| Aygıt izni olmadan `nvidia-smi` | Aygıt eksik | Aygıta izin verin, bkz. [GPU'lar](/tr/docs/gpu) |
 | `sysctl -w` | `Permission denied` | Makinede bir yönetici olarak bir kez ayarlayın |
 
 ## Daha fazla erişim verme
@@ -79,6 +79,6 @@ Her servis ana makine ağını kullanır; bu yüzden bir WireGuard tünelinin an
 
 ## İlgili sayfalar
 
-- [Servisler](/en/docs/services)
-- [GPU'lar](/en/docs/gpu)
-- [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety)
+- [Servisler](/tr/docs/services)
+- [GPU'lar](/tr/docs/gpu)
+- [Yapay zekâ ajanı güvenliği](/tr/docs/ai-agents-safety)

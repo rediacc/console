@@ -75,9 +75,9 @@ Tablo bağlı IP'yi, son kullanımı ve bitiş tarihini gösterir; **Revoke** bi
 
 ## İlgili sayfalar
 
-- [Partner yönetimi](/en/docs/admin-portal-partners)
-- [İletişim, geri bildirim ve bülten yönetimi](/en/docs/admin-portal-inbox)
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
-- [Şirket İçi Kurulum](/en/docs/on-premise)
-- [Güvenlik Olayı Müdahalesi](/en/docs/security-incident-response)
-- [Yapılandırma Depolama](/en/docs/config-storage)
+- [Partner yönetimi](/tr/docs/admin-portal-partners)
+- [İletişim, geri bildirim ve bülten yönetimi](/tr/docs/admin-portal-inbox)
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)
+- [Şirket İçi Kurulum](/tr/docs/on-premise)
+- [Güvenlik Olayı Müdahalesi](/tr/docs/security-incident-response)
+- [Yapılandırma Depolama](/tr/docs/config-storage)

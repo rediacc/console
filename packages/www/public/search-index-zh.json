@@ -16894,7 +16894,7 @@
   {
     "id": "search-68126",
     "content": "通过 CLI 管理任务",
-    "body": "每次调用都会在 CLI 的配置目录中写入一张票据。 rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc job gc -m <machine> job wait 会以该任务的退出码退出。在跟随期间按 Ctrl-C 只会分离，而不会取消任务。",
+    "body": "每次调用都会在 CLI 的配置目录中写入一张票据。 rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc job gc -m <machine> job wait 会以该任务的退出码退出。如果任务成功，但某个后续步骤失败或仍在等待处理，则该命令以 1 退出。在跟随期间按 Ctrl-C 只会分离，而不会取消任务。",
     "excerpt": "每次调用都会在 CLI 的配置目录中写入一张票据。 rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc job gc...",
     "category": "Documentation",
     "page": "/zh/docs/proxy-and-executor-jobs",
@@ -16906,7 +16906,7 @@
   {
     "id": "search-68127",
     "content": "后续步骤",
-    "body": "跟在任务之后的工作，例如把结果记录到配置中或打印列表，是记录在票据和机器上的一个步骤。步骤只运行一次，由最先看到任务完成的位置执行：命令本身、rdc job wait、下一条命令打印的通知，或者执行器的轮询。 成功步骤只在任务成功时运行。失败步骤（例如回滚）只在任务失败或被取消时运行。 在连接窗口内完成的任务，即使客户端已断开，也会完成其步骤。 步骤只会为启动该任务的配置运行。其他任何配置会显示 N steps pending for config <name>。 下一条命令的通知最多运行待处理步骤 20 秒，且仅限交互式文本运行。在 -o json、-q 或 MCP 下，它不运行任何内容，并在 stderr 上打印 steps pending: rdc job wait <id>。 步骤等待期间，服务会继续运行，但 DNS 名称、证书同步、repo up 之后的 URL 列表、分叉、迁移或恢复的备份计划，以及下一次推送的基础记录都会被延迟。rdc job list 会显示 steps pending。",
+    "body": "跟在任务之后的工作，例如把结果记录到配置中或打印列表，是记录在票据和机器上的一个步骤。步骤只运行一次，由最先看到任务完成的位置执行：命令本身、rdc job wait、下一条命令打印的通知，或者执行器的轮询。 成功步骤只在任务成功时运行。失败步骤（例如回滚）只在任务失败或被取消时运行。 在连接窗口内完成的任务，即使客户端已断开，也会完成其步骤。 步骤只会为启动该任务的配置运行。其他任何配置会显示 N steps pending for config <name>。 下一条命令的通知最多运行待处理步骤 20 秒，且仅限交互式文本运行。在 -o json、-q 或 MCP 下，它不运行任何内容，并在 stderr 上打印 steps pending: rdc job wait <id>。 在所属命令结束之后才运行的步骤，如果它所针对的对象此后发生了变化，就什么也不做。在永久删除任何内容之前，它会询问终端前的人；当没有人能够回答时，它不会删除，并给出需要运行的命令。 步骤等待期间，服务会继续运行，但 DNS 名称、证书同步、repo up 之后的 URL 列表、分叉、迁移或恢复的备份计划，以及下一次推送的基础记录都会被延迟。rdc job list 会显示 steps pending。",
     "excerpt": "跟在任务之后的工作，例如把结果记录到配置中或打印列表，是记录在票据和机器上的一个步骤。步骤只运行一次，由最先看到任务完成的位置执行：命令本身、rdc job wait、下一条命令打印的通知，或者执行器的轮询。 成功步骤只在任务成功时运行。失败步骤（例如回滚）只在任务失败或被取消时运行。 在连接窗口内...",
     "category": "Documentation",
     "page": "/zh/docs/proxy-and-executor-jobs",

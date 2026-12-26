@@ -13,13 +13,13 @@ sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 
 # 계정 관리
 
-계정을 등록하면 조직이 자동으로 만들어집니다. 조직은 머신, 리포지터리, 구독, 그리고 함께 일하도록 초대한 사람들을 담는 최상위 컨테이너입니다. 계정 하나에 조직은 정확히 하나이며, 모든 팀과 리소스는 이 조직에 속합니다. 요금제, 결제, 라이선스는 [구독 및 라이선스](/en/docs/subscription-licensing)에서 다룹니다.
+계정을 등록하면 조직이 자동으로 만들어집니다. 조직은 머신, 리포지터리, 구독, 그리고 함께 일하도록 초대한 사람들을 담는 최상위 컨테이너입니다. 계정 하나에 조직은 정확히 하나이며, 모든 팀과 리소스는 이 조직에 속합니다. 요금제, 결제, 라이선스는 [구독 및 라이선스](/ko/docs/subscription-licensing)에서 다룹니다.
 
 ![Registration Flow](/img/account-registration-flow.svg)
 
 ## 조직
 
-각 조직에는 고유한 이름(기본값은 소유자의 이메일), 구독, 그리고 모든 구성원이 자동으로 가입하는 기본 팀이 있습니다. 새 계정은 무료 플랜으로 시작합니다. 가입 때 고른 데이터 리전은 바꿀 수 없으며, 포털의 리전 배지에서 확인할 수 있습니다. [데이터 리전](/en/docs/data-regions)을 참고하세요.
+각 조직에는 고유한 이름(기본값은 소유자의 이메일), 구독, 그리고 모든 구성원이 자동으로 가입하는 기본 팀이 있습니다. 새 계정은 무료 플랜으로 시작합니다. 가입 때 고른 데이터 리전은 바꿀 수 없으며, 포털의 리전 배지에서 확인할 수 있습니다. [데이터 리전](/ko/docs/data-regions)을 참고하세요.
 
 ## 플랜 한도
 
@@ -70,7 +70,7 @@ Enterprise의 리포지터리 크기와 월별 설정 횟수는 기본값이며,
 
 ## 관련 문서
 
-- [계정 보안 및 API](/en/docs/account-security)
-- [구독 및 라이선스](/en/docs/subscription-licensing)
-- [위임 인증서](/en/docs/license-chain-delegation)
-- [포털 공지와 이메일 알림](/en/docs/portal-notifications)
+- [계정 보안 및 API](/ko/docs/account-security)
+- [구독 및 라이선스](/ko/docs/subscription-licensing)
+- [위임 인증서](/ko/docs/license-chain-delegation)
+- [포털 공지와 이메일 알림](/ko/docs/portal-notifications)

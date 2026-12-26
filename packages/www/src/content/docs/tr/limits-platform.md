@@ -14,7 +14,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 # Desteklenen Sistemler ve Kontrol Noktası Limitleri
 
-Uzak makineler, aşağıdaki CI'da test edilmiş sistemlerden birini ve **6.1 veya daha yeni** bir çekirdeği çalıştırmalıdır. Kurulum, daha eski çekirdekleri net bir hatayla reddeder. Liste [Gereksinimler](/en/docs/requirements) ile eşleşir.
+Uzak makineler, aşağıdaki CI'da test edilmiş sistemlerden birini ve **6.1 veya daha yeni** bir çekirdeği çalıştırmalıdır. Kurulum, daha eski çekirdekleri net bir hatayla reddeder. Liste [Gereksinimler](/tr/docs/requirements) ile eşleşir.
 
 ## Desteklenen işletim sistemleri
 
@@ -28,7 +28,7 @@ Uzak makineler, aşağıdaki CI'da test edilmiş sistemlerden birini ve **6.1 ve
 
 Çekirdek 6.1, büyük veri depoları için önemli olan depolama iyileştirmeleri getirir ve depoları ayıran ağ yalıtımı için gereklidir. Rocky Linux 10 ve RHEL 10, kendi çekirdekleri Rediacc'ın ihtiyaç duyduğu bir depolama modülü olmadan geldiği için desteklenmez. Oracle Linux 10, Unbreakable Enterprise Kernel'i bu modülü içerdiği için çalışır.
 
-Beş sistemin hepsi, cgroups v2 dahil Rediacc'ın ihtiyaç duyduğu çekirdek özelliklerini sağlar. Landlock gereklidir: sandbox denetimi kullanılabilir olduğunu bildirmediğinde Rediacc depo anahtarı kabuklarını ve aktarımları reddeder. Dört sistem Landlock'u varsayılan olarak etkinleştirir. Oracle Linux 10'da bunun önyükleme `lsm=` listesine eklenmesi gerekir. Bkz. [Gereksinimler](/en/docs/requirements).
+Beş sistemin hepsi, cgroups v2 dahil Rediacc'ın ihtiyaç duyduğu çekirdek özelliklerini sağlar. Landlock gereklidir: sandbox denetimi kullanılabilir olduğunu bildirmediğinde Rediacc depo anahtarı kabuklarını ve aktarımları reddeder. Dört sistem Landlock'u varsayılan olarak etkinleştirir. Oracle Linux 10'da bunun önyükleme `lsm=` listesine eklenmesi gerekir. Bkz. [Gereksinimler](/tr/docs/requirements).
 
 ## Kontrol noktası ve geri yükleme limitleri
 
@@ -36,5 +36,5 @@ Beş sistemin hepsi, cgroups v2 dahil Rediacc'ın ihtiyaç duyduğu çekirdek ö
 
 ## İlgili sayfalar
 
-- [Gereksinimler](/en/docs/requirements)
-- [Sınırlar ve Kotalar](/en/docs/limits)
+- [Gereksinimler](/tr/docs/requirements)
+- [Sınırlar ve Kotalar](/tr/docs/limits)

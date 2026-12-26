@@ -38,7 +38,7 @@ Quand l'adresse e-mail du fournisseur correspond à un compte Rediacc existant, 
 - Le navigateur détient déjà une session de ce compte.
 - Un code à 6 chiffres envoyé à l'adresse e-mail du compte est saisi.
 
-Une adresse sans compte en crée un là où l'inscription est ouverte, avec l'adresse marquée comme prouvée. Aucun compte n'est créé depuis un [pays fermé](/fr/docs/installation#pays-fermés). Dans un pays où un compte est réservé à un usage professionnel, une connexion sociale ne crée aucun compte : la première inscription demande une adresse e-mail et une confirmation de l'usage professionnel. Sur une instance en mode entreprise, l'inscription est fermée et la connexion sociale reste désactivée jusqu'à ce que le propriétaire l'active.
+Une adresse sans compte en crée un là où l'inscription est ouverte, avec l'adresse marquée comme prouvée. Aucun compte n'est créé depuis un [pays fermé](/fr/docs/installation#closed-countries). Dans un pays où un compte est réservé à un usage professionnel, une connexion sociale ne crée aucun compte : la première inscription demande une adresse e-mail et une confirmation de l'usage professionnel. Sur une instance en mode entreprise, l'inscription est fermée et la connexion sociale reste désactivée jusqu'à ce que le propriétaire l'active.
 
 **Paramètres** liste les comptes liés. Délier un compte met fin à toutes les sessions ouvertes via ce fournisseur. Le seul moyen d'accès restant ne peut pas être délié : il faut d'abord ajouter un mot de passe ou un autre fournisseur.
 

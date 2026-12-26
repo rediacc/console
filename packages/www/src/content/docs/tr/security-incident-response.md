@@ -12,7 +12,7 @@ sourceHash: "5872c4e2491707fc"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Bu sayfa, Rediacc'ın kendi sistemlerinin ele geçirilmesi veya ürünlerindeki etkin biçimde istismar edilen bir açık gibi kendi güvenlik olayı olduğunda neler olduğunu anlatır. Bir müşterinin kendi depolarındaki olayları araştırmak ve bildirmek müşteriye aittir ve Rediacc kanıt araçlarını sağlar ([Olay müdahalesi](/en/docs/incident-response)). Dışarıdan gelen güvenlik açığı bildirimleri [ifşa politikasını](/en/docs/security-disclosure-policy) izler.
+Bu sayfa, Rediacc'ın kendi sistemlerinin ele geçirilmesi veya ürünlerindeki etkin biçimde istismar edilen bir açık gibi kendi güvenlik olayı olduğunda neler olduğunu anlatır. Bir müşterinin kendi depolarındaki olayları araştırmak ve bildirmek müşteriye aittir ve Rediacc kanıt araçlarını sağlar ([Olay müdahalesi](/tr/docs/incident-response)). Dışarıdan gelen güvenlik açığı bildirimleri [ifşa politikasını](/tr/docs/security-disclosure-policy) izler.
 
 ## Aşamalar
 
@@ -56,6 +56,6 @@ Rediacc'ı etkileyen bir olaydan şüphelenen herkes, bir Rediacc bileşeninde b
 
 ## İlgili sayfalar
 
-- [Güvenlik açığı bildirim politikası](/en/docs/security-disclosure-policy)
-- [Olay müdahalesi](/en/docs/incident-response)
-- [Olay raporları](/en/docs/incident-reports)
+- [Güvenlik açığı bildirim politikası](/tr/docs/security-disclosure-policy)
+- [Olay müdahalesi](/tr/docs/incident-response)
+- [Olay raporları](/tr/docs/incident-reports)

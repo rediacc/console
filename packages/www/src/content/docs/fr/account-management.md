@@ -45,7 +45,7 @@ La taille du dépôt et les configurations par mois d'Enterprise sont des valeur
 | Administrateur | Inviter et retirer des membres, gérer les équipes, révoquer des tokens d'API |
 | Membre | Consulter les données de l'organisation, créer des tokens d'API, utiliser les équipes qui lui sont attribuées |
 
-Seul le propriétaire gère la facturation : souscrire un forfait, modifier le profil de facturation, passer à un forfait supérieur ou résilier. Un forfait résilié court jusqu'à la fin de la période déjà payée, puis le compte passe au forfait Gratuit. Voir [Résilier et se rétracter](/fr/docs/subscription-licensing#résilier-et-se-rétracter).
+Seul le propriétaire gère la facturation : souscrire un forfait, modifier le profil de facturation, passer à un forfait supérieur ou résilier. Un forfait résilié court jusqu'à la fin de la période déjà payée, puis le compte passe au forfait Gratuit. Voir [Résilier et se rétracter](/fr/docs/subscription-licensing#cancelling-and-withdrawing).
 
 ### Inviter un membre
 

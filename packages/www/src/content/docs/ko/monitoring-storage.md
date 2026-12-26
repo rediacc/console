@@ -27,7 +27,7 @@ rdc machine status server-1 --storage-health
 | Allocated | 지금 리포지터리가 풀에서 차지하는 크기 |
 | Unique | 이 리포지터리만 소유한 데이터 |
 | Shared | 포크 및 기타 관련 리포지터리와 공유하는 데이터 |
-| Reclaimable | 더 이상 쓰이지 않는 할당 공간. [`rdc repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim)이 돌려줍니다. 마운트 해제 시 `-` |
+| Reclaimable | 더 이상 쓰이지 않는 할당 공간. [`rdc repo trim`](/ko/docs/repositories-storage#reclaim-space-with-trim)이 돌려줍니다. 마운트 해제 시 `-` |
 | Discards | 리포지터리 안에서 해제된 공간이 풀로 돌아가는지 여부 |
 | Divergence | 리포지터리에서 이 리포지터리에만 있는 비율 |
 | Frag | 단편화 점수. 참고용 |
@@ -56,7 +56,7 @@ Frag 열은 데이터베이스와 컨테이너 워크로드에서 높게 나오�
 | `errors_found` | 체크섬 불일치. `total_errors`와 `uncorrectable`을 확인 |
 | `failed` | 스크럽이 오류로 종료됨 |
 
-단일 디스크 데이터스토어에는 두 번째 사본이 없으므로 수정할 수 없는 블록은 복구할 수 없습니다. 영향을 받은 리포지터리를 최신 백업에서 복원하세요([백업 및 복원](/en/docs/backup-restore)).
+단일 디스크 데이터스토어에는 두 번째 사본이 없으므로 수정할 수 없는 블록은 복구할 수 없습니다. 영향을 받은 리포지터리를 최신 백업에서 복원하세요([백업 및 복원](/ko/docs/backup-restore)).
 
 ### 지금 스크럽 실행
 
@@ -70,6 +70,6 @@ rdc term connect server-1 -c "sudo systemctl start rediacc-scrub.service"
 
 ## 관련 문서
 
-- [모니터링](/en/docs/monitoring)
-- [리포지터리](/en/docs/repositories)
-- [한도](/en/docs/limits)
+- [모니터링](/ko/docs/monitoring)
+- [리포지터리](/ko/docs/repositories)
+- [한도](/ko/docs/limits)

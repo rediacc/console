@@ -14,7 +14,7 @@ sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 
 # Anahtarlar ve kurtarma
 
-Her üye yapılandırmayı kendi kilit açma anahtarlarıyla açar ve tehlikeli komutları bir onay anahtarıyla onaylar. Bu sayfa anahtar türlerini, kurtarma kitini, üye yönetimini ve kuruluş anahtarı değişikliğini kapsar. Kurulum için bkz. [Yapılandırma Depolama](/en/docs/config-storage).
+Her üye yapılandırmayı kendi kilit açma anahtarlarıyla açar ve tehlikeli komutları bir onay anahtarıyla onaylar. Bu sayfa anahtar türlerini, kurtarma kitini, üye yönetimini ve kuruluş anahtarı değişikliğini kapsar. Kurulum için bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
 
 ## Anahtar türleri
 
@@ -73,6 +73,6 @@ Bir kuruluş bunun yerine **Anahtar değişikliğinden sonra yeniden davet et** 
 
 ## İlgili sayfalar
 
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Güvenlik](/en/docs/config-storage-security)
-- [Güvenlik Modeli](/en/docs/security-model)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Güvenlik](/tr/docs/config-storage-security)
+- [Güvenlik Modeli](/tr/docs/security-model)

@@ -22,8 +22,8 @@ Commit'leri makine tutar. Dal adlarını, `HEAD`'i ve reflog'u yerel CLI yapıla
 
 - Saklamaya değer bir fork'u dondurun ve adlandırın; örneğin üretimin bir fork'unda çalışan yapay zekâ ajanının sonucu.
 - Riskli bir taşımadan önce değişemeyen bir geri alma noktası için commit yapın.
-- Herhangi iki commit'i [`rdc repo diff`](/en/docs/repo-diff) ile karşılaştırın.
-- İncelenmiş bir çalışma çizgisini [`rdc repo merge`](/en/docs/repo-branching-merge) ile geri birleştirin.
+- Herhangi iki commit'i [`rdc repo diff`](/tr/docs/repo-diff) ile karşılaştırın.
+- İncelenmiş bir çalışma çizgisini [`rdc repo merge`](/tr/docs/repo-branching-merge) ile geri birleştirin.
 
 Tek kullanımlık bir kopya için düz bir `rdc repo fork` yeterlidir. Commit'ler, bir durum adlandırmaya veya göndermeye değdiğinde karşılığını verir.
 
@@ -64,7 +64,7 @@ rdc repo log my-app:work -o json
 
 ## Değiştirilemez fork'lar
 
-`rdc repo fork --immutable`, ayrı bir commit olmadan tek adımda dondurulmuş bir fork oluşturur. [Delta aktarımı](/en/docs/repo-branching-delta) için iki makinede aynı olması gereken bir taban olarak yararlıdır.
+`rdc repo fork --immutable`, ayrı bir commit olmadan tek adımda dondurulmuş bir fork oluşturur. [Delta aktarımı](/tr/docs/repo-branching-delta) için iki makinede aynı olması gereken bir taban olarak yararlıdır.
 
 ```bash
 rdc repo fork my-app --tag baseline-v1 --immutable
@@ -78,8 +78,8 @@ rdc repo fork my-app --tag baseline-v1 --immutable
 
 ## İlgili sayfalar
 
-- [Birleştirme ve temizleme](/en/docs/repo-branching-merge)
-- [Delta push ve pull](/en/docs/repo-branching-delta)
-- [rdc repo diff](/en/docs/repo-diff)
-- [Depolar](/en/docs/repositories)
-- [Dallanma eğitimi](/en/docs/tutorial-branching)
+- [Birleştirme ve temizleme](/tr/docs/repo-branching-merge)
+- [Delta push ve pull](/tr/docs/repo-branching-delta)
+- [rdc repo diff](/tr/docs/repo-diff)
+- [Depolar](/tr/docs/repositories)
+- [Dallanma eğitimi](/tr/docs/tutorial-branching)

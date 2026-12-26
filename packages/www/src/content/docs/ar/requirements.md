@@ -72,10 +72,10 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 1. **خادم واحد.** ينشئ `rdc machine setup` مخزن بيانات محلياً على قرص الخادم نفسه. راجع [مخازن البيانات](/ar/docs/setup-datastore).
 2. **عدة خوادم.** ينسخ `rdc repo push <repo> --to <machine>` مستودعاً إلى خادم آخر، وينقله `rdc repo migrate <repo> --to <machine>` إلى هناك مع توقف قصير فقط. راجع [النسخ من جهاز إلى جهاز](/ar/docs/backup-restore-machine-copy) و[ترحيل مستودع](/ar/docs/repositories-migrate).
-3. **تخزين مشترك.** يوزع مخزن البيانات على عنقود Ceph خارجي بياناته على أقراص وأجهزة كثيرة. يحمله جهاز واحد في كل مرة، وينقله `rdc datastore attach <datastore> --to <machine>` إلى جهاز آخر، فيمكن لجهاز آخر أن يتولى تخزين جهاز تعطل (ويعزل `--force` الحامل الذي لم يتخلَّ عنه بشكل سليم). راجع [استخدام Ceph لتخزين مشترك](/ar/docs/setup-datastore#استخدام-ceph-لتخزين-مشترك).
+3. **تخزين مشترك.** يوزع مخزن البيانات على عنقود Ceph خارجي بياناته على أقراص وأجهزة كثيرة. يحمله جهاز واحد في كل مرة، وينقله `rdc datastore attach <datastore> --to <machine>` إلى جهاز آخر، فيمكن لجهاز آخر أن يتولى تخزين جهاز تعطل (ويعزل `--force` الحامل الذي لم يتخلَّ عنه بشكل سليم). راجع [استخدام Ceph لتخزين مشترك](/ar/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **العناقيد.** ينشئ `rdc cluster create` عنقود Kubernetes (k3s). ومع وجود وحدات تخزينه على Ceph، ينسخ `rdc cluster fork` و`rdc cluster migrate` عنقوداً كاملاً يعمل أو ينقلانه إلى أجهزة أخرى على تخزين Ceph نفسه. راجع [Kubernetes](/ar/docs/kubernetes) و[عناقيد Kubernetes](/ar/docs/kubernetes-clusters).
 
-تُحتسب كل عقدة في العنقود جهازاً واحداً. راجع [الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots#العناقيد).
+تُحتسب كل عقدة في العنقود جهازاً واحداً. راجع [الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots#clusters).
 
 ## الأجهزة الافتراضية المحلية
 

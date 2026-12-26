@@ -126,7 +126,7 @@ if not envelope["success"]:
 
 ## İlgili sayfalar
 
-- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
-- [AGENTS.md şablonu](/en/docs/agents-md-template)
-- [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [AGENTS.md şablonu](/tr/docs/agents-md-template)
+- [MCP sunucusu kurulumu](/tr/docs/ai-agents-mcp)
 - [Uzak MCP Sunucusu](/tr/docs/ai-agents-mcp-remote)

@@ -39,7 +39,7 @@ Compose servis adı, rota URL'sinin ilk parçasıdır.
 | Asıl | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Fork'lar üst deponun joker sertifikasını yeniden kullanır; bu yüzden yeni sertifika gerektirmez. Özel alan adları Traefik etiketlerini kullanır ve asıl depoya aittir; bu yüzden fork dostu değildir. Alan adı ve TLS kurulumu [Genel Trafik Kurulumu](/en/docs/setup-infrastructure) sayfasındadır.
+Fork'lar üst deponun joker sertifikasını yeniden kullanır; bu yüzden yeni sertifika gerektirmez. Özel alan adları Traefik etiketlerini kullanır ve asıl depoya aittir; bu yüzden fork dostu değildir. Alan adı ve TLS kurulumu [Genel Trafik Kurulumu](/tr/docs/setup-infrastructure) sayfasındadır.
 
 HTTP dışı bağlantı noktalarını etiketlerle yönlendirin:
 
@@ -61,10 +61,10 @@ volumes:
 ```
 
 - Anlık görüntüler, bind mount ile bağlanmış veri dahil tüm depoyu yakalar.
-- Veri deposu sabit boyutlu bir havuzdur. `rdc machine status <machine> --system` boş alanı gösterir ve `rdc datastore resize` onu büyütür. Bkz. [Veri Depoları](/en/docs/setup-datastore).
+- Veri deposu sabit boyutlu bir havuzdur. `rdc machine status <machine> --system` boş alanı gösterir ve `rdc datastore resize` onu büyütür. Bkz. [Veri Depoları](/tr/docs/setup-datastore).
 
 ## İlgili sayfalar
 
-- [Rediacc Kuralları](/en/docs/rules-of-rediacc)
-- [Ağ İletişimi](/en/docs/networking)
-- [Servisler](/en/docs/services)
+- [Rediacc Kuralları](/tr/docs/rules-of-rediacc)
+- [Ağ İletişimi](/tr/docs/networking)
+- [Servisler](/tr/docs/services)

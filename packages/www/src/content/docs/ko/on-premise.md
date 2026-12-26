@@ -96,7 +96,7 @@ rdc server status accounts.example.com
 
 ## 관련 문서
 
-- [온프레미스 라이선스](/en/docs/on-premise-licensing): 위임 인증서와 갱신
-- [온프레미스 오프라인과 CLI](/en/docs/on-premise-offline): 에어갭 설치와 서버에서 설치하는 CLI
-- [라이선스 체인과 위임](/en/docs/license-chain)
-- [릴리스 채널](/en/docs/release-channels)
+- [온프레미스 라이선스](/ko/docs/on-premise-licensing): 위임 인증서와 갱신
+- [온프레미스 오프라인과 CLI](/ko/docs/on-premise-offline): 에어갭 설치와 서버에서 설치하는 CLI
+- [라이선스 체인과 위임](/ko/docs/license-chain)
+- [릴리스 채널](/ko/docs/release-channels)

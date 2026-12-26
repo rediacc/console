@@ -14,7 +14,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 # GPU
 
-리포지터리는 **디바이스 권한 부여**를 통해서만 GPU에 닿습니다. 머신은 자신의 GPU를 이름 있는 디바이스로 게시하고, 운영자는 리포지터리가 쓸 수 있는 이름을 부여합니다. 권한 부여가 없는 리포지터리는 GPU를 받지 못하며, [포크](/en/docs/repositories)는 부모에게 권한이 있어도 권한 부여 없이 시작합니다.
+리포지터리는 **디바이스 권한 부여**를 통해서만 GPU에 닿습니다. 머신은 자신의 GPU를 이름 있는 디바이스로 게시하고, 운영자는 리포지터리가 쓸 수 있는 이름을 부여합니다. 권한 부여가 없는 리포지터리는 GPU를 받지 못하며, [포크](/ko/docs/repositories)는 부모에게 권한이 있어도 권한 부여 없이 시작합니다.
 
 디바이스 이름은 Docker 25 이상이 사용하는 Container Device Interface(CDI)를 따르며 `<vendor>/<class>=<device>` 형태입니다. 예: `nvidia.com/gpu=all`.
 
@@ -59,7 +59,7 @@ rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=0 --exclusive
 
 ## Rediaccfile의 호스트 도구
 
-`up()`이나 `down()`에서 호출하는 `nvidia-smi` 같은 호스트 도구는 같은 권한 부여를 사용합니다. 없으면 도구는 디바이스가 없다며 실패하고 저널이 부여 명령을 알려 줍니다. 디바이스 이상이 필요한 도구는 경로 권한 부여가 필요합니다. [권한](/en/docs/services-privileges)을 참고하세요.
+`up()`이나 `down()`에서 호출하는 `nvidia-smi` 같은 호스트 도구는 같은 권한 부여를 사용합니다. 없으면 도구는 디바이스가 없다며 실패하고 저널이 부여 명령을 알려 줍니다. 디바이스 이상이 필요한 도구는 경로 권한 부여가 필요합니다. [권한](/ko/docs/services-privileges)을 참고하세요.
 
 ## 계속 거부되는 표기
 
@@ -80,6 +80,6 @@ WSL2에서는 Windows 드라이버가 GPU를 제공합니다. 머신은 플랫�
 
 ## 관련 문서
 
-- [권한과 capability](/en/docs/services-privileges)
-- [서비스](/en/docs/services)
-- [리포지터리](/en/docs/repositories)
+- [권한과 capability](/ko/docs/services-privileges)
+- [서비스](/ko/docs/services)
+- [리포지터리](/ko/docs/repositories)

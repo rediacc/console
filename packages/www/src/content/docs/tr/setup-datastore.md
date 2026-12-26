@@ -71,7 +71,7 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 
 ## İlgili sayfalar
 
-- Üç komutluk başlangıç için [Makine Kurulumu](/en/docs/setup)
-- İki arka ucun nasıl karşılaştırıldığı için [Mimari](/en/docs/architecture)
-- Kümeler ve kalıcı birimler için [Kubernetes](/en/docs/kubernetes)
-- Depo oluşturma ve yeniden boyutlandırma için [Depolar](/en/docs/repositories)
+- Üç komutluk başlangıç için [Makine Kurulumu](/tr/docs/setup)
+- İki arka ucun nasıl karşılaştırıldığı için [Mimari](/tr/docs/architecture)
+- Kümeler ve kalıcı birimler için [Kubernetes](/tr/docs/kubernetes)
+- Depo oluşturma ve yeniden boyutlandırma için [Depolar](/tr/docs/repositories)

@@ -78,6 +78,6 @@ rdc vault restore <version>
 
 ## 관련 문서
 
-- [구성 스토리지](/en/docs/config-storage)
-- [키와 복구](/en/docs/config-storage-keys)
-- [구성 구조](/en/docs/architecture-config)
+- [구성 스토리지](/ko/docs/config-storage)
+- [키와 복구](/ko/docs/config-storage-keys)
+- [구성 구조](/ko/docs/architecture-config)

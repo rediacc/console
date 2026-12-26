@@ -45,7 +45,7 @@ Repository-Größe und Setups pro Monat sind bei Enterprise Standardwerte, die e
 | Admin | Mitglieder einladen und entfernen, Teams verwalten, API-Token widerrufen |
 | Member | Organisationsdaten einsehen, API-Token erstellen, zugewiesene Teams nutzen |
 
-Nur der Owner verwaltet die Abrechnung: einen Tarif starten, das Rechnungsprofil ändern, upgraden oder kündigen. Ein gekündigter Tarif läuft bis zum Ende des bereits bezahlten Zeitraums, danach wechselt das Konto in den kostenlosen Tarif. Siehe [Kündigen und widerrufen](/de/docs/subscription-licensing#kündigen-und-widerrufen).
+Nur der Owner verwaltet die Abrechnung: einen Tarif starten, das Rechnungsprofil ändern, upgraden oder kündigen. Ein gekündigter Tarif läuft bis zum Ende des bereits bezahlten Zeitraums, danach wechselt das Konto in den kostenlosen Tarif. Siehe [Kündigen und widerrufen](/de/docs/subscription-licensing#cancelling-and-withdrawing).
 
 ### Mitglied einladen
 

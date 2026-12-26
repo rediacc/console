@@ -22,8 +22,8 @@ Rediacc는 즉시 만들어지는 포크를 Git과 같은 이력으로 바꿉니
 
 - 보관할 가치가 있는 포크(예: 프로덕션 포크에서 AI 에이전트를 실행한 결과)를 고정하고 이름을 붙입니다.
 - 위험한 마이그레이션 전에 커밋해서 바뀔 수 없는 롤백 지점을 만듭니다.
-- [`rdc repo diff`](/en/docs/repo-diff)로 두 커밋을 비교합니다.
-- 검토를 마친 작업 갈래를 [`rdc repo merge`](/en/docs/repo-branching-merge)로 다시 병합합니다.
+- [`rdc repo diff`](/ko/docs/repo-diff)로 두 커밋을 비교합니다.
+- 검토를 마친 작업 갈래를 [`rdc repo merge`](/ko/docs/repo-branching-merge)로 다시 병합합니다.
 
 버릴 복사본에는 평범한 `rdc repo fork`로 충분합니다. 커밋은 이름을 붙이거나 배포할 가치가 있는 상태에서 빛을 발합니다.
 
@@ -64,7 +64,7 @@ rdc repo log my-app:work -o json
 
 ## 불변 포크
 
-`rdc repo fork --immutable`은 별도의 커밋 없이 한 번에 고정된 포크를 만듭니다. 두 머신에서 동일해야 하는 베이스로 [델타 전송](/en/docs/repo-branching-delta)에 유용합니다.
+`rdc repo fork --immutable`은 별도의 커밋 없이 한 번에 고정된 포크를 만듭니다. 두 머신에서 동일해야 하는 베이스로 [델타 전송](/ko/docs/repo-branching-delta)에 유용합니다.
 
 ```bash
 rdc repo fork my-app --tag baseline-v1 --immutable
@@ -78,8 +78,8 @@ rdc repo fork my-app --tag baseline-v1 --immutable
 
 ## 관련 문서
 
-- [병합과 정리](/en/docs/repo-branching-merge)
-- [델타 푸시와 풀](/en/docs/repo-branching-delta)
-- [rdc repo diff](/en/docs/repo-diff)
-- [리포지터리](/en/docs/repositories)
-- [브랜칭 튜토리얼](/en/docs/tutorial-branching)
+- [병합과 정리](/ko/docs/repo-branching-merge)
+- [델타 푸시와 풀](/ko/docs/repo-branching-delta)
+- [rdc repo diff](/ko/docs/repo-diff)
+- [리포지터리](/ko/docs/repositories)
+- [브랜칭 튜토리얼](/ko/docs/tutorial-branching)

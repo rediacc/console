@@ -78,6 +78,6 @@ Geri yükleme, eski içeriği mevcut olanın üzerine yeni bir sürüm olarak ya
 
 ## İlgili sayfalar
 
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Anahtarlar ve kurtarma](/en/docs/config-storage-keys)
-- [Yapılandırma yapısı](/en/docs/architecture-config)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Anahtarlar ve kurtarma](/tr/docs/config-storage-keys)
+- [Yapılandırma yapısı](/tr/docs/architecture-config)

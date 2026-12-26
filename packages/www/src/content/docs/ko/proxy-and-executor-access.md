@@ -14,7 +14,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 # 실행기 접근과 머신 패스
 
-사람과 명령 서비스는 수명이 짧은 패스로 머신에 접근하며, 조직은 각 SSH 키가 연결할 수 있는 네트워크 주소를 제한할 수 있습니다. 실행 모델은 [프록시와 실행기](/en/docs/proxy-and-executor)를 참고하세요.
+사람과 명령 서비스는 수명이 짧은 패스로 머신에 접근하며, 조직은 각 SSH 키가 연결할 수 있는 네트워크 주소를 제한할 수 있습니다. 실행 모델은 [프록시와 실행기](/ko/docs/proxy-and-executor)를 참고하세요.
 
 ## 머신 패스
 
@@ -70,6 +70,6 @@ rdc machine scan-keys <machine>
 
 ## 관련 문서
 
-- [프록시와 실행기](/en/docs/proxy-and-executor)
-- [보안 모델](/en/docs/security-model)
-- [웹 콘솔](/en/docs/web-console)
+- [프록시와 실행기](/ko/docs/proxy-and-executor)
+- [보안 모델](/ko/docs/security-model)
+- [웹 콘솔](/ko/docs/web-console)

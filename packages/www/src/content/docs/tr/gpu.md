@@ -14,7 +14,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 # GPU'lar
 
-Bir depo GPU'ya yalnızca bir **cihaz izni** üzerinden ulaşır. Makine GPU'larını adlandırılmış cihazlar olarak yayımlar ve bir operatör bir depoya kullanabileceği adları verir. İzni olmayan bir depo GPU alamaz ve bir [fork](/en/docs/repositories), üst deposunun izni olsa bile izinsiz başlar.
+Bir depo GPU'ya yalnızca bir **cihaz izni** üzerinden ulaşır. Makine GPU'larını adlandırılmış cihazlar olarak yayımlar ve bir operatör bir depoya kullanabileceği adları verir. İzni olmayan bir depo GPU alamaz ve bir [fork](/tr/docs/repositories), üst deposunun izni olsa bile izinsiz başlar.
 
 Cihaz adları, Docker 25 ve sonrasının kullandığı Container Device Interface (CDI) biçimini izler: `<vendor>/<class>=<device>`, örneğin `nvidia.com/gpu=all`.
 
@@ -59,7 +59,7 @@ rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=0 --exclusive
 
 ## Rediaccfile'da ana makine araçları
 
-`up()` veya `down()` içinden çağrılan `nvidia-smi` gibi bir ana makine aracı aynı izni kullanır. İzin yoksa araç, cihaz eksik hatasıyla başarısız olur ve günlük izin komutunu adlandırır. Cihazdan fazlasına ihtiyaç duyan bir araç yol izni ister, bkz. [Ayrıcalıklar](/en/docs/services-privileges).
+`up()` veya `down()` içinden çağrılan `nvidia-smi` gibi bir ana makine aracı aynı izni kullanır. İzin yoksa araç, cihaz eksik hatasıyla başarısız olur ve günlük izin komutunu adlandırır. Cihazdan fazlasına ihtiyaç duyan bir araç yol izni ister, bkz. [Ayrıcalıklar](/tr/docs/services-privileges).
 
 ## Reddedilmeye devam eden yazımlar
 
@@ -80,6 +80,6 @@ WSL2'de GPU'yu Windows sürücüsü sağlar. Makine platformunu `wsl` olarak bil
 
 ## İlgili sayfalar
 
-- [Ayrıcalıklar ve yetenekler](/en/docs/services-privileges)
-- [Servisler](/en/docs/services)
-- [Depolar](/en/docs/repositories)
+- [Ayrıcalıklar ve yetenekler](/tr/docs/services-privileges)
+- [Servisler](/tr/docs/services)
+- [Depolar](/tr/docs/repositories)

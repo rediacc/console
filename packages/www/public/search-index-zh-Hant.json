@@ -13497,7 +13497,7 @@
   {
     "id": "search-69966",
     "content": "從 CLI 管理工作",
-    "body": "每次執行都會在 CLI 的設定目錄中寫入一張票證（ticket）。 rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc job gc -m <machine> job wait 以工作的結束代碼結束。在追蹤（follow）期間按 Ctrl-C 只會中斷連接，不會取消工作。",
+    "body": "每次執行都會在 CLI 的設定目錄中寫入一張票證（ticket）。 rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc job gc -m <machine> job wait 以工作的結束代碼結束。若工作成功，但某個後續步驟失敗或仍待處理，則指令以 1 結束。在追蹤（follow）期間按 Ctrl-C 只會中斷連接，不會取消工作。",
     "excerpt": "每次執行都會在 CLI 的設定目錄中寫入一張票證（ticket）。 rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rd...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/proxy-and-executor-jobs",
@@ -13509,7 +13509,7 @@
   {
     "id": "search-69967",
     "content": "後續步驟",
-    "body": "工作完成後要做的事，例如將結果記錄到設定檔或輸出清單，是記錄在票證與機器上的步驟。一個步驟只執行一次，由最先看到工作完成的一方執行：指令本身、rdc job wait、下一個指令輸出的通知，或執行器的輪詢。 成功步驟只在工作成功時執行。失敗步驟（例如回復）只在工作失敗或被取消時執行。 在連接時段內完成的工作，即使用戶端已中斷連線，也會完成其步驟。 步驟只為啟動該工作的設定檔執行。其他設定檔會顯示 N steps pending for config <name>。 下一個指令的通知最多用 20 秒執行待處理步驟，且僅限互動式文字模式。在 -o json、-q 或 MCP 之下不執行任何步驟，並在 stderr 輸出 steps pending: rdc job wait <id>。 步驟等待期間，服務持續執行，但下列項目會延後：DNS 名稱、憑證同步、repo up 之後的 URL 清單，分叉、遷移或還原的備份排程，以及下一次推送的基準紀錄。rdc job list 會顯示 steps pending。",
+    "body": "工作完成後要做的事，例如將結果記錄到設定檔或輸出清單，是記錄在票證與機器上的步驟。一個步驟只執行一次，由最先看到工作完成的一方執行：指令本身、rdc job wait、下一個指令輸出的通知，或執行器的輪詢。 成功步驟只在工作成功時執行。失敗步驟（例如回復）只在工作失敗或被取消時執行。 在連接時段內完成的工作，即使用戶端已中斷連線，也會完成其步驟。 步驟只為啟動該工作的設定檔執行。其他設定檔會顯示 N steps pending for config <name>。 下一個指令的通知最多用 20 秒執行待處理步驟，且僅限互動式文字模式。在 -o json、-q 或 MCP 之下不執行任何步驟，並在 stderr 輸出 steps pending: rdc job wait <id>。 在所屬指令結束之後才執行的步驟，如果它所針對的對象此後已有變更，就不做任何事。永久刪除任何東西之前，它會詢問終端機前的人；當沒有人能夠回答時，它不會刪除，並指出需要執行的指令。 步驟等待期間，服務持續執行，但下列項目會延後：DNS 名稱、憑證同步、repo up 之後的 URL 清單，分叉、遷移或還原的備份排程，以及下一次推送的基準紀錄。rdc job list 會顯示 steps pending。",
     "excerpt": "工作完成後要做的事，例如將結果記錄到設定檔或輸出清單，是記錄在票證與機器上的步驟。一個步驟只執行一次，由最先看到工作完成的一方執行：指令本身、rdc job wait、下一個指令輸出的通知，或執行器的輪詢。 成功步驟只在工作成功時執行。失敗步驟（例如回復）只在工作失敗或被取消時執行。 在連接時段內完...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/proxy-and-executor-jobs",

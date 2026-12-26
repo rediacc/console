@@ -75,7 +75,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 3. **Общее хранилище.** Хранилище данных на внешнем кластере Ceph распределяет данные по многим дискам и машинам. В каждый момент его держит одна машина, а `rdc datastore attach <datastore> --to <machine>` передаёт его другой, поэтому хранилище вышедшей из строя машины можно перехватить (`--force` отсекает держателя, который не отдал его чисто). См. [Общее хранилище на Ceph](/ru/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Кластеры.** `rdc cluster create` создаёт кластер Kubernetes (k3s). Если его тома лежат на Ceph, `rdc cluster fork` и `rdc cluster migrate` копируют или переносят весь работающий кластер на другие машины на том же хранилище Ceph. См. [Kubernetes](/ru/docs/kubernetes) и [Кластеры Kubernetes](/ru/docs/kubernetes-clusters).
 
-Каждый узел кластера считается одной машиной. См. [Машины и кластеры](/ru/docs/subscription-licensing-slots#кластеры).
+Каждый узел кластера считается одной машиной. См. [Машины и кластеры](/ru/docs/subscription-licensing-slots#clusters).
 
 ## Локальные виртуальные машины
 

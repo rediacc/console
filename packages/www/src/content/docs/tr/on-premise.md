@@ -96,7 +96,7 @@ Buluttan farkları:
 
 ## İlgili sayfalar
 
-- [Şirket içi lisanslama](/en/docs/on-premise-licensing): yetki devri sertifikaları ve yenileme
-- [Şirket içi çevrimdışı ve CLI](/en/docs/on-premise-offline): internete kapalı kurulumlar ve sunucudan CLI
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
-- [Sürüm Kanalları](/en/docs/release-channels)
+- [Şirket içi lisanslama](/tr/docs/on-premise-licensing): yetki devri sertifikaları ve yenileme
+- [Şirket içi çevrimdışı ve CLI](/tr/docs/on-premise-offline): internete kapalı kurulumlar ve sunucudan CLI
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)
+- [Sürüm Kanalları](/tr/docs/release-channels)

@@ -14,7 +14,7 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 
 # Kubernetes Kümeleri
 
-Küme, özel bir ağdaki adlandırılmış düğüm havuzları kümesidir. Önce yapılandırmada tanımlanır, sonra sağlanır. Bu sayfa yaşam döngüsü komutlarını kapsar. Model ve fork'lar için bkz. [Kubernetes](/en/docs/kubernetes).
+Küme, özel bir ağdaki adlandırılmış düğüm havuzları kümesidir. Önce yapılandırmada tanımlanır, sonra sağlanır. Bu sayfa yaşam döngüsü komutlarını kapsar. Model ve fork'lar için bkz. [Kubernetes](/tr/docs/kubernetes).
 
 ## Küme oluşturma
 
@@ -36,7 +36,7 @@ Küme, özel bir ağdaki adlandırılmış düğüm havuzları kümesidir. Önce
    rdc cluster create prod
    ```
 
-Bulut sağlayıcıları, `rdc machine provision` gibi OpenTofu üzerinden sağlama yapar. `--provider kvm` yerel bir test kümesi oluşturur (bkz. [Deneysel VM'ler](/en/docs/experimental-vms)).
+Bulut sağlayıcıları, `rdc machine provision` gibi OpenTofu üzerinden sağlama yapar. `--provider kvm` yerel bir test kümesi oluşturur (bkz. [Deneysel VM'ler](/tr/docs/experimental-vms)).
 
 ## Kümeyi inceleme ve değiştirme
 
@@ -70,6 +70,6 @@ Anlık görüntü, Ceph destekli her veri deposunu tek bir anda kapsar ve hiçbi
 
 ## İlgili sayfalar
 
-- [Kubernetes](/en/docs/kubernetes)
-- [Kubernetes platformu](/en/docs/kubernetes-platform)
-- [Makine Kurulumu](/en/docs/setup)
+- [Kubernetes](/tr/docs/kubernetes)
+- [Kubernetes platformu](/tr/docs/kubernetes-platform)
+- [Makine Kurulumu](/tr/docs/setup)

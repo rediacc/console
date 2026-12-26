@@ -53,5 +53,5 @@ rdc machine infra push server-1
 
 ## 관련 문서
 
-- [네트워킹](/en/docs/networking)
-- [한도 및 할당량](/en/docs/limits)
+- [네트워킹](/ko/docs/networking)
+- [한도 및 할당량](/ko/docs/limits)

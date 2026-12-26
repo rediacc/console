@@ -27,7 +27,7 @@ rdc machine status server-1 --storage-health
 | Allocated | Deponun şu anda havuzda kapladığı alan |
 | Unique | Yalnızca bu depoya ait veri |
 | Shared | Fork'lar ve diğer ilişkili depolarla paylaşılan veri |
-| Reclaimable | Artık kullanılmayan ayrılmış alan; [`rdc repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) onu geri verir. Bağlı değilken `-` |
+| Reclaimable | Artık kullanılmayan ayrılmış alan; [`rdc repo trim`](/tr/docs/repositories-storage#reclaim-space-with-trim) onu geri verir. Bağlı değilken `-` |
 | Discards | Depo içinde boşaltılan alanın havuza geri dönüp dönmediği |
 | Divergence | Deponun yalnızca kendisine özgü payı |
 | Frag | Parçalanma puanı; yalnızca bilgi amaçlı |
@@ -56,7 +56,7 @@ Son sonuç, `rdc machine status server-1 --system --output json` çıktısında 
 | `errors_found` | Sağlama toplamı uyuşmazlıkları; bkz. `total_errors` ve `uncorrectable` |
 | `failed` | Scrub bir hatayla çıktı |
 
-Düzeltilemez bloklar onarılamaz; çünkü tek diskli bir veri deposu ikinci bir kopya tutmaz. Etkilenen depoyu en son yedekten geri yükleyin ([Yedekleme ve geri yükleme](/en/docs/backup-restore)).
+Düzeltilemez bloklar onarılamaz; çünkü tek diskli bir veri deposu ikinci bir kopya tutmaz. Etkilenen depoyu en son yedekten geri yükleyin ([Yedekleme ve geri yükleme](/tr/docs/backup-restore)).
 
 ### Hemen scrub çalıştırma
 
@@ -70,6 +70,6 @@ Komut, scrub bitince sona erer ve sonuç yazdırmaz. Sonucu `scrub_status` alan�
 
 ## İlgili sayfalar
 
-- [İzleme](/en/docs/monitoring)
-- [Depolar](/en/docs/repositories)
-- [Sınırlar](/en/docs/limits)
+- [İzleme](/tr/docs/monitoring)
+- [Depolar](/tr/docs/repositories)
+- [Sınırlar](/tr/docs/limits)

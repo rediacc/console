@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Rediaccfile yaşam döngüsü
 
-`up()` ve `down()` dışında bir Rediaccfile, deponun sağlığını bildirebilir ve onarabilir. Her işlevin bir zaman sınırı vardır ve `down()`, konteynerler durmadan önce her zaman bitirme şansı bulur. Temel bilgiler [Servisler](/en/docs/services) sayfasındadır.
+`up()` ve `down()` dışında bir Rediaccfile, deponun sağlığını bildirebilir ve onarabilir. Her işlevin bir zaman sınırı vardır ve `down()`, konteynerler durmadan önce her zaman bitirme şansı bulur. Temel bilgiler [Servisler](/tr/docs/services) sayfasındadır.
 
 ## Sağlık
 
@@ -41,7 +41,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 | `auto-with-backup` | Yalnızca `--with-backup` ile, başarılı bir anlık görüntüden sonra çalışır |
 | `operator-only` | Asla kendiliğinden. `rdc repo repair` önce sorar veya `--yes` alır ve `rdc machine repair` asla çalıştırmaz |
 
-Bildirimi olmayan bir `repair()`, `operator-only`'dir. `window=only`, `--window-override` verilmedikçe çalışmayı makinenin bakım penceresiyle sınırlar (bkz. [İzleme](/en/docs/monitoring#repair)). Birden fazla satır bir sınıf bildirdiğinde en kısıtlayıcı olan sayılır.
+Bildirimi olmayan bir `repair()`, `operator-only`'dir. `window=only`, `--window-override` verilmedikçe çalışmayı makinenin bakım penceresiyle sınırlar (bkz. [İzleme](/tr/docs/monitoring#repair)). Birden fazla satır bir sınıf bildirdiğinde en kısıtlayıcı olan sayılır.
 
 ## Zaman aşımları
 
@@ -71,6 +71,6 @@ Bir deponun konteynerleri, `down()` işlevi bitene kadar durmaz. Bu, `rdc repo d
 
 ## İlgili sayfalar
 
-- [Servisler](/en/docs/services)
-- [Otomatik başlatma ve kurtarma](/en/docs/autostart-recovery)
-- [İzleme](/en/docs/monitoring)
+- [Servisler](/tr/docs/services)
+- [Otomatik başlatma ve kurtarma](/tr/docs/autostart-recovery)
+- [İzleme](/tr/docs/monitoring)

@@ -14,7 +14,7 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 
 # 스토리지와 암호화
 
-두 스토리지 백엔드 모두에서 각 리포지터리가 자체 키로 저장 시 암호화되며, 키는 고객의 구성에 보관됩니다. 리포지터리는 머신별 데이터스토어에 있습니다. 이 페이지는 암호화가 무엇을 보호하는지, 두 가지 데이터스토어 백엔드, Kubernetes 리포지터리를 다룹니다. 전체 설계는 [아키텍처](/en/docs/architecture)를 참고하세요.
+두 스토리지 백엔드 모두에서 각 리포지터리가 자체 키로 저장 시 암호화되며, 키는 고객의 구성에 보관됩니다. 리포지터리는 머신별 데이터스토어에 있습니다. 이 페이지는 암호화가 무엇을 보호하는지, 두 가지 데이터스토어 백엔드, Kubernetes 리포지터리를 다룹니다. 전체 설계는 [아키텍처](/ko/docs/architecture)를 참고하세요.
 
 리포지터리는 서버의 데이터스토어(기본값 `/mnt/rediacc`)에 저장됩니다. 각 리포지터리는 다음과 같습니다.
 
@@ -33,7 +33,7 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 | **로컬**(기본) | 머신 자체 디스크의 데이터스토어 | 크기와 관계없이 몇 초 만에 준비되며, 포크가 변경되는 만큼만 디스크를 추가로 사용 |
 | **Ceph RBD** | 외부 Ceph 클러스터의 이미지 | 동일하며, `rdc datastore fork`로 데이터스토어 전체를 한 번에 포크할 수도 있음 |
 
-두 백엔드는 같은 리포지터리 모델을 제공하므로 `repo` 명령, 백업, 포크가 똑같이 동작합니다. Ceph에서는 테넌트가 Ceph 클러스터 안에서 서로 격리됩니다. 두 백엔드 모두에서 모든 리포지터리는 자체 키로 암호화됩니다. 그 아래의 Ceph 볼륨은 한 번 더 암호화되지 않습니다. 각 백엔드의 초기화는 [머신 설정](/en/docs/setup)을, 데이터스토어 명령은 [서버 레퍼런스](/en/docs/server-reference)를 참고하세요.
+두 백엔드는 같은 리포지터리 모델을 제공하므로 `repo` 명령, 백업, 포크가 똑같이 동작합니다. Ceph에서는 테넌트가 Ceph 클러스터 안에서 서로 격리됩니다. 두 백엔드 모두에서 모든 리포지터리는 자체 키로 암호화됩니다. 그 아래의 Ceph 볼륨은 한 번 더 암호화되지 않습니다. 각 백엔드의 초기화는 [머신 설정](/ko/docs/setup)을, 데이터스토어 명령은 [서버 레퍼런스](/ko/docs/server-reference)를 참고하세요.
 
 ## Kubernetes 리포지터리
 
@@ -47,6 +47,6 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 
 ## 관련 문서
 
-- [아키텍처](/en/docs/architecture)
-- [머신 설정](/en/docs/setup)
-- [Kubernetes](/en/docs/kubernetes)
+- [아키텍처](/ko/docs/architecture)
+- [머신 설정](/ko/docs/setup)
+- [Kubernetes](/ko/docs/kubernetes)

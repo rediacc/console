@@ -41,5 +41,5 @@ Geçmişin iki kapsamı vardır. Personal yalnızca üyenin kendi olaylarını g
 
 ## İlgili sayfalar
 
-- [Hesap Güvenliği ve API](/en/docs/account-security)
-- [Hesap Yönetimi](/en/docs/account-management)
+- [Hesap Güvenliği ve API](/tr/docs/account-security)
+- [Hesap Yönetimi](/tr/docs/account-management)

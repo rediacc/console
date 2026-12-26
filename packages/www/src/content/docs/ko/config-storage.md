@@ -14,7 +14,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 # 구성 스토리지
 
-구성 스토리지는 조직의 CLI 구성을 기기와 팀 구성원 사이에서 동기화합니다. 구성은 업로드 전에 기기에서 암호화되므로, 서버는 암호문만 저장하며 구성을 여는 키를 갖지 않습니다. 이것이 무엇을 막아 주고 무엇을 막지 못하는지는 [보안](/en/docs/config-storage-security) 페이지에 있습니다.
+구성 스토리지는 조직의 CLI 구성을 기기와 팀 구성원 사이에서 동기화합니다. 구성은 업로드 전에 기기에서 암호화되므로, 서버는 암호문만 저장하며 구성을 여는 키를 갖지 않습니다. 이것이 무엇을 막아 주고 무엇을 막지 못하는지는 [보안](/ko/docs/config-storage-security) 페이지에 있습니다.
 
 ## 동작 방식
 
@@ -38,11 +38,11 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 rdc vault enable
 ```
 
-명령은 링크와 페어링 코드를 출력합니다. 같은 계정으로 로그인한 브라우저에서 링크를 열고, 코드를 확인하고, 잠금을 해제하세요. 자세한 내용은 [등록과 동기화](/en/docs/config-storage-sync)에 있습니다.
+명령은 링크와 페어링 코드를 출력합니다. 같은 계정으로 로그인한 브라우저에서 링크를 열고, 코드를 확인하고, 잠금을 해제하세요. 자세한 내용은 [등록과 동기화](/ko/docs/config-storage-sync)에 있습니다.
 
 ## 잠금 해제 키와 승인 키
 
-기본적으로 잠금을 해제할 수 있는 패스키 하나가 두 역할을 모두 맡습니다. 구성원이나 조직 전체가 별도의 승인 키를 요구할 수 있습니다. 패스키 호환성과 복구 키트는 [키와 복구](/en/docs/config-storage-keys)에 있습니다.
+기본적으로 잠금을 해제할 수 있는 패스키 하나가 두 역할을 모두 맡습니다. 구성원이나 조직 전체가 별도의 승인 키를 요구할 수 있습니다. 패스키 호환성과 복구 키트는 [키와 복구](/ko/docs/config-storage-keys)에 있습니다.
 
 ## 승인
 
@@ -122,8 +122,8 @@ rdc vault enable --name prod-eu
 
 ## 관련 문서
 
-- [키와 복구](/en/docs/config-storage-keys): 패스키, 복구 키트, 구성원, 키 변경
-- [등록과 동기화](/en/docs/config-storage-sync): 헤드리스 등록, 오프라인 읽기, 버전
-- [보안](/en/docs/config-storage-security): 보호, 한계, 문제 해결
-- [보안 모델](/en/docs/security-model): 누가 무엇을 볼 수 있는지
-- [웹 콘솔](/en/docs/web-console): 브라우저에서 잠금 해제
+- [키와 복구](/ko/docs/config-storage-keys): 패스키, 복구 키트, 구성원, 키 변경
+- [등록과 동기화](/ko/docs/config-storage-sync): 헤드리스 등록, 오프라인 읽기, 버전
+- [보안](/ko/docs/config-storage-security): 보호, 한계, 문제 해결
+- [보안 모델](/ko/docs/security-model): 누가 무엇을 볼 수 있는지
+- [웹 콘솔](/ko/docs/web-console): 브라우저에서 잠금 해제

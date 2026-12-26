@@ -148,6 +148,6 @@ Bu araçlar çağıranın kendi diskini okur; bu yüzden yalnızca `rdc mcp serv
 
 ## İlgili sayfalar
 
-- [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
-- [Uzak MCP sunucusu](/en/docs/ai-agents-mcp-remote)
-- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [MCP sunucusu kurulumu](/tr/docs/ai-agents-mcp)
+- [Uzak MCP sunucusu](/tr/docs/ai-agents-mcp-remote)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)

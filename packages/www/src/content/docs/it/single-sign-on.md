@@ -38,7 +38,7 @@ Quando l'email del provider corrisponde a un account Rediacc esistente, nulla vi
 - Il browser ha già una sessione di quell'account.
 - Si inserisce un codice di 6 cifre inviato all'indirizzo email dell'account.
 
-Un'email senza account ne crea uno dove la registrazione è aperta, con l'email segnata come verificata. Da un [paese chiuso](/it/docs/installation#paesi-chiusi) non viene creato alcun account. In un paese dove l'account è solo per uso professionale, l'accesso social non crea alcun account: la prima registrazione richiede un indirizzo email e la conferma dell'uso professionale. In un'istanza in modalità azienda la registrazione è chiusa e l'accesso social resta disattivato finché il proprietario non lo abilita.
+Un'email senza account ne crea uno dove la registrazione è aperta, con l'email segnata come verificata. Da un [paese chiuso](/it/docs/installation#closed-countries) non viene creato alcun account. In un paese dove l'account è solo per uso professionale, l'accesso social non crea alcun account: la prima registrazione richiede un indirizzo email e la conferma dell'uso professionale. In un'istanza in modalità azienda la registrazione è chiusa e l'accesso social resta disattivato finché il proprietario non lo abilita.
 
 **Impostazioni** elenca gli account collegati. Scollegare un account termina tutte le sessioni avviate tramite quel provider. L'unico accesso rimasto non può essere scollegato, quindi prima si aggiunge una password o un altro provider.
 

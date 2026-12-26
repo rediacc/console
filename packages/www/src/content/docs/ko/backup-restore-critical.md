@@ -57,6 +57,6 @@ backup_finish()  { :; }
 
 ## 관련 문서
 
-- [보존과 스토리지](/en/docs/backup-restore-retention)
-- [예약 백업](/en/docs/backup-restore-schedules)
-- [검증과 복구](/en/docs/backup-restore-verify)
+- [보존과 스토리지](/ko/docs/backup-restore-retention)
+- [예약 백업](/ko/docs/backup-restore-schedules)
+- [검증과 복구](/ko/docs/backup-restore-verify)

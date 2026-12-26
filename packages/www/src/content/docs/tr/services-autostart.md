@@ -35,10 +35,10 @@ Otomatik başlatma açıkken disk anahtarı çalışmaya devam eder. Devre dış
 
 ## Açılıştan sonra kurtarma
 
-Periyodik bir uzlaştırıcı, açılıştan sonra düşen depoları kurtarır. Bkz. [Otomatik başlatma ve kurtarma](/en/docs/autostart-recovery).
+Periyodik bir uzlaştırıcı, açılıştan sonra düşen depoları kurtarır. Bkz. [Otomatik başlatma ve kurtarma](/tr/docs/autostart-recovery).
 
 ## İlgili sayfalar
 
-- [Servisler](/en/docs/services)
-- [Otomatik başlatma ve kurtarma](/en/docs/autostart-recovery)
-- [Depolar](/en/docs/repositories)
+- [Servisler](/tr/docs/services)
+- [Otomatik başlatma ve kurtarma](/tr/docs/autostart-recovery)
+- [Depolar](/tr/docs/repositories)

@@ -14,7 +14,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 # Servis ağ iletişimi
 
-Her depo kendi özel adres aralığını alır ve her servis bu aralıkta kendi adresini alır. Farklı depolardaki servisler çakışma olmadan aynı bağlantı noktalarını kullanabilir ve birbirine ulaşamaz. Servislerin ters vekil sunucu üzerinden nasıl açıldığı için bkz. [Ağ İletişimi](/en/docs/networking).
+Her depo kendi özel adres aralığını alır ve her servis bu aralıkta kendi adresini alır. Farklı depolardaki servisler çakışma olmadan aynı bağlantı noktalarını kullanabilir ve birbirine ulaşamaz. Servislerin ters vekil sunucu üzerinden nasıl açıldığı için bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Servis haritası
 
@@ -75,6 +75,6 @@ docker run --rm --network host -it ubuntu bash
 
 ## İlgili sayfalar
 
-- [Servisler](/en/docs/services)
-- [Ağ İletişimi](/en/docs/networking)
-- [Yedekleme ve geri yükleme](/en/docs/backup-restore)
+- [Servisler](/tr/docs/services)
+- [Ağ İletişimi](/tr/docs/networking)
+- [Yedekleme ve geri yükleme](/tr/docs/backup-restore)

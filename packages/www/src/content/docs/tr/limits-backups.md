@@ -50,6 +50,6 @@ Yedek depolama salt okunur olur. Mevcut anlık görüntüler okunabilir kalır v
 
 ## İlgili sayfalar
 
-- [Yedekleme Hedefleri](/en/docs/backup-destinations)
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Sınırlar ve Kotalar](/en/docs/limits)
+- [Yedekleme Hedefleri](/tr/docs/backup-destinations)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Sınırlar ve Kotalar](/tr/docs/limits)

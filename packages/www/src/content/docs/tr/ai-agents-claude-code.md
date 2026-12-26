@@ -12,12 +12,12 @@ sourceHash: "3202010b720b586d"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Code, Rediacc ile `rdc` CLI'ı üzerinden çalışır. Bir proje dosyası ona komutları ve kuralları bir kez verir; CLI ise Claude Code'u ajan olarak tanır ve [ajan koruma önlemlerini](/en/docs/ai-agents-safety) uygular: hassas değişiklikler `--current` ister, `rdc config edit` reddedilir ve grand depolar bir insan izin vermedikçe kapalı kalır.
+Claude Code, Rediacc ile `rdc` CLI'ı üzerinden çalışır. Bir proje dosyası ona komutları ve kuralları bir kez verir; CLI ise Claude Code'u ajan olarak tanır ve [ajan koruma önlemlerini](/tr/docs/ai-agents-safety) uygular: hassas değişiklikler `--current` ister, `rdc config edit` reddedilir ve grand depolar bir insan izin vermedikçe kapalı kalır.
 
 ## Kurulum
 
 1. CLI'ı kurun: `curl -fsSL https://www.rediacc.com/install.sh | bash`.
-2. [AGENTS.md şablonunu](/en/docs/agents-md-template) proje köküne `CLAUDE.md` olarak kopyalayın.
+2. [AGENTS.md şablonunu](/tr/docs/agents-md-template) proje köküne `CLAUDE.md` olarak kopyalayın.
 3. Claude Code'u proje dizininde başlatın. `CLAUDE.md` dosyasını açılışta okur ve bağlam olarak tutar.
 
 Asgari bir `CLAUDE.md` için yaygın işlemler ve üç kural yeterlidir:
@@ -74,6 +74,6 @@ Dosya eşitleme: `rdc repo sync upload mail@prod-1 --local ./config --dry-run` �
 
 ## İlgili sayfalar
 
-- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
-- [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
-- [JSON çıktı başvurusu](/en/docs/ai-agents-json-output)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [MCP sunucusu kurulumu](/tr/docs/ai-agents-mcp)
+- [JSON çıktı başvurusu](/tr/docs/ai-agents-json-output)

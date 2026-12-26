@@ -25,7 +25,7 @@ curl -fsSL https://www.rediacc.com/install.sh | bash
 rdc doctor
 ```
 
-`rdc doctor`는 도구 체인과 SSH 키를 점검합니다. Windows, 패키지 관리자, Docker는 [설치](/en/docs/installation)에서 다루며, 서버 요구 사항은 [요구 사항](/en/docs/requirements)에 있습니다.
+`rdc doctor`는 도구 체인과 SSH 키를 점검합니다. Windows, 패키지 관리자, Docker는 [설치](/ko/docs/installation)에서 다루며, 서버 요구 사항은 [요구 사항](/ko/docs/requirements)에 있습니다.
 
 ## rdc에 SSH 키 주기
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-설정은 호스트 키를 스캔하고, Rediacc 에이전트를 설치하고, 암호화된 데이터스토어를 만듭니다. 옵션은 [머신 설정](/en/docs/setup)에 있습니다.
+설정은 호스트 키를 스캔하고, Rediacc 에이전트를 설치하고, 암호화된 데이터스토어를 만듭니다. 옵션은 [머신 설정](/ko/docs/setup)에 있습니다.
 
 ## 리포지터리 만들기와 시작
 
@@ -78,7 +78,7 @@ rdc term connect my-app
 rdc repo tunnel my-app -c app
 ```
 
-VS Code와 터미널은 리포지터리 샌드박스 안에서 열리며, 여기서 `docker ps`는 이 리포지터리의 컨테이너만 나열합니다. 터널은 컨테이너 포트를 `localhost`로 포워딩합니다. 파일 전송과 더 많은 옵션은 [도구](/en/docs/tools)에 있습니다.
+VS Code와 터미널은 리포지터리 샌드박스 안에서 열리며, 여기서 `docker ps`는 이 리포지터리의 컨테이너만 나열합니다. 터널은 컨테이너 포트를 `localhost`로 포워딩합니다. 파일 전송과 더 많은 옵션은 [도구](/ko/docs/tools)에 있습니다.
 
 ## 리포지터리 포크
 
@@ -97,14 +97,14 @@ rdc backup snapshot my-app
 rdc repo push my-app --to backup-server
 ```
 
-스냅샷은 청크 저장소로 가며 계정 서버와 라이선스가 있는 리포지터리가 필요합니다. `repo push`는 리포지터리를 다른 머신으로 복사합니다. 일정, 보존, 복원은 [백업 및 복원](/en/docs/backup-restore)을 참고하세요.
+스냅샷은 청크 저장소로 가며 계정 서버와 라이선스가 있는 리포지터리가 필요합니다. `repo push`는 리포지터리를 다른 머신으로 복사합니다. 일정, 보존, 복원은 [백업 및 복원](/ko/docs/backup-restore)을 참고하세요.
 
 ## 관련 문서
 
-- 크기 조정, 포크, 승격은 [리포지터리](/en/docs/repositories)
-- Rediaccfile은 [서비스](/en/docs/services)
-- 도메인과 TLS는 [네트워킹](/en/docs/networking)
-- 격리 모델은 [아키텍처](/en/docs/architecture)
-- 기존 프로젝트를 가져오려면 [마이그레이션 가이드](/en/docs/migration)
-- 첫 프로덕션 배포 전에 [Rediacc의 규칙](/en/docs/rules-of-rediacc)
-- [문제 해결](/en/docs/troubleshooting)
+- 크기 조정, 포크, 승격은 [리포지터리](/ko/docs/repositories)
+- Rediaccfile은 [서비스](/ko/docs/services)
+- 도메인과 TLS는 [네트워킹](/ko/docs/networking)
+- 격리 모델은 [아키텍처](/ko/docs/architecture)
+- 기존 프로젝트를 가져오려면 [마이그레이션 가이드](/ko/docs/migration)
+- 첫 프로덕션 배포 전에 [Rediacc의 규칙](/ko/docs/rules-of-rediacc)
+- [문제 해결](/ko/docs/troubleshooting)

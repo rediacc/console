@@ -42,7 +42,7 @@ sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 | `resources.backupStrategies` | 일정, 모드, 보존, 대상 |
 | `infra` | 인증서와 DNS 설정 |
 | `encryption.mode` | `plaintext`(기본값) 또는 `master-password` |
-| `remote` | 구성이 [암호화된 구성 저장소](/en/docs/config-storage)에 동기화될 때만 존재 |
+| `remote` | 구성이 [암호화된 구성 저장소](/ko/docs/config-storage)에 동기화될 때만 존재 |
 
 `master-password`를 쓰면 각 시크릿이 개별적으로 암호화되며, 명령이 시크릿을 읽을 때만 프롬프트가 나타나므로 `rdc machine list`는 암호를 묻지 않습니다.
 
@@ -69,10 +69,10 @@ rdc config audit verify
 
 ## 동기화된 구성
 
-동기화된 구성은 암호화된 내용만 보내며, 서버는 이전 값을 증명하지 않고 민감한 값을 바꾸려는 쓰기나 보호된 필드를 없애는 쓰기를 거부합니다. [구성 스토리지 보안](/en/docs/config-storage-security)과 [보안 모델](/en/docs/security-model)을 참고하세요.
+동기화된 구성은 암호화된 내용만 보내며, 서버는 이전 값을 증명하지 않고 민감한 값을 바꾸려는 쓰기나 보호된 필드를 없애는 쓰기를 거부합니다. [구성 스토리지 보안](/ko/docs/config-storage-security)과 [보안 모델](/ko/docs/security-model)을 참고하세요.
 
 ## 관련 문서
 
-- [아키텍처](/en/docs/architecture)
-- [구성 스토리지](/en/docs/config-storage)
-- [등록과 동기화](/en/docs/config-storage-sync)
+- [아키텍처](/ko/docs/architecture)
+- [구성 스토리지](/ko/docs/config-storage)
+- [등록과 동기화](/ko/docs/config-storage-sync)

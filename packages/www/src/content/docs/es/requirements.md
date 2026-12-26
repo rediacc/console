@@ -72,10 +72,10 @@ La configuración no instala ninguna política de SELinux ni perfil de AppArmor 
 
 1. **Un servidor.** `rdc machine setup` crea un datastore local en el propio disco del servidor. Consulta [Datastores](/es/docs/setup-datastore).
 2. **Varios servidores.** `rdc repo push <repo> --to <machine>` copia un repositorio a otro servidor, y `rdc repo migrate <repo> --to <machine>` lo traslada allí con solo una breve parada. Consulta [Copias de máquina a máquina](/es/docs/backup-restore-machine-copy) y [Migrar un repositorio](/es/docs/repositories-migrate).
-3. **Almacenamiento compartido.** Un datastore en un clúster Ceph externo reparte sus datos entre muchos discos y máquinas. Una máquina lo tiene en cada momento, y `rdc datastore attach <datastore> --to <machine>` lo pasa a otra, de modo que el almacenamiento de una máquina averiada puede asumirse (`--force` aísla a un titular que no lo soltó limpiamente). Consulta [Usar Ceph para almacenamiento compartido](/es/docs/setup-datastore#usar-ceph-para-almacenamiento-compartido).
+3. **Almacenamiento compartido.** Un datastore en un clúster Ceph externo reparte sus datos entre muchos discos y máquinas. Una máquina lo tiene en cada momento, y `rdc datastore attach <datastore> --to <machine>` lo pasa a otra, de modo que el almacenamiento de una máquina averiada puede asumirse (`--force` aísla a un titular que no lo soltó limpiamente). Consulta [Usar Ceph para almacenamiento compartido](/es/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Clústeres.** `rdc cluster create` crea un clúster Kubernetes (k3s). Con sus volúmenes en Ceph, `rdc cluster fork` y `rdc cluster migrate` copian o trasladan un clúster en ejecución completo a otras máquinas sobre el mismo almacenamiento Ceph. Consulta [Kubernetes](/es/docs/kubernetes) y [Clústeres de Kubernetes](/es/docs/kubernetes-clusters).
 
-Cada nodo de un clúster cuenta como una máquina. Consulta [Máquinas y clústeres](/es/docs/subscription-licensing-slots#clústeres).
+Cada nodo de un clúster cuenta como una máquina. Consulta [Máquinas y clústeres](/es/docs/subscription-licensing-slots#clusters).
 
 ## Máquinas virtuales locales
 

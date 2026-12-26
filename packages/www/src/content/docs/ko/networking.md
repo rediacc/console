@@ -16,14 +16,14 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 모든 리포지터리는 자체 사설 주소 범위를 가진 격리된 Docker 데몬에서 실행됩니다. 머신의 리버스 프록시는 레이블에서 실행 중인 컨테이너를 찾아 TLS와 TCP/UDP 포워딩을 포함해 인터넷 트래픽을 그곳으로 라우팅합니다. 이 페이지는 모델과 전체 배포를 다룹니다. 세부 사항은 하위 페이지에 있습니다.
 
-서비스가 주소를 받는 방식과 `.rediacc.json` 슬롯 체계는 [서비스](/en/docs/services-networking)를 참고하세요.
+서비스가 주소를 받는 방식과 `.rediacc.json` 슬롯 체계는 [서비스](/ko/docs/services-networking)를 참고하세요.
 
 ## 네트워크 격리
 
 격리는 자동이며 Linux 커널 6.1 이상이 필요합니다.
 
 - 서비스는 평소처럼 `0.0.0.0`이나 `127.0.0.1`에 바인드합니다. 각 서비스는 그래도 자신에게 할당된 주소에 놓입니다.
-- 리포지터리는 다른 리포지터리의 서비스에 닿을 수 없습니다. 포크도 같은 방식으로 처리됩니다. 포크가 부모의 주소로 연결하면 포크 자신의 서비스에 닿으므로 포크는 부모를 건드리지 않습니다([한도](/en/docs/limits) 참고).
+- 리포지터리는 다른 리포지터리의 서비스에 닿을 수 없습니다. 포크도 같은 방식으로 처리됩니다. 포크가 부모의 주소로 연결하면 포크 자신의 서비스에 닿으므로 포크는 부모를 건드리지 않습니다([한도](/ko/docs/limits) 참고).
 
 ## 라우팅이 동작하는 방식
 
@@ -36,13 +36,13 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 - **`rediacc.*` 레이블**은 자동으로 주입됩니다. `rediacc.service_port`도 설정한 서비스는 자동 라우트 `{service}.{repo}.{machine}.{baseDomain}`을 받습니다. 포크는 부모의 와일드카드 인증서 아래에서 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`을 받으므로 새 인증서가 필요 없습니다.
 - **`traefik.*` 레이블**은 사용자 정의 도메인, TLS, 진입점을 위해 compose 파일에 직접 작성합니다.
 
-두 계층 모두 [라우팅 레이블](/en/docs/networking-labels)을 참고하세요.
+두 계층 모두 [라우팅 레이블](/ko/docs/networking-labels)을 참고하세요.
 
 ## 웹 애플리케이션 배포
 
 TLS가 적용된 `app.example.com`에 앱을 배포합니다. 데이터베이스에는 Traefik 레이블이 없으며 내부에 머뭅니다.
 
-1. 머신을 한 번 구성합니다([머신 설정](/en/docs/setup#infrastructure-configuration)).
+1. 머신을 한 번 구성합니다([머신 설정](/ko/docs/setup#infrastructure-configuration)).
 
    ```bash
    printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
@@ -50,7 +50,7 @@ TLS가 적용된 `app.example.com`에 앱을 배포합니다. 데이터베이스
    rdc machine infra push server-1
    ```
 
-2. `app.example.com` A 레코드가 머신의 공인 IP를 가리키게 합니다([DNS와 포트](/en/docs/networking-dns-ports)).
+2. `app.example.com` A 레코드가 머신의 공인 IP를 가리키게 합니다([DNS와 포트](/ko/docs/networking-dns-ports)).
 3. `docker-compose.yml`의 서비스에 레이블을 추가합니다.
 
    ```yaml
@@ -95,8 +95,8 @@ rdc term connect server-1 -c "sudo renet proxy health"
 
 ## 관련 문서
 
-- [라우팅 레이블](/en/docs/networking-labels)
-- [TLS 인증서](/en/docs/networking-tls)
-- [DNS와 포트](/en/docs/networking-dns-ports)
-- [서비스](/en/docs/services)
-- [머신 설정](/en/docs/setup)
+- [라우팅 레이블](/ko/docs/networking-labels)
+- [TLS 인증서](/ko/docs/networking-tls)
+- [DNS와 포트](/ko/docs/networking-dns-ports)
+- [서비스](/ko/docs/services)
+- [머신 설정](/ko/docs/setup)

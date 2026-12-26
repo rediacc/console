@@ -14,7 +14,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 # Yürütücü erişimi ve makine geçişleri
 
-İnsanlar ve komut servisi makinelere kısa ömürlü geçişlerle erişir ve bir kuruluş, her SSH anahtarının bağlanabileceği ağ adreslerini kısıtlayabilir. Yürütme modeli için bkz. [Vekil ve Yürütücü](/en/docs/proxy-and-executor).
+İnsanlar ve komut servisi makinelere kısa ömürlü geçişlerle erişir ve bir kuruluş, her SSH anahtarının bağlanabileceği ağ adreslerini kısıtlayabilir. Yürütme modeli için bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor).
 
 ## Makine geçişleri
 
@@ -70,6 +70,6 @@ Yapılandırmanın `access` bölümü, SSH anahtarları için izin verilen IPv4 
 
 ## İlgili sayfalar
 
-- [Vekil ve Yürütücü](/en/docs/proxy-and-executor)
-- [Güvenlik Modeli](/en/docs/security-model)
-- [Web Konsolu](/en/docs/web-console)
+- [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)
+- [Güvenlik Modeli](/tr/docs/security-model)
+- [Web Konsolu](/tr/docs/web-console)

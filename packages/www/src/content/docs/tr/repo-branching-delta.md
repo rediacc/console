@@ -44,9 +44,9 @@ rdc repo pull my-app:work --from backup-1 --force
 - Delta aktarımı yalnızca makineler arasında çalışır. Bulut nesne depolamasına push her zaman imajın tamamını gönderir.
 - Taban her iki makinede de bulunmalı ve bayt bayt aynı olmalıdır.
 
-Uygulamalı bir çalıştırma için [delta aktarım eğitimine](/en/docs/tutorial-delta-transfer) bakın.
+Uygulamalı bir çalıştırma için [delta aktarım eğitimine](/tr/docs/tutorial-delta-transfer) bakın.
 
 ## İlgili sayfalar
 
-- [Git benzeri dallanma](/en/docs/repo-branching)
-- [Bir depoyu taşıma](/en/docs/repositories-migrate)
+- [Git benzeri dallanma](/tr/docs/repo-branching)
+- [Bir depoyu taşıma](/tr/docs/repositories-migrate)

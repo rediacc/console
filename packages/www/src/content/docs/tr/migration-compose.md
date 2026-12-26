@@ -16,7 +16,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 Her depo kendi Docker daemon'unu çalıştırır ve servislerinin her biri kendi adresini alır. Sıradan Docker için yazılmış bir compose dosyası, servisleri başlatan Rediacc ajanı komutu `renet compose` altında çalışmadan önce birkaç silme gerektirir. Hiçbir şey eklenmesi gerekmez.
 
-`rdc repo import-check`, bir compose dosyasının gerektirdiği değişiklikleri, bir deponun uyguladığı kurallara göre denetleyip listeler. Bkz. [Önce uygulamayı denetleyin](/tr/docs/migration#önce-uygulamayı-denetleyin).
+`rdc repo import-check`, bir compose dosyasının gerektirdiği değişiklikleri, bir deponun uyguladığı kurallara göre denetleyip listeler. Bkz. [Önce uygulamayı denetleyin](/tr/docs/migration#check-the-app-first).
 
 ## Öncesi ve sonrası
 
@@ -83,7 +83,7 @@ Bir servis yanlış davranırsa, `docker compose` ile değil `renet compose` ile
 
 ## İlgili sayfalar
 
-- [Taşıma Rehberi](/en/docs/migration)
-- Adres ataması için [Servisler](/en/docs/services-networking)
-- Rotalar ve alan adları için [Ağ İletişimi](/en/docs/networking)
-- [Rediacc Kuralları](/en/docs/rules-of-rediacc)
+- [Taşıma Rehberi](/tr/docs/migration)
+- Adres ataması için [Servisler](/tr/docs/services-networking)
+- Rotalar ve alan adları için [Ağ İletişimi](/tr/docs/networking)
+- [Rediacc Kuralları](/tr/docs/rules-of-rediacc)

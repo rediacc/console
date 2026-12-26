@@ -38,7 +38,7 @@ Cuando el correo del proveedor coincide con una cuenta de Rediacc existente, nad
 - El navegador ya tiene una sesión de esa cuenta.
 - Se introduce un código de 6 dígitos enviado al correo de la cuenta.
 
-Un correo sin cuenta crea una donde el registro está abierto, con el correo marcado como comprobado. No se crea ninguna cuenta desde un [país cerrado](/es/docs/installation#países-cerrados). En un país donde la cuenta es solo para uso profesional, un inicio de sesión social no crea ninguna cuenta: el primer registro necesita una dirección de correo y una confirmación del uso profesional. En una instancia en modo empresa el registro está cerrado, y el inicio de sesión social sigue desactivado hasta que el propietario lo habilite.
+Un correo sin cuenta crea una donde el registro está abierto, con el correo marcado como comprobado. No se crea ninguna cuenta desde un [país cerrado](/es/docs/installation#closed-countries). En un país donde la cuenta es solo para uso profesional, un inicio de sesión social no crea ninguna cuenta: el primer registro necesita una dirección de correo y una confirmación del uso profesional. En una instancia en modo empresa el registro está cerrado, y el inicio de sesión social sigue desactivado hasta que el propietario lo habilite.
 
 **Ajustes** muestra las cuentas vinculadas. Al desvincular una, terminan todas las sesiones iniciadas con ese proveedor. La única vía de acceso que queda no se puede desvincular, así que primero hay que añadir una contraseña u otro proveedor.
 

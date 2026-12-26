@@ -33,11 +33,11 @@ Bir makine, bu denetimlerden herhangi birinde başarısız olan bir lisansı red
 | Tekrarlanan bir sıra aynı zincir özetini taşıyor | Çatallanmış bir zincir bir numarayı yeniden kullandı |
 | Zincir özeti lisans içeriğiyle eşleşiyor | Bir zincir kaydı değiştirildi |
 
-Yalnızca tam düzeyde doğrulayan işlemler kayıtlı zincir durumunu okur veya ilerletir. Bir depoyu başlatmak onu asla hareket ettirmez. Bkz. [Her işlemin neye ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
+Yalnızca tam düzeyde doğrulayan işlemler kayıtlı zincir durumunu okur veya ilerletir. Bir depoyu başlatmak onu asla hareket ettirmez. Bkz. [Her işlemin neye ihtiyaç duyduğu](/tr/docs/subscription-licensing-operations).
 
 ## Bir lisans nasıl düzenlenir ve yenilenir
 
-İş istasyonu kimliği doğrulanmışken bir lisans ister ve sunucu onu bir sonraki sıra numarasıyla imzalar. Yenileme, hesap kimlik bilgisi tutmayan makineden çalışır: kurulu lisansın kendisi hak sahipliğinin kanıtıdır. Yenileme depo kimliğini korur ve yeni geçerlilik pencereleri alır. Bir yenileme hiçbir zaman makine sayısı yüzünden reddedilmez, yeni bir lisans ise reddedilebilir. Bkz. [Makinelerde lisans yenileme](/en/docs/subscription-licensing-renewal).
+İş istasyonu kimliği doğrulanmışken bir lisans ister ve sunucu onu bir sonraki sıra numarasıyla imzalar. Yenileme, hesap kimlik bilgisi tutmayan makineden çalışır: kurulu lisansın kendisi hak sahipliğinin kanıtıdır. Yenileme depo kimliğini korur ve yeni geçerlilik pencereleri alır. Bir yenileme hiçbir zaman makine sayısı yüzünden reddedilmez, yeni bir lisans ise reddedilebilir. Bkz. [Makinelerde lisans yenileme](/tr/docs/subscription-licensing-renewal).
 
 Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokunmaz.
 
@@ -48,7 +48,7 @@ Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokun
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Ekli yetki devri sertifikası başarısız oldu, süresi doldu veya iptal edildi |
 | `LICENSE_IDENTITY_MISMATCH` | Makine lisanslı olan değil ve 40 günlük ek süre geçti |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | Abonelik ilgi gerektiriyor |
-| `MACHINE_REMOVED` | Makine hesaptan kaldırılmış. Bkz. [Bir yenilemenin reddedilme nedenleri](/tr/docs/subscription-licensing-renewal#bir-yenilemenin-reddedilme-nedenleri) |
+| `MACHINE_REMOVED` | Makine hesaptan kaldırılmış. Bkz. [Bir yenilemenin reddedilme nedenleri](/tr/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Depo farklı bir aboneliğe ait |
 | `LICENSE_RENEWAL_FAILED` | Diğer her başarısızlık |
 
@@ -56,12 +56,12 @@ Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokun
 
 Şirket içi bir sunucu, üst akıştaki hesap sunucusundan alınan bir yetki devri sertifikasıyla yetkilendirilmiş kendi anahtarıyla lisans imzalar. Rediacc ajanı her iki düzeyi doğrular: sertifikayı Rediacc'a karşı, ardından lisansı sertifikaya karşı. Bir makine, sertifikadaki planı, depo boyutunu veya toplam düzenlemeyi aşan ya da sertifikanın süresi dolduktan sonra kullanılan bir lisansı reddeder. Makineleri ve aylık düzenlemeleri şirket içi sunucunun kendisi sayar. Her aboneliğin bir etkin sertifikası vardır ve müşteriler onu portalda **/account/delegation-certs** adresinde yönetir.
 
-Geçerlilik, plan varsayılanları, tek etkinlik zorunluluğu ve portal iş akışı [Yetki devri sertifikaları](/en/docs/license-chain-delegation) sayfasındadır. Çevrimdışı yenileme, çatallanma algılama ve denetimler [İnternete kapalı yenileme ve denetim](/en/docs/license-chain-air-gapped) sayfasındadır.
+Geçerlilik, plan varsayılanları, tek etkinlik zorunluluğu ve portal iş akışı [Yetki devri sertifikaları](/tr/docs/license-chain-delegation) sayfasındadır. Çevrimdışı yenileme, çatallanma algılama ve denetimler [İnternete kapalı yenileme ve denetim](/tr/docs/license-chain-air-gapped) sayfasındadır.
 
 ## İlgili sayfalar
 
-- [Yetki devri sertifikaları](/en/docs/license-chain-delegation)
-- [İnternete kapalı yenileme ve denetim](/en/docs/license-chain-air-gapped)
-- [Şirket İçi Kurulum](/en/docs/on-premise)
-- [Abonelik ve Lisanslama](/en/docs/subscription-licensing)
-- [Sürüm Kanalları](/en/docs/release-channels)
+- [Yetki devri sertifikaları](/tr/docs/license-chain-delegation)
+- [İnternete kapalı yenileme ve denetim](/tr/docs/license-chain-air-gapped)
+- [Şirket İçi Kurulum](/tr/docs/on-premise)
+- [Abonelik ve Lisanslama](/tr/docs/subscription-licensing)
+- [Sürüm Kanalları](/tr/docs/release-channels)

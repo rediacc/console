@@ -24,14 +24,14 @@ Bir depo lisansı, bir depoyu bir makineye ve bir aboneliğe bağlar. İşlemler
 
 İmzalar, makine bağlaması ve depo bağlaması her düzeyde uygulanır. Yalnızca zaman pencereleri operate için gevşetilir; bu yüzden süresi dolmuş bir lisans bir deponun çalışmasını veya kapanmasını asla durduramaz.
 
-Plan sınırını aşan bir makine yeni iş almaz; çalışanlar çalışmaya devam eder. Bkz. [Makineler ve kümeler](/en/docs/subscription-licensing-slots).
+Plan sınırını aşan bir makine yeni iş almaz; çalışanlar çalışmaya devam eder. Bkz. [Makineler ve kümeler](/tr/docs/subscription-licensing-slots).
 
 ## Bir abonelik bittikten sonra
 
 Çalışan depolar çalışmaya devam eder. Geri kalan her şey için iki kural geçerlidir:
 
 - **Hesap sunucusuna ihtiyaç duyan işlemler** hemen durur; çünkü sunucu imzalamayı reddeder: `create`, `fork` ve her yenileme.
-- **Yalnızca geçerli, kurulu bir lisansa ihtiyaç duyan işlemler** o kesin olarak sona erene kadar sürer: `resize`, `expand` ve yedek aktarımı. Bir deponun lisansı, abonelik bitiş tarihinden 60 gün sonra kesin olarak sona erer. Bir fork'un lisansı en fazla 7 gün sürer; bu yüzden çok fork'lu makineler [kendi kendine yenilemeye](/en/docs/subscription-licensing-renewal) güvenir.
+- **Yalnızca geçerli, kurulu bir lisansa ihtiyaç duyan işlemler** o kesin olarak sona erene kadar sürer: `resize`, `expand` ve yedek aktarımı. Bir deponun lisansı, abonelik bitiş tarihinden 60 gün sonra kesin olarak sona erer. Bir fork'un lisansı en fazla 7 gün sürer; bu yüzden çok fork'lu makineler [kendi kendine yenilemeye](/tr/docs/subscription-licensing-renewal) güvenir.
 
 Sona ermiş bir abonelik bu nedenle filo büyümesini hemen, mevcut depoların büyümesini ise 60 gün sonra durdurur.
 
@@ -41,7 +41,7 @@ Doğrulama makinede gerçekleşir; bu yüzden çalışan komutlar hesap sunucusu
 
 ## Bir VM'yi taşıma
 
-Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği eşleşmeyi bıraktıktan sonra 40 gün daha kabul edilir ve sonraki yenileme onu yeni kimliğe bağlar. Hiç ödeme yapmamış bir kuruluşun ücretsiz sağlanan planında bu ek süre 72 saattir. Depolar elle adım olmadan çalışmaya devam eder ve bu 40 gün içinde taşınan makine, [makine sayısı](/en/docs/subscription-licensing-slots) açısından aynı makine sayılır. `rdc machine status <machine> --system --licenses` ile denetleyin.
+Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği eşleşmeyi bıraktıktan sonra 40 gün daha kabul edilir ve sonraki yenileme onu yeni kimliğe bağlar. Hiç ödeme yapmamış bir kuruluşun ücretsiz sağlanan planında bu ek süre 72 saattir. Depolar elle adım olmadan çalışmaya devam eder ve bu 40 gün içinde taşınan makine, [makine sayısı](/tr/docs/subscription-licensing-slots) açısından aynı makine sayılır. `rdc machine status <machine> --system --licenses` ile denetleyin.
 
 ## Hatalardan kurtarma
 
@@ -60,6 +60,6 @@ Başarısız durumlar hesap yenileme veya düzenleme çağrılarını tüketmez.
 
 ## İlgili sayfalar
 
-- [Abonelik ve Lisanslama](/en/docs/subscription-licensing)
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
-- [Depolar](/en/docs/repositories)
+- [Abonelik ve Lisanslama](/tr/docs/subscription-licensing)
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)
+- [Depolar](/tr/docs/repositories)

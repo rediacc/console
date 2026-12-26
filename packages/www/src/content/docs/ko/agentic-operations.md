@@ -20,11 +20,11 @@ sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 
 각 코드는 에이전트의 자율성을 제한하는 수정 등급에 대응합니다.
 
-- **Auto-safe.** 컨테이너 재시작이나 사용하지 않는 이미지 정리 같은 저위험 복구. 팀 구성원이 있을 때와 [무인 시간대](/en/docs/agentic-operations-unattended) 안에서 실행됩니다.
+- **Auto-safe.** 컨테이너 재시작이나 사용하지 않는 이미지 정리 같은 저위험 복구. 팀 구성원이 있을 때와 [무인 시간대](/ko/docs/agentic-operations-unattended) 안에서 실행됩니다.
 - **Auto-with-backup.** 스냅샷이 성공한 뒤, 그리고 사람이 질문 카드에 답한 뒤에만 실행됩니다.
 - **Operator-only.** 채팅이 정확한 명령을 출력하며 직접 실행하지는 않습니다.
 
-권고 수정은 절대 자동으로 이루어지지 않습니다([보안 권고](/en/docs/security-advisories)).
+권고 수정은 절대 자동으로 이루어지지 않습니다([보안 권고](/ko/docs/security-advisories)).
 
 서버는 코드, 심각도, 상태, 해시된 대상만 보관합니다. 리포지터리 이름, 컨테이너 이름, 로그 줄은 암호화된 채팅 본문에 남으며 구성의 잠금이 풀려 있을 때만 읽을 수 있습니다. 백업 실패는 사유 코드로 도착하며, 자유 형식 세부 정보는 머신에서 암호화됩니다.
 
@@ -57,6 +57,6 @@ sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 
 ## 관련 문서
 
-- [무인 시간대와 머신 키](/en/docs/agentic-operations-unattended)
-- [보안 권고](/en/docs/security-advisories)
-- [웹 포털의 AI](/en/docs/ai-console)
+- [무인 시간대와 머신 키](/ko/docs/agentic-operations-unattended)
+- [보안 권고](/ko/docs/security-advisories)
+- [웹 포털의 AI](/ko/docs/ai-console)

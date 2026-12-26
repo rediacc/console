@@ -41,5 +41,5 @@ Geri bildirim `rdc feedback` komutundan gelir.
 
 ## İlgili sayfalar
 
-- [Yönetici Portalı](/en/docs/admin-portal)
-- [Partner Yönetimi](/en/docs/admin-portal-partners)
+- [Yönetici Portalı](/tr/docs/admin-portal)
+- [Partner Yönetimi](/tr/docs/admin-portal-partners)

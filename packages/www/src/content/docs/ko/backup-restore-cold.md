@@ -63,9 +63,9 @@ rdc backup snapshot my-app --cold
 | 다운타임 | 없음 | 리포지터리별 멈춤과 시작 |
 | 빈도 | 매시간 또는 더 자주 | 매일 또는 매주 |
 
-둘 다 같은 청크 저장소에 쓰며 둘 다에 들어 있는 데이터는 한 번만 저장됩니다. 리포지터리 하나에 매시간 핫 전략과 매주 콜드 전략을 함께 둘 수 있습니다. 전략은 [예약 백업](/en/docs/backup-restore-schedules)에 있습니다.
+둘 다 같은 청크 저장소에 쓰며 둘 다에 들어 있는 데이터는 한 번만 저장됩니다. 리포지터리 하나에 매시간 핫 전략과 매주 콜드 전략을 함께 둘 수 있습니다. 전략은 [예약 백업](/ko/docs/backup-restore-schedules)에 있습니다.
 
 ## 관련 문서
 
-- [백업 스냅샷](/en/docs/backup-restore-snapshots)
-- [자동 시작 및 복구](/en/docs/autostart-recovery)
+- [백업 스냅샷](/ko/docs/backup-restore-snapshots)
+- [자동 시작 및 복구](/ko/docs/autostart-recovery)

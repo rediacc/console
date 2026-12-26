@@ -50,6 +50,6 @@ rdc backup usage
 
 ## 관련 문서
 
-- [백업 대상](/en/docs/backup-destinations)
-- [백업 복원](/en/docs/backup-restore)
-- [한도 및 할당량](/en/docs/limits)
+- [백업 대상](/ko/docs/backup-destinations)
+- [백업 복원](/ko/docs/backup-restore)
+- [한도 및 할당량](/ko/docs/limits)

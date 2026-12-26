@@ -39,7 +39,7 @@ compose 서비스 이름이 라우트 URL의 첫 부분입니다.
 | 원본 | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | 포크 | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-포크는 부모의 와일드카드 인증서를 재사용하므로 새 인증서가 필요 없습니다. 사용자 정의 도메인은 Traefik 레이블을 사용하며 원본 리포지터리에 속하므로 포크에 적합하지 않습니다. 도메인과 TLS 설정은 [공개 트래픽 설정](/en/docs/setup-infrastructure)에 있습니다.
+포크는 부모의 와일드카드 인증서를 재사용하므로 새 인증서가 필요 없습니다. 사용자 정의 도메인은 Traefik 레이블을 사용하며 원본 리포지터리에 속하므로 포크에 적합하지 않습니다. 도메인과 TLS 설정은 [공개 트래픽 설정](/ko/docs/setup-infrastructure)에 있습니다.
 
 HTTP가 아닌 포트는 레이블로 포워딩합니다.
 
@@ -61,10 +61,10 @@ volumes:
 ```
 
 - 스냅샷은 바인드 마운트된 데이터를 포함해 리포지터리 전체를 담습니다.
-- 데이터스토어는 고정 크기 풀입니다. `rdc machine status <machine> --system`은 여유 공간을 보여 주고, `rdc datastore resize`는 풀을 키웁니다. [데이터스토어](/en/docs/setup-datastore)를 참고하세요.
+- 데이터스토어는 고정 크기 풀입니다. `rdc machine status <machine> --system`은 여유 공간을 보여 주고, `rdc datastore resize`는 풀을 키웁니다. [데이터스토어](/ko/docs/setup-datastore)를 참고하세요.
 
 ## 관련 문서
 
-- [Rediacc의 규칙](/en/docs/rules-of-rediacc)
-- [네트워킹](/en/docs/networking)
-- [서비스](/en/docs/services)
+- [Rediacc의 규칙](/ko/docs/rules-of-rediacc)
+- [네트워킹](/ko/docs/networking)
+- [서비스](/ko/docs/services)

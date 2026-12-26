@@ -24,14 +24,14 @@ Rediacc는 SSH로 통신하는 두 부분으로 이루어집니다. 운영자의
 - **자체 사설 네트워크 대역.** 각 서비스는 고유한 주소를 받으며, 서로 다른 리포지터리의 컨테이너는 서로에게 접근할 수 없습니다.
 - **자체 암호화 키.** 리포지터리는 저장 시 암호화되며, 키는 고객의 구성에 보관됩니다.
 
-리버스 프록시(Traefik)는 모든 리포지터리에서 실행 중인 컨테이너를 찾아 공개 트래픽을 라우팅하므로 프록시를 직접 구성할 필요가 없습니다. [네트워킹](/en/docs/networking)을 참고하세요.
+리버스 프록시(Traefik)는 모든 리포지터리에서 실행 중인 컨테이너를 찾아 공개 트래픽을 라우팅하므로 프록시를 직접 구성할 필요가 없습니다. [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 두 도구
 
 - **rdc**는 macOS, Linux, Windows에서 실행됩니다. 로컬 구성을 읽고, SSH로 서버에 연결하고, Rediacc 에이전트를 제어합니다.
 - **Rediacc 에이전트**는 서버에서 root 권한으로 실행됩니다. 암호화된 리포지터리와 그 Docker 데몬, 서비스 오케스트레이션, 리버스 프록시를 관리합니다. `rdc`가 에이전트를 설치하고 최신 상태로 유지합니다.
 
-모든 `rdc` 명령은 SSH로 작업을 수행하므로 직접 SSH로 접속할 필요가 없습니다. 두 부분에 대한 경험칙은 [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)를 참고하세요. 로컬 테스트 클러스터는 [실험적 VM](/en/docs/experimental-vms)을 참고하세요.
+모든 `rdc` 명령은 SSH로 작업을 수행하므로 직접 SSH로 접속할 필요가 없습니다. 두 부분에 대한 경험칙은 [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)를 참고하세요. 로컬 테스트 클러스터는 [실험적 VM](/ko/docs/experimental-vms)을 참고하세요.
 
 ## rediacc 사용자
 
@@ -51,19 +51,19 @@ Rediacc는 SSH로 통신하는 두 부분으로 이루어집니다. 운영자의
 
 Rediaccfile 함수와 리포지터리 셸은 `DOCKER_HOST`가 이미 설정된 상태로 올바른 데몬에 자동으로 연결됩니다. 데몬의 데이터는 암호화된 리포지터리 안에 있으므로 호스트와 다른 리포지터리에서 격리됩니다.
 
-`rdc term connect <repo>`로 리포지터리에 들어가는 AI 에이전트도 같은 격리를 받습니다. 그 리포지터리와 그 데몬 하나로 범위가 한정된 권한 없는 `rediacc` 세션입니다. 포크 우선 워크플로는 작업마다 자체 포크를 제공하므로, 에이전트는 그랜드(프로덕션) 리포지터리를 건드리지 않습니다. [AI 에이전트 안전과 가드레일](/en/docs/ai-agents-safety)을 참고하세요.
+`rdc term connect <repo>`로 리포지터리에 들어가는 AI 에이전트도 같은 격리를 받습니다. 그 리포지터리와 그 데몬 하나로 범위가 한정된 권한 없는 `rediacc` 세션입니다. 포크 우선 워크플로는 작업마다 자체 포크를 제공하므로, 에이전트는 그랜드(프로덕션) 리포지터리를 건드리지 않습니다. [AI 에이전트 안전과 가드레일](/ko/docs/ai-agents-safety)을 참고하세요.
 
 ## 구성 구조
 
-CLI의 모든 상태는 `~/.config/rediacc/` 아래의 `rediacc.json` 같은 JSON 파일 하나입니다. 기본 구성은 처음 사용할 때 만들어지고, `rdc config init <name>`은 이름 있는 구성을 만듭니다. 직접 SSH에는 외부 서비스가 필요 없습니다. 선택 사항인 [암호화된 구성 동기화](/en/docs/config-storage)는 같은 파일을 팀별로 저장합니다. 섹션과 안전한 편집은 [구성 구조](/en/docs/architecture-config)에 있습니다.
+CLI의 모든 상태는 `~/.config/rediacc/` 아래의 `rediacc.json` 같은 JSON 파일 하나입니다. 기본 구성은 처음 사용할 때 만들어지고, `rdc config init <name>`은 이름 있는 구성을 만듭니다. 직접 SSH에는 외부 서비스가 필요 없습니다. 선택 사항인 [암호화된 구성 동기화](/ko/docs/config-storage)는 같은 파일을 팀별로 저장합니다. 섹션과 안전한 편집은 [구성 구조](/ko/docs/architecture-config)에 있습니다.
 
 ## 더 자세한 내용
 
-- [스토리지와 암호화](/en/docs/architecture-storage): 암호화된 리포지터리, 스토리지 백엔드, Kubernetes 리포지터리
-- [구성 구조](/en/docs/architecture-config): 구성 파일과 편집 방법
+- [스토리지와 암호화](/ko/docs/architecture-storage): 암호화된 리포지터리, 스토리지 백엔드, Kubernetes 리포지터리
+- [구성 구조](/ko/docs/architecture-config): 구성 파일과 편집 방법
 
 ## 관련 문서
 
-- [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)
-- [서버 레퍼런스](/en/docs/server-reference)
-- [보안 모델](/en/docs/security-model)
+- [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)
+- [서버 레퍼런스](/ko/docs/server-reference)
+- [보안 모델](/ko/docs/security-model)

@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Hub 구성
 
-Hub의 모든 동작은 Hub 서비스의 레이블로 설정합니다. 시크릿은 레이블이 아니라 `hub/.env`에 두어야 합니다. 설치는 [Hub](/en/docs/hub)를 참고하세요.
+Hub의 모든 동작은 Hub 서비스의 레이블로 설정합니다. 시크릿은 레이블이 아니라 `hub/.env`에 두어야 합니다. 설치는 [Hub](/ko/docs/hub)를 참고하세요.
 
 ## 라우트
 
@@ -87,6 +87,6 @@ Hub를 `--checkpoint`와 0이 아닌 `--idle-timeout`으로 시작하세요. 그
 
 ## 관련 문서
 
-- [Hub](/en/docs/hub)
-- [Hub OAuth](/en/docs/hub-oauth)
-- [Hub 운영](/en/docs/hub-operations)
+- [Hub](/ko/docs/hub)
+- [Hub OAuth](/ko/docs/hub-oauth)
+- [Hub 운영](/ko/docs/hub-operations)

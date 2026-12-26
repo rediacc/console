@@ -44,7 +44,7 @@ rdc repo log my-app:work
 rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
-`diff`는 서로 관련된 두 상태(예: 체크포인트와 작업 사본, 또는 두 체크포인트) 사이에서 추가, 수정, 삭제, 이름 변경된 파일을 나열합니다. 리포지터리의 데이터를 읽지 않고 동작하므로, 비용은 리포지터리 크기가 아니라 변경 크기를 따릅니다. `--content <path>`는 텍스트 파일 하나의 줄 단위 diff를 보여 줍니다. 모든 옵션은 [rdc repo diff](/en/docs/repo-diff)를 참고하세요.
+`diff`는 서로 관련된 두 상태(예: 체크포인트와 작업 사본, 또는 두 체크포인트) 사이에서 추가, 수정, 삭제, 이름 변경된 파일을 나열합니다. 리포지터리의 데이터를 읽지 않고 동작하므로, 비용은 리포지터리 크기가 아니라 변경 크기를 따릅니다. `--content <path>`는 텍스트 파일 하나의 줄 단위 diff를 보여 줍니다. 모든 옵션은 [rdc repo diff](/ko/docs/repo-diff)를 참고하세요.
 
 ## 되돌아가기
 
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-첫 번째 인수는 작업 사본의 브랜치 이름([브랜치 이름](#branch-names) 참고)이거나, `--from` 없이 쓰는 경우 `rdc repo commit`과 `rdc repo log`가 출력하는 체크포인트의 전체 GUID입니다. `<guid>@<machine>` 형식으로 쓰면 체크포인트를 보관한 머신도 함께 지정합니다. 새 복사본을 시작해 확인한 뒤 보관하거나 삭제하세요. 이 복사본으로 프로덕션을 대체해야 한다면 `rdc repo promote my-app:rollback-test`가 이를 프로덕션 리포지터리로 만듭니다. 승격은 프로덕션의 내용을 대체하는 파괴적인 작업이므로 그랜드 리포지터리를 변경하며, 항상 승인을 요구합니다. 구성이 [구성 스토리지](/en/docs/config-storage)에 있다면 패스키 탭 한 번으로 승인합니다.
+첫 번째 인수는 작업 사본의 브랜치 이름([브랜치 이름](#branch-names) 참고)이거나, `--from` 없이 쓰는 경우 `rdc repo commit`과 `rdc repo log`가 출력하는 체크포인트의 전체 GUID입니다. `<guid>@<machine>` 형식으로 쓰면 체크포인트를 보관한 머신도 함께 지정합니다. 새 복사본을 시작해 확인한 뒤 보관하거나 삭제하세요. 이 복사본으로 프로덕션을 대체해야 한다면 `rdc repo promote my-app:rollback-test`가 이를 프로덕션 리포지터리로 만듭니다. 승격은 프로덕션의 내용을 대체하는 파괴적인 작업이므로 그랜드 리포지터리를 변경하며, 항상 승인을 요구합니다. 구성이 [구성 스토리지](/ko/docs/config-storage)에 있다면 패스키 탭 한 번으로 승인합니다.
 
 ## 병합
 
@@ -64,7 +64,7 @@ rdc repo merge my-app:main --from my-app:work
 rdc repo merge my-app:main --from my-app:work --resolve theirs
 ```
 
-병합은 의도적으로 큰 단위로 이루어집니다. `--resolve`가 없으면 대상은 원본 상태 전체를 받습니다. `--resolve ours` 또는 `--resolve theirs`를 쓰면 한쪽에서만 바뀐 파일은 그쪽에서 가져오고, 양쪽에서 모두 바뀐 파일은 플래그가 지정한 쪽에서 통째로 가져옵니다. 줄 단위 병합이나 충돌 마커는 없습니다. [커밋 병합과 정리](/en/docs/repo-branching-merge)를 참고하세요.
+병합은 의도적으로 큰 단위로 이루어집니다. `--resolve`가 없으면 대상은 원본 상태 전체를 받습니다. `--resolve ours` 또는 `--resolve theirs`를 쓰면 한쪽에서만 바뀐 파일은 그쪽에서 가져오고, 양쪽에서 모두 바뀐 파일은 플래그가 지정한 쪽에서 통째로 가져옵니다. 줄 단위 병합이나 충돌 마커는 없습니다. [커밋 병합과 정리](/ko/docs/repo-branching-merge)를 참고하세요.
 
 ## 정리
 
@@ -85,16 +85,16 @@ rdc repo branch my-app:work --branch before-migration
 
 ## AI 에이전트용
 
-[MCP 서버](/en/docs/ai-agents-mcp)는 같은 작업을 도구로 제공합니다: `repo_commit`, `repo_log`, `repo_diff`, `repo_checkout`. 에이전트는 위험한 단계 전에 체크포인트를 만들고, 자신의 작업이 무엇을 바꿨는지 읽고, 프로덕션을 건드리지 않고 새 복사본에서 체크포인트부터 다시 시작할 수 있습니다. 프로덕션 리포지터리 변경은 사람이 명시적으로 허용하지 않는 한 계속 거부됩니다. [AI 에이전트 안전](/en/docs/ai-agents-safety)을 참고하세요.
+[MCP 서버](/ko/docs/ai-agents-mcp)는 같은 작업을 도구로 제공합니다: `repo_commit`, `repo_log`, `repo_diff`, `repo_checkout`. 에이전트는 위험한 단계 전에 체크포인트를 만들고, 자신의 작업이 무엇을 바꿨는지 읽고, 프로덕션을 건드리지 않고 새 복사본에서 체크포인트부터 다시 시작할 수 있습니다. 프로덕션 리포지터리 변경은 사람이 명시적으로 허용하지 않는 한 계속 거부됩니다. [AI 에이전트 안전](/ko/docs/ai-agents-safety)을 참고하세요.
 
 ## 체크포인트 비용
 
 체크포인트 하나하나가 자체 라이선스를 가진 새 리포지터리이며, 체크아웃도 마찬가지입니다.
 
-- **계정이 있는 경우**(무료 계정 또는 유료 플랜), 체크포인트와 체크아웃은 각각 플랜의 월간 허용량에서 서버 셋업 한 번을 사용합니다. 월별 셋업 횟수는 [플랜 한도](/en/docs/subscription-licensing)에 나와 있습니다. 체크포인트 하나는 정확히 셋업 한 번을 사용하며, 나중에 그 라이선스를 갱신할 때는 셋업을 사용하지 않습니다.
+- **계정이 있는 경우**(무료 계정 또는 유료 플랜), 체크포인트와 체크아웃은 각각 플랜의 월간 허용량에서 서버 셋업 한 번을 사용합니다. 월별 셋업 횟수는 [플랜 한도](/ko/docs/subscription-licensing)에 나와 있습니다. 체크포인트 하나는 정확히 셋업 한 번을 사용하며, 나중에 그 라이선스를 갱신할 때는 셋업을 사용하지 않습니다.
 - **체크포인트는 리포지터리 한도에 포함되지 않습니다.** 한도는 원본 리포지터리만 세므로, 이력이 길어져도 플랜 한도를 넘지 않습니다.
 - **계정이 없는 경우**(무료 라이선스), 체크포인트와 체크아웃은 각각 머신이 동시에 보유할 수 있는 무료 라이선스 3개 중 하나를 사용하며, 각 라이선스는 48시간 동안 유효합니다.
 
 체크포인트를 더 많이 쓰고 싶다면 유료 플랜으로 옮길 이유가 됩니다. 더 큰 셋업 허용량으로 잦은 체크포인트(예: 에이전트를 실행할 때마다 한 번)를 감당할 수 있습니다.
 
-**관련 문서:** [Git 방식 브랜칭](/en/docs/repo-branching), [rdc repo diff](/en/docs/repo-diff), [브랜칭 튜토리얼](/en/docs/tutorial-branching), [AI 에이전트 안전](/en/docs/ai-agents-safety).
+**관련 문서:** [Git 방식 브랜칭](/ko/docs/repo-branching), [rdc repo diff](/ko/docs/repo-diff), [브랜칭 튜토리얼](/ko/docs/tutorial-branching), [AI 에이전트 안전](/ko/docs/ai-agents-safety).

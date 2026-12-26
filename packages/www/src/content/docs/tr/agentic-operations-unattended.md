@@ -12,7 +12,7 @@ sourceHash: "a90549edbe4dcd1a"
 sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
 ---
 
-Varsayılan olarak kimse başında değilken bir ekibin makinelerinde hiçbir şey olmaz. Bir ekip yöneticisi ajanın sabit bir pencere boyunca gözetimsiz çalışmasına izin verebilir; bir kuruluş sahibi ise bunun yerine en fazla 30 gün çalışan bir makine anahtarını seçebilir. Her ikisi de yalnızca auto-safe düzeltmeler için geçerlidir ([Ajan Operasyonları](/en/docs/agentic-operations#findings)).
+Varsayılan olarak kimse başında değilken bir ekibin makinelerinde hiçbir şey olmaz. Bir ekip yöneticisi ajanın sabit bir pencere boyunca gözetimsiz çalışmasına izin verebilir; bir kuruluş sahibi ise bunun yerine en fazla 30 gün çalışan bir makine anahtarını seçebilir. Her ikisi de yalnızca auto-safe düzeltmeler için geçerlidir ([Ajan Operasyonları](/tr/docs/agentic-operations#findings)).
 
 ## Pencere açma
 
@@ -45,6 +45,6 @@ Tehlike metni daha katıdır: iptal edilene veya süresi dolana (en fazla 30 gü
 
 ## İlgili sayfalar
 
-- [Ajan Operasyonları](/en/docs/agentic-operations)
-- [Güvenlik Duyuruları](/en/docs/security-advisories)
-- [Güvenlik modeli](/en/docs/security-model)
+- [Ajan Operasyonları](/tr/docs/agentic-operations)
+- [Güvenlik Duyuruları](/tr/docs/security-advisories)
+- [Güvenlik modeli](/tr/docs/security-model)

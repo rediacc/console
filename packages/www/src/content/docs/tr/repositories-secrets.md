@@ -18,7 +18,7 @@ Depo başına gizli değerler, şifreli depo imajına yazılmadan konteynerlere 
 
 Gizli değerler yalnızca yazılabilir. `get`, insanlara ve ajanlara aynı şekilde değeri değil, bir SHA-256 özeti döndürür. Unutulan bir değer bir parola yöneticisinden bulunur ve döndürülür.
 
-Ayarlama, dağıtma, doğrulama ve döndürme üzerine rehberli bir çalışma için bkz. [Gizli Değerleri Yönetme eğitimi](/en/docs/tutorial-managing-secrets).
+Ayarlama, dağıtma, doğrulama ve döndürme üzerine rehberli bir çalışma için bkz. [Gizli Değerleri Yönetme eğitimi](/tr/docs/tutorial-managing-secrets).
 
 ## Gizli değerleri yönetme
 
@@ -69,10 +69,10 @@ Küçük harfli ad (`stripe_live_key`), konteyner içindeki dosya adıdır. Ana 
 
 ## Ajanlar
 
-`repo secret list` ve `repo secret get`, yapay zekâ ajanlarına MCP araçları olarak sunulur ve yalnızca adları ve özetleri döndürür. `set` ve `unset` CLI'da kalır; orada ajanlar insanlarla aynı `--current` kapısıyla karşılaşır. Kapı reddettiğinde JSON hatası, bir ajanın kullanıcıya olduğu gibi ilettiği komutları `errors[].next.options[].run` içinde taşır. Bkz. [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety).
+`repo secret list` ve `repo secret get`, yapay zekâ ajanlarına MCP araçları olarak sunulur ve yalnızca adları ve özetleri döndürür. `set` ve `unset` CLI'da kalır; orada ajanlar insanlarla aynı `--current` kapısıyla karşılaşır. Kapı reddettiğinde JSON hatası, bir ajanın kullanıcıya olduğu gibi ilettiği komutları `errors[].next.options[].run` içinde taşır. Bkz. [Yapay zekâ ajanı güvenliği](/tr/docs/ai-agents-safety).
 
 ## İlgili sayfalar
 
-- [Depolar](/en/docs/repositories)
-- [Servisler](/en/docs/services)
-- [Komut kopya kağıdı](/en/docs/rdc-cheat-sheet#per-repo-secrets)
+- [Depolar](/tr/docs/repositories)
+- [Servisler](/tr/docs/services)
+- [Komut kopya kağıdı](/tr/docs/rdc-cheat-sheet#per-repo-secrets)

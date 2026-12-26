@@ -64,10 +64,10 @@ rdc machine infra push server-1
 
 ## 머신 간 인증서 공유
 
-인증서는 구성에 캐시됩니다. `rdc machine infra tls push <machine>`은 캐시를 머신에 복사하고, `tls pull`은 머신에서 내려받고, `tls status`는 캐시된 목록을 보여 줍니다. 인증서 흐름은 [네트워킹](/en/docs/networking)을 참고하세요.
+인증서는 구성에 캐시됩니다. `rdc machine infra tls push <machine>`은 캐시를 머신에 복사하고, `tls pull`은 머신에서 내려받고, `tls status`는 캐시된 목록을 보여 줍니다. 인증서 흐름은 [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 관련 문서
 
-- 레이블, 라우팅, DNS 레코드는 [네트워킹](/en/docs/networking)
-- 기본 설정은 [머신 설정](/en/docs/setup)
-- 인프라를 자동으로 구성할 수 있는 [클라우드 프로비저닝](/en/docs/setup-cloud-provisioning)
+- 레이블, 라우팅, DNS 레코드는 [네트워킹](/ko/docs/networking)
+- 기본 설정은 [머신 설정](/ko/docs/setup)
+- 인프라를 자동으로 구성할 수 있는 [클라우드 프로비저닝](/ko/docs/setup-cloud-provisioning)

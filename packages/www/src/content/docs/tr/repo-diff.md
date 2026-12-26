@@ -61,7 +61,7 @@ rdc repo diff my-app:fork1 -o json | jq '.data.entries[] | select(.status=="M")'
 
 ## JSON çıktısı
 
-Sonuç, standart zarfın `data` alanındadır ([JSON çıktı başvurusu](/en/docs/ai-agents-json-output)): `added`, `modified`, `deleted` ve `renamed` sayıları, `total_bytes_changed` ve bir `entries` dizisi. İlerleme stderr'e gider; böylece stdout `jq` için temiz kalır.
+Sonuç, standart zarfın `data` alanındadır ([JSON çıktı başvurusu](/tr/docs/ai-agents-json-output)): `added`, `modified`, `deleted` ve `renamed` sayıları, `total_bytes_changed` ve bir `entries` dizisi. İlerleme stderr'e gider; böylece stdout `jq` için temiz kalır.
 
 | Girdi alanı | Açıklama |
 |---|---|
@@ -82,6 +82,6 @@ Sonuç, standart zarfın `data` alanındadır ([JSON çıktı başvurusu](/en/do
 
 ## İlgili sayfalar
 
-- [Git benzeri dallanma](/en/docs/repo-branching)
-- [Depolar](/en/docs/repositories)
-- [Şifreli disk imajları için Git diff](/en/blog/git-diff-for-encrypted-disk-images)
+- [Git benzeri dallanma](/tr/docs/repo-branching)
+- [Depolar](/tr/docs/repositories)
+- [Şifreli disk imajları için Git diff](/tr/blog/git-diff-for-encrypted-disk-images)

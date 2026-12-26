@@ -67,6 +67,6 @@ Birim bağlıyken `up()` ve `down()`, `REDIACC_RAM_DIR` alır. Desen: `up()` iç
 
 ## İlgili sayfalar
 
-- [Depolar](/en/docs/repositories)
-- [Depolama ve boyutlandırma](/en/docs/repositories-storage)
-- [Servisler](/en/docs/services)
+- [Depolar](/tr/docs/repositories)
+- [Depolama ve boyutlandırma](/tr/docs/repositories-storage)
+- [Servisler](/tr/docs/services)

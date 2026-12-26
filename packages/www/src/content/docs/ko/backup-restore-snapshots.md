@@ -19,10 +19,10 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ## 특성
 
 - **변경분만 비용이 듭니다.** 첫 실행은 기록된 모든 데이터를 업로드합니다. 이후 실행은 바뀌었고 저장소에 아직 없는 데이터만 업로드합니다.
-- **동일한 데이터는 한 번만 저장됩니다.** 스냅샷은 바뀌지 않은 데이터를 공유하며, 리포지터리와 그 [포크](/en/docs/tutorial-forking)도 마찬가지입니다.
+- **동일한 데이터는 한 번만 저장됩니다.** 스냅샷은 바뀌지 않은 데이터를 공유하며, 리포지터리와 그 [포크](/ko/docs/tutorial-forking)도 마찬가지입니다.
 - **복원은 시간이 지나도 느려지지 않습니다.** 모든 스냅샷은 증분 체인을 다시 적용하지 않고 곧바로 복원됩니다. 기록된 적 없는 공간은 비어 있는 채로 남으므로 복원은 데이터에 필요한 디스크만 차지합니다.
 - **모든 스냅샷은 독립적입니다.** 전체 백업을 따로 보관할 필요가 없고, 깨진 증분이 이후 스냅샷을 무효로 만들지 않습니다.
-- **검증은 저장된 모든 조각을 체크섬과 대조합니다.** [검증과 복구](/en/docs/backup-restore-verify)를 참고하세요.
+- **검증은 저장된 모든 조각을 체크섬과 대조합니다.** [검증과 복구](/ko/docs/backup-restore-verify)를 참고하세요.
 - **중단된 실행은 이어서 진행됩니다.** 이미 도착한 데이터는 다시 보내지 않습니다.
 
 ## 명령
@@ -37,7 +37,7 @@ rdc backup snapshot my-app --reseed
 | 옵션 | 효과 |
 |--------|--------|
 | `--dry-run` | 계획만 세웁니다. 여전히 라이선스와 계정 서버가 필요합니다 |
-| `--cold` | 동결 전후로 컨테이너를 멈춥니다. [콜드 스냅샷](/en/docs/backup-restore-cold)을 참고하세요. `--dry-run`과는 함께 쓸 수 없습니다 |
+| `--cold` | 동결 전후로 컨테이너를 멈춥니다. [콜드 스냅샷](/ko/docs/backup-restore-cold)을 참고하세요. `--dry-run`과는 함께 쓸 수 없습니다 |
 | `--reseed` | 로컬 앵커를 신뢰하지 않고 전체 목록을 업로드합니다. 할당량이 다시 차감됩니다 |
 | `--accept-identity-change` | 리포지터리의 암호화 ID가 바뀌거나 리포지터리가 축소된 뒤 이미지를 새 기준선으로 받아들입니다. 예약 실행에는 붙지 않습니다 |
 | `--bwlimit <rate>` | 업로드 상한, 기본값은 무제한 |
@@ -58,6 +58,6 @@ rdc backup snapshot my-app --reseed
 
 ## 관련 문서
 
-- [백업 및 복원](/en/docs/backup-restore)
-- [백업 대상](/en/docs/backup-destinations)
-- [보존과 스토리지](/en/docs/backup-restore-retention)
+- [백업 및 복원](/ko/docs/backup-restore)
+- [백업 대상](/ko/docs/backup-destinations)
+- [보존과 스토리지](/ko/docs/backup-restore-retention)

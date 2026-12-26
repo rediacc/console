@@ -67,6 +67,6 @@ rdc repo policy set my-app --clear-limits
 
 ## 관련 문서
 
-- [리포지터리](/en/docs/repositories)
-- [스토리지와 크기 조정](/en/docs/repositories-storage)
-- [서비스](/en/docs/services)
+- [리포지터리](/ko/docs/repositories)
+- [스토리지와 크기 조정](/ko/docs/repositories-storage)
+- [서비스](/ko/docs/services)

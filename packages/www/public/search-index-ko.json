@@ -16894,7 +16894,7 @@
   {
     "id": "search-40488",
     "content": "CLI에서 작업 관리",
-    "body": "각 호출은 CLI의 구성 디렉터리에 티켓을 기록합니다. rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc job gc -m <machine> job wait는 작업의 종료 코드로 종료합니다. follow 중에 Ctrl-C를 누르면 취소하지 않고 분리됩니다.",
+    "body": "각 호출은 CLI의 구성 디렉터리에 티켓을 기록합니다. rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc job gc -m <machine> job wait는 작업의 종료 코드로 종료합니다. 작업은 성공했지만 후속 단계가 실패했거나 아직 대기 중이면 명령은 1로 종료합니다. follow 중에 Ctrl-C를 누르면 취소하지 않고 분리됩니다.",
     "excerpt": "각 호출은 CLI의 구성 디렉터리에 티켓을 기록합니다. rdc job list rdc job status <job-id> rdc job logs <job-id> --follow rdc job wait <job-id> rdc job cancel <job-id> rdc j...",
     "category": "Documentation",
     "page": "/ko/docs/proxy-and-executor-jobs",
@@ -16906,7 +16906,7 @@
   {
     "id": "search-40489",
     "content": "후속 단계",
-    "body": "구성에 결과를 기록하거나 목록을 출력하는 것처럼 작업 뒤에 이어지는 일은 티켓과 머신에 기록되는 단계입니다. 단계는 작업이 끝난 것을 가장 먼저 본 곳에서 한 번 실행됩니다. 명령 자체, rdc job wait, 다음 명령이 출력하는 안내, 또는 실행기의 폴링입니다. 성공 단계는 작업이 성공했을 때만 실행됩니다. 롤백 같은 실패 단계는 작업이 실패하거나 취소되었을 때만 실행됩니다. 연결 창 안에서 끝나는 작업은 클라이언트의 연결이 끊겨도 단계를 완료합니다. 단계는 작업을 시작한 구성에서만 실행됩니다. 다른 구성은 N steps pending for config <name>을 표시합니다. 다음 명령의 안내는 대화형 텍스트 실행에서만 최대 20초 동안 대기 중인 단계를 실행합니다. -o json, -q, MCP에서는 아무것도 실행하지 않고 stderr에 steps pending: rdc job wait <id>를 출력합니다. 단계가 기다리는 동안 서비스는 계속 실행되지만, DNS 이름, 인증서 동기화, repo up 뒤의 URL 목록, 포크, 마이그레이션, 복원의 백업 일정, 다음 푸시를 위한 베이스 레코드는 지연됩니다. rdc job list는 steps pending을 표시합니다.",
+    "body": "구성에 결과를 기록하거나 목록을 출력하는 것처럼 작업 뒤에 이어지는 일은 티켓과 머신에 기록되는 단계입니다. 단계는 작업이 끝난 것을 가장 먼저 본 곳에서 한 번 실행됩니다. 명령 자체, rdc job wait, 다음 명령이 출력하는 안내, 또는 실행기의 폴링입니다. 성공 단계는 작업이 성공했을 때만 실행됩니다. 롤백 같은 실패 단계는 작업이 실패하거나 취소되었을 때만 실행됩니다. 연결 창 안에서 끝나는 작업은 클라이언트의 연결이 끊겨도 단계를 완료합니다. 단계는 작업을 시작한 구성에서만 실행됩니다. 다른 구성은 N steps pending for config <name>을 표시합니다. 다음 명령의 안내는 대화형 텍스트 실행에서만 최대 20초 동안 대기 중인 단계를 실행합니다. -o json, -q, MCP에서는 아무것도 실행하지 않고 stderr에 steps pending: rdc job wait <id>를 출력합니다. 해당 명령이 끝난 뒤에 실행되는 단계는 대상으로 삼았던 것이 그 사이에 바뀌었으면 아무것도 하지 않습니다. 무언가를 영구적으로 삭제하기 전에는 터미널의 사람에게 묻습니다. 대답할 수 있는 사람이 없으면 삭제하지 않고 실행할 명령을 알려 줍니다. 단계가 기다리는 동안 서비스는 계속 실행되지만, DNS 이름, 인증서 동기화, repo up 뒤의 URL 목록, 포크, 마이그레이션, 복원의 백업 일정, 다음 푸시를 위한 베이스 레코드는 지연됩니다. rdc job list는 steps pending을 표시합니다.",
     "excerpt": "구성에 결과를 기록하거나 목록을 출력하는 것처럼 작업 뒤에 이어지는 일은 티켓과 머신에 기록되는 단계입니다. 단계는 작업이 끝난 것을 가장 먼저 본 곳에서 한 번 실행됩니다. 명령 자체, rdc job wait, 다음 명령이 출력하는 안내, 또는 실행기의 폴링입니다....",
     "category": "Documentation",
     "page": "/ko/docs/proxy-and-executor-jobs",

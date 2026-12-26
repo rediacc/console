@@ -56,7 +56,7 @@ rdc machine setup server-1
 | `--no-converge` | 이전 런타임 레이아웃을 쓰는 리포지터리 데몬의 재시작을 건너뜀 |
 | `--debug` | 자세한 출력 |
 
-데이터스토어 백엔드와 크기 조정은 [데이터스토어](/en/docs/setup-datastore)에 있습니다.
+데이터스토어 백엔드와 크기 조정은 [데이터스토어](/ko/docs/setup-datastore)에 있습니다.
 
 ## 연결 확인
 
@@ -65,11 +65,11 @@ rdc term connect server-1 -c "hostname"
 rdc doctor
 ```
 
-첫 번째 명령은 SSH로 명령 하나를 실행합니다. `rdc doctor`는 로컬 도구 체인, SSH 키, 구성을 검사합니다. 실패는 [문제 해결](/en/docs/troubleshooting)에서 설명합니다.
+첫 번째 명령은 SSH로 명령 하나를 실행합니다. `rdc doctor`는 로컬 도구 체인, SSH 키, 구성을 검사합니다. 실패는 [문제 해결](/ko/docs/troubleshooting)에서 설명합니다.
 
 ## 인프라 구성
 
-공개 트래픽을 서비스하는 머신에는 기본 도메인, 공인 주소, TLS 연락처가 필요합니다. 이는 `rdc machine infra set`으로 설정하고 `rdc machine infra push`로 푸시합니다. 옵션과 DNS 동작은 [공개 트래픽 설정](/en/docs/setup-infrastructure)에 있습니다.
+공개 트래픽을 서비스하는 머신에는 기본 도메인, 공인 주소, TLS 연락처가 필요합니다. 이는 `rdc machine infra set`으로 설정하고 `rdc machine infra push`로 푸시합니다. 옵션과 DNS 동작은 [공개 트래픽 설정](/ko/docs/setup-infrastructure)에 있습니다.
 
 ## 여러 구성
 
@@ -87,8 +87,8 @@ rdc config show
 
 ## 관련 문서
 
-- 로컬과 Ceph 스토리지는 [데이터스토어](/en/docs/setup-datastore)
-- 도메인, TLS, DNS는 [공개 트래픽 설정](/en/docs/setup-infrastructure)
-- 공급자에서 서버를 만들려면 [클라우드 프로비저닝](/en/docs/setup-cloud-provisioning)
-- 지원되는 서버 운영 체제는 [요구 사항](/en/docs/requirements)
-- 다음 단계는 [리포지터리](/en/docs/repositories)
+- 로컬과 Ceph 스토리지는 [데이터스토어](/ko/docs/setup-datastore)
+- 도메인, TLS, DNS는 [공개 트래픽 설정](/ko/docs/setup-infrastructure)
+- 공급자에서 서버를 만들려면 [클라우드 프로비저닝](/ko/docs/setup-cloud-provisioning)
+- 지원되는 서버 운영 체제는 [요구 사항](/ko/docs/requirements)
+- 다음 단계는 [리포지터리](/ko/docs/repositories)

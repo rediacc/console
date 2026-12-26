@@ -14,7 +14,7 @@ sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 
 # Olay müdahalesi
 
-Bu iş akışı, bir müşterinin kendi depolarındaki bir olayı kapsar. [Adli Bilişim](/en/docs/forensics) sayfasında anlatılan kayıtları okur. Rediacc'ın barındırdığı hesaplarda bu kayıtlar planlanıyor ve henüz kullanıma sunulmadı. Rediacc'ın kendi sistemlerindeki olaylar [Güvenlik olayı müdahalesi](/en/docs/security-incident-response) sayfasını izler.
+Bu iş akışı, bir müşterinin kendi depolarındaki bir olayı kapsar. [Adli Bilişim](/tr/docs/forensics) sayfasında anlatılan kayıtları okur. Rediacc'ın barındırdığı hesaplarda bu kayıtlar planlanıyor ve henüz kullanıma sunulmadı. Rediacc'ın kendi sistemlerindeki olaylar [Güvenlik olayı müdahalesi](/tr/docs/security-incident-response) sayfasını izler.
 
 ## Erişim
 
@@ -78,7 +78,7 @@ rdc incident declare mail --resume <id>
 rdc incident export <id> --out ./incident-evidence
 ```
 
-Dışa aktarma olay kaydını, zaman çizelgesini ve ham kanıt dosyalarını içerir. Zincirler yolda doğrulanır ve sonuç `verification.json` içindedir. Kanıt bir boşluk veya düzenleme gösterdiğinde komut `1` koduyla çıkar. `--stage` ile bunun yerine imzalı bir rapor yazar ([Olay raporları](/en/docs/incident-reports)).
+Dışa aktarma olay kaydını, zaman çizelgesini ve ham kanıt dosyalarını içerir. Zincirler yolda doğrulanır ve sonuç `verification.json` içindedir. Kanıt bir boşluk veya düzenleme gösterdiğinde komut `1` koduyla çıkar. `--stage` ile bunun yerine imzalı bir rapor yazar ([Olay raporları](/tr/docs/incident-reports)).
 
 ## Olayı kapatma
 
@@ -90,6 +90,6 @@ Kanıt üzerindeki tutma, kapatmadan 30 gün sonra sona erer.
 
 ## İlgili sayfalar
 
-- [Adli Bilişim](/en/docs/forensics)
-- [Olay raporları](/en/docs/incident-reports)
-- [Güvenlik olayı müdahalesi](/en/docs/security-incident-response)
+- [Adli Bilişim](/tr/docs/forensics)
+- [Olay raporları](/tr/docs/incident-reports)
+- [Güvenlik olayı müdahalesi](/tr/docs/security-incident-response)

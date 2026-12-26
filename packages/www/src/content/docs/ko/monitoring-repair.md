@@ -69,7 +69,7 @@ rdc repo repair my-app@server-1 --dry-run
 rdc repo repair my-app@server-1
 ```
 
-이 명령은 Rediaccfile이 선언한 `repair()` 함수를([서비스](/en/docs/services)) 같은 등급으로 실행합니다. 선언이 없는 `repair()`는 `operator-only`이며 프롬프트 뒤에 또는 `--yes`를 줄 때만 실행됩니다. 이후 상태를 다시 점검하며 종료 코드는 최종 수준을 따릅니다. `0`은 정상 또는 점검 없음, `1`은 경고, `2`는 오류 또는 실패한 복구입니다.
+이 명령은 Rediaccfile이 선언한 `repair()` 함수를([서비스](/ko/docs/services)) 같은 등급으로 실행합니다. 선언이 없는 `repair()`는 `operator-only`이며 프롬프트 뒤에 또는 `--yes`를 줄 때만 실행됩니다. 이후 상태를 다시 점검하며 종료 코드는 최종 수준을 따릅니다. `0`은 정상 또는 점검 없음, `1`은 경고, `2`는 오류 또는 실패한 복구입니다.
 
 ## ACME 챌린지 충돌
 
@@ -79,6 +79,6 @@ CNAME인 와일드카드 DNS 레코드는 모든 `_acme-challenge.<host>` 이름
 
 ## 관련 문서
 
-- [모니터링](/en/docs/monitoring)
-- [서비스](/en/docs/services)
-- [리포지터리](/en/docs/repositories)
+- [모니터링](/ko/docs/monitoring)
+- [서비스](/ko/docs/services)
+- [리포지터리](/ko/docs/repositories)

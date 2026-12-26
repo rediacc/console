@@ -68,7 +68,7 @@ Das Setzen von `REDIACC_TOKEN` und `REDIACC_ACCOUNT_SERVER` in der Umgebung funk
 | Die Version von `rdc` | Zu alte Versionen ablehnen | Nicht aufbewahrt. Bei einer Free License 3 Jahre, zusammen mit der Zustimmung |
 | Nur bei einer Free License: die Zustimmung zu den Nutzungsbedingungen und die Erklärung zu den gesperrten Ländern | Nachweis | Die Zustimmung 3 Jahre, die Erklärung 5 Jahre ab dem Ende des Jahres, in dem sie abgegeben wurde |
 
-Die IP-Adresse wird nicht mit einer Lizenz gespeichert. Bei einer Free License wird ein mit einem Schlüssel gebildeter Hash davon 72 Stunden aufbewahrt. Das Land der Adresse entscheidet, ob dort eine neue Lizenz möglich ist. Wir bewahren das Land so lange auf wie die Erklärung. Siehe [Gesperrte Länder](/de/docs/installation#gesperrte-länder).
+Die IP-Adresse wird nicht mit einer Lizenz gespeichert. Bei einer Free License wird ein mit einem Schlüssel gebildeter Hash davon 72 Stunden aufbewahrt. Das Land der Adresse entscheidet, ob dort eine neue Lizenz möglich ist. Wir bewahren das Land so lange auf wie die Erklärung. Siehe [Gesperrte Länder](/de/docs/installation#closed-countries).
 
 Eine Lizenzanfrage enthält weder Namen von Maschinen und Apps noch den Inhalt von Dateien. Davon getrennt schreibt `rdc` das [Aktivitätsprotokoll](/de/docs/account-security-activity) Ihrer Organisation: die Namen von Maschine und App, den Befehl, sein Ergebnis und einen Fehlertext, drei Monate aufbewahrt. Mit einem [eigenen Account-Server](/de/docs/on-premise) sprechen Maschinen nur mit diesem Server.
 

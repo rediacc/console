@@ -63,6 +63,6 @@ Kişinin kendi kilidi açık tarayıcısındaki geliştirici araçları, kilit a
 
 ## İlgili sayfalar
 
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Güvenlik Modeli](/en/docs/security-model)
-- [Vekil ve Yürütücü](/en/docs/proxy-and-executor)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Güvenlik Modeli](/tr/docs/security-model)
+- [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)

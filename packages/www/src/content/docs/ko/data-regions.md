@@ -57,7 +57,7 @@ Cloudflare는 여전히 미국 법의 적용을 받는 미국 기업입니다. �
 
 ## 구성의 암호화
 
-구성 블롭은 업로드 전에 클라이언트에서 암호화되므로 서버에는 암호문만 있습니다. 조직 키 하나가 모든 구성을 암호화하고, 각 구성원은 패스키나 복구 코드로 이를 엽니다. 서버는 이 키를 보유하지 않습니다. [구성 스토리지](/en/docs/config-storage)를 참고하세요.
+구성 블롭은 업로드 전에 클라이언트에서 암호화되므로 서버에는 암호문만 있습니다. 조직 키 하나가 모든 구성을 암호화하고, 각 구성원은 패스키나 복구 코드로 이를 엽니다. 서버는 이 키를 보유하지 않습니다. [구성 스토리지](/ko/docs/config-storage)를 참고하세요.
 
 ## 규정 준수 검토용
 
@@ -67,7 +67,7 @@ Cloudflare는 여전히 미국 법의 적용을 받는 미국 기업입니다. �
 
 ## 관련 문서
 
-- [GDPR 준수](/en/docs/legal-gdpr)
-- [데이터 주권](/en/docs/legal-data-sovereignty)
-- [구성 스토리지](/en/docs/config-storage)
-- [계정 관리](/en/docs/account-management)
+- [GDPR 준수](/ko/docs/legal-gdpr)
+- [데이터 주권](/ko/docs/legal-data-sovereignty)
+- [구성 스토리지](/ko/docs/config-storage)
+- [계정 관리](/ko/docs/account-management)

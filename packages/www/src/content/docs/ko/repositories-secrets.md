@@ -18,7 +18,7 @@ sourceCommit: "8a6c49a43d4fee1fa44aa4e2ccea0ba31c3ca8c0"
 
 시크릿은 쓰기 전용입니다. `get`은 사람이든 에이전트든 값이 아니라 SHA-256 다이제스트를 돌려줍니다. 잊어버린 값은 비밀번호 관리자에서 찾아 교체합니다.
 
-설정, 배포, 확인, 교체를 안내에 따라 해 보려면 [시크릿 관리 튜토리얼](/en/docs/tutorial-managing-secrets)을 참고하세요.
+설정, 배포, 확인, 교체를 안내에 따라 해 보려면 [시크릿 관리 튜토리얼](/ko/docs/tutorial-managing-secrets)을 참고하세요.
 
 ## 시크릿 관리
 
@@ -69,10 +69,10 @@ secrets:
 
 ## 에이전트
 
-`repo secret list`와 `repo secret get`은 AI 에이전트에게 MCP 도구로 제공되며 이름과 다이제스트만 돌려줍니다. `set`과 `unset`은 CLI에만 있으며, 여기서 에이전트는 사람과 같은 `--current` 관문을 마주합니다. 관문이 거부하면 JSON 오류의 `errors[].next.options[].run`에 명령이 들어 있고, 에이전트는 이를 사용자에게 그대로 전달합니다. [AI 에이전트 안전](/en/docs/ai-agents-safety)을 참고하세요.
+`repo secret list`와 `repo secret get`은 AI 에이전트에게 MCP 도구로 제공되며 이름과 다이제스트만 돌려줍니다. `set`과 `unset`은 CLI에만 있으며, 여기서 에이전트는 사람과 같은 `--current` 관문을 마주합니다. 관문이 거부하면 JSON 오류의 `errors[].next.options[].run`에 명령이 들어 있고, 에이전트는 이를 사용자에게 그대로 전달합니다. [AI 에이전트 안전](/ko/docs/ai-agents-safety)을 참고하세요.
 
 ## 관련 문서
 
-- [리포지터리](/en/docs/repositories)
-- [서비스](/en/docs/services)
-- [명령 치트 시트](/en/docs/rdc-cheat-sheet#per-repo-secrets)
+- [리포지터리](/ko/docs/repositories)
+- [서비스](/ko/docs/services)
+- [명령 치트 시트](/ko/docs/rdc-cheat-sheet#per-repo-secrets)

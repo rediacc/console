@@ -48,7 +48,7 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Приложенный сертификат делегирования не прошёл проверку, истёк или отозван |
 | `LICENSE_IDENTITY_MISMATCH` | Машина не та, на которую выдана лицензия, и льготный период в 40 дней прошёл |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | Подписка требует внимания |
-| `MACHINE_REMOVED` | Машина удалена из учётной записи. См. [Почему продление отклоняется](/ru/docs/subscription-licensing-renewal#почему-продление-отклоняется) |
+| `MACHINE_REMOVED` | Машина удалена из учётной записи. См. [Почему продление отклоняется](/ru/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Репозиторий принадлежит другой подписке |
 | `LICENSE_RENEWAL_FAILED` | Любой другой сбой |
 

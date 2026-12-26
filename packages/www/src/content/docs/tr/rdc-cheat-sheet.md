@@ -14,7 +14,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 # RDC CLI Kopya Kağıdı
 
-Her dağıtımda ortaya çıkan komutlar, göreve göre gruplanmış. Bir depo bir referansla adlandırılır: `name`, bir fork için `name:tag`, isteğe bağlı olarak `name@machine`. Yedekleme ve taşıma komutları [Yedekleme Kopya Kağıdı](/en/docs/rdc-cheat-sheet-backup) sayfasındadır. Tüm seçenekler için herhangi bir komutu `--help` ile çalıştırın.
+Her dağıtımda ortaya çıkan komutlar, göreve göre gruplanmış. Bir depo bir referansla adlandırılır: `name`, bir fork için `name:tag`, isteğe bağlı olarak `name@machine`. Yedekleme ve taşıma komutları [Yedekleme Kopya Kağıdı](/tr/docs/rdc-cheat-sheet-backup) sayfasındadır. Tüm seçenekler için herhangi bir komutu `--help` ile çalıştırın.
 
 ## Depo yaşam döngüsü
 
@@ -45,7 +45,7 @@ Depo bağlıyken şifreleme anahtarının ikinci bir kopyası çekirdek belleği
 
 ## Depo başına gizli değerler
 
-Yalnızca yazılabilen dağıtım zamanı kimlik bilgileri. `get` bir özet döndürür, değeri asla. Fork'lar hiçbir gizli değer devralmaz; bu yüzden onları fork'ta açıkça ayarlayın. Bkz. [Depolar](/en/docs/repositories-secrets).
+Yalnızca yazılabilen dağıtım zamanı kimlik bilgileri. `get` bir özet döndürür, değeri asla. Fork'lar hiçbir gizli değer devralmaz; bu yüzden onları fork'ta açıkça ayarlayın. Bkz. [Depolar](/tr/docs/repositories-secrets).
 
 | Komut | Açıklama |
 |---------|-------------|
@@ -96,7 +96,7 @@ Yalnızca yazılabilen dağıtım zamanı kimlik bilgileri. `get` bir özet dön
 
 ## İlgili sayfalar
 
-- [Yedekleme Kopya Kağıdı](/en/docs/rdc-cheat-sheet-backup)
-- [CLI Başvurusu](/en/docs/cli-application)
-- [Araçlar](/en/docs/tools)
-- [Sorun Giderme](/en/docs/troubleshooting)
+- [Yedekleme Kopya Kağıdı](/tr/docs/rdc-cheat-sheet-backup)
+- [CLI Başvurusu](/tr/docs/cli-application)
+- [Araçlar](/tr/docs/tools)
+- [Sorun Giderme](/tr/docs/troubleshooting)

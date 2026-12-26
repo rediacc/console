@@ -14,7 +14,7 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 
 # 서버 레퍼런스
 
-이 페이지는 일상적인 `rdc` 명령 이상이 필요한 작업에서 Rediacc 서버가 제공하는 것을 다룹니다. 리포지터리 파일이 있는 위치, 리포지터리를 계속 실행하는 요소, 일반적인 작업 방법입니다. 대부분의 작업은 워크스테이션에서 `rdc`로 합니다. 전체 설계는 [아키텍처](/en/docs/architecture)를, Rediacc의 두 부분은 [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)를 참고하세요.
+이 페이지는 일상적인 `rdc` 명령 이상이 필요한 작업에서 Rediacc 서버가 제공하는 것을 다룹니다. 리포지터리 파일이 있는 위치, 리포지터리를 계속 실행하는 요소, 일반적인 작업 방법입니다. 대부분의 작업은 워크스테이션에서 `rdc`로 합니다. 전체 설계는 [아키텍처](/ko/docs/architecture)를, Rediacc의 두 부분은 [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)를 참고하세요.
 
 ## 디렉터리 구조
 
@@ -37,7 +37,7 @@ Rediacc 에이전트는 머신에서 백그라운드 서비스로 실행되며, 
 - 리버스 프록시의 라우트를 실행 중인 컨테이너와 동기화합니다.
 - 부팅할 때 자동 시작 리포지터리를 마운트하고, 몇 분마다 내려간 자동 시작 리포지터리를 재시작합니다.
 
-`rdc machine status server-1`이 이 서비스들을 보여 주고, `rdc machine health server-1`은 실행되지 않는 서비스를 알려 줍니다. 업그레이드 후에는 `rdc machine restart-services server-1`이 서비스를 새 버전으로 옮깁니다. [자동 시작](/en/docs/services-autostart)을 참고하세요.
+`rdc machine status server-1`이 이 서비스들을 보여 주고, `rdc machine health server-1`은 실행되지 않는 서비스를 알려 줍니다. 업그레이드 후에는 `rdc machine restart-services server-1`이 서비스를 새 버전으로 옮깁니다. [자동 시작](/ko/docs/services-autostart)을 참고하세요.
 
 ## 일반 작업
 
@@ -90,7 +90,7 @@ rdc machine status server-1
 
 ## 관련 문서
 
-- [서버 레퍼런스: 명령](/en/docs/server-reference-commands)
-- [서버 레퍼런스: 스토리지](/en/docs/server-reference-storage)
-- [네트워킹](/en/docs/networking)
-- [Hub](/en/docs/hub)
+- [서버 레퍼런스: 명령](/ko/docs/server-reference-commands)
+- [서버 레퍼런스: 스토리지](/ko/docs/server-reference-storage)
+- [네트워킹](/ko/docs/networking)
+- [Hub](/ko/docs/hub)

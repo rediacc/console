@@ -72,10 +72,10 @@ Das Setup installiert keine eigene SELinux-Richtlinie und kein eigenes AppArmor-
 
 1. **Ein Server.** `rdc machine setup` legt einen lokalen Datastore auf der eigenen Platte des Servers an. Siehe [Datastores](/de/docs/setup-datastore).
 2. **Mehrere Server.** `rdc repo push <repo> --to <machine>` kopiert ein Repository auf einen anderen Server, und `rdc repo migrate <repo> --to <machine>` verschiebt es dorthin mit nur einer kurzen Unterbrechung. Siehe [Maschine-zu-Maschine-Kopien](/de/docs/backup-restore-machine-copy) und [Ein Repository migrieren](/de/docs/repositories-migrate).
-3. **Gemeinsamer Speicher.** Ein Datastore auf einem externen Ceph-Cluster verteilt seine Daten auf viele Platten und Maschinen. Eine Maschine hält ihn jeweils, und `rdc datastore attach <datastore> --to <machine>` hängt ihn an eine andere um, sodass der Speicher einer ausgefallenen Maschine übernommen werden kann (`--force` sperrt einen Halter aus, der ihn nicht sauber abgegeben hat). Siehe [Ceph für gemeinsamen Speicher nutzen](/de/docs/setup-datastore#ceph-für-gemeinsamen-speicher-nutzen).
+3. **Gemeinsamer Speicher.** Ein Datastore auf einem externen Ceph-Cluster verteilt seine Daten auf viele Platten und Maschinen. Eine Maschine hält ihn jeweils, und `rdc datastore attach <datastore> --to <machine>` hängt ihn an eine andere um, sodass der Speicher einer ausgefallenen Maschine übernommen werden kann (`--force` sperrt einen Halter aus, der ihn nicht sauber abgegeben hat). Siehe [Ceph für gemeinsamen Speicher nutzen](/de/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Cluster.** `rdc cluster create` baut einen Kubernetes-Cluster (k3s) auf. Liegen seine Volumes auf Ceph, kopieren oder verschieben `rdc cluster fork` und `rdc cluster migrate` einen ganzen laufenden Cluster auf andere Maschinen am selben Ceph-Speicher. Siehe [Kubernetes](/de/docs/kubernetes) und [Kubernetes-Cluster](/de/docs/kubernetes-clusters).
 
-Jeder Clusterknoten zählt als eine Maschine. Siehe [Maschinen und Cluster](/de/docs/subscription-licensing-slots#cluster).
+Jeder Clusterknoten zählt als eine Maschine. Siehe [Maschinen und Cluster](/de/docs/subscription-licensing-slots#clusters).
 
 ## Lokale virtuelle Maschinen
 

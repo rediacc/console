@@ -83,7 +83,7 @@ rdc repo logs my-project -c <container>
 
 ## 관련 문서
 
-- [마이그레이션 가이드](/en/docs/migration)
-- 주소 할당은 [서비스](/en/docs/services-networking)
-- 라우트와 도메인은 [네트워킹](/en/docs/networking)
-- [Rediacc의 규칙](/en/docs/rules-of-rediacc)
+- [마이그레이션 가이드](/ko/docs/migration)
+- 주소 할당은 [서비스](/ko/docs/services-networking)
+- 라우트와 도메인은 [네트워킹](/ko/docs/networking)
+- [Rediacc의 규칙](/ko/docs/rules-of-rediacc)

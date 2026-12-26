@@ -75,9 +75,9 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 관련 문서
 
-- [파트너 관리](/en/docs/admin-portal-partners)
-- [문의, 피드백, 뉴스레터 관리](/en/docs/admin-portal-inbox)
-- [라이선스 체인과 위임](/en/docs/license-chain)
-- [온프레미스 설치](/en/docs/on-premise)
-- [보안 인시던트 대응](/en/docs/security-incident-response)
-- [구성 스토리지](/en/docs/config-storage)
+- [파트너 관리](/ko/docs/admin-portal-partners)
+- [문의, 피드백, 뉴스레터 관리](/ko/docs/admin-portal-inbox)
+- [라이선스 체인과 위임](/ko/docs/license-chain)
+- [온프레미스 설치](/ko/docs/on-premise)
+- [보안 인시던트 대응](/ko/docs/security-incident-response)
+- [구성 스토리지](/ko/docs/config-storage)

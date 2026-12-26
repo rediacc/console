@@ -58,7 +58,7 @@ Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin eti
 
    Her rota, Hub'ın 7112 numaralı bağlantı noktasına işaret eden kendi Traefik yönlendiricisini gerektirir.
 
-2. OAuth2 ayarlarını ve `HUB_DOMAIN` değişkenini `hub/.env` içine koyun (bkz. [Hub OAuth](/en/docs/hub-oauth)). Orada `HUB_ALLOWED_GROUPS` değişkenini de üyeleri oturum açabilen gruplara, virgülle ayırarak ayarlayın: bu olmadan Hub her oturum açmayı reddeder.
+2. OAuth2 ayarlarını ve `HUB_DOMAIN` değişkenini `hub/.env` içine koyun (bkz. [Hub OAuth](/tr/docs/hub-oauth)). Orada `HUB_ALLOWED_GROUPS` değişkenini de üyeleri oturum açabilen gruplara, virgülle ayırarak ayarlayın: bu olmadan Hub her oturum açmayı reddeder.
 3. Depoyu `rdc repo up` ile bir kez başlatın. Ardından ana makine servisini makineye root olarak kurun. Komutu compose dosyasının bulunduğu klasörde çalıştırın, çünkü deponun ayarlarını oradan okur:
 
    ```bash
@@ -91,8 +91,8 @@ Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin eti
 
 ## İlgili sayfalar
 
-- [Hub yapılandırması](/en/docs/hub-configuration): şablonlar, limitler, kancalar ve modlar
-- [Hub OAuth](/en/docs/hub-oauth): sağlayıcı kurulumu
-- [Hub işletimi](/en/docs/hub-operations): panel, denetim günlüğü ve temizlik
-- [Ağ İletişimi](/en/docs/networking)
-- [Geliştirme Ortamları](/en/docs/development-environments)
+- [Hub yapılandırması](/tr/docs/hub-configuration): şablonlar, limitler, kancalar ve modlar
+- [Hub OAuth](/tr/docs/hub-oauth): sağlayıcı kurulumu
+- [Hub işletimi](/tr/docs/hub-operations): panel, denetim günlüğü ve temizlik
+- [Ağ İletişimi](/tr/docs/networking)
+- [Geliştirme Ortamları](/tr/docs/development-environments)

@@ -14,7 +14,7 @@ sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 
 # Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma
 
-Bu sayfa kilidi açan ve onaylayan passkey'leri, tehlikeli komutlar için onay modlarını, anahtar değişikliğini ve kurtarmayı kapsar. Daha geniş model [Güvenlik modeli](/en/docs/security-model) sayfasındadır.
+Bu sayfa kilidi açan ve onaylayan passkey'leri, tehlikeli komutlar için onay modlarını, anahtar değişikliğini ve kurtarmayı kapsar. Daha geniş model [Güvenlik modeli](/tr/docs/security-model) sayfasındadır.
 
 ## Passkey rolleri
 
@@ -60,6 +60,6 @@ Sunucu, iki anahtar sahibinden azını ve hiç kurtarma kodu bırakmayacak bir k
 
 ## İlgili sayfalar
 
-- [Güvenlik modeli](/en/docs/security-model)
-- [Güvenlik duyuruları](/en/docs/security-advisories#approvals)
-- [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety)
+- [Güvenlik modeli](/tr/docs/security-model)
+- [Güvenlik duyuruları](/tr/docs/security-advisories#approvals)
+- [Yapay zekâ ajanı güvenliği](/tr/docs/ai-agents-safety)

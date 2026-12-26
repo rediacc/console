@@ -61,7 +61,7 @@ rdc repo diff my-app:fork1 -o json | jq '.data.entries[] | select(.status=="M")'
 
 ## JSON 출력
 
-결과는 표준 엔벨로프([JSON 출력 레퍼런스](/en/docs/ai-agents-json-output))의 `data`에 들어 있습니다. `added`, `modified`, `deleted`, `renamed` 개수, `total_bytes_changed`, `entries` 배열입니다. 진행 상황은 stderr로 가므로 stdout은 `jq`에 쓰기 깔끔하게 유지됩니다.
+결과는 표준 엔벨로프([JSON 출력 레퍼런스](/ko/docs/ai-agents-json-output))의 `data`에 들어 있습니다. `added`, `modified`, `deleted`, `renamed` 개수, `total_bytes_changed`, `entries` 배열입니다. 진행 상황은 stderr로 가므로 stdout은 `jq`에 쓰기 깔끔하게 유지됩니다.
 
 | 항목 필드 | 설명 |
 |---|---|
@@ -82,6 +82,6 @@ rdc repo diff my-app:fork1 -o json | jq '.data.entries[] | select(.status=="M")'
 
 ## 관련 문서
 
-- [Git 방식 브랜칭](/en/docs/repo-branching)
-- [리포지터리](/en/docs/repositories)
-- [암호화된 디스크 이미지를 위한 Git diff](/en/blog/git-diff-for-encrypted-disk-images)
+- [Git 방식 브랜칭](/ko/docs/repo-branching)
+- [리포지터리](/ko/docs/repositories)
+- [암호화된 디스크 이미지를 위한 Git diff](/ko/blog/git-diff-for-encrypted-disk-images)

@@ -72,10 +72,10 @@ La configurazione non installa alcuna policy SELinux o profilo AppArmor personal
 
 1. **Un server.** `rdc machine setup` crea un datastore locale sul disco del server stesso. Vedi [Datastore](/it/docs/setup-datastore).
 2. **Più server.** `rdc repo push <repo> --to <machine>` copia un repository su un altro server, e `rdc repo migrate <repo> --to <machine>` lo sposta lì con solo un breve arresto. Vedi [Copie da macchina a macchina](/it/docs/backup-restore-machine-copy) e [Migrare un repository](/it/docs/repositories-migrate).
-3. **Storage condiviso.** Un datastore su un cluster Ceph esterno distribuisce i suoi dati su molti dischi e macchine. Una macchina alla volta lo tiene, e `rdc datastore attach <datastore> --to <machine>` lo sposta su un'altra, così lo storage di una macchina guasta può essere preso in carico (`--force` isola un detentore che non lo ha rilasciato in modo pulito). Vedi [Usare Ceph per lo storage condiviso](/it/docs/setup-datastore#usare-ceph-per-lo-storage-condiviso).
+3. **Storage condiviso.** Un datastore su un cluster Ceph esterno distribuisce i suoi dati su molti dischi e macchine. Una macchina alla volta lo tiene, e `rdc datastore attach <datastore> --to <machine>` lo sposta su un'altra, così lo storage di una macchina guasta può essere preso in carico (`--force` isola un detentore che non lo ha rilasciato in modo pulito). Vedi [Usare Ceph per lo storage condiviso](/it/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Cluster.** `rdc cluster create` crea un cluster Kubernetes (k3s). Con i volumi su Ceph, `rdc cluster fork` e `rdc cluster migrate` copiano o spostano un intero cluster in esecuzione su altre macchine sullo stesso storage Ceph. Vedi [Kubernetes](/it/docs/kubernetes) e [Cluster Kubernetes](/it/docs/kubernetes-clusters).
 
-Ogni nodo di un cluster conta come una macchina. Vedi [Macchine e cluster](/it/docs/subscription-licensing-slots#cluster).
+Ogni nodo di un cluster conta come una macchina. Vedi [Macchine e cluster](/it/docs/subscription-licensing-slots#clusters).
 
 ## Macchine virtuali locali
 

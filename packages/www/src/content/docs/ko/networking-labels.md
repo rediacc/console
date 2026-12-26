@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # 라우팅 레이블
 
-`docker-compose.yml`의 Docker 레이블은 프록시가 컨테이너로 라우팅하는 방법을 알려 줍니다. `rediacc.*` 레이블은 자동으로 주입되고, `traefik.*` 레이블은 사용자 정의 도메인, TLS, 미들웨어를 위해 직접 추가합니다. 라우팅 모델은 [네트워킹](/en/docs/networking)을 참고하세요.
+`docker-compose.yml`의 Docker 레이블은 프록시가 컨테이너로 라우팅하는 방법을 알려 줍니다. `rediacc.*` 레이블은 자동으로 주입되고, `traefik.*` 레이블은 사용자 정의 도메인, TLS, 미들웨어를 위해 직접 추가합니다. 라우팅 모델은 [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 자동 레이블
 
@@ -64,7 +64,7 @@ labels:
   - "traefik.http.services.myapp.loadbalancer.server.port=8080"
 ```
 
-공개 HTTPS 라우트는 먼저 머신 인프라가 구성되어 있어야 합니다. [TLS 인증서](/en/docs/networking-tls)와 [DNS와 포트](/en/docs/networking-dns-ports)를 참고하세요.
+공개 HTTPS 라우트는 먼저 머신 인프라가 구성되어 있어야 합니다. [TLS 인증서](/ko/docs/networking-tls)와 [DNS와 포트](/ko/docs/networking-dns-ports)를 참고하세요.
 
 ## 미들웨어
 
@@ -91,6 +91,6 @@ labels:
 
 ## 관련 문서
 
-- [네트워킹](/en/docs/networking)
-- [TLS 인증서](/en/docs/networking-tls)
-- [DNS와 포트](/en/docs/networking-dns-ports)
+- [네트워킹](/ko/docs/networking)
+- [TLS 인증서](/ko/docs/networking-tls)
+- [DNS와 포트](/ko/docs/networking-dns-ports)

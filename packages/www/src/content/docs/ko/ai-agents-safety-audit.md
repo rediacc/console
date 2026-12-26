@@ -42,6 +42,6 @@ sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 
 ## 관련 문서
 
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
-- [시크릿, 마스킹, 포크](/en/docs/ai-agents-safety-secrets)
-- [보안 모델](/en/docs/security-model)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)
+- [시크릿, 마스킹, 포크](/ko/docs/ai-agents-safety-secrets)
+- [보안 모델](/ko/docs/security-model)

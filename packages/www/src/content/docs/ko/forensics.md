@@ -16,7 +16,7 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 
 포렌식은 리포지터리 안의 소프트웨어가 침해된 뒤 두 가지 질문에 답합니다. 언제 데이터가 빠져나갔는지, 그리고 어떤 데이터인지입니다. Rediacc는 서드파티 소프트웨어의 허점을 막을 수 없으므로, 침해를 견디는 증거를 기록합니다. 머신의 수집기가 리포지터리 밖에 기록을 쓰고, 이 기록은 고객의 관리자도 수정할 수 없는 스토리지로 전송됩니다. Rediacc가 호스팅하는 계정에서는 이 스토리지가 계획 중이며 아직 사용할 수 없으므로, 그곳에는 어떤 기록도 보관되지 않습니다.
 
-기록은 내용이 아니라 양, 목적지, 시점을 증명합니다. [인시던트 워크플로](/en/docs/incident-response)가 이를 읽고, [인시던트 보고서](/en/docs/incident-reports)가 이를 규제 기관에 제출할 서명된 문서로 바꿉니다.
+기록은 내용이 아니라 양, 목적지, 시점을 증명합니다. [인시던트 워크플로](/ko/docs/incident-response)가 이를 읽고, [인시던트 보고서](/ko/docs/incident-reports)가 이를 규제 기관에 제출할 서명된 문서로 바꿉니다.
 
 ## 기록되는 것
 
@@ -46,13 +46,13 @@ rdc forensics level mail standard
 
 수준은 요금제가 포함하는 범위로 제한되며, 포렌식 할당량이 없는 요금제는 아무것도 기록하지 않습니다. 포렌식은 유료 요금제 전용이며 업그레이드하면 이력 없이 시작합니다. 요금제의 포렌식 할당량은 백업 스토리지 할당량의 4분의 1입니다([요금](/ko/pricing)).
 
-아웃바운드 트래픽이 자체 기준을 크게 넘어서 급증한 리포지터리는 24시간 동안 자동으로 `full`로 전환됩니다([포렌식: 탐지](/en/docs/forensics-detection)).
+아웃바운드 트래픽이 자체 기준을 크게 넘어서 급증한 리포지터리는 24시간 동안 자동으로 `full`로 전환됩니다([포렌식: 탐지](/ko/docs/forensics-detection)).
 
 ## 할당량과 보존
 
 할당량이 가득 차면 가장 오래된 기록부터 제거됩니다. 최근 7일은 잠겨 있으며 제거되지 않습니다. 잠긴 기록만으로 할당량을 넘으면 새 배치가 거부되고, 예상 수집량이 맞지 않을 때는 수준이 `basic`으로 내려갑니다. 소유자와 관리자는 할당량의 80%, `basic`으로의 하향, 거부가 일어날 때 알림을 받습니다.
 
-선언된 인시던트 안의 기록은 인시던트가 종료되고 30일이 지날 때까지 보호됩니다([인시던트 대응](/en/docs/incident-response)).
+선언된 인시던트 안의 기록은 인시던트가 종료되고 30일이 지날 때까지 보호됩니다([인시던트 대응](/ko/docs/incident-response)).
 
 ## 무결성
 
@@ -68,6 +68,6 @@ rdc forensics level mail standard
 
 ## 관련 문서
 
-- [포렌식: 탐지](/en/docs/forensics-detection)
-- [인시던트 대응](/en/docs/incident-response)
-- [인시던트 보고서](/en/docs/incident-reports)
+- [포렌식: 탐지](/ko/docs/forensics-detection)
+- [인시던트 대응](/ko/docs/incident-response)
+- [인시던트 보고서](/ko/docs/incident-reports)

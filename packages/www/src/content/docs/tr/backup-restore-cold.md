@@ -67,5 +67,5 @@ Zamanlama aralığından uzun süren bir çalıştırma başka bir çalıştırm
 
 ## İlgili sayfalar
 
-- [Yedek Anlık Görüntüleri](/en/docs/backup-restore-snapshots)
-- [Otomatik Başlatma ve Kurtarma](/en/docs/autostart-recovery)
+- [Yedek Anlık Görüntüleri](/tr/docs/backup-restore-snapshots)
+- [Otomatik Başlatma ve Kurtarma](/tr/docs/autostart-recovery)

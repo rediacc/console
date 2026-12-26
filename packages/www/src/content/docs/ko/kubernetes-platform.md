@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Kubernetes 플랫폼
 
-이 페이지는 Rediacc 클러스터가 워크로드 아래에서 제공하는 것을 설명합니다. 스토리지, Kubernetes 배포판, 이미지 풀, 서비스 URL입니다. 명령은 [Kubernetes](/en/docs/kubernetes)와 [Kubernetes 클러스터](/en/docs/kubernetes-clusters)를 참고하세요.
+이 페이지는 Rediacc 클러스터가 워크로드 아래에서 제공하는 것을 설명합니다. 스토리지, Kubernetes 배포판, 이미지 풀, 서비스 URL입니다. 명령은 [Kubernetes](/ko/docs/kubernetes)와 [Kubernetes 클러스터](/ko/docs/kubernetes-clusters)를 참고하세요.
 
 ## 스토리지
 
@@ -23,7 +23,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 - **Ceph.** 볼륨은 Ceph 블록 이미지입니다. Rediacc가 Kubernetes 밖에서 Ceph 풀을 프로비저닝하며, 격리를 위해 클러스터와 포크마다 자체 네임스페이스를 갖습니다. Ceph는 일반 Docker 리포지터리도 뒷받침합니다.
 - **로컬.** Ceph가 없으면 각 볼륨은 머신의 데이터스토어에 있습니다.
 
-데이터스토어 명령은 [서버 레퍼런스](/en/docs/server-reference-storage)를 참고하세요.
+데이터스토어 명령은 [서버 레퍼런스](/ko/docs/server-reference-storage)를 참고하세요.
 
 ## 배포판
 
@@ -47,7 +47,7 @@ Kubernetes 리포지터리 URL은 가장 왼쪽 레이블에 네임스페이스�
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-네임스페이스와 포크는 부모의 와일드카드 인증서와 DNS 레코드를 물려받으므로 포크 URL은 즉시 동작합니다. 라우터는 `rediacc.*` 값이 주석으로 달린 서비스를 찾아내며, 이는 Docker 레이블에 대응하는 Kubernetes 방식입니다. [네트워킹](/en/docs/networking)을 참고하세요.
+네임스페이스와 포크는 부모의 와일드카드 인증서와 DNS 레코드를 물려받으므로 포크 URL은 즉시 동작합니다. 라우터는 `rediacc.*` 값이 주석으로 달린 서비스를 찾아내며, 이는 Docker 레이블에 대응하는 Kubernetes 방식입니다. [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 서드파티 소프트웨어
 
@@ -60,6 +60,6 @@ rdc legal credits --licenses    # full license texts
 
 ## 관련 문서
 
-- [Kubernetes](/en/docs/kubernetes)
-- [Kubernetes 클러스터](/en/docs/kubernetes-clusters)
-- [아키텍처](/en/docs/architecture)
+- [Kubernetes](/ko/docs/kubernetes)
+- [Kubernetes 클러스터](/ko/docs/kubernetes-clusters)
+- [아키텍처](/ko/docs/architecture)

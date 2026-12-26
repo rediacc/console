@@ -14,7 +14,7 @@ sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 
 # Güvenlik modeli: ajanlar ve politika
 
-Bir yapay zekâ ajanı Rediacc'a bir uzak MCP URL'si üzerinden bağlanır. Bu sayfa o URL'nin nelere ulaşabileceğini ve hangi politikanın onu sınırladığını belirtir. Daha geniş model [Güvenlik modeli](/en/docs/security-model) sayfasındadır.
+Bir yapay zekâ ajanı Rediacc'a bir uzak MCP URL'si üzerinden bağlanır. Bu sayfa o URL'nin nelere ulaşabileceğini ve hangi politikanın onu sınırladığını belirtir. Daha geniş model [Güvenlik modeli](/tr/docs/security-model) sayfasındadır.
 
 ## Ajanlar ve uzak MCP
 
@@ -28,7 +28,7 @@ Bir ajan grant'i, uzak bir MCP URL'sinin arkasındaki anahtar sahibidir. Bir yap
 - **Limitler.** Bir ajan politikayı düzenleyemez, gizli değerleri okuyamaz veya kendi grant'ini genişletemez.
 - **Etki alanı.** URL tek başına hiçbir şey açmaz. Sızdırılan bir kimlik bilgisi, grant sona erene veya iptal edilene kadar tek yapılandırmasında o kullanıcı olarak eylemde bulunur. Grant'i hesap portalından iptal edin.
 
-Araç çıktısı, kullanıcının bağladığı ve Rediacc'ın seçmediği model sağlayıcısına ulaşır. Bkz. [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety).
+Araç çıktısı, kullanıcının bağladığı ve Rediacc'ın seçmediği model sağlayıcısına ulaşır. Bkz. [Yapay zekâ ajanı güvenliği](/tr/docs/ai-agents-safety).
 
 ### Şirket içi
 
@@ -50,6 +50,6 @@ Politika ayrı, mühürlü bir kayıttır. Sunucu onu okuyamaz ve yeniden oynat�
 
 ## İlgili sayfalar
 
-- [Güvenlik modeli](/en/docs/security-model)
-- [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety)
-- [Güvenlik modeli: konsol ve tarayıcı](/en/docs/security-model-console)
+- [Güvenlik modeli](/tr/docs/security-model)
+- [Yapay zekâ ajanı güvenliği](/tr/docs/ai-agents-safety)
+- [Güvenlik modeli: konsol ve tarayıcı](/tr/docs/security-model-console)

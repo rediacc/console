@@ -14,7 +14,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 # Yapılandırma Depolama
 
-Yapılandırma depolama, bir kuruluşun CLI yapılandırmalarını cihazlar ve ekip üyeleri arasında eşitler. Yapılandırmalar yüklenmeden önce cihazda şifrelenir; bu yüzden sunucu yalnızca şifreli veri saklar ve bir yapılandırmayı açan hiçbir anahtarı tutmaz. [Güvenlik](/en/docs/config-storage-security) sayfası bunun neye karşı koruduğunu ve neye karşı korumadığını belirtir.
+Yapılandırma depolama, bir kuruluşun CLI yapılandırmalarını cihazlar ve ekip üyeleri arasında eşitler. Yapılandırmalar yüklenmeden önce cihazda şifrelenir; bu yüzden sunucu yalnızca şifreli veri saklar ve bir yapılandırmayı açan hiçbir anahtarı tutmaz. [Güvenlik](/tr/docs/config-storage-security) sayfası bunun neye karşı koruduğunu ve neye karşı korumadığını belirtir.
 
 ## Nasıl çalışır
 
@@ -38,11 +38,11 @@ Kilit açma cihaz başınadır. Bir kilit açmadan sonra günlük CLI çalışma
 rdc vault enable
 ```
 
-Komut bir bağlantı ve bir eşleştirme kodu yazdırır. Bağlantıyı aynı hesapla oturum açılmış bir tarayıcıda açın, kodu onaylayın ve kilidi açın. Ayrıntılar [Kayıt ve eşitleme](/en/docs/config-storage-sync) sayfasındadır.
+Komut bir bağlantı ve bir eşleştirme kodu yazdırır. Bağlantıyı aynı hesapla oturum açılmış bir tarayıcıda açın, kodu onaylayın ve kilidi açın. Ayrıntılar [Kayıt ve eşitleme](/tr/docs/config-storage-sync) sayfasındadır.
 
 ## Kilit açma anahtarları ve onay anahtarları
 
-Varsayılan olarak bir passkey, kilit açabildiğinde iki işi de yapar. Bir üye veya tüm kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Passkey uyumluluğu ve kurtarma kiti [Anahtarlar ve kurtarma](/en/docs/config-storage-keys) sayfasındadır.
+Varsayılan olarak bir passkey, kilit açabildiğinde iki işi de yapar. Bir üye veya tüm kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Passkey uyumluluğu ve kurtarma kiti [Anahtarlar ve kurtarma](/tr/docs/config-storage-keys) sayfasındadır.
 
 ## Onaylar
 
@@ -122,8 +122,8 @@ Değişiklikten sonra [kuruluş anahtarı değiştirilir](/tr/docs/config-storag
 
 ## İlgili sayfalar
 
-- [Anahtarlar ve kurtarma](/en/docs/config-storage-keys), passkey'ler, kurtarma kiti, üyeler ve anahtar değişikliği
-- [Kayıt ve eşitleme](/en/docs/config-storage-sync), başsız kayıt, çevrimdışı okumalar, sürümler
-- [Güvenlik](/en/docs/config-storage-security), koruma, sınırlar ve sorun giderme
-- [Güvenlik Modeli](/en/docs/security-model), kimin neyi görebileceği
-- [Web Konsolu](/en/docs/web-console), tarayıcıda kilit açma
+- [Anahtarlar ve kurtarma](/tr/docs/config-storage-keys), passkey'ler, kurtarma kiti, üyeler ve anahtar değişikliği
+- [Kayıt ve eşitleme](/tr/docs/config-storage-sync), başsız kayıt, çevrimdışı okumalar, sürümler
+- [Güvenlik](/tr/docs/config-storage-security), koruma, sınırlar ve sorun giderme
+- [Güvenlik Modeli](/tr/docs/security-model), kimin neyi görebileceği
+- [Web Konsolu](/tr/docs/web-console), tarayıcıda kilit açma

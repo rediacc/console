@@ -14,7 +14,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 # 자동 시작 및 복구
 
-자동 시작이 켜진 리포지터리는 부팅할 때 스스로 올라옵니다. 이후에 내려가면 주기적 조정기가 프롬프트나 수동 재시작 없이 다시 올립니다. 자동 시작을 켜고 끄는 방법은 [서비스: 부팅 시 자동 시작](/en/docs/services-autostart)에서 다룹니다.
+자동 시작이 켜진 리포지터리는 부팅할 때 스스로 올라옵니다. 이후에 내려가면 주기적 조정기가 프롬프트나 수동 재시작 없이 다시 올립니다. 자동 시작을 켜고 끄는 방법은 [서비스: 부팅 시 자동 시작](/ko/docs/services-autostart)에서 다룹니다.
 
 ## 자동 시작이 동작하는 방식
 
@@ -32,7 +32,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 2. Docker 데몬이 실행 중인가?
 3. 서비스가 올라와 있는가?
 
-검사가 실패하면 조정기는 키 파일로 볼륨을 마운트하고, 데몬을 시작하고, `up()`을 실행합니다. 정상 리포지터리, 실행 중인 [콜드 백업](/en/docs/backup-restore-cold)이 점유한 리포지터리, 백오프 기간에 있는 리포지터리는 건너뜁니다.
+검사가 실패하면 조정기는 키 파일로 볼륨을 마운트하고, 데몬을 시작하고, `up()`을 실행합니다. 정상 리포지터리, 실행 중인 [콜드 백업](/ko/docs/backup-restore-cold)이 점유한 리포지터리, 백오프 기간에 있는 리포지터리는 건너뜁니다.
 
 | 계층 | 담당 |
 |-------|---------|
@@ -76,5 +76,5 @@ rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.js
 
 ## 관련 문서
 
-- [서비스: 부팅 시 자동 시작](/en/docs/services-autostart)
-- [백업 및 복원](/en/docs/backup-restore)
+- [서비스: 부팅 시 자동 시작](/ko/docs/services-autostart)
+- [백업 및 복원](/ko/docs/backup-restore)

@@ -16,7 +16,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 Cada repositorio ejecuta su propio daemon de Docker, y cada uno de sus servicios recibe su propia dirección. Un archivo compose escrito para Docker normal necesita eliminar unas pocas cosas antes de ejecutarse con `renet compose`, el comando del agente de Rediacc que inicia los servicios. No hace falta añadir nada.
 
-`rdc repo import-check` enumera los cambios que necesita un archivo compose, comprobados contra las reglas que aplica un repositorio. Consulta [Revisa primero la aplicación](/es/docs/migration#revisa-primero-la-aplicación).
+`rdc repo import-check` enumera los cambios que necesita un archivo compose, comprobados contra las reglas que aplica un repositorio. Consulta [Revisa primero la aplicación](/es/docs/migration#check-the-app-first).
 
 ## Antes y después
 

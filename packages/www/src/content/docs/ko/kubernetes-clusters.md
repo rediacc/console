@@ -14,7 +14,7 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 
 # Kubernetes 클러스터
 
-클러스터는 프라이빗 네트워크 위에 있는, 이름이 붙은 노드 풀의 집합입니다. 먼저 구성에 선언하고 나중에 프로비저닝합니다. 이 페이지는 수명 주기 명령을 다룹니다. 모델과 포크는 [Kubernetes](/en/docs/kubernetes)를 참고하세요.
+클러스터는 프라이빗 네트워크 위에 있는, 이름이 붙은 노드 풀의 집합입니다. 먼저 구성에 선언하고 나중에 프로비저닝합니다. 이 페이지는 수명 주기 명령을 다룹니다. 모델과 포크는 [Kubernetes](/ko/docs/kubernetes)를 참고하세요.
 
 ## 클러스터 만들기
 
@@ -36,7 +36,7 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
    rdc cluster create prod
    ```
 
-클라우드 공급자는 `rdc machine provision`과 마찬가지로 OpenTofu로 프로비저닝합니다. `--provider kvm`은 로컬 테스트 클러스터를 만듭니다([실험적 VM](/en/docs/experimental-vms) 참고).
+클라우드 공급자는 `rdc machine provision`과 마찬가지로 OpenTofu로 프로비저닝합니다. `--provider kvm`은 로컬 테스트 클러스터를 만듭니다([실험적 VM](/ko/docs/experimental-vms) 참고).
 
 ## 클러스터 확인과 변경
 
@@ -70,6 +70,6 @@ rdc cluster snapshot list prod
 
 ## 관련 문서
 
-- [Kubernetes](/en/docs/kubernetes)
-- [Kubernetes 플랫폼](/en/docs/kubernetes-platform)
-- [머신 설정](/en/docs/setup)
+- [Kubernetes](/ko/docs/kubernetes)
+- [Kubernetes 플랫폼](/ko/docs/kubernetes-platform)
+- [머신 설정](/ko/docs/setup)

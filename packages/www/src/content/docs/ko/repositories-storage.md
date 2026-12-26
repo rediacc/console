@@ -69,10 +69,10 @@ rdc repo policy get my-app                                             # stored 
 - 자동으로 줄어드는 것은 없습니다. 최댓값을 줄이는 것은 리포지터리를 마운트 해제한 상태에서 수행하는 수동 `repo resize`로 남습니다.
 - 리포지터리별 설정은 머신 전체 기본값을 재정의하며, 반복한 `policy set`은 넘긴 플래그만 바꿉니다.
 
-같은 명령이 [리소스 한도](/en/docs/repositories-limits)도 설정합니다.
+같은 명령이 [리소스 한도](/ko/docs/repositories-limits)도 설정합니다.
 
 ## 관련 문서
 
-- [리포지터리](/en/docs/repositories)
-- [정리](/en/docs/pruning)
-- [모니터링](/en/docs/monitoring)
+- [리포지터리](/ko/docs/repositories)
+- [정리](/ko/docs/pruning)
+- [모니터링](/ko/docs/monitoring)

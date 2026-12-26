@@ -42,7 +42,7 @@ Veri deposu, makine kurulumunda oluşturulan sabit boyutlu bir havuzdur. Kendili
 - Tüm depoların bağlantısını kestikten sonra havuzu `rdc datastore resize` ile yeniden boyutlandırın.
 - Havuz **Linux çekirdeği 6.1 veya daha yenisini** gerektirir.
 
-Her deponun oluşturulurken ayarlanan, varsayılan olarak 10 GB olan bir en büyük boyutu vardır. Elle `rdc repo resize` ile değiştirin ya da makinenin onu açıkça belirtilen bir tavana kadar çevrimiçi büyütmesi için [otomatik bir boyut politikası](/en/docs/repositories-storage#automatic-size-policy) ayarlayın. Yalnızca depolar kendiliğinden büyür, havuz asla büyümez. Bir depo yalnızca yazılanı kaplar ve [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) boşalan alanı havuza geri verir. Kotalar toplamda havuzdan fazla olabilir; bu yüzden [depolama sağlığı raporunu](/en/docs/monitoring#storage-health) izleyin.
+Her deponun oluşturulurken ayarlanan, varsayılan olarak 10 GB olan bir en büyük boyutu vardır. Elle `rdc repo resize` ile değiştirin ya da makinenin onu açıkça belirtilen bir tavana kadar çevrimiçi büyütmesi için [otomatik bir boyut politikası](/tr/docs/repositories-storage#automatic-size-policy) ayarlayın. Yalnızca depolar kendiliğinden büyür, havuz asla büyümez. Bir depo yalnızca yazılanı kaplar ve [`repo trim`](/tr/docs/repositories-storage#reclaim-space-with-trim) boşalan alanı havuza geri verir. Kotalar toplamda havuzdan fazla olabilir; bu yüzden [depolama sağlığı raporunu](/tr/docs/monitoring#storage-health) izleyin.
 
 ## CLI
 
@@ -54,7 +54,7 @@ Her deponun oluşturulurken ayarlanan, varsayılan olarak 10 GB olan bir en büy
 
 ## İlgili sayfalar
 
-- [Bağlantı noktaları, rotalar ve sertifikalar](/en/docs/limits-networking)
-- [Yedek limitleri ve kotası](/en/docs/limits-backups)
-- [Desteklenen sistemler ve kontrol noktası limitleri](/en/docs/limits-platform)
-- [Gereksinimler](/en/docs/requirements)
+- [Bağlantı noktaları, rotalar ve sertifikalar](/tr/docs/limits-networking)
+- [Yedek limitleri ve kotası](/tr/docs/limits-backups)
+- [Desteklenen sistemler ve kontrol noktası limitleri](/tr/docs/limits-platform)
+- [Gereksinimler](/tr/docs/requirements)

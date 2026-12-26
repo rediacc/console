@@ -15,7 +15,7 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 
 # Sunucu Başvurusu
 
-Bu sayfa, bir görev günlük `rdc` komutlarından fazlasını gerektirdiğinde bir Rediacc sunucusunun neler sunduğunu anlatır: depo dosyaları nerededir, depoları ne çalışır tutar ve yaygın görevler nasıl yapılır. İşin çoğu bir iş istasyonundan `rdc` ile yapılır. Genel tasarım için bkz. [Mimari](/en/docs/architecture), Rediacc'ın iki parçası için [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent).
+Bu sayfa, bir görev günlük `rdc` komutlarından fazlasını gerektirdiğinde bir Rediacc sunucusunun neler sunduğunu anlatır: depo dosyaları nerededir, depoları ne çalışır tutar ve yaygın görevler nasıl yapılır. İşin çoğu bir iş istasyonundan `rdc` ile yapılır. Genel tasarım için bkz. [Mimari](/tr/docs/architecture), Rediacc'ın iki parçası için [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent).
 
 ## Dizin düzeni
 
@@ -38,7 +38,7 @@ Rediacc ajanı makinede arka plan servisleri olarak çalışır ve normal işley
 - Ters vekil sunucunun rotalarını çalışan konteynerlerle eşitler.
 - Otomatik başlatılan depoları açılışta bağlar ve birkaç dakikada bir, düşen otomatik başlatma depolarını yeniden başlatır.
 
-`rdc machine status server-1` bunları gösterir, `rdc machine health server-1` ise çalışmayan bir servisi bildirir. Bir yükseltmeden sonra `rdc machine restart-services server-1` servisleri yeni sürüme geçirir. Bkz. [Açılışta otomatik başlatma](/en/docs/services-autostart).
+`rdc machine status server-1` bunları gösterir, `rdc machine health server-1` ise çalışmayan bir servisi bildirir. Bir yükseltmeden sonra `rdc machine restart-services server-1` servisleri yeni sürüme geçirir. Bkz. [Açılışta otomatik başlatma](/tr/docs/services-autostart).
 
 ## Yaygın görevler
 
@@ -91,7 +91,7 @@ Rapor her depoyu konteynerleriyle birlikte listeler. `rdc repo status my-app` ra
 
 ## İlgili sayfalar
 
-- [Sunucu Başvurusu: komutlar](/en/docs/server-reference-commands)
-- [Sunucu Başvurusu: depolama](/en/docs/server-reference-storage)
-- [Ağ İletişimi](/en/docs/networking)
-- [Hub](/en/docs/hub)
+- [Sunucu Başvurusu: komutlar](/tr/docs/server-reference-commands)
+- [Sunucu Başvurusu: depolama](/tr/docs/server-reference-storage)
+- [Ağ İletişimi](/tr/docs/networking)
+- [Hub](/tr/docs/hub)

@@ -14,7 +14,7 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 
 # Olay raporları
 
-Bildirilmiş bir olay ([Olay müdahalesi](/en/docs/incident-response)), bir düzenleyici kuruma sunulmak üzere üç aşamalı rapor üretir. Raporlar planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Rediacc belgeleri kanıttan oluşturur. Bir olayın önemli veya bildirilebilir olup olmadığı müşterinin kararı olarak kalır ve her rapor bunu belirtir. Rediacc müşteri adına hiçbir şey sunmaz.
+Bildirilmiş bir olay ([Olay müdahalesi](/tr/docs/incident-response)), bir düzenleyici kuruma sunulmak üzere üç aşamalı rapor üretir. Raporlar planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Rediacc belgeleri kanıttan oluşturur. Bir olayın önemli veya bildirilebilir olup olmadığı müşterinin kararı olarak kalır ve her rapor bunu belirtir. Rediacc müşteri adına hiçbir şey sunmaz.
 
 ## Aşamalar
 
@@ -74,6 +74,6 @@ Rapor alanları NIS2 Madde 23(4) ve GDPR Madde 33(3) ile eşlenir; böylece içe
 
 ## İlgili sayfalar
 
-- [Olay müdahalesi](/en/docs/incident-response)
-- [Adli Bilişim](/en/docs/forensics)
-- [Güvenlik olayı müdahalesi](/en/docs/security-incident-response)
+- [Olay müdahalesi](/tr/docs/incident-response)
+- [Adli Bilişim](/tr/docs/forensics)
+- [Güvenlik olayı müdahalesi](/tr/docs/security-incident-response)

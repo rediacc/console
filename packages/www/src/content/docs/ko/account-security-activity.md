@@ -41,5 +41,5 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 관련 문서
 
-- [계정 보안 및 API](/en/docs/account-security)
-- [계정 관리](/en/docs/account-management)
+- [계정 보안 및 API](/ko/docs/account-security)
+- [계정 관리](/ko/docs/account-management)

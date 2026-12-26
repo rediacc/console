@@ -63,6 +63,6 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 관련 문서
 
-- [구성 스토리지](/en/docs/config-storage)
-- [보안 모델](/en/docs/security-model)
-- [프록시와 실행기](/en/docs/proxy-and-executor)
+- [구성 스토리지](/ko/docs/config-storage)
+- [보안 모델](/ko/docs/security-model)
+- [프록시와 실행기](/ko/docs/proxy-and-executor)

@@ -13,7 +13,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 # Partner Portalı
 
-Partner portalı, web portalının **/account/partner** altındaki, Rediacc partner programı üyelerine ayrılmış bölümüdür. Programa katılmayı, sertifika almayı, müşterileri ve test lisanslarını yönetmeyi ve anlaşma kaydetmeyi ve teklif oluşturmayı kapsar. Hem programa hem de normal bir hesaba ait olan kişi, oturum açarken birini seçer ve kenar çubuğundan geçiş yapabilir. Program dışındaki bir hesap, partner erişimi gerektiğini belirten bir bildirim görür. Müşteriler, anlaşmalar ve teklifler [Partner müşterileri, anlaşmalar ve teklifler](/en/docs/partner-portal-customers) sayfasında anlatılır.
+Partner portalı, web portalının **/account/partner** altındaki, Rediacc partner programı üyelerine ayrılmış bölümüdür. Programa katılmayı, sertifika almayı, müşterileri ve test lisanslarını yönetmeyi ve anlaşma kaydetmeyi ve teklif oluşturmayı kapsar. Hem programa hem de normal bir hesaba ait olan kişi, oturum açarken birini seçer ve kenar çubuğundan geçiş yapabilir. Program dışındaki bir hesap, partner erişimi gerektiğini belirten bir bildirim görür. Müşteriler, anlaşmalar ve teklifler [Partner müşterileri, anlaşmalar ve teklifler](/tr/docs/partner-portal-customers) sayfasında anlatılır.
 
 Yönlendirme programının ve satış temsilcisi rolünün **/account/partner-program** altında kendi sayfaları vardır; bunlar [Yönlendirme programına katılma](#join-the-referral-program) başlığından itibaren anlatılır. Bu sayfalar program açık olduğunda görünür.
 
@@ -159,6 +159,6 @@ Ad sorusu imza sırasında gelir. Gösterilecek adı ortak seçer; bu ad işletm
 
 ## İlgili sayfalar
 
-- [Partner müşterileri, anlaşmalar ve teklifler](/en/docs/partner-portal-customers)
-- [Partner yönetimi](/en/docs/admin-portal-partners)
-- [Abonelik ve Lisanslama](/en/docs/subscription-licensing)
+- [Partner müşterileri, anlaşmalar ve teklifler](/tr/docs/partner-portal-customers)
+- [Partner yönetimi](/tr/docs/admin-portal-partners)
+- [Abonelik ve Lisanslama](/tr/docs/subscription-licensing)

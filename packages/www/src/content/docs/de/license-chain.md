@@ -48,7 +48,7 @@ Eine Erneuerung kann mit einem dieser Codes abgelehnt werden. Eine Ablehnung lä
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Das angehängte Delegierungszertifikat ist fehlgeschlagen, abgelaufen oder widerrufen worden |
 | `LICENSE_IDENTITY_MISMATCH` | Die Maschine ist nicht die lizenzierte, und die 40-tägige Kulanz ist verstrichen |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | Das Abonnement braucht Aufmerksamkeit |
-| `MACHINE_REMOVED` | Die Maschine wurde aus dem Konto entfernt. Siehe [Warum eine Erneuerung abgelehnt wird](/de/docs/subscription-licensing-renewal#warum-eine-erneuerung-abgelehnt-wird) |
+| `MACHINE_REMOVED` | Die Maschine wurde aus dem Konto entfernt. Siehe [Warum eine Erneuerung abgelehnt wird](/de/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Das Repository gehört zu einem anderen Abonnement |
 | `LICENSE_RENEWAL_FAILED` | Jeder andere Fehler |
 

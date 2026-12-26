@@ -74,6 +74,6 @@ rdc repo migrate my-app@server-1 --to server-2
 
 ## 관련 문서
 
-- [백업 및 복원](/en/docs/backup-restore)
-- [백업 다운로드](/en/docs/backup-download)
-- [리포지터리](/en/docs/repositories)
+- [백업 및 복원](/ko/docs/backup-restore)
+- [백업 다운로드](/ko/docs/backup-download)
+- [리포지터리](/ko/docs/repositories)

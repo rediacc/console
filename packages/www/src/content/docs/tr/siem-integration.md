@@ -74,7 +74,7 @@ Yayma, gönder ve unut biçimindedir. Bir collector kesintisi bir Rediacc isteğ
 
 ## Uyumluluk
 
-Denetim hattı, GDPR Madde 30, SOC 2 CC6.1 ve CC7.2, PCI DSS Gereksinim 10 ve NIS2 Madde 21 gibi erişim günlüğü ve izleme kontrollerine bir girdidir. Olay zaman çizelgeleri, sayaçlar ve aşamalı raporlar ayrı özelliklerdir ([Olay müdahalesi](/en/docs/incident-response)).
+Denetim hattı, GDPR Madde 30, SOC 2 CC6.1 ve CC7.2, PCI DSS Gereksinim 10 ve NIS2 Madde 21 gibi erişim günlüğü ve izleme kontrollerine bir girdidir. Olay zaman çizelgeleri, sayaçlar ve aşamalı raporlar ayrı özelliklerdir ([Olay müdahalesi](/tr/docs/incident-response)).
 
 ## Konsol denetimi
 
@@ -88,6 +88,6 @@ Denetimi olmayan bir plandaki kuruluş, günlük kayıt sayılarının bir öniz
 
 ## İlgili sayfalar
 
-- [İzleme](/en/docs/monitoring)
-- [Adli Bilişim](/en/docs/forensics)
-- [Güvenlik Modeli](/en/docs/security-model)
+- [İzleme](/tr/docs/monitoring)
+- [Adli Bilişim](/tr/docs/forensics)
+- [Güvenlik Modeli](/tr/docs/security-model)

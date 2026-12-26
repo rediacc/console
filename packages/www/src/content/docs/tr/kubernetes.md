@@ -62,7 +62,7 @@ Her iki işlevde de `KUBECONFIG` ayarlanır, `DOCKER_HOST` ayarlanmaz. `renet co
 rdc repo fork shop --tag joseph
 ```
 
-Bu, aynı kümede `shop-joseph` ad alanını oluşturur, her birimi kopyalar ve iş yüklerini dağıtır. Fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/en/docs/networking).
+Bu, aynı kümede `shop-joseph` ad alanını oluşturur, her birimi kopyalar ve iş yüklerini dağıtır. Fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Tüm kümeyi fork'lama veya taşıma
 
@@ -78,7 +78,7 @@ Kopya, bir güç döngüsü gibi çökme tutarlıdır. Varsayılan olarak bir k�
 
 ## İlgili sayfalar
 
-- [Kubernetes kümeleri](/en/docs/kubernetes-clusters): tanımlama, sağlama, ölçekleme ve anlık görüntü alma
-- [Kubernetes platformu](/en/docs/kubernetes-platform): depolama, dağıtım, kayıt defteri ve URL'ler
-- [Ağ İletişimi](/en/docs/networking)
-- [Mimari](/en/docs/architecture)
+- [Kubernetes kümeleri](/tr/docs/kubernetes-clusters): tanımlama, sağlama, ölçekleme ve anlık görüntü alma
+- [Kubernetes platformu](/tr/docs/kubernetes-platform): depolama, dağıtım, kayıt defteri ve URL'ler
+- [Ağ İletişimi](/tr/docs/networking)
+- [Mimari](/tr/docs/architecture)

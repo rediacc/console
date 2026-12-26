@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Yönlendirme Etiketleri
 
-`docker-compose.yml` içindeki Docker etiketleri, vekil sunucuya bir konteynere nasıl yönlendireceğini söyler. `rediacc.*` etiketleri otomatik olarak enjekte edilir; `traefik.*` etiketleri ise özel alan adları, TLS ve ara katmanlar için elle eklenir. Yönlendirme modeli için bkz. [Ağ İletişimi](/en/docs/networking).
+`docker-compose.yml` içindeki Docker etiketleri, vekil sunucuya bir konteynere nasıl yönlendireceğini söyler. `rediacc.*` etiketleri otomatik olarak enjekte edilir; `traefik.*` etiketleri ise özel alan adları, TLS ve ara katmanlar için elle eklenir. Yönlendirme modeli için bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Otomatik etiketler
 
@@ -64,7 +64,7 @@ labels:
   - "traefik.http.services.myapp.loadbalancer.server.port=8080"
 ```
 
-Genel HTTPS rotaları için önce makine altyapısının yapılandırılması gerekir. Bkz. [TLS sertifikaları](/en/docs/networking-tls) ve [DNS ve bağlantı noktaları](/en/docs/networking-dns-ports).
+Genel HTTPS rotaları için önce makine altyapısının yapılandırılması gerekir. Bkz. [TLS sertifikaları](/tr/docs/networking-tls) ve [DNS ve bağlantı noktaları](/tr/docs/networking-dns-ports).
 
 ## Ara katmanlar
 
@@ -91,6 +91,6 @@ Birden fazla ara katman virgülle zincirlenir: `traefik.http.routers.myapp.middl
 
 ## İlgili sayfalar
 
-- [Ağ İletişimi](/en/docs/networking)
-- [TLS sertifikaları](/en/docs/networking-tls)
-- [DNS ve bağlantı noktaları](/en/docs/networking-dns-ports)
+- [Ağ İletişimi](/tr/docs/networking)
+- [TLS sertifikaları](/tr/docs/networking-tls)
+- [DNS ve bağlantı noktaları](/tr/docs/networking-dns-ports)

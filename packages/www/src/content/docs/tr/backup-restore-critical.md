@@ -57,6 +57,6 @@ Hücre boyutunu değiştirmek depoyu yeniden tohumlar: her hücre yeniden yükle
 
 ## İlgili sayfalar
 
-- [Saklama ve depolama](/en/docs/backup-restore-retention)
-- [Zamanlanmış yedekler](/en/docs/backup-restore-schedules)
-- [Doğrulama ve onarım](/en/docs/backup-restore-verify)
+- [Saklama ve depolama](/tr/docs/backup-restore-retention)
+- [Zamanlanmış yedekler](/tr/docs/backup-restore-schedules)
+- [Doğrulama ve onarım](/tr/docs/backup-restore-verify)

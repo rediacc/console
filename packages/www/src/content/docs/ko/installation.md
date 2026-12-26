@@ -83,7 +83,7 @@ sudo pacman -Sy rediacc-cli
 npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-latest.tgz
 ```
 
-이 패키지 관리자들은 CLI만 설치합니다. 서버 운영 체제는 [요구 사항](/en/docs/requirements)에 나열되어 있으며, Rocky와 Alma 10은 CLI는 실행하지만 서버로는 쓸 수 없습니다.
+이 패키지 관리자들은 CLI만 설치합니다. 서버 운영 체제는 [요구 사항](/ko/docs/requirements)에 나열되어 있으며, Rocky와 Alma 10은 CLI는 실행하지만 서버로는 쓸 수 없습니다.
 
 ## Docker
 
@@ -105,7 +105,7 @@ alias rdc='docker run --rm -it -v $(pwd):/workspace ghcr.io/rediacc/rdc:stable'
 
 ## 릴리스 채널
 
-`stable`은 `edge`에서 7일을 보낸 뒤 릴리스를 받고, `edge`는 main에 병합되는 모든 변경을 받습니다. 미리 보기 빌드는 `pr-N` 채널을 사용합니다. 채널은 설치 스크립트, 패키지 리포지터리, Docker 태그, `rdc update`에 똑같이 적용됩니다. 트레이드오프는 [릴리스 채널](/en/docs/release-channels)을 참고하세요.
+`stable`은 `edge`에서 7일을 보낸 뒤 릴리스를 받고, `edge`는 main에 병합되는 모든 변경을 받습니다. 미리 보기 빌드는 `pr-N` 채널을 사용합니다. 채널은 설치 스크립트, 패키지 리포지터리, Docker 태그, `rdc update`에 똑같이 적용됩니다. 트레이드오프는 [릴리스 채널](/ko/docs/release-channels)을 참고하세요.
 
 설치 스크립트의 기본값은 `edge`이거나 기존 구성에 이미 저장된 채널입니다. 스크립트를 실행하는 셸에 변수를 설정해 다른 채널을 고르세요.
 
@@ -165,7 +165,7 @@ rdc update --channel stable
 
 ## 관련 문서
 
-- [요구 사항](/en/docs/requirements)
-- [빠른 시작](/en/docs/quick-start)
-- [릴리스 채널](/en/docs/release-channels)
-- [도구](/en/docs/tools)
+- [요구 사항](/ko/docs/requirements)
+- [빠른 시작](/ko/docs/quick-start)
+- [릴리스 채널](/ko/docs/release-channels)
+- [도구](/ko/docs/tools)

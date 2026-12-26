@@ -20,7 +20,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 
 - 표준 리포지터리에는 **암호화가 필수**이며, 리포지터리마다 자체 키가 있습니다.
 - **자격 증명은 CLI 구성에 있습니다.** 기본 구성은 `~/.config/rediacc/rediacc.json`입니다. 구성을 잃으면 암호화된 볼륨에 접근할 수 없게 되므로 백업해 두세요.
-- **자격 증명을 커밋하지 마세요.** `env_file`, 리포지터리별 시크릿([리포지터리](/en/docs/repositories-secrets) 참고), `up()`에서 생성한 시크릿을 사용하세요.
+- **자격 증명을 커밋하지 마세요.** `env_file`, 리포지터리별 시크릿([리포지터리](/ko/docs/repositories-secrets) 참고), `up()`에서 생성한 시크릿을 사용하세요.
 - **격리.** 각 리포지터리의 Docker 데몬, 네트워크, 스토리지는 같은 머신의 다른 모든 리포지터리와 분리되어 있습니다.
 
 ## 샌드박스
@@ -39,10 +39,10 @@ AI 에이전트는 기본적으로 포크 전용 모드로 작업합니다. 리�
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, 표준 컨테이너 컨텍스트, 추가 정책 없음 |
 | Debian 13 | AppArmor를 쓸 수 있지만 모든 도메인에 강제되지는 않음. Docker 프로파일은 그대로 적용 |
 
-유일한 예외는 `rediacc.checkpoint=true` 레이블이 붙은 컨테이너로, AppArmor 제한 없이 실행됩니다([라이브 마이그레이션 규칙](/en/docs/rules-of-rediacc-criu) 참고). 설정이 SELinux 거부로 실패하면 [문제 해결](/en/docs/troubleshooting)을 참고하세요.
+유일한 예외는 `rediacc.checkpoint=true` 레이블이 붙은 컨테이너로, AppArmor 제한 없이 실행됩니다([라이브 마이그레이션 규칙](/ko/docs/rules-of-rediacc-criu) 참고). 설정이 SELinux 거부로 실패하면 [문제 해결](/ko/docs/troubleshooting)을 참고하세요.
 
 ## 관련 문서
 
-- [Rediacc의 규칙](/en/docs/rules-of-rediacc)
-- [요구 사항](/en/docs/requirements)
-- [보안 모델](/en/docs/security-model)
+- [Rediacc의 규칙](/ko/docs/rules-of-rediacc)
+- [요구 사항](/ko/docs/requirements)
+- [보안 모델](/ko/docs/security-model)

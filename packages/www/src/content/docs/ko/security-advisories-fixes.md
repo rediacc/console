@@ -63,6 +63,6 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 ## 관련 문서
 
-- [보안 권고](/en/docs/security-advisories)
-- [포크](/en/docs/repositories)
-- [백업 및 복원](/en/docs/backup-restore)
+- [보안 권고](/ko/docs/security-advisories)
+- [포크](/ko/docs/repositories)
+- [백업 및 복원](/ko/docs/backup-restore)

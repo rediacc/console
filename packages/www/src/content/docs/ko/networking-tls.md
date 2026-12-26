@@ -73,7 +73,7 @@ CLI는 발급된 인증서의 압축 사본을 기본 도메인을 키로 구성
 
 ## 관련 문서
 
-- [네트워킹](/en/docs/networking)
-- [라우팅 레이블](/en/docs/networking-labels)
-- [DNS와 포트](/en/docs/networking-dns-ports)
-- [머신 설정](/en/docs/setup#infrastructure-configuration)
+- [네트워킹](/ko/docs/networking)
+- [라우팅 레이블](/ko/docs/networking-labels)
+- [DNS와 포트](/ko/docs/networking-dns-ports)
+- [머신 설정](/ko/docs/setup#infrastructure-configuration)

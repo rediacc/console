@@ -75,5 +75,5 @@ Geçerli sertifikası olan bir partner, sabit bir ücret karşılığında Redia
 
 ## İlgili sayfalar
 
-- [Partner Portalı](/en/docs/partner-portal)
-- [Partner yönetimi](/en/docs/admin-portal-partners)
+- [Partner Portalı](/tr/docs/partner-portal)
+- [Partner yönetimi](/tr/docs/admin-portal-partners)

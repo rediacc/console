@@ -48,7 +48,7 @@ Uma renovação pode ser recusada com um destes códigos. Uma recusa deixa a lic
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | O certificado de delegação anexado falhou, expirou ou foi revogado |
 | `LICENSE_IDENTITY_MISMATCH` | A máquina não é a licenciada e o período de tolerância de 40 dias já passou |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | A subscrição precisa de atenção |
-| `MACHINE_REMOVED` | A máquina foi removida da conta. Consulte [Porque é que uma renovação é recusada](/pt/docs/subscription-licensing-renewal#porque-é-que-uma-renovação-é-recusada) |
+| `MACHINE_REMOVED` | A máquina foi removida da conta. Consulte [Porque é que uma renovação é recusada](/pt/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | O repositório pertence a uma subscrição diferente |
 | `LICENSE_RENEWAL_FAILED` | Qualquer outra falha |
 

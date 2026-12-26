@@ -42,6 +42,6 @@ Günlük, kullanıcının Rediacc yapılandırma dizininde durur, yalnızca o ku
 
 ## İlgili sayfalar
 
-- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
-- [Gizli değerler, maskeleme ve fork'lar](/en/docs/ai-agents-safety-secrets)
-- [Güvenlik modeli](/en/docs/security-model)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [Gizli değerler, maskeleme ve fork'lar](/tr/docs/ai-agents-safety-secrets)
+- [Güvenlik modeli](/tr/docs/security-model)

@@ -68,7 +68,7 @@ Funziona anche impostare `REDIACC_TOKEN` e `REDIACC_ACCOUNT_SERVER` nell'ambient
 | La versione di `rdc` | Rifiutare le versioni troppo vecchie | Non conservato. Con una Free License, 3 anni insieme all'accettazione |
 | Solo per una Free License, l'accettazione dei Termini e la dichiarazione sui paesi chiusi | Prova | L'accettazione 3 anni, la dichiarazione 5 anni dalla fine dell'anno in cui è stata resa |
 
-L'indirizzo IP non viene salvato con una licenza. Per una Free License, un suo hash calcolato con una chiave viene conservato per 72 ore. Il paese dell'indirizzo decide se lì è possibile una nuova licenza. Conserviamo questo paese per lo stesso tempo della dichiarazione. Vedi [Paesi chiusi](/it/docs/installation#paesi-chiusi).
+L'indirizzo IP non viene salvato con una licenza. Per una Free License, un suo hash calcolato con una chiave viene conservato per 72 ore. Il paese dell'indirizzo decide se lì è possibile una nuova licenza. Conserviamo questo paese per lo stesso tempo della dichiarazione. Vedi [Paesi chiusi](/it/docs/installation#closed-countries).
 
 Una richiesta di licenza non contiene i nomi di macchine e app né il contenuto dei file. Separatamente, `rdc` scrive il [registro delle attività](/it/docs/account-security-activity) della tua organizzazione: i nomi della macchina e dell'app, il comando, il suo risultato e un testo di errore, conservati per tre mesi. Con [un tuo server degli account](/it/docs/on-premise), le macchine parlano solo con quel server.
 

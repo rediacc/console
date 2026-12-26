@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-같은 클러스터에 네임스페이스 `shop-joseph`를 만들고, 모든 볼륨을 복사하고, 워크로드를 배포합니다. 포크 URL은 부모의 와일드카드 인증서 아래에서 즉시 동작합니다. 포크는 데이터 크기와 관계없이 항상 데이터를 복사하며 몇 초가 걸립니다. URL은 [네트워킹](/en/docs/networking)을 참고하세요.
+같은 클러스터에 네임스페이스 `shop-joseph`를 만들고, 모든 볼륨을 복사하고, 워크로드를 배포합니다. 포크 URL은 부모의 와일드카드 인증서 아래에서 즉시 동작합니다. 포크는 데이터 크기와 관계없이 항상 데이터를 복사하며 몇 초가 걸립니다. URL은 [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 클러스터 전체 포크 또는 이동
 
@@ -78,7 +78,7 @@ rdc cluster rehearse prod --on spare             # fork, bring up, check health,
 
 ## 관련 문서
 
-- [Kubernetes 클러스터](/en/docs/kubernetes-clusters): 선언, 프로비저닝, 확장, 스냅샷
-- [Kubernetes 플랫폼](/en/docs/kubernetes-platform): 스토리지, 배포판, 레지스트리, URL
-- [네트워킹](/en/docs/networking)
-- [아키텍처](/en/docs/architecture)
+- [Kubernetes 클러스터](/ko/docs/kubernetes-clusters): 선언, 프로비저닝, 확장, 스냅샷
+- [Kubernetes 플랫폼](/ko/docs/kubernetes-platform): 스토리지, 배포판, 레지스트리, URL
+- [네트워킹](/ko/docs/networking)
+- [아키텍처](/ko/docs/architecture)

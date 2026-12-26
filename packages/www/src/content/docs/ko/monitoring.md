@@ -32,11 +32,11 @@ rdc machine health server-1
 
 `findings`와 리포지터리마다 `repo_health` 항목 하나를 포함한 전체 보고서는 `--output json`을 추가하세요.
 
-만료까지 21일 미만인 인증서는 `cert.expiry.near`(경고, 7일 미만이면 오류)를 일으킵니다. 프록시는 30일 전에 갱신하므로 알림이 있다면 갱신이 며칠째 실패하고 있다는 뜻입니다. `acme.challenge.cname-shared`는 갱신이 충돌하게 만드는 DNS 레코드를 표시합니다. 둘 다 [복구](/en/docs/monitoring-repair)로 해결됩니다.
+만료까지 21일 미만인 인증서는 `cert.expiry.near`(경고, 7일 미만이면 오류)를 일으킵니다. 프록시는 30일 전에 갱신하므로 알림이 있다면 갱신이 며칠째 실패하고 있다는 뜻입니다. `acme.challenge.cname-shared`는 갱신이 충돌하게 만드는 DNS 레코드를 표시합니다. 둘 다 [복구](/ko/docs/monitoring-repair)로 해결됩니다.
 
 ## 리포지터리 상태
 
-Rediaccfile은 `health()` 함수를 정의할 수 있습니다. 종료 `0`은 정상, `1`은 경고, `2`는 오류입니다([서비스](/en/docs/services)).
+Rediaccfile은 `health()` 함수를 정의할 수 있습니다. 종료 `0`은 정상, `1`은 경고, `2`는 오류입니다([서비스](/ko/docs/services)).
 
 ```bash
 rdc repo health my-app@server-1
@@ -59,11 +59,11 @@ rdc repo health my-app@server-1
 
 ## 스토리지 상태
 
-`rdc machine status server-1 --storage-health`는 리포지터리별 할당량, 할당, 고유 및 공유 데이터, 회수 가능한 공간과 풀 요약을 보고합니다. [스토리지 상태와 스크럽](/en/docs/monitoring-storage)을 참고하세요.
+`rdc machine status server-1 --storage-health`는 리포지터리별 할당량, 할당, 고유 및 공유 데이터, 회수 가능한 공간과 풀 요약을 보고합니다. [스토리지 상태와 스크럽](/ko/docs/monitoring-storage)을 참고하세요.
 
 ## 복구
 
-`rdc machine repair`는 상태 발견 사항에 대한 안전한 수정을 적용하고 다시 점검합니다. 등급, 유지 관리 시간대, 리포지터리 복구, ACME 앵커는 [복구](/en/docs/monitoring-repair)에 있습니다.
+`rdc machine repair`는 상태 발견 사항에 대한 안전한 수정을 적용하고 다시 점검합니다. 등급, 유지 관리 시간대, 리포지터리 복구, ACME 앵커는 [복구](/ko/docs/monitoring-repair)에 있습니다.
 
 ## 진단
 
@@ -79,8 +79,8 @@ rdc doctor
 
 ## 관련 문서
 
-- [모니터링: 복구](/en/docs/monitoring-repair)
-- [모니터링: 스토리지 상태와 스크럽](/en/docs/monitoring-storage)
-- [문제 해결](/en/docs/troubleshooting)
-- [서비스](/en/docs/services)
-- [SIEM 연동](/en/docs/siem-integration)
+- [모니터링: 복구](/ko/docs/monitoring-repair)
+- [모니터링: 스토리지 상태와 스크럽](/ko/docs/monitoring-storage)
+- [문제 해결](/ko/docs/troubleshooting)
+- [서비스](/ko/docs/services)
+- [SIEM 연동](/ko/docs/siem-integration)

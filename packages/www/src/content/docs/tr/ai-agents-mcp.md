@@ -17,7 +17,7 @@ Model Context Protocol (MCP), bir yapay zekâ ajanının kabuk komutları yazmak
 | Sunucu | Aktarım | Başlatma | Araçlar |
 |---|---|---|---|
 | Yerel | stdio | `rdc mcp serve`, ajan tarafından başlatılır | Her araç |
-| Uzak | Streamable HTTP | `https://mcp.<region>.rediacc.cloud/g/<grantId>` | [Yalnızca yerel araçlar](/en/docs/ai-agents-mcp-tools#local-only-tools) dışındakilerin tümü |
+| Uzak | Streamable HTTP | `https://mcp.<region>.rediacc.cloud/g/<grantId>` | [Yalnızca yerel araçlar](/tr/docs/ai-agents-mcp-tools#local-only-tools) dışındakilerin tümü |
 
 Yerel sunucu için `rdc` kurulu ve en az bir makineyle yapılandırılmış olmalıdır. Uzak sunucu için bir yapılandırmada bir grant gerekir.
 
@@ -59,11 +59,11 @@ Süresini aşan bir komut bir iş tanıtıcısı döndürür. Ajan, iş bitene k
 
 ## Uzak sunucu
 
-Her bölgede bir MCP sunucusu çalışır. Her ajan, bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı (salt okunur bayrağı, araç izin listesi, makine ve depo adı desenleri) belirten tek bir grant'in URL'sine bağlanır. claude.ai gibi etkileşimli istemciler OAuth ile oturum açar, başsız (headless) ajanlar ise bir ajan bearer token'ı gönderir. Kimlik bilgileri, token ömürleri, bölgeler ve hız limitleri [Uzak MCP sunucusu](/en/docs/ai-agents-mcp-remote) sayfasındadır.
+Her bölgede bir MCP sunucusu çalışır. Her ajan, bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı (salt okunur bayrağı, araç izin listesi, makine ve depo adı desenleri) belirten tek bir grant'in URL'sine bağlanır. claude.ai gibi etkileşimli istemciler OAuth ile oturum açar, başsız (headless) ajanlar ise bir ajan bearer token'ı gönderir. Kimlik bilgileri, token ömürleri, bölgeler ve hız limitleri [Uzak MCP sunucusu](/tr/docs/ai-agents-mcp-remote) sayfasındadır.
 
 ## Araçlar
 
-[Araç başvurusu](/en/docs/ai-agents-mcp-tools), her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler.
+[Araç başvurusu](/tr/docs/ai-agents-mcp-tools), her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler.
 
 Bir ajan bağlandığında sunucu kısa bir tanıtım gönderir: özgün depo ve fork nedir, bu bağlantı neler yapabilir ve bir retten sonra ne yapılır. `help` aracı tüm `rdc` komutlarında ve İngilizce belgelerde arama yapar. Tam komut satırını, varsa onu çalıştıran aracı ve belge sayfasını verir. Her bağlantıda bulunur ve hiçbir şeyi değiştirmez.
 
@@ -83,12 +83,12 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 2. Ajanı aynı terminalden başlatın.
 
-Ajanın oturum ortasında ayarladığı bir değişken sayılmaz. Depo başına gizli değerler özet olarak okunabilir ama MCP üzerinden asla yazılamaz: ajan, hatanın `next.options[].run` alanındaki komutu insana iletir. Bkz. [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety) ve [Depolar](/en/docs/repositories-secrets).
+Ajanın oturum ortasında ayarladığı bir değişken sayılmaz. Depo başına gizli değerler özet olarak okunabilir ama MCP üzerinden asla yazılamaz: ajan, hatanın `next.options[].run` alanındaki komutu insana iletir. Bkz. [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety) ve [Depolar](/tr/docs/repositories-secrets).
 
 Bir ajanın okuduğu metin, örneğin bir dosya veya günlük, başkasının yazdığı bir talimat içerebilir. Bir fork içinde ajan, kimseye sorulmadan bu talimata uyabilir; fork ise özgün deponun verilerinin bir kopyasını taşır. Güvenilmeyen kaynaklardan dosya okuyan bir ajan için uzak sunucuyu salt okunur bir grant ile kullanın. Sunucu her değişikliği reddeder ve ajan bir depoda kendi komutunu çalıştıramaz. Deponun kendi sağlık kontrolünü başlatabilir.
 
 ## İlgili sayfalar
 
-- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
-- [Claude Code kurulumu](/en/docs/ai-agents-claude-code)
-- [JSON çıktı başvurusu](/en/docs/ai-agents-json-output)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [Claude Code kurulumu](/tr/docs/ai-agents-claude-code)
+- [JSON çıktı başvurusu](/tr/docs/ai-agents-json-output)

@@ -53,6 +53,6 @@ rdc machine status <machine> --licenses
 
 ## 관련 문서
 
-- [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)
-- [머신과 클러스터](/en/docs/subscription-licensing-slots)
-- [라이선스 체인과 위임](/en/docs/license-chain)
+- [각 작업에 필요한 것](/ko/docs/subscription-licensing-operations)
+- [머신과 클러스터](/ko/docs/subscription-licensing-slots)
+- [라이선스 체인과 위임](/ko/docs/license-chain)

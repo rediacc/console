@@ -14,7 +14,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 # Şirket İçi Çevrimdışı ve CLI
 
-İnternete kapalı makineler, başka yerde oluşturulan imzalı bir paketten kurulur. Sunucu çalıştıktan sonra CLI ondan kurulabilir ve ondan güncellemesi söylenebilir. Standart kurulum için bkz. [Şirket İçi Kurulum](/en/docs/on-premise).
+İnternete kapalı makineler, başka yerde oluşturulan imzalı bir paketten kurulur. Sunucu çalıştıktan sonra CLI ondan kurulabilir ve ondan güncellemesi söylenebilir. Standart kurulum için bkz. [Şirket İçi Kurulum](/tr/docs/on-premise).
 
 ## İnternete kapalı bir makineye kurma
 
@@ -87,6 +87,6 @@ CLI, sunucunun şifreleme açık anahtarını, desteklenen en düşük CLI sür�
 
 ## İlgili sayfalar
 
-- [Şirket İçi Kurulum](/en/docs/on-premise)
-- [Şirket içi lisanslama](/en/docs/on-premise-licensing)
-- [Sürüm Kanalları](/en/docs/release-channels)
+- [Şirket İçi Kurulum](/tr/docs/on-premise)
+- [Şirket içi lisanslama](/tr/docs/on-premise-licensing)
+- [Sürüm Kanalları](/tr/docs/release-channels)

@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Hub İşletimi
 
-Bu sayfa çalışan bir Hub için ikinci gün görevlerini kapsar: panel, denetim günlüğü ve terk edilmiş kullanıcı verilerinin temizlenmesi. Kurulum için bkz. [Hub](/en/docs/hub).
+Bu sayfa çalışan bir Hub için ikinci gün görevlerini kapsar: panel, denetim günlüğü ve terk edilmiş kullanıcı verilerinin temizlenmesi. Kurulum için bkz. [Hub](/tr/docs/hub).
 
 ## Panel
 
@@ -78,7 +78,7 @@ Bir kullanıcıyı sağlayıcıdan kaldırmak bir sonraki oturum açmada geçerl
 
 ## İlgili sayfalar
 
-- [Hub](/en/docs/hub)
-- [Hub yapılandırması](/en/docs/hub-configuration)
-- [Hub OAuth](/en/docs/hub-oauth)
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
+- [Hub](/tr/docs/hub)
+- [Hub yapılandırması](/tr/docs/hub-configuration)
+- [Hub OAuth](/tr/docs/hub-oauth)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)

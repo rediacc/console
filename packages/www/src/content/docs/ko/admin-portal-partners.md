@@ -13,7 +13,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 # 파트너 관리
 
-**/account/admin** 아래의 이 루트 전용 페이지들은 파트너 프로그램을 운영합니다. 파트너 쪽은 [파트너 포털](/en/docs/partner-portal)에 설명되어 있습니다.
+**/account/admin** 아래의 이 루트 전용 페이지들은 파트너 프로그램을 운영합니다. 파트너 쪽은 [파트너 포털](/ko/docs/partner-portal)에 설명되어 있습니다.
 
 ## 파트너와 신청
 
@@ -135,5 +135,5 @@ Silver 이상 등급이 유효한 인증서 두 개를 갖추지 못하면 실�
 
 ## 관련 문서
 
-- [관리자 포털](/en/docs/admin-portal)
-- [파트너 포털](/en/docs/partner-portal)
+- [관리자 포털](/ko/docs/admin-portal)
+- [파트너 포털](/ko/docs/partner-portal)

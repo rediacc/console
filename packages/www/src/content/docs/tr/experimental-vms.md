@@ -92,6 +92,6 @@ Ayrıntılı çıktı için herhangi bir komuta `--debug` ekleyin.
 
 ## İlgili sayfalar
 
-- [Gereksinimler](/en/docs/requirements)
-- [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)
-- [Kubernetes kümeleri](/en/docs/kubernetes-clusters)
+- [Gereksinimler](/tr/docs/requirements)
+- [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent)
+- [Kubernetes kümeleri](/tr/docs/kubernetes-clusters)

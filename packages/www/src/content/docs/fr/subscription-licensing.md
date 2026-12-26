@@ -68,7 +68,7 @@ Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement foncti
 | La version de `rdc` | Refuser les versions trop anciennes | Non conservé. Avec une Free License, 3 ans avec l'acceptation |
 | Pour une Free License seulement, l'acceptation des Conditions et la déclaration sur les pays fermés | Preuve | L'acceptation 3 ans, la déclaration 5 ans à compter de la fin de l'année où elle a été faite |
 
-L'adresse IP n'est pas enregistrée avec une licence. Pour une Free License, une empreinte de cette adresse, calculée avec une clé, est conservée 72 heures. Le pays de l'adresse décide si une nouvelle licence y est possible. Nous conservons ce pays aussi longtemps que la déclaration. Voir [Pays fermés](/fr/docs/installation#pays-fermés).
+L'adresse IP n'est pas enregistrée avec une licence. Pour une Free License, une empreinte de cette adresse, calculée avec une clé, est conservée 72 heures. Le pays de l'adresse décide si une nouvelle licence y est possible. Nous conservons ce pays aussi longtemps que la déclaration. Voir [Pays fermés](/fr/docs/installation#closed-countries).
 
 Une demande de licence ne contient ni les noms des machines et des applications ni le contenu des fichiers. Séparément, `rdc` écrit le [journal d'activité](/fr/docs/account-security-activity) de votre organisation : les noms de la machine et de l'application, la commande, son résultat et un texte d'erreur, conservés trois mois. Avec [votre propre serveur de compte](/fr/docs/on-premise), les machines ne parlent qu'à ce serveur.
 

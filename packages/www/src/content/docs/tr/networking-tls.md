@@ -73,7 +73,7 @@ CLI, düzenlenen sertifikaların sıkıştırılmış bir kopyasını temel alan
 
 ## İlgili sayfalar
 
-- [Ağ İletişimi](/en/docs/networking)
-- [Yönlendirme etiketleri](/en/docs/networking-labels)
-- [DNS ve bağlantı noktaları](/en/docs/networking-dns-ports)
-- [Makine Kurulumu](/en/docs/setup#infrastructure-configuration)
+- [Ağ İletişimi](/tr/docs/networking)
+- [Yönlendirme etiketleri](/tr/docs/networking-labels)
+- [DNS ve bağlantı noktaları](/tr/docs/networking-dns-ports)
+- [Makine Kurulumu](/tr/docs/setup#infrastructure-configuration)

@@ -33,7 +33,7 @@ rdc term connect my-app@server-1 -c "docker ps"
 docker run --rm --network host -it ubuntu bash
 ```
 
-프로덕션 서비스에는 Rediaccfile을 사용하세요([서비스](/en/docs/services)).
+프로덕션 서비스에는 Rediaccfile을 사용하세요([서비스](/ko/docs/services)).
 
 ## Rediacc 에이전트 업그레이드 후 데몬이 실패함
 
@@ -53,5 +53,5 @@ rdc machine health server-1
 
 ## 관련 문서
 
-- [문제 해결](/en/docs/troubleshooting)
-- [서비스](/en/docs/services)
+- [문제 해결](/ko/docs/troubleshooting)
+- [서비스](/ko/docs/services)

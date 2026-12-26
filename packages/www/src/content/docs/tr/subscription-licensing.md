@@ -18,7 +18,7 @@ Lisanslama, bir aboneliğin kaç makineyi kapsadığına ve bir deponun oluştur
 ## İki tür limit
 
 - **Lisanslar** makineleri kapsar: her lisans aynı anda en fazla 5 makineyi kapsar. Eklediğiniz bir makine ilk 7 gün ücretsizdir. Bkz. [Makineler ve kümeler](/tr/docs/subscription-licensing-slots).
-- **Depo lisansları**, bir makinedeki bir depoya yetki veren imzalı dosyalardır. Plan limitlerini ve bir son kullanma tarihini taşırlar. Bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
+- **Depo lisansları**, bir makinedeki bir depoya yetki veren imzalı dosyalardır. Plan limitlerini ve bir son kullanma tarihini taşırlar. Bkz. [Her işlemin ihtiyaç duyduğu](/tr/docs/subscription-licensing-operations).
 
 Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma sayfasındaki](/tr/pricing) lisans ve ekip hücrelerinin aynı tabloyla uyumlu olduğunu bir test doğrular. Enterprise, müşterinin ülkesindeki sertifikalı bir ortak veya doğrudan Rediacc tarafından satılır.
 
@@ -45,7 +45,7 @@ Lisans bulamayan ilk lisanslı işlem, etkileşimli bir terminalde bir yetkilend
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. Token'ı otomasyonun ihtiyaç duyduğu işlemlerle kapsamlandırın. İş istasyonu ve sunucu ayrımı için bkz. [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent).
+Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. Token'ı otomasyonun ihtiyaç duyduğu işlemlerle kapsamlandırın. İş istasyonu ve sunucu ayrımı için bkz. [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent).
 
 <a id="license-check"></a>
 
@@ -68,9 +68,9 @@ Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. To
 | `rdc` sürümü | Çok eski sürümleri reddetmek | Saklanmaz. Free License için onayla birlikte 3 yıl |
 | Yalnızca Free License için Koşulların kabulü ve kapalı ülkelerle ilgili beyan | Kanıt | Kabul 3 yıl, beyan yapıldığı yılın sonundan itibaren 5 yıl |
 
-IP adresi bir lisansla birlikte saklanmaz. Free License için bu adresin anahtarla üretilmiş özeti 72 saat saklanır. Yeni bir lisansın orada mümkün olup olmadığına adresin ülkesi karar verir. Bu ülkeyi beyanla aynı süre boyunca saklarız. Bkz. [Kapalı ülkeler](/tr/docs/installation#kapalı-ülkeler).
+IP adresi bir lisansla birlikte saklanmaz. Free License için bu adresin anahtarla üretilmiş özeti 72 saat saklanır. Yeni bir lisansın orada mümkün olup olmadığına adresin ülkesi karar verir. Bu ülkeyi beyanla aynı süre boyunca saklarız. Bkz. [Kapalı ülkeler](/tr/docs/installation#closed-countries).
 
-Lisans isteği makine ve uygulama adlarını veya dosya içeriklerini taşımaz. Bundan ayrı olarak `rdc`, kuruluşunuzun [etkinlik günlüğünü](/tr/docs/account-security-activity) yazar: makinenin ve uygulamanın adı, komut, sonucu ve bir hata metni. Bu kayıtlar üç ay saklanır. [Kendi hesap sunucunuzla](/en/docs/on-premise) makineler yalnızca o sunucuyla konuşur.
+Lisans isteği makine ve uygulama adlarını veya dosya içeriklerini taşımaz. Bundan ayrı olarak `rdc`, kuruluşunuzun [etkinlik günlüğünü](/tr/docs/account-security-activity) yazar: makinenin ve uygulamanın adı, komut, sonucu ve bir hata metni. Bu kayıtlar üç ay saklanır. [Kendi hesap sunucunuzla](/tr/docs/on-premise) makineler yalnızca o sunucuyla konuşur.
 
 ## Ücretli planlar nasıl başlar, yenilenir ve biter
 
@@ -82,9 +82,9 @@ Bir işletmenin yıllık planı da faturayla yenilenir. 60 gün önce gelen e-po
 
 Hizmet Koşulları değiştiğinde ödenmiş bir plan, ödenmiş dönemin sonuna kadar kabul edilen sürümle devam eder. Bir sahip veya yönetici yeni sürümü kabul ettiğinde sonraki dönem faturalandırılır.
 
-Ücretsiz plan (ücret alınmayan kayıtlı bir hesap) her yeni hesabın başladığı yerdir ve kalıcı tabandır. Ücretli bir abonelik iptalle veya ödenmemiş bir faturayla sona erdiğinde hesap buraya döner. Neyin ne zaman durduğu için bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
+Ücretsiz plan (ücret alınmayan kayıtlı bir hesap) her yeni hesabın başladığı yerdir ve kalıcı tabandır. Ücretli bir abonelik iptalle veya ödenmemiş bir faturayla sona erdiğinde hesap buraya döner. Neyin ne zaman durduğu için bkz. [Her işlemin ihtiyaç duyduğu](/tr/docs/subscription-licensing-operations).
 
-Edge ve Stable kanallarında hesap, planlar ve limitler aynıdır. Bkz.[Sürüm Kanalları](/en/docs/release-channels).
+Edge ve Stable kanallarında hesap, planlar ve limitler aynıdır. Bkz.[Sürüm Kanalları](/tr/docs/release-channels).
 
 ## Siparişler, fiyatlar ve KDV
 
@@ -133,7 +133,7 @@ rdc plan refresh -m <machine> --repo <repo>
 
 ## Test lisansları
 
-Hesap ayarlarının Test licenses sekmesi (**/account/eval-licenses**), kuruluşa, genellikle bir kavram kanıtı yürüten bir Rediacc partneri tarafından verilen test lisanslarını listeler. Her satır sürümü, veriliş tarihini, kalan günlerle son kullanma tarihini ve durumu gösterir. **İndir**, etkin bir test lisansının dosyasını kaydeder ve süre dolduktan sonra devre dışıdır. Sona erme kesin bir duruştur. E-posta uyarıları, [Portal Bildirimleri ve E-posta Bildirimleri](/en/docs/portal-notifications) sayfasındaki test lisansı sona erme tercihini izler.
+Hesap ayarlarının Test licenses sekmesi (**/account/eval-licenses**), kuruluşa, genellikle bir kavram kanıtı yürüten bir Rediacc partneri tarafından verilen test lisanslarını listeler. Her satır sürümü, veriliş tarihini, kalan günlerle son kullanma tarihini ve durumu gösterir. **İndir**, etkin bir test lisansının dosyasını kaydeder ve süre dolduktan sonra devre dışıdır. Sona erme kesin bir duruştur. E-posta uyarıları, [Portal Bildirimleri ve E-posta Bildirimleri](/tr/docs/portal-notifications) sayfasındaki test lisansı sona erme tercihini izler.
 
 ## Tavsiye et, kazan
 
@@ -145,8 +145,8 @@ Rediacc'i bir ortaktan duyan müşteri, ortak kodunu abonelik sayfasında girebi
 
 ## İlgili sayfalar
 
-- [Makineler ve kümeler](/en/docs/subscription-licensing-slots)
-- [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations)
-- [Makinelerde lisans yenileme](/en/docs/subscription-licensing-renewal)
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
-- [Şirket İçi Kurulum](/en/docs/on-premise)
+- [Makineler ve kümeler](/tr/docs/subscription-licensing-slots)
+- [Her işlemin ihtiyaç duyduğu](/tr/docs/subscription-licensing-operations)
+- [Makinelerde lisans yenileme](/tr/docs/subscription-licensing-renewal)
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)
+- [Şirket İçi Kurulum](/tr/docs/on-premise)

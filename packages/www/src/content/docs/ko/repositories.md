@@ -68,10 +68,10 @@ rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
 - 포크는 파일에 저장된 자격 증명을 포함해 부모의 디스크 키와 데이터를 그대로 가지고 시작합니다. [Rediacc가 격리하지 않는 것](/ko/docs/ai-agents-safety#what-rediacc-does-not-isolate)을 참고하세요.
-- 시크릿, GPU 권한 부여, 권한 부여는 복사되지 않습니다. 포크는 이것들 없이 시작합니다. [시크릿](/en/docs/repositories-secrets)을 참고하세요.
+- 시크릿, GPU 권한 부여, 권한 부여는 복사되지 않습니다. 포크는 이것들 없이 시작합니다. [시크릿](/ko/docs/repositories-secrets)을 참고하세요.
 - `--no-wait`는 컨테이너가 시작되면 반환됩니다. 진행 상황은 `rdc machine status <machine> --containers`로 따라가세요.
 
-Git 커밋처럼 포크를 고정하고, 이름 붙이고, 병합하려면 [Git 방식 브랜칭](/en/docs/repo-branching)을 참고하세요.
+Git 커밋처럼 포크를 고정하고, 이름 붙이고, 병합하려면 [Git 방식 브랜칭](/ko/docs/repo-branching)을 참고하세요.
 
 ## 소유권 바로잡기
 
@@ -81,7 +81,7 @@ Git 커밋처럼 포크를 고정하고, 이름 붙이고, 병합하려면 [Git 
 rdc repo admin ownership my-app
 ```
 
-`--uid <uid>`는 다른 소유자를 지정합니다. `--root-owned`는 root 소유 파일을 그 소유자에게 넘기며, `--dry-run`으로 미리 보고 `--undo`로 되돌립니다. 언제 쓰는지는 [마이그레이션 가이드](/en/docs/migration)에 있습니다.
+`--uid <uid>`는 다른 소유자를 지정합니다. `--root-owned`는 root 소유 파일을 그 소유자에게 넘기며, `--dry-run`으로 미리 보고 `--undo`로 되돌립니다. 언제 쓰는지는 [마이그레이션 가이드](/ko/docs/migration)에 있습니다.
 
 ## 검증과 템플릿 적용
 
@@ -102,8 +102,8 @@ rdc repo delete my-app
 
 ## 관련 문서
 
-- [스토리지와 크기 조정](/en/docs/repositories-storage): 크기 조정, trim, 자동 확장
-- [리소스 한도](/en/docs/repositories-limits): 메모리, CPU, I/O, RAM 볼륨
-- [시크릿](/en/docs/repositories-secrets): 배포 시점의 자격 증명
+- [스토리지와 크기 조정](/ko/docs/repositories-storage): 크기 조정, trim, 자동 확장
+- [리소스 한도](/ko/docs/repositories-limits): 메모리, CPU, I/O, RAM 볼륨
+- [시크릿](/ko/docs/repositories-secrets): 배포 시점의 자격 증명
 - [리포지터리 이동](/ko/docs/repositories-migrate): 이동 과정과 정리
-- [서비스](/en/docs/services)
+- [서비스](/ko/docs/services)

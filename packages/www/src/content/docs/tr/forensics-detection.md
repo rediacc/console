@@ -46,9 +46,9 @@ Algılayıcı parametreleri imzalı paketler olarak gelir ve imzasız ya da daha
 ## Sonraki adımlar
 
 1. İşaretlenen akışları zaman çizelgesinde görmek için depoda bir soruşturma açın.
-2. Kanıtı dondurmak için bir olay bildirin ([Olay müdahalesi](/en/docs/incident-response)).
+2. Kanıtı dondurmak için bir olay bildirin ([Olay müdahalesi](/tr/docs/incident-response)).
 
 ## İlgili sayfalar
 
-- [Adli Bilişim](/en/docs/forensics)
-- [Olay müdahalesi](/en/docs/incident-response)
+- [Adli Bilişim](/tr/docs/forensics)
+- [Olay müdahalesi](/tr/docs/incident-response)

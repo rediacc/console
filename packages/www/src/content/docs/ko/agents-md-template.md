@@ -75,6 +75,6 @@ rdc --help-all
 
 ## 관련 문서
 
-- [Claude Code 설정](/en/docs/ai-agents-claude-code)
-- [JSON 출력 레퍼런스](/en/docs/ai-agents-json-output)
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
+- [Claude Code 설정](/ko/docs/ai-agents-claude-code)
+- [JSON 출력 레퍼런스](/ko/docs/ai-agents-json-output)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)

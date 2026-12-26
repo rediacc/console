@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Kubernetes Platformu
 
-Bu sayfa, bir Rediacc kümesinin iş yüklerinin altında sağladıklarını anlatır: depolama, Kubernetes dağıtımı, imaj çekmeleri ve servis URL'leri. Komutlar için bkz. [Kubernetes](/en/docs/kubernetes) ve [Kubernetes kümeleri](/en/docs/kubernetes-clusters).
+Bu sayfa, bir Rediacc kümesinin iş yüklerinin altında sağladıklarını anlatır: depolama, Kubernetes dağıtımı, imaj çekmeleri ve servis URL'leri. Komutlar için bkz. [Kubernetes](/tr/docs/kubernetes) ve [Kubernetes kümeleri](/tr/docs/kubernetes-clusters).
 
 ## Depolama
 
@@ -23,7 +23,7 @@ Her deponun kalıcı birimleri diğerlerinden bağımsız fork'lanır ve bir for
 - **Ceph.** Birimler Ceph blok imajlarıdır. Rediacc, Ceph havuzunu Kubernetes'in dışında sağlar ve her küme ile her fork yalıtım için kendi ad alanını alır. Ceph ayrıca düz Docker depolarını destekler.
 - **Yerel.** Ceph olmadan her birim makinenin veri deposunda bulunur.
 
-Veri deposu komutları için bkz. [Sunucu Başvurusu](/en/docs/server-reference-storage).
+Veri deposu komutları için bkz. [Sunucu Başvurusu](/tr/docs/server-reference-storage).
 
 ## Dağıtım
 
@@ -47,7 +47,7 @@ Kubernetes depo URL'leri ad alanını en soldaki etikete, kümeyi ikinci etikete
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Ad alanları ve fork'lar, üst deponun joker sertifikasını ve DNS kaydını devralır; bu yüzden fork URL'leri hemen canlıdır. Yönlendirici, `rediacc.*` değerleriyle açıklanmış servisleri, yani Docker etiketlerinin Kubernetes karşılığını keşfeder. Bkz. [Ağ İletişimi](/en/docs/networking).
+Ad alanları ve fork'lar, üst deponun joker sertifikasını ve DNS kaydını devralır; bu yüzden fork URL'leri hemen canlıdır. Yönlendirici, `rediacc.*` değerleriyle açıklanmış servisleri, yani Docker etiketlerinin Kubernetes karşılığını keşfeder. Bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Üçüncü taraf yazılım
 
@@ -60,6 +60,6 @@ rdc legal credits --licenses    # full license texts
 
 ## İlgili sayfalar
 
-- [Kubernetes](/en/docs/kubernetes)
-- [Kubernetes kümeleri](/en/docs/kubernetes-clusters)
-- [Mimari](/en/docs/architecture)
+- [Kubernetes](/tr/docs/kubernetes)
+- [Kubernetes kümeleri](/tr/docs/kubernetes-clusters)
+- [Mimari](/tr/docs/architecture)

@@ -16,14 +16,14 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 Her depo, kendi özel adres aralığına sahip kendi yalıtılmış Docker daemon'unda çalışır. Makinedeki bir ters vekil sunucu, çalışan konteynerleri etiketlerinden keşfeder ve TLS ile TCP/UDP yönlendirmesi dahil internet trafiğini onlara yönlendirir. Bu sayfa modeli ve eksiksiz bir dağıtımı kapsar. Ayrıntılar alt sayfalardadır.
 
-Servislerin adreslerini nasıl aldığı ve `.rediacc.json` yuva sistemi için bkz. [Servisler](/en/docs/services-networking).
+Servislerin adreslerini nasıl aldığı ve `.rediacc.json` yuva sistemi için bkz. [Servisler](/tr/docs/services-networking).
 
 ## Ağ yalıtımı
 
 Yalıtım otomatiktir ve Linux çekirdeği 6.1 veya daha yenisini gerektirir.
 
 - Servisler her zamanki gibi `0.0.0.0` veya `127.0.0.1` adresine bağlanır. Her biri yine de kendisine atanan adreste yer alır.
-- Bir depo başka bir deponun servislerine ulaşamaz. Fork'lar da aynı şekilde ele alınır: bir fork'un üst deponun adreslerine yaptığı bağlantı fork'un kendi servislerine ulaşır; böylece bir fork üst depoya asla dokunmaz (bkz. [Sınırlar](/en/docs/limits)).
+- Bir depo başka bir deponun servislerine ulaşamaz. Fork'lar da aynı şekilde ele alınır: bir fork'un üst deponun adreslerine yaptığı bağlantı fork'un kendi servislerine ulaşır; böylece bir fork üst depoya asla dokunmaz (bkz. [Sınırlar](/tr/docs/limits)).
 
 ## Yönlendirme nasıl çalışır
 
@@ -36,13 +36,13 @@ Her makinedeki bir Traefik ters vekil sunucusu, tüm depolardaki çalışan kont
 - **`rediacc.*` etiketleri** otomatik enjekte edilir. `rediacc.service_port` de tanımlayan bir servis `{service}.{repo}.{machine}.{baseDomain}` otomatik rotasını alır. Bir fork, üst deponun joker sertifikası altında `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` rotasını alır; bu yüzden bir fork yeni bir sertifika gerektirmez.
 - **`traefik.*` etiketleri** özel alan adları, TLS ve giriş noktaları için compose dosyasında yazılır.
 
-Her iki katman için bkz. [Yönlendirme etiketleri](/en/docs/networking-labels).
+Her iki katman için bkz. [Yönlendirme etiketleri](/tr/docs/networking-labels).
 
 ## Bir web uygulaması dağıtma
 
 Bu, `app.example.com` adresinde TLS'li bir uygulama dağıtır. Veritabanı Traefik etiketi taşımaz ve iç kalır.
 
-1. Makineyi bir kez yapılandırın ([Makine Kurulumu](/en/docs/setup#infrastructure-configuration)):
+1. Makineyi bir kez yapılandırın ([Makine Kurulumu](/tr/docs/setup#infrastructure-configuration)):
 
    ```bash
    printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
@@ -50,7 +50,7 @@ Bu, `app.example.com` adresinde TLS'li bir uygulama dağıtır. Veritabanı Trae
    rdc machine infra push server-1
    ```
 
-2. Bir `app.example.com` A kaydını makinenin genel IP'sine yönlendirin ([DNS ve bağlantı noktaları](/en/docs/networking-dns-ports)).
+2. Bir `app.example.com` A kaydını makinenin genel IP'sine yönlendirin ([DNS ve bağlantı noktaları](/tr/docs/networking-dns-ports)).
 3. `docker-compose.yml` içindeki servise etiketler ekleyin:
 
    ```yaml
@@ -95,8 +95,8 @@ rdc term connect server-1 -c "sudo renet proxy health"
 
 ## İlgili sayfalar
 
-- [Yönlendirme etiketleri](/en/docs/networking-labels)
-- [TLS sertifikaları](/en/docs/networking-tls)
-- [DNS ve bağlantı noktaları](/en/docs/networking-dns-ports)
-- [Servisler](/en/docs/services)
-- [Makine Kurulumu](/en/docs/setup)
+- [Yönlendirme etiketleri](/tr/docs/networking-labels)
+- [TLS sertifikaları](/tr/docs/networking-tls)
+- [DNS ve bağlantı noktaları](/tr/docs/networking-dns-ports)
+- [Servisler](/tr/docs/services)
+- [Makine Kurulumu](/tr/docs/setup)

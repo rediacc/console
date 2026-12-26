@@ -42,7 +42,7 @@ Her yapılandırma, `~/.config/rediacc/` içinde tek bir JSON dosyasıdır. Vars
 | `resources.backupStrategies` | Zamanlama, mod, saklama ve hedefler |
 | `infra` | Sertifika ve DNS ayarları |
 | `encryption.mode` | `plaintext` (varsayılan) veya `master-password` |
-| `remote` | Yalnızca yapılandırma [şifreli yapılandırma deposuyla](/en/docs/config-storage) eşitlendiğinde bulunur |
+| `remote` | Yalnızca yapılandırma [şifreli yapılandırma deposuyla](/tr/docs/config-storage) eşitlendiğinde bulunur |
 
 `master-password` ile her gizli değer ayrı ayrı şifrelenir ve istem yalnızca bir komut gizli değeri okuduğunda çıkar; bu yüzden `rdc machine list` hiçbir zaman parola sormaz.
 
@@ -69,10 +69,10 @@ Dosya SSH anahtarlarını, disk anahtarlarını ve token'ları barındırır; bu
 
 ## Eşitlenen yapılandırmalar
 
-Eşitlenen bir yapılandırma yalnızca şifreli içerik gönderir; sunucu, eski değeri kanıtlamadan hassas bir değeri değiştirmeye ya da korunan bir alanı düşürmeye çalışan yazmayı reddeder. Bkz. [Yapılandırma Depolama Güvenliği](/en/docs/config-storage-security) ve [Güvenlik Modeli](/en/docs/security-model).
+Eşitlenen bir yapılandırma yalnızca şifreli içerik gönderir; sunucu, eski değeri kanıtlamadan hassas bir değeri değiştirmeye ya da korunan bir alanı düşürmeye çalışan yazmayı reddeder. Bkz. [Yapılandırma Depolama Güvenliği](/tr/docs/config-storage-security) ve [Güvenlik Modeli](/tr/docs/security-model).
 
 ## İlgili sayfalar
 
-- [Mimari](/en/docs/architecture)
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Kayıt ve eşitleme](/en/docs/config-storage-sync)
+- [Mimari](/tr/docs/architecture)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Kayıt ve eşitleme](/tr/docs/config-storage-sync)

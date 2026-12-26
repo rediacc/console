@@ -49,6 +49,6 @@ Exchange, Postfix, SendGrid, Mailgun 등 어떤 SMTP 서버든 동작합니다. 
 
 ## 관련 문서
 
-- [위임 인증서](/en/docs/license-chain-delegation)
-- [라이선스 체인과 위임](/en/docs/license-chain)
-- [온프레미스 설치](/en/docs/on-premise)
+- [위임 인증서](/ko/docs/license-chain-delegation)
+- [라이선스 체인과 위임](/ko/docs/license-chain)
+- [온프레미스 설치](/ko/docs/on-premise)

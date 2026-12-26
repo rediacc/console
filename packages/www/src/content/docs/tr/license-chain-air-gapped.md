@@ -49,6 +49,6 @@ Exchange, Postfix, SendGrid veya Mailgun gibi herhangi bir SMTP sunucusu çalı�
 
 ## İlgili sayfalar
 
-- [Yetki devri sertifikaları](/en/docs/license-chain-delegation)
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
-- [Şirket İçi Kurulum](/en/docs/on-premise)
+- [Yetki devri sertifikaları](/tr/docs/license-chain-delegation)
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)
+- [Şirket İçi Kurulum](/tr/docs/on-premise)

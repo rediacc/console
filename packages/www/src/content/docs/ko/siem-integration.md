@@ -74,7 +74,7 @@ level: medium
 
 ## 규정 준수
 
-감사 파이프라인은 GDPR 제30조, SOC 2 CC6.1과 CC7.2, PCI DSS Req 10, NIS2 제21조 같은 접근 로깅 및 모니터링 통제의 입력입니다. 인시던트 타임라인, 시계, 단계별 보고서는 별도의 기능입니다([인시던트 대응](/en/docs/incident-response)).
+감사 파이프라인은 GDPR 제30조, SOC 2 CC6.1과 CC7.2, PCI DSS Req 10, NIS2 제21조 같은 접근 로깅 및 모니터링 통제의 입력입니다. 인시던트 타임라인, 시계, 단계별 보고서는 별도의 기능입니다([인시던트 대응](/ko/docs/incident-response)).
 
 ## 콘솔 감사
 
@@ -88,6 +88,6 @@ level: medium
 
 ## 관련 문서
 
-- [모니터링](/en/docs/monitoring)
-- [포렌식](/en/docs/forensics)
-- [보안 모델](/en/docs/security-model)
+- [모니터링](/ko/docs/monitoring)
+- [포렌식](/ko/docs/forensics)
+- [보안 모델](/ko/docs/security-model)

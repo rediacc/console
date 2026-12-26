@@ -48,7 +48,7 @@ Un renouvellement peut être refusé avec l'un de ces codes. Un refus laisse la 
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Le certificat de délégation joint est invalide, a expiré ou a été révoqué |
 | `LICENSE_IDENTITY_MISMATCH` | La machine n'est pas celle qui est sous licence et la grâce de 40 jours est écoulée |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | L'abonnement demande une intervention |
-| `MACHINE_REMOVED` | La machine a été retirée du compte. Voir [Pourquoi un renouvellement est refusé](/fr/docs/subscription-licensing-renewal#pourquoi-un-renouvellement-est-refusé) |
+| `MACHINE_REMOVED` | La machine a été retirée du compte. Voir [Pourquoi un renouvellement est refusé](/fr/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Le dépôt appartient à un autre abonnement |
 | `LICENSE_RENEWAL_FAILED` | Toute autre défaillance |
 

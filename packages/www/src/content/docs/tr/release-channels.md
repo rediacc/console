@@ -35,11 +35,11 @@ Bu nedenle Stable, Edge'in en fazla 7 gün gerisindedir ve bekleme süresi geril
 
 ## Tek ürün, iki kanal
 
-Bir hesap, hangi kanal çalışırsa çalışsın veri bölgesinde (`eu.rediacc.cloud`, `us.rediacc.cloud` veya `asia.rediacc.cloud`) yaşar. Kanal değiştirmek hesaba, verisine veya aboneliğine asla dokunmaz. Bkz. [Veri Bölgeleri](/en/docs/data-regions).
+Bir hesap, hangi kanal çalışırsa çalışsın veri bölgesinde (`eu.rediacc.cloud`, `us.rediacc.cloud` veya `asia.rediacc.cloud`) yaşar. Kanal değiştirmek hesaba, verisine veya aboneliğine asla dokunmaz. Bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## Kanal değiştirme
 
-CLI, kurulumda seçilen kanalı kullanır. Kanal başına kurulum komutları, paket yöneticisi kurulumu ve Docker etiketleri [Kurulum](/en/docs/installation) sayfasındadır. Kurulu bir CLI'ı değiştirmek için:
+CLI, kurulumda seçilen kanalı kullanır. Kanal başına kurulum komutları, paket yöneticisi kurulumu ve Docker etiketleri [Kurulum](/tr/docs/installation) sayfasındadır. Kurulu bir CLI'ı değiştirmek için:
 
 ```bash
 rdc update --channel edge
@@ -56,5 +56,5 @@ Bir dağıtımın kök yöneticisi, servisin kabul ettiği en eski istemci sür�
 
 ## İlgili sayfalar
 
-- [Kurulum](/en/docs/installation)
-- [Veri Bölgeleri](/en/docs/data-regions)
+- [Kurulum](/tr/docs/installation)
+- [Veri Bölgeleri](/tr/docs/data-regions)

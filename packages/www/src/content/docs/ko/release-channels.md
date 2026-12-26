@@ -35,11 +35,11 @@ Rediacc는 **Stable**과 **Edge** 두 채널로 CLI 업데이트를 배포합니
 
 ## 하나의 제품, 두 개의 채널
 
-계정은 어느 채널을 실행하든 자신의 데이터 리전(`eu.rediacc.cloud`, `us.rediacc.cloud`, `asia.rediacc.cloud`)에 있습니다. 채널을 바꿔도 계정, 데이터, 구독에는 영향이 없습니다. [데이터 리전](/en/docs/data-regions)을 참고하세요.
+계정은 어느 채널을 실행하든 자신의 데이터 리전(`eu.rediacc.cloud`, `us.rediacc.cloud`, `asia.rediacc.cloud`)에 있습니다. 채널을 바꿔도 계정, 데이터, 구독에는 영향이 없습니다. [데이터 리전](/ko/docs/data-regions)을 참고하세요.
 
 ## 채널 전환
 
-CLI는 설치할 때 고른 채널을 사용합니다. 채널별 설치 명령, 패키지 관리자 설정, Docker 태그는 [설치](/en/docs/installation)에 있습니다. 설치된 CLI의 채널을 바꾸려면 다음과 같이 합니다.
+CLI는 설치할 때 고른 채널을 사용합니다. 채널별 설치 명령, 패키지 관리자 설정, Docker 태그는 [설치](/ko/docs/installation)에 있습니다. 설치된 CLI의 채널을 바꾸려면 다음과 같이 합니다.
 
 ```bash
 rdc update --channel edge
@@ -56,5 +56,5 @@ rdc update --channel stable
 
 ## 관련 문서
 
-- [설치](/en/docs/installation)
-- [데이터 리전](/en/docs/data-regions)
+- [설치](/ko/docs/installation)
+- [데이터 리전](/ko/docs/data-regions)

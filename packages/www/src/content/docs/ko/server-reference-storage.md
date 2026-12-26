@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # 서버 레퍼런스: 스토리지
 
-데이터스토어는 머신의 리포지터리를 담습니다. 기본값인 로컬(머신 자체 디스크)이거나, 외부 Ceph 클러스터가 뒷받침합니다. 백엔드는 데이터스토어를 만들 때 선택합니다. 리포지터리 명령은 두 백엔드에서 똑같이 동작합니다. 명령 개요는 [서버 레퍼런스: 명령](/en/docs/server-reference-commands)을 참고하세요.
+데이터스토어는 머신의 리포지터리를 담습니다. 기본값인 로컬(머신 자체 디스크)이거나, 외부 Ceph 클러스터가 뒷받침합니다. 백엔드는 데이터스토어를 만들 때 선택합니다. 리포지터리 명령은 두 백엔드에서 똑같이 동작합니다. 명령 개요는 [서버 레퍼런스: 명령](/ko/docs/server-reference-commands)을 참고하세요.
 
 ## 데이터스토어 초기화
 
@@ -26,14 +26,14 @@ rdc datastore create ds-server-1 -m server-1 --size 50G
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
 
-옵션과 이동 및 폐기 명령은 [머신 설정: 데이터스토어](/en/docs/setup-datastore)에 있습니다.
+옵션과 이동 및 폐기 명령은 [머신 설정: 데이터스토어](/ko/docs/setup-datastore)에 있습니다.
 
 ## 포크 방식의 차이
 
 - **로컬:** 각 리포지터리를 `rdc repo fork`로 개별적으로 포크합니다.
 - **Ceph:** 리포지터리는 같은 방식으로 포크하며, `rdc datastore fork {datastore} --tag {tag}`로 데이터스토어 전체를 한 번에 포크할 수도 있습니다.
 
-두 백엔드 모두에서 포크는 바뀌지 않은 데이터를 원본과 공유하므로, 크기와 관계없이 몇 초 만에 준비되고 변경이 생길 때만 추가 디스크를 사용합니다. 모델은 [아키텍처](/en/docs/architecture)를 참고하세요.
+두 백엔드 모두에서 포크는 바뀌지 않은 데이터를 원본과 공유하므로, 크기와 관계없이 몇 초 만에 준비되고 변경이 생길 때만 추가 디스크를 사용합니다. 모델은 [아키텍처](/ko/docs/architecture)를 참고하세요.
 
 두 백엔드 모두에서 모든 리포지터리는 자체 키로 암호화됩니다. 그 아래의 Ceph 볼륨은 한 번 더 암호화되지 않습니다. Ceph 백엔드에서 노드 메모리는 Ceph 클러스터 자체의 튜닝을 따릅니다. 두 번째 머신이 같은 데이터스토어를 읽기 전용으로 연결할 수 있어서, 읽기 위주의 스케일 아웃에 알맞습니다.
 
@@ -56,10 +56,10 @@ rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run
 kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
-사용자 워크플로는 `rdc cluster`와 리포지터리 명령으로 진행하며 [Kubernetes](/en/docs/kubernetes)에 있습니다.
+사용자 워크플로는 `rdc cluster`와 리포지터리 명령으로 진행하며 [Kubernetes](/ko/docs/kubernetes)에 있습니다.
 
 ## 관련 문서
 
-- [서버 레퍼런스](/en/docs/server-reference)
-- [Kubernetes 플랫폼](/en/docs/kubernetes-platform)
-- [머신 설정](/en/docs/setup)
+- [서버 레퍼런스](/ko/docs/server-reference)
+- [Kubernetes 플랫폼](/ko/docs/kubernetes-platform)
+- [머신 설정](/ko/docs/setup)

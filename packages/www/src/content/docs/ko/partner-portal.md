@@ -13,7 +13,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 # 파트너 포털
 
-파트너 포털은 **/account/partner** 아래에 있는, Rediacc 파트너 프로그램 구성원을 위한 웹 포털의 일부입니다. 프로그램 가입, 인증 받기, 고객과 테스트 라이선스 관리, 딜 등록, 오퍼 작성을 다룹니다. 프로그램과 일반 계정에 모두 속한 사람은 로그인할 때 하나를 고르고 사이드바에서 전환할 수 있습니다. 프로그램 밖의 계정에는 파트너 접근이 필요하다는 안내가 표시됩니다. 고객, 딜, 오퍼는 [파트너 고객, 딜, 오퍼](/en/docs/partner-portal-customers)에 설명되어 있습니다.
+파트너 포털은 **/account/partner** 아래에 있는, Rediacc 파트너 프로그램 구성원을 위한 웹 포털의 일부입니다. 프로그램 가입, 인증 받기, 고객과 테스트 라이선스 관리, 딜 등록, 오퍼 작성을 다룹니다. 프로그램과 일반 계정에 모두 속한 사람은 로그인할 때 하나를 고르고 사이드바에서 전환할 수 있습니다. 프로그램 밖의 계정에는 파트너 접근이 필요하다는 안내가 표시됩니다. 고객, 딜, 오퍼는 [파트너 고객, 딜, 오퍼](/ko/docs/partner-portal-customers)에 설명되어 있습니다.
 
 추천 프로그램과 영업 대리인 역할에는 **/account/partner-program** 아래 전용 페이지가 있으며, [추천 프로그램 가입](#join-the-referral-program)부터 설명합니다. 이 페이지들은 프로그램이 열려 있을 때 표시됩니다.
 
@@ -159,6 +159,6 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 관련 문서
 
-- [파트너 고객, 딜, 오퍼](/en/docs/partner-portal-customers)
-- [파트너 관리](/en/docs/admin-portal-partners)
-- [구독 및 라이선스](/en/docs/subscription-licensing)
+- [파트너 고객, 딜, 오퍼](/ko/docs/partner-portal-customers)
+- [파트너 관리](/ko/docs/admin-portal-partners)
+- [구독 및 라이선스](/ko/docs/subscription-licensing)

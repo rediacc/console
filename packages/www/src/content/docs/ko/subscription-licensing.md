@@ -18,7 +18,7 @@ sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ## 두 종류의 한도
 
 - **라이선스**는 머신을 지원하며, 라이선스 하나가 동시에 최대 5대의 머신을 지원합니다. 추가한 머신은 처음 7일 동안 무료입니다. [머신과 클러스터](/ko/docs/subscription-licensing-slots)를 참고하세요.
-- **리포지터리 라이선스**는 리포지터리 하나를 머신 하나에서 허가하는 서명된 파일입니다. 요금제 한도와 만료를 담고 있습니다. [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)을 참고하세요.
+- **리포지터리 라이선스**는 리포지터리 하나를 머신 하나에서 허가하는 서명된 파일입니다. 요금제 한도와 만료를 담고 있습니다. [각 작업에 필요한 것](/ko/docs/subscription-licensing-operations)을 참고하세요.
 
 요금제 한도는 공유 패키지의 표 하나에서 나오며, [요금 페이지](/ko/pricing)의 라이선스와 팀 칸이 같은 표와 일치하는지는 테스트로 확인합니다. Enterprise는 고객 국가의 인증 파트너 또는 Rediacc가 직접 판매합니다.
 
@@ -45,7 +45,7 @@ Enterprise의 리포지터리 크기와 월별 설정 횟수는 기본값이며,
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-환경에 `REDIACC_TOKEN`과 `REDIACC_ACCOUNT_SERVER`를 설정하는 것도 동작합니다. 자동화에 필요한 작업으로 토큰의 범위를 정하세요. 워크스테이션과 서버의 역할 분담은 [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)를 참고하세요.
+환경에 `REDIACC_TOKEN`과 `REDIACC_ACCOUNT_SERVER`를 설정하는 것도 동작합니다. 자동화에 필요한 작업으로 토큰의 범위를 정하세요. 워크스테이션과 서버의 역할 분담은 [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)를 참고하세요.
 
 <a id="license-check"></a>
 
@@ -82,9 +82,9 @@ IP 주소는 라이선스와 함께 저장되지 않습니다. Free License의 �
 
 이용 약관이 바뀌면 결제된 요금제는 결제된 기간이 끝날 때까지 동의한 버전으로 계속됩니다. 다음 기간의 청구서는 소유자나 관리자가 새 버전에 동의한 후에 발행됩니다.
 
-무료 플랜(요금이 없는 등록 계정)은 모든 새 계정이 시작하는 곳이며 상시 하한입니다. 해지나 미납 청구서로 유료 구독이 끝나면 계정은 여기로 돌아옵니다. 구독이 끝난 뒤에도 실행 중인 리포지터리는 계속 동작합니다. 무엇이 언제 멈추는지는 [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)을 참고하세요.
+무료 플랜(요금이 없는 등록 계정)은 모든 새 계정이 시작하는 곳이며 상시 하한입니다. 해지나 미납 청구서로 유료 구독이 끝나면 계정은 여기로 돌아옵니다. 구독이 끝난 뒤에도 실행 중인 리포지터리는 계속 동작합니다. 무엇이 언제 멈추는지는 [각 작업에 필요한 것](/ko/docs/subscription-licensing-operations)을 참고하세요.
 
-Edge 채널과 Stable 채널은 계정, 요금제, 한도가 같습니다. [릴리스 채널](/en/docs/release-channels)을 참고하세요.
+Edge 채널과 Stable 채널은 계정, 요금제, 한도가 같습니다. [릴리스 채널](/ko/docs/release-channels)을 참고하세요.
 
 ## 주문, 가격, VAT
 
@@ -133,7 +133,7 @@ rdc plan refresh -m <machine> --repo <repo>
 
 ## 테스트 라이선스
 
-계정 설정의 Test licenses 탭(**/account/eval-licenses**)은 조직에 발급된 테스트 라이선스를 나열하며, 대개 개념 증명을 진행하는 Rediacc 파트너가 발급합니다. 각 행에는 에디션, 발급일, 남은 일수가 있는 만료일, 상태가 표시됩니다. **다운로드**는 활성 테스트 라이선스의 파일을 저장하며 만료 후에는 비활성화됩니다. 만료는 완전한 중단입니다. 이메일 알림은 [포털 공지와 이메일 알림](/en/docs/portal-notifications)의 테스트 라이선스 만료 환경설정을 따릅니다.
+계정 설정의 Test licenses 탭(**/account/eval-licenses**)은 조직에 발급된 테스트 라이선스를 나열하며, 대개 개념 증명을 진행하는 Rediacc 파트너가 발급합니다. 각 행에는 에디션, 발급일, 남은 일수가 있는 만료일, 상태가 표시됩니다. **다운로드**는 활성 테스트 라이선스의 파일을 저장하며 만료 후에는 비활성화됩니다. 만료는 완전한 중단입니다. 이메일 알림은 [포털 공지와 이메일 알림](/ko/docs/portal-notifications)의 테스트 라이선스 만료 환경설정을 따릅니다.
 
 ## 추천하고 혜택 받기
 
@@ -145,8 +145,8 @@ rdc plan refresh -m <machine> --repo <repo>
 
 ## 관련 문서
 
-- [머신과 클러스터](/en/docs/subscription-licensing-slots)
-- [각 작업에 필요한 것](/en/docs/subscription-licensing-operations)
-- [머신의 라이선스 갱신](/en/docs/subscription-licensing-renewal)
-- [라이선스 체인과 위임](/en/docs/license-chain)
-- [온프레미스 설치](/en/docs/on-premise)
+- [머신과 클러스터](/ko/docs/subscription-licensing-slots)
+- [각 작업에 필요한 것](/ko/docs/subscription-licensing-operations)
+- [머신의 라이선스 갱신](/ko/docs/subscription-licensing-renewal)
+- [라이선스 체인과 위임](/ko/docs/license-chain)
+- [온프레미스 설치](/ko/docs/on-premise)

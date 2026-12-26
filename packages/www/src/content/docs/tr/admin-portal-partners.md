@@ -13,7 +13,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 # Partner Yönetimi
 
-**/account/admin** altındaki bu yalnızca kök yöneticilere açık sayfalar partner programını yürütür. Partner tarafı [Partner Portalı](/en/docs/partner-portal) sayfasında anlatılır.
+**/account/admin** altındaki bu yalnızca kök yöneticilere açık sayfalar partner programını yürütür. Partner tarafı [Partner Portalı](/tr/docs/partner-portal) sayfasında anlatılır.
 
 ## Partnerler ve başvurular
 
@@ -135,5 +135,5 @@ Açmadan önce nelerin hazır olması gerektiği gösterilir. Kapatma hemen etki
 
 ## İlgili sayfalar
 
-- [Yönetici Portalı](/en/docs/admin-portal)
-- [Partner Portalı](/en/docs/partner-portal)
+- [Yönetici Portalı](/tr/docs/admin-portal)
+- [Partner Portalı](/tr/docs/partner-portal)

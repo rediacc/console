@@ -48,7 +48,7 @@ Uuendusest saab keelduda ühe nende koodidega. Keeldumine jätab paigaldatud lit
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Lisatud delegeerimissertifikaat ebaõnnestus, aegus või tühistati |
 | `LICENSE_IDENTITY_MISMATCH` | Masin pole litsentsitud masin ja 40-päevane armuaeg on möödas |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | Tellimus vajab tähelepanu |
-| `MACHINE_REMOVED` | Masin on kontolt eemaldatud. Vaata [Miks uuendusest keeldutakse](/et/docs/subscription-licensing-renewal#miks-uuendusest-keeldutakse) |
+| `MACHINE_REMOVED` | Masin on kontolt eemaldatud. Vaata [Miks uuendusest keeldutakse](/et/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Hoidla kuulub teisele tellimusele |
 | `LICENSE_RENEWAL_FAILED` | Mis tahes muu tõrge |
 

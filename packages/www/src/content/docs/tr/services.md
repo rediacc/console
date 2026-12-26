@@ -59,7 +59,7 @@ down() {
 | `DOCKER_HOST` | Deponun kendi Docker daemon'u |
 | `{SERVICE}_IP` | `POSTGRES_IP` gibi her servisin adresi |
 
-Sağlık, onarım, zaman aşımları ve kapanış davranışı [Rediaccfile yaşam döngüsü](/en/docs/services-lifecycle) sayfasındadır.
+Sağlık, onarım, zaman aşımları ve kapanış davranışı [Rediaccfile yaşam döngüsü](/tr/docs/services-lifecycle) sayfasındadır.
 
 ## Başlatma ve durdurma
 
@@ -95,12 +95,12 @@ rdc repo down --all -m server-1
 
 ## Compose'da gizli değerler
 
-Fork'lar devraldığı için gerçek kimlik bilgilerini compose dosyalarından ve depodaki `.env` dosyalarından uzak tutun. [Depo gizli değerleri](/en/docs/repositories-secrets) dağıtım sırasında enjekte edilir ve fork'lara kopyalanmaz.
+Fork'lar devraldığı için gerçek kimlik bilgilerini compose dosyalarından ve depodaki `.env` dosyalarından uzak tutun. [Depo gizli değerleri](/tr/docs/repositories-secrets) dağıtım sırasında enjekte edilir ve fork'lara kopyalanmaz.
 
 ## İlgili sayfalar
 
-- [Rediaccfile yaşam döngüsü](/en/docs/services-lifecycle): sağlık, onarım, zaman aşımları
-- [Ayrıcalıklar ve yetenekler](/en/docs/services-privileges)
-- [Servis ağ iletişimi](/en/docs/services-networking)
-- [Açılışta otomatik başlatma](/en/docs/services-autostart)
-- [Ağ İletişimi](/en/docs/networking) ve [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)
+- [Rediaccfile yaşam döngüsü](/tr/docs/services-lifecycle): sağlık, onarım, zaman aşımları
+- [Ayrıcalıklar ve yetenekler](/tr/docs/services-privileges)
+- [Servis ağ iletişimi](/tr/docs/services-networking)
+- [Açılışta otomatik başlatma](/tr/docs/services-autostart)
+- [Ağ İletişimi](/tr/docs/networking) ve [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent)

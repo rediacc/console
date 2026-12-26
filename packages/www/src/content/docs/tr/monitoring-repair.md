@@ -69,7 +69,7 @@ rdc repo repair my-app@server-1 --dry-run
 rdc repo repair my-app@server-1
 ```
 
-Komut, bir Rediaccfile'ın bildirdiği `repair()` işlevlerini aynı sınıflarla çalıştırır ([Servisler](/en/docs/services)). Bildirimi olmayan bir `repair()`, `operator-only`'dir ve yalnızca bir istemden sonra ya da `--yes` ile çalışır. Sonrasında sağlık yeniden denetlenir ve çıkış kodu son düzeyi izler: `0` tamam veya denetim yok, `1` uyarı, `2` hata ya da başarısız bir onarım.
+Komut, bir Rediaccfile'ın bildirdiği `repair()` işlevlerini aynı sınıflarla çalıştırır ([Servisler](/tr/docs/services)). Bildirimi olmayan bir `repair()`, `operator-only`'dir ve yalnızca bir istemden sonra ya da `--yes` ile çalışır. Sonrasında sağlık yeniden denetlenir ve çıkış kodu son düzeyi izler: `0` tamam veya denetim yok, `1` uyarı, `2` hata ya da başarısız bir onarım.
 
 ## ACME sınama çakışmaları
 
@@ -79,6 +79,6 @@ CNAME olan bir joker DNS kaydı, her `_acme-challenge.<host>` adının onu izlem
 
 ## İlgili sayfalar
 
-- [İzleme](/en/docs/monitoring)
-- [Servisler](/en/docs/services)
-- [Depolar](/en/docs/repositories)
+- [İzleme](/tr/docs/monitoring)
+- [Servisler](/tr/docs/services)
+- [Depolar](/tr/docs/repositories)

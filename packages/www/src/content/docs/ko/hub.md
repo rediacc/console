@@ -91,8 +91,8 @@ Hub는 리포지터리의 `docker-compose.yml`에 있는 서비스 하나의 레
 
 ## 관련 문서
 
-- [Hub 구성](/en/docs/hub-configuration): 템플릿, 한도, 훅, 모드
-- [Hub OAuth](/en/docs/hub-oauth): 공급자 설정
-- [Hub 운영](/en/docs/hub-operations): 대시보드, 감사 로그, 정리
-- [네트워킹](/en/docs/networking)
-- [개발 환경](/en/docs/development-environments)
+- [Hub 구성](/ko/docs/hub-configuration): 템플릿, 한도, 훅, 모드
+- [Hub OAuth](/ko/docs/hub-oauth): 공급자 설정
+- [Hub 운영](/ko/docs/hub-operations): 대시보드, 감사 로그, 정리
+- [네트워킹](/ko/docs/networking)
+- [개발 환경](/ko/docs/development-environments)

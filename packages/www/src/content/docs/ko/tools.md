@@ -14,7 +14,7 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 
 # 도구
 
-머신과 리포지터리의 일상 작업은 다음 명령들이 맡습니다. `repo sync`는 파일을 옮기고, `term`은 셸을 열고, `repo logs`와 `repo exec`는 컨테이너에 닿고, `vscode`는 편집기를 엽니다. 모두 SSH로 실행됩니다. CLI 자체 업데이트는 [설치](/en/docs/installation)에 있습니다.
+머신과 리포지터리의 일상 작업은 다음 명령들이 맡습니다. `repo sync`는 파일을 옮기고, `term`은 셸을 열고, `repo logs`와 `repo exec`는 컨테이너에 닿고, `vscode`는 편집기를 엽니다. 모두 SSH로 실행됩니다. CLI 자체 업데이트는 [설치](/ko/docs/installation)에 있습니다.
 
 ## 파일 동기화
 
@@ -103,7 +103,7 @@ rdc vscode connect my-app --browser
 
 ## 관련 문서
 
-- [리포지터리](/en/docs/repositories)
-- [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)
-- [치트 시트](/en/docs/rdc-cheat-sheet)
-- [문제 해결](/en/docs/troubleshooting)
+- [리포지터리](/ko/docs/repositories)
+- [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)
+- [치트 시트](/ko/docs/rdc-cheat-sheet)
+- [문제 해결](/ko/docs/troubleshooting)

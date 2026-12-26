@@ -20,7 +20,7 @@ Konsol ücretli bir özelliktir, Ücretsiz planda gizlidir ve rol denetimlidir; 
 
 ## Yapılandırmanın kilidini açma
 
-Konsol makineleri, depoları ve diğer kaynakları şifreli [yapılandırma deposundan](/en/docs/config-storage) okur ve tarayıcıda çözer.
+Konsol makineleri, depoları ve diğer kaynakları şifreli [yapılandırma deposundan](/tr/docs/config-storage) okur ve tarayıcıda çözer.
 
 - **Kilitliyken** komut kataloğu ve her form gezilebilir.
 - **Kilit açıkken** komutlar çalışır ve seçiciler yapılandırmadan dolar. Bir kilit açma anahtarı veya kurtarma koduyla kilidi açın.
@@ -46,7 +46,7 @@ Tehlikeli bir komut, bir makinedeki veya depodaki veriyi değiştirir ya da sile
 - **Riskli izin.** Kuruluş etkinleştirdiğinde bir üye onu 15 dakika ile 8 saat arasında açar. Bir başlık bitiş zamanını gösterir ve yapılandırma kilitlendiğinde erken biter.
 - **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir.
 
-Varsayılan olarak kilit açma passkey'i aynı zamanda onaylar. Bkz. [Kilit açma anahtarları ve onay anahtarları](/en/docs/config-storage#unlock-keys-and-approval-keys).
+Varsayılan olarak kilit açma passkey'i aynı zamanda onaylar. Bkz. [Kilit açma anahtarları ve onay anahtarları](/tr/docs/config-storage#unlock-keys-and-approval-keys).
 
 ## Makine ekleme
 
@@ -59,6 +59,6 @@ Komut servisi yalnızca kayıtlı ana makine kimliği olan makinelere bağlanır
 
 ## İlgili sayfalar
 
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Vekil ve Yürütücü](/en/docs/proxy-and-executor)
-- [Güvenlik Modeli](/en/docs/security-model)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)
+- [Güvenlik Modeli](/tr/docs/security-model)

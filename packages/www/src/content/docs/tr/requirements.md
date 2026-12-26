@@ -23,11 +23,11 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 | Linux x86_64 | glibc 2.31 veya üstü (Ubuntu 20.04, Debian 11, Fedora 34 veya daha yeni) |
 | Windows | 10, PowerShell yükleyicisi üzerinden |
 
-İş istasyonunun ayrıca bir SSH anahtar çiftine ve her sunucunun SSH bağlantı noktasına (varsayılan 22) ağ erişimine ihtiyacı vardır. Alpine 3.19+ ve Arch Linux da CLI'ı kurabilir, ancak sunucu olarak kullanılamaz. Bkz. [Kurulum](/en/docs/installation).
+İş istasyonunun ayrıca bir SSH anahtar çiftine ve her sunucunun SSH bağlantı noktasına (varsayılan 22) ağ erişimine ihtiyacı vardır. Alpine 3.19+ ve Arch Linux da CLI'ı kurabilir, ancak sunucu olarak kullanılamaz. Bkz. [Kurulum](/tr/docs/installation).
 
 ## Sunucu
 
-Sunucu, Rediacc ajanını root olarak çalıştırır. Ajan her depoyu şifreli tutar ve her birine kendi yalıtılmış Docker daemon'unu verir. Hangi aracın nerede çalıştığı için bkz. [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent).
+Sunucu, Rediacc ajanını root olarak çalıştırır. Ajan her depoyu şifreli tutar ve her birine kendi yalıtılmış Docker daemon'unu verir. Hangi aracın nerede çalıştığı için bkz. [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent).
 
 ### Desteklenen işletim sistemleri
 
@@ -55,7 +55,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Güvenlik politikaları
 
-Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo konteynerleri, desteklenen her işletim sisteminde ana makinenin varsayılan konteyner politikası altında çalışır. Tek istisna, kontrol noktası ve geri yükleme için etiketlenmiş ve AppArmor kısıtlaması olmadan çalışan bir konteynerdir. Daha sıkı konteyner kısıtlaması gereken ana makineler bunu dağıtımdan önce yapılandırmalıdır. Kurulum sırasındaki reddetmeler için bkz. [Rediacc Kuralları](/en/docs/rules-of-rediacc) ve [Sorun Giderme](/en/docs/troubleshooting).
+Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo konteynerleri, desteklenen her işletim sisteminde ana makinenin varsayılan konteyner politikası altında çalışır. Tek istisna, kontrol noktası ve geri yükleme için etiketlenmiş ve AppArmor kısıtlaması olmadan çalışan bir konteynerdir. Daha sıkı konteyner kısıtlaması gereken ana makineler bunu dağıtımdan önce yapılandırmalıdır. Kurulum sırasındaki reddetmeler için bkz. [Rediacc Kuralları](/tr/docs/rules-of-rediacc) ve [Sorun Giderme](/tr/docs/troubleshooting).
 
 ### Hesap ve kaynaklar
 
@@ -70,20 +70,20 @@ Kurulum özel bir SELinux politikası veya AppArmor profili yüklemez. Depo kont
 
 **Birden fazla makine.** Başlamak için tek sunucu yeterlidir. Bunun ötesine geçmek, her biri isteğe bağlı en fazla dört adım gerektirir:
 
-1. **Tek sunucu.** `rdc machine setup`, sunucunun kendi diskinde yerel bir datastore oluşturur. Bkz. [Datastore'lar](/en/docs/setup-datastore).
+1. **Tek sunucu.** `rdc machine setup`, sunucunun kendi diskinde yerel bir datastore oluşturur. Bkz. [Datastore'lar](/tr/docs/setup-datastore).
 2. **Birkaç sunucu.** `rdc repo push <repo> --to <machine>` bir depoyu başka bir sunucuya kopyalar, `rdc repo migrate <repo> --to <machine>` ise yalnızca kısa bir duraklamayla oraya taşır. Bkz. [Makineden Makineye Kopyalar](/tr/docs/backup-restore-machine-copy) ve [Bir depoyu taşıma](/tr/docs/repositories-migrate).
-3. **Paylaşılan depolama.** Harici bir Ceph kümesindeki datastore, verisini birçok diske ve makineye yayar. Onu aynı anda tek makine tutar ve `rdc datastore attach <datastore> --to <machine>` onu başka bir makineye taşır; böylece arızalanan bir makinenin depolaması devralınabilir (`--force`, onu temiz biçimde bırakmayan bir tutucuyu devre dışı bırakır). Bkz. [Paylaşılan depolama için Ceph kullanma](/en/docs/setup-datastore#use-ceph-for-shared-storage).
-4. **Kümeler.** `rdc cluster create` bir Kubernetes (k3s) kümesi oluşturur. Birimleri Ceph üzerindeyse `rdc cluster fork` ve `rdc cluster migrate`, çalışan bir kümenin tamamını aynı Ceph depolamasındaki başka makinelere kopyalar veya taşır. Bkz. [Kubernetes](/en/docs/kubernetes) ve [Kubernetes kümeleri](/en/docs/kubernetes-clusters).
+3. **Paylaşılan depolama.** Harici bir Ceph kümesindeki datastore, verisini birçok diske ve makineye yayar. Onu aynı anda tek makine tutar ve `rdc datastore attach <datastore> --to <machine>` onu başka bir makineye taşır; böylece arızalanan bir makinenin depolaması devralınabilir (`--force`, onu temiz biçimde bırakmayan bir tutucuyu devre dışı bırakır). Bkz. [Paylaşılan depolama için Ceph kullanma](/tr/docs/setup-datastore#use-ceph-for-shared-storage).
+4. **Kümeler.** `rdc cluster create` bir Kubernetes (k3s) kümesi oluşturur. Birimleri Ceph üzerindeyse `rdc cluster fork` ve `rdc cluster migrate`, çalışan bir kümenin tamamını aynı Ceph depolamasındaki başka makinelere kopyalar veya taşır. Bkz. [Kubernetes](/tr/docs/kubernetes) ve [Kubernetes kümeleri](/tr/docs/kubernetes-clusters).
 
-Her küme düğümü bir makine sayılır. Bkz. [Makineler ve Kümeler](/en/docs/subscription-licensing-slots#clusters).
+Her küme düğümü bir makine sayılır. Bkz. [Makineler ve Kümeler](/tr/docs/subscription-licensing-slots#clusters).
 
 ## Yerel sanal makineler
 
-Dağıtımları `rdc ops` ile yerelde test etmek için Linux'ta KVM veya macOS'ta QEMU gerekir. Bkz. [Deneysel VM'ler](/en/docs/experimental-vms).
+Dağıtımları `rdc ops` ile yerelde test etmek için Linux'ta KVM veya macOS'ta QEMU gerekir. Bkz. [Deneysel VM'ler](/tr/docs/experimental-vms).
 
 ## İlgili sayfalar
 
-- [Kurulum](/en/docs/installation)
-- [Makine Kurulumu](/en/docs/setup)
-- [Hızlı Başlangıç](/en/docs/quick-start)
-- Plan makine limitleri için [Sınırlar ve Kotalar](/en/docs/limits) ve [Abonelik ve Lisanslama](/en/docs/subscription-licensing)
+- [Kurulum](/tr/docs/installation)
+- [Makine Kurulumu](/tr/docs/setup)
+- [Hızlı Başlangıç](/tr/docs/quick-start)
+- Plan makine limitleri için [Sınırlar ve Kotalar](/tr/docs/limits) ve [Abonelik ve Lisanslama](/tr/docs/subscription-licensing)

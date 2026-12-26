@@ -44,9 +44,9 @@ rdc repo pull my-app:work --from backup-1 --force
 - 델타 전송은 머신 사이에서만 동작합니다. 클라우드 오브젝트 스토리지로의 푸시는 항상 이미지 전체를 보냅니다.
 - 베이스가 두 머신에 있어야 하고 바이트 단위로 동일해야 합니다.
 
-실제 실행 예는 [델타 전송 튜토리얼](/en/docs/tutorial-delta-transfer)을 참고하세요.
+실제 실행 예는 [델타 전송 튜토리얼](/ko/docs/tutorial-delta-transfer)을 참고하세요.
 
 ## 관련 문서
 
-- [Git 방식 브랜칭](/en/docs/repo-branching)
-- [리포지터리 마이그레이션](/en/docs/repositories-migrate)
+- [Git 방식 브랜칭](/ko/docs/repo-branching)
+- [리포지터리 마이그레이션](/ko/docs/repositories-migrate)

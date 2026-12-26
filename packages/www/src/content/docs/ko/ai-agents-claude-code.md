@@ -12,12 +12,12 @@ sourceHash: "3202010b720b586d"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Code는 `rdc` CLI를 통해 Rediacc와 함께 동작합니다. 프로젝트 파일 하나로 명령과 규칙을 한 번에 알려 주며, CLI는 Claude Code를 에이전트로 인식해 [에이전트 보호 장치](/en/docs/ai-agents-safety)를 적용합니다. 민감한 변경에는 `--current`가 필요하고, `rdc config edit`는 거부되며, 그랜드 리포지터리는 사람이 허용하지 않는 한 닫혀 있습니다.
+Claude Code는 `rdc` CLI를 통해 Rediacc와 함께 동작합니다. 프로젝트 파일 하나로 명령과 규칙을 한 번에 알려 주며, CLI는 Claude Code를 에이전트로 인식해 [에이전트 보호 장치](/ko/docs/ai-agents-safety)를 적용합니다. 민감한 변경에는 `--current`가 필요하고, `rdc config edit`는 거부되며, 그랜드 리포지터리는 사람이 허용하지 않는 한 닫혀 있습니다.
 
 ## 설정
 
 1. CLI를 설치합니다: `curl -fsSL https://www.rediacc.com/install.sh | bash`.
-2. [AGENTS.md 템플릿](/en/docs/agents-md-template)을 프로젝트 루트에 `CLAUDE.md`로 복사합니다.
+2. [AGENTS.md 템플릿](/ko/docs/agents-md-template)을 프로젝트 루트에 `CLAUDE.md`로 복사합니다.
 3. 프로젝트 디렉터리에서 Claude Code를 시작합니다. 시작할 때 `CLAUDE.md`를 읽고 컨텍스트로 유지합니다.
 
 최소한의 `CLAUDE.md`에는 자주 쓰는 작업과 세 가지 규칙이 필요합니다.
@@ -74,6 +74,6 @@ Claude Code는 `rdc`를 실행하기 전에 권한을 묻습니다. 읽기 전�
 
 ## 관련 문서
 
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
-- [MCP 서버 설정](/en/docs/ai-agents-mcp)
-- [JSON 출력 레퍼런스](/en/docs/ai-agents-json-output)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)
+- [MCP 서버 설정](/ko/docs/ai-agents-mcp)
+- [JSON 출력 레퍼런스](/ko/docs/ai-agents-json-output)

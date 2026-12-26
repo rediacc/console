@@ -14,11 +14,11 @@ sourceCommit: "3239d9767982bcb1014df861bd393c436978091f"
 
 # Güvenlik modeli: konsol, makineler ve tarayıcı
 
-Bu sayfa, web konsolundan çalıştırılan bir komutu neyin koruduğunu, insanların makinelere nasıl eriştiğini ve tarayıcının neyi koruduğunu kapsar. Daha geniş model [Güvenlik modeli](/en/docs/security-model) sayfasındadır.
+Bu sayfa, web konsolundan çalıştırılan bir komutu neyin koruduğunu, insanların makinelere nasıl eriştiğini ve tarayıcının neyi koruduğunu kapsar. Daha geniş model [Güvenlik modeli](/tr/docs/security-model) sayfasındadır.
 
 ## Komut servisi
 
-Komut servisi, [web konsolu](/en/docs/web-console) için komutları çalıştırır ([Vekil ve Yürütücü](/en/docs/proxy-and-executor)).
+Komut servisi, [web konsolu](/tr/docs/web-console) için komutları çalıştırır ([Vekil ve Yürütücü](/tr/docs/proxy-and-executor)).
 
 - Tarayıcı, ona bir şey mühürlemeden önce, web uygulamasına ve CLI'a sabitlenmiş servisin imzalı anahtarını doğrular.
 - Tarayıcının mühürlediği şey oturuma, kuruluşa ve hedefe bağlıdır.
@@ -80,6 +80,6 @@ Bu kısım yapılandırmayla ilgilidir. Rediacc'ın hangi sohbetleri, komut sonu
 
 ## İlgili sayfalar
 
-- [Güvenlik modeli](/en/docs/security-model)
-- [Web konsolu](/en/docs/web-console)
-- [Vekil ve Yürütücü](/en/docs/proxy-and-executor)
+- [Güvenlik modeli](/tr/docs/security-model)
+- [Web konsolu](/tr/docs/web-console)
+- [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)

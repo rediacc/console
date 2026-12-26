@@ -57,7 +57,7 @@ Her bölgenin kendi veritabanı ve kendi depolaması vardır ve bölgeler arası
 
 ## Yapılandırmanın şifrelenmesi
 
-Yapılandırma blobları yüklenmeden önce istemcide şifrelenir; bu yüzden sunucu yalnızca şifreli veri tutar. Tek bir kuruluş anahtarı her yapılandırmayı şifreler ve her üye onu bir passkey veya kurtarma koduyla açar. Sunucu bu anahtarı asla tutmaz. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).
+Yapılandırma blobları yüklenmeden önce istemcide şifrelenir; bu yüzden sunucu yalnızca şifreli veri tutar. Tek bir kuruluş anahtarı her yapılandırmayı şifreler ve her üye onu bir passkey veya kurtarma koduyla açar. Sunucu bu anahtarı asla tutmaz. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
 
 ## Uyumluluk incelemesi için
 
@@ -67,7 +67,7 @@ Yapılandırma blobları yüklenmeden önce istemcide şifrelenir; bu yüzden su
 
 ## İlgili sayfalar
 
-- [GDPR Uyumluluğu](/en/docs/legal-gdpr)
-- [Veri Egemenliği](/en/docs/legal-data-sovereignty)
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Hesap Yönetimi](/en/docs/account-management)
+- [GDPR Uyumluluğu](/tr/docs/legal-gdpr)
+- [Veri Egemenliği](/tr/docs/legal-data-sovereignty)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Hesap Yönetimi](/tr/docs/account-management)

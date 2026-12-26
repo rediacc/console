@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Sunucu Başvurusu: Depolama
 
-Bir veri deposu, bir makinenin depolarını tutar. Ya yerel olarak makinenin kendi diskindedir (varsayılan budur) ya da harici bir Ceph kümesi tarafından desteklenir. Arka uç, veri deposu oluşturulurken seçilir. Depo komutları ikisinde de aynı davranır. Komutlara genel bakış için bkz. [Sunucu Başvurusu: komutlar](/en/docs/server-reference-commands).
+Bir veri deposu, bir makinenin depolarını tutar. Ya yerel olarak makinenin kendi diskindedir (varsayılan budur) ya da harici bir Ceph kümesi tarafından desteklenir. Arka uç, veri deposu oluşturulurken seçilir. Depo komutları ikisinde de aynı davranır. Komutlara genel bakış için bkz. [Sunucu Başvurusu: komutlar](/tr/docs/server-reference-commands).
 
 ## Veri deposunu başlatma
 
@@ -26,14 +26,14 @@ rdc datastore create ds-server-1 -m server-1 --size 50G
 rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {name} --size 50G
 ```
 
-Seçenekler ile taşıma ve emekliye ayırma komutları [Makine Kurulumu: veri deposu](/en/docs/setup-datastore) sayfasındadır.
+Seçenekler ile taşıma ve emekliye ayırma komutları [Makine Kurulumu: veri deposu](/tr/docs/setup-datastore) sayfasındadır.
 
 ## Fork'ların nasıl farklılaştığı
 
 - **Yerel:** her depo `rdc repo fork` ile kendi başına fork edilir.
 - **Ceph:** depolar aynı şekilde fork edilir; ayrıca bütün bir veri deposu `rdc datastore fork {datastore} --tag {tag}` ile tek seferde fork edilebilir.
 
-İkisinde de fork, değişmeyen veriyi kaynağıyla paylaşır; bu yüzden boyutu ne olursa olsun saniyeler içinde hazır olur ve yalnızca değiştikçe ek disk alanı kullanır. Model için bkz. [Mimari](/en/docs/architecture).
+İkisinde de fork, değişmeyen veriyi kaynağıyla paylaşır; bu yüzden boyutu ne olursa olsun saniyeler içinde hazır olur ve yalnızca değiştikçe ek disk alanı kullanır. Model için bkz. [Mimari](/tr/docs/architecture).
 
 Her iki arka uçta da her depo kendi anahtarıyla şifrelenir. Altlarındaki Ceph birimi ikinci kez şifrelenmez. Ceph arka ucunda düğüm belleği Ceph kümesinin kendi ayarlarını izler. İkinci bir makine aynı veri deposunu salt okunur olarak bağlayabilir; bu, çoğunlukla okuma yapan ölçek genişletmeye uygundur.
 
@@ -56,10 +56,10 @@ rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run
 kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
-Kullanıcı iş akışı [Kubernetes](/en/docs/kubernetes) sayfasındadır ve `rdc cluster` ile depo komutlarıyla yürütülür.
+Kullanıcı iş akışı [Kubernetes](/tr/docs/kubernetes) sayfasındadır ve `rdc cluster` ile depo komutlarıyla yürütülür.
 
 ## İlgili sayfalar
 
-- [Sunucu Başvurusu](/en/docs/server-reference)
-- [Kubernetes platformu](/en/docs/kubernetes-platform)
-- [Makine Kurulumu](/en/docs/setup)
+- [Sunucu Başvurusu](/tr/docs/server-reference)
+- [Kubernetes platformu](/tr/docs/kubernetes-platform)
+- [Makine Kurulumu](/tr/docs/setup)

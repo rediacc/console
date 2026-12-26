@@ -80,8 +80,8 @@ Test edilmiş bir fork'u yükseltmek güvenli yükseltme yoludur: fork'layın, f
 
 ## İlgili sayfalar
 
-- Adresler, rotalar ve depolama için [Ağ Kuralları](/en/docs/rules-of-rediacc-networking)
-- Kontrol noktası ve geri yükleme için [Canlı Taşıma Kuralları](/en/docs/rules-of-rediacc-criu)
-- Şifreleme, sandbox ve ana makine politikaları için [Güvenlik Kuralları](/en/docs/rules-of-rediacc-security)
-- [Servisler](/en/docs/services)
-- [Taşıma Rehberi](/en/docs/migration)
+- Adresler, rotalar ve depolama için [Ağ Kuralları](/tr/docs/rules-of-rediacc-networking)
+- Kontrol noktası ve geri yükleme için [Canlı Taşıma Kuralları](/tr/docs/rules-of-rediacc-criu)
+- Şifreleme, sandbox ve ana makine politikaları için [Güvenlik Kuralları](/tr/docs/rules-of-rediacc-security)
+- [Servisler](/tr/docs/services)
+- [Taşıma Rehberi](/tr/docs/migration)

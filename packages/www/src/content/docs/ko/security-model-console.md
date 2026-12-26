@@ -14,11 +14,11 @@ sourceCommit: "3239d9767982bcb1014df861bd393c436978091f"
 
 # 보안 모델: 콘솔, 머신, 브라우저
 
-이 페이지는 웹 콘솔에서 실행한 명령을 무엇이 보호하는지, 사람이 머신에 어떻게 접근하는지, 브라우저가 무엇을 지키는지 다룹니다. 전체 모델은 [보안 모델](/en/docs/security-model)에 있습니다.
+이 페이지는 웹 콘솔에서 실행한 명령을 무엇이 보호하는지, 사람이 머신에 어떻게 접근하는지, 브라우저가 무엇을 지키는지 다룹니다. 전체 모델은 [보안 모델](/ko/docs/security-model)에 있습니다.
 
 ## 명령 서비스
 
-명령 서비스는 [웹 콘솔](/en/docs/web-console)을 위해 명령을 실행합니다([프록시와 실행기](/en/docs/proxy-and-executor)).
+명령 서비스는 [웹 콘솔](/ko/docs/web-console)을 위해 명령을 실행합니다([프록시와 실행기](/ko/docs/proxy-and-executor)).
 
 - 브라우저는 무엇이든 서비스에 봉인해 보내기 전에, 웹 앱과 CLI에 고정된 서비스의 서명 키를 검증합니다.
 - 브라우저가 봉인하는 내용은 세션, 조직, 대상에 묶입니다.
@@ -80,6 +80,6 @@ sourceCommit: "3239d9767982bcb1014df861bd393c436978091f"
 
 ## 관련 문서
 
-- [보안 모델](/en/docs/security-model)
-- [웹 콘솔](/en/docs/web-console)
-- [프록시와 실행기](/en/docs/proxy-and-executor)
+- [보안 모델](/ko/docs/security-model)
+- [웹 콘솔](/ko/docs/web-console)
+- [프록시와 실행기](/ko/docs/proxy-and-executor)

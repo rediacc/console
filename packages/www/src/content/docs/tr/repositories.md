@@ -68,10 +68,10 @@ rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
 - Bir fork, dosyalarda saklanan kimlik bilgileri dahil, üst deponun disk anahtarı ve verisiyle başlar. Bkz. [Rediacc'ın yalıtmadıkları](/tr/docs/ai-agents-safety#what-rediacc-does-not-isolate).
-- Gizli değerler, GPU izinleri ve ayrıcalık izinleri kopyalanmaz. Fork onlarsız başlar. Bkz. [Gizli değerler](/en/docs/repositories-secrets).
+- Gizli değerler, GPU izinleri ve ayrıcalık izinleri kopyalanmaz. Fork onlarsız başlar. Bkz. [Gizli değerler](/tr/docs/repositories-secrets).
 - `--no-wait`, konteynerler başladıktan sonra döner. İlerlemeyi `rdc machine status <machine> --containers` ile izleyin.
 
-Fork'ları git commit'leri gibi dondurmak, adlandırmak ve birleştirmek için bkz. [Git benzeri dallanma](/en/docs/repo-branching).
+Fork'ları git commit'leri gibi dondurmak, adlandırmak ve birleştirmek için bkz. [Git benzeri dallanma](/tr/docs/repo-branching).
 
 ## Sahipliği düzeltme
 
@@ -81,7 +81,7 @@ Fork'ları git commit'leri gibi dondurmak, adlandırmak ve birleştirmek için b
 rdc repo admin ownership my-app
 ```
 
-`--uid <uid>` farklı bir sahip ayarlar. `--root-owned`, root'a ait dosyaları o sahibe devreder; önizlemek için `--dry-run`, geri almak için `--undo` kullanılır. [Taşıma rehberi](/en/docs/migration) bunun ne zaman kullanılacağını gösterir.
+`--uid <uid>` farklı bir sahip ayarlar. `--root-owned`, root'a ait dosyaları o sahibe devreder; önizlemek için `--dry-run`, geri almak için `--undo` kullanılır. [Taşıma rehberi](/tr/docs/migration) bunun ne zaman kullanılacağını gösterir.
 
 ## Doğrulama ve şablon uygulama
 
@@ -102,8 +102,8 @@ Silme, depoyu ve verisini yok eder ve geri alınamaz. Bir fork'un yapılandırma
 
 ## İlgili sayfalar
 
-- [Depolama ve boyutlandırma](/en/docs/repositories-storage): yeniden boyutlandırma, trim ve otomatik büyüme
-- [Kaynak limitleri](/en/docs/repositories-limits): bellek, CPU, G/Ç ve RAM birimi
-- [Gizli değerler](/en/docs/repositories-secrets): dağıtım zamanı kimlik bilgileri
+- [Depolama ve boyutlandırma](/tr/docs/repositories-storage): yeniden boyutlandırma, trim ve otomatik büyüme
+- [Kaynak limitleri](/tr/docs/repositories-limits): bellek, CPU, G/Ç ve RAM birimi
+- [Gizli değerler](/tr/docs/repositories-secrets): dağıtım zamanı kimlik bilgileri
 - [Bir depoyu taşıma](/tr/docs/repositories-migrate): taşımanın nasıl işlediği ve temizlik
-- [Servisler](/en/docs/services)
+- [Servisler](/tr/docs/services)

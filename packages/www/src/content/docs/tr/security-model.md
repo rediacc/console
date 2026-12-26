@@ -14,7 +14,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 # Güvenlik modeli
 
-Bu sayfa yapılandırma depolamanın neyi koruduğunu, hangi anahtarın neyi açtığını, tehlikeli komutların nasıl onaylandığını ve nelerin kurtarılabilir olduğunu belirtir. Kurulum için bkz. [Yapılandırma Depolama](/en/docs/config-storage); oturumlar ve token'lar için bkz. [Hesap Güvenliği ve API](/en/docs/account-security).
+Bu sayfa yapılandırma depolamanın neyi koruduğunu, hangi anahtarın neyi açtığını, tehlikeli komutların nasıl onaylandığını ve nelerin kurtarılabilir olduğunu belirtir. Kurulum için bkz. [Yapılandırma Depolama](/tr/docs/config-storage); oturumlar ve token'lar için bkz. [Hesap Güvenliği ve API](/tr/docs/account-security).
 
 ## Kural
 
@@ -47,11 +47,11 @@ Sunucu yine de üst veriyi (yapılandırma kimlikleri, ekipler, sürümler, zama
 
 ## Onaylar ve passkey'ler
 
-Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/en/docs/security-model-approvals) sayfasındadır. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
+Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/tr/docs/security-model-approvals) sayfasındadır. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
 
 ## Politika
 
-Ekip politikasıyla daraltılmış bir kuruluş politikası, bir ajanın neler yapabileceğinin tavanıdır. Şifreli olarak saklanır; bu yüzden sunucu onu okuyamaz. Onu yalnızca sahipler ve yöneticiler (ve ekipleri için ekip yöneticileri) 2FA, yükseltilmiş bir oturum ve bir onayla yazar. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents#policy) sayfasındadır.
+Ekip politikasıyla daraltılmış bir kuruluş politikası, bir ajanın neler yapabileceğinin tavanıdır. Şifreli olarak saklanır; bu yüzden sunucu onu okuyamaz. Onu yalnızca sahipler ve yöneticiler (ve ekipleri için ekip yöneticileri) 2FA, yükseltilmiş bir oturum ve bir onayla yazar. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/tr/docs/security-model-agents#policy) sayfasındadır.
 
 ## Ajanlar ve uzak MCP
 
@@ -59,16 +59,16 @@ Bir uzak MCP URL'si bir grant'i belirtir ve hiçbir anahtar içermez. Kimlik bil
 
 ## Anahtar değişikliği
 
-Kuruluş anahtarını değiştirmek her yapılandırmayı yeniden anahtarlar ve kaldırılan üyeler hiçbir şey almaz ([ayrıntılar](/en/docs/security-model-approvals#key-change)).
+Kuruluş anahtarını değiştirmek her yapılandırmayı yeniden anahtarlar ve kaldırılan üyeler hiçbir şey almaz ([ayrıntılar](/tr/docs/security-model-approvals#key-change)).
 
 ## Nelerin kurtarılabilir olduğu
 
-Kayıp bir cihaz veya kaybolan kilit açma anahtarları, ikinci kilit açma anahtarı ya da kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bir üyeyi bir sahip veya yönetici yeniden ekler. Son anahtar sahibi her şeyi kaybederse hiçbir şey kurtarılamaz. Bkz. [kurtarma](/en/docs/security-model-approvals#what-is-recoverable).
+Kayıp bir cihaz veya kaybolan kilit açma anahtarları, ikinci kilit açma anahtarı ya da kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bir üyeyi bir sahip veya yönetici yeniden ekler. Son anahtar sahibi her şeyi kaybederse hiçbir şey kurtarılamaz. Bkz. [kurtarma](/tr/docs/security-model-approvals#what-is-recoverable).
 
 ## İlgili sayfalar
 
-- [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents)
-- [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/en/docs/security-model-approvals)
-- [Güvenlik modeli: konsol ve tarayıcı](/en/docs/security-model-console)
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Hesap Güvenliği ve API](/en/docs/account-security)
+- [Güvenlik modeli: ajanlar ve politika](/tr/docs/security-model-agents)
+- [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/tr/docs/security-model-approvals)
+- [Güvenlik modeli: konsol ve tarayıcı](/tr/docs/security-model-console)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Hesap Güvenliği ve API](/tr/docs/account-security)

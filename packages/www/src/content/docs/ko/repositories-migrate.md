@@ -40,7 +40,7 @@ rdc repo migrate my-app@server-1 --to server-2
 | `--bwlimit <limit>` | 전송 상한. 예: `12.5M`, `12Mi`, `100Mbps` |
 | `--skip-dns` | DNS 레코드를 변경하지 않음 |
 | `--keep-source` | 이동에 성공한 뒤에도 소스 이미지를 보관 |
-| `--delta-base <guid>`, `--strategy <strategy>` | 전환 델타의 고급 제어. [델타 전송](/en/docs/repo-branching-delta) 참고 |
+| `--delta-base <guid>`, `--strategy <strategy>` | 전환 델타의 고급 제어. [델타 전송](/ko/docs/repo-branching-delta) 참고 |
 
 ## 푸시와 마이그레이션 비교
 
@@ -61,10 +61,10 @@ rdc machine prune server-1 --dry-run
 rdc machine prune server-1
 ```
 
-일치하는 리포지터리 이미지가 없는 리소스만 제거되며, 비어 있지 않은 마운트 디렉터리는 제거되지 않습니다. 전체 옵션은 [정리](/en/docs/pruning)를 참고하세요.
+일치하는 리포지터리 이미지가 없는 리소스만 제거되며, 비어 있지 않은 마운트 디렉터리는 제거되지 않습니다. 전체 옵션은 [정리](/ko/docs/pruning)를 참고하세요.
 
 ## 관련 문서
 
-- [리포지터리](/en/docs/repositories)
-- [라이브 마이그레이션 튜토리얼](/en/docs/tutorial-live-migration)
-- [마이그레이션 가이드](/en/docs/migration)
+- [리포지터리](/ko/docs/repositories)
+- [라이브 마이그레이션 튜토리얼](/ko/docs/tutorial-live-migration)
+- [마이그레이션 가이드](/ko/docs/migration)

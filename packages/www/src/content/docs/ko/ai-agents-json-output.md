@@ -126,7 +126,7 @@ if not envelope["success"]:
 
 ## 관련 문서
 
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
-- [AGENTS.md 템플릿](/en/docs/agents-md-template)
-- [MCP 서버 설정](/en/docs/ai-agents-mcp)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)
+- [AGENTS.md 템플릿](/ko/docs/agents-md-template)
+- [MCP 서버 설정](/ko/docs/ai-agents-mcp)
 - [원격 MCP 서버](/ko/docs/ai-agents-mcp-remote)

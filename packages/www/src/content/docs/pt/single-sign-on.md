@@ -38,7 +38,7 @@ Quando o e-mail do fornecedor corresponde a uma conta Rediacc existente, nada é
 - O navegador já tem uma sessão dessa conta.
 - É introduzido um código de 6 dígitos enviado para o e-mail da conta.
 
-Um e-mail sem conta cria uma, onde o registo está aberto, com o e-mail marcado como comprovado. Não é criada nenhuma conta a partir de um [país fechado](/pt/docs/installation#países-fechados). Num país onde a conta é apenas para uso profissional, um início de sessão social não cria nenhuma conta: o primeiro registo exige um endereço de e-mail e a confirmação do uso profissional. Numa instância em modo empresa, o registo está fechado e o início de sessão social fica desligado até o proprietário o ativar.
+Um e-mail sem conta cria uma, onde o registo está aberto, com o e-mail marcado como comprovado. Não é criada nenhuma conta a partir de um [país fechado](/pt/docs/installation#closed-countries). Num país onde a conta é apenas para uso profissional, um início de sessão social não cria nenhuma conta: o primeiro registo exige um endereço de e-mail e a confirmação do uso profissional. Numa instância em modo empresa, o registo está fechado e o início de sessão social fica desligado até o proprietário o ativar.
 
 **Configurações** lista as contas associadas. Desassociar uma conta termina todas as sessões iniciadas por esse fornecedor. O único acesso que resta não pode ser desassociado, por isso primeiro junta-se uma palavra-passe ou outro fornecedor.
 

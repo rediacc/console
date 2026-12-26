@@ -57,7 +57,7 @@ down() {
 | `DOCKER_HOST` | 리포지터리 자체의 Docker 데몬 |
 | `{SERVICE}_IP` | `POSTGRES_IP`처럼 각 서비스의 주소 |
 
-상태, 복구, 제한 시간, 종료 동작은 [Rediaccfile 수명 주기](/en/docs/services-lifecycle)에 있습니다.
+상태, 복구, 제한 시간, 종료 동작은 [Rediaccfile 수명 주기](/ko/docs/services-lifecycle)에 있습니다.
 
 ## 시작과 중지
 
@@ -93,12 +93,12 @@ rdc repo down --all -m server-1
 
 ## compose의 시크릿
 
-포크가 물려받으므로 실제 자격 증명은 리포지터리의 compose 파일과 `.env` 파일에 두지 마세요. [리포지터리 시크릿](/en/docs/repositories-secrets)은 배포할 때 주입되며 포크로 복사되지 않습니다.
+포크가 물려받으므로 실제 자격 증명은 리포지터리의 compose 파일과 `.env` 파일에 두지 마세요. [리포지터리 시크릿](/ko/docs/repositories-secrets)은 배포할 때 주입되며 포크로 복사되지 않습니다.
 
 ## 관련 문서
 
-- [Rediaccfile 수명 주기](/en/docs/services-lifecycle): 상태, 복구, 제한 시간
-- [권한과 capability](/en/docs/services-privileges)
-- [서비스 네트워킹](/en/docs/services-networking)
-- [부팅 시 자동 시작](/en/docs/services-autostart)
-- [네트워킹](/en/docs/networking)과 [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)
+- [Rediaccfile 수명 주기](/ko/docs/services-lifecycle): 상태, 복구, 제한 시간
+- [권한과 capability](/ko/docs/services-privileges)
+- [서비스 네트워킹](/ko/docs/services-networking)
+- [부팅 시 자동 시작](/ko/docs/services-autostart)
+- [네트워킹](/ko/docs/networking)과 [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)

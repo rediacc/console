@@ -36,7 +36,7 @@ rdc machine scan-keys server-1
 - Sunucunun boş disk alanına ihtiyacı vardır.
 - Ayrıntılı çıktı için `--debug` ile yeniden çalıştırın: `rdc machine setup server-1 --debug`.
 
-Dağıtıma özgü nedenler (SELinux, AppArmor, paket yöneticileri, eksik bir çekirdek modülü) [Sorun giderme: dağıtımlar](/en/docs/troubleshooting-distributions) sayfasındadır.
+Dağıtıma özgü nedenler (SELinux, AppArmor, paket yöneticileri, eksik bir çekirdek modülü) [Sorun giderme: dağıtımlar](/tr/docs/troubleshooting-distributions) sayfasındadır.
 
 ## Depo oluşturma başarısız
 
@@ -47,7 +47,7 @@ Dağıtıma özgü nedenler (SELinux, AppArmor, paket yöneticileri, eksik bir �
 ## Servisler başlamıyor
 
 1. Rediaccfile'ın geçerli Bash olduğunu denetleyin.
-2. `docker compose` değil, `renet compose --` çağırdığını denetleyin ([Servisler](/en/docs/services)).
+2. `docker compose` değil, `renet compose --` çağırdığını denetleyin ([Servisler](/tr/docs/services)).
 3. İmajların çekilebildiğini denetleyin; örneğin `up()` içinde `renet compose -- pull` ile.
 4. Konteyner günlüklerini okuyun:
 
@@ -63,7 +63,7 @@ rdc machine status server-1 --containers
 
 ## Docker sorunları
 
-Deponun yerine ana makinenin Docker'ındaki konteynerler, `docker run` içinde ağın olmaması ve bir Rediacc ajanı yükseltmesinden sonra başarısız olan bir daemon [Sorun Giderme: Docker](/en/docs/troubleshooting-docker) sayfasında ele alınır.
+Deponun yerine ana makinenin Docker'ındaki konteynerler, `docker run` içinde ağın olmaması ve bir Rediacc ajanı yükseltmesinden sonra başarısız olan bir daemon [Sorun Giderme: Docker](/tr/docs/troubleshooting-docker) sayfasında ele alınır.
 
 ## VS Code izin hataları
 
@@ -86,7 +86,7 @@ Bu çözümler yardımcı olmadığında, portaldaki Support sayfası (`/account
 
 ## İlgili sayfalar
 
-- [İzleme](/en/docs/monitoring)
-- [Sorun Giderme: Docker](/en/docs/troubleshooting-docker)
-- [Servisler](/en/docs/services)
-- [Gereksinimler](/en/docs/requirements)
+- [İzleme](/tr/docs/monitoring)
+- [Sorun Giderme: Docker](/tr/docs/troubleshooting-docker)
+- [Servisler](/tr/docs/services)
+- [Gereksinimler](/tr/docs/requirements)

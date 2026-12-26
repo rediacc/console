@@ -48,7 +48,7 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 | `DELEGATION_CERT_INVALID` و`DELEGATION_CERT_EXPIRED` و`DELEGATION_CERT_REVOKED` | فشلت شهادة التفويض المرفقة أو انتهت أو أُلغيت |
 | `LICENSE_IDENTITY_MISMATCH` | الجهاز ليس المرخّص له وانقضت مهلة السماح البالغة 40 يوماً |
 | `SUBSCRIPTION_LAPSED` و`GRACE_PERIOD_ENDED` | يحتاج الاشتراك إلى انتباه |
-| `MACHINE_REMOVED` | أُزيل الجهاز من الحساب. راجع [لماذا يُرفض التجديد](/ar/docs/subscription-licensing-renewal#لماذا-يُرفض-التجديد) |
+| `MACHINE_REMOVED` | أُزيل الجهاز من الحساب. راجع [لماذا يُرفض التجديد](/ar/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | المستودع يخص اشتراكاً مختلفاً |
 | `LICENSE_RENEWAL_FAILED` | أي فشل آخر |
 

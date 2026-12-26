@@ -19,10 +19,10 @@ Anlık görüntü, bir deponun belirli bir andaki eksiksiz, şifreli kopyasıdı
 ## Özellikler
 
 - **Yalnızca değişiklikler maliyetlidir.** İlk çalıştırma yazılmış tüm veriyi yükler. Sonraki çalıştırmalar yalnızca değişen ve deponun henüz tutmadığı veriyi yükler.
-- **Aynı veri bir kez saklanır.** Anlık görüntüler değişmeyen verilerini paylaşır; bir depo ve [fork'ları](/en/docs/tutorial-forking) de öyle.
+- **Aynı veri bir kez saklanır.** Anlık görüntüler değişmeyen verilerini paylaşır; bir depo ve [fork'ları](/tr/docs/tutorial-forking) de öyle.
 - **Geri yüklemeler yaşla yavaşlamaz.** Her anlık görüntü, bir artış zincirini yeniden oynatmadan doğrudan geri yüklenir. Hiç yazılmamış alan boş kalır; bu yüzden geri yükleme yalnızca verinin ihtiyaç duyduğu kadar disk kullanır.
 - **Her anlık görüntü tek başına durur.** Tam bir yedeğin saklanması gerekmez ve bozuk bir artım sonrakileri geçersiz kılmaz.
-- **Doğrulama, saklanan her parçayı sağlama toplamına karşı denetler.** Bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify).
+- **Doğrulama, saklanan her parçayı sağlama toplamına karşı denetler.** Bkz. [Doğrulama ve onarım](/tr/docs/backup-restore-verify).
 - **Yarıda kesilen çalıştırma devam eder.** Zaten ulaşmış veri yeniden gönderilmez.
 
 ## Komutlar
@@ -37,7 +37,7 @@ rdc backup snapshot my-app --reseed
 | Seçenek | Etki |
 |--------|--------|
 | `--dry-run` | Yalnızca planlar. Yine de lisans ve bir hesap sunucusu gerekir |
-| `--cold` | Dondurma çevresinde konteynerleri durdurur. Bkz. [Soğuk anlık görüntüler](/en/docs/backup-restore-cold). `--dry-run` ile birleştirilemez |
+| `--cold` | Dondurma çevresinde konteynerleri durdurur. Bkz. [Soğuk anlık görüntüler](/tr/docs/backup-restore-cold). `--dry-run` ile birleştirilemez |
 | `--reseed` | Yerel çapaya güvenmez ve tüm envanteri yükler. Kotayı yeniden ücretlendirir |
 | `--accept-identity-change` | Deponun şifreleme kimliği değiştikten veya depo küçüldükten sonra imajı yeni temel olarak alır. Zamanlanmış bir çalıştırma bunu asla taşımaz |
 | `--bwlimit <rate>` | Yükleme sınırı, varsayılan olarak sınırsız |
@@ -58,6 +58,6 @@ Kota, tekilleştirmeden sonraki fiziksel benzersiz saklanan baytları sayar; bu 
 
 ## İlgili sayfalar
 
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Yedekleme Hedefleri](/en/docs/backup-destinations)
-- [Saklama ve depolama](/en/docs/backup-restore-retention)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Yedekleme Hedefleri](/tr/docs/backup-destinations)
+- [Saklama ve depolama](/tr/docs/backup-restore-retention)

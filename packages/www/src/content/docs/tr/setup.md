@@ -56,7 +56,7 @@ Komut, eşleşen Rediacc ajanını, Docker'ı, containerd'yi ve disk şifreleme 
 | `--no-converge` | Daha eski bir çalışma zamanı düzeninde çalışan depo daemon'larını yeniden başlatmayı atlar |
 | `--debug` | Ayrıntılı çıktı |
 
-Veri deposu arka uçları ve yeniden boyutlandırma [Veri Depoları](/en/docs/setup-datastore) sayfasındadır.
+Veri deposu arka uçları ve yeniden boyutlandırma [Veri Depoları](/tr/docs/setup-datastore) sayfasındadır.
 
 ## Bağlantıyı doğrulama
 
@@ -65,11 +65,11 @@ rdc term connect server-1 -c "hostname"
 rdc doctor
 ```
 
-İlk komut SSH üzerinden tek bir komut çalıştırır. `rdc doctor` yerel araç zincirini, SSH anahtarını ve yapılandırmayı denetler. Hatalar [Sorun Giderme](/en/docs/troubleshooting) sayfasında açıklanır.
+İlk komut SSH üzerinden tek bir komut çalıştırır. `rdc doctor` yerel araç zincirini, SSH anahtarını ve yapılandırmayı denetler. Hatalar [Sorun Giderme](/tr/docs/troubleshooting) sayfasında açıklanır.
 
 ## Altyapı yapılandırması
 
-Genel trafiği sunan bir makine bir temel alan adına, genel adreslere ve bir TLS iletişim kişisine ihtiyaç duyar. Bunlar `rdc machine infra set` ile ayarlanır ve `rdc machine infra push` ile push edilir. Seçenekler ve DNS davranışı [Genel Trafik Kurulumu](/en/docs/setup-infrastructure) sayfasındadır.
+Genel trafiği sunan bir makine bir temel alan adına, genel adreslere ve bir TLS iletişim kişisine ihtiyaç duyar. Bunlar `rdc machine infra set` ile ayarlanır ve `rdc machine infra push` ile push edilir. Seçenekler ve DNS davranışı [Genel Trafik Kurulumu](/tr/docs/setup-infrastructure) sayfasındadır.
 
 ## Birden fazla yapılandırma
 
@@ -87,8 +87,8 @@ rdc config show
 
 ## İlgili sayfalar
 
-- Yerel ve Ceph depolama için [Veri Depoları](/en/docs/setup-datastore)
-- Alan adları, TLS ve DNS için [Genel Trafik Kurulumu](/en/docs/setup-infrastructure)
-- Bir sağlayıcıdan sunucu oluşturmak için [Bulut Sağlama](/en/docs/setup-cloud-provisioning)
-- Desteklenen sunucu işletim sistemleri için [Gereksinimler](/en/docs/requirements)
-- Sonraki adım için [Depolar](/en/docs/repositories)
+- Yerel ve Ceph depolama için [Veri Depoları](/tr/docs/setup-datastore)
+- Alan adları, TLS ve DNS için [Genel Trafik Kurulumu](/tr/docs/setup-infrastructure)
+- Bir sağlayıcıdan sunucu oluşturmak için [Bulut Sağlama](/tr/docs/setup-cloud-provisioning)
+- Desteklenen sunucu işletim sistemleri için [Gereksinimler](/tr/docs/requirements)
+- Sonraki adım için [Depolar](/tr/docs/repositories)

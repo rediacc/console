@@ -69,7 +69,7 @@ Kontrol noktalarının şu kısıtları vardır:
 
 ## İlgili sayfalar
 
-- [Rediacc Kuralları](/en/docs/rules-of-rediacc)
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Depolar](/en/docs/repositories)
-- [Canlı taşıma eğitimi](/en/docs/tutorial-live-migration)
+- [Rediacc Kuralları](/tr/docs/rules-of-rediacc)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Depolar](/tr/docs/repositories)
+- [Canlı taşıma eğitimi](/tr/docs/tutorial-live-migration)

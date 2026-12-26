@@ -92,6 +92,6 @@ rdc ops down                       # destroy all VMs
 
 ## 관련 문서
 
-- [요구 사항](/en/docs/requirements)
-- [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)
-- [Kubernetes 클러스터](/en/docs/kubernetes-clusters)
+- [요구 사항](/ko/docs/requirements)
+- [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)
+- [Kubernetes 클러스터](/ko/docs/kubernetes-clusters)

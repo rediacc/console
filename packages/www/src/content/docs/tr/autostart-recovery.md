@@ -14,7 +14,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 # Otomatik Başlatma ve Kurtarma
 
-Otomatik başlatması etkin olan depolar açılışta kendiliğinden ayağa kalkar. Bunlardan biri sonradan çökerse periyodik bir uzlaştırıcı onu istem veya elle yeniden başlatma olmadan geri getirir. Otomatik başlatmanın açılıp kapatılması [Servisler: Açılışta Otomatik Başlatma](/en/docs/services-autostart) sayfasında anlatılır.
+Otomatik başlatması etkin olan depolar açılışta kendiliğinden ayağa kalkar. Bunlardan biri sonradan çökerse periyodik bir uzlaştırıcı onu istem veya elle yeniden başlatma olmadan geri getirir. Otomatik başlatmanın açılıp kapatılması [Servisler: Açılışta Otomatik Başlatma](/tr/docs/services-autostart) sayfasında anlatılır.
 
 ## Otomatik başlatma nasıl çalışır
 
@@ -32,7 +32,7 @@ Açılıştaki otomatik başlatma açılış başına bir kez çalışır ve yö
 2. Docker daemon'u çalışıyor mu?
 3. Servisleri ayakta mı?
 
-Bir denetim başarısız olduğunda uzlaştırıcı, anahtar dosyasını kullanarak birimi bağlar, daemon'u başlatır ve `up()` çalıştırır. Sağlıklı depolar, çalışan bir [soğuk yedeğe](/en/docs/backup-restore-cold) ait depolar ve geri çekilme penceresindeki depolar atlanır.
+Bir denetim başarısız olduğunda uzlaştırıcı, anahtar dosyasını kullanarak birimi bağlar, daemon'u başlatır ve `up()` çalıştırır. Sağlıklı depolar, çalışan bir [soğuk yedeğe](/tr/docs/backup-restore-cold) ait depolar ve geri çekilme penceresindeki depolar atlanır.
 
 | Katman | Ele aldığı durum |
 |-------|---------|
@@ -76,5 +76,5 @@ rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.js
 
 ## İlgili sayfalar
 
-- [Servisler: Açılışta Otomatik Başlatma](/en/docs/services-autostart)
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
+- [Servisler: Açılışta Otomatik Başlatma](/tr/docs/services-autostart)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)

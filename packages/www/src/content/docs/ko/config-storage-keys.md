@@ -14,7 +14,7 @@ sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 
 # 키와 복구
 
-각 구성원은 자신의 잠금 해제 키로 구성을 열고, 승인 키로 위험한 명령을 승인합니다. 이 페이지는 키 유형, 복구 키트, 구성원 관리, 조직 키 변경을 다룹니다. 설정은 [구성 스토리지](/en/docs/config-storage)를 참고하세요.
+각 구성원은 자신의 잠금 해제 키로 구성을 열고, 승인 키로 위험한 명령을 승인합니다. 이 페이지는 키 유형, 복구 키트, 구성원 관리, 조직 키 변경을 다룹니다. 설정은 [구성 스토리지](/ko/docs/config-storage)를 참고하세요.
 
 ## 키 유형
 
@@ -73,6 +73,6 @@ rdc vault rotate-key
 
 ## 관련 문서
 
-- [구성 스토리지](/en/docs/config-storage)
-- [보안](/en/docs/config-storage-security)
-- [보안 모델](/en/docs/security-model)
+- [구성 스토리지](/ko/docs/config-storage)
+- [보안](/ko/docs/config-storage-security)
+- [보안 모델](/ko/docs/security-model)

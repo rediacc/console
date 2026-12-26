@@ -14,7 +14,7 @@ sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 
 # İşler, biletler ve yoklama
 
-Her makine düzlemi komutu, makinede bir iş olarak çalışır. Kopan bir bağlantı işi asla durdurmaz ve her istemci işi kimliğiyle yeniden alabilir. Yürütme modeli için bkz. [Vekil ve Yürütücü](/en/docs/proxy-and-executor).
+Her makine düzlemi komutu, makinede bir iş olarak çalışır. Kopan bir bağlantı işi asla durdurmaz ve her istemci işi kimliğiyle yeniden alabilir. Yürütme modeli için bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor).
 
 ## Bağlanma penceresi
 
@@ -72,6 +72,6 @@ Biriktirme alanı en fazla 2000 biten iş ve 256 MiB tutar; en eskiden başlar v
 
 ## İlgili sayfalar
 
-- [Vekil ve Yürütücü](/en/docs/proxy-and-executor)
-- [Web Konsolu](/en/docs/web-console)
-- [Erişim ve makine geçişleri](/en/docs/proxy-and-executor-access)
+- [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)
+- [Web Konsolu](/tr/docs/web-console)
+- [Erişim ve makine geçişleri](/tr/docs/proxy-and-executor-access)

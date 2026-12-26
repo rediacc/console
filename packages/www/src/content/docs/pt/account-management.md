@@ -45,7 +45,7 @@ O tamanho do repositório e as configurações por mês do Enterprise são valor
 | Admin | Convidar e remover membros, gerir equipas, revogar tokens de API |
 | Member | Ver os dados da organização, criar tokens de API, usar as equipas atribuídas |
 
-Só o proprietário gere a faturação: iniciar um plano, alterar o perfil de faturação, fazer upgrade ou cancelar. Um plano cancelado mantém-se até ao fim do período já pago, e depois a conta passa para o plano Gratuito. Consulte [Cancelar e retratar-se](/pt/docs/subscription-licensing#cancelar-e-retratar-se).
+Só o proprietário gere a faturação: iniciar um plano, alterar o perfil de faturação, fazer upgrade ou cancelar. Um plano cancelado mantém-se até ao fim do período já pago, e depois a conta passa para o plano Gratuito. Consulte [Cancelar e retratar-se](/pt/docs/subscription-licensing#cancelling-and-withdrawing).
 
 ### Convidar um membro
 

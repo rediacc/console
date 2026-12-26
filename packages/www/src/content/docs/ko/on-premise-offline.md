@@ -14,7 +14,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 # 온프레미스 오프라인과 CLI
 
-에어갭 머신은 다른 곳에서 만든 서명된 번들로 설치합니다. 서버가 실행되고 나면 그 서버에서 CLI를 설치하고, 그 서버에서 업데이트하도록 설정할 수 있습니다. 표준 설치는 [온프레미스 설치](/en/docs/on-premise)를 참고하세요.
+에어갭 머신은 다른 곳에서 만든 서명된 번들로 설치합니다. 서버가 실행되고 나면 그 서버에서 CLI를 설치하고, 그 서버에서 업데이트하도록 설정할 수 있습니다. 표준 설치는 [온프레미스 설치](/ko/docs/on-premise)를 참고하세요.
 
 ## 에어갭 머신에 설치
 
@@ -87,6 +87,6 @@ CLI는 서버의 암호화 공개 키, 지원되는 최소 CLI 버전, 업데이
 
 ## 관련 문서
 
-- [온프레미스 설치](/en/docs/on-premise)
-- [온프레미스 라이선스](/en/docs/on-premise-licensing)
-- [릴리스 채널](/en/docs/release-channels)
+- [온프레미스 설치](/ko/docs/on-premise)
+- [온프레미스 라이선스](/ko/docs/on-premise-licensing)
+- [릴리스 채널](/ko/docs/release-channels)

@@ -48,7 +48,7 @@ Una renovación puede rechazarse con uno de estos códigos. Un rechazo deja inta
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | El certificado de delegación adjunto falló, caducó o se revocó |
 | `LICENSE_IDENTITY_MISMATCH` | La máquina no es la licenciada y ha pasado la gracia de 40 días |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | La suscripción necesita atención |
-| `MACHINE_REMOVED` | La máquina se quitó de la cuenta. Consulta [Por qué se rechaza una renovación](/es/docs/subscription-licensing-renewal#por-qué-se-rechaza-una-renovación) |
+| `MACHINE_REMOVED` | La máquina se quitó de la cuenta. Consulta [Por qué se rechaza una renovación](/es/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | El repositorio pertenece a otra suscripción |
 | `LICENSE_RENEWAL_FAILED` | Cualquier otro fallo |
 

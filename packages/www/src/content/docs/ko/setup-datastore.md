@@ -71,7 +71,7 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 
 ## 관련 문서
 
-- 세 명령으로 시작하려면 [머신 설정](/en/docs/setup)
-- 두 백엔드의 비교는 [아키텍처](/en/docs/architecture)
-- 클러스터와 영구 볼륨은 [Kubernetes](/en/docs/kubernetes)
-- 리포지터리 생성과 크기 조정은 [리포지터리](/en/docs/repositories)
+- 세 명령으로 시작하려면 [머신 설정](/ko/docs/setup)
+- 두 백엔드의 비교는 [아키텍처](/ko/docs/architecture)
+- 클러스터와 영구 볼륨은 [Kubernetes](/ko/docs/kubernetes)
+- 리포지터리 생성과 크기 조정은 [리포지터리](/ko/docs/repositories)

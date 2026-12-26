@@ -12,7 +12,7 @@ sourceHash: "a90549edbe4dcd1a"
 sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
 ---
 
-기본적으로는 아무도 없을 때 팀의 머신에서 아무 일도 일어나지 않습니다. 팀 관리자는 에이전트가 정해진 시간대 동안 무인으로 계속 일하도록 허용할 수 있고, 조직 소유자는 대신 최대 30일 동안 작동하는 머신 키를 옵트인할 수 있습니다. 둘 다 자동 안전(auto-safe) 수정에만 적용됩니다([에이전트 운영](/en/docs/agentic-operations#findings)).
+기본적으로는 아무도 없을 때 팀의 머신에서 아무 일도 일어나지 않습니다. 팀 관리자는 에이전트가 정해진 시간대 동안 무인으로 계속 일하도록 허용할 수 있고, 조직 소유자는 대신 최대 30일 동안 작동하는 머신 키를 옵트인할 수 있습니다. 둘 다 자동 안전(auto-safe) 수정에만 적용됩니다([에이전트 운영](/ko/docs/agentic-operations#findings)).
 
 ## 시간대 열기
 
@@ -45,6 +45,6 @@ sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
 
 ## 관련 문서
 
-- [에이전트 운영](/en/docs/agentic-operations)
-- [보안 권고](/en/docs/security-advisories)
-- [보안 모델](/en/docs/security-model)
+- [에이전트 운영](/ko/docs/agentic-operations)
+- [보안 권고](/ko/docs/security-advisories)
+- [보안 모델](/ko/docs/security-model)

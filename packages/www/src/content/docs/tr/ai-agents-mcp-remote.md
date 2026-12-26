@@ -67,6 +67,6 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 uçuştaki çağrıya izin veri
 
 ## İlgili sayfalar
 
-- [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
-- [Araç başvurusu](/en/docs/ai-agents-mcp-tools)
-- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [MCP sunucusu kurulumu](/tr/docs/ai-agents-mcp)
+- [Araç başvurusu](/tr/docs/ai-agents-mcp-tools)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)

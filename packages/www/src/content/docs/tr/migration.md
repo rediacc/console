@@ -14,7 +14,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # Taşıma Rehberi
 
-Geleneksel bir sunucudaki ya da bir geliştirme makinesindeki mevcut bir proje, altı adımda şifreli bir depoya taşınır: depoyu oluşturun, dosyaları yükleyin, sahipliği düzeltin, bir Rediaccfile ekleyin, compose dosyasını uyarlayın ve servisleri başlatın. Ön koşullar kurulu bir [rdc CLI](/en/docs/installation) ve [Makine Kurulumu](/en/docs/setup) adımlarından geçmiş bir makinedir.
+Geleneksel bir sunucudaki ya da bir geliştirme makinesindeki mevcut bir proje, altı adımda şifreli bir depoya taşınır: depoyu oluşturun, dosyaları yükleyin, sahipliği düzeltin, bir Rediaccfile ekleyin, compose dosyasını uyarlayın ve servisleri başlatın. Ön koşullar kurulu bir [rdc CLI](/tr/docs/installation) ve [Makine Kurulumu](/tr/docs/setup) adımlarından geçmiş bir makinedir.
 
 Bir depo, uygulamayı ve verilerini barındırır. Kaynak sunucunun işletim sistemi taşınmaz.
 
@@ -65,7 +65,7 @@ rdc repo sync upload my-project --local ./my-project --dry-run
 rdc repo sync upload my-project --local ./my-project
 ```
 
-Yerel dizinle tam olarak eşleşmesi gereken sonraki eşitlemeler, yerelde bulunmayan uzak dosyaları silen `--mirror` ekler. Önce `--dry-run` ile çalıştırın. Daha fazla seçenek [Araçlar](/en/docs/tools) sayfasındadır.
+Yerel dizinle tam olarak eşleşmesi gereken sonraki eşitlemeler, yerelde bulunmayan uzak dosyaları silen `--mirror` ekler. Önce `--dry-run` ile çalıştırın. Daha fazla seçenek [Araçlar](/tr/docs/tools) sayfasındadır.
 
 ## 3. Dosya sahipliğini düzeltme
 
@@ -97,11 +97,11 @@ down() {
 }
 ```
 
-Makinedeki Rediacc ajanının komutu olan `renet compose --` kullanın, asla `docker compose` veya `sudo docker` kullanmayın. Sarmalayıcı, depoların dayandığı ana makine ağını, servis başına adresleri ve servis keşfini ekler ve çıplak bir `docker compose` doğrulama sırasında reddedilir. `sudo` ayrıca `DOCKER_HOST` değişkenini düşürür; bu da konteynerleri sistem daemon'una gönderir. Yaşam döngüsü ayrıntıları [Servisler](/en/docs/services) sayfasındadır.
+Makinedeki Rediacc ajanının komutu olan `renet compose --` kullanın, asla `docker compose` veya `sudo docker` kullanmayın. Sarmalayıcı, depoların dayandığı ana makine ağını, servis başına adresleri ve servis keşfini ekler ve çıplak bir `docker compose` doğrulama sırasında reddedilir. `sudo` ayrıca `DOCKER_HOST` değişkenini düşürür; bu da konteynerleri sistem daemon'una gönderir. Yaşam döngüsü ayrıntıları [Servisler](/tr/docs/services) sayfasındadır.
 
 ## 5. Compose dosyasını uyarlama
 
-`ports:` eşlemelerini ve `network_mode`'u kaldırın ve servisleri adlarıyla bağlayın. Ayrıntılar ve öncesi sonrası örneği [Compose Dosyalarını Taşıma](/en/docs/migration-compose) sayfasındadır.
+`ports:` eşlemelerini ve `network_mode`'u kaldırın ve servisleri adlarıyla bağlayın. Ayrıntılar ve öncesi sonrası örneği [Compose Dosyalarını Taşıma](/tr/docs/migration-compose) sayfasındadır.
 
 ## 6. Servisleri başlatma
 
@@ -126,7 +126,7 @@ MariaDB'li WordPress ya da Redis'li bir API gibi veritabanı olan projelerde dos
 
 ## İlgili sayfalar
 
-- [Compose Dosyalarını Taşıma](/en/docs/migration-compose)
-- [Servisler](/en/docs/services)
-- [Rediacc Kuralları](/en/docs/rules-of-rediacc)
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
+- [Compose Dosyalarını Taşıma](/tr/docs/migration-compose)
+- [Servisler](/tr/docs/services)
+- [Rediacc Kuralları](/tr/docs/rules-of-rediacc)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)

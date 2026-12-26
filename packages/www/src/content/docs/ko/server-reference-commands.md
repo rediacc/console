@@ -14,7 +14,7 @@ sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 
 # 서버 레퍼런스: 명령
 
-모든 서버 작업에는 워크스테이션에서 실행되고, 자격 증명을 처리하고, 머신을 해석하는 `rdc` 명령이 있습니다. 몇 가지 명령은 Rediaccfile 안이나 `rdc term connect`로 연 root 셸에서, 서버 자체에서 실행됩니다. 모든 플래그는 각 명령에 `--help`를 붙여 확인하세요. 워크플로는 [서버 레퍼런스](/en/docs/server-reference)를 참고하세요.
+모든 서버 작업에는 워크스테이션에서 실행되고, 자격 증명을 처리하고, 머신을 해석하는 `rdc` 명령이 있습니다. 몇 가지 명령은 Rediaccfile 안이나 `rdc term connect`로 연 root 셸에서, 서버 자체에서 실행됩니다. 모든 플래그는 각 명령에 `--help`를 붙여 확인하세요. 워크플로는 [서버 레퍼런스](/ko/docs/server-reference)를 참고하세요.
 
 ## 리포지터리
 
@@ -72,11 +72,11 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-서버에서는 `sudo renet proxy status`, `sudo renet proxy routes`, `sudo renet proxy health`가 프록시, 라우트, 라우트 상태를 보고합니다. 라우트는 컨테이너 레이블에서 옵니다. [네트워킹](/en/docs/networking)을 참고하세요.
+서버에서는 `sudo renet proxy status`, `sudo renet proxy routes`, `sudo renet proxy health`가 프록시, 라우트, 라우트 상태를 보고합니다. 라우트는 컨테이너 레이블에서 옵니다. [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 백업
 
-`rdc backup snapshot`과 `rdc repo push` 또는 `rdc repo pull`을 사용하세요. 이 명령들이 자격 증명과 머신 해석을 관리합니다. [백업 및 복원](/en/docs/backup-restore)을 참고하세요.
+`rdc backup snapshot`과 `rdc repo push` 또는 `rdc repo pull`을 사용하세요. 이 명령들이 자격 증명과 머신 해석을 관리합니다. [백업 및 복원](/ko/docs/backup-restore)을 참고하세요.
 
 ## 유지 관리
 
@@ -95,10 +95,10 @@ rdc machine repair server-1            # run the safe fixes for health findings
 
 ## Hub
 
-`renet hub`는 서버에서 사용자별 환경을 설치하고 관리합니다. [Hub](/en/docs/hub)를 참고하세요.
+`renet hub`는 서버에서 사용자별 환경을 설치하고 관리합니다. [Hub](/ko/docs/hub)를 참고하세요.
 
 ## 관련 문서
 
-- [서버 레퍼런스](/en/docs/server-reference)
-- [서버 레퍼런스: 스토리지](/en/docs/server-reference-storage)
-- [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)
+- [서버 레퍼런스](/ko/docs/server-reference)
+- [서버 레퍼런스: 스토리지](/ko/docs/server-reference-storage)
+- [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)

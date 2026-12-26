@@ -14,7 +14,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 # Şirket İçi Lisanslama
 
-Şirket içi bir sunucu, üst akışta imzalanan bir yetki devri sertifikası altında yerel olarak lisans düzenler. Sertifika, sunucunun kendi imzalama anahtarına yetki verir ve onu aboneliğin plan limitlerinin içinde tutar. Kriptografik tasarım [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain) sayfasındadır. Bu sayfa işlemleri kapsar.
+Şirket içi bir sunucu, üst akışta imzalanan bir yetki devri sertifikası altında yerel olarak lisans düzenler. Sertifika, sunucunun kendi imzalama anahtarına yetki verir ve onu aboneliğin plan limitlerinin içinde tutar. Kriptografik tasarım [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain) sayfasındadır. Bu sayfa işlemleri kapsar.
 
 ## Bir abonelik, bir kurulum
 
@@ -59,7 +59,7 @@ Sızdırılmış bir şirket içi özel anahtara karşı savunmaz; böyle bir an
 
 ## İlgili sayfalar
 
-- [Şirket İçi Kurulum](/en/docs/on-premise)
-- [Şirket içi çevrimdışı ve CLI](/en/docs/on-premise-offline)
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
-- [Abonelik ve Lisanslama](/en/docs/subscription-licensing)
+- [Şirket İçi Kurulum](/tr/docs/on-premise)
+- [Şirket içi çevrimdışı ve CLI](/tr/docs/on-premise-offline)
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)
+- [Abonelik ve Lisanslama](/tr/docs/subscription-licensing)

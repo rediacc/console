@@ -67,7 +67,7 @@ Rediacc는 선의로 행동한 신고자에 대해 법적 조치를 취하거나
 
 ## 조율된 공개
 
-세부 내용은 수정과 함께, 보통 최초 평가 후 90일 안에 공개됩니다. 더 이르거나 늦은 공개를 원하는 신고자는 날짜를 제시하고, 양측이 하나로 합의합니다. 이미 실제로 악용되고 있는 취약점은 인시던트로 처리합니다([보안 인시던트 대응](/en/docs/security-incident-response)).
+세부 내용은 수정과 함께, 보통 최초 평가 후 90일 안에 공개됩니다. 더 이르거나 늦은 공개를 원하는 신고자는 날짜를 제시하고, 양측이 하나로 합의합니다. 이미 실제로 악용되고 있는 취약점은 인시던트로 처리합니다([보안 인시던트 대응](/ko/docs/security-incident-response)).
 
 ## 공로 인정
 
@@ -75,5 +75,5 @@ Rediacc는 선의로 행동한 신고자에 대해 법적 조치를 취하거나
 
 ## 관련 문서
 
-- [보안 인시던트 대응](/en/docs/security-incident-response)
-- [계정 보안 및 API](/en/docs/account-security)
+- [보안 인시던트 대응](/ko/docs/security-incident-response)
+- [계정 보안 및 API](/ko/docs/account-security)

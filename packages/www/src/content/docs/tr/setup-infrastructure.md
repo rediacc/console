@@ -64,10 +64,10 @@ Yeni rotalar bir dağıtımdan birkaç saniye sonra etkinleşir.
 
 ## Makineler arasında sertifika paylaşma
 
-Sertifikalar yapılandırmada önbelleğe alınır. `rdc machine infra tls push <machine>` önbelleği bir makineye kopyalar, `tls pull` ondan indirir ve `tls status` önbellekteki envanteri listeler. Sertifika akışı için bkz. [Ağ İletişimi](/en/docs/networking).
+Sertifikalar yapılandırmada önbelleğe alınır. `rdc machine infra tls push <machine>` önbelleği bir makineye kopyalar, `tls pull` ondan indirir ve `tls status` önbellekteki envanteri listeler. Sertifika akışı için bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## İlgili sayfalar
 
-- Etiketler, yönlendirme ve DNS kayıtları için [Ağ İletişimi](/en/docs/networking)
-- Temel kurulum için [Makine Kurulumu](/en/docs/setup)
-- Altyapıyı otomatik yapılandırabilen [Bulut Sağlama](/en/docs/setup-cloud-provisioning)
+- Etiketler, yönlendirme ve DNS kayıtları için [Ağ İletişimi](/tr/docs/networking)
+- Temel kurulum için [Makine Kurulumu](/tr/docs/setup)
+- Altyapıyı otomatik yapılandırabilen [Bulut Sağlama](/tr/docs/setup-cloud-provisioning)

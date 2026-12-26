@@ -14,7 +14,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 # 서비스 네트워킹
 
-각 리포지터리는 자체 비공개 주소 범위를 받으며, 각 서비스는 그 안에서 자신만의 주소를 받습니다. 서로 다른 리포지터리의 서비스는 충돌 없이 같은 포트를 쓸 수 있고, 서로 접근할 수 없습니다. 서비스가 리버스 프록시를 통해 노출되는 방식은 [네트워킹](/en/docs/networking)을 참고하세요.
+각 리포지터리는 자체 비공개 주소 범위를 받으며, 각 서비스는 그 안에서 자신만의 주소를 받습니다. 서로 다른 리포지터리의 서비스는 충돌 없이 같은 포트를 쓸 수 있고, 서로 접근할 수 없습니다. 서비스가 리버스 프록시를 통해 노출되는 방식은 [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 서비스 맵
 
@@ -75,6 +75,6 @@ docker run --rm --network host -it ubuntu bash
 
 ## 관련 문서
 
-- [서비스](/en/docs/services)
-- [네트워킹](/en/docs/networking)
-- [백업 및 복원](/en/docs/backup-restore)
+- [서비스](/ko/docs/services)
+- [네트워킹](/ko/docs/networking)
+- [백업 및 복원](/ko/docs/backup-restore)

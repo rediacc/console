@@ -20,11 +20,11 @@ Her sorun; bir kaynağı (advisory, health, backup, forensics veya feedback), bi
 
 Her kod, ajanın özerkliğini sınırlayan bir düzeltme sınıfına eşlenir:
 
-- **Auto-safe.** Bir konteyneri yeniden başlatmak veya kullanılmayan imajları temizlemek gibi düşük riskli onarımlar. Bir ekip üyesi başındayken ve bir [gözetimsiz pencere](/en/docs/agentic-operations-unattended) içinde çalışır.
+- **Auto-safe.** Bir konteyneri yeniden başlatmak veya kullanılmayan imajları temizlemek gibi düşük riskli onarımlar. Bir ekip üyesi başındayken ve bir [gözetimsiz pencere](/tr/docs/agentic-operations-unattended) içinde çalışır.
 - **Auto-with-backup.** Yalnızca başarılı bir anlık görüntüden sonra ve bir kişi soru kartını yanıtladıktan sonra çalışır.
 - **Operator-only.** Sohbet tam komutu yazdırır ve asla çalıştırmaz.
 
-Danışma niteliğindeki düzeltmeler hiçbir zaman otomatik değildir ([Güvenlik Duyuruları](/en/docs/security-advisories)).
+Danışma niteliğindeki düzeltmeler hiçbir zaman otomatik değildir ([Güvenlik Duyuruları](/tr/docs/security-advisories)).
 
 Sunucu yalnızca kodları, önem derecelerini, durumları ve özetlenmiş (hash) konuları tutar. Depo adları, konteyner adları ve günlük satırları, yalnızca yapılandırmanın kilidi açıkken okunabilen şifreli sohbet gövdesinde kalır. Yedek hatası bir neden koduyla gelir ve serbest metin ayrıntısı makinede şifrelenir.
 
@@ -57,6 +57,6 @@ Sohbet çubuğunun altındaki bir satırda "Rediacc uses AI and can make mistake
 
 ## İlgili sayfalar
 
-- [Gözetimsiz pencere ve makine anahtarı](/en/docs/agentic-operations-unattended)
-- [Güvenlik Duyuruları](/en/docs/security-advisories)
-- [Web Portalında Yapay Zekâ](/en/docs/ai-console)
+- [Gözetimsiz pencere ve makine anahtarı](/tr/docs/agentic-operations-unattended)
+- [Güvenlik Duyuruları](/tr/docs/security-advisories)
+- [Web Portalında Yapay Zekâ](/tr/docs/ai-console)

@@ -25,7 +25,7 @@ Rediacc herkese açık güvenlik açığı kaynaklarını izler, önemli olan gi
 
 ## Tercihler
 
-Ayarlardaki **Security advisories** kartı bir asgari önem derecesini, atlanacak bileşenleri ve yayınların alınıp alınmayacağını belirler. Bir yayın her ekibe gider; çünkü etkilenme denetlenene kadar bilinmez. Varsayılan olarak sahibe ve ekip yöneticilerine ulaşır ve her kullanıcı vazgeçebilir. Yığın etiketleri olan ekipler ayrıca eşleşen duyuruları alır ([Ajan Operasyonları](/en/docs/agentic-operations#stack-labels)).
+Ayarlardaki **Security advisories** kartı bir asgari önem derecesini, atlanacak bileşenleri ve yayınların alınıp alınmayacağını belirler. Bir yayın her ekibe gider; çünkü etkilenme denetlenene kadar bilinmez. Varsayılan olarak sahibe ve ekip yöneticilerine ulaşır ve her kullanıcı vazgeçebilir. Yığın etiketleri olan ekipler ayrıca eşleşen duyuruları alır ([Ajan Operasyonları](/tr/docs/agentic-operations#stack-labels)).
 
 ## Vaka panosu
 
@@ -40,7 +40,7 @@ Ayarlardaki **Security advisories** kartı bir asgari önem derecesini, atlanaca
 
 ## Maruz kalma denetimi
 
-`rdc advisory check <advisory-id> [<repo-ref>...]`, duyurunun sondasını model çağırmadan konteynerler üzerinde çalıştırır ve her konteynere bir karar verir: exposed, vulnerable but unreachable, unaffected veya unknown (asla güvenli sayılmaz). Bkz. [Güvenlik duyuruları: denetimler ve düzeltmeler](/en/docs/security-advisories-fixes#exposure-check).
+`rdc advisory check <advisory-id> [<repo-ref>...]`, duyurunun sondasını model çağırmadan konteynerler üzerinde çalıştırır ve her konteynere bir karar verir: exposed, vulnerable but unreachable, unaffected veya unknown (asla güvenli sayılmaz). Bkz. [Güvenlik duyuruları: denetimler ve düzeltmeler](/tr/docs/security-advisories-fixes#exposure-check).
 
 ## Düzeltme stratejileri
 
@@ -66,6 +66,6 @@ Aynı sayfa CLI'ın oluşturduğu komutları bir eşleşme koduyla onaylar. Yaln
 
 ## İlgili sayfalar
 
-- [Güvenlik duyuruları: denetimler ve düzeltmeler](/en/docs/security-advisories-fixes)
-- [Ajan Operasyonları](/en/docs/agentic-operations)
-- [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety)
+- [Güvenlik duyuruları: denetimler ve düzeltmeler](/tr/docs/security-advisories-fixes)
+- [Ajan Operasyonları](/tr/docs/agentic-operations)
+- [Yapay zekâ ajanı güvenliği](/tr/docs/ai-agents-safety)

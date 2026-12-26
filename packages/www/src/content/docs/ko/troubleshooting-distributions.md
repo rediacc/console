@@ -13,7 +13,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 # 문제 해결: 배포판
 
-지원되는 서버 운영 체제는 Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0, Oracle Linux 10입니다([요구 사항](/en/docs/requirements)). 보안 정책과 패키지 관리자가 서로 다릅니다. 대부분의 설정은 그대로 동작하며, 아래는 예외 사례입니다.
+지원되는 서버 운영 체제는 Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0, Oracle Linux 10입니다([요구 사항](/ko/docs/requirements)). 보안 정책과 패키지 관리자가 서로 다릅니다. 대부분의 설정은 그대로 동작하며, 아래는 예외 사례입니다.
 
 ## SELinux 거부
 
@@ -34,7 +34,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-알려진 사례는 체크포인트와 복원입니다. `rediacc.checkpoint=true` 레이블이 붙은 컨테이너는 자동으로 제한 없이 실행됩니다. 그 외의 프로파일 설정은 필요 없습니다. [Rediacc의 규칙](/en/docs/rules-of-rediacc)을 참고하세요.
+알려진 사례는 체크포인트와 복원입니다. `rediacc.checkpoint=true` 레이블이 붙은 컨테이너는 자동으로 제한 없이 실행됩니다. 그 외의 프로파일 설정은 필요 없습니다. [Rediacc의 규칙](/ko/docs/rules-of-rediacc)을 참고하세요.
 
 ## 패키지 관리자 오류
 
@@ -48,9 +48,9 @@ sudo aa-status
 
 RHEL 10, Rocky Linux 10, AlmaLinux 10에서는 `rdc machine setup`이 `failed to load`와 `module`이 포함된 메시지를 내고 중단됩니다. Rediacc가 스토리지에 필요로 하는 커널 모듈이 없는 것입니다.
 
-기본 RHEL 10 커널은 이 모듈 없이 배포됩니다. 배포판의 결정이며 Rediacc의 결함이 아닙니다. 대신 Oracle Linux 10을 사용하세요. 기본 Unbreakable Enterprise Kernel에 이 모듈이 포함되어 있습니다. [요구 사항](/en/docs/requirements)을 참고하세요.
+기본 RHEL 10 커널은 이 모듈 없이 배포됩니다. 배포판의 결정이며 Rediacc의 결함이 아닙니다. 대신 Oracle Linux 10을 사용하세요. 기본 Unbreakable Enterprise Kernel에 이 모듈이 포함되어 있습니다. [요구 사항](/ko/docs/requirements)을 참고하세요.
 
 ## 관련 문서
 
-- [문제 해결](/en/docs/troubleshooting)
-- [요구 사항](/en/docs/requirements)
+- [문제 해결](/ko/docs/troubleshooting)
+- [요구 사항](/ko/docs/requirements)

@@ -17,14 +17,14 @@ In breve: `.cursorrules` carica il contesto Rediacc nell'IA di Cursor; il termin
 ## Configurazione rapida
 
 1. Installa la CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. Copia il [template AGENTS.md](/en/docs/agents-md-template) nella root del tuo progetto come `.cursorrules`
+2. Copia il [template AGENTS.md](/it/docs/agents-md-template) nella root del tuo progetto come `.cursorrules`
 3. Apri il progetto in Cursor
 
 Cursor legge `.cursorrules` all'avvio. Tieni presente che si applicano i limiti della context window: mantieni il file focalizzato sulle tue macchine e repository effettivi, invece di riempirlo con testo generico.
 
 ## Configurazione .cursorrules
 
-Crea `.cursorrules` nella root del tuo progetto con il contesto dell'infrastruttura Rediacc. Consulta il [template AGENTS.md](/en/docs/agents-md-template) completo per una versione esaustiva.
+Crea `.cursorrules` nella root del tuo progetto con il contesto dell'infrastruttura Rediacc. Consulta il [template AGENTS.md](/it/docs/agents-md-template) completo per una versione esaustiva.
 
 Le sezioni principali da includere:
 

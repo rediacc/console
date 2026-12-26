@@ -61,6 +61,6 @@ Token asla sona ermez ve hesaba erişim vermez: sertifikayı yenileyebilir ve an
 
 ## İlgili sayfalar
 
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
-- [İnternete kapalı yenileme ve denetim](/en/docs/license-chain-air-gapped)
-- [Şirket İçi Kurulum](/en/docs/on-premise)
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)
+- [İnternete kapalı yenileme ve denetim](/tr/docs/license-chain-air-gapped)
+- [Şirket İçi Kurulum](/tr/docs/on-premise)

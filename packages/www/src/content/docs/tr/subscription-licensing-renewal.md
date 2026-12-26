@@ -53,6 +53,6 @@ rdc machine status <machine> --licenses
 
 ## İlgili sayfalar
 
-- [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations)
-- [Makineler ve kümeler](/en/docs/subscription-licensing-slots)
-- [Lisans Zinciri ve Yetki Devri](/en/docs/license-chain)
+- [Her işlemin ihtiyaç duyduğu](/tr/docs/subscription-licensing-operations)
+- [Makineler ve kümeler](/tr/docs/subscription-licensing-slots)
+- [Lisans Zinciri ve Yetki Devri](/tr/docs/license-chain)

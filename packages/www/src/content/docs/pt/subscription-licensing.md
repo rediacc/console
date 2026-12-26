@@ -68,7 +68,7 @@ O `rdc` pede uma licença ao servidor de conta quando uma aplicação é criada,
 | A versão do `rdc` | Recusar versões demasiado antigas | Não conservado. Com uma Free License, 3 anos juntamente com a aceitação |
 | Apenas para uma Free License, a aceitação dos Termos e a declaração sobre os países fechados | Prova | A aceitação 3 anos, a declaração 5 anos a contar do fim do ano em que foi feita |
 
-O endereço IP não é guardado com uma licença. Para uma Free License, é conservado durante 72 horas um hash dele calculado com uma chave. O país do endereço decide se ali é possível uma nova licença. Conservamos esse país durante o mesmo tempo que a declaração. Consulte [Países fechados](/pt/docs/installation#países-fechados).
+O endereço IP não é guardado com uma licença. Para uma Free License, é conservado durante 72 horas um hash dele calculado com uma chave. O país do endereço decide se ali é possível uma nova licença. Conservamos esse país durante o mesmo tempo que a declaração. Consulte [Países fechados](/pt/docs/installation#closed-countries).
 
 Um pedido de licença não contém os nomes de máquinas e aplicações nem o conteúdo dos ficheiros. Em separado, o `rdc` escreve o [registo de atividade](/pt/docs/account-security-activity) da sua organização: os nomes da máquina e da aplicação, o comando, o seu resultado e um texto de erro, conservados durante três meses. Com [o seu próprio servidor de conta](/pt/docs/on-premise), as máquinas só falam com esse servidor.
 

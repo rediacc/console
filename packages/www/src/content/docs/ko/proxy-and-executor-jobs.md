@@ -14,7 +14,7 @@ sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 
 # 작업, 티켓, 폴링
 
-모든 머신 플레인 명령은 머신에서 작업으로 실행됩니다. 연결이 끊겨도 작업이 멈추는 일은 없으며, 어떤 클라이언트든 작업 id로 다시 이어받을 수 있습니다. 실행 모델은 [프록시와 실행기](/en/docs/proxy-and-executor)를 참고하세요.
+모든 머신 플레인 명령은 머신에서 작업으로 실행됩니다. 연결이 끊겨도 작업이 멈추는 일은 없으며, 어떤 클라이언트든 작업 id로 다시 이어받을 수 있습니다. 실행 모델은 [프록시와 실행기](/ko/docs/proxy-and-executor)를 참고하세요.
 
 ## 연결 창
 
@@ -72,6 +72,6 @@ rdc job gc -m <machine>
 
 ## 관련 문서
 
-- [프록시와 실행기](/en/docs/proxy-and-executor)
-- [웹 콘솔](/en/docs/web-console)
-- [접근과 머신 패스](/en/docs/proxy-and-executor-access)
+- [프록시와 실행기](/ko/docs/proxy-and-executor)
+- [웹 콘솔](/ko/docs/web-console)
+- [접근과 머신 패스](/ko/docs/proxy-and-executor-access)

@@ -75,6 +75,6 @@ rdc --help-all
 
 ## İlgili sayfalar
 
-- [Claude Code kurulumu](/en/docs/ai-agents-claude-code)
-- [JSON çıktı başvurusu](/en/docs/ai-agents-json-output)
-- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [Claude Code kurulumu](/tr/docs/ai-agents-claude-code)
+- [JSON çıktı başvurusu](/tr/docs/ai-agents-json-output)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)

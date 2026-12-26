@@ -36,7 +36,7 @@ rdc machine scan-keys server-1
 - 서버에 여유 디스크 공간이 필요합니다.
 - 자세한 출력을 보려면 `--debug`로 다시 실행하세요: `rdc machine setup server-1 --debug`.
 
-배포판별 원인(SELinux, AppArmor, 패키지 관리자, 누락된 커널 모듈)은 [문제 해결: 배포판](/en/docs/troubleshooting-distributions)에 있습니다.
+배포판별 원인(SELinux, AppArmor, 패키지 관리자, 누락된 커널 모듈)은 [문제 해결: 배포판](/ko/docs/troubleshooting-distributions)에 있습니다.
 
 ## 리포지터리 생성 실패
 
@@ -47,7 +47,7 @@ rdc machine scan-keys server-1
 ## 서비스가 시작되지 않음
 
 1. Rediaccfile이 유효한 Bash인지 확인하세요.
-2. `docker compose`가 아니라 `renet compose --`를 호출하는지 확인하세요([서비스](/en/docs/services)).
+2. `docker compose`가 아니라 `renet compose --`를 호출하는지 확인하세요([서비스](/ko/docs/services)).
 3. 이미지를 받을 수 있는지 확인하세요. 예: `up()`에서 `renet compose -- pull`.
 4. 컨테이너 로그를 읽으세요.
 
@@ -63,7 +63,7 @@ rdc machine status server-1 --containers
 
 ## Docker 문제
 
-리포지터리가 아니라 호스트의 Docker에 있는 컨테이너, `docker run` 안의 네트워크 없음, Rediacc 에이전트 업그레이드 후 실패하는 데몬은 [문제 해결: Docker](/en/docs/troubleshooting-docker)에서 다룹니다.
+리포지터리가 아니라 호스트의 Docker에 있는 컨테이너, `docker run` 안의 네트워크 없음, Rediacc 에이전트 업그레이드 후 실패하는 데몬은 [문제 해결: Docker](/ko/docs/troubleshooting-docker)에서 다룹니다.
 
 ## VS Code 권한 오류
 
@@ -86,7 +86,7 @@ rdc machine status server-1 --containers
 
 ## 관련 문서
 
-- [모니터링](/en/docs/monitoring)
-- [문제 해결: Docker](/en/docs/troubleshooting-docker)
-- [서비스](/en/docs/services)
-- [요구 사항](/en/docs/requirements)
+- [모니터링](/ko/docs/monitoring)
+- [문제 해결: Docker](/ko/docs/troubleshooting-docker)
+- [서비스](/ko/docs/services)
+- [요구 사항](/ko/docs/requirements)

@@ -148,6 +148,6 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 
 ## 관련 문서
 
-- [MCP 서버 설정](/en/docs/ai-agents-mcp)
-- [원격 MCP 서버](/en/docs/ai-agents-mcp-remote)
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
+- [MCP 서버 설정](/ko/docs/ai-agents-mcp)
+- [원격 MCP 서버](/ko/docs/ai-agents-mcp-remote)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)

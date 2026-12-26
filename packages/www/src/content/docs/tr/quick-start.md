@@ -25,7 +25,7 @@ curl -fsSL https://www.rediacc.com/install.sh | bash
 rdc doctor
 ```
 
-`rdc doctor` araç zincirini ve SSH anahtarını denetler. Windows, paket yöneticileri ve Docker [Kurulum](/en/docs/installation) sayfasında; sunucu gereksinimleri [Gereksinimler](/en/docs/requirements) sayfasındadır.
+`rdc doctor` araç zincirini ve SSH anahtarını denetler. Windows, paket yöneticileri ve Docker [Kurulum](/tr/docs/installation) sayfasında; sunucu gereksinimleri [Gereksinimler](/tr/docs/requirements) sayfasındadır.
 
 ## rdc'ye bir SSH anahtarı verme
 
@@ -44,7 +44,7 @@ rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
 ```
 
-Kurulum ana makine anahtarlarını tarar, Rediacc ajanını yükler ve şifreli veri deposunu oluşturur. Seçenekler [Makine Kurulumu](/en/docs/setup) sayfasındadır.
+Kurulum ana makine anahtarlarını tarar, Rediacc ajanını yükler ve şifreli veri deposunu oluşturur. Seçenekler [Makine Kurulumu](/tr/docs/setup) sayfasındadır.
 
 ## Depo oluşturma ve başlatma
 
@@ -78,7 +78,7 @@ rdc term connect my-app
 rdc repo tunnel my-app -c app
 ```
 
-VS Code ve terminal, `docker ps` komutunun yalnızca bu deponun konteynerlerini listelediği depo sandbox'ının içinde açılır. Tünel, bir konteyner bağlantı noktasını `localhost`'a yönlendirir. Dosya aktarımı ve daha fazla seçenek [Araçlar](/en/docs/tools) sayfasındadır.
+VS Code ve terminal, `docker ps` komutunun yalnızca bu deponun konteynerlerini listelediği depo sandbox'ının içinde açılır. Tünel, bir konteyner bağlantı noktasını `localhost`'a yönlendirir. Dosya aktarımı ve daha fazla seçenek [Araçlar](/tr/docs/tools) sayfasındadır.
 
 ## Depoyu fork'lama
 
@@ -97,14 +97,14 @@ rdc backup snapshot my-app
 rdc repo push my-app --to backup-server
 ```
 
-Anlık görüntüler parça deposuna gider ve bir hesap sunucusu ile lisanslı bir depo gerektirir. `repo push`, bir depoyu başka bir makineye kopyalar. Zamanlamalar, saklama ve geri yüklemeler için bkz. [Yedekleme ve Geri Yükleme](/en/docs/backup-restore).
+Anlık görüntüler parça deposuna gider ve bir hesap sunucusu ile lisanslı bir depo gerektirir. `repo push`, bir depoyu başka bir makineye kopyalar. Zamanlamalar, saklama ve geri yüklemeler için bkz. [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore).
 
 ## İlgili sayfalar
 
-- Yeniden boyutlandırma, fork ve yükseltme için [Depolar](/en/docs/repositories)
-- Rediaccfile için [Servisler](/en/docs/services)
-- Alan adları ve TLS için [Ağ İletişimi](/en/docs/networking)
-- Yalıtım modeli için [Mimari](/en/docs/architecture)
-- Mevcut bir projeyi getirmek için [Taşıma Rehberi](/en/docs/migration)
-- İlk üretim dağıtımından önce [Rediacc Kuralları](/en/docs/rules-of-rediacc)
-- [Sorun Giderme](/en/docs/troubleshooting)
+- Yeniden boyutlandırma, fork ve yükseltme için [Depolar](/tr/docs/repositories)
+- Rediaccfile için [Servisler](/tr/docs/services)
+- Alan adları ve TLS için [Ağ İletişimi](/tr/docs/networking)
+- Yalıtım modeli için [Mimari](/tr/docs/architecture)
+- Mevcut bir projeyi getirmek için [Taşıma Rehberi](/tr/docs/migration)
+- İlk üretim dağıtımından önce [Rediacc Kuralları](/tr/docs/rules-of-rediacc)
+- [Sorun Giderme](/tr/docs/troubleshooting)

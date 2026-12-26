@@ -14,7 +14,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 # 프록시와 실행기
 
-기본적으로 `rdc`는 운영자의 머신에서 구성과 SSH 키로 실행되며 서버에 직접 연결합니다. 프록시 모델은 이를 둘로 나눕니다. 씬 클라이언트와, 작업을 실행하는 **명령 서비스**(실행기)입니다. [웹 콘솔](/en/docs/web-console)의 Run 버튼과 CLI의 `--proxy` 플래그는 모두 씬 클라이언트이며 같은 프로토콜을 씁니다.
+기본적으로 `rdc`는 운영자의 머신에서 구성과 SSH 키로 실행되며 서버에 직접 연결합니다. 프록시 모델은 이를 둘로 나눕니다. 씬 클라이언트와, 작업을 실행하는 **명령 서비스**(실행기)입니다. [웹 콘솔](/ko/docs/web-console)의 Run 버튼과 CLI의 `--proxy` 플래그는 모두 씬 클라이언트이며 같은 프로토콜을 씁니다.
 
 ## 명령 의도
 
@@ -22,7 +22,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 명령 서비스는 `rdc serve`로 서버로 시작한 CLI이며, 두 가지 배치 중 하나입니다.
 
-- **`--mode daemon`**은 조직이 통제하는 호스트에서 실행되며 다른 CLI와 마찬가지로 등록합니다([등록과 동기화](/en/docs/config-storage-sync) 참고). SSH는 조직의 네트워크를 떠나지 않으며 어떤 Rediacc 시스템도 시크릿을 보지 못합니다. `REDIACC_TOKEN`에는 소유자나 관리자가 만든, `proxy:exec` 및 `audit:write` 범위를 가진 계정 토큰을 설정해야 하며, `--host`로 달리 지정하지 않으면 `127.0.0.1`에서 수신합니다. 루프백이 아닌 주소는 `--tls-cert`와 `--tls-key`를 지정하지 않으면 거부됩니다. 둘을 지정하면 데몬이 HTTPS로 서비스하므로 베어러 토큰이 암호화되지 않은 채 네트워크를 지나는 일은 없습니다.
+- **`--mode daemon`**은 조직이 통제하는 호스트에서 실행되며 다른 CLI와 마찬가지로 등록합니다([등록과 동기화](/ko/docs/config-storage-sync) 참고). SSH는 조직의 네트워크를 떠나지 않으며 어떤 Rediacc 시스템도 시크릿을 보지 못합니다. `REDIACC_TOKEN`에는 소유자나 관리자가 만든, `proxy:exec` 및 `audit:write` 범위를 가진 계정 토큰을 설정해야 하며, `--host`로 달리 지정하지 않으면 `127.0.0.1`에서 수신합니다. 루프백이 아닌 주소는 `--tls-cert`와 `--tls-key`를 지정하지 않으면 거부됩니다. 둘을 지정하면 데몬이 HTTPS로 서비스하므로 베어러 토큰이 암호화되지 않은 채 네트워크를 지나는 일은 없습니다.
 - **`--mode container`**는 Rediacc가 각 리전에서 호스팅하며 조직마다 분리된 컨테이너에서 실행됩니다. 구성 키를 저장하지 않습니다. 작동하는 동안 구성의 일부를 작업 메모리에서 엽니다: [무엇을 여는지, 얼마 동안인지](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## 호스팅 세션
@@ -59,14 +59,14 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 ## 알려진 머신과 접근
 
-명령 서비스는 호스트 ID가 기록되지 않은 머신을 거부합니다(`SSH_HOST_KEY_UNPINNED`). `rdc machine scan-keys <machine>`으로 한 번 기록하거나 웹 콘솔에서 핑거프린트를 확인하세요. 머신 패스, 소스 주소 제한, 그 오류는 [접근과 머신 패스](/en/docs/proxy-and-executor-access)에 있습니다.
+명령 서비스는 호스트 ID가 기록되지 않은 머신을 거부합니다(`SSH_HOST_KEY_UNPINNED`). `rdc machine scan-keys <machine>`으로 한 번 기록하거나 웹 콘솔에서 핑거프린트를 확인하세요. 머신 패스, 소스 주소 제한, 그 오류는 [접근과 머신 패스](/ko/docs/proxy-and-executor-access)에 있습니다.
 
 ## 작업
 
-모든 머신 플레인 명령은 머신에서 작업으로 실행되므로 연결이 끊겨도 작업이 멈추지 않습니다. 짧은 작업은 같은 요청에서 결과를 돌려주고, 더 긴 작업은 폴링하거나 기다릴 작업 id를 돌려줍니다. [작업, 티켓, 폴링](/en/docs/proxy-and-executor-jobs)을 참고하세요.
+모든 머신 플레인 명령은 머신에서 작업으로 실행되므로 연결이 끊겨도 작업이 멈추지 않습니다. 짧은 작업은 같은 요청에서 결과를 돌려주고, 더 긴 작업은 폴링하거나 기다릴 작업 id를 돌려줍니다. [작업, 티켓, 폴링](/ko/docs/proxy-and-executor-jobs)을 참고하세요.
 
 ## 관련 문서
 
-- [웹 콘솔](/en/docs/web-console)
-- [구성 스토리지](/en/docs/config-storage)
-- [보안 모델](/en/docs/security-model)
+- [웹 콘솔](/ko/docs/web-console)
+- [구성 스토리지](/ko/docs/config-storage)
+- [보안 모델](/ko/docs/security-model)

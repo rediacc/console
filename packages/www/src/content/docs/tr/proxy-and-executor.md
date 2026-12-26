@@ -14,7 +14,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 # Vekil ve Yürütücü
 
-Varsayılan olarak `rdc`, operatörün makinesinde yapılandırması ve SSH anahtarlarıyla çalışır ve sunuculara doğrudan bağlanır. Vekil modeli bunu ikiye böler: bir ince istemci ve işi yürüten bir **komut servisi** (yürütücü). [Web konsolunun](/en/docs/web-console) Run düğmesi ve CLI'ın `--proxy` bayrağı ince istemcilerdir ve aynı protokolü konuşur.
+Varsayılan olarak `rdc`, operatörün makinesinde yapılandırması ve SSH anahtarlarıyla çalışır ve sunuculara doğrudan bağlanır. Vekil modeli bunu ikiye böler: bir ince istemci ve işi yürüten bir **komut servisi** (yürütücü). [Web konsolunun](/tr/docs/web-console) Run düğmesi ve CLI'ın `--proxy` bayrağı ince istemcilerdir ve aynı protokolü konuşur.
 
 ## Komut niyeti
 
@@ -22,7 +22,7 @@ Varsayılan olarak `rdc`, operatörün makinesinde yapılandırması ve SSH anah
 
 Komut servisi, `rdc serve` ile sunucu olarak başlatılan CLI'dır ve iki yerleşimden birindedir:
 
-- **`--mode daemon`**, kuruluşun denetlediği bir ana makinede çalışır ve herhangi bir CLI gibi kaydolur (bkz. [Kayıt ve eşitleme](/en/docs/config-storage-sync)). SSH kuruluşun ağından asla çıkmaz ve hiçbir Rediacc sistemi gizli değer görmez. `REDIACC_TOKEN` değerinin bir sahip veya yöneticinin oluşturduğu, `proxy:exec` ve `audit:write` kapsamlı bir hesap token'ına ayarlanması gerekir ve `--host` başka bir şey belirtmedikçe `127.0.0.1` üzerinde dinler. Loopback olmayan bir adres, `--tls-cert` ve `--tls-key` verilmedikçe reddedilir. Bunlar verildiğinde daemon HTTPS sunar, böylece bearer token'lar ağ üzerinden hiçbir zaman düz metin olarak geçmez.
+- **`--mode daemon`**, kuruluşun denetlediği bir ana makinede çalışır ve herhangi bir CLI gibi kaydolur (bkz. [Kayıt ve eşitleme](/tr/docs/config-storage-sync)). SSH kuruluşun ağından asla çıkmaz ve hiçbir Rediacc sistemi gizli değer görmez. `REDIACC_TOKEN` değerinin bir sahip veya yöneticinin oluşturduğu, `proxy:exec` ve `audit:write` kapsamlı bir hesap token'ına ayarlanması gerekir ve `--host` başka bir şey belirtmedikçe `127.0.0.1` üzerinde dinler. Loopback olmayan bir adres, `--tls-cert` ve `--tls-key` verilmedikçe reddedilir. Bunlar verildiğinde daemon HTTPS sunar, böylece bearer token'lar ağ üzerinden hiçbir zaman düz metin olarak geçmez.
 - **`--mode container`**, Rediacc'ın her bölgede barındırdığı ve her kuruluş için ayrı olan bir konteynerde çalışır. Yapılandırma anahtarı saklamaz. Çalışırken yapılandırmanın bölümlerini çalışma belleğinde açar: [neyi açtığı ve ne kadar süreyle](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Barındırılan oturumlar
@@ -59,14 +59,14 @@ Web konsolu, bir komutun Run düğmesi alıp almayacağına karar vermek için a
 
 ## Bilinen makineler ve erişim
 
-Komut servisi, kayıtlı ana makine kimliği olmayan bir makineyi reddeder (`SSH_HOST_KEY_UNPINNED`). Onu `rdc machine scan-keys <machine>` ile bir kez kaydedin ya da parmak izini web konsolunda onaylayın. Makine geçişleri, kaynak adresi kısıtlamaları ve hataları [Erişim ve makine geçişleri](/en/docs/proxy-and-executor-access) sayfasındadır.
+Komut servisi, kayıtlı ana makine kimliği olmayan bir makineyi reddeder (`SSH_HOST_KEY_UNPINNED`). Onu `rdc machine scan-keys <machine>` ile bir kez kaydedin ya da parmak izini web konsolunda onaylayın. Makine geçişleri, kaynak adresi kısıtlamaları ve hataları [Erişim ve makine geçişleri](/tr/docs/proxy-and-executor-access) sayfasındadır.
 
 ## İşler
 
-Her makine düzlemi komutu makinede bir iş olarak çalışır; bu yüzden kopan bir bağlantı işi asla durdurmaz. Kısa işler sonuçlarını aynı istekte döndürür, daha uzunlar ise yoklanacak veya beklenecek bir iş kimliği döndürür. Bkz. [İşler, biletler ve yoklama](/en/docs/proxy-and-executor-jobs).
+Her makine düzlemi komutu makinede bir iş olarak çalışır; bu yüzden kopan bir bağlantı işi asla durdurmaz. Kısa işler sonuçlarını aynı istekte döndürür, daha uzunlar ise yoklanacak veya beklenecek bir iş kimliği döndürür. Bkz. [İşler, biletler ve yoklama](/tr/docs/proxy-and-executor-jobs).
 
 ## İlgili sayfalar
 
-- [Web Konsolu](/en/docs/web-console)
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Güvenlik Modeli](/en/docs/security-model)
+- [Web Konsolu](/tr/docs/web-console)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Güvenlik Modeli](/tr/docs/security-model)

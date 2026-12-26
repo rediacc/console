@@ -12,11 +12,11 @@ sourceHash: "864f7ec66547b679"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/en/docs/config-storage)).
+Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/tr/docs/config-storage)).
 
 ## Asistan Sohbeti
 
-**/account/console/ai** adresindeki sohbet, kuruluşun altyapısını [web konsolu](/en/docs/web-console) ile aynı komutlar üzerinden okuyabilen ve yönetebilen bir modelle yapılan konuşmadır. Hangi depoların çalıştığı, her yedeğin en son ne zaman çalıştığı veya sağlıksız bir şey olup olmadığı gibi sorulara yanıt verir ve yanıta göre harekete geçer.
+**/account/console/ai** adresindeki sohbet, kuruluşun altyapısını [web konsolu](/tr/docs/web-console) ile aynı komutlar üzerinden okuyabilen ve yönetebilen bir modelle yapılan konuşmadır. Hangi depoların çalıştığı, her yedeğin en son ne zaman çalıştığı veya sağlıksız bir şey olup olmadığı gibi sorulara yanıt verir ve yanıta göre harekete geçer.
 
 1. Sohbeti açın ve bir soru ya da talimat yazın. Stop, hâlâ akmakta olan bir yanıtı sonlandırır.
 2. Bir kaynağı adlandırmayı atlamak için sohbeti bir makine veya depo sayfasından açın; bu, onu bağlam olarak ekler.
@@ -58,6 +58,6 @@ Rediacc AI içeren planlarda kredi partileri nelerin verildiğini, her birinin n
 
 ## İlgili sayfalar
 
-- [Ajan Operasyonları](/en/docs/agentic-operations)
-- [Web konsolu](/en/docs/web-console)
-- [Yapılandırma Depolama](/en/docs/config-storage)
+- [Ajan Operasyonları](/tr/docs/agentic-operations)
+- [Web konsolu](/tr/docs/web-console)
+- [Yapılandırma Depolama](/tr/docs/config-storage)

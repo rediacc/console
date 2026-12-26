@@ -20,7 +20,7 @@ Depolar durağan halde şifrelenir ve birbirinden yalıtılır. Birkaç sonuç, 
 
 - **Şifreleme standart depolar için zorunludur** ve her deponun kendi anahtarı vardır.
 - **Kimlik bilgileri CLI yapılandırmasında durur**; varsayılan yapılandırma için `~/.config/rediacc/rediacc.json`. Yapılandırmayı kaybetmek şifreli birimlere erişimi kaybetmek demektir; bu yüzden yedekleyin.
-- **Kimlik bilgilerini asla sürüm denetimine eklemeyin.** `env_file`, depo başına gizli değerler (bkz. [Depolar](/en/docs/repositories-secrets)) ve `up()` içinde üretilen gizli değerler kullanın.
+- **Kimlik bilgilerini asla sürüm denetimine eklemeyin.** `env_file`, depo başına gizli değerler (bkz. [Depolar](/tr/docs/repositories-secrets)) ve `up()` içinde üretilen gizli değerler kullanın.
 - **Yalıtım.** Her deponun Docker daemon'u, ağı ve depolaması, makinedeki diğer her depodan ayrıdır.
 
 ## Sandbox
@@ -39,10 +39,10 @@ Yapay zekâ ajanları varsayılan olarak yalnızca fork modunda çalışır. Her
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, standart konteyner bağlamı; ek politika yok |
 | Debian 13 | AppArmor mevcut ama tüm alanlarda zorlanmaz; Docker profili yine de uygulanır |
 
-Tek istisna, AppArmor kısıtlaması olmadan çalışan `rediacc.checkpoint=true` etiketli bir konteynerdir (bkz. [Canlı Taşıma Kuralları](/en/docs/rules-of-rediacc-criu)). Kurulum SELinux reddetmeleriyle başarısız olursa bkz. [Sorun Giderme](/en/docs/troubleshooting).
+Tek istisna, AppArmor kısıtlaması olmadan çalışan `rediacc.checkpoint=true` etiketli bir konteynerdir (bkz. [Canlı Taşıma Kuralları](/tr/docs/rules-of-rediacc-criu)). Kurulum SELinux reddetmeleriyle başarısız olursa bkz. [Sorun Giderme](/tr/docs/troubleshooting).
 
 ## İlgili sayfalar
 
-- [Rediacc Kuralları](/en/docs/rules-of-rediacc)
-- [Gereksinimler](/en/docs/requirements)
-- [Güvenlik Modeli](/en/docs/security-model)
+- [Rediacc Kuralları](/tr/docs/rules-of-rediacc)
+- [Gereksinimler](/tr/docs/requirements)
+- [Güvenlik Modeli](/tr/docs/security-model)

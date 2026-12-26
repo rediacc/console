@@ -45,7 +45,7 @@ La dimensione del repository e le configurazioni al mese di Enterprise sono valo
 | Admin | Invitare e rimuovere membri, gestire i team, revocare i token API |
 | Member | Consultare i dati dell'organizzazione, creare token API, usare i team assegnati |
 
-Solo il proprietario gestisce la fatturazione: avvio di un piano, modifica del profilo di fatturazione, upgrade o disdetta. Un piano disdetto resta attivo fino alla fine del periodo già pagato, poi l'account passa al piano Gratuito. Vedi [Disdire e recedere](/it/docs/subscription-licensing#disdire-e-recedere).
+Solo il proprietario gestisce la fatturazione: avvio di un piano, modifica del profilo di fatturazione, upgrade o disdetta. Un piano disdetto resta attivo fino alla fine del periodo già pagato, poi l'account passa al piano Gratuito. Vedi [Disdire e recedere](/it/docs/subscription-licensing#cancelling-and-withdrawing).
 
 ### Invitare un membro
 

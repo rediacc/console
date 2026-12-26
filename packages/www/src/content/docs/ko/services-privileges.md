@@ -14,7 +14,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 
 # 권한과 capability
 
-`up()`과 `down()`은 root가 아니라 범용 사용자(`rediacc`)로, 읽고 쓸 수 있는 위치를 제한하는 샌드박스 안에서 실행됩니다. 환경은 함수를 위해 만들어집니다. [서비스](/en/docs/services)에 나열된 변수, 리포지터리의 `REDIACC_SECRET_*` 값, 최소한의 `PATH`입니다. 어떤 경우에도 `sudo`는 사용할 수 없습니다. 커널에 샌드박스가 없는 머신은 `up()`과 `down()`을 제한 없이 실행하지 않고 거부합니다.
+`up()`과 `down()`은 root가 아니라 범용 사용자(`rediacc`)로, 읽고 쓸 수 있는 위치를 제한하는 샌드박스 안에서 실행됩니다. 환경은 함수를 위해 만들어집니다. [서비스](/ko/docs/services)에 나열된 변수, 리포지터리의 `REDIACC_SECRET_*` 값, 최소한의 `PATH`입니다. 어떤 경우에도 `sudo`는 사용할 수 없습니다. 커널에 샌드박스가 없는 머신은 `up()`과 `down()`을 제한 없이 실행하지 않고 거부합니다.
 
 ## 실패하는 것과 해결 방법
 
@@ -27,7 +27,7 @@ sourceCommit: "db7931f78e508208a262baa775496c418dbb529a"
 | 마운트 안에 `.env`나 다른 파일을 기록 | 동작하며, 파일은 범용 사용자의 소유가 됨 | 없음 |
 | 보호된 시스템 경로나 블록 디바이스를 읽음 | `Permission denied` | 운영자에게 경로 권한 부여를 요청하세요 |
 | 파일 시크릿을 직접 읽음 | `Permission denied` | compose `secrets:`나 env 모드 시크릿을 사용하세요 |
-| 디바이스 권한 부여 없이 `nvidia-smi` | 디바이스가 없음 | 디바이스를 부여하세요. [GPU](/en/docs/gpu)를 참고하세요 |
+| 디바이스 권한 부여 없이 `nvidia-smi` | 디바이스가 없음 | 디바이스를 부여하세요. [GPU](/ko/docs/gpu)를 참고하세요 |
 | `sysctl -w` | `Permission denied` | 관리자로서 머신에서 한 번 설정하세요 |
 
 ## 더 많은 접근 권한 부여
@@ -79,6 +79,6 @@ services:
 
 ## 관련 문서
 
-- [서비스](/en/docs/services)
-- [GPU](/en/docs/gpu)
-- [AI 에이전트 안전](/en/docs/ai-agents-safety)
+- [서비스](/ko/docs/services)
+- [GPU](/ko/docs/gpu)
+- [AI 에이전트 안전](/ko/docs/ai-agents-safety)

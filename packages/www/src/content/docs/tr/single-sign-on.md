@@ -38,7 +38,7 @@ Sağlayıcının e-postası mevcut bir Rediacc hesabıyla eşleşirse hiçbir ş
 - Tarayıcıda o hesaba ait bir oturum zaten vardır.
 - Hesabın e-posta adresine gönderilen 6 haneli kod girilir.
 
-Hesabı olmayan bir e-posta, kaydın açık olduğu yerde yeni bir hesap oluşturur ve e-posta kanıtlanmış sayılır. [Kapalı bir ülkeden](/tr/docs/installation#kapalı-ülkeler) hesap oluşturulmaz. Hesabın yalnızca iş amaçlı kullanıma açık olduğu bir ülkede sosyal oturum açma hesap oluşturmaz: ilk kayıt için bir e-posta adresi ve iş amaçlı kullanımın onaylanması gerekir. Şirket modundaki bir örnekte kayıt kapalıdır ve sosyal oturum açma, sahip etkinleştirene kadar kapalı kalır.
+Hesabı olmayan bir e-posta, kaydın açık olduğu yerde yeni bir hesap oluşturur ve e-posta kanıtlanmış sayılır. [Kapalı bir ülkeden](/tr/docs/installation#closed-countries) hesap oluşturulmaz. Hesabın yalnızca iş amaçlı kullanıma açık olduğu bir ülkede sosyal oturum açma hesap oluşturmaz: ilk kayıt için bir e-posta adresi ve iş amaçlı kullanımın onaylanması gerekir. Şirket modundaki bir örnekte kayıt kapalıdır ve sosyal oturum açma, sahip etkinleştirene kadar kapalı kalır.
 
 **Ayarlar** bölümü bağlı hesapları listeler. Bir hesabın bağlantısını kaldırmak, o sağlayıcı üzerinden açılan tüm oturumları sonlandırır. Kalan tek giriş yolunun bağlantısı kaldırılamaz; önce bir parola veya başka bir sağlayıcı eklenmelidir.
 
