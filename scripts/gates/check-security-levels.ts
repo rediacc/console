@@ -150,6 +150,8 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.ai_feedback_offers_off_at': 'a product preference (bug-report offers)',
   'organizations.ai_members_choose_model': 'a product preference (AI model choice)',
   'organizations.ai_allowed_models': 'a product preference (AI model list)',
+  'organizations.ai_tell_names':
+    'a privacy choice with its own text beside the switch, off until an owner or admin turns it on; it opens no access, and no level may turn it on or off',
   'organizations.advisory_broadcast_opt_out_at': 'a product preference (advisory broadcasts)',
   'organizations.value_statement_opt_out_at':
     'a product preference (the monthly value statement of a free plan)',
