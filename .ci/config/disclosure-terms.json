@@ -433,8 +433,8 @@
         "migration.md": 4,
         "networking-labels.md": 1,
         "networking.md": 2,
+        "repositories-limits.md": 3,
         "repositories-secrets.md": 1,
-        "rules-of-rediacc-criu.md": 1,
         "rules-of-rediacc-networking.md": 1,
         "rules-of-rediacc.md": 4,
         "server-reference-commands.md": 3,
@@ -461,11 +461,21 @@
     },
     {
       "term": "renet",
+      "command": "renet datastore expand",
+      "pages": {
+        "setup-datastore.md": 2
+      },
+      "reason": "The customer types this command on the machine that holds the datastore; no rdc command grows a datastore while it is in use (the rule of the operator of 2026-12-25).",
+      "reviewed": "2026-12-26"
+    },
+    {
+      "term": "renet",
       "command": "renet hub",
       "pages": {
         "hub-oauth.md": 1,
         "hub-operations.md": 5,
         "hub.md": 8,
+        "rules-of-rediacc-criu.md": 1,
         "server-reference-commands.md": 1
       },
       "reason": "The customer types this command on the machine; no rdc command installs, removes or cleans a Hub, or shows, stops and signs out its users there (operator 2026-12-25).",
@@ -480,6 +490,15 @@
       },
       "reason": "The customer types this command to read the state of the proxy; no rdc command shows it (operator 2026-12-25).",
       "reviewed": "2026-12-25"
+    },
+    {
+      "term": "renet",
+      "command": "renet repository put-aside",
+      "pages": {
+        "backup-restore-machine-copy.md": 1
+      },
+      "reason": "The customer types this command on the machine to list the copies that were put aside; no rdc command lists them (the rule of the operator of 2026-12-25).",
+      "reviewed": "2026-12-26"
     },
     {
       "term": "renet",
