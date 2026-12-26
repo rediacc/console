@@ -46,6 +46,13 @@ HEROES = {
     "de": ("Gültig ab: %s", ["17. Januar 2027", "16. Dezember 2026", "11. November 2026"]),
     "ja": ("発効日：%s", ["2027年1月17日", "2026年12月16日", "2026年11月11日"]),
 }
+# The dated pages without a version: the first was changed for this release, the website shows the date of the others.
+LONG_AGO = {"en": "February 1, 2026", "de": "1. Februar 2026", "ja": "2026年2月1日"}
+PAGES = {
+    "cookiePolicy": "cookie-policy",
+    "refundPolicy": "refund-policy",
+    "telemetryPolicy": "telemetry-policy",
+}
 
 
 @pytest.fixture
@@ -74,6 +81,9 @@ def root(tmp_path: pathlib.Path) -> pathlib.Path:
             key: {"hero": {"title": key, "effectiveDate": label % day}, "note": "ZERO\u200bWIDTH"}
             for (key, _), day in zip(DOCUMENTS.values(), days, strict=True)
         }
+        for key in PAGES:
+            day = days[0] if key == "cookiePolicy" else LONG_AGO[language]
+            pages[key] = {"hero": {"title": key, "effectiveDate": label % day}}
         # An escape a JSON library would rewrite.
         text = json.dumps({"pages": pages}, indent=2, ensure_ascii=False).replace(
             "\u200b", "\\u200b"
@@ -83,7 +93,17 @@ def root(tmp_path: pathlib.Path) -> pathlib.Path:
     put(legal_dates.TRANSLATIONS_REL + "/pl.json", '{\n  "pages": {}\n}\n')
     put(
         legal_dates.LEGAL_TEXTS_REL,
-        json.dumps({"texts": [{"id": d, "languages": ["de", "ja"]} for d in DOCUMENTS]}),
+        json.dumps(
+            {
+                "texts": [
+                    {"id": d, "at": "pages/" + key, "languages": ["de", "ja"]}
+                    for d, key in (
+                        *((d, key) for d, (key, _) in DOCUMENTS.items()),
+                        *((page, key) for key, page in PAGES.items()),
+                    )
+                ]
+            }
+        ),
     )
     put(legal_dates.TRANSLATIONS_REL + "/.translation-hashes.json", "{}")
     put(legal_dates.DORMANT_REL, "// before\n" + FLOOR + "// after\n")
@@ -93,8 +113,21 @@ def root(tmp_path: pathlib.Path) -> pathlib.Path:
     return tmp_path
 
 
+def _site_page(url: str, dates: dict[str, str]) -> tuple[int, bytes] | None:
+    """The English page of a text without a version, or None for another address. `dates` is {page: date}."""
+    page = url.split("//")[1].partition("/en/")[2]
+    if not page:
+        return None
+    date = dates.get(page, LONG_AGO["en"])
+    line = '<p class="effective-date">Effective Date: %s</p>' % date
+    return (200, ("<h1>x</h1>" + line).encode()) if date else (404, b"")
+
+
 class Targets:
     """The public answers: what each region and the website serve, with an override per host."""
+
+    # {page: the date the website shows}; an empty one for a page it does not have.
+    dates: typing.ClassVar[dict[str, str]] = {}
 
     def __init__(self, **served: list[str]) -> None:
         self.served = {"eu": [PUBLIC], "us": [PUBLIC], "www": [PUBLIC], **served}
@@ -104,6 +137,9 @@ class Targets:
         host = "www" if "/legal/archive/" in url else url.split("//")[1].split(".", maxsplit=1)[0]
         if host in self.broken:
             return self.broken[host]
+        page = _site_page(url, self.dates)
+        if page:
+            return page
         if host == "www":
             return (200 if any(url.endswith(v + ".txt") for v in self.served["www"]) else 404, b"")
         body = [
@@ -213,6 +249,9 @@ def test_the_floor_stays_when_neither_text_with_the_clause_changes(root) -> None
 
 
 def _terms_all_public(url: str) -> tuple[int, bytes]:
+    page = _site_page(url, {"cookie-policy": HEROES["en"][1][0]})
+    if page:
+        return page
     if "/legal/archive/" in url:
         public = "terms-of-service" in url or url.endswith(PUBLIC + ".txt")
         return (200 if public else 404), b""
@@ -259,7 +298,7 @@ def _without_aup(url: str) -> tuple[int, bytes]:
     if "acceptable-use-policy" in url:
         return 404, b""
     status, body = Targets()(url)
-    if body:
+    if url.endswith(legal_notice.TERMS_PATH):
         documents = json.loads(body)["documents"]
         kept = [d for d in documents if d["id"] != "acceptable-use-policy"]
         body = json.dumps({"documents": kept}).encode()
@@ -436,13 +475,17 @@ def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
     assert legal_dates.write(root, planned, run) is None
     assert ran == legal_dates.commands(planned)
     records = [c for c in ran if "scripts/gen/legal-translations.ts" in c]
-    assert [c[c.index("--text") + 1] for c in records] == [m.document for m in planned.merges]
+    assert [c[c.index("--text") + 1] for c in records] == [
+        *(m.document for m in planned.merges),
+        "cookie-policy",
+    ]
     assert ran[: len(records)] == records
     stamp = next(c for c in ran if "scripts/gen/i18n-stamp-keys.ts" in c)
-    # The two changed date lines and nothing else: a wider prefix would hide other stale translations.
+    # The three changed date lines and nothing else: a wider prefix would hide other stale translations.
     assert [c for c in stamp if c.startswith("pages.")] == [
         "pages.termsOfService.hero.effectiveDate",
         "pages.acceptableUsePolicy.hero.effectiveDate",
+        "pages.cookiePolicy.hero.effectiveDate",
     ]
     after = _snapshot(root)
     assert set(after) == set(before)
@@ -484,8 +527,20 @@ def test_the_real_texts_and_the_real_floor_can_be_dated() -> None:
     root = paths.repo_root()
     manifest = json.loads(root.joinpath(*legal_notice.DOCUMENTS_REL).read_text(encoding="utf-8"))
     oldest = {d: e["versions"][0]["version"] for d, e in manifest["documents"].items()}
+    catalog = json.loads((root / legal_dates.TRANSLATIONS_REL / "en.json").read_text("utf-8"))
+    used = {v["effective"] for e in manifest["documents"].values() for v in e["versions"]}
+    versions = legal_dates.long_dates(["en"], sorted(used))["en"].values()
+    lines = {
+        page: catalog["pages"][key]["hero"]["effectiveDate"].removeprefix("Effective Date: ")
+        for key, page in PAGES.items()
+    }
+    # A page that changed on a day of its own shows that day on the website already.
+    alone = {page: line for page, line in lines.items() if line not in versions}
 
     def only_the_first(url: str) -> tuple[int, bytes]:
+        page = _site_page(url, alone)
+        if page:
+            return page
         if "/legal/archive/" in url:
             return (200 if any(url.endswith("%s-%s.txt" % i) for i in oldest.items()) else 404), b""
         body = [{"id": d, "versions": [{"version": v}]} for d, v in oldest.items()]
@@ -494,7 +549,174 @@ def test_the_real_texts_and_the_real_floor_can_be_dated() -> None:
     day = datetime.date(2099, 1, 1)
     planned = legal_dates.plan(root, day, day, only_the_first)
     assert {m.document for m in planned.merges} == set(manifest["documents"])
+    assert {p.text for p in planned.pages} == set(PAGES.values()) - set(alone)
+    for file in planned.files:
+        if file.startswith(legal_dates.TRANSLATIONS_REL):
+            heroes = json.loads(planned.files[file])["pages"]
+            for p in planned.pages:
+                line = heroes[p.catalog_key]["hero"]["effectiveDate"]
+                assert "2099" in line, (file, line)
     assert len([f for f in planned.files if f.startswith(legal_dates.TRANSLATIONS_REL)]) == len(
         set().union(*legal_dates.written_languages(root).values())
     )
     assert "'2099-02-05T00:00:00.000Z'" in planned.files[legal_dates.DORMANT_REL]
+
+
+def test_every_dated_page_of_the_tree_is_declared() -> None:
+    root = paths.repo_root()
+    manifest = json.loads(root.joinpath(*legal_notice.DOCUMENTS_REL).read_text(encoding="utf-8"))
+    catalog = json.loads((root / legal_dates.TRANSLATIONS_REL / "en.json").read_text("utf-8"))
+    dated = set(legal_dates.dated_heroes(catalog["pages"]))
+    keys = {e["catalogKey"] for e in manifest["documents"].values()}
+    assert legal_dates.undeclared_pages(catalog["pages"], manifest) == []
+    # Every declared page is found, so the search sees the form the pages have.
+    assert dated == keys | set(PAGES)
+    assert set(PAGES) == set(legal_dates.VERSIONLESS_PAGES)
+    # The line the website is read by.
+    component = root / "packages/www/src/components/LegalDocument.astro"
+    assert '<p class="effective-date">{text(' in component.read_text(encoding="utf-8")
+
+
+def _set_date(root: pathlib.Path, key: str, dates: dict[str, str]) -> None:
+    for language, date in dates.items():
+        file = root / legal_dates.TRANSLATIONS_REL / (language + ".json")
+        text = file.read_text(encoding="utf-8")
+        old = json.loads(text)["pages"][key]["hero"]["effectiveDate"]
+        line = '"title": "%s",\n        "effectiveDate": "%%s"' % key
+        assert text.count(line % old) == 1
+        file.write_text(text.replace(line % old, line % (HEROES[language][0] % date)), "utf-8")
+
+
+def _dates_of(files: dict[str, str], key: str) -> list[str]:
+    return [
+        json.loads(files["%s/%s.json" % (legal_dates.TRANSLATIONS_REL, language)])["pages"][key][
+            "hero"
+        ]["effectiveDate"]
+        for language in HEROES
+    ]
+
+
+NEW_LINES = [
+    "Effective Date: February 9, 2027",
+    "Gültig ab: 9. Februar 2027",
+    "発効日：2027年2月9日",
+]
+
+
+def test_a_page_without_a_version_moves_with_the_documents(root) -> None:
+    planned = _plan(root, Targets())
+    assert planned.pages == [("cookie-policy", "cookiePolicy", "2027-01-17", COMMON)]
+    assert _dates_of(planned.files, "cookiePolicy") == NEW_LINES
+    said = [line for line in legal_dates.describe(planned) if "cookie-policy" in line]
+    assert said == [
+        "cookie-policy: a page without a version, effective 2027-02-09 instead of 2027-01-17"
+    ]
+
+
+def test_a_page_with_the_date_of_an_older_merged_version_moves_as_well(root) -> None:
+    """The Terms got a further version after the page was changed."""
+    _set_date(root, "cookiePolicy", {"en": "January 16, 2027"})
+    with pytest.raises(legal_dates.RefusedError, match=r"de\.json: pages\.cookiePolicy"):
+        _plan(root, Targets())
+    _set_date(root, "cookiePolicy", {"de": "16. Januar 2027", "ja": "2027年1月16日"})
+    assert _dates_of(_plan(root, Targets()).files, "cookiePolicy") == NEW_LINES
+
+
+def test_a_page_whose_date_is_public_stays(root) -> None:
+    old = [label % LONG_AGO[language] for language, (label, _) in HEROES.items()]
+    planned = _plan(root, Targets())
+    assert _dates_of(planned.files, "refundPolicy") == old
+    assert "refund-policy" not in str(legal_dates.commands(planned))
+    # Also with the date of a merged version: a small correction can take effect on the day of a public text.
+    get = Targets()
+    get.dates = {"cookie-policy": "January 17, 2027"}
+    planned = _plan(root, get)
+    assert planned.pages == []
+    assert _dates_of(planned.files, "cookiePolicy") == [
+        label % days[0] for label, days in HEROES.values()
+    ]
+
+
+@pytest.mark.parametrize("public", ["February 1, 2026", ""])
+def test_an_unpublished_page_with_a_date_of_no_version_refuses(root, public) -> None:
+    _set_date(root, "cookiePolicy", {"en": "January 20, 2027"})
+    get = Targets()
+    get.dates = {"cookie-policy": public}
+    with pytest.raises(
+        legal_dates.RefusedError,
+        match=r"pages\.cookiePolicy has the date 'January 20, 2027'.*December 16, 2026, January 16, 2027, January 17, 2027",
+    ):
+        _plan(root, get)
+
+
+def test_a_page_left_behind_is_refused_when_every_document_has_its_date(root) -> None:
+    _dated_and_committed(root)
+    assert _plan(root, Targets()).merges == []
+    _set_date(root, "cookiePolicy", {"en": "January 17, 2027"})
+    with pytest.raises(legal_dates.RefusedError, match=r"pages\.cookiePolicy has the date"):
+        _plan(root, Targets())
+    _set_date(root, "cookiePolicy", {"en": "February 9, 2027", "de": "17. Januar 2027"})
+    with pytest.raises(legal_dates.RefusedError, match=r"de\.json: pages\.cookiePolicy"):
+        _plan(root, Targets())
+
+
+def test_a_second_run_leaves_the_page_and_a_later_day_moves_it_again(root) -> None:
+    legal_dates.write(root, _plan(root, Targets(), committed=False), _generate(root))
+    before = _snapshot(root)
+    # Not committed yet: the archives are rendered again, and the record of the page is written again with them.
+    again = _plan(root, Targets(), committed=False)
+    assert again.pages == [("cookie-policy", "cookiePolicy", COMMON, COMMON)]
+    assert not [line for line in legal_dates.describe(again) if "cookie-policy" in line]
+    legal_dates.write(root, again, _generate(root))
+    assert _snapshot(root) == before
+    # Committed: nothing is left to do.
+    assert _plan(root, Targets()) == ([], [], {}, [], [])
+    later = _plan(root, Targets(), datetime.date(2027, 1, 12))
+    assert later.pages == [("cookie-policy", "cookiePolicy", COMMON, "2027-02-16")]
+    assert _dates_of(later.files, "cookiePolicy")[0] == "Effective Date: February 16, 2027"
+
+
+def test_a_release_that_is_public_moves_no_page(root) -> None:
+    assert _plan(root, Targets(eu=[PUBLIC, "2026-12-16", "2026-12-17", "2026-12-18"])) == (
+        [],
+        [],
+        {},
+        [],
+        [],
+    )
+
+
+@pytest.mark.parametrize("hero", [{"effectiveDate": "soon"}, {"note": "As of March 3, 2027"}])
+def test_a_dated_page_that_no_list_names_refuses(root, hero) -> None:
+    file = root / legal_dates.TRANSLATIONS_REL / "en.json"
+    catalog = json.loads(file.read_text(encoding="utf-8"))
+    catalog["pages"]["group"] = {"newPolicy": {"hero": hero}}
+    file.write_text(json.dumps(catalog, indent=2, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(legal_dates.RefusedError, match=r"pages\.group\.newPolicy has a date"):
+        _plan(root, Targets())
+
+
+def test_a_declared_page_that_is_gone_refuses(root, monkeypatch) -> None:
+    monkeypatch.setitem(legal_dates.VERSIONLESS_PAGES, "gonePolicy", "a page of the past")
+    with pytest.raises(legal_dates.RefusedError, match=r"names pages\.gonePolicy"):
+        _plan(root, Targets())
+
+
+@pytest.mark.parametrize("answer", [(503, b""), (200, b"<html>")])
+def test_a_page_the_website_does_not_answer_for_refuses(root, answer) -> None:
+    def get(url: str) -> tuple[int, bytes]:
+        return answer if url.endswith("/en/cookie-policy") else Targets()(url)
+
+    with pytest.raises(legal_dates.RefusedError, match="could not be read"):
+        _plan(root, get)
+
+
+def test_a_page_that_got_the_new_date_by_hand_is_right_as_it_is(root) -> None:
+    _set_date(
+        root,
+        "cookiePolicy",
+        {"en": "February 9, 2027", "de": "9. Februar 2027", "ja": "2027年2月9日"},
+    )
+    planned = _plan(root, Targets())
+    assert planned.pages == [("cookie-policy", "cookiePolicy", COMMON, COMMON)]
+    assert _dates_of(planned.files, "cookiePolicy") == NEW_LINES

@@ -8,6 +8,8 @@ WHAT COUNTS AS UNPUBLISHED is read from the targets and never from the tree: a v
 
 WHAT --write CHANGES: the versions in `.ci/config/legal-documents.json`, the effective date at the top of each changed document in every language, DORMANT_NOTICE_FLOOR (the dormancy clauses of the Terms and the Privacy Policy take effect with them), and what the generators make of that. The rest of the text is not touched. Without --write it only prints the plan. A release that slips is run again with the new day.
 
+PAGES WITHOUT A VERSION. VERSIONLESS_PAGES have an effective date and no entry in the manifest. Such a page belongs to the release when the website does not show its date yet. It then moves with the documents, and its date must be that of a merged version: with any other date the program refuses. A page whose date the website shows already is public and stays, also when a merged version has the same date. A dated page that neither the manifest nor VERSIONLESS_PAGES names is a refusal.
+
 ARCHIVES. A merged version leaves the manifest, so its archive file is no longer used. The files are listed and never deleted here: that is a separate step after the operator's yes. One file is the tool's own to replace: the archive of the same release day from an earlier run, while git does not know it and no target serves it. A second run after a change of the text removes it, so the generator renders it again.
 """
 
@@ -15,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import html
 import json
 import re
 import subprocess
@@ -37,6 +40,16 @@ DORMANT_REL = "private/account/src/services/account-lifecycle/dormant.service.ts
 FLOOR_RE = re.compile(r"(export const DORMANT_NOTICE_FLOOR = ')[^']+(';)")
 # The two texts that carry the dormancy clauses.
 FLOOR_DOCUMENTS = ("terms-of-service", "privacy-policy")
+# The dated legal pages that the manifest does not name: {key under `pages.`: why it has no version}. The page of the website has the name of the text in LEGAL_TEXTS_REL.
+VERSIONLESS_PAGES = {
+    "cookiePolicy": "the Privacy Policy names it for the list of cookies; nobody accepts it",
+    "refundPolicy": "it forms part of the Terms, and who accepts a version of them accepts it too",
+    "telemetryPolicy": "the Terms and the Privacy Policy name it for the details; nobody accepts it alone",
+}
+DATE_KEYS = ("effectiveDate", "lastUpdated")
+ENGLISH_DATE = re.compile(r"\b[A-Z][a-z]+ \d{1,2}, \d{4}\b|\b\d{4}-\d{2}-\d{2}\b")
+# The date line as LegalDocument.astro renders it.
+SITE_DATE = re.compile(r'<p class="effective-date"[^>]*>([^<]*)</p>')
 # The long date of each language, as the heroes write it: {language: {day: text}}.
 DATES_JS = """
 const [languages, days] = JSON.parse(process.argv[1]);
@@ -56,8 +69,18 @@ class Merge(typing.NamedTuple):
     version: dict[str, typing.Any]
 
 
+class DatedPage(typing.NamedTuple):
+    """A page without a version that belongs to the release; both days are the same once it has the new date."""
+
+    text: str
+    catalog_key: str
+    old: str
+    new: str
+
+
 class Plan(typing.NamedTuple):
     merges: list[Merge]
+    pages: list[DatedPage]
     files: dict[str, str]
     unused: list[str]
     # Archives of an earlier run for the same day, removed by a --write and rendered again.
@@ -181,10 +204,84 @@ def archive_rels(document: str, version: dict[str, typing.Any]) -> list[str]:
     return [archive_rel(document, version["version"], language) for language in languages]
 
 
+def listed_texts(root: pathlib.Path) -> list[dict[str, typing.Any]]:
+    return json.loads((root / LEGAL_TEXTS_REL).read_text(encoding="utf-8"))["texts"]
+
+
 def written_languages(root: pathlib.Path) -> dict[str, set[str]]:
     """Which languages have a text of their own, per document. A language that a document does not name shows the English one and has no date line."""
-    listed = json.loads((root / LEGAL_TEXTS_REL).read_text(encoding="utf-8"))["texts"]
-    return {text["id"]: {"en", *text["languages"]} for text in listed}
+    return {text["id"]: {"en", *text["languages"]} for text in listed_texts(root)}
+
+
+def dated_heroes(node: typing.Any, path: str = "") -> typing.Iterator[str]:
+    """The keys under `pages.` of every English page with a date in its hero."""
+    if not isinstance(node, dict):
+        return
+    hero = node.get("hero")
+    if isinstance(hero, dict) and any(
+        key in DATE_KEYS or (isinstance(value, str) and ENGLISH_DATE.search(value))
+        for key, value in hero.items()
+    ):
+        yield path
+    for key, value in node.items():
+        yield from dated_heroes(value, "%s.%s" % (path, key) if path else key)
+
+
+def undeclared_pages(pages: dict[str, typing.Any], manifest: dict[str, typing.Any]) -> list[str]:
+    """The dated pages that have no version and are not in VERSIONLESS_PAGES either."""
+    declared = {entry["catalogKey"] for entry in manifest["documents"].values()}
+    return [key for key in dated_heroes(pages) if key not in declared | VERSIONLESS_PAGES.keys()]
+
+
+def site_date_line(page: str, get: legal_notice.Fetch) -> str:
+    """The date line the website shows on an English page; empty for a page it does not have."""
+    url = "%s/en/%s" % (SITE_ORIGIN, page)
+    status, body = get(url)
+    if status == 404:
+        return ""
+    line = SITE_DATE.search(body.decode("utf-8", "replace"))
+    if status != 200 or not line or not ENGLISH_DATE.search(line[1]):
+        raise legal_notice.UnreadableError("%s answered %d without a date line" % (url, status))
+    return html.unescape(line[1])
+
+
+def pages_of_release(
+    root: pathlib.Path,
+    pages: dict[str, typing.Any],
+    merges: list[Merge],
+    english: dict[str, str],
+    get: legal_notice.Fetch,
+) -> list[DatedPage]:
+    """The pages without a version that belong to this release. `english` is {day: long date}."""
+    texts = {text.get("at"): text["id"] for text in listed_texts(root)}
+    new = merges[0].version["effective"]
+    merged = sorted({v["effective"] for m in merges for v in m.replaced})
+    found: list[DatedPage] = []
+    for key in VERSIONLESS_PAGES:
+        text = texts.get("pages/" + key)
+        line = pages.get(key, {}).get("hero", {}).get("effectiveDate", "")
+        shown = ENGLISH_DATE.search(line)
+        if not text or not shown:
+            raise RefusedError(
+                "VERSIONLESS_PAGES names pages.%s, but %s"
+                % (
+                    key,
+                    "its English text has no effective date"
+                    if text
+                    else "%s does not list it" % LEGAL_TEXTS_REL,
+                )
+            )
+        # The new day comes first: a page that has it was moved by an earlier run.
+        old = next((day for day in (new, *merged) if english[day] == shown[0]), None)
+        if old != new and shown[0] in site_date_line(text, get):
+            continue
+        if old is None:
+            raise RefusedError(
+                "pages.%s has the date '%s'. The website does not show it yet, so the page belongs to this release, but no unpublished version has this date (they have %s). Give the page the date of the texts it was changed with"
+                % (key, shown[0], ", ".join(english[day] for day in merged))
+            )
+        found.append(DatedPage(text, key, old, new))
+    return found
 
 
 def settle_archives(
@@ -255,11 +352,32 @@ def plan(
         found = [
             merge_document(document, entry, is_public, day) for document, entry in documents.items()
         ]
-        merges, redone = settle_archives(root, [m for m in found if m], is_public, known)
+        unpublished = [m for m in found if m]
+        if not unpublished:
+            return Plan([], [], {}, [], [])
+        merges, redone = settle_archives(root, unpublished, is_public, known)
+
+        catalogs = {
+            f.stem: f
+            for f in sorted((root / TRANSLATIONS_REL).glob("*.json"))
+            if not f.name.startswith(".")
+        }
+        if "en" not in catalogs:
+            raise RefusedError("%s has no en.json" % TRANSLATIONS_REL)
+        english = json.loads(catalogs["en"].read_text(encoding="utf-8"))["pages"]
+        undeclared = undeclared_pages(english, manifest)
+        if undeclared:
+            raise RefusedError(
+                "pages.%s has a date and no version, so it would keep the date when the release moves. Add it to VERSIONLESS_PAGES in rediacc_ci/release/legal_dates.py or to %s"
+                % (", pages.".join(undeclared), "/".join(legal_notice.DOCUMENTS_REL))
+            )
+        days = {unpublished[0].version["effective"]}
+        days |= {v["effective"] for m in unpublished for v in m.replaced}
+        dates = long_dates(list(catalogs), sorted(days))
+        # Judged also when every document has its dates already: a page left behind is found then as well.
+        pages = pages_of_release(root, english, unpublished, dates["en"], get)
     except legal_notice.UnreadableError as exc:
-        raise RefusedError("which legal versions are public could not be read: %s" % exc) from None
-    if not merges:
-        return Plan([], {}, [], [])
+        raise RefusedError("which legal texts are public could not be read: %s" % exc) from None
 
     files: dict[str, str] = {}
     for m in merges:
@@ -269,28 +387,25 @@ def plan(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     )
 
-    catalogs = {
-        f.stem: f
-        for f in sorted((root / TRANSLATIONS_REL).glob("*.json"))
-        if not f.name.startswith(".")
-    }
-    if "en" not in catalogs:
-        raise RefusedError("%s has no en.json" % TRANSLATIONS_REL)
-    days = {m.version["effective"] for m in merges} | {m.replaced[-1]["effective"] for m in merges}
-    dates = long_dates(list(catalogs), sorted(days))
+    # Text, catalog key, old and new effective day of every date line of this release.
+    lines = [
+        (m.document, m.catalog_key, m.replaced[-1]["effective"], m.version["effective"])
+        for m in merges
+    ]
+    lines += pages
     written = written_languages(root)
     for language, file in catalogs.items():
         rel = "%s/%s" % (TRANSLATIONS_REL, file.name)
         with file.open(encoding="utf-8", newline="") as handle:
             text = handle.read()
-        for m in merges:
-            if language not in written[m.document]:
-                continue
-            old = dates[language][m.replaced[-1]["effective"]]
-            new = dates[language][m.version["effective"]]
-            text = with_hero_date(text, m.catalog_key, old, new, rel)
-        if any(language in written[m.document] for m in merges):
+        own = [line for line in lines if language in written[line[0]]]
+        for _, key, old, new in own:
+            text = with_hero_date(text, key, dates[language][old], dates[language][new], rel)
+        if own:
             files[rel] = text
+    if not merges:
+        # The pages have the new date as well, in every language.
+        return Plan([], [], {}, [], [])
 
     floor = [m for m in merges if m.document in FLOOR_DOCUMENTS]
     if floor:
@@ -316,18 +431,20 @@ def plan(
         and rel not in redone
         and (root / rel).exists()
     ]
-    return Plan(merges, files, unused, redone)
+    return Plan(merges, pages, files, unused, redone)
 
 
 def commands(planned: Plan) -> list[tuple[str, ...]]:
     """The generators and the gates that follow the edit. The record and the stamp say that each language's new date was written with the English one, and only for the documents and date lines this run changed. The record comes first: without it the translations count as out of date, and the generator would leave them out."""
-    keys = ["pages.%s.hero.effectiveDate" % m.catalog_key for m in planned.merges]
+    dated = [(m.document, m.catalog_key) for m in planned.merges]
+    dated += [(p.text, p.catalog_key) for p in planned.pages]
+    keys = ["pages.%s.hero.effectiveDate" % key for _, key in dated]
     stamp = [part for key in keys for part in ("--prefix", key)]
     record = ("npx", "tsx", "scripts/gen/legal-translations.ts", "record")
     return [
         *(
-            (*record, "--text", m.document, "--reader", "rediacc_ci.release.legal_dates")
-            for m in planned.merges
+            (*record, "--text", text, "--reader", "rediacc_ci.release.legal_dates")
+            for text, _ in dated
         ),
         ("npx", "tsx", "scripts/gen/gen-legal.ts", "--write"),
         ("npx", "tsx", "scripts/gen/generate-translation-hashes.ts"),
@@ -373,6 +490,11 @@ def describe(planned: Plan) -> list[str]:
             "material" if m.version["material"] else "not material",
         )
         for m in planned.merges
+    ]
+    lines += [
+        "%s: a page without a version, effective %s instead of %s" % (p.text, p.new, p.old)
+        for p in planned.pages
+        if p.old != p.new
     ]
     lines += ["file to change: %s" % rel for rel in planned.files]
     lines += [
