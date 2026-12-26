@@ -390,11 +390,12 @@ bindStepHandler('pushProvisionedInfra', async ({ machine, params }) => {
 /**
  * What `renet proxy configure` writes the Cloudflare token to, and its lines: one that holds a token, one that leaves it
  * empty, and any that names it outside a comment. A line written by hand may be indented or begin with `export`.
+ * What begins with `#` right after the sign is a value and no comment, so such a line is not judged.
  */
 const ROUTER_SETTINGS = `${WK_OPT_DIR}/proxy/config.env`;
 const TOKEN_IS = '^[[:space:]]*(export[[:space:]]+)?CF_DNS_API_TOKEN[[:space:]]*[=:][[:space:]]*';
 const TOKEN_LINE = `${TOKEN_IS}["']?[^"'#[:space:]]`;
-const EMPTY_LINE = `${TOKEN_IS}(""|'')?[[:space:]]*(#.*)?$`;
+const EMPTY_LINE = `${TOKEN_IS}((""|'')([[:space:]]+#.*|[[:space:]]*))?$`;
 const NAMING_LINE = '^([^#]*[^#A-Za-z0-9_])?CF_DNS_API_TOKEN([^A-Za-z0-9_]|$)';
 
 /** The answers of the look at the router. sudo, the shell and SSH end with other codes when they fail. */

@@ -210,6 +210,8 @@ describe.skipIf(process.platform !== 'linux')('a reader that goes away', () => {
 
   it.each([
     ['says its failure once and ends with its code', 'machine infra push m1', 14, 1, 'finished'],
+    ['says it once in JSON', 'machine infra push m1 --output json', 14, 1, 'finished'],
+    ['says it once in a table', 'machine infra push m1 --output table', 14, 1, 'finished'],
     ['goes on when it copes with it', 'machine infra set m1', 0, 0, 'went on'],
   ])(
     'a changing command whose work fails unread %s',

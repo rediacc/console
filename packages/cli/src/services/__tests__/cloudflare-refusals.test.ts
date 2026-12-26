@@ -437,6 +437,10 @@ describe('the infra push', () => {
       'declare -x CF_DNS_API_TOKEN="x"',
       'PORT=1; CF_DNS_API_TOKEN="x"',
       'CF_DNS_API_TOKEN=" x"',
+      'CF_DNS_API_TOKEN=#x',
+      'CF_DNS_API_TOKEN="#x"',
+      'export CF_DNS_API_TOKEN= #x',
+      'CF_DNS_API_TOKEN=""#x',
       'CF_DNS_API_TOKEN=""\n"CF_DNS_API_TOKEN"="x"',
     ])('does not judge %j', async (line) => {
       expect(await seen(settings(`${line}\n`))).toBe('unknown');
