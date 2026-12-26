@@ -122,7 +122,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'backup retention clear': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Remove the declared policy, so the plan or server default applies again. Changes or removes local state in place.'
   ),
   'backup retention preview': row(
@@ -132,7 +132,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'backup retention set': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Declare how many snapshots to keep. Changes or removes local state in place.'
   ),
   'backup run': row(
@@ -168,7 +168,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   'backup strategy list': row('R local tool', FREE, 'List all backup strategies. Reads only.'),
   'backup strategy remove': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Remove a backup strategy or destination. Changes or removes local state in place.'
   ),
   'backup strategy set': withOptions(
@@ -193,7 +193,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'backup toc-key sync': row(
     'U machine tool',
-    CLICK,
+    TAP,
     "Install the repository's listing key on its machine, or replace a different one. Changes the machine in place."
   ),
   'backup undelete': row(
@@ -284,7 +284,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config access add': row(
     'R local handoff',
-    CLICK,
+    TAP,
     'Add or update an access key. Changes state that its inverse command restores.'
   ),
   'config access list': row('R local tool', FREE, "List the config's access keys. Reads only."),
@@ -295,7 +295,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config access remove': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Remove an access key from the config. Changes or removes local state in place.'
   ),
   'config audit log': row('R local tool', FREE, 'Print recent audit entries as JSON. Reads only.'),
@@ -341,7 +341,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config field rotate': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Rotate a sensitive value without --current. Changes or removes local state in place.'
   ),
   'config field set': row(
@@ -351,7 +351,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config field unset': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Delete a config value at a JSON Pointer. Changes or removes local state in place.'
   ),
   'config import-machine': row(
@@ -367,17 +367,17 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   'config list': row('R local tool', FREE, 'List all config files. Reads only.'),
   'config master-password change': row(
     'R local handoff',
-    CLICK,
+    TAP,
     'Change the master password of a config. Changes state that its inverse command restores.'
   ),
   'config master-password remove': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Remove the master password from a config. Changes or removes local state in place.'
   ),
   'config master-password set': row(
     'R local handoff',
-    CLICK,
+    TAP,
     'Set a master password on a config. Changes state that its inverse command restores.'
   ),
   'config prune': withOptions(
@@ -402,7 +402,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config recover': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Restore config from backup (.bak) file. Changes or removes local state in place.'
   ),
   'config seal off': row(
@@ -424,12 +424,12 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   'config show': row('R local tool', FREE, 'Show current config details. Reads only.'),
   'config ssh remove': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Remove SSH key from the current config. Changes or removes local state in place.'
   ),
   'config ssh set': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Set SSH key for the current config. Replaces the key it holds.'
   ),
   'config ssh show': row(

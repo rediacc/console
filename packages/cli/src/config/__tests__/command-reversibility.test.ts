@@ -229,13 +229,13 @@ describe('the tables agree about a command', () => {
 
 describe('the levels of what a command does', () => {
   it.each([
-    ['backup retention set', 'destructive', 'U', 'click'],
+    ['backup retention set', 'destructive', 'U', 'tap'],
     ['cluster create', 'destructive', 'X', 'tap'],
     ['cluster fork', 'destructive', 'X', 'tap'],
     ['cluster join', 'destructive', 'X', 'tap'],
     ['cluster migrate', 'destructive', 'X', 'tap'],
     ['config clear', 'destructive', 'U', 'click'],
-    ['config ssh set', 'destructive', 'U', 'click'],
+    ['config ssh set', 'destructive', 'U', 'tap'],
     ['auth logout', 'destructive', 'U', 'click'],
     ['datastore attach', 'destructive', 'X', 'tap'],
     ['datastore create', 'destructive', 'X', 'tap'],
@@ -315,10 +315,19 @@ describe('the options that raise a level', () => {
     }
   });
 
-  it('stays in the table, as the reason does', () => {
+  it('goes into the contract without its reason', () => {
     const push = liveInputs().find((i) => i.pathKey === 'repo push');
     if (!push) throw new Error('repo push missing');
-    expect(contractReversibility(push)).not.toHaveProperty('optionLevels');
+    const fields = contractReversibility(push);
+    expect(fields).not.toHaveProperty('reason');
+    expect(fields?.optionLevels).toEqual([
+      {
+        options: ['provision'],
+        class: 'X',
+        severity: 'destructive',
+        permitKind: { grand: 'tap', fork: 'tap' },
+      },
+    ]);
   });
 });
 
@@ -383,8 +392,8 @@ describe('approval tiers of the signed table', () => {
     ['backup restore', 'tap'],
     ['machine restart-services', 'click'],
     ['machine converge', 'click'],
-    ['backup toc-key sync', 'click'],
-    ['config prune', 'click'],
+    ['backup toc-key sync', 'tap'],
+    ['config prune', 'tap'],
     ['machine provision', 'tap'],
   ] as const)('%s on a grand needs %s', (pathKey, tier) => {
     expect(approvalTier(rowOf(pathKey), 'grand')).toBe(tier);
@@ -413,13 +422,20 @@ describe('approval tiers of the signed table', () => {
     expect(approvalTier(rowOf('machine restart-services'), 'fork')).toBe('click');
   });
 
-  it('follows the drafting rule for every other row', () => {
-    for (const [pathKey, severity] of Object.entries(COMMAND_SEVERITY)) {
-      if ((DISPUTED as readonly string[]).includes(pathKey)) continue;
-      if (KNOWN_APART[pathKey]?.rule === 'irreversible') continue;
+  it('follows the drafting rule for every other row, or asks for the passkey everywhere', () => {
+    // A row above the drafting rule is held by name in approval-rule.test.ts.
+    const everywhere = { grand: 'tap', fork: 'tap' };
+    const own = Object.entries(COMMAND_SEVERITY).filter(
+      ([pathKey]) =>
+        !(DISPUTED as readonly string[]).includes(pathKey) &&
+        KNOWN_APART[pathKey]?.rule !== 'irreversible'
+    );
+    for (const [pathKey, severity] of own) {
       // A `when` is a fact of one run; the rule is about the tiers without it.
       const { grand, fork } = rowOf(pathKey).permitKind;
-      expect({ grand, fork }, pathKey).toEqual(draftedTiers(rowOf(pathKey), severity));
+      const allowed = [draftedTiers(rowOf(pathKey), severity)];
+      if (severity !== 'none') allowed.push(everywhere as ReversibilityRow['permitKind']);
+      expect(allowed, pathKey).toContainEqual({ grand, fork });
     }
   });
 

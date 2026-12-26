@@ -137,7 +137,7 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'machine access push': row(
     'U machine handoff',
-    CLICK,
+    TAP,
     "Write the machine's access keys into its authorized_keys. Changes the machine in place."
   ),
   'machine access remove': row(
@@ -333,7 +333,7 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'plan retire': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Retire the license of a repository that is gone, so it leaves the license counts and notices. Changes or removes local state in place.'
   ),
   'plan status': row(
@@ -365,7 +365,7 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
   'provider list': row('R local tool', FREE, 'List configured cloud providers. Reads only.'),
   'provider remove': row(
     'U local tool',
-    CLICK,
+    TAP,
     'Remove a cloud provider configuration. Changes or removes local state in place.'
   ),
 };

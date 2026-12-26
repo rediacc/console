@@ -55,8 +55,8 @@ export const FIRST_LOGIN: PermitKind = {
   ...CLICK,
   when: { condition: 'first-login', tier: 'tap' },
 };
-/** `config prune`: a click, nothing when it runs as a preview. */
-export const PRUNE: PermitKind = { ...CLICK, when: { condition: 'preview', tier: 'none' } };
+/** `config prune`: a tap, nothing when it runs as a preview. */
+export const PRUNE: PermitKind = { ...TAP, when: { condition: 'preview', tier: 'none' } };
 
 /** A row's class, what it touches and its AI access, in that order: `'U target tool'`. */
 type RowSpec = `${ReversibilityClass} ${CommandTouches} ${AiAccess}`;

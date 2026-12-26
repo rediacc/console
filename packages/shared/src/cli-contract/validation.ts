@@ -297,6 +297,15 @@ function proxyCapableProblems(cmd: ContractCommand): string[] {
   return problems;
 }
 
+/** An option level names options of its own command. */
+function checkOptionLevels(cmd: ContractCommand): string[] {
+  const longs = new Set(cmd.options.map((option) => option.long));
+  return (cmd.reversibility?.optionLevels ?? [])
+    .flatMap((level) => level.options)
+    .filter((option) => !longs.has(option))
+    .map((option) => `${cmd.pathKey}: an option level names --${option}, which it does not have`);
+}
+
 /**
  * The semantic fields a console renders from: a summary short enough for one
  * line, a preview switch that is a real boolean option of the same command, and
@@ -321,6 +330,7 @@ function checkSemantics(cmd: ContractCommand): string[] {
       problems.push(`${cmd.pathKey}: preview.flag "${flag}" takes a value, not a switch`);
     }
   }
+  problems.push(...checkOptionLevels(cmd));
   if (cmd.destructive === true && cmd.severity === 'none') {
     problems.push(`${cmd.pathKey}: MCP-annotated destructive but severity is "none"`);
   }

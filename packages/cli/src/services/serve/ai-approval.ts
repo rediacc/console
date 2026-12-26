@@ -3,7 +3,13 @@
  */
 
 import { isTypedName } from '@rediacc/shared/ai/approval-card';
-import { isPreviewRun, isStepUpMethod, logsInWithPassword } from '@rediacc/shared/auth';
+import {
+  approvalOf,
+  isPreviewRun,
+  isStepUpMethod,
+  logsInWithPassword,
+  type NamedRepo,
+} from '@rediacc/shared/auth';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import {
@@ -106,28 +112,42 @@ export async function judgeApproval(
     dontAskFor: card.dontAskFor,
   };
   if (body.decision !== 'approve') return judged;
+  const { tier } = approvalOf(entry, { params, repo: repoOf(target) });
+  const firstLogin = logsInWithPassword(pathKey, params);
   const refusal =
-    stepUpRefusal(body, { ...judged, firstLogin: logsInWithPassword(pathKey, params) }) ??
+    stepUpRefusal(body, { ...judged, firstLogin, passkey: tier === 'tap' }) ??
     nameRefusal(body, card.typedName);
   return refusal ? { refusal } : judged;
 }
 
-/** Why a command needs a step-up, or undefined when it needs none. */
-function holdReason(held: {
+/** The repository a run acts on, as its config tells: what is not known to be a copy counts as an original. */
+function repoOf({ repo }: DecisionTarget): NamedRepo {
+  if (!repo) return 'none';
+  return repo.state === 'fork' ? 'fork' : 'grand';
+}
+
+/** What the executor found out about a command that an approval has to live up to. */
+interface Held {
   grand: boolean;
   destructive: boolean;
   repo: string | null;
   firstLogin: boolean;
-}): string | undefined {
+  /** The one rule asks for the passkey (`approvalOf`). */
+  passkey: boolean;
+}
+
+/** Why a command needs a step-up, or undefined when it needs none. */
+function holdReason(held: Held): string | undefined {
   if (held.grand) return `targets the grand repo "${held.repo}"`;
   if (held.destructive) return 'is destructive';
-  return held.firstLogin ? 'logs in to a new machine with a password' : undefined;
+  if (held.firstLogin) return 'logs in to a new machine with a password';
+  return held.passkey ? 'always asks for the passkey' : undefined;
 }
 
 /** The refusal of an approval that names no step-up method, for a destructive or grand-repo command or a first login with a password. */
 function stepUpRefusal(
   { command, stepUpMethod }: ApprovalRequest,
-  held: { grand: boolean; destructive: boolean; repo: string | null; firstLogin: boolean }
+  held: Held
 ): Record<string, unknown> | undefined {
   const { grand, destructive } = held;
   const why = holdReason(held);

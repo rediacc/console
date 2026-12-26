@@ -379,6 +379,8 @@ export async function refuseUnboundSealedRun(
     | 'readsGrandOnly'
     | 'repoArg'
     | 'preview'
+    | 'reversibility'
+    | 'severity'
   >,
   request: {
     pathKey: string;

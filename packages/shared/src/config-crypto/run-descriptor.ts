@@ -17,10 +17,12 @@
 import { keyedStepDigest, type StepKey, type StepKeyRef } from '../advisory/step-digest.js';
 import { contractSlotReadable } from '../advisory/step-display.js';
 import { type ConsoleTarget, consoleTargetOf } from '../audit/console-events.js';
-import { isFirstLogin, targetsGrand } from '../auth/approval.js';
+import { approvalTierOf, targetsGrand } from '../auth/approval.js';
+import { satisfies } from '../auth/approval-tier.js';
+import { isFirstLogin } from '../auth/first-login.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import { MASKED } from '../cli-contract/mask.js';
-import type { ContractCommand } from '../cli-contract/types.js';
+import type { ApprovalTier, ContractCommand } from '../cli-contract/types.js';
 import { ExecChannelError, fromBase64Url, toBase64Url } from './exec-channel.js';
 
 /** The header the client sends a sealed run's descriptor in: base64url of its JSON. */
@@ -41,6 +43,8 @@ export interface RunDescriptor {
   grand: boolean;
   /** The run gives a password for a first login on a machine (`isFirstLogin`), which always asks for a tap. */
   firstLogin: boolean;
+  /** How the run is confirmed by the one rule (`approvalTierOf`), options included, which the server cannot see. */
+  tier: ApprovalTier;
   /** The resource names the run acts on (`consoleTargetOf`), which the run row records. */
   target: ConsoleTarget;
 }
@@ -63,6 +67,7 @@ export interface DescribedCommand
     | 'repoArg'
     | 'preview'
     | 'reversibility'
+    | 'severity'
   > {
   pathKey?: string;
 }
@@ -123,6 +128,7 @@ export async function describeRun(
     preview: isPreviewRun(entry, request.params),
     grand: targetsGrand(entry, request),
     firstLogin: isFirstLogin(entry, request.params),
+    tier: approvalTierOf(entry, request),
     target: consoleTargetOf(entry, {
       params: request.params,
       positionals: request.positionals ?? {},
@@ -156,6 +162,10 @@ function parseTarget(raw: unknown): ConsoleTarget | null {
     target[key] = parsed;
   }
   return target;
+}
+
+function isTier(value: unknown): value is ApprovalTier {
+  return value === 'none' || value === 'click' || value === 'tap';
 }
 
 /** A descriptor's key reference as read from the wire, or null when it is malformed. */
@@ -210,6 +220,8 @@ export function decodeRunDescriptor(value: string | undefined | null): RunDescri
         grand: d.grand,
         // A client from before the field names none; the executor refuses it when the run is one.
         firstLogin: d.firstLogin === true,
+        // Nor a tier: it counts as none, and the executor refuses the run when it needs the passkey.
+        tier: isTier(d.tier) ? d.tier : 'none',
         target,
       };
     }
@@ -266,6 +278,13 @@ function compareDescriptor(clear: RunDescriptor, actual: RunDescriptor): void {
         'EXEC_RUN_DESCRIPTOR_MISMATCH'
       );
     }
+  }
+  // A click is no proof, so only a passkey that is owed and not named matters. A page from before the rule names none.
+  if (!satisfies(clear.tier, actual.tier) && actual.tier === 'tap') {
+    throw new ExecChannelError(
+      'The run needs a passkey, and its descriptor says that it does not. Reload the page and try again.',
+      'EXEC_RUN_DESCRIPTOR_MISMATCH'
+    );
   }
   if (canonicalTarget(clear.target) !== canonicalTarget(actual.target)) {
     throw new ExecChannelError(

@@ -195,6 +195,17 @@ export interface ContractReversibility {
   needsRecoveryPoint: boolean;
   aiAccess: AiAccess;
   permitKind: PermitKind;
+  /** The options that raise the level of a run that sets them; absent when none does. */
+  optionLevels?: readonly ContractOptionLevel[];
+}
+
+/** The level of a run that sets any of `options`, in place of the command's own. It is never lower. */
+export interface ContractOptionLevel {
+  /** Long option names without dashes. */
+  options: readonly string[];
+  class: ReversibilityClass;
+  severity: CommandSeverity;
+  permitKind: PermitKind;
 }
 
 /** The switch that turns a command's preview on or off (see {@link PreviewPolarity}). */

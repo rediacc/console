@@ -133,7 +133,7 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'repo delete': rowRp(
     'U target tool',
-    DESTRUCTIVE,
+    TAP,
     'Delete a repository and its data. Changes repo data in place; an original needs a recovery point first (R14).'
   ),
   'repo diff': row(
@@ -188,7 +188,7 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'repo gc': row(
     'U machine tool',
-    CLICK,
+    TAP,
     'Garbage-collect unreachable immutable commits on a machine. Changes the machine in place.'
   ),
   'repo gpu grant': row(
@@ -234,12 +234,12 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'repo policy set': row(
     'R target tool',
-    CLICK,
+    TAP,
     'Set size policy fields (machine default, or one repo by ref). Changes state that its inverse command restores.'
   ),
   'repo privilege grant': row(
     'R target tool',
-    CLICK,
+    TAP,
     "Give a repository's up() and down() more reach. Changes state that its inverse command restores."
   ),
   'repo privilege revoke': row(
@@ -254,12 +254,12 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'repo promote': rowRp(
     'U target handoff',
-    DESTRUCTIVE,
+    TAP,
     'Make a validated fork the production repository under its parent name. Changes repo data in place; an original needs a recovery point first (R14).'
   ),
   'repo prune': row(
     'U target handoff',
-    DESTRUCTIVE,
+    TAP,
     "Report and reclaim a repository's Docker storage. Changes the repo in place."
   ),
   'repo pull': rowRp(
@@ -324,7 +324,7 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'repo secret unset': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Delete a per-repo secret. Changes or removes local state in place.'
   ),
   'repo status': row(

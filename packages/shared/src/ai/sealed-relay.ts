@@ -26,9 +26,10 @@
 import { keyedStepDigest, RawStepValueError, type StepKey } from '../advisory/step-digest.js';
 import { contractSlotReadable } from '../advisory/step-display.js';
 import { consoleTargetOf } from '../audit/console-events.js';
-import { isFirstLogin } from '../auth/approval.js';
+import { approvalTierOf } from '../auth/approval.js';
+import { isFirstLogin } from '../auth/first-login.js';
 import { isPreviewRun } from '../auth/preview-run.js';
-import type { ContractCommand } from '../cli-contract/types.js';
+import type { ApprovalTier, ContractCommand } from '../cli-contract/types.js';
 import { canonicalize } from '../config-crypto/canonical.js';
 import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
 import { formStepDigest, maskedFormCommand } from './form.js';
@@ -107,6 +108,8 @@ export interface CommandSummary {
   digest: string;
   preview: boolean;
   firstLogin: boolean;
+  /** How the run is confirmed (`approvalTierOf`); a command the contract does not know asks for the passkey. */
+  tier: ApprovalTier;
   target: Record<string, string | string[]>;
 }
 
@@ -169,6 +172,7 @@ async function approvalSummary(
       ),
       preview: entry ? isPreviewRun(entry, params) : false,
       firstLogin: entry ? isFirstLogin(entry, params) : false,
+      tier: entry ? approvalTierOf(entry, { params, positionals }) : 'tap',
       target: entry ? consoleTargetOf(entry, { params, positionals }) : {},
     } satisfies CommandSummary,
   };
@@ -211,6 +215,7 @@ async function formSummary(
           digest: await formStepDigest(entry, { pathKey, ...masked }, stepKey),
           preview: entry ? isPreviewRun(entry, masked.params) : false,
           firstLogin: entry ? isFirstLogin(entry, masked.params) : false,
+          tier: entry ? approvalTierOf(entry, masked) : 'tap',
           target: entry ? consoleTargetOf(entry, masked) : {},
         } satisfies CommandSummary),
         skipped: command.skipped === true,

@@ -50,7 +50,7 @@ export const ROWS_S_V: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'server upgrade': row(
     'U machine handoff',
-    CLICK,
+    TAP,
     'Upgrade an installed server, with a rollback fork. Changes the machine in place.'
   ),
   'stack propose': row(
@@ -95,7 +95,7 @@ export const ROWS_S_V: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'vault disable': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Disconnect from remote storage and save config locally. Changes or removes local state in place.'
   ),
   'vault enable': withOptions(
@@ -119,12 +119,12 @@ export const ROWS_S_V: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'vault restore': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Publish an earlier version of this config as its newest version. Changes or removes local state in place.'
   ),
   'vault rotate-key': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Rotate the organization config-encryption key. Changes or removes local state in place.'
   ),
   'vault status': row('R local handoff', FREE, 'Show remote connection status. Reads only.'),

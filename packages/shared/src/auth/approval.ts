@@ -3,8 +3,9 @@
  * refuses a run without its approval) and the web console (which shows the tap before the run)
  * (PLAN-config-unlock-security Design B1, B3).
  *
- * A run needs a tap when its command is `destructive` or a delete command and the run is not a
- * preview, or when it is a first login: a password goes to a machine to put the config's key there.
+ * A run needs a tap when the one rule of approval-tier.ts says so, when its command is `destructive` or
+ * a delete command and the run is not a preview, or when it is a first login: a password goes to a machine
+ * to put the config's key there.
  * A run always asks, whatever a Dangerously allow window says, when it is a delete command or a
  * first login, acts on a grand repo, or was proposed by the AI in a user's chat.
  *
@@ -13,8 +14,15 @@
  * ignores the preview flag, so a dry-run of a delete command still lists `delete` while
  * `runNeedsApproval` says it needs no tap. A caller reads the reasons for a run that needs approval.
  */
-import type { ContractCommand } from '../cli-contract/types.js';
+import type { ApprovalTier, ContractCommand } from '../cli-contract/types.js';
 import { parseRef } from '../ref/index.js';
+import { approvalOf, type NamedRepo, type TierEntry } from './approval-tier.js';
+import {
+  type FirstLoginEntry,
+  isFirstLogin,
+  logsInWithPassword,
+  optionGiven,
+} from './first-login.js';
 import { isPreviewRun } from './preview-run.js';
 
 /**
@@ -45,42 +53,44 @@ export function isDeleteCommand(pathKey: string): boolean {
   return DELETE_VERBS.has(words[words.length - 1] ?? '');
 }
 
-/**
- * Whether this run logs in to a new machine with a password, to put the config's key there
- * (`machine add --password`). A masked value counts: it stands for a password that was given.
- */
-export function logsInWithPassword(pathKey: string, params: Record<string, unknown>): boolean {
-  return pathKey === 'machine add' && params.password !== undefined && params.password !== null;
+/** What the tap decision reads of a command: its row, and the slots that can name a repository. */
+export interface ApprovalEntry extends TierEntry, Partial<GrandEntry> {
+  pathKey?: string;
 }
 
-/** The contract fields that tell a first login. */
-export interface FirstLoginEntry {
-  options?: ContractCommand['options'];
-  reversibility?: ContractCommand['reversibility'];
+interface ApprovalRun {
+  params: Record<string, unknown>;
+  positionals?: Record<string, unknown>;
+  pathKey?: string;
 }
 
 /**
- * Whether the run logs in with a secret to put the config's public key on a new machine: the row of the command says
- * that a first login is possible, and the run gives the secret. A masked value counts as given.
+ * The repository a run names, by its name alone. A name cannot settle it: `shop:latest` may be the original itself, which
+ * only the executor can tell, since it opens the config.
  */
-export function isFirstLogin(entry: FirstLoginEntry, params: Record<string, unknown>): boolean {
-  if (entry.reversibility?.permitKind.when?.condition !== 'first-login') return false;
-  return (entry.options ?? []).some(
-    (option) => option.sensitive === true && optionGiven(params[option.long])
-  );
+export function namedRepoOf(entry: Partial<GrandEntry>, run: ApprovalRun): NamedRepo {
+  const slots = { positionals: [], options: [], ...entry };
+  if (slots.createsGrand || namesGrandTarget(slots, run)) return 'grand';
+  return repoSlotsOf(slots, run).some((value) => value !== undefined && value !== null)
+    ? 'fork'
+    : 'none';
+}
+
+/** How a run is confirmed, as far as its names tell: the one rule of approval-tier.ts. */
+export function approvalTierOf(entry: ApprovalEntry, run: ApprovalRun): ApprovalTier {
+  return approvalOf(entry, { params: run.params, repo: namedRepoOf(entry, run) }).tier;
 }
 
 /**
- * Whether this run needs a passkey tap: a destructive or delete command that is not a preview, or a first login.
+ * Whether this run needs a passkey tap: its tier is one, it is a destructive or delete command that is no preview, or a
+ * first login. The second reason asks for more than the signed table does and goes once the executor checks the tier.
  */
-export function runNeedsApproval(
-  entry: Pick<ContractCommand, 'severity' | 'preview'> & FirstLoginEntry & { pathKey?: string },
-  request: { params: Record<string, unknown>; pathKey?: string }
-): boolean {
+export function runNeedsApproval(entry: ApprovalEntry, request: ApprovalRun): boolean {
   const pathKey = entry.pathKey ?? request.pathKey ?? '';
   if (logsInWithPassword(pathKey, request.params)) return true;
   const dangerous = entry.severity === 'destructive' || isDeleteCommand(pathKey);
-  return (dangerous && !isPreviewRun(entry, request.params)) || isFirstLogin(entry, request.params);
+  if (dangerous && !isPreviewRun(entry, request.params)) return true;
+  return entry.reversibility !== undefined && approvalTierOf(entry, request) === 'tap';
 }
 
 /**
@@ -109,21 +119,28 @@ export interface GrandEntry
     'positionals' | 'options' | 'createsGrand' | 'readsGrandOnly' | 'repoArg'
   > {}
 
+/** The values of every slot of the run that names a repository. */
+function repoSlotsOf(
+  entry: GrandEntry,
+  request: { params: Record<string, unknown>; positionals?: Record<string, unknown> }
+): unknown[] {
+  const positionals = request.positionals ?? {};
+  return [
+    ...entry.positionals
+      .filter((positional) => positional.kind === 'repo-ref')
+      .map((positional) => positionals[positional.name]),
+    ...entry.options
+      .filter((option) => option.long === entry.repoArg || (option.kinds ?? []).includes('repo'))
+      .map((option) => request.params[option.long]),
+  ];
+}
+
 /** Whether a repo-ref positional or a repo option of the run names a grand repo. */
 function namesGrandTarget(
   entry: GrandEntry,
   request: { params: Record<string, unknown>; positionals?: Record<string, unknown> }
 ): boolean {
-  const positionals = request.positionals ?? {};
-  const byPositional = entry.positionals.some(
-    (positional) => positional.kind === 'repo-ref' && namesGrand(positionals[positional.name])
-  );
-  if (byPositional) return true;
-  return entry.options.some(
-    (option) =>
-      (option.long === entry.repoArg || (option.kinds ?? []).includes('repo')) &&
-      namesGrand(request.params[option.long])
-  );
+  return repoSlotsOf(entry, request).some(namesGrand);
 }
 
 /**
@@ -133,11 +150,6 @@ function namesGrandTarget(
  * run is judged like any other command on that repo.
  */
 const LIVE_CHANGE_OPTIONS = ['cold', 'accept-identity-change'] as const;
-
-/** A value counts as given unless it is plainly absent or off, so a doubtful one fails closed. */
-function optionGiven(value: unknown): boolean {
-  return value !== undefined && value !== null && value !== false && value !== '';
-}
 
 /**
  * Whether this run of a command only reads the live repo it names: the contract says so

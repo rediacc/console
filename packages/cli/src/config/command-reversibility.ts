@@ -1,6 +1,6 @@
 /**
  * The reversibility table (PLAN-sma-guardrails Design 5, box GR7): one row per contract command.
- * Signed-Off: ASKED:2026-12-18T20:47Z (operator, batch 5 of worklist #3a041999; Design 6 follow-ups batch 6, 20:49Z; aiAccess permit for backup schedule and backup strategy bind, set, unbind: ASKED:2026-12-23T16:43Z; the levels checked against what each command does, and the option levels: ASKED:2026-12-25T20:05Z)
+ * Signed-Off: ASKED:2026-12-18T20:47Z (operator, batch 5 of worklist #3a041999; Design 6 follow-ups batch 6, 20:49Z; aiAccess permit for backup schedule and backup strategy bind, set, unbind: ASKED:2026-12-23T16:43Z; the levels checked against what each command does, and the option levels: ASKED:2026-12-25T20:05Z; which command takes a click and which the passkey: the operator's answers of 2026-12-26)
  *
  * Each row carries the command's class (`R` reversible by a declared inverse or a read, `U` a data
  * risk in place, `X` irreversible), what it touches (`target`, `source-only`, `machine`, `local`),
@@ -339,16 +339,19 @@ export function signedOffOf(source: string): string | null {
   return match?.[1] ?? null;
 }
 
-/** The contract fields of one command's row (the reason and the option levels stay in this table). */
+function withoutReason<T extends { reason: string }>(signed: T): Omit<T, 'reason'> {
+  const fields: Partial<T> = { ...signed };
+  delete fields.reason;
+  return fields as Omit<T, 'reason'>;
+}
+
+/** The contract fields of one command's row. The reasons, its own and those of its option levels, stay in this table. */
 export function contractReversibility(
   input: ReversibilityInput,
   signedOff: string | null = REVERSIBILITY_SIGNED_OFF
 ): ContractReversibility | undefined {
   const rowOf = COMMAND_REVERSIBILITY[input.pathKey];
   if (rowOf === undefined) return undefined;
-  const fields: Partial<ReversibilityRow> = { ...effectiveRow(rowOf, input, signedOff) };
-  delete fields.reason;
-  // The option levels stay in this table, as the reason does.
-  delete fields.optionLevels;
-  return fields as ContractReversibility;
+  const { optionLevels, ...fields } = withoutReason(effectiveRow(rowOf, input, signedOff));
+  return optionLevels ? { ...fields, optionLevels: optionLevels.map(withoutReason) } : fields;
 }
