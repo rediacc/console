@@ -357,6 +357,8 @@ export function createCli(): Command {
       //
       // Interception is at the COMMAND, not deeper. A command's action body reads and writes local config on its way to the executor seam, and a proxy client holds no config, so intercepting at the seam meant dying with "Repository not found in context" before the wire was ever touched. This hook runs before every action, so exiting here means the local action never runs at all,
       // which is what makes the client genuinely thin.
+      // Named before anything can refuse the run, so that the JSON of a refusal says which command it was; the clock starts anew below.
+      outputService.setCommandContext(getFullCommandName(actionCommand), Date.now());
       const proxyUrl = proxyUrlFor(
         commandPathOf(actionCommand),
         opts.proxy as string | undefined,

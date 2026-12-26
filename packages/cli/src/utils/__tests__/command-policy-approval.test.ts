@@ -234,6 +234,7 @@ describe('the needs_tap verdict', () => {
     expect(m.reached).not.toHaveBeenCalled();
     expect((outcome as Exited).code).not.toBe(0);
     expect(errorDetails()[0]).toBe('APPROVAL_NO_TERMINAL');
+    expect(JSON.parse(out)).toMatchObject({ success: false, command: 'repo delete' });
     // Control: where the organization does not ask, the same script runs.
     useRemote(false);
     await run(['repo', 'delete', 'mail:t']);
