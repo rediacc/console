@@ -333,7 +333,14 @@ function registerMembership(cluster: Command): void {
     .requiredOption('--cluster <name>', t('commands.cluster.join.clusterOption'))
     .option('--debug', t('options.debug'))
     .action(async (machine: string, options: { cluster: string } & DebugOpt) => {
-      await enforceResolvedTarget(CMD.CLUSTER_JOIN, { subject: options.cluster });
+      await enforceResolvedTarget(CMD.CLUSTER_JOIN, {
+        subject: options.cluster,
+        clusterOp: {
+          pathKey: CMD.CLUSTER_JOIN,
+          params: { cluster: options.cluster },
+          positionals: { machine },
+        },
+      });
       await joinCluster(machine, { cluster: options.cluster, debug: options.debug });
     });
 
@@ -348,6 +355,7 @@ function registerMembership(cluster: Command): void {
       const target = await configService.getLocalMachine(machine);
       await enforceResolvedTarget(CMD.CLUSTER_EVICT, {
         ...(target.cluster?.cluster ? { subject: target.cluster.cluster } : {}),
+        clusterOp: { pathKey: CMD.CLUSTER_EVICT, params: {}, positionals: { machine } },
       });
       await evictCluster(machine, { force: options.force, debug: options.debug });
     });

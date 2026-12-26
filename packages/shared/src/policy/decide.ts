@@ -14,7 +14,8 @@
  * 2. An agent may never run an `agentBlocked` command outside the cluster family.
  * 3. An agent may not run a `forkBlocked` command on a fork.
  * 4. A cluster or datastore lifecycle operation needs the policy's `allowClusterOps`, and an agent
- *    additionally needs a cluster opt-in naming the subject (D22: opt-in AND ceiling).
+ *    additionally needs a cluster opt-in naming the subject (D22: opt-in AND ceiling), unless every
+ *    machine it reaches is a VM of the development-only ops fleet: then the ceiling alone decides.
  * 5. A `grandGuard` command on a grand target needs the policy's `allowGrandRepos`, and an agent
  *    additionally needs a grand-repo opt-in naming the repo. An unresolved or absent repo counts
  *    as grand (fail closed); `repo promote` always lands on the grand. An ops-VM placement skips
@@ -108,6 +109,8 @@ export interface DecisionTarget {
   subject?: string;
   /** The target sits on the development-only ops VM fleet, which the grand-repo rule never blocks. */
   isOpsVm: boolean;
+  /** Every machine that a cluster or datastore command reaches is on that fleet; absent where nobody has looked. */
+  onlyOpsVms?: boolean;
   /** The command acts on the account and not on the machine, so a policy that governs the config decides on an ops VM too. */
   onAccount?: boolean;
 }
@@ -259,6 +262,7 @@ function clusterRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision |
   if (!ceiling.allowed) return deny('CLUSTER_OPS_DENIED', ceiling.reason);
   if (
     ctx.principal.kind === 'agent' &&
+    ctx.target.onlyOpsVms !== true &&
     !overrideCovers(ctx.overrides.clusterOps, ctx.target.subject)
   ) {
     return deny(

@@ -111,6 +111,32 @@ describe('decide', () => {
     expect(isClusterLifecycleCommand({ pathKey: 'run', agentBlocked: true })).toBe(false);
   });
 
+  it('a cluster command that reaches ops VMs alone needs no opt-in of an agent, and the policy decides on', () => {
+    const noOptIn = { grandRepos: null, clusterOps: null, source: 'none' } as const;
+    const command = { pathKey: 'cluster destroy', agentBlocked: true, destructive: true };
+    const governed = (allowClusterOps: boolean) => ({
+      org: { version: 1 as const, defaults: { commands: { allow: ['*'] }, allowClusterOps } },
+      locked: [],
+      ignoredLocked: [],
+    });
+    const verdict = (onlyOpsVms: boolean | undefined, policy: DecisionContext['policy'] = null) => {
+      const target = {
+        subject: 'lab',
+        isOpsVm: false,
+        ...(onlyOpsVms !== undefined && { onlyOpsVms }),
+      };
+      return decide(
+        ctx({ command, target, policy, overrides: noOptIn, confirmation: { granted: true } })
+      ).verdict;
+    };
+    expect(verdict(true)).toBe('allow');
+    expect(verdict(false)).toBe('deny');
+    // Nobody has looked where it reaches.
+    expect(verdict(undefined)).toBe('deny');
+    expect(verdict(true, governed(true))).toBe('allow');
+    expect(verdict(true, governed(false))).toBe('deny');
+  });
+
   it('a policy decides about the account on an ops VM too, and nothing else changes there', () => {
     const noOptIn = { grandRepos: null, clusterOps: null, source: 'none' } as const;
     const org = {

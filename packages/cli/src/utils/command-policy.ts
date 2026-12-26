@@ -504,6 +504,18 @@ export function createdNameOf(
   }
 }
 
+/** A cluster or datastore command with its arguments, so that the machines it reaches can be looked up. */
+function clusterOpOf(
+  entry: ContractCommand,
+  params: Record<string, unknown>,
+  positionals: Record<string, unknown>
+): Pick<TargetRef, 'clusterOp'> {
+  const { pathKey } = entry;
+  return isClusterLifecycleCommand(decisionCommandOf(pathKey, entry))
+    ? { clusterOp: { pathKey, params, positionals } }
+    : {};
+}
+
 /** Positional kinds that name the subject a cluster opt-in must cover. */
 const SUBJECT_KINDS: ReadonlySet<string> = new Set(['cluster', 'datastore-ref']);
 
@@ -530,6 +542,7 @@ function targetOf(entry: ContractCommand, actionCommand: Command): TargetRef {
     ...(machine ? { machine } : {}),
     ...(subject ? { subject } : {}),
     ...(datastore ? { datastore } : {}),
+    ...clusterOpOf(entry, params, positionals),
     ...(actsOnAccount(entry.pathKey, params) ? { onAccount: true } : {}),
   };
 }

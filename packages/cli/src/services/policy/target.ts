@@ -22,6 +22,7 @@ import { isOpsVmMachine, isOpsVmPlacement } from '../../utils/ops-vm.js';
 import { expectedAccountServerOrigin } from '../account/account-origin.js';
 import { type ParsedRef, parseRef } from '../addressing/ref-parser.js';
 import { configService } from '../config/config-resources.js';
+import { reachesOnlyOpsVms } from './cluster-reach.js';
 
 export interface TargetRef {
   /** The repo ref as typed (`name`, `name:tag`, `name@machine`); absent when the command names none. */
@@ -30,6 +31,12 @@ export interface TargetRef {
   machine?: string;
   /** The cluster or datastore name a cluster opt-in must cover. */
   subject?: string;
+  /** A cluster or datastore command with its arguments, whose machines are looked up (cluster-reach.ts). */
+  clusterOp?: {
+    pathKey: string;
+    params: Readonly<Record<string, unknown>>;
+    positionals: Readonly<Record<string, unknown>>;
+  };
   /**
    * The datastore a new repo is placed on (`repo create --datastore`), read only for the ops-VM
    * test of a repo the config does not name yet and only when no machine is named.
@@ -75,6 +82,13 @@ export async function resolveTarget(input: TargetRef): Promise<DecisionTarget> {
   return { ...target, isOpsVm, onAccount: true };
 }
 
+/** Whether a cluster or datastore command reaches test VMs alone. */
+async function reachOf({ clusterOp }: TargetRef): Promise<Pick<DecisionTarget, 'onlyOpsVms'>> {
+  if (!clusterOp) return {};
+  const { pathKey, params, positionals } = clusterOp;
+  return { onlyOpsVms: await reachesOnlyOpsVms(pathKey, params, positionals) };
+}
+
 async function resolvePlaced(input: TargetRef): Promise<DecisionTarget> {
   const { ref } = input;
   const parsed = ref ? tryParseRef(ref) : null;
@@ -82,6 +96,7 @@ async function resolvePlaced(input: TargetRef): Promise<DecisionTarget> {
   const base = {
     ...(machine ? { machine } : {}),
     ...(input.subject ? { subject: input.subject } : {}),
+    ...(await reachOf(input)),
   };
   if (input.identified) {
     return { ...base, repo: input.identified, isOpsVm: await isOpsVmMachine(machine) };
