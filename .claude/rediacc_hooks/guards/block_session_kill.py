@@ -153,7 +153,7 @@ def _kill_reason(one, parent_asked):
 
 
 def _finds_session(pattern, whole_line):
-    """Does a pattern of pkill find a process of the session? grep -E reads it as pkill does; one that it cannot read finds nothing."""
+    """Does a pattern of pkill find a process of the session? grep -E reads it as pkill does; one that it cannot read counts as found."""
     lines = SESSION_LINES if whole_line else SESSION_NAMES
     found = subprocess.run(
         ["grep", "-Eq", "-e", pattern],
@@ -162,7 +162,7 @@ def _finds_session(pattern, whole_line):
         text=True,
         check=False,
     )
-    return found.returncode == 0
+    return found.returncode != 1
 
 
 def _name_reason(one, base):
