@@ -3019,7 +3019,9 @@ jobs:
     # scope. Submodules ride the readonly-preset App token.
     permissions:
       contents: read
-    if: (inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true'
+    # The embed assets job only stages the k3s of two tests. When it is red the Go tests run all the same, without those two.
+    needs: [renet-embed-assets]
+    if: ${{ !cancelled() && ((inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -3029,7 +3031,7 @@ jobs:
         # list ./pkg/... ./cmd/...` packages, round-robin). The subscription,
         # root-privileged and BTRFS tiers are each one indivisible setup rather
         # than a package list, so they are pinned to leg 1 below instead of
-        # being split.
+        # being split. The kernel network tier is pinned to leg 2.
         shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -3138,6 +3140,27 @@ jobs:
           fi
           for t in xorrisofs virt-install; do command -v "$t" >/dev/null || { echo "::error::$t is missing, so a renet unit test would be skipped"; exit 1; }; done
 
+      # Two sandbox tests of cmd/renet (leg 1) run the k3s that renet embeds. The stager job is the one writer of this cache.
+      # The k3s is taken out of the tree and the rest is deleted: every test program that embeds the assets grows by all of them.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: embed-cache
+        if: ${{ matrix.shard == 1 && needs.renet-embed-assets.result == 'success' }}
+        with:
+          path: private/renet/pkg/embed/assets
+          key: renet-embed-assets-${{ hashFiles('private/renet/embed-assets.lock.json', 'private/renet/Dockerfile') }}
+          fail-on-cache-miss: true
+      - name: Take the k3s out of the embed assets
+        if: ${{ steps.embed-cache.outputs.cache-hit == 'true' }}
+        run: |
+          mv private/renet/pkg/embed/assets/amd64/cluster/k3s-linux-amd64.zst "$RUNNER_TEMP/k3s.zst"
+          find private/renet/pkg/embed/assets -name '*.zst' -delete
+          command -v zstd >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd; }
+          echo "RENET_TEST_K3S=$RUNNER_TEMP/k3s.zst" >> "$GITHUB_ENV"
+
+      # The start script of the router is run in busybox's shell too, and that test fails without it.
+      - name: Install busybox for the renet unit tests
+        run: command -v busybox >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq busybox-static; }
+
       # Unit tests
       - name: Run renet tests
         id: renet-tests
@@ -3152,6 +3175,8 @@ jobs:
           # tiers are each one setup cost, not a package list -- paying it on
           # every leg would cost more than it saves, so only leg 1 runs them.
           RENET_TEST_EXTRA_TIERS: ${{ matrix.shard == 1 && 'true' || 'false' }}
+          # The tests of the network rules and the audit run on leg 2, which has the time: about 30 s, and up to 40 s to compile.
+          RENET_TEST_KERNEL_TIER: ${{ matrix.shard == 2 && 'true' || 'false' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_renet test --shard-manifest .ci/config/shards/test-renet-go.json --shard "${{ matrix.shard }}/2"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
