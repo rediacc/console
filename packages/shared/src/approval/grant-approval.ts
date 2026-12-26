@@ -45,6 +45,13 @@ const REPLACES_A_COPY: ReadonlySet<string> = new Set(['repo push']);
 /** Options that let a run overwrite what it should stop at, or act on more than the one repository it names. */
 const WIDENING_PARAMS = ['force', 'all', 'include-forks'] as const;
 
+/**
+ * Whether a command changes the vault itself: switches it off, puts an older config in place, changes its key. That stays
+ * with the person in their own terminal or in the web console (operator ruling of 2026-12-26).
+ */
+const changesVault = ({ pathKey, severity }: ContractCommand): boolean =>
+  pathKey.startsWith('vault ') && severity !== 'none';
+
 /** Whether the page would draw a placeholder for one of these values. */
 function hides(
   entry: ContractCommand,
@@ -61,7 +68,7 @@ function hides(
  * Whether a held call may be put to the person, or why not. Out of reach whatever the person says: a delete, a
  * command that cannot be undone or whose way back is unknown, one that can lose data only a backup brings back
  * (`needsRecoveryPoint`: merge, pull, restore), a push, which can replace a copy on the other machine, any `--force`, a run over every repository, a key, slot, policy or machine-secret change, and a
- * reveal, whose result would go through the AI. A value the page would draw as a placeholder (a shell command, a
+ * reveal, whose result would go through the AI. Nor any change of the vault itself. A value the page would draw as a placeholder (a shell command, a
  * free name) is not asked about either, since the person would approve what they cannot read.
  *
  * `slots` may be the raw run or the wire step: a value counts as hidden when its slot is not readable.
@@ -71,7 +78,9 @@ export function grantMayAsk(
   slots: Pick<DigestStep, 'params' | 'positionals'>
 ): { ok: true } | { ok: false; why: CannotAsk } {
   const undoable = entry?.reversibility?.class === 'R' || entry?.reversibility?.class === 'U';
-  if (!entry || !undoable || isDeleteCommand(entry.pathKey)) return { ok: false, why: 'command' };
+  if (!entry || !undoable || isDeleteCommand(entry.pathKey) || changesVault(entry)) {
+    return { ok: false, why: 'command' };
+  }
   const run = { params: slots.params ?? {}, positionals: slots.positionals ?? {} };
   const out = new Set(['delete', 'secret-reveal', 'key-change', 'machine-secret']);
   const loses =
