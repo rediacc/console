@@ -624,6 +624,31 @@ function readJobRun(args: string[]): JobRun | { error: string } {
   return parseJobRun(r.stdout);
 }
 
+/** Whether the job's record is behind the job: it lists the one receipt step as not started, while that step is the reader. */
+export function recordIsBehind(run: JobRun): boolean {
+  const self = run.steps.filter((s) => s.name === RECEIPT_STEP);
+  return self.length === 1 && (self[0].status === 'pending' || self[0].status === 'queued');
+}
+
+/** How often, and how many ms apart, a record that is behind is read again. */
+const RECORD_READS = 10;
+const RECORD_WAIT_MS = 3_000;
+
+/**
+ * The job record once it has caught up. GitHub shows a step as `pending` for a moment after it started (run 52009317304, job 160809101408, 2026-12-26: read one second after the start), so such a record is read again. Only that state waits: an error and every other record return at once, and a record still behind after the last read goes to `laneOutcomes`, which refuses it.
+ */
+export function settledJobRun(
+  read: () => JobRun | { error: string },
+  wait: (ms: number) => void
+): JobRun | { error: string } {
+  let run = read();
+  for (let i = 1; i < RECORD_READS && !('error' in run) && recordIsBehind(run); i++) {
+    wait(RECORD_WAIT_MS);
+    run = read();
+  }
+  return run;
+}
+
 function write(args: string[]): number {
   const lane = argValue(args, '--lane');
   const out = argValue(args, '--out');
@@ -655,7 +680,12 @@ function write(args: string[]): number {
     id: process.env.GITHUB_RUN_ID ?? '',
     attempt: process.env.GITHUB_RUN_ATTEMPT ?? '',
   };
-  const jobRun = readJobRun(args);
+  const jobRun = settledJobRun(
+    () => readJobRun(args),
+    (ms) => {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+    }
+  );
   if ('error' in jobRun) {
     process.stderr.write(
       `ci-receipt write: ${lane}: the job's own step record is UNCHECKED (${jobRun.error}); without it no step is known to have passed, so no receipt is written\n`
@@ -1032,6 +1062,48 @@ function coreCases(): { failures: string[]; count: number } {
       jobRecordMismatch(rec, { id: '7', attempt: '3' }, true) !== null &&
       jobRecordMismatch(rec, { id: '8', attempt: '3' }, false) === null,
     'CONTROL: in Actions a record of another run or attempt is refused; a matching one and a local dry run pass (review 60625cca.2)'
+  );
+  // GitHub's record of a job can be a moment behind the job (run 52009317304).
+  const withSelf = (status: string): JobRun => ({
+    runId: '1',
+    attempt: '1',
+    steps: [done('Plain gate', 'success'), { name: RECEIPT_STEP, status, conclusion: null }],
+  });
+  const settle = (
+    ...records: (JobRun | { error: string })[]
+  ): { got: JobRun | { error: string }; reads: number; waits: number } => {
+    let reads = 0;
+    let waits = 0;
+    const got = settledJobRun(
+      () => records[Math.min(reads++, records.length - 1)],
+      () => {
+        waits++;
+      }
+    );
+    return { got, reads, waits };
+  };
+  const late = settle(withSelf('pending'), withSelf('queued'), withSelf('in_progress'));
+  check(
+    late.reads === 3 &&
+      late.waits === 2 &&
+      steps !== null &&
+      !('error' in late.got) &&
+      'outcomes' in laneOutcomes(steps, late.got),
+    `a record that shows the running receipt step as pending is read again until it has caught up, got ${late.reads} read(s)`
+  );
+  const never = settle(withSelf('pending'));
+  check(
+    never.reads === RECORD_READS &&
+      steps !== null &&
+      !('error' in never.got) &&
+      'error' in laneOutcomes(steps, never.got),
+    'CONTROL: a record that never catches up is read a fixed number of times and then refused'
+  );
+  check(
+    settle(withSelf('completed')).reads === 1 &&
+      settle({ runId: '1', attempt: '1', steps: [] }).reads === 1 &&
+      settle({ error: 'no record' }).reads === 1,
+    'CONTROL: a finished, a foreign and an unread record are not waited for'
   );
   const savedActions = process.env.GITHUB_ACTIONS;
   process.env.GITHUB_ACTIONS = 'true';
