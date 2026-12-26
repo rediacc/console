@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: ar
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 تُنشأ النسخة الأولى بينما التطبيق يعمل. ثم يتوقف التطبيق، وتُنقل التغييرات التي حدثت منذ ذلك الحين، ثم يبدأ التطبيق على الجهاز الجديد. يشمل التوقف إغلاق التطبيق، وتلك النسخة الأخيرة، والبدء على الجهاز الجديد، ويستغرق عادةً من ثوانٍ إلى بضع دقائق. ولا تدخل النسخة الأولى ضمنه.
 
 ## الخطوة 1: عداد في ذاكرة الوصول العشوائي
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 في التسجيل يتصاعد العداد حتى 5، نبضة كل خمس ثوانٍ. وهو يعيش في ذاكرة العملية فقط: عند إعادة تشغيل العملية يبدأ من واحد.
 
 ## الخطوة 2: رحّل المستودع
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 لم يعد شيء يعمل على المصدر: غير مُحمَّل، بلا Docker، صفر حاويات. السطر المتبقي، الذي يحمل GUID بدلًا من الاسم، ليس التطبيق. إنه الأساس لعملية [نقل الفرق](/ar/docs/tutorial-delta-transfer) التالية، لذا يكون الدفع لاحقًا في الاتجاه العكسي رخيصًا.
 
 ## الخطوة 5: التطبيق على الجهاز الجديد
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

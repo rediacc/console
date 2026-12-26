@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: pl
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ Serwery się wymienia: sprzęt się starzeje, zmieniają się dostawcy i regiony
 Pierwsza kopia powstaje, gdy aplikacja działa. Potem aplikacja się zatrzymuje, następnie przesyłane są zmiany, które zaszły od tego czasu, i aplikacja startuje na nowej maszynie. Przestój to zamknięcie aplikacji, ta ostatnia kopia i start na nowej maszynie, zwykle od kilku sekund do kilku minut. Pierwsza kopia się do niego nie wlicza.
 
 ## Krok 1: Licznik w pamięci RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Na nagraniu licznik dochodzi do 5, o jeden co pięć sekund. Istnieje tylko w pamięci procesu: gdy proces uruchomi się ponownie, zaczyna od jedynki.
 
 ## Krok 2: Przenieś repozytorium
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ Na maszynie docelowej `pulse` jest zamontowane, Docker działa, kontenery są ur
 Na maszynie źródłowej nic już nie działa: repozytorium niezamontowane, bez Dockera, zero kontenerów. Wiersz, który został, z identyfikatorem GUID zamiast nazwy, to nie aplikacja. To podstawa dla następnego [przesyłania przyrostowego](/pl/docs/tutorial-delta-transfer), więc późniejsze przesłanie z powrotem będzie tanie.
 
 ## Krok 5: Aplikacja na nowej maszynie
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

@@ -8,6 +8,22 @@ tags:
 subcategory: advanced
 order: 16
 language: en
+proofs:
+  - id: memory-counter
+    ref: .ci/tutorials/apps/heartbeat/app/heartbeat.mjs#counter
+    hash: 'ba68e3a825b7'
+  - id: heartbeat-beat
+    ref: .ci/tutorials/apps/heartbeat/app/heartbeat.mjs#beat
+    hash: '7dd101a4082b'
+  - id: heartbeat-interval
+    ref: .ci/tutorials/apps/heartbeat/app/heartbeat.mjs#intervalMs
+    hash: '2e0ee0e79a87'
+  - id: move-cutover
+    ref: agent:repository_migrate.go#runMigrate
+    hash: 'a74d0995cd45'
+  - id: move-start
+    ref: packages/cli/src/commands/repo-migrate.ts#startOnTarget
+    hash: '84a2ef9773e0'
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -27,12 +43,14 @@ Servers get replaced: hardware ages, providers change, regions move. `rdc repo m
 The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. The first copy is not part of it.
 
 ## Step 1: A counter in RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one.
 
 ## Step 2: Migrate it
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,6 +69,7 @@ On the target, `pulse` is mounted, Docker is up, containers running.
 Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next [delta transfer](/en/docs/tutorial-delta-transfer), so a later push back is cheap.
 
 ## Step 5: The app on the new machine
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

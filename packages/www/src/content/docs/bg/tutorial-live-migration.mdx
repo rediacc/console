@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: bg
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 Първото копие се прави, докато приложението работи. След това приложението спира, следват промените след първото копие и приложението стартира на новата машина. Прекъсването е изключването на приложението, това последно копие и стартирането на новата машина, обикновено от секунди до няколко минути. Първото копие не е част от него.
 
 ## Стъпка 1: Брояч в RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 В записа броячът се покачва до 5, по един такт на всеки пет секунди. Той живее само в паметта на процеса: когато процесът се рестартира, започва от едно.
 
 ## Стъпка 2: Миграция
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 На източника вече нищо не работи: не е монтирано, няма Docker, нула контейнера. Останалият ред, с GUID вместо име, не е приложението. Това е основата за следващото [делта прехвърляне](/bg/docs/tutorial-delta-transfer), така че при бъдещо връщане да се прехвърли малко.
 
 ## Стъпка 5: Приложението на новата машина
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

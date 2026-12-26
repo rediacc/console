@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: id
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ Server pasti diganti: perangkat keras menua, penyedia berganti, wilayah dipindah
 Salinan pertama dibuat saat aplikasi berjalan. Lalu aplikasi berhenti, perubahan sejak salinan pertama menyusul, dan aplikasi dimulai di mesin baru. Waktu henti terdiri dari penghentian aplikasi, salinan terakhir itu, dan proses mulai di mesin baru, biasanya beberapa detik hingga beberapa menit. Salinan pertama tidak termasuk di dalamnya.
 
 ## Langkah 1: Penghitung di RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Dalam rekaman, penghitung naik sampai 5, satu detak setiap lima detik. Penghitung hanya hidup di memori proses: saat proses dimulai ulang, hitungan mulai dari satu.
 
 ## Langkah 2: Migrasikan
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ Di mesin tujuan, `pulse` sudah terpasang, Docker aktif, kontainer berjalan.
 Tidak ada lagi yang berjalan di sumber: tidak terpasang, tanpa Docker, nol kontainer. Baris yang tersisa, dengan GUID sebagai nama, bukanlah aplikasinya. Itu adalah dasar untuk [transfer delta](/id/docs/tutorial-delta-transfer) berikutnya, sehingga push kembali ke sana nanti hanya perlu mentransfer sedikit data.
 
 ## Langkah 5: Aplikasi di mesin baru
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

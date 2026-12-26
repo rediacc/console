@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: de
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ Server werden ersetzt: Hardware altert, Anbieter wechseln, Regionen verschieben 
 Die erste Kopie entsteht, während die App läuft. Dann stoppt die App, die Änderungen seither folgen, und sie startet auf der neuen Maschine. Die Ausfallzeit besteht aus dem Herunterfahren der App, dieser letzten Kopie und dem Start auf der neuen Maschine, meist Sekunden bis wenige Minuten. Die erste Kopie zählt nicht dazu.
 
 ## Schritt 1: Ein Zähler im RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 In der Aufnahme steigt der Zähler bis 5, ein Herzschlag alle fünf Sekunden. Er lebt nur im Prozessspeicher: Wenn der Prozess neu startet, beginnt er bei eins.
 
 ## Schritt 2: Migrieren
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ Auf dem Ziel ist `pulse` eingehängt, Docker läuft, Container sind aktiv.
 Auf der Quelle läuft nichts mehr: nicht eingehängt, kein Docker, null Container. Die Zeile, die übrig bleibt und eine GUID als Namen hat, ist nicht die App. Sie ist die Basis für den nächsten [Delta Transfer](/de/docs/tutorial-delta-transfer), sodass ein späterer Push zurück günstig ist.
 
 ## Schritt 5: Die App auf der neuen Maschine
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

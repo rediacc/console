@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: fi
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ Palvelimia vaihdetaan: laitteisto vanhenee, palveluntarjoajat vaihtuvat, alueet 
 Ensimmäinen kopio tehdään sovelluksen ollessa käynnissä. Sitten sovellus pysähtyy, ensimmäisen kopion jälkeen tehdyt muutokset siirretään perässä, ja sovellus käynnistyy uudella koneella. Käyttökatko koostuu sovelluksen sammutuksesta, tästä viimeisestä kopiosta ja käynnistyksestä uudella koneella ja kestää yleensä muutamasta sekunnista muutamaan minuuttiin. Ensimmäinen kopio ei kuulu siihen.
 
 ## Vaihe 1: Laskuri RAM-muistissa
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Tallenteessa laskuri nousee lukemaan 5, yksi lyönti viiden sekunnin välein. Se on vain prosessin muistissa: kun prosessi käynnistyy uudelleen, se aloittaa ykkösestä.
 
 ## Vaihe 2: Siirrä se
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ Kohteessa `pulse` on liitettynä, Docker on käynnissä ja kontit toimivat.
 Lähteessä ei enää ole mitään käynnissä: ei liitettynä, ei Dockeria, nolla konttia. Jäljelle jäänyt rivi, jonka nimenä on GUID, ei ole sovellus. Se on seuraavan [erotussiirron](/fi/docs/tutorial-delta-transfer) pohja, joten myöhempi lähetys takaisin on kevyt.
 
 ## Vaihe 5: Sovellus uudella koneella
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

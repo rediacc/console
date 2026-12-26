@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: lt
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ Serveriai keičiami: aparatinė įranga sensta, keičiasi teikėjai, keliamasi �
 Pirmoji kopija daroma programai veikiant. Tada programa sustabdoma, perkeliami per tą laiką atsiradę pakeitimai, ir ji paleidžiama naujame įrenginyje. Prastovą sudaro programos sustabdymas, šis paskutinis kopijavimas ir paleidimas naujame įrenginyje, paprastai nuo kelių sekundžių iki kelių minučių. Pirmoji kopija į ją neįeina.
 
 ## 1 žingsnis: skaitiklis RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Įraše skaitiklis pakyla iki 5, po vieną dūžį kas penkias sekundes. Jis gyvena tik proceso atmintyje: paleidus procesą iš naujo, skaičiavimas prasideda nuo vieneto.
 
 ## 2 žingsnis: perkelkite
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ Paskirties įrenginyje `pulse` prijungta, Docker veikia, konteineriai paleisti.
 Šaltinyje niekas nebeveikia: neprijungta, be Docker, nulis konteinerių. Likusi eilutė, kurioje vietoj pavadinimo yra GUID, nėra programa. Tai pagrindas kitam [delta perkėlimui](/lt/docs/tutorial-delta-transfer), todėl vėlesnis siuntimas atgal bus pigus.
 
 ## 5 žingsnis: programa naujame įrenginyje
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

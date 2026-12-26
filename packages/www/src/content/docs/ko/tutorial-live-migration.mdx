@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: ko
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 첫 번째 사본은 앱이 실행되는 동안 만들어집니다. 그런 다음 앱이 멈추고, 그 이후의 변경 사항이 뒤따라 전송되며, 새 머신에서 앱이 시작됩니다. 중단 시간은 앱 종료, 이 마지막 복사, 새 머신에서의 시작을 합한 것으로, 보통 수 초에서 몇 분입니다. 첫 번째 복사는 여기에 포함되지 않습니다.
 
 ## 1단계: RAM의 카운터
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 녹화 영상에서 카운터는 5초마다 하나씩 늘어 5까지 올라갑니다. 카운터는 프로세스 메모리에만 존재합니다. 프로세스가 재시작되면 1부터 다시 시작합니다.
 
 ## 2단계: 마이그레이션하기
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 소스에서는 더 이상 아무것도 실행되지 않습니다. 마운트 해제 상태이고, Docker가 없으며, 컨테이너는 0개입니다. 이름 대신 GUID가 붙은 남은 행은 앱이 아닙니다. 다음 [델타 전송](/ko/docs/tutorial-delta-transfer)의 베이스이므로, 나중에 다시 푸시하는 비용이 저렴합니다.
 
 ## 5단계: 새 머신의 앱
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

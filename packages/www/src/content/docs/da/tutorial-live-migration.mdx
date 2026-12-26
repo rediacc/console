@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: da
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ Servere bliver udskiftet: hardware ældes, udbydere skifter, regioner flyttes. `
 Den første kopi laves, mens appen kører. Derefter stopper appen, ændringerne siden den første kopi følger efter, og appen starter på den nye maskine. Stoppet består af nedlukningen af appen, den sidste kopi og starten på den nye maskine, normalt fra få sekunder til få minutter. Den første kopi er ikke en del af det.
 
 ## Trin 1: En tæller i RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 I optagelsen tæller tælleren op til 5, ét slag hvert femte sekund. Den findes kun i proceshukommelsen: Når processen genstartes, begynder den ved et.
 
 ## Trin 2: Migrer det
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ På målmaskinen er `pulse` monteret, Docker er oppe, og containerne kører.
 Der kører ikke længere noget på kilden: ikke monteret, ingen Docker, nul containere. Den linje, der er tilbage, med et GUID som navn, er ikke appen. Den er grundlaget for den næste [delta-overførsel](/da/docs/tutorial-delta-transfer), så et senere push tilbage er billigt.
 
 ## Trin 5: Appen på den nye maskine
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

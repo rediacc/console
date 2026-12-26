@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: hr
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ Poslužitelji se mijenjaju: hardver stari, mijenjaju se pružatelji usluga i reg
 Prva kopija izrađuje se dok aplikacija radi. Zatim se aplikacija zaustavlja, prenose se promjene nastale u međuvremenu i aplikacija se pokreće na novom stroju. Zastoj čine zaustavljanje aplikacije, to posljednje kopiranje i pokretanje na novom stroju, obično od nekoliko sekundi do nekoliko minuta. Prva kopija nije njegov dio.
 
 ## 1. korak: brojač u RAM-u
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Na snimci brojač raste do 5, jedan otkucaj svakih pet sekundi. Postoji samo u memoriji procesa: kad se proces ponovno pokrene, kreće od jedan.
 
 ## 2. korak: migracija
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ Na odredištu je `pulse` montiran, Docker radi, spremnici su pokrenuti.
 Na izvoru više ništa ne radi: nije montiran, Docker ne radi, nula spremnika. Redak koji je ostao, s GUID-om umjesto imena, nije aplikacija. To je osnova za sljedeći [prijenos razlika](/hr/docs/tutorial-delta-transfer), pa je kasniji push natrag jeftin.
 
 ## 5. korak: aplikacija na novom stroju
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

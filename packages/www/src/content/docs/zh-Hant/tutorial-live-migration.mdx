@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: zh-Hant
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 第一次複製在應用程式執行期間進行。接著應用程式停止，傳送這段期間的變更，然後它在新機器上啟動。停機時間包含應用程式關閉、這最後一次複製，以及在新機器上啟動，通常為數秒到數分鐘。第一次複製不包含在內。
 
 ## 步驟 1：RAM 中的計數器
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 在錄影中，計數器增加到 5，每五秒跳動一次。它只存在於處理程序記憶體中：處理程序重新啟動時，它會從 1 開始。
 
 ## 步驟 2：遷移
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 來源上已經沒有任何東西在執行：未掛載、沒有 Docker、零個容器。留下的那一列以 GUID 為名稱，它並不是應用程式。它是下一次[差異傳輸](/zh-Hant/docs/tutorial-delta-transfer)的基準，因此之後推送回來的成本很低。
 
 ## 步驟 5：新機器上的應用程式
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

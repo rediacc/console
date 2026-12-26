@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: ja
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 最初のコピーは、アプリが稼働している間に作成されます。次にアプリが停止し、それ以降の変更分が送られ、新しいマシンでアプリが起動します。停止時間は、アプリの終了、この最後のコピー、新しいマシンでの起動を合わせたもので、通常は数秒から数分です。最初のコピーは含まれません。
 
 ## ステップ1: メモリ上のカウンター
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 録画では、カウンターは5秒ごとに1ずつ増え、5まで上がります。カウンターはプロセスメモリにのみ存在します。プロセスが再起動すれば1から始まります。
 
 ## ステップ2: 移行する
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 ソースではもう何も動いていません。マウントなし、Docker なし、コンテナゼロです。名前の代わりに GUID が付いた残りの行は、アプリではありません。これは次の[デルタ転送](/ja/docs/tutorial-delta-transfer)のベースなので、後でプッシュして戻すのが安く済みます。
 
 ## ステップ5: 新しいマシン上のアプリ
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

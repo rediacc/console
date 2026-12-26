@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: et
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ Servereid vahetatakse: riistvara vananeb, teenusepakkujad muutuvad, regioonid li
 Esimene koopia tehakse siis, kui rakendus töötab. Seejärel rakendus peatub, järgnevad vahepealsed muudatused ja rakendus käivitub uues masinas. Seisak on rakenduse sulgemine, see viimane koopia ja käivitumine uues masinas, tavaliselt mõnest sekundist mõne minutini. Esimene koopia selle hulka ei kuulu.
 
 ## 1. samm: Loendaja RAM-is
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Salvestisel tõuseb loendaja väärtuseni 5, üks löök iga viie sekundi tagant. Loendaja elab ainult protsessimälus: kui protsess taaskäivitub, alustab see ühest.
 
 ## 2. samm: Migreeri
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ Sihtmasinas on `pulse` ühendatud, Docker töötab, konteinerid jooksevad.
 Allikal ei tööta enam midagi: ei ole ühendatud, Dockerit pole, null konteinerit. Allesjäänud rida, mille nimeks on GUID, ei ole rakendus. See on järgmise [deltatransferi](/et/docs/tutorial-delta-transfer) alus, nii et hilisem tagasitõuge on odav.
 
 ## 5. samm: Rakendus uues masinas
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

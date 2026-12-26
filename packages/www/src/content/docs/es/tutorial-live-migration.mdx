@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: es
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ Los servidores se reemplazan: el hardware envejece, los proveedores cambian, las
 La primera copia se hace mientras la aplicación funciona. Después la aplicación se detiene, siguen los cambios hechos desde entonces, y arranca en la máquina nueva. El tiempo de inactividad es el apagado de la aplicación, esa última copia y el arranque en la máquina nueva, normalmente de segundos a unos pocos minutos. La primera copia no forma parte de él.
 
 ## Paso 1: Un contador en RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 En la grabación el contador sube hasta 5, un latido cada cinco segundos. Vive solo en la memoria del proceso: cuando el proceso se reinicia, comienza en uno.
 
 ## Paso 2: Migrarlo
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ En el destino, `pulse` está montado, Docker activo, contenedores corriendo.
 Ya no corre nada en la fuente: no montado, sin Docker, cero contenedores. La fila que queda, con un GUID como nombre, no es la app. Es la base para la próxima [transferencia delta](/es/docs/tutorial-delta-transfer), de modo que un push de vuelta posterior sea barato.
 
 ## Paso 5: La app en la máquina nueva
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

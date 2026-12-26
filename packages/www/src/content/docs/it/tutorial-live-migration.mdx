@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: it
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ I server vengono sostituiti: l'hardware invecchia, i provider cambiano, le regio
 La prima copia viene fatta mentre l'app è in esecuzione. Poi l'app si ferma, seguono le modifiche fatte nel frattempo, e si avvia sulla nuova macchina. Il fermo comprende lo spegnimento dell'app, quell'ultima copia e l'avvio sulla nuova macchina, di solito da pochi secondi a qualche minuto. La prima copia non ne fa parte.
 
 ## Passo 1: Un contatore in RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Nella registrazione il contatore sale fino a 5, un battito ogni cinque secondi. Vive solo nella memoria del processo: quando il processo si riavvia, parte da uno.
 
 ## Passo 2: Migralo
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ Sulla destinazione, `pulse` è montato, Docker è attivo, container in esecuzion
 Sulla sorgente non gira più nulla: non montato, nessun Docker, zero container. La riga che resta, con un GUID come nome, non è l'app. È la base per il prossimo [delta transfer](/it/docs/tutorial-delta-transfer), così un successivo push di ritorno costa poco.
 
 ## Passo 5: L'app sulla nuova macchina
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

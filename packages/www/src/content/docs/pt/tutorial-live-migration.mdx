@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: pt
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ Os servidores são substituídos: o hardware envelhece, os fornecedores mudam, a
 A primeira cópia é feita enquanto a aplicação está em execução. Depois a aplicação para, seguem-se as alterações feitas entretanto, e ela arranca na nova máquina. A indisponibilidade é o encerramento da aplicação, essa última cópia e o arranque na nova máquina, normalmente de segundos a alguns minutos. A primeira cópia não faz parte dela.
 
 ## Passo 1: Um contador em RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Na gravação o contador sobe até 5, um batimento a cada cinco segundos. Vive apenas na memória do processo: quando o processo reinicia, começa em um.
 
 ## Passo 2: Migrar o repositório
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ No destino, o `pulse` está montado, o Docker está ativo, os contentores a corr
 Na origem já nada corre: não montado, sem Docker, zero contentores. A linha que resta, com um GUID como nome, não é a aplicação. É a base para a próxima [transferência delta](/pt/docs/tutorial-delta-transfer), para que um envio de volta posterior seja barato.
 
 ## Passo 5: A aplicação na nova máquina
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

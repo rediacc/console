@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: el
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 Το πρώτο αντίγραφο δημιουργείται ενώ η εφαρμογή εκτελείται. Έπειτα η εφαρμογή σταματά, ακολουθούν οι αλλαγές που έγιναν μετά το πρώτο αντίγραφο και η εφαρμογή ξεκινά στο νέο μηχάνημα. Η διακοπή είναι ο τερματισμός της εφαρμογής, αυτό το τελευταίο αντίγραφο και η εκκίνηση στο νέο μηχάνημα, συνήθως από δευτερόλεπτα έως λίγα λεπτά. Το πρώτο αντίγραφο δεν περιλαμβάνεται σε αυτήν.
 
 ## Βήμα 1: Ένας μετρητής στη RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Στην εγγραφή ο μετρητής ανεβαίνει ως το 5, ένας χτύπος κάθε πέντε δευτερόλεπτα. Ζει μόνο στη μνήμη της διεργασίας: όταν η διεργασία επανεκκινείται, ξεκινά από το ένα.
 
 ## Βήμα 2: Μετεγκατάσταση
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 Τίποτα δεν εκτελείται πια στην προέλευση: όχι προσαρτημένο, χωρίς Docker, με μηδέν κοντέινερ. Η γραμμή που απομένει, με ένα GUID για όνομα, δεν είναι η εφαρμογή. Είναι η βάση για την επόμενη [μεταφορά delta](/el/docs/tutorial-delta-transfer), ώστε μια μελλοντική αποστολή πίσω να είναι οικονομική.
 
 ## Βήμα 5: Η εφαρμογή στο νέο μηχάνημα
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

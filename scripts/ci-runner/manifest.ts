@@ -18104,6 +18104,7 @@ export const GATES: readonly GateSpec[] = [
     paths: [
       '.ci/config/docs-proof-approvals.jsonl',
       '.ci/config/docs-proof-coverage.json',
+      '.ci/tutorials/apps/heartbeat/app/heartbeat.mjs',
       '.npmrc',
       'package.json',
       'packages/cli/src/commands/config-seal.ts',
@@ -18111,6 +18112,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/cli/src/commands/repo-branching.ts',
       'packages/cli/src/commands/repo-diff.ts',
       'packages/cli/src/commands/repo-maintenance.ts',
+      'packages/cli/src/commands/repo-migrate.ts',
       'packages/cli/src/commands/repo-promote.ts',
       'packages/cli/src/config/command-metadata.ts',
       'packages/cli/src/services/backup-image/machine-image-files.ts',

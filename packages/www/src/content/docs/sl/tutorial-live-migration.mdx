@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: sl
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,12 +28,14 @@ Strežnike je treba zamenjati: strojna oprema se stara, ponudniki se menjajo, re
 Prva kopija nastane, medtem ko aplikacija teče. Nato se aplikacija ustavi, sledijo vmesne spremembe in aplikacija se zažene na novem stroju. Nedelovanje zajema ustavitev aplikacije, to zadnje kopiranje in zagon na novem stroju ter običajno traja od nekaj sekund do nekaj minut. Prva kopija ni del nedelovanja.
 
 ## 1. korak: števec v RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Na posnetku se števec povzpne do 5, en utrip vsakih pet sekund. Je samo v pomnilniku procesa: ko se proces znova zažene, začne pri ena.
 
 ## 2. korak: preselite ga
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,6 +54,7 @@ Na cilju je `pulse` priklopljen, Docker teče, vsebniki delujejo.
 Na izvoru nič več ne teče: ni priklopljen, Docker ne teče, vsebnikov ni. Vrstica, ki ostane, z GUID namesto imena, ni aplikacija. Je osnova za naslednji [prenos razlik](/sl/docs/tutorial-delta-transfer), zato je poznejši push nazaj poceni.
 
 ## 5. korak: aplikacija na novem stroju
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

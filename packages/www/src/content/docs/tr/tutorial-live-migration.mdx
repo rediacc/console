@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: tr
-sourceHash: "81130018362d702d"
+sourceHash: "73f53f147456a337"
 sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
@@ -29,12 +29,14 @@ Sunucular değiştirilir: donanım eskir, sağlayıcılar değişir, bölgeler t
 İlk kopya, uygulama çalışırken alınır. Ardından uygulama durur, o zamandan beri yapılan değişiklikler aktarılır ve uygulama yeni makinede başlar. Kesinti, uygulamanın kapanmasından, bu son kopyadan ve uygulamanın yeni makinede başlamasından oluşur; genellikle birkaç saniyeden birkaç dakikaya kadar sürer. İlk kopya buna dahil değildir.
 
 ## Adım 1: RAM'de bir sayaç
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Kayıtta sayaç 5'e kadar çıkar, her beş saniyede bir atış. Yalnızca süreç belleğinde yaşar: süreç yeniden başladığında 1'den başlar.
 
 ## Adım 2: Depoyu taşıyın
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -53,6 +55,7 @@ Hedefte `pulse` bağlı, Docker çalışıyor, container'lar ayakta.
 Kaynakta artık hiçbir şey çalışmıyor: bağlı değil, Docker yok, sıfır container. Geriye kalan, adı bir GUID olan satır uygulama değildir. Bir sonraki [delta aktarımı](/tr/docs/tutorial-delta-transfer) için temeldir; bu sayede daha sonraki bir geri gönderim ucuz olur.
 
 ## Adım 5: Uygulama yeni makinede
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 
