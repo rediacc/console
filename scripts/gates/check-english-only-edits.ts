@@ -59,7 +59,7 @@ const MIN_REASON = 20;
 /** From this many entries with the same words on, a reason says nothing about any one of them. */
 const SHARED_REASON = 24;
 
-/** A key as its parts, written as JSON: some names hold dots, so a joined key would be ambiguous. */
+/** The texts of one file by their key. A key is the list of its parts as JSON: some names hold dots, so a joined key would be ambiguous. */
 type Texts = Map<string, string>;
 
 export interface Entry {
@@ -207,9 +207,22 @@ function languageOf(catalog: Catalog, file: string): string | null {
   const [head = '', tail = ''] = catalog.pattern.split('{lang}');
   if (!file.startsWith(head) || !file.endsWith('.json')) return null;
   const rest = file.slice(head.length);
-  const language = /^[a-z]{2}(?:-[A-Z][a-z]{3})?(?=[/.])/.exec(rest)?.[0];
+  // A language with or without a script or a region: en, zh-Hant, pt-BR.
+  const language = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*(?=[/.])/.exec(rest)?.[0];
   return language !== undefined && rest.slice(language.length).startsWith(tail) ? language : null;
 }
+
+/** The files of a catalog whose name is no language, so nobody would compare them. A name with a dot in front is a manifest. */
+const nameless = (catalog: Catalog, files: readonly string[]): string[] => {
+  const head = catalog.pattern.split('{lang}')[0] ?? '';
+  return files.filter(
+    (file) =>
+      file.startsWith(head) &&
+      file.endsWith('.json') &&
+      !file.slice(head.length).startsWith('.') &&
+      languageOf(catalog, file) === null
+  );
+};
 
 const fileFor = (catalog: Catalog, english: string, language: string): string =>
   catalog.pattern.split('{lang}')[0] +
@@ -222,7 +235,10 @@ export function scan(catalog: Catalog, entries: readonly Entry[]): Result | stri
   const folder = path.posix.dirname(pattern.split('{lang}')[0] + 'x');
   const listed = gitIn(root, ['ls-tree', '-r', '--name-only', base, '--', `${folder}/`]);
   if (listed === null) return `cannot list ${prefix}${folder} at ${base}`;
-  const atBase = new Set(listed.split('\n').filter((file) => languageOf(catalog, file)));
+  const files = listed.split('\n');
+  const unknown = nameless(catalog, files);
+  if (unknown.length > 0) return `no language in the name of ${prefix}${unknown[0]}`;
+  const atBase = new Set(files.filter((file) => languageOf(catalog, file)));
   const languages = [...new Set([...atBase].map((file) => languageOf(catalog, file) ?? ''))]
     .filter((language) => language !== 'en')
     .sort((a, b) => a.localeCompare(b));
@@ -458,7 +474,8 @@ function main(argv: string[]): number {
     );
   }
   console.log(
-    `${NAME}: OK - ${result.changed} English text(s) with a new meaning since ${base.slice(0, 12)}, and no translation was left behind`
+    `${NAME}: OK - ${result.changed} English text(s) with a new meaning since ${base.slice(0, 12)}, and no translation was left behind` +
+      (account.length === 0 ? `. NOT JUDGED: ${ACCOUNT}` : '')
   );
   return 0;
 }
@@ -469,7 +486,7 @@ function selftest(): number {
   const FILE = 'packages/www/src/i18n/translations/en.json';
   const BEFORE = 'The copy starts by itself. Wait for the mail.';
   const NOW = 'The copy waits for a click. No mail is sent.';
-  const GERMAN = 'Dieser Link enthält einen privaten Schlüssel. Senden Sie ihn sicher.';
+  const GERMAN = 'Die Kopie startet von selbst. Warten Sie auf die Nachricht.';
   const entry = (over: Partial<Entry> = {}): Entry => ({
     file: FILE,
     key: ['link', 'warning'],
@@ -612,6 +629,11 @@ function repositoryControls(check: (name: string, ok: boolean, detail?: string) 
   for (const language of ['de', 'zh-Hant'])
     write(`locales/${language}/a.json`, { [key]: `3 ${language}` });
   write('alone/en/a.json', { [key]: 'Up to 3 members' });
+  write('flat/en.json', { a: 'Up to 3 members' });
+  write('flat/pt-BR.json', { a: '3 pt' });
+  write('flat/.hashes.json', { a: '1' });
+  write('odd/en.json', { a: 'Up to 3 members' });
+  write('odd/german_old.json', { a: '3 de' });
   git('init', '-q');
   git('add', '.');
   git('commit', '-qm', 'the texts', '--no-verify');
@@ -619,7 +641,21 @@ function repositoryControls(check: (name: string, ok: boolean, detail?: string) 
   write('locales/en/a.json', { [key]: 'Up to 5 members' });
   write('locales/de/a.json', { [key]: '5 de' });
 
+  write('flat/en.json', { a: 'Up to 5 members' });
+
   const catalog = (pattern: string): Catalog => ({ root, base, prefix: '', pattern });
+  const region = scan(catalog('flat/{lang}.json'), []);
+  check(
+    'a language with a region is judged, and a manifest is none',
+    typeof region !== 'string' && region.findings[0]?.languages.join() === 'pt-BR',
+    JSON.stringify(region)
+  );
+  const odd = scan(catalog('odd/{lang}.json'), []);
+  check(
+    'a file whose name is no language is refused by its name',
+    typeof odd === 'string' && odd.includes('odd/german_old.json'),
+    JSON.stringify(odd)
+  );
   const found = scan(catalog('locales/{lang}/'), []);
   check(
     'through git: only the language that stayed is named',
