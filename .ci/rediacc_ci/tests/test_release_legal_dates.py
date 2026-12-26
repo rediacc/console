@@ -355,6 +355,36 @@ def test_a_text_whose_date_is_not_the_declared_one_refuses(root) -> None:
         _plan(root, Targets())
 
 
+def test_only_a_whole_date_is_replaced() -> None:
+    """Every language of the website: the 8th does not stand in the 18th or the 28th, whatever comes before the day."""
+    root = paths.repo_root()
+    languages = [f.stem for f in (root / legal_dates.TRANSLATIONS_REL).glob("[a-z]*.json")]
+    days = ["2027-01-08", "2027-01-18", "2027-01-28", COMMON]
+    dates = legal_dates.long_dates(languages, days)
+
+    def catalog(line: str) -> str:
+        pages = {"pages": {"termsOfService": {"hero": {"effectiveDate": line}}}}
+        return json.dumps(pages, indent=2, ensure_ascii=False)
+
+    ends_alike = set()
+    for language in languages:
+        eighth, *others, new = dates[language].values()
+        # With a space, without one, and between the marks of a text from right to left.
+        for frame in ("X: %s", "X：%s", "\u200f%s\u200f"):
+            done = legal_dates.with_hero_date(
+                catalog(frame % eighth), "termsOfService", eighth, new, language
+            )
+            assert done == catalog(frame % new)
+            for other in others:
+                if eighth in other:
+                    ends_alike.add(language)
+                with pytest.raises(legal_dates.RefusedError, match="and not the declared"):
+                    legal_dates.with_hero_date(
+                        catalog(frame % other), "termsOfService", eighth, new, language
+                    )
+    assert {"de", "ar", "th"} <= ends_alike
+
+
 def test_a_committed_or_public_archive_of_the_release_day_is_never_reused(root) -> None:
     (root / legal_dates.ARCHIVE_REL / "terms-of-service-2027-01-05.txt").write_text("other")
     with pytest.raises(legal_dates.RefusedError, match="never rewritten"):

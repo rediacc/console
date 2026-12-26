@@ -172,12 +172,14 @@ def with_hero_date(text: str, catalog_key: str, old: str, new: str, where: str) 
     """The catalog text with the effective date of one document replaced, and nothing else."""
     before = json.loads(text)
     hero = before["pages"][catalog_key]["hero"]
-    if hero["effectiveDate"].count(old) != 1:
+    # The whole date and not the end of another one: "8. Januar 2027" also stands in "28. Januar 2027".
+    whole = re.compile(r"(?<!\d)%s(?!\d)" % re.escape(old))
+    if len(whole.findall(hero["effectiveDate"])) != 1:
         raise RefusedError(
             "%s: pages.%s.hero.effectiveDate reads '%s' and not the declared '%s'"
             % (where, catalog_key, hero["effectiveDate"], old)
         )
-    hero["effectiveDate"] = hero["effectiveDate"].replace(old, new)
+    hero["effectiveDate"] = whole.sub(lambda _: new, hero["effectiveDate"])
     # Edited in place: a catalog written back through a JSON library changes escapes all over the file.
     section = re.search(r'^    "%s": \{$' % re.escape(catalog_key), text, re.MULTILINE)
     line = section and re.compile(r'^ +"effectiveDate": ".*$', re.MULTILINE).search(
@@ -185,7 +187,7 @@ def with_hero_date(text: str, catalog_key: str, old: str, new: str, where: str) 
     )
     if not line:
         raise RefusedError("%s: pages.%s has no effective date line" % (where, catalog_key))
-    out = text[: line.start()] + line.group().replace(old, new) + text[line.end() :]
+    out = text[: line.start()] + whole.sub(lambda _: new, line.group()) + text[line.end() :]
     if json.loads(out) != before:
         raise RefusedError(
             "%s: the date of pages.%s could not be edited alone" % (where, catalog_key)
