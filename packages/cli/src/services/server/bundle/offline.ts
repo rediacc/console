@@ -111,14 +111,18 @@ export async function loadProxyImage(
   }
 }
 
-/** Ship the server and RustFS tars and their `manifest.txt` into the repo's `images/`, where `up()` loads them. */
+/** Ship the template's image tars (never the proxy's) and their `manifest.txt` into the repo's `images/`, where `up()` loads them. */
 export async function uploadBundleImages(
   deps: ServerDeps,
   where: RepoOnBox,
-  dir: string
+  dir: string,
+  manifest: BundleManifest
 ): Promise<void> {
   const repoRef = `${where.repo}@${where.machine}`;
-  for (const name of ['server.tar', 'rustfs.tar', 'manifest.txt']) {
+  const tars = manifest.images
+    .filter((i) => i.file !== 'images/traefik.tar')
+    .map((i) => i.file.replace(/^images\//, ''));
+  for (const name of [...tars, 'manifest.txt']) {
     await rdcMust(deps, [
       'repo',
       'sync',

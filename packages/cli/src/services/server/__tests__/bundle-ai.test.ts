@@ -68,6 +68,19 @@ describe('the all-tier AI bundle', () => {
     );
   });
 
+  it('a default build ships the llama.cpp image and names it in images/manifest.txt', async () => {
+    const { fake, manifest } = await built();
+    expect(manifest.images.map((i) => i.file)).toContain('images/llama.tar');
+    expect(fake.files[`${OUT}/images/manifest.txt`]).toContain(
+      'llama.tar ghcr.io/ggml-org/llama.cpp:server-cuda-b'
+    );
+  });
+
+  it('--no-ai leaves the llama.cpp image out', async () => {
+    const { manifest } = await built({ ai: false });
+    expect(manifest.images.map((i) => i.file)).not.toContain('images/llama.tar');
+  });
+
   it('the manifest survives parseManifest with its ai records', async () => {
     const { fake, manifest } = await built();
     expect(parseManifest(fake.files[`${OUT}/manifest.json`]).ai).toEqual(manifest.ai);

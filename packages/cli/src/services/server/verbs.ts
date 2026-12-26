@@ -184,10 +184,11 @@ async function placeUpgradeImage(
   deps: ServerDeps,
   where: Where,
   image: string,
-  opts: UpgradeOptions
+  opts: UpgradeOptions,
+  manifest: BundleManifest | undefined
 ): Promise<void> {
-  if (opts.bundle) {
-    await uploadBundleImages(deps, where, opts.bundle);
+  if (manifest && opts.bundle) {
+    await uploadBundleImages(deps, where, opts.bundle, manifest);
     return;
   }
   await placeImage(deps, where, image, opts.imageFile, opts.localImage);
@@ -244,7 +245,7 @@ export async function serverUpgrade(
   const image = manifest
     ? serverImageOf(manifest).ref
     : upgradeImage(opts, facts.values.ELITE_IMAGE ?? record.image);
-  await placeUpgradeImage(deps, where, image, opts);
+  await placeUpgradeImage(deps, where, image, opts, manifest);
   const aiRecord =
     manifest && opts.bundle
       ? await refreshAi(deps, where, opts.bundle, manifest, record)
@@ -264,6 +265,13 @@ export async function serverUpgrade(
     ...(aiRecord ? aiEnv(aiRecord) : {}),
   });
   await restart(deps, where, record, repoRef);
+  // The record follows the box only once the new env is set and the restart is healthy.
+  if (aiRecord) {
+    await deps.writePrivate(
+      recordFile(record.domain),
+      `${JSON.stringify({ ...record, ai: aiRecord }, null, 2)}\n`
+    );
+  }
   return {
     domain: record.domain,
     rollback: `${record.repo}:${tag}`,
@@ -274,8 +282,9 @@ export async function serverUpgrade(
 }
 
 /**
- * Copy the bundled model the recorded card serves and, when the new bundle put a different model on the box, keep the
- * record and the `AI_*` values naming it. Undefined when nothing was copied or the choice did not change.
+ * Copy the bundled model the recorded card serves and return the record naming what the new bundle put on the box
+ * (model, quant, slots, context and kv), for `AI_*` and for the caller to write once the restart is healthy.
+ * Undefined when nothing was copied or the choice did not change.
  */
 async function refreshAi(
   deps: ServerDeps,
@@ -288,11 +297,9 @@ async function refreshAi(
   const ai = record.ai;
   if (!choice || !ai) return undefined;
   const { model, quant, slots, ctx, kv } = choice;
-  if (ai.model === model && ai.quant === quant) return undefined;
-  const updated: AiRecord = { ...ai, model, quant, slots, ctx, kv, measured: false };
-  const stored = { ...record, ai: updated };
-  await deps.writePrivate(recordFile(record.domain), `${JSON.stringify(stored, null, 2)}\n`);
-  return updated;
+  const sameModel = ai.model === model && ai.quant === quant;
+  if (sameModel && ai.slots === slots && ai.ctx === ctx && ai.kv === kv) return undefined;
+  return { ...ai, model, quant, slots, ctx, kv, measured: sameModel ? ai.measured : false };
 }
 
 /** `repo up`, waiting for health; a cert still in `secrets.env` moves into the inbox first. */

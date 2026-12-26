@@ -3,7 +3,7 @@
  * model that card serves is recorded in the install record, and only that chat file and the embedding model travel.
  */
 
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
@@ -41,7 +41,7 @@ vi.mock('../ai/catalog-keys.js', () => ({
 import type { ServerPrompts } from '../../../utils/server-prompts.js';
 import { serverBundle } from '../bundle/build.js';
 import { ServerInstall } from '../install.js';
-import { loadRecord, serverStateDir } from '../state.js';
+import { loadRecord, recordFile, serverStateDir } from '../state.js';
 import { serverUpgrade } from '../verbs.js';
 import { mirror, pub, sha, TIERS } from './ai-mirror.js';
 import { BOX_KEY, certFor, type Fake, makeFake, signerOf } from './fakes.js';
@@ -190,5 +190,53 @@ describe('an offline upgrade with a bundled AI', () => {
     );
     expect(loadRecord(DOMAIN)?.ai).toMatchObject({ mode: 'auto', model: 'fx-4b', quant: 'Q4_0' });
     expect(fake.setEnv.at(-1)).toMatchObject({ AI_MODEL: 'fx-4b' });
+  });
+  it('leaves the record on the old model when the restart fails', async () => {
+    const fake = await box(12);
+    await run(fake);
+    const maker = makeFake({ release: mirror() });
+    await serverBundle(maker.deps, { out: '/bundles/small', tag: '1.3', aiModel: 'fx-4b:Q4_0' });
+    Object.assign(fake.files, maker.files);
+    const rdc = fake.deps.rdc;
+    fake.deps.rdc = (argv) =>
+      argv[0] === 'repo' && argv[1] === 'up'
+        ? Promise.resolve({ code: 1, stdout: '', stderr: 'up failed' })
+        : rdc(argv);
+    await expect(
+      serverUpgrade(
+        fake.deps,
+        { domain: DOMAIN, machine: 'm1' },
+        {
+          bundle: '/bundles/small',
+          signer: signerOf(fake.files, '/bundles/small'),
+        }
+      )
+    ).rejects.toThrow();
+    expect(loadRecord(DOMAIN)?.ai?.model).toBe('fx-12b');
+  });
+
+  it("takes the bundle's slots, context and kv when the model and quant are unchanged", async () => {
+    const fake = await box(12);
+    await run(fake);
+    const record = loadRecord(DOMAIN);
+    const chosen = record?.ai;
+    expect(chosen).toBeDefined();
+    writeFileSync(
+      recordFile(DOMAIN),
+      JSON.stringify({ ...record, ai: { ...chosen, slots: 99, ctx: 1234 } })
+    );
+    await serverUpgrade(
+      fake.deps,
+      { domain: DOMAIN, machine: 'm1' },
+      {
+        bundle: BUNDLE,
+        signer: signerOf(fake.files, BUNDLE),
+      }
+    );
+    expect(loadRecord(DOMAIN)?.ai).toMatchObject({ slots: chosen?.slots, ctx: chosen?.ctx });
+    expect(fake.setEnv.at(-1)).toMatchObject({
+      AI_SLOTS: String(chosen?.slots),
+      AI_CTX: String(chosen?.ctx),
+    });
   });
 });

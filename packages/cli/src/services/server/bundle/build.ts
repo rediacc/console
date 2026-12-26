@@ -1,7 +1,7 @@
 /**
  * `rdc server bundle --out <dir>`: run online, writes everything an air-gapped box installs from:
  *
- *   images/server.tar, rustfs.tar, traefik.tar   each `docker save --platform linux/<arch>`
+ *   images/server.tar, rustfs.tar, llama.tar, traefik.tar  each `docker save --platform linux/<arch>`
  *   images/manifest.txt                          the `<tar> <ref>` lines the template loads
  *   renet/renet-linux-<arch>                     this CLI's own renet
  *   cli/<platform>/rdc[.exe]                     with --with-cli: this CLI's release binaries
@@ -106,7 +106,7 @@ async function saveImages(
   arch: BundleArch
 ): Promise<ManifestImage[]> {
   const images: ManifestImage[] = [];
-  for (const image of bundleImages(serverRef(opts))) {
+  for (const image of bundleImages(serverRef(opts), opts.ai !== false)) {
     // A local `--image` is saved as it is; every other image is pulled for the target platform first.
     const local = image.name === 'server' && opts.image !== undefined;
     images.push(await saveImage(deps, opts.out, arch, image, !local));

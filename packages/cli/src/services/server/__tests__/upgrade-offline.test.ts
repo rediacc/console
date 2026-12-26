@@ -105,6 +105,7 @@ describe('upgrade --bundle', () => {
     expect(uploads.map((c) => c.split('--remote-file ')[1].split(' ')[0])).toEqual([
       'images/server.tar',
       'images/rustfs.tar',
+      'images/llama.tar',
       'images/manifest.txt',
     ]);
     expect(fake.calls).not.toContain('ssh m1 pull');

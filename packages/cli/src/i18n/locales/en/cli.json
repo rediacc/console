@@ -3436,6 +3436,7 @@
           "manifestShape": "manifest.json is not a bundle manifest ({{what}})",
           "noRenetAsset": "This CLI carries no linux/{{arch}} renet to bundle; use the release build, or build renet for linux/{{arch}} beside the configured renet",
           "noRustfsRef": "The built-in elite template names no digest-pinned RustFS image",
+          "noLlamaRef": "The built-in elite template names no digest-pinned llama.cpp image",
           "notSummed": "{{file}} is not covered by SHA256SUMS",
           "pullFailed": "docker pull failed for {{image}}",
           "renetMismatch": "The bundle's renet (linux/{{arch}}) is not the renet this CLI carries; rebuild the bundle with this CLI",

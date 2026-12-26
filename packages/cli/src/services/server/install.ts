@@ -488,7 +488,7 @@ export class ServerInstall {
     image: async () => {
       if (this.manifest && this.opts.bundle) {
         const where = await this.box();
-        await uploadBundleImages(this.deps, where, this.opts.bundle);
+        await uploadBundleImages(this.deps, where, this.opts.bundle, this.manifest);
         await uploadRecordedAi(this.deps, where, this.opts.bundle, this.manifest, this.record.ai);
         return;
       }

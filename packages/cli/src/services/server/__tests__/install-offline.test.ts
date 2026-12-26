@@ -133,13 +133,14 @@ describe('an offline install from a bundle', () => {
     expect(fake.calls).not.toContain('ssh m1 proxy-load');
   });
 
-  it('uploads the server and RustFS tars and their list through repo sync, and marks the box offline', async () => {
+  it('uploads the server, RustFS and llama.cpp tars and their list through repo sync, and marks the box offline', async () => {
     const fake = await offlineFake({}, boxCert());
     await install(fake, { cert: '/certs/box.json' });
     const uploads = fake.calls.filter((c) => c.startsWith('rdc repo sync upload'));
     expect(uploads.map((c) => c.split('--remote-file ')[1].split(' ')[0])).toEqual([
       'images/server.tar',
       'images/rustfs.tar',
+      'images/llama.tar',
       'images/manifest.txt',
     ]);
     expect(uploads.every((c) => c.includes(`--local ${BUNDLE}/images/`))).toBe(true);

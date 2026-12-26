@@ -26,7 +26,7 @@ vi.mock('../../../version.js', () => ({
 vi.mock('../../config/config-resources.js', () => ({ configService: {} }));
 
 import { serverBundle } from '../bundle/build.js';
-import { bundleImages, rustfsRef, serverRef, TRAEFIK_REF } from '../bundle/images.js';
+import { bundleImages, llamaRef, rustfsRef, serverRef, TRAEFIK_REF } from '../bundle/images.js';
 import { parseSums, sumsText } from '../bundle/manifest.js';
 import { verifyBundle } from '../bundle/verify.js';
 import { FAKE_MODELS, makeFake, signerOf } from './fakes.js';
@@ -63,10 +63,17 @@ describe('the pinned proxy image', () => {
     expect(rustfsRef()).toMatch(/^rustfs\/rustfs@sha256:[0-9a-f]{64}$/);
   });
 
-  it('the bundle holds the server, RustFS and proxy images in that order', () => {
+  it('llama.cpp comes from the built-in template as a digest-pinned ref', () => {
+    expect(llamaRef()).toMatch(
+      /^ghcr\.io\/ggml-org\/llama\.cpp:server-cuda-b\d+@sha256:[0-9a-f]{64}$/
+    );
+  });
+
+  it('the bundle holds the server, RustFS, llama.cpp and proxy images in that order', () => {
     expect(bundleImages('ghcr.io/x/server:1').map((i) => [i.name, i.file])).toEqual([
       ['server', 'images/server.tar'],
       ['rustfs', 'images/rustfs.tar'],
+      ['llama', 'images/llama.tar'],
       ['traefik', 'images/traefik.tar'],
     ]);
   });
@@ -82,18 +89,20 @@ describe('server bundle', () => {
   it('pulls and saves each image for the target platform, then writes the records', async () => {
     const { fake, manifest } = await built({ out: OUT, tag: '1.2', arch: 'arm64', models: false });
     const pulls = fake.calls.filter((c) => c.startsWith('local docker pull'));
-    expect(pulls).toHaveLength(3);
+    expect(pulls).toHaveLength(4);
     expect(pulls.every((c) => c.includes('--platform linux/arm64'))).toBe(true);
     const saves = fake.calls.filter((c) => c.startsWith('local docker save'));
     expect(saves.map((c) => c.split(' -o ')[1])).toEqual([
       `${OUT}/images/server.tar ${manifest.images[0].ref}`,
       `${OUT}/images/rustfs.tar ${manifest.images[1].ref}`,
+      `${OUT}/images/llama.tar ${manifest.images[2].ref}`,
       `${OUT}/images/traefik.tar ${TRAEFIK_REF}`,
     ]);
     expect(saves.every((c) => c.includes('--platform linux/arm64'))).toBe(true);
     expect(Object.keys(fake.files).sort((a, b) => Number(a > b) - Number(a < b))).toEqual(
       [
         'SHA256SUMS',
+        'images/llama.tar',
         'images/manifest.txt',
         'images/rustfs.tar',
         'images/server.tar',
@@ -120,6 +129,7 @@ describe('server bundle', () => {
     );
     const sums = parseSums(fake.files[`${OUT}/SHA256SUMS`]);
     expect(sums.map((s) => s.file)).toEqual([
+      'images/llama.tar',
       'images/manifest.txt',
       'images/rustfs.tar',
       'images/server.tar',
@@ -133,14 +143,14 @@ describe('server bundle', () => {
   it("lists the template's tars in images/manifest.txt, never the proxy's", async () => {
     const { fake, manifest } = await built();
     expect(fake.files[`${OUT}/images/manifest.txt`]).toBe(
-      `server.tar ${manifest.images[0].ref}\nrustfs.tar ${manifest.images[1].ref}\n`
+      `server.tar ${manifest.images[0].ref}\nrustfs.tar ${manifest.images[1].ref}\nllama.tar ${manifest.images[2].ref}\n`
     );
   });
 
   it('ships a local --image as it is, and still pulls the others', async () => {
     const { fake } = await built({ out: OUT, image: 'registry.local/server:dev' });
     const pulls = fake.calls.filter((c) => c.startsWith('local docker pull'));
-    expect(pulls).toHaveLength(2);
+    expect(pulls).toHaveLength(3);
     expect(pulls.some((c) => c.includes('registry.local/server:dev'))).toBe(false);
     expect(
       fake.calls.some((c) => c.endsWith('registry.local/server:dev') && c.includes('save'))
