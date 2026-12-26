@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { Command } from 'commander';
 import { t } from '../../i18n/index.js';
+import { childOutput, passOnOutput } from '../../services/core/child-output.js';
 import { outputService } from '../../services/core/output.js';
 import { setExitCode, writeStderr } from '../../services/core/request-context.js';
 import { opsExecutorService } from '../../services/executor/ops-executor.js';
@@ -13,9 +14,10 @@ function spawnInteractive(
 ): Promise<number> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
-      stdio: 'inherit',
+      stdio: ['inherit', childOutput('stdout'), childOutput('stderr')],
       ...(env ? { env: { ...process.env, ...env } } : {}),
     });
+    passOnOutput(child);
     child.on('close', (code) => resolve(code ?? 1));
     child.on('error', reject);
   });

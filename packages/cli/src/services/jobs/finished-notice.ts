@@ -22,6 +22,7 @@
 import { t } from '../../i18n/index.js';
 import { personIsHere } from '../../utils/person-here.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
+import { uncut } from '../core/closed-output.js';
 import { writeStderr } from '../core/request-context.js';
 import { formatAge } from './duration.js';
 import {
@@ -424,7 +425,8 @@ export async function finishNotice(
   await dropOrphanedTickets(current.deps);
   expireOldTickets(current.deps);
   if (current.deps.interactive ?? Boolean(process.stderr.isTTY)) {
-    await runNoticeSteps(current.deps);
+    // The steps belong to an earlier change, so a reading command they ride on does not cut them.
+    await uncut(() => runNoticeSteps(current.deps));
   }
   printFinishedNotices(current.deps);
 }

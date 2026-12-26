@@ -20,6 +20,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { t } from '../../i18n/index.js';
+import { uncut } from '../core/closed-output.js';
 import { currentRequestContext } from '../core/request-context.js';
 import type { RenetEvent } from '../executor/types.js';
 import { judgeStep, type Verdict } from './step-guards.js';
@@ -587,19 +588,21 @@ function holdSession(deps: StepRunnerDeps, machine: string | undefined): Promise
 /**
  * Run a job and its due steps. The machine's SSH session is held from before the start until the steps are settled,
  * so the claims that follow a finished job reuse it. Only an SSH-reached job holds one: a proxied job's machine is
- * not ours to connect to.
+ * not ours to connect to. It is uncut: a command that ended with its reader would leave a ticket nobody owes anything.
  */
-export async function runJob<R>(
+export function runJob<R>(
   call: JobCall<R>,
   steps: PlannedStep[],
   deps: RunJobDeps
 ): Promise<RunJobResult<R>> {
-  const held = holdSession(deps.steps, call.via?.kind === 'proxy' ? undefined : call.machine);
-  try {
-    return await runJobHeld(call, steps, deps);
-  } finally {
-    (await held)();
-  }
+  return uncut(async () => {
+    const held = holdSession(deps.steps, call.via?.kind === 'proxy' ? undefined : call.machine);
+    try {
+      return await runJobHeld(call, steps, deps);
+    } finally {
+      (await held)();
+    }
+  });
 }
 
 async function runJobHeld<R>(

@@ -61,6 +61,7 @@ import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { EditorError, openEditor } from '../../utils/editor-launcher.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { parseJsonText } from '../../utils/json-text.js';
+import { askWhileSeen } from '../../utils/seen-question.js';
 import { loadKnowledgeFile, reconcileStubs, stripComments } from './edit-stubs.js';
 
 const MAX_RETRIES = 3;
@@ -130,12 +131,15 @@ function promptRotationConfirmation(paths: string[]): Promise<boolean> {
   ];
   writeStdout(lines.join('\n'));
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((resolve) => {
-    rl.question('', (answer) => {
-      rl.close();
-      resolve(answer.trim().toLowerCase() === 'rotate');
-    });
-  });
+  return askWhileSeen(
+    () =>
+      new Promise((resolve) => {
+        rl.question('', (answer) => {
+          rl.close();
+          resolve(answer.trim().toLowerCase() === 'rotate');
+        });
+      })
+  );
 }
 
 async function applyEdit(

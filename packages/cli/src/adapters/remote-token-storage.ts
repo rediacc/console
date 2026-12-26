@@ -27,6 +27,7 @@ import { getConfigDir } from '@rediacc/shared/paths';
 import lockfile from 'proper-lockfile';
 import { readLocalMachineId } from '../services/account/client-machine-id.js';
 import { rdcCommand } from '../services/config/config-name.js';
+import { uncut } from '../services/core/closed-output.js';
 import { parseJsonText } from '../utils/json-text.js';
 import { clearSealKeyCache, openString, readCachedSecret, sealString } from './config-seal-key.js';
 import { RemotePasskeySecretMissingError, RemoteStaleSlotError } from './remote-config-errors.js';
@@ -364,7 +365,11 @@ export class RemoteTokenStorage {
    * opens the CEK with, seals it. A kept record whose sealed values no longer open (the secret
    * under its id was replaced) keeps its plaintext counters only.
    */
-  async set(configName: string, data: TokenData): Promise<void> {
+  set(configName: string, data: TokenData): Promise<void> {
+    return uncut(() => this.setLocked(configName, data));
+  }
+
+  private async setLocked(configName: string, data: TokenData): Promise<void> {
     await this.ensureDirectory();
     const path = this.getPath(configName);
 
@@ -427,11 +432,21 @@ export class RemoteTokenStorage {
    *
    * `seal.slotKeyId` names the slot secret the lease's writes are sealed under (the adapter passes
    * its `remote.storageKeyId`); without one they keep the file's own `slotKeyId`, or stay plaintext.
+   *
+   * The whole lease is uncut: the server has already spent the old token when the new one is written.
    */
-  async withLease<T>(
+  withLease<T>(
     configName: string,
     fn: (lease: TokenLease) => Promise<T>,
     seal: SealTarget = {}
+  ): Promise<T> {
+    return uncut(() => this.runLease(configName, fn, seal));
+  }
+
+  private async runLease<T>(
+    configName: string,
+    fn: (lease: TokenLease) => Promise<T>,
+    seal: SealTarget
   ): Promise<T> {
     const path = this.getPath(configName);
     let release: () => Promise<void>;

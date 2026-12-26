@@ -9,15 +9,7 @@ import { ERROR_CODES } from '../types/errors.js';
 import { EXIT_CODES } from '../types/index.js';
 import { CliExitError } from './cli-exit-error.js';
 import { CONFIRM_CONTEXT, promptRefusal } from './prompt-refusal.js';
-
-// Lazy-load inquirer (pulls in rxjs and the whole prompt graph) only when an interactive prompt is actually shown. Startup, including --version, --help, and every non-prompting command, never executes it. The dynamic
-// import is cached by the module loader, so repeated prompts pay once.
-async function getPrompt(
-  streams?: Parameters<typeof import('inquirer')['createPromptModule']>[0]
-): Promise<ReturnType<typeof import('inquirer')['createPromptModule']>> {
-  const { createPromptModule } = await import('inquirer');
-  return createPromptModule(streams);
-}
+import { promptWhileSeen } from './seen-question.js';
 
 /**
  * Refuse a prompt nobody can answer. A served request never prompts, even in a daemon started on a
@@ -34,8 +26,7 @@ function requireInteractive(context: string): void {
 
 export async function askPassword(message: string): Promise<string> {
   requireInteractive('Password input');
-  const prompt = await getPrompt();
-  const { answer } = await prompt([
+  const { answer } = await promptWhileSeen<{ answer: string }>([
     {
       type: 'password',
       name: 'answer',
@@ -52,8 +43,7 @@ export async function askConfirm(message: string, defaultValue = false): Promise
   const request = currentRequestContext();
   if (request) request.confirmQuestion = message;
   requireInteractive(CONFIRM_CONTEXT);
-  const prompt = await getPrompt();
-  const { answer } = await prompt([
+  const { answer } = await promptWhileSeen<{ answer: boolean }>([
     {
       type: 'confirm',
       name: 'answer',
@@ -73,8 +63,9 @@ export function requirePerson(question: string): void {
 /** What a person types as the answer to `message`, trimmed. As with `askInPerson`, neither `--yes` nor a served request answers. */
 export async function askTyped(message: string): Promise<string> {
   requirePerson(message);
-  const prompt = await getPrompt();
-  const { answer } = await prompt([{ type: 'input', name: 'answer', message }]);
+  const { answer } = await promptWhileSeen<{ answer: string }>([
+    { type: 'input', name: 'answer', message },
+  ]);
   return String(answer).trim();
 }
 
@@ -84,8 +75,9 @@ export async function askTyped(message: string): Promise<string> {
  */
 export async function askInPerson(message: string): Promise<boolean> {
   requirePerson(message);
-  const prompt = await getPrompt();
-  const { answer } = await prompt([{ type: 'confirm', name: 'answer', message, default: false }]);
+  const { answer } = await promptWhileSeen<{ answer: boolean }>([
+    { type: 'confirm', name: 'answer', message, default: false },
+  ]);
   return answer;
 }
 
@@ -95,15 +87,17 @@ export async function askInPerson(message: string): Promise<boolean> {
  */
 export async function askInput(message: string, pattern: RegExp): Promise<string> {
   requireInteractive('Input');
-  const prompt = await getPrompt({ output: process.stderr });
-  const { answer } = await prompt([
-    {
-      type: 'input',
-      name: 'answer',
-      message,
-      validate: (value: string) => pattern.test(value.trim()),
-    },
-  ]);
+  const { answer } = await promptWhileSeen<{ answer: string }>(
+    [
+      {
+        type: 'input',
+        name: 'answer',
+        message,
+        validate: (value: string) => pattern.test(value.trim()),
+      },
+    ],
+    { output: process.stderr }
+  );
   return String(answer).trim();
 }
 
@@ -116,7 +110,11 @@ export async function askChoice<V extends string>(
   choices: { name: string; value: V }[]
 ): Promise<V> {
   requireInteractive('Selection');
-  const prompt = await getPrompt({ output: process.stderr });
-  const { answer } = await prompt([{ type: 'select', name: 'answer', message, choices }]);
-  return answer as V;
+  const { answer } = await promptWhileSeen<{ answer: V }>(
+    [{ type: 'select', name: 'answer', message, choices }],
+    {
+      output: process.stderr,
+    }
+  );
+  return answer;
 }

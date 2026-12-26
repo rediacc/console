@@ -19,6 +19,7 @@ import {
 import { getConfigDir } from '@rediacc/shared/paths';
 import lockfile from 'proper-lockfile';
 import { getSubscriptionTokenFile } from '../services/account/subscription-auth.js';
+import { uncut } from '../services/core/closed-output.js';
 import { replaySavedEdit } from '../services/core/config-delta.js';
 import { currentRequestConfig } from '../services/core/request-context.js';
 import { parseJsonText } from '../utils/json-text.js';
@@ -199,7 +200,15 @@ export class ConfigFileStorage {
       return operation();
     }
 
-    // Acquire lock
+    return uncut(() => this.runLocked(name, configPath, operation));
+  }
+
+  /** Acquire the lock, run, release: never cut in between by an output nobody reads any more. */
+  private async runLocked<T>(
+    name: string,
+    configPath: string,
+    operation: () => Promise<T>
+  ): Promise<T> {
     const release = await lockfile.lock(configPath, {
       stale: 45000,
       retries: {

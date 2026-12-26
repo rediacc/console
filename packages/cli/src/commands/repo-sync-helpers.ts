@@ -15,6 +15,7 @@ import { writeStdout } from '../services/core/request-context.js';
 import type { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
 import { askBeforeLoss } from '../utils/output-target.js';
 import { requirePerson } from '../utils/prompt.js';
+import { askWhileSeen } from '../utils/seen-question.js';
 
 export interface SyncUploadOptions {
   team?: string;
@@ -181,9 +182,16 @@ async function interactiveConfirmation(changes: RsyncChanges): Promise<boolean> 
   });
 
   const ask = (): Promise<string> =>
-    new Promise((resolveAnswer) => {
-      rl.question(t('prompts.syncConfirm'), resolveAnswer);
-    });
+    askWhileSeen(
+      () =>
+        new Promise((resolveAnswer) => {
+          rl.question(t('prompts.syncConfirm'), (answer) => {
+            // Into a pipe nothing echoes the Enter: this ends the line, and a pipe without a reader reports itself here.
+            if (process.stdout.isTTY !== true) writeStdout('\n');
+            resolveAnswer(answer);
+          });
+        })
+    );
 
   let answered = false;
   let proceed = false;

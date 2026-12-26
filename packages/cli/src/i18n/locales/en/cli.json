@@ -4476,6 +4476,9 @@
     "useHelpAll": "Use --help-all for extended descriptions"
   },
   "errors": {
+    "questionNotSeen": "The output was closed while a question was waiting, so the question counts as not answered. Nothing was confirmed.",
+    "outputNotRead": "The output is not read any more. The command goes on to its end.",
+    "outputNotWritten": "The output on {{stream}} is incomplete, since it could not be written ({{message}}). The command goes on to its end.",
     "personNeeded": "This question needs a person at a terminal of this computer, and --yes does not answer it: {{question}} Nothing was changed.",
     "agent": {
       "grandGuard": "\"{{name}}\" is a grand (production) repository. Agents cannot modify grand repositories directly.\n\nGrand repositories contain production data. Use a fork instead: forks are safe, isolated sandbox copies.\n\nWorkflow:\n  1. rdc repo fork {{name}} --tag <tag-name>\n  2. Operate on the fork (e.g. rdc repo up {{name}}:<tag-name>)\n  3. When done, the user can promote the fork with rdc repo promote {{name}}:<tag-name>\n\nUser: to allow direct access, set REDIACC_ALLOW_GRAND_REPO={{name}} (or * for all repos) in your terminal before starting the agent session.",

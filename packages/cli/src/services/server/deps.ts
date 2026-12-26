@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import type { TLSSocket } from 'node:tls';
 import { type AccountFetchError, accountServerFetch } from '../account/account-client.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
+import { childOutput, passOnOutput } from '../core/child-output.js';
 import { childRdcGlobals } from '../core/child-rdc.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { machineConnections } from '../machine/machine-connection.js';
@@ -218,7 +219,10 @@ export function liveServerDeps(): ServerDeps {
     issueCert,
     local: (command, args) =>
       new Promise((resolve) => {
-        const child = spawn(command, args, { stdio: ['ignore', 'inherit', 'inherit'] });
+        const child = spawn(command, args, {
+          stdio: ['ignore', childOutput('stdout'), childOutput('stderr')],
+        });
+        passOnOutput(child);
         child.on('error', () => resolve(127));
         child.on('close', (code) => resolve(code ?? 1));
       }),

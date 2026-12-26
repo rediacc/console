@@ -15,6 +15,7 @@
  */
 
 import { getEffectiveConfigName } from '../config/config-name.js';
+import { uncut } from '../core/closed-output.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import { observedJob } from '../executor/job-call.js';
@@ -90,7 +91,16 @@ export class JobDispatchedError extends Error {
  * the refusal leaves no ticket for the notice to chase. A failure after the executor answered
  * (the job exists) throws {@link JobDispatchedError} instead.
  */
-export async function runCommandJob(
+export function runCommandJob(
+  verb: string,
+  options: ExecuteOptions,
+  steps: PlannedStep[]
+): Promise<CommandJobOutcome> {
+  // Uncut as a whole, so a refused start still settles its ticket.
+  return uncut(() => startCommandJob(verb, options, steps));
+}
+
+async function startCommandJob(
   verb: string,
   options: ExecuteOptions,
   steps: PlannedStep[]

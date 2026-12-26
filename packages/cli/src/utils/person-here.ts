@@ -1,5 +1,6 @@
 /** Whether a question can be asked, and asking it: only a person at a terminal answers one that decides about data. */
 
+import { closedOutputSignal } from '../services/core/closed-output.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext, yesGiven } from '../services/core/request-context.js';
 import { isAgentEnvironment } from './agent-guard.js';
@@ -9,6 +10,7 @@ import { getOutputFormat } from './errors.js';
 export const personIsHere = (): boolean =>
   process.stdin.isTTY === true &&
   process.stdout.isTTY === true &&
+  !closedOutputSignal().aborted &&
   !currentRequestContext() &&
   !yesGiven() &&
   !outputService.isQuiet() &&

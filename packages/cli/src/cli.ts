@@ -46,6 +46,8 @@ import { setInvocationCommand } from './services/config/push-visibility.js';
 import { registerSealRecovery } from './services/config/seal-recovery.js';
 import { setAllowStoredKeyFlag } from './services/config/stored-key-consent.js';
 import { auditService } from './services/core/audit.js';
+import { setOutputUse } from './services/core/closed-output.js';
+import { outputUseOf } from './services/core/command-output-use.js';
 import {
   chooseConsentLanguage,
   handedOverConsentLanguage,
@@ -270,6 +272,14 @@ export function createCli(): Command {
         thisCommand.getOptionValueSource('output')
       );
       setOutputFormat(effectiveFormat);
+      // What a closed output means for this command: it ends, or it runs on unseen. A served request prints into its own buffer.
+      if (currentRequestContext() === undefined) {
+        const entry = getCommand(commandPathOf(actionCommand));
+        setOutputUse(outputUseOf(entry, actionCommand, opts.background === true), {
+          quiet: opts.quiet === true,
+          structured: effectiveFormat !== 'table',
+        });
+      }
       thisCommand.setOptionValue('output', effectiveFormat);
       // Set --yes flag globally for prompt bypass
       if (opts.yes) {
