@@ -8,7 +8,7 @@ WHAT COUNTS AS UNPUBLISHED is read from the targets and never from the tree: a v
 
 WHAT --write CHANGES: the versions in `.ci/config/legal-documents.json`, the effective date at the top of each changed document in every language, DORMANT_NOTICE_FLOOR (the dormancy clauses of the Terms and the Privacy Policy take effect with them), and what the generators make of that. The rest of the text is not touched. Without --write it only prints the plan. A release that slips is run again with the new day.
 
-PAGES WITHOUT A VERSION. VERSIONLESS_PAGES have an effective date and no entry in the manifest. Such a page belongs to the release when the website does not show its date yet. It then moves with the documents, and its date must be that of a merged version: with any other date the program refuses. A page whose date the website shows already is public and stays, also when a merged version has the same date. A dated page that neither the manifest nor VERSIONLESS_PAGES names is a refusal.
+PAGES WITHOUT A VERSION. VERSIONLESS_PAGES have an effective date and no entry in the manifest. Such a page belongs to the release when the website does not show its date yet. It then moves with the documents, and its date must be that of a merged version: with any other date the program refuses. A page whose date the website shows already is public and stays, also when a merged version has the same date. So does one with the date of the newest public version of a document: it went out with it, and the website follows the regions. All of this is judged also when no document is unpublished. A dated page that neither the manifest nor VERSIONLESS_PAGES names is a refusal.
 
 ARCHIVES. A merged version leaves the manifest, so its archive file is no longer used. The files are listed and never deleted here: that is a separate step after the operator's yes. One file is the tool's own to replace: the archive of the same release day from an earlier run, while git does not know it and no target serves it. A second run after a change of the text removes it, so the generator renders it again.
 """
@@ -248,14 +248,14 @@ def site_date_line(page: str, get: legal_notice.Fetch) -> str:
 def pages_of_release(
     root: pathlib.Path,
     pages: dict[str, typing.Any],
-    merges: list[Merge],
+    new: str,
+    merged: list[str],
+    public: list[str],
     english: dict[str, str],
     get: legal_notice.Fetch,
 ) -> list[DatedPage]:
-    """The pages without a version that belong to this release. `english` is {day: long date}."""
+    """The pages without a version that belong to this release. `new`, `merged` and `public` are effective days: of this release, of the merged versions, and of the newest public version of each document. `english` is {day: long date}."""
     texts = {text.get("at"): text["id"] for text in listed_texts(root)}
-    new = merges[0].version["effective"]
-    merged = sorted({v["effective"] for m in merges for v in m.replaced})
     found: list[DatedPage] = []
     for key in VERSIONLESS_PAGES:
         text = texts.get("pages/" + key)
@@ -276,9 +276,18 @@ def pages_of_release(
         if old != new and shown[0] in site_date_line(text, get):
             continue
         if old is None:
+            if shown[0] in [english[day] for day in public]:
+                continue
             raise RefusedError(
-                "pages.%s has the date '%s'. The website does not show it yet, so the page belongs to this release, but no unpublished version has this date (they have %s). Give the page the date of the texts it was changed with"
-                % (key, shown[0], ", ".join(english[day] for day in merged))
+                "pages.%s has the date '%s'. The website does not show it yet, so the page belongs to this release, but no unpublished version has this date (%s). Give the page the date of the texts it was changed with, or the one of this release, %s"
+                % (
+                    key,
+                    shown[0],
+                    "they have " + ", ".join(english[day] for day in merged)
+                    if merged
+                    else "every version is public",
+                    english[new],
+                )
             )
         found.append(DatedPage(text, key, old, new))
     return found
@@ -353,8 +362,6 @@ def plan(
             merge_document(document, entry, is_public, day) for document, entry in documents.items()
         ]
         unpublished = [m for m in found if m]
-        if not unpublished:
-            return Plan([], [], {}, [], [])
         merges, redone = settle_archives(root, unpublished, is_public, known)
 
         catalogs = {
@@ -371,11 +378,14 @@ def plan(
                 "pages.%s has a date and no version, so it would keep the date when the release moves. Add it to VERSIONLESS_PAGES in rediacc_ci/release/legal_dates.py or to %s"
                 % (", pages.".join(undeclared), "/".join(legal_notice.DOCUMENTS_REL))
             )
-        days = {unpublished[0].version["effective"]}
-        days |= {v["effective"] for m in unpublished for v in m.replaced}
-        dates = long_dates(list(catalogs), sorted(days))
-        # Judged also when every document has its dates already: a page left behind is found then as well.
-        pages = pages_of_release(root, english, unpublished, dates["en"], get)
+        new = (day + datetime.timedelta(days=COMMON_DAYS)).isoformat()
+        replaced = [v for m in unpublished for v in m.replaced]
+        merged = sorted({v["effective"] for v in replaced})
+        kept = [[v for v in e["versions"] if v not in replaced] for e in documents.values()]
+        public = sorted({versions[-1]["effective"] for versions in kept if versions})
+        dates = long_dates(list(catalogs), sorted({new, *merged, *public}))
+        # Judged also when every document has its dates, or when all of them are public: a page left behind is found then as well.
+        pages = pages_of_release(root, english, new, merged, public, dates["en"], get)
     except legal_notice.UnreadableError as exc:
         raise RefusedError("which legal texts are public could not be read: %s" % exc) from None
 

@@ -676,8 +676,35 @@ def test_a_second_run_leaves_the_page_and_a_later_day_moves_it_again(root) -> No
     assert _dates_of(later.files, "cookiePolicy")[0] == "Effective Date: February 16, 2027"
 
 
+ALL_PUBLIC = [PUBLIC, "2026-12-16", "2026-12-17", "2026-12-18"]
+
+
+def test_a_page_left_behind_is_refused_when_every_document_is_public(root) -> None:
+    """Nothing is merged, so no document would say it."""
+    _set_date(root, "cookiePolicy", {"en": "January 20, 2027"})
+    with pytest.raises(
+        legal_dates.RefusedError, match=r"pages\.cookiePolicy has .* February 9, 2027"
+    ):
+        _plan(root, Targets(eu=ALL_PUBLIC))
+    # The date of an old version is no date of the texts that went out last.
+    _set_date(root, "cookiePolicy", {"en": "January 16, 2027"})
+    with pytest.raises(legal_dates.RefusedError, match=r"pages\.cookiePolicy has the date"):
+        _plan(root, Targets(eu=ALL_PUBLIC))
+    # The page on its own release, once the website shows it, and with the date of this one.
+    get = Targets(eu=ALL_PUBLIC)
+    get.dates = {"cookie-policy": "January 16, 2027"}
+    assert _plan(root, get) == ([], [], {}, [], [])
+    _set_date(
+        root,
+        "cookiePolicy",
+        {"en": "February 9, 2027", "de": "9. Februar 2027", "ja": "2027年2月9日"},
+    )
+    assert _plan(root, Targets(eu=ALL_PUBLIC)) == ([], [], {}, [], [])
+
+
 def test_a_release_that_is_public_moves_no_page(root) -> None:
-    assert _plan(root, Targets(eu=[PUBLIC, "2026-12-16", "2026-12-17", "2026-12-18"])) == (
+    """Also while the website is still behind the regions and shows the old date of the page."""
+    assert _plan(root, Targets(eu=ALL_PUBLIC)) == (
         [],
         [],
         {},
@@ -686,14 +713,15 @@ def test_a_release_that_is_public_moves_no_page(root) -> None:
     )
 
 
+@pytest.mark.parametrize("public", [[PUBLIC], ALL_PUBLIC])
 @pytest.mark.parametrize("hero", [{"effectiveDate": "soon"}, {"note": "As of March 3, 2027"}])
-def test_a_dated_page_that_no_list_names_refuses(root, hero) -> None:
+def test_a_dated_page_that_no_list_names_refuses(root, hero, public) -> None:
     file = root / legal_dates.TRANSLATIONS_REL / "en.json"
     catalog = json.loads(file.read_text(encoding="utf-8"))
     catalog["pages"]["group"] = {"newPolicy": {"hero": hero}}
     file.write_text(json.dumps(catalog, indent=2, ensure_ascii=False), encoding="utf-8")
     with pytest.raises(legal_dates.RefusedError, match=r"pages\.group\.newPolicy has a date"):
-        _plan(root, Targets())
+        _plan(root, Targets(eu=public))
 
 
 def test_a_declared_page_that_is_gone_refuses(root, monkeypatch) -> None:
