@@ -65,6 +65,7 @@ import {
 import type { NextAction } from '../types/errors.js';
 import type { SecretMode } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { isAiAsking } from '../utils/ai-asking.js';
 import { excludes, rulesOn } from '../utils/command-rules.js';
 import {
   getOutputFormat,
@@ -217,10 +218,22 @@ async function resolveSecretRepoKey(ref: string): Promise<{ name: string; repoKe
 /**
  * Build the structured next-action hint for a precondition failure.
  * Two options: re-read the digest and retry with --current, or skip the
- * precondition via --rotate-secret. The original argv is reconstructed
+ * precondition via --rotate-secret. That one is not honoured for an agent, which
+ * is told to state the current value instead. The original argv is reconstructed
  * so the agent can relay the exact retry command verbatim.
  */
 function buildPreconditionNext(repoKey: string, key: string, originalArgs: string[]): NextAction {
+  if (isAiAsking()) {
+    return {
+      summary: t('errors.precondition.next.agentSummary'),
+      options: [
+        {
+          description: t('errors.precondition.next.options.current.description'),
+          run: [...originalArgs, '--current', '"<current value>"'].join(' '),
+        },
+      ],
+    };
+  }
   const rotateCmd = [...originalArgs.filter((a) => a !== '--rotate-secret'), '--rotate-secret'];
   return {
     summary: t('errors.precondition.next.summary'),

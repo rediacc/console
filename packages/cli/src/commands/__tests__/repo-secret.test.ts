@@ -450,6 +450,28 @@ describe('rdc repo secret get/list', () => {
       expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
     });
 
+    it('names an agent the way that it has, the current value, and no rotation', async () => {
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: '' });
+      mockGetCurrent.mockResolvedValue(familyConfig('latest', grandRepo));
+      const refused = await run([
+        'repo',
+        'secret',
+        'set',
+        'app',
+        '--key',
+        'X',
+        '--value',
+        'v',
+      ]).then(
+        () => undefined,
+        (error: { next?: { options?: { run: string }[] }; message: string }) => error
+      );
+      expect(refused?.next?.options?.map((o) => o.run)).toEqual([
+        expect.stringMatching(/^rdc repo secret set .*--key X .*--current "<current value>"$/),
+      ]);
+      expect(JSON.stringify(refused?.next)).not.toContain('--rotate-secret');
+    });
+
     it('--rotate-secret is refused for an agent, even with a TTY on stdin', async () => {
       mockReadRepositorySecret.mockReturnValue(undefined);
       mockGetCurrent.mockResolvedValue(familyConfig('latest', grandRepo));

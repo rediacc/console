@@ -4491,7 +4491,11 @@
     "precondition": {
       "next": {
         "summary": "Provide the current value or acknowledge rotation.",
+        "agentSummary": "State the current value.",
         "options": {
+          "current": {
+            "description": "Repeat the command with the value that the secret has now. For an empty one that is --current \"\""
+          },
           "confirm": {
             "description": "Re-read current digest, then retry with --current",
             "run": "rdc repo secret get {{repository}} --key {{key}}"
