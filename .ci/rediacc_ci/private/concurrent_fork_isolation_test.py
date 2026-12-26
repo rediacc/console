@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Port of `.ci/scripts/private/concurrent-fork-isolation-test.sh`, retired under PLAN-retire-bash-oracles B3 (its answers are frozen in `.ci/rediacc_ci/tests/goldens/twins/private.concurrent-fork-isolation-test.jsonl`). `.github/workflows/ct-tests.yml` runs this module for the fork_isolation leg; the "only call site" history below predates that cutover.
+"""Port of `.ci/scripts/private/concurrent-fork-isolation-test.sh`, retired under PLAN-retire-bash-oracles B3 (its answers are frozen in `.ci/rediacc_ci/tests/goldens/twins/private.concurrent-fork-isolation-test.jsonl`). `.github/workflows/ct-tests.yml` runs this module for the fork_isolation leg.
+
+THERE IS NO BASH TWIN ANY MORE. It was deleted when its answers were frozen, and this module is the script since. Where the text below says "the twin", it names the script the behaviour came from. When this module changes on purpose, its frozen answers are recorded again from it, with the reason in each: the phase that forked with the memory of the containers left both on 2026-12-26.
 
 Reproduces the renet#60 race (and its renet#59 prerequisite) on a worker VM provisioned by `renet ops up`, then rules on three things: that `rdc repo up` of a fork of a RUNNING parent exits 0, that the two postgres listeners are distinct `127.0.x.x:5432` and never `0.0.0.0:5432`, and that no per-network docker daemon owns more than one compose project.
 
-THE BASH TWIN REMAINS THE ONLY CALL SITE, AND IT IS NOT A REGISTERED GATE.
-Nothing in `package.json`, `scripts/ci-runner/manifest.ts` or any workflow invokes either subject; the twin is a hand-run private reproduction script (`private/renet/docs/CRIU_STATUS.md:137` is the only reference to it). NEITHER FILE CARRIES A `---- gate ----` HEADER, and this one must not grow one: that header is what `scripts/gate-bind.ts` reads, and a second owner for an id
-would break the parity meta-gates. Cutover is a separate, later, driver-only step.
+IT IS NOT A REGISTERED GATE.
+Neither `package.json` nor `scripts/ci-runner/manifest.ts` invokes it. IT CARRIES NO `---- gate ----` HEADER and must not grow one: that header is what `scripts/gate-bind.ts` reads, and a second owner for an id
+would break the parity meta-gates.
 
 -----------------------------------------------------------------------------
 WHY THIS IS PORTABLE AT ALL, GIVEN IT NEEDS A VM
 -----------------------------------------------------------------------------
 Everything this script knows about the world arrives as the STDOUT of a child process: `ssh` (seven distinct remote command strings), `rdc` (16 invocations on a passing run, eight of them the two cleanups), and the small pipeline tools it composes them with. There is no socket it opens itself, no file under `/proc` it
 reads, and no library it links. The VM decides what the fakes would have said;
-it does not decide what the script does with the answer. So the differential drives BOTH subjects through the same recording fakes on a scratch PATH, and what it pins is the whole of the script's own contribution: argument parsing, the argv of every child, the order they run in, the four verdicts, the message bytes and the exit code.
+it does not decide what the script does with the answer. So the differential drives the script through recording fakes on a scratch PATH and compares it with the frozen answers, and what it pins is the whole of the script's own contribution: argument parsing, the argv of every child, the order they run in, the four verdicts, the message bytes and the exit code.
 
-WHAT THAT DELIBERATELY DOES NOT PROVE: that a real `ss -Hltnp4` prints what the fixture prints. Neither subject can prove that; only a live run can, and a live run is what the twin is for.
+WHAT THAT DELIBERATELY DOES NOT PROVE: that a real `ss -Hltnp4` prints what the fixture prints. Only a live run can, and the fork_isolation leg is one.
 
 -----------------------------------------------------------------------------
 EVERY EXTERNAL IS SHELLED OUT TO, INCLUDING THE ONES PYTHON COULD DO ITSELF
