@@ -50,8 +50,9 @@ vi.mock('../config/config-resources.js', () => ({
   configService: mockConfigService,
 }));
 
-vi.mock('../../utils/repo-executor.js', () => ({
-  recordedDatastoreMount: mockRecordedMount,
+vi.mock('../repo/repo-location.js', () => ({
+  repoDatastorePath: async (repoKey: string, machineDatastore: string | undefined) =>
+    (await mockRecordedMount(repoKey)) ?? machineDatastore ?? WK_DATASTORE_PATH,
 }));
 
 const DS = WK_DATASTORE_PATH;

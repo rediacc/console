@@ -2,6 +2,7 @@ import { parseRepositoryListOutput } from '../../commands/repo-list-parser.js';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { getExecutor } from '../executor/executor-factory.js';
+import { recordedDatastoreMount } from './repo-location.js';
 
 /**
  * Options shared by both probes.
@@ -23,6 +24,8 @@ export interface ProbeOptions {
 
 /**
  * Throw a ValidationError if `repoGuid` is not currently mounted on `machineName`.
+ * It looks at the datastore the repo is recorded on, which it works out itself: every
+ * caller that had to pass it forgot to, and an app on a named datastore read as not deployed.
  *
  * Probe failures (machine unreachable, renet error, parse error) are treated as
  * silent passes, preflight must never block a command for a flaky probe.
@@ -30,10 +33,12 @@ export interface ProbeOptions {
 export async function assertRepoMountedOnMachine(
   repoName: string,
   repoGuid: string,
-  machineName: string,
-  options: ProbeOptions = {}
+  machineName: string
 ): Promise<void> {
-  const mounted = await probeRepoMounted(repoGuid, machineName, options);
+  const datastore = await recordedDatastoreMount(repoName);
+  const mounted = await probeRepoMounted(repoGuid, machineName, {
+    ...(datastore !== undefined && { datastore }),
+  });
   if (mounted === false) {
     throw new ValidationError(
       t('errors.repoNotDeployed', { repository: repoName, machine: machineName })

@@ -4,15 +4,14 @@
  * with the sandbox-gateway command= prefix for server-side isolation.
  */
 
-import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { debugLog } from '../../utils/debug.js';
-import { recordedDatastoreMount } from '../../utils/repo-executor.js';
 import { configService } from '../config/config-resources.js';
 import { writeStderr } from '../core/request-context.js';
 import { buildAuthorizedKeysRewrite } from '../machine/authorized-keys-rewrite.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
+import { repoDatastorePath } from './repo-location.js';
 
 const GATEWAY_BIN = REMOTE_RENET_PATH;
 
@@ -21,19 +20,6 @@ const SAFE_KEY_BLOB = /^[A-Za-z0-9+/]+={0,2}$/;
 
 // The datastore is written into the command= entry, which sshd hands to a shell, so only plain absolute path characters are admitted.
 const SAFE_DATASTORE_PATH = /^\/[A-Za-z0-9._/-]+$/;
-
-/**
- * The datastore a repo key is bound to: the datastore the repo is recorded on, else the machine's implicit default datastore.
- * renet sandbox-gateway treats the --datastore of the key line as authoritative and refuses a session whose client value disagrees, so a wrong binding locks the repo's sessions out.
- */
-async function repoKeyDatastore(
-  repoKey: string,
-  machineDatastore: string | undefined
-): Promise<string> {
-  return (
-    (await recordedDatastoreMount(repoKey)) ?? machineDatastore ?? NETWORK_DEFAULTS.DATASTORE_PATH
-  );
-}
 
 /**
  * Build the authorized_keys deployment script for a repo key: replace its line or add one (`buildAuthorizedKeysRewrite`). Exported for snapshot testing, the script must stay byte-identical across transport changes.
@@ -106,7 +92,8 @@ export async function deployRepoKeyIfNeeded(repoName: string, machineName: strin
       debugLog(`deployRepoKey: machine ${machineName} not found`);
       return;
     }
-    const datastore = await repoKeyDatastore(repoName, machine.datastore);
+    // renet sandbox-gateway takes the --datastore of the key line as authoritative and refuses a session whose client value disagrees, so a wrong binding locks the repo's sessions out.
+    const datastore = await repoDatastorePath(repoName, machine.datastore);
 
     const lease = await machineConnections.acquire(machineName);
     try {
@@ -205,7 +192,7 @@ export async function deployAllRepoKeys(machineName: string): Promise<number> {
     const sftp = await lease.ensure();
     for (const { name, config } of repos) {
       if (!config.sshPublicKey) continue;
-      const datastore = () => repoKeyDatastore(name, machine.datastore);
+      const datastore = () => repoDatastorePath(name, machine.datastore);
       deployed += (await deployOneKey(sftp, name, machineName, config, datastore)) ? 1 : 0;
     }
     await warnOnUnguidedKeyLines(sftp, machineName);
