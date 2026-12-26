@@ -1038,6 +1038,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_ai_provider.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_linode_cluster_validation.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_live_proof.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_live_proof_checks_mcp.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_r2_lifecycle.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_repair_org_customer_ids.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_repo_credential_escrow.py",

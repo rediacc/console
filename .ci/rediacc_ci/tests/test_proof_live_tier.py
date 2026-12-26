@@ -140,6 +140,8 @@ def test_the_committed_registry_parses_with_fixed_argv_only() -> None:
         "agent-grant-cascade",
         "policy-record-roundtrip",
         "backup-maintenance",
+        "mcp-inspector",
+        "mcp-load",
     }
     for check in checks.values():
         for step in check.steps:

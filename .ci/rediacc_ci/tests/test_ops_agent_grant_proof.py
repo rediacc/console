@@ -1118,7 +1118,7 @@ def test_call_outcome_why_carries_the_tool_error_message() -> None:
     )
     outcome, why = agp.call_outcome(200, body)
     assert outcome == agp.ERROR
-    assert why == "tool error EXECUTOR_FAILED: " + message
+    assert why == "tool error EXECUTOR_FAILED (%s)" % message
 
 
 def test_call_outcome_why_without_a_message_names_only_the_code() -> None:

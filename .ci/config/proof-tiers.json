@@ -631,6 +631,24 @@
               "timeout_s": 600
             }
           ]
+        },
+        "mcp-inspector": {
+          "targets": ["bench"],
+          "surfaces": ["proxy"],
+          "deploy": "bench-proxy-cache",
+          "what": "rediacc_ci.ops.live_proof_checks_mcp inspector: the MCP Inspector CLI (v2, installed under .ci/cache/mcp-inspector) runs from this machine against one read-only bench grant on mcp.<bench host>, in the legacy and the modern protocol era: tools/list names machine_list and tools/call machine_list answers a result that is not an error, and a wrong bearer is refused with exit 3 (auth_required). The deploy record confirms the bench proxy (the executor behind every call), not the MCP Worker, which records no version",
+          "steps": [
+            {"id": "inspector", "argv": ["python3", "-m", "rediacc_ci.ops.live_proof_checks_mcp", "inspector", "--config", "{config}"], "timeout_s": 1800}
+          ]
+        },
+        "mcp-load": {
+          "targets": ["bench"],
+          "surfaces": ["proxy"],
+          "deploy": "bench-proxy-cache",
+          "what": "rediacc_ci.ops.live_proof_checks_mcp load: 30 read-only bench grants; the first tools/call after the executor sat idle past its sleepAfter is the cold start, 30 warm machine_list calls give p50 and p95, and the 30 grants poll job_status every 5 s for 12 rounds. Every call must be answered by the container, the cold start and the warm p95 within the 50 s attach window, and the figures are the last lines of the log the receipt keeps. The 30 grants share one org's executor lease, so the 25-container cap is not reached. The deploy record confirms the bench proxy, not the MCP Worker, which records no version",
+          "steps": [
+            {"id": "load", "argv": ["python3", "-m", "rediacc_ci.ops.live_proof_checks_mcp", "load", "--config", "{config}"], "timeout_s": 3600}
+          ]
         }
       },
       "pointer_only": ["private/renet", "private/account"]

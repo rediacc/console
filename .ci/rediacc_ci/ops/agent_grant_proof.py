@@ -70,6 +70,8 @@ COMMAND = "machine list"
 # The container sleeps after two idle minutes (workers/proxy/src/org-executor.ts `sleepAfter = '2m'`); the wait is a minute past it.
 IDLE_WAIT_S = 180
 HTTP_TIMEOUT_S = 90
+# The most characters of a tool error's own message a failure line carries.
+DETAIL_MAX = 160
 CHILD_TIMEOUT_S = 1500
 HTTP_OK = 200
 HTTP_CREATED = 201
@@ -709,11 +711,9 @@ def cut(value: object) -> str:
     return str(value)[:8]
 
 
-def usage() -> str:
-    return "usage: agent_grant_proof %s --config <bench config> [--leg %s (cascade, check)]" % (
-        "|".join(VERBS),
-        "|".join(LEGS),
-    )
+def usage(verbs: Sequence[str] = VERBS, prog: str = "agent_grant_proof") -> str:
+    legs = " [--leg %s (cascade, check)]" % "|".join(LEGS) if tuple(verbs) == VERBS else ""
+    return "usage: %s %s --config <bench config>%s" % (prog, "|".join(verbs), legs)
 
 
 class Args(typing.NamedTuple):
@@ -722,17 +722,19 @@ class Args(typing.NamedTuple):
     legs: tuple[str, ...] = LEGS
 
 
-def parse_args(argv: Sequence[str]) -> Args:
-    """`<verb> --config <name>`, and for `cascade` and `check` an optional `--leg member|key`; a ProofError (rc 2) for anything else."""
+def parse_args(
+    argv: Sequence[str], verbs: Sequence[str] = VERBS, prog: str = "agent_grant_proof"
+) -> Args:
+    """`<verb> --config <name>`, and for `cascade` and `check` an optional `--leg member|key`; a ProofError (rc 2) for anything else. `verbs` and `prog` let a sibling module (`rediacc_ci.ops.live_proof_checks_mcp`) reuse the config-to-region rule with its own verbs."""
     args = list(argv)
     legs: tuple[str, ...] = LEGS
     if len(args) == ARGC_LEG and args[0] in ("cascade", "check") and args[3] == "--leg":
         if args[4] not in LEGS:
-            raise ProofError(usage(), rc=2)
+            raise ProofError(usage(verbs, prog), rc=2)
         legs = (args[4],)
         args = args[:ARGC]
-    if len(args) != ARGC or args[0] not in VERBS or args[1] != "--config":
-        raise ProofError(usage(), rc=2)
+    if len(args) != ARGC or args[0] not in verbs or args[1] != "--config":
+        raise ProofError(usage(verbs, prog), rc=2)
     by_config = {config: region for region, config in login_bench.REGION_CONFIGS.items()}
     region = by_config.get(args[2])
     if region is None:
@@ -770,6 +772,23 @@ def _message(body: str) -> object:
         return None
 
 
+def _error_detail(content: object) -> str:
+    """` (executorCode X, executorStatus N: message)` from a tool error's structured content, or "" when it carries none of them. A bare `SERVER_ERROR` has seven origins in packages/shared/src/mcp-host/call.ts (no capacity, a relocated executor, an executor refusal or failure, an unknown answer shape, the rate limiter, a missing binding, no answer), and the code alone names none of them: the message and the executor's own code and status do."""
+    if not isinstance(content, dict):
+        return ""
+    parts = [
+        "%s %s" % (key, content[key])
+        for key in ("executorCode", "executorStatus")
+        if content.get(key) is not None
+    ]
+    message = content.get("message")
+    said = " ".join(message.split())[:DETAIL_MAX] if isinstance(message, str) else ""
+    detail = ", ".join(parts)
+    if said:
+        detail = "%s: %s" % (detail, said) if detail else said
+    return " (%s)" % detail if detail else ""
+
+
 def call_outcome(status: int, body: str) -> tuple[str, str]:
     """(`opened` | `refused` | `error`, a short why) for one `tools/call` answer of the MCP Worker.
 
@@ -795,9 +814,7 @@ def call_outcome(status: int, body: str) -> tuple[str, str]:
         said = content.get("message") if isinstance(content, dict) else None
         return POLICY, "%s: %s" % (code, said) if isinstance(said, str) and said else code
     if result.get("isError"):
-        why = "tool error %s" % (code or "without a code")
-        detail = content.get("message") if isinstance(content, dict) else None
-        return ERROR, ("%s: %s" % (why, detail)) if isinstance(detail, str) and detail else why
+        return ERROR, "tool error %s%s" % (code or "without a code", _error_detail(content))
     return OPENED, "a tool result"
 
 
@@ -986,7 +1003,8 @@ class Mcp:
             with https.urlopen(request, timeout=HTTP_TIMEOUT_S) as resp:
                 return call_outcome(resp.status, resp.read().decode("utf-8", "replace"))
         except urllib.error.HTTPError as exc:
-            return call_outcome(exc.code, exc.read().decode("utf-8", "replace"))
+            with exc:
+                return call_outcome(exc.code, exc.read().decode("utf-8", "replace"))
         except OSError as exc:
             return ERROR, "no answer (%s)" % type(exc).__name__
 
@@ -1702,15 +1720,15 @@ def open_bench(verb: str, region: str, env: Mapping[str, str], legs: Sequence[st
     )
 
 
-def _reexec(argv: Sequence[str], region: str) -> int | None:
-    """This entry point under REGION's login profile; None when it is already bound."""
+def _reexec(argv: Sequence[str], region: str, module: str = SELF) -> int | None:
+    """MODULE's entry point (this one unless a sibling passes its own) under REGION's login profile; None when it is already bound."""
     bound = [p for p in (os.environ.get("REDIACC_BWS_PROFILES") or "").split(",") if p]
     role = bench_store.PROFILE_ROLE
     foreign = bench_preflight.foreign_profiles(role, region, bound)
     if foreign:
         raise ProofError(
-            "agent_grant_proof for %s refuses to run under %s: that profile binds another bench's "
-            "credentials" % (region, ", ".join(foreign)),
+            "%s for %s refuses to run under %s: that profile binds another bench's "
+            "credentials" % (module.rsplit(".", 1)[-1], region, ", ".join(foreign)),
             rc=2,
         )
     profile = bench_preflight.profile_for(role, region)
@@ -1727,7 +1745,7 @@ def _reexec(argv: Sequence[str], region: str) -> int | None:
             "--",
             sys.executable,
             "-m",
-            SELF,
+            module,
             *argv,
         ],
         login_bench._with_ci_path(os.environ),
