@@ -19,7 +19,7 @@
 export const AI_CONSENT_KIND = 'rediacc-ai';
 
 /** The version in force, a whole number from 1. */
-export const AI_CONSENT_VERSION = 4;
+export const AI_CONSENT_VERSION = 5;
 
 /** The text as it is shown: the heading, its paragraphs and the label of the box, which starts unticked. */
 export interface AiConsentText {

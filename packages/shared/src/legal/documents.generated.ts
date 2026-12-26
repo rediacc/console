@@ -248,7 +248,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         version: '2026-12-25',
         effective: '2027-01-28',
         material: true,
-        sha256: 'ef60ef1280f9030595e3079a12aa79c83a21baf6402d47801e9d0fecadc2cec5',
+        sha256: 'd3b8319ca7fc1b5be938eecd3e6cbebe247f3d885bf3bb9979c6c4cdae530002',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/privacy-policy-2026-12-25.txt`,
       },
     ],
@@ -397,63 +397,63 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         version: '2026-12-25',
         effective: '2027-01-28',
         material: true,
-        sha256: 'deb96c7a79a50936c74e795a6f28f6f60e75a2e17c0cb5ab78f538935b4c3a8b',
+        sha256: 'ca8fa7629292b96836b1ad75331915b8aeb1d5905ca8358d9d438e866f2f5d7a',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.txt`,
         translations: {
           ar: {
-            sha256: 'cc59c10edf21989e1fd030773f298e7327674ff831bb59212e0f3326dda12c66',
+            sha256: 'f12a878534cc17aa74566f7a6681599c2e18c35ca0b8debfd6880fc2e433dbf5',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.ar.txt`,
           },
           bg: {
-            sha256: 'e3af5a2e970766e3dd5ddd51322247606783479b99b1b51ad5808c06f198cecd',
+            sha256: 'b60ba3937b600ab5dd46bd6a73008b62cde8dbcd199b87ccdc60e1d05855fca0',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.bg.txt`,
           },
           el: {
-            sha256: '9fb929a5b2d4d8cd8f38c90ca896cadca3b746885e83a6e423358ae6d1a957ad',
+            sha256: 'e1f9c2ecf491b07bc73020bc91bdaf679f4704958727d1340e2430817363f124',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.el.txt`,
           },
           es: {
-            sha256: '0ba5e2c30f32eadb6ff3d7794e89f488c16012caf8899d76b1dad8fc6fe6b3ea',
+            sha256: '95b2cda05d04966c8cc357c68041fc181bf3044bdb02db24a6c11a308f727947',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.es.txt`,
           },
           fr: {
-            sha256: '71abbd94d23b9faae1e03fbd83a6a471cec8b2c1194e4bc59ecb7ce9741af22c',
+            sha256: '1d9f07fd17193e389173dff9ea223364d8b839b8a2e94e6eaab4492e56fd9418',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.fr.txt`,
           },
           id: {
-            sha256: '89d6fd187cfd638e42709945d0248f7699bc8843ec3db146f0c24a24ba6fe1a8',
+            sha256: '890fc34c93492e38f75a93dfdb3b41337dd10dcb048ea25fa3a10e18d0892111',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.id.txt`,
           },
           lt: {
-            sha256: 'b50a172db995c1bb6444a14661bbd9757e059d62e4800c1cfd5e32c5def32c48',
+            sha256: '213cb0b6baa5b606b597643546127080d54ab9a336192ee38f87010c5fc19cc0',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.lt.txt`,
           },
           lv: {
-            sha256: '83fd2db5f399762eb187e2fef82ce0180b89455607fd80823286a20aa33f05d8',
+            sha256: 'ca4b945488873405d53af36c73b1df5c1feb844315efd9b3b62232e17a74e916',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.lv.txt`,
           },
           pl: {
-            sha256: '6f435a4fd65d502fd205c39e48436ae8a3ab1fd231e7484651b5c402e5c41101',
+            sha256: 'e6cce693eb7c3e7dcbe22f58faf56191895a6a143df747faa02af60599d0c04d',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.pl.txt`,
           },
           pt: {
-            sha256: 'f6ce3fcbcaf18c9612155988a1c574c38c890159bfc0f35848f939b252aea12a',
+            sha256: '793981071c03ed82b157e1a5c26afc47f8d7ea75521e9baf301c4ea478c414c3',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.pt.txt`,
           },
           ro: {
-            sha256: '8bbebef5ba1537d377c3e1e37ccdea5bb31b392fd6f9adf7ce0047c3246e3934',
+            sha256: 'c318b007f935176e172e27564f77a82999f48153aa32df2fe0f8df4dcba62104',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.ro.txt`,
           },
           sk: {
-            sha256: 'd9663d083df9b647845fe400c01d642c9afdcad006d5ad21ed8f48b90c0df29d',
+            sha256: '308de7f77c2141481fd340f0d54d0f9aa9d0b9675dc51a1f386624ea2c94f1f9',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.sk.txt`,
           },
           sl: {
-            sha256: '3e26f7b087ec9de71a6d4b5cc36c2440ca2ce945f26c383743e3edc35f623c9e',
+            sha256: '0d0d64dab1c02bdc9a91ff089e19cba846fc22102c5e04e4feaeda2b0e02a8ea',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.sl.txt`,
           },
           tr: {
-            sha256: '0de38c4e38e963a14b4c034d9ab7cb7120f83d8603f0c1f292436f32c1653791',
+            sha256: 'b98f274f29719f6f4bbf061699c13f278b81bf1fad5b045507fc008f5f4478fb',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.tr.txt`,
           },
         },
