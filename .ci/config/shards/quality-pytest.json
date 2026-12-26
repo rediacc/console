@@ -1037,6 +1037,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_backup_meter_replay.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_ai_provider.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_linode_cluster_validation.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_live_console_store.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_live_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_live_proof_checks_mcp.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_r2_lifecycle.py",

@@ -53,6 +53,38 @@ path "ci/data/local/CF_MANAGEMENT_TOKEN" {
   capabilities = ["read"]
 }
 
+path "ci/data/local/LIVE_CONSOLE_MACHINE" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/LIVE_CONSOLE_ORG_A_EMAIL" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/LIVE_CONSOLE_ORG_A_PASSWORD" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/LIVE_CONSOLE_ORG_A_TOTP_SECRET" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/LIVE_CONSOLE_ORG_B_EMAIL" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/LIVE_CONSOLE_ORG_B_PASSWORD" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/LIVE_CONSOLE_ORG_B_TOTP_SECRET" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/LIVE_CONSOLE_RECOVERY_CODE" {
+  capabilities = ["read"]
+}
+
 path "ci/data/main/ACCOUNT_SERVER_API_KEY" {
   capabilities = ["read"]
 }

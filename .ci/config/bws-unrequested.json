@@ -386,7 +386,7 @@
     },
     "LIVE_CONSOLE_PROBE_SSH_KEY": {
       "kind": "no-github-twin",
-      "reason": "The SSH probe key for the live console machine, kept in the vault for rotation and revocation only. No profile binds it and no workflow or probe reads it, so no GitHub secret of that name exists to shadow."
+      "reason": "The SSH probe key for the live console machine, read only by rediacc_ci.ops.live_console_store through `bws_env exec --profile live-console-seed`, which writes it into the encrypted configs of the two bench test organizations (their copy was lost in a repair of 2026-12-20, worklist #5f544542). It stays on the machine by the operator rulings ASKED:2026-10-28T11:31Z and 2026-11-07. No workflow and no probe reads it, so no GitHub secret of that name exists to shadow."
     },
     "LIVE_CONSOLE_EDGE_EU_D1_DATABASE": {
       "kind": "no-github-twin",
