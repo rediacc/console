@@ -55,7 +55,7 @@ Forks get routes under the parent's subdomain, `{service}-fork-{tag}.{repo}.{mac
 
 ## Restart policies
 
-`restart: always`, `unless-stopped` and `on-failure` are safe to keep in compose. Rediacc replaces them with `restart: no` on the running containers, so Docker's own restart cannot resume a container from a stale state during checkpoint and restore. The original value is stored in `.rediacc.json` under `services.<name>.restart_policy`, and a machine-level watchdog restarts stopped containers according to it.
+`restart: always`, `unless-stopped` and `on-failure` are safe to keep in compose. Rediacc replaces them with `restart: no` on the running containers. The original value is stored in `.rediacc.json` under `services.<name>.restart_policy`, and a machine-level watchdog restarts stopped containers according to it.
 
 - The watchdog waits 30 seconds after a stop so it does not fight an operator who just ran `docker stop`.
 - `on-failure` restarts only after a non-zero exit. A clean stop (exit 0) is not a failure and stays stopped.

@@ -62,7 +62,7 @@ Containers start with a minimal set of Linux capabilities. A service asks for mo
 
 | Label | Grants | Use for |
 |---|---|---|
-| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU checkpoint and restore |
+| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU checkpoint and restore. `--checkpoint` is not accepted in this version. See [Live Migration Rules](/en/docs/rules-of-rediacc-criu) |
 | `rediacc.wireguard=true` | `NET_ADMIN` and `/dev/net/tun` | A WireGuard client inside the container |
 
 ```yaml

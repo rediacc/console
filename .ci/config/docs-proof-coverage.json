@@ -1,6 +1,5 @@
 {
   "note": [
-    "Shrink-only baseline of English docs H2 sections that bind no proof (check:ci-docs-proofs, PLAN-ui-findings-docs-proof.md D3).",
     "Ids are <doc>:<heading>. A new unproven H2 fails; a proven or removed one fails until drained with --write-baseline. portal-* pages never enter it."
   ],
   "unproven": [
@@ -571,9 +570,6 @@
     "risk-free-upgrades.md:Crisis Impact",
     "risk-free-upgrades.md:Rediacc Solution",
     "risk-free-upgrades.md:Result",
-    "rules-of-rediacc-criu.md:Opt in with a label",
-    "rules-of-rediacc-criu.md:Checkpoint flows",
-    "rules-of-rediacc-criu.md:Write applications that survive a restore",
     "rules-of-rediacc-criu.md:Related",
     "rules-of-rediacc-networking.md:Addresses and isolation",
     "rules-of-rediacc-networking.md:Service names",
@@ -642,7 +638,6 @@
     "server-reference-commands.md:Status",
     "server-reference-commands.md:Daemons",
     "server-reference-commands.md:Proxy",
-    "server-reference-commands.md:Checkpoints",
     "server-reference-commands.md:Backups",
     "server-reference-commands.md:Maintenance",
     "server-reference-commands.md:Filesystem sandbox",
