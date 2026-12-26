@@ -13,6 +13,8 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); `test-block_session_kill.py` b
 """
 
 import re
+import signal
+from fnmatch import fnmatchcase
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import tables
@@ -35,9 +37,39 @@ VALUED = {
     "pkill": set("uUGgPstFO") | {"signal", "euid", "uid", "group", "pgroup", "parent", "session"},
     "killall": set("usnoyZ") | {"user", "signal", "ns", "older-than", "younger-than", "context"},
 }
+# What the processes of the session are called, and how their command lines read: pkill searches a pattern in them.
+SESSION_NAMES = (
+    "systemd",
+    "tmux: server",
+    "gnome-shell",
+    "gnome-session-b",
+    "dbus-daemon",
+    "claude",
+)
+SESSION_LINES = (
+    "/usr/lib/systemd/systemd --user",
+    "tmux: server",
+    "tmux new-session -A -s main",
+    "/usr/bin/gnome-shell",
+    "/usr/libexec/gnome-session-binary --session=ubuntu",
+    "/usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile",
+    "claude --resume",
+)
 SESSION_UNIT = re.compile(
     r"^(tmux(\.service|-spawn-.*)|(default|exit|graphical-session.*|gnome-session.*)\.target|org\.gnome\.Shell.*)$"
 )
+# The same units as names, for a pattern that systemctl expands itself.
+SESSION_UNITS = (
+    "tmux.service",
+    "tmux-spawn-1.scope",
+    "default.target",
+    "graphical-session.target",
+    "gnome-session.target",
+    "org.gnome.Shell@wayland.service",
+)
+USER_UNIT = re.compile(r"^user(@\d+\.service|-\d+\.slice)$")
+USER_UNITS = ("user@1000.service", "user-1000.slice")
+SIGNALS = {one.name for one in signal.Signals} | {one.name[3:] for one in signal.Signals}
 
 MESSAGE = (
     "BLOCKED: `%s`: %s.\n"
@@ -65,9 +97,18 @@ def _operands(argv, valued):
             words.append(word)
             continue
         name = word.lstrip("-")
-        options.append(name.split("=")[0])
-        if name in valued and rest:
-            rest.pop(0)
+        if word.startswith("--") or name in SIGNALS or name.isdigit():
+            options.append(name.split("=")[0])
+            if name in valued and rest:
+                rest.pop(0)
+            continue
+        # Short options stand together (`-fu name`), and the value may stand in the same word (`-uname`).
+        for at, letter in enumerate(name):
+            options.append(letter)
+            if letter in valued:
+                if at == len(name) - 1 and rest:
+                    rest.pop(0)
+                break
     return words, options
 
 
@@ -92,7 +133,7 @@ def _asks_parent(one):
     if one.name.rsplit("/", 1)[-1] != "ps":
         return False
     text = " ".join(one.argv)
-    return re.search(r"(^|\s)(-o\s*|--format[= ])ppid=?(\s|$)", text) is not None
+    return re.search(r"(^|\s)(-?[A-Za-z]*o\s*|--format[= ])ppid=?(\s|$)", text) is not None
 
 
 def _kill_reason(one, parent_asked):
@@ -110,17 +151,35 @@ def _kill_reason(one, parent_asked):
     return ""
 
 
+def _finds_session(pattern, whole_line):
+    """Does a pattern of pkill find a process of the session? A pattern that is no expression finds nothing."""
+    try:
+        find = re.compile(pattern)
+    except re.error:
+        return False
+    return any(find.search(text) for text in (SESSION_LINES if whole_line else SESSION_NAMES))
+
+
 def _name_reason(one, base):
     words, options = _operands(one.argv, VALUED[base])
     if any(option in ("0", "l", "list", "V", "version", "h", "help") for option in options):
         return ""
     for word in words:
-        if SHARED.match(word):
+        whole_line = bool({"f", "full"} & set(options))
+        if SHARED.match(word) or (base == "pkill" and _finds_session(word, whole_line)):
             return "`%s` is a name that the desktop or other sessions run too" % word
     by_user = {"u", "U", "user", "euid", "uid", "G", "group"} & set(options)
     if by_user and not words and not {"P", "parent", "g", "pgroup", "s", "session"} & set(options):
         return "it aims at every process of a user"
     return ""
+
+
+def _is_unit(unit, form, names):
+    """Is `unit` one that `form` describes? systemctl adds a missing `.service` and expands a pattern itself."""
+    spelled = (unit, unit + ".service", unit + ".target")
+    return any(form.match(one) for one in spelled) or any(
+        fnmatchcase(name, one) for name in names for one in spelled
+    )
 
 
 def _manager_reason(one, base):
@@ -146,9 +205,9 @@ def _manager_reason(one, base):
         return "it ends the user manager and the desktop with it"
     if words[0] in ("stop", "kill", "restart", "isolate", "try-restart"):
         for unit in words[1:]:
-            if re.match(r"^user(@\d+\.service|-\d+\.slice)$", unit):
+            if _is_unit(unit, USER_UNIT, USER_UNITS):
                 return "%s holds the whole desktop session" % unit
-            if "user" in options and SESSION_UNIT.match(unit):
+            if "user" in options and _is_unit(unit, SESSION_UNIT, SESSION_UNITS):
                 return "%s holds the desktop or every tmux window" % unit
     return ""
 
