@@ -30,7 +30,7 @@ All five systems provide the kernel features Rediacc needs, including cgroups v2
 
 ## Checkpoint and restore limits
 
-`--checkpoint` is not accepted in this version. The app starts from its disk. What the option needed until now is described in [Live Migration Rules](/en/docs/rules-of-rediacc-criu).
+`--checkpoint` is not accepted in this version. The app starts from its disk. [Live Migration Rules](/en/docs/rules-of-rediacc-criu) says what that means for an app.
 
 ## Related
 

@@ -1,6 +1,6 @@
 ---
 title: "Live Migration Rules"
-description: "What rdc does with --checkpoint and --skip-checkpoint in this version, and what the option needed until now."
+description: "The memory of containers is not saved in this version: what --checkpoint does, and what that means for an app."
 category: "Guides"
 tags:
   - containers
@@ -11,15 +11,15 @@ language: en
 proofs:
   - id: checkpoint-create
     ref: agent:checkpoint_commands.go#runCheckpointCreate
-    hash: 'b3595f4a1e48'
+    hash: 'a29234ae57e9'
   - id: checkpoint-restore
     ref: agent:checkpoint_commands.go#runCheckpointRestore
-    hash: '05b1b5279996'
+    hash: 'f1a0755f3d42'
 ---
 
 # Live Migration Rules
 
-> `--checkpoint` is not accepted in this version. The app starts from its disk. This page describes what may come back in a later version.
+> The memory of running containers is neither saved nor put back in this version. Every app starts from its disk.
 
 | Command | Effect |
 |---------|--------|
@@ -29,54 +29,25 @@ proofs:
 | `rdc repo migrate <repo> --to <machine> --checkpoint` | Refused in this version. The app starts from its disk. |
 | `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Refused in this version. The app starts from its disk. |
 | `rdc repo up <repo> --skip-checkpoint` | No effect in this version: the app always starts from its disk. |
+| `renet hub start --checkpoint` and the label `rediacc.hub.checkpoint` | No effect in this version: an idle container is removed, and its workspace stays. |
+| The label `rediacc.checkpoint=true` | No effect in this version: it saves nothing and gives the container no extra rights. The start of the app says so. |
 
-## In a later version
-
-The option may come back in a later version. This is what it needed until now.
-
-Checkpoint and restore (CRIU) saves the memory state of running containers so they continue where they stopped, on the same machine or on another. It is opt-in per container, and applications must tolerate the connection resets that a restore causes.
-
-### Opt in with a label
+## What this means for an app
 
 <!-- proof: checkpoint-create -->
 
-Add `rediacc.checkpoint=true` to each container whose process state should be kept. Containers without the label, such as databases and caches, start fresh and recover through their own mechanisms (a write-ahead log or an append-only file). CRIU is installed by `rdc machine setup`.
+- **Memory ends with a stop.** What a container holds only in memory is gone after a stop, a move or a start on another machine, and a fork does not get it. Keep in a volume whatever must survive.
+- **Connections end too.** Every lasting connection (database pools, websockets, queues) must connect again by itself. Use libraries that do so.
+- **A copy of a running app** holds what is on the disk at that moment, as after a power cut. For a copy that holds everything, stop the app first.
+- **Rights.** A service that needs a capability such as `NET_ADMIN` for itself names it in its compose file with `cap_add`. [Capability labels](/en/docs/services-privileges#capability-labels) says which ones are accepted.
+- **Restart policies** are managed automatically. Leave them alone.
+- **Addresses.** Connect to other services by service name, not by Docker DNS names.
 
-```yaml
-labels:
-  - "rediacc.checkpoint=true"
-```
-
-Do not set CRIU capabilities by hand. `renet compose` adds the minimum a labelled container needs: a small set of extra capabilities, no AppArmor confinement, and the host user namespace. Containers without the label keep the stricter default posture. Docker's default seccomp profile stays in place.
-
-### Checkpoint flows
+## Memory that an earlier version saved
 
 <!-- proof: checkpoint-restore -->
 
-`repo up` restores checkpoint data automatically when it exists. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. Restore follows compose `depends_on`: databases start and become healthy first, then labelled application containers are restored.
-
-Restored processes that hold the parent's addresses reach the fork's own services instead, so they use the fork's data and never the parent's.
-
-### Write applications that survive a restore
-
-- **TCP connections are stale after a restore.** No supported flow preserves established connections, so every persistent connection (database pools, websockets, queues) must handle `ECONNRESET` and reconnect.
-- Use connection-pool libraries that reconnect automatically.
-- Add a safety net for stale-socket errors raised by library internals, such as an `uncaughtException` handler in Node.js.
-- Leave restart policies alone. They are managed automatically.
-- Connect to other services by service name, not by Docker DNS names.
-
-The [heartbeat template](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) is a reference implementation.
-
-### Checkpoint and restore limits
-
-<!-- proof: checkpoint-create -->
-
-Checkpoints have these constraints:
-
-- **Kernel.** Linux 6.1 or later on both machines.
-- **Host networking.** Containers on custom network configurations cannot be checkpointed.
-- **Memory.** The checkpoint is as large as the resident memory of the process. A process caching 4 GB produces a 4 GB checkpoint.
-- **Same-machine live fork.** `rdc repo fork <name> --tag <tag> --checkpoint` followed by `rdc repo up` works while the parent runs. Restored processes are redirected from the parent's addresses to the fork's own, and the first reuse of a restored TCP connection still fails.
+An app can still hold memory that an earlier version saved. The next start does not use it: it lays it aside in the volume, and the app starts from its disk. The start names the command that deletes it.
 
 ## Related
 

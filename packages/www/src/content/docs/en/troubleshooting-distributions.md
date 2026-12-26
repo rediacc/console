@@ -32,7 +32,7 @@ dmesg | grep -i apparmor
 sudo aa-status
 ```
 
-Checkpoint and restore is the known case: containers labelled `rediacc.checkpoint=true` run unconfined automatically. No other profile configuration is needed. See [Rules of Rediacc](/en/docs/rules-of-rediacc).
+A service that the profile blocks can name `security_opt: [apparmor=unconfined]` in its compose file. It then runs without this protection, so do it only where nothing else helps. See [Rules of Rediacc](/en/docs/rules-of-rediacc).
 
 ## Package manager errors
 

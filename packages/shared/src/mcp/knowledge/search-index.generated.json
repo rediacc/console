@@ -7879,7 +7879,7 @@
       "title": "Supported Systems and Checkpoint Limits",
       "heading": "Checkpoint and restore limits",
       "url": "/en/docs/limits-platform#checkpoint-and-restore-limits",
-      "text": "`--checkpoint` is not accepted in this version. The app starts from its disk. What the option needed until now is described in [Live Migration Rules](/en/docs/rules-of-rediacc-criu).\n\nRelated: - [Requirements](/en/docs/requirements)\n- [Limits & Quotas](/en/docs/limits)"
+      "text": "`--checkpoint` is not accepted in this version. The app starts from its disk. [Live Migration Rules](/en/docs/rules-of-rediacc-criu) says what that means for an app.\n\nRelated: - [Requirements](/en/docs/requirements)\n- [Limits & Quotas](/en/docs/limits)"
     },
     {
       "title": "Limits & Quotas",
@@ -9285,7 +9285,7 @@
       "heading": "Oracle Linux 10: enable Landlock",
       "above": "Server",
       "url": "/en/docs/requirements#oracle-linux-10-enable-landlock",
-      "text": "Landlock is built into UEK but is missing from the default boot list, and repository shells and transfers need it. Add it, then reboot:\n\n```bash\nsudo grubby --update-kernel=ALL --args=\"lsm=$(cat /sys/kernel/security/lsm),landlock\"\n```\n\nServer > Security policies: Setup installs no custom SELinux policy or AppArmor profile. Repository containers run under the host's default container policy on every supported OS. The one exception is a container labelled for checkpoint and restore, which runs without AppArmor confinement. Hosts that need stricter container confinement must configure it before deploying. See [Rules of Rediacc](/en/docs/rules-of-rediacc) and [Troubleshooting](/en/docs/troubleshooting) for denials during setup."
+      "text": "Landlock is built into UEK but is missing from the default boot list, and repository shells and transfers need it. Add it, then reboot:\n\n```bash\nsudo grubby --update-kernel=ALL --args=\"lsm=$(cat /sys/kernel/security/lsm),landlock\"\n```\n\nServer > Security policies: Setup installs no custom SELinux policy or AppArmor profile. Repository containers run under the host's default container policy on every supported OS. A service leaves the AppArmor profile only when its compose file names `security_opt: [apparmor=unconfined]`. Hosts that need stricter container confinement must configure it before deploying. See [Rules of Rediacc](/en/docs/rules-of-rediacc) and [Troubleshooting](/en/docs/troubleshooting) for denials during setup."
     },
     {
       "title": "Requirements",
@@ -9350,40 +9350,19 @@
       "title": "Live Migration Rules",
       "heading": "Live Migration Rules",
       "url": "/en/docs/rules-of-rediacc-criu",
-      "text": "> `--checkpoint` is not accepted in this version. The app starts from its disk. This page describes what may come back in a later version.\n\n| Command | Effect |\n|---------|--------|\n| `rdc repo down <repo> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo push <repo> --to <machine> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo fork <repo> --tag <tag> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo migrate <repo> --to <machine> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo up <repo> --skip-checkpoint` | No effect in this version: the app always starts from its disk. |"
+      "text": "> The memory of running containers is neither saved nor put back in this version. Every app starts from its disk.\n\n| Command | Effect |\n|---------|--------|\n| `rdc repo down <repo> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo push <repo> --to <machine> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo fork <repo> --tag <tag> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo migrate <repo> --to <machine> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc backup download <repo>@<machine> --to <folder> --checkpoint` | Refused in this version. The app starts from its disk. |\n| `rdc repo up <repo> --skip-checkpoint` | No effect in this version: the app always starts from its disk. |\n| `renet hub start --checkpoint` and the label `rediacc.hub.checkpoint` | No effect in this version: an idle container is removed, and its workspace stays. |\n| The label `rediacc.checkpoint=true` | No effect in this version: it saves nothing and gives the container no extra rights. The start of the app says so. |"
     },
     {
       "title": "Live Migration Rules",
-      "heading": "In a later version",
-      "url": "/en/docs/rules-of-rediacc-criu#in-a-later-version",
-      "text": "The option may come back in a later version. This is what it needed until now.\n\nCheckpoint and restore (CRIU) saves the memory state of running containers so they continue where they stopped, on the same machine or on another. It is opt-in per container, and applications must tolerate the connection resets that a restore causes.\n\nIn a later version > Opt in with a label: Add `rediacc.checkpoint=true` to each container whose process state should be kept. Containers without the label, such as databases and caches, start fresh and recover through their own mechanisms (a write-ahead log or an append-only file). CRIU is installed by `rdc machine setup`.\n\n```yaml\nlabels:\n  - \"rediacc.checkpoint=true\"\n```\n\nDo not set CRIU capabilities by hand. `renet compose` adds the minimum a labelled container needs: a small set of extra capabilities, no AppArmor confinement, and the host user namespace. Containers without the label keep the stricter default posture. Docker's default seccomp profile stays in place."
+      "heading": "What this means for an app",
+      "url": "/en/docs/rules-of-rediacc-criu#what-this-means-for-an-app",
+      "text": "- **Memory ends with a stop.** What a container holds only in memory is gone after a stop, a move or a start on another machine, and a fork does not get it. Keep in a volume whatever must survive.\n- **Connections end too.** Every lasting connection (database pools, websockets, queues) must connect again by itself. Use libraries that do so.\n- **A copy of a running app** holds what is on the disk at that moment, as after a power cut. For a copy that holds everything, stop the app first.\n- **Rights.** A service that needs a capability such as `NET_ADMIN` for itself names it in its compose file with `cap_add`. [Capability labels](/en/docs/services-privileges#capability-labels) says which ones are accepted.\n- **Restart policies** are managed automatically. Leave them alone.\n- **Addresses.** Connect to other services by service name, not by Docker DNS names."
     },
     {
       "title": "Live Migration Rules",
-      "heading": "Checkpoint flows",
-      "above": "In a later version",
-      "url": "/en/docs/rules-of-rediacc-criu#checkpoint-flows",
-      "text": "`repo up` restores checkpoint data automatically when it exists. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. Restore follows compose `depends_on`: databases start and become healthy first, then labelled application containers are restored.\n\nRestored processes that hold the parent's addresses reach the fork's own services instead, so they use the fork's data and never the parent's.\n\nIn a later version > Write applications that survive a restore: - **TCP connections are stale after a restore.** No supported flow preserves established connections, so every persistent connection (database pools, websockets, queues) must handle `ECONNRESET` and reconnect.\n- Use connection-pool libraries that reconnect automatically.\n- Add a safety net for stale-socket errors raised by library internals, such as an `uncaughtException` handler in Node.js.\n- Leave restart policies alone. They are managed automatically.\n- Connect to other services by service name, not by Docker DNS names."
-    },
-    {
-      "title": "Live Migration Rules",
-      "heading": "Checkpoint flows",
-      "above": "In a later version",
-      "url": "/en/docs/rules-of-rediacc-criu#checkpoint-flows",
-      "text": "The [heartbeat template](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) is a reference implementation."
-    },
-    {
-      "title": "Live Migration Rules",
-      "heading": "Checkpoint and restore limits",
-      "above": "In a later version",
-      "url": "/en/docs/rules-of-rediacc-criu#checkpoint-and-restore-limits",
-      "text": "Checkpoints have these constraints:\n\n- **Kernel.** Linux 6.1 or later on both machines.\n- **Host networking.** Containers on custom network configurations cannot be checkpointed.\n- **Memory.** The checkpoint is as large as the resident memory of the process. A process caching 4 GB produces a 4 GB checkpoint.\n- **Same-machine live fork.** `rdc repo fork <name> --tag <tag> --checkpoint` followed by `rdc repo up` works while the parent runs. Restored processes are redirected from the parent's addresses to the fork's own, and the first reuse of a restored TCP connection still fails."
-    },
-    {
-      "title": "Live Migration Rules",
-      "heading": "Related",
-      "url": "/en/docs/rules-of-rediacc-criu#related",
-      "text": "- [Rules of Rediacc](/en/docs/rules-of-rediacc)\n- [Backup & Restore](/en/docs/backup-restore)\n- [Repositories](/en/docs/repositories)\n- [Live migration tutorial](/en/docs/tutorial-live-migration)"
+      "heading": "Memory that an earlier version saved",
+      "url": "/en/docs/rules-of-rediacc-criu#memory-that-an-earlier-version-saved",
+      "text": "An app can still hold memory that an earlier version saved. The next start does not use it: it lays it aside in the volume, and the app starts from its disk. The start names the command that deletes it.\n\nRelated: - [Rules of Rediacc](/en/docs/rules-of-rediacc)\n- [Backup & Restore](/en/docs/backup-restore)\n- [Repositories](/en/docs/repositories)\n- [Live migration tutorial](/en/docs/tutorial-live-migration)"
     },
     {
       "title": "Networking Rules",
@@ -9425,7 +9404,7 @@
       "title": "Security Rules",
       "heading": "Host security policies",
       "url": "/en/docs/rules-of-rediacc-security#host-security-policies",
-      "text": "`rdc machine setup` installs no custom SELinux policy or AppArmor profile. Containers run under the host's default policy on every supported OS. Hosts that need stricter confinement at the container layer must configure it before deploying.\n\n| OS | Default policy |\n|----|----------------|\n| Ubuntu 24.04, openSUSE Leap 16.0 | AppArmor with the standard Docker container profile |\n| Fedora 43, Oracle Linux 10 | SELinux enforcing, standard container context; no extra policy |\n| Debian 13 | AppArmor available but not enforced on all domains; the Docker profile still applies |\n\nThe one carve-out is a container labelled `rediacc.checkpoint=true`, which runs without AppArmor confinement (see [Live Migration Rules](/en/docs/rules-of-rediacc-criu)). If setup fails with SELinux denials, see [Troubleshooting](/en/docs/troubleshooting)."
+      "text": "`rdc machine setup` installs no custom SELinux policy or AppArmor profile. Containers run under the host's default policy on every supported OS. Hosts that need stricter confinement at the container layer must configure it before deploying.\n\n| OS | Default policy |\n|----|----------------|\n| Ubuntu 24.04, openSUSE Leap 16.0 | AppArmor with the standard Docker container profile |\n| Fedora 43, Oracle Linux 10 | SELinux enforcing, standard container context; no extra policy |\n| Debian 13 | AppArmor available but not enforced on all domains; the Docker profile still applies |\n\nA service leaves the AppArmor profile only when its compose file names `security_opt: [apparmor=unconfined]`. If setup fails with SELinux denials, see [Troubleshooting](/en/docs/troubleshooting)."
     },
     {
       "title": "Security Rules",
@@ -9461,7 +9440,13 @@
       "title": "Rules of Rediacc",
       "heading": "Common mistakes",
       "url": "/en/docs/rules-of-rediacc#common-mistakes",
-      "text": "| Mistake | Instead |\n|---------|---------|\n| `docker compose` in the Rediaccfile | `renet compose` |\n| `privileged: true` | Not needed; checkpoint containers receive specific capabilities |\n| Raw IPs in stored configuration | Service names, which resolve correctly in every fork |\n| `rdc term connect -c` to work around a failing command | Report the failure with `rdc feedback report` |\n| Leftovers after a legacy delete | `rdc machine prune <machine>` |\n\nRelated: - [Networking Rules](/en/docs/rules-of-rediacc-networking) for addresses, routes and storage\n- [Live Migration Rules](/en/docs/rules-of-rediacc-criu) for checkpoint and restore\n- [Security Rules](/en/docs/rules-of-rediacc-security) for encryption, sandbox and host policies\n- [Services](/en/docs/services)\n- [Migration Guide](/en/docs/migration)"
+      "text": "| Mistake | Instead |\n|---------|---------|\n| `docker compose` in the Rediaccfile | `renet compose` |\n| `privileged: true` | Not needed. A service asks for single capabilities with a [label or `cap_add`](/en/docs/services-privileges#capability-labels) |\n| Raw IPs in stored configuration | Service names, which resolve correctly in every fork |\n| `rdc term connect -c` to work around a failing command | Report the failure with `rdc feedback report` |\n| Leftovers after a legacy delete | `rdc machine prune <machine>` |"
+    },
+    {
+      "title": "Rules of Rediacc",
+      "heading": "Related",
+      "url": "/en/docs/rules-of-rediacc#related",
+      "text": "- [Networking Rules](/en/docs/rules-of-rediacc-networking) for addresses, routes and storage\n- [Live Migration Rules](/en/docs/rules-of-rediacc-criu) for checkpoint and restore\n- [Security Rules](/en/docs/rules-of-rediacc-security) for encryption, sandbox and host policies\n- [Services](/en/docs/services)\n- [Migration Guide](/en/docs/migration)"
     },
     {
       "title": "Security Advisories: Checks and Fixes",
@@ -9951,7 +9936,7 @@
       "title": "Privileges and capabilities",
       "heading": "Capability labels",
       "url": "/en/docs/services-privileges#capability-labels",
-      "text": "Containers start with a minimal set of Linux capabilities. A service asks for more with a compose label:\n\n| Label | Grants | Use for |\n|---|---|---|\n| `rediacc.checkpoint=true` | `CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN` | CRIU checkpoint and restore. `--checkpoint` is not accepted in this version. See [Live Migration Rules](/en/docs/rules-of-rediacc-criu) |\n| `rediacc.wireguard=true` | `NET_ADMIN` and `/dev/net/tun` | A WireGuard client inside the container |\n\n```yaml\nservices:\n  vpn:\n    image: alpine\n    labels:\n      - \"rediacc.wireguard=true\"\n```\n\nEvery service uses host networking, so confine a WireGuard tunnel to an in-container network namespace to keep it from changing the host's routing. Options such as `privileged: true`, `pid: host` and `ipc: host` are rejected whatever the labels say, and the repository's Docker daemon answers them with `403`."
+      "text": "Containers start with a minimal set of Linux capabilities. A service asks for more with a compose label:\n\n| Label | Grants | Use for |\n|---|---|---|\n| `rediacc.wireguard=true` | `NET_ADMIN` and `/dev/net/tun` | A WireGuard client inside the container |\n\nA compose file can also name `NET_ADMIN`, `SYS_PTRACE` or `CHECKPOINT_RESTORE` in `cap_add`. Every other capability is refused.\n\n```yaml\nservices:\n  vpn:\n    image: alpine\n    labels:\n      - \"rediacc.wireguard=true\"\n```\n\nEvery service uses host networking, so confine a WireGuard tunnel to an in-container network namespace to keep it from changing the host's routing. Options such as `privileged: true`, `pid: host` and `ipc: host` are rejected whatever the labels say, and the repository's Docker daemon answers them with `403`."
     },
     {
       "title": "Privileges and capabilities",
@@ -10494,7 +10479,7 @@
       "title": "Troubleshooting: Distributions",
       "heading": "AppArmor denials",
       "url": "/en/docs/troubleshooting-distributions#apparmor-denials",
-      "text": "Ubuntu 24.04 and openSUSE Leap 16.0 run AppArmor. When a container is blocked, look for the denial:\n\n```bash\ndmesg | grep -i apparmor\nsudo aa-status\n```\n\nCheckpoint and restore is the known case: containers labelled `rediacc.checkpoint=true` run unconfined automatically. No other profile configuration is needed. See [Rules of Rediacc](/en/docs/rules-of-rediacc).\n\nPackage manager errors: | OS | Error | Fix |\n|---|---|---|\n| Ubuntu, Debian | `File has unexpected size ... Mirror sync in progress?` | A cache is briefly behind. Retry `apt-get update` after about 15 seconds |\n| Fedora, Oracle Linux | `nothing provides rediacc-cli` | Stale repository metadata. Run `sudo dnf clean all && sudo dnf makecache` |\n| openSUSE | `Repository 'rediacc' needs to be refreshed.` | Run `sudo zypper refresh rediacc` once |"
+      "text": "Ubuntu 24.04 and openSUSE Leap 16.0 run AppArmor. When a container is blocked, look for the denial:\n\n```bash\ndmesg | grep -i apparmor\nsudo aa-status\n```\n\nA service that the profile blocks can name `security_opt: [apparmor=unconfined]` in its compose file. It then runs without this protection, so do it only where nothing else helps. See [Rules of Rediacc](/en/docs/rules-of-rediacc).\n\nPackage manager errors: | OS | Error | Fix |\n|---|---|---|\n| Ubuntu, Debian | `File has unexpected size ... Mirror sync in progress?` | A cache is briefly behind. Retry `apt-get update` after about 15 seconds |\n| Fedora, Oracle Linux | `nothing provides rediacc-cli` | Stale repository metadata. Run `sudo dnf clean all && sudo dnf makecache` |\n| openSUSE | `Repository 'rediacc' needs to be refreshed.` | Run `sudo zypper refresh rediacc` once |"
     },
     {
       "title": "Troubleshooting: Distributions",

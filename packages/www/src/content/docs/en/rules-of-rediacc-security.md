@@ -37,7 +37,7 @@ AI agents work in fork-only mode by default. Each repository has its own SSH key
 | Fedora 43, Oracle Linux 10 | SELinux enforcing, standard container context; no extra policy |
 | Debian 13 | AppArmor available but not enforced on all domains; the Docker profile still applies |
 
-The one carve-out is a container labelled `rediacc.checkpoint=true`, which runs without AppArmor confinement (see [Live Migration Rules](/en/docs/rules-of-rediacc-criu)). If setup fails with SELinux denials, see [Troubleshooting](/en/docs/troubleshooting).
+A service leaves the AppArmor profile only when its compose file names `security_opt: [apparmor=unconfined]`. If setup fails with SELinux denials, see [Troubleshooting](/en/docs/troubleshooting).
 
 ## Related
 

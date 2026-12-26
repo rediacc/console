@@ -71,7 +71,7 @@ Promoting a tested fork is the safe upgrade path: fork, upgrade the fork, verify
 | Mistake | Instead |
 |---------|---------|
 | `docker compose` in the Rediaccfile | `renet compose` |
-| `privileged: true` | Not needed; checkpoint containers receive specific capabilities |
+| `privileged: true` | Not needed. A service asks for single capabilities with a [label or `cap_add`](/en/docs/services-privileges#capability-labels) |
 | Raw IPs in stored configuration | Service names, which resolve correctly in every fork |
 | `rdc term connect -c` to work around a failing command | Report the failure with `rdc feedback report` |
 | Leftovers after a legacy delete | `rdc machine prune <machine>` |

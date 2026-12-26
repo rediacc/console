@@ -53,7 +53,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 
 ### Security policies
 
-Setup installs no custom SELinux policy or AppArmor profile. Repository containers run under the host's default container policy on every supported OS. The one exception is a container labelled for checkpoint and restore, which runs without AppArmor confinement. Hosts that need stricter container confinement must configure it before deploying. See [Rules of Rediacc](/en/docs/rules-of-rediacc) and [Troubleshooting](/en/docs/troubleshooting) for denials during setup.
+Setup installs no custom SELinux policy or AppArmor profile. Repository containers run under the host's default container policy on every supported OS. A service leaves the AppArmor profile only when its compose file names `security_opt: [apparmor=unconfined]`. Hosts that need stricter container confinement must configure it before deploying. See [Rules of Rediacc](/en/docs/rules-of-rediacc) and [Troubleshooting](/en/docs/troubleshooting) for denials during setup.
 
 ### Account and resources
 
