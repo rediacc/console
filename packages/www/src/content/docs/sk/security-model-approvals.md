@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sk
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Bezpečnostný model: schvaľovanie, zmena kľúča a obnova
@@ -52,6 +53,20 @@ Niektoré príkazy ho vyžadujú len v určitých prípadoch:
 - **S heslom na prvé prihlásenie k stroju:** `machine add --password`.
 
 Zoznam hovorí, ako sa príkaz potvrdzuje, a nie to, že každý príkaz sa dá spustiť vo webovej konzole.
+
+### rdc v termináli
+
+Organizácia môže nastaviť, aby `rdc` vyžadoval prístupový kľúč aj v termináli. Slúži na to prepínač **Vyžadovať prístupový kľúč v termináli** na stránke Zabezpečenie organizácie. Organizácie vytvorené od verzie 5.0.0 ho majú od začiatku zapnutý a staršie ho majú od začiatku vypnutý. Vlastník alebo správca ho zapína po potvrdení svojej totožnosti a vypína prístupovým kľúčom.
+
+Keď je prepínač zapnutý:
+
+- `rdc` vyžaduje prístupový kľúč pri tých istých príkazoch ako webová konzola a tiež vtedy, keď príkaz zobrazuje tajný údaj (`--reveal`) alebo pripája konfiguráciu pomocou tajomstva stroja (`vault enable --machine-secret`).
+- `rdc` vypíše odkaz a kontrolný kód. Otvorte odkaz v prehliadači alebo v telefóne, porovnajte kód a potvrďte prístupovým kľúčom. Potom príkaz pokračuje.
+- Prístupový kľúč vyžaduje len konfigurácia z trezora. Konfigurácia, ktorá je iba súborom v počítači, ho nevyžaduje nikdy.
+- Skript, naplánovaná úloha a počítač pripojený pomocou tajomstva stroja tieto príkazy spustiť nemôžu, pretože tam nie je nikto, kto by odpovedal. `rdc` hneď skončí s chybou. Jedinou cestou je pre ne vypnúť prepínač pre celú organizáciu.
+- Človek bez prístupového kľúča dostane hneď chybu. Pridá si prístupový kľúč na stránke Trezor a spustí príkaz znova. Jediný vlastník bez prístupového kľúča urobí najprv to isté, a to aj kvôli vypnutiu prepínača.
+
+Prepínač chráni pred omylmi. Nezastaví niekoho, kto má ukradnuté zariadenie: `rdc` vo verzii staršej ako 5.0.0 sa nepýta a niekým upravená verzia môže otázku vynechať. Chráňte zariadenia šifrovaním disku a zámkom obrazovky a stratené zariadenie hneď odoberte.
 
 ## Zmena kľúča
 

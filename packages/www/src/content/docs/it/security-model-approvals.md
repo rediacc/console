@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: it
-sourceHash: "ed66a23f2d519ccb"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Modello di sicurezza: approvazioni, cambio della chiave e ripristino
@@ -53,6 +53,20 @@ Alcuni comandi la chiedono solo in certi casi:
 - **Con una password per il primo accesso a una macchina:** `machine add --password`.
 
 L'elenco dice come si conferma un comando, e non che ogni comando possa essere eseguito nella console web.
+
+### rdc in un terminale
+
+Un'organizzazione può far sì che `rdc` chieda una passkey anche in un terminale. L'interruttore è **Richiedi una chiave di accesso nel terminale**, nella pagina Sicurezza org. Nelle organizzazioni create dalla versione 5.0.0 in poi è attivo fin dall'inizio, in quelle precedenti è inizialmente disattivato. Un proprietario o admin lo attiva dopo aver confermato la propria identità e lo disattiva con una passkey.
+
+Mentre l'interruttore è attivo:
+
+- `rdc` chiede una passkey per gli stessi comandi della console web, e anche quando un comando mostra un segreto (`--reveal`) o collega una configurazione con un segreto macchina (`vault enable --machine-secret`).
+- `rdc` stampa un link e un codice di corrispondenza. Apri il link in un browser o su un telefono, confronta il codice e conferma con una passkey. Poi il comando prosegue.
+- La chiede solo una configurazione che viene dalla cassaforte. Una configurazione che è soltanto un file su un computer non la chiede mai.
+- Uno script, una pianificazione e un computer collegato con un segreto macchina non possono eseguire questi comandi, perché non c'è nessuno che possa rispondere. `rdc` si ferma subito con un errore. L'unico modo per consentirli è disattivare l'interruttore per l'intera organizzazione.
+- Una persona senza passkey riceve subito un errore. Aggiunge una passkey nella pagina Cassaforte ed esegue di nuovo il comando. Chi è l'unico proprietario e non ha una passkey fa prima la stessa cosa, anche per disattivare l'interruttore.
+
+L'interruttore protegge dagli errori. Non ferma chi ha un dispositivo rubato: le versioni di `rdc` precedenti alla 5.0.0 non chiedono nulla, e un rdc manomesso può omettere la richiesta. Proteggi i dispositivi con la cifratura del disco e il blocco dello schermo, e rimuovi subito un dispositivo perso.
 
 ## Cambio della chiave
 

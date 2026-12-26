@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: lt
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas
@@ -52,6 +53,20 @@ Kai kurios komandos jo prašo tik tam tikrais atvejais:
 - **Su slaptažodžiu pirmajam prisijungimui prie įrenginio:** `machine add --password`.
 
 Sąrašas nurodo, kaip komanda patvirtinama, o ne tai, kad kiekvieną komandą galima vykdyti žiniatinklio konsolėje.
+
+### rdc terminale
+
+Organizacija gali nustatyti, kad `rdc` prašytų prieigos rakto ir terminale. Jungiklis yra **Prašyti prieigos rakto terminale** puslapyje „Organizacijos saugumas“. Organizacijose, sukurtose nuo 5.0.0 versijos, jis iš pradžių įjungtas, o senesnėse iš pradžių išjungtas. Savininkas ar administratorius jį įjungia patvirtinęs savo tapatybę, o išjungia prieigos raktu.
+
+Kol jungiklis įjungtas:
+
+- `rdc` prašo prieigos rakto vykdant tas pačias komandas kaip žiniatinklio konsolėje, taip pat kai komanda parodo paslaptį (`--reveal`) arba susieja konfigūraciją su įrenginio paslaptimi (`vault enable --machine-secret`).
+- `rdc` parodo nuorodą ir atitikties kodą. Atverkite nuorodą naršyklėje arba telefone, palyginkite kodą ir patvirtinkite prieigos raktu. Tada komanda vykdoma toliau.
+- Prieigos rakto prašo tik konfigūracija iš seifo. Konfigūracija, kuri yra tik failas kompiuteryje, jo niekada neprašo.
+- Scenarijus, suplanuota užduotis ir kompiuteris, susietas su įrenginio paslaptimi, negali vykdyti šių komandų, nes nėra kam atsakyti. `rdc` iš karto sustoja su klaida. Vienintelis būdas jiems yra išjungti jungiklį visai organizacijai.
+- Asmuo be prieigos rakto iš karto gauna klaidą. Jis prideda prieigos raktą puslapyje „Seifas“ ir paleidžia komandą dar kartą. Vienintelis savininkas be prieigos rakto pirmiausia padaro tą patį, taip pat ir norėdamas išjungti jungiklį.
+
+Jungiklis saugo nuo klaidų. Jis nesustabdo to, kas turi pavogtą įrenginį: senesnis nei 5.0.0 versijos `rdc` neklausia, o kieno nors pakeista programa gali klausimą praleisti. Apsaugokite įrenginius disko šifravimu ir ekrano užraktu, o prarastą įrenginį pašalinkite iš karto.
 
 ## Rakto keitimas
 

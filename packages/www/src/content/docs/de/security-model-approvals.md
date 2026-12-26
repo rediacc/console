@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "ed66a23f2d519ccb"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung
@@ -53,6 +53,20 @@ Manche Befehle verlangen ihn nur in bestimmten Fällen:
 - **Mit einem Passwort für die erste Anmeldung an einer Maschine:** `machine add --password`.
 
 Die Liste sagt, wie ein Befehl bestätigt wird, und nicht, dass jeder Befehl in der Web-Konsole laufen kann.
+
+### rdc im Terminal
+
+Eine Organisation kann `rdc` auch im Terminal einen Passkey verlangen lassen. Der Schalter ist **Im Terminal einen Passkey verlangen** auf der Seite Org-Sicherheit. Bei Organisationen, die seit Version 5.0.0 angelegt wurden, ist er anfangs eingeschaltet, bei älteren anfangs ausgeschaltet. Ein Owner oder Admin schaltet ihn ein, nachdem er seine Identität bestätigt hat, und mit einem Passkey aus.
+
+Solange der Schalter eingeschaltet ist:
+
+- `rdc` fragt bei denselben Befehlen wie die Web-Konsole, und auch dann, wenn ein Befehl ein Secret anzeigt (`--reveal`) oder eine Config mit einem Maschinen-Secret verknüpft (`vault enable --machine-secret`).
+- `rdc` gibt einen Link und einen Abgleichcode aus. Öffnen Sie den Link in einem Browser oder auf einem Telefon, vergleichen Sie den Code und bestätigen Sie mit einem Passkey. Dann läuft der Befehl weiter.
+- Nur eine Config aus dem Tresor fragt. Eine Config, die nur eine Datei auf einem Computer ist, fragt nie.
+- Ein Skript, ein Zeitplan und ein mit einem Maschinen-Secret verknüpfter Computer können diese Befehle nicht ausführen, weil niemand da ist, der antwortet. `rdc` bricht sofort mit einem Fehler ab. Der einzige Weg für sie ist, den Schalter für die ganze Organisation auszuschalten.
+- Eine Person ohne Passkey erhält sofort einen Fehler. Sie fügt auf der Seite Tresor einen Passkey hinzu und führt den Befehl erneut aus. Ein alleiniger Owner ohne Passkey tut zuerst dasselbe, auch um den Schalter auszuschalten.
+
+Der Schalter schützt vor Fehlern. Er hält niemanden auf, der ein gestohlenes Gerät hat: `rdc` vor Version 5.0.0 fragt nicht, und eine veränderte Version kann die Frage weglassen. Schützen Sie Geräte mit Festplattenverschlüsselung und Bildschirmsperre, und entfernen Sie ein verlorenes Gerät sofort.
 
 ## Schlüsselwechsel
 

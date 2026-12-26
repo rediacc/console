@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: hu
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás
@@ -52,6 +53,20 @@ Egyes parancsok csak bizonyos esetekben kérik:
 - **Jelszóval egy gépre való első bejelentkezéshez:** `machine add --password`.
 
 A lista azt mondja meg, hogyan erősíthető meg egy parancs, és nem azt, hogy minden parancs futtatható a webkonzolban.
+
+### Az rdc a terminálban
+
+Egy szervezet beállíthatja, hogy az `rdc` a terminálban is passkeyt kérjen. A kapcsoló a **Passkey kérése a terminálban** a Szervezeti biztonság oldalon. Az 5.0.0-s verzió óta létrehozott szervezeteknél bekapcsolva indul, a régebbieknél kikapcsolva. Egy tulajdonos vagy adminisztrátor a személyazonossága megerősítése után kapcsolja be, kikapcsolni pedig passkey-vel tudja.
+
+Amíg a kapcsoló be van kapcsolva:
+
+- Az `rdc` ugyanazoknál a parancsoknál kér passkeyt, mint a webkonzol, továbbá akkor is, amikor egy parancs titkot jelenít meg (`--reveal`), vagy egy konfigurációt gépi titokkal kapcsol össze (`vault enable --machine-secret`).
+- Az `rdc` kiír egy hivatkozást és egy egyeztető kódot. Nyissa meg a hivatkozást böngészőben vagy telefonon, hasonlítsa össze a kódot, és erősítse meg passkey-vel. Ezután a parancs folytatódik.
+- Csak a széfből származó konfiguráció kér passkeyt. Az a konfiguráció, amely csupán egy fájl egy számítógépen, soha nem kér.
+- Egy szkript, egy ütemezett feladat és egy gépi titokkal összekapcsolt számítógép nem tudja futtatni ezeket a parancsokat, mert nincs, aki válaszoljon. Az `rdc` azonnal hibával leáll. Számukra az egyetlen mód, hogy a kapcsolót az egész szervezetre kikapcsolják.
+- Akinek nincs passkeyje, azonnal hibát kap. A Széf oldalon hozzáad egy passkeyt, és újra futtatja a parancsot. Az egyedüli tulajdonos, akinek nincs passkeyje, előbb ugyanezt teszi, a kapcsoló kikapcsolásához is.
+
+A kapcsoló a tévedések ellen véd. Nem állítja meg azt, akinél egy ellopott eszköz van: az 5.0.0-s verzió előtti `rdc` nem kérdez, egy módosított változat pedig kihagyhatja a kérdést. Védje az eszközöket lemeztitkosítással és képernyőzárral, az elveszett eszközt pedig azonnal távolítsa el.
 
 ## Kulcscsere
 

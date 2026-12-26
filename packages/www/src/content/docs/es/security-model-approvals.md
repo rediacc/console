@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: es
-sourceHash: "ed66a23f2d519ccb"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Modelo de seguridad: aprobaciones, cambio de clave y recuperación
@@ -53,6 +53,20 @@ Algunos comandos la piden solo en ciertos casos:
 - **Con una contraseña para el primer inicio de sesión en una máquina:** `machine add --password`.
 
 La lista dice cómo se confirma un comando, y no que todos los comandos puedan ejecutarse en la consola web.
+
+### rdc en una terminal
+
+Una organización puede hacer que `rdc` pida una passkey también en una terminal. La opción es **Pedir una llave de acceso en la terminal**, en la página Seguridad de la organización. Las organizaciones creadas desde la versión 5.0.0 empiezan con ella activada, y las anteriores empiezan con ella desactivada. Un propietario o administrador la activa después de confirmar su identidad, y la desactiva con una passkey.
+
+Mientras la opción está activada:
+
+- `rdc` pide la passkey en los mismos comandos que la consola web, y también cuando un comando muestra un secreto (`--reveal`) o vincula una configuración con un secreto de máquina (`vault enable --machine-secret`).
+- `rdc` muestra un enlace y un código de coincidencia. Abre el enlace en un navegador o en un teléfono, compara el código y confirma con una passkey. Entonces el comando continúa.
+- Solo pide la passkey una configuración que viene de la bóveda. Una configuración que es solo un archivo en un ordenador nunca la pide.
+- Un script, una programación y un ordenador vinculado con un secreto de máquina no pueden ejecutar estos comandos, porque no hay nadie que responda. `rdc` se detiene al instante con un error. La única forma de que puedan hacerlo es desactivar la opción para toda la organización.
+- Una persona sin passkey recibe un error al instante. Añade una passkey en la página Bóveda y vuelve a ejecutar el comando. El único propietario de la organización, si no tiene passkey, hace primero lo mismo, también para desactivar la opción.
+
+La opción protege contra errores. No detiene a alguien que tiene un dispositivo robado: `rdc` anterior a la versión 5.0.0 no pregunta, y un rdc modificado puede omitir la pregunta. Protege los dispositivos con cifrado de disco y bloqueo de pantalla, y elimina de inmediato un dispositivo perdido.
 
 ## Cambio de clave
 

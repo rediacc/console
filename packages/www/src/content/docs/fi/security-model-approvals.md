@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fi
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus
@@ -52,6 +53,20 @@ Jotkin komennot pyytävät sitä vain tietyissä tapauksissa:
 - **Salasanalla koneen ensimmäistä kirjautumista varten:** `machine add --password`.
 
 Luettelo kertoo, miten komento vahvistetaan, ei sitä, että jokaisen komennon voi suorittaa verkkokonsolissa.
+
+### rdc päätteessä
+
+Organisaatio voi asettaa `rdc`:n pyytämään pääsyavainta myös päätteessä. Asetus on **Pyydä pääsyavainta päätteessä** Organisaation suojaus -sivulla. Versiosta 5.0.0 lähtien luoduissa organisaatioissa se on aluksi käytössä, ja vanhemmissa se on aluksi pois käytöstä. Omistaja tai ylläpitäjä ottaa sen käyttöön vahvistettuaan henkilöllisyytensä ja poistaa sen käytöstä pääsyavaimella.
+
+Kun asetus on käytössä:
+
+- `rdc` pyytää pääsyavainta samoissa komennoissa kuin verkkokonsoli ja lisäksi silloin, kun komento näyttää salaisuuden (`--reveal`) tai liittää konfiguraation konesalaisuudella (`vault enable --machine-secret`).
+- `rdc` tulostaa linkin ja täsmäytyskoodin. Avaa linkki selaimessa tai puhelimessa, vertaa koodia ja vahvista pääsyavaimella. Sen jälkeen komento jatkuu.
+- Vain holvista tuleva konfiguraatio pyytää pääsyavainta. Konfiguraatio, joka on pelkkä tiedosto tietokoneella, ei pyydä sitä koskaan.
+- Skripti, aikataulu ja konesalaisuudella liitetty tietokone eivät voi suorittaa näitä komentoja, koska kukaan ei ole vastaamassa. `rdc` pysähtyy heti virheeseen. Niille ainoa keino on poistaa asetus käytöstä koko organisaatiolta.
+- Henkilö, jolla ei ole pääsyavainta, saa heti virheen. Hän lisää pääsyavaimen Holvi-sivulla ja suorittaa komennon uudelleen. Organisaation ainoa omistaja, jolla ei ole pääsyavainta, tekee ensin samoin, myös poistaakseen asetuksen käytöstä.
+
+Asetus suojaa virheiltä. Se ei pysäytä sitä, jolla on hallussaan varastettu laite: versiota 5.0.0 vanhempi `rdc` ei pyydä pääsyavainta, ja muokattu versio voi jättää kysymyksen pois. Suojaa laitteet levyn salauksella ja näytön lukituksella, ja poista kadonnut laite heti.
 
 ## Avaimen vaihto
 

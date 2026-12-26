@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: cs
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Model zabezpečení: schvalování, změna klíče a obnova
@@ -52,6 +53,20 @@ Některé příkazy ho vyžadují jen v určitých případech:
 - **S heslem pro první přihlášení ke stroji:** `machine add --password`.
 
 Seznam říká, jak se příkaz potvrzuje, a ne že každý příkaz lze spustit ve webové konzoli.
+
+### rdc v terminálu
+
+Organizace může nastavit, aby `rdc` vyžadoval přístupový klíč i v terminálu. Slouží k tomu přepínač **Vyžadovat přístupový klíč v terminálu** na stránce Zabezpečení organizace. Organizace vytvořené od verze 5.0.0 ho mají od začátku zapnutý a starší ho mají od začátku vypnutý. Vlastník nebo správce ho zapíná po potvrzení své totožnosti a vypíná přístupovým klíčem.
+
+Když je přepínač zapnutý:
+
+- `rdc` vyžaduje přístupový klíč u stejných příkazů jako webová konzole a také tehdy, když příkaz zobrazuje tajný údaj (`--reveal`) nebo připojuje konfiguraci pomocí tajného klíče stroje (`vault enable --machine-secret`).
+- `rdc` vypíše odkaz a kontrolní kód. Otevřete odkaz v prohlížeči nebo v telefonu, porovnejte kód a potvrďte přístupovým klíčem. Potom příkaz pokračuje.
+- Přístupový klíč vyžaduje jen konfigurace z trezoru. Konfigurace, která je pouze souborem v počítači, ho nevyžaduje nikdy.
+- Skript, naplánovaná úloha a počítač připojený pomocí tajného klíče stroje tyto příkazy spustit nemohou, protože tam není nikdo, kdo by odpověděl. `rdc` hned skončí s chybou. Jedinou cestou je pro ně vypnout přepínač pro celou organizaci.
+- Člověk bez přístupového klíče dostane hned chybu. Přidá si přístupový klíč na stránce Trezor a spustí příkaz znovu. Jediný vlastník bez přístupového klíče udělá nejprve totéž, a to i kvůli vypnutí přepínače.
+
+Přepínač chrání před omyly. Nezastaví někoho, kdo má ukradené zařízení: `rdc` ve verzi starší než 5.0.0 se neptá a někým upravená verze může dotaz vynechat. Chraňte zařízení šifrováním disku a zámkem obrazovky a ztracené zařízení hned odeberte.
 
 ## Změna klíče
 

@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: da
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse
@@ -52,6 +53,20 @@ Nogle kommandoer beder kun om den i bestemte tilfælde:
 - **Med en adgangskode til det første login på en maskine:** `machine add --password`.
 
 Listen fortæller, hvordan en kommando bekræftes, og ikke at alle kommandoer kan køre i webkonsollen.
+
+### rdc i en terminal
+
+En organisation kan få `rdc` til også at bede om en adgangsnøgle i en terminal. Indstillingen hedder **Bed om en adgangsnøgle i terminalen** og findes på siden Organisationssikkerhed. Organisationer, der er oprettet fra version 5.0.0, starter med den slået til, og ældre organisationer starter med den slået fra. En ejer eller administrator slår den til efter at have bekræftet sin identitet, og fra med en adgangsnøgle.
+
+Mens indstillingen er slået til:
+
+- `rdc` beder om en adgangsnøgle ved de samme kommandoer som webkonsollen, og desuden når en kommando viser en hemmelighed (`--reveal`) eller forbinder en konfiguration med en maskinhemmelighed (`vault enable --machine-secret`).
+- `rdc` udskriver et link og en matchkode. Åbn linket i en browser eller på en telefon, sammenlign koden, og bekræft med en adgangsnøgle. Derefter fortsætter kommandoen.
+- Kun en konfiguration fra boksen beder om en adgangsnøgle. En konfiguration, der blot er en fil på en computer, gør det aldrig.
+- Et script, en tidsplan og en computer, der er forbundet med en maskinhemmelighed, kan ikke køre disse kommandoer, fordi der ikke er nogen til at svare. `rdc` stopper straks med en fejl. Den eneste vej for dem er at slå indstillingen fra for hele organisationen.
+- En person uden adgangsnøgle får straks en fejl. Personen tilføjer en adgangsnøgle på siden Boks og kører kommandoen igen. En organisations eneste ejer uden adgangsnøgle gør først det samme, også for at slå indstillingen fra.
+
+Indstillingen beskytter mod fejl. Den stopper ikke nogen, der har en stjålet enhed: `rdc` før version 5.0.0 beder ikke om en adgangsnøgle, og en ændret udgave kan udelade spørgsmålet. Beskyt enheder med diskkryptering og skærmlås, og fjern en mistet enhed med det samme.
 
 ## Nøgleskift
 

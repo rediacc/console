@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: pt
-sourceHash: "ed66a23f2d519ccb"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Modelo de segurança: aprovações, mudança de chave e recuperação
@@ -53,6 +53,20 @@ Alguns comandos só a pedem em certos casos:
 - **Com uma palavra-passe para o primeiro início de sessão numa máquina:** `machine add --password`.
 
 A lista indica como um comando é confirmado, e não que todos os comandos possam ser executados na consola Web.
+
+### rdc num terminal
+
+Uma organização pode fazer com que o `rdc` peça uma passkey também num terminal. A opção é **Pedir uma chave de acesso no terminal**, na página Segurança da organização. As organizações criadas desde a versão 5.0.0 começam com ela ativada, e as mais antigas começam com ela desativada. Um proprietário ou administrador ativa-a depois de confirmar a sua identidade, e desativa-a com uma passkey.
+
+Enquanto a opção está ativada:
+
+- O `rdc` pede a passkey nos mesmos comandos que a consola Web, e também quando um comando mostra um segredo (`--reveal`) ou liga uma configuração com um segredo de máquina (`vault enable --machine-secret`).
+- O `rdc` mostra uma ligação e um código de correspondência. Abra a ligação num navegador ou num telemóvel, compare o código e confirme com uma passkey. Depois o comando prossegue.
+- Só pede a passkey uma configuração que vem do cofre. Uma configuração que é apenas um ficheiro num computador nunca a pede.
+- Um script, um agendamento e um computador ligado com um segredo de máquina não podem executar estes comandos, porque não está lá ninguém para responder. O `rdc` para de imediato com um erro. A única forma de o poderem fazer é desativar a opção para toda a organização.
+- Uma pessoa sem passkey recebe de imediato um erro. Adiciona uma passkey na página Cofre e volta a executar o comando. O único proprietário da organização, se não tiver passkey, faz primeiro o mesmo, também para desativar a opção.
+
+A opção protege contra enganos. Não impede alguém que tenha um dispositivo roubado: o `rdc` anterior à versão 5.0.0 não pergunta, e um rdc modificado pode omitir a pergunta. Proteja os dispositivos com encriptação do disco e bloqueio de ecrã, e remova de imediato um dispositivo perdido.
 
 ## Mudança de chave
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fr
-sourceHash: "ed66a23f2d519ccb"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Modèle de sécurité : approbations, changement de clé et récupération
@@ -53,6 +53,20 @@ Certaines commandes la demandent seulement dans certains cas :
 - **Avec un mot de passe pour la première connexion à une machine :** `machine add --password`.
 
 La liste indique comment une commande est confirmée, et non que toutes les commandes peuvent s'exécuter dans la console web.
+
+### rdc dans un terminal
+
+Une organisation peut faire en sorte que `rdc` demande aussi une passkey dans un terminal. L'option est **Demander une clé d'accès dans le terminal**, sur la page Sécurité de l'organisation. Elle est activée au départ pour les organisations créées depuis la version 5.0.0, et désactivée au départ pour les plus anciennes. Un propriétaire ou un administrateur l'active après avoir confirmé son identité, et la désactive avec une passkey.
+
+Tant que l'option est activée :
+
+- `rdc` demande une passkey pour les mêmes commandes que la console web, et aussi lorsqu'une commande affiche un secret (`--reveal`) ou relie une configuration avec un secret de machine (`vault enable --machine-secret`).
+- `rdc` affiche un lien et un code de correspondance. Ouvrez le lien dans un navigateur ou sur un téléphone, comparez le code et confirmez avec une passkey. La commande continue alors.
+- Seule une configuration issue du coffre-fort demande une passkey. Une configuration qui n'est qu'un fichier sur un ordinateur n'en demande jamais.
+- Un script, une planification et un ordinateur relié avec un secret de machine ne peuvent pas exécuter ces commandes, car personne n'est là pour répondre. `rdc` s'arrête aussitôt avec une erreur. Le seul moyen pour eux est de désactiver l'option pour toute l'organisation.
+- Une personne sans passkey obtient aussitôt une erreur. Elle ajoute une passkey sur la page Coffre-fort et relance la commande. Le propriétaire unique de l'organisation, s'il n'a pas de passkey, fait d'abord la même chose, y compris pour désactiver l'option.
+
+L'option protège contre les erreurs. Elle n'arrête pas quelqu'un qui détient un appareil volé : `rdc` avant la version 5.0.0 ne demande rien, et un rdc modifié peut omettre la question. Protégez les appareils avec le chiffrement du disque et un verrouillage d'écran, et retirez immédiatement un appareil perdu.
 
 ## Changement de clé
 

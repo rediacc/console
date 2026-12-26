@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: pl
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie
@@ -52,6 +53,20 @@ Niektóre polecenia wymagają go tylko w określonych przypadkach:
 - **Z hasłem do pierwszego logowania na maszynie:** `machine add --password`.
 
 Lista mówi, jak potwierdza się polecenie, a nie że każde polecenie można uruchomić w konsoli internetowej.
+
+### rdc w terminalu
+
+Organizacja może ustawić, żeby `rdc` wymagał klucza dostępu także w terminalu. Służy do tego przełącznik **Wymagaj klucza dostępu w terminalu** na stronie Bezpieczeństwo organizacji. W organizacjach utworzonych od wersji 5.0.0 jest on od początku włączony, a w starszych od początku wyłączony. Właściciel lub administrator włącza go po potwierdzeniu swojej tożsamości, a wyłącza kluczem dostępu.
+
+Gdy przełącznik jest włączony:
+
+- `rdc` wymaga klucza dostępu przy tych samych poleceniach co konsola internetowa, a także wtedy, gdy polecenie pokazuje sekret (`--reveal`) lub łączy konfigurację za pomocą sekretu maszyny (`vault enable --machine-secret`).
+- `rdc` wypisuje link i kod do porównania. Otwórz link w przeglądarce lub na telefonie, porównaj kod i potwierdź kluczem dostępu. Wtedy polecenie wykonuje się dalej.
+- Klucza dostępu wymaga tylko konfiguracja z sejfu. Konfiguracja, która jest zwykłym plikiem na komputerze, nigdy go nie wymaga.
+- Skrypt, harmonogram i komputer połączony za pomocą sekretu maszyny nie mogą uruchamiać tych poleceń, ponieważ nie ma tam nikogo, kto mógłby odpowiedzieć. `rdc` od razu kończy działanie z błędem. Jedyne rozwiązanie dla nich to wyłączenie przełącznika dla całej organizacji.
+- Osoba bez klucza dostępu od razu otrzymuje błąd. Dodaje klucz dostępu na stronie Sejf i uruchamia polecenie ponownie. Jedyny właściciel bez klucza dostępu najpierw robi to samo, także po to, aby wyłączyć przełącznik.
+
+Przełącznik chroni przed pomyłkami. Nie zatrzyma osoby, która ma skradzione urządzenie: `rdc` w wersji starszej niż 5.0.0 nie pyta o klucz dostępu, a przerobiony przez kogoś może to pytanie pominąć. Chroń urządzenia szyfrowaniem dysku i blokadą ekranu, a utracone urządzenie od razu usuń.
 
 ## Zmiana klucza
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "ed66a23f2d519ccb"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma
@@ -53,6 +53,20 @@ Bazı komutlar yalnızca belirli durumlarda ister:
 - **Bir makinede ilk oturum açma için parolayla:** `machine add --password`.
 
 Liste bir komutun nasıl onaylandığını söyler; her komutun web konsolunda çalıştırılabileceğini söylemez.
+
+### Terminalde rdc
+
+Bir kuruluş, `rdc`'nin terminalde de passkey istemesini sağlayabilir. Ayar, Kuruluş güvenliği sayfasındaki **Terminalde geçiş anahtarı iste** seçeneğidir. 5.0.0 sürümünden itibaren oluşturulan kuruluşlarda bu ayar açık, daha eski kuruluşlarda kapalı başlar. Bir sahip veya yönetici, ayarı kimliğini doğruladıktan sonra açar, passkey ile kapatır.
+
+Ayar açıkken:
+
+- `rdc`, web konsolundakiyle aynı komutlarda passkey ister; ayrıca bir komut gizli bir değeri gösterdiğinde (`--reveal`) veya bir yapılandırmayı bir makine gizli değerine bağladığında (`vault enable --machine-secret`) da ister.
+- `rdc` bir bağlantı ve bir eşleşme kodu yazdırır. Bağlantıyı bir tarayıcıda veya telefonda açın, kodu karşılaştırın ve passkey ile onaylayın. Ardından komut devam eder.
+- Yalnızca kasadan gelen bir yapılandırma passkey ister. Yalnızca bilgisayarda duran bir dosya olan yapılandırma hiçbir zaman istemez.
+- Bir betik, bir zamanlanmış görev ve makine gizli değeriyle bağlanmış bir bilgisayar bu komutları çalıştıramaz, çünkü yanıt verecek kimse yoktur. `rdc` hemen bir hata vererek durur. Bunlar için tek yol, ayarı tüm kuruluş için kapatmaktır.
+- Passkey'i olmayan bir kişi hemen bir hata alır. Kasa sayfasında bir passkey ekler ve komutu yeniden çalıştırır. Passkey'i olmayan tek sahip de, ayarı kapatmak için bile, önce aynısını yapar.
+
+Bu ayar hatalara karşı korur. Çalınmış bir cihazı elinde bulunduran birini durdurmaz: 5.0.0 sürümünden önceki `rdc` sormaz, değiştirilmiş bir rdc ise soruyu atlayabilir. Cihazları disk şifreleme ve ekran kilidiyle koruyun ve kaybolan bir cihazı hemen kaldırın.
 
 ## Anahtar değişikliği
 

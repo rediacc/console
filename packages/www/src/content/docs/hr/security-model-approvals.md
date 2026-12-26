@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: hr
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Sigurnosni model: odobrenja, promjena ključa i oporavak
@@ -52,6 +53,20 @@ Neke ga naredbe traže samo u određenim slučajevima:
 - **Uz lozinku za prvu prijavu na stroj:** `machine add --password`.
 
 Popis govori kako se naredba potvrđuje, a ne da se svaka naredba može izvršiti u web-konzoli.
+
+### rdc u terminalu
+
+Organizacija može postaviti da `rdc` traži pristupni ključ i u terminalu. Prekidač **Traži pristupni ključ u terminalu** nalazi se na stranici Sigurnost organizacije. Organizacijama stvorenima od verzije 5.0.0 nadalje on je od početka uključen, a starijima je od početka isključen. Vlasnik ili administrator uključuje ga nakon potvrde identiteta, a isključuje pristupnim ključem.
+
+Dok je prekidač uključen:
+
+- `rdc` traži pristupni ključ za iste naredbe kao i web-konzola, a također kada naredba prikazuje tajnu (`--reveal`) ili povezuje konfiguraciju pomoću tajne stroja (`vault enable --machine-secret`).
+- `rdc` ispisuje poveznicu i kontrolni kod. Otvorite poveznicu u pregledniku ili na telefonu, usporedite kod i potvrdite pristupnim ključem. Zatim se naredba nastavlja.
+- Pristupni ključ traži se samo za konfiguraciju iz trezora. Za konfiguraciju koja je samo datoteka na računalu nikada se ne traži.
+- Skripta, raspored i računalo upisano tajnom stroja ne mogu izvršavati te naredbe jer ondje nema nikoga tko bi odgovorio. `rdc` se odmah zaustavlja s pogreškom. Jedini je način za njih isključiti prekidač za cijelu organizaciju.
+- Osoba bez pristupnog ključa odmah dobiva pogrešku. Dodaje pristupni ključ na stranici Trezor i ponovno pokreće naredbu. Jedini vlasnik bez pristupnog ključa najprije čini isto, i onda kada želi isključiti prekidač.
+
+Prekidač štiti od pogrešaka. Ne zaustavlja nekoga tko ima ukradeni uređaj: `rdc` prije verzije 5.0.0 ne traži ključ, a verzija koju je netko izmijenio može preskočiti to pitanje. Zaštitite uređaje šifriranjem diska i zaključavanjem zaslona, a izgubljeni uređaj odmah uklonite.
 
 ## Promjena ključa
 

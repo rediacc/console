@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sv
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Säkerhetsmodell: godkännanden, nyckelbyte och återställning
@@ -52,6 +53,20 @@ Vissa kommandon ber om den bara i särskilda fall:
 - **Med ett lösenord för den första inloggningen på en maskin:** `machine add --password`.
 
 Listan visar hur ett kommando bekräftas, och inte att alla kommandon kan köras i webbkonsolen.
+
+### rdc i en terminal
+
+En organisation kan låta `rdc` be om en passkey även i en terminal. Reglaget är **Be om en passkey i terminalen** på sidan Organisationens säkerhet. För organisationer som har skapats sedan version 5.0.0 är det på från början, och för äldre är det av från början. En ägare eller administratör slår på det efter att ha bekräftat sin identitet, och stänger av det med en passkey.
+
+Medan reglaget är på:
+
+- `rdc` ber om en passkey för samma kommandon som webbkonsolen, och även när ett kommando visar en hemlighet (`--reveal`) eller kopplar en konfiguration med en maskinhemlighet (`vault enable --machine-secret`).
+- `rdc` skriver ut en länk och en matchningskod. Öppna länken i en webbläsare eller på en telefon, jämför koden och bekräfta med en passkey. Sedan fortsätter kommandot.
+- Bara en konfiguration från valvet ber om en passkey. En konfiguration som bara är en fil på en dator gör det aldrig.
+- Ett skript, ett schema och en dator som är kopplad med en maskinhemlighet kan inte köra de här kommandona, eftersom ingen finns där och kan svara. `rdc` stoppar direkt med ett fel. Det enda sättet för dem är att stänga av reglaget för hela organisationen.
+- En person utan passkey får ett fel direkt. Personen lägger till en passkey på sidan Valvet och kör kommandot igen. En ensam ägare utan passkey gör först samma sak, även för att stänga av reglaget.
+
+Reglaget skyddar mot misstag. Det stoppar inte någon som har en stulen enhet: `rdc` före version 5.0.0 frågar inte, och en ändrad version kan utelämna frågan. Skydda enheter med diskkryptering och skärmlås, och ta bort en förlorad enhet direkt.
 
 ## Nyckelbyte
 

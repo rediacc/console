@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: id
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Model keamanan: persetujuan, pergantian kunci, dan pemulihan
@@ -52,6 +53,20 @@ Beberapa perintah hanya memintanya dalam kasus tertentu:
 - **Dengan kata sandi untuk masuk pertama kali ke mesin:** `machine add --password`.
 
 Daftar ini menyatakan cara suatu perintah dikonfirmasi, bukan bahwa setiap perintah dapat dijalankan di konsol web.
+
+### rdc di terminal
+
+Organisasi juga dapat membuat `rdc` meminta passkey di terminal. Sakelarnya adalah **Minta passkey di terminal** di halaman Keamanan organisasi. Pada organisasi yang dibuat sejak versi 5.0.0, sakelar ini awalnya aktif, dan pada organisasi yang lebih lama awalnya nonaktif. Pemilik atau admin mengaktifkannya setelah mengonfirmasi identitasnya, dan menonaktifkannya dengan passkey.
+
+Selama sakelar aktif:
+
+- `rdc` meminta passkey pada perintah yang sama dengan konsol web, dan juga saat sebuah perintah menampilkan rahasia (`--reveal`) atau menautkan konfigurasi dengan rahasia mesin (`vault enable --machine-secret`).
+- `rdc` mencetak tautan dan kode pencocokan. Buka tautan itu di browser atau di ponsel, bandingkan kodenya, lalu konfirmasi dengan passkey. Setelah itu perintah berlanjut.
+- Hanya konfigurasi dari brankas yang meminta passkey. Konfigurasi yang hanya berupa file di komputer tidak pernah memintanya.
+- Skrip, jadwal, dan komputer yang ditautkan dengan rahasia mesin tidak dapat menjalankan perintah-perintah ini, karena tidak ada orang di sana untuk menjawab. `rdc` langsung berhenti dengan kesalahan. Satu-satunya cara bagi mereka adalah menonaktifkan sakelar untuk seluruh organisasi.
+- Orang yang tidak memiliki passkey langsung mendapat kesalahan. Ia menambahkan passkey di halaman Brankas, lalu menjalankan perintah itu lagi. Jika satu-satunya pemilik organisasi tidak memiliki passkey, ia melakukan hal yang sama terlebih dahulu, juga untuk menonaktifkan sakelar.
+
+Sakelar ini melindungi dari kekeliruan. Sakelar ini tidak menghentikan orang yang memegang perangkat curian: `rdc` sebelum versi 5.0.0 tidak meminta passkey, dan rdc yang telah diubah seseorang dapat melewatkan permintaan itu. Lindungi perangkat dengan enkripsi disk dan kunci layar, dan segera hapus perangkat yang hilang.
 
 ## Pergantian kunci
 

@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: nl
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel
@@ -52,6 +53,20 @@ Sommige opdrachten vragen er alleen in bepaalde gevallen om:
 - **Met een wachtwoord voor de eerste login op een machine:** `machine add --password`.
 
 De lijst zegt hoe een opdracht wordt bevestigd, en niet dat elke opdracht in de webconsole kan worden uitgevoerd.
+
+### rdc in een terminal
+
+Een organisatie kan `rdc` ook in een terminal om een passkey laten vragen. De schakelaar is **Om een passkey vragen in de terminal** op de pagina Organisatiebeveiliging. Bij organisaties die sinds versie 5.0.0 zijn aangemaakt, staat hij vanaf het begin aan, en bij oudere staat hij vanaf het begin uit. Een eigenaar of beheerder zet hem aan na het bevestigen van de eigen identiteit, en uit met een passkey.
+
+Zolang de schakelaar aanstaat:
+
+- `rdc` vraagt om een passkey bij dezelfde opdrachten als de webconsole, en ook wanneer een opdracht een geheim toont (`--reveal`) of een configuratie koppelt met een machinegeheim (`vault enable --machine-secret`).
+- `rdc` toont een link en een controlecode. Open de link in een browser of op een telefoon, vergelijk de code en bevestig met een passkey. Daarna gaat de opdracht verder.
+- Alleen een configuratie uit de kluis vraagt erom. Een configuratie die alleen een bestand op een computer is, doet dat nooit.
+- Een script, een planning en een computer die met een machinegeheim is gekoppeld, kunnen deze opdrachten niet uitvoeren, omdat er niemand is om te antwoorden. `rdc` stopt meteen met een foutmelding. De enige oplossing daarvoor is de schakelaar voor de hele organisatie uit te zetten.
+- Iemand zonder passkey krijgt meteen een foutmelding. Die persoon voegt een passkey toe op de pagina Kluis en voert de opdracht opnieuw uit. Wie de enige eigenaar is en geen passkey heeft, doet eerst hetzelfde, ook om de schakelaar uit te zetten.
+
+De schakelaar beschermt tegen vergissingen. Hij houdt niemand tegen die een gestolen apparaat heeft: `rdc` van vóór versie 5.0.0 vraagt er niet om, en een aangepaste versie kan de vraag weglaten. Bescherm apparaten met schijfversleuteling en een schermvergrendeling, en verwijder een verloren apparaat meteen.
 
 ## Sleutelwijziging
 

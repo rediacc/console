@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "ed66a23f2d519ccb"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Turvamudel: kinnitused, võtmevahetus ja taaste
@@ -53,6 +53,20 @@ Mõned käsud küsivad seda ainult teatud juhtudel:
 - **Parooliga masinasse esmakordseks sisselogimiseks:** `machine add --password`.
 
 Loend näitab, kuidas käsku kinnitatakse, mitte seda, et iga käsku saab veebikonsoolis käivitada.
+
+### rdc terminalis
+
+Organisatsioon saab määrata, et `rdc` küsiks pääsuvõtit ka terminalis. Lüliti **Küsi terminalis pääsuvõtit** on lehel Organisatsiooni turve. Alates versioonist 5.0.0 loodud organisatsioonidel on see alguses sisse lülitatud ja vanematel alguses välja lülitatud. Omanik või administraator lülitab selle sisse pärast oma isiku kinnitamist ja välja pääsuvõtmega.
+
+Kui lüliti on sisse lülitatud:
+
+- `rdc` küsib pääsuvõtit samade käskude puhul nagu veebikonsool ning ka siis, kui käsk näitab saladust (`--reveal`) või seob konfiguratsiooni masinasaladusega (`vault enable --machine-secret`).
+- `rdc` kuvab lingi ja vastavuskoodi. Ava link brauseris või telefonis, võrdle koodi ja kinnita pääsuvõtmega. Seejärel käsk jätkub.
+- Pääsuvõtit küsib ainult seifist pärit konfiguratsioon. Konfiguratsioon, mis on lihtsalt fail arvutis, ei küsi seda kunagi.
+- Skript, ajakava ja masinasaladusega seotud arvuti ei saa neid käske käivitada, sest keegi pole vastamas. `rdc` peatub kohe veaga. Nende jaoks on ainus võimalus lülitada lüliti kogu organisatsioonis välja.
+- Inimene, kellel pole pääsuvõtit, saab kohe vea. Ta lisab pääsuvõtme lehel Seif ja käivitab käsu uuesti. Organisatsiooni ainus omanik, kellel pole pääsuvõtit, teeb esmalt sedasama, ka selleks, et lüliti välja lülitada.
+
+Lüliti kaitseb eksimuste eest. See ei peata kedagi, kelle käes on varastatud seade: versioonist 5.0.0 vanem `rdc` ei küsi pääsuvõtit ja muudetud versioon võib küsimuse ära jätta. Kaitse seadmeid kettakrüptimise ja ekraanilukuga ning eemalda kaotatud seade kohe.
 
 ## Võtmevahetus
 

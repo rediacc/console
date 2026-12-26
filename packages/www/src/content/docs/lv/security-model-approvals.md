@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: lv
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana
@@ -52,6 +53,20 @@ Dažas komandas to prasa tikai noteiktos gadījumos:
 - **Ar paroli pirmajai pierakstīšanās reizei ierīcē:** `machine add --password`.
 
 Saraksts norāda, kā komandu apstiprina, nevis to, ka katru komandu var izpildīt tīmekļa konsolē.
+
+### rdc terminālī
+
+Organizācija var noteikt, ka `rdc` prasa piekļuves atslēgu arī terminālī. Slēdzis ir **Prasīt piekļuves atslēgu terminālī** lapā „Organizācijas drošība”. Organizācijām, kas izveidotas, sākot ar versiju 5.0.0, tas sākumā ir ieslēgts, bet vecākām sākumā ir izslēgts. Īpašnieks vai administrators to ieslēdz pēc savas identitātes apstiprināšanas, bet izslēdz ar piekļuves atslēgu.
+
+Kamēr slēdzis ir ieslēgts:
+
+- `rdc` prasa piekļuves atslēgu tām pašām komandām kā tīmekļa konsole, kā arī tad, kad komanda parāda noslēpumu (`--reveal`) vai sasaista konfigurāciju ar ierīces noslēpumu (`vault enable --machine-secret`).
+- `rdc` parāda saiti un salīdzināšanas kodu. Atveriet saiti pārlūkā vai tālrunī, salīdziniet kodu un apstipriniet ar piekļuves atslēgu. Pēc tam komanda turpinās.
+- Piekļuves atslēgu prasa tikai konfigurācija no seifa. Konfigurācija, kas ir tikai fails datorā, to neprasa nekad.
+- Skripts, ieplānots uzdevums un dators, kas sasaistīts ar ierīces noslēpumu, šīs komandas nevar izpildīt, jo nav neviena, kas atbildētu. `rdc` uzreiz apstājas ar kļūdu. Vienīgais veids tiem ir izslēgt slēdzi visai organizācijai.
+- Cilvēks bez piekļuves atslēgas uzreiz saņem kļūdu. Viņš pievieno piekļuves atslēgu lapā Seifs un izpilda komandu vēlreiz. Vienīgais īpašnieks bez piekļuves atslēgas vispirms dara to pašu, arī lai izslēgtu slēdzi.
+
+Slēdzis pasargā no kļūdām. Tas neaptur cilvēku, kura rokās ir zagta ierīce: `rdc` versijas pirms 5.0.0 nejautā, bet pārveidota versija var jautājumu izlaist. Aizsargājiet ierīces ar diska šifrēšanu un ekrāna bloķēšanu, un pazaudētu ierīci noņemiet uzreiz.
 
 ## Atslēgas maiņa
 

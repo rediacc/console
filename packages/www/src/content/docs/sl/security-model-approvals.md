@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sl
-sourceHash: "ed66a23f2d519ccb"
+sourceHash: "2d6f8eaf75057aa5"
+sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
 ---
 
 # Varnostni model: odobritve, menjava ključa in obnovitev
@@ -52,6 +53,20 @@ Nekateri ukazi ga zahtevajo samo v določenih primerih:
 - **Z geslom za prvo prijavo v stroj:** `machine add --password`.
 
 Seznam pove, kako se ukaz potrdi, in ne, da je mogoče vsak ukaz izvesti v spletni konzoli.
+
+### rdc v terminalu
+
+Organizacija lahko določi, da `rdc` tudi v terminalu zahteva ključ za dostop. Stikalo je **Zahtevaj ključ za dostop v terminalu** na strani Varnost organizacije. Pri organizacijah, ustvarjenih od različice 5.0.0 naprej, je na začetku vklopljeno, pri starejših pa izklopljeno. Lastnik ali skrbnik ga vklopi, potem ko potrdi svojo identiteto, izklopi pa ga s ključem za dostop.
+
+Dokler je stikalo vklopljeno:
+
+- `rdc` zahteva ključ za dostop pri istih ukazih kot spletna konzola in tudi takrat, ko ukaz prikaže skrivnost (`--reveal`) ali poveže konfiguracijo s skrivnostjo stroja (`vault enable --machine-secret`).
+- `rdc` izpiše povezavo in kodo za ujemanje. Povezavo odprite v brskalniku ali na telefonu, primerjajte kodo in potrdite s ključem za dostop. Nato se ukaz nadaljuje.
+- Ključ za dostop zahteva samo konfiguracija iz trezorja. Konfiguracija, ki je le datoteka v računalniku, ga nikoli ne zahteva.
+- Skript, načrtovano opravilo in računalnik, povezan s skrivnostjo stroja, teh ukazov ne morejo zagnati, ker ni nikogar, ki bi odgovoril. `rdc` se takoj ustavi z napako. Edina pot zanje je, da se stikalo izklopi za celotno organizacijo.
+- Oseba brez ključa za dostop takoj dobi napako. Ključ za dostop doda na strani Trezor in znova zažene ukaz. Edini lastnik brez ključa za dostop najprej stori enako, tudi za izklop stikala.
+
+Stikalo varuje pred napakami. Ne ustavi nekoga, ki ima ukradeno napravo: `rdc` pred različico 5.0.0 ne vpraša, predelana različica pa lahko vprašanje izpusti. Naprave zaščitite s šifriranjem diska in zaklepanjem zaslona, izgubljeno napravo pa takoj odstranite.
 
 ## Menjava ključa
 
