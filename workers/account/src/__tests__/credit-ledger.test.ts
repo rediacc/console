@@ -113,7 +113,7 @@ describe('reserve refusals', () => {
 
   it('refuses when the balance is below the worst case', () => {
     const core = funded(1);
-    expect(core.reserve(request('r1', { maxTokens: 8000 }), NOW, false)).toEqual({
+    expect(core.reserve(request('r1', { maxTokens: 8000 }), NOW, false)).toMatchObject({
       ok: false,
       code: 'INSUFFICIENT_CREDITS',
     });
@@ -201,7 +201,7 @@ describe('reserve refusals', () => {
     expect(funded().reserve(ask, NOW, false)).toMatchObject({
       maxTokens: 2048,
       credits: Math.ceil(
-        (1000 * standard.creditsPerMTokIn + 2048 * standard.creditsPerMTokOut) / 1_000_000
+        (1579 * standard.creditsPerMTokIn + 2048 * standard.creditsPerMTokOut) / 1_000_000
       ),
     });
   });
@@ -266,7 +266,7 @@ describe('commit', () => {
       expiresAt: '2026-11-01T00:00:00.000Z',
       paymentReference: 'p',
     });
-    expect(core.reserve(request('r1'), NOW, false)).toEqual({
+    expect(core.reserve(request('r1'), NOW, false)).toMatchObject({
       ok: false,
       code: 'INSUFFICIENT_CREDITS',
     });
@@ -519,8 +519,8 @@ describe('commit with prompt cache counts', () => {
 
 describe('a premium call on Sonnet 5.6', () => {
   const premium = { model: 'anthropic/claude-sonnet-5.6', bodyBytes: 30_000, maxTokens: 8192 };
-  // 10,000 estimated input tokens at the cache write rate, and the whole output cap.
-  const RESERVED = Math.ceil((10_000 * 3425 + 4096 * 13_700) / 1_000_000);
+  // The estimated input tokens at the cache write rate, and the whole output cap.
+  const RESERVED = Math.ceil((Math.ceil(30_000 / 1.9) * 3425 + 4096 * 13_700) / 1_000_000);
 
   it('reserves the whole output cap, thinking included, and books the usage reported', () => {
     const core = funded(1000);
@@ -550,7 +550,7 @@ describe('a premium call on Sonnet 5.6', () => {
   });
 
   it('refuses a balance one credit short of the worst case, and takes the exact amount', () => {
-    expect(funded(RESERVED - 1).reserve(request('r1', premium), NOW, false)).toEqual({
+    expect(funded(RESERVED - 1).reserve(request('r1', premium), NOW, false)).toMatchObject({
       ok: false,
       code: 'INSUFFICIENT_CREDITS',
     });

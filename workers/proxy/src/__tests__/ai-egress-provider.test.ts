@@ -316,7 +316,12 @@ describe('a caller that hangs up', () => {
     const run = setup({
       upstream: () =>
         new Response(
-          new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode('{')) }),
+          new ReadableStream({
+            start: (c) => {
+              c.enqueue(new TextEncoder().encode('{'));
+              setTimeout(() => c.close(), 50);
+            },
+          }),
           {
             headers: { 'content-type': 'application/json' },
           }

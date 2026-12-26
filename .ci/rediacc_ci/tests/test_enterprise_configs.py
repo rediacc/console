@@ -516,6 +516,16 @@ def test_a_new_companys_server_has_rediacc_ai_off_and_a_bench_companys_on():
         assert tomllib.loads(account)["vars"][pc.AI_SWITCH_VAR] == want
 
 
+def test_a_bench_company_trusts_the_log_for_a_stopped_call_and_a_company_waits_for_the_decision():
+    for bench, want in ((False, pc.production_stopped_calls(ROOT)), (True, "trust")):
+        account = _gen(bench=bench).account
+        assert tomllib.loads(account)["vars"][pc.STOPPED_CALLS_VAR] == want
+    text = _gen(bench=True).account
+    assert _refusals(text, True) == []
+    odd = _refusals(text.replace('AI_STOPPED_CALLS = "trust"', 'AI_STOPPED_CALLS = ""'), True)
+    assert any("vars.AI_STOPPED_CALLS is ''" in r for r in odd)
+
+
 def test_a_companys_config_cannot_switch_rediacc_ai_on_by_itself(monkeypatch):
     # Whatever the tree says for production today.
     monkeypatch.setattr(pc, "production_ai_switch", lambda _root: "off")

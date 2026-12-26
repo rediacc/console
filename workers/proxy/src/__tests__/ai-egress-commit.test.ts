@@ -13,7 +13,6 @@ vi.mock('cloudflare:workers', () => ({
   },
 }));
 
-import { AI_COMPAT_PATH, AI_CONVERSATION_HEADER, AI_USER_HEADER } from '../ai-egress';
 import { AI_EGRESS_HOST, registerEgress } from '../org-executor-support';
 import { chat, codeOf, ORG, setup, valid } from './helpers/ai-egress-harness';
 
@@ -220,24 +219,31 @@ describe('AiEgress commit and release', () => {
     expect(calls.commits[0]?.usage).toEqual({ promptTokens: 3, completionTokens: 1 });
   });
 
-  it('passes the request abort signal to the gateway fetch', async () => {
-    let signal: AbortSignal | undefined;
-    const { egress } = setup({
-      upstream: (request) => {
-        signal = request.signal;
-        return Response.json({});
-      },
+  it('cuts the answer of the gateway when the signal of its caller is aborted', async () => {
+    const cut = vi.fn();
+    const usage =
+      '{"choices":[{"delta":{"content":"a"}}],"usage":{"prompt_tokens":3,"completion_tokens":1}}';
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode(`data: ${usage}\n\n`));
+            },
+            cancel: cut,
+          }),
+          { headers: { 'content-type': 'text/event-stream' } }
+        ),
     });
     const controller = new AbortController();
-    const request = new Request(`http://ai.internal${AI_COMPAT_PATH}`, {
-      method: 'POST',
-      headers: { [AI_USER_HEADER]: 'user-1', [AI_CONVERSATION_HEADER]: 'conv-1' },
-      body: JSON.stringify(valid()),
-      signal: controller.signal,
-    });
-    await egress.fetch(request);
+    const response = await egress.fetch(
+      new Request(chat(valid({ stream: true })), { signal: controller.signal })
+    );
+    await (response.body as ReadableStream<Uint8Array>).getReader().read();
     controller.abort();
-    expect(signal?.aborted).toBe(true);
+    await settle();
+    expect(cut).toHaveBeenCalledTimes(1);
+    expect(calls.commits.map((c) => c.usage)).toEqual([{ promptTokens: 3, completionTokens: 1 }]);
   });
 
   it('releases the reservation and answers 502 when the gateway cannot be reached', async () => {

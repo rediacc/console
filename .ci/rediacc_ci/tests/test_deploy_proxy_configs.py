@@ -740,12 +740,14 @@ def set_switch(
     contracts: object,
     texts: object = FINAL,
     cleaned: object = CLEANED,
+    stopped: object = "floor",
 ) -> None:
     doc = {
         "production": production,
         "production_since": "2026-12-25",
         "contracts_in_place": contracts,
         "log_cleanup_seen": cleaned,
+        "stopped_calls": stopped,
         "consent_texts": texts,
     }
     tree.joinpath(*pc.AI_SWITCH_REL).write_text(json.dumps(doc), encoding="utf-8")
@@ -768,7 +770,7 @@ def test_a_production_config_that_switches_rediacc_ai_on_is_refused(
     tmp_path: pathlib.Path, name: str
 ) -> None:
     tree = copy_tree(tmp_path)
-    set_switch(tree, "off", "")
+    set_switch(tree, "off", "", stopped="")
     turn(tree, name, 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
     hits = [r for r in pc.check(tree) if name in r]
     assert any("vars.REDIACC_AI is 'on'" in r and "says 'off' for production" in r for r in hits)
@@ -916,3 +918,77 @@ def test_a_text_nobody_called_final_holds_up_nothing_while_production_is_off(
     tree = copy_tree(tmp_path)
     set_switch(tree, "off", "", {})
     assert pc.production_ai_switch(tree) == "off"
+
+
+CALLER_SIGNAL = "enable_request_signal"
+
+
+def test_only_the_benches_hear_that_a_caller_has_gone() -> None:
+    """Production gets the flag in a step of its own, once the bench has shown what it changes."""
+    carry = {
+        key for key in TARGETS if CALLER_SIGNAL in tomllib.loads(real(key))["compatibility_flags"]
+    }
+    assert carry == {"bench-eu", "bench-us", "bench-asia"}
+
+
+@pytest.mark.parametrize("key", ["eu", "us", "asia", "dev"])
+def test_the_caller_signal_flag_outside_the_benches_is_refused(key: str) -> None:
+    text = plant(real(key), '["nodejs_compat"]', '["nodejs_compat", "%s"]' % CALLER_SIGNAL)
+    assert any("compatibility_flags" in r for r in refusals(text, key)), refusals(text, key)
+
+
+def test_a_company_config_is_rendered_without_the_caller_signal_flag() -> None:
+    assert pc.compatibility_flags("c0123456789abcdef") == ["nodejs_compat"]
+
+
+# ---- how far the nightly cost check trusts the log for a stopped call ----
+
+
+SHARED = ("wrangler.eu.toml", "wrangler.us.toml", "wrangler.asia.toml")
+BENCHES = ("wrangler.bench-eu.toml", "wrangler.bench-us.toml", "wrangler.bench-asia.toml")
+
+
+def test_the_benches_trust_the_log_and_production_says_what_the_file_says() -> None:
+    for names, want in ((BENCHES, "trust"), (SHARED, pc.production_stopped_calls(ROOT))):
+        for name in names:
+            text = (ROOT.joinpath(*pc.ACCOUNT_REL) / name).read_text(encoding="utf-8")
+            assert tomllib.loads(text)["vars"][pc.STOPPED_CALLS_VAR] == want, name
+
+
+@pytest.mark.parametrize("stopped", ["", None, "yes", True])
+def test_production_is_not_switched_on_before_somebody_decided(
+    tmp_path: pathlib.Path, stopped: object
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS, stopped=stopped)
+    with pytest.raises(pc.ConfigError, match="stopped_calls is"):
+        pc.production_ai_switch(tree)
+    for decided in pc.STOPPED_CALLS_VALUES:
+        set_switch(tree, "on", CONTRACTS, stopped=decided)
+        assert pc.production_ai_switch(tree) == "on"
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "new"),
+    [
+        ("wrangler.eu.toml", "", "trust"),
+        ("wrangler.asia.toml", "", "floor"),
+        ("wrangler.bench-eu.toml", "trust", "floor"),
+        ("wrangler.bench-us.toml", "trust", ""),
+    ],
+)
+def test_a_config_that_decides_by_itself_is_refused(
+    tmp_path: pathlib.Path, name: str, old: str, new: str
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "off", "", stopped="")
+    line = 'AI_STOPPED_CALLS = "%s"'
+    for shared in SHARED:
+        path = tree.joinpath(*pc.ACCOUNT_REL) / shared
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r'AI_STOPPED_CALLS = "\w*"', line % "", text), encoding="utf-8")
+    assert not [r for r in pc.check(tree) if pc.STOPPED_CALLS_VAR in r]
+    turn(tree, name, line % old, line % new)
+    hits = [r for r in pc.check(tree) if pc.STOPPED_CALLS_VAR in r]
+    assert len(hits) == 1, hits
+    assert name in hits[0]

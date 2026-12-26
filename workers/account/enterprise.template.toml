@@ -23,6 +23,8 @@ REGION = "@@REGION@@"
 ENVIRONMENT = "@@ENVIRONMENT@@"
 # The switch of Rediacc AI: the credit ledger refuses every call unless this is "on" (.ci/config/rediacc-ai.json).
 REDIACC_AI = "@@REDIACC_AI@@"
+# How far the nightly cost check trusts the gateway's log for a stopped call: trust or floor (.ci/config/rediacc-ai.json).
+AI_STOPPED_CALLS = "@@AI_STOPPED_CALLS@@"
 WEBAUTHN_RP_ID = "@@HOST@@"
 WEBAUTHN_ORIGIN = "https://@@HOST@@"
 # The forensics evidence bucket lives in a separate Cloudflare account, so it is reached over the S3 API and not through a binding

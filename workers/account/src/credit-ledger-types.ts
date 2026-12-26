@@ -87,12 +87,15 @@ export interface ReserveRequest {
   conversationId: string;
   model: string;
   bodyBytes: number;
+  /** Of `bodyBytes`, what the tool definitions take; a proxy from before does not say. */
+  toolBytes?: number;
   maxTokens?: number;
 }
 
 export type ReserveAnswer =
   | { ok: true; reservationId: string; credits: number; maxTokens: number; priceVersion: number }
-  | { ok: false; code: RefusalCode };
+  /** With INSUFFICIENT_CREDITS alone `needed`, what this call would hold, and `balance`, what was left for it beside the calls still open. */
+  | { ok: false; code: RefusalCode; needed?: number; balance?: number };
 
 export interface TokenCounts {
   promptTokens: number;
@@ -101,6 +104,8 @@ export interface TokenCounts {
   cacheReadTokens?: number;
   /** Prompt tokens written to the provider's prompt cache, priced at the row's cache write rate. */
   cacheWriteTokens?: number;
+  /** The answer ended before its final counts: its reader left, and the output was `counted` by what had streamed or `capped`, or it broke off, the same two as `broken` and `broken-capped` (workers/proxy/src/ai-egress-answer.ts). */
+  stopped?: 'counted' | 'capped' | 'broken' | 'broken-capped';
   /** The model declined the call before any output, so it is charged nothing and counts as declined. */
   declined?: boolean;
 }
@@ -119,6 +124,8 @@ export interface HistoryRow {
   outputTokens: number;
   priceVersion: number;
   createdAt: string;
+  /** How a call was booked that ended before its final counts; absent for every other call, and in a row queued before there was the word. */
+  stopped?: 'counted' | 'capped' | 'broken' | 'broken-capped';
 }
 
 export type CommitAnswer =

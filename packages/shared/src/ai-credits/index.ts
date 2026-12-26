@@ -27,7 +27,6 @@ export {
 export type { AiProvider } from './provider-report.js';
 export {
   actualCredits,
-  BYTES_PER_INPUT_TOKEN,
   clampMaxTokens,
   estimateInputTokens,
   MAX_TOKENS_CLAMP,

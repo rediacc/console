@@ -274,12 +274,14 @@ export function bounded<T>(call: Promise<T>): Promise<T> {
 }
 
 /**
- * The incoming request re-addressed to plain `http:`, keeping its method, headers, body and signal. A container TCP port speaks HTTP, so it refuses the `https://executor.internal/...` URL the proxy routes with.
+ * The incoming request re-addressed to plain `http:`, keeping its method, headers and body. A container TCP port speaks HTTP, so it refuses the `https://executor.internal/...` URL the proxy routes with.
+ *
+ * The caller's signal stays behind (`null` drops it, where leaving it out would inherit it): a caller who leaves must not cut a command that runs.
  */
 export function containerRequest(request: Request): Request {
   const url = new URL(request.url);
   url.protocol = 'http:';
-  return new Request(url, request);
+  return new Request(new Request(url, request), { signal: null });
 }
 
 /** The name and message of a caught error, for a log line. Never the request or its content. */

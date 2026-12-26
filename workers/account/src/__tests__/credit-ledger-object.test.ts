@@ -128,6 +128,28 @@ describe('reservations that interleave at the Durable Object boundary', () => {
 });
 
 describe('the history row of a charge', () => {
+  it.each([
+    ['counted', 'counted'],
+    ['capped', 'capped'],
+    ['broken', 'broken'],
+    ['broken-capped', 'broken-capped'],
+    [undefined, null],
+    ['free', null],
+  ])(
+    'says how a call was booked that ended before its final counts (%s)',
+    async (stopped, written) => {
+      const { object, inserted } = durableObject({
+        first: () => ({ p: null }),
+        run: () => undefined,
+      });
+      await object.reserve(request('r1'));
+      const usage = { promptTokens: 40, completionTokens: 100, ...(stopped ? { stopped } : {}) };
+      await object.commit('org-a', 'r1', usage as never);
+      expect(inserted).toHaveLength(1);
+      expect(inserted[0]?.at(-1)).toBe(written);
+    }
+  );
+
   it('survives a failed D1 write and is written once by the retry', async () => {
     const d1 = { failing: true as boolean };
     const { object, inserted, alarm } = durableObject({

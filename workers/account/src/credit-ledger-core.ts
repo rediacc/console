@@ -26,6 +26,14 @@ import {
   validUsage,
 } from './credit-ledger-types.js';
 
+/** The marks of a call that ended before its final counts; any other word is none, so a report cannot write one of its own. */
+const ENDINGS: ReadonlySet<unknown> = new Set(['counted', 'capped', 'broken', 'broken-capped']);
+
+function stoppedOf(usage: TokenCounts | undefined): Pick<HistoryRow, 'stopped'> {
+  const stopped = usage?.stopped;
+  return stopped && ENDINGS.has(stopped) ? { stopped } : {};
+}
+
 /** The ledger's decision core over a SQL seam: reserve, commit and release, serialized by the caller. */
 export class CreditLedgerCore {
   constructor(
@@ -236,7 +244,7 @@ export class CreditLedgerCore {
     if (!row) return { ok: false, code: 'MODEL_NOT_ALLOWED' };
 
     const maxTokens = clampMaxTokens(row, req.maxTokens);
-    const credits = worstCaseCredits(row, req.bodyBytes, req.maxTokens);
+    const credits = worstCaseCredits(row, req.bodyBytes, req.maxTokens, req.toolBytes);
 
     const ended = this.conversationRefusal(req.conversationId, credits);
     if (ended) return { ok: false, code: ended };
@@ -248,7 +256,10 @@ export class CreditLedgerCore {
     if (today + this.reservedCredits() + credits > this.limits.dailyCreditCap) {
       return { ok: false, code: 'DAILY_CAP' };
     }
-    if (this.balance(nowIso) < credits) return { ok: false, code: 'INSUFFICIENT_CREDITS' };
+    const balance = this.balance(nowIso);
+    if (balance < credits) {
+      return { ok: false, code: 'INSUFFICIENT_CREDITS', needed: credits, balance };
+    }
 
     this.sql.exec(
       'INSERT INTO reservations (id, credits, user_id, conversation_id, model, tier, est_tokens, price_version, created_ms) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)',
@@ -366,6 +377,7 @@ export class CreditLedgerCore {
         outputTokens,
         priceVersion: num(res.price_version),
         createdAt: nowIso,
+        ...stoppedOf(reported),
       },
     };
   }

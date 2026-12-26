@@ -91,7 +91,7 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
   private async insertHistory(id: string, orgId: string, row: HistoryRow): Promise<boolean> {
     try {
       await this.env.DB.prepare(
-        'INSERT OR IGNORE INTO ai_credit_ledger (id, org_id, kind, credits, lot_id, reservation_id, user_id, conversation_id, model, tier, input_tokens, output_tokens, price_version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT OR IGNORE INTO ai_credit_ledger (id, org_id, kind, credits, lot_id, reservation_id, user_id, conversation_id, model, tier, input_tokens, output_tokens, price_version, created_at, stopped) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
       )
         .bind(
           id,
@@ -107,7 +107,8 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
           row.inputTokens,
           row.outputTokens,
           row.priceVersion,
-          row.createdAt
+          row.createdAt,
+          row.stopped ?? null
         )
         .run();
       return true;

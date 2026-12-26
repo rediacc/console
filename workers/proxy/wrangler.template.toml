@@ -2,7 +2,7 @@
 name = "@@NAME@@"
 main = "src/index.ts"
 compatibility_date = "2026-01-20"
-compatibility_flags = ["nodejs_compat"]
+@@COMPATIBILITY_FLAGS@@
 upload_source_maps = true
 
 # The executor is reached through the account origin's own subdomain, so a client needs no new

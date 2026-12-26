@@ -86,6 +86,44 @@ function shortCached(blocks: unknown): boolean {
   });
 }
 
+/**
+ * The blocks a message may hold, all of them text we can count. A picture or a document costs what it shows and not what
+ * it weighs, one named by its address or its file id next to nothing, so the ledger would hold too little for it.
+ */
+const MESSAGE_BLOCKS: ReadonlySet<unknown> = new Set([
+  'text',
+  'thinking',
+  'redacted_thinking',
+  'tool_use',
+  'tool_result',
+  // The chat format's own word for a model that declined.
+  'refusal',
+]);
+
+/** The blocks the result of a tool may hold. */
+const RESULT_BLOCKS: ReadonlySet<unknown> = new Set(['text', 'tool_reference']);
+
+/** Whether `content` is a text, nothing, or a flat list of blocks of the `known` types. */
+function flatContent(content: unknown, known: ReadonlySet<unknown>): boolean {
+  if (content === undefined || content === null || typeof content === 'string') return true;
+  if (!Array.isArray(content)) return false;
+  return content.every(
+    (block) =>
+      isRecord(block) &&
+      known.has(block.type) &&
+      (block.type !== 'tool_result' || flatContent(block.content, RESULT_BLOCKS))
+  );
+}
+
+/** Whether the messages and the system text hold only content whose cost its bytes tell; any other shape does not. */
+export function countedContent({ messages, system }: Record<string, unknown>): boolean {
+  return (
+    flatContent(system, MESSAGE_BLOCKS) &&
+    Array.isArray(messages) &&
+    messages.every((m) => isRecord(m) && flatContent(m.content, MESSAGE_BLOCKS))
+  );
+}
+
 /** Whether a Messages body asks only for what its price row covers. */
 export function soldMessagesCall(body: Record<string, unknown>): boolean {
   const { tools, system, messages } = body;
@@ -175,15 +213,16 @@ export async function askGateway(
   endpoint: Endpoint,
   gateway: Gateway,
   ids: CallIds,
-  request: Request,
+  from: Headers,
+  signal: AbortSignal,
   body: string
 ): Promise<Response> {
   const send = (startWithinMs?: number) =>
     fetch(gatewayUrl(endpoint, gateway), {
       method: 'POST',
-      headers: gatewayHeaders(endpoint, gateway, ids, request.headers, startWithinMs),
+      headers: gatewayHeaders(endpoint, gateway, ids, from, startWithinMs),
       body,
-      signal: request.signal,
+      signal,
     });
   if (endpoint !== 'compat') return send();
   const first = await send(QUICK_START_MS);

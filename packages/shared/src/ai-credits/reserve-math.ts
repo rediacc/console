@@ -2,7 +2,8 @@
  * Credit arithmetic of reserve and commit (agent/plans/PLAN-console-ai-credits.md D5).
  *
  * `worstCaseCredits` is what a reservation holds before the call: the input
- * tokens estimated from the request body at one token per 3 bytes, plus the
+ * tokens estimated from the request body at one token per 1.9 bytes, a tool
+ * definition at one per 2.5, plus the
  * clamped `max_tokens` as if all of it were produced. `actualCredits` is what
  * commit charges from the stream's final usage chunk. Both round up to a whole
  * credit, so a call never costs a fraction the ledger cannot hold, and the
@@ -14,8 +15,21 @@ import type { AiPriceRow } from './price-table.js';
 /** Hard ceiling on `max_tokens` for any call through the Rediacc tier. */
 export const MAX_TOKENS_CLAMP = 8192;
 
-/** Bytes of request body counted as one input token in the worst case. */
-export const BYTES_PER_INPUT_TOKEN = 3;
+/**
+ * Bytes of text counted as one token in the worst case. Measured on one text in twelve languages (Anthropic's token counting
+ * endpoint, Claude Sonnet 5.6, 2026-12-25): English 3.02, French 2.41, Chinese 2.38, Turkish and Estonian 2.01, German 1.98.
+ */
+const BYTES_PER_INPUT_TOKEN = 1.9;
+
+/**
+ * Bytes of a tool definition counted as one input token. It is always English and JSON, so its rate is known
+ * better than that of a text in any language: 2.75 bytes each over all 103 tools of the chat, 2.52 for the densest
+ * command (Anthropic's token counting endpoint, Claude Sonnet 5.6, 2026-12-25).
+ */
+const BYTES_PER_TOOL_TOKEN = 2.5;
+
+/** Tokens a request with tools takes beside their definitions: 285 measured, and room for the chat's few densest tools. */
+const TOOL_LIST_TOKENS = 450;
 
 /**
  * The usage a provider reported. `promptTokens` counts every input token, as an OpenAI-compatible
@@ -34,10 +48,14 @@ function requireCount(value: number, name: string): void {
   }
 }
 
-/** Input tokens estimated from the request body length in bytes. */
-export function estimateInputTokens(bodyBytes: number): number {
+/** Input tokens estimated from the request body length in bytes, `toolBytes` of them tool definitions. */
+export function estimateInputTokens(bodyBytes: number, toolBytes = 0): number {
   requireCount(bodyBytes, 'bodyBytes');
-  return Math.ceil(bodyBytes / BYTES_PER_INPUT_TOKEN);
+  requireCount(toolBytes, 'toolBytes');
+  // More tools than body is no reading of a request; the body is then counted as tools alone.
+  const tools = Math.min(toolBytes, bodyBytes);
+  const list = tools > 0 ? tools / BYTES_PER_TOOL_TOKEN + TOOL_LIST_TOKENS : 0;
+  return Math.ceil((bodyBytes - tools) / BYTES_PER_INPUT_TOKEN + list);
 }
 
 /**
@@ -92,9 +110,10 @@ function dearestSplit(row: AiPriceRow, inTokens: number): InputSplit {
 export function worstCaseCredits(
   row: AiPriceRow,
   bodyBytes: number,
-  requestedMaxTokens: number | undefined
+  requestedMaxTokens: number | undefined,
+  toolBytes = 0
 ): number {
-  const input = dearestSplit(row, estimateInputTokens(bodyBytes));
+  const input = dearestSplit(row, estimateInputTokens(bodyBytes, toolBytes));
   return credits(row, input, clampMaxTokens(row, requestedMaxTokens));
 }
 

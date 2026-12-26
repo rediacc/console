@@ -16,6 +16,15 @@ describe('routing legs', () => {
     expect(legged.method).toBe('POST');
   });
 
+  it('leaves the signal of the caller behind', () => {
+    const caller = new AbortController();
+    const request = new Request('https://proxy.example/', { signal: caller.signal });
+    const legged = withRoutingLegs(request, 1_000, 0, 1_000);
+    caller.abort();
+    expect(request.signal.aborted).toBe(true);
+    expect(legged.signal.aborted).toBe(false);
+  });
+
   it('never claims a negative leg', () => {
     const legged = withRoutingLegs(new Request('https://proxy.example/'), 2_000, -5, 1_000);
     expect(legged.headers.get(LEG_ROUTING_HEADER)).toBe('0');

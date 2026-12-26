@@ -208,6 +208,35 @@ describe('AiEgress reserve', () => {
     }
   );
 
+  it('says how many credits a call needed and how many were left', async () => {
+    const { egress } = setup({
+      reserve: () => ({ ok: false, code: 'INSUFFICIENT_CREDITS', needed: 157, balance: 80 }),
+    });
+    const response = await egress.fetch(chat(valid()));
+    expect(response.status).toBe(402);
+    expect(await response.json()).toEqual({
+      error: { code: 'INSUFFICIENT_CREDITS', message: 'INSUFFICIENT_CREDITS' },
+      code: 'INSUFFICIENT_CREDITS',
+      needed: 157,
+      balance: 80,
+    });
+  });
+
+  it.each([
+    { code: 'INSUFFICIENT_CREDITS' },
+    { code: 'INSUFFICIENT_CREDITS', needed: 157 },
+    { code: 'INSUFFICIENT_CREDITS', needed: 157.5, balance: 80 },
+    { code: 'INSUFFICIENT_CREDITS', needed: 157, balance: -1 },
+    { code: 'DAILY_CAP', needed: 157, balance: 80 },
+  ] as const)('sends no number with %j', async (refusal) => {
+    const { egress } = setup({ reserve: () => ({ ok: false, ...refusal }) });
+    const { code } = refusal;
+    expect(await (await egress.fetch(chat(valid()))).json()).toEqual({
+      error: { code, message: code },
+      code,
+    });
+  });
+
   it('fails closed with 503 when the ledger cannot answer', async () => {
     const { egress, calls } = setup({
       reserve: () => Promise.reject(new Error('ledger down')),

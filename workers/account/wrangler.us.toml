@@ -18,6 +18,8 @@ REGION = "us"
 ENVIRONMENT = "edge"
 # The switch of Rediacc AI: the credit ledger refuses every call unless this is "on" (.ci/config/rediacc-ai.json).
 REDIACC_AI = "off"
+# How far the nightly cost check trusts the gateway's log for a stopped call: trust or floor (.ci/config/rediacc-ai.json).
+AI_STOPPED_CALLS = ""
 OPS_HEALTH_INGEST_URL = "https://ops-health.rediacc.com/v1/ingest"
 WEBAUTHN_RP_ID = "us.rediacc.cloud"
 WEBAUTHN_ORIGIN = "https://us.rediacc.cloud"

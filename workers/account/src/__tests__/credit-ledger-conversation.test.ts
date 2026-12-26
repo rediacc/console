@@ -6,6 +6,9 @@ import { request } from './helpers/credit-requests.js';
 vi.mock('cloudflare:workers', () => import('./helpers/cloudflare-workers.js'));
 
 const { DEFAULT_LIMITS } = await import('../credit-ledger.js');
+const { bookedUsage, NO_FACTS, streamFacts } = await import(
+  '../../../proxy/src/ai-egress-answer.js'
+);
 
 /** What ends a conversation over many calls; the single decisions are in credit-ledger.test.ts. */
 
@@ -21,7 +24,7 @@ describe('a long premium conversation', () => {
       const id = `r${call}`;
       const prompt = PREFIX + 300 * (call + 1);
       const answer = core.reserve(
-        request(id, { model: 'anthropic/claude-sonnet-5.6', bodyBytes: 3 * prompt }),
+        request(id, { model: 'anthropic/claude-sonnet-5.6', bodyBytes: Math.floor(1.9 * prompt) }),
         NOW,
         false
       );
@@ -91,5 +94,35 @@ describe('calls the model declined', () => {
       core.commit(`r${n}`, n % 2 ? undefined : { promptTokens: 5, completionTokens: 1 }, NOW);
     }
     expect(core.reserve(request('next'), NOW, false).ok).toBe(true);
+  });
+});
+
+describe('answers stopped again and again after their thinking', () => {
+  /** How many of ten calls a day with 400 credits takes, each stopped after two sentences. */
+  function served(first: string) {
+    const events = [
+      { type: 'message_start', message: { usage: { input_tokens: 1000, output_tokens: 1 } } },
+      { type: 'content_block_start', content_block: { type: first } },
+      { type: 'content_block_start', content_block: { type: 'text' } },
+      { type: 'content_block_delta', delta: { type: 'text_delta', text: 'One. Two.' } },
+    ];
+    const lines = events.map((event) => `data: ${JSON.stringify(event)}`);
+    const usage = bookedUsage(streamFacts(lines, NO_FACTS), 4096);
+    const core = funded(1_000_000, { ...DEFAULT_LIMITS, dailyCreditCap: 400 });
+    for (let call = 0; call < 10; call += 1) {
+      const ask = request(`r${call}`, { conversationId: `c${call}`, maxTokens: 4096 });
+      const answer = core.reserve(ask, NOW, false);
+      if (!answer.ok) return [call, answer.code];
+      core.commit(`r${call}`, usage, NOW);
+    }
+    return [10, 'all'];
+  }
+
+  it('reach the cap of the day, each booked with its whole output', () => {
+    expect(served('thinking')).toEqual([6, 'DAILY_CAP']);
+  });
+
+  it('control: without thinking all ten are taken', () => {
+    expect(served('text')).toEqual([10, 'all']);
   });
 });

@@ -12,7 +12,8 @@ export const LEG_START_HEADER = 'x-rediacc-leg-start-ms';
 
 /**
  * `request` with the routing legs measured from this Worker's receipt (operator report 2026-12-01: a
- * console run showed renet time only); a caller's own values never survive.
+ * console run showed renet time only); a caller's own values never survive, and
+ * neither does its signal: a caller who leaves must not cut a command that runs.
  */
 export function withRoutingLegs(
   request: Request,
@@ -23,5 +24,5 @@ export function withRoutingLegs(
   const headers = new Headers(request.headers);
   headers.set(LEG_ROUTING_HEADER, String(Math.max(0, Math.round(now - receivedAt))));
   headers.set(LEG_START_HEADER, String(Math.max(0, Math.round(pinMs))));
-  return new Request(request, { headers });
+  return new Request(request, { headers, signal: null });
 }

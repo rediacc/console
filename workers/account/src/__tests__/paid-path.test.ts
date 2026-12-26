@@ -288,14 +288,20 @@ describe('a call Anthropic refuses', () => {
 
 /**
  * Whether the provider bills an answer that stopped half-way, and how much of it, is not known when it stops. The
- * call is booked with the prompt it reported and its whole output cap, 4,096 tokens for Premium, and the nightly
- * check gives back what the gateway's log shows was not used.
+ * call is booked with the prompt it reported and the word it had streamed. One its reader stopped is booked with 100
+ * tokens more, and the nightly check gives back what the gateway's log shows was not used.
  */
 describe('an answer that stops half-way', () => {
-  // 18 x 2,740 + 4,096 x 13,700 = 56,164,520
-  const BOOKED = 57;
+  // 18 x 2,740 + 103 x 13,700 = 1,460,420
+  const BOOKED = 2;
+  // 18 x 2,740 + 4 x 13,700 = 104,120: the four tokens the provider had reported, more than the word it had streamed
+  const BROKEN = 1;
 
-  async function reconciled(path: ReturnType<typeof server>, costUsd: number) {
+  async function reconciled(
+    path: ReturnType<typeof server>,
+    costUsd: number | null,
+    trust: 'trust' | 'floor' = 'trust'
+  ) {
     const [reservation] = (await path.charged()).calls;
     const entry = {
       cost: costUsd,
@@ -311,7 +317,7 @@ describe('an answer that stops half-way', () => {
       lapseLot: () => Promise.resolve(0),
     };
     const alerts = { enqueue: () => Promise.resolve() };
-    const service = new AiReconcileService(db as never, logs, () => port, alerts as never);
+    const service = new AiReconcileService(db as never, logs, () => port, alerts as never, trust);
     return service.run(new Date(Date.now() + 86_400_000));
   }
 
@@ -319,15 +325,15 @@ describe('an answer that stops half-way', () => {
     ['with an error of the provider', ['error-in-stream']],
     ['when the connection is lost', ['streamed', { end: 'breaks', parts: 4 }]],
   ] as const)(
-    '%s is told, booked in full and given back at night to the cent',
+    '%s is told and booked with what it had streamed, which the night leaves as it is',
     async (_, answer) => {
       const path = server([[...answer] as [string, AnswerEnd?]]);
       const turn = await path.turn();
       expect(turn.errors).toHaveLength(1);
       expect(await path.charged()).toMatchObject({
-        ledger: BOOKED,
-        database: BOOKED,
-        page: BOOKED,
+        ledger: BROKEN,
+        database: BROKEN,
+        page: BROKEN,
       });
       // After an error in the stream the chat loop reports the call a second time, as an empty one that went well.
       const [failed, ...rest] = await path.usageRows();
@@ -337,13 +343,47 @@ describe('an answer that stops half-way', () => {
       const costUsd = (18 * row.providerUsdPerMTokIn + 4 * row.providerUsdPerMTokOut) / 1e6;
       expect(Math.ceil((costUsd / 0.001) * PRICE_BUFFER * TIER_MARGIN.premium)).toBe(1);
       expect(await reconciled(path, costUsd)).toMatchObject({
-        refundedCredits: BOOKED - 1,
+        refundedCredits: 0,
         costUnknown: 0,
         settled: true,
       });
       expect((await path.charged()).ledger).toBe(1);
     }
   );
+
+  /** An answer that thought and is stopped after its first words, by when the provider has said nothing of how much. */
+  async function stoppedAfterThinking() {
+    const path = server([['thinking', { end: 'hangs', parts: 12 }]]);
+    const reader = new AbortController();
+    setTimeout(() => reader.abort(), 50);
+    expect((await path.turn(reader.signal)).text).toContain('CDBEA');
+    // 67 x 2,740 + 4,096 x 13,700 = 56,298,780
+    expect(await path.charged()).toMatchObject({ ledger: 57, database: 57, page: 57 });
+    return path;
+  }
+
+  it('after thinking is booked with its whole output cap, and lowered at night to the cost in the log', async () => {
+    const path = await stoppedAfterThinking();
+    // The log: 67 tokens in and 417 out, 0.004304 USD, 5.87 credits with buffer and margin.
+    const costUsd = (67 * row.providerUsdPerMTokIn + 417 * row.providerUsdPerMTokOut) / 1e6;
+    expect(await reconciled(path, costUsd)).toMatchObject({ refundedCredits: 51, costUnknown: 0 });
+    expect((await path.charged()).ledger).toBe(6);
+  });
+
+  it('after thinking keeps its cap under `floor`, whatever cost the log names', async () => {
+    const path = await stoppedAfterThinking();
+    expect(await reconciled(path, 0.0001, 'floor')).toMatchObject({
+      refundedCredits: 0,
+      costUnknown: 0,
+    });
+    expect((await path.charged()).ledger).toBe(57);
+  });
+
+  it('after thinking keeps that cap when the log names no cost, and is counted for us to see', async () => {
+    const path = await stoppedAfterThinking();
+    expect(await reconciled(path, null)).toMatchObject({ refundedCredits: 0, costUnknown: 1 });
+    expect((await path.charged()).ledger).toBe(57);
+  });
 
   it('because it hangs is booked once its reader gives up, and blocks nothing after it', async () => {
     const path = server([['streamed', { end: 'hangs', parts: 4 }], ['streamed']]);

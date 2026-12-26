@@ -16,10 +16,50 @@ const row = {
 };
 
 describe('reserve math', () => {
-  it('estimates one input token per 3 bytes, rounding up', () => {
+  it('estimates one token per 1.9 bytes of text, rounding up', () => {
     expect(estimateInputTokens(0)).toBe(0);
-    expect(estimateInputTokens(3)).toBe(1);
-    expect(estimateInputTokens(4)).toBe(2);
+    expect(estimateInputTokens(1)).toBe(1);
+    expect(estimateInputTokens(2)).toBe(2);
+    expect(estimateInputTokens(1_900)).toBe(1_000);
+  });
+
+  // The bytes a token took in one text, by Anthropic's count (Claude Sonnet 5.6, 2026-12-25).
+  it.each([
+    ['English', 3.02],
+    ['Chinese', 2.38],
+    ['Turkish', 2.01],
+    ['German', 1.98],
+  ])('holds at least the tokens of a long chat in %s', (_language, bytesPerToken) => {
+    expect(estimateInputTokens(Math.floor(100_000 * bytesPerToken))).toBeGreaterThanOrEqual(
+      100_000
+    );
+  });
+
+  // Anthropic's own counts for our chat (token counting endpoint, Claude Sonnet 5.6, 2026-12-25).
+  it.each([
+    ['all 103 tools', 85_370, 31_092],
+    ['the 27 a chat could load at first', 30_115, 11_434],
+    ["the chat's own 7", 9_054, 4_068],
+  ])('holds at least the tokens of %s, and at most a fifth more', (_what, toolBytes, tokens) => {
+    const held = estimateInputTokens(toolBytes, toolBytes);
+    expect(held).toBeGreaterThanOrEqual(tokens);
+    expect(held).toBeLessThan(tokens * 1.2);
+  });
+
+  it.each([
+    ['repo_push', 2_013, 735],
+    ['repo_secret_get, the densest command', 708, 281],
+  ])('holds at least the tokens of one more tool, %s', (_what, bytes, tokens) => {
+    const more = estimateInputTokens(30_115 + bytes, 30_115 + bytes);
+    expect(more - estimateInputTokens(30_115, 30_115)).toBeGreaterThanOrEqual(tokens);
+  });
+
+  it('counts tools and text each at its own rate, and never more tools than body', () => {
+    expect(estimateInputTokens(1_900 + 2_500, 2_500)).toBe(1_000 + 1_000 + 450);
+    expect(estimateInputTokens(2_500, 9_999)).toBe(1_000 + 450);
+    expect(() => estimateInputTokens(1, -1)).toThrow(RangeError);
+    // Without the word of the proxy a definition counts as text, which holds more.
+    expect(worstCaseCredits(row, 30_000, 1, 30_000)).toBeLessThan(worstCaseCredits(row, 30_000, 1));
   });
 
   it('clamps max_tokens and defaults to the clamp', () => {
@@ -38,8 +78,8 @@ describe('reserve math', () => {
   });
 
   it('computes the worst case from the body and the clamped output', () => {
-    // 3_000_000 bytes -> 1_000_000 input tokens, output clamped to MAX_TOKENS_CLAMP.
-    expect(worstCaseCredits(row, 3_000_000, 500_000)).toBe(
+    // 1_900_000 bytes -> 1_000_000 input tokens, output clamped to MAX_TOKENS_CLAMP.
+    expect(worstCaseCredits(row, 1_900_000, 500_000)).toBe(
       Math.ceil((1_000_000 * 1000 + MAX_TOKENS_CLAMP * 4000) / 1_000_000)
     );
   });

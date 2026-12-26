@@ -7,9 +7,11 @@
  * in each `message_delta`, whose counts are cumulative
  * (https://platform.claude.com/docs/en/build-with-claude/streaming, read 2026-12-23).
  *
- * This file imports nothing of the Workers runtime, not even a type: scripts/ops/ai-gateway-logs.ts reaches it through
+ * This file reaches nothing of the Workers runtime, not even a type: scripts/ops/ai-gateway-logs.ts reaches it through
  * ai-gateway-log.ts, and scripts/tsconfig.json checks it without the Workers types.
  */
+
+import { estimateInputTokens } from '../../../packages/shared/src/ai-credits/reserve-math.js';
 
 export interface CreditTokenCounts {
   promptTokens: number;
@@ -18,6 +20,13 @@ export interface CreditTokenCounts {
   cacheReadTokens?: number;
   /** `usage.prompt_tokens_details.cache_write_tokens`: prompt tokens written to it. */
   cacheWriteTokens?: number;
+  /**
+   * The answer ended before its final counts, so the output is ours to say. Its reader left: `counted` by what had
+   * streamed and the margin, or `capped` at the whole output cap, since the answer had thought and nothing said how much.
+   * Or it broke off on its own: `broken`, by what had streamed and nothing more, or `broken-capped` at the cap after such
+   * thinking. The night reads it from the booking (ai-reconcile.service.ts), and nobody can add it to a row later.
+   */
+  stopped?: 'counted' | 'capped' | 'broken' | 'broken-capped';
   /** The model declined the call before any output: nothing is charged, and the ledger counts it. */
   declined?: boolean;
 }
@@ -34,6 +43,14 @@ export interface AnswerFacts {
   started: boolean;
   /** A Messages stream whose final counts have not come: its output is not known yet. */
   open: boolean;
+  /** Bytes of text and tool input a Messages stream has brought. */
+  written: number;
+  /** Tokens of thinking by the provider's own estimates (https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks#showing-progress, read 2026-12-25). */
+  thinkingTokens: number;
+  /** The block now streaming is thinking that no estimate has measured. */
+  blind: boolean;
+  /** A block before it was. */
+  wasBlind: boolean;
   /** The stream carried an error of the provider after its 200 (https://platform.claude.com/docs/en/build-with-claude/streaming#error-events, read 2026-12-24). */
   failed: boolean;
 }
@@ -42,6 +59,10 @@ export const NO_FACTS: AnswerFacts = {
   declined: false,
   started: false,
   open: false,
+  written: 0,
+  thinkingTokens: 0,
+  blind: false,
+  wasBlind: false,
   failed: false,
 };
 
@@ -93,23 +114,53 @@ function messagesUsage(
   };
 }
 
+const bytesOf = (value: unknown): number =>
+  typeof value === 'string' ? new TextEncoder().encode(value).byteLength : 0;
+
+/** `facts` with the start of a content block. */
+function withBlock(facts: AnswerFacts, block: unknown): AnswerFacts {
+  const type = isRecord(block) ? block.type : undefined;
+  return {
+    ...facts,
+    started: true,
+    written: facts.written + (isRecord(block) ? bytesOf(block.text) : 0),
+    blind: type === 'thinking' || type === 'redacted_thinking',
+    wasBlind: facts.wasBlind || facts.blind,
+  };
+}
+
+/** `facts` with what one part of a content block adds to the output streamed so far. */
+function withDelta(facts: AnswerFacts, delta: unknown): AnswerFacts {
+  if (!isRecord(delta)) return facts;
+  const estimate = countOf(delta.estimated_tokens);
+  return {
+    ...facts,
+    written: facts.written + bytesOf(delta.text) + bytesOf(delta.partial_json),
+    // Each estimate counts the tokens since the one before it.
+    thinkingTokens: facts.thinkingTokens + (estimate ?? 0),
+    // Thinking whose block we did not see open is thinking all the same.
+    blind: (facts.blind || (delta.type === 'thinking_delta' && !facts.thinkingTokens)) && !estimate,
+  };
+}
+
 /** `facts` with what one Messages answer or stream event adds. */
 function withMessagesFacts(facts: AnswerFacts, value: Record<string, unknown>): AnswerFacts {
   switch (value.type) {
     case 'message':
       return {
+        ...NO_FACTS,
         usage: messagesUsage(value.usage, undefined),
         declined: value.stop_reason === 'refusal',
         started: Array.isArray(value.content) && value.content.length > 0,
-        open: false,
-        failed: false,
       };
     case 'message_start': {
       const usage = isRecord(value.message) ? value.message.usage : undefined;
       return { ...facts, usage: messagesUsage(usage, undefined), open: true };
     }
     case 'content_block_start':
-      return { ...facts, started: true };
+      return withBlock(facts, value.content_block);
+    case 'content_block_delta':
+      return withDelta(facts, value.delta);
     case 'message_delta':
       return {
         ...facts,
@@ -140,11 +191,11 @@ export function withFacts(facts: AnswerFacts, value: unknown): AnswerFacts {
   const usage = openAiUsage(value) ?? facts.usage;
   const choices = (Array.isArray(value.choices) ? value.choices : []).filter(isRecord);
   return {
+    ...facts,
     usage,
     declined: facts.declined || choices.some((c) => c.finish_reason === 'content_filter'),
     started: facts.started || (usage?.completionTokens ?? 0) > 0 || choices.some(hasOutput),
     open: false,
-    failed: facts.failed,
   };
 }
 
@@ -164,16 +215,46 @@ export function streamFacts(lines: string[], facts: AnswerFacts): AnswerFacts {
   return found;
 }
 
+/** Whether the answer had thought and the provider has not said how much. */
+export const unmeasuredThinking = (facts: AnswerFacts): boolean => facts.blind || facts.wasBlind;
+
+/** Tokens the provider may have made between the last part that arrived and the cut: a second or two of an answer. Chosen, not measured. */
+export const CUT_MARGIN_TOKENS = 100;
+
+/**
+ * The output tokens of a Messages stream that ended before its final counts: the bytes of its text and tool input at
+ * the careful rate a request is counted at, its thinking by the provider's estimates, and `CUT_MARGIN_TOKENS`. Never
+ * fewer than it reported, and never more than its cap.
+ *
+ * Thinking without an estimate books the whole cap: Sonnet 5.6 shows none of it or a summary, and all of it is billed. The signature
+ * of the block holds "the full thinking, encrypted"
+ * (https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks, read 2026-12-25), but no page says
+ * how its length goes with the tokens, so it is no measure.
+ *
+ * An answer that broke off (`broke`) is booked without the margin. The cap for thinking nobody measured holds for it too: that no
+ * reader can make a connection break is not known, and the text that was read by then says nothing of the thinking.
+ */
+function streamedTokens(facts: AnswerFacts, maxTokens: number, broke: boolean): number {
+  if (unmeasuredThinking(facts)) return maxTokens;
+  const margin = broke ? 0 : CUT_MARGIN_TOKENS;
+  const streamed = estimateInputTokens(facts.written) + facts.thinkingTokens + margin;
+  return Math.min(maxTokens, Math.max(streamed, facts.usage?.completionTokens ?? 0));
+}
+
 /**
  * The usage a finished call is booked with, or undefined to book its reservation in full. A call
  * declined before any output is booked with none and marked, whether or not it reported usage. A Messages
- * stream cut before its final counts is booked with the prompt it reported and its whole output cap `maxTokens`, since thinking it never
- * showed is billed too; the nightly reconcile returns what the gateway log says was not used.
+ * stream cut before its final counts is booked with the prompt it reported and the output it had streamed (`streamedTokens`);
+ * the nightly reconcile returns what the gateway log says was not used, and takes nothing more.
  */
 export function bookedUsage(
-  { usage, declined, started, open }: AnswerFacts,
-  maxTokens: number
+  facts: AnswerFacts,
+  maxTokens: number,
+  broke = false
 ): CreditTokenCounts | undefined {
+  const { usage, declined, started, open } = facts;
   if (declined && !started) return { promptTokens: 0, completionTokens: 0, declined: true };
-  return usage && open ? { ...usage, completionTokens: maxTokens } : usage;
+  // Every call has a prompt, so a usage without one says nothing.
+  if (!usage || usage.promptTokens === 0) return undefined;
+  return open ? { ...usage, completionTokens: streamedTokens(facts, maxTokens, broke) } : usage;
 }

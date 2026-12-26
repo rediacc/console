@@ -8,13 +8,13 @@
  *
  *   1. only a `POST` to one of those two paths with no query is admitted (403 `route-not-allowed`);
  *   2. an unconfigured Worker (no `CREDITS` binding, `AI_GATEWAY_TOKEN`, `AI_GATEWAY_ID`, `AI_GATEWAY_ACCOUNT_ID` or well-formed `AI_COMPANY_ID`) answers 503 `ai-unconfigured`;
- *   3. the body is read to at most `MAX_AI_BODY_BYTES` (413 `body-too-large`) and must be a JSON object naming a string `model` and a `messages` array (400 `invalid-request`), and a Messages call may carry only what its price row covers (ai-egress-upstream.ts `soldMessagesCall`);
+ *   3. the body is read to at most `MAX_AI_BODY_BYTES` (413 `body-too-large`) and must be a JSON object naming a string `model` and a `messages` array (400 `invalid-request`), and a Messages call may carry only what its price row covers (ai-egress-upstream.ts `soldMessagesCall`), and either kind holds text alone, no picture and no document (400 `content-not-supported`, `countedContent`);
  *   4. a model absent from the price table, of a tier not offered here (`offeredTiers`), or called in the other format, is 403 `model-not-allowed`, and a Messages call on a Worker without the provider's key (`AI_ANTHROPIC_KEY`) is 503 `ai-unavailable`, both before any reservation (D2);
  *   5. `reserve` on the org's ledger holds the worst case; a refusal is answered with its ledger code (D5), and a ledger that cannot answer is 503 `ledger-unavailable` (fail closed);
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
  *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret `AI_GATEWAY_TOKEN` and, on a Messages call alone, carrying a second one, our provider key `AI_ANTHROPIC_KEY`, as `x-api-key`, with `cf-aig-metadata` carrying `org_id`, `reservation_id`, `price_version` and `company_id` (D7; no user or conversation, and the last from this Worker's own config, never from the container), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
- * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A spent budget of our gateway is answered as 503 `ai-limit-reached`, any other refusal about our own key, payment or spend limit as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`readRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
+ * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, a Messages stream cut early with what it had streamed (`bookedUsage`), or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that could not be reached, or answered a non-2xx status, consumed nothing, so its reservation is released. A caller that hangs up before the answer begins does not end the call at once: it is booked with the usage the provider reports first, or with its input part when none comes in time (ai-egress-hangup.ts). A spent budget of our gateway is answered as 503 `ai-limit-reached`, any other refusal about our own key, payment or spend limit as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`readRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
  *
  * After each call the account server is told how the provider answered, in fixed words and without anything of the call (`CreditsRpc.reportProvider`), so that a refusal of our account or an outage is noticed there.
  *
@@ -26,6 +26,7 @@ import { REDIACC_OFFERED_TIERS } from '../../../packages/shared/src/ai/rediacc-t
 import {
   type AiPriceRow,
   anthropicModelId,
+  estimateInputTokens,
   findPriceRow,
 } from '../../../packages/shared/src/ai-credits/index.js';
 import {
@@ -33,16 +34,17 @@ import {
   type ProviderReport,
   providerOf,
 } from '../../../packages/shared/src/ai-credits/provider-report.js';
+import { type CreditTokenCounts, isRecord } from './ai-egress-answer';
+import { GONE_WAIT_MS, goneOf, lateAfter } from './ai-egress-hangup';
+import { HANGING_MS, meterBody } from './ai-egress-meter';
 import {
-  type AnswerFacts,
-  bookedUsage,
-  type CreditTokenCounts,
-  isRecord,
-  NO_FACTS,
-  streamFacts,
-  withFacts,
-} from './ai-egress-answer';
-import { askGateway, passedHeaders, readRefusal, soldMessagesCall } from './ai-egress-upstream';
+  askGateway,
+  countedContent,
+  passedHeaders,
+  readRefusal,
+  soldMessagesCall,
+} from './ai-egress-upstream';
+import { messagesRequestBytes, type RequestBytes } from './ai-request-size';
 import type { ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { activeSpan } from './span';
@@ -58,9 +60,6 @@ const PATH_ENDPOINTS: Readonly<Record<string, AiPriceRow['endpoint'] | undefined
 
 /** The most of a request body read; a longer one is refused 413 before any reservation. */
 export const MAX_AI_BODY_BYTES = 2 * 1024 * 1024;
-
-/** The most of a non-stream response buffered to read its usage; a larger one is committed in full. */
-const MAX_USAGE_BUFFER_BYTES = 4 * 1024 * 1024;
 
 /** Headers the loop host sets for the ledger's per-user and per-conversation caps. Values are shape-checked and never trusted for the org. */
 export const AI_USER_HEADER = 'x-rediacc-ai-user';
@@ -94,12 +93,15 @@ export interface CreditReserveRequest {
   conversationId: string;
   model: string;
   bodyBytes: number;
+  /** Of `bodyBytes`, what the tool definitions of a Messages call take. */
+  toolBytes?: number;
   maxTokens?: number;
 }
 
 export type CreditReserveAnswer =
   | { ok: true; reservationId: string; credits: number; maxTokens: number; priceVersion: number }
-  | { ok: false; code: CreditRefusalCode };
+  /** `needed` and `balance` come with INSUFFICIENT_CREDITS, whole credits of the org itself; an account Worker from before sends neither. */
+  | { ok: false; code: CreditRefusalCode; needed?: number; balance?: number };
 
 /** The `CreditLedgerGate` entrypoint as the `CREDITS` service binding exposes it: reserve, commit and release, how a provider answered, and nothing that grants. */
 export interface CreditsRpc extends Rpc.WorkerEntrypointBranded {
@@ -175,9 +177,24 @@ const REFUSAL_STATUS: Record<CreditRefusalCode, number> = {
   DECLINED_CALLS: 429,
 };
 
-function refuseAi(code: string, status: number, method: string, url: URL): Response {
+function refuseAi(
+  code: string,
+  status: number,
+  method: string,
+  url: URL,
+  facts: Record<string, number> = {}
+): Response {
   console.warn(`proxy: ai egress refused: ${code} ${method} ${url.pathname.slice(0, 200)}`);
-  return Response.json({ error: { code, message: code }, code }, { status });
+  return Response.json({ error: { code, message: code }, code, ...facts }, { status });
+}
+
+/** What the ledger wanted to hold and what was left, for the caller of a call that found too few credits: both, or neither. */
+function shortfall(answer: CreditReserveAnswer & { ok: false }): Record<string, number> {
+  const { code, needed, balance } = answer;
+  const whole = (n: unknown): n is number => Number.isSafeInteger(n) && Number(n) >= 0;
+  return code === 'INSUFFICIENT_CREDITS' && whole(needed) && whole(balance)
+    ? { needed, balance }
+    : {};
 }
 
 /** The request body as text, or undefined once it passes `max` bytes. */
@@ -241,6 +258,7 @@ function admitCall(text: string, method: string, url: URL): AdmittedCall | Respo
   if (row.endpoint === 'messages' && !soldMessagesCall(body)) {
     return refuseAi('invalid-request', 400, method, url);
   }
+  if (!countedContent(body)) return refuseAi('content-not-supported', 400, method, url);
   return { body, row, requestedMax };
 }
 
@@ -259,122 +277,6 @@ function clampedBody({ body, row }: AdmittedCall, maxTokens: number): string {
   return JSON.stringify(out);
 }
 
-/** What a whole answer says; a body that is not JSON reports no usage. */
-function bodyFacts(text: string): AnswerFacts {
-  try {
-    return withFacts(NO_FACTS, JSON.parse(text));
-  } catch {
-    return NO_FACTS;
-  }
-}
-
-type AnswerEnd = 'closed' | 'broken' | 'cancelled';
-
-/** A provider silent for this long is hanging, whoever ends the call: Anthropic sends pings while it thinks (https://platform.claude.com/docs/en/build-with-claude/streaming, read 2026-12-24). */
-const HANGING_MS = 60_000;
-
-/** How the provider did with an answer that ended so, when it had been asked for the next event of a stream for `silentMs`; undefined when the reader hung up on one still coming. */
-function outcomeOf(
-  end: AnswerEnd,
-  facts: AnswerFacts,
-  status: number,
-  silentMs: number
-): ProviderOutcome | undefined {
-  const complete = !facts.failed && !facts.open;
-  if (end === 'cancelled' && !(complete && facts.usage)) {
-    return silentMs >= HANGING_MS ? { kind: 'failed', status } : undefined;
-  }
-  return complete && end !== 'broken' ? { kind: 'ok' } : { kind: 'failed', status };
-}
-
-/**
- * Whether a call without an answer is the provider's doing. A streamed call owes its first event soon, so a caller who
- * gave up after a minute of nothing was left hanging. A call that is not streamed owes nothing before the whole answer
- * is made, so a caller who gives up on one says nothing about the provider, however long it was: only the gateway's
- * own limit does (FIRST_PART_TIMEOUT_MS), which answers 504.
- */
-function leftWaiting(request: Request, streamed: boolean, sentAtMs: number): boolean {
-  return !request.signal.aborted || (streamed && Date.now() - sentAtMs >= HANGING_MS);
-}
-
-/**
- * The response body, byte for byte, with `settle` called exactly once when it closes, errors or is cancelled, carrying the usage to book (undefined when none was seen) and how the provider did (undefined when the reader hung up). An event stream is read line by line for the last chunk's usage; a JSON body is buffered up to MAX_USAGE_BUFFER_BYTES and read at the end.
- */
-function meterBody(
-  response: Response,
-  maxTokens: number,
-  settle: (usage: CreditTokenCounts | undefined, outcome?: ProviderOutcome) => void
-): Response {
-  if (response.body === null) {
-    settle(undefined, { kind: 'ok' });
-    return response;
-  }
-  const streaming = (response.headers.get('content-type') ?? '').includes('text/event-stream');
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let pending = '';
-  let buffered = '';
-  let overflow = false;
-  let facts: AnswerFacts = NO_FACTS;
-  let settled = false;
-  /** Since when the provider owes a part; undefined while nothing is asked of it, since the time a reader takes is not its silence. */
-  let askedAt: number | undefined;
-  const finish = (end: AnswerEnd) => {
-    if (settled) return;
-    settled = true;
-    if (streaming) facts = streamFacts([pending], facts);
-    else if (!overflow) facts = bodyFacts(buffered);
-    settle(
-      bookedUsage(facts, maxTokens),
-      outcomeOf(
-        end,
-        facts,
-        response.status,
-        streaming && askedAt !== undefined ? Date.now() - askedAt : 0
-      )
-    );
-  };
-  const observe = (chunk: Uint8Array) => {
-    const text = decoder.decode(chunk, { stream: true });
-    if (streaming) {
-      const lines = (pending + text).split('\n');
-      pending = lines.pop() ?? '';
-      facts = streamFacts(lines, facts);
-    } else if (!overflow) {
-      buffered += text;
-      if (buffered.length > MAX_USAGE_BUFFER_BYTES) overflow = true;
-    }
-  };
-  const body = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      try {
-        askedAt = Date.now();
-        const chunk = await reader.read();
-        askedAt = undefined;
-        if (chunk.done) {
-          finish('closed');
-          controller.close();
-        } else {
-          observe(chunk.value);
-          controller.enqueue(chunk.value);
-        }
-      } catch (error) {
-        finish('broken');
-        controller.error(error);
-      }
-    },
-    cancel(reason) {
-      finish('cancelled');
-      return reader.cancel(reason);
-    },
-  });
-  return new Response(body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers: passedHeaders(response.headers),
-  });
-}
-
 /** The identifier a header carries, or undefined when it is absent or not an identifier. */
 function idHeader(request: Request, name: string): string | undefined {
   const value = request.headers.get(name);
@@ -386,7 +288,7 @@ interface AdmittedRequest {
   admitted: AdmittedCall;
   userId: string;
   conversationId: string;
-  bodyBytes: number;
+  size: RequestBytes;
 }
 
 /** The body, the model and the ids of a request, or the refusal response. */
@@ -415,7 +317,10 @@ async function admitRequest(
     admitted,
     userId,
     conversationId,
-    bodyBytes: new TextEncoder().encode(text).byteLength,
+    size:
+      admitted.row.endpoint === 'messages'
+        ? messagesRequestBytes(text, admitted.body)
+        : { bodyBytes: new TextEncoder().encode(text).byteLength },
   };
 }
 
@@ -456,7 +361,7 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
     const { CREDITS, companyId, gateway } = settings;
     const call = await admitRequest(request, url, this.env);
     if (call instanceof Response) return call;
-    const { admitted, userId, conversationId, bodyBytes } = call;
+    const { admitted, userId, conversationId, size } = call;
 
     const reservationId = crypto.randomUUID();
     let reserved: CreditReserveAnswer;
@@ -466,7 +371,7 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
         userId,
         conversationId,
         model: admitted.row.model,
-        bodyBytes,
+        ...size,
         ...(admitted.requestedMax === undefined ? {} : { maxTokens: admitted.requestedMax }),
       });
     } catch {
@@ -477,7 +382,8 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
         reserved.code,
         REFUSAL_STATUS[reserved.code] ?? DEFAULT_REFUSAL_STATUS,
         method,
-        url
+        url,
+        shortfall(reserved)
       );
     }
 
@@ -487,31 +393,70 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
       const provider = providerOf(admitted.row.endpoint);
       this.ctx.waitUntil(reportQuietly(CREDITS, { provider, sentAtMs, outcome }));
     };
-    let upstream: Response;
-    try {
-      upstream = await askGateway(
-        admitted.row.endpoint,
-        gateway,
-        { orgId, reservationId, companyId },
-        request,
-        clampedBody(admitted, reserved.maxTokens)
-      );
-    } catch {
-      release();
-      if (leftWaiting(request, admitted.body.stream === true, sentAtMs))
-        report({ kind: 'failed', status: 0 });
-      return refuseAi('upstream-unreachable', 502, method, url);
-    }
-    if (!upstream.ok) {
-      release();
-      const refusal = await readRefusal(upstream);
-      report(refusal.outcome);
-      return refusedAnswer(upstream, refusal.code, method, url);
-    }
-    return meterBody(upstream, reserved.maxTokens, (usage, outcome) => {
+    const commit = (usage: CreditTokenCounts | undefined) =>
       this.ctx.waitUntil(commitQuietly(CREDITS, orgId, reservationId, usage));
-      if (outcome) report(outcome);
-    });
+    const inputTokens = estimateInputTokens(size.bodyBytes, size.toolBytes);
+    let wait: ReturnType<typeof lateAfter> | undefined;
+    /** One wait for the whole call, from the first moment nobody waits for it. */
+    const late = () => {
+      wait ??= lateAfter(GONE_WAIT_MS);
+      return wait.late;
+    };
+    // Not the caller's own signal: a call given up before its answer begins runs on until its usage is known.
+    const stop = new AbortController();
+    const asked = askGateway(
+      admitted.row.endpoint,
+      gateway,
+      { orgId, reservationId, companyId },
+      request.headers,
+      stop.signal,
+      clampedBody(admitted, reserved.maxTokens)
+    ).catch(() => undefined);
+    /** The answer for the caller, with the reservation settled or its settling begun. */
+    const answered = async (upstream: Response | undefined): Promise<Response> => {
+      if (upstream === undefined) {
+        release();
+        report({ kind: 'failed', status: 0 });
+        return refuseAi('upstream-unreachable', 502, method, url);
+      }
+      if (!upstream.ok) {
+        release();
+        const refusal = await readRefusal(upstream);
+        report(refusal.outcome);
+        return refusedAnswer(upstream, refusal.code, method, url);
+      }
+      return meterBody(upstream, {
+        maxTokens: reserved.maxTokens,
+        inputTokens,
+        caller: request.signal,
+        late,
+        waitUntil: (work) => this.ctx.waitUntil(work),
+        settle: (usage, outcome) => {
+          wait?.stop();
+          commit(usage);
+          if (outcome) report(outcome);
+        },
+      });
+    };
+    const first = await Promise.race([asked, goneOf(request.signal)]);
+    if (first !== 'gone') return answered(first);
+    // A streamed call owes its first event soon; one that is not streamed owes nothing before the whole answer is made.
+    if (admitted.body.stream === true && Date.now() - sentAtMs >= HANGING_MS)
+      report({ kind: 'failed', status: 0 });
+    const settleGone = async () => {
+      const upstream = await Promise.race([asked, late()]);
+      if (upstream === 'late') {
+        stop.abort();
+        commit({ promptTokens: inputTokens, completionTokens: 0 });
+        return;
+      }
+      if (upstream === undefined) release();
+      else await (await answered(upstream)).body?.cancel();
+      stop.abort();
+      wait?.stop();
+    };
+    this.ctx.waitUntil(settleGone());
+    return refuseAi('upstream-unreachable', 502, method, url);
   }
 }
 

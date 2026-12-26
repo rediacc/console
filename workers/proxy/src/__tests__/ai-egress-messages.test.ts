@@ -17,6 +17,7 @@ vi.mock('cloudflare:workers', () => ({
 
 import { WK_CF_AI_GATEWAY_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { AI_COMPAT_PATH, AI_MESSAGES_PATH } from '../ai-egress';
+import { CUT_MARGIN_TOKENS } from '../ai-egress-answer';
 import {
   ACCOUNT,
   ANTHROPIC_KEY,
@@ -42,6 +43,29 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('a Messages call with deferred tools', () => {
+  it('is reserved without them and sent with them', async () => {
+    const later = { ...TOOL, name: 'later', defer_loading: true };
+    const { egress, calls } = setup();
+    await egress.fetch(messages({ tools: [TOOL] }));
+    await egress.fetch(messages({ tools: [TOOL, later] }));
+    const [without, withLater] = calls.reserves;
+    expect(withLater?.request.bodyBytes).toBe(without?.request.bodyBytes);
+    expect(withLater?.request.toolBytes).toBe(JSON.stringify([TOOL]).length);
+    expect(calls.upstream[1]?.body.tools).toEqual([TOOL, later]);
+  });
+
+  it.each(['tool_search_tool_regex_20251119', 'tool_search_tool_bm25_20251119'])(
+    'may not bring the search the provider runs (%s), which finds tools the ledger held nothing for',
+    async (type) => {
+      const { egress, calls } = setup();
+      const response = await egress.fetch(messages({ tools: [TOOL, { type, name: 'search' }] }));
+      expect(response.status).toBe(400);
+      expect(calls.reserves).toHaveLength(0);
+    }
+  );
 });
 
 describe('a Messages call leaving the egress', () => {
@@ -242,11 +266,15 @@ describe('booking a Messages answer', () => {
     expect(await booked([START, BLOCK, refusal])).toEqual({ ...PROMPT, completionTokens: 1 });
   });
 
-  it('books a stream cut before its final counts with its prompt and the whole output cap', async () => {
+  it('books a stream cut before its final counts with its prompt and what it had streamed', async () => {
     const error = { type: 'error', error: { type: 'overloaded_error', message: 'x' } };
-    expect(await booked([START, BLOCK, error])).toEqual({ ...PROMPT, completionTokens: 512 });
-    // Control: with no usage at all the reservation is booked in full.
-    expect(await booked([error])).toBeUndefined();
+    expect(await booked([START, BLOCK, error])).toEqual({
+      ...PROMPT,
+      completionTokens: START.message.usage.output_tokens,
+      stopped: 'broken',
+    });
+    // With no usage and nothing passed on it is its input part.
+    expect(await booked([error])).toMatchObject({ completionTokens: 0, stopped: 'broken' });
   });
 });
 
@@ -423,14 +451,16 @@ describe('a Messages call that fails', () => {
       );
     };
 
-  it('books a stream that breaks once, with its prompt and the whole output cap', async () => {
+  it('books a stream that breaks once, with its prompt and what it had streamed', async () => {
     const { egress, calls, settle } = setup({
       upstream: started((controller) => controller.error(new Error('connection lost'))),
     });
     const response = await egress.fetch(messages({ stream: true }));
     await expect(response.text()).rejects.toThrow('connection lost');
     await settle();
-    expect(calls.commits.map((c) => c.usage)).toEqual([{ ...PROMPT, completionTokens: 512 }]);
+    expect(calls.commits.map((c) => c.usage)).toEqual([
+      { ...PROMPT, completionTokens: START.message.usage.output_tokens, stopped: 'broken' },
+    ]);
     expect(calls.releases).toHaveLength(0);
   });
 
@@ -441,25 +471,9 @@ describe('a Messages call that fails', () => {
     await reader.read();
     await reader.cancel();
     await settle();
-    expect(calls.commits.map((c) => c.usage)).toEqual([{ ...PROMPT, completionTokens: 512 }]);
+    expect(calls.commits.map((c) => c.usage)).toEqual([
+      { ...PROMPT, completionTokens: CUT_MARGIN_TOKENS, stopped: 'counted' },
+    ]);
     expect(calls.releases).toHaveLength(0);
-  });
-
-  it('releases a call given up while the provider has not answered', async () => {
-    const controller = new AbortController();
-    const { egress, calls, settle } = setup({
-      upstream: (request) =>
-        new Promise((_resolve, reject) => {
-          request.signal.addEventListener('abort', () => reject(new Error('aborted')));
-          controller.abort();
-        }),
-    });
-    const response = await egress.fetch(
-      new Request(messages({ stream: true }), { signal: controller.signal })
-    );
-    expect(await codeOf(response)).toBe('upstream-unreachable');
-    await settle();
-    expect(calls.releases).toHaveLength(1);
-    expect(calls.commits).toHaveLength(0);
   });
 });

@@ -120,6 +120,7 @@ export const CREDIT_REFUSAL_MESSAGES = {
   'ai-busy': 'Rediacc AI is busy at the moment. Try again in a minute.',
   'body-too-large': 'The request is too large for the Rediacc AI endpoint.',
   'invalid-request': 'The Rediacc AI endpoint could not read this request.',
+  'content-not-supported': 'Rediacc AI reads text only, no pictures and no documents.',
   'model-not-allowed': 'This model is not sold on the Rediacc tier.',
   'ledger-unavailable': 'The credit ledger did not answer, so no AI call was made.',
 } as const;

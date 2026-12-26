@@ -112,7 +112,11 @@ export function setup(options: Options = {}) {
   };
   const egress = new AiEgress(ctx as never, env as never);
   const settle = async () => {
-    await Promise.all(pending);
+    // A piece of work can add another one.
+    for (let done = 0; done < pending.length; ) {
+      done = pending.length;
+      await Promise.all(pending);
+    }
   };
   return { egress, calls, settle };
 }
