@@ -37,7 +37,7 @@ Machines with 32 GB of RAM and 500 GB of storage commonly run 100 or more reposi
 The datastore is a fixed-size pool created at machine setup. It never grows by itself.
 
 - The recommended minimum is 50 GB, and the maximum is the disk.
-- Resize the pool with `rdc datastore resize` after unmounting all repositories.
+- [Grow the pool](/en/docs/setup-datastore#grow-a-datastore) by hand. The one from machine setup grows while it is in use, an additional local one offline.
 - The pool needs **Linux kernel 6.1 or later**.
 
 Each repository has a maximum size set at creation, 10 GB by default. Change it by hand with `rdc repo resize`, or set an [automatic size policy](/en/docs/repositories-storage#automatic-size-policy) so the machine grows it online up to an explicit ceiling. Only repositories grow automatically, never the pool. A repository occupies only what was written, and [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) returns freed space to the pool. Quotas can add up to more than the pool, so watch the [storage health report](/en/docs/monitoring#storage-health).

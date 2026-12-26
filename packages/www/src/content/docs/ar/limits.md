@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: ar
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # الحدود والحصص
@@ -37,7 +37,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 مخزن البيانات مجمّع بحجم ثابت يُنشأ عند إعداد الجهاز. لا يكبر من تلقاء نفسه.
 
 - الحد الأدنى الموصى به 50 GB، والحد الأقصى هو القرص.
-- غيّر حجم المجمّع بالأمر `rdc datastore resize` بعد إلغاء تركيب كل المستودعات.
+- [كبّر المجمّع](/ar/docs/setup-datastore#grow-a-datastore) يدوياً. المجمّع الناتج عن إعداد الجهاز يكبر أثناء استخدامه، أما المحلي الإضافي فيكبر وهو متوقف عن العمل.
 - يحتاج المجمّع إلى **نواة Linux 6.1 أو أحدث**.
 
 لكل مستودع حجم أقصى يُضبط عند الإنشاء، 10 GB افتراضياً. غيّره يدوياً بالأمر `rdc repo resize`، أو اضبط [سياسة حجم تلقائية](/ar/docs/repositories-storage#automatic-size-policy) ليكبّره الجهاز أثناء التشغيل حتى سقف صريح. المستودعات وحدها تكبر تلقائياً، لا المجمّع أبداً. لا يشغل المستودع إلا ما كُتب فيه، ويعيد [`repo trim`](/ar/docs/repositories-storage#reclaim-space-with-trim) المساحة المحرَّرة إلى المجمّع. قد تتجاوز الحصص مجتمعةً حجم المجمّع، فراقب [تقرير صحة التخزين](/ar/docs/monitoring#storage-health).

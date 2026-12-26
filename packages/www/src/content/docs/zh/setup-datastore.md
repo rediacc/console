@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: zh
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # 数据存储
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## 扩大数据存储
 
-在线调整大小，使用 `rdc datastore list` 打印出的数据存储名称：
+附加的本地数据存储（即 `rdc datastore list` 打印出的数据存储）需要离线调整大小。先停止其中的仓库，断开数据存储，调整大小，然后重新连接：
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+如果调整大小被中断，请再次运行同一条命令。它会完成剩下的工作。
+
+Ceph 上的数据存储只能扩容，并且在连接状态下扩容。请在持有它的机器上运行以下命令：
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+`rdc machine setup` 创建的数据存储不在该列表中。请在机器上直接扩容，使用期间即可进行：
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 数据存储内的仓库卷用 `rdc repo expand`（运行中）或 `rdc repo resize`（已停止）单独扩容。
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | 显示状态 | `rdc datastore status <datastore>` |
 | 连接到另一台机器 | `rdc datastore attach <datastore> --to <machine>` |
+| 从已不存在的机器接管 | `rdc datastore attach <datastore> --to <machine> --force` |
 | 与其机器断开 | `rdc datastore detach <datastore>` |
 | 分叉数据存储 | `rdc datastore fork <datastore> --tag <tag>` |
 | 删除 | `rdc datastore delete <datastore>` |
+
+Ceph 上的数据存储同一时间只属于一台机器。`--force` 会将旧机器拒之门外，旧机器恢复后也不会再动该数据存储。请先用 `rdc machine setup <machine>` 更新使用该数据存储的每台机器，并重启一次。旧版本不知道数据存储属于谁，并且其所有数据存储共用一个 Ceph 连接，因此将它拒于其中一个之外也会使其他的停止。每台机器的 Ceph 密钥都需要权限 `mon 'profile rbd'` 和 `osd 'profile rbd pool=<pool>'`。如果密钥权限更窄，数据存储在重启后会保持分离状态，`--force` 也会被拒绝。
 
 ## 相关内容
 

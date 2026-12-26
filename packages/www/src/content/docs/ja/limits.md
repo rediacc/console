@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: ja
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # 制限とクォータ
@@ -37,7 +37,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 データストアは、マシンのセットアップ時に作成される、固定サイズのプールです。自動で拡張されることはありません。
 
 - 推奨される最小は50 GBで、最大はディスクの容量です。
-- プールのサイズは、すべてのリポジトリをアンマウントした後で、`rdc datastore resize`で変更します。
+- [プールの拡張](/ja/docs/setup-datastore#grow-a-datastore)は手動で行います。マシンのセットアップで作成されたプールは使用中のまま、追加のローカルプールはオフラインで拡張します。
 - プールには**Linuxカーネル6.1以降**が必要です。
 
 各リポジトリには、作成時に設定される最大サイズがあり、既定は10 GBです。`rdc repo resize`で手動で変更するか、[自動サイズポリシー](/ja/docs/repositories-storage#automatic-size-policy)を設定して、明示的な上限までマシンがオンラインで拡張するようにできます。自動で拡張されるのはリポジトリだけで、プールは拡張されません。リポジトリは、書き込まれた分だけを占有し、[`repo trim`](/ja/docs/repositories-storage#reclaim-space-with-trim)は、解放された領域をプールに戻します。クォータの合計がプールを超えることがあるため、[ストレージのヘルスレポート](/ja/docs/monitoring#storage-health)を確認してください。

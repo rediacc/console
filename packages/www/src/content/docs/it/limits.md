@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: it
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # Limiti e quote
@@ -37,7 +37,7 @@ Macchine con 32 GB di RAM e 500 GB di storage eseguono di norma 100 repository o
 Il datastore è un pool a dimensione fissa creato alla configurazione della macchina. Non cresce da solo.
 
 - Il minimo consigliato è 50 GB, e il massimo è il disco.
-- Ridimensiona il pool con `rdc datastore resize` dopo aver smontato tutti i repository.
+- [Ingrandisci il pool](/it/docs/setup-datastore#grow-a-datastore) a mano. Quello creato dalla configurazione della macchina cresce mentre è in uso, uno locale aggiuntivo offline.
 - Il pool richiede un **kernel Linux 6.1 o successivo**.
 
 Ogni repository ha una dimensione massima impostata alla creazione, 10 GB per impostazione predefinita. Modificala a mano con `rdc repo resize`, oppure imposta una [policy di dimensione automatica](/it/docs/repositories-storage#automatic-size-policy) in modo che la macchina la faccia crescere online fino a un tetto esplicito. Crescono automaticamente solo i repository, mai il pool. Un repository occupa solo ciò che è stato scritto, e [`repo trim`](/it/docs/repositories-storage#reclaim-space-with-trim) restituisce lo spazio liberato al pool. Le quote possono sommarsi oltre il pool, quindi tieni d'occhio il [report sullo stato dello storage](/it/docs/monitoring#storage-health).

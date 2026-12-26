@@ -59,7 +59,7 @@ volumes:
 ```
 
 - Snapshots capture the whole repository, bind-mounted data included.
-- The datastore is a fixed-size pool. `rdc machine status <machine> --system` shows free space, and `rdc datastore resize` grows it. See [Datastores](/en/docs/setup-datastore).
+- The datastore is a fixed-size pool. `rdc machine status <machine> --system` shows free space. To enlarge it, see [Grow a datastore](/en/docs/setup-datastore#grow-a-datastore).
 
 ## Related
 

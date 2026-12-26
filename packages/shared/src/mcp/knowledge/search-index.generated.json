@@ -6140,13 +6140,25 @@
       "title": "Machine-to-Machine Copies",
       "heading": "Pull",
       "url": "/en/docs/backup-restore-machine-copy#pull",
-      "text": "```bash\nrdc repo pull my-app --from server-1 --up\n```\n\n1. Unmount the repository if it is mounted. Pull refuses to overwrite a mounted repository, except directory-based ones.\n2. Run the pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` and `--strategy` match push.\n3. Pass `--up` to mount and deploy in the same command, or run `rdc repo up` afterwards.\n\nSee what a push left: ```bash\nrdc repo list --machine server-1\n```\n\nThe copy appears under its own name. A second row with a raw GUID is the retained base that makes the next push incremental. `rdc backup list --machine <machine>` reads only the `hot/` and `cold/` folders of scheduled runs, so it does not show a pushed copy."
+      "text": "```bash\nrdc repo pull my-app --from server-1 --up\n```\n\n1. Unmount the repository if it is mounted. Pull refuses to replace a repository that is in use, a directory-based one included.\n2. Run the pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` and `--strategy` match push.\n3. Pass `--up` to mount and deploy in the same command, or run `rdc repo up` afterwards."
     },
     {
       "title": "Machine-to-Machine Copies",
-      "heading": "Migrate",
-      "url": "/en/docs/backup-restore-machine-copy#migrate",
-      "text": "```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nMigration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass `--keep-source` to retain them. Push leaves the source untouched.\n\n| Option | Effect |\n|--------|--------|\n| `--provision <provider>` | Create the target through a provider such as `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--skip-dns` | Skip updating DNS records |\n| `--bwlimit`, `--delta-base`, `--strategy` | As for push |"
+      "heading": "When the copy at the destination may be newer",
+      "url": "/en/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer",
+      "text": "A push or a pull replaces the copy at its destination only when that copy is an earlier state of what is sent. Every ordinary refresh is one, and nothing is asked.\n\n| The copy at the destination | What happens |\n|-----------------------------|--------------|\n| Is what an earlier transfer from here left there | Replaced |\n| Was used there since, or something else was put in its place | The transfer is refused before anything is sent, with `--force` too |\n| Nothing proves which one is older | Put aside, and the transfer goes on |\n\nThe result of the transfer names a copy that was put aside, with its size and last write. It stays until a person deletes it. `rdc machine health` reports it, and it reports refused transfers as well, with exit code 1 until somebody decides. On the machine that holds the copy, this shows each one with the commands that bring it back or delete it:\n\n```bash\nsudo renet repository put-aside --list\n```\n\nThe first transfer after an update can put a copy aside once, because no earlier one left a record. One copy is kept for each repository. When a second one is in doubt, the transfer is refused."
+    },
+    {
+      "title": "Machine-to-Machine Copies",
+      "heading": "When the copy at the destination may be newer",
+      "url": "/en/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer",
+      "text": "Starting a standby counts as using it, and the next push to it is refused. To try a standby, fork the copy there and start the fork.\n\nA write counts by its time. rdc does not see one that gives a file in a directory-based repository its exact old time back, as `rsync --inplace -t` or a VeraCrypt container can.\n\nA pull does not check the free space first. It needs up to the size of the repository on the machine that pulls. When the disk fills up, the pull fails, what it fetched is removed, and the copy there stays as it was.\n\nThe rdc that starts the transfer decides this, so every computer and every job that pushes needs a current rdc."
+    },
+    {
+      "title": "Machine-to-Machine Copies",
+      "heading": "See what a push left",
+      "url": "/en/docs/backup-restore-machine-copy#see-what-a-push-left",
+      "text": "```bash\nrdc repo list --machine server-1\n```\n\nThe copy appears under its own name. A second row with a raw GUID is the retained base that makes the next push incremental. `rdc backup list --machine <machine>` reads only the `hot/` and `cold/` folders of scheduled runs, so it does not show a pushed copy.\n\nMigrate: ```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nMigration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass `--keep-source` to retain them. Push leaves the source untouched.\n\n| Option | Effect |\n|--------|--------|\n| `--provision <provider>` | Create the target through a provider such as `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--skip-dns` | Skip updating DNS records |\n| `--bwlimit`, `--delta-base`, `--strategy` | As for push |"
     },
     {
       "title": "Machine-to-Machine Copies",
@@ -7885,7 +7897,7 @@
       "title": "Limits & Quotas",
       "heading": "Datastore and repository size",
       "url": "/en/docs/limits#datastore-and-repository-size",
-      "text": "The datastore is a fixed-size pool created at machine setup. It never grows by itself.\n\n- The recommended minimum is 50 GB, and the maximum is the disk.\n- Resize the pool with `rdc datastore resize` after unmounting all repositories.\n- The pool needs **Linux kernel 6.1 or later**.\n\nEach repository has a maximum size set at creation, 10 GB by default. Change it by hand with `rdc repo resize`, or set an [automatic size policy](/en/docs/repositories-storage#automatic-size-policy) so the machine grows it online up to an explicit ceiling. Only repositories grow automatically, never the pool. A repository occupies only what was written, and [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) returns freed space to the pool. Quotas can add up to more than the pool, so watch the [storage health report](/en/docs/monitoring#storage-health)."
+      "text": "The datastore is a fixed-size pool created at machine setup. It never grows by itself.\n\n- The recommended minimum is 50 GB, and the maximum is the disk.\n- [Grow the pool](/en/docs/setup-datastore#grow-a-datastore) by hand. The one from machine setup grows while it is in use, an additional local one offline.\n- The pool needs **Linux kernel 6.1 or later**.\n\nEach repository has a maximum size set at creation, 10 GB by default. Change it by hand with `rdc repo resize`, or set an [automatic size policy](/en/docs/repositories-storage#automatic-size-policy) so the machine grows it online up to an explicit ceiling. Only repositories grow automatically, never the pool. A repository occupies only what was written, and [`repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) returns freed space to the pool. Quotas can add up to more than the pool, so watch the [storage health report](/en/docs/monitoring#storage-health)."
     },
     {
       "title": "Limits & Quotas",
@@ -9098,7 +9110,49 @@
       "title": "Repository resource limits",
       "heading": "Fork egress",
       "url": "/en/docs/repositories-limits#fork-egress",
-      "text": "`--egress <policy>` sets what a fork may reach on the network: `none`, `registry`, `open`, or a comma-separated host list. `--egress-shells bound|exempt` chooses whether terminal and VS Code shells follow that policy.\n\nRelated: - [Repositories](/en/docs/repositories)\n- [Storage and sizing](/en/docs/repositories-storage)\n- [Services](/en/docs/services)"
+      "text": "`--egress <policy>` sets what a fork may reach on the network: `none`, `registry`, `open`, or a comma-separated host list. `--egress-shells bound|exempt` chooses whether terminal and VS Code shells follow that policy.\n\nA fork that nobody gave a policy has `registry`: it reaches the container registries and nothing else. To let one call out, name the addresses it needs: `rdc repo policy set shop:test --egress api.example.com`.\n\nA fork holds the real data and passwords of the app, so who may open its network matters:\n\n| What | A person at a terminal | An AI agent, a script |\n|---|---|---|\n| Single names and single addresses for the containers | Yes | Yes, up to 16, unless a person has set `none` |\n| The whole internet (`open`) or a range such as `10.0.0.0/8` | Yes | No |\n| The internet for its own terminal (`--egress-shells exempt`) | Yes | Yes |\n| Let mailers, schedules and workers run (`--workers run`) | Yes | No |\n| Close the network, hold the workers back | Yes | Yes |\n\nAn agent can also name the address of a real mail service. `rdc repo policy get shop:test` and `rdc machine status <machine>` show who named which address, and when."
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Fork egress",
+      "url": "/en/docs/repositories-limits#fork-egress",
+      "text": "A single name must be one: `com`, `github.io` or `127.1` are refused for an agent. A name an agent gave opens at most 32 public addresses, and is looked up again every few minutes. The policy works by address. A name behind a shared front end, such as a CDN, also opens the other sites there.\n\nA fork does not reach the rest of its own machine either: not another repository, not the router, not a mail server of the host. An app that calls its own public name, for example a login page at `auth-test.example.com`, needs that name in the policy. If the name leads to this machine and an agent gave it, only ports 80 and 443 open. A machine behind a router of its own (NAT) does not know its public address, so there every port of that address opens. The fork can then use whatever any app on this machine offers to the public on the web, the real app included.\n\nThe policy covers the containers. The terminal of the fork has a setting of its own: `--egress-shells bound`, which is the default, keeps it under the same policy. Leave it there when an AI agent works in the fork.\n\nA container in a fork uses `--network host` or `none`. Other Docker networks are refused while its network is limited."
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Fork workers",
+      "url": "/en/docs/repositories-limits#fork-workers",
+      "text": "A fork holds back the services that send mail, run schedules or work through a queue. `renet compose up` leaves them out, and Docker refuses every other start of one. If an `up()` needs one of them, for example with `renet compose exec worker`, it fails and names the service. A command of its own still runs in the image of a worker, such as a migration: `renet compose run worker bin/migrate`. A service is recognized in two ways:\n\n- It has the `rediacc.park` label.\n- Its name contains one of these as a whole word: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. A plural or a number behind the word counts too, as in `mail-worker-2` or `webhooks`. So does `mail` followed by another word, as in `mail-sender`. Part of a word does not count: `micronaut` keeps running.\n\nA service that is not recognized is not held back, even when it sends mail by itself. Give it the label `rediacc.park` to name it. The other way round, a service that only has the name of a worker, such as a message broker called `queue`, gets `rediacc.park: none` and starts."
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Fork workers",
+      "url": "/en/docs/repositories-limits#fork-workers",
+      "text": "`rdc repo policy set shop:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.\n\nOn a Kubernetes cluster, the next start resumes the CronJobs and workers that Rediacc had stopped. A CronJob that was suspended by somebody else stays suspended, and the command names it. The network policy of a fork does not cover a cluster: `--egress` has no effect on its pods.\n\n| What happens to the fork | Its network policy and its workers |\n|---|---|\n| Forked again, or pushed to another machine | The new copy starts with `registry` and `held` |\n| Moved with `rdc repo migrate` | Both go with it. If it was on that machine before and a person set both, the narrower one counts |\n| Promoted | The app is an original and runs its workers. Its old data becomes a fork with `registry` and `held` |"
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Forks made with an older version",
+      "url": "/en/docs/repositories-limits#forks-made-with-an-older-version",
+      "text": "A fork made with an older version has no policy yet, and somebody may work with it every day. When a machine is updated, each fork is looked at once:\n\n| The fork at that moment | What happens |\n|---|---|\n| It runs | It stays as it is: open, with its workers |\n| A crash or a reboot stopped it, and it has autostart | The same |\n| It is down | It gets `registry` and `held` at its next start, which says that it was open before |\n| It is down, and its own license or its record on the machine says that it is an app | Nothing, unless its image shows that it was copied from the app. `rdc` names it, and asks at its next start at a terminal |\n\nA machine that restarts looks at nothing. A fork that starts by itself runs as it did until `rdc` works with that machine again.\n\nUntil a person rules on such a fork, `rdc machine status` and `rdc repo list` name it. Rule on it once:\n\n- `rdc repo policy set shop:test --egress open --workers run` keeps it open.\n- `rdc repo policy set shop:test --egress registry --workers held` seals it."
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Fork or restored app",
+      "url": "/en/docs/repositories-limits#fork-or-restored-app",
+      "text": "A repository made with `rdc repo fork` is known to be a fork. A backup looks the same whether it becomes a copy or the app itself. A copy starts limited, like a fork, and the backup of a fork always becomes one. For the backup of an app, `rdc backup restore` first looks whether the app is still on its machine:\n\n| The app is | At a terminal | In a script |\n|---|---|---|\n| Still on its machine | Asked. Enter means a copy | A copy, so that nothing sends its mail twice |\n| Gone from it | Asked. Enter means the app itself | The app itself |\n| On a machine that does not answer | Asked. Enter means the app itself | The app itself, with a warning |\n\n`--lineage fork` or `--lineage original` says it beforehand. When the machine does not answer, the web console asks for that choice, and an AI agent is refused. An AI agent can only say `fork`. The app itself starts with an open network and with all its workers.\n\nA repository that was restored or uploaded earlier into a tag of an existing app, such as `shop:old`, can be either. Until somebody says what it is, it keeps its network and its workers, and each start prints a warning. Say it once:"
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Fork or restored app",
+      "url": "/en/docs/repositories-limits#fork-or-restored-app",
+      "text": "- `rdc repo policy set shop:old --lineage original` for a real app.\n- `rdc repo policy set shop:old --lineage fork` for a copy.\n\nOnly a person at a terminal can say it. The command refuses an AI agent, a script and `--yes`, and changes nothing then. Calling it a copy also lets AI agents change or delete it like any other fork, so the command asks before it does that.\n\nBefore that, a person can also limit its network with `--egress`. What was set for a fork stays in force when a machine loses its record of it: a fork that held its workers back goes on holding them back.\n\n`rdc machine status <machine>` shows the policy of each fork, whether its workers run, and who said so and when. It names every repository that is still waiting for an answer. These rules hold for what is ordered through `rdc`. Whoever is root on the machine is not bound by them, so root access belongs only to people who may decide this."
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Related",
+      "url": "/en/docs/repositories-limits#related",
+      "text": "- [Repositories](/en/docs/repositories)\n- [Storage and sizing](/en/docs/repositories-storage)\n- [Services](/en/docs/services)"
     },
     {
       "title": "Migrate a repository",
@@ -9347,7 +9401,7 @@
       "title": "Networking Rules",
       "heading": "Storage",
       "url": "/en/docs/rules-of-rediacc-networking#storage",
-      "text": "- Everything Docker stores, including images, named volumes and container layers, sits inside the encrypted repository. It is backed up and forked with the repository.\n- Bind mounts under `${REDIACC_WORKING_DIR}` are recommended for clarity. Named volumes are also safe.\n\n```yaml\nvolumes:\n  - ${REDIACC_WORKING_DIR}/data:/data\n  - pgdata:/var/lib/postgresql/data\n```\n\n- Snapshots capture the whole repository, bind-mounted data included.\n- The datastore is a fixed-size pool. `rdc machine status <machine> --system` shows free space, and `rdc datastore resize` grows it. See [Datastores](/en/docs/setup-datastore)."
+      "text": "- Everything Docker stores, including images, named volumes and container layers, sits inside the encrypted repository. It is backed up and forked with the repository.\n- Bind mounts under `${REDIACC_WORKING_DIR}` are recommended for clarity. Named volumes are also safe.\n\n```yaml\nvolumes:\n  - ${REDIACC_WORKING_DIR}/data:/data\n  - pgdata:/var/lib/postgresql/data\n```\n\n- Snapshots capture the whole repository, bind-mounted data included.\n- The datastore is a fixed-size pool. `rdc machine status <machine> --system` shows free space. To enlarge it, see [Grow a datastore](/en/docs/setup-datastore#grow-a-datastore)."
     },
     {
       "title": "Networking Rules",
@@ -9982,13 +10036,37 @@
       "title": "Datastores",
       "heading": "Grow a datastore",
       "url": "/en/docs/setup-datastore#grow-a-datastore",
-      "text": "Resize online, naming the datastore that `rdc datastore list` prints:\n\n```bash\nrdc datastore resize ds-server-1 --size 200G\n```\n\nRepository volumes inside the datastore are grown separately with `rdc repo expand` (running) or `rdc repo resize` (stopped).\n\nUse Ceph for shared storage: For shared or scale-out storage, create the datastore on an external Ceph cluster instead. The datastore lives on a Ceph block image (RBD), can move between machines, and forks on it are just as fast as on a local datastore.\n\n```bash\nrdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G\n```\n\n| Option | Description |\n|--------|-------------|\n| `--backend <type>` | `local` (on the machine's own disk, stays on the machine) or `rbd` (Ceph, movable between machines) |\n| `--pool <name>` | Ceph pool, `rbd` by default |\n| `--image <name>` | RBD image name, the datastore name by default |\n| `--cluster <name>` | Bind the datastore to a Kubernetes cluster; it then holds Kubernetes repositories only |\n\nThe config stores only the pool and image names. Ceph keyrings stay on the machines."
+      "text": "An additional local datastore, one that `rdc datastore list` prints, is resized offline. Stop its repositories, detach it, resize it and attach it again:\n\n```bash\nrdc datastore detach ds-server-1\nrdc datastore resize ds-server-1 --size 200G\nrdc datastore attach ds-server-1 --to server-1\n```\n\nIf a resize is interrupted, run the same command again. It finishes what was left.\n\nA datastore on Ceph only grows, and it grows while it is attached. Run this on the machine that holds it:\n\n```bash\nsudo renet datastore expand --name ds-server-1 --size 200G\n```\n\nThe datastore that `rdc machine setup` creates is not in that list. Expand it while it is in use, on the machine itself:\n\n```bash\nsudo renet datastore expand --path /mnt/rediacc --size 200G\n```\n\nRepository volumes inside the datastore are grown separately with `rdc repo expand` (running) or `rdc repo resize` (stopped)."
+    },
+    {
+      "title": "Datastores",
+      "heading": "Use Ceph for shared storage",
+      "url": "/en/docs/setup-datastore#use-ceph-for-shared-storage",
+      "text": "For shared or scale-out storage, create the datastore on an external Ceph cluster instead. The datastore lives on a Ceph block image (RBD), can move between machines, and forks on it are just as fast as on a local datastore.\n\n```bash\nrdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G\n```\n\n| Option | Description |\n|--------|-------------|\n| `--backend <type>` | `local` (on the machine's own disk, stays on the machine) or `rbd` (Ceph, movable between machines) |\n| `--pool <name>` | Ceph pool, `rbd` by default |\n| `--image <name>` | RBD image name, the datastore name by default |\n| `--cluster <name>` | Bind the datastore to a Kubernetes cluster; it then holds Kubernetes repositories only |\n\nThe config stores only the pool and image names. Ceph keyrings stay on the machines."
     },
     {
       "title": "Datastores",
       "heading": "Create a repository on a named datastore",
       "url": "/en/docs/setup-datastore#create-a-repository-on-a-named-datastore",
-      "text": "```bash\nrdc repo create my-app --datastore ds-server-1 --size 10G\n```\n\nMove or retire a datastore: | Task | Command |\n|------|---------|\n| Show state | `rdc datastore status <datastore>` |\n| Attach to another machine | `rdc datastore attach <datastore> --to <machine>` |\n| Detach from its machine | `rdc datastore detach <datastore>` |\n| Fork a datastore | `rdc datastore fork <datastore> --tag <tag>` |\n| Delete | `rdc datastore delete <datastore>` |\n\nRelated: - [Machine Setup](/en/docs/setup) for the three-command start\n- [Architecture](/en/docs/architecture) for how the two backends compare\n- [Kubernetes](/en/docs/kubernetes) for clusters and persistent volumes\n- [Repositories](/en/docs/repositories) for creating and resizing repositories"
+      "text": "```bash\nrdc repo create my-app --datastore ds-server-1 --size 10G\n```"
+    },
+    {
+      "title": "Datastores",
+      "heading": "Move or retire a datastore",
+      "url": "/en/docs/setup-datastore#move-or-retire-a-datastore",
+      "text": "| Task | Command |\n|------|---------|\n| Show state | `rdc datastore status <datastore>` |\n| Attach to another machine | `rdc datastore attach <datastore> --to <machine>` |\n| Take over from a machine that is gone | `rdc datastore attach <datastore> --to <machine> --force` |\n| Detach from its machine | `rdc datastore detach <datastore>` |\n| Fork a datastore | `rdc datastore fork <datastore> --tag <tag>` |\n| Delete | `rdc datastore delete <datastore>` |\n\nA datastore on Ceph belongs to one machine at a time. `--force` shuts the old machine out, and when it returns it leaves the datastore alone. That needs a current version on every machine that uses the datastore: update each one with `rdc machine setup <machine>` and restart it once. An older version does not know whose the datastore is and can mount it a second time, which destroys the data. It also uses one Ceph connection for all its datastores, so shutting it out of one stops the others too."
+    },
+    {
+      "title": "Datastores",
+      "heading": "Move or retire a datastore",
+      "url": "/en/docs/setup-datastore#move-or-retire-a-datastore",
+      "text": "When no machine is written down as the owner, an older version may have used the datastore last, and `--force` alone is refused. Add `--old-machine-is-gone` only when that machine stays off or never starts its old version again. A fork cannot be taken over from a machine that is gone: make a new fork of its parent.\n\nThe Ceph key of each machine needs the caps `mon 'profile rbd'` and `osd 'profile rbd pool=<pool>'`. With a narrower key a datastore stays detached after a restart, and `--force` is refused."
+    },
+    {
+      "title": "Datastores",
+      "heading": "Related",
+      "url": "/en/docs/setup-datastore#related",
+      "text": "- [Machine Setup](/en/docs/setup) for the three-command start\n- [Architecture](/en/docs/architecture) for how the two backends compare\n- [Kubernetes](/en/docs/kubernetes) for clusters and persistent volumes\n- [Repositories](/en/docs/repositories) for creating and resizing repositories"
     },
     {
       "title": "Public Traffic Setup",

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: et
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # Andmehoidlad
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Andmehoidla kasvatamine
 
-Muuda suurust võrgus, nimetades andmehoidla, mille prindib `rdc datastore list`:
+Kohalik lisaandmehoidla ehk selline, mille prindib `rdc datastore list`, suurust muudetakse siis, kui see pole kasutusel. Peata selle hoidlad, eralda andmehoidla, muuda suurust ja kinnita see uuesti:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Kui suuruse muutmine katkeb, käivita sama käsk uuesti. See viib pooleli jäänu lõpule.
+
+Cephil asuv andmehoidla saab ainult kasvada ja kasvab siis, kui see on kinnitatud. Käivita see masinas, mis seda hoiab:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Andmehoidlat, mille loob `rdc machine setup`, selles loendis ei ole. Laienda seda kasutuse ajal masinas endas:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Andmehoidla sees olevaid hoidlaköiteid kasvatatakse eraldi käsuga `rdc repo expand` (töötav) või `rdc repo resize` (peatatud).
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Näita olekut | `rdc datastore status <datastore>` |
 | Kinnita teise masina külge | `rdc datastore attach <datastore> --to <machine>` |
+| Võta üle masinalt, mida enam pole | `rdc datastore attach <datastore> --to <machine> --force` |
 | Eralda masinast | `rdc datastore detach <datastore>` |
 | Hargne andmehoidla | `rdc datastore fork <datastore> --tag <tag>` |
 | Kustuta | `rdc datastore delete <datastore>` |
+
+Cephil asuv datastore kuulub korraga ühele masinale. `--force` sulgeb vana masina välja ja naastes jätab see datastore'i rahule. Uuenda enne käsuga `rdc machine setup <machine>` kõik masinad, mis datastore'i kasutavad, ja taaskäivita need üks kord. Vanem versioon ei tea, kellele see kuulub, ja kasutab kõigi oma datastore'ide jaoks üht Cephi ühendust, nii et ühest väljasulgemine peatab ka teised. Iga masina Cephi võti vajab õigusi `mon 'profile rbd'` ja `osd 'profile rbd pool=<pool>'`. Kitsama võtmega jääb andmehoidla pärast taaskäivitust lahutatuks ja `--force` lükatakse tagasi.
 
 ## Seotud
 

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: tr
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # Veri Depoları
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Veri deposunu büyütme
 
-`rdc datastore list` çıktısındaki veri deposunun adını vererek çevrimiçi yeniden boyutlandırın:
+Ek bir yerel veri deposu, yani `rdc datastore list` çıktısında görünen bir veri deposu, çevrimdışı yeniden boyutlandırılır. İçindeki depoları durdurun, veri deposunu ayırın, boyutunu değiştirin ve yeniden bağlayın:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Yeniden boyutlandırma yarıda kesilirse aynı komutu yeniden çalıştırın. Komut kalan işi tamamlar.
+
+Ceph üzerindeki bir veri deposu yalnızca büyür ve bağlıyken büyür. Bunu, onu tutan makinede çalıştırın:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+`rdc machine setup` komutunun oluşturduğu veri deposu bu listede yer almaz. Onu kullanımdayken, doğrudan makinenin üzerinde genişletin:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Veri deposunun içindeki depo birimleri ayrıca `rdc repo expand` (çalışan) veya `rdc repo resize` (durdurulmuş) ile büyütülür.
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Durumu gösterme | `rdc datastore status <datastore>` |
 | Başka bir makineye bağlama | `rdc datastore attach <datastore> --to <machine>` |
+| Artık olmayan bir makineden devralma | `rdc datastore attach <datastore> --to <machine> --force` |
 | Makinesinden ayırma | `rdc datastore detach <datastore>` |
 | Bir veri deposunu fork'lama | `rdc datastore fork <datastore> --tag <tag>` |
 | Silme | `rdc datastore delete <datastore>` |
+
+Ceph üzerindeki bir datastore aynı anda tek bir makineye aittir. `--force` eski makineyi dışarıda bırakır; makine geri döndüğünde datastore'a dokunmaz. Önce datastore'u kullanan her makineyi `rdc machine setup <machine>` ile güncelleyin ve bir kez yeniden başlatın. Eski bir sürüm datastore'un kime ait olduğunu bilmez ve tüm datastore'ları için tek bir Ceph bağlantısı kullanır; birinden dışlanması diğerlerini de durdurur. Her makinenin Ceph anahtarı `mon 'profile rbd'` ve `osd 'profile rbd pool=<pool>'` yetkilerine ihtiyaç duyar. Daha dar bir anahtarla datastore yeniden başlatmadan sonra ayrılmış kalır ve `--force` reddedilir.
 
 ## İlgili sayfalar
 

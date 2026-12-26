@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: ar
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # مخازن البيانات
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## تكبير مخزن البيانات
 
-غيّر الحجم أثناء التشغيل، مسمّياً مخزن البيانات الذي يطبعه `rdc datastore list`:
+مخزن البيانات المحلي الإضافي، أي الذي يطبعه `rdc datastore list`، يُغيَّر حجمه وهو متوقف عن العمل. أوقف مستودعاته، ثم افصله وغيّر حجمه وألحقه من جديد:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+إذا انقطع تغيير الحجم، فشغّل الأمر نفسه مرة أخرى. فهو يُتم ما تبقّى.
+
+أما مخزن البيانات على Ceph فيكبر فقط، ويكبر وهو ملحَق. شغّل هذا على الجهاز الذي يحتفظ به:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+أما مخزن البيانات الذي ينشئه `rdc machine setup` فلا يظهر في تلك القائمة. وسّعه أثناء استخدامه، على الجهاز نفسه:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 تُكبَّر أحجام المستودعات داخل مخزن البيانات بشكل منفصل بـ `rdc repo expand` (قيد التشغيل) أو `rdc repo resize` (متوقف).
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | عرض الحالة | `rdc datastore status <datastore>` |
 | إلحاقه بجهاز آخر | `rdc datastore attach <datastore> --to <machine>` |
+| أخذه من جهاز لم يعد موجوداً | `rdc datastore attach <datastore> --to <machine> --force` |
 | فصله عن جهازه | `rdc datastore detach <datastore>` |
 | تفرّع مخزن بيانات | `rdc datastore fork <datastore> --tag <tag>` |
 | الحذف | `rdc datastore delete <datastore>` |
+
+ينتمي مخزن البيانات على Ceph إلى جهاز واحد في كل مرة. يمنع `--force` الجهاز القديم من الوصول إليه، وعندما يعود يتركه وشأنه. حدّث أولاً كل جهاز يستخدم مخزن البيانات عبر `rdc machine setup <machine>` ثم أعد تشغيله مرة واحدة. فالإصدار الأقدم لا يعرف لمن ينتمي، ويستخدم اتصال Ceph واحداً لكل مخازن بياناته، فمنعه من أحدها يوقف البقية أيضاً. يحتاج مفتاح Ceph في كل جهاز إلى الصلاحيتين `mon 'profile rbd'` و`osd 'profile rbd pool=<pool>'`. مع مفتاح أضيق يبقى مخزن البيانات مفصولًا بعد إعادة التشغيل ويُرفض `--force`.
 
 ## ذات صلة
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: zh
-sourceHash: "f17323e150d05bc6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # 网络规则
@@ -61,7 +61,7 @@ volumes:
 ```
 
 - 快照会捕获整个仓库，包括绑定挂载的数据。
-- 数据存储是固定大小的存储池。`rdc machine status <machine> --system` 显示可用空间，`rdc datastore resize` 可以扩容。参见[数据存储](/zh/docs/setup-datastore)。
+- 数据存储是固定大小的存储池。`rdc machine status <machine> --system` 显示可用空间。如需扩容，请参见[扩大数据存储](/zh/docs/setup-datastore#grow-a-datastore)。
 
 ## 相关内容
 

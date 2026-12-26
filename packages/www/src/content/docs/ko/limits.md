@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: ko
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # 한도 및 할당량
@@ -37,7 +37,7 @@ RAM 32GB와 스토리지 500GB를 가진 머신은 흔히 리포지터리 100개
 데이터스토어는 머신을 설정할 때 만드는 고정 크기 풀입니다. 저절로 커지지 않습니다.
 
 - 권장 최소는 50GB이며 최대는 디스크 크기입니다.
-- 모든 리포지터리를 언마운트한 뒤 `rdc datastore resize`로 풀 크기를 조정합니다.
+- [풀 늘리기](/ko/docs/setup-datastore#grow-a-datastore)는 직접 해야 합니다. 머신 설정에서 만든 풀은 사용 중에 늘리고, 추가 로컬 풀은 오프라인으로 늘립니다.
 - 풀에는 **Linux 커널 6.1 이상**이 필요합니다.
 
 각 리포지터리에는 생성할 때 정한 최대 크기가 있으며 기본값은 10GB입니다. `rdc repo resize`로 직접 바꾸거나, 머신이 명시된 상한까지 온라인으로 늘리도록 [자동 크기 정책](/ko/docs/repositories-storage#automatic-size-policy)을 설정하세요. 자동으로 커지는 것은 리포지터리뿐이며 풀은 커지지 않습니다. 리포지터리는 기록된 만큼만 차지하며, [`repo trim`](/ko/docs/repositories-storage#reclaim-space-with-trim)은 해제된 공간을 풀로 돌려줍니다. 할당량의 합이 풀보다 클 수 있으므로 [스토리지 상태 보고서](/ko/docs/monitoring#storage-health)를 살펴보세요.

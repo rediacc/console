@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: ru
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # Хранилища данных
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Увеличение хранилища данных
 
-Измените размер онлайн, указав хранилище данных, которое показывает `rdc datastore list`:
+Размер дополнительного локального хранилища данных, то есть того, которое показывает `rdc datastore list`, изменяется офлайн. Остановите его репозитории, отключите хранилище, измените размер и подключите снова:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Если изменение размера прервано, выполните ту же команду ещё раз. Она доведёт до конца то, что осталось.
+
+Хранилище данных на Ceph можно только увеличивать, и увеличивается оно в подключённом состоянии. Выполните это на машине, которая его держит:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Хранилища данных, которое создаёт `rdc machine setup`, в этом списке нет. Расширяйте его во время использования, прямо на самой машине:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Тома репозиториев внутри хранилища данных увеличиваются отдельно через `rdc repo expand` (работающий) или `rdc repo resize` (остановленный).
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Показать состояние | `rdc datastore status <datastore>` |
 | Подключить к другой машине | `rdc datastore attach <datastore> --to <machine>` |
+| Забрать у машины, которой больше нет | `rdc datastore attach <datastore> --to <machine> --force` |
 | Отключить от машины | `rdc datastore detach <datastore>` |
 | Форк хранилища данных | `rdc datastore fork <datastore> --tag <tag>` |
 | Удалить | `rdc datastore delete <datastore>` |
+
+Хранилище datastore на Ceph в каждый момент принадлежит одной машине. `--force` закрывает доступ прежней машине, и после возвращения она его не трогает. Сначала обновите каждую машину, которая использует datastore, командой `rdc machine setup <machine>` и один раз перезапустите её. Старая версия не знает, кому он принадлежит, и использует одно соединение Ceph для всех своих datastore, поэтому закрытие доступа к одному останавливает и остальные. Ключу Ceph каждой машины нужны права `mon 'profile rbd'` и `osd 'profile rbd pool=<pool>'`. С более узким ключом хранилище после перезагрузки остаётся отключённым, а `--force` отклоняется.
 
 ## Связанные материалы
 

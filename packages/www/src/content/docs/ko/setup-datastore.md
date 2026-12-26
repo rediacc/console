@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: ko
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # 데이터스토어
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## 데이터스토어 늘리기
 
-`rdc datastore list`가 출력하는 데이터스토어 이름을 지정해 온라인으로 크기를 조정합니다.
+추가 로컬 데이터스토어, 즉 `rdc datastore list`가 출력하는 데이터스토어는 오프라인으로 크기를 조정합니다. 그 안의 리포지터리를 중지하고, 데이터스토어를 분리한 다음, 크기를 조정하고 다시 연결합니다.
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+크기 조정이 중단되면 같은 명령을 다시 실행합니다. 남은 작업을 마무리합니다.
+
+Ceph의 데이터스토어는 늘리기만 할 수 있으며, 연결된 상태에서 늘립니다. 해당 데이터스토어를 보유한 머신에서 다음을 실행합니다.
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+`rdc machine setup`이 만드는 데이터스토어는 이 목록에 없습니다. 사용 중인 상태에서 머신에서 직접 확장합니다.
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 데이터스토어 안의 리포지터리 볼륨은 `rdc repo expand`(실행 중) 또는 `rdc repo resize`(중지됨)로 따로 늘립니다.
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | 상태 보기 | `rdc datastore status <datastore>` |
 | 다른 머신에 연결 | `rdc datastore attach <datastore> --to <machine>` |
+| 사라진 머신에서 넘겨받기 | `rdc datastore attach <datastore> --to <machine> --force` |
 | 머신에서 분리 | `rdc datastore detach <datastore>` |
 | 데이터스토어 포크 | `rdc datastore fork <datastore> --tag <tag>` |
 | 삭제 | `rdc datastore delete <datastore>` |
+
+Ceph의 데이터스토어는 한 번에 한 머신에만 속합니다. `--force`는 이전 머신을 차단하며, 그 머신은 돌아와도 데이터스토어를 건드리지 않습니다. 먼저 데이터스토어를 쓰는 모든 머신을 `rdc machine setup <machine>`으로 업데이트하고 한 번 재시작하세요. 이전 버전은 데이터스토어의 주인을 알지 못하고 모든 데이터스토어에 Ceph 연결 하나를 쓰므로, 하나에서 차단되면 나머지도 멈춥니다. 각 머신의 Ceph 키에는 `mon 'profile rbd'` 및 `osd 'profile rbd pool=<pool>'` 권한이 필요합니다. 권한이 더 좁은 키로는 재시작 후 데이터스토어가 분리된 상태로 남고 `--force`가 거부됩니다.
 
 ## 관련 문서
 

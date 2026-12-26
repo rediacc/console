@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ko
-sourceHash: "f17323e150d05bc6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # 네트워킹 규칙
@@ -61,7 +61,7 @@ volumes:
 ```
 
 - 스냅샷은 바인드 마운트된 데이터를 포함해 리포지터리 전체를 담습니다.
-- 데이터스토어는 고정 크기 풀입니다. `rdc machine status <machine> --system`은 여유 공간을 보여 주고, `rdc datastore resize`는 풀을 키웁니다. [데이터스토어](/ko/docs/setup-datastore)를 참고하세요.
+- 데이터스토어는 고정 크기 풀입니다. `rdc machine status <machine> --system`은 여유 공간을 보여 줍니다. 늘리려면 [데이터스토어 늘리기](/ko/docs/setup-datastore#grow-a-datastore)를 참고하세요.
 
 ## 관련 문서
 

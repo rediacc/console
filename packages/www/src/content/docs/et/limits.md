@@ -10,8 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: et
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # Piirangud ja kvoodid
@@ -39,7 +39,7 @@ Hoidlate arvul masina kohta kõva ülempiiri pole. Otsustavad ketas, RAM ja CPU:
 Andmehoidla on masina seadistamisel loodud fikseeritud suurusega kogum. See ei kasva ise.
 
 - Soovitatav miinimum on 50 GB ja maksimum on ketas.
-- Muuda kogumi suurust käsuga `rdc datastore resize` pärast kõigi hoidlate lahtihaakimist.
+- [Kasvata kogumit](/et/docs/setup-datastore#grow-a-datastore) käsitsi. Masina seadistamisel loodud kogum kasvab kasutuse ajal, täiendav kohalik siis, kui see pole kasutusel.
 - Kogum vajab **Linuxi tuuma 6.1 või uuemat**.
 
 Igal hoidlal on loomisel seatud maksimaalne suurus, vaikimisi 10 GB. Muuda seda käsitsi käsuga `rdc repo resize` või sea [automaatne suuruspoliitika](/et/docs/repositories-storage#automatic-size-policy), et masin kasvataks seda võrgus kuni selge laeni. Automaatselt kasvavad ainult hoidlad, mitte kunagi kogum. Hoidla hõivab ainult kirjutatu ja [`repo trim`](/et/docs/repositories-storage#reclaim-space-with-trim) annab vabanenud ruumi kogumisse tagasi. Kvoodid võivad kokku anda rohkem kui kogum, seega jälgi [salvestuse tervise aruannet](/et/docs/monitoring#storage-health).

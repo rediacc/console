@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ar
-sourceHash: "f17323e150d05bc6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # قواعد الشبكات
@@ -61,7 +61,7 @@ volumes:
 ```
 
 - تلتقط اللقطات المستودع كاملاً، بما فيه البيانات المركَّبة بروابط.
-- مخزن البيانات مجمّع بحجم ثابت. يعرض `rdc machine status <machine> --system` المساحة الحرة، ويكبّره `rdc datastore resize`. راجع [مخازن البيانات](/ar/docs/setup-datastore).
+- مخزن البيانات مجمّع بحجم ثابت. يعرض `rdc machine status <machine> --system` المساحة الحرة. ولتوسيعه، راجع [تكبير مخزن البيانات](/ar/docs/setup-datastore#grow-a-datastore).
 
 ## ذات صلة
 

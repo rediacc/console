@@ -9,8 +9,8 @@ tags:
 subcategory: platform
 order: 99
 language: zh
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # 限制与配额
@@ -38,7 +38,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 数据存储是在机器设置时创建的固定大小的存储池。它不会自行增长。
 
 - 建议的最小值为 50 GB，最大值是整块磁盘。
-- 卸载所有仓库后，用 `rdc datastore resize` 调整存储池的大小。
+- 需要手动[扩大存储池](/zh/docs/setup-datastore#grow-a-datastore)。机器设置时创建的存储池在使用中扩容，附加的本地存储池需离线扩容。
 - 该存储池需要 **Linux 内核 6.1 或更高版本**。
 
 每个仓库在创建时都设定了最大大小，默认为 10 GB。可用 `rdc repo resize` 手动更改，或设置[自动大小策略](/zh/docs/repositories-storage#automatic-size-policy)，让机器在线增长，直到一个明确的上限。只有仓库会自动增长，存储池从不会。仓库只占用已写入的部分，[`repo trim`](/zh/docs/repositories-storage#reclaim-space-with-trim) 会把释放的空间归还给存储池。各配额之和可能超过存储池，所以请留意[存储健康报告](/zh/docs/monitoring#storage-health)。

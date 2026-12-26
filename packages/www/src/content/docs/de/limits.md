@@ -10,8 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: de
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # Limits & Kontingente
@@ -39,7 +39,7 @@ Maschinen mit 32 GB RAM und 500 GB Speicher betreiben üblicherweise 100 oder me
 Der Datastore ist ein Pool fester Größe, der bei der Maschineneinrichtung angelegt wird. Er wächst nie von selbst.
 
 - Das empfohlene Minimum sind 50 GB, das Maximum ist die Platte.
-- Ändern Sie die Pool-Größe mit `rdc datastore resize`, nachdem alle Repositories ausgehängt wurden.
+- [Vergrößern Sie den Pool](/de/docs/setup-datastore#grow-a-datastore) von Hand. Der Pool aus der Maschineneinrichtung wächst im laufenden Betrieb, ein zusätzlicher lokaler offline.
 - Der Pool braucht **Linux-Kernel 6.1 oder neuer**.
 
 Jedes Repository hat eine bei der Erstellung festgelegte Maximalgröße, standardmäßig 10 GB. Ändern Sie sie von Hand mit `rdc repo resize` oder legen Sie eine [automatische Größenrichtlinie](/de/docs/repositories-storage#automatic-size-policy) fest, damit die Maschine es online bis zu einer ausdrücklichen Obergrenze vergrößert. Nur Repositories wachsen automatisch, nie der Pool. Ein Repository belegt nur, was geschrieben wurde, und [`repo trim`](/de/docs/repositories-storage#reclaim-space-with-trim) gibt freigewordenen Platz an den Pool zurück. Kontingente können sich zu mehr als dem Pool summieren, beobachten Sie daher den [Speicher-Zustandsbericht](/de/docs/monitoring#storage-health).

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ja
-sourceHash: "f17323e150d05bc6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # ネットワークのルール
@@ -61,7 +61,7 @@ volumes:
 ```
 
 - スナップショットは、バインドマウントされたデータを含め、リポジトリ全体を取得します。
-- データストアは、固定サイズのプールです。`rdc machine status <machine> --system`で空き容量を確認でき、`rdc datastore resize`で拡張します。[データストア](/ja/docs/setup-datastore)を参照してください。
+- データストアは、固定サイズのプールです。`rdc machine status <machine> --system`で空き容量を確認できます。拡張するには、[データストアを拡張する](/ja/docs/setup-datastore#grow-a-datastore)を参照してください。
 
 ## 関連ページ
 

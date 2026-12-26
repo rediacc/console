@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: fr
-sourceHash: "f17323e150d05bc6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # Règles de réseau
@@ -61,7 +61,7 @@ volumes:
 ```
 
 - Les instantanés capturent tout le dépôt, données montées par liaison comprises.
-- Le datastore est un pool de taille fixe. `rdc machine status <machine> --system` affiche l'espace libre, et `rdc datastore resize` l'agrandit. Voir [Datastores](/fr/docs/setup-datastore).
+- Le datastore est un pool de taille fixe. `rdc machine status <machine> --system` affiche l'espace libre. Pour l'agrandir, voir [Agrandir un datastore](/fr/docs/setup-datastore#grow-a-datastore).
 
 ## Voir aussi
 

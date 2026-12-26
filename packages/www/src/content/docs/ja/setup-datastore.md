@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: ja
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # データストア
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## データストアを拡張する
 
-`rdc datastore list`が表示する、データストアの名前を指定して、オンラインでサイズを変更します。
+追加のローカルデータストア、つまり`rdc datastore list`が表示するデータストアは、オフラインでサイズを変更します。中のリポジトリを停止し、データストアを切り離して、サイズを変更してから、もう一度接続します。
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+サイズ変更が中断された場合は、同じコマンドをもう一度実行します。残りの処理が完了します。
+
+Ceph上のデータストアは拡張のみが可能で、接続したままの状態で拡張します。そのデータストアを保持しているマシンで、次を実行します。
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+`rdc machine setup`が作成するデータストアは、この一覧には含まれません。使用中のまま、マシン上で直接拡張します。
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 データストア内のリポジトリのボリュームは、`rdc repo expand`（稼働中）または`rdc repo resize`（停止中）で、別に拡張します。
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | 状態を表示する | `rdc datastore status <datastore>` |
 | 別のマシンに接続する | `rdc datastore attach <datastore> --to <machine>` |
+| 失われたマシンから引き継ぐ | `rdc datastore attach <datastore> --to <machine> --force` |
 | マシンから切り離す | `rdc datastore detach <datastore>` |
 | データストアをフォークする | `rdc datastore fork <datastore> --tag <tag>` |
 | 削除する | `rdc datastore delete <datastore>` |
+
+Ceph上のデータストアは、一度に1台のマシンだけに属します。`--force`は以前のマシンを締め出し、そのマシンは復帰してもデータストアに触れません。先に`rdc machine setup <machine>`で、データストアを使うすべてのマシンを更新し、一度再起動してください。古いバージョンはデータストアの所有者を認識できず、すべてのデータストアに1つのCeph接続を使うため、1つから締め出すとほかのデータストアも止まります。各マシンの Ceph キーには `mon 'profile rbd'` と `osd 'profile rbd pool=<pool>'` の権限が必要です。権限がこれより狭いと、データストアは再起動後に切り離されたままになり、`--force` は拒否されます。
 
 ## 関連ページ
 

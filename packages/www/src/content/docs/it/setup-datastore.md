@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: it
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # Datastore
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Far crescere un datastore
 
-Ridimensiona online, indicando il datastore che `rdc datastore list` stampa:
+Un datastore locale aggiuntivo, cioè uno di quelli che `rdc datastore list` stampa, si ridimensiona offline. Ferma i suoi repository, scollegalo, ridimensionalo e collegalo di nuovo:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Se un ridimensionamento viene interrotto, esegui di nuovo lo stesso comando. Completa ciò che era rimasto.
+
+Un datastore su Ceph può solo crescere, e cresce mentre è collegato. Esegui questo sulla macchina che lo tiene:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Il datastore creato da `rdc machine setup` non è in quell'elenco. Espandilo mentre è in uso, sulla macchina stessa:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Ogni volume di repository dentro il datastore si ingrandisce a parte con `rdc repo expand` (in esecuzione) o `rdc repo resize` (fermo).
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Mostrare lo stato | `rdc datastore status <datastore>` |
 | Collegare a un'altra macchina | `rdc datastore attach <datastore> --to <machine>` |
+| Rilevarlo da una macchina che non c'è più | `rdc datastore attach <datastore> --to <machine> --force` |
 | Scollegare dalla sua macchina | `rdc datastore detach <datastore>` |
 | Clonare un datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Eliminare | `rdc datastore delete <datastore>` |
+
+Un datastore su Ceph appartiene a una sola macchina alla volta. `--force` esclude la vecchia macchina che, quando torna, non tocca più il datastore. Aggiorna prima ogni macchina che usa il datastore con `rdc machine setup <machine>` e riavviala una volta. Una versione precedente non sa a chi appartiene e usa una sola connessione Ceph per tutti i suoi datastore, quindi escluderla da uno ferma anche gli altri. La chiave Ceph di ogni macchina richiede i permessi `mon 'profile rbd'` e `osd 'profile rbd pool=<pool>'`. Con una chiave più ristretta il datastore resta scollegato dopo un riavvio e `--force` viene rifiutato.
 
 ## Correlati
 

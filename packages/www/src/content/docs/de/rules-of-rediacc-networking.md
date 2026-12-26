@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: de
-sourceHash: "f17323e150d05bc6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # Netzwerkregeln
@@ -61,7 +61,7 @@ volumes:
 ```
 
 - Snapshots erfassen das gesamte Repository, einschließlich der per Bind-Mount eingebundenen Daten.
-- Der Datastore ist ein Pool fester Größe. `rdc machine status <machine> --system` zeigt den freien Platz, und `rdc datastore resize` vergrößert ihn. Siehe [Datastores](/de/docs/setup-datastore).
+- Der Datastore ist ein Pool fester Größe. `rdc machine status <machine> --system` zeigt den freien Platz. Zum Vergrößern siehe [Einen Datastore vergrößern](/de/docs/setup-datastore#grow-a-datastore).
 
 ## Verwandte Themen
 

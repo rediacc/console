@@ -10,8 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: tr
-sourceHash: "0dbf7a80fb931e9f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "086b080b3a432228"
+sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
 ---
 
 # Sınırlar ve Kotalar
@@ -39,7 +39,7 @@ Makine başına depo sayısı için kesin bir üst sınır yoktur. Disk, RAM ve 
 Veri deposu, makine kurulumunda oluşturulan sabit boyutlu bir havuzdur. Kendiliğinden asla büyümez.
 
 - Önerilen asgari değer 50 GB'tır ve üst sınır disktir.
-- Tüm depoların bağlantısını kestikten sonra havuzu `rdc datastore resize` ile yeniden boyutlandırın.
+- [Havuzu büyütme](/tr/docs/setup-datastore#grow-a-datastore) işlemi elle yapılır. Makine kurulumunda oluşturulan havuz kullanımdayken, ek bir yerel havuz ise çevrimdışı büyütülür.
 - Havuz **Linux çekirdeği 6.1 veya daha yenisini** gerektirir.
 
 Her deponun oluşturulurken ayarlanan, varsayılan olarak 10 GB olan bir en büyük boyutu vardır. Elle `rdc repo resize` ile değiştirin ya da makinenin onu açıkça belirtilen bir tavana kadar çevrimiçi büyütmesi için [otomatik bir boyut politikası](/tr/docs/repositories-storage#automatic-size-policy) ayarlayın. Yalnızca depolar kendiliğinden büyür, havuz asla büyümez. Bir depo yalnızca yazılanı kaplar ve [`repo trim`](/tr/docs/repositories-storage#reclaim-space-with-trim) boşalan alanı havuza geri verir. Kotalar toplamda havuzdan fazla olabilir; bu yüzden [depolama sağlığı raporunu](/tr/docs/monitoring#storage-health) izleyin.

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: de
-sourceHash: "8b5c69a747065ee2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4cd236f99d33782f"
+sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
 ---
 
 # Datastores
@@ -28,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Einen Datastore vergrößern
 
-Ändern Sie die Größe online und nennen Sie den Datastore, den `rdc datastore list` ausgibt:
+Ein zusätzlicher lokaler Datastore, also einer, den `rdc datastore list` ausgibt, wird offline in der Größe geändert. Stoppen Sie seine Repositories, lösen Sie ihn, ändern Sie die Größe und hängen Sie ihn wieder an:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Wird eine Größenänderung unterbrochen, führen Sie denselben Befehl erneut aus. Er schließt ab, was noch offen ist.
+
+Ein Datastore auf Ceph kann nur wachsen, und er wächst, während er angehängt ist. Führen Sie dies auf der Maschine aus, die ihn hält:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Der Datastore, den `rdc machine setup` anlegt, steht nicht in dieser Liste. Erweitern Sie ihn im laufenden Betrieb, direkt auf der Maschine:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Repository-Volumes im Datastore werden getrennt mit `rdc repo expand` (laufend) oder `rdc repo resize` (gestoppt) vergrößert.
@@ -65,9 +81,12 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Zustand anzeigen | `rdc datastore status <datastore>` |
 | An eine andere Maschine anhängen | `rdc datastore attach <datastore> --to <machine>` |
+| Von einer ausgefallenen Maschine übernehmen | `rdc datastore attach <datastore> --to <machine> --force` |
 | Von seiner Maschine lösen | `rdc datastore detach <datastore>` |
 | Einen Datastore forken | `rdc datastore fork <datastore> --tag <tag>` |
 | Löschen | `rdc datastore delete <datastore>` |
+
+Ein Datastore auf Ceph gehört immer nur einer Maschine. `--force` sperrt die alte Maschine aus, und wenn sie zurückkehrt, lässt sie den Datastore in Ruhe. Aktualisieren Sie zuerst jede Maschine, die den Datastore nutzt, mit `rdc machine setup <machine>`, und starten Sie sie einmal neu. Eine ältere Version weiß nicht, wem der Datastore gehört, und nutzt eine Ceph-Verbindung für alle ihre Datastores; wird sie von einem ausgesperrt, stehen auch die anderen still. Der Ceph-Schlüssel jeder Maschine braucht die Rechte `mon 'profile rbd'` und `osd 'profile rbd pool=<pool>'`. Mit einem engeren Schlüssel bleibt ein Datastore nach einem Neustart getrennt, und `--force` wird abgelehnt.
 
 ## Verwandte Themen
 
