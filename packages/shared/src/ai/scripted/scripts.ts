@@ -237,7 +237,7 @@ const SCRIPTS: Record<ScriptId, AiScript> = {
         parts: [
           {
             type: 'text',
-            text: 'You do that in [Settings > Language](/account/settings/language), not on /account/admin/invoices.',
+            text: 'You do that in [Settings > Language](/account/settings/language), not on /account/admin/invoices. The other one is [Two-factor](/account/settings/account/security#two-factor).',
           },
         ],
         finish: 'stop',

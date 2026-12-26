@@ -30,14 +30,16 @@ describe('the search tool over the real index', () => {
   });
 
   it.each([
-    ['two-factor authentication', '/account/settings/account/security'],
-    ['add passkey', '/account/settings/account/security'],
-    ['invite member', '/account/settings/members'],
+    ['two-factor authentication', '/account/settings/account/security#two-factor'],
+    ['add passkey', '/account/config-storage/keys'],
+    ['invite member', '/account/settings/members#invite'],
+    ['active sessions', '/account/settings/account/security#sessions'],
+    ['change password', '/account/settings/account/security#password'],
     ['change portal language', '/account/settings/language'],
     ['invoices', '/account/settings/invoices'],
     ['upgrade plan', '/account/settings/plan'],
     ['email notifications off', '/account/settings/notifications'],
-    ['require two-factor for everybody', '/account/org-security'],
+    ['require two-factor for everybody', '/account/org-security#two-factor'],
     ['new recovery kit vault', '/account/config-storage/keys'],
     ['connect Claude Cursor', '/account/settings/agents'],
     ['own AI provider key', '/account/settings/ai-providers'],

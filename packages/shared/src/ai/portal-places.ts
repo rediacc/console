@@ -8,7 +8,10 @@
  * there holds this list against it, so a renamed or a new settings page turns it red.
  */
 export interface PortalPlace {
-  /** The address, without the origin. */
+  /**
+   * The address, without the origin; `#spot` behind it names one card of the page, which carries it as `data-spot` and is
+   * framed for a moment when the page opens on it.
+   */
   path: string;
   /** The way there as a person reads it, in English. */
   name: string;
@@ -28,10 +31,17 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
     'Account > Profile',
     'my name, email address, copy of my data, delete my account'
   ),
+  settings('account/security', 'Account > Security', 'security of my account, latest activity'),
   settings(
-    'account/security',
-    'Account > Security',
-    'password, two-factor authentication 2fa authenticator app, add a passkey for sign-in, backup codes, active sessions, sign out log out other devices'
+    'account/security#two-factor',
+    'Account > Security > Two-factor authentication',
+    'turn on two-factor authentication 2fa authenticator app, backup codes'
+  ),
+  settings('account/security#password', 'Account > Security > Password', 'change my password'),
+  settings(
+    'account/security#sessions',
+    'Account > Security > Sign-ins',
+    'active sessions, sign out log out other devices, where am I signed in'
   ),
   settings(
     'account/preferences',
@@ -69,9 +79,14 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
   ),
   settings('invoices', 'Invoices', 'invoice, bill, receipt, payment history, tax'),
   settings(
+    'members#invite',
+    'Members > Invite',
+    'invite a colleague, add a new member, second admin, add an admin'
+  ),
+  settings(
     'members',
     'Members',
-    'invite a colleague, new member, second admin, owner, roles, remove a person user, teams'
+    'who is a member, owner, roles, change a role, remove a person user, teams'
   ),
   settings(
     'permissions',
@@ -105,7 +120,22 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
     path: '/account/org-security',
     name: 'Org security',
     words:
-      'require two-factor for everybody, session time idle limit for all, security level, security checklist, safer, invite domains, compliance export',
+      'security of the organization, security level, security checklist, safer, compliance export',
+  },
+  {
+    path: '/account/org-security#two-factor',
+    name: 'Org security > Two-factor authentication',
+    words: 'require two-factor authentication 2fa for everybody all members',
+  },
+  {
+    path: '/account/org-security#session',
+    name: 'Org security > Session limits',
+    words: 'session time idle limit for everybody all members, sign out after',
+  },
+  {
+    path: '/account/org-security#invite-domains',
+    name: 'Org security > Invite domains',
+    words: 'which email domains may be invited',
   },
   {
     path: '/account/config-storage/keys',
@@ -137,4 +167,10 @@ const PLACES_BY_PATH = new Map(PORTAL_PLACES.map((place) => [place.path, place])
 /** The place behind a link of an answer, or undefined: only an address of the list, exactly, without a query or a mark. */
 export function portalPlaceOf(href: string | undefined): PortalPlace | undefined {
   return href === undefined ? undefined : PLACES_BY_PATH.get(href);
+}
+
+/** An address of the list in its two parts: the page to open, and the card on it to mark. */
+export function pageAndSpot(path: string): { page: string; spot?: string } {
+  const [page = path, spot] = path.split('#');
+  return spot ? { page, spot } : { page };
 }
