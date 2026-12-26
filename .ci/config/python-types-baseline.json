@@ -1108,13 +1108,6 @@
       "message": "Unsupported right operand type for in (\"object\")"
     },
     {
-      "id": "a599744606be2139",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "assignment",
-      "count": 1,
-      "message": "Incompatible types in assignment (expression has type \"str\", variable has type \"list[dict[Any, Any]]\")"
-    },
-    {
       "id": "09302162e87d44ef",
       "file": ".ci/rediacc_ci/tests/test_private_run_account.py",
       "code": "arg-type",
