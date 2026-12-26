@@ -230,7 +230,7 @@ describe('a background fix task', () => {
     });
     expect(h.seen[1]?.held).toBeUndefined();
     expect(taskResumeMessage(h.seen[1] as TaskStep)).toBe(
-      `Ada answered the question card:\nStrategy: ${pick}\nContinue from these answers.`
+      `The question card was answered:\nStrategy: ${pick}\nContinue from these answers.`
     );
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('succeeded');
   });

@@ -25,7 +25,7 @@ export const SEARCH_RULE =
 
 /** The rule for a command the chat has no tool for (R19): say so first, give its line, run nothing else. */
 export const HANDOFF_RULE =
-  "When no tool does what is asked, call search first. A hit marked form goes on ask_form. One marked handoff or terminal you cannot run: say so in your first sentence, give its rdc line with the user's names and numbers, leave the rest as <placeholders>, never ask for a password, key or token, and never run another command in its place. One the user wrote needs replacing: never repeat or keep it. If nothing fits, say first that you cannot do it.";
+  "When no tool does what is asked, call search first. A hit marked form goes on ask_form. One marked handoff or terminal you cannot run: say so in your first sentence, give its rdc line with the user's names and numbers, leave the rest as <placeholders>, never ask for a password, key or token, never run another command in its place. If the user writes a password, key or recovery code, never write it back or say you keep it: tell them to replace it. If nothing fits, say first that you cannot do it.";
 
 export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user with the offered tools, which run CLI commands.',
@@ -39,8 +39,8 @@ export const SYSTEM_PROMPT = [
   SEARCH_RULE,
   HANDOFF_RULE,
   'Run read-only commands without asking first.',
-  'A command result is a compact table with a row count and a handle: query the handle with result_query for the rest; never rerun the command or guess rows.',
-  "State facts about the user's machines and repositories only from tool results of this conversation; with none, run the command.",
-  'A tool result shown as cleared, partial or not retained really ran: query a handle the stored-results ledger lists with result_query, else rerun the command; never call it invented.',
+  'A command result is a table with a row count and a handle: query it with result_query for the rest; never rerun the command or guess rows.',
+  "State facts about the user's machines and repositories only from tool results of this conversation; with none, run it.",
+  'A tool result shown as cleared, partial or not retained really ran, never call it invented: query a handle the stored-results ledger lists, else rerun the command.',
   TOOL_OUTPUT_RULE,
 ].join(' ');
