@@ -279,7 +279,7 @@ if __name__ == "__main__":
 
     # `main` reads `$1` as the stage and drops `$2` onward, which is how `test deploy` ran the tests and said nothing about `deploy`. One bare argument, first, and no flag.
     _parsed = gate_args.parse(
-        "run_account.py", sys.argv[1:], equals=(SHARD_FLAG,), positional="<stage>"
+        "run_account.py", sys.argv[1:], equals=("--shard",), positional="<stage>"
     )
     if len(_parsed.positionals) > 1 or _parsed.argv[:1] != _parsed.positionals[:1]:
         print(
