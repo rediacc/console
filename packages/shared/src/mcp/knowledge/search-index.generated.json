@@ -5791,7 +5791,13 @@
       "title": "Configuration Structure",
       "heading": "Edit safely",
       "url": "/en/docs/architecture-config#edit-safely",
-      "text": "Prefer the CLI over a text editor.\n\n```bash\nrdc config field set --pointer /resources/machines/prod-1/port --new 2222\nrdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD\" --new \"$NEW\"\nrdc config edit\nrdc config edit --dump\nrdc config audit log --since 24h\nrdc config audit verify\n```\n\n- `config field set` changes one value. Sensitive fields need `--current`, which proves the old value is known.\n- `config edit` opens a redacted editor for humans. `--dump` prints a read-only copy that is safe for scripts and agents.\n- `config audit` lists every change, refusal and reveal.\n\nThe file holds SSH keys, disk keys and tokens, so it is written with `0600` permissions. Never share it or commit it. Sensitive fields are [redacted by default](/en/docs/ai-agents-safety) and appear in plaintext only with `--reveal` on an interactive terminal."
+      "text": "Prefer the CLI over a text editor.\n\n```bash\nrdc config field set --pointer /resources/machines/prod-1/port --new 2222\nprintf '%s' \"$OLD\" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -\nprintf '%s' \"$NEW\" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -\nrdc config edit\nrdc config edit --dump\nrdc config audit log --since 24h\nrdc config audit verify\n```\n\n- `config field set` changes one value. Sensitive fields need `--current`, which proves the old value is known.\n- A secret never stands on the command line. `-` reads it from stdin, which keeps it out of shell history and the process list. One call reads one value, so `config field unset` takes the old one out first, and `--current null` then says that there is none. A value that is no secret, such as a port, can stay on the command line.\n- `config edit` opens a redacted editor for humans. `--dump` prints a read-only copy that is safe for scripts and agents.\n- `config audit` lists every change, refusal and reveal."
+    },
+    {
+      "title": "Configuration Structure",
+      "heading": "Edit safely",
+      "url": "/en/docs/architecture-config#edit-safely",
+      "text": "The file holds SSH keys, disk keys and tokens, so it is written with `0600` permissions. Never share it or commit it. Sensitive fields are [redacted by default](/en/docs/ai-agents-safety) and appear in plaintext only with `--reveal` on an interactive terminal."
     },
     {
       "title": "Configuration Structure",
@@ -8797,7 +8803,7 @@
       "title": "RDC CLI Cheat Sheet",
       "heading": "Per-repo secrets",
       "url": "/en/docs/rdc-cheat-sheet#per-repo-secrets",
-      "text": "Write-only deploy-time credentials. `get` returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See [Repositories](/en/docs/repositories-secrets).\n\n| Command | Description |\n|---------|-------------|\n| `rdc repo secret set <repo> --key  --value - --current \"\"` | Create a secret, with the value from stdin; `--mode env\\|file` picks delivery |\n| `rdc repo secret unset <repo> --key  --current -` | Take a secret out, with its value from stdin as the proof; then set the new one. `--rotate-secret` skips the check and is audited |\n| `rdc repo secret list <repo>` | Names and delivery modes |\n| `rdc repo secret get <repo> --key ` | Digest and mode |\n| `rdc repo secret unset <repo> --key  --current <prev>` | Delete a secret |"
+      "text": "Write-only deploy-time credentials. `get` returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See [Repositories](/en/docs/repositories-secrets).\n\n| Command | Description |\n|---------|-------------|\n| `rdc repo secret set <repo> --key  --value - --current \"\"` | Create a secret, with the value from stdin; `--mode env\\|file` picks delivery |\n| `rdc repo secret unset <repo> --key  --current -` | Take a secret out, with its value from stdin as the proof; then set the new one. `--rotate-secret` skips the check and is audited |\n| `rdc repo secret list <repo>` | Names and delivery modes |\n| `rdc repo secret get <repo> --key ` | Digest and mode |\n| `rdc repo secret unset <repo> --key  --current -` | Delete a secret |"
     },
     {
       "title": "RDC CLI Cheat Sheet",
@@ -9007,7 +9013,7 @@
       "title": "Repository secrets",
       "heading": "Manage secrets",
       "url": "/en/docs/repositories-secrets#manage-secrets",
-      "text": "```bash\nrdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --current \"\"\nrdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current \"\"\nrdc repo secret list my-app\nrdc repo secret get my-app --key DB_HOST        # key, mode and digest only\nrdc repo secret unset my-app --key DB_HOST --current postgres.internal\n```\n\n1. **Set** a new key with `--current \"\"`.\n2. **Overwrite or unset** an existing key by passing its previous value in `--current`.\n3. **Rotate** without knowing the previous value by passing `--rotate-secret` instead. It is audited as a rotation. `--current` and `--rotate-secret` are mutually exclusive.\n\n`--value -` reads the value from stdin, which keeps it out of shell history."
+      "text": "```bash\nrdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --current \"\"\nrdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current \"\"\nrdc repo secret list my-app\nrdc repo secret get my-app --key DB_HOST        # key, mode and digest only\nrdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -\n```\n\n1. **Set** a new key with `--current \"\"`.\n2. **Unset** an existing key with `--current -` and its current value on stdin, as the proof that you know it. To **overwrite** a key, unset it first, then set the new value.\n3. **Rotate** without knowing the previous value by passing `--rotate-secret` instead. It is audited as a rotation. `--current` and `--rotate-secret` are mutually exclusive.\n\n`-` reads a value from stdin, which keeps it out of shell history and the process list. One call reads one value, which is why an overwrite takes two commands. A secret never stands on the command line. `DB_HOST` above is an address and no secret, so its value may stand there."
     },
     {
       "title": "Repository secrets",
@@ -10465,31 +10471,37 @@
       "title": "Managing Secrets",
       "heading": "Step 2: Set a file-mode secret",
       "url": "/en/docs/tutorial-managing-secrets#step-2-set-a-file-mode-secret",
-      "text": "`file` mode never puts the value in the container's environment. It writes it to `/run/secrets/stripe_key` instead, using Docker's standard mechanism. Prefer this for anything sensitive.\n\nStep 3: List what you have: You see names and modes. **No values.** The list never shows values, no matter who is asking.\n\nWire it into compose: Open `docker-compose.yml`. Reference both modes:\n\n```yaml\nservices:\n  api:\n    image: myapp:latest\n    environment:\n      DATABASE_HOST: ${REDIACC_SECRET_DB_HOST}\n    secrets:\n      - stripe_key\n\nsecrets:\n  stripe_key:\n    file: /var/run/rediacc/net-${REDIACC_NETWORK_ID}/secrets/STRIPE_KEY\n```\n\n`${REDIACC_SECRET_DB_HOST}` is `env` mode: `renet compose` expands it from your secret store at deploy time.\n\nThe `secrets:` block is `file` mode, using Docker's standard mechanism. The host path uses `${REDIACC_NETWORK_ID}`, which resolves to a different value in each repository, so the same compose works for parents and forks."
+      "text": "`file` mode never puts the value in the container's environment. It writes it to `/run/secrets/stripe_key` instead, using Docker's standard mechanism. Prefer this for anything sensitive.\n\nThe recording types test values. For a real secret, write `--value -` instead and run the command. It then reads the value from stdin: type the value, press Enter, then Ctrl+D. That keeps it out of your shell history and the process list.\n\nStep 3: List what you have: You see names and modes. **No values.** The list never shows values, no matter who is asking."
+    },
+    {
+      "title": "Managing Secrets",
+      "heading": "Wire it into compose",
+      "url": "/en/docs/tutorial-managing-secrets#wire-it-into-compose",
+      "text": "Open `docker-compose.yml`. Reference both modes:\n\n```yaml\nservices:\n  api:\n    image: myapp:latest\n    environment:\n      DATABASE_HOST: ${REDIACC_SECRET_DB_HOST}\n    secrets:\n      - stripe_key\n\nsecrets:\n  stripe_key:\n    file: /var/run/rediacc/net-${REDIACC_NETWORK_ID}/secrets/STRIPE_KEY\n```\n\n`${REDIACC_SECRET_DB_HOST}` is `env` mode: `renet compose` expands it from your secret store at deploy time.\n\nThe `secrets:` block is `file` mode, using Docker's standard mechanism. The host path uses `${REDIACC_NETWORK_ID}`, which resolves to a different value in each repository, so the same compose works for parents and forks."
     },
     {
       "title": "Managing Secrets",
       "heading": "You can never read it back",
       "url": "/en/docs/tutorial-managing-secrets#you-can-never-read-it-back",
-      "text": "![Write-only model: get returns a digest, never the value](/img/tutorials/tutorial-managing-secrets/slide-2.svg)\n\nHere's the part that trips people up the first time, myself included.\n\nStep 4: Get returns a digest: You get a digest. **Not the value.** There's no flag that makes it return the value. There's no command anywhere that will give you the plaintext back.\n\nThat's the GitHub Actions model: write-only. You can prove you know what a secret is by passing `--current <value>` and watching the precondition pass. You can't ask Rediacc to tell you what it is."
+      "text": "![Write-only model: get returns a digest, never the value](/img/tutorials/tutorial-managing-secrets/slide-2.svg)\n\nHere's the part that trips people up the first time, myself included.\n\nStep 4: Get returns a digest: You get a digest. **Not the value.** There's no flag that makes it return the value. There's no command anywhere that will give you the plaintext back.\n\nThat's the GitHub Actions model: write-only. You can prove you know what a secret is by sending its value through stdin to `--current -` and watching the precondition pass. You can't ask Rediacc to tell you what it is."
     },
     {
       "title": "Managing Secrets",
       "heading": "Step 5: Rotate when you forget",
       "url": "/en/docs/tutorial-managing-secrets#step-5-rotate-when-you-forget",
-      "text": "Lost the value? **Don't peek. Rotate.**\n\n`--rotate-secret` skips the precondition. The audit log marks it as a rotation: loud, deliberate.\n\nIf you do remember the old value, prove it instead with `--current <old-value>`. That's the safer path. It's caught me more than once when I'm in the wrong terminal or on the wrong machine.\n\nDeploy and prove delivery: Secrets that never reach the app are just a fancy database. Deploy and check both delivery paths.\n\nStep 7: The env secret arrives: The container prints `postgres.internal`. The app really got the value, expanded into its environment at deploy time."
+      "text": "Lost the value? **Don't peek. Rotate.**\n\n`--rotate-secret` skips the precondition. The audit log marks it as a rotation: loud, deliberate.\n\nIf you do remember the old value, prove it instead. One call reads one value from stdin, so it takes two commands: `rdc repo secret unset my-app --key STRIPE_KEY --current -` checks the old value and takes the secret out, then `rdc repo secret set my-app --key STRIPE_KEY --value - --mode file --current \"\"` sets the new one. That's the safer path. It's caught me more than once when I'm in the wrong terminal or on the wrong machine."
     },
     {
       "title": "Managing Secrets",
-      "heading": "Step 8: The file secret arrives",
-      "url": "/en/docs/tutorial-managing-secrets#step-8-the-file-secret-arrives",
-      "text": "And there's the rotated value, read from `/run/secrets/stripe_key` inside the container. Write-only applies to humans and the CLI; your app gets the real plaintext where Docker promises it.\n\nThe fork punchline: ![After fork, the secrets list is empty](/img/tutorials/tutorial-managing-secrets/slide-3.svg)\n\nRemember the trap? Fork the repo and look.\n\nStep 10: The fork lists empty: **Empty.**\n\nThe fork has no Stripe key. No database password. No API token. Compose in the fork has no value for `${REDIACC_SECRET_DB_HOST}`. The file at `/var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY` doesn't exist.\n\nThe fork can't pretend to be you."
+      "heading": "Deploy and prove delivery",
+      "url": "/en/docs/tutorial-managing-secrets#deploy-and-prove-delivery",
+      "text": "Secrets that never reach the app are just a fancy database. Deploy and check both delivery paths.\n\nStep 7: The env secret arrives: The container prints `postgres.internal`. The app really got the value, expanded into its environment at deploy time.\n\nStep 8: The file secret arrives: And there's the rotated value, read from `/run/secrets/stripe_key` inside the container. Write-only applies to humans and the CLI; your app gets the real plaintext where Docker promises it.\n\nThe fork punchline: ![After fork, the secrets list is empty](/img/tutorials/tutorial-managing-secrets/slide-3.svg)\n\nRemember the trap? Fork the repo and look."
     },
     {
       "title": "Managing Secrets",
-      "heading": "Step 11: The fork can't even start",
-      "url": "/en/docs/tutorial-managing-secrets#step-11-the-fork-cant-even-start",
-      "text": "The deploy fails on purpose: `bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY`. The secret file lives under the parent's path, not the fork's, so Docker refuses the mount. The failure *is* the demo: production credentials never follow a fork, not even by accident.\n\nIf you want secrets in the fork for testing, set them on the fork explicitly with sandbox values, for example `rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file`. Now the fork talks to the Stripe sandbox and starts cleanly. Production credentials never left production."
+      "heading": "Step 10: The fork lists empty",
+      "url": "/en/docs/tutorial-managing-secrets#step-10-the-fork-lists-empty",
+      "text": "**Empty.**\n\nThe fork has no Stripe key. No database password. No API token. Compose in the fork has no value for `${REDIACC_SECRET_DB_HOST}`. The file at `/var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY` doesn't exist.\n\nThe fork can't pretend to be you.\n\nStep 11: The fork can't even start: The deploy fails on purpose: `bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY`. The secret file lives under the parent's path, not the fork's, so Docker refuses the mount. The failure *is* the demo: production credentials never follow a fork, not even by accident.\n\nIf you want secrets in the fork for testing, set them on the fork explicitly with sandbox values, for example `rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file`. Now the fork talks to the Stripe sandbox and starts cleanly. Production credentials never left production."
     },
     {
       "title": "Managing Secrets",

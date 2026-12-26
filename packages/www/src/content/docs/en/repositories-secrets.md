@@ -25,14 +25,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Set** a new key with `--current ""`.
-2. **Overwrite or unset** an existing key by passing its previous value in `--current`.
+2. **Unset** an existing key with `--current -` and its current value on stdin, as the proof that you know it. To **overwrite** a key, unset it first, then set the new value.
 3. **Rotate** without knowing the previous value by passing `--rotate-secret` instead. It is audited as a rotation. `--current` and `--rotate-secret` are mutually exclusive.
 
-`--value -` reads the value from stdin, which keeps it out of shell history.
+`-` reads a value from stdin, which keeps it out of shell history and the process list. One call reads one value, which is why an overwrite takes two commands. A secret never stands on the command line. `DB_HOST` above is an address and no secret, so its value may stand there.
 
 ## Delivery modes
 

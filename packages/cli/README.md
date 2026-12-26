@@ -41,8 +41,9 @@ rdc repo up --name app:prod -m web-1
 rdc config show
 
 # Pointer-addressed field editing with knowledge-gate
-rdc config field set /credentials/cfDnsApiToken \
-    --current "$OLD_TOKEN" --new "$NEW_TOKEN"
+# A secret comes from stdin (-), one per call: take the old one out, then set the new one
+printf '%s' "$OLD_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 
 # Full editor with redacted JSONC projection (humans only)
 rdc config edit
@@ -54,7 +55,7 @@ See the [canonical CLI reference](https://www.rediacc.com/en/docs/cli-applicatio
 
 `rdc` detects AI coding assistants (Claude Code, Cursor, Gemini CLI, Copilot CLI) via environment signals and `/proc` ancestry, then applies a reduced permission set:
 
-- Sensitive writes require the knowledge-gate (`--current <old>`)
+- Sensitive writes require the knowledge-gate (`--current -`, with the old value on stdin)
 - `rdc config edit` (interactive, `--apply`, `--reveal`) is refused for every agent, with no override; agents inspect with `rdc config edit --dump --redacted` and write one field at a time with `rdc config field set --current`
 - Direct machine SSH is refused unless the operator has set an ancestry-verified `REDIACC_ALLOW_GRAND_REPO=*` override
 - Every mutation / refusal / `--reveal` grant is written to a hash-chained JSONL log at `~/.config/rediacc/audit.log.jsonl` — inspect with `rdc config audit {log, tail, verify}`

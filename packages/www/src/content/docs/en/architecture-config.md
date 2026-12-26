@@ -50,7 +50,8 @@ Prefer the CLI over a text editor.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -58,6 +59,7 @@ rdc config audit verify
 ```
 
 - `config field set` changes one value. Sensitive fields need `--current`, which proves the old value is known.
+- A secret never stands on the command line. `-` reads it from stdin, which keeps it out of shell history and the process list. One call reads one value, so `config field unset` takes the old one out first, and `--current null` then says that there is none. A value that is no secret, such as a port, can stay on the command line.
 - `config edit` opens a redacted editor for humans. `--dump` prints a read-only copy that is safe for scripts and agents.
 - `config audit` lists every change, refusal and reveal.
 
