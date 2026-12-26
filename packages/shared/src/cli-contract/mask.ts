@@ -27,20 +27,37 @@ export function isSensitiveParam(entry: ContractCommand | undefined, key: string
   return isSensitiveKey(key);
 }
 
-/** The shortest value looked for inside a text: a shorter one stands in ordinary words by chance. */
-const MIN_VALUE_LENGTH = 6;
+/** From this length on a value is looked for anywhere in a text; a shorter one stands in ordinary words by chance. */
+const ANYWHERE_LENGTH = 6;
+
+const literally = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * What finds a value in a text. A short one counts where it stands alone, or right behind a one-letter option as in
+ * `-p1234`; inside a longer word it is left, since nothing tells it from the word.
+ */
+function patternOf(secret: string): RegExp {
+  const text = literally(secret);
+  if (secret.length >= ANYWHERE_LENGTH) return new RegExp(text, 'g');
+  return new RegExp(`(?:(?<![\\p{L}\\p{N}])|(?<=(?:^|\\s)-\\p{L}))${text}(?![\\p{L}\\p{N}])`, 'gu');
+}
 
 /** Replaces each of `secrets` inside a text; longest first, so that a secret that holds another leaves no rest of it. */
 function valueMasker(secrets: readonly string[]): (text: string) => string {
   const known = [...new Set(secrets)]
-    .filter((secret) => secret.length >= MIN_VALUE_LENGTH)
-    .sort((a, b) => b.length - a.length);
-  return (text) => known.reduce((rest, secret) => rest.replaceAll(secret, MASKED), text);
+    .filter((secret) => secret !== '')
+    .sort((a, b) => b.length - a.length)
+    .map(patternOf);
+  return (text) => known.reduce((rest, secret) => rest.replace(secret, MASKED), text);
 }
 
 /** Mask every nested key whose name looks sensitive, through objects and arrays, and every known value. */
 function maskNested(value: unknown, maskText: (text: string) => string): unknown {
   if (typeof value === 'string') return maskText(value);
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    // A password of digits may arrive as a number; one that holds nothing known stays what it is.
+    return maskText(String(value)) === String(value) ? value : MASKED;
+  }
   if (Array.isArray(value)) return value.map((item) => maskNested(item, maskText));
   if (value !== null && typeof value === 'object') {
     return Object.fromEntries(

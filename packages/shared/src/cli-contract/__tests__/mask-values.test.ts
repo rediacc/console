@@ -32,8 +32,27 @@ describe('maskParams with the values of the session', () => {
     });
   });
 
-  it('leaves a value that is too short to be told from a word', () => {
-    expect(maskParams(ENTRY, { cmd: 'echo admin' }, ['admin', ''])).toEqual({ cmd: 'echo admin' });
+  it('masks a short value where it stands alone or behind a one-letter option, and not inside a word', () => {
+    const masked = (cmd: string, ...secrets: string[]) => maskParams(ENTRY, { cmd }, secrets).cmd;
+    expect(masked('login admin', 'admin', '')).toBe(`login ${MASKED}`);
+    expect(masked('mysql -p1234 --pin=1234 "1234"', '1234')).toBe(
+      `mysql -p${MASKED} --pin=${MASKED} "${MASKED}"`
+    );
+    expect(masked('administrator 12345 x-p1234', 'admin', '1234')).toBe(
+      'administrator 12345 x-p1234'
+    );
+    // A value is text, never a pattern.
+    expect(masked('echo a.c abc', 'a.c')).toBe(`echo ${MASKED} abc`);
+    expect(masked('echo a$&b($1) x', 'a$&b($1)')).toBe(`echo ${MASKED} x`);
+  });
+
+  it('masks a number that is, or holds, a known value, and leaves every other one a number', () => {
+    const params = { env: [1234, 98765432, 7], count: 1234, on: true };
+    expect(maskParams(ENTRY, params, ['1234', '765432'])).toEqual({
+      env: [MASKED, MASKED, 7],
+      count: MASKED,
+      on: true,
+    });
   });
 
   it('control: masking by name is unchanged, with values and without', () => {

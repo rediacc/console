@@ -29,6 +29,25 @@ it('masks a known value for the hold, and hands the grant the command as it was 
   expect(takeGrant).toHaveBeenCalledWith(command);
 });
 
+it.each(['fixHold', 'unasked'] as const)(
+  'masks a known value for %s too, and leaves the call out where the gate has none',
+  async (name) => {
+    const seen = vi.fn((_call: GuardCall) => Promise.resolve(null));
+    const takeGrant = () => false;
+    const hold = () => Promise.resolve(null);
+    const inner = { takeGrant, hold, [name]: seen } as unknown as AiToolGate;
+    const gate = maskedGate(inner, [SECRET]);
+    await gate[name]?.({ command } as GuardCall);
+    expect(seen).toHaveBeenCalledTimes(1);
+    const shown = JSON.stringify(seen.mock.calls[0]?.[0]);
+    expect(shown).not.toContain(SECRET);
+    expect(shown).toContain('mysql -p__redacted__ -e');
+    expect(
+      maskedGate({ takeGrant, hold } as unknown as AiToolGate, [SECRET])[name]
+    ).toBeUndefined();
+  }
+);
+
 it('the yes for one password never runs the same command with another', () => {
   const other = 'other-secret-value';
   const twin = { ...command, params: { cmd: command.params.cmd.replace(SECRET, other) } };
