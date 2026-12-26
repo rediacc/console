@@ -29,6 +29,41 @@ describe('the search tool over the real index', () => {
     expect(hit).toMatchObject({ how: 'handoff', line: expect.stringMatching(`^rdc ${path}`) });
   });
 
+  it.each([
+    ['two-factor authentication', '/account/settings/account/security'],
+    ['add passkey', '/account/settings/account/security'],
+    ['invite member', '/account/settings/members'],
+    ['change portal language', '/account/settings/language'],
+    ['invoices', '/account/settings/invoices'],
+    ['upgrade plan', '/account/settings/plan'],
+    ['email notifications off', '/account/settings/notifications'],
+    ['require two-factor for everybody', '/account/org-security'],
+    ['new recovery kit vault', '/account/config-storage/keys'],
+    ['connect Claude Cursor', '/account/settings/agents'],
+    ['own AI provider key', '/account/settings/ai-providers'],
+  ])('%s: names the page of the portal as a link to copy', async (query, path) => {
+    const { answer } = await ask(query);
+    expect(answer.portal.join(' ')).toContain(`](${path})`);
+    expect(answer.note).toContain('copy its link');
+  });
+
+  it('names no page of the portal for work on a repository, nor in a search for commands', async () => {
+    for (const query of [
+      'freeze a repo',
+      'restart the containers of a repo',
+      'fork a repository',
+    ]) {
+      expect((await ask(query)).answer.portal, query).toBeUndefined();
+    }
+    expect((await ask('invoices', 'commands')).answer.portal).toBeUndefined();
+  });
+
+  it('never answers a customer from the pages of the staff', async () => {
+    for (const query of ['invoices', 'find our invoices', 'customers', 'AI credits']) {
+      expect((await ask(query)).output, query).not.toContain('admin-portal');
+    }
+  });
+
   it('sends a permitted command to the form, by the name the form takes', async () => {
     const { answer } = await ask('schedule a nightly backup', 'commands');
     const hit = answer.commands.find((c: { pathKey?: string }) => c.pathKey === 'backup schedule');

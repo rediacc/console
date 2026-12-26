@@ -1,4 +1,5 @@
 import { AI_ASK_FORM_TOOL } from '@rediacc/shared/ai/form';
+import type { PortalPlace } from '@rediacc/shared/ai/portal-places';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { docName, type Found, type SearchKind } from '@rediacc/shared/mcp/knowledge/search';
 import { permitRows } from '../../../config/command-reversibility.js';
@@ -47,16 +48,22 @@ function commandShown({ path, purpose, signature, run }: Found['commands'][numbe
     : { cmd, does, how: 'handoff', tool: 'none', line: run.line, ...note };
 }
 
+/** How the chat points at a page of the portal; the page draws the link as a button. */
+const PLACE_NOTE =
+  'portal: pages of the web portal. To point at one, copy its link into your answer as it is.';
+
 /** The parts of an answer, each in order of use. */
 interface Parts {
   commands: Shown[];
   also: string[];
   docs: Shown[];
+  portal: string[];
   note?: string;
 }
 
-function written({ commands, also, docs, note }: Parts): string {
+function written({ commands, also, docs, portal, note }: Parts): string {
   return JSON.stringify({
+    ...(portal.length > 0 ? { portal } : {}),
     ...(commands.length > 0 ? { commands } : {}),
     ...(also.length > 0 ? { also } : {}),
     ...(docs.length > 0 ? { docs } : {}),
@@ -71,9 +78,19 @@ function dropLast({ commands, also, docs }: Parts): boolean {
   return commands.length > 1 && commands.pop() !== undefined;
 }
 
+function noteOf(weak: boolean, hasPlaces: boolean): { note?: string } {
+  if (hasPlaces) return { note: PLACE_NOTE };
+  return weak ? { note: WEAK_MATCH } : {};
+}
+
 /** What `search` answers the model, as one JSON text within the cap of its kind. */
-export function searchAnswer(found: Found, kind: SearchKind): string {
-  if (found.commands.length + found.docs.length === 0) return JSON.stringify({ note: NO_MATCH });
+export function searchAnswer(
+  found: Found,
+  kind: SearchKind,
+  places: readonly PortalPlace[] = []
+): string {
+  if (found.commands.length + found.docs.length + places.length === 0)
+    return JSON.stringify({ note: NO_MATCH });
   const parts: Parts = {
     commands: found.commands.map(commandShown),
     also: found.also.map((c) => clip(`${c.path}: ${c.purpose}`, ALSO_MAX_CHARS)),
@@ -82,7 +99,8 @@ export function searchAnswer(found: Found, kind: SearchKind): string {
       url: `${WK_SITE_ORIGIN}${d.url}`,
       text: kind === 'docs' ? d.text : clip(d.text, EXCERPT_MAX_CHARS),
     })),
-    ...(found.weak ? { note: WEAK_MATCH } : {}),
+    portal: places.map(({ name, path }) => `[${name}](${path})`),
+    ...noteOf(found.weak && places.length === 0, places.length > 0),
   };
   while (written(parts).length > ANSWER_MAX_CHARS[kind] && dropLast(parts));
   return written(parts);

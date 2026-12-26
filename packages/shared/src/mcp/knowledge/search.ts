@@ -70,7 +70,7 @@ export function docName({ title, heading, above }: DocEntry): string {
 }
 
 /** Docs pages the index leaves out (build-search-index.ts `SKIPPED_DOCS`): they exist all the same. */
-const UNINDEXED_PAGES = ['cli-application'] as const;
+const UNINDEXED_PAGES = ['cli-application', 'admin-portal'] as const;
 
 /** The name of the page a chunk's `/en/docs/<name>#<heading>` is on. */
 const pageOf = (url: string): string => url.replace(/#.*$/, '').replace(/^.*\//, '');
