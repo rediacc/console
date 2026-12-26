@@ -22,7 +22,7 @@ CONTACT = "sales@acmecorp-mail.example"
 ALERTS = "ops@acmecorp-mail.example"
 
 
-def _added(world: World, **mail: str) -> None:
+def _added(world: World, contact_email: str = "", alerts_email: str = "") -> None:
     """The company as `enterprise add` leaves it: the control-row step run with the request's recipients, then every step marked done and the company active."""
     req = onboarding.Request(
         name=NAME,
@@ -32,7 +32,8 @@ def _added(world: World, **mail: str) -> None:
         allow_ips=("203.0.113.7",),
         max_machines=50,
         max_storage_gb=1024,
-        **mail,
+        contact_email=contact_email,
+        alerts_email=alerts_email,
     )
     plan = onboarding.plan_for(req, CID)
     onboarding.write_control_row(
