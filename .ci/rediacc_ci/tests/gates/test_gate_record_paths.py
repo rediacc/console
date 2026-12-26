@@ -179,6 +179,7 @@ PLAN_RECORDS = (
 #: 2026-12-13 (item #13018d28, tip red): 96 -> 98. check:ci-seo-core and check:ci-test-scripts-reachable join: their lock entries carry `names: ['**']` (a whole-name-set listing), so they join the readers of every record like check:ci-domain-partition, and the policy lacked them.
 #: 2026-12-23 (red pytest before the push): 98 -> 99. check:ci-e2e-coverage joins: the re-trace of 286555eb9f gave its lock entry `names: ['**']`, a whole-name-set listing, so it joins the readers of every record like check:ci-seo-core above.
 #: 2026-12-23 (floor red on the tip after the landings): 99 -> 100. check:test-workers is back: its lock entry lists `.ci/config` again, the package.json probe of 2026-11-30 above, and 4b8dc3affe declared it in the policy without this set.
+#: 2026-12-26: 100 -> 101. check:ci-texts-in-code names the whole tree, since it opens every new code file; it opens no record, and a plan commit runs it again for 16 s.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -272,6 +273,7 @@ PLAN_READERS = frozenset(
         "check:ci-svg-theme-reach",
         "check:ci-test-file-orphans",
         "check:ci-test-scripts-reachable",
+        "check:ci-texts-in-code",
         "check:ci-trap-registry",
         "check:ci-tree-shape",
         "check:ci-typecheck-scope-coverage",
@@ -396,8 +398,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comments above are the decision record and say 100; the literal is the set they count.
-    assert len(PLAN_READERS) == 100, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comments above are the decision record and say 101; the literal is the set they count.
+    assert len(PLAN_READERS) == 101, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)

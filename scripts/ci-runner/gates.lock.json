@@ -17118,6 +17118,8 @@
       ".ci/rediacc_ci/**",
       "packages/www/scripts/**",
       "packages/www/src/components/**",
+      "packages/www/src/config/**",
+      "workers/**",
       ".ci/bootstrap.sh",
       ".ci/breakpoint/**/*.sh",
       ".ci/breakpoint/*.sh",

@@ -16620,11 +16620,13 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // Its package sweep reads packages/www/.astro/types.d.ts when the site is built (trace-honest, 2026-11-29): its GENERATED pattern skips dist and kin, not .astro. The edge holds until that pattern names .astro.
     needs: ['build:www'],
-    // Three folders stand whole beside the traced set (2026-12-26): the gate follows the imports of every script a workflow runs, so a new import there is no new input to name.
+    // Five folders stand whole beside the traced set (2026-12-26): the gate follows the imports of every script a workflow runs, so a new import there is no new input to name.
     paths: [
       '.ci/rediacc_ci/**',
       'packages/www/scripts/**',
       'packages/www/src/components/**',
+      'packages/www/src/config/**',
+      'workers/**',
       '.ci/bootstrap.sh',
       '.ci/breakpoint/**/*.sh',
       '.ci/breakpoint/*.sh',
