@@ -477,3 +477,41 @@ describe('a country closed by law (451)', () => {
     expect(error.message).toContain(WK_CONTACT_EMAIL);
   });
 });
+
+describe('a request the server refuses by its fields', () => {
+  const refused = (status: number, body: Record<string, unknown>) => async (aesKey: CryptoKey) =>
+    new Response(JSON.stringify(await sealResponse(aesKey, status, JSON.stringify(body))), {
+      status: 200,
+    });
+  const issue = (path: string, message: string) => ({ path, message });
+
+  it('names the field and the reason', async () => {
+    const details = [issue('clientMachineId', 'expected string, received undefined')];
+    const error = await deadlineCall('POST', refused(400, { error: 'Validation error', details }));
+    expect(error.message).toBe(
+      'Validation error: clientMachineId: expected string, received undefined'
+    );
+    expect(error.status).toBe(400);
+  });
+
+  it('names several, says when there are more, and leaves out an empty path', async () => {
+    const details = [issue('', 'pick one'), ...'abcde'.split('').map((f) => issue(f, 'bad'))];
+    const error = await deadlineCall('POST', refused(400, { error: 'Validation error', details }));
+    expect(error.message).toBe('Validation error: pick one; a: bad; b: bad; c: bad; d: bad; ...');
+  });
+
+  it('names them in a plain answer of the tunnel as well', async () => {
+    const body = { error: 'Validation error', details: [issue('envelope', 'too long')] };
+    const error = await deadlineCall('POST', () =>
+      Promise.resolve(new Response(JSON.stringify(body), { status: 400 }))
+    );
+    expect(error.message).toBe('Validation error: envelope: too long');
+  });
+
+  it('control: details that are no list leave the message alone and stay on the error', async () => {
+    const body = { error: 'Limit reached', code: 'LIMIT', details: { max: 3 } };
+    const error = await deadlineCall('POST', refused(409, body));
+    expect(error.message).toBe('Limit reached');
+    expect(error.details).toMatchObject({ max: 3 });
+  });
+});

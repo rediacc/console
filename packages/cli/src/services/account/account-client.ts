@@ -152,12 +152,27 @@ export const EDGE_BLOCK_MESSAGE =
 const EDGE_BLOCK_PAGE =
   /Attention Required! \| Cloudflare|Sorry, you have been blocked|error code: 1020/i;
 
+/** How many rejected fields of one request an error names. */
+const MAX_FIELD_ERRORS = 5;
+
+/** `message` followed by the fields the server rejected and why, when its body lists them (`details: [{ path, message }]`, the answer to a request its schema refuses). */
+function withFieldErrors(message: string, details: unknown): string {
+  if (!Array.isArray(details)) return message;
+  const fields = (details as ({ path?: unknown; message?: unknown } | null)[]).flatMap((d) => {
+    if (typeof d?.message !== 'string') return [];
+    return [typeof d.path === 'string' && d.path !== '' ? `${d.path}: ${d.message}` : d.message];
+  });
+  if (fields.length === 0) return message;
+  const more = fields.length > MAX_FIELD_ERRORS ? '; ...' : '';
+  return `${message}: ${fields.slice(0, MAX_FIELD_ERRORS).join('; ')}${more}`;
+}
+
 /** The message of a failed tunnel response: the server's own `error`, the edge-block text, or the bare status. */
 export async function tunnelErrorMessage(resp: Response): Promise<string> {
   const text = await resp.text().catch(() => '');
   try {
-    const parsed = JSON.parse(text) as { error?: unknown };
-    if (typeof parsed.error === 'string') return parsed.error;
+    const parsed = JSON.parse(text) as { error?: unknown; details?: unknown };
+    if (typeof parsed.error === 'string') return withFieldErrors(parsed.error, parsed.details);
   } catch {
     // not JSON: an edge page or an empty body
   }
@@ -494,7 +509,10 @@ function throwInnerStatusError(
       { status, code: DELEGATION_CERT_REFUSED }
     );
   }
-  const msg = parsed.error ?? `Account server returned HTTP ${status}`;
+  const msg = withFieldErrors(
+    parsed.error ?? `Account server returned HTTP ${status}`,
+    parsed.details
+  );
   throw createAccountError(msg, status, parsed.code, mergedFields(parsed));
 }
 
