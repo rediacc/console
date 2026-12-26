@@ -10244,7 +10244,7 @@
   {
     "id": "search-37754",
     "content": "DORAプロバイダー情報シート",
-    "body": "このシートは、規則（EU）2022/2554の対象となる金融機関が、ICTサードパーティサービスプロバイダーについて情報登録簿（実施規則（EU）2024/2956、テンプレートB_02.02、B_05.01、B_05.02）に通常転記する項目をまとめたものです。記載しているのは、Rediaccが現時点で提供している内容です。計画中でまだ提供していない項目には、その旨を明記しています。サービスの分類、重要度の評価、登録簿そのものは、金融機関側の責任です。規制との対応関係については、NIS2とDORAをご覧ください。",
+    "body": "このシートは、規則（EU）2022/2554の対象となる金融機関が、ICTサードパーティサービスプロバイダーについて情報登録簿（実施規則（EU）2024/2956、テンプレートB_02.02、B_05.01、B_05.02）に通常転記する項目をまとめたものです。記載しているのは、Rediaccが現時点で提供している内容です。サービスの分類、重要度の評価、登録簿そのものは、金融機関側の責任です。規制との対応関係については、NIS2とDORAをご覧ください。",
     "excerpt": "このシートは、規則（EU）2022/2554の対象となる金融機関が、ICTサードパーティサービスプロバイダーについて情報登録簿（実施規則（EU）2024/2956、テンプレートB_02.02、B_05.01、B_05.02）に通常転記する項目をまとめたものです。記載しているのは、Rediaccが現時...",
     "category": "Documentation",
     "page": "/ja/docs/dora-provider-sheet",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-38816",
     "content": "シングルサインオンと連携アカウント",
-    "excerpt": "Google、GitHub、Microsoft、GitLab、またはセルフホストサーバーではSAMLやLDAPでのサインイン、アカウントの連携、セッションが1つの組織に紐づく仕組み。",
+    "excerpt": "Google、GitHub、Microsoft、GitLab、組織独自のOpenID Connectプロバイダー、またはセルフホストサーバーのSAMLやLDAPでのサインイン。アカウントの連携と、セッションが1つの組織に紐づく仕組みも説明します。",
     "category": "Documentation",
     "page": "/ja/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-38817",
-    "content": "Google、GitHub、Microsoft、GitLab、またはセルフホストサーバーではSAMLやLDAPでのサインイン、アカウントの連携、セッションが1つの組織に紐づく仕組み。",
-    "excerpt": "Google、GitHub、Microsoft、GitLab、またはセルフホストサーバーではSAMLやLDAPでのサインイン、アカウントの連携、セッションが1つの組織に紐づく仕組み。",
+    "content": "Google、GitHub、Microsoft、GitLab、組織独自のOpenID Connectプロバイダー、またはセルフホストサーバーのSAMLやLDAPでのサインイン。アカウントの連携と、セッションが1つの組織に紐づく仕組みも説明します。",
+    "excerpt": "Google、GitHub、Microsoft、GitLab、組織独自のOpenID Connectプロバイダー、またはセルフホストサーバーのSAMLやLDAPでのサインイン。アカウントの連携と、セッションが1つの組織に紐づく仕組みも説明します。",
     "category": "Documentation",
     "page": "/ja/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

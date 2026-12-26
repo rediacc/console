@@ -1,6 +1,6 @@
 ---
 title: Single Sign-On dan Akun Tertaut
-description: "Masuk dengan Google, GitHub, Microsoft, atau GitLab, atau melalui SAML atau LDAP di server yang di-hosting sendiri, tautkan akun, dan pahami bagaimana sesi tetap terikat pada satu organisasi."
+description: "Masuk dengan Google, GitHub, Microsoft, atau GitLab, melalui penyedia OpenID Connect milik organisasi, atau melalui SAML atau LDAP di server yang di-hosting sendiri. Juga membahas akun yang ditautkan dan bagaimana sesi tetap terikat pada satu organisasi."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Single Sign-On dan Akun Tertaut

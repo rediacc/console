@@ -10244,7 +10244,7 @@
   {
     "id": "search-14379",
     "content": "DORA-Anbieterdatenblatt",
-    "body": "Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der Verordnung (EU) 2022/2554 üblicherweise über einen IKT-Drittdienstleister in sein Informationsregister übernimmt (Durchführungsverordnung (EU) 2024/2956, Vorlagen B_02.02, B_05.01 und B_05.02). Es beschreibt, was Rediacc heute bereitstellt. Geplante, noch nicht ausgelieferte Punkte sind als geplant gekennzeichnet. Die Einstufung des Dienstes, die Kritikalitätsbewertung und das Register selbst liegen beim Finanzunternehmen. Die Zuordnung zu den Vorschriften steht unter NIS2 und DORA.",
+    "body": "Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der Verordnung (EU) 2022/2554 üblicherweise über einen IKT-Drittdienstleister in sein Informationsregister übernimmt (Durchführungsverordnung (EU) 2024/2956, Vorlagen B_02.02, B_05.01 und B_05.02). Es beschreibt, was Rediacc heute bereitstellt. Die Einstufung des Dienstes, die Kritikalitätsbewertung und das Register selbst liegen beim Finanzunternehmen. Die Zuordnung zu den Vorschriften steht unter NIS2 und DORA.",
     "excerpt": "Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der Verordnung (EU) 2022/2554 üblicherweise über einen IKT-Drittdienstleis...",
     "category": "Documentation",
     "page": "/de/docs/dora-provider-sheet",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-15441",
     "content": "Single Sign-On und verknüpfte Konten",
-    "excerpt": "Anmeldung mit Google, GitHub, Microsoft oder GitLab oder über SAML oder LDAP auf einem selbst gehosteten Server, das Verknüpfen von Konten und die Bindung von Sitzungen an eine Organisation.",
+    "excerpt": "Anmeldung mit Google, GitHub, Microsoft oder GitLab, über den eigenen OpenID-Connect-Anbieter einer Organisation oder über SAML oder LDAP auf einem selbst gehosteten Server. Außerdem: verknüpfte Konten und die Bindung von Sitzungen an eine Organisation.",
     "category": "Documentation",
     "page": "/de/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-15442",
-    "content": "Anmeldung mit Google, GitHub, Microsoft oder GitLab oder über SAML oder LDAP auf einem selbst gehosteten Server, das Verknüpfen von Konten und die Bindung von Sitzungen an eine Organisation.",
-    "excerpt": "Anmeldung mit Google, GitHub, Microsoft oder GitLab oder über SAML oder LDAP auf einem selbst gehosteten Server, das Verknüpfen von Konten und die Bin...",
+    "content": "Anmeldung mit Google, GitHub, Microsoft oder GitLab, über den eigenen OpenID-Connect-Anbieter einer Organisation oder über SAML oder LDAP auf einem selbst gehosteten Server. Außerdem: verknüpfte Konten und die Bindung von Sitzungen an eine Organisation.",
+    "excerpt": "Anmeldung mit Google, GitHub, Microsoft oder GitLab, über den eigenen OpenID-Connect-Anbieter einer Organisation oder über SAML oder LDAP auf einem se...",
     "category": "Documentation",
     "page": "/de/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

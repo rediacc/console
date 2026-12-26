@@ -6847,7 +6847,7 @@
   {
     "id": "search-41718",
     "content": "DORA paslaugų teikėjo informacijos lapas",
-    "body": "Šiame lape pateikiama tai, ką finansų subjektas pagal Reglamentą (ES) 2022/2554 paprastai perkelia į savo informacijos registrą apie trečiąją šalį, IRT paslaugų teikėją (Įgyvendinimo reglamentas (ES) 2024/2956, šablonai B_02.02, B_05.01 ir B_05.02). Jame nurodoma, ką Rediacc teikia šiandien. Suplanuoti ir dar neįgyvendinti dalykai pažymėti kaip suplanuoti. Paslaugos klasifikavimas, svarbos vertinimas ir pats registras lieka finansų subjekto atsakomybe. Kaip tai susiję su reglamentų reikalavimais, žr. puslapyje NIS2 ir DORA.",
+    "body": "Šiame lape pateikiama tai, ką finansų subjektas pagal Reglamentą (ES) 2022/2554 paprastai perkelia į savo informacijos registrą apie trečiąją šalį, IRT paslaugų teikėją (Įgyvendinimo reglamentas (ES) 2024/2956, šablonai B_02.02, B_05.01 ir B_05.02). Jame nurodoma, ką Rediacc teikia šiandien. Paslaugos klasifikavimas, svarbos vertinimas ir pats registras lieka finansų subjekto atsakomybe. Kaip tai susiję su reglamentų reikalavimais, žr. puslapyje NIS2 ir DORA.",
     "excerpt": "Šiame lape pateikiama tai, ką finansų subjektas pagal Reglamentą (ES) 2022/2554 paprastai perkelia į savo informacijos registrą apie trečiąją šalį, IR...",
     "category": "Documentation",
     "page": "/lt/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-42768",
     "content": "Bendrasis prisijungimas ir susietos paskyros",
-    "excerpt": "Prisijunkite su Google, GitHub, Microsoft ar GitLab arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje, susiekite paskyras ir sužinokite, kaip seansai priskiriami vienai organizacijai.",
+    "excerpt": "Prisijungimas su Google, GitHub, Microsoft ar GitLab, per organizacijos nuosavą OpenID Connect teikėją arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje. Taip pat aprašomos susietos paskyros ir tai, kaip seansai lieka priskirti vienai organizacijai.",
     "category": "Documentation",
     "page": "/lt/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-42769",
-    "content": "Prisijunkite su Google, GitHub, Microsoft ar GitLab arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje, susiekite paskyras ir sužinokite, kaip seansai priskiriami vienai organizacijai.",
-    "excerpt": "Prisijunkite su Google, GitHub, Microsoft ar GitLab arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje, susiekite paskyras ir sužinokite,...",
+    "content": "Prisijungimas su Google, GitHub, Microsoft ar GitLab, per organizacijos nuosavą OpenID Connect teikėją arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje. Taip pat aprašomos susietos paskyros ir tai, kaip seansai lieka priskirti vienai organizacijai.",
+    "excerpt": "Prisijungimas su Google, GitHub, Microsoft ar GitLab, per organizacijos nuosavą OpenID Connect teikėją arba per SAML ar LDAP savo infrastruktūroje įdi...",
     "category": "Documentation",
     "page": "/lt/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

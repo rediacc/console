@@ -6847,8 +6847,8 @@
   {
     "id": "search-69343",
     "content": "DORA 供應商資訊表",
-    "body": "本表列出適用歐盟規章 (EU) 2022/2554 的金融實體，通常會抄錄至其 ICT 第三方服務供應商資訊登錄冊的內容（施行規章 (EU) 2024/2956，範本 B_02.02、B_05.01 與 B_05.02）。內容說明 Rediacc 目前提供的項目。已規劃但尚未推出的項目，會標示為規劃中。服務分類、關鍵性評估與登錄冊本身仍由金融實體負責。法規對照請參閱 NIS2 與 DORA。",
-    "excerpt": "本表列出適用歐盟規章 (EU) 2022/2554 的金融實體，通常會抄錄至其 ICT 第三方服務供應商資訊登錄冊的內容（施行規章 (EU) 2024/2956，範本 B_02.02、B_05.01 與 B_05.02）。內容說明 Rediacc 目前提供的項目。已規劃但尚未推出的項目，會標示為規劃...",
+    "body": "本表列出適用歐盟規章 (EU) 2022/2554 的金融實體，通常會抄錄至其 ICT 第三方服務供應商資訊登錄冊的內容（施行規章 (EU) 2024/2956，範本 B_02.02、B_05.01 與 B_05.02）。內容說明 Rediacc 目前提供的項目。服務分類、關鍵性評估與登錄冊本身仍由金融實體負責。法規對照請參閱 NIS2 與 DORA。",
+    "excerpt": "本表列出適用歐盟規章 (EU) 2022/2554 的金融實體，通常會抄錄至其 ICT 第三方服務供應商資訊登錄冊的內容（施行規章 (EU) 2024/2956，範本 B_02.02、B_05.01 與 B_05.02）。內容說明 Rediacc 目前提供的項目。服務分類、關鍵性評估與登錄冊本身仍由...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/dora-provider-sheet",
     "path": "docs.dora-provider-sheet.content",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-70393",
     "content": "單一登入與連結帳戶",
-    "excerpt": "使用 Google、GitHub、Microsoft 或 GitLab 登入，或在自架伺服器上透過 SAML 或 LDAP 登入、連結帳戶，以及工作階段如何維持綁定於單一組織。",
+    "excerpt": "使用 Google、GitHub、Microsoft 或 GitLab 登入，透過組織自己的 OpenID Connect 提供者登入，或在自架伺服器上透過 SAML 或 LDAP 登入。內容也涵蓋連結帳戶，以及工作階段如何維持綁定於單一組織。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-70394",
-    "content": "使用 Google、GitHub、Microsoft 或 GitLab 登入，或在自架伺服器上透過 SAML 或 LDAP 登入、連結帳戶，以及工作階段如何維持綁定於單一組織。",
-    "excerpt": "使用 Google、GitHub、Microsoft 或 GitLab 登入，或在自架伺服器上透過 SAML 或 LDAP 登入、連結帳戶，以及工作階段如何維持綁定於單一組織。",
+    "content": "使用 Google、GitHub、Microsoft 或 GitLab 登入，透過組織自己的 OpenID Connect 提供者登入，或在自架伺服器上透過 SAML 或 LDAP 登入。內容也涵蓋連結帳戶，以及工作階段如何維持綁定於單一組織。",
+    "excerpt": "使用 Google、GitHub、Microsoft 或 GitLab 登入，透過組織自己的 OpenID Connect 提供者登入，或在自架伺服器上透過 SAML 或 LDAP 登入。內容也涵蓋連結帳戶，以及工作階段如何維持綁定於單一組織。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

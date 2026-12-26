@@ -1,6 +1,6 @@
 ---
 title: "单点登录与关联账号"
-description: "使用 Google、GitHub、Microsoft 或 GitLab 登录，或在自托管服务器上通过 SAML 或 LDAP 登录，关联账号，以及会话如何绑定到一个组织。"
+description: "使用 Google、GitHub、Microsoft 或 GitLab 登录，通过组织自己的 OpenID Connect 提供方登录，或在自托管服务器上通过 SAML 或 LDAP 登录。还介绍关联账号，以及会话如何绑定到一个组织。"
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: zh
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # 单点登录与关联账号

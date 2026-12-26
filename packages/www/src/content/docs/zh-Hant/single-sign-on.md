@@ -1,6 +1,6 @@
 ---
 title: 單一登入與連結帳戶
-description: "使用 Google、GitHub、Microsoft 或 GitLab 登入，或在自架伺服器上透過 SAML 或 LDAP 登入、連結帳戶，以及工作階段如何維持綁定於單一組織。"
+description: "使用 Google、GitHub、Microsoft 或 GitLab 登入，透過組織自己的 OpenID Connect 提供者登入，或在自架伺服器上透過 SAML 或 LDAP 登入。內容也涵蓋連結帳戶，以及工作階段如何維持綁定於單一組織。"
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: zh-Hant
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # 單一登入與連結帳戶

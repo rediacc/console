@@ -1,6 +1,6 @@
 ---
 title: Single sign-on en gekoppelde accounts
-description: "Log in met Google, GitHub, Microsoft of GitLab, of via SAML of LDAP op een self-hosted server, koppel accounts en lees hoe sessies aan één organisatie gebonden blijven."
+description: "Inloggen met Google, GitHub, Microsoft of GitLab, via de eigen OpenID Connect-provider van een organisatie, of via SAML of LDAP op een self-hosted server. Behandelt ook gekoppelde accounts en hoe sessies aan één organisatie gebonden blijven."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Single sign-on en gekoppelde accounts

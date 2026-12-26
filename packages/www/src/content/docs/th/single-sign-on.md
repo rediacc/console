@@ -1,6 +1,6 @@
 ---
 title: การลงชื่อเข้าใช้ครั้งเดียวและบัญชีที่เชื่อมไว้
-description: "ลงชื่อเข้าใช้ด้วย Google, GitHub, Microsoft หรือ GitLab หรือผ่าน SAML หรือ LDAP บนเซิร์ฟเวอร์ที่โฮสต์เอง เชื่อมบัญชี และวิธีที่เซสชันผูกอยู่กับองค์กรเดียว"
+description: "ลงชื่อเข้าใช้ด้วย Google, GitHub, Microsoft หรือ GitLab ผ่านผู้ให้บริการ OpenID Connect ขององค์กรเอง หรือผ่าน SAML หรือ LDAP บนเซิร์ฟเวอร์ที่โฮสต์เอง ครอบคลุมถึงบัญชีที่เชื่อมไว้และวิธีที่เซสชันผูกอยู่กับองค์กรเดียว"
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: th
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # การลงชื่อเข้าใช้ครั้งเดียวและบัญชีที่เชื่อมไว้

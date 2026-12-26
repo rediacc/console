@@ -10244,7 +10244,7 @@
   {
     "id": "search-22879",
     "content": "DORA teenusepakkuja infoleht",
-    "body": "Sellel lehel on kokku võetud andmed, mida määruse (EL) 2022/2554 alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Kavandatud, kuid veel kasutusele võtmata funktsioonid on märgitud kavandatuks. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt NIS2 ja DORA.",
+    "body": "Sellel lehel on kokku võetud andmed, mida määruse (EL) 2022/2554 alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt NIS2 ja DORA.",
     "excerpt": "Sellel lehel on kokku võetud andmed, mida määruse (EL) 2022/2554 alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapool...",
     "category": "Documentation",
     "page": "/et/docs/dora-provider-sheet",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-23941",
     "content": "Ühekordne sisselogimine ja lingitud kontod",
-    "excerpt": "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga või SAML-i või LDAP-i kaudu ise majutatud serveris, kontode linkimine ning see, kuidas seansid seotakse ühe organisatsiooniga.",
+    "excerpt": "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga, organisatsiooni enda OpenID Connecti teenusepakkuja kaudu või SAML-i või LDAP-i kaudu ise majutatud serveris. Käsitleb ka lingitud kontosid ja seda, kuidas seansid jäävad seotuks ühe organisatsiooniga.",
     "category": "Documentation",
     "page": "/et/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-23942",
-    "content": "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga või SAML-i või LDAP-i kaudu ise majutatud serveris, kontode linkimine ning see, kuidas seansid seotakse ühe organisatsiooniga.",
-    "excerpt": "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga või SAML-i või LDAP-i kaudu ise majutatud serveris, kontode linkimine ning see, kuidas...",
+    "content": "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga, organisatsiooni enda OpenID Connecti teenusepakkuja kaudu või SAML-i või LDAP-i kaudu ise majutatud serveris. Käsitleb ka lingitud kontosid ja seda, kuidas seansid jäävad seotuks ühe organisatsiooniga.",
+    "excerpt": "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga, organisatsiooni enda OpenID Connecti teenusepakkuja kaudu või SAML-i või LDAP-i kaudu...",
     "category": "Documentation",
     "page": "/et/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

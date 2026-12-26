@@ -1,6 +1,6 @@
 ---
 title: Jedinstvena prijava i povezani korisnički računi
-description: "Prijavite se putem usluge Google, GitHub, Microsoft ili GitLab, ili putem SAML-a ili LDAP-a na vlastitom poslužitelju, povežite račune i saznajte kako sesije ostaju vezane uz jednu organizaciju."
+description: "Prijava putem usluge Google, GitHub, Microsoft ili GitLab, putem vlastitog OpenID Connect davatelja organizacije ili putem SAML-a ili LDAP-a na vlastitom poslužitelju. Obuhvaća i povezane račune te način na koji sesije ostaju vezane uz jednu organizaciju."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Jedinstvena prijava i povezani korisnički računi

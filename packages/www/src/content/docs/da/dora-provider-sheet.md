@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: da
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Dette ark opregner det, en finansiel enhed efter [forordning (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) typisk skriver ind i sit register over oplysninger om en tredjepartsudbyder af IKT-tjenester (gennemførelsesforordning (EU) 2024/2956, skemaerne B_02.02, B_05.01 og B_05.02). Det angiver, hvad Rediacc leverer i dag. Punkter, der er planlagt og ikke leveret, er markeret som planlagte. Klassificeringen af tjenesten, vurderingen af kritikalitet og selve registeret er fortsat den finansielle enheds ansvar. Se [NIS2 og DORA](/da/docs/legal-nis2-dora) for sammenhængen med reglerne.
+Dette ark opregner det, en finansiel enhed efter [forordning (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) typisk skriver ind i sit register over oplysninger om en tredjepartsudbyder af IKT-tjenester (gennemførelsesforordning (EU) 2024/2956, skemaerne B_02.02, B_05.01 og B_05.02). Det angiver, hvad Rediacc leverer i dag. Klassificeringen af tjenesten, vurderingen af kritikalitet og selve registeret er fortsat den finansielle enheds ansvar. Se [NIS2 og DORA](/da/docs/legal-nis2-dora) for sammenhængen med reglerne.
 
 ## Leverandørens identitet
 

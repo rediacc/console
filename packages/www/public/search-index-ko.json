@@ -10244,8 +10244,8 @@
   {
     "id": "search-39879",
     "content": "DORA 제공자 정보 시트",
-    "body": "이 시트는 규정(EU) 2022/2554에 따른 금융 기관이 ICT 제3자 서비스 제공자에 관한 정보 등록부(시행 규정(EU) 2024/2956, 템플릿 B_02.02, B_05.01, B_05.02)에 보통 옮겨 적는 항목을 정리한 것입니다. 현재 Rediacc가 실제로 제공하는 내용만 담았고, 계획 단계이며 아직 출시되지 않은 항목에는 계획 중이라고 표시했습니다. 서비스 분류, 중요도 평가, 등록부 자체는 금융 기관의 몫입니다. 규제 매핑은 NIS2와 DORA를 참고하세요.",
-    "excerpt": "이 시트는 규정(EU) 2022/2554에 따른 금융 기관이 ICT 제3자 서비스 제공자에 관한 정보 등록부(시행 규정(EU) 2024/2956, 템플릿 B_02.02, B_05.01, B_05.02)에 보통 옮겨 적는 항목을 정리한 것입니다. 현재 Rediacc가 실...",
+    "body": "이 시트는 규정(EU) 2022/2554에 따른 금융 기관이 ICT 제3자 서비스 제공자에 관한 정보 등록부(시행 규정(EU) 2024/2956, 템플릿 B_02.02, B_05.01, B_05.02)에 보통 옮겨 적는 항목을 정리한 것입니다. 현재 Rediacc가 제공하는 내용을 담고 있습니다. 서비스 분류, 중요도 평가, 등록부 자체는 금융 기관의 몫입니다. 규제 매핑은 NIS2와 DORA를 참고하세요.",
+    "excerpt": "이 시트는 규정(EU) 2022/2554에 따른 금융 기관이 ICT 제3자 서비스 제공자에 관한 정보 등록부(시행 규정(EU) 2024/2956, 템플릿 B_02.02, B_05.01, B_05.02)에 보통 옮겨 적는 항목을 정리한 것입니다. 현재 Rediacc가 제...",
     "category": "Documentation",
     "page": "/ko/docs/dora-provider-sheet",
     "path": "docs.dora-provider-sheet.content",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-40941",
     "content": "싱글 사인온과 연결된 계정",
-    "excerpt": "Google, GitHub, Microsoft, GitLab으로, 또는 자체 호스팅 서버에서는 SAML이나 LDAP로 로그인하고, 계정을 연결하는 방법과 세션이 하나의 조직에 묶이는 방식.",
+    "excerpt": "Google, GitHub, Microsoft, GitLab으로, 조직 자체의 OpenID Connect 제공자를 통해, 또는 자체 호스팅 서버에서 SAML이나 LDAP로 로그인합니다. 계정 연결과 세션이 하나의 조직에 묶이는 방식도 다룹니다.",
     "category": "Documentation",
     "page": "/ko/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-40942",
-    "content": "Google, GitHub, Microsoft, GitLab으로, 또는 자체 호스팅 서버에서는 SAML이나 LDAP로 로그인하고, 계정을 연결하는 방법과 세션이 하나의 조직에 묶이는 방식.",
-    "excerpt": "Google, GitHub, Microsoft, GitLab으로, 또는 자체 호스팅 서버에서는 SAML이나 LDAP로 로그인하고, 계정을 연결하는 방법과 세션이 하나의 조직에 묶이는 방식.",
+    "content": "Google, GitHub, Microsoft, GitLab으로, 조직 자체의 OpenID Connect 제공자를 통해, 또는 자체 호스팅 서버에서 SAML이나 LDAP로 로그인합니다. 계정 연결과 세션이 하나의 조직에 묶이는 방식도 다룹니다.",
+    "excerpt": "Google, GitHub, Microsoft, GitLab으로, 조직 자체의 OpenID Connect 제공자를 통해, 또는 자체 호스팅 서버에서 SAML이나 LDAP로 로그인합니다. 계정 연결과 세션이 하나의 조직에 묶이는 방식도 다룹니다.",
     "category": "Documentation",
     "page": "/ko/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

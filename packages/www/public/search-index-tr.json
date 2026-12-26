@@ -10244,7 +10244,7 @@
   {
     "id": "search-65379",
     "content": "DORA Sağlayıcı Bilgi Formu",
-    "body": "Bu form, Regulation (EU) 2022/2554 kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle aktardığı bilgileri listeler (Implementing Regulation (EU) 2024/2956, B_02.02, B_05.01 ve B_05.02 şablonları). Rediacc'ın bugün sunduklarını belirtir. Planlanan ancak henüz yayına alınmayan öğeler planlandı olarak işaretlenmiştir. Hizmetin sınıflandırılması, kritiklik değerlendirmesi ve kaydın kendisi finansal kuruluşta kalır. Düzenleme eşlemesi için bkz. NIS2 ve DORA.",
+    "body": "Bu form, Regulation (EU) 2022/2554 kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle aktardığı bilgileri listeler (Implementing Regulation (EU) 2024/2956, B_02.02, B_05.01 ve B_05.02 şablonları). Rediacc'ın bugün sunduklarını belirtir. Hizmetin sınıflandırılması, kritiklik değerlendirmesi ve kaydın kendisi finansal kuruluşta kalır. Düzenleme eşlemesi için bkz. NIS2 ve DORA.",
     "excerpt": "Bu form, Regulation (EU) 2022/2554 kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle akt...",
     "category": "Documentation",
     "page": "/tr/docs/dora-provider-sheet",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-66441",
     "content": "Çoklu Oturum Açma ve Bağlı Hesaplar",
-    "excerpt": "Google, GitHub, Microsoft veya GitLab ile ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma, hesapları bağlama ve oturumların tek bir kuruluşa nasıl bağlı kaldığı.",
+    "excerpt": "Google, GitHub, Microsoft veya GitLab ile, bir kuruluşun kendi OpenID Connect sağlayıcısı üzerinden ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma. Bağlı hesapları ve oturumların tek bir kuruluşa nasıl bağlı kaldığını da anlatır.",
     "category": "Documentation",
     "page": "/tr/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-66442",
-    "content": "Google, GitHub, Microsoft veya GitLab ile ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma, hesapları bağlama ve oturumların tek bir kuruluşa nasıl bağlı kaldığı.",
-    "excerpt": "Google, GitHub, Microsoft veya GitLab ile ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma, hesapları bağlama ve oturumların...",
+    "content": "Google, GitHub, Microsoft veya GitLab ile, bir kuruluşun kendi OpenID Connect sağlayıcısı üzerinden ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma. Bağlı hesapları ve oturumların tek bir kuruluşa nasıl bağlı kaldığını da anlatır.",
+    "excerpt": "Google, GitHub, Microsoft veya GitLab ile, bir kuruluşun kendi OpenID Connect sağlayıcısı üzerinden ya da kendi barındırılan bir sunucuda SAML veya LD...",
     "category": "Documentation",
     "page": "/tr/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

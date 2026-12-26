@@ -6847,7 +6847,7 @@
   {
     "id": "search-28968",
     "content": "Informativni list pružatelja za DORA-u",
-    "body": "Ovaj list navodi što financijski subjekt na koji se primjenjuje Uredba (EU) 2022/2554 obično prepisuje u svoj registar informacija o trećoj strani pružatelju IKT usluga (Provedbena uredba (EU) 2024/2956, obrasci B_02.02, B_05.01 i B_05.02). Navodi ono što Rediacc danas pruža. Stavke koje su planirane, a još nisu isporučene, označene su kao planirane. Razvrstavanje usluge, procjena kritičnosti i sam registar ostaju na financijskom subjektu. Za pregled u odnosu na propise pogledajte NIS2 i DORA.",
+    "body": "Ovaj list navodi što financijski subjekt na koji se primjenjuje Uredba (EU) 2022/2554 obično prepisuje u svoj registar informacija o trećoj strani pružatelju IKT usluga (Provedbena uredba (EU) 2024/2956, obrasci B_02.02, B_05.01 i B_05.02). Navodi ono što Rediacc danas pruža. Razvrstavanje usluge, procjena kritičnosti i sam registar ostaju na financijskom subjektu. Za pregled u odnosu na propise pogledajte NIS2 i DORA.",
     "excerpt": "Ovaj list navodi što financijski subjekt na koji se primjenjuje Uredba (EU) 2022/2554 obično prepisuje u svoj registar informacija o trećoj strani pru...",
     "category": "Documentation",
     "page": "/hr/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-30018",
     "content": "Jedinstvena prijava i povezani korisnički računi",
-    "excerpt": "Prijavite se putem usluge Google, GitHub, Microsoft ili GitLab, ili putem SAML-a ili LDAP-a na vlastitom poslužitelju, povežite račune i saznajte kako sesije ostaju vezane uz jednu organizaciju.",
+    "excerpt": "Prijava putem usluge Google, GitHub, Microsoft ili GitLab, putem vlastitog OpenID Connect davatelja organizacije ili putem SAML-a ili LDAP-a na vlastitom poslužitelju. Obuhvaća i povezane račune te način na koji sesije ostaju vezane uz jednu organizaciju.",
     "category": "Documentation",
     "page": "/hr/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-30019",
-    "content": "Prijavite se putem usluge Google, GitHub, Microsoft ili GitLab, ili putem SAML-a ili LDAP-a na vlastitom poslužitelju, povežite račune i saznajte kako sesije ostaju vezane uz jednu organizaciju.",
-    "excerpt": "Prijavite se putem usluge Google, GitHub, Microsoft ili GitLab, ili putem SAML-a ili LDAP-a na vlastitom poslužitelju, povežite račune i saznajte kako...",
+    "content": "Prijava putem usluge Google, GitHub, Microsoft ili GitLab, putem vlastitog OpenID Connect davatelja organizacije ili putem SAML-a ili LDAP-a na vlastitom poslužitelju. Obuhvaća i povezane račune te način na koji sesije ostaju vezane uz jednu organizaciju.",
+    "excerpt": "Prijava putem usluge Google, GitHub, Microsoft ili GitLab, putem vlastitog OpenID Connect davatelja organizacije ili putem SAML-a ili LDAP-a na vlasti...",
     "category": "Documentation",
     "page": "/hr/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

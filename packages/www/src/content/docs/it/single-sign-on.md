@@ -1,6 +1,6 @@
 ---
 title: "Single sign-on e account collegati"
-description: "Accedere con Google, GitHub, Microsoft o GitLab, oppure tramite SAML o LDAP su un server self-hosted, collegare gli account e come le sessioni restano legate a un'organizzazione."
+description: "Accedere con Google, GitHub, Microsoft o GitLab, tramite il provider OpenID Connect di un'organizzazione, oppure tramite SAML o LDAP su un server self-hosted. Tratta anche gli account collegati e come le sessioni restano legate a un'organizzazione."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # Single sign-on e account collegati

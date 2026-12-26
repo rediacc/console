@@ -1,6 +1,6 @@
 ---
 title: "싱글 사인온과 연결된 계정"
-description: "Google, GitHub, Microsoft, GitLab으로, 또는 자체 호스팅 서버에서는 SAML이나 LDAP로 로그인하고, 계정을 연결하는 방법과 세션이 하나의 조직에 묶이는 방식."
+description: "Google, GitHub, Microsoft, GitLab으로, 조직 자체의 OpenID Connect 제공자를 통해, 또는 자체 호스팅 서버에서 SAML이나 LDAP로 로그인합니다. 계정 연결과 세션이 하나의 조직에 묶이는 방식도 다룹니다."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ko
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # 싱글 사인온과 연결된 계정

@@ -1,6 +1,6 @@
 ---
 title: Ενιαία σύνδεση και συνδεδεμένοι λογαριασμοί
-description: "Συνδεθείτε με Google, GitHub, Microsoft ή GitLab, ή μέσω SAML ή LDAP σε self-hosted διακομιστή, συνδέστε λογαριασμούς και δείτε πώς οι συνεδρίες δεσμεύονται σε έναν οργανισμό."
+description: "Σύνδεση με Google, GitHub, Microsoft ή GitLab, μέσω του παρόχου OpenID Connect του ίδιου του οργανισμού, ή μέσω SAML ή LDAP σε self-hosted διακομιστή. Καλύπτει επίσης τους συνδεδεμένους λογαριασμούς και το πώς οι συνεδρίες παραμένουν δεσμευμένες σε έναν οργανισμό."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: el
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Ενιαία σύνδεση και συνδεδεμένοι λογαριασμοί

@@ -1,6 +1,6 @@
 ---
 title: Vienotā pierakstīšanās un piesaistītie konti
-description: "Pierakstieties ar Google, GitHub, Microsoft vai GitLab, vai arī ar SAML vai LDAP pašu uzturētā serverī, piesaistiet kontus un uzziniet, kā sesijas paliek piesaistītas vienai organizācijai."
+description: "Pierakstīšanās ar Google, GitHub, Microsoft vai GitLab, ar organizācijas paša OpenID Connect nodrošinātāju vai ar SAML vai LDAP pašu uzturētā serverī. Aprakstīti arī piesaistītie konti un tas, kā sesijas paliek piesaistītas vienai organizācijai."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Vienotā pierakstīšanās un piesaistītie konti

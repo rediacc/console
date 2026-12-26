@@ -6847,7 +6847,7 @@
   {
     "id": "search-52343",
     "content": "Fișa de informații DORA despre furnizor",
-    "body": "Această fișă enumeră ceea ce o entitate financiară, în sensul Regulamentului (UE) 2022/2554, copiază de obicei în registrul său de informații despre un furnizor terț de servicii TIC (Regulamentul de punere în aplicare (UE) 2024/2956, modelele B_02.02, B_05.01 și B_05.02). Ea arată ce oferă Rediacc în prezent. Elementele planificate și nelivrate sunt marcate ca planificate. Clasificarea serviciului, evaluarea caracterului critic și registrul în sine rămân în sarcina entității financiare. Pentru corespondența cu reglementările, consultați NIS2 și DORA.",
+    "body": "Această fișă enumeră ceea ce o entitate financiară, în sensul Regulamentului (UE) 2022/2554, copiază de obicei în registrul său de informații despre un furnizor terț de servicii TIC (Regulamentul de punere în aplicare (UE) 2024/2956, modelele B_02.02, B_05.01 și B_05.02). Ea arată ce oferă Rediacc în prezent. Clasificarea serviciului, evaluarea caracterului critic și registrul în sine rămân în sarcina entității financiare. Pentru corespondența cu reglementările, consultați NIS2 și DORA.",
     "excerpt": "Această fișă enumeră ceea ce o entitate financiară, în sensul Regulamentului (UE) 2022/2554, copiază de obicei în registrul său de informații despre u...",
     "category": "Documentation",
     "page": "/ro/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-53393",
     "content": "Autentificare unică și conturi asociate",
-    "excerpt": "Conectați-vă cu Google, GitHub, Microsoft sau GitLab, ori prin SAML sau LDAP pe un server propriu, asociați conturi și aflați cum rămân sesiunile legate de o organizație.",
+    "excerpt": "Conectare cu Google, GitHub, Microsoft sau GitLab, prin furnizorul OpenID Connect propriu al unei organizații, ori prin SAML sau LDAP pe un server propriu. Sunt descrise și conturile asociate și felul în care sesiunile rămân legate de o organizație.",
     "category": "Documentation",
     "page": "/ro/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-53394",
-    "content": "Conectați-vă cu Google, GitHub, Microsoft sau GitLab, ori prin SAML sau LDAP pe un server propriu, asociați conturi și aflați cum rămân sesiunile legate de o organizație.",
-    "excerpt": "Conectați-vă cu Google, GitHub, Microsoft sau GitLab, ori prin SAML sau LDAP pe un server propriu, asociați conturi și aflați cum rămân sesiunile lega...",
+    "content": "Conectare cu Google, GitHub, Microsoft sau GitLab, prin furnizorul OpenID Connect propriu al unei organizații, ori prin SAML sau LDAP pe un server propriu. Sunt descrise și conturile asociate și felul în care sesiunile rămân legate de o organizație.",
+    "excerpt": "Conectare cu Google, GitHub, Microsoft sau GitLab, prin furnizorul OpenID Connect propriu al unei organizații, ori prin SAML sau LDAP pe un server pro...",
     "category": "Documentation",
     "page": "/ro/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

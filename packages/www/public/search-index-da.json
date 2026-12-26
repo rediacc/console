@@ -6847,7 +6847,7 @@
   {
     "id": "search-11968",
     "content": "DORA-oplysningsark om leverandøren",
-    "body": "Dette ark opregner det, en finansiel enhed efter forordning (EU) 2022/2554 typisk skriver ind i sit register over oplysninger om en tredjepartsudbyder af IKT-tjenester (gennemførelsesforordning (EU) 2024/2956, skemaerne B_02.02, B_05.01 og B_05.02). Det angiver, hvad Rediacc leverer i dag. Punkter, der er planlagt og ikke leveret, er markeret som planlagte. Klassificeringen af tjenesten, vurderingen af kritikalitet og selve registeret er fortsat den finansielle enheds ansvar. Se NIS2 og DORA for sammenhængen med reglerne.",
+    "body": "Dette ark opregner det, en finansiel enhed efter forordning (EU) 2022/2554 typisk skriver ind i sit register over oplysninger om en tredjepartsudbyder af IKT-tjenester (gennemførelsesforordning (EU) 2024/2956, skemaerne B_02.02, B_05.01 og B_05.02). Det angiver, hvad Rediacc leverer i dag. Klassificeringen af tjenesten, vurderingen af kritikalitet og selve registeret er fortsat den finansielle enheds ansvar. Se NIS2 og DORA for sammenhængen med reglerne.",
     "excerpt": "Dette ark opregner det, en finansiel enhed efter forordning (EU) 2022/2554 typisk skriver ind i sit register over oplysninger om en tredjepartsudbyder...",
     "category": "Documentation",
     "page": "/da/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-13018",
     "content": "Single sign-on og sammenkædede konti",
-    "excerpt": "Log ind med Google, GitHub, Microsoft eller GitLab, eller via SAML eller LDAP på en selvhostet server, kæd konti sammen, og se, hvordan sessioner er bundet til én organisation.",
+    "excerpt": "Log ind med Google, GitHub, Microsoft eller GitLab, via en organisations egen OpenID Connect-udbyder eller via SAML eller LDAP på en selvhostet server. Omfatter også sammenkædede konti og hvordan sessioner forbliver bundet til én organisation.",
     "category": "Documentation",
     "page": "/da/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-13019",
-    "content": "Log ind med Google, GitHub, Microsoft eller GitLab, eller via SAML eller LDAP på en selvhostet server, kæd konti sammen, og se, hvordan sessioner er bundet til én organisation.",
-    "excerpt": "Log ind med Google, GitHub, Microsoft eller GitLab, eller via SAML eller LDAP på en selvhostet server, kæd konti sammen, og se, hvordan sessioner er b...",
+    "content": "Log ind med Google, GitHub, Microsoft eller GitLab, via en organisations egen OpenID Connect-udbyder eller via SAML eller LDAP på en selvhostet server. Omfatter også sammenkædede konti og hvordan sessioner forbliver bundet til én organisation.",
+    "excerpt": "Log ind med Google, GitHub, Microsoft eller GitLab, via en organisations egen OpenID Connect-udbyder eller via SAML eller LDAP på en selvhostet server...",
     "category": "Documentation",
     "page": "/da/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

@@ -1,6 +1,6 @@
 ---
 title: Еднократна идентификация и свързани акаунти
-description: "Влизане с Google, GitHub, Microsoft или GitLab, или чрез SAML или LDAP на собствен сървър, свързване на акаунти и как сесиите остават обвързани с една организация."
+description: "Влизане с Google, GitHub, Microsoft или GitLab, чрез собствен OpenID Connect доставчик на организацията или чрез SAML или LDAP на собствен сървър. Описани са и свързаните акаунти и как сесиите остават обвързани с една организация."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: bg
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Еднократна идентификация и свързани акаунти

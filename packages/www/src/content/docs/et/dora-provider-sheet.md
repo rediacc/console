@@ -7,11 +7,11 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "367e2d8e5ac3e08f"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "16845d6be9985188"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
-Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Kavandatud, kuid veel kasutusele võtmata funktsioonid on märgitud kavandatuks. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt [NIS2 ja DORA](/et/docs/legal-nis2-dora).
+Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt [NIS2 ja DORA](/et/docs/legal-nis2-dora).
 
 ## Teenusepakkuja identiteet
 

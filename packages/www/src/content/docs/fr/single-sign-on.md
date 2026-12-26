@@ -1,6 +1,6 @@
 ---
 title: "Authentification unique et comptes liés"
-description: "Se connecter avec Google, GitHub, Microsoft ou GitLab, ou via SAML ou LDAP sur un serveur auto-hébergé, lier des comptes, et comment les sessions restent rattachées à une organisation."
+description: "Se connecter avec Google, GitHub, Microsoft ou GitLab, via le fournisseur OpenID Connect propre à une organisation, ou via SAML ou LDAP sur un serveur auto-hébergé. Traite aussi des comptes liés et du rattachement des sessions à une organisation."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # Authentification unique et comptes liés

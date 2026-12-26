@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: zh-Hant
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-本表列出適用[歐盟規章 (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 的金融實體，通常會抄錄至其 ICT 第三方服務供應商資訊登錄冊的內容（施行規章 (EU) 2024/2956，範本 B_02.02、B_05.01 與 B_05.02）。內容說明 Rediacc 目前提供的項目。已規劃但尚未推出的項目，會標示為規劃中。服務分類、關鍵性評估與登錄冊本身仍由金融實體負責。法規對照請參閱 [NIS2 與 DORA](/zh-Hant/docs/legal-nis2-dora)。
+本表列出適用[歐盟規章 (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 的金融實體，通常會抄錄至其 ICT 第三方服務供應商資訊登錄冊的內容（施行規章 (EU) 2024/2956，範本 B_02.02、B_05.01 與 B_05.02）。內容說明 Rediacc 目前提供的項目。服務分類、關鍵性評估與登錄冊本身仍由金融實體負責。法規對照請參閱 [NIS2 與 DORA](/zh-Hant/docs/legal-nis2-dora)。
 
 ## 供應商身分
 

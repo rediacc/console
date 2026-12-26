@@ -1,6 +1,6 @@
 ---
 title: Jednotné přihlášení a propojené účty
-description: "Přihlaste se přes Google, GitHub, Microsoft nebo GitLab, případně přes SAML či LDAP na vlastním serveru, propojte účty a zjistěte, jak se relace vážou na jednu organizaci."
+description: "Přihlášení přes Google, GitHub, Microsoft nebo GitLab, přes vlastního poskytovatele OpenID Connect dané organizace, nebo přes SAML či LDAP na vlastním serveru. Popisuje také propojené účty a to, jak se relace vážou na jednu organizaci."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: cs
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Jednotné přihlášení a propojené účty

@@ -6847,7 +6847,7 @@
   {
     "id": "search-56593",
     "content": "Informačný list poskytovateľa pre DORA",
-    "body": "Tento list uvádza, čo finančný subjekt podľa nariadenia (EÚ) 2022/2554 zvyčajne prenáša do svojho registra informácií o externom poskytovateľovi IKT služieb (vykonávacie nariadenie (EÚ) 2024/2956, vzory B_02.02, B_05.01 a B_05.02). Opisuje, čo Rediacc poskytuje dnes. Položky, ktoré sú plánované a ešte nie sú dodané, sú označené ako plánované. Klasifikácia služby, posúdenie kritickosti a samotný register zostávajú na finančnom subjekte. Priradenie k predpisom nájdete na stránke NIS2 a DORA.",
+    "body": "Tento list uvádza, čo finančný subjekt podľa nariadenia (EÚ) 2022/2554 zvyčajne prenáša do svojho registra informácií o externom poskytovateľovi IKT služieb (vykonávacie nariadenie (EÚ) 2024/2956, vzory B_02.02, B_05.01 a B_05.02). Opisuje, čo Rediacc poskytuje dnes. Klasifikácia služby, posúdenie kritickosti a samotný register zostávajú na finančnom subjekte. Priradenie k predpisom nájdete na stránke NIS2 a DORA.",
     "excerpt": "Tento list uvádza, čo finančný subjekt podľa nariadenia (EÚ) 2022/2554 zvyčajne prenáša do svojho registra informácií o externom poskytovateľovi IKT s...",
     "category": "Documentation",
     "page": "/sk/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-57643",
     "content": "Jednotné prihlásenie a prepojené účty",
-    "excerpt": "Prihláste sa cez Google, GitHub, Microsoft alebo GitLab, prípadne cez SAML alebo LDAP na vlastnom serveri, prepojte účty a zistite, ako zostávajú relácie viazané na jednu organizáciu.",
+    "excerpt": "Prihlásenie cez Google, GitHub, Microsoft alebo GitLab, cez vlastného poskytovateľa OpenID Connect danej organizácie alebo cez SAML či LDAP na vlastnom serveri. Opisuje aj prepojené účty a to, ako zostávajú relácie viazané na jednu organizáciu.",
     "category": "Documentation",
     "page": "/sk/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-57644",
-    "content": "Prihláste sa cez Google, GitHub, Microsoft alebo GitLab, prípadne cez SAML alebo LDAP na vlastnom serveri, prepojte účty a zistite, ako zostávajú relácie viazané na jednu organizáciu.",
-    "excerpt": "Prihláste sa cez Google, GitHub, Microsoft alebo GitLab, prípadne cez SAML alebo LDAP na vlastnom serveri, prepojte účty a zistite, ako zostávajú relá...",
+    "content": "Prihlásenie cez Google, GitHub, Microsoft alebo GitLab, cez vlastného poskytovateľa OpenID Connect danej organizácie alebo cez SAML či LDAP na vlastnom serveri. Opisuje aj prepojené účty a to, ako zostávajú relácie viazané na jednu organizáciu.",
+    "excerpt": "Prihlásenie cez Google, GitHub, Microsoft alebo GitLab, cez vlastného poskytovateľa OpenID Connect danej organizácie alebo cez SAML či LDAP na vlastno...",
     "category": "Documentation",
     "page": "/sk/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

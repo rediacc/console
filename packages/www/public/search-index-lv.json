@@ -6847,7 +6847,7 @@
   {
     "id": "search-43843",
     "content": "DORA pakalpojumu sniedzēja informācijas lapa",
-    "body": "Šajā lapā uzskaitīts, ko finanšu vienība, uz kuru attiecas Regula (ES) 2022/2554, parasti pārraksta savā informācijas reģistrā par trešo personu, kas sniedz IKT pakalpojumus (Īstenošanas regula (ES) 2024/2956, veidnes B_02.02, B_05.01 un B_05.02). Tajā norādīts, ko Rediacc nodrošina šodien. Plānotie un vēl neizlaistie punkti atzīmēti kā plānoti. Pakalpojuma klasificēšana, kritiskuma novērtējums un pats reģistrs paliek finanšu vienības ziņā. Atbilstību normatīvajām prasībām skatiet lapā NIS2 un DORA.",
+    "body": "Šajā lapā uzskaitīts, ko finanšu vienība, uz kuru attiecas Regula (ES) 2022/2554, parasti pārraksta savā informācijas reģistrā par trešo personu, kas sniedz IKT pakalpojumus (Īstenošanas regula (ES) 2024/2956, veidnes B_02.02, B_05.01 un B_05.02). Tajā norādīts, ko Rediacc nodrošina šodien. Pakalpojuma klasificēšana, kritiskuma novērtējums un pats reģistrs paliek finanšu vienības ziņā. Atbilstību normatīvajām prasībām skatiet lapā NIS2 un DORA.",
     "excerpt": "Šajā lapā uzskaitīts, ko finanšu vienība, uz kuru attiecas Regula (ES) 2022/2554, parasti pārraksta savā informācijas reģistrā par trešo personu, kas...",
     "category": "Documentation",
     "page": "/lv/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-44893",
     "content": "Vienotā pierakstīšanās un piesaistītie konti",
-    "excerpt": "Pierakstieties ar Google, GitHub, Microsoft vai GitLab, vai arī ar SAML vai LDAP pašu uzturētā serverī, piesaistiet kontus un uzziniet, kā sesijas paliek piesaistītas vienai organizācijai.",
+    "excerpt": "Pierakstīšanās ar Google, GitHub, Microsoft vai GitLab, ar organizācijas paša OpenID Connect nodrošinātāju vai ar SAML vai LDAP pašu uzturētā serverī. Aprakstīti arī piesaistītie konti un tas, kā sesijas paliek piesaistītas vienai organizācijai.",
     "category": "Documentation",
     "page": "/lv/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-44894",
-    "content": "Pierakstieties ar Google, GitHub, Microsoft vai GitLab, vai arī ar SAML vai LDAP pašu uzturētā serverī, piesaistiet kontus un uzziniet, kā sesijas paliek piesaistītas vienai organizācijai.",
-    "excerpt": "Pierakstieties ar Google, GitHub, Microsoft vai GitLab, vai arī ar SAML vai LDAP pašu uzturētā serverī, piesaistiet kontus un uzziniet, kā sesijas pal...",
+    "content": "Pierakstīšanās ar Google, GitHub, Microsoft vai GitLab, ar organizācijas paša OpenID Connect nodrošinātāju vai ar SAML vai LDAP pašu uzturētā serverī. Aprakstīti arī piesaistītie konti un tas, kā sesijas paliek piesaistītas vienai organizācijai.",
+    "excerpt": "Pierakstīšanās ar Google, GitHub, Microsoft vai GitLab, ar organizācijas paša OpenID Connect nodrošinātāju vai ar SAML vai LDAP pašu uzturētā serverī....",
     "category": "Documentation",
     "page": "/lv/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

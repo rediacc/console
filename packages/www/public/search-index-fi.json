@@ -6847,7 +6847,7 @@
   {
     "id": "search-24718",
     "content": "DORA-palveluntarjoajatiedot",
-    "body": "Tällä sivulla luetellaan, mitä asetuksen (EU) 2022/2554 soveltamisalaan kuuluva finanssiyhteisö yleensä kopioi tietorekisteriinsä kolmantena osapuolena olevasta TVT-palveluntarjoajasta (täytäntöönpanoasetus (EU) 2024/2956, mallit B_02.02, B_05.01 ja B_05.02). Siinä kerrotaan, mitä Rediacc tarjoaa tällä hetkellä. Suunnitellut, vielä toimittamattomat asiat on merkitty suunnitelluiksi. Palvelun luokittelu, kriittisyyden arviointi ja itse rekisteri jäävät finanssiyhteisön vastuulle. Sääntelyn vastaavuudet löytyvät sivulta NIS2 ja DORA.",
+    "body": "Tällä sivulla luetellaan, mitä asetuksen (EU) 2022/2554 soveltamisalaan kuuluva finanssiyhteisö yleensä kopioi tietorekisteriinsä kolmantena osapuolena olevasta TVT-palveluntarjoajasta (täytäntöönpanoasetus (EU) 2024/2956, mallit B_02.02, B_05.01 ja B_05.02). Siinä kerrotaan, mitä Rediacc tarjoaa tällä hetkellä. Palvelun luokittelu, kriittisyyden arviointi ja itse rekisteri jäävät finanssiyhteisön vastuulle. Sääntelyn vastaavuudet löytyvät sivulta NIS2 ja DORA.",
     "excerpt": "Tällä sivulla luetellaan, mitä asetuksen (EU) 2022/2554 soveltamisalaan kuuluva finanssiyhteisö yleensä kopioi tietorekisteriinsä kolmantena osapuolen...",
     "category": "Documentation",
     "page": "/fi/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-25768",
     "content": "Kertakirjautuminen ja linkitetyt tilit",
-    "excerpt": "Kirjaudu Googlella, GitHubilla, Microsoftilla tai GitLabilla tai itse ylläpidettävällä palvelimella SAML:n tai LDAP:n kautta, linkitä tilit ja ymmärrä, miten istunnot pysyvät sidottuina yhteen organisaatioon.",
+    "excerpt": "Kirjautuminen Googlella, GitHubilla, Microsoftilla tai GitLabilla, organisaation oman OpenID Connect -palveluntarjoajan kautta tai SAML:n tai LDAP:n kautta itse ylläpidettävällä palvelimella. Kattaa myös linkitetyt tilit ja sen, miten istunnot pysyvät sidottuina yhteen organisaatioon.",
     "category": "Documentation",
     "page": "/fi/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-25769",
-    "content": "Kirjaudu Googlella, GitHubilla, Microsoftilla tai GitLabilla tai itse ylläpidettävällä palvelimella SAML:n tai LDAP:n kautta, linkitä tilit ja ymmärrä, miten istunnot pysyvät sidottuina yhteen organisaatioon.",
-    "excerpt": "Kirjaudu Googlella, GitHubilla, Microsoftilla tai GitLabilla tai itse ylläpidettävällä palvelimella SAML:n tai LDAP:n kautta, linkitä tilit ja ymmärrä...",
+    "content": "Kirjautuminen Googlella, GitHubilla, Microsoftilla tai GitLabilla, organisaation oman OpenID Connect -palveluntarjoajan kautta tai SAML:n tai LDAP:n kautta itse ylläpidettävällä palvelimella. Kattaa myös linkitetyt tilit ja sen, miten istunnot pysyvät sidottuina yhteen organisaatioon.",
+    "excerpt": "Kirjautuminen Googlella, GitHubilla, Microsoftilla tai GitLabilla, organisaation oman OpenID Connect -palveluntarjoajan kautta tai SAML:n tai LDAP:n k...",
     "category": "Documentation",
     "page": "/fi/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

@@ -1,6 +1,6 @@
 ---
 title: "Единый вход и связанные аккаунты"
-description: "Вход через Google, GitHub, Microsoft или GitLab либо через SAML или LDAP на самостоятельно размещённом сервере, привязка аккаунтов и то, как сессии остаются закреплёнными за одной организацией."
+description: "Вход через Google, GitHub, Microsoft или GitLab, через собственного провайдера OpenID Connect организации либо через SAML или LDAP на самостоятельно размещённом сервере. Также рассказывается о привязанных аккаунтах и о том, как сессии остаются закреплёнными за одной организацией."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ru
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # Единый вход и связанные аккаунты

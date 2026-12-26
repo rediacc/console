@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: sl
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Ta list navaja, kaj finančni subjekt po [Uredbi (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) običajno prepiše v svoj register informacij o tretjem ponudniku storitev IKT (Izvedbena uredba (EU) 2024/2956, predloge B_02.02, B_05.01 in B_05.02). Navaja, kaj Rediacc zagotavlja danes. Postavke, ki so načrtovane in še niso na voljo, so označene kot načrtovane. Razvrstitev storitve, ocena kritičnosti in sam register ostanejo pri finančnem subjektu. Za regulativno preslikavo glejte [NIS2 in DORA](/sl/docs/legal-nis2-dora).
+Ta list navaja, kaj finančni subjekt po [Uredbi (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) običajno prepiše v svoj register informacij o tretjem ponudniku storitev IKT (Izvedbena uredba (EU) 2024/2956, predloge B_02.02, B_05.01 in B_05.02). Navaja, kaj Rediacc zagotavlja danes. Razvrstitev storitve, ocena kritičnosti in sam register ostanejo pri finančnem subjektu. Za regulativno preslikavo glejte [NIS2 in DORA](/sl/docs/legal-nis2-dora).
 
 ## Identiteta ponudnika
 

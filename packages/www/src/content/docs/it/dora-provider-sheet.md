@@ -7,11 +7,11 @@ tags:
 subcategory: regulations
 order: 9
 language: it
-sourceHash: "367e2d8e5ac3e08f"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "16845d6be9985188"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
-Questa scheda raccoglie ciò che un'entità finanziaria soggetta al [Regolamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) di norma riporta nel proprio registro delle informazioni su un fornitore terzo di servizi TIC (Regolamento di esecuzione (UE) 2024/2956, modelli B_02.02, B_05.01 e B_05.02). Descrive ciò che Rediacc offre oggi. Le funzionalità pianificate e non ancora rilasciate sono indicate come tali. La classificazione del servizio, la valutazione di criticità e il registro stesso restano in capo all'entità finanziaria. Per la corrispondenza normativa, vedi [NIS2 e DORA](/it/docs/legal-nis2-dora).
+Questa scheda raccoglie ciò che un'entità finanziaria soggetta al [Regolamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) di norma riporta nel proprio registro delle informazioni su un fornitore terzo di servizi TIC (Regolamento di esecuzione (UE) 2024/2956, modelli B_02.02, B_05.01 e B_05.02). Descrive ciò che Rediacc offre oggi. La classificazione del servizio, la valutazione di criticità e il registro stesso restano in capo all'entità finanziaria. Per la corrispondenza normativa, vedi [NIS2 e DORA](/it/docs/legal-nis2-dora).
 
 ## Identità del fornitore
 

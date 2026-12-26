@@ -1,6 +1,6 @@
 ---
 title: Enotna prijava in povezani računi
-description: "Prijava z računom Google, GitHub, Microsoft ali GitLab ali prek SAML oziroma LDAP na lastnem strežniku, povezovanje računov in vezava sej na eno organizacijo."
+description: "Prijava z računom Google, GitHub, Microsoft ali GitLab, prek lastnega ponudnika OpenID Connect organizacije ali prek SAML oziroma LDAP na lastnem strežniku. Opisani so tudi povezani računi in to, kako seje ostanejo vezane na eno organizacijo."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Enotna prijava in povezani računi

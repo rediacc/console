@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: lv
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Šajā lapā uzskaitīts, ko finanšu vienība, uz kuru attiecas [Regula (ES) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), parasti pārraksta savā informācijas reģistrā par trešo personu, kas sniedz IKT pakalpojumus (Īstenošanas regula (ES) 2024/2956, veidnes B_02.02, B_05.01 un B_05.02). Tajā norādīts, ko Rediacc nodrošina šodien. Plānotie un vēl neizlaistie punkti atzīmēti kā plānoti. Pakalpojuma klasificēšana, kritiskuma novērtējums un pats reģistrs paliek finanšu vienības ziņā. Atbilstību normatīvajām prasībām skatiet lapā [NIS2 un DORA](/lv/docs/legal-nis2-dora).
+Šajā lapā uzskaitīts, ko finanšu vienība, uz kuru attiecas [Regula (ES) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), parasti pārraksta savā informācijas reģistrā par trešo personu, kas sniedz IKT pakalpojumus (Īstenošanas regula (ES) 2024/2956, veidnes B_02.02, B_05.01 un B_05.02). Tajā norādīts, ko Rediacc nodrošina šodien. Pakalpojuma klasificēšana, kritiskuma novērtējums un pats reģistrs paliek finanšu vienības ziņā. Atbilstību normatīvajām prasībām skatiet lapā [NIS2 un DORA](/lv/docs/legal-nis2-dora).
 
 ## Pakalpojumu sniedzēja identitāte
 

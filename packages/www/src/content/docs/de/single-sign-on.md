@@ -1,6 +1,6 @@
 ---
 title: "Single Sign-On und verknüpfte Konten"
-description: "Anmeldung mit Google, GitHub, Microsoft oder GitLab oder über SAML oder LDAP auf einem selbst gehosteten Server, das Verknüpfen von Konten und die Bindung von Sitzungen an eine Organisation."
+description: "Anmeldung mit Google, GitHub, Microsoft oder GitLab, über den eigenen OpenID-Connect-Anbieter einer Organisation oder über SAML oder LDAP auf einem selbst gehosteten Server. Außerdem: verknüpfte Konten und die Bindung von Sitzungen an eine Organisation."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # Single Sign-On und verknüpfte Konten

@@ -1,6 +1,6 @@
 ---
 title: Single sign-on og sammenkædede konti
-description: "Log ind med Google, GitHub, Microsoft eller GitLab, eller via SAML eller LDAP på en selvhostet server, kæd konti sammen, og se, hvordan sessioner er bundet til én organisation."
+description: "Log ind med Google, GitHub, Microsoft eller GitLab, via en organisations egen OpenID Connect-udbyder eller via SAML eller LDAP på en selvhostet server. Omfatter også sammenkædede konti og hvordan sessioner forbliver bundet til én organisation."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Single sign-on og sammenkædede konti

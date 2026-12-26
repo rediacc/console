@@ -1,6 +1,6 @@
 ---
 title: Jednotné prihlásenie a prepojené účty
-description: "Prihláste sa cez Google, GitHub, Microsoft alebo GitLab, prípadne cez SAML alebo LDAP na vlastnom serveri, prepojte účty a zistite, ako zostávajú relácie viazané na jednu organizáciu."
+description: "Prihlásenie cez Google, GitHub, Microsoft alebo GitLab, cez vlastného poskytovateľa OpenID Connect danej organizácie alebo cez SAML či LDAP na vlastnom serveri. Opisuje aj prepojené účty a to, ako zostávajú relácie viazané na jednu organizáciu."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Jednotné prihlásenie a prepojené účty

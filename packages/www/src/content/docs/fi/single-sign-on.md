@@ -1,6 +1,6 @@
 ---
 title: Kertakirjautuminen ja linkitetyt tilit
-description: "Kirjaudu Googlella, GitHubilla, Microsoftilla tai GitLabilla tai itse ylläpidettävällä palvelimella SAML:n tai LDAP:n kautta, linkitä tilit ja ymmärrä, miten istunnot pysyvät sidottuina yhteen organisaatioon."
+description: "Kirjautuminen Googlella, GitHubilla, Microsoftilla tai GitLabilla, organisaation oman OpenID Connect -palveluntarjoajan kautta tai SAML:n tai LDAP:n kautta itse ylläpidettävällä palvelimella. Kattaa myös linkitetyt tilit ja sen, miten istunnot pysyvät sidottuina yhteen organisaatioon."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Kertakirjautuminen ja linkitetyt tilit

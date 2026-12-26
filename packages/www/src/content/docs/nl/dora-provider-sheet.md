@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: nl
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Dit blad bevat wat een financiële entiteit volgens [Verordening (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) doorgaans in haar informatieregister overneemt over een derde aanbieder van ICT-diensten (Uitvoeringsverordening (EU) 2024/2956, sjablonen B_02.02, B_05.01 en B_05.02). Het vermeldt wat Rediacc vandaag levert. Onderdelen die gepland maar nog niet geleverd zijn, zijn als gepland gemarkeerd. De classificatie van de dienst, de beoordeling van de kriticiteit en het register zelf blijven bij de financiële entiteit. Zie voor de koppeling met de regelgeving [NIS2 en DORA](/nl/docs/legal-nis2-dora).
+Dit blad bevat wat een financiële entiteit volgens [Verordening (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) doorgaans in haar informatieregister overneemt over een derde aanbieder van ICT-diensten (Uitvoeringsverordening (EU) 2024/2956, sjablonen B_02.02, B_05.01 en B_05.02). Het vermeldt wat Rediacc vandaag levert. De classificatie van de dienst, de beoordeling van de kriticiteit en het register zelf blijven bij de financiële entiteit. Zie voor de koppeling met de regelgeving [NIS2 en DORA](/nl/docs/legal-nis2-dora).
 
 ## Identiteit van de aanbieder
 

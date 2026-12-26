@@ -1,6 +1,6 @@
 ---
 title: "تسجيل الدخول الموحد والحسابات المرتبطة"
-description: "تسجيل الدخول عبر Google أو GitHub أو Microsoft أو GitLab، أو عبر SAML أو LDAP على خادم مستضاف ذاتيًا، وربط الحسابات، وكيف تبقى الجلسات مرتبطة بمنظمة واحدة."
+description: "تسجيل الدخول عبر Google أو GitHub أو Microsoft أو GitLab، أو عبر مزوّد OpenID Connect الخاص بالمنظمة، أو عبر SAML أو LDAP على خادم مستضاف ذاتيًا. ويتناول أيضًا ربط الحسابات وكيف تبقى الجلسات مرتبطة بمنظمة واحدة."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ar
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # تسجيل الدخول الموحد والحسابات المرتبطة

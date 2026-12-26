@@ -10244,7 +10244,7 @@
   {
     "id": "search-18629",
     "content": "DORA Provider Information Sheet",
-    "body": "This sheet lists what a financial entity under Regulation (EU) 2022/2554 usually copies into its register of information about an ICT third-party service provider (Implementing Regulation (EU) 2024/2956, templates B_02.02, B_05.01 and B_05.02). It states what Rediacc provides today. Items that are planned and not shipped are marked as planned. Classification of the service, the criticality assessment and the register itself stay with the financial entity. For the regulatory mapping, see NIS2 and DORA.",
+    "body": "This sheet lists what a financial entity under Regulation (EU) 2022/2554 usually copies into its register of information about an ICT third-party service provider (Implementing Regulation (EU) 2024/2956, templates B_02.02, B_05.01 and B_05.02). It states what Rediacc provides today. Classification of the service, the criticality assessment and the register itself stay with the financial entity. For the regulatory mapping, see NIS2 and DORA.",
     "excerpt": "This sheet lists what a financial entity under Regulation (EU) 2022/2554 usually copies into its register of information about an ICT third-party serv...",
     "category": "Documentation",
     "page": "/en/docs/dora-provider-sheet",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-19691",
     "content": "Single Sign-On and Linked Accounts",
-    "excerpt": "Sign in with Google, GitHub, Microsoft or GitLab, or through SAML or LDAP on a self-hosted server, link accounts, and how sessions stay bound to one organization.",
+    "excerpt": "Sign in with Google, GitHub, Microsoft or GitLab, through an organization's own OpenID Connect provider, or through SAML or LDAP on a self-hosted server. Also covers linked accounts and how sessions stay bound to one organization.",
     "category": "Documentation",
     "page": "/en/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-19692",
-    "content": "Sign in with Google, GitHub, Microsoft or GitLab, or through SAML or LDAP on a self-hosted server, link accounts, and how sessions stay bound to one organization.",
-    "excerpt": "Sign in with Google, GitHub, Microsoft or GitLab, or through SAML or LDAP on a self-hosted server, link accounts, and how sessions stay bound to one o...",
+    "content": "Sign in with Google, GitHub, Microsoft or GitLab, through an organization's own OpenID Connect provider, or through SAML or LDAP on a self-hosted server. Also covers linked accounts and how sessions stay bound to one organization.",
+    "excerpt": "Sign in with Google, GitHub, Microsoft or GitLab, through an organization's own OpenID Connect provider, or through SAML or LDAP on a self-hosted serv...",
     "category": "Documentation",
     "page": "/en/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

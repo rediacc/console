@@ -1,6 +1,6 @@
 ---
 title: Enkel inloggning och länkade konton
-description: "Logga in med Google, GitHub, Microsoft eller GitLab, eller via SAML eller LDAP på en självhostad server, länka konton och se hur sessioner förblir bundna till en organisation."
+description: "Logga in med Google, GitHub, Microsoft eller GitLab, via en organisations egen OpenID Connect-leverantör eller via SAML eller LDAP på en självhostad server. Tar även upp länkade konton och hur sessioner förblir bundna till en organisation."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Enkel inloggning och länkade konton

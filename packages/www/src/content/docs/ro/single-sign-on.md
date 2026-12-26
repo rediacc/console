@@ -1,6 +1,6 @@
 ---
 title: Autentificare unică și conturi asociate
-description: "Conectați-vă cu Google, GitHub, Microsoft sau GitLab, ori prin SAML sau LDAP pe un server propriu, asociați conturi și aflați cum rămân sesiunile legate de o organizație."
+description: "Conectare cu Google, GitHub, Microsoft sau GitLab, prin furnizorul OpenID Connect propriu al unei organizații, ori prin SAML sau LDAP pe un server propriu. Sunt descrise și conturile asociate și felul în care sesiunile rămân legate de o organizație."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Autentificare unică și conturi asociate

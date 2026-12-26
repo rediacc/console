@@ -1,6 +1,6 @@
 ---
 title: "シングルサインオンと連携アカウント"
-description: "Google、GitHub、Microsoft、GitLab、またはセルフホストサーバーではSAMLやLDAPでのサインイン、アカウントの連携、セッションが1つの組織に紐づく仕組み。"
+description: "Google、GitHub、Microsoft、GitLab、組織独自のOpenID Connectプロバイダー、またはセルフホストサーバーのSAMLやLDAPでのサインイン。アカウントの連携と、セッションが1つの組織に紐づく仕組みも説明します。"
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ja
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # シングルサインオンと連携アカウント

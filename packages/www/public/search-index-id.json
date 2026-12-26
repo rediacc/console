@@ -6847,7 +6847,7 @@
   {
     "id": "search-33218",
     "content": "Lembar Informasi Penyedia DORA",
-    "body": "Lembar ini memuat hal-hal yang biasanya disalin entitas keuangan berdasarkan Regulation (EU) 2022/2554 ke register informasinya mengenai penyedia layanan TIK pihak ketiga (Implementing Regulation (EU) 2024/2956, templat B_02.02, B_05.01, dan B_05.02). Lembar ini menyatakan apa yang disediakan Rediacc saat ini. Hal yang direncanakan tetapi belum tersedia ditandai sebagai direncanakan. Klasifikasi layanan, penilaian tingkat kekritisan, dan register itu sendiri tetap menjadi tanggung jawab entitas keuangan. Untuk pemetaan peraturan, lihat NIS2 dan DORA.",
+    "body": "Lembar ini memuat hal-hal yang biasanya disalin entitas keuangan berdasarkan Regulation (EU) 2022/2554 ke register informasinya mengenai penyedia layanan TIK pihak ketiga (Implementing Regulation (EU) 2024/2956, templat B_02.02, B_05.01, dan B_05.02). Lembar ini menyatakan apa yang disediakan Rediacc saat ini. Klasifikasi layanan, penilaian tingkat kekritisan, dan register itu sendiri tetap menjadi tanggung jawab entitas keuangan. Untuk pemetaan peraturan, lihat NIS2 dan DORA.",
     "excerpt": "Lembar ini memuat hal-hal yang biasanya disalin entitas keuangan berdasarkan Regulation (EU) 2022/2554 ke register informasinya mengenai penyedia laya...",
     "category": "Documentation",
     "page": "/id/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-34268",
     "content": "Single Sign-On dan Akun Tertaut",
-    "excerpt": "Masuk dengan Google, GitHub, Microsoft, atau GitLab, atau melalui SAML atau LDAP di server yang di-hosting sendiri, tautkan akun, dan pahami bagaimana sesi tetap terikat pada satu organisasi.",
+    "excerpt": "Masuk dengan Google, GitHub, Microsoft, atau GitLab, melalui penyedia OpenID Connect milik organisasi, atau melalui SAML atau LDAP di server yang di-hosting sendiri. Juga membahas akun yang ditautkan dan bagaimana sesi tetap terikat pada satu organisasi.",
     "category": "Documentation",
     "page": "/id/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-34269",
-    "content": "Masuk dengan Google, GitHub, Microsoft, atau GitLab, atau melalui SAML atau LDAP di server yang di-hosting sendiri, tautkan akun, dan pahami bagaimana sesi tetap terikat pada satu organisasi.",
-    "excerpt": "Masuk dengan Google, GitHub, Microsoft, atau GitLab, atau melalui SAML atau LDAP di server yang di-hosting sendiri, tautkan akun, dan pahami bagaimana...",
+    "content": "Masuk dengan Google, GitHub, Microsoft, atau GitLab, melalui penyedia OpenID Connect milik organisasi, atau melalui SAML atau LDAP di server yang di-hosting sendiri. Juga membahas akun yang ditautkan dan bagaimana sesi tetap terikat pada satu organisasi.",
+    "excerpt": "Masuk dengan Google, GitHub, Microsoft, atau GitLab, melalui penyedia OpenID Connect milik organisasi, atau melalui SAML atau LDAP di server yang di-h...",
     "category": "Documentation",
     "page": "/id/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

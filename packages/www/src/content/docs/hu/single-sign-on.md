@@ -1,6 +1,6 @@
 ---
 title: Egyszeri bejelentkezés és összekapcsolt fiókok
-description: "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával, a fiókok összekapcsolása, és a munkamenetek egy szervezethez kötése."
+description: "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, a szervezet saját OpenID Connect-szolgáltatóján keresztül, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával. Szó esik az összekapcsolt fiókokról és a munkamenetek egy szervezethez kötéséről is."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Egyszeri bejelentkezés és összekapcsolt fiókok

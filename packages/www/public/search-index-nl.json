@@ -6847,7 +6847,7 @@
   {
     "id": "search-45968",
     "content": "DORA-informatieblad over de aanbieder",
-    "body": "Dit blad bevat wat een financiële entiteit volgens Verordening (EU) 2022/2554 doorgaans in haar informatieregister overneemt over een derde aanbieder van ICT-diensten (Uitvoeringsverordening (EU) 2024/2956, sjablonen B_02.02, B_05.01 en B_05.02). Het vermeldt wat Rediacc vandaag levert. Onderdelen die gepland maar nog niet geleverd zijn, zijn als gepland gemarkeerd. De classificatie van de dienst, de beoordeling van de kriticiteit en het register zelf blijven bij de financiële entiteit. Zie voor de koppeling met de regelgeving NIS2 en DORA.",
+    "body": "Dit blad bevat wat een financiële entiteit volgens Verordening (EU) 2022/2554 doorgaans in haar informatieregister overneemt over een derde aanbieder van ICT-diensten (Uitvoeringsverordening (EU) 2024/2956, sjablonen B_02.02, B_05.01 en B_05.02). Het vermeldt wat Rediacc vandaag levert. De classificatie van de dienst, de beoordeling van de kriticiteit en het register zelf blijven bij de financiële entiteit. Zie voor de koppeling met de regelgeving NIS2 en DORA.",
     "excerpt": "Dit blad bevat wat een financiële entiteit volgens Verordening (EU) 2022/2554 doorgaans in haar informatieregister overneemt over een derde aanbieder...",
     "category": "Documentation",
     "page": "/nl/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-47018",
     "content": "Single sign-on en gekoppelde accounts",
-    "excerpt": "Log in met Google, GitHub, Microsoft of GitLab, of via SAML of LDAP op een self-hosted server, koppel accounts en lees hoe sessies aan één organisatie gebonden blijven.",
+    "excerpt": "Inloggen met Google, GitHub, Microsoft of GitLab, via de eigen OpenID Connect-provider van een organisatie, of via SAML of LDAP op een self-hosted server. Behandelt ook gekoppelde accounts en hoe sessies aan één organisatie gebonden blijven.",
     "category": "Documentation",
     "page": "/nl/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-47019",
-    "content": "Log in met Google, GitHub, Microsoft of GitLab, of via SAML of LDAP op een self-hosted server, koppel accounts en lees hoe sessies aan één organisatie gebonden blijven.",
-    "excerpt": "Log in met Google, GitHub, Microsoft of GitLab, of via SAML of LDAP op een self-hosted server, koppel accounts en lees hoe sessies aan één organisatie...",
+    "content": "Inloggen met Google, GitHub, Microsoft of GitLab, via de eigen OpenID Connect-provider van een organisatie, of via SAML of LDAP op een self-hosted server. Behandelt ook gekoppelde accounts en hoe sessies aan één organisatie gebonden blijven.",
+    "excerpt": "Inloggen met Google, GitHub, Microsoft of GitLab, via de eigen OpenID Connect-provider van een organisatie, of via SAML of LDAP op een self-hosted ser...",
     "category": "Documentation",
     "page": "/nl/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

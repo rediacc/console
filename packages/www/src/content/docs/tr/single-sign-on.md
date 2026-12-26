@@ -1,6 +1,6 @@
 ---
 title: "Çoklu Oturum Açma ve Bağlı Hesaplar"
-description: "Google, GitHub, Microsoft veya GitLab ile ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma, hesapları bağlama ve oturumların tek bir kuruluşa nasıl bağlı kaldığı."
+description: "Google, GitHub, Microsoft veya GitLab ile, bir kuruluşun kendi OpenID Connect sağlayıcısı üzerinden ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma. Bağlı hesapları ve oturumların tek bir kuruluşa nasıl bağlı kaldığını da anlatır."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # Çoklu Oturum Açma ve Bağlı Hesaplar

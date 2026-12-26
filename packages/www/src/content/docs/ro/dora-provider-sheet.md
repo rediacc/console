@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: ro
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Această fișă enumeră ceea ce o entitate financiară, în sensul [Regulamentului (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), copiază de obicei în registrul său de informații despre un furnizor terț de servicii TIC (Regulamentul de punere în aplicare (UE) 2024/2956, modelele B_02.02, B_05.01 și B_05.02). Ea arată ce oferă Rediacc în prezent. Elementele planificate și nelivrate sunt marcate ca planificate. Clasificarea serviciului, evaluarea caracterului critic și registrul în sine rămân în sarcina entității financiare. Pentru corespondența cu reglementările, consultați [NIS2 și DORA](/ro/docs/legal-nis2-dora).
+Această fișă enumeră ceea ce o entitate financiară, în sensul [Regulamentului (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), copiază de obicei în registrul său de informații despre un furnizor terț de servicii TIC (Regulamentul de punere în aplicare (UE) 2024/2956, modelele B_02.02, B_05.01 și B_05.02). Ea arată ce oferă Rediacc în prezent. Clasificarea serviciului, evaluarea caracterului critic și registrul în sine rămân în sarcina entității financiare. Pentru corespondența cu reglementările, consultați [NIS2 și DORA](/ro/docs/legal-nis2-dora).
 
 ## Identitatea furnizorului
 

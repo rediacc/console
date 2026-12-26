@@ -6847,7 +6847,7 @@
   {
     "id": "search-31093",
     "content": "DORA szolgáltatói adatlap",
-    "body": "Ez az adatlap azt sorolja fel, amit egy (EU) 2022/2554 rendelet hatálya alá tartozó pénzügyi szervezet egy harmadik fél IKT-szolgáltatóról rendszerint átvesz az információs nyilvántartásába ((EU) 2024/2956 végrehajtási rendelet, B_02.02, B_05.01 és B_05.02 sablon). Azt írja le, amit a Rediacc ma nyújt. A tervezett, még nem elérhető elemek tervezettként vannak jelölve. A szolgáltatás besorolása, a kritikusság értékelése és maga a nyilvántartás a pénzügyi szervezet feladata. A szabályozási megfeleltetést lásd: NIS2 és DORA.",
+    "body": "Ez az adatlap azt sorolja fel, amit egy (EU) 2022/2554 rendelet hatálya alá tartozó pénzügyi szervezet egy harmadik fél IKT-szolgáltatóról rendszerint átvesz az információs nyilvántartásába ((EU) 2024/2956 végrehajtási rendelet, B_02.02, B_05.01 és B_05.02 sablon). Azt írja le, amit a Rediacc ma nyújt. A szolgáltatás besorolása, a kritikusság értékelése és maga a nyilvántartás a pénzügyi szervezet feladata. A szabályozási megfeleltetést lásd: NIS2 és DORA.",
     "excerpt": "Ez az adatlap azt sorolja fel, amit egy (EU) 2022/2554 rendelet hatálya alá tartozó pénzügyi szervezet egy harmadik fél IKT-szolgáltatóról rendszerint...",
     "category": "Documentation",
     "page": "/hu/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-32143",
     "content": "Egyszeri bejelentkezés és összekapcsolt fiókok",
-    "excerpt": "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával, a fiókok összekapcsolása, és a munkamenetek egy szervezethez kötése.",
+    "excerpt": "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, a szervezet saját OpenID Connect-szolgáltatóján keresztül, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával. Szó esik az összekapcsolt fiókokról és a munkamenetek egy szervezethez kötéséről is.",
     "category": "Documentation",
     "page": "/hu/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-32144",
-    "content": "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával, a fiókok összekapcsolása, és a munkamenetek egy szervezethez kötése.",
-    "excerpt": "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával, a fiókok összekap...",
+    "content": "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, a szervezet saját OpenID Connect-szolgáltatóján keresztül, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával. Szó esik az összekapcsolt fiókokról és a munkamenetek egy szervezethez kötéséről is.",
+    "excerpt": "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, a szervezet saját OpenID Connect-szolgáltatóján keresztül, illetve saját üzemeltetésű...",
     "category": "Documentation",
     "page": "/hu/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

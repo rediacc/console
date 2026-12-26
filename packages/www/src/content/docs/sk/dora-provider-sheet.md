@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: sk
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Tento list uvádza, čo finančný subjekt podľa [nariadenia (EÚ) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) zvyčajne prenáša do svojho registra informácií o externom poskytovateľovi IKT služieb (vykonávacie nariadenie (EÚ) 2024/2956, vzory B_02.02, B_05.01 a B_05.02). Opisuje, čo Rediacc poskytuje dnes. Položky, ktoré sú plánované a ešte nie sú dodané, sú označené ako plánované. Klasifikácia služby, posúdenie kritickosti a samotný register zostávajú na finančnom subjekte. Priradenie k predpisom nájdete na stránke [NIS2 a DORA](/sk/docs/legal-nis2-dora).
+Tento list uvádza, čo finančný subjekt podľa [nariadenia (EÚ) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) zvyčajne prenáša do svojho registra informácií o externom poskytovateľovi IKT služieb (vykonávacie nariadenie (EÚ) 2024/2956, vzory B_02.02, B_05.01 a B_05.02). Opisuje, čo Rediacc poskytuje dnes. Klasifikácia služby, posúdenie kritickosti a samotný register zostávajú na finančnom subjekte. Priradenie k predpisom nájdete na stránke [NIS2 a DORA](/sk/docs/legal-nis2-dora).
 
 ## Identita poskytovateľa
 

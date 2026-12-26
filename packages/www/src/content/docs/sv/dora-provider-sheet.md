@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: sv
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Det här bladet listar det som en finansiell entitet enligt [förordning (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) vanligen för in i sitt informationsregister om en tredjepartsleverantör av IKT-tjänster (genomförandeförordning (EU) 2024/2956, mallarna B_02.02, B_05.01 och B_05.02). Det anger vad Rediacc tillhandahåller i dag. Punkter som är planerade men inte levererade är markerade som planerade. Klassificeringen av tjänsten, bedömningen av hur kritisk den är och själva registret är den finansiella entitetens ansvar. Kopplingen till regelverken finns i [NIS2 och DORA](/sv/docs/legal-nis2-dora).
+Det här bladet listar det som en finansiell entitet enligt [förordning (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) vanligen för in i sitt informationsregister om en tredjepartsleverantör av IKT-tjänster (genomförandeförordning (EU) 2024/2956, mallarna B_02.02, B_05.01 och B_05.02). Det anger vad Rediacc tillhandahåller i dag. Klassificeringen av tjänsten, bedömningen av hur kritisk den är och själva registret är den finansiella entitetens ansvar. Kopplingen till regelverken finns i [NIS2 och DORA](/sv/docs/legal-nis2-dora).
 
 ## Leverantörens identitet
 

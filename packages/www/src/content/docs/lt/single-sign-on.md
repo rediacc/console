@@ -1,6 +1,6 @@
 ---
 title: Bendrasis prisijungimas ir susietos paskyros
-description: "Prisijunkite su Google, GitHub, Microsoft ar GitLab arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje, susiekite paskyras ir sužinokite, kaip seansai priskiriami vienai organizacijai."
+description: "Prisijungimas su Google, GitHub, Microsoft ar GitLab, per organizacijos nuosavą OpenID Connect teikėją arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje. Taip pat aprašomos susietos paskyros ir tai, kaip seansai lieka priskirti vienai organizacijai."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Bendrasis prisijungimas ir susietos paskyros

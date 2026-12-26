@@ -10244,7 +10244,7 @@
   {
     "id": "search-20754",
     "content": "Ficha de información del proveedor para DORA",
-    "body": "Esta ficha recoge lo que una entidad financiera sujeta al Reglamento (UE) 2022/2554 suele copiar en su registro de información sobre un proveedor terceros de servicios de TIC (Reglamento de Ejecución (UE) 2024/2956, plantillas B_02.02, B_05.01 y B_05.02). Describe lo que Rediacc ofrece hoy. Lo que está previsto y aún no se ha publicado figura como previsto. La clasificación del servicio, la evaluación de su criticidad y el propio registro corresponden a la entidad financiera. Para la correspondencia normativa, consulta NIS2 y DORA.",
+    "body": "Esta ficha recoge lo que una entidad financiera sujeta al Reglamento (UE) 2022/2554 suele copiar en su registro de información sobre un proveedor terceros de servicios de TIC (Reglamento de Ejecución (UE) 2024/2956, plantillas B_02.02, B_05.01 y B_05.02). Describe lo que Rediacc ofrece hoy. La clasificación del servicio, la evaluación de su criticidad y el propio registro corresponden a la entidad financiera. Para la correspondencia normativa, consulta NIS2 y DORA.",
     "excerpt": "Esta ficha recoge lo que una entidad financiera sujeta al Reglamento (UE) 2022/2554 suele copiar en su registro de información sobre un proveedor terc...",
     "category": "Documentation",
     "page": "/es/docs/dora-provider-sheet",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-21816",
     "content": "Inicio de sesión único y cuentas vinculadas",
-    "excerpt": "Inicio de sesión con Google, GitHub, Microsoft o GitLab, o mediante SAML o LDAP en un servidor autoalojado, vinculación de cuentas y cómo las sesiones quedan ligadas a una organización.",
+    "excerpt": "Inicio de sesión con Google, GitHub, Microsoft o GitLab, mediante el proveedor OpenID Connect propio de una organización, o mediante SAML o LDAP en un servidor autoalojado. También trata las cuentas vinculadas y cómo las sesiones quedan ligadas a una organización.",
     "category": "Documentation",
     "page": "/es/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-21817",
-    "content": "Inicio de sesión con Google, GitHub, Microsoft o GitLab, o mediante SAML o LDAP en un servidor autoalojado, vinculación de cuentas y cómo las sesiones quedan ligadas a una organización.",
-    "excerpt": "Inicio de sesión con Google, GitHub, Microsoft o GitLab, o mediante SAML o LDAP en un servidor autoalojado, vinculación de cuentas y cómo las sesiones...",
+    "content": "Inicio de sesión con Google, GitHub, Microsoft o GitLab, mediante el proveedor OpenID Connect propio de una organización, o mediante SAML o LDAP en un servidor autoalojado. También trata las cuentas vinculadas y cómo las sesiones quedan ligadas a una organización.",
+    "excerpt": "Inicio de sesión con Google, GitHub, Microsoft o GitLab, mediante el proveedor OpenID Connect propio de una organización, o mediante SAML o LDAP en un...",
     "category": "Documentation",
     "page": "/es/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

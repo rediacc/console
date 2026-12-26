@@ -7,10 +7,10 @@ tags:
 subcategory: regulations
 order: 9
 language: id
-sourceHash: "367e2d8e5ac3e08f"
+sourceHash: "16845d6be9985188"
 ---
 
-Lembar ini memuat hal-hal yang biasanya disalin entitas keuangan berdasarkan [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) ke register informasinya mengenai penyedia layanan TIK pihak ketiga (Implementing Regulation (EU) 2024/2956, templat B_02.02, B_05.01, dan B_05.02). Lembar ini menyatakan apa yang disediakan Rediacc saat ini. Hal yang direncanakan tetapi belum tersedia ditandai sebagai direncanakan. Klasifikasi layanan, penilaian tingkat kekritisan, dan register itu sendiri tetap menjadi tanggung jawab entitas keuangan. Untuk pemetaan peraturan, lihat [NIS2 dan DORA](/id/docs/legal-nis2-dora).
+Lembar ini memuat hal-hal yang biasanya disalin entitas keuangan berdasarkan [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) ke register informasinya mengenai penyedia layanan TIK pihak ketiga (Implementing Regulation (EU) 2024/2956, templat B_02.02, B_05.01, dan B_05.02). Lembar ini menyatakan apa yang disediakan Rediacc saat ini. Klasifikasi layanan, penilaian tingkat kekritisan, dan register itu sendiri tetap menjadi tanggung jawab entitas keuangan. Untuk pemetaan peraturan, lihat [NIS2 dan DORA](/id/docs/legal-nis2-dora).
 
 ## Identitas penyedia
 

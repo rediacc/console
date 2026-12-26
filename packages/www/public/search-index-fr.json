@@ -10244,7 +10244,7 @@
   {
     "id": "search-27129",
     "content": "Fiche d'information fournisseur DORA",
-    "body": "Cette fiche reprend ce qu'une entité financière soumise au règlement (UE) 2022/2554 reporte en général dans son registre d'informations sur un prestataire tiers de services TIC (règlement d'exécution (UE) 2024/2956, modèles B_02.02, B_05.01 et B_05.02). Elle décrit ce que Rediacc fournit aujourd'hui. Les éléments prévus mais pas encore livrés sont signalés comme planifiés. La classification du service, l'évaluation de criticité et le registre lui-même restent du ressort de l'entité financière. Pour la correspondance avec la réglementation, voir NIS2 et DORA.",
+    "body": "Cette fiche reprend ce qu'une entité financière soumise au règlement (UE) 2022/2554 reporte en général dans son registre d'informations sur un prestataire tiers de services TIC (règlement d'exécution (UE) 2024/2956, modèles B_02.02, B_05.01 et B_05.02). Elle décrit ce que Rediacc fournit aujourd'hui. La classification du service, l'évaluation de criticité et le registre lui-même restent du ressort de l'entité financière. Pour la correspondance avec la réglementation, voir NIS2 et DORA.",
     "excerpt": "Cette fiche reprend ce qu'une entité financière soumise au règlement (UE) 2022/2554 reporte en général dans son registre d'informations sur un prestat...",
     "category": "Documentation",
     "page": "/fr/docs/dora-provider-sheet",
@@ -22148,7 +22148,7 @@
   {
     "id": "search-28191",
     "content": "Authentification unique et comptes liés",
-    "excerpt": "Se connecter avec Google, GitHub, Microsoft ou GitLab, ou via SAML ou LDAP sur un serveur auto-hébergé, lier des comptes, et comment les sessions restent rattachées à une organisation.",
+    "excerpt": "Se connecter avec Google, GitHub, Microsoft ou GitLab, via le fournisseur OpenID Connect propre à une organisation, ou via SAML ou LDAP sur un serveur auto-hébergé. Traite aussi des comptes liés et du rattachement des sessions à une organisation.",
     "category": "Documentation",
     "page": "/fr/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -22157,8 +22157,8 @@
   },
   {
     "id": "search-28192",
-    "content": "Se connecter avec Google, GitHub, Microsoft ou GitLab, ou via SAML ou LDAP sur un serveur auto-hébergé, lier des comptes, et comment les sessions restent rattachées à une organisation.",
-    "excerpt": "Se connecter avec Google, GitHub, Microsoft ou GitLab, ou via SAML ou LDAP sur un serveur auto-hébergé, lier des comptes, et comment les sessions rest...",
+    "content": "Se connecter avec Google, GitHub, Microsoft ou GitLab, via le fournisseur OpenID Connect propre à une organisation, ou via SAML ou LDAP sur un serveur auto-hébergé. Traite aussi des comptes liés et du rattachement des sessions à une organisation.",
+    "excerpt": "Se connecter avec Google, GitHub, Microsoft ou GitLab, via le fournisseur OpenID Connect propre à une organisation, ou via SAML ou LDAP sur un serveur...",
     "category": "Documentation",
     "page": "/fr/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

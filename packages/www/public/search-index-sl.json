@@ -6847,7 +6847,7 @@
   {
     "id": "search-58718",
     "content": "Informativni list ponudnika za DORA",
-    "body": "Ta list navaja, kaj finančni subjekt po Uredbi (EU) 2022/2554 običajno prepiše v svoj register informacij o tretjem ponudniku storitev IKT (Izvedbena uredba (EU) 2024/2956, predloge B_02.02, B_05.01 in B_05.02). Navaja, kaj Rediacc zagotavlja danes. Postavke, ki so načrtovane in še niso na voljo, so označene kot načrtovane. Razvrstitev storitve, ocena kritičnosti in sam register ostanejo pri finančnem subjektu. Za regulativno preslikavo glejte NIS2 in DORA.",
+    "body": "Ta list navaja, kaj finančni subjekt po Uredbi (EU) 2022/2554 običajno prepiše v svoj register informacij o tretjem ponudniku storitev IKT (Izvedbena uredba (EU) 2024/2956, predloge B_02.02, B_05.01 in B_05.02). Navaja, kaj Rediacc zagotavlja danes. Razvrstitev storitve, ocena kritičnosti in sam register ostanejo pri finančnem subjektu. Za regulativno preslikavo glejte NIS2 in DORA.",
     "excerpt": "Ta list navaja, kaj finančni subjekt po Uredbi (EU) 2022/2554 običajno prepiše v svoj register informacij o tretjem ponudniku storitev IKT (Izvedbena...",
     "category": "Documentation",
     "page": "/sl/docs/dora-provider-sheet",
@@ -18614,7 +18614,7 @@
   {
     "id": "search-59768",
     "content": "Enotna prijava in povezani računi",
-    "excerpt": "Prijava z računom Google, GitHub, Microsoft ali GitLab ali prek SAML oziroma LDAP na lastnem strežniku, povezovanje računov in vezava sej na eno organizacijo.",
+    "excerpt": "Prijava z računom Google, GitHub, Microsoft ali GitLab, prek lastnega ponudnika OpenID Connect organizacije ali prek SAML oziroma LDAP na lastnem strežniku. Opisani so tudi povezani računi in to, kako seje ostanejo vezane na eno organizacijo.",
     "category": "Documentation",
     "page": "/sl/docs/single-sign-on",
     "path": "docs.single-sign-on.title",
@@ -18623,8 +18623,8 @@
   },
   {
     "id": "search-59769",
-    "content": "Prijava z računom Google, GitHub, Microsoft ali GitLab ali prek SAML oziroma LDAP na lastnem strežniku, povezovanje računov in vezava sej na eno organizacijo.",
-    "excerpt": "Prijava z računom Google, GitHub, Microsoft ali GitLab ali prek SAML oziroma LDAP na lastnem strežniku, povezovanje računov in vezava sej na eno organ...",
+    "content": "Prijava z računom Google, GitHub, Microsoft ali GitLab, prek lastnega ponudnika OpenID Connect organizacije ali prek SAML oziroma LDAP na lastnem strežniku. Opisani so tudi povezani računi in to, kako seje ostanejo vezane na eno organizacijo.",
+    "excerpt": "Prijava z računom Google, GitHub, Microsoft ali GitLab, prek lastnega ponudnika OpenID Connect organizacije ali prek SAML oziroma LDAP na lastnem stre...",
     "category": "Documentation",
     "page": "/sl/docs/single-sign-on",
     "path": "docs.single-sign-on.description",

@@ -1,6 +1,6 @@
 ---
 title: Logowanie jednokrotne i połączone konta
-description: "Loguj się przez Google, GitHub, Microsoft lub GitLab albo przez SAML lub LDAP na własnym serwerze, łącz konta i zobacz, jak sesje są przypisane do jednej organizacji."
+description: "Logowanie przez Google, GitHub, Microsoft lub GitLab, przez własnego dostawcę OpenID Connect organizacji albo przez SAML lub LDAP na własnym serwerze. Omawia też połączone konta i to, jak sesje pozostają przypisane do jednej organizacji."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "dc031e4532b264c2"
+sourceHash: "71037c99cd71b1b7"
 ---
 
 # Logowanie jednokrotne i połączone konta

@@ -1,6 +1,6 @@
 ---
 title: "Início de sessão único e contas associadas"
-description: "Iniciar sessão com Google, GitHub, Microsoft ou GitLab, ou através de SAML ou LDAP num servidor auto-alojado, associar contas e como as sessões ficam ligadas a uma organização."
+description: "Iniciar sessão com Google, GitHub, Microsoft ou GitLab, através do fornecedor OpenID Connect da própria organização, ou através de SAML ou LDAP num servidor auto-alojado. Aborda também as contas associadas e como as sessões ficam ligadas a uma organização."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "dc031e4532b264c2"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "71037c99cd71b1b7"
+sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
 # Início de sessão único e contas associadas
