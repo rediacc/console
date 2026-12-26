@@ -207,7 +207,7 @@ describe('migrateCrossSite', () => {
       (c) => c.fn === 'datastore_attach' && c.machine === 'prod-cp-1'
     );
     expect(reattach).toHaveLength(1);
-    expect(reattach[0]?.params).toMatchObject({ force: true });
+    expect(reattach[0]?.params).not.toHaveProperty('force');
     expect(h.calls.filter((c) => c.fn === 'kube_identity_rewrite')).toHaveLength(1);
     // The destination copies are undone as well (review 03dbba79.1): the adopted records are forgotten.
     expect(h.calls.filter((c) => c.fn === 'datastore_forget')).toHaveLength(2);
@@ -236,7 +236,7 @@ describe('migrateCrossSite', () => {
     expect(reattach).toBeGreaterThan(down);
     expect(rewrite).toBeGreaterThan(reattach);
     const call = h.calls.find((c) => c.fn === 'datastore_attach' && c.machine === 'prod-cp-1');
-    expect(call?.params).toEqual({ name: 'ds-control-prod', force: true });
+    expect(call?.params).toEqual({ name: 'ds-control-prod' });
   });
 
   it('restarts the source when the down itself fails partway (review e73c462a.2)', async () => {

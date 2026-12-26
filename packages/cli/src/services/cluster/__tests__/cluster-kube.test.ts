@@ -434,7 +434,7 @@ describe('migrateCluster (P3 in-Ceph fenced remap, zero-copy)', () => {
     expect(detach?.params).toMatchObject({ name: 'ds-control-prod' });
     const attach = calls.find((c) => c.functionName === 'datastore_attach');
     expect(attach?.machineName).toBe('relocate-target');
-    expect(attach?.params).toMatchObject({ name: 'ds-control-prod', force: true });
+    expect(attach?.params).toEqual({ name: 'ds-control-prod' });
 
     const rewrite = calls.find((c) => c.functionName === 'kube_identity_rewrite');
     expect(rewrite?.machineName).toBe('relocate-target');
@@ -498,11 +498,19 @@ describe('migrateCluster (P3 in-Ceph fenced remap, zero-copy)', () => {
     await expect(migrateCluster('prod', { to: 'relocate-target' })).rejects.toThrow(/ROLLED BACK/);
 
     const calls = exec.mock.calls.map((c) => c[0]);
-    // Rollback re-attaches on the SOURCE (force) and restarts its CP via a migrate-to-self identity rewrite bound to the source's own IP.
+    // The dest may have attached although its answer was lost: it gives the datastore back first, and nobody is forced.
+    const undo = calls.findIndex(
+      (c) => c.functionName === 'datastore_detach' && c.machineName === 'relocate-target'
+    );
+    expect(undo).toBeGreaterThan(-1);
+    expect(undo).toBeLessThan(
+      calls.findIndex((c) => c.functionName === 'datastore_attach' && c.machineName === 'prod-cp-1')
+    );
+    // Rollback re-attaches on the SOURCE and restarts its CP via a migrate-to-self identity rewrite bound to the source's own IP.
     const srcReattach = calls.find(
       (c) => c.functionName === 'datastore_attach' && c.machineName === 'prod-cp-1'
     );
-    expect(srcReattach?.params).toMatchObject({ name: 'ds-control-prod', force: true });
+    expect(srcReattach?.params).toEqual({ name: 'ds-control-prod' });
     const srcRestart = calls.find(
       (c) => c.functionName === 'kube_identity_rewrite' && c.machineName === 'prod-cp-1'
     );
@@ -556,7 +564,9 @@ describe('describeMigrateAttachFailure', () => {
     'keeps the manual recovery commands for %s',
     (rollback) => {
       const msg = describeMigrateAttachFailure({ ...base, rollback });
-      expect(msg).toMatch(/renet datastore attach --name ds1 --force/);
+      expect(msg).toMatch(
+        /renet datastore attach --name ds1 \(with --force only when the destination is gone/
+      );
       expect(msg).toMatch(/--new-node-ip 10\.0\.0\.5/);
     }
   );

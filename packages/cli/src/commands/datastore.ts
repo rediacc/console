@@ -271,14 +271,68 @@ async function adoptFromConfig(
   );
 }
 
+/** The failures that say a machine is not there. Any other one, a refused key included, comes from a machine that is. */
+const NOT_THERE = new Set(['EGRESS_UNREACHABLE', 'SSH_REFUSED', 'SSH_HANDSHAKE_TIMEOUT']);
+
 /** Whether the machine that holds a datastore answers. Asked only for `--force`. */
 async function answers(machine: string, debug?: boolean): Promise<boolean> {
-  try {
-    await dispatch('datastore_list', machine, {}, { debug, capture: true });
-    return true;
-  } catch {
-    return false;
+  const res = await getExecutor().execute({
+    functionName: 'datastore_list',
+    machineName: machine,
+    params: {},
+    debug,
+    captureOutput: true,
+  });
+  if (res.success) return true;
+  if (res.errorCode && NOT_THERE.has(res.errorCode)) return false;
+  throw new Error(
+    `Machine "${machine}" has the datastore and is there, but does not say what it holds: ${res.error}. Nothing has been changed.`
+  );
+}
+
+/** How long the old holder gets to give a datastore up before `--force` goes on without it. */
+const GIVE_UP_MS = 120_000;
+
+/**
+ * The detach on the old holder. Without `--force` a failure ends the move with the old attach intact. With it, a holder that
+ * hangs (it has lost Ceph, so its unmount waits for ever) or is gone by now does not stop the takeover: renet shuts it out
+ * before the target mounts. A holder that refuses, because apps still run there say, stops it all the same.
+ */
+async function detachHolder(
+  machine: string,
+  ref: string,
+  force: boolean,
+  debug?: boolean
+): Promise<void> {
+  if (!force) {
+    await dispatch('datastore_detach', machine, { name: ref }, { debug });
+    return;
   }
+  const started = Date.now();
+  let timer: NodeJS.Timeout | undefined;
+  const hung = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), GIVE_UP_MS + 10_000);
+  });
+  const detach = getExecutor().execute({
+    functionName: 'datastore_detach',
+    machineName: machine,
+    params: { name: ref },
+    debug,
+    timeout: GIVE_UP_MS,
+  });
+  const res = await Promise.race([detach, hung]).finally(() => clearTimeout(timer));
+  if (res?.success && res.state !== 'running') return;
+  const gone =
+    !res ||
+    res.state === 'running' ||
+    Date.now() - started >= GIVE_UP_MS ||
+    NOT_THERE.has(res.errorCode ?? '');
+  if (!gone) {
+    throw new Error(`Datastore step "datastore_detach" failed on ${machine}: ${res.error}`);
+  }
+  outputService.warn(
+    `Machine "${machine}" does not give datastore "${ref}" up. Going on without it; it is shut out. Restart "${machine}" before it is used again.`
+  );
 }
 
 function boolParam(value: unknown): boolean {
@@ -345,7 +399,7 @@ bindStepHandler('relocateDatastore', async ({ params, machine, output, finishedA
   await ferryDatastoreRecord(output, machine, to, ref, debug);
   if (boolParam(params.detach)) {
     // Single-mounter relocation (02 §3): the old holder gives it up first, and a failed detach aborts the move with the old attach intact.
-    await dispatch('datastore_detach', machine, { name: ref }, { debug });
+    await detachHolder(machine, ref, boolParam(params.force), debug);
   }
   await attachFromStep(ref, to, params, strParam(params.lastHolder), finishedAt);
 });

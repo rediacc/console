@@ -30,7 +30,7 @@ export function describeMigrateAttachFailure(f: MigrateAttachFailure): string {
   const manual =
     f.rollback === 'running'
       ? ''
-      : `If the source did not recover, on ${f.controlName} run: renet datastore attach --name ${f.controlDs} --force, then ` +
+      : `If the source did not recover, on ${f.controlName} run: renet datastore attach --name ${f.controlDs} (with --force only when the destination is gone for good), then ` +
         `renet kube identity-rewrite --mount-path ${f.controlDsMount} --operation migrate --new-node-ip ` +
         `${f.controlIp}. `;
   return (

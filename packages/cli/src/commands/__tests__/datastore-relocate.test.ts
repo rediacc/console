@@ -222,7 +222,7 @@ describe('datastore attach --force — the machine that had the datastore is gon
     mockExecute.mockImplementation(({ machineName }: { machineName: string }) =>
       Promise.resolve(
         machineName === 'machine-a'
-          ? { success: false, error: 'connect ETIMEDOUT' }
+          ? { success: false, error: 'connect ETIMEDOUT', errorCode: 'EGRESS_UNREACHABLE' }
           : { success: true, stdout: '' }
       )
     );
@@ -261,6 +261,61 @@ describe('datastore attach --force — the machine that had the datastore is gon
     down();
     await expect(runAttach('tier1', 'machine-b')).rejects.toThrow(/ETIMEDOUT/);
     expect(steps()).toEqual(['datastore_list@machine-a']);
+  });
+
+  it.each([
+    ['its key is refused', { success: false, error: 'auth', errorCode: 'SSH_AUTH_FAILED' }],
+    ['its registry cannot be read', { success: false, error: 'registry locked' }],
+  ])('a machine that is there is not taken for dead: %s', async (_name, answer) => {
+    mockGetDatastore.mockResolvedValue(RBD);
+    mockExecute.mockResolvedValue(answer);
+    await expect(runAttach('tier1', 'machine-b', ['--force'])).rejects.toThrow(
+      /is there, but does not say what it holds/
+    );
+    expect(steps()).toEqual(['datastore_list@machine-a']);
+  });
+
+  describe('the old machine answers and does not let go', () => {
+    const detach = (answer: () => Promise<unknown>) =>
+      mockExecute.mockImplementation(({ functionName }: { functionName: string }) =>
+        functionName === 'datastore_detach'
+          ? answer()
+          : Promise.resolve({
+              success: true,
+              stdout: functionName === 'datastore_list' ? JSON.stringify([CEPH_RECORD]) : '',
+            })
+      );
+    afterEach(() => void vi.useRealTimers());
+
+    it('it hangs, having lost Ceph: after two minutes the takeover goes on', async () => {
+      mockGetDatastore.mockResolvedValue(RBD);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+      detach(() => {
+        setImmediate(() => vi.advanceTimersByTime(131_000));
+        return new Promise(() => undefined);
+      });
+      await runAttach('tier1', 'machine-b', ['--force']);
+      expect(steps().at(-1)).toBe('datastore_attach@machine-b');
+      expect(dispatched().at(-1)?.params).toMatchObject({ force: true });
+    });
+
+    it('it is gone by now: the takeover goes on', async () => {
+      mockGetDatastore.mockResolvedValue(RBD);
+      detach(() =>
+        Promise.resolve({ success: false, error: 'x', errorCode: 'EGRESS_UNREACHABLE' })
+      );
+      await runAttach('tier1', 'machine-b', ['--force']);
+      expect(steps().at(-1)).toBe('datastore_attach@machine-b');
+    });
+
+    it('it refuses, because apps still run there: the move stops, and nothing is shut out', async () => {
+      mockGetDatastore.mockResolvedValue(RBD);
+      detach(() => Promise.resolve({ success: false, error: 'holders still present' }));
+      await runAttach('tier1', 'machine-b', ['--force']);
+      expect(process.exitCode).toBe(1);
+      expect(stepWarnings.join('\n')).toMatch(/holders still present/);
+      expect(steps()).not.toContain('datastore_attach@machine-b');
+    });
   });
 
   it('control: a machine that answers gives the datastore up itself, --force or not', async () => {

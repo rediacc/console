@@ -595,27 +595,26 @@ export async function migrateCluster(
   // 2. Detach the control datastore from the source (release its exclusive lock).
   await dispatch('datastore_detach', control.name, { name: controlDs }, { debug: options.debug });
 
-  // 3. Attach on the destination, FENCING any stale holder (rbd lock break + osd
-  //    blocklist). Same mount path (mount-path stability, 04 §6), PV objects in
+  // 3. Attach on the destination, WITHOUT force: the source has just given the datastore back, so nobody is in the way, and
+  //    if somebody is, evicting them is an operator's decision (`datastore attach --force`). Same mount path (mount-path stability, 04 §6), PV objects in
   //    kine reference it and need zero rewriting. On an attach-layer failure, roll
   //    back to the source (re-attach + restart its CP) so a mid-cutover error never
   //    leaves BOTH sides down; the found registry failure mode is already excluded
   //    by step 0, so a failure here can only be attach-layer (fencing / rbd map).
   try {
-    await dispatch(
-      'datastore_attach',
-      options.to,
-      { name: controlDs, force: true },
-      { debug: options.debug }
-    );
+    await dispatch('datastore_attach', options.to, { name: controlDs }, { debug: options.debug });
   } catch (attachErr) {
     let rollback: RollbackState = 'rolled-back';
-    await rollbackMigrateToSource(control, controlDs, controlDsMount, options.debug).catch(
-      (rollbackErr: unknown) => {
-        rollback = rollbackErr instanceof ClusterPhasePendingError ? 'running' : 'failed';
-        warnPendingTeardown(rollbackErr);
-      }
-    );
+    await rollbackMigrateToSource(
+      control,
+      options.to,
+      controlDs,
+      controlDsMount,
+      options.debug
+    ).catch((rollbackErr: unknown) => {
+      rollback = rollbackErr instanceof ClusterPhasePendingError ? 'running' : 'failed';
+      warnPendingTeardown(rollbackErr);
+    });
     throw new Error(
       describeMigrateAttachFailure({
         clusterName,
@@ -681,35 +680,38 @@ export async function migrateCluster(
 }
 
 /**
- * Best-effort rollback after a failed destination attach: re-attach the control
- * datastore on the SOURCE (force-fencing any partial dest holder) and restart its
+ * Best-effort rollback after a failed destination attach: detach the control datastore on the DESTINATION, which may have
+ * attached it although its answer was lost, re-attach it on the SOURCE and restart its
  * control plane via an identity rewrite to its OWN IP (operation=migrate preserves
- * the CA and starts the k3s unit prep_fork stopped). Both steps are tried even when
- * the first fails, so a secondary failure still surfaces the original error + manual
+ * the CA and starts the k3s unit prep_fork stopped). Nothing is forced: a destination that does not let go keeps the
+ * datastore, renet refuses the source, and the failure names both. The steps are tried even when one fails, so a secondary failure still surfaces the original error + manual
  * recovery path; a step that failed makes this reject, so the caller does not report
  * a rollback that did not happen.
  */
 async function rollbackMigrateToSource(
   control: K8sMember,
+  dest: string,
   controlDs: string,
   controlDsMount: string,
   debug?: boolean
 ): Promise<void> {
-  const steps: [string, Record<string, unknown>][] = [
-    ['datastore_attach', { name: controlDs, force: true }],
+  const steps: [string, string, Record<string, unknown>][] = [
+    [dest, 'datastore_detach', { name: controlDs }],
+    [control.name, 'datastore_attach', { name: controlDs }],
     [
+      control.name,
       'kube_identity_rewrite',
       { mount_path: controlDsMount, operation: 'migrate', mode: 'server', new_node_ip: control.ip },
     ],
   ];
   const failures: string[] = [];
-  for (const [functionName, params] of steps) {
+  for (const [machine, functionName, params] of steps) {
     try {
-      await runClusterPhase(functionName, control.name, params, { debug });
+      await runClusterPhase(functionName, machine, params, { debug });
     } catch (err) {
       // A phase still running has not failed: the next step must not start beside it.
       if (err instanceof ClusterPhasePendingError) throw err;
-      failures.push(`${functionName} on ${control.name} failed: ${err}`);
+      failures.push(`${functionName} on ${machine} failed: ${err}`);
     }
   }
   if (failures.length > 0) throw new Error(failures.join('; '));

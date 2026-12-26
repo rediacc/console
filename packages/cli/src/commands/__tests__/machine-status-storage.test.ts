@@ -227,9 +227,10 @@ describe('table/JSON section parity guard', () => {
     stale_processes: 'table',
     // The certificates section feeds `rdc machine health` (expiry and shared-CNAME findings); `machine status` draws no table for it.
     certificates: 'json-only',
-    // `rdc machine health` has a finding for each (health-interrupted.ts, health-folds.ts).
+    // `rdc machine health` has a finding for each (health-interrupted.ts, health-folds.ts, parsing-health.ts).
     interrupted: 'json-only',
     transfers: 'json-only',
+    datastore_problems: 'json-only',
     // Never sent to `machine status`: renet gathers it only when a command that destroys a datastore names it.
     all_repositories: 'json-only',
   };
@@ -240,11 +241,17 @@ describe('table/JSON section parity guard', () => {
 
   // health_drift used to be the one JSON-only section, visible only via `--strict`. The watchdog maintains it to catch containers failing their healthchecks for days; what is shown only to a suspicion is no signal. --strict still governs the exit code, but the data is now shown.
   //
-  // The exceptions hide nothing: `rdc machine health` folds certificates, interrupted and transfers into its findings and exit code (commands/machine/__tests__/health-certs, health-interrupted and health-transfers), and a refusal to destroy a datastore names what all_repositories holds. A new JSON-only section needs the same, or a table here.
+  // The exceptions hide nothing: `rdc machine health` folds certificates, interrupted, transfers and datastore_problems into its findings and exit code (commands/machine/__tests__/health-certs, health-interrupted and health-transfers, and datastore-problems in packages/shared), and a refusal to destroy a datastore names what all_repositories holds. A new JSON-only section needs the same, or a table here.
   it('leaves no section JSON-only that nothing reports', () => {
     const jsonOnly = Object.entries(SECTION_COVERAGE)
       .filter(([, mode]) => mode === 'json-only')
       .map(([key]) => key);
-    expect(jsonOnly).toEqual(['certificates', 'interrupted', 'transfers', 'all_repositories']);
+    expect(jsonOnly).toEqual([
+      'certificates',
+      'interrupted',
+      'transfers',
+      'datastore_problems',
+      'all_repositories',
+    ]);
   });
 });
