@@ -247,7 +247,11 @@ def cycle_accept(text: str, line: int, header=None, checks=None):
     if checks is None:
         try:
             checks = lt.registry()
-        except ValueError:
+        except ValueError as exc:
+            sys.stderr.write(
+                "wl_boxready: the live-proof registry could not be read (%r), so the box keeps its accept\n"
+                % (exc,)
+            )
             checks = {}
     check = checks.get(accept.check)
     owns = header.owns.globs if header.owns is not None else ()

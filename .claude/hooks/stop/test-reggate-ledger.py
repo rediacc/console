@@ -1286,7 +1286,7 @@ with tempfile.TemporaryDirectory() as td:
 
 # --- the stop path itself: _stop_reggate_detect settles a fix-set from the last message (review 3a66c50b.2)
 def _stop_detect(td, message):
-    """The fix-set verdict `_stop_reggate_detect` stores after a stop whose last message is `message`: ("" when the fix-set stays unsettled)."""
+    """The fix-set verdict `_stop_reggate_detect` stores after a stop whose last message is `message`: ([] when the fix-set stays unsettled)."""
     import types
 
     import wl_checks
@@ -1310,6 +1310,12 @@ def _stop_detect(td, message):
     got, _forgot = R.load_reggate(marker)
     return [v.get("verdict", "") for v in got["fixsets"].values()]
 
+
+check(
+    "CONTROL: _stop_detect's docstring names the list it returns, not an empty string",
+    '("" when' not in (_stop_detect.__doc__ or ""),
+    True,
+)
 
 for label, msg, want_verdicts in (
     (

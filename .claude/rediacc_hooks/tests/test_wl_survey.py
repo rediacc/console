@@ -1252,6 +1252,27 @@ def test_a_live_proof_box_of_a_plan_that_touches_no_surface_is_a_hand_drill_not_
     assert (accept.target, accept.check, why) == ("bench", "account-smoke", "")
 
 
+def test_an_unreadable_registry_keeps_the_box_and_says_so_on_stderr(monkeypatch, capsys):
+    """Review e84dd2e2.2: a registry that raises ValueError keeps the box (the recorder refuses it with its own reason) but names the failure on stderr; the control, a readable registry, is silent."""
+    body = (
+        "# PLAN\nStatus: approved\nOwns: private/account/src/x.ts\nLive-Proof: bench -- the smoke proves it\n\n## Boxes\n"
+        "- [ ] L1 [live] smoke\n  Accept: live-proof bench account-smoke\n"
+    )
+    line = D.plan_boxes(body)[0].line
+    accept, _why = B.cycle_accept(body, line)
+    assert accept is not None
+    assert capsys.readouterr().err == ""
+    _surfaces, lt = B.live_tier_modules()
+
+    def boom():
+        raise ValueError("registry unreadable")
+
+    monkeypatch.setattr(lt, "registry", boom)
+    accept, _why = B.cycle_accept(body, line)
+    assert accept is not None
+    assert "registry unreadable" in capsys.readouterr().err
+
+
 def test_after_re_reads_hyphenated_letter_ids():
     """The `After <id>` reader shares the box-id grammar of wl_plandeps (2026-12-12: `SU-MA` has no digit)."""
     assert S.AFTER_RE.findall("After SU-MA lands, After SU-L1 and After T3 lands") == [
