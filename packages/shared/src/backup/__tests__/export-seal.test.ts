@@ -333,7 +333,8 @@ describe('RDX1 committed vector', () => {
   });
 });
 
-describe('openFile and the CLI', () => {
+// The cases write and flush files. One took 35 ms here and over 5 s on a GitHub runner with a busy disk, and the next case then found its unfinished file (run 52009317304).
+describe('openFile and the CLI', { timeout: 60_000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'rdx-test-'));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
