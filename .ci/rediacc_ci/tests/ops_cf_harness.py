@@ -70,8 +70,9 @@ if argv[:2] == ["--help", "all"]:
     sys.stdout.write("     --aws-sigv4 <provider1[:provider2:region:service]>\\n" + "     --other-option text\\n" * int(os.environ.get("FAKE_HELP_LINES", "5")))
     sys.exit(0)
 routes = json.load(open(os.environ["FAKE_ROUTES"]))
+# `body_has` narrows a route to requests whose `-d` body carries that text: every D1 query goes to one URL, so a port's extra SELECT needs its own answer.
 for route in routes:
-    if route["method"] == method and route["match"] in url:
+    if route["method"] == method and route["match"] in url and route.get("body_has", "") in (body or ""):
         if route.get("rc"):
             sys.exit(route["rc"])
         sys.stdout.write(route["raw"] if "raw" in route else json.dumps(route["body"]))

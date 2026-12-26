@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import pathlib
+import tempfile
 import types
 
 import pytest
 
-from rediacc_ci.ops import bench_preflight, bench_production, reset_bench
+from rediacc_ci.ops import bench_preflight, bench_production, config_blob_audit, reset_bench
 from rediacc_ci.ops.reset_bench import R2Credentials as RealR2Credentials
 
 SUB = "33333333-3333-4333-8333-333333333333"
 NAMES = bench_preflight.BenchNames("account-bench-us", "id-us", "configs-bench-us", "", "b", "")
 # An armed declaration that stops neither eu nor us: an empty one refuses every wipe (fail closed).
 ARMED = [bench_production.Protected(SUB, "m", "armed for the test", "asia")]
+# The partial-wipe markers a wipe writes and clears, kept off the real checkout's cache.
+MARKERS = tempfile.TemporaryDirectory(prefix="reset-bench-markers-")
 
 
 def _auth() -> types.SimpleNamespace:
@@ -55,8 +59,14 @@ def _world(monkeypatch, declared, asked):
     monkeypatch.setattr(
         reset_bench, "_wipe_d1", lambda _a, _e, region="eu": asked.append(("wipe_d1", region))
     )
-    monkeypatch.setattr(reset_bench, "_wipe_r2", lambda c: asked.append(("wipe_r2", c.bucket)))
+    monkeypatch.setattr(reset_bench, "_wipe_r2", lambda c, *_a: asked.append(("wipe_r2", c.bucket)))
     monkeypatch.setattr(reset_bench, "_rows", lambda _a, _s, _region="eu": [])
+    monkeypatch.setattr(config_blob_audit, "marker_root", lambda: pathlib.Path(MARKERS.name))
+    monkeypatch.setattr(
+        reset_bench,
+        "_audit_after_wipe",
+        lambda _a, _r, region: (asked.append(("audit", region)), 0)[1],
+    )
 
 
 def test_a_wipe_empties_the_config_bucket_and_the_audit_bucket(monkeypatch):

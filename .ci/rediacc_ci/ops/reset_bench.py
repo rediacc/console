@@ -22,25 +22,37 @@ RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in 
   5. `--help` PRINTS THIS MODULE'S USAGE TEXT, not the script's own comments selected with `grep '^# '` (which also printed every column-zero section comment from the body of the script).
   7. A MINTED TOKEN IS AWAITED before the first D1 query (`cf_auth.await_propagation`, GET probes until D1 and Workers Scripts each accept it twice in a row, at most 60 s). The bash had no wait and failed every real run with `Authentication error` while Cloudflare propagated the new token; a token still refused at the deadline is a named error and exit 1, never a traceback.
   6. END OF INPUT AT THE PROMPT ABORTS. `read -rp` returning non-zero under `set -e` exited with no message; the port prints `Aborted.` and exits 1.
+
+A WIPE THAT STOPS PART WAY SAYS SO, AND LEAVES A RECORD (PR-TASK a43284ad, pinned by `tests/test_ops_reset_bench_partial_wipe.py`). On 2026-11-27 `timeout 100 python3 -m rediacc_ci.ops.reset_bench --yes 2>&1 | tail -4` wiped the bench D1, began deleting configs-bench one key at a time, and was killed by `timeout`'s SIGTERM part way through the bucket with its output discarded; a D1 Time Travel restore an hour later re-attached 585 rows to objects the loop had already deleted. So:
+  9. A MARKER IS WRITTEN BEFORE ANYTHING IS WIPED and removed only when the whole wipe and the audit below have passed: `bench-<region>-partial-wipe.json`, beside the deploy records of the main checkout (`config_blob_audit.marker_path`). A run killed at any point, SIGKILL included, leaves it, so the D1 is never empty with the bucket half full without the marker saying so. deploy_bench and its D1 restore hint refuse while it exists. The D1 is still wiped first: a stop between the two leaves rows-less objects (harmless debt), where the other order would leave rows naming deleted objects.
+  10. SIGTERM AND SIGINT STOP THE WIPE BETWEEN BATCHES: the handler only records the signal, the batch in flight finishes, and the run prints `PARTIAL <n> of <m> deleted from <bucket>` on stderr, writes the counts into the marker and exits 128 + the signal. A signal that also killed the child in flight (a terminal's Ctrl-C reaches the whole process group) is named as such: that batch may be partly applied.
+  11. THE DELETE GOES IN BATCHES of up to 1000 keys (S3 DeleteObjects, `POST <bucket>?delete` with a Content-MD5), not one request per key, so the window a kill can land in is three requests for today's bench, not 2755. An `<Error>` in the answer names its key and the count deleted; an answer that is no DeleteResult is a failure, never a success.
+  12. THE AUDIT RUNS LAST: `config_blob_audit` over the region's D1 and config bucket must find no row naming a missing object (an `--r2-only` wipe of a populated D1 does find them, and the run then fails with the marker kept). Its lines go to stderr, prefixed `config_blob_audit:`.
 """
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import copy
+import datetime
+import hashlib
 import html
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
 import urllib.parse
+from xml.sax.saxutils import escape as xml_escape
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import resource_lock, wrangler
 from rediacc_ci.deploy import set_account_worker_secrets
-from rediacc_ci.ops import bench_preflight, bench_production, cf_auth
+from rediacc_ci.ops import bench_preflight, bench_production, cf_auth, config_blob_audit
 
 ACCOUNT_ID = cf_auth.DEFAULT_ACCOUNT_ID
 # The database, its id and the bucket come from wrangler.bench-eu.toml (`bench_preflight.bench_names`), the one declaration a repoint changes; a literal here read a stale database id.
@@ -61,6 +73,11 @@ Usage:
   --d1-only   skip the R2 wipe
   --r2-only   skip the D1 wipe
 
+A run writes .ci/cache/live-deploys/bench-<region>-partial-wipe.json in the main checkout before it wipes
+anything and removes it once the wipe and config_blob_audit have passed. A run that stops part way (SIGTERM,
+SIGINT, a failed request) prints a PARTIAL line and keeps the marker; deploy_bench refuses until a wipe
+finishes or `config_blob_audit --region <r> --bench` exits 0.
+
 Resources: the DB and CONFIG_BUCKET bindings of the region's workers/account/wrangler.bench*.toml. The worker code and
 DNS are not touched; rediacc_ci.ops.deploy_bench redeploys them.
 """
@@ -68,6 +85,47 @@ DNS are not touched; rediacc_ci.ops.deploy_bench redeploys them.
 
 class ResetError(Exception):
     """A step failed; the message is printed and the run exits 1."""
+
+
+class WipeStoppedError(ResetError):
+    """SIGTERM or SIGINT arrived during the wipe; the run stops at the next step boundary and exits 128 + the signal."""
+
+    def __init__(self, signum: int) -> None:
+        self.signum = signum
+        super().__init__("stopped by %s" % signal.Signals(signum).name)
+
+
+# The signals a wipe stops on (`timeout`'s default, and a terminal's Ctrl-C), and the one each handler records.
+STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT)
+
+
+class _Stop:
+    signum: int | None = None
+
+
+STOP = _Stop()
+
+
+@contextlib.contextmanager
+def _stop_on_signals():
+    """Record a SIGTERM or SIGINT instead of dying where it lands, for the body; the previous handlers come back after."""
+    STOP.signum = None
+
+    def record(signum: int, _frame: object) -> None:
+        STOP.signum = STOP.signum or signum
+
+    previous = {sig: signal.signal(sig, record) for sig in STOP_SIGNALS}
+    try:
+        yield
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+
+
+def _check_stop() -> None:
+    """WipeStoppedError when a stop signal has arrived."""
+    if STOP.signum:
+        raise WipeStoppedError(STOP.signum)
 
 
 def _reexec_under_profile(argv: list[str]) -> int | None:
@@ -280,32 +338,35 @@ class R2Credentials:
         return [n for n, v in names.items() if not v]
 
 
-def _s3(creds: R2Credentials, method: str, path: str) -> tuple[int, str]:
-    """One SigV4-signed request to the R2 S3 endpoint; the credentials travel on curl's stdin, never argv. Returns (HTTP status, body)."""
+def _s3(
+    creds: R2Credentials,
+    method: str,
+    path: str,
+    body: str | None = None,
+    headers: tuple[str, ...] = (),
+) -> tuple[int, str]:
+    """One SigV4-signed request to the R2 S3 endpoint; the credentials travel on curl's stdin, never argv, and a BODY through a private temporary file (stdin already carries the credentials). Returns (HTTP status, answer)."""
     config = 'user = "%s:%s"\n' % (creds.key_id, creds.secret)
-    proc = subprocess.run(
-        [
-            "curl",
-            "-sS",
-            "-X",
-            method,
-            "--aws-sigv4",
-            "aws:amz:auto:s3",
-            "-K",
-            "-",
-            "-w",
-            "\n%{http_code}",
-            "%s/%s" % (creds.host(), path),
-        ],
-        input=config,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    argv = ["curl", "-sS", "-X", method, "--aws-sigv4", "aws:amz:auto:s3", "-K", "-"]
+    for header in headers:
+        argv += ["-H", header]
+    with tempfile.TemporaryDirectory(prefix="reset-bench-s3-") as tmp:
+        if body is not None:
+            payload = os.path.join(tmp, "body.xml")
+            with open(payload, "w", encoding="utf-8") as fh:
+                fh.write(body)
+            argv += ["--data-binary", "@" + payload]
+        argv += ["-w", "\n%{http_code}", "%s/%s" % (creds.host(), path)]
+        proc = subprocess.run(argv, input=config, capture_output=True, text=True, check=False)
     if proc.returncode != 0:
-        raise ResetError("R2 request failed: %s" % proc.stderr.strip()[:300])
-    body, _, status = proc.stdout.rpartition("\n")
-    return int(status or 0), body
+        raise ResetError(
+            "R2 request failed (curl exit %d): %s" % (proc.returncode, proc.stderr.strip()[:300])
+        )
+    answer, _, status = proc.stdout.rpartition("\n")
+    try:
+        return int(status or 0), answer
+    except ValueError:
+        raise ResetError("R2 request answered no HTTP status: %r" % proc.stdout[-200:]) from None
 
 
 def list_bucket_keys(creds: R2Credentials) -> list[str]:
@@ -334,23 +395,125 @@ def list_bucket_keys(creds: R2Credentials) -> list[str]:
             return keys
 
 
-def _wipe_r2(creds: R2Credentials) -> None:
+# S3 DeleteObjects takes at most 1000 keys per request.
+BATCH = 1000
+XML_DELETE_ERROR = re.compile(r"<Error>(.*?)</Error>", re.DOTALL)
+XML_CODE = re.compile(r"<Code>([^<]*)</Code>")
+
+
+def delete_body(keys: list[str]) -> str:
+    """The DeleteObjects request for KEYS, quiet (only failures are answered), every key escaped as XML text."""
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?><Delete><Quiet>true</Quiet>'
+        + "".join("<Object><Key>%s</Key></Object>" % xml_escape(k) for k in keys)
+        + "</Delete>"
+    )
+
+
+def _delete_batch(creds: R2Credentials, keys: list[str]) -> list[tuple[str, str]]:
+    """Delete KEYS with one DeleteObjects request; `(key, code)` for every key the answer reports as not deleted. ResetError on a non-200 answer or one that is no DeleteResult."""
+    body = delete_body(keys)
+    md5 = base64.b64encode(hashlib.md5(body.encode("utf-8"), usedforsecurity=False).digest())
+    status, answer = _s3(
+        creds,
+        "POST",
+        "%s?delete" % creds.bucket,
+        body=body,
+        headers=("Content-Type: application/xml", "Content-MD5: %s" % md5.decode("ascii")),
+    )
+    if status != 200:
+        raise ResetError(
+            "deleting a batch of %d objects from %s failed: HTTP %d %s"
+            % (len(keys), creds.bucket, status, answer.strip()[:200])
+        )
+    if "<DeleteResult" not in answer:
+        raise ResetError(
+            "deleting a batch of %d objects from %s failed: the answer was not a DeleteResult"
+            % (len(keys), creds.bucket)
+        )
+    failed = []
+    for block in XML_DELETE_ERROR.findall(answer):
+        key = XML_KEY.search(block)
+        code = XML_CODE.search(block)
+        failed.append((html.unescape(key.group(1)) if key else "?", code.group(1) if code else "?"))
+    return failed
+
+
+def _wipe_r2(creds: R2Credentials, progress=None) -> None:
+    """Empty the bucket in batches. PROGRESS(bucket, deleted, total) is called after the listing and after every batch; a stop or a failure prints the PARTIAL line before it propagates."""
     log.step("Listing objects in %s (S3 API)" % creds.bucket)
+    _check_stop()
     keys = list_bucket_keys(creds)
+    if progress:
+        progress(creds.bucket, 0, len(keys))
     if not keys:
         log.info("Bucket is already empty")
         return
-    log.step("Deleting %d objects from %s" % (len(keys), creds.bucket))
-    for index, key in enumerate(keys):
-        status, body = _s3(
-            creds, "DELETE", "%s/%s" % (creds.bucket, urllib.parse.quote(key, safe="/"))
-        )
-        if status not in (200, 204):
-            raise ResetError(
-                "deleting %s failed: HTTP %d %s; %d of %d objects deleted"
-                % (key, status, body.strip()[:200], index, len(keys))
+    log.step(
+        "Deleting %d objects from %s in batches of up to %d" % (len(keys), creds.bucket, BATCH)
+    )
+    deleted = 0
+    batch: list[str] = []
+    try:
+        for start in range(0, len(keys), BATCH):
+            _check_stop()
+            batch = keys[start : start + BATCH]
+            failed = _delete_batch(creds, batch)
+            deleted += len(batch) - len(failed)
+            batch = []
+            if progress:
+                progress(creds.bucket, deleted, len(keys))
+            if failed:
+                key, code = failed[0]
+                raise ResetError(
+                    "deleting %s failed: %s (%d key(s) of that batch not deleted); %d of %d objects deleted"
+                    % (key, code, len(failed), deleted, len(keys))
+                )
+    except ResetError as exc:
+        signum = STOP.signum
+        if signum and not isinstance(exc, WipeStoppedError):
+            # The signal also reached the child in flight (a terminal's Ctrl-C goes to the whole group).
+            why = "stopped by %s while a batch of %d was in flight, which may be partly deleted" % (
+                signal.Signals(signum).name,
+                len(batch),
             )
+            exc = WipeStoppedError(signum)
+        else:
+            if "objects deleted" not in str(exc):
+                exc = ResetError("%s; %d of %d objects deleted" % (exc, deleted, len(keys)))
+            why = str(exc)
+        sys.stderr.write(
+            "PARTIAL %d of %d deleted from %s (%s)\n" % (deleted, len(keys), creds.bucket, why)
+        )
+        sys.stderr.flush()
+        raise exc from None
     log.info("Objects deleted")
+
+
+def _audit_after_wipe(auth: cf_auth.Auth, r2: R2Credentials, region: str) -> int:
+    """`config_blob_audit` over the region's D1 and config bucket, its lines on stderr; the exit code it would give. The bucket is listed only when a row names an object, so a `--d1-only` run without the R2 pair is still judged."""
+    log.step(
+        "config_blob_audit: every config row of %s against %s"
+        % (_names(region).database_name, r2.bucket)
+    )
+    lister = None if r2.missing() else (lambda: list_bucket_keys(r2))
+    lines: list[str] = []
+    try:
+        report = config_blob_audit.audit(
+            lambda sql: _rows(auth, sql, region),
+            lister,
+            "bench %s after the wipe" % region,
+            with_stores=False,
+            out=lines.append,
+            list_when=bool,
+        )
+    except (config_blob_audit.AuditError, ResetError) as exc:
+        log.error("config_blob_audit: UNCHECKED: %s" % exc)
+        return config_blob_audit.EXIT_UNCHECKED
+    finally:
+        for line in lines:
+            sys.stderr.write("config_blob_audit: %s\n" % line)
+    return report.rc
 
 
 def _target_refusal(region: str) -> str | None:
@@ -370,6 +533,105 @@ def _target_refusal(region: str) -> str | None:
         ],
         regions,
     )
+
+
+def _now() -> str:
+    return datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _wipe(
+    auth: cf_auth.Auth,
+    env: dict[str, str],
+    region: str,
+    bench: bench_preflight.BenchNames,
+    r2: R2Credentials,
+    do_d1: bool,
+    do_r2: bool,
+) -> int:
+    """The destructive part, under the partial-wipe marker and the stop handlers: the D1, then each bucket, then the audit. 0 when everything passed and the marker is removed; otherwise the marker stays, naming what was done."""
+    marker = {
+        "region": region,
+        "started_at": _now(),
+        "pid": os.getpid(),
+        "database": bench.database_name,
+        "d1": do_d1,
+        "r2": do_r2,
+        "phase": "d1" if do_d1 else "r2",
+        "state": "running",
+        "buckets": {},
+    }
+
+    def save(**changes: object) -> None:
+        marker.update(changes, updated_at=_now())
+        config_blob_audit.write_marker(region, marker)
+
+    def progress(bucket: str, deleted: int, total: int) -> None:
+        marker["buckets"][bucket] = {"deleted": deleted, "of": total}
+        # The marker already exists from the first save, which is what refuses a deploy; a count that cannot be written (a full disk) must not stop a wipe half way.
+        try:
+            save()
+        except OSError as exc:
+            log.warn("could not update %s: %s" % (config_blob_audit.marker_path(region), exc))
+
+    with _stop_on_signals():
+        try:
+            save()
+            log.info(
+                "Wrote %s; it stays until the wipe and the audit finish"
+                % config_blob_audit.marker_path(region)
+            )
+            if do_d1:
+                _wipe_d1(auth, env, region)
+                _check_stop()
+            if do_r2:
+                save(phase="r2")
+                _wipe_r2(r2, progress)
+                if r2.audit_bucket:
+                    _wipe_r2(r2.audit(), progress)
+                else:
+                    # The skip is by design (a config without the binding has no audit bucket), but "bench has been reset" must not read as if one was emptied.
+                    log.warn(
+                        "the %s bench config binds no AUDIT_BUCKET, so no audit bucket was wiped"
+                        % region
+                    )
+            save(phase="audit")
+            _check_stop()
+            rc = _audit_after_wipe(auth, r2, region)
+            # A stop that arrived during the audit is a stop too: the run does not call the bench reset.
+            _check_stop()
+        except ResetError as exc:
+            signum = exc.signum if isinstance(exc, WipeStoppedError) else STOP.signum
+            if signum and marker["phase"] == "d1":
+                sys.stderr.write(
+                    "PARTIAL 0 objects deleted: the D1 wipe of %s was stopped by %s before the R2 "
+                    "wipe began\n" % (bench.database_name, signal.Signals(signum).name)
+                )
+            reason = "stopped by %s" % signal.Signals(signum).name if signum else str(exc)
+            save(state="stopped" if signum else "failed", reason=reason)
+            if not signum:
+                log.error(str(exc))
+            log.error(
+                "the wipe of bench %s did not finish (%s); %s records it. %s"
+                % (
+                    region,
+                    reason,
+                    config_blob_audit.marker_path(region),
+                    "Finish it with this command again, or check the bench with `%s`."
+                    % config_blob_audit.audit_command(region),
+                )
+            )
+            return 128 + signum if signum else 1
+    if rc != 0:
+        save(state="audit-failed", reason="config_blob_audit exit %d" % rc)
+        log.error(
+            "the wipe finished but config_blob_audit exited %d: a row still names an object the "
+            "bucket no longer holds, or the check could not run; %s is kept"
+            % (rc, config_blob_audit.marker_path(region))
+        )
+        return 1
+    config_blob_audit.clear_marker(region)
+    log.info("Removed %s: the wipe and the audit finished" % config_blob_audit.marker_path(region))
+    return 0
 
 
 def main(argv: list[str]) -> int:
@@ -482,22 +744,9 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
             if confirm != confirmation(region):
                 log.error("Aborted.")
                 return 1
-        try:
-            if do_d1:
-                _wipe_d1(auth, env, region)
-            if do_r2:
-                _wipe_r2(r2)
-                if r2.audit_bucket:
-                    _wipe_r2(r2.audit())
-                else:
-                    # The skip is by design (a config without the binding has no audit bucket), but "bench has been reset" must not read as if one was emptied.
-                    log.warn(
-                        "the %s bench config binds no AUDIT_BUCKET, so no audit bucket was wiped"
-                        % region
-                    )
-        except ResetError as exc:
-            log.error(str(exc))
-            return 1
+        rc = _wipe(auth, env, region, bench, r2, do_d1, do_r2)
+        if rc != 0:
+            return rc
         print()
         log.info("bench has been reset")
         print(

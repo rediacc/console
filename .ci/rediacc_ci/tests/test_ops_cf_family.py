@@ -457,6 +457,36 @@ def _reset_routes(world: h.World, *extra: dict) -> None:
     world.set_routes([*extra, D1_TABLES, R2_LIST, S3_LIST, S3_DELETE, *h.TOKEN_ROUTES])
 
 
+# DECLARED DELTAS of PR-TASK a43284ad, added AFTER a twin run (the route table keys its golden): the port deletes through S3 DeleteObjects batches (`POST <bucket>?delete`), and it ends with `config_blob_audit`, SELECTs over config_entries and config_versions the twin never sent, answered here as the empty tables of a freshly wiped D1.
+AUDIT_EMPTY = {
+    "method": "POST",
+    "match": "/d1/database/",
+    "body_has": "FROM config_",
+    "body": {"success": True, "result": [{"results": []}]},
+}
+S3_BULK_DELETE = {
+    "method": "POST",
+    "match": "configs-bench?delete",
+    "raw": "<DeleteResult></DeleteResult>",
+}
+
+
+def _port_reset(
+    world: h.World, args: list[str], env: dict[str, str], *routes: dict, stdin: str = ""
+) -> tuple[int, str, str]:
+    """The port's run, with ROUTES ahead of the two declared-delta routes."""
+    world.add_routes(*routes, AUDIT_EMPTY, S3_BULK_DELETE)
+    return world.port("rediacc_ci.ops.reset_bench", args, _reset_env(env), stdin=stdin)
+
+
+def _audit_queries(calls: list[dict]) -> list[dict]:
+    return [c for c in calls if c["tool"] == "curl" and c["body"] and "FROM config_" in c["body"]]
+
+
+def _without_audit_lines(lines: list[str]) -> list[str]:
+    return [ln for ln in lines if "config_blob_audit" not in ln and "partial-wipe" not in ln]
+
+
 def test_reset_bench_d1_half_matches_bash(world: h.World) -> None:
     _reset_routes(world)
     env = world.env(**GLOBAL_ENV, **R2_ENV)
@@ -464,9 +494,7 @@ def test_reset_bench_d1_half_matches_bash(world: h.World) -> None:
     bash_calls = world.calls()
     world.reset_log()
     world.add_routes(*h.PROBE_ROUTES)  # after the twin: the route table keys its golden
-    rc_p, out_p, err_p = world.port(
-        "rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env)
-    )
+    rc_p, out_p, err_p = _port_reset(world, ["--yes", "--d1-only"], env)
     # DECLARED DELTA: the port probes the minted token's readiness (the bash did not wait at all); compared without the probe block.
     port_calls, probes = h.split_probe_block(world.calls())
     assert not h.split_probe_block(bash_calls)[1]  # the control: the bash sent no probe
@@ -479,7 +507,11 @@ def test_reset_bench_d1_half_matches_bash(world: h.World) -> None:
     ]
     assert len(signal) == 1, signal
     assert not any(c.get("body") and "backup_manifests" in c["body"] for c in bash_calls)
-    port_calls = [c for c in port_calls if c not in signal]
+    # DECLARED DELTA (PR-TASK a43284ad): the closing config_blob_audit reads config_entries and config_versions; the bash read neither. Compared without them, which must be there.
+    audit = _audit_queries(port_calls)
+    assert len(audit) == 2, audit
+    assert not _audit_queries(bash_calls)
+    port_calls = [c for c in port_calls if c not in signal and c not in audit]
     assert rc_b == rc_p == 0, (err_b, err_p)
     # ONE DECLARED DELTA: the closing hint names the bench deploy the way it is run now. The bash script it named was retired (PLAN-retire-bash-oracles B3), so the golden's line is mapped before the comparison, and the golden is asserted to carry it so the mapping cannot go vacuous.
     redeploy_bash = "To redeploy fresh code: scripts/ops/deploy-bench.sh\n"
@@ -515,9 +547,13 @@ def test_reset_bench_d1_half_matches_bash(world: h.World) -> None:
     # The "Dropping N tables: ..." line lists them in drop order, which is the delta pinned below.
     assert [ln for ln in _quiet_selfdestruct(err_b) if "Dropping" not in ln] == [
         ln
-        for ln in _quiet_selfdestruct(err_p)
+        for ln in _without_audit_lines(_quiet_selfdestruct(err_p))
         if "Dropping" not in ln and "accepted by every service" not in ln
     ]
+    # the declared lines are there: the marker before the wipe, the audit, and the marker's removal
+    assert (
+        len(_quiet_selfdestruct(err_p)) - len(_without_audit_lines(_quiet_selfdestruct(err_p))) >= 4
+    )
 
 
 def test_delta_the_drop_goes_children_first_with_deferred_fks(world: h.World) -> None:
@@ -530,7 +566,7 @@ def test_delta_the_drop_goes_children_first_with_deferred_fks(world: h.World) ->
     assert bash_sql.startswith("PRAGMA foreign_keys = OFF;")  # the control: D1 ignores this
     assert bash_sql.index('"users"') < bash_sql.index('"we"ird"')  # and parents dropped first
     world.reset_log()
-    world.port("rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env))
+    _port_reset(world, ["--yes", "--d1-only"], env)
     sql = next(
         c["body"]["sql"] for c in _curl_calls(world) if c["body"] and "DROP" in c["body"]["sql"]
     )
@@ -559,14 +595,15 @@ def test_drop_order_handles_chains_cycles_and_missing_sql() -> None:
 def test_reset_bench_r2_half_uses_the_s3_api(world: h.World) -> None:
     _reset_routes(world)
     env = world.env(**TOKEN_ENV, **R2_ENV)
-    rc, _, err = world.port("rediacc_ci.ops.reset_bench", ["--yes", "--r2-only"], _reset_env(env))
+    rc, _, err = _port_reset(world, ["--yes", "--r2-only"], env)
     assert rc == 0, err
     curls = [c for c in world.calls() if c["tool"] == "curl" and "r2.example.invalid" in c["url"]]
+    # One DeleteObjects batch for both keys (PR-TASK a43284ad), where the bash and the first port sent one DELETE per key.
     assert [(c["method"], c["url"].split("invalid/")[1]) for c in curls] == [
         ("GET", "configs-bench?list-type=2&max-keys=1000"),
-        ("DELETE", "configs-bench/a/b%20c.json"),
-        ("DELETE", "configs-bench/d.json"),
+        ("POST", "configs-bench?delete"),
     ]
+    assert any(hd.startswith("Content-MD5: ") for hd in curls[1]["headers"])
     assert all(c["sigv4"] and c["creds_on_stdin"] and not c["creds_on_argv"] for c in curls)
     assert "r2-secret" not in json.dumps(world.calls())
 
@@ -633,7 +670,7 @@ def test_delta_table_names_are_quoted_as_data(world: h.World) -> None:
     )
     assert 'DROP TABLE IF EXISTS "we"ird"' in bash_sql  # the control: unescaped
     world.reset_log()
-    world.port("rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env))
+    _port_reset(world, ["--yes", "--d1-only"], env)
     port_sql = next(
         c["body"]["sql"] for c in _curl_calls(world) if c["body"] and "DROP" in c["body"]["sql"]
     )
@@ -642,18 +679,18 @@ def test_delta_table_names_are_quoted_as_data(world: h.World) -> None:
 
 def test_delta_a_failed_object_delete_names_the_count(world: h.World) -> None:
     refused = {
-        "method": "DELETE",
-        "match": "configs-bench/",
+        "method": "POST",
+        "match": "configs-bench?delete",
         "raw": "<Error>no</Error>",
         "status": 403,
     }
-    _reset_routes(world, refused)
+    _reset_routes(world)
     env = world.env(**TOKEN_ENV, **R2_ENV)
-    rc_p, _, err_p = world.port(
-        "rediacc_ci.ops.reset_bench", ["--yes", "--r2-only"], _reset_env(env)
-    )
+    rc_p, _, err_p = _port_reset(world, ["--yes", "--r2-only"], env, refused)
     assert rc_p == 1
     assert "0 of 2 objects deleted" in err_p
+    assert "PARTIAL 0 of 2 deleted from configs-bench" in err_p
+    assert (world.root / ".ci/cache/live-deploys/bench-eu-partial-wipe.json").is_file()
 
 
 def test_delta_end_of_input_at_the_prompt_aborts(world: h.World) -> None:
@@ -667,7 +704,7 @@ def test_delta_end_of_input_at_the_prompt_aborts(world: h.World) -> None:
 def test_delta_a_minted_token_is_awaited_before_the_first_query(world: h.World) -> None:
     _reset_routes(world, *h.PROBE_ROUTES)
     env = world.env(**GLOBAL_ENV, **R2_ENV)
-    rc, _, err = world.port("rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env))
+    rc, _, err = _port_reset(world, ["--yes", "--d1-only"], env)
     assert rc == 0, err
     curls = _curl_calls(world)
     assert [c["method"] for c in curls][:3] == ["GET", "GET", "POST"]

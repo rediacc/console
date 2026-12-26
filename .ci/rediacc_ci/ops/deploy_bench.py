@@ -8,6 +8,8 @@ Bench is the internal "real Cloudflare D1" environment, deliberately NOT wired i
 
 THE ROTATION CHECK ALWAYS COMPARES, AND ANYTHING BUT "IN SYNC" REFUSES THE PUSH (operator ruling 2026-10-13). The check reads the observability host's OTLP basicauth user names over plain OpenSSH, through `private/account/scripts/rotation/lib/observability-reader.ts`, with the three `OBS_READER_SSH_*` values this profile binds: the base64 of the machine's existing private key, the pinned known_hosts lines and `user@host[:port]`. No `rdc` login is involved. Exit 1 is drift; exit 2 is a credential that could not be read, which is reported as such with its cause and refuses the push as well, because an unread value is an uncompared one.
 
+A PARTIAL WIPE REFUSES THE DEPLOY (PR-TASK a43284ad). While `bench-<region>-partial-wipe.json` exists (reset_bench writes it before it wipes anything and removes it only after the whole wipe and `config_blob_audit` passed) every form of this run exits 2 before any credential, naming the marker and the audit command; the D1 bookmark printed before the migrations is then not printed as a restore either. A restore hint always names `config_blob_audit` as the step after the restore, because R2 keeps no history: on 2026-11-27 a restore re-attached 585 rows to objects a killed wipe had deleted.
+
 Resources (eu): D1 `account-bench`, R2 `configs-bench`, worker `account-bench`, domain `bench-eu.rediacc.cloud`; the other regions' names are in their regions.json `bench` object. The cleanup of the Cloudflare token runs on every way out, a supplied `CF_MANAGEMENT_TOKEN` included, as in the bash.
 
 RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in `tests/test_ops_deploy_bench.py` that fails on the bash behaviour).
@@ -63,7 +65,13 @@ from rediacc_ci.deploy import (
     set_account_worker_secrets,
 )
 from rediacc_ci.enterprise import control_db
-from rediacc_ci.ops import bench_access, bench_preflight, cf_auth, push_backup_credentials
+from rediacc_ci.ops import (
+    bench_access,
+    bench_preflight,
+    cf_auth,
+    config_blob_audit,
+    push_backup_credentials,
+)
 from rediacc_ci.proof import live_tier, receipt
 from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.well_known import BENCH_ORIGIN, CONTACT_EMAIL, INFRA_DOMAIN, PRODUCT_DOMAIN
@@ -662,6 +670,18 @@ def restore_command(bookmark: str, region: str = DEFAULT_REGION) -> str:
     )
 
 
+def restore_hint(bookmark: str, region: str = DEFAULT_REGION) -> list[str]:
+    """The lines a D1 restore is printed as: the restore and then `config_blob_audit`, the next step every restore owes, since R2 keeps no history and a restored row may name an object deleted since the bookmark (2026-11-27: 585 such rows). While a partial-wipe marker exists the restore is not printed at all: the refusal names the marker and the audit instead (PR-TASK a43284ad)."""
+    refusal = config_blob_audit.marker_refusal(region, "the D1 restore hint")
+    if refusal:
+        return ["  restore: NOT PRINTED. %s" % refusal]
+    return [
+        "  restore: %s" % restore_command(bookmark, region),
+        "  then:    %s  (a restored row may name an object deleted since the bookmark)"
+        % config_blob_audit.audit_command(region),
+    ]
+
+
 def capture_bookmark(worker_dir, region: str = DEFAULT_REGION) -> str | None:
     """Print the D1 bookmark taken BEFORE the migrations, with the exact restore command: a Worker rollback does not undo a migration, so the bookmark is the rollback handle. A failed capture is reported loudly and returns None; the deploy goes on (the migrations are not blocked on a read-only query, and the bash had no bookmark at all)."""
     database, config = db_name(region), target(region).config
@@ -692,7 +712,8 @@ def capture_bookmark(worker_dir, region: str = DEFAULT_REGION) -> str | None:
         return None
     bookmark = found.group(0)
     log.info("D1 bookmark before migrations: %s" % bookmark)
-    print("  restore: %s" % restore_command(bookmark, region))
+    for line in restore_hint(bookmark, region):
+        print(line)
     return bookmark
 
 
@@ -1571,6 +1592,12 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     except DeployError as exc:
         log.error(str(exc))
         return 2
+    # A wipe that did not finish leaves the D1 and the bucket out of step; nothing is deployed onto that, before any credential (PR-TASK a43284ad).
+    for each in regions:
+        refusal = config_blob_audit.marker_refusal(each, "deploy_bench")
+        if refusal:
+            log.error(refusal)
+            return 2
     # The seed path only runs curl; npx is for the deploy and the captured-email read.
     for cmd in ("curl",) if seed_only else ("curl", "npx"):
         if shutil.which(cmd) is None:
