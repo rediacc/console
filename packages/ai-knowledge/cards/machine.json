@@ -413,9 +413,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
+      "by": "d778be9d",
       "at": "2026-12-26",
-      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
+      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
     }
   },
   "machine provision": {
@@ -496,9 +496,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
+      "by": "d778be9d",
       "at": "2026-12-26",
-      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
+      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
     }
   },
   "machine repair": {
@@ -579,9 +579,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
+      "by": "d778be9d",
       "at": "2026-12-26",
-      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
+      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
     }
   },
   "machine setup": {
@@ -605,9 +605,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
+      "by": "d778be9d",
       "at": "2026-12-26",
-      "sourceHash": "9adefc2b98d6dba0e200e56450155d06b487a03d9563b21c2f18d29367198040"
+      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
     }
   },
   "machine status": {

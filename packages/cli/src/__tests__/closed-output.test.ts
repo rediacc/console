@@ -186,6 +186,18 @@ describe.skipIf(process.platform !== 'linux')('a reader that goes away', () => {
   );
 
   it(
+    'work that had to be finished and failed is no success, though nobody reads the answer',
+    async () => {
+      const run = await bash('rdc backup status -m m1 | head -1');
+      expect(run.code).not.toBe(0);
+      expect(run.code).not.toBe('limit');
+      expect(run.stderr).toContain('the step has failed');
+      expect(read(done)).toBe('finished');
+    },
+    TEST_MS
+  );
+
+  it(
     'an MCP server says nothing about it',
     async () => {
       const run = await bash(`{ echo '${INITIALIZE}'; sleep 5; } | rdc mcp serve | true`);

@@ -65,6 +65,14 @@ standIn('machine status', async () => {
   const { uncut } = await import('../../services/core/closed-output.js');
   await uncut(slowStep);
 });
+/** The step fails after its reader has gone. */
+standIn('backup status', async () => {
+  const { uncut } = await import('../../services/core/closed-output.js');
+  await uncut(async () => {
+    await slowStep();
+    throw new Error('the step has failed');
+  });
+});
 standIn('repo health', async () => {
   const { configFileStorage } = await import('../../adapters/config-file-storage.js');
   await configFileStorage.withApiLock('rediacc', slowStep);

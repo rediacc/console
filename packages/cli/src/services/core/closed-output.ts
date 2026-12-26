@@ -32,6 +32,8 @@ interface OutputManner {
 let use: OutputUse = 'reads';
 let answerUnread = false;
 let uncutWork = 0;
+/** Work that had to be finished has failed. */
+let uncutFailed = false;
 let manner: OutputManner = {};
 let unreadSaid = false;
 let incomplete = false;
@@ -88,7 +90,7 @@ function survives(stream: OutputStream, watched: readonly OutputStream[], error:
 
 function endWhenUnread(): void {
   if (!answerUnread || use === 'changes' || uncutWork > 0) return;
-  process.exit(process.exitCode ?? 0);
+  process.exit(process.exitCode ?? (uncutFailed ? 1 : 0));
 }
 
 /** Watch the output streams. In a reading command any other write error stays an uncaught error, as it is without a listener. */
@@ -127,15 +129,26 @@ function raiseOwedError(): void {
   });
 }
 
+function settle(): void {
+  uncutWork -= 1;
+  raiseOwedError();
+}
+
 /** Run work a reading command must finish even when nobody reads its answer any more. */
 export async function uncut<T>(work: () => Promise<T>): Promise<T> {
   uncutWork += 1;
   try {
-    return await work();
-  } finally {
-    uncutWork -= 1;
-    raiseOwedError();
+    const result = await work();
+    settle();
     endWhenUnread();
+    return result;
+  } catch (error) {
+    // Work that failed is no success, read or not. The caller answers on stdout, which has no reader, so it is said here.
+    uncutFailed = true;
+    if (answerUnread)
+      say('stderr', ['stderr'], error instanceof Error ? error.message : String(error));
+    settle();
+    throw error;
   }
 }
 
