@@ -22,8 +22,15 @@ function finder<T extends { name: string; words: string }>(entries: readonly T[]
 const places = finder(PORTAL_PLACES, PLACES_SHOWN);
 const changes = finder(PORTAL_CHANGES, PORTAL_CHANGES.length);
 
-/** Words of a wish to loosen: "turn off two-factor" shares almost every word with the rule that turns it on. */
-const LOOSENS = /\b(off|disable|remove|without|stop|loosen|longer|later|not|no|end|cancel)\b/i;
+/**
+ * Words of a wish to loosen: "turn off two-factor" shares almost every word with the rule that turns it on. A wish that
+ * is missed here does no harm, since the server makes a rule stricter or changes nothing; the card would only be odd.
+ */
+const LOOSENS =
+  /\b(off|disable|remove|without|stop|loosen|relax|weaken|skip|exempt|exclude|allow|optional|longer|later|not|no|end|cancel)\b|n['’]t\b/i;
+/** Words that make a rule strict, though they hold one of those above. */
+const STRICT = /\b(?:no|not|without)(?: any)? (?:exceptions?|exemptions?|optional|excuses?)\b/gi;
+const loosens = (query: string): boolean => LOOSENS.test(query.replaceAll(STRICT, ' '));
 
 /** The portal's part of a search answer, each entry as the link the model copies. */
 export interface PortalHits {
@@ -36,7 +43,7 @@ export const NO_PORTAL: PortalHits = { places: [], changes: [] };
 export const portalHits = (query: string): PortalHits => ({
   places: places(query).map(({ name, path }) => `[${name}](${path})`),
   changes: changes(query)
-    .filter((change) => !('tightens' in change && LOOSENS.test(query)))
+    .filter((change) => !('tightens' in change && loosens(query)))
     .slice(0, 1)
     .map((change) => changeForm(change)),
 });

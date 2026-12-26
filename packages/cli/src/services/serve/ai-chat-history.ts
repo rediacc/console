@@ -297,7 +297,8 @@ function answerMessagesOf(
 
 /**
  * An answered question card as the model reads it: its `ask_user` call and the answers as that
- * call's one result, without who gave it (the line of turn-caller.ts says who writes), so the model goes on from its own question exactly as after a tool step.
+ * call's one result, so the model goes on from its own question exactly as after a tool step. Who
+ * gave the answer is told nowhere, also when it was another member than the one who writes now.
  */
 function answeredQuestionMessages(record: AiQuestionAnswerRecord): ModelMessage[] {
   const { toolCallId, questions } = record;

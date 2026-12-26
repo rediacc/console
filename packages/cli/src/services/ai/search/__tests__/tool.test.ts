@@ -70,6 +70,32 @@ describe('the search tool over the real index', () => {
     }
   );
 
+  it.each([
+    ['two-factor for everybody', 'require'],
+    ['two-factor for everybody', 'turn off', 'disable', 'relax', 'skip', "don't require"],
+    ['session idle time for everybody', 'shorten'],
+    ['session idle time for everybody', 'relax', 'allow longer', "don't shorten"],
+  ])(
+    '%s: the rule is offered to who wants it stricter, and to nobody else',
+    async (rule, ...verbs) => {
+      const stricter = ['require', 'shorten'].includes(verbs[0] ?? '');
+      for (const verb of verbs) {
+        const { answer } = await ask(`${verb} ${rule}`);
+        expect(answer.change?.length ?? 0, verb).toBe(stricter ? 1 : 0);
+      }
+    }
+  );
+
+  it('"no exceptions" makes a rule strict, and is no wish to loosen', async () => {
+    for (const query of [
+      'require two-factor for everybody, no exceptions',
+      'require two-factor for everybody without exception',
+      'two-factor for everybody, not optional',
+    ]) {
+      expect((await ask(query)).answer.change, query).toHaveLength(1);
+    }
+  });
+
   it('offers no change that loosens safety, costs money or touches people', async () => {
     for (const query of [
       'turn off two-factor authentication',

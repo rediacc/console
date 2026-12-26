@@ -16,7 +16,10 @@ export const CALLER_NAME_MAX = 80;
 /** The most teams that are told. */
 export const CALLER_TEAMS_MAX = 10;
 
-/** Some characters count as two here, so the longest name of characters is twice as long. */
+/**
+ * Counted in code units, of which a rare character takes two: a name of such characters is taken in full, and one of
+ * ordinary letters up to twice the length that is told. `plainName` cuts it.
+ */
 const NameSchema = z
   .string()
   .min(1)
