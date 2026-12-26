@@ -2447,8 +2447,25 @@ REBASE_STEP = re.compile(r"^(?:rebase(?: -i)? \(|commit)")
 RESET_TO = "reset: moving to "
 
 
+# What a rebase pick, an amend and a commit that ends a conflicted pick all carry over from the commit they copy.
+AUTHORSHIP = "%H%x00%an%x00%ae%x00%at%x00%s"
+
+
+def _originals(tree, start, onto, made):
+    """The members of `made` that copy a commit the rebase of `start` onto `onto` replayed, by AUTHORSHIP. A read git could not make answers none, so every member stays judged."""
+    if not made:
+        return set()
+    own = _quiet(tree, "log", "--no-walk", "--format=" + AUTHORSHIP, *sorted(made))
+    held = _quiet(tree, "log", "--format=" + AUTHORSHIP, start, "--not", onto)
+    if own is None or held is None:
+        return set()
+    keys = {ln.split("\0", 1)[1] for ln in held.splitlines() if "\0" in ln}
+    rows = [ln.split("\0", 1) for ln in own.splitlines() if "\0" in ln]
+    return {sha for sha, key in rows if key in keys}
+
+
 def _aborted_rebase_copies(tree):
-    """The commits a rebase made and then gave up: every head a rebase entry (or a commit at one of its stops) wrote between its `rebase (start)` and a `rebase (abort)`, or a `reset: moving to` back onto the head the rebase started from. HEAD went back to that head, which still holds their originals, so none is work of its own (worklist #d7a6b276: the copies an aborted `worktree refresh --resolve` left read as unlanded in leases 893 and 909, which land never picks). A rebase that finishes, or that the reflog leaves any other way, keeps every head it made judged. An unreadable reflog gives up nothing."""
+    """The commits a rebase made and then gave up: every head a rebase entry (or a commit at one of its stops) wrote between its `rebase (start)` and a `rebase (abort)`, or a `reset: moving to` back onto the head the rebase started from. HEAD went back to that head, which still holds the originals of the copies, so a copy is no work of its own (worklist #d7a6b276: the copies an aborted `worktree refresh --resolve` left read as unlanded in leases 893 and 909, which land never picks). A rebase that finishes, or that the reflog leaves any other way, keeps every head it made judged. A head whose author, author date and subject match no commit the rebase replayed (`_originals`) is new work written at a stop, which nothing else holds, so it stays judged too. An unreadable reflog gives up nothing."""
     logged = _quiet(tree, "log", "-g", "--format=%H%x00%gs", "HEAD")
     if logged is None:
         return set()
@@ -2456,16 +2473,17 @@ def _aborted_rebase_copies(tree):
     entries = [ln.split("\0", 1) for ln in reversed(logged.splitlines()) if "\0" in ln]
     thrown: set[str] = set()
     start: str | None = None
+    onto = ""
     made: set[str] = set()
     for i, (new, subject) in enumerate(entries):
         old = entries[i - 1][0] if i else ""
         if REBASE_START.match(subject):
-            start, made = old, set()
+            start, onto, made = old, new, set()
         elif start is None:
             continue
         elif REBASE_ABORT.match(subject) or (subject.startswith(RESET_TO) and new == start):
             if new == start:
-                thrown |= made
+                thrown |= _originals(tree, start, onto, made)
             start, made = None, set()
         elif REBASE_FINISH.match(subject) or not REBASE_STEP.match(subject):
             start, made = None, set()

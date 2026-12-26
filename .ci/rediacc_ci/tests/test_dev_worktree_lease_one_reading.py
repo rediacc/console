@@ -111,6 +111,34 @@ def test_a_reflog_only_commit_is_stranded_in_every_reader(gc_repo):
     assert tree.is_dir()
 
 
+@pytest.mark.parametrize("how", ["abort", "reset"])
+def test_new_work_committed_inside_an_aborted_rebase_keeps_the_tree(gc_repo, how):
+    """A commit made at a rebase stop that copies no commit of the branch is work of its own: the head the abort went back to does not hold it. Every reader names it reflog-only and gc keeps the tree."""
+    repo = gc_repo
+    tree = make_tree(repo, "nw")
+    base = spike.must(tree, "rev-parse", "HEAD")
+    original = committed(tree, "abort.txt")
+    env = {"GIT_SEQUENCE_EDITOR": "sed -i s/^pick/edit/", "GIT_EDITOR": "true"}
+    assert spike.git(tree, "rebase", "-i", "--force-rebase", base, env=env).returncode == 0
+    spike.write(tree / "new.txt", "written at the stop\n")
+    spike.must(tree, "add", "--", "new.txt")
+    spike.must(tree, "commit", "--no-gpg-sign", "-m", "feat: written at the stop")
+    fresh = spike.must(tree, "rev-parse", "HEAD")
+    if how == "abort":
+        assert spike.git(tree, "rebase", "--abort").returncode == 0
+    else:
+        assert spike.git(tree, "rebase", "--quit").returncode == 0
+        spike.must(tree, "reset", "-q", "--hard", original)
+    land(repo, original)
+    row = listing_row(repo, "nw")
+    assert row["unlanded"] == {}, row
+    assert fresh in (row.get("stranded") or {}).get(".", []), row
+    gc = row_of(run_gc(repo.root, "--write").stdout, "nw")
+    assert gc.split()[:1] == ["KEEP"], gc
+    assert fresh[:12] in gc, gc
+    assert tree.is_dir()
+
+
 def test_land_and_listing_read_the_same_unlanded_commits(gc_repo):
     """The listing's `unlanded` is exactly what the land dry reading picks."""
     repo = gc_repo
