@@ -1797,6 +1797,38 @@ def test_a_reusable_token_without_the_enrollment_values_is_refused_before_any_ch
     assert runner.calls == []
 
 
+class _AuthLoginFails(FakeRunner):
+    def __call__(self, argv, env):
+        self.calls.append((list(argv), dict(env)))
+        return 7 if argv[-4:-1] == ["auth", "login", "--server"] else 0
+
+
+def test_the_totp_window_is_recorded_before_the_cli_step_can_fail(tmp_path):
+    """63a401a1.3: TOTP off (the enrolment spends a code) and the CLI step then fails; the lock file already holds the window."""
+    with pytest.raises(login_bench.LoginError):
+        _enrol_login(FakeApi(challenge=False), runner=_AuthLoginFails())
+    with open(_lock_path(tmp_path), encoding="utf-8") as handle:
+        windows = json.load(handle)["windows"]
+    assert windows[login_bench.seed_key(NEW_SEED)] >= int(FIXED_NOW // totp.STEP)
+
+
+def test_the_lock_wait_is_bounded_and_names_the_lock_file(tmp_path, monkeypatch):
+    """63a401a1.4: control, a holder that never lets go ends the wait with a named error."""
+    os.makedirs(tmp_path / "lock-cache")
+    holder = os.open(_lock_path(tmp_path), os.O_RDWR | os.O_CREAT, 0o600)
+    fcntl.flock(holder, fcntl.LOCK_EX)
+    monkeypatch.setattr(login_bench, "LOCK_WAIT_S", 0.3)
+    monkeypatch.setattr(login_bench, "LOCK_POLL_S", 0.05)
+    try:
+        with (
+            pytest.raises(login_bench.LoginError, match=login_bench.ROOT_LOGIN_LOCK),
+            login_bench.root_login_lock(),
+        ):
+            pytest.fail("the lock cannot be held while another descriptor holds it")
+    finally:
+        os.close(holder)
+
+
 def test_token_reusable_asks_auth_status_and_needs_an_existing_config():
     asked = []
 
@@ -1873,6 +1905,26 @@ AGENT_BENCH_ORG = "5bea9645-0000-4000-8000-000000000000"
 def test_the_store_org_comes_from_the_tracked_map():
     assert login_bench.store_org("eu") == EU_ORG
     assert login_bench.store_org("nowhere") is None
+
+
+def test_an_unreadable_or_malformed_store_map_is_a_named_error(tmp_path, monkeypatch):
+    """eed7a99e.1: a missing file or a malformed row must not read as 'pin nothing'."""
+    target = tmp_path / "bench-store-orgs.json"
+
+    class Fake:
+        def read_text(self, encoding="utf-8"):
+            return target.read_text(encoding=encoding)
+
+    monkeypatch.setattr(login_bench.paths, "from_root", lambda *_a: Fake())
+    with pytest.raises(login_bench.LoginError, match="unreadable or malformed"):
+        login_bench.store_org("eu")
+    target.write_text("{not json")
+    with pytest.raises(login_bench.LoginError, match="unreadable or malformed"):
+        login_bench.store_org("eu")
+    target.write_text(json.dumps({"stores": {"eu": {"store_id": "x"}}}))
+    with pytest.raises(login_bench.LoginError, match="no org_id"):
+        login_bench.store_org("eu")
+    assert login_bench.store_org("us") is None
 
 
 def _auth_login_envs(runner):

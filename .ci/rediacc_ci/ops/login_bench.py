@@ -25,9 +25,9 @@ THE STEPS, in order:
   4a. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `vault disable --local -y` before the auth login and add `--force` to step 5: the store's copy replaces the local file (kept as `.bak`), never the reverse. The CLI refuses an agent a login to another server while the config is linked. It lets an agent unlink only a config of a bench server (`bench.host` and `bench.retiredHosts` of regions.json) or of this computer, and not where a policy governs the config: then a person runs it. A run that fails after the unlink says so, and the next run finishes the work.
   6. Print `./rdc.sh --config eu-bench vault status`.
 
-ORG PIN (incident 84b38ccf). A user in several orgs is bound to the org of their newest session, and the headless CLI login cannot name one, so every login landed in the agent org. The login now sets `REDIACC_LOGIN_ORG` to the org that owns the region's config store (`.ci/config/bench-store-orgs.json`; a region with no entry pins nothing), and exits 1 before `vault enable` when `api-token-<config>.json` records another org. A stored token bound to another org is never reused.
+ORG PIN (incident 84b38ccf). A user in several orgs is bound to the org of their newest session, and the headless CLI login cannot name one, so every login landed in the agent org. The login now sets `REDIACC_LOGIN_ORG` to the org that owns the region's config store (`.ci/config/bench-store-orgs.json`; a region with no entry pins nothing; an unreadable or malformed file is an error), and exits 1 before `vault enable` when `api-token-<config>.json` records another org. A stored token bound to another org is never reused.
 
-CONCURRENT RUNS. Steps 2-6 run under an exclusive file lock on the shared bench root login (`<cache>/rediacc/bench-root-login.lock`, `flock`, also taken by `bench_store.sign_in`), so agents running the login at once wait for each other instead of colliding on the shared root login. Once the lock is held, a config whose token already answers `rdc auth status` is reused: steps 2 to 4b (the password probe, the terms, the auth login) are skipped and steps 5 and 6 (the store enrollment) still run, since the status answers 0 on a device whose key a restart emptied (`--force` logs in anyway). The lock file also records, per TOTP seed, the window of the last code this host submitted; a run never submits a second code from the same 30 s window and waits for the next one.
+CONCURRENT RUNS. Steps 2-6 run under an exclusive file lock on the shared bench root login (`<cache>/rediacc/bench-root-login.lock`, `flock`, also taken by `bench_store.sign_in`), so agents running the login at once wait for each other instead of colliding on the shared root login. Once the lock is held, a config whose token already answers `rdc auth status` is reused: steps 2 to 4b (the password probe, the terms, the auth login) are skipped and steps 5 and 6 (the store enrollment) still run, since the status answers 0 on a device whose key a restart emptied (`--force` logs in anyway). The wait for the lock is bounded (`LOCK_WAIT_S`); a holder that outlasts it is a named error naming the lock file. The lock file also records, per TOTP seed, the window of the last code this host submitted; a run never submits a second code from the same 30 s window and waits for the next one.
 
 ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out, and a single-region login does not seed the record (it would claim every region is bound to an address only one was logged in under); only `--all-regions` does. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
 
@@ -845,6 +845,8 @@ def window_of(at: float) -> int:
 
 
 ROOT_LOGIN_LOCK = "bench-root-login.lock"
+LOCK_WAIT_S = 300.0
+LOCK_POLL_S = 0.2
 
 
 def seed_key(seed: str) -> str:
@@ -904,7 +906,19 @@ def root_login_lock() -> Iterator[LoginLock]:
         except OSError:
             waited = True
             log.info("another bench login is running on this host: waiting for it")
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            deadline = time.monotonic() + LOCK_WAIT_S
+            while True:
+                time.sleep(LOCK_POLL_S)
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise LoginError(
+                            "the bench root login lock %s is still held by another run after %d s; "
+                            "stop that run (the holder has the file open) and rerun"
+                            % (os.path.join(directory, ROOT_LOGIN_LOCK), LOCK_WAIT_S)
+                        ) from None
         held = LoginLock(fd)
         held.waited = waited
         _HOLDER[ROOT_LOGIN_LOCK] = (threading.get_ident(), held)
@@ -929,15 +943,24 @@ def unspent_code(
 
 
 def store_org(region: str) -> str | None:
-    """The org that owns REGION's config store, from `.ci/config/bench-store-orgs.json` (read only); None for a region with no entry, which pins nothing."""
+    """The org that owns REGION's config store, from `.ci/config/bench-store-orgs.json` (read only). A region with no entry pins nothing (None, by design); a missing or malformed file, or an entry without a usable `org_id`, is a LoginError, since a silent None would pin nothing and let the login land in another org."""
+    path = paths.from_root(".ci", "config", "bench-store-orgs.json")
     try:
-        rows = json.loads(
-            paths.from_root(".ci", "config", "bench-store-orgs.json").read_text(encoding="utf-8")
-        )["stores"]
-        org = rows[region]["org_id"]
-    except (OSError, ValueError, KeyError, TypeError):
+        stores = json.loads(path.read_text(encoding="utf-8"))["stores"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise LoginError(
+            "%s is unreadable or malformed (%s): the org that owns the config store cannot be pinned"
+            % (path, type(exc).__name__)
+        ) from None
+    if not isinstance(stores, dict):
+        raise LoginError("%s: `stores` is not an object" % path)
+    if region not in stores:
         return None
-    return org if isinstance(org, str) and org else None
+    row = stores[region]
+    org = row.get("org_id") if isinstance(row, dict) else None
+    if not isinstance(org, str) or not org:
+        raise LoginError("%s: the entry for region %r has no org_id" % (path, region))
+    return org
 
 
 def token_file_org(config: str, env: Mapping[str, str]) -> str | None:
@@ -1083,6 +1106,8 @@ def _login_locked(
         seed, spent, note = reenrol(
             account, values[EMAIL_ENV], clean, capture, now, sleep, target.region
         )
+        # The account has accepted this code: record its window before any later step can fail.
+        held.record(seed, window_of(now()))
 
     accept_terms(account)
 
@@ -1110,6 +1135,8 @@ def _login_locked(
         login_env[LOGIN_EMAIL_ENV] = values[EMAIL_ENV]
         login_env[LOGIN_PW_ENV] = values[PW_ENV]
         login_env[LOGIN_TOTP_ENV] = distinct_code(seed, spent, now, sleep)
+        # Recorded before the CLI step: the CLI may spend the code and then fail, and a rerun must not resubmit it.
+        held.record(seed, window_of(now()))
         pin = store_org(target.region)
         if pin:
             login_env[LOGIN_ORG_ENV] = pin
@@ -1119,7 +1146,6 @@ def _login_locked(
             _rdc(config, "auth", "login", "--server", server),
             login_env,
         )
-        held.record(seed, window_of(now()))
         if pin:
             bound = token_file_org(config, env)
             if bound != pin:
