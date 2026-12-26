@@ -128,7 +128,7 @@ export function turnSystem(model: LanguageModel, text: string): string | SystemM
 }
 
 /**
- * The messages of a turn with its ledger block (the date, then the stored results) added to the end of the last user message,
+ * The messages of a turn with its ledger block (the date and the model's name, then the stored results) added to the end of the last user message,
  * and the system text: the bare prompt, unless no user message exists to carry the ledger. The
  * next turn carries its own ledger on its own last user message, so this one's bytes change then
  * (provider.ts `HISTORY_CACHE_CONTROL`): the history marker hits between the steps of a turn.
@@ -391,7 +391,8 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
     const pages = await docsPages();
     if (pages) fold.links = new DocsLinks(pages);
     const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
-    const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
+    const facts = [clock, input.identity].filter(Boolean).join(' ');
+    const prompt = withLedger(input.messages, [facts, input.context].filter(Boolean).join('\n\n'));
     const runs = await turnRuns(input, fold, prompt);
     const first = await firstRun(input, fold, prompt, runs);
     // The steps before a refusal belong to the run that was refused, so a cut-off after it is told as one.

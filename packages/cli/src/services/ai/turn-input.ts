@@ -43,6 +43,8 @@ export interface AiTurnInput {
   now?: Date;
   /** The minutes the person's clock is ahead of UTC; absent, the date is the UTC one and says so. */
   utcOffsetMinutes?: number;
+  /** Which model answers, for the model itself (turn-model.ts `modelLine`); absent, it is told nothing. */
+  identity?: string;
   /** The conversation's prompt cache key (an OpenAI preset's `prompt_cache_key`); a hash, never the id. */
   cacheKey?: string;
   /** The command line a page shows for one tool call; absent or undefined: the page names the tool. */

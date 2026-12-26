@@ -95,6 +95,7 @@ import { runAiTurn } from '../ai/loop.js';
 import { localEndpointPolicyOf, promptCacheKeyOf } from '../ai/provider.js';
 import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
+import { modelLine } from '../ai/turn-model.js';
 import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
 import { ForensicsTicket } from '../forensics/client.js';
@@ -486,6 +487,7 @@ export function registerAiRoutes(
       messages,
       context: ledgerOf(stored, session.redactor),
       utcOffsetMinutes: body.utcOffsetMinutes,
+      identity: modelLine(profile),
       cacheKey: promptCacheKeyOf(body.conversationId),
       deferred: deferredFor(profile),
       contextTokens: windows.of(body.conversationId, profile.contextTokens),
