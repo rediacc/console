@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: da
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Hemmeligheder i repositories
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Sæt** en ny nøgle med `--current ""`.
-2. **Overskriv eller fjern** en eksisterende nøgle ved at angive dens tidligere værdi i `--current`.
+2. **Fjern** en eksisterende nøgle med `--current -` og dens nuværende værdi via stdin, som bevis på, at du kender den. Vil du **overskrive** en nøgle, skal du først fjerne den og derefter sætte den nye værdi.
 3. **Udskift** uden at kende den tidligere værdi ved i stedet at angive `--rotate-secret`. Det registreres i revisionsloggen som en udskiftning. `--current` og `--rotate-secret` udelukker hinanden.
 
-`--value -` læser værdien fra stdin, så den ikke havner i shellens historik.
+`-` læser en værdi fra stdin, så den holdes ude af shellhistorikken og proceslisten. Ét kald læser én værdi, og derfor kræver en overskrivning to kommandoer. En hemmelighed skrives aldrig på kommandolinjen. `DB_HOST` ovenfor er en adresse og ikke en hemmelighed, så dens værdi må gerne stå der.
 
 ## Leveringsmåder
 

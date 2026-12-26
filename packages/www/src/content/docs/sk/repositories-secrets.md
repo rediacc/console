@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: sk
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Tajomstvá repozitára
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Nastavte** nový kľúč s `--current ""`.
-2. **Prepíšte alebo zrušte** existujúci kľúč tak, že jeho predchádzajúcu hodnotu zadáte v `--current`.
+2. Existujúci kľúč **zrušíte** pomocou `--current -`, pričom jeho aktuálnu hodnotu zadáte cez stdin ako dôkaz, že ju poznáte. Ak chcete kľúč **prepísať**, najprv ho zrušte a potom nastavte novú hodnotu.
 3. **Vymeňte** hodnotu bez znalosti predchádzajúcej tak, že namiesto toho zadáte `--rotate-secret`. Do auditu sa zapíše ako výmena. `--current` a `--rotate-secret` sa vzájomne vylučujú.
 
-`--value -` číta hodnotu zo stdin, takže sa nedostane do histórie shellu.
+`-` číta hodnotu zo stdin, takže sa nedostane do histórie shellu ani do zoznamu procesov. Jedno volanie prečíta jednu hodnotu, preto prepísanie vyžaduje dva príkazy. Tajomstvo sa nikdy nepíše do príkazového riadka. `DB_HOST` vyššie je adresa, a nie tajomstvo, takže jeho hodnota tam stáť môže.
 
 ## Spôsoby doručenia
 

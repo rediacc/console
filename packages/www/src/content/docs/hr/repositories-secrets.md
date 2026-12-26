@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: hr
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Tajne repozitorija
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Postavite** novi ključ s `--current ""`.
-2. **Prepišite ili uklonite** postojeći ključ tako da njegovu prethodnu vrijednost navedete u `--current`.
+2. **Uklonite** postojeći ključ s `--current -` i njegovom trenutačnom vrijednošću na standardnom ulazu, kao dokazom da je znate. Kako biste ključ **prepisali**, najprije ga uklonite, a zatim postavite novu vrijednost.
 3. **Zamijenite** vrijednost bez poznavanja prethodne tako da umjesto toga navedete `--rotate-secret`. Bilježi se u revizijskom dnevniku kao zamjena. `--current` i `--rotate-secret` međusobno se isključuju.
 
-`--value -` čita vrijednost sa standardnog ulaza, pa ona ne ostaje u povijesti ljuske.
+`-` čita vrijednost sa standardnog ulaza (stdin), pa ona ne ostaje u povijesti ljuske ni na popisu procesa. Jedan poziv čita jednu vrijednost, zato prepisivanje traži dvije naredbe. Tajna nikada ne stoji u naredbenom retku. `DB_HOST` u gornjem primjeru je adresa, a ne tajna, pa njegova vrijednost smije ondje stajati.
 
 ## Načini dostave
 

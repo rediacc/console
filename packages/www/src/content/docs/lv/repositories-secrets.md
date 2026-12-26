@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: lv
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Repozitorija noslēpumi
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Iestatiet** jaunu atslēgu ar `--current ""`.
-2. **Pārrakstiet vai noņemiet** esošu atslēgu, norādot tās iepriekšējo vērtību karodziņā `--current`.
+2. **Noņemiet** esošu atslēgu ar `--current -`, tās pašreizējo vērtību nododot caur stdin kā pierādījumu, ka zināt to. Lai atslēgu **pārrakstītu**, vispirms noņemiet to un pēc tam iestatiet jauno vērtību.
 3. **Nomainiet**, nezinot iepriekšējo vērtību, izmantojot `--rotate-secret`. Audita žurnālā tas tiek ierakstīts kā nomaiņa. `--current` un `--rotate-secret` nevar lietot kopā.
 
-`--value -` nolasa vērtību no stdin, tāpēc tā nenonāk komandu vēsturē.
+`-` nolasa vērtību no stdin, tāpēc tā nenonāk čaulas vēsturē un procesu sarakstā. Viens izsaukums nolasa vienu vērtību, tāpēc pārrakstīšanai vajag divas komandas. Noslēpumu nekad neraksta komandrindā. Iepriekš redzamais `DB_HOST` ir adrese, nevis noslēpums, tāpēc tā vērtība tur drīkst būt.
 
 ## Piegādes režīmi
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: ro
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Secretele depozitului
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Setați** o cheie nouă cu `--current ""`.
-2. **Suprascrieți sau eliminați** o cheie existentă transmițând valoarea ei anterioară în `--current`.
+2. **Eliminați** o cheie existentă cu `--current -` și cu valoarea ei actuală transmisă prin stdin, ca dovadă că o cunoașteți. Pentru a **suprascrie** o cheie, mai întâi eliminați-o, apoi setați valoarea nouă.
 3. **Rotiți** fără să cunoașteți valoarea anterioară, transmițând în schimb `--rotate-secret`. Operațiunea este înregistrată în audit ca rotire. `--current` și `--rotate-secret` se exclud reciproc.
 
-`--value -` citește valoarea din stdin, astfel încât aceasta nu ajunge în istoricul shell-ului.
+`-` citește o valoare de la stdin, astfel că ea nu ajunge în istoricul shellului și nici în lista de procese. Un apel citește o singură valoare, de aceea o suprascriere cere două comenzi. Un secret nu se scrie niciodată în linia de comandă. `DB_HOST` de mai sus este o adresă și nu un secret, așa că valoarea lui poate apărea acolo.
 
 ## Moduri de livrare
 

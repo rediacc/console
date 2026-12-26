@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: th
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # ข้อมูลลับของรีโพซิทอรี
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **ตั้งค่า** คีย์ใหม่ด้วย `--current ""`
-2. **เขียนทับหรือยกเลิกค่า** ของคีย์ที่มีอยู่โดยส่งค่าเดิมใน `--current`
+2. **ยกเลิกค่า** ของคีย์ที่มีอยู่ด้วย `--current -` โดยส่งค่าปัจจุบันทาง stdin เพื่อพิสูจน์ว่าคุณรู้ค่านั้น หากต้องการ **เขียนทับ** คีย์ ให้ยกเลิกค่าก่อน แล้วจึงตั้งค่าใหม่
 3. **เปลี่ยนค่า** โดยไม่ต้องรู้ค่าเดิม ให้ส่ง `--rotate-secret` แทน ซึ่งบันทึกการตรวจสอบจะระบุว่าเป็นการเปลี่ยนค่า `--current` และ `--rotate-secret` ใช้พร้อมกันไม่ได้
 
-`--value -` อ่านค่าจาก stdin ค่าจึงไม่ติดอยู่ในประวัติของเชลล์
+`-` อ่านค่าจาก stdin ค่าจึงไม่ติดอยู่ในประวัติเชลล์และรายการโปรเซส การเรียกหนึ่งครั้งอ่านค่าได้หนึ่งค่า การเขียนทับจึงต้องใช้สองคำสั่ง ข้อมูลลับต้องไม่อยู่บนบรรทัดคำสั่ง `DB_HOST` ด้านบนเป็นที่อยู่ ไม่ใช่ข้อมูลลับ ค่าของมันจึงอยู่ตรงนั้นได้
 
 ## รูปแบบการส่ง
 

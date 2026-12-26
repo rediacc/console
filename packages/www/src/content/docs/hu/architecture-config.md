@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: hu
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # A konfiguráció felépítése
@@ -51,7 +51,8 @@ Szövegszerkesztő helyett inkább a CLI-t használja.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - A `config field set` egy értéket módosít. Az érzékeny mezőkhöz `--current` szükséges, amely igazolja, hogy a régi érték ismert.
+- Titkot soha nem írunk a parancssorba. A `-` a standard bemenetről olvassa be, így az nem kerül be a shell előzményeibe és a folyamatlistába. Egy hívás egy értéket olvas be, ezért a `config field unset` először a régit távolítja el, majd a `--current null` jelzi, hogy nincs érték. Az az érték, amely nem titok, például egy port, maradhat a parancsban.
 - A `config edit` emberek számára nyit szerkesztőt, amelyben a titkok ki vannak takarva. A `--dump` csak olvasható másolatot ír ki, amely szkriptek és ügynökök számára is biztonságos.
 - A `config audit` minden módosítást, elutasítást és felfedést felsorol.
 

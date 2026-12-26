@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ar
-sourceHash: "8ad1b19a5069fd5c"
-sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
+sourceHash: "3dc0fa805f770826"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # ورقة مرجعية لـ RDC CLI
@@ -39,7 +39,7 @@ sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 | `rdc repo secret unset <repo> --key <KEY> --current -` | يزيل سراً، وتُقدَّم قيمته عبر stdin إثباتاً؛ وبعد ذلك عيّن القيمة الجديدة. ويتخطى `--rotate-secret` الفحص ويُدقَّق |
 | `rdc repo secret list <repo>` | الأسماء وطرق التسليم |
 | `rdc repo secret get <repo> --key <KEY>` | التجزئة والطريقة |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | يحذف سراً |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | يحذف سراً |
 
 ## الأجهزة
 

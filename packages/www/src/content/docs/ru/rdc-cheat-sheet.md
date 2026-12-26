@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ru
-sourceHash: "8ad1b19a5069fd5c"
-sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
+sourceHash: "3dc0fa805f770826"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Шпаргалка по CLI RDC
@@ -39,7 +39,7 @@ sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 | `rdc repo secret unset <repo> --key <KEY> --current -` | Удалить секрет, передав его значение через stdin как доказательство; затем задать новое. `--rotate-secret` пропускает проверку и фиксируется в аудите |
 | `rdc repo secret list <repo>` | Имена и режимы доставки |
 | `rdc repo secret get <repo> --key <KEY>` | Дайджест и режим |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Удалить секрет |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Удалить секрет |
 
 ## Машины
 

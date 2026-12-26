@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: fi
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Konfiguraation rakenne
@@ -51,7 +51,8 @@ Käytä mieluummin CLI:tä kuin tekstieditoria.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` muuttaa yhden arvon. Arkaluonteiset kentät vaativat valitsimen `--current`, joka todistaa, että vanha arvo tunnetaan.
+- Salaisuutta ei koskaan kirjoiteta komentoriville. `-` lukee sen stdinistä, jolloin se ei päädy komentotulkin historiaan eikä prosessiluetteloon. Yksi kutsu lukee yhden arvon, joten `config field unset` poistaa ensin vanhan arvon, ja sitten `--current null` kertoo, ettei arvoa ole. Arvo, joka ei ole salainen, kuten portti, voi jäädä komentoon.
 - `config edit` avaa ihmisille editorin, jossa salaisuudet on peitetty. `--dump` tulostaa vain luku -muotoisen kopion, jota skriptit ja agentit voivat käyttää turvallisesti.
 - `config audit` listaa jokaisen muutoksen, eston ja paljastuksen.
 

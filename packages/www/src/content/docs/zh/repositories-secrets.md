@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: zh
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # 仓库密钥
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **设置**新的键时使用 `--current ""`。
-2. **覆盖或取消设置**现有的键时，在 `--current` 中传入它先前的值。
+2. **取消设置**现有的键时，使用 `--current -`，并通过 stdin 传入它当前的值，以证明你知道该值。要**覆盖**一个键，先取消设置，再设置新值。
 3. 在不知道先前值的情况下**轮换**，请改为传入 `--rotate-secret`。它会被审计为一次轮换。`--current` 和 `--rotate-secret` 互斥。
 
-`--value -` 从 stdin 读取值，使其不会出现在 shell 历史中。
+`-` 从 stdin 读取值，使其不会出现在 shell 历史和进程列表中。一次调用只读取一个值，所以覆盖需要两条命令。密钥绝不写在命令行上。上面的 `DB_HOST` 是一个地址，不是密钥，因此它的值可以写在那里。
 
 ## 传递方式
 

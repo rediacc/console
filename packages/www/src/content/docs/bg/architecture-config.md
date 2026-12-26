@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: bg
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Структура на конфигурацията
@@ -51,7 +51,8 @@ sourceHash: "d0aa9bef5d891c13"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` променя една стойност. Чувствителните полета изискват `--current`, с което доказвате, че знаете старата стойност.
+- Тайна никога не се пише в командния ред. `-` я чете от stdin, така че тя не попада в историята на обвивката и в списъка с процеси. Едно извикване чете една стойност, затова `config field unset` първо премахва старата, а след това `--current null` казва, че такава няма. Стойност, която не е тайна, например порт, може да остане в командата.
 - `config edit` отваря редактор с маскирани стойности за хора. `--dump` извежда копие само за четене, което е безопасно за скриптове и агенти.
 - `config audit` изброява всяка промяна, отказ и показване.
 

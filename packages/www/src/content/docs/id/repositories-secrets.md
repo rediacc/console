@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: id
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Rahasia repositori
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Tetapkan** kunci baru dengan `--current ""`.
-2. **Timpa atau hapus** kunci yang sudah ada dengan menyertakan nilai sebelumnya di `--current`.
+2. **Hapus** kunci yang sudah ada dengan `--current -` dan nilainya saat ini melalui stdin, sebagai bukti bahwa Anda mengetahuinya. Untuk **menimpa** kunci, hapus dahulu, lalu atur nilai yang baru.
 3. **Rotasi** tanpa mengetahui nilai sebelumnya dengan menyertakan `--rotate-secret` sebagai gantinya. Tindakan ini dicatat di audit sebagai rotasi. `--current` dan `--rotate-secret` tidak dapat dipakai bersamaan.
 
-`--value -` membaca nilai dari stdin, sehingga nilainya tidak masuk ke riwayat shell.
+`-` membaca nilai dari stdin, sehingga nilai itu tidak masuk ke riwayat shell dan daftar proses. Satu panggilan membaca satu nilai, karena itu menimpa memerlukan dua perintah. Rahasia tidak pernah ditulis di baris perintah. `DB_HOST` di atas adalah alamat, bukan rahasia, sehingga nilainya boleh ditulis di sana.
 
 ## Mode pengiriman
 

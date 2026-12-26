@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ru
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Структура конфигурации
@@ -52,7 +52,8 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - `config field set` меняет одно значение. Чувствительным полям нужен `--current`, доказывающий, что прежнее значение известно.
+- Секрет никогда не указывается в командной строке. `-` читает его из stdin, и он не попадает в историю оболочки и список процессов. Один вызов читает одно значение, поэтому `config field unset` сначала удаляет старое, а `--current null` затем сообщает, что значения нет. Значение, не являющееся секретом, например порт, может оставаться в командной строке.
 - `config edit` открывает редактор со скрытыми секретами для людей. `--dump` выводит копию только для чтения, безопасную для скриптов и агентов.
 - `config audit` перечисляет каждое изменение, отказ и раскрытие.
 

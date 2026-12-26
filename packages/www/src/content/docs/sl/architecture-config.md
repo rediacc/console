@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: sl
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Zgradba konfiguracije
@@ -51,7 +51,8 @@ Raje uporabite CLI kot urejevalnik besedil.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` spremeni eno vrednost. Občutljiva polja zahtevajo `--current`, ki dokaže, da staro vrednost poznate.
+- Skrivnost nikoli ne stoji v ukazni vrstici. `-` jo prebere iz stdin, zato je ni v zgodovini lupine in na seznamu procesov. En klic prebere eno vrednost, zato `config field unset` najprej odstrani staro, `--current null` pa nato pove, da vrednosti ni. Vrednost, ki ni skrivnost, na primer vrata, lahko ostane v ukazni vrstici.
 - `config edit` odpre urejevalnik za ljudi z zakritimi vrednostmi. `--dump` izpiše kopijo samo za branje, ki je varna za skripte in agente.
 - `config audit` navaja vsako spremembo, zavrnitev in razkritje.
 

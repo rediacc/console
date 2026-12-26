@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: tr
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Depo gizli değerleri
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. Yeni bir anahtarı `--current ""` ile **ayarlayın**.
-2. Mevcut bir anahtarın üzerine yazmak veya onu kaldırmak için önceki değerini `--current` içinde verin.
+2. Mevcut bir anahtarı, onu bildiğinizin kanıtı olarak o anki değerini stdin üzerinden vererek `--current -` ile **kaldırın**. Bir anahtarın **üzerine yazmak** için önce onu kaldırın, sonra yeni değeri ayarlayın.
 3. Önceki değeri bilmeden **döndürmek** için bunun yerine `--rotate-secret` verin. Bir döndürme olarak denetlenir. `--current` ve `--rotate-secret` birbirini dışlar.
 
-`--value -`, değeri stdin'den okur; bu da onu kabuk geçmişinden uzak tutar.
+`-` bir değeri stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. Bir çağrı tek bir değer okur; bu yüzden üzerine yazmak iki komut gerektirir. Gizli bir değer asla komut satırına yazılmaz. Yukarıdaki `DB_HOST` bir adrestir, gizli bir değer değildir; bu yüzden değeri orada durabilir.
 
 ## Teslimat modları
 

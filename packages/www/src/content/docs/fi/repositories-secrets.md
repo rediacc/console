@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: fi
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Säilön salaisuudet
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Aseta** uusi avain valitsimella `--current ""`.
-2. **Korvaa tai poista** olemassa oleva avain antamalla sen aiempi arvo valitsimessa `--current`.
+2. **Poista** olemassa oleva avain valitsimella `--current -` ja anna sen nykyinen arvo stdinin kautta todisteeksi siitä, että tunnet sen. Kun haluat **korvata** avaimen, poista se ensin ja aseta sitten uusi arvo.
 3. **Vaihda** arvo tietämättä aiempaa antamalla sen sijaan `--rotate-secret`. Se kirjataan auditointilokiin vaihtona. `--current` ja `--rotate-secret` sulkevat toisensa pois.
 
-`--value -` lukee arvon vakiosyötteestä, joten se ei päädy komentotulkin historiaan.
+`-` lukee arvon stdinistä, jolloin se ei päädy komentotulkin historiaan eikä prosessiluetteloon. Yksi kutsu lukee yhden arvon, minkä vuoksi korvaamiseen tarvitaan kaksi komentoa. Salaisuutta ei koskaan kirjoiteta komentoriville. Yllä oleva `DB_HOST` on osoite eikä salaisuus, joten sen arvo saa näkyä siellä.
 
 ## Toimitustavat
 

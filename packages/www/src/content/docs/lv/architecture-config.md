@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: lv
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Konfigurācijas struktūra
@@ -51,7 +51,8 @@ Teksta redaktora vietā izmantojiet CLI.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` maina vienu vērtību. Sensitīviem laukiem vajag `--current`, kas pierāda, ka vecā vērtība ir zināma.
+- Noslēpumu nekad neraksta komandrindā. `-` to nolasa no stdin, tāpēc tas nenonāk čaulas vēsturē un procesu sarakstā. Viens izsaukums nolasa vienu vērtību, tāpēc `config field unset` vispirms noņem veco, un `--current null` pēc tam norāda, ka vērtības nav. Vērtība, kas nav noslēpums, piemēram, ports, var palikt komandrindā.
 - `config edit` atver cilvēkiem paredzētu redaktoru ar maskētām vērtībām. `--dump` izdrukā tikai lasāmu kopiju, ko droši var izmantot skripti un aģenti.
 - `config audit` uzskaita katru izmaiņu, atteikumu un atklāšanu.
 

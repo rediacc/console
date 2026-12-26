@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: pl
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Struktura konfiguracji
@@ -51,7 +51,8 @@ Lepiej używać CLI niż edytora tekstu.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` zmienia jedną wartość. Pola wrażliwe wymagają opcji `--current`, która dowodzi, że znasz starą wartość.
+- Sekretu nigdy nie wpisuje się w wierszu poleceń. `-` odczytuje go ze standardowego wejścia, więc nie trafia on do historii powłoki ani na listę procesów. Jedno wywołanie odczytuje jedną wartość, dlatego `config field unset` najpierw usuwa starą, a potem `--current null` oznacza, że żadnej wartości nie ma. Wartość, która nie jest sekretem, na przykład numer portu, może pozostać w wierszu poleceń.
 - `config edit` otwiera dla ludzi edytor z ukrytymi wartościami wrażliwymi. `--dump` wypisuje kopię tylko do odczytu, bezpieczną dla skryptów i agentów.
 - `config audit` wyświetla wszystkie zmiany, odmowy i ujawnienia.
 

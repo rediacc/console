@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: es
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Secretos del repositorio
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Define** una clave nueva con `--current ""`.
-2. **Sobrescribe o elimina** una clave existente pasando su valor anterior en `--current`.
+2. **Elimina** una clave existente con `--current -` y su valor actual en la entrada estándar, como prueba de que lo conoces. Para **sobrescribir** una clave, elimínala primero y después define el valor nuevo.
 3. **Rota** sin conocer el valor anterior pasando en su lugar `--rotate-secret`. Se audita como una rotación. `--current` y `--rotate-secret` son mutuamente excluyentes.
 
-`--value -` lee el valor de la entrada estándar, lo que lo mantiene fuera del historial del shell.
+`-` lee un valor de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. Cada llamada lee un solo valor, por eso sobrescribir requiere dos comandos. Un secreto nunca va en la línea de comandos. `DB_HOST`, arriba, es una dirección y no un secreto, así que su valor puede estar ahí.
 
 ## Modos de entrega
 

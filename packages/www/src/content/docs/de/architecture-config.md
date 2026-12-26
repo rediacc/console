@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: de
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Konfigurationsstruktur
@@ -52,7 +52,8 @@ Bevorzugen Sie die CLI gegenüber einem Texteditor.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - `config field set` ändert einen einzelnen Wert. Sensible Felder brauchen `--current`, womit der alte Wert als bekannt nachgewiesen wird.
+- Ein Secret steht nie in der Befehlszeile. `-` liest es von stdin, sodass es weder in der Shell-Historie noch in der Prozessliste landet. Ein Aufruf liest einen Wert, daher entfernt `config field unset` zuerst den alten, und `--current null` sagt dann, dass keiner vorhanden ist. Ein Wert, der kein Secret ist, etwa ein Port, darf in der Befehlszeile stehen.
 - `config edit` öffnet einen Editor mit geschwärzten Werten für Menschen. `--dump` gibt eine schreibgeschützte Kopie aus, die sich für Skripte und Agenten eignet.
 - `config audit` listet jede Änderung, Ablehnung und Freigabe auf.
 

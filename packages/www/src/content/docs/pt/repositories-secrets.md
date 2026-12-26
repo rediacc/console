@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: pt
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Segredos do repositório
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Defina** uma chave nova com `--current ""`.
-2. **Substitua ou elimine** uma chave existente passando o seu valor anterior em `--current`.
+2. **Elimine** uma chave existente com `--current -` e o seu valor atual no stdin, como prova de que o conhece. Para **substituir** uma chave, elimine-a primeiro e depois defina o valor novo.
 3. **Rode** sem conhecer o valor anterior passando `--rotate-secret` em vez disso. Fica auditado como uma rotação. O `--current` e o `--rotate-secret` são mutuamente exclusivos.
 
-O `--value -` lê o valor do stdin, o que o mantém fora do histórico da shell.
+O `-` lê um valor do stdin, o que o mantém fora do histórico da shell e da lista de processos. Cada chamada lê um só valor, e é por isso que uma substituição precisa de dois comandos. Um segredo nunca fica na linha de comandos. O `DB_HOST` acima é um endereço e não um segredo, por isso o seu valor pode ficar lá.
 
 ## Modos de entrega
 

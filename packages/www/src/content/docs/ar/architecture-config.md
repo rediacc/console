@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ar
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # بنية الإعدادات
@@ -52,7 +52,8 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - يغيّر `config field set` قيمة واحدة. تحتاج الحقول الحساسة إلى `--current` الذي يثبت معرفة القيمة القديمة.
+- لا يُكتب السر أبدًا في سطر الأوامر. يقرأ `-` القيمة من stdin، فلا تظهر في سجل الصدفة ولا في قائمة العمليات. ويقرأ الاستدعاء الواحد قيمة واحدة، لذا يزيل `config field unset` القيمة القديمة أولاً، ثم يفيد `--current null` بأنه لا توجد قيمة. أما القيمة التي ليست سرًا، مثل رقم المنفذ، فيمكن أن تبقى في سطر الأوامر.
 - يفتح `config edit` محرراً معتّم القيم للبشر. ويطبع `--dump` نسخة للقراءة فقط آمنة للسكربتات والوكلاء.
 - يسرد `config audit` كل تغيير ورفض وكشف.
 

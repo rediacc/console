@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: lt
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Konfigūracijos sandara
@@ -51,7 +51,8 @@ Geriau naudokite CLI, o ne teksto redaktorių.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` pakeičia vieną reikšmę. Jautriems laukams reikia `--current`, kuris įrodo, kad žinoma senoji reikšmė.
+- Paslaptis niekada nerašoma komandų eilutėje. `-` ją nuskaito iš stdin, todėl ji nepatenka į komandų apvalkalo istoriją ir procesų sąrašą. Vienas iškvietimas nuskaito vieną reikšmę, todėl `config field unset` pirmiausia pašalina senąją, o `--current null` tada nurodo, kad reikšmės nėra. Reikšmė, kuri nėra paslaptis, pavyzdžiui, prievadas, gali likti komandų eilutėje.
 - `config edit` atveria žmonėms skirtą redaktorių su paslėptomis paslaptimis. `--dump` išveda tik skaitomą kopiją, saugią scenarijams ir agentams.
 - `config audit` rodo kiekvieną pakeitimą, atmetimą ir atskleidimą.
 

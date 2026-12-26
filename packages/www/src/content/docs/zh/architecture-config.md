@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: zh
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # 配置结构
@@ -52,7 +52,8 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - `config field set` 更改单个值。敏感字段需要 `--current`，以证明知道旧值。
+- 密钥绝不写在命令行上。`-` 从 stdin 读取值，使其不会出现在 shell 历史和进程列表中。一次调用只读取一个值，因此要先用 `config field unset` 移除旧值，然后用 `--current null` 表明当前没有值。不是密钥的值，例如端口号，可以保留在命令行上。
 - `config edit` 为人工打开一个已脱敏的编辑器。`--dump` 会打印一份只读副本，供脚本和代理安全使用。
 - `config audit` 列出每一次更改、拒绝和显示明文。
 

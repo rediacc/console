@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: nl
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Opbouw van de configuratie
@@ -51,7 +51,8 @@ Gebruik liever de CLI dan een teksteditor.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` wijzigt één waarde. Bij gevoelige velden is `--current` nodig, waarmee u bewijst dat u de oude waarde kent.
+- Een geheim staat nooit op de opdrachtregel. `-` leest het van stdin, zodat het niet in de shellgeschiedenis en de processenlijst terechtkomt. Eén aanroep leest één waarde. Daarom verwijdert `config field unset` eerst de oude waarde, en `--current null` geeft daarna aan dat er geen waarde is. Een waarde die niet geheim is, zoals een poort, mag op de opdrachtregel blijven staan.
 - `config edit` opent voor mensen een editor met afgeschermde waarden. `--dump` toont een alleen-lezenkopie die veilig is voor scripts en agents.
 - `config audit` toont elke wijziging, weigering en onthulling.
 

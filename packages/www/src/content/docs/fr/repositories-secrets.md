@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: fr
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Secrets de dépôt
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Définissez** une nouvelle clé avec `--current ""`.
-2. **Écrasez ou supprimez** une clé existante en passant sa valeur précédente dans `--current`.
+2. **Supprimez** une clé existante avec `--current -` et sa valeur actuelle sur l'entrée standard, comme preuve que vous la connaissez. Pour **écraser** une clé, supprimez-la d'abord, puis définissez la nouvelle valeur.
 3. **Faites une rotation** sans connaître la valeur précédente en passant `--rotate-secret` à la place. Elle est auditée comme une rotation. `--current` et `--rotate-secret` s'excluent mutuellement.
 
-`--value -` lit la valeur sur l'entrée standard, ce qui la garde hors de l'historique du shell.
+`-` lit une valeur sur l'entrée standard, ce qui la garde hors de l'historique du shell et de la liste des processus. Un appel lit une seule valeur, c'est pourquoi un écrasement demande deux commandes. Un secret ne figure jamais sur la ligne de commande. `DB_HOST` ci-dessus est une adresse et non un secret, sa valeur peut donc y figurer.
 
 ## Modes de livraison
 

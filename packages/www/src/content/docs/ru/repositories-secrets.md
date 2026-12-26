@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: ru
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Секреты репозитория
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Создайте** новый ключ с `--current ""`.
-2. **Перезапишите или удалите** существующий ключ, передав его прежнее значение в `--current`.
+2. **Удалите** существующий ключ с помощью `--current -`, передав его текущее значение через stdin как доказательство, что вы его знаете. Чтобы **перезаписать** ключ, сначала удалите его, а затем задайте новое значение.
 3. **Ротируйте** без знания прежнего значения, передав вместо этого `--rotate-secret`. Это фиксируется в аудите как ротация. `--current` и `--rotate-secret` взаимоисключающие.
 
-`--value -` читает значение из stdin, и оно не попадает в историю оболочки.
+`-` читает значение из stdin, и оно не попадает в историю оболочки и список процессов. Один вызов читает одно значение, поэтому для перезаписи нужны две команды. Секрет никогда не указывается в командной строке. `DB_HOST` выше является адресом, а не секретом, поэтому его значение может там стоять.
 
 ## Режимы доставки
 

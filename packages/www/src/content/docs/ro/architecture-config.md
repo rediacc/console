@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ro
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Structura configurației
@@ -51,7 +51,8 @@ Folosiți CLI-ul în locul unui editor de text.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` schimbă o singură valoare. Câmpurile sensibile cer `--current`, care dovedește că știți valoarea veche.
+- Un secret nu se scrie niciodată în linia de comandă. `-` îl citește de la stdin, astfel că el nu ajunge în istoricul shellului și nici în lista de procese. Un apel citește o singură valoare, așa că `config field unset` o elimină întâi pe cea veche, iar apoi `--current null` spune că nu există niciuna. O valoare care nu este secretă, cum ar fi un port, poate rămâne în comandă.
 - `config edit` deschide pentru oameni un editor cu valorile mascate. `--dump` afișează o copie numai pentru citire, sigură pentru scripturi și agenți.
 - `config audit` listează fiecare modificare, refuz și afișare de secrete.
 

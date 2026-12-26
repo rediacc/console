@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: de
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Repository-Secrets
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Setzen** Sie einen neuen Schlüssel mit `--current ""`.
-2. **Überschreiben oder entfernen** Sie einen vorhandenen Schlüssel, indem Sie seinen vorigen Wert in `--current` übergeben.
+2. **Entfernen** Sie einen vorhandenen Schlüssel mit `--current -` und seinem aktuellen Wert auf stdin, als Nachweis, dass Sie ihn kennen. Um einen Schlüssel zu **überschreiben**, entfernen Sie ihn zuerst und setzen dann den neuen Wert.
 3. **Rotieren** Sie, ohne den vorigen Wert zu kennen, indem Sie stattdessen `--rotate-secret` übergeben. Das wird als Rotation protokolliert. `--current` und `--rotate-secret` schließen sich gegenseitig aus.
 
-`--value -` liest den Wert von stdin, sodass er nicht in der Shell-Historie landet.
+`-` liest einen Wert von stdin, sodass er weder in der Shell-Historie noch in der Prozessliste landet. Ein Aufruf liest einen Wert, deshalb braucht das Überschreiben zwei Befehle. Ein Secret steht nie in der Befehlszeile. `DB_HOST` oben ist eine Adresse und kein Secret, daher darf sein Wert dort stehen.
 
 ## Zustellmodi
 

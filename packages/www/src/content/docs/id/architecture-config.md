@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: id
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Struktur konfigurasi
@@ -51,7 +51,8 @@ Utamakan CLI daripada editor teks.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` mengubah satu nilai. Field sensitif memerlukan `--current`, yang membuktikan bahwa nilai lama diketahui.
+- Rahasia tidak pernah ditulis di baris perintah. `-` membacanya dari stdin, sehingga rahasia tidak masuk ke riwayat shell dan daftar proses. Satu panggilan membaca satu nilai, karena itu `config field unset` menghapus nilai lama lebih dahulu, lalu `--current null` menyatakan bahwa tidak ada nilai. Nilai yang bukan rahasia, misalnya port, boleh tetap di baris perintah.
 - `config edit` membuka editor untuk manusia dengan nilai sensitif disamarkan. `--dump` mencetak salinan hanya baca yang aman untuk skrip dan agen.
 - `config audit` menampilkan setiap perubahan, penolakan, dan pengungkapan.
 

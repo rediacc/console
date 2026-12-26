@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: zh-Hant
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # 儲存庫機密
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. 以 `--current ""` **設定**新的鍵。
-2. 在 `--current` 中傳入原值，即可**覆寫或取消設定**既有的鍵。
+2. 使用 `--current -`，並透過 stdin 傳入目前的值，證明您知道它，即可**取消設定**既有的鍵。若要**覆寫**某個鍵，請先取消設定，再設定新值。
 3. 不知道原值時，改傳 `--rotate-secret` 進行**輪替**。此操作會以輪替記入稽核紀錄。`--current` 與 `--rotate-secret` 不能併用。
 
-`--value -` 從 stdin 讀取值，可避免它留在 shell 歷史紀錄中。
+`-` 從 stdin 讀取值，可避免它留在 shell 歷史紀錄與處理程序清單中。一次呼叫只讀取一個值，因此覆寫需要兩個指令。機密絕不寫在命令列上。上方的 `DB_HOST` 是位址而非機密，所以它的值可以寫在指令中。
 
 ## 傳遞模式
 

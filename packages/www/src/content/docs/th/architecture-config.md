@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: th
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # โครงสร้างคอนฟิก
@@ -51,7 +51,8 @@ sourceHash: "d0aa9bef5d891c13"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` เปลี่ยนค่าหนึ่งค่า ฟิลด์ละเอียดอ่อนต้องใช้ `--current` ซึ่งพิสูจน์ว่าทราบค่าเดิม
+- ข้อมูลลับต้องไม่อยู่บนบรรทัดคำสั่ง `-` อ่านข้อมูลลับจาก stdin ค่าจึงไม่ไปอยู่ในประวัติเชลล์และรายการโปรเซส การเรียกหนึ่งครั้งอ่านค่าได้หนึ่งค่า ดังนั้น `config field unset` จึงเอาค่าเก่าออกก่อน แล้ว `--current null` จึงบอกว่าไม่มีค่าอยู่ ค่าที่ไม่ใช่ข้อมูลลับ เช่น พอร์ต อยู่บนบรรทัดคำสั่งได้
 - `config edit` เปิดโปรแกรมแก้ไขที่ปิดบังค่าไว้สำหรับคน `--dump` พิมพ์สำเนาแบบอ่านอย่างเดียวที่ปลอดภัยสำหรับสคริปต์และเอเจนต์
 - `config audit` แสดงทุกการเปลี่ยนแปลง การปฏิเสธ และการเปิดเผยค่า
 

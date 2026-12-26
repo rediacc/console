@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: tr
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Yapılandırma yapısı
@@ -52,7 +52,8 @@ Metin düzenleyici yerine CLI'ı tercih edin.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - `config field set` tek bir değeri değiştirir. Hassas alanlar, eski değerin bilindiğini kanıtlayan `--current` ister.
+- Gizli bir değer asla komut satırına yazılmaz. `-` onu stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. Bir çağrı tek bir değer okur; bu yüzden önce `config field unset` eski değeri kaldırır, ardından `--current null` hiç değer olmadığını belirtir. Port gibi gizli olmayan bir değer komut satırında kalabilir.
 - `config edit`, insanlar için maskelenmiş bir düzenleyici açar. `--dump`, betikler ve ajanlar için güvenli, salt okunur bir kopya yazdırır.
 - `config audit` her değişikliği, reddi ve açığa çıkarmayı listeler.
 

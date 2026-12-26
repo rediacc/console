@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ko
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # 구성 구조
@@ -52,7 +52,8 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - `config field set`은 값 하나를 바꿉니다. 민감한 필드에는 이전 값을 알고 있음을 증명하는 `--current`가 필요합니다.
+- 시크릿은 절대로 명령줄에 쓰지 않습니다. `-`는 표준 입력에서 값을 읽으므로 값이 셸 기록과 프로세스 목록에 남지 않습니다. 한 번의 호출은 값 하나만 읽으므로 `config field unset`으로 이전 값을 먼저 제거하고, 그다음에 `--current null`로 값이 없음을 알립니다. 포트 번호처럼 시크릿이 아닌 값은 명령줄에 두어도 됩니다.
 - `config edit`은 사람을 위한 마스킹된 편집기를 엽니다. `--dump`는 스크립트와 에이전트가 쓰기에 안전한 읽기 전용 사본을 출력합니다.
 - `config audit`은 모든 변경, 거부, reveal을 나열합니다.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: el
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Δομή της διαμόρφωσης
@@ -51,7 +51,8 @@ sourceHash: "d0aa9bef5d891c13"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - Το `config field set` αλλάζει μία τιμή. Τα ευαίσθητα πεδία χρειάζονται `--current`, που αποδεικνύει ότι γνωρίζετε την παλιά τιμή.
+- Ένα μυστικό δεν γράφεται ποτέ στη γραμμή εντολών. Το `-` το διαβάζει από το stdin, έτσι ώστε να μη μείνει στο ιστορικό του shell ούτε στη λίστα διεργασιών. Μία κλήση διαβάζει μία τιμή, γι' αυτό το `config field unset` αφαιρεί πρώτα την παλιά και μετά το `--current null` δηλώνει ότι δεν υπάρχει καμία. Μια τιμή που δεν είναι μυστική, όπως μια θύρα, μπορεί να μείνει στην εντολή.
 - Το `config edit` ανοίγει, για ανθρώπους, έναν επεξεργαστή με αποκρυμμένες τιμές. Το `--dump` εμφανίζει ένα αντίγραφο μόνο για ανάγνωση, που είναι ασφαλές για script και πράκτορες.
 - Το `config audit` εμφανίζει κάθε αλλαγή, άρνηση και αποκάλυψη.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: hu
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Adattár titkai
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Új kulcs beállítása:** `--current ""`.
-2. **Meglévő kulcs felülírása vagy törlése:** adja meg az előző értéket a `--current` kapcsolóban.
+2. Meglévő kulcsot a `--current -` kapcsolóval **távolíthat el**, a jelenlegi értékét a standard bemeneten megadva, annak igazolásaként, hogy ismeri. Kulcs **felülírásához** először távolítsa el, majd állítsa be az új értéket.
 3. **Csere** az előző érték ismerete nélkül: használja a `--rotate-secret` kapcsolót. Ez cseréként kerül az auditnaplóba. A `--current` és a `--rotate-secret` kizárja egymást.
 
-A `--value -` a szabványos bemenetről olvassa az értéket, így nem kerül be a shell előzményeibe.
+A `-` a standard bemenetről olvas be egy értéket, így az nem kerül be a shell előzményeibe és a folyamatlistába. Egy hívás egy értéket olvas be, ezért a felülíráshoz két parancs kell. Titkot soha nem írunk a parancssorba. A fenti `DB_HOST` egy cím, nem titok, ezért az értéke szerepelhet ott.
 
 ## Átadási módok
 

@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: da
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Konfigurationens opbygning
@@ -51,7 +51,8 @@ Brug hellere CLI'en end en teksteditor.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` ændrer én værdi. Følsomme felter kræver `--current`, som beviser, at du kender den gamle værdi.
+- En hemmelighed skrives aldrig på kommandolinjen. `-` læser den fra stdin, så den holdes ude af shellhistorikken og proceslisten. Ét kald læser én værdi. Derfor fjerner `config field unset` den gamle værdi først, og `--current null` angiver derefter, at der ikke er nogen værdi. En værdi, der ikke er hemmelig, for eksempel en port, kan blive stående på kommandolinjen.
 - `config edit` åbner en editor med skjulte værdier til mennesker. `--dump` udskriver en skrivebeskyttet kopi, som er sikker for scripts og agenter.
 - `config audit` viser alle ændringer, afvisninger og visninger af hemmeligheder.
 

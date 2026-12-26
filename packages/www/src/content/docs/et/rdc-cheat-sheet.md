@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: et
-sourceHash: "8ad1b19a5069fd5c"
-sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
+sourceHash: "3dc0fa805f770826"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # RDC CLI petuleht
@@ -39,7 +39,7 @@ Ainult kirjutatavad juurutusaja mandaadid. `get` tagastab sõrmejälje, mitte ku
 | `rdc repo secret unset <repo> --key <KEY> --current -` | Eemalda saladus, tõendiks selle väärtus standardsisendist; seejärel sea uus. `--rotate-secret` jätab kontrolli vahele ja auditeeritakse |
 | `rdc repo secret list <repo>` | Nimed ja kohaletoimetamise režiimid |
 | `rdc repo secret get <repo> --key <KEY>` | Sõrmejälg ja režiim |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Kustuta saladus |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Kustuta saladus |
 
 ## Masinad
 

@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: et
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Seadistuse struktuur
@@ -52,7 +52,8 @@ Eelista CLI-d tekstiredaktorile.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - `config field set` muudab ühte väärtust. Tundlikud väljad vajavad lippu `--current`, mis tõestab, et vana väärtus on teada.
+- Saladust ei kirjutata kunagi käsureale. `-` loeb selle standardsisendist, mis hoiab selle väljas käsuajaloost ja protsessiloendist. Üks kutse loeb ühe väärtuse, seega eemaldab `config field unset` esmalt vana ja `--current null` ütleb seejärel, et väärtust pole. Väärtus, mis ei ole saladus, näiteks port, võib jääda käsureale.
 - `config edit` avab inimestele varjatud redaktori. `--dump` prindib kirjutuskaitstud koopia, mis on skriptidele ja agentidele ohutu.
 - `config audit` loetleb iga muudatuse, keeldumise ja paljastamise.
 

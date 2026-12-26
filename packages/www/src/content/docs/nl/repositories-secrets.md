@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: nl
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Repositorygeheimen
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Stel** een nieuwe sleutel **in** met `--current ""`.
-2. **Overschrijf of verwijder** een bestaande sleutel door de vorige waarde in `--current` op te geven.
+2. **Verwijder** een bestaande sleutel met `--current -` en de huidige waarde via stdin, als bewijs dat u die kent. Wilt u een sleutel **overschrijven**, verwijder hem dan eerst en stel daarna de nieuwe waarde in.
 3. **Roteer** zonder de vorige waarde te kennen door in plaats daarvan `--rotate-secret` op te geven. Dit komt als rotatie in het auditlogboek. `--current` en `--rotate-secret` sluiten elkaar uit.
 
-`--value -` leest de waarde van stdin, zodat ze niet in de geschiedenis van de shell komt.
+`-` leest een waarde van stdin, zodat die niet in de shellgeschiedenis en de processenlijst terechtkomt. Eén aanroep leest één waarde. Daarom zijn voor overschrijven twee opdrachten nodig. Een geheim staat nooit op de opdrachtregel. `DB_HOST` hierboven is een adres en geen geheim, dus de waarde ervan mag daar staan.
 
 ## Manieren van levering
 

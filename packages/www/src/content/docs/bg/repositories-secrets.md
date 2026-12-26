@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: bg
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Тайни на хранилищата
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Задайте** нов ключ с `--current ""`.
-2. **Презапишете или премахнете** съществуващ ключ, като подадете предишната му стойност в `--current`.
+2. **Премахнете** съществуващ ключ с `--current -`, като подадете текущата му стойност през stdin като доказателство, че я знаете. За да **презапишете** ключ, първо го премахнете, а след това задайте новата стойност.
 3. **Сменете** стойността, без да знаете предишната, като вместо това подадете `--rotate-secret`. Това се записва в одита като смяна. `--current` и `--rotate-secret` се изключват взаимно.
 
-`--value -` чете стойността от стандартния вход, така че тя не остава в историята на обвивката.
+`-` чете стойност от stdin, така че тя не попада в историята на обвивката и в списъка с процеси. Едно извикване чете една стойност, затова за презаписване са нужни две команди. Тайна никога не се пише в командния ред. `DB_HOST` по-горе е адрес, а не тайна, така че стойността му може да стои там.
 
 ## Начини на подаване
 

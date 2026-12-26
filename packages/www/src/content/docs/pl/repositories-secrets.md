@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: pl
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Sekrety repozytorium
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Ustaw** nowy klucz z `--current ""`.
-2. **Nadpisz lub usuń** istniejący klucz, podając jego poprzednią wartość w `--current`.
+2. **Usuń** istniejący klucz z `--current -`, podając jego obecną wartość na standardowym wejściu jako dowód, że ją znasz. Aby **nadpisać** klucz, najpierw go usuń, a potem ustaw nową wartość.
 3. **Wykonaj rotację** bez znajomości poprzedniej wartości, podając zamiast tego `--rotate-secret`. W dzienniku audytu jest to zapisane jako rotacja. `--current` i `--rotate-secret` wzajemnie się wykluczają.
 
-`--value -` odczytuje wartość ze standardowego wejścia, dzięki czemu nie trafia ona do historii powłoki.
+`-` odczytuje wartość ze standardowego wejścia, więc nie trafia ona do historii powłoki ani na listę procesów. Jedno wywołanie odczytuje jedną wartość, dlatego nadpisanie wymaga dwóch poleceń. Sekretu nigdy nie wpisuje się w wierszu poleceń. `DB_HOST` powyżej to adres, a nie sekret, więc jego wartość może tam zostać.
 
 ## Tryby dostarczania
 

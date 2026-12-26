@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: el
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Μυστικά αποθετηρίου
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Ορίστε** ένα νέο κλειδί με `--current ""`.
-2. **Αντικαταστήστε ή αφαιρέστε** ένα υπάρχον κλειδί δίνοντας την προηγούμενη τιμή του στο `--current`.
+2. **Αφαιρέστε** ένα υπάρχον κλειδί με `--current -`, δίνοντας την τρέχουσα τιμή του μέσω του stdin, ως απόδειξη ότι την ξέρετε. Για να **αντικαταστήσετε** ένα κλειδί, αφαιρέστε το πρώτα και μετά ορίστε τη νέα τιμή.
 3. **Κάντε εναλλαγή** της τιμής χωρίς να γνωρίζετε την προηγούμενη, δίνοντας αντ' αυτού `--rotate-secret`. Καταγράφεται στο αρχείο ελέγχου ως εναλλαγή. Τα `--current` και `--rotate-secret` αποκλείουν το ένα το άλλο.
 
-Το `--value -` διαβάζει την τιμή από το stdin, ώστε να μη μένει στο ιστορικό του shell.
+Το `-` διαβάζει μια τιμή από το stdin, έτσι ώστε να μη μείνει στο ιστορικό του shell ούτε στη λίστα διεργασιών. Μία κλήση διαβάζει μία τιμή, γι' αυτό η αντικατάσταση χρειάζεται δύο εντολές. Ένα μυστικό δεν γράφεται ποτέ στη γραμμή εντολών. Το `DB_HOST` παραπάνω είναι μια διεύθυνση και όχι μυστικό, οπότε η τιμή του μπορεί να βρίσκεται εκεί.
 
 ## Τρόποι παράδοσης
 

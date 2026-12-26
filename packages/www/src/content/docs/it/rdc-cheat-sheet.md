@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: it
-sourceHash: "8ad1b19a5069fd5c"
-sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
+sourceHash: "3dc0fa805f770826"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Cheat sheet della CLI RDC
@@ -39,7 +39,7 @@ Credenziali di deploy in sola scrittura. `get` restituisce un digest, mai il val
 | `rdc repo secret unset <repo> --key <KEY> --current -` | Rimuove un segreto, con il suo valore letto da stdin come prova; poi va impostato quello nuovo. `--rotate-secret` salta il controllo ed è registrato nell'audit |
 | `rdc repo secret list <repo>` | Nomi e modalità di consegna |
 | `rdc repo secret get <repo> --key <KEY>` | Digest e modalità |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Elimina un segreto |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Elimina un segreto |
 
 ## Macchine
 

@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ja
-sourceHash: "d0aa9bef5d891c13"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "498de775a1d24bed"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # 設定ファイルの構造
@@ -52,7 +52,8 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -60,6 +61,7 @@ rdc config audit verify
 ```
 
 - `config field set`は、1つの値を変更します。機密フィールドには`--current`が必要で、古い値を知っていることの証明になります。
+- シークレットをコマンドラインに書くことは決してありません。`-`は値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。1回の呼び出しで読み取る値は1つです。そのため、まず`config field unset`で古い値を削除し、その後は`--current null`で値がないことを示します。ポート番号のようにシークレットではない値は、コマンドラインに書いたままでかまいません。
 - `config edit`は、人向けに、マスキングされたエディターを開きます。`--dump`は、読み取り専用のコピーを出力します。スクリプトやエージェントでも安全に使えます。
 - `config audit`は、すべての変更、拒否、公開を一覧表示します。
 

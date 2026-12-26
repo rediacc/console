@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: sv
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Hemligheter för repositoryn
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Ange** en ny nyckel med `--current ""`.
-2. **Skriv över eller ta bort** en befintlig nyckel genom att ange dess tidigare värde i `--current`.
+2. **Ta bort** en befintlig nyckel med `--current -` och dess nuvarande värde via stdin, som bevis på att du känner till det. Vill du **skriva över** en nyckel tar du först bort den och anger sedan det nya värdet.
 3. **Byt** utan att kunna det tidigare värdet genom att i stället ange `--rotate-secret`. Det granskningsloggas som ett byte. `--current` och `--rotate-secret` kan inte användas samtidigt.
 
-`--value -` läser värdet från stdin, så att det inte hamnar i skalets historik.
+`-` läser ett värde från stdin, vilket håller det borta från skalhistoriken och processlistan. Ett anrop läser ett enda värde, och därför kräver en överskrivning två kommandon. En hemlighet skrivs aldrig på kommandoraden. `DB_HOST` ovan är en adress och ingen hemlighet, så dess värde kan stå där.
 
 ## Leveranssätt
 

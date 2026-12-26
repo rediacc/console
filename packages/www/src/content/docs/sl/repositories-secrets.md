@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: sl
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Skrivnosti repozitorija
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Nastavite** nov ključ z `--current ""`.
-2. **Prepišite ali odstranite** obstoječi ključ tako, da v `--current` podate njegovo prejšnjo vrednost.
+2. **Odstranite** obstoječi ključ z `--current -` in njegovo trenutno vrednostjo na stdin kot dokazom, da jo poznate. Če želite ključ **prepisati**, ga najprej odstranite, nato nastavite novo vrednost.
 3. **Zamenjajte** vrednost, ne da bi poznali prejšnjo, tako da namesto tega podate `--rotate-secret`. To se v revizijski dnevnik zabeleži kot menjava. `--current` in `--rotate-secret` se med seboj izključujeta.
 
-`--value -` prebere vrednost s stdin, zato ne ostane v zgodovini lupine.
+`-` prebere vrednost iz stdin, zato ne ostane v zgodovini lupine in na seznamu procesov. En klic prebere eno vrednost, zato sta za prepis potrebna dva ukaza. Skrivnost nikoli ne stoji v ukazni vrstici. `DB_HOST` zgoraj je naslov in ne skrivnost, zato lahko njegova vrednost stoji tam.
 
 ## Načini dostave
 

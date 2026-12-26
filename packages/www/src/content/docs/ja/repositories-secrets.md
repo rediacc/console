@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: ja
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # リポジトリのシークレット
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. 新しいキーは、`--current ""`で**設定**します。
-2. 既存のキーを**上書きまたは削除**するには、`--current`に以前の値を渡します。
+2. 既存のキーを**削除**するには、`--current -`を指定し、現在の値を知っている証明として標準入力から渡します。キーを**上書き**するには、まず削除してから、新しい値を設定します。
 3. 以前の値を知らずに**ローテーション**するには、代わりに`--rotate-secret`を渡します。ローテーションとして監査されます。`--current`と`--rotate-secret`は、同時に指定できません。
 
-`--value -`は、値を標準入力から読み取るため、シェルの履歴に残りません。
+`-`は値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。1回の呼び出しで読み取る値は1つなので、上書きには2つのコマンドが必要です。シークレットをコマンドラインに書くことは決してありません。上の`DB_HOST`はアドレスであり、シークレットではないため、値をそこに書いてもかまいません。
 
 ## 受け渡しのモード
 

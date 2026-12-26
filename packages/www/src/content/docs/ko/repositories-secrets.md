@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: ko
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # 리포지터리 시크릿
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. 새 키는 `--current ""`로 **설정**합니다.
-2. 기존 키를 **덮어쓰거나 해제**하려면 `--current`에 이전 값을 넘깁니다.
+2. 기존 키를 **해제**하려면 `--current -`를 쓰고, 현재 값을 알고 있다는 증명으로 그 값을 표준 입력으로 넘깁니다. 키를 **덮어쓰려면** 먼저 해제한 다음 새 값을 설정합니다.
 3. 이전 값을 몰라도 **교체**하려면 대신 `--rotate-secret`을 넘깁니다. 교체로 감사에 기록됩니다. `--current`와 `--rotate-secret`은 함께 쓸 수 없습니다.
 
-`--value -`는 표준 입력에서 값을 읽으므로 셸 기록에 남지 않습니다.
+`-`는 표준 입력에서 값을 읽으므로 값이 셸 기록과 프로세스 목록에 남지 않습니다. 한 번의 호출은 값 하나만 읽기 때문에 덮어쓰기에는 명령 두 개가 필요합니다. 시크릿은 절대로 명령줄에 쓰지 않습니다. 위의 `DB_HOST`는 주소이며 시크릿이 아니므로 값을 거기에 써도 됩니다.
 
 ## 전달 모드
 

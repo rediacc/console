@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: zh-Hant
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # 設定檔結構
@@ -51,7 +51,8 @@ sourceHash: "d0aa9bef5d891c13"
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` 變更單一值。敏感欄位需要 `--current`，用來證明您知道舊值。
+- 機密絕不寫在命令列上。`-` 會從 stdin 讀取機密，使它不會出現在 shell 歷史紀錄與處理程序清單中。一次呼叫只讀取一個值，因此先用 `config field unset` 移除舊值，接著用 `--current null` 表明目前沒有值。不是機密的值（例如連接埠）可以留在命令列上。
 - `config edit` 開啟供人使用的已遮蔽機密的編輯器。`--dump` 輸出唯讀副本，可安全供指令稿與代理程式使用。
 - `config audit` 列出每一次變更、拒絕與顯示機密。
 

@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ja
-sourceHash: "8ad1b19a5069fd5c"
-sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
+sourceHash: "3dc0fa805f770826"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # RDC CLIチートシート
@@ -39,7 +39,7 @@ sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 | `rdc repo secret unset <repo> --key <KEY> --current -` | シークレットを削除します。証明として、その値を標準入力から渡します。その後、新しい値を設定してください。`--rotate-secret`は確認を省略し、監査されます |
 | `rdc repo secret list <repo>` | 名前と受け渡しのモード |
 | `rdc repo secret get <repo> --key <KEY>` | ダイジェストとモード |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | シークレットを削除します |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | シークレットを削除します |
 
 ## マシン
 

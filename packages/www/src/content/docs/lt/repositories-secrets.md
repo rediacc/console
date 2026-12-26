@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.3
 language: lt
-sourceHash: "47d455188c6a13f1"
+sourceHash: "e76a68871a2026e5"
 ---
 
 # Saugyklos paslaptys
@@ -26,14 +26,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Nustatykite** naują raktą su `--current ""`.
-2. **Perrašykite arba pašalinkite** esamą raktą, `--current` nurodydami ankstesnę jo reikšmę.
+2. **Pašalinkite** esamą raktą su `--current -`, dabartinę jo reikšmę perduodami per stdin kaip įrodymą, kad ją žinote. Norėdami raktą **perrašyti**, pirmiausia jį pašalinkite, tada nustatykite naują reikšmę.
 3. **Pakeiskite** reikšmę nežinodami ankstesnės, vietoj to nurodydami `--rotate-secret`. Tai audite įrašoma kaip keitimas. `--current` ir `--rotate-secret` kartu naudoti negalima.
 
-`--value -` skaito reikšmę iš stdin, todėl ji nepatenka į komandų istoriją.
+`-` nuskaito reikšmę iš stdin, todėl ji nepatenka į komandų apvalkalo istoriją ir procesų sąrašą. Vienas iškvietimas nuskaito vieną reikšmę, todėl perrašymui reikia dviejų komandų. Paslaptis niekada nerašoma komandų eilutėje. Aukščiau esantis `DB_HOST` yra adresas, o ne paslaptis, todėl jo reikšmė ten gali būti.
 
 ## Perdavimo režimai
 

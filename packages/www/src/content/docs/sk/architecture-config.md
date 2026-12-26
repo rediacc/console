@@ -7,7 +7,7 @@ tags:
 subcategory: architecture
 order: 0.2
 language: sk
-sourceHash: "d0aa9bef5d891c13"
+sourceHash: "498de775a1d24bed"
 ---
 
 # Štruktúra konfigurácie
@@ -51,7 +51,8 @@ Uprednostnite CLI pred textovým editorom.
 
 ```bash
 rdc config field set --pointer /resources/machines/prod-1/port --new 2222
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD" --new "$NEW"
+printf '%s' "$OLD" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 rdc config edit
 rdc config edit --dump
 rdc config audit log --since 24h
@@ -59,6 +60,7 @@ rdc config audit verify
 ```
 
 - `config field set` zmení jednu hodnotu. Citlivé polia vyžadujú `--current`, čím preukážete, že poznáte starú hodnotu.
+- Tajomstvo sa nikdy nepíše do príkazového riadka. `-` ho prečíta zo stdin, takže sa nedostane do histórie shellu ani do zoznamu procesov. Jedno volanie prečíta jednu hodnotu, preto `config field unset` najprv odstráni starú a `--current null` potom hovorí, že žiadna nie je. Hodnota, ktorá nie je tajomstvom, napríklad port, môže v príkaze zostať.
 - `config edit` otvorí editor so zamaskovanými hodnotami pre ľudí. `--dump` vypíše kópiu len na čítanie, ktorá je bezpečná pre skripty a agentov.
 - `config audit` vypíše každú zmenu, odmietnutie a odhalenie.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: ar
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # أسرار المستودع
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **اضبط** مفتاحاً جديداً بـ `--current ""`.
-2. **اكتب فوق** مفتاح موجود أو **ألغِ ضبطه** بتمرير قيمته السابقة في `--current`.
+2. **ألغِ ضبط** مفتاح موجود بالخيار `--current -` مع قيمته الحالية عبر stdin، إثباتًا لمعرفتك بها. و**للكتابة فوق** مفتاح، ألغِ ضبطه أولاً، ثم اضبط القيمة الجديدة.
 3. **دوّر** دون معرفة القيمة السابقة بتمرير `--rotate-secret` بدلاً من ذلك. يُدقَّق كتدوير. و`--current` و`--rotate-secret` متنافيان.
 
-يقرأ `--value -` القيمة من stdin، فلا تظهر في سجل الصدفة.
+يقرأ `-` القيمة من stdin، فلا تظهر في سجل الصدفة ولا في قائمة العمليات. ويقرأ الاستدعاء الواحد قيمة واحدة، ولهذا تتطلب الكتابة فوق مفتاح أمرين. ولا يُكتب السر أبدًا في سطر الأوامر. أما `DB_HOST` أعلاه فعنوان وليس سرًا، لذا يمكن أن تُكتب قيمته هناك.
 
 ## طرق التسليم
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.3
 language: et
-sourceHash: "47d455188c6a13f1"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "e76a68871a2026e5"
+sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 ---
 
 # Hoidla saladused
@@ -27,14 +27,14 @@ rdc repo secret set my-app --key DB_HOST --value postgres.internal --mode env --
 rdc repo secret set my-app --key STRIPE_LIVE_KEY --value - --mode file --current ""
 rdc repo secret list my-app
 rdc repo secret get my-app --key DB_HOST        # key, mode and digest only
-rdc repo secret unset my-app --key DB_HOST --current postgres.internal
+rdc repo secret unset my-app --key STRIPE_LIVE_KEY --current -
 ```
 
 1. **Sea** uus võti lipuga `--current ""`.
-2. **Kirjuta üle või eemalda** olemasolev võti, andes selle eelmise väärtuse lipus `--current`.
+2. **Eemalda** olemasolev võti lipuga `--current -`, andes selle praeguse väärtuse standardsisendist tõendiks, et tead seda. Võtme **ülekirjutamiseks** eemalda see esmalt ja sea siis uus väärtus.
 3. **Rotatsioonita** eelmist väärtust teadmata, andes selle asemel `--rotate-secret`. See auditeeritakse rotatsioonina. `--current` ja `--rotate-secret` välistavad teineteist.
 
-`--value -` loeb väärtuse standardsisendist, mis hoiab selle väljas käsuajaloost.
+`-` loeb väärtuse standardsisendist, mis hoiab selle väljas käsuajaloost ja protsessiloendist. Üks kutse loeb ühe väärtuse, mistõttu on ülekirjutamiseks vaja kahte käsku. Saladust ei kirjutata kunagi käsureale. Ülal olev `DB_HOST` on aadress, mitte saladus, seega võib selle väärtus seal olla.
 
 ## Kohaletoimetamise režiimid
 
