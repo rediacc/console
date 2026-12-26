@@ -19,10 +19,14 @@ function getEnvChangedFiles() {
     .filter(Boolean);
 }
 
+/** The names of all files of a large branch are longer than the 1 MiB that execSync takes by default. */
+const MAX_OUTPUT_BYTES = 256 * 1024 * 1024;
+
 function git(args, cwd) {
   return execSync(`git ${args.join(' ')}`, {
     cwd,
     encoding: 'utf-8',
+    maxBuffer: MAX_OUTPUT_BYTES,
     stdio: ['ignore', 'pipe', 'ignore'],
   })
     .split(/\r?\n/)
@@ -115,16 +119,18 @@ export function detectChangedFiles(repoRoot, baseRefArg) {
   }
 
   for (const candidate of candidates) {
+    let mergeBase;
     try {
       git(['rev-parse', '--verify', candidate], repoRoot);
-      const mergeBase = git(['merge-base', 'HEAD', candidate], repoRoot)[0];
-      const committed = git(['diff', '--name-only', `${mergeBase}...HEAD`], repoRoot);
-      const staged = git(['diff', '--name-only', '--cached'], repoRoot);
-      const unstaged = git(['diff', '--name-only'], repoRoot);
-      return Array.from(new Set([...committed, ...staged, ...unstaged, ...untracked]));
+      mergeBase = git(['merge-base', 'HEAD', candidate], repoRoot)[0];
     } catch {
-      // try next strategy
+      continue; // no such base here
     }
+    // Not caught: with a base in hand, a list that cannot be read is no reason to compare the last commit only and call the branch checked.
+    const committed = git(['diff', '--name-only', `${mergeBase}...HEAD`], repoRoot);
+    const staged = git(['diff', '--name-only', '--cached'], repoRoot);
+    const unstaged = git(['diff', '--name-only'], repoRoot);
+    return Array.from(new Set([...committed, ...staged, ...unstaged, ...untracked]));
   }
 
   try {
@@ -155,6 +161,7 @@ export function getFileAtCommit(repoRoot, commit, filePath) {
     return execSync(`git show ${commit}:${filePath}`, {
       cwd: repoRoot,
       encoding: 'utf-8',
+      maxBuffer: MAX_OUTPUT_BYTES,
       stdio: ['ignore', 'pipe', 'ignore'],
     });
   } catch {

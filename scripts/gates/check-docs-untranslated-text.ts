@@ -84,8 +84,8 @@ const ENGLISH_PATTERNS = [
   // The word behind a bold name ("**Save** button"). At the start of a bold text it may be a word of the language: Polish "Link", Danish "tab" (loss).
   /[^\s*.:!?]\*\*\s+(button|field|menu|tab|link|icon|checkbox|dropdown|list|panel|window|dialog|modal|form|input|label|setting)\b/i,
 
-  // Instruction endings
-  /\b(button|option|field|section|window|dialog|form|panel|tab|menu)\s*\.$/i,
+  // Instruction endings. \b knows ASCII letters only and would see the word "tab" in Estonian "töötab".
+  /(?<!\p{L})(button|option|field|section|window|dialog|form|panel|tab|menu)\s*\.$/iu,
   /\b(if applicable|if needed|if necessary|as needed|when prompted|when required)\s*[.)]/i,
 
   // Common English phrases in documentation
@@ -864,6 +864,14 @@ function controlLayer3(): void {
     ).length,
     'none'
   );
+
+  // The end of a word is no word: Estonian "töötab" ends like "tab". The twin is the English word.
+  for (const [line, wanted] of [
+    ['Rakendus käivitub ja töötab.', 'none'],
+    ['Open the settings tab.', 'some'],
+  ] as const) {
+    expect(`"${line}", by patterns`, detectUntranslatedText(line) ? 1 : 0, wanted);
+  }
 
   // A comment is one line of English to every layer. The twin is the same words as text.
   const words = ENGLISH_PARAGRAPH.replaceAll('\n', ' ');
