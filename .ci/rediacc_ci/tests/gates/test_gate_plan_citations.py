@@ -342,7 +342,9 @@ def test_an_orphan_commit_kind_gets_the_orphan_message_naming_only_existing_refs
 
 
 def test_a_cited_tree_only_this_clone_holds_reds_and_a_committed_one_passes(gate, tmp_path):
-    """PR #601: a tree a tool wrote while hashing an uncommitted state existed locally, so the gate passed, and CI refused it as naming nothing. A cited blob or tree must be reachable from HEAD."""
+    """PR #601: a tree a tool wrote while hashing an uncommitted state existed locally, so the gate passed, and CI refused it as naming nothing. A cited blob or tree must be reachable from HEAD.
+
+    The trees are cited whole: their id follows the path of the checkout and its package.json, and on GitHub it began with twelve digits (293178019301, run 52009317304), which the extractor reads as a number and not as an object."""
     root = _init(tmp_path)
     _write(root, "agent/PLAN-trees.md", "# PLAN: trees\nStatus: in-progress\n")
     _write(root, "src/kept.txt", "kept\n")
@@ -356,7 +358,7 @@ def test_a_cited_tree_only_this_clone_holds_reds_and_a_committed_one_passes(gate
     _write(
         root,
         "agent/PLAN-trees.md",
-        "# PLAN: trees\nStatus: in-progress\n\nThe receipt ran on `%s`.\n" % loose_tree[:12],
+        "# PLAN: trees\nStatus: in-progress\n\nThe receipt ran on `%s`.\n" % loose_tree,
     )
     _commit(root, "cite a tree only this clone holds")
     result = _gate(root, base_sha)
@@ -367,7 +369,7 @@ def test_a_cited_tree_only_this_clone_holds_reds_and_a_committed_one_passes(gate
     _write(
         root,
         "agent/PLAN-trees.md",
-        "# PLAN: trees\nStatus: in-progress\n\nThe base tree is `%s`.\n" % committed_tree[:12],
+        "# PLAN: trees\nStatus: in-progress\n\nThe base tree is `%s`.\n" % committed_tree,
     )
     _commit(root, "cite the committed tree instead")
     ok = _gate(root, base_sha)
