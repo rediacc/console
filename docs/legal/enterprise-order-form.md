@@ -2,7 +2,7 @@
 
 English-only template for an Enterprise Subscription. It is not a translated page and is not published on the website. Each executed copy is filled in per customer, signed by both parties (or by the Partner and the Customer, with Rediacc's license terms incorporated), and kept with the customer's records.
 
-Entity facts appear as tokens (`{{legalName}}`, `{{registryCode}}`, `{{registeredAddress}}`, `{{vatNumber}}`, `{{country}}`, `{{businessTimeZone}}`) and are filled from the vault record `SELLER_PROFILE_JSON` (through `./run.sh legal-entity sync`) when a copy is prepared, never typed by hand. `{{businessTimeZone}}` follows the country of the Provider: Eastern European time for the Estonian company, Central European time for the German one.
+Entity facts appear as tokens (`{{legalName}}`, `{{registryCode}}`, `{{registeredAddress}}`, `{{vatNumber}}`, `{{country}}`, `{{businessTimeZone}}`) and are filled from the vault record `SELLER_PROFILE_JSON` (through `./run.sh legal-entity sync`) when a copy is prepared, never typed by hand. `{{businessTimeZone}}` follows the country in that record, whichever company of ours it names: Eastern European time for Estonia, Central European time for Germany.
 
 ## 1. Parties
 
