@@ -2141,7 +2141,7 @@
             },
             {
               "name": "Backups vor dem Löschen geschützt",
-              "rediacc": "Löschungen warten standardmäßig 7 Tage (0 bis 30, von einem Eigentümer oder Administrator festgelegt)"
+              "rediacc": "Löschungen warten standardmäßig 7 Tage (0 bis 30, von einem Inhaber oder Administrator festgelegt)"
             },
             {
               "name": "Sofortige Kopie zum Testen"
@@ -2163,7 +2163,7 @@
           },
           "deleteWaits": {
             "heading": "Ein gelöschtes Backup wartet 7 Tage, und Sie erfahren es innerhalb einer Stunde",
-            "body": "Der Eigentümer und die Admins erfahren innerhalb einer Stunde von einer Löschanfrage. Sie wartet standardmäßig 7 Tage, sodass noch Zeit zum Abbrechen bleibt."
+            "body": "Der Inhaber und die Admins erfahren innerhalb einer Stunde von einer Löschanfrage. Sie wartet standardmäßig 7 Tage, sodass noch Zeit zum Abbrechen bleibt."
           }
         },
         "hero": {
@@ -2917,7 +2917,7 @@
           },
           "repoOwnership": {
             "label": "Schutz des Repository-Eigentums",
-            "tip": "Ein Repository ist an die Organisation gebunden, die es zuerst lizenziert hat, daher kann kein anderes kostenloses Konto es übernehmen. Eine kostenpflichtige Organisation kann es nur auf dem Weg übernehmen, den die Sicherheitsstufe der besitzenden Organisation erlaubt. Standard: Nachweis des eigenen Schlüssels des Repositorys, danach {{standardDays}} Tage, in denen der Eigentümer widersprechen kann. Gehärtet: dasselbe, mit {{hardenedDays}} Tagen. Streng: nur mit Zustimmung des Eigentümers oder des Supports. Ein Repository ohne hinterlegten Nachweis braucht immer die Zustimmung des Eigentümers oder des Supports. Jede Übertragung wird protokolliert, und der Eigentümer und der Sicherheitskontakt erhalten eine E-Mail."
+            "tip": "Ein Repository ist an die Organisation gebunden, die es zuerst lizenziert hat, daher kann kein anderes kostenloses Konto es übernehmen. Eine kostenpflichtige Organisation kann es nur auf dem Weg übernehmen, den die Sicherheitsstufe der besitzenden Organisation erlaubt. Standard: Nachweis des eigenen Schlüssels des Repositorys, danach {{standardDays}} Tage, in denen der Inhaber widersprechen kann. Gehärtet: dasselbe, mit {{hardenedDays}} Tagen. Streng: nur mit Zustimmung des Inhabers oder des Supports. Ein Repository ohne hinterlegten Nachweis braucht immer die Zustimmung des Inhabers oder des Supports. Jede Übertragung wird protokolliert, und der Inhaber und der Sicherheitskontakt erhalten eine E-Mail."
           },
           "orgSso": {
             "label": "Anmeldung über Ihren Identitätsanbieter (SSO)",
@@ -4867,7 +4867,7 @@
           },
           "noWipe": {
             "heading": "Ransomware auf einem Abteilungsserver kann die Backups nicht unbemerkt löschen",
-            "body": "Ein Server kann Backups hinzufügen, aber nicht löschen, und jedes Löschen eines Backups, selbst über ein gestohlenes Admin-Konto, wartet standardmäßig 7 Tage, ebenso das Verkürzen dieser Wartezeit. Eigentümer und Admins werden sofort per E-Mail benachrichtigt und können es rückgängig machen. Der Speicher selbst sperrt die Dateien nicht, daher wird ein Löschen, das innerhalb der 7 Tage niemand rückgängig macht, ausgeführt."
+            "body": "Ein Server kann Backups hinzufügen, aber nicht löschen, und jedes Löschen eines Backups, selbst über ein gestohlenes Admin-Konto, wartet standardmäßig 7 Tage, ebenso das Verkürzen dieser Wartezeit. Inhaber und Admins werden sofort per E-Mail benachrichtigt und können es rückgängig machen. Der Speicher selbst sperrt die Dateien nicht, daher wird ein Löschen, das innerhalb der 7 Tage niemand rückgängig macht, ausgeführt."
           }
         },
         "whatItIs": "Läuft: klinische Anwendungen als Linux-Container auf Servern, die Ihnen gehören. Läuft nicht: Windows-Server oder virtuelle Maschinen, sodass ein vom Hersteller installiertes Windows-EHR seine eigene Plattform und Sicherung behält.",
@@ -5076,7 +5076,7 @@
           },
           "twoFactor": {
             "heading": "Ein Admin kann für jedes Mitglied einen zweiten Faktor vorschreiben",
-            "body": "Sobald ein Eigentümer oder Admin die Regel aktiviert, erhält ein Mitglied ohne zweiten Faktor eine Frist, standardmäßig 14 Tage, um einen hinzuzufügen. Danach wird dieses Mitglied in der Organisation gesperrt, bis es das nachholt; Eigentümer werden nie gesperrt."
+            "body": "Sobald ein Inhaber oder Admin die Regel aktiviert, erhält ein Mitglied ohne zweiten Faktor eine Frist, standardmäßig 14 Tage, um einen hinzuzufügen. Danach wird dieses Mitglied in der Organisation gesperrt, bis es das nachholt; Eigentümer werden nie gesperrt."
           },
           "tokenAddress": {
             "heading": "Ein kopierter API-Token wird von einer anderen Adresse abgelehnt",
@@ -5695,7 +5695,7 @@
           },
           "failureReaches": {
             "heading": "Ein fehlgeschlagenes oder verspätetes Backup erscheint in Ihrer täglichen E-Mail und lässt den Health-Check fehlschlagen",
-            "body": "Eigentümer und Admins erhalten täglich eine Zusammenfassung per E-Mail. Der Health-Check der Maschine meldet eine fehlgeschlagene Prüfung oder ein Backup, das im Rückstand ist."
+            "body": "Inhaber und Admins erhalten täglich eine Zusammenfassung per E-Mail. Der Health-Check der Maschine meldet eine fehlgeschlagene Prüfung oder ein Backup, das im Rückstand ist."
           }
         },
         "techDiff": {
@@ -6760,7 +6760,7 @@
         },
         "hero": {
           "title": "Ein gehackter Server kann Backups nicht löschen, und ein Löschen wartet standardmäßig 7 Tage",
-          "line": "Eine Maschine kann Backups hinzufügen, aber nicht löschen. Ein Löschen wartet eine vom Konto-Server durchgesetzte Frist ab, standardmäßig 7 Tage, und lässt sich bis dahin rückgängig machen. Ein Eigentümer oder Admin, der die Frist abwartet, kann weiterhin löschen."
+          "line": "Eine Maschine kann Backups hinzufügen, aber nicht löschen. Ein Löschen wartet eine vom Konto-Server durchgesetzte Frist ab, standardmäßig 7 Tage, und lässt sich bis dahin rückgängig machen. Ein Inhaber oder Admin, der die Frist abwartet, kann weiterhin löschen."
         },
         "howItWorks": {
           "steps": [
@@ -6772,7 +6772,7 @@
             },
             {
               "title": "Warten",
-              "description": "Ein Löschen läuft über den Konto-Server und wartet eine Frist ab, standardmäßig 7 Tage und höchstens 30. Eigentümer und Admins werden sofort benachrichtigt, und das Löschen lässt sich rückgängig machen, bis die Frist endet. Wer als Eigentümer oder Admin die Frist abwartet, wird dadurch nicht gestoppt.",
+              "description": "Ein Löschen läuft über den Konto-Server und wartet eine Frist ab, standardmäßig 7 Tage und höchstens 30. Inhaber und Admins werden sofort benachrichtigt, und das Löschen lässt sich rückgängig machen, bis die Frist endet. Wer als Inhaber oder Admin die Frist abwartet, wird dadurch nicht gestoppt.",
               "icon": "lock",
               "command": "rdc backup immutability show"
             },
@@ -6837,7 +6837,7 @@
             "newLabel": "Mit Rediacc",
             "newSteps": [
               "Die Maschine lädt hoch, kann aber nicht löschen",
-              "Ein Löschen wartet 7 Tage, der Eigentümer wird benachrichtigt",
+              "Ein Löschen wartet 7 Tage, der Inhaber wird benachrichtigt",
               "Rückgängig machen, bis die Frist endet"
             ]
           },
@@ -11686,7 +11686,7 @@
           },
           {
             "tone": "progress",
-            "text": "Eigentümer und Admins werden binnen einer Stunde informiert"
+            "text": "Inhaber und Admins werden binnen einer Stunde informiert"
           },
           {
             "tone": "waiting",
@@ -12084,7 +12084,7 @@
           {
             "tone": "failed",
             "mark": "cross",
-            "text": "Dann gesperrt; Eigentümer nie"
+            "text": "Dann gesperrt; Inhaber nie"
           }
         ]
       },
@@ -12562,7 +12562,7 @@
       "awsProtects": "EC2-Server und VMware-Maschinen, Windows inbegriffen, und andere AWS-Dienste. Bei anderen Windows- und Linux-Servern außerhalb von AWS nur die Dateien, nicht die ganze Maschine.",
       "cometProtects": "Ganze Windows- und Linux-Maschinen, virtuelle Maschinen und Microsoft 365. Unter macOS Dateien und Ordner, nicht die ganze Maschine.",
       "delayedDeletion": "Beim von Rediacc gehosteten Backup warten Löschungen standardmäßig {{days}} Tage ({{min}} bis {{max}}) und lassen sich bis dahin rückgängig machen.",
-      "delayedDeletionLimit": "Der Speicher selbst ist nicht gesperrt, und ein Eigentümer oder Administrator kann die Frist abwarten.",
+      "delayedDeletionLimit": "Der Speicher selbst ist nicht gesperrt, und ein Inhaber oder Administrator kann die Frist abwarten.",
       "hardenedRepository": "Auf einem Hardened Repository, Objektspeicher oder unterstützten Backup-Appliances. In der kostenlosen Community Edition nur auf einem Hardened Repository oder im eigenen Cloud-Speicher von Veeam.",
       "vaultLock": "Mit AWS Backup Vault Lock.",
       "objectLock": "Mit S3 Object Lock, auf Speicher, der das unterstützt.",

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: ko
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 웹 포털에는 세 개의 AI 페이지가 있습니다. 어시스턴트 채팅, 채팅이 사용하는 공급자 목록, 모델 사용량과 Rediacc AI 크레딧 잔액을 보여 주는 페이지입니다. 채팅은 암호화된 구성에서 AI 프로필을 읽으므로, 구성이 잠겨 있는 동안에는 전송이 비활성화됩니다([구성 스토리지](/ko/docs/config-storage)).
@@ -41,7 +41,7 @@ AI는 틀릴 수 있습니다. 일부 단계 전에는 묻고, 다른 단계는 
 
 Rediacc AI는 Enterprise 요금제용으로 계획 중이며 아직 사용할 수 없습니다. 이를 사용하면 조직에 자체 공급자 키가 필요하지 않습니다. 모델은 Rediacc가 선택하며 호출 비용은 크레딧으로 지불합니다. Enterprise 요금제에서, 모델 공급자가 허용하는 국가에 제공할 예정입니다.
 
-1. 소유자나 관리자가 **/account/ai-credits**를 열고 조직을 대신하여 Rediacc AI에 관한 문구에 동의합니다. 구성원은 문구를 읽을 수 있습니다.
+1. 사용할 수 있게 되면 소유자나 관리자가 **/account/ai-credits**를 열고 조직을 대신하여 Rediacc AI에 관한 문구에 동의합니다. 구성원은 문구를 읽을 수 있습니다.
 2. 동의는 같은 페이지에서 또는 [contact@rediacc.com](mailto:contact@rediacc.com)으로 이메일을 보내 철회할 수 있습니다. 그러면 해당 조직의 Rediacc AI가 중지됩니다.
 
 Anthropic Ireland, Limited가 채팅에 답변하고 Cloudflare, Inc.가 이를 전달합니다. 두 회사는 Rediacc의 하위 처리자이며 [데이터 처리 계약](/ko/data-processing-agreement)에 이름이 명시되어 있습니다. 알려진 비밀 값은 먼저 가려지지만, 알려지지 않은 비밀 값과 개인 데이터는 가려지지 않습니다. 6자 미만의 비밀 값이 항상 가려지는 것은 아닙니다. 특수 범주의 개인 데이터(예: 건강 데이터) 또는 직업상 비밀유지 의무가 적용되는 정보에는 Rediacc AI를 사용하지 마십시오. 텍스트와 기록을 얼마나 보관하는지는 [개인정보 처리방침](/ko/privacy-policy)에 나와 있습니다.

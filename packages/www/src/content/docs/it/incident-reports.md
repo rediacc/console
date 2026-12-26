@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # Report di incidente
@@ -29,6 +29,8 @@ Ogni fase riprende le sezioni di quella precedente.
 Il report finale segue una notifica, quindi genera prima la notifica. Ogni fatto indica come è noto: osservato nelle prove, inserito dal cliente o dedotto. Un fatto dedotto riporta un livello di confidenza e un motivo. La valutazione, le categorie di dati, gli Stati membri, la causa sospetta, le azioni intraprese, il punto di contatto e le tecniche vanno inseriti nella pagina dell'incidente prima della generazione.
 
 ## Generare un report
+
+Dove i report sono disponibili, si generano così:
 
 1. Apri la pagina dell'incidente e compila gli input del cliente per la fase.
 2. Scarica la fase nel formato necessario, oppure esegui:

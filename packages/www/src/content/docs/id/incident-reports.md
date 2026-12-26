@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: id
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Laporan insiden
@@ -28,6 +28,8 @@ Setiap tahap memuat juga bagian-bagian dari tahap sebelumnya.
 Laporan akhir menyusul setelah pemberitahuan, jadi buat pemberitahuan terlebih dahulu. Setiap fakta menyebutkan bagaimana fakta itu diketahui: teramati pada bukti, dimasukkan oleh pelanggan, atau disimpulkan. Fakta yang disimpulkan disertai tingkat keyakinan dan alasan. Penilaian, kategori data, Negara Anggota, dugaan penyebab, tindakan yang diambil, narahubung, dan teknik dimasukkan di halaman insiden sebelum laporan dibuat.
 
 ## Membuat laporan
+
+Di tempat laporan tersedia, laporan dibuat seperti ini:
 
 1. Buka halaman insiden dan isi masukan pelanggan untuk tahap tersebut.
 2. Unduh tahap tersebut dalam format yang diperlukan, atau jalankan:

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: es
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 El portal web incluye tres páginas de IA: el chat del asistente, la lista de proveedores que usa el chat y una página que informa del uso de modelos y del saldo de créditos de Rediacc AI. El chat lee su perfil de IA de la configuración cifrada, por lo que el envío queda desactivado mientras la configuración está bloqueada ([Almacenamiento de configuración](/es/docs/config-storage)).
@@ -41,7 +41,7 @@ Los proveedores se aplican a una configuración. Los proveedores de la organizac
 
 Rediacc AI está previsto para el plan Enterprise y todavía no está disponible. Con él, una organización no necesita una clave de proveedor propia. Rediacc elige el modelo, y las solicitudes se pagan con créditos. Se ofrecerá con el plan Enterprise, en los países que permite el proveedor del modelo.
 
-1. Un propietario o administrador abre **/account/ai-credits** y acepta el texto sobre Rediacc AI para la organización. Los miembros pueden leer el texto.
+1. Cuando esté disponible, un propietario o administrador abre **/account/ai-credits** y acepta el texto sobre Rediacc AI para la organización. Los miembros pueden leer el texto.
 2. El consentimiento puede retirarse en la misma página o con un correo electrónico a [contact@rediacc.com](mailto:contact@rediacc.com). Entonces Rediacc AI se detiene para la organización.
 
 Anthropic Ireland, Limited responde el chat, y Cloudflare, Inc. lo transmite. Son subencargados de Rediacc, y el [Acuerdo de encargo de tratamiento de datos](/es/data-processing-agreement) los nombra. Los secretos conocidos se enmascaran antes; los secretos desconocidos y los datos personales, no. Los secretos de menos de seis caracteres no siempre se enmascaran. No uses Rediacc AI con categorías especiales de datos personales (por ejemplo, datos de salud) ni con información sujeta a secreto profesional. La [Política de privacidad](/es/privacy-policy) indica cuánto tiempo se conservan el texto y los registros.

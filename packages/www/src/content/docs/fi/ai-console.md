@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käyttämä palveluntarjoajien luettelo ja sivu, joka raportoi mallien käytön ja Rediacc AI -krediittien saldon. Keskustelu lukee tekoälyprofiilinsa salatusta konfiguraatiosta, joten lähettäminen ei ole käytössä, kun konfiguraatio on lukittu ([Konfiguraatiovarasto](/fi/docs/config-storage)).
@@ -40,7 +40,7 @@ Palveluntarjoajat on rajattu konfiguraatioon. Organisaation palveluntarjoajat ko
 
 Rediacc AI on suunnitteilla Enterprise-pakettiin eikä vielä saatavilla. Sitä käytettäessä organisaatio ei tarvitse omaa palveluntarjoajan avainta. Rediacc valitsee mallin, ja pyynnöt maksetaan krediiteillä. Sitä tullaan tarjoamaan Enterprise-paketin kanssa niissä maissa, jotka mallin palveluntarjoaja sallii.
 
-1. Omistaja tai ylläpitäjä avaa sivun **/account/ai-credits** ja hyväksyy organisaation puolesta Rediacc AI:ta koskevan tekstin. Jäsenet voivat lukea tekstin.
+1. Kun se on saatavilla, omistaja tai ylläpitäjä avaa sivun **/account/ai-credits** ja hyväksyy organisaation puolesta Rediacc AI:ta koskevan tekstin. Jäsenet voivat lukea tekstin.
 2. Suostumuksen voi peruuttaa samalla sivulla tai sähköpostilla osoitteeseen [contact@rediacc.com](mailto:contact@rediacc.com). Sen jälkeen Rediacc AI lakkaa toimimasta organisaatiolle.
 
 Anthropic Ireland, Limited vastaa keskusteluun, ja Cloudflare, Inc. välittää sen eteenpäin. Ne ovat Rediaccin alikäsittelijöitä, ja [tietojenkäsittelysopimus](/fi/data-processing-agreement) nimeää ne. Tunnetut salaisuudet peitetään ensin; tuntemattomia salaisuuksia ja henkilötietoja ei peitetä. Alle kuuden merkin pituisia salaisuuksia ei aina peitetä. Älä käytä Rediacc AI:ta erityisiin henkilötietoryhmiin kuuluvien tietojen (esimerkiksi terveystietojen) tai salassapitovelvollisuuden alaisten tietojen kanssa. [Tietosuojaseloste](/fi/privacy-policy) kertoo, kuinka kauan tekstiä ja tietueita säilytetään.

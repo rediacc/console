@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sk
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Webový portál má tri stránky AI: chat s asistentom, zoznam poskytovateľov, z ktorého chat čerpá, a stránku, ktorá ukazuje využívanie modelov a zostatok kreditu Rediacc AI. Chat číta svoj profil AI zo šifrovanej konfigurácie, preto sa správy nedajú odosielať, kým je konfigurácia zamknutá ([Úložisko konfigurácií](/sk/docs/config-storage)).
@@ -40,7 +40,7 @@ Poskytovatelia patria ku konfigurácii. Poskytovatelia organizácie platia pre k
 
 Rediacc AI je plánované pre balík Enterprise a zatiaľ nie je dostupné. S ním organizácia nepotrebuje vlastný kľúč poskytovateľa. Model vyberá Rediacc a požiadavky sa platia kreditmi. Bude sa ponúkať s balíkom Enterprise, v krajinách, ktoré povoľuje poskytovateľ modelu.
 
-1. Vlastník alebo správca otvorí **/account/ai-credits** a prijme text o Rediacc AI za organizáciu. Členovia si môžu text prečítať.
+1. Keď bude dostupné, vlastník alebo správca otvorí **/account/ai-credits** a prijme text o Rediacc AI za organizáciu. Členovia si môžu text prečítať.
 2. Súhlas možno odvolať na tej istej stránke alebo e-mailom na [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI sa potom pre organizáciu zastaví.
 
 Na chat odpovedá Anthropic Ireland, Limited a odovzdáva ho ďalej Cloudflare, Inc. Sú ďalšími sprostredkovateľmi spoločnosti Rediacc a uvádza ich [Zmluva o spracúvaní osobných údajov](/sk/data-processing-agreement). Známe tajomstvá sa vopred maskujú; neznáme tajomstvá a osobné údaje nie. Tajomstvá s menej ako šiestimi znakmi sa nie vždy maskujú. Nepoužívajte Rediacc AI s osobitnými kategóriami osobných údajov (napríklad s údajmi týkajúcimi sa zdravia) ani s informáciami, na ktoré sa vzťahuje profesijné tajomstvo. [Zásady ochrany osobných údajov](/sk/privacy-policy) uvádzajú, ako dlho sa text a záznamy uchovávajú.

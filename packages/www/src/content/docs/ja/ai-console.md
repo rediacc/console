@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: ja
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 ウェブポータルには、AI関連の3つのページがあります。アシスタントチャット、チャットが利用するプロバイダーの一覧、そしてモデルの使用量とRediacc AIのクレジット残高を示すページです。チャットは暗号化されたconfigからAIプロファイルを読み取るため、configがロックされている間は送信できません（[Config Storage](/ja/docs/config-storage)）。
@@ -41,7 +41,7 @@ AIは間違えることがあります。一部の手順の前には確認が入
 
 Rediacc AIはEnterpriseプラン向けに計画中で、まだ利用できません。利用する場合、組織が独自のプロバイダーキーを用意する必要はありません。モデルはRediaccが選び、呼び出しの料金はクレジットで支払います。Enterpriseプランで、モデルのプロバイダーが認めている国において提供する予定です。
 
-1. 所有者または管理者が**/account/ai-credits**を開き、組織としてRediacc AIに関する文面に同意します。メンバーは文面を読むことができます。
+1. 利用できるようになると、所有者または管理者が**/account/ai-credits**を開き、組織としてRediacc AIに関する文面に同意します。メンバーは文面を読むことができます。
 2. 同意は、同じページで、または[contact@rediacc.com](mailto:contact@rediacc.com)へのメールで撤回できます。撤回すると、その組織のRediacc AIは停止します。
 
 Anthropic Ireland, Limitedがチャットに回答し、Cloudflare, Inc.がそれを中継します。両社はRediaccのサブプロセッサーであり、[データ処理契約](/ja/data-processing-agreement)に記載されています。既知のシークレットは事前にマスクしますが、未知のシークレットと個人データはマスクしません。6文字未満のシークレットは、必ずマスクされるとは限りません。特別な種類の個人データ（健康データなど）や職務上の守秘義務の対象となる情報にRediacc AIを使用しないでください。テキストと記録の保管期間は[プライバシーポリシー](/ja/privacy-policy)に記載しています。

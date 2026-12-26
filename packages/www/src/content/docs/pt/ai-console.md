@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: pt
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de modelos e o saldo de créditos da Rediacc AI. O chat lê o seu perfil de IA a partir da configuração encriptada, pelo que o envio fica desativado enquanto a configuração estiver bloqueada ([Armazenamento de Configuração](/pt/docs/config-storage)).
@@ -41,7 +41,7 @@ Os fornecedores têm o âmbito de uma configuração. Os fornecedores da organiz
 
 A Rediacc AI está planeada para o plano Enterprise e ainda não está disponível. Com ela, uma organização não precisa de uma chave de fornecedor própria. A Rediacc escolhe o modelo, e os pedidos são pagos com créditos. Será disponibilizada com o plano Enterprise, nos países que o fornecedor do modelo permite.
 
-1. Um proprietário ou administrador abre **/account/ai-credits** e aceita o texto sobre a Rediacc AI em nome da organização. Os membros podem ler o texto.
+1. Quando estiver disponível, um proprietário ou administrador abre **/account/ai-credits** e aceita o texto sobre a Rediacc AI em nome da organização. Os membros podem ler o texto.
 2. O consentimento pode ser retirado na mesma página ou por mensagem de correio eletrónico para [contact@rediacc.com](mailto:contact@rediacc.com). A Rediacc AI é então desativada para a organização.
 
 A Anthropic Ireland, Limited responde ao chat, e a Cloudflare, Inc. transmite-o. São subcontratantes ulteriores da Rediacc, e o [Acordo de Tratamento de Dados](/pt/data-processing-agreement) indica-as. Os segredos conhecidos são mascarados antes; os segredos desconhecidos e os dados pessoais não. Os segredos com menos de seis caracteres nem sempre são mascarados. Não utilize a Rediacc AI com categorias especiais de dados pessoais (por exemplo, dados de saúde) ou informações sujeitas a sigilo profissional. A [Política de Privacidade](/pt/privacy-policy) indica durante quanto tempo o texto e os registos são conservados.

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: sl
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Poročila o incidentih
@@ -28,6 +28,8 @@ Vsaka stopnja prevzame razdelke prejšnje.
 Končno poročilo sledi priglasitvi, zato najprej ustvarite priglasitev. Pri vsakem dejstvu je navedeno, kako je znano: je opaženo v dokazih, ga je vnesla stranka ali je sklepano. Sklepano dejstvo ima stopnjo zaupanja in razlog. Oceno, kategorije podatkov, države članice, domnevni vzrok, sprejete ukrepe, kontaktno točko in tehnike vnesete na strani incidenta, preden ustvarite poročilo.
 
 ## Ustvarjanje poročila
+
+Kjer so poročila na voljo, se ustvarijo tako:
 
 1. Odprite stran incidenta in izpolnite podatke stranke za to stopnjo.
 2. Prenesite stopnjo v želeni obliki ali zaženite:

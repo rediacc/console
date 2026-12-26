@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lt
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą bei Rediacc AI kreditų likutį. Pokalbis savo DI profilį skaito iš užšifruotos konfigūracijos, todėl, kol konfigūracija užrakinta, siųsti negalima ([Konfigūracijų duomenų saugykla](/lt/docs/config-storage)).
@@ -40,7 +40,7 @@ Tiekėjai priskiriami konfigūracijai. Organizacijos tiekėjai galioja kiekviena
 
 Rediacc AI planuojamas Enterprise planui ir dar neprieinamas. Jį naudojant organizacijai nereikia savo tiekėjo rakto. Modelį pasirenka Rediacc, o už užklausas mokama kreditais. Jis bus siūlomas su Enterprise planu šalyse, kurias leidžia modelio tiekėjas.
 
-1. Savininkas ar administratorius atveria **/account/ai-credits** ir organizacijos vardu priima tekstą apie Rediacc AI. Nariai gali tekstą perskaityti.
+1. Kai jis bus prieinamas, savininkas ar administratorius atveria **/account/ai-credits** ir organizacijos vardu priima tekstą apie Rediacc AI. Nariai gali tekstą perskaityti.
 2. Sutikimą galima atšaukti tame pačiame puslapyje arba el. laišku adresu [contact@rediacc.com](mailto:contact@rediacc.com). Tada Rediacc AI organizacijai nustoja veikti.
 
 Į pokalbį atsako Anthropic Ireland, Limited, o Cloudflare, Inc. jį perduoda. Jos yra Rediacc pagalbiniai duomenų tvarkytojai ir nurodytos [Duomenų tvarkymo sutartyje](/lt/data-processing-agreement). Žinomos paslaptys iš anksto užmaskuojamos; nežinomos paslaptys ir asmens duomenys ne. Mažiau nei šešių simbolių paslaptys užmaskuojamos ne visada. Nenaudokite Rediacc AI su specialių kategorijų asmens duomenimis (pavyzdžiui, sveikatos duomenimis) ar profesine paslaptimi saugoma informacija. [Privatumo politikoje](/lt/privacy-policy) nurodyta, kiek laiko saugomas tekstas ir įrašai.

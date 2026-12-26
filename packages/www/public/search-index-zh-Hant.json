@@ -3755,8 +3755,8 @@
   {
     "id": "search-69097",
     "content": "Rediacc AI",
-    "body": "Rediacc AI 規劃於 Enterprise 方案提供，尚未推出。使用它時，組織不需要自己的供應商金鑰。模型由 Rediacc 選擇，呼叫以點數支付。它將隨 Enterprise 方案提供，限於模型供應商允許的國家／地區。 擁有者或管理員開啟 /account/ai-credits，代表組織接受關於 Rediacc AI 的文字。成員可以閱讀該文字。 同意可以在同一頁面撤回，或寄電子郵件至 contact@rediacc.com 撤回。Rediacc AI 隨即對該組織停用。 Anthropic Ireland, Limited 回答對話，Cloudflare, Inc. 負責轉送。它們是 Rediacc 的次處理者，並列名於資料處理協議。已知的機密會先遮蔽；未知的機密與個人資料則不會遮蔽。少於六個字元的機密並不總是會被遮蔽。請勿將 Rediacc AI 用於特殊類別個人資料（例如健康資料）或受職業保密義務拘束的資訊。文字與紀錄保存多久，載明於隱私權政策。",
-    "excerpt": "Rediacc AI 規劃於 Enterprise 方案提供，尚未推出。使用它時，組織不需要自己的供應商金鑰。模型由 Rediacc 選擇，呼叫以點數支付。它將隨 Enterprise 方案提供，限於模型供應商允許的國家／地區。 擁有者或管理員開啟 /account/ai-credits，代表組織接...",
+    "body": "Rediacc AI 規劃於 Enterprise 方案提供，尚未推出。使用它時，組織不需要自己的供應商金鑰。模型由 Rediacc 選擇，呼叫以點數支付。它將隨 Enterprise 方案提供，限於模型供應商允許的國家／地區。 推出後，擁有者或管理員開啟 /account/ai-credits，代表組織接受關於 Rediacc AI 的文字。成員可以閱讀該文字。 同意可以在同一頁面撤回，或寄電子郵件至 contact@rediacc.com 撤回。Rediacc AI 隨即對該組織停用。 Anthropic Ireland, Limited 回答對話，Cloudflare, Inc. 負責轉送。它們是 Rediacc 的次處理者，並列名於資料處理協議。已知的機密會先遮蔽；未知的機密與個人資料則不會遮蔽。少於六個字元的機密並不總是會被遮蔽。請勿將 Rediacc AI 用於特殊類別個人資料（例如健康資料）或受職業保密義務拘束的資訊。文字與紀錄保存多久，載明於隱私權政策。",
+    "excerpt": "Rediacc AI 規劃於 Enterprise 方案提供，尚未推出。使用它時，組織不需要自己的供應商金鑰。模型由 Rediacc 選擇，呼叫以點數支付。它將隨 Enterprise 方案提供，限於模型供應商允許的國家／地區。 推出後，擁有者或管理員開啟 /account/ai-credits，代...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-console",
     "fragment": "rediacc-ai",
@@ -8196,8 +8196,8 @@
   {
     "id": "search-69493",
     "content": "產生報告",
-    "body": "開啟事件頁面，填寫該階段需要客戶提供的內容。 下載所需格式的階段報告，或執行： rdc incident export <id> --stage early-warning rdc incident export <id> --stage notification --format stix rdc incident export <id> --stage final --format pdf --out ./reports --format 只能與 --stage 搭配使用，預設為 json。檔案以報告 ID 命名。 | 格式 | 用途 | |---|---| | JSON | 標準且可驗證的形式 | | STIX 2.1 | 供威脅情報工具使用的指標套件 | | PDF | 可閱讀的文件，每頁頁尾附有免責聲明、QR 碼和報告雜湊值 | PDF 報告支援網站的所有語言。",
-    "excerpt": "開啟事件頁面，填寫該階段需要客戶提供的內容。 下載所需格式的階段報告，或執行： rdc incident export <id> --stage early-warning rdc incident export <id> --stage notification --format stix rdc...",
+    "body": "在可使用報告的情況下，產生方式如下： 開啟事件頁面，填寫該階段需要客戶提供的內容。 下載所需格式的階段報告，或執行： rdc incident export <id> --stage early-warning rdc incident export <id> --stage notification --format stix rdc incident export <id> --stage final --format pdf --out ./reports --format 只能與 --stage 搭配使用，預設為 json。檔案以報告 ID 命名。 | 格式 | 用途 | |---|---| | JSON | 標準且可驗證的形式 | | STIX 2.1 | 供威脅情報工具使用的指標套件 | | PDF | 可閱讀的文件，每頁頁尾附有免責聲明、QR 碼和報告雜湊值 | PDF 報告支援網站的所有語言。",
+    "excerpt": "在可使用報告的情況下，產生方式如下： 開啟事件頁面，填寫該階段需要客戶提供的內容。 下載所需格式的階段報告，或執行： rdc incident export <id> --stage early-warning rdc incident export <id> --stage notificatio...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/incident-reports",
     "fragment": "generate-a-report",

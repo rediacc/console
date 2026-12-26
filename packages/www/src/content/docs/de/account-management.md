@@ -19,7 +19,7 @@ Mit der Registrierung entsteht automatisch eine Organisation. Sie ist der oberst
 
 ## Organisationen
 
-Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Adresse des Eigentümers entspricht, ein Abonnement und ein Standardteam, dem jedes Mitglied automatisch beitritt. Neue Konten starten mit dem kostenlosen Tarif. Die bei der Registrierung gewählte Datenregion ist dauerhaft, das Regions-Badge im Portal zeigt sie an. Siehe [Datenregionen](/de/docs/data-regions).
+Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Adresse des Inhabers entspricht, ein Abonnement und ein Standardteam, dem jedes Mitglied automatisch beitritt. Neue Konten starten mit dem kostenlosen Tarif. Die bei der Registrierung gewählte Datenregion ist dauerhaft, das Regions-Badge im Portal zeigt sie an. Siehe [Datenregionen](/de/docs/data-regions).
 
 ## Plangrenzen
 

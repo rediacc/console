@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: lv
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Incidentu ziņojumi
@@ -28,6 +28,8 @@ Katrā posmā tiek pārņemtas iepriekšējā posma sadaļas.
 Galīgais ziņojums seko paziņojumam, tāpēc vispirms ģenerējiet paziņojumu. Par katru faktu ir norādīts, kā tas zināms: novērots pierādījumos, klienta ievadīts vai secināts. Secinātam faktam ir ticamības pakāpe un pamatojums. Novērtējumu, datu kategorijas, dalībvalstis, iespējamo cēloni, veiktās darbības, kontaktpunktu un paņēmienus ievada incidenta lapā pirms ģenerēšanas.
 
 ## Ziņojuma ģenerēšana
+
+Tur, kur ziņojumi ir pieejami, tos sagatavo šādi:
 
 1. Atveriet incidenta lapu un aizpildiet posmam vajadzīgos klienta datus.
 2. Lejupielādējiet posmu vajadzīgajā formātā vai izpildiet:

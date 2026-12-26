@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pl
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kredytów Rediacc AI. Czat odczytuje swój profil AI z zaszyfrowanej konfiguracji, więc wysyłanie jest wyłączone, dopóki konfiguracja jest zablokowana ([Magazyn konfiguracji](/pl/docs/config-storage)).
@@ -40,7 +40,7 @@ Dostawcy obowiązują w obrębie jednej konfiguracji. Dostawcy organizacji dotyc
 
 Rediacc AI jest planowane dla planu Enterprise i nie jest jeszcze dostępne. Dzięki tej usłudze organizacja nie potrzebuje własnego klucza dostawcy. Model wybiera Rediacc, a za wywołania płaci się kredytami. Usługa będzie dostępna w planie Enterprise, w krajach, na które zezwala dostawca modelu.
 
-1. Właściciel lub administrator otwiera **/account/ai-credits** i akceptuje w imieniu organizacji tekst dotyczący Rediacc AI. Członkowie mogą przeczytać ten tekst.
+1. Gdy usługa będzie dostępna, właściciel lub administrator otwiera **/account/ai-credits** i akceptuje w imieniu organizacji tekst dotyczący Rediacc AI. Członkowie mogą przeczytać ten tekst.
 2. Zgodę można wycofać na tej samej stronie lub e-mailem na adres [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI przestaje wtedy działać dla organizacji.
 
 Na czat odpowiada Anthropic Ireland, Limited, a Cloudflare, Inc. przekazuje go dalej. Są to podmioty podprzetwarzające Rediacc, a [Umowa powierzenia przetwarzania danych](/pl/data-processing-agreement) je wymienia. Znane sekrety są najpierw maskowane; nieznane sekrety i dane osobowe nie. Sekrety mające mniej niż sześć znaków nie zawsze są maskowane. Nie wolno korzystać z Rediacc AI w odniesieniu do szczególnych kategorii danych osobowych (na przykład danych o zdrowiu) ani informacji objętych tajemnicą zawodową. [Polityka prywatności](/pl/privacy-policy) określa, jak długo przechowywane są tekst i zapisy.

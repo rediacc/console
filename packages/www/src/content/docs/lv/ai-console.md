@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lv
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc AI kredītu atlikums. Tērzēšana savu MI profilu lasa no šifrētās konfigurācijas, tāpēc, kamēr konfigurācija ir bloķēta, sūtīšana nav pieejama ([Konfigurāciju krātuve](/lv/docs/config-storage)).
@@ -40,7 +40,7 @@ Sniedzēji attiecas uz konkrētu konfigurāciju. Organizācijas sniedzēji attie
 
 Rediacc AI ir plānots Enterprise plānam un vēl nav pieejams. Ar to organizācijai nav vajadzīga sava pakalpojumu sniedzēja atslēga. Modeli izvēlas Rediacc, un par pieprasījumiem maksā ar kredītiem. To piedāvās Enterprise plānā tajās valstīs, kuras atļauj modeļa pakalpojumu sniedzējs.
 
-1. Īpašnieks vai administrators atver **/account/ai-credits** un organizācijas vārdā pieņem tekstu par Rediacc AI. Dalībnieki var tekstu izlasīt.
+1. Kad tas būs pieejams, īpašnieks vai administrators atver **/account/ai-credits** un organizācijas vārdā pieņem tekstu par Rediacc AI. Dalībnieki var tekstu izlasīt.
 2. Piekrišanu var atsaukt tajā pašā lapā vai ar e-pastu uz [contact@rediacc.com](mailto:contact@rediacc.com). Pēc tam Rediacc AI organizācijai tiek izslēgts.
 
 Anthropic Ireland, Limited atbild tērzēšanā, un Cloudflare, Inc. to pārsūta. Tie ir Rediacc apakšapstrādātāji, un tie ir nosaukti [Datu apstrādes līgumā](/lv/data-processing-agreement). Zināmie noslēpumi pirms tam tiek maskēti; nezināmi noslēpumi un personas dati netiek maskēti. Noslēpumi, kuros ir mazāk par sešām rakstzīmēm, ne vienmēr tiek maskēti. Nelietojiet Rediacc AI ar īpašu kategoriju personas datiem (piemēram, veselības datiem) vai informāciju, uz kuru attiecas profesionālais noslēpums. Cik ilgi glabā tekstu un ierakstus, norādīts [Privātuma politikā](/lv/privacy-policy).

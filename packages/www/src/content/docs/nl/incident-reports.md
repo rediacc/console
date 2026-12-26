@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: nl
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Incidentrapporten
@@ -28,6 +28,8 @@ Elke fase neemt de onderdelen van de vorige over.
 Het eindverslag volgt op een melding, maak dus eerst de melding. Elk feit vermeldt hoe het bekend is: waargenomen in het bewijsmateriaal, ingevoerd door de klant of afgeleid. Een afgeleid feit heeft een betrouwbaarheidsniveau en een reden. De beoordeling, gegevenscategorieën, lidstaten, vermoedelijke oorzaak, genomen maatregelen, het contactpunt en de technieken worden op de incidentpagina ingevoerd voordat u genereert.
 
 ## Een rapport maken
+
+Waar de rapporten beschikbaar zijn, maakt u ze zo:
 
 1. Open de incidentpagina en vul in wat de klant voor deze fase moet aanleveren.
 2. Download de fase in het gewenste formaat, of voer uit:

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: zh
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # 事件报告
@@ -29,6 +29,8 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 最终报告跟在通知之后，所以请先生成通知。每个事实都会说明其来源：在证据中观察到、由客户填写，或是推断得出。推断的事实会附带置信度和理由。评估、数据类别、成员国、疑似原因、已采取的措施、联系人以及技术，都在生成之前在事件页面上填写。
 
 ## 生成报告
+
+在报告可用的情况下，按以下方式生成：
 
 1. 打开事件页面，填写该阶段的客户输入。
 2. 以所需的格式下载该阶段，或运行：

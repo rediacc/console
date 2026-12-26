@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: hr
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Izvješća o incidentima
@@ -28,6 +28,8 @@ Svaka faza preuzima odjeljke prethodne.
 Završno izvješće dolazi nakon obavijesti, pa najprije generirajte obavijest. Svaka činjenica navodi kako se za nju zna: opažena je u dokazima, unio ju je kupac ili je zaključena. Zaključena činjenica ima stupanj pouzdanosti i obrazloženje. Procjena, kategorije podataka, države članice, sumnja na uzrok, poduzete radnje, kontaktna točka i tehnike unose se na stranici incidenta prije generiranja.
 
 ## Generiranje izvješća
+
+Ondje gdje su izvješća dostupna, izrađuju se ovako:
 
 1. Otvorite stranicu incidenta i ispunite podatke koje za tu fazu unosi kupac.
 2. Preuzmite fazu u potrebnom formatu ili pokrenite:

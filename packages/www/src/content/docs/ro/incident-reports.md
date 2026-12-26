@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: ro
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Rapoarte de incident
@@ -28,6 +28,8 @@ Fiecare etapă preia secțiunile etapei anterioare.
 Raportul final urmează unei notificări, deci generați mai întâi notificarea. Fiecare fapt arată cum este cunoscut: observat în dovezi, introdus de client sau dedus. Un fapt dedus are un grad de încredere și un motiv. Evaluarea, categoriile de date, statele membre, cauza suspectată, măsurile luate, punctul de contact și tehnicile se introduc pe pagina incidentului înainte de generare.
 
 ## Generarea unui raport
+
+Acolo unde rapoartele sunt disponibile, ele se generează astfel:
 
 1. Deschideți pagina incidentului și completați datele clientului pentru etapa respectivă.
 2. Descărcați etapa în formatul dorit sau rulați:

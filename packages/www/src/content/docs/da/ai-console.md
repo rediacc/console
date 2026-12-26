@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: da
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Webportalen har tre AI-sider: chatten med assistenten, listen over udbydere, som chatten bruger, og en side, der viser modelforbruget og saldoen for Rediacc AI-kreditter. Chatten henter sin AI-profil fra den krypterede konfiguration, så du kan ikke sende beskeder, mens konfigurationen er låst ([Konfigurationslager](/da/docs/config-storage)).
@@ -40,7 +40,7 @@ Udbydere gælder for en konfiguration. Organisationens udbydere gælder for alle
 
 Rediacc AI er planlagt for Enterprise-planen og ikke tilgængelig endnu. Med den behøver en organisation ingen egen udbydernøgle. Rediacc vælger modellen, og kaldene betales med kreditter. Den vil blive tilbudt med Enterprise-planen i de lande, som udbyderen af modellen tillader.
 
-1. En ejer eller administrator åbner **/account/ai-credits** og accepterer teksten om Rediacc AI for organisationen. Medlemmer kan læse teksten.
+1. Når den er tilgængelig, åbner en ejer eller administrator **/account/ai-credits** og accepterer teksten om Rediacc AI for organisationen. Medlemmer kan læse teksten.
 2. Samtykket kan trækkes tilbage på samme side eller med en e-mail til [contact@rediacc.com](mailto:contact@rediacc.com). Så stopper Rediacc AI for organisationen.
 
 Anthropic Ireland, Limited besvarer chatten, og Cloudflare, Inc. sender den videre. De er underdatabehandlere for Rediacc, og [databehandleraftalen](/da/data-processing-agreement) nævner dem. Kendte hemmeligheder maskeres først; ukendte hemmeligheder og personoplysninger maskeres ikke. Hemmeligheder med færre end seks tegn maskeres ikke altid. Brug ikke Rediacc AI med særlige kategorier af personoplysninger (for eksempel helbredsoplysninger) eller oplysninger underlagt faglig tavshedspligt. [Privatlivspolitikken](/da/privacy-policy) angiver, hvor længe tekst og registreringer opbevares.

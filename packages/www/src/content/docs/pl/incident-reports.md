@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: pl
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Raporty o incydentach
@@ -28,6 +28,8 @@ Każdy etap przejmuje sekcje z poprzedniego.
 Raport końcowy następuje po zgłoszeniu, więc najpierw wygeneruj zgłoszenie. Każdy fakt podaje, skąd jest znany: zaobserwowany w dowodach, wpisany przez klienta lub wywnioskowany. Fakt wywnioskowany ma poziom pewności i uzasadnienie. Ocenę, kategorie danych, państwa członkowskie, przypuszczalną przyczynę, podjęte działania, punkt kontaktowy i techniki wpisuje się na stronie incydentu przed wygenerowaniem raportu.
 
 ## Wygeneruj raport
+
+Tam, gdzie raporty są dostępne, tworzy się je w ten sposób:
 
 1. Otwórz stronę incydentu i wypełnij dane klienta dla danego etapu.
 2. Pobierz etap w potrzebnym formacie albo uruchom:

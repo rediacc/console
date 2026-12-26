@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată ([Stocarea configurațiilor](/ro/docs/config-storage)).
@@ -40,7 +40,7 @@ Furnizorii sunt definiți pe configurație. Furnizorii organizației se aplică 
 
 Rediacc AI este planificat pentru planul Enterprise și încă nu este disponibil. Cu el, o organizație nu are nevoie de o cheie de furnizor proprie. Rediacc alege modelul, iar cererile se plătesc cu credite. Va fi oferit cu planul Enterprise, în țările pe care le permite furnizorul modelului.
 
-1. Un proprietar sau un administrator deschide **/account/ai-credits** și acceptă pentru organizație textul despre Rediacc AI. Membrii pot citi textul.
+1. Când va fi disponibil, un proprietar sau un administrator deschide **/account/ai-credits** și acceptă pentru organizație textul despre Rediacc AI. Membrii pot citi textul.
 2. Consimțământul poate fi retras pe aceeași pagină sau printr-un e-mail la [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI se oprește apoi pentru organizație.
 
 Anthropic Ireland, Limited răspunde în chat, iar Cloudflare, Inc. îl transmite mai departe. Ele sunt subcontractanți de prelucrare ai Rediacc, iar [Acordul de prelucrare a datelor](/ro/data-processing-agreement) le numește. Secretele cunoscute sunt mascate mai întâi; secretele necunoscute și datele cu caracter personal nu sunt mascate. Secretele cu mai puțin de șase caractere nu sunt întotdeauna mascate. Nu folosiți Rediacc AI cu categorii speciale de date cu caracter personal (de exemplu date privind sănătatea) sau cu informații aflate sub secret profesional. [Politica de confidențialitate](/ro/privacy-policy) spune cât timp se păstrează textul și evidențele.

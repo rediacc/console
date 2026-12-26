@@ -10158,7 +10158,7 @@
     "countdown": "Ti portiamo su {{region}} tra {{seconds}} secondi.",
     "countdownAnnounce": "Ti portiamo su {{region}} tra {{seconds}} secondi. Scegli Annulla per restare qui, oppure Cambia regione per sceglierne un'altra.",
     "enterprise": "Sei un cliente enterprise?",
-    "footer": "Scegli la regione più vicina a te o quella richiesta dalla tua organizzazione. Non può essere cambiata dopo la registrazione.",
+    "footer": "Scegli la regione più vicina a te o quella richiesta dalla tua organizzazione.",
     "footerNote": "Non è modificabile dopo la registrazione.",
     "lookup": {
       "back": "Torna alle regioni",
@@ -10175,7 +10175,7 @@
     "reassurance": "Le tue app e i loro dati girano sui tuoi server. Anche i backup ospitati da Rediacc sono conservati nella regione.",
     "resolving": "Sto cercando la tua regione...",
     "subtitle": "Il tuo account, la fatturazione e le configurazioni appartengono alla regione che scegli.",
-    "title": "Dove vuoi archiviare i tuoi dati?"
+    "title": "Scegli la regione del tuo account"
   },
   "solutions": {
     "bottomCta": {

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: sv
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Incidentrapporter
@@ -28,6 +28,8 @@ Varje etapp tar med avsnitten från den föregående.
 Slutrapporten följer på en anmälan, så skapa anmälan först. För varje uppgift framgår hur den är känd: observerad i bevisen, angiven av kunden eller härledd. En härledd uppgift har en konfidensnivå och en motivering. Bedömningen, datakategorierna, medlemsstaterna, den misstänkta orsaken, vidtagna åtgärder, kontaktpunkten och teknikerna fylls i på incidentsidan innan du skapar rapporten.
 
 ## Skapa en rapport
+
+Där rapporterna är tillgängliga skapas de så här:
 
 1. Öppna incidentsidan och fyll i kundens uppgifter för etappen.
 2. Ladda ned etappen i det format du behöver, eller kör:

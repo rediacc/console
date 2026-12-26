@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: es
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # Informes de incidentes
@@ -29,6 +29,8 @@ Cada etapa conserva las secciones de la anterior.
 El informe final sigue a una notificación, así que genera primero la notificación. Cada hecho indica cómo se conoce: observado en las pruebas, introducido por el cliente o inferido. Un hecho inferido lleva una confianza y un motivo. La evaluación, las categorías de datos, los Estados miembros, la causa sospechada, las acciones adoptadas, el punto de contacto y las técnicas se introducen en la página del incidente antes de generar.
 
 ## Generar un informe
+
+Donde los informes estén disponibles, se generan así:
 
 1. Abre la página del incidente y rellena los datos del cliente para la etapa.
 2. Descarga la etapa en el formato necesario, o ejecuta:

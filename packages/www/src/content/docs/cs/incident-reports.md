@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: cs
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Zprávy o incidentu
@@ -28,6 +28,8 @@ Každá fáze přebírá oddíly té předchozí.
 Závěrečná zpráva navazuje na oznámení, proto nejprve vytvořte oznámení. Každé zjištění uvádí, odkud je známé: pozorováno v důkazech, zadáno zákazníkem, nebo odvozeno. Odvozené zjištění nese míru jistoty a zdůvodnění. Posouzení, kategorie údajů, členské státy, předpokládaná příčina, přijatá opatření, kontaktní místo a techniky se před vytvořením zadávají na stránce incidentu.
 
 ## Vytvoření zprávy
+
+Tam, kde jsou zprávy dostupné, se vytvářejí takto:
 
 1. Otevřete stránku incidentu a vyplňte údaje zákazníka pro danou fázi.
 2. Stáhněte fázi v potřebném formátu, nebo spusťte:

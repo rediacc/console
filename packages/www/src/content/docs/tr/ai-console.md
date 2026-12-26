@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/tr/docs/config-storage)).
@@ -41,7 +41,7 @@ Sağlayıcılar bir yapılandırmaya bağlıdır. Kuruluş sağlayıcıları, ke
 
 Rediacc AI, Enterprise planı için planlanıyor ve henüz kullanıma sunulmadı. Onunla bir kuruluşun kendi sağlayıcı anahtarına ihtiyacı yoktur. Modeli Rediacc seçer ve çağrıların ücreti kredilerle ödenir. Enterprise planıyla, model sağlayıcısının izin verdiği ülkelerde sunulacaktır.
 
-1. Bir sahip veya yönetici **/account/ai-credits** sayfasını açar ve Rediacc AI hakkındaki metni kuruluş adına kabul eder. Üyeler metni okuyabilir.
+1. Kullanıma sunulduğunda, bir sahip veya yönetici **/account/ai-credits** sayfasını açar ve Rediacc AI hakkındaki metni kuruluş adına kabul eder. Üyeler metni okuyabilir.
 2. Onay aynı sayfadan veya [contact@rediacc.com](mailto:contact@rediacc.com) adresine e-posta gönderilerek geri çekilebilir. Bunun üzerine Rediacc AI kuruluş için kapatılır.
 
 Sohbeti Anthropic Ireland, Limited yanıtlar ve Cloudflare, Inc. onu iletir. Bunlar Rediacc'ın alt işleyenleridir ve [Veri İşleme Sözleşmesi](/tr/data-processing-agreement) onların adlarını belirtir. Bilinen sırlar önce maskelenir; bilinmeyen sırlar ve kişisel veriler maskelenmez. Altı karakterden kısa sırlar her zaman maskelenmeyebilir. Rediacc AI hizmetini özel kategorilerdeki kişisel verilerle (örneğin sağlık verileri) veya meslek sırrı kapsamındaki bilgilerle kullanmayın. Metnin ve kayıtların ne kadar süre saklandığını [Gizlilik Politikası](/tr/privacy-policy) belirtir.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci ([Penyimpanan Konfigurasi](/id/docs/config-storage)).
@@ -40,7 +40,7 @@ Penyedia terbatas pada satu konfigurasi. Penyedia organisasi berlaku untuk setia
 
 Rediacc AI direncanakan untuk paket Enterprise dan belum tersedia. Dengannya, organisasi tidak memerlukan kunci penyedia sendiri. Rediacc memilih modelnya, dan pemanggilan dibayar dengan kredit. Layanan ini akan ditawarkan dengan paket Enterprise, di negara-negara yang diizinkan oleh penyedia model.
 
-1. Pemilik atau administrator membuka **/account/ai-credits** dan menyetujui teks tentang Rediacc AI untuk organisasi. Anggota dapat membaca teks itu.
+1. Jika sudah tersedia, pemilik atau administrator membuka **/account/ai-credits** dan menyetujui teks tentang Rediacc AI untuk organisasi. Anggota dapat membaca teks itu.
 2. Persetujuan dapat ditarik di halaman yang sama atau lewat email ke [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI lalu berhenti untuk organisasi tersebut.
 
 Anthropic Ireland, Limited menjawab obrolan, dan Cloudflare, Inc. meneruskannya. Keduanya adalah subprosesor Rediacc, dan [Perjanjian Pemrosesan Data](/id/data-processing-agreement) menyebutkan nama mereka. Rahasia yang dikenali disamarkan lebih dulu; rahasia yang tidak dikenali dan data pribadi tidak disamarkan. Rahasia dengan kurang dari enam karakter tidak selalu disamarkan. Jangan gunakan Rediacc AI dengan kategori khusus data pribadi (misalnya data kesehatan) atau informasi yang tunduk pada rahasia profesi. [Kebijakan Privasi](/id/privacy-policy) menyebutkan berapa lama teks dan catatan disimpan.

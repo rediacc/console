@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # Intsidendiaruanded
@@ -29,6 +29,8 @@ Iga etapp kannab üle eelmise jaotised.
 Lõpparuanne järgneb teavitusele, seega koosta esmalt teavitus. Iga fakt ütleb, kuidas see on teada: täheldatud tõendites, kliendi sisestatud või järeldatud. Järeldatud fakt kannab usaldusväärsust ja põhjendust. Hinnang, andmekategooriad, liikmesriigid, kahtlustatav põhjus, võetud meetmed, kontaktpunkt ja tehnikad sisestatakse intsidendi lehel enne koostamist.
 
 ## Aruande koostamine
+
+Seal, kus aruanded on saadaval, koostatakse need nii:
 
 1. Ava intsidendi leht ja täida etapi kliendi sisendid.
 2. Laadi etapp alla vajalikus vormingus või käivita:

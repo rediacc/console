@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: da
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Hændelsesrapporter
@@ -28,6 +28,8 @@ Hvert trin viderefører afsnittene fra det foregående.
 Den endelige rapport følger efter en underretning, så generer underretningen først. Hver oplysning angiver, hvor den kommer fra: observeret i beviserne, indtastet af kunden eller udledt. En udledt oplysning har en sikkerhedsgrad og en begrundelse. Vurdering, datakategorier, medlemsstater, formodet årsag, iværksatte tiltag, kontaktpunkt og teknikker indtastes på hændelsens side, før du genererer.
 
 ## Generer en rapport
+
+Hvor rapporterne er tilgængelige, laves de sådan:
 
 1. Åbn hændelsens side, og udfyld kundens oplysninger for trinnet.
 2. Download trinnet i det format, du har brug for, eller kør:

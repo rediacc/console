@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: fi
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Poikkeamaraportit
@@ -28,6 +28,8 @@ Jokainen vaihe sisältää myös edellisen vaiheen osiot.
 Loppuraportti tulee ilmoituksen jälkeen, joten luo ensin ilmoitus. Jokaisen tiedon kohdalla kerrotaan, mihin se perustuu: havaittu näytöstä, asiakkaan syöttämä vai päätelty. Päätellyllä tiedolla on luotettavuusarvio ja perustelu. Alustava arvio, tietoluokat, jäsenvaltiot, epäilty syy, tehdyt toimenpiteet, yhteyspiste ja tekniikat syötetään poikkeaman sivulla ennen luomista.
 
 ## Luo raportti
+
+Siellä, missä raportit ovat saatavilla, ne luodaan näin:
 
 1. Avaa poikkeaman sivu ja täytä vaiheen asiakastiedot.
 2. Lataa vaihe tarvitsemassasi muodossa tai aja:

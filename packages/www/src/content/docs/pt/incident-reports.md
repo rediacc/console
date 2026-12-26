@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: pt
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # Relatórios de incidentes
@@ -29,6 +29,8 @@ Cada fase herda as secções da anterior.
 O relatório final segue-se a uma notificação, por isso gere primeiro a notificação. Cada facto indica como é conhecido: observado nas provas, introduzido pelo cliente ou inferido. Um facto inferido traz uma confiança e um motivo. A avaliação, as categorias de dados, os Estados-Membros, a causa suspeita, as ações tomadas, o ponto de contacto e as técnicas são introduzidos na página do incidente antes de gerar.
 
 ## Gerar um relatório
+
+Onde os relatórios estiverem disponíveis, são gerados assim:
 
 1. Abra a página do incidente e preencha os dados do cliente para a fase.
 2. Transfira a fase no formato necessário, ou execute:

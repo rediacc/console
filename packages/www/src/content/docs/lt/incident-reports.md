@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: lt
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Incidentų ataskaitos
@@ -28,6 +28,8 @@ Kiekviename etape yra ir ankstesniojo skyriai.
 Galutinė ataskaita teikiama po pranešimo, todėl pirmiausia sugeneruokite pranešimą. Prie kiekvieno fakto nurodyta, kaip jis žinomas: pastebėtas įrodymuose, įvestas kliento ar išvestas. Išvestas faktas turi patikimumo įvertį ir pagrindimą. Įvertinimas, duomenų kategorijos, valstybės narės, įtariama priežastis, atlikti veiksmai, kontaktinis asmuo ar punktas ir technikos įvedami incidento puslapyje prieš generuojant.
 
 ## Ataskaitos generavimas
+
+Ten, kur ataskaitos prieinamos, jos parengiamos taip:
 
 1. Atverkite incidento puslapį ir užpildykite tam etapui reikalingus kliento laukus.
 2. Atsisiųskite etapą norimu formatu arba įvykdykite:

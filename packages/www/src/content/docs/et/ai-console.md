@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).
@@ -41,7 +41,7 @@ Pakkujad on ulatatud konfiguratsioonile. Organisatsiooni pakkujad kehtivad igale
 
 Rediacc AI on Enterprise paketile kavas ega ole veel saadaval. Sellega ei vaja organisatsioon oma pakkuja võtit. Rediacc valib mudeli ja päringute eest tasutakse krediitidega. Seda hakatakse pakkuma Enterprise paketiga riikides, mida mudeli pakkuja lubab.
 
-1. Omanik või administraator avab lehe **/account/ai-credits** ja nõustub organisatsiooni nimel Rediacc AI kohta käiva tekstiga. Liikmed saavad teksti lugeda.
+1. Kui see on saadaval, avab omanik või administraator lehe **/account/ai-credits** ja nõustub organisatsiooni nimel Rediacc AI kohta käiva tekstiga. Liikmed saavad teksti lugeda.
 2. Nõusoleku saab tagasi võtta samal lehel või e-kirjaga aadressil [contact@rediacc.com](mailto:contact@rediacc.com). Seejärel lülitatakse Rediacc AI organisatsiooni jaoks välja.
 
 Vestlusele vastab Anthropic Ireland, Limited ja Cloudflare, Inc. edastab selle. Nad on Rediacci alltöötlejad ja [andmetöötluslepe](/et/data-processing-agreement) nimetab neid. Teadaolevad saladused maskitakse enne; tundmatuid saladusi ja isikuandmeid ei maskita. Vähem kui kuue märgiga saladusi ei maskita alati. Ära kasuta Rediacc AI-d isikuandmete eriliikidega (näiteks terviseandmetega) ega kutsesaladuse alla kuuluva teabega. [Privaatsuspoliitika](/et/privacy-policy) ütleb, kui kaua teksti ja kirjeid säilitatakse.

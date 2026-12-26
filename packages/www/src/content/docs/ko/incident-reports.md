@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: ko
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # 인시던트 보고서
@@ -29,6 +29,8 @@ sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 최종 보고서는 통지 다음에 오므로 통지를 먼저 생성하세요. 모든 사실에는 어떻게 알게 되었는지가 표시됩니다. 증거에서 관찰되었는지, 고객이 입력했는지, 추론되었는지입니다. 추론된 사실에는 신뢰도와 이유가 붙습니다. 평가, 데이터 범주, 회원국, 의심되는 원인, 취한 조치, 연락 창구, 기법은 생성 전에 인시던트 페이지에서 입력합니다.
 
 ## 보고서 생성
+
+보고서를 사용할 수 있는 곳에서는 다음과 같이 생성합니다.
 
 1. 인시던트 페이지를 열고 해당 단계의 고객 입력을 채웁니다.
 2. 필요한 형식으로 단계를 내려받거나 다음을 실행합니다.

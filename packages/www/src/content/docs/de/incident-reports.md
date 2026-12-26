@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: de
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # Vorfallberichte
@@ -29,6 +29,8 @@ Jede Stufe übernimmt die Abschnitte der vorigen.
 Der Abschlussbericht folgt auf eine Meldung, erzeugen Sie daher zuerst die Meldung. Jede Tatsache nennt, woher sie bekannt ist: in den Beweisen beobachtet, vom Kunden eingegeben oder abgeleitet. Eine abgeleitete Tatsache trägt eine Konfidenz und einen Grund. Bewertung, Datenkategorien, Mitgliedstaaten, vermutete Ursache, ergriffene Maßnahmen, Kontaktstelle und Techniken werden vor dem Erzeugen auf der Vorfallseite eingegeben.
 
 ## Einen Bericht erzeugen
+
+Wo die Berichte verfügbar sind, werden sie so erstellt:
 
 1. Öffnen Sie die Vorfallseite und füllen Sie die Kundenangaben für die Stufe aus.
 2. Laden Sie die Stufe im benötigten Format herunter oder führen Sie aus:

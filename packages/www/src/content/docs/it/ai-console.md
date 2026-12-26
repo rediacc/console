@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. La chat legge il proprio profilo IA dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata ([Archivio di configurazione](/it/docs/config-storage)).
@@ -41,7 +41,7 @@ Ogni provider appartiene a una configurazione. Quelli dell'organizzazione valgon
 
 Rediacc AI è prevista per il piano Enterprise e non è ancora disponibile. Con essa, un'organizzazione non ha bisogno di una propria chiave del provider. Rediacc sceglie il modello, e le richieste si pagano con i crediti. Sarà offerta con il piano Enterprise, nei paesi che il fornitore del modello consente.
 
-1. Un proprietario o un amministratore apre **/account/ai-credits** e accetta il testo su Rediacc AI per l'organizzazione. I membri possono leggere il testo.
+1. Quando sarà disponibile, un proprietario o un amministratore apre **/account/ai-credits** e accetta il testo su Rediacc AI per l'organizzazione. I membri possono leggere il testo.
 2. Il consenso può essere revocato nella stessa pagina o con un'email a [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI si ferma quindi per l'organizzazione.
 
 Anthropic Ireland, Limited risponde alla chat, e Cloudflare, Inc. la inoltra. Sono sub-responsabili di Rediacc, e l'[Accordo sul trattamento dei dati](/it/data-processing-agreement) li nomina. I segreti noti vengono prima mascherati; i segreti sconosciuti e i dati personali no. I segreti con meno di sei caratteri non sempre vengono mascherati. Non usare Rediacc AI con categorie particolari di dati personali (per esempio dati sanitari) o con informazioni soggette al segreto professionale. L'[Informativa sulla privacy](/it/privacy-policy) indica per quanto tempo si conservano il testo e le registrazioni.

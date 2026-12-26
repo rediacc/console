@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana ([Pohrana konfiguracija](/hr/docs/config-storage)).
@@ -40,7 +40,7 @@ Pružatelji vrijede unutar jedne konfiguracije. Pružatelji organizacije vrijede
 
 Rediacc AI je planiran za paket Enterprise i još nije dostupan. Uz njega organizaciji ne treba vlastiti ključ pružatelja. Rediacc bira model, a zahtjevi se plaćaju kreditima. Nudit će se uz paket Enterprise, u državama koje dopušta pružatelj modela.
 
-1. Vlasnik ili administrator otvara **/account/ai-credits** i za organizaciju prihvaća tekst o usluzi Rediacc AI. Članovi mogu pročitati tekst.
+1. Kad bude dostupan, vlasnik ili administrator otvara **/account/ai-credits** i za organizaciju prihvaća tekst o usluzi Rediacc AI. Članovi mogu pročitati tekst.
 2. Privola se može povući na istoj stranici ili e-porukom na [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI tada prestaje raditi za organizaciju.
 
 Anthropic Ireland, Limited odgovara u razgovoru, a Cloudflare, Inc. prosljeđuje ga. Oni su podizvršitelji obrade društva Rediacc i [Ugovor o obradi podataka](/hr/data-processing-agreement) ih navodi. Poznate tajne prethodno se maskiraju; nepoznate tajne i osobni podaci ne. Tajne s manje od šest znakova ne maskiraju se uvijek. Nemojte koristiti Rediacc AI s posebnim kategorijama osobnih podataka (na primjer zdravstvenim podacima) ni s podacima koji podliježu profesionalnoj tajni. [Politika privatnosti](/hr/privacy-policy) navodi koliko se dugo čuvaju tekst i zapisi.

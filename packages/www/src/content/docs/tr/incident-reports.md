@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: tr
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # Olay raporları
@@ -29,6 +29,8 @@ Her aşama, kendinden öncekinin bölümlerini devralır.
 Nihai rapor bir bildirimi izler; bu yüzden önce bildirimi oluşturun. Her olgu nasıl bilindiğini belirtir: kanıtta gözlemlendi, müşteri tarafından girildi veya çıkarıldı. Çıkarılan bir olgu bir güven düzeyi ve bir neden taşır. Değerlendirme, veri kategorileri, üye devletler, şüphelenilen neden, alınan önlemler, iletişim noktası ve teknikler, oluşturmadan önce olay sayfasında girilir.
 
 ## Rapor oluşturma
+
+Raporların kullanılabildiği yerlerde raporlar şöyle oluşturulur:
 
 1. Olay sayfasını açın ve aşama için müşteri girdilerini doldurun.
 2. Aşamayı gereken biçimde indirin veya şunu çalıştırın:

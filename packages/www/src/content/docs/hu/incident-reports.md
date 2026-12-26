@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: hu
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Incidensjelentések
@@ -28,6 +28,8 @@ Minden szakasz átveszi az előző szakasz fejezeteit.
 A zárójelentés a bejelentés után következik, ezért előbb a bejelentést készítse el. Minden ténynél szerepel, honnan ismert: a bizonyítékokban megfigyelt, az ügyfél által beírt vagy kikövetkeztetett. A kikövetkeztetett tényhez megbízhatósági szint és indoklás tartozik. Az értékelést, az adatkategóriákat, a tagállamokat, a feltételezett okot, a megtett intézkedéseket, a kapcsolattartót és a technikákat az incidens oldalán kell megadni a készítés előtt.
 
 ## Jelentés készítése
+
+Ahol a jelentések elérhetők, így készülnek:
 
 1. Nyissa meg az incidens oldalát, és töltse ki a szakaszhoz tartozó, ügyfél által megadandó adatokat.
 2. Töltse le a szakaszt a kívánt formátumban, vagy futtassa:

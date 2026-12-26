@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: fr
-sourceHash: "01702701d9dd815b"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "e5e95424f08100dd"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 # Rapports d'incident
@@ -29,6 +29,8 @@ Chaque étape reprend les sections de la précédente.
 Le rapport final suit une notification : générez donc d'abord la notification. Chaque fait indique comment il est connu : observé dans les preuves, saisi par le client, ou déduit. Un fait déduit porte un niveau de confiance et un motif. L'évaluation, les catégories de données, les États membres, la cause suspectée, les actions entreprises, le point de contact et les techniques sont saisis sur la page de l'incident avant la génération.
 
 ## Générer un rapport
+
+Là où les rapports sont disponibles, ils se génèrent ainsi :
 
 1. Ouvrez la page de l'incident et renseignez les éléments du client pour l'étape.
 2. Téléchargez l'étape dans le format voulu, ou exécutez :

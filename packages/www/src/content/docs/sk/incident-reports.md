@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11
 language: sk
-sourceHash: "01702701d9dd815b"
+sourceHash: "e5e95424f08100dd"
 ---
 
 # Správy o incidentoch
@@ -28,6 +28,8 @@ Každá etapa preberá oddiely predchádzajúcej.
 Záverečná správa nadväzuje na oznámenie, preto najprv vytvorte oznámenie. Pri každej skutočnosti je uvedené, odkiaľ je známa: zistená v dôkazoch, zadaná zákazníkom alebo odvodená. Odvodená skutočnosť má uvedenú mieru istoty a dôvod. Posúdenie, kategórie údajov, členské štáty, predpokladaná príčina, prijaté opatrenia, kontaktné miesto a techniky sa zadávajú na stránke incidentu pred vytvorením správy.
 
 ## Vytvorenie správy
+
+Tam, kde sú správy dostupné, sa vytvárajú takto:
 
 1. Otvorte stránku incidentu a vyplňte vstupy zákazníka pre danú etapu.
 2. Stiahnite etapu v potrebnom formáte alebo spustite:

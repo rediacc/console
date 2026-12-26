@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena ([Shramba konfiguracij](/sl/docs/config-storage)).
@@ -40,7 +40,7 @@ Ponudniki veljajo za posamezno konfiguracijo. Ponudniki organizacije veljajo za 
 
 Rediacc AI je načrtovan za paket Enterprise in še ni na voljo. Z njim organizacija ne potrebuje lastnega ključa ponudnika. Model izbere Rediacc, zahteve pa se plačajo s krediti. Na voljo bo s paketom Enterprise, in sicer v državah, ki jih dovoljuje ponudnik modela.
 
-1. Lastnik ali skrbnik odpre **/account/ai-credits** in za organizacijo sprejme besedilo o Rediacc AI. Člani lahko besedilo preberejo.
+1. Ko bo na voljo, lastnik ali skrbnik odpre **/account/ai-credits** in za organizacijo sprejme besedilo o Rediacc AI. Člani lahko besedilo preberejo.
 2. Privolitev je mogoče preklicati na isti strani ali z e-poštnim sporočilom na [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI se nato za organizacijo izklopi.
 
 Na klepet odgovarja Anthropic Ireland, Limited, Cloudflare, Inc. pa ga posreduje. Sta podobdelovalca družbe Rediacc in navaja ju [Pogodba o obdelavi podatkov](/sl/data-processing-agreement). Znane skrivnosti se prej zakrijejo; neznane skrivnosti in osebni podatki se ne zakrijejo. Skrivnosti z manj kot šestimi znaki niso vedno zakrite. Rediacc AI ne uporabljajte s posebnimi vrstami osebnih podatkov (na primer z zdravstvenimi podatki) ali z informacijami, ki so poklicna skrivnost. Kako dolgo se hranijo besedilo in zapisi, pove [Politika zasebnosti](/sl/privacy-policy).

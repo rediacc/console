@@ -4277,7 +4277,7 @@
   {
     "id": "search-37253",
     "content": "Rediacc AI",
-    "body": "Rediacc AIはEnterpriseプラン向けに計画中で、まだ利用できません。利用する場合、組織が独自のプロバイダーキーを用意する必要はありません。モデルはRediaccが選び、呼び出しの料金はクレジットで支払います。Enterpriseプランで、モデルのプロバイダーが認めている国において提供する予定です。 所有者または管理者が/account/ai-creditsを開き、組織としてRediacc AIに関する文面に同意します。メンバーは文面を読むことができます。 同意は、同じページで、またはcontact@rediacc.comへのメールで撤回できます。撤回すると、その組織のRediacc AIは停止します。 Anthropic Ireland, Limitedがチャットに回答し、Cloudflare, Inc.がそれを中継します。両社はRediaccのサブプロセッサーであり、データ処理契約に記載されています。既知のシークレットは事前にマスクしますが、未知のシークレットと個人データはマスクしません。6文字未満のシークレットは、必ずマスクされるとは限りません。特別な種類の個人データ（健康データなど）や職務上の守秘義務の対象となる情報にRediacc AIを使用しないでください。テキストと記録の保管期間はプライバシーポリシーに記載しています。",
+    "body": "Rediacc AIはEnterpriseプラン向けに計画中で、まだ利用できません。利用する場合、組織が独自のプロバイダーキーを用意する必要はありません。モデルはRediaccが選び、呼び出しの料金はクレジットで支払います。Enterpriseプランで、モデルのプロバイダーが認めている国において提供する予定です。 利用できるようになると、所有者または管理者が/account/ai-creditsを開き、組織としてRediacc AIに関する文面に同意します。メンバーは文面を読むことができます。 同意は、同じページで、またはcontact@rediacc.comへのメールで撤回できます。撤回すると、その組織のRediacc AIは停止します。 Anthropic Ireland, Limitedがチャットに回答し、Cloudflare, Inc.がそれを中継します。両社はRediaccのサブプロセッサーであり、データ処理契約に記載されています。既知のシークレットは事前にマスクしますが、未知のシークレットと個人データはマスクしません。6文字未満のシークレットは、必ずマスクされるとは限りません。特別な種類の個人データ（健康データなど）や職務上の守秘義務の対象となる情報にRediacc AIを使用しないでください。テキストと記録の保管期間はプライバシーポリシーに記載しています。",
     "excerpt": "Rediacc AIはEnterpriseプラン向けに計画中で、まだ利用できません。利用する場合、組織が独自のプロバイダーキーを用意する必要はありません。モデルはRediaccが選び、呼び出しの料金はクレジットで支払います。Enterpriseプランで、モデルのプロバイダーが認めている国において提供...",
     "category": "Documentation",
     "page": "/ja/docs/ai-console",
@@ -11593,8 +11593,8 @@
   {
     "id": "search-37889",
     "content": "レポートを生成する",
-    "body": "インシデントのページを開き、その段階に必要な、お客様の入力内容を記入します。 必要な形式で、その段階をダウンロードするか、次のコマンドを実行します。 rdc incident export <id> --stage early-warning rdc incident export <id> --stage notification --format stix rdc incident export <id> --stage final --format pdf --out ./reports --formatは--stageと併用したときだけ有効で、既定はjsonです。ファイル名は、レポートIDに由来します。 | 形式 | 用途 | |---|---| | JSON | 正本となる、検証可能な形式 | | STIX 2.1 | 脅威インテリジェンスツール向けの、指標のバンドル | | PDF | 免責事項、QRコード、すべてのフッターにレポートのハッシュを含む、読みやすい文書 | PDFのレポートは、ウェブサイトのすべての言語で利用できます。",
-    "excerpt": "インシデントのページを開き、その段階に必要な、お客様の入力内容を記入します。 必要な形式で、その段階をダウンロードするか、次のコマンドを実行します。 rdc incident export <id> --stage early-warning rdc incident export <id> --s...",
+    "body": "レポートを利用できる場合は、次の手順で作成します。 インシデントのページを開き、その段階に必要な、お客様の入力内容を記入します。 必要な形式で、その段階をダウンロードするか、次のコマンドを実行します。 rdc incident export <id> --stage early-warning rdc incident export <id> --stage notification --format stix rdc incident export <id> --stage final --format pdf --out ./reports --formatは--stageと併用したときだけ有効で、既定はjsonです。ファイル名は、レポートIDに由来します。 | 形式 | 用途 | |---|---| | JSON | 正本となる、検証可能な形式 | | STIX 2.1 | 脅威インテリジェンスツール向けの、指標のバンドル | | PDF | 免責事項、QRコード、すべてのフッターにレポートのハッシュを含む、読みやすい文書 | PDFのレポートは、ウェブサイトのすべての言語で利用できます。",
+    "excerpt": "レポートを利用できる場合は、次の手順で作成します。 インシデントのページを開き、その段階に必要な、お客様の入力内容を記入します。 必要な形式で、その段階をダウンロードするか、次のコマンドを実行します。 rdc incident export <id> --stage early-warning rd...",
     "category": "Documentation",
     "page": "/ja/docs/incident-reports",
     "fragment": "generate-a-report",

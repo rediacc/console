@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: zh
-sourceHash: "864f7ec66547b679"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "8d1c5b486690fdbc"
+sourceCommit: "b1b9f27040dca1831906a6c426c3c760a1f186f4"
 ---
 
 Web 门户有三个 AI 页面：助手聊天、聊天所使用的提供商列表，以及报告模型用量和 Rediacc AI 额度余额的页面。聊天从加密配置中读取其 AI 配置档，因此配置处于锁定状态时无法发送消息（[配置存储](/zh/docs/config-storage)）。
@@ -41,7 +41,7 @@ AI 可能出错。它在某些步骤前会先询问，另一些步骤则可能�
 
 Rediacc AI 计划用于 Enterprise 方案，尚不可用。有了它，组织无需自己的提供商密钥。模型由 Rediacc 选择，调用以额度支付。它将随 Enterprise 方案提供，适用于模型提供商允许的国家。
 
-1. 所有者或管理员打开 **/account/ai-credits**，代表组织接受关于 Rediacc AI 的文本。成员可以阅读该文本。
+1. 可用后，所有者或管理员打开 **/account/ai-credits**，代表组织接受关于 Rediacc AI 的文本。成员可以阅读该文本。
 2. 可以在同一页面或发电子邮件至 [contact@rediacc.com](mailto:contact@rediacc.com) 撤回同意。随后 Rediacc AI 会对该组织停用。
 
 Anthropic Ireland, Limited 答复聊天，Cloudflare, Inc. 负责转交。它们是 Rediacc 的子处理者，[数据处理协议](/zh/data-processing-agreement)列明了它们。已知的机密信息会先被掩盖；未知的机密信息和个人数据则不会。少于六个字符的机密信息并不总是会被掩盖。请勿将 Rediacc AI 用于特殊类别的个人数据（例如健康数据）或受职业保密约束的信息。[隐私政策](/zh/privacy-policy)说明了文本和记录的保存期限。

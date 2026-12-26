@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sv
-sourceHash: "864f7ec66547b679"
+sourceHash: "8d1c5b486690fdbc"
 ---
 
 Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Rediacc AI-krediter. Chatten läser sin AI-profil från den krypterade konfigurationen, så det går inte att skicka meddelanden när konfigurationen är låst ([Konfigurationslagring](/sv/docs/config-storage)).
@@ -40,7 +40,7 @@ Leverantörer gäller en viss konfiguration. Organisationens leverantörer gäll
 
 Rediacc AI är planerat för Enterprise-planen och ännu inte tillgängligt. Med det behöver en organisation ingen egen leverantörsnyckel. Rediacc väljer modellen, och anropen betalas med krediter. Det kommer att erbjudas med Enterprise-planen, i de länder som leverantören av modellen tillåter.
 
-1. En ägare eller administratör öppnar **/account/ai-credits** och godkänner texten om Rediacc AI för organisationen. Medlemmar kan läsa texten.
+1. När det är tillgängligt öppnar en ägare eller administratör **/account/ai-credits** och godkänner texten om Rediacc AI för organisationen. Medlemmar kan läsa texten.
 2. Samtycket kan återkallas på samma sida eller med ett mejl till [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI stängs då av för organisationen.
 
 Anthropic Ireland, Limited besvarar chatten, och Cloudflare, Inc. skickar den vidare. De är underbiträden till Rediacc, och [Personuppgiftsbiträdesavtalet](/sv/data-processing-agreement) anger dem. Kända hemligheter maskeras först; okända hemligheter och personuppgifter maskeras inte. Hemligheter med färre än sex tecken maskeras inte alltid. Använd inte Rediacc AI med särskilda kategorier av personuppgifter (till exempel hälsouppgifter) eller uppgifter som omfattas av yrkesmässig tystnadsplikt. [Integritetspolicyn](/sv/privacy-policy) anger hur länge text och uppgifter sparas.
