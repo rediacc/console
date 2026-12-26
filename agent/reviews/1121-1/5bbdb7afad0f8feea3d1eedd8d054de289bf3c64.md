@@ -22,7 +22,7 @@ Body-Sig: b99284bd7eabbf16
 Anchor: in-diff
 Claim: The new POST /security/tighten rateLimit({ limit: 20, windowMs: 60_000 }) and the GET limit at line 276 change live behaviour (a 429 after 20 or 60 calls a minute), but no test in the diff sends enough requests to assert the 429 or the limit's window.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | private/account/src/middleware/rate-limit.ts:1 every limit of a route is bypassed in tests by testModeBypass, and all routes share one limiter | d778be9d 2026-12-26T22:09:00Z
 
 ### 5bbdb7af.2 [low] tests/integration/org-security-tighten.test.ts:272
 Anchor: in-diff
