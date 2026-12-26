@@ -1,0 +1,159 @@
+"""The conditions of the renet Go test job in ct-tests.yml, evaluated as GitHub does.
+
+Two promises of that job are held here. One red Go test hides none of the test steps after it, and the job still ends red. And the k3s that two sandbox tests need reaches leg 1 whether the cache of the embed assets has it or not.
+"""
+
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+
+import pytest
+
+from rediacc_ci import paths, workflows
+
+ROOT = paths.repo_root()
+JOB = "test-renet-go"
+GO_TESTS = "renet-tests"
+LATER_TESTS = (
+    "Test eBPF",
+    "Test eBPF socket isolation (ebpf_e2e)",
+    "Test renet repository (root-tagged)",
+    "Test renet CSI driver (csi-sanity conformance)",
+)
+TAKE = "Take the k3s out of the embed assets"
+FETCH = "Fetch the k3s that the cache does not have"
+
+TOKEN = re.compile(r"\s*(?:(&&|\|\||==|!=|!|\(|\))|'([^']*)'|([A-Za-z_][\w.-]*)(\(\))?|(\d+))")
+
+
+def _steps() -> list[dict]:
+    job = workflows.load_workflow(ROOT / ".github" / "workflows" / "ct-tests.yml").job(JOB)
+    assert job is not None
+    return job.raw["steps"]
+
+
+def _step(name: str) -> dict:
+    found = [step for step in _steps() if step.get("name") == name]
+    assert len(found) == 1, name
+    return found[0]
+
+
+def holds(
+    condition: str | None, facts: dict[str, object], *, failed=False, cancelled=False
+) -> bool:
+    """Whether a step runs. As on GitHub, one that names no status function runs only while nothing has failed."""
+    text = str(condition or "true").strip()
+    text = text[3:-2] if text.startswith("${{") else text
+    status = {
+        "cancelled": cancelled,
+        "failure": failed and not cancelled,
+        "success": not failed and not cancelled,
+        "always": True,
+    }
+    words, at, named = [], 0, False
+    while text[at:].strip():
+        match = TOKEN.match(text, at)
+        assert match, "cannot read %r" % text[at:]
+        sign, quoted, name, call, number = match.groups()
+        at = match.end()
+        if sign:
+            words.append({"&&": "and", "||": "or", "!": "not"}.get(sign, sign))
+        elif call:
+            named = True
+            words.append(repr(status[name]))
+        elif name and name != "true":
+            assert name in facts, "no fact for %s" % name
+            words.append(repr(facts[name]))
+        else:
+            words.append("True" if name else number or repr(quoted))
+    result = bool(eval(" ".join(words), {"__builtins__": {}}))  # noqa: S307 -- built from the tokens above only
+    return result and (named or status["success"])
+
+
+def _after_go_tests(outcome: str, shard: int = 1) -> dict[str, object]:
+    return {"matrix.shard": shard, "steps.%s.outcome" % GO_TESTS: outcome}
+
+
+def test_the_evaluator_knows_the_implicit_success():
+    assert holds("matrix.shard == 1", {"matrix.shard": 1})
+    assert not holds("matrix.shard == 1", {"matrix.shard": 1}, failed=True)
+    assert not holds(None, {}, failed=True)
+    assert holds("${{ always() }}", {}, failed=True, cancelled=True)
+    assert not holds("${{ !cancelled() && 'a' != 'a' }}", {})
+
+
+@pytest.mark.parametrize("name", LATER_TESTS)
+def test_a_red_go_test_hides_no_later_test(name):
+    condition = _step(name)["if"]
+    assert holds(condition, _after_go_tests("success"))
+    assert holds(condition, _after_go_tests("failure"), failed=True)
+    assert not holds(condition, _after_go_tests("success", shard=2))
+    assert not holds(condition, _after_go_tests("skipped"), failed=True), (
+        "a red setup ran no Go test"
+    )
+    assert not holds(condition, _after_go_tests("cancelled"), cancelled=True)
+
+
+def test_every_test_step_behind_the_go_tests_is_listed():
+    steps = _steps()
+    at = next(i for i, step in enumerate(steps) if step.get("id") == GO_TESTS)
+    assert tuple(step["name"] for step in steps[at + 1 :] if "run" in step) == LATER_TESTS
+
+
+def test_the_job_still_ends_red():
+    assert not [step for step in _steps() if step.get("continue-on-error")]
+
+
+@pytest.mark.parametrize("stager", ["success", "failure", "skipped", "cancelled"])
+@pytest.mark.parametrize("hit", ["true", "false"])
+def test_leg_1_gets_the_k3s_one_way_or_the_other(stager, hit):
+    steps = _steps()
+    restore = next(step for step in steps if step.get("id") == "embed-cache")
+    assert "fail-on-cache-miss" not in restore["with"], (
+        "a miss would keep the Go tests from running"
+    )
+    facts: dict[str, object] = {"matrix.shard": 1, "needs.renet-embed-assets.result": stager}
+    ran = holds(restore["if"], facts)
+    facts["steps.embed-cache.outputs.cache-hit"] = hit if ran else ""
+    ways = [name for name in (TAKE, FETCH) if holds(_step(name).get("if"), facts)]
+    assert ways == [TAKE if ran and hit == "true" else FETCH]
+
+
+def test_leg_2_gets_none():
+    facts = {"matrix.shard": 2, "steps.embed-cache.outputs.cache-hit": ""}
+    assert not holds(_step(TAKE)["if"], facts)
+    assert not holds(_step(FETCH)["if"], facts)
+
+
+def _fetch(tmp_path: pathlib.Path, *, right_hash: bool) -> tuple[int, pathlib.Path, str]:
+    """Runs the step against a lock file that names a file of this test."""
+    release = tmp_path / "release"
+    release.write_bytes(b"the k3s of a test\n")
+    digest = hashlib.sha256(release.read_bytes() if right_hash else b"another file").hexdigest()
+    lock = tmp_path / "private" / "renet" / "embed-assets.lock.json"
+    lock.parent.mkdir(parents=True)
+    arch = {"url": release.as_uri(), "sha256": digest}
+    lock.write_text(json.dumps({"components": {"k3s": {"arches": {"amd64": arch}}}}))
+    given = tmp_path / "github_env"
+    given.touch()
+    step = _step(FETCH)
+    assert step["shell"] == "bash", "GitHub adds pipefail only to a named bash"
+    script = ["env", "RUNNER_TEMP=%s" % tmp_path, "GITHUB_ENV=%s" % given]
+    script += ["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", step["run"]]
+    run = subprocess.run(script, cwd=tmp_path, capture_output=True, text=True, check=False)
+    return run.returncode, tmp_path / "k3s.zst", given.read_text()
+
+
+def test_the_fetched_k3s_is_packed_and_named(tmp_path):
+    code, packed, given = _fetch(tmp_path, right_hash=True)
+    assert code == 0
+    assert given == "RENET_TEST_K3S=%s\n" % packed
+    plain = subprocess.run(["zstd", "-dqc", str(packed)], capture_output=True, check=True)
+    assert plain.stdout == b"the k3s of a test\n"
+
+
+def test_a_file_with_another_hash_is_refused(tmp_path):
+    code, packed, given = _fetch(tmp_path, right_hash=False)
+    assert (code != 0, packed.exists(), given) == (True, False, "")

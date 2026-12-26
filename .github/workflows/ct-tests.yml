@@ -3019,7 +3019,7 @@ jobs:
     # scope. Submodules ride the readonly-preset App token.
     permissions:
       contents: read
-    # The embed assets job only stages the k3s of two tests. When it is red the Go tests run all the same, without those two.
+    # The embed assets job only stages the k3s of two tests. Without it in the cache leg 1 fetches that one file from its release.
     needs: [renet-embed-assets]
     if: ${{ !cancelled() && ((inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true') }}
     runs-on: ubuntu-latest
@@ -3148,13 +3148,23 @@ jobs:
         with:
           path: private/renet/pkg/embed/assets
           key: renet-embed-assets-${{ hashFiles('private/renet/embed-assets.lock.json', 'private/renet/Dockerfile') }}
-          fail-on-cache-miss: true
       - name: Take the k3s out of the embed assets
         if: ${{ steps.embed-cache.outputs.cache-hit == 'true' }}
         run: |
           mv private/renet/pkg/embed/assets/amd64/cluster/k3s-linux-amd64.zst "$RUNNER_TEMP/k3s.zst"
           find private/renet/pkg/embed/assets -name '*.zst' -delete
           command -v zstd >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd; }
+          echo "RENET_TEST_K3S=$RUNNER_TEMP/k3s.zst" >> "$GITHUB_ENV"
+      # The cache can be without an entry also after a green stager job: it may have been evicted, and the stager saves only a tree it can vouch for.
+      - name: Fetch the k3s that the cache does not have
+        if: ${{ matrix.shard == 1 && steps.embed-cache.outputs.cache-hit != 'true' }}
+        shell: bash
+        run: |
+          read -r url sha < <(jq -er '.components.k3s.arches.amd64 | "\(.url) \(.sha256)"' private/renet/embed-assets.lock.json)
+          curl -fsSL --retry 5 --retry-all-errors "$url" -o "$RUNNER_TEMP/k3s"
+          echo "$sha  $RUNNER_TEMP/k3s" | sha256sum -c -
+          command -v zstd >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd; }
+          zstd -q -1 --rm "$RUNNER_TEMP/k3s" -o "$RUNNER_TEMP/k3s.zst"
           echo "RENET_TEST_K3S=$RUNNER_TEMP/k3s.zst" >> "$GITHUB_ENV"
 
       # The start script of the router is run in busybox's shell too, and that test fails without it.

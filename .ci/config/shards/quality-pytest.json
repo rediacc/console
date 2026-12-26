@@ -163,6 +163,7 @@
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_lane.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_license_account.py",
         "pytest:.ci/rediacc_ci/tests/test_workflow_cd_deploy_account_proxy.py",
+        "pytest:.ci/rediacc_ci/tests/test_workflow_test_renet_go.py",
         "pytest:.ci/rediacc_ci/tests/test_workflow_windows_pid.py",
         "pytest:.claude/rediacc_hooks/tests/test_bash_env_lease_tmpdir.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_admin_merge_label.py",
