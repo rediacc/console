@@ -624,7 +624,7 @@ function readJobRun(args: string[]): JobRun | { error: string } {
   return parseJobRun(r.stdout);
 }
 
-/** Whether the job's record is behind the job: it lists the one receipt step as not started, while that step is the reader. */
+/** Whether the job's record is behind the job: its one receipt step reads `pending` or `queued`, although the step that reads the record is that very step and has started. */
 export function recordIsBehind(run: JobRun): boolean {
   const self = run.steps.filter((s) => s.name === RECEIPT_STEP);
   return self.length === 1 && (self[0].status === 'pending' || self[0].status === 'queued');
@@ -680,12 +680,15 @@ function write(args: string[]): number {
     id: process.env.GITHUB_RUN_ID ?? '',
     attempt: process.env.GITHUB_RUN_ATTEMPT ?? '',
   };
-  const jobRun = settledJobRun(
-    () => readJobRun(args),
-    (ms) => {
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-    }
-  );
+  // A saved record (`--steps`, a local dry run) does not change, so only the live one is waited for.
+  const jobRun = args.includes('--steps')
+    ? readJobRun(args)
+    : settledJobRun(
+        () => readJobRun(args),
+        (ms) => {
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+        }
+      );
   if ('error' in jobRun) {
     process.stderr.write(
       `ci-receipt write: ${lane}: the job's own step record is UNCHECKED (${jobRun.error}); without it no step is known to have passed, so no receipt is written\n`
