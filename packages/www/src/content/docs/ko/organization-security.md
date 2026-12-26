@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ko
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # 조직 보안
@@ -128,6 +128,9 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | 추가 인증 최소 수준 | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | AI 모드 비활성화 | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| 다른 조직의 저장소 인수 | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+저장소 인수 설정은 다른 유료 조직이 이 조직에 연결된 저장소를 인수하는 방법을 정합니다. 저장소 키를 증명한 뒤 7일 또는 30일의 이의 제기 기간을 두거나, 소유자 또는 지원팀의 승인이 있어야만 인수할 수 있습니다. 키 증명을 통한 인수는 아직 제공되지 않으므로 현재는 모든 수준에서 이전에 해당 승인이 필요합니다.
 
 강화와 엄격은 일부 보안 메일도 필수로 만듭니다. 구성 저장소 설정은 저장소가 있는 조직에만 적용됩니다. 사전 설정은 패스키 필수나 보안 담당자 같은 체크리스트의 보호 항목을 건드리지 않습니다.
 

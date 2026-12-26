@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: zh
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # 组织安全
@@ -128,6 +128,9 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | 二次验证最低要求 | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | 已禁用 AI 模式 | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH 通行证期限（天） | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| 其他组织接管代码库 | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+代码库接管决定另一个付费组织可以如何接管绑定到本组织的代码库：出示代码库密钥证明，之后有 7 天或 30 天异议期；或者仅在所有者或支持团队批准后进行。凭密钥证明接管的功能尚未开放，因此目前在任何级别下，转移都需要上述批准。
 
 加固和严格还会把部分安全邮件设为必收。配置存储的设置只适用于拥有配置存储的组织。预设从不改动检查清单中的保护项，例如通行密钥要求或安全联系人。
 

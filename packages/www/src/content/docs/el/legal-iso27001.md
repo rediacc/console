@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: el
-sourceHash: "9f91578fcb39bec5"
+sourceHash: "28c0b7ed2af46a20"
 ---
 
 Το ISO/IEC 27001:2022 είναι το διεθνές πρότυπο για τα συστήματα διαχείρισης ασφάλειας πληροφοριών (ISMS). Αναφορά: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -76,6 +76,7 @@ sourceHash: "9f91578fcb39bec5"
 | Ελάχιστη πρόσθετη επαλήθευση | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Απενεργοποιημένες λειτουργίες AI | `console.aiModesDisabled` | A.8.2 |
 | Εκ των προτέρων υπογραφή πάσων SSH (ημέρες) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Ανάληψη αποθετηρίου από άλλον οργανισμό | `repository.takeover` | A.5.15, A.5.18 |
 | Απαίτηση κλειδιού πρόσβασης για ξεκλείδωμα | `config.requirePasskey` | A.8.5 |
 | Ξεχωριστό κλειδί έγκρισης | `config.requireSeparateApprovalKey` | A.8.2 |
 | Απομόνωση ομάδων | `config.teamIsolation` | A.5.15 |

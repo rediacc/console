@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Bezpieczeństwo organizacji
@@ -138,6 +138,9 @@ Karta Poziom bezpieczeństwa oferuje trzy gotowe zestawy. Standardowy to stan or
 | Minimalna metoda dodatkowego potwierdzenia | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Wyłączone tryby AI | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Horyzont przepustki SSH (dni) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Przejęcie repozytorium przez inną organizację | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Ustawienie przejęcia repozytorium określa, jak inna płatna organizacja może przejąć repozytorium powiązane z tą organizacją: po okazaniu dowodu posiadania klucza repozytorium i następnie z 7 lub 30 dniami na sprzeciw albo tylko za zgodą właściciela lub pomocy technicznej. Przejęcie na podstawie takiego dowodu nie jest jeszcze dostępne, więc obecnie na każdym poziomie przeniesienie wymaga tej zgody.
 
 Poziomy Wzmocniony i Ścisły czynią też niektóre maile o bezpieczeństwie obowiązkowymi. Ustawienia magazynu konfiguracji dotyczą tylko organizacji, która go ma. Gotowy zestaw nigdy nie dotyka zabezpieczeń z listy kontrolnej, takich jak wymóg klucza dostępu czy kontakt ds. bezpieczeństwa.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # Sicurezza dell'organizzazione
@@ -128,6 +128,9 @@ La scheda Livello di sicurezza offre tre preimpostazioni. Standard è ciò che u
 | Livello minimo di verifica aggiuntiva | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modalità IA disattivate | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Rilevamento del repository da parte di un'altra organizzazione | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+L'impostazione sul rilevamento del repository stabilisce come un'altra organizzazione a pagamento può rilevare un repository vincolato a questa organizzazione: con una prova della chiave del repository e poi 7 o 30 giorni per opporsi, oppure solo con l'approvazione di un proprietario o del supporto. Il rilevamento con una prova non è ancora disponibile, quindi oggi a ogni livello un trasferimento richiede tale approvazione.
 
 Rafforzato e Rigoroso rendono anche obbligatorie alcune email di sicurezza. Le impostazioni dell'archivio di configurazione valgono solo per un'organizzazione che ne ha uno. Una preimpostazione non tocca mai le protezioni della checklist, come l'obbligo di passkey o il contatto di sicurezza.
 

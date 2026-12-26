@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: fi
-sourceHash: "9f91578fcb39bec5"
+sourceHash: "28c0b7ed2af46a20"
 ---
 
 ISO/IEC 27001:2022 on kansainvälinen standardi tietoturvallisuuden hallintajärjestelmille (ISMS). Viite: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Omistajat ja ylläpitäjät asettavat nämä hallintakeinot koko organisaatiolle
 | Lisävahvistuksen vähimmäistaso | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Estetyt tekoälytilat | `console.aiModesDisabled` | A.8.2 |
 | SSH-kulkuluvan aikaraja (päivää) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Säilön siirtyminen toiselle organisaatiolle | `repository.takeover` | A.5.15, A.5.18 |
 | Vaadi pääsyavain avaamiseen | `config.requirePasskey` | A.8.5 |
 | Erillinen hyväksyntäavain | `config.requireSeparateApprovalKey` | A.8.2 |
 | Tiimien eristys | `config.teamIsolation` | A.5.15 |

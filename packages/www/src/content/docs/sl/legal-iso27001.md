@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: sl
-sourceHash: "9f91578fcb39bec5"
+sourceHash: "28c0b7ed2af46a20"
 ---
 
 ISO/IEC 27001:2022 je mednarodni standard za sisteme upravljanja informacijske varnosti (ISMS). Vir: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -77,6 +77,7 @@ Lastniki in skrbniki te kontrole nastavijo za celotno organizacijo na strani Var
 | Minimalno dodatno preverjanje | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Onemogočeni načini UI | `console.aiModesDisabled` | A.8.2 |
 | Vnaprej podpisane prepustnice SSH (dni) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Prevzem repozitorija s strani druge organizacije | `repository.takeover` | A.5.15, A.5.18 |
 | Za odklepanje zahtevaj ključ za dostop | `config.requirePasskey` | A.8.5 |
 | Ločen ključ za odobritve | `config.requireSeparateApprovalKey` | A.8.2 |
 | Izolacija ekip | `config.teamIsolation` | A.5.15 |

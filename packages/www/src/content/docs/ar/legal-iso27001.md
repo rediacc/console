@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ar
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 ISO/IEC 27001:2022 هو المعيار الدولي لأنظمة إدارة أمن المعلومات (ISMS). المرجع: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Rediacc مكوّن واحد من الضوابط التقنية في نظام إ�
 | الحد الأدنى للتحقق الإضافي | `config.stepupMinimum` | A.5.17, A.8.5 |
 | أوضاع الذكاء الاصطناعي معطّلة | `console.aiModesDisabled` | A.8.2 |
 | مدة صلاحية تصريح SSH (أيام) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| استحواذ منظمة أخرى على المستودع | `repository.takeover` | A.5.15, A.5.18 |
 | اشتراط مفتاح المرور للفتح | `config.requirePasskey` | A.8.5 |
 | مفتاح موافقة منفصل | `config.requireSeparateApprovalKey` | A.8.2 |
 | عزل الفرق | `config.teamIsolation` | A.5.15 |

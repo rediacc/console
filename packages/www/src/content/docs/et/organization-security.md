@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # Organisatsiooni turvalisus
@@ -128,6 +128,9 @@ Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioon
 | Täiendava kinnituse miinimum | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Tehisintellekti režiimid keelatud | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Hoidla ülevõtmine teise organisatsiooni poolt | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Hoidla ülevõtmise seade määrab, kuidas teine tasuline organisatsioon saab üle võtta hoidla, mis on seotud selle organisatsiooniga: hoidla võtme tõendamisega, millele järgneb 7 või 30 päeva vastuväidete esitamiseks, või ainult omaniku või toe kinnitusel. Tõendamisega ülevõtmine ei ole veel saadaval, seega vajab üleandmine praegu igal tasemel seda kinnitust.
 
 Tugevdatud ja Range muudavad ka mõned turvakirjad kohustuslikuks. Konfiguratsioonihoidla seaded kehtivad ainult organisatsioonile, kellel see on. Eelseadistus ei puuduta kunagi kontrollnimekirja kaitseid, näiteks pääsuvõtme nõuet või turvakontakti.
 

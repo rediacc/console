@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Organisatiebeveiliging
@@ -138,6 +138,9 @@ De kaart Beveiligingsniveau biedt drie voorinstellingen. Standaard is wat een or
 | Minimum voor extra verificatie | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Uitgeschakelde AI-modi | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH-passen vooraf uitgegeven (dagen) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Overname van een repository door een andere organisatie | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+De instelling voor overname van een repository bepaalt hoe een andere betalende organisatie een repository kan overnemen die aan deze organisatie is gekoppeld: met een bewijs van de repositorysleutel en daarna 7 of 30 dagen om bezwaar te maken, of alleen met goedkeuring van een eigenaar of support. Overnemen met een bewijs is nog niet beschikbaar, dus op dit moment is voor een overdracht op elk niveau die goedkeuring nodig.
 
 De niveaus Versterkt en Streng maken ook enkele beveiligingsmails verplicht. De instellingen van de configuratieopslag gelden alleen voor een organisatie die er een heeft. Een voorinstelling raakt nooit de beschermingen van de checklist, zoals de passkey-eis of het beveiligingscontact.
 

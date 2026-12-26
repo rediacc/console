@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: it
-sourceHash: "ca5d7eb3de3f5a5f"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 SOC 2 è un framework di attestazione dell'AICPA. Un revisore verifica se i controlli di un'organizzazione funzionano rispetto a cinque Trust Services Criteria: sicurezza, disponibilità, integrità dell'elaborazione, riservatezza e privacy. Riferimento: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -77,6 +77,7 @@ Proprietari e amministratori impostano questi controlli per l'intera organizzazi
 | Livello minimo di verifica aggiuntiva | `config.stepupMinimum` | CC6.1 |
 | Modalità IA disattivate | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Rilevamento del repository da parte di un'altra organizzazione | `repository.takeover` | CC6.2, CC6.3 |
 | Richiedi la passkey per sbloccare | `config.requirePasskey` | CC6.1 |
 | Chiave di approvazione separata | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Isolamento dei team | `config.teamIsolation` | CC6.1, CC6.3 |

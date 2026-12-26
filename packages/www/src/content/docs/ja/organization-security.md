@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ja
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # 組織のセキュリティ
@@ -128,6 +128,9 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | 追加認証の最低レベル | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | AIモードを無効化 | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| 別の組織によるリポジトリの引き継ぎ | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+リポジトリの引き継ぎの設定は、この組織にひも付いたリポジトリを、別の有料組織がどのように引き継げるかを定めます。リポジトリキーを証明したうえで7日間または30日間の異議申し立て期間を置くか、所有者またはサポートの承認がある場合に限るかのいずれかです。キーの証明による引き継ぎはまだ利用できないため、現時点ではどのレベルでも移管にはその承認が必要です。
 
 強化と厳格では、一部のセキュリティメールも必須になります。設定ストアの設定は、設定ストアを持つ組織にのみ適用されます。プリセットが、パスキーの必須化やセキュリティ連絡先といったチェックリストの保護に触れることはありません。
 

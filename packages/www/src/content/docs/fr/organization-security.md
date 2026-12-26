@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # Sécurité de l'organisation
@@ -128,6 +128,9 @@ La carte Niveau de sécurité propose trois préréglages. Standard correspond �
 | Minimum de réauthentification | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modes IA désactivés | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Validité du pass SSH (jours) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Reprise du dépôt par une autre organisation | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Le réglage de reprise du dépôt définit comment une autre organisation payante peut reprendre un dépôt lié à cette organisation : avec une preuve de la clé du dépôt, puis 7 ou 30 jours pour s'y opposer, ou uniquement avec l'accord d'un propriétaire ou du support. La reprise avec une preuve n'est pas encore disponible : aujourd'hui, un transfert nécessite donc cet accord à tous les niveaux.
 
 Renforcé et Strict rendent aussi certains e-mails de sécurité obligatoires. Les paramètres du stockage de configuration ne s'appliquent qu'à une organisation qui en possède un. Un préréglage ne touche jamais aux protections de la liste de contrôle, comme l'obligation de passkey ou le contact de sécurité.
 

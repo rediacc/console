@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: lv
-sourceHash: "ca5d7eb3de3f5a5f"
+sourceHash: "7f531fdad77fda7b"
 ---
 
 SOC 2 ir AICPA apliecinājuma ietvars. Auditors pārbauda, vai organizācijas kontroles darbojas attiecībā pret pieciem uzticamības pakalpojumu kritērijiem: drošība, pieejamība, apstrādes integritāte, konfidencialitāte un privātums. Atsauce: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -76,6 +76,7 @@ Darbības ierīcēs audita žurnālā reģistrē ar laikzīmogu un izpildītāja
 | Papildu apstiprinājuma minimums | `config.stepupMinimum` | CC6.1 |
 | Izslēgtie MI režīmi | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH caurlaides termiņš (dienas) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Repozitorija pārņemšana, ko veic cita organizācija | `repository.takeover` | CC6.2, CC6.3 |
 | Atbloķēšanai prasīt piekļuves atslēgu | `config.requirePasskey` | CC6.1 |
 | Atsevišķa apstiprināšanas atslēga | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Komandu izolācija | `config.teamIsolation` | CC6.1, CC6.3 |

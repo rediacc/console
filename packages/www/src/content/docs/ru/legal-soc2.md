@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ru
-sourceHash: "ca5d7eb3de3f5a5f"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 SOC 2 это рамка аттестации от AICPA. Аудитор проверяет, работают ли средства контроля организации по пяти критериям доверия к услугам: безопасность, доступность, целостность обработки, конфиденциальность и приватность. Источник: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -77,6 +77,7 @@ SOC 2 это рамка аттестации от AICPA. Аудитор пров
 | Минимум для повторного подтверждения | `config.stepupMinimum` | CC6.1 |
 | Режимы ИИ отключены | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Срок действия SSH-пропуска (дни) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Перехват репозитория другой организацией | `repository.takeover` | CC6.2, CC6.3 |
 | Требовать ключ доступа для разблокировки | `config.requirePasskey` | CC6.1 |
 | Отдельный ключ подтверждения | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Изоляция команд | `config.teamIsolation` | CC6.1, CC6.3 |

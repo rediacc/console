@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: et
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 ISO/IEC 27001:2022 on infoturbe juhtimissüsteemide (ISMS) rahvusvaheline standard. Viide: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile p
 | Täiendava kinnituse miinimum | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Tehisintellekti režiimid keelatud | `console.aiModesDisabled` | A.8.2 |
 | SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Hoidla ülevõtmine teise organisatsiooni poolt | `repository.takeover` | A.5.15, A.5.18 |
 | Nõua avamiseks pääsuvõtit | `config.requirePasskey` | A.8.5 |
 | Eraldi kinnitusvõti | `config.requireSeparateApprovalKey` | A.8.2 |
 | Meeskondade eraldamine | `config.teamIsolation` | A.5.15 |

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Organisationens säkerhet
@@ -127,6 +127,9 @@ Kortet Säkerhetsnivå erbjuder tre förinställningar. Standard är det en orga
 | Minimikrav för förstärkt verifiering | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Avstängda AI-lägen | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Giltighetshorisont för SSH-pass (dagar) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| En annan organisations övertagande av ett repository | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Inställningen för övertagande av ett repository styr hur en annan betalande organisation får ta över ett repository som är bundet till den här organisationen: med ett bevis på repositorynyckeln och sedan 7 eller 30 dagar att invända, eller endast med godkännande av en ägare eller supporten. Att ta över med ett bevis är inte tillgängligt än, så i dag kräver en överföring det godkännandet på alla nivåer.
 
 Nivåerna Härdad och Strikt gör också vissa säkerhetsmejl obligatoriska. Inställningarna för konfigurationslagret gäller bara en organisation som har ett. En förinställning rör aldrig skydden i checklistan, till exempel kravet på passkey eller säkerhetskontakten.
 

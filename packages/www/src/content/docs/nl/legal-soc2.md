@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: nl
-sourceHash: "ca5d7eb3de3f5a5f"
+sourceHash: "7f531fdad77fda7b"
 ---
 
 SOC 2 is een attestatiekader van de AICPA. Een auditor toetst of de beheersmaatregelen van een organisatie werken ten opzichte van vijf Trust Services Criteria: beveiliging, beschikbaarheid, verwerkingsintegriteit, vertrouwelijkheid en privacy. Referentie: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -77,6 +77,7 @@ Eigenaren en beheerders stellen deze maatregelen voor de hele organisatie in op 
 | Minimum voor extra verificatie | `config.stepupMinimum` | CC6.1 |
 | Uitgeschakelde AI-modi | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH-passen vooraf uitgegeven (dagen) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Overname van een repository door een andere organisatie | `repository.takeover` | CC6.2, CC6.3 |
 | Passkey vereist om te ontgrendelen | `config.requirePasskey` | CC6.1 |
 | Aparte goedkeuringssleutel | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Teamisolatie | `config.teamIsolation` | CC6.1, CC6.3 |

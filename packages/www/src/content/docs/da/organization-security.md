@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Organisationssikkerhed
@@ -127,6 +127,9 @@ Kortet Sikkerhedsniveau tilbyder tre forudindstillinger. Standard er det, en org
 | Minimum for ekstra bekræftelse | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Deaktiverede AI-tilstande | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Horisont for SSH-pas (dage) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| En anden organisations overtagelse af et repository | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Indstillingen for overtagelse af et repository bestemmer, hvordan en anden betalende organisation kan overtage et repository, der er bundet til denne organisation: med et bevis for repository-nøglen og derefter 7 eller 30 dage til indsigelse, eller kun med godkendelse fra en ejer eller support. Overtagelse med et bevis er ikke tilgængelig endnu, så i dag kræver en overførsel den godkendelse på alle niveauer.
 
 Niveauerne Skærpet og Streng gør også nogle sikkerhedsmails obligatoriske. Indstillingerne for konfigurationslageret gælder kun for en organisation, der har et. En forudindstilling rører aldrig ved beskyttelserne på tjeklisten, for eksempel kravet om adgangsnøgle eller sikkerhedskontakten.
 

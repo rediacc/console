@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ko
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 ISO/IEC 27001:2022는 정보 보안 관리 체계(ISMS)에 대한 국제 표준입니다. 참고: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 | 추가 인증 최소 수준 | `config.stepupMinimum` | A.5.17, A.8.5 |
 | AI 모드 비활성화 | `console.aiModesDisabled` | A.8.2 |
 | SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| 다른 조직의 저장소 인수 | `repository.takeover` | A.5.15, A.5.18 |
 | 잠금 해제에 패스키 필수 | `config.requirePasskey` | A.8.5 |
 | 별도 승인 키 | `config.requireSeparateApprovalKey` | A.8.2 |
 | 팀 격리 | `config.teamIsolation` | A.5.15 |

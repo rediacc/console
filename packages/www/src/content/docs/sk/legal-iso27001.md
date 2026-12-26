@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: sk
-sourceHash: "9f91578fcb39bec5"
+sourceHash: "28c0b7ed2af46a20"
 ---
 
 ISO/IEC 27001:2022 je medzinárodná norma pre systémy riadenia informačnej bezpečnosti (ISMS). Odkaz: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -77,6 +77,7 @@ Vlastníci a správcovia nastavujú tieto opatrenia pre celú organizáciu na st
 | Minimum dodatočného overenia | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Zakázané režimy AI | `console.aiModesDisabled` | A.8.2 |
 | Platnosť priepustky SSH (dni) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Prevzatie repozitára inou organizáciou | `repository.takeover` | A.5.15, A.5.18 |
 | Na odomknutie vyžadovať prístupový kľúč | `config.requirePasskey` | A.8.5 |
 | Samostatný schvaľovací kľúč | `config.requireSeparateApprovalKey` | A.8.2 |
 | Izolácia tímov | `config.teamIsolation` | A.5.15 |

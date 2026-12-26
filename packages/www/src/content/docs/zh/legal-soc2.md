@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh
-sourceHash: "ca5d7eb3de3f5a5f"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 SOC 2 是 AICPA 的鉴证框架。审计员会依据五项信任服务标准测试组织的控制措施是否有效：安全性、可用性、处理完整性、保密性和隐私。参考：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
@@ -77,6 +77,7 @@ Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它�
 | 二次验证最低要求 | `config.stepupMinimum` | CC6.1 |
 | 已禁用 AI 模式 | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH 通行证期限（天） | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| 其他组织接管代码库 | `repository.takeover` | CC6.2, CC6.3 |
 | 解锁需要通行密钥 | `config.requirePasskey` | CC6.1 |
 | 独立审批密钥 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | 团队隔离 | `config.teamIsolation` | CC6.1, CC6.3 |

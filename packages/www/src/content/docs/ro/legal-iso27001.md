@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: ro
-sourceHash: "9f91578fcb39bec5"
+sourceHash: "28c0b7ed2af46a20"
 ---
 
 ISO/IEC 27001:2022 este standardul internațional pentru sistemele de management al securității informațiilor (ISMS). Referință: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -76,6 +76,7 @@ Proprietarii și administratorii stabilesc aceste controale pentru întreaga org
 | Minim de reautentificare | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Moduri AI dezactivate | `console.aiModesDisabled` | A.8.2 |
 | Orizont permis SSH (zile) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Preluarea depozitului de către altă organizație | `repository.takeover` | A.5.15, A.5.18 |
 | Cheie de acces obligatorie la deblocare | `config.requirePasskey` | A.8.5 |
 | Cheie de aprobare separată | `config.requireSeparateApprovalKey` | A.8.2 |
 | Izolarea echipelor | `config.teamIsolation` | A.5.15 |

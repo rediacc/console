@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ja
-sourceHash: "ca5d7eb3de3f5a5f"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 SOC 2は、AICPAによる保証の枠組みです。監査人は、組織の管理策が、5つのトラストサービス規準（セキュリティ、可用性、処理の完全性、機密性、プライバシー）に照らして機能しているかを検証します。参照：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -77,6 +77,7 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 | 追加認証の最低レベル | `config.stepupMinimum` | CC6.1 |
 | AIモードを無効化 | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| 別の組織によるリポジトリの引き継ぎ | `repository.takeover` | CC6.2, CC6.3 |
 | ロック解除にパスキーを必須にする | `config.requirePasskey` | CC6.1 |
 | 別の承認キー | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | チームの分離 | `config.teamIsolation` | CC6.1, CC6.3 |

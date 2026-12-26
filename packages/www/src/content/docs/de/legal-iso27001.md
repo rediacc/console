@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: de
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 ISO/IEC 27001:2022 ist der internationale Standard für Informationssicherheits-Managementsysteme (ISMS). Referenz: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal
 | Mindeststufe für Step-up | `config.stepupMinimum` | A.5.17, A.8.5 |
 | KI-Modi deaktiviert | `console.aiModesDisabled` | A.8.2 |
 | Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Übernahme des Repositorys durch eine andere Organisation | `repository.takeover` | A.5.15, A.5.18 |
 | Passkey zum Entsperren verlangen | `config.requirePasskey` | A.8.5 |
 | Separater Genehmigungsschlüssel | `config.requireSeparateApprovalKey` | A.8.2 |
 | Teamisolierung | `config.teamIsolation` | A.5.15 |

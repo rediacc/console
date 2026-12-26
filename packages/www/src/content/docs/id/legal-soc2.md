@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: id
-sourceHash: "ca5d7eb3de3f5a5f"
+sourceHash: "7f531fdad77fda7b"
 ---
 
 SOC 2 adalah kerangka atestasi dari AICPA. Auditor menguji apakah kontrol sebuah organisasi berfungsi terhadap lima Trust Services Criteria: keamanan, ketersediaan, integritas pemrosesan, kerahasiaan, dan privasi. Referensi: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -76,6 +76,7 @@ Pemilik dan admin mengatur kontrol ini untuk seluruh organisasi di halaman Keama
 | Minimum verifikasi tambahan | `config.stepupMinimum` | CC6.1 |
 | Mode AI dinonaktifkan | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Masa berlaku pas SSH (hari) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Pengambilalihan repositori oleh organisasi lain | `repository.takeover` | CC6.2, CC6.3 |
 | Wajibkan passkey untuk membuka kunci | `config.requirePasskey` | CC6.1 |
 | Kunci persetujuan terpisah | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Isolasi tim | `config.teamIsolation` | CC6.1, CC6.3 |

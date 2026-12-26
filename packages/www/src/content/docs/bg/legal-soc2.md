@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: bg
-sourceHash: "ca5d7eb3de3f5a5f"
+sourceHash: "7f531fdad77fda7b"
 ---
 
 SOC 2 е рамка за удостоверяване на AICPA. Одиторът проверява дали контролите на организацията работят спрямо пет Trust Services Criteria: сигурност, достъпност, цялост на обработката, поверителност и неприкосновеност на личния живот. Източник: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -76,6 +76,7 @@ Rediacc няма SOC 2 доклад за самостоятелно хоства
 | Минимум за допълнителна проверка | `config.stepupMinimum` | CC6.1 |
 | Изключени AI режими | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Срок на SSH пропуска (дни) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Поемане на хранилището от друга организация | `repository.takeover` | CC6.2, CC6.3 |
 | Отключване само с ключ за достъп | `config.requirePasskey` | CC6.1 |
 | Отделен ключ за одобрения | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Изолация на екипите | `config.teamIsolation` | CC6.1, CC6.3 |

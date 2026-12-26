@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # Seguridad de la organización
@@ -128,6 +128,9 @@ La tarjeta Nivel de seguridad ofrece tres preajustes. Estándar es lo que tiene 
 | Mínimo de verificación adicional | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modos de IA desactivados | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Vigencia del pase SSH (días) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Toma del repositorio por otra organización | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+El ajuste de toma del repositorio determina cómo otra organización de pago puede hacerse con un repositorio vinculado a esta organización: con una prueba de la clave del repositorio y después 7 o 30 días para oponerse, o solo con la aprobación de un propietario o del soporte. La toma con una prueba todavía no está disponible, así que hoy una transferencia necesita esa aprobación en todos los niveles.
 
 Reforzado y Estricto también hacen obligatorios algunos correos de seguridad. Los ajustes del almacén de configuración solo se aplican a una organización que tenga uno. Un preajuste nunca toca las protecciones de la lista de verificación, como la exigencia de passkey o el contacto de seguridad.
 

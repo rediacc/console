@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: it
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 ISO/IEC 27001:2022 è lo standard internazionale per i sistemi di gestione della sicurezza delle informazioni (ISMS). Riferimento: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Proprietari e amministratori impostano questi controlli per l'intera organizzazi
 | Livello minimo di verifica aggiuntiva | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Modalità IA disattivate | `console.aiModesDisabled` | A.8.2 |
 | Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Rilevamento del repository da parte di un'altra organizzazione | `repository.takeover` | A.5.15, A.5.18 |
 | Richiedi la passkey per sbloccare | `config.requirePasskey` | A.8.5 |
 | Chiave di approvazione separata | `config.requireSeparateApprovalKey` | A.8.2 |
 | Isolamento dei team | `config.teamIsolation` | A.5.15 |

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Keamanan Organisasi
@@ -127,6 +127,9 @@ Kartu Tingkat keamanan menawarkan tiga preset. Standar adalah keadaan organisasi
 | Minimum verifikasi tambahan | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Mode AI dinonaktifkan | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Masa berlaku pas SSH (hari) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Pengambilalihan repositori oleh organisasi lain | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Pengambilalihan repositori mengatur cara organisasi berbayar lain dapat mengambil alih repositori yang terikat pada organisasi ini: dengan bukti kunci repositori lalu 7 atau 30 hari untuk mengajukan keberatan, atau hanya dengan persetujuan pemilik atau dukungan. Pengambilalihan dengan bukti belum tersedia, jadi saat ini pemindahan memerlukan persetujuan tersebut di setiap tingkat.
 
 Tingkat Diperkuat dan Ketat juga mewajibkan sebagian email keamanan. Pengaturan penyimpanan konfigurasi hanya berlaku untuk organisasi yang memilikinya. Preset tidak pernah menyentuh perlindungan di daftar periksa, seperti kewajiban passkey atau kontak keamanan.
 

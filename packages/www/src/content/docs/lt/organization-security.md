@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Organizacijos saugumas
@@ -127,6 +127,9 @@ Kortelėje „Saugumo lygis“ siūlomi trys parengti rinkiniai. „Standartinis
 | Papildomo patvirtinimo minimumas | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Išjungti DI režimai | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH leidimo terminas (dienos) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Saugyklos perėmimas kitos organizacijos | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Saugyklos perėmimo nustatymas nurodo, kaip kita mokama organizacija gali perimti su šia organizacija susietą saugyklą: įrodžius saugyklos raktą ir po to suteikiant 7 ar 30 dienų prieštarauti, arba tik su savininko ar pagalbos tarnybos patvirtinimu. Perėmimas įrodant raktą dar negalimas, todėl šiandien bet kuriame lygyje perkėlimui reikia šio patvirtinimo.
 
 Lygiai „Sustiprintas“ ir „Griežtas“ taip pat padaro kai kuriuos saugumo laiškus privalomus. Konfigūracijų duomenų saugyklos nustatymai taikomi tik ją turinčiai organizacijai. Parengtas rinkinys niekada neliečia kontrolinio sąrašo apsaugų, pavyzdžiui, prieigos rakto reikalavimo ar saugumo kontaktinio asmens.
 

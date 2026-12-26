@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: zh
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 ISO/IEC 27001:2022 是信息安全管理体系（ISMS）的国际标准。参考：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)。
@@ -78,6 +78,7 @@ Rediacc 是 ISMS 技术控制措施中的一个组成部分。它并不涵盖所
 | 二次验证最低要求 | `config.stepupMinimum` | A.5.17, A.8.5 |
 | 已禁用 AI 模式 | `console.aiModesDisabled` | A.8.2 |
 | SSH 通行证期限（天） | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| 其他组织接管代码库 | `repository.takeover` | A.5.15, A.5.18 |
 | 解锁需要通行密钥 | `config.requirePasskey` | A.8.5 |
 | 独立审批密钥 | `config.requireSeparateApprovalKey` | A.8.2 |
 | 团队隔离 | `config.teamIsolation` | A.5.15 |

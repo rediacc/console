@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: zh-Hant
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # 組織安全
@@ -138,6 +138,9 @@ sourceHash: "2bbceb251ed6b409"
 | 加強驗證最低要求 | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | 停用的 AI 模式 | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH 通行期限（天） | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| 其他組織接管儲存庫 | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+儲存庫接管設定決定另一個付費組織可以如何接管綁定於本組織的儲存庫：出示儲存庫金鑰證明，之後有 7 天或 30 天可提出異議；或僅在擁有者或支援團隊核准後進行。憑金鑰證明接管的功能尚未開放，因此目前在任何等級下，移轉都需要該核准。
 
 「強化」與「嚴格」等級也會將部分安全性郵件設為強制。設定檔儲存區的相關設定只適用於擁有設定檔儲存區的組織。預設組合永遠不會更動檢查清單中的保護措施，例如通行密鑰要求或安全聯絡人。
 

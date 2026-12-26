@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: pt
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 A ISO/IEC 27001:2022 é a norma internacional para sistemas de gestão de segurança da informação (SGSI). Referência: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Proprietários e administradores definem estes controles para toda a organizaç�
 | Mínimo de verificação adicional | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Modos de IA desativados | `console.aiModesDisabled` | A.8.2 |
 | Validade do passe SSH (dias) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Tomada do repositório por outra organização | `repository.takeover` | A.5.15, A.5.18 |
 | Exigir chave de acesso para desbloquear | `config.requirePasskey` | A.8.5 |
 | Chave de aprovação separada | `config.requireSeparateApprovalKey` | A.8.2 |
 | Isolamento por equipa | `config.teamIsolation` | A.5.15 |

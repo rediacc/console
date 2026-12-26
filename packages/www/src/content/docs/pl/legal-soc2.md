@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: pl
-sourceHash: "ca5d7eb3de3f5a5f"
+sourceHash: "7f531fdad77fda7b"
 ---
 
 SOC 2 to ramy atestacji AICPA. Audytor sprawdza, czy mechanizmy kontrolne organizacji działają w odniesieniu do pięciu kryteriów Trust Services Criteria: bezpieczeństwa, dostępności, integralności przetwarzania, poufności i prywatności. Źródło: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -77,6 +77,7 @@ Właściciele i administratorzy ustawiają te mechanizmy dla całej organizacji 
 | Minimalna metoda dodatkowego potwierdzenia | `config.stepupMinimum` | CC6.1 |
 | Wyłączone tryby AI | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Horyzont przepustki SSH (dni) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Przejęcie repozytorium przez inną organizację | `repository.takeover` | CC6.2, CC6.3 |
 | Wymagaj klucza dostępu do odblokowania | `config.requirePasskey` | CC6.1 |
 | Osobny klucz zatwierdzający | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Izolacja zespołów | `config.teamIsolation` | CC6.1, CC6.3 |

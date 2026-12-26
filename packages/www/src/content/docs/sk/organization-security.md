@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Zabezpečenie organizácie
@@ -116,6 +116,9 @@ Karta Úroveň zabezpečenia ponúka tri predvoľby. Štandardná je stav organi
 | Minimum dodatočného overenia | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Zakázané režimy AI | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Platnosť priepustky SSH (dni) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Prevzatie repozitára inou organizáciou | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Nastavenie prevzatia repozitára určuje, ako môže iná platená organizácia prevziať repozitár, ktorý je viazaný na túto organizáciu: preukázaním kľúča repozitára a potom s lehotou 7 alebo 30 dní na námietku, alebo iba so schválením vlastníka alebo podpory. Prevzatie s preukázaním kľúča zatiaľ nie je dostupné, takže dnes prevod na každej úrovni vyžaduje toto schválenie.
 
 Úrovne Posilnená a Prísna robia niektoré bezpečnostné e-maily povinnými. Nastavenia úložiska konfigurácií platia iba pre organizáciu, ktorá ho má. Predvoľba sa nikdy nedotkne ochrán z kontrolného zoznamu, napríklad požiadavky prístupového kľúča alebo bezpečnostného kontaktu.
 

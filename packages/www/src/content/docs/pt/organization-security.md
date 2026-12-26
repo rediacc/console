@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # Segurança da organização
@@ -128,6 +128,9 @@ O cartão Nível de segurança oferece três predefinições. Padrão é o que u
 | Mínimo de verificação adicional | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modos de IA desativados | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Validade do passe SSH (dias) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Tomada do repositório por outra organização | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+A configuração de tomada do repositório define como outra organização paga pode assumir um repositório vinculado a esta organização: com uma prova da chave do repositório e depois 7 ou 30 dias para contestar, ou somente com a aprovação de um proprietário ou do suporte. A tomada com uma prova ainda não está disponível, por isso hoje uma transferência precisa dessa aprovação em todos os níveis.
 
 Reforçado e Estrito também tornam obrigatórios alguns e-mails de segurança. As configurações do armazenamento de configuração só se aplicam a uma organização que tenha um. Uma predefinição nunca toca nas proteções da lista de verificação, como a exigência de passkey ou o contacto de segurança.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Sigurnost organizacije
@@ -127,6 +127,9 @@ Kartica Razina sigurnosti nudi tri unaprijed zadane razine. Standardna je ono š
 | Minimum dodatne provjere | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Onemogućeni AI načini | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Horizont SSH propusnice (dani) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Preuzimanje repozitorija od strane druge organizacije | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Postavka preuzimanja repozitorija određuje kako druga plaćena organizacija može preuzeti repozitorij koji je vezan uz ovu organizaciju: uz dokaz ključa repozitorija i zatim 7 ili 30 dana za prigovor, ili samo uz odobrenje vlasnika ili podrške. Preuzimanje uz dokaz još nije dostupno, pa danas prijenos na svakoj razini zahtijeva to odobrenje.
 
 Razine Pojačana i Stroga čine i neke sigurnosne e-poruke obaveznima. Postavke spremišta konfiguracija vrijede samo za organizaciju koja ga ima. Unaprijed zadana razina nikad ne mijenja zaštite s kontrolnog popisa, kao što su obveza pristupnog ključa ili sigurnosni kontakt.
 

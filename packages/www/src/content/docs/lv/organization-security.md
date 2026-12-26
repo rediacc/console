@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Organizācijas drošība
@@ -127,6 +127,9 @@ Kartītē Drošības līmenis ir trīs sagataves. Standarta ir tas, kas organiz�
 | Papildu apstiprinājuma minimums | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Izslēgtie MI režīmi | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH caurlaides termiņš (dienas) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Repozitorija pārņemšana, ko veic cita organizācija | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Repozitorija pārņemšanas iestatījums nosaka, kā cita maksas organizācija var pārņemt repozitoriju, kas ir piesaistīts šai organizācijai: ar repozitorija atslēgas pierādījumu un pēc tam 7 vai 30 dienām iebildumiem, vai tikai ar īpašnieka vai atbalsta dienesta apstiprinājumu. Pārņemšana ar pierādījumu vēl nav pieejama, tāpēc pašlaik pārcelšanai visos līmeņos ir vajadzīgs šis apstiprinājums.
 
 Līmeņi Pastiprināts un Stingrs padara obligātus arī dažus drošības e-pastus. Konfigurāciju krātuves iestatījumi attiecas tikai uz organizāciju, kurai tāda ir. Sagatave nekad neskar kontrolsaraksta aizsardzības pasākumus, piemēram, piekļuves atslēgas prasību vai drošības kontaktpersonu.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # Organisationssicherheit
@@ -128,6 +128,9 @@ Die Karte Sicherheitsstufe bietet drei Voreinstellungen. Standard ist das, was e
 | Mindeststufe für Step-up | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | KI-Modi deaktiviert | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Übernahme des Repositorys durch eine andere Organisation | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Die Einstellung zur Übernahme eines Repositorys legt fest, wie eine andere zahlende Organisation ein Repository übernehmen darf, das an diese Organisation gebunden ist: mit einem Nachweis des Repository-Schlüssels und anschließend 7 oder 30 Tagen Einspruchsfrist, oder nur mit Zustimmung eines Inhabers oder des Supports. Die Übernahme mit einem Nachweis ist noch nicht verfügbar. Deshalb braucht eine Übertragung heute auf jeder Stufe diese Zustimmung.
 
 Gehärtet und Streng machen außerdem einige Sicherheitsmails verpflichtend. Die Einstellungen des Config-Stores gelten nur für eine Organisation, die einen hat. Eine Voreinstellung berührt nie die Schutzmaßnahmen der Checkliste, etwa die Passkey-Pflicht oder den Sicherheitskontakt.
 

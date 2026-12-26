@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Varnost organizacije
@@ -127,6 +127,9 @@ Kartica Raven varnosti ponuja tri prednastavitve. Standardna je to, kar ima orga
 | Minimalno dodatno preverjanje | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Onemogočeni načini UI | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Vnaprej podpisane prepustnice SSH (dni) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Prevzem repozitorija s strani druge organizacije | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Nastavitev prevzema repozitorija določa, kako lahko druga plačljiva organizacija prevzame repozitorij, ki je vezan na to organizacijo: z dokazilom o ključu repozitorija in nato s 7 ali 30 dnevi za ugovor ali samo z odobritvijo lastnika ali podpore. Prevzem z dokazilom še ni na voljo, zato danes prenos na vsaki ravni potrebuje to odobritev.
 
 Ravni Utrjena in Stroga določita tudi nekatera varnostna e-sporočila kot obvezna. Nastavitve shrambe konfiguracij veljajo samo za organizacijo, ki jo ima. Prednastavitev se nikoli ne dotakne zaščit s kontrolnega seznama, kot sta zahteva po ključu za dostop ali varnostni stik.
 

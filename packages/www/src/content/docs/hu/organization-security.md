@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Szervezeti biztonság
@@ -127,6 +127,9 @@ A Biztonsági szint kártya három előbeállítást kínál. A Standard az, ami
 | A megerősítés minimuma | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Letiltott AI-módok | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH-belépő időhorizontja (nap) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Adattár átvétele másik szervezet által | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Az adattár átvételének beállítása határozza meg, hogyan vehet át egy másik fizetős szervezet egy ehhez a szervezethez kötött adattárat: az adattár kulcsának igazolásával, majd 7 vagy 30 nappal a tiltakozásra, vagy csak egy tulajdonos vagy a támogatás jóváhagyásával. A kulcs igazolásával történő átvétel még nem érhető el, ezért ma az átadáshoz minden szinten szükség van erre a jóváhagyásra.
 
 A Megerősített és a Szigorú szint néhány biztonsági levelet kötelezővé is tesz. A konfigurációtár beállításai csak arra a szervezetre érvényesek, amelyiknek van ilyen tára. Az előbeállítás soha nem érinti az ellenőrzőlista védelmeit, például a passkey-követelményt vagy a biztonsági kapcsolattartót.
 

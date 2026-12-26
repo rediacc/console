@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "2bbceb251ed6b409"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "94d23c7e216b5cec"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 # Kuruluş Güvenliği
@@ -128,6 +128,9 @@ Güvenlik düzeyi kartı üç hazır ayar sunar. Standart, bir kuruluşun hiçbi
 | Ek doğrulama alt sınırı | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Yapay zekâ modları kapalı | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Deponun başka bir kuruluş tarafından devralınması | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Depo devralma ayarı, başka bir ücretli kuruluşun bu kuruluşa bağlı bir depoyu nasıl devralabileceğini belirler: depo anahtarının kanıtlanması ve ardından 7 veya 30 günlük itiraz süresi ile ya da yalnızca bir sahibin veya desteğin onayı ile. Kanıtla devralma henüz kullanılamıyor; bu yüzden bugün her düzeyde bir aktarım için bu onay gerekir.
 
 Güçlendirilmiş ve Sıkı ayrıca bazı güvenlik e-postalarını zorunlu yapar. Yapılandırma deposunun ayarları yalnızca deposu olan bir kuruluşa uygulanır. Bir hazır ayar, passkey zorunluluğu ya da güvenlik iletişim kişisi gibi kontrol listesindeki korumalara hiçbir zaman dokunmaz.
 

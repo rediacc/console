@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ja
-sourceHash: "9f91578fcb39bec5"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 ISO/IEC 27001:2022は、情報セキュリティマネジメントシステム（ISMS）の国際規格です。参照：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
@@ -78,6 +78,7 @@ Rediaccは、ISMSにおける技術的な管理策の1つの構成要素です�
 | 追加認証の最低レベル | `config.stepupMinimum` | A.5.17, A.8.5 |
 | AIモードを無効化 | `console.aiModesDisabled` | A.8.2 |
 | SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| 別の組織によるリポジトリの引き継ぎ | `repository.takeover` | A.5.15, A.5.18 |
 | ロック解除にパスキーを必須にする | `config.requirePasskey` | A.8.5 |
 | 別の承認キー | `config.requireSeparateApprovalKey` | A.8.2 |
 | チームの分離 | `config.teamIsolation` | A.5.15 |

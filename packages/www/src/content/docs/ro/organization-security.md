@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Securitatea organizației
@@ -127,6 +127,9 @@ Cardul Nivel de securitate oferă trei presetări. Standard este ceea ce are o o
 | Minim de reautentificare | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Moduri AI dezactivate | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | Orizont permis SSH (zile) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Preluarea depozitului de către altă organizație | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Setarea pentru preluarea depozitului stabilește cum poate o altă organizație cu plan plătit să preia un depozit legat de această organizație: cu o dovadă a cheii depozitului, urmată de 7 sau 30 de zile pentru obiecții, ori numai cu aprobarea unui proprietar sau a asistenței. Preluarea pe baza unei dovezi nu este încă disponibilă, așa că în prezent un transfer are nevoie de această aprobare la orice nivel.
 
 Nivelurile Întărit și Strict fac obligatorii și unele e-mailuri de securitate. Setările spațiului de configurații se aplică numai unei organizații care are unul. O presetare nu atinge niciodată protecțiile din lista de verificare, cum ar fi obligația cheii de acces sau contactul de securitate.
 

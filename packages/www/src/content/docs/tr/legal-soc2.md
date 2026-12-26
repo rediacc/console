@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: tr
-sourceHash: "ca5d7eb3de3f5a5f"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
 SOC 2, AICPA'nın bir güvence çerçevesidir. Bir denetçi, bir kuruluşun kontrollerinin beş Güven Hizmeti Ölçütüne göre çalışıp çalışmadığını sınar: güvenlik, erişilebilirlik, işleme bütünlüğü, gizlilik ve mahremiyet. Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -77,6 +77,7 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | Ek doğrulama alt sınırı | `config.stepupMinimum` | CC6.1 |
 | Yapay zekâ modları kapalı | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Deponun başka bir kuruluş tarafından devralınması | `repository.takeover` | CC6.2, CC6.3 |
 | Kilidi açmak için passkey iste | `config.requirePasskey` | CC6.1 |
 | Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Ekip yalıtımı | `config.teamIsolation` | CC6.1, CC6.3 |

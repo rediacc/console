@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "2bbceb251ed6b409"
+sourceHash: "94d23c7e216b5cec"
 ---
 
 # Organisaation suojaus
@@ -127,6 +127,9 @@ Tietoturvataso-kortti tarjoaa kolme valmista tasoa. Perustaso on se, mikä organ
 | Lisävahvistuksen vähimmäistaso | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Estetyt tekoälytilat | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH-kulkuluvan aikaraja (päivää) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+| Säilön siirtyminen toiselle organisaatiolle | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |
+
+Säilön siirtymisen asetus määrää, miten toinen maksullinen organisaatio voi ottaa haltuunsa säilön, joka on sidottu tähän organisaatioon: todistamalla säilön avaimen, minkä jälkeen on 7 tai 30 päivää aikaa vastustaa, tai vain omistajan tai tuen hyväksynnällä. Haltuunotto avaimen todistuksella ei ole vielä käytettävissä, joten tällä hetkellä siirto vaatii tämän hyväksynnän jokaisella tasolla.
 
 Kovennettu ja Tiukka taso tekevät lisäksi joitakin tietoturvaviestejä pakollisiksi. Konfiguraatiovaraston asetukset koskevat vain organisaatiota, jolla on sellainen. Valmis taso ei koskaan koske tarkistuslistan suojauksiin, kuten pääsyavainvaatimukseen tai tietoturvayhteyshenkilöön.
 

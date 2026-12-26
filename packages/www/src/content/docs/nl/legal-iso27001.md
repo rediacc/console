@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: nl
-sourceHash: "9f91578fcb39bec5"
+sourceHash: "28c0b7ed2af46a20"
 ---
 
 ISO/IEC 27001:2022 is de internationale norm voor managementsystemen voor informatiebeveiliging (ISMS). Referentie: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Eigenaren en beheerders stellen deze maatregelen voor de hele organisatie in op 
 | Minimum voor extra verificatie | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Uitgeschakelde AI-modi | `console.aiModesDisabled` | A.8.2 |
 | SSH-passen vooraf uitgegeven (dagen) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Overname van een repository door een andere organisatie | `repository.takeover` | A.5.15, A.5.18 |
 | Passkey vereist om te ontgrendelen | `config.requirePasskey` | A.8.5 |
 | Aparte goedkeuringssleutel | `config.requireSeparateApprovalKey` | A.8.2 |
 | Teamisolatie | `config.teamIsolation` | A.5.15 |

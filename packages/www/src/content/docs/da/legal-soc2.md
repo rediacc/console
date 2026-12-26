@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: da
-sourceHash: "ca5d7eb3de3f5a5f"
+sourceHash: "7f531fdad77fda7b"
 ---
 
 SOC 2 er en erklæringsstandard fra AICPA. En revisor tester, om en organisations kontroller virker i forhold til fem Trust Services Criteria: sikkerhed, tilgængelighed, behandlingsintegritet, fortrolighed og privatliv. Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -77,6 +77,7 @@ Ejere og administratorer indstiller disse kontroller for hele organisationen på
 | Minimum for ekstra bekræftelse | `config.stepupMinimum` | CC6.1 |
 | Deaktiverede AI-tilstande | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Horisont for SSH-pas (dage) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| En anden organisations overtagelse af et repository | `repository.takeover` | CC6.2, CC6.3 |
 | Kræv adgangsnøgle for at låse op | `config.requirePasskey` | CC6.1 |
 | Separat godkendelsesnøgle | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Teamisolering | `config.teamIsolation` | CC6.1, CC6.3 |
