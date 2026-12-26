@@ -1957,25 +1957,34 @@ function localSearch(
         pick = { a, to, b };
       }
     };
-    for (let a = 0; a < blocks.length; a++) {
-      const from = assign[a] as number;
-      if ((counts[from] as number) <= 1) continue;
-      for (let to = 0; to < L; to++)
-        if (to !== from && (blocks[a] as Block).allowed[to]) consider(a, to, -1);
-    }
-    for (let a = 0; a < blocks.length; a++) {
-      const ba = blocks[a] as Block;
-      for (let b = a + 1; b < blocks.length; b++) {
-        const la = assign[a] as number;
-        const lb = assign[b] as number;
-        const bb = blocks[b] as Block;
-        if (la === lb || !ba.allowed[lb] || !bb.allowed[la]) continue;
-        let same = true;
-        for (let v = 0; v < V && same; v++)
-          same = ba.ms[v] === bb.ms[v] && ba.groupMs[v] === bb.groupMs[v];
-        if (!same) consider(a, lb, b);
+    // Every move and swap whose two legs pass `wanted`.
+    const scan = (wanted: (x: number, y: number) => boolean): void => {
+      for (let a = 0; a < blocks.length; a++) {
+        const from = assign[a] as number;
+        if ((counts[from] as number) <= 1) continue;
+        for (let to = 0; to < L; to++)
+          if (to !== from && (blocks[a] as Block).allowed[to] && wanted(from, to))
+            consider(a, to, -1);
       }
-    }
+      for (let a = 0; a < blocks.length; a++) {
+        const ba = blocks[a] as Block;
+        for (let b = a + 1; b < blocks.length; b++) {
+          const la = assign[a] as number;
+          const lb = assign[b] as number;
+          const bb = blocks[b] as Block;
+          if (la === lb || !wanted(la, lb) || !ba.allowed[lb] || !bb.allowed[la]) continue;
+          let same = true;
+          for (let v = 0; v < V && same; v++)
+            same = ba.ms[v] === bb.ms[v] && ba.groupMs[v] === bb.groupMs[v];
+          if (!same) consider(a, lb, b);
+        }
+      }
+    };
+    // Only a step that touches the worst leg can lower the worst cost, and the best key is the one with the lowest worst cost. So when such a step lowers it, the best step of all is among them, and the other pairs are not tried.
+    const worst = Math.floor(base.indexOf(Math.max(...base)) / V);
+    const touches = (x: number, y: number): boolean => x === worst || y === worst;
+    scan(touches);
+    if ((bestKey[0] as number) >= (startKey[0] as number)) scan((x, y) => !touches(x, y));
     if (pick === undefined) break;
     steps++;
     const from = assign[pick.a] as number;
