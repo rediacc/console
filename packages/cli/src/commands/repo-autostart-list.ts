@@ -4,9 +4,11 @@
  */
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
+import { getExecutor } from '../services/executor/executor-factory.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
+import { machineNamedDatastores } from '../services/repo/repo-location.js';
 import { getOutputFormat } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { assertMachineExists } from './_validate.js';
@@ -16,7 +18,68 @@ import { settleRepoJob } from './repo-job-outcome.js';
 interface AutostartListPayload {
   service_installed?: boolean;
   service_enabled?: boolean;
-  repositories?: { name: string; enabled: boolean; on_disk: boolean; state?: string }[] | null;
+  repositories?: AutostartEntry[] | null;
+}
+
+interface AutostartEntry {
+  name: string;
+  enabled: boolean;
+  on_disk: boolean;
+  state?: string;
+}
+
+/** The name the machine's own datastore goes by. */
+const DEFAULT_DATASTORE = 'default';
+
+/** The autostart repositories of the machine's named datastores, and the datastores that could not be asked. */
+interface NamedAutostart {
+  repositories: (AutostartEntry & { datastore: string })[];
+  unread: { datastore: string; reason: string }[];
+}
+
+/** The autostart repositories of one named datastore; throws renet's reason when it cannot be listed. */
+async function listDatastore(machineName: string, datastore: string): Promise<AutostartEntry[]> {
+  const answer = await getExecutor().execute({
+    functionName: 'repository_autostart_list',
+    machineName,
+    datastore,
+    params: {},
+    captureOutput: true,
+    quietSpinners: true,
+    // The listing is read here: `--background` must not hand back a ticket in its place.
+    probe: true,
+  });
+  if (!answer.success) throw new Error(answer.error ?? answer.stderr?.trim());
+  const payload = parseDatastorePruneOutput(answer.stdout ?? '') as AutostartListPayload;
+  return payload.repositories ?? [];
+}
+
+/**
+ * renet lists one datastore per call, so each attached named datastore is asked in turn. A detached one is not asked,
+ * because renet would answer from the empty folder under its mount point, and it is reported instead.
+ */
+async function listNamedDatastores(machineName: string): Promise<NamedAutostart> {
+  const { attached, detached } = await machineNamedDatastores(machineName);
+  const result: NamedAutostart = {
+    repositories: [],
+    unread: detached.map((datastore) => ({
+      datastore,
+      reason: t('commands.repo.admin.autostart.list.datastoreDetached'),
+    })),
+  };
+  for (const { name: datastore, path } of attached) {
+    try {
+      const entries = await listDatastore(machineName, path);
+      result.repositories.push(...entries.map((r) => ({ ...r, datastore })));
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      result.unread.push({
+        datastore,
+        reason: reason || t('commands.repo.admin.autostart.list.failed'),
+      });
+    }
+  }
+  return result;
 }
 
 /** The coded state renet reports for a repo whose last start used managed secrets (left down for a client start). */
@@ -62,16 +125,29 @@ bindStepHandler('renderAutostartList', async ({ output, params }) => {
   const text = requireStepOutput(output, 'repo admin autostart list');
   if (text === undefined) return;
   const payload = parseDatastorePruneOutput(text) as AutostartListPayload;
+  const named = await listNamedDatastores(String(params.machine));
+  const repositories = [
+    ...(payload.repositories ?? []).map((r) => ({ ...r, datastore: DEFAULT_DATASTORE })),
+    ...named.repositories,
+  ];
   const format = getOutputFormat();
   if (format !== 'table') {
-    outputService.print(payload, format);
+    outputService.print(
+      {
+        ...payload,
+        repositories,
+        ...(named.unread.length > 0 && { unread_datastores: named.unread }),
+      },
+      format
+    );
     return;
   }
 
   const resolve = createGuidResolver(await loadGuidMap());
-  const rows = (payload.repositories ?? []).map((r) => ({
+  const rows = repositories.map((r) => ({
     repository: resolve(r.name),
     guid: r.name,
+    datastore: r.datastore,
     enabled: r.enabled ? 'yes' : 'no',
     onDisk: r.on_disk ? 'yes' : 'no',
     state:
@@ -84,6 +160,11 @@ bindStepHandler('renderAutostartList', async ({ output, params }) => {
     );
   } else {
     outputService.print(rows, 'table');
+  }
+  for (const { datastore, reason } of named.unread) {
+    outputService.warn(
+      t('commands.repo.admin.autostart.list.datastoreNotRead', { datastore, reason })
+    );
   }
   if (rows.some((r) => r.state !== '-')) {
     outputService.info(t('commands.repo.admin.autostart.list.needsSecretsHint'));

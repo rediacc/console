@@ -1958,6 +1958,8 @@
             "starting": "Listing autostart repositories on \"{{machine}}\"...",
             "failed": "Failed to list autostart repositories",
             "empty": "No autostart-enabled repositories on \"{{machine}}\"",
+            "datastoreDetached": "it is not attached",
+            "datastoreNotRead": "Datastore \"{{datastore}}\" is not included: {{reason}}",
             "stateNeedsSecrets": "needs secrets",
             "needsSecretsHint": "Repositories marked \"needs secrets\" stay down after a boot because their last start used managed secrets. Start them from a client.",
             "service": "Autostart service: installed={{installed}}, enabled={{enabled}}"
