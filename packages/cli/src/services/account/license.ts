@@ -3,6 +3,7 @@ import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { MachineConfig } from '../../types/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { expectedAccountServerOrigin } from '../backup/backup-store-universe.js';
+import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { telemetryService } from '../telemetry/telemetry.js';
@@ -31,6 +32,7 @@ import type {
 import { agentMark, rethrowForMachine, warnOverPlan } from './licensed-machines.js';
 import { rememberMachineCode } from './machine-codes.js';
 import type { MachinesOverPlan } from './machine-view.js';
+import { proofPublicKeyFor } from './repo-proof-key.js';
 import { forgetOrigin, requestOf, restoredCopy } from './restored-copy.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
@@ -200,6 +202,7 @@ export function issueRepoLicense(
     async (sftp) => {
       const machineId = await readRemoteMachineId(sftp, remoteRenetPath);
       const copy = await restoredCopy(params.repositoryGuid);
+      const proofPublicKey = await localProofPublicKey(params.repositoryGuid);
 
       const { license, cpuCeiling, overPlan } = await activateRepoOrHint(machineName, {
         machineId,
@@ -215,6 +218,7 @@ export function issueRepoLicense(
         restoredFrom: params.restoredFrom,
         ...requestOf(copy),
         ...agentMark(),
+        ...(proofPublicKey === undefined ? {} : { proofPublicKey }),
       });
       warnCpuCeiling(cpuCeiling);
       warnOverPlan(overPlan);
@@ -226,6 +230,20 @@ export function issueRepoLicense(
       return true;
     }
   );
+}
+
+/**
+ * The repository proof key the issuance carries (PLAN-free-tier-org-binding FB10), derived from the credential the
+ * local config holds; undefined when the config cannot be read or holds no credential for the repository, so the
+ * issuance goes on without one.
+ */
+async function localProofPublicKey(repositoryGuid: string): Promise<string | undefined> {
+  try {
+    return proofPublicKeyFor(await configService.listRepositories(), repositoryGuid);
+  } catch (error) {
+    telemetryService.trackError(error, { operation: 'license.proof_public_key' });
+    return undefined;
+  }
 }
 
 /** The hint line of a licence refusal: a cap (repository count, CPU ceiling) or an abuse-control refusal; null for any other. */

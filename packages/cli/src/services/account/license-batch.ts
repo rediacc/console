@@ -36,12 +36,25 @@ import type {
 import { agentMark, machineRefusal, warnOverPlan } from './licensed-machines.js';
 import { rememberMachineCode } from './machine-codes.js';
 import type { MachinesOverPlan } from './machine-view.js';
+import { type ProofRepoEntry, proofPublicKeyFor } from './repo-proof-key.js';
 import { forgetOrigins, requestOf } from './restored-copy.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
 /** The failure text of a repo on the machine that the config does not track; the summary reports these as skipped, not failed. */
 export const UNTRACKED_REPO_ERROR =
   'Repository exists on target machine but is not tracked in local config';
+
+/**
+ * The `proofPublicKey` field of one batch row (PLAN-free-tier-org-binding FB10): the key derived from the credential the
+ * local config holds, or no field when it holds none.
+ */
+function proofKeyField(
+  localRepos: readonly ProofRepoEntry[],
+  repositoryGuid: string
+): { proofPublicKey?: string } {
+  const proofPublicKey = proofPublicKeyFor(localRepos, repositoryGuid);
+  return proofPublicKey === undefined ? {} : { proofPublicKey };
+}
 
 function resolveKnownRemoteRepos(
   remoteRepos: RemoteRepoLicenseScanEntry[],
@@ -522,6 +535,7 @@ async function runRepoLicenseBatch(
           ...requestOf(copies.get(repo.repositoryGuid)),
           currentRefreshRecommendedAt: forceReissue ? undefined : repo.currentRefreshRecommendedAt,
           currentHardExpiresAt: forceReissue ? undefined : repo.currentHardExpiresAt,
+          ...proofKeyField(localRepos, repo.repositoryGuid),
         };
       }),
     },
