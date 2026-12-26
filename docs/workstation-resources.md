@@ -63,6 +63,16 @@ At 21:16:57 and 21:17:41 UTC systemd-oomd killed two bench deploys (`lease_weigh
 
 The lesson: the cap on a run is `MemoryMax`, and the scope's pressure kill is for a run that is itself thrashing, so its limit stays no lower than the 50% of `user@1000.service`.
 
+## The sixth incident (2026-12-26, nuc12dcmi9): not memory
+
+At 02:53:04 local time the desktop session and every tmux window ended. The host kept running, and nothing came back until the next login at 05:23. It looked like an OOM, and it was none.
+
+1. **What the journal shows.** `systemd[7851]: Activating special unit exit.target...`, with no oomd kill and no kernel OOM kill in the half hour before. The user manager does that when it gets a SIGTERM. The line `user-1000.slice: The kernel OOM killer killed some processes in this unit` at the end counts over the whole life of the slice, 16 days here, so it proves nothing about the moment.
+2. **The likely cause.** One second earlier an agent ran a command that ended its own queued runs: it killed the parent script first, and then killed `$(ps -o ppid= -p <child>)`. A process whose parent has ended is adopted by the user's `systemd --user`, so the second kill went to the user manager. The transcript has the command and its second; which of its two lookups met the orphan is inferred.
+3. **Why the protections did not help.** Linger keeps the user manager over a logout, not over a SIGTERM to the manager itself. The oomd marks play no part.
+
+The lesson: look up every parent before the first kill, or kill by a process group or a scope of its own. Section 14 adds a `kill` that refuses such a target.
+
 ## Machine changes
 
 Apply these on every workstation that runs long-lived agent sessions. Replace `$USER` where a command needs it.
@@ -488,6 +498,16 @@ The GitHub e2e jobs do not run on every head, because change selection skips the
 3. Hostinger serves only a box that truly needs the real server, and only after the same check passed on a VM. A hostinger record without a `vm` row for the check is refused; `--vm-waived` stays the escape.
 
 The full local `vm:check` stops gating bench boxes and still gates the ready flip.
+
+### 14. A `kill` that never ends the desktop session
+
+`~/.bashrc` defines and exports a `kill` function. It refuses process 1, `-1` (every process of the user), the user's `systemd`, the tmux server and GNOME, and hands everything else to the shell's own `kill`. Signal 0 always passes. An exported function reaches every bash started from a tmux window, the shells of the agents and their bash scripts included; a window opened before the change needs a restart of its agent.
+
+```bash
+bash -ic 'type -t kill; bash -c "type -t kill"'    # function, twice
+```
+
+It does not cover `pkill`, `killall`, `/usr/bin/kill`, `sh` scripts or a kill from another language.
 
 ## What this does and doesn't guarantee
 
