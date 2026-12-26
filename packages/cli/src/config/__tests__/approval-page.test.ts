@@ -35,7 +35,7 @@ const options = (command: ContractCommand) =>
 const sorted = (names: string[]) => names.sort((a, b) => a.localeCompare(b));
 
 const page = readFileSync(PAGE, 'utf8');
-const section = page.split('## Which commands ask for a passkey')[1]?.split('\n## ')[0] ?? '';
+const section = page.split('## Which commands ask for a passkey')[1]?.split(/\n###? /)[0] ?? '';
 const [table = '', cases = ''] = section.split('Some commands ask in certain cases only:');
 const named = (text: string) =>
   sorted([...text.matchAll(/`([a-z][^`]*)`/g)].map(([, name = '']) => name));

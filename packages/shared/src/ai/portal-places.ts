@@ -150,6 +150,12 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
     words: 'session time idle limit for everybody all members, sign out after',
   },
   {
+    path: '/account/org-security#terminal',
+    name: 'Org security > Passkey in the terminal',
+    words:
+      'rdc terminal command line asks for a passkey, turn off the passkey question, script stops',
+  },
+  {
     path: '/account/org-security#invite-domains',
     name: 'Org security > Invite domains',
     words: 'which email domains may be invited',

@@ -57,6 +57,19 @@ Some commands ask in certain cases only:
 
 The list says how a command is confirmed, and not that every command can run in the web console.
 
+### rdc in a terminal
+
+An organization can have `rdc` ask for a passkey in a terminal too. The switch is **Ask for a passkey in the terminal** on the Org security page. Organizations created since version 5.0.0 start with it on, and older ones start with it off. An owner or admin turns it on or off, and turning it off needs a passkey.
+
+While the switch is on:
+
+- `rdc` asks on the same commands as the web console, and also when a command shows a secret (`--reveal`) or links a config with a machine secret (`vault enable --machine-secret`).
+- `rdc` prints a link and a match code. Open the link in a browser or on a phone, compare the code and confirm with a passkey. Then the command goes on.
+- Only a config from the vault asks. A config that is just a file on a computer never does.
+- A script cannot run these commands, because nobody is there to answer. `rdc` stops at once with an error. A person without a passkey also gets an error at once.
+
+The switch guards against mistakes. It does not stop somebody who has a stolen device, because a changed or older `rdc` may not ask. Protect devices with disk encryption and a screen lock, and remove a lost device at once.
+
 ## Key change
 
 Changing the organization key has four effects:
