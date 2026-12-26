@@ -35,9 +35,10 @@ import {
   applyTransfers,
   certificatesOf,
   foldRepoHealthResult,
+  NOT_IN_CONFIG,
   nameRepoGuids,
+  nameRepoHealth,
   type RepoHealthFold,
-  repoLabel,
   repoNamerOf,
   type ScheduleComparison,
   transfersOf,
@@ -306,12 +307,13 @@ function displayRepoHealthSection(fold: RepoHealthFold): void {
   outputService.info(t('commands.machine.health.repoHealthSection'));
   const unchecked: string[] = [];
   for (const r of fold.repositories) {
+    const label = r.name ?? `${r.guid} (${NOT_IN_CONFIG})`;
     if (r.level === 'none') {
-      unchecked.push(repoLabel(r));
+      unchecked.push(label);
       continue;
     }
     // The repo name is data; only the level is copy.
-    outputService.info(`  ${repoLabel(r)}: ${t(REPO_LEVEL_KEY[r.level])}`);
+    outputService.info(`  ${label}: ${t(REPO_LEVEL_KEY[r.level])}`);
   }
   if (unchecked.length > 0) {
     outputService.info(
@@ -360,9 +362,10 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const staleBinary = listResult ? staleBinariesOf(listResult) : null;
   const [staleBackups, missedTargets] = await backupStanding(name, listResult);
   const failedVerifies = failedVerifyRepos(listResult?.backup_coverage);
-  const repoHealth = await fetchRepoHealth(name);
-  // The licence check judges the repos this config tracks; the rest on the machine are noted only.
   const guidMap = await loadGuidMap();
+  const nameOf = repoNamerOf(guidMap, listedRepositories(listResult));
+  const repoHealth = nameRepoHealth(await fetchRepoHealth(name), nameOf);
+  // The licence check judges the repos this config tracks; the rest on the machine are noted only.
   const trackedRepoGuids = new Set(Object.keys(guidMap));
   const verdict = applyCertificates(
     applyRepoHealth(
@@ -382,7 +385,7 @@ export async function composeMachineHealth(name: string, listing: unknown) {
     ? applyInterrupted(applyTransfers(verdict, transfersOf(listResult), name), listResult)
     : verdict;
   const judged = applyOutdatedSchedule(transferred, await outdatedOn(name), name);
-  const health = nameRepoGuids(judged, repoNamerOf(guidMap, listedRepositories(listResult)));
+  const health = nameRepoGuids(judged, nameOf);
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }
 

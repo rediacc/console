@@ -92,7 +92,20 @@ export function foldRepoHealthResult(
   return { status: 'ok', repositories };
 }
 
-export const repoLabel = (r: RepoHealthEntry): string => r.name ?? r.guid;
+const repoLabel = (r: RepoHealthEntry): string => r.name ?? r.guid;
+
+/** The fold with a name for each repository that renet reports by its GUID only, when `nameOf` knows one. */
+export function nameRepoHealth(
+  fold: RepoHealthFold,
+  nameOf: (guid: string) => string | undefined
+): RepoHealthFold {
+  if (fold.status !== 'ok') return fold;
+  const repositories = fold.repositories.map((r) => {
+    const name = r.name ?? nameOf(r.guid);
+    return name ? { ...r, name } : r;
+  });
+  return { ...fold, repositories };
+}
 
 function repoHealthDetail(r: RepoHealthEntry): string {
   if (r.error) return r.error;
