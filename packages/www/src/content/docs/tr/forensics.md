@@ -64,7 +64,7 @@ Kayıtlar her 30 saniyede bir toplu olarak gönderilir. Her toplu kayıt makine 
 
 Hesap sunucusu hedefleri, bağlantı noktalarını, süreç adlarını, DNS adlarını, bayt sayılarını ve hassas dosya yollarını okur; çünkü zaman çizelgesi ve algılama bunlara ihtiyaç duyar. Gelen istemci adresleri kısaltılmış olarak saklanır ve 30 gün sonra tam hâlleriyle silinir; zincir yine de doğrulanır. Giden hedefler eksiksiz kalır, çünkü kanıt onlardır.
 
-Müşteriler kayıtları, ücretli bir plan, sahip veya yönetici rolü ve yakın tarihli bir yeniden kimlik doğrulama gerektiren bir soruşturma üzerinden okur. Her görüntüleme denetlenir. Rediacc destek ekibi adli bilişim verisini yalnızca müşterinin verdiği süreli bir grant altında görür. İşleme koşulları [veri işleme sözleşmesindedir](/en/data-processing-agreement).
+Müşteriler kayıtları, ücretli bir plan, sahip veya yönetici rolü ve yakın tarihli bir yeniden kimlik doğrulama gerektiren bir soruşturma üzerinden okur. Her görüntüleme denetlenir. Rediacc destek ekibi adli bilişim verisini yalnızca müşterinin verdiği süreli bir grant altında görür. İşleme koşulları [veri işleme sözleşmesindedir](/tr/data-processing-agreement).
 
 ## İlgili sayfalar
 
