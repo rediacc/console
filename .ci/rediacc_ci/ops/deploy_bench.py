@@ -1594,9 +1594,9 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
         return 2
     # A wipe that did not finish leaves the D1 and the bucket out of step; nothing is deployed onto that, before any credential (PR-TASK a43284ad).
     for each in regions:
-        refusal = config_blob_audit.marker_refusal(each, "deploy_bench")
-        if refusal:
-            log.error(refusal)
+        partial = config_blob_audit.marker_refusal(each, "deploy_bench")
+        if partial:
+            log.error(partial)
             return 2
     # The seed path only runs curl; npx is for the deploy and the captured-email read.
     for cmd in ("curl",) if seed_only else ("curl", "npx"):

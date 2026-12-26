@@ -549,7 +549,8 @@ def _wipe(
     do_r2: bool,
 ) -> int:
     """The destructive part, under the partial-wipe marker and the stop handlers: the D1, then each bucket, then the audit. 0 when everything passed and the marker is removed; otherwise the marker stays, naming what was done."""
-    marker = {
+    buckets: dict[str, dict[str, int]] = {}
+    marker: dict[str, object] = {
         "region": region,
         "started_at": _now(),
         "pid": os.getpid(),
@@ -558,7 +559,7 @@ def _wipe(
         "r2": do_r2,
         "phase": "d1" if do_d1 else "r2",
         "state": "running",
-        "buckets": {},
+        "buckets": buckets,
     }
 
     def save(**changes: object) -> None:
@@ -566,7 +567,7 @@ def _wipe(
         config_blob_audit.write_marker(region, marker)
 
     def progress(bucket: str, deleted: int, total: int) -> None:
-        marker["buckets"][bucket] = {"deleted": deleted, "of": total}
+        buckets[bucket] = {"deleted": deleted, "of": total}
         # The marker already exists from the first save, which is what refuses a deploy; a count that cannot be written (a full disk) must not stop a wipe half way.
         try:
             save()

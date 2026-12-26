@@ -125,12 +125,11 @@ def _site_page(url: str, dates: dict[str, str]) -> tuple[int, bytes] | None:
 class Targets:
     """The public answers: what each region and the website serve, with an override per host."""
 
-    # {page: the date the website shows}; an empty one for a page it does not have.
-    dates: typing.ClassVar[dict[str, str]] = {}
-
     def __init__(self, **served: list[str]) -> None:
         self.served = {"eu": [PUBLIC], "us": [PUBLIC], "www": [PUBLIC], **served}
         self.broken: dict[str, tuple[int, bytes]] = {}
+        # {page: the date the website shows}; an empty one for a page it does not have.
+        self.dates: dict[str, str] = {}
 
     def __call__(self, url: str) -> tuple[int, bytes]:
         host = "www" if "/legal/archive/" in url else url.split("//")[1].split(".", maxsplit=1)[0]

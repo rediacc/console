@@ -307,11 +307,11 @@ def render(report: Report, label: str) -> list[str]:
         for key in report.listed:
             if key in named:
                 continue
-            store = store_of(key)
-            if store is None:
+            prefix = store_of(key)
+            if prefix is None:
                 other += 1
             else:
-                rowless[store] = rowless.get(store, 0) + 1
+                rowless[prefix] = rowless.get(prefix, 0) + 1
         if rowless:
             lines.append(
                 "ROW-LESS (not a failure): %d object(s) under s/ that no row names, in %d store prefix(es):"

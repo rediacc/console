@@ -48,7 +48,9 @@ def _d1(entries=ENTRIES, versions=VERSIONS, stores=STORES, seen=None):
             else None
         )
         assert table is not None, sql
-        limit, offset = (int(n) for n in re.search(r"LIMIT (\d+) OFFSET (\d+)$", sql).groups())
+        page = re.search(r"LIMIT (\d+) OFFSET (\d+)$", sql)
+        assert page is not None, sql
+        limit, offset = (int(n) for n in page.groups())
         return [dict(r) for r in table[offset : offset + limit]]
 
     return query
@@ -280,11 +282,12 @@ def test_with_no_credential_bound_it_re_executes_under_its_profile(monkeypatch):
     monkeypatch.delenv("CF_JOB_TOKEN", raising=False)
     monkeypatch.delenv("CF_MANAGEMENT_TOKEN", raising=False)
     monkeypatch.setenv("REDIACC_BWS_PROFILES", "")
-    monkeypatch.setattr(
-        config_blob_audit.subprocess,
-        "run",
-        lambda argv, **_k: seen.append(list(argv)) or types.SimpleNamespace(returncode=5),
-    )
+
+    def fake_run(argv, **_kwargs):
+        seen.append(list(argv))
+        return types.SimpleNamespace(returncode=5)
+
+    monkeypatch.setattr(config_blob_audit.subprocess, "run", fake_run)
     assert config_blob_audit.main(["--region", "eu", "--bench"]) == 5
     assert seen[0][1:6] == [
         "-m",

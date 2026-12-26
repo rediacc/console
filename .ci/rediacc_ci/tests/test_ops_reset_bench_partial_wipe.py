@@ -66,11 +66,11 @@ class FakeR2:
     def __call__(self, creds, method, path, body=None, headers=()):
         bucket, _, rest = path.partition("?") if method != "DELETE" else path.partition("/")
         if method == "GET":
-            keys = "".join(
+            listed = "".join(
                 "<Contents><Key>%s</Key></Contents>" % html.escape(k) for k in self.objects[bucket]
             )
             return 200, (
-                "<ListBucketResult><IsTruncated>false</IsTruncated>%s</ListBucketResult>" % keys
+                "<ListBucketResult><IsTruncated>false</IsTruncated>%s</ListBucketResult>" % listed
             )
         if method == "DELETE":
             bucket = creds.bucket
