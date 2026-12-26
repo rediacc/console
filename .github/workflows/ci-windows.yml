@@ -46,10 +46,12 @@ jobs:
       - name: Build CLI
         run: npm run build:cli
 
+      # `$$` is Git Bash's own process number, which Windows does not know; /proc/$$/winpid holds the Windows one.
       - name: "Guard: renet process-ancestry reports the process chain"
         run: |
-          OUT=$(renet process-ancestry --pid $$ --keys PATH)
-          echo "$OUT" | jq -e '.ancestors | length > 0'
+          WINPID=$(cat "/proc/$$/winpid")
+          OUT=$(renet process-ancestry --pid "$WINPID" --keys PATH)
+          echo "$OUT" | jq -e --argjson pid "$WINPID" '.ancestors[0].pid == $pid'
 
       # An agent without an override is refused before any network use.
       - name: "Guard: agent machine access is refused without an override"

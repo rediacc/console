@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-26T13:14:35.843Z",
+  "generatedAt": "2026-12-26T21:53:46.653Z",
   "legs": [
     {
       "index": 1,
@@ -163,6 +163,7 @@
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_lane.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_license_account.py",
         "pytest:.ci/rediacc_ci/tests/test_workflow_cd_deploy_account_proxy.py",
+        "pytest:.ci/rediacc_ci/tests/test_workflow_windows_pid.py",
         "pytest:.claude/rediacc_hooks/tests/test_bash_env_lease_tmpdir.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_admin_merge_label.py",
         "pytest:.claude/rediacc_hooks/tests/test_dispatch.py",

@@ -219,6 +219,7 @@ describe.each(['darwin', 'win32'])('helper-based ancestry on %s', (platform) => 
     mockRunAncestryHelper.mockReturnValue([
       { pid: 100, env: { CLAUDECODE: '1' } }, // rdc child
       { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // boundary
+      { pid: 10, env: { REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // user shell
     ]);
     expect(isOverrideLegitimate(OVERRIDE_VAR_CLUSTER)).toBe(true);
     // The grand override was NOT at the boundary, it must not ride on cluster's.
@@ -253,6 +254,31 @@ describe.each(['darwin', 'win32'])('helper-based ancestry on %s', (platform) => 
     isAncestryVerificationAvailable();
     walkAncestors();
     expect(mockRunAncestryHelper).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a Windows chain that breaks off', () => {
+  // The parent of the last process has exited, so no process above it is read.
+  const broken = [
+    { pid: 100, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
+    { pid: 96, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
+  ];
+
+  beforeEach(() => {
+    setPlatform('win32');
+  });
+
+  it('refuses an override when no process above the marker was read', () => {
+    mockRunAncestryHelper.mockReturnValue(broken);
+    expect(isOverrideLegitimate()).toBe(false);
+  });
+
+  it('control: accepts the same chain once a process without the marker is read above it', () => {
+    mockRunAncestryHelper.mockReturnValue([
+      ...broken,
+      { pid: 8, env: { REDIACC_ALLOW_GRAND_REPO: '*' } },
+    ]);
+    expect(isOverrideLegitimate()).toBe(true);
   });
 });
 

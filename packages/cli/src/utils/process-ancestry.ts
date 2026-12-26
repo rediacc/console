@@ -227,6 +227,8 @@ export function isAgentByAncestry(): boolean {
  *
  * When ancestry verification is unavailable (unsupported platform, helper
  * missing/failed): fail closed, can't verify, don't trust.
+ *
+ * Windows: the chain ends at the first parent that has exited or cannot be opened, and no process there reaches a root. The boundary counts only when a process above it was read.
  */
 export function isOverrideLegitimate(overrideVar: string = OVERRIDE_VAR_GRAND): boolean {
   const { available, ancestors } = collectAncestry();
@@ -248,6 +250,9 @@ export function isOverrideLegitimate(overrideVar: string = OVERRIDE_VAR_GRAND): 
 
   // No agent boundary found, not in agent mode, override is always legitimate
   if (agentBoundaryIdx === -1) return true;
+
+  // The chain ends at the boundary itself, so nothing above it was read.
+  if (process.platform === 'win32' && agentBoundaryIdx === ancestors.length - 1) return false;
 
   // Check: does the agent boundary process's exec-time environment have the override? If the override is in the same process that introduced the agent env var, it was present when the agent started → set by user. If the override is NOT in the agent boundary but IS in a descendant, it was injected below the boundary.
   return ancestors[agentBoundaryIdx].env.has(overrideVar);
