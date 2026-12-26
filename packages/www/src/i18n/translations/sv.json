@@ -816,7 +816,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Större repositoryn, upp till 39 licenser, obligatorisk enkel inloggning och en större konsol hos Rediacc."
+          "description": "Större repositoryn, upp till 39 licenser och en större konsol hos Rediacc."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1348,7 +1348,7 @@
           "community": "En person med några appar och egen lagring för säkerhetskopior",
           "professionalFree": "Privatpersoner, utbildning, öppen källkod, icke-kommersiellt bruk och små organisationer",
           "professional": "Små team som kör några maskiner i produktion",
-          "business": "Växande team som behöver större appar, fler maskiner och obligatorisk enkel inloggning",
+          "business": "Växande team som behöver större appar och fler maskiner",
           "enterprise": "Fler än {{n}} maskiner. Från en certifierad partner i ditt land, eller direkt från Rediacc."
         },
         "priceNote": {

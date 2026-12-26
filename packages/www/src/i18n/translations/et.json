@@ -2777,7 +2777,7 @@
           "community": "Ühele inimesele, kellel on mõni rakendus ja oma varundusmaht",
           "professionalFree": "Eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ja väikestele organisatsioonidele",
           "professional": "Väikestele meeskondadele, kellel on mõni tootmismasin",
-          "business": "Kasvavatele meeskondadele, kes vajavad suuremaid rakendusi, rohkem masinaid ja kohustuslikku ühekordset sisselogimist",
+          "business": "Kasvavatele meeskondadele, kes vajavad suuremaid rakendusi ja rohkem masinaid",
           "enterprise": "Rohkem kui {{n}} masinat. Sertifitseeritud partnerilt sinu riigis või otse Rediaccilt."
         },
         "priceNote": {
@@ -3245,7 +3245,7 @@
       },
       "plans": {
         "business": {
-          "description": "Suuremad hoidlad, kuni 39 litsentsi, kohustuslik ühekordne sisselogimine ja võimsam Rediacci majutatud konsool.",
+          "description": "Suuremad hoidlad, kuni 39 litsentsi ja võimsam Rediacci majutatud konsool.",
           "name": "Business"
         },
         "enterprise": {

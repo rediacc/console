@@ -816,7 +816,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Larger repositories, up to 39 licenses, enforced single sign-on and a larger Rediacc-hosted console."
+          "description": "Larger repositories, up to 39 licenses, and a larger Rediacc-hosted console."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1348,7 +1348,7 @@
           "community": "One person with a few apps and their own backup storage",
           "professionalFree": "Individuals, education, open source, non-commercial use and small organizations",
           "professional": "Small teams running a few production machines",
-          "business": "Growing teams that need larger apps, more machines and enforced single sign-on",
+          "business": "Growing teams that need larger apps and more machines",
           "enterprise": "More than {{n}} machines. From a certified partner in your country, or directly from Rediacc."
         },
         "priceNote": {

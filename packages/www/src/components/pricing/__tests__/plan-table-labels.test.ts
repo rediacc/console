@@ -81,7 +81,8 @@ describe('rows that say something', () => {
 
   it('puts signing in with the identity provider beside requiring it for everyone (Sign-in and access)', () => {
     expect(FOLD_SECTIONS.access).toContain('orgSso');
-    expect(FOLD_SECTIONS.access).toContain('ssoDirectory');
+    // Nobody can turn on a sign-in for everyone or a directory sync yet, so the table has no row for it.
+    expect(Object.values(FOLD_SECTIONS).flat()).not.toContain('ssoDirectory');
     expect(FOLD_SECTIONS.byo).not.toContain('orgSso');
   });
 });

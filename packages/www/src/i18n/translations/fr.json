@@ -2798,7 +2798,7 @@
           "community": "Une personne avec quelques applications et son propre stockage de sauvegarde",
           "professionalFree": "Particuliers, enseignement, open source, usage non commercial et petites organisations",
           "professional": "Petites équipes qui exploitent quelques machines de production",
-          "business": "Équipes en croissance qui ont besoin d'applications plus grandes, de plus de machines et d'une authentification unique obligatoire",
+          "business": "Équipes en croissance qui ont besoin d'applications plus grandes et de plus de machines",
           "enterprise": "Plus de {{n}} machines. Auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc."
         },
         "priceNote": {
@@ -3266,7 +3266,7 @@
       },
       "plans": {
         "business": {
-          "description": "Des dépôts plus grands, jusqu'à 39 licences, une authentification unique obligatoire et une console hébergée par Rediacc plus puissante.",
+          "description": "Des dépôts plus grands, jusqu'à 39 licences et une console hébergée par Rediacc plus puissante.",
           "name": "Business"
         },
         "enterprise": {

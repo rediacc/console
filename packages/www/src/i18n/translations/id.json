@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Repositori lebih besar, hingga 39 lisensi, single sign-on wajib, dan konsol yang di-hosting Rediacc yang lebih besar."
+          "description": "Repositori lebih besar, hingga 39 lisensi, dan konsol yang di-hosting Rediacc yang lebih besar."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "Satu orang dengan beberapa aplikasi dan penyimpanan cadangan sendiri",
           "professionalFree": "Perorangan, pendidikan, open source, pemakaian nonkomersial, dan organisasi kecil",
           "professional": "Tim kecil yang menjalankan beberapa mesin produksi",
-          "business": "Tim yang berkembang dan memerlukan aplikasi lebih besar, lebih banyak mesin, serta single sign-on wajib",
+          "business": "Tim yang berkembang dan memerlukan aplikasi lebih besar serta lebih banyak mesin",
           "enterprise": "Lebih dari {{n}} mesin. Dari mitra bersertifikat di negara Anda, atau langsung dari Rediacc."
         },
         "priceNote": {

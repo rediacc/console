@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Depozite mai mari, până la 39 de licențe, SSO obligatoriu și o consolă mai mare găzduită de Rediacc."
+          "description": "Depozite mai mari, până la 39 de licențe și o consolă mai mare găzduită de Rediacc."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "O persoană cu câteva aplicații și propria stocare de backup",
           "professionalFree": "Persoane fizice, educație, open source, uz necomercial și organizații mici",
           "professional": "Echipe mici cu câteva sisteme de producție",
-          "business": "Echipe în creștere cu aplicații mai mari, mai multe sisteme și SSO obligatoriu",
+          "business": "Echipe în creștere cu aplicații mai mari și mai multe sisteme",
           "enterprise": "Peste {{n}} de sisteme. De la un partener certificat din țara dumneavoastră sau direct de la Rediacc."
         },
         "priceNote": {

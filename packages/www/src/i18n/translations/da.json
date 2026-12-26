@@ -816,7 +816,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Større repositories, op til 39 licenser, obligatorisk single sign-on og en større konsol hostet af Rediacc."
+          "description": "Større repositories, op til 39 licenser og en større konsol hostet af Rediacc."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1348,7 +1348,7 @@
           "community": "Én person med nogle få apps og eget backuplager",
           "professionalFree": "Privatpersoner, uddannelse, open source, ikke-kommerciel brug og små organisationer",
           "professional": "Små teams, der kører nogle få produktionsmaskiner",
-          "business": "Voksende teams, der har brug for større apps, flere maskiner og obligatorisk single sign-on",
+          "business": "Voksende teams, der har brug for større apps og flere maskiner",
           "enterprise": "Mere end {{n}} maskiner. Fra en certificeret partner i dit land eller direkte fra Rediacc."
         },
         "priceNote": {

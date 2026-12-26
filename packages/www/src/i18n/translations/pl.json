@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Większe repozytoria, do 39 licencji, wymuszone logowanie jednokrotne i większa konsola hostowana przez Rediacc."
+          "description": "Większe repozytoria, do 39 licencji i większa konsola hostowana przez Rediacc."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "Jedna osoba z kilkoma aplikacjami i własnym magazynem kopii",
           "professionalFree": "Osoby prywatne, edukacja, open source, użytek niekomercyjny i małe organizacje",
           "professional": "Małe zespoły z kilkoma maszynami produkcyjnymi",
-          "business": "Rosnące zespoły, którym potrzebne są większe aplikacje, więcej maszyn i wymuszone logowanie jednokrotne",
+          "business": "Rosnące zespoły, którym potrzebne są większe aplikacje i więcej maszyn",
           "enterprise": "Więcej niż {{n}} maszyn. Od certyfikowanego partnera w twoim kraju lub bezpośrednio od Rediacc."
         },
         "priceNote": {

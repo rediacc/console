@@ -816,7 +816,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Grotere repository's, tot 39 licenties, verplichte single sign-on en een grotere door Rediacc gehoste console."
+          "description": "Grotere repository's, tot 39 licenties en een grotere door Rediacc gehoste console."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1348,7 +1348,7 @@
           "community": "Eén persoon met een paar apps en eigen back-upopslag",
           "professionalFree": "Particulieren, onderwijs, open source, niet-commercieel gebruik en kleine organisaties",
           "professional": "Kleine teams met een paar productiemachines",
-          "business": "Groeiende teams die grotere apps, meer machines en verplichte single sign-on nodig hebben",
+          "business": "Groeiende teams die grotere apps en meer machines nodig hebben",
           "enterprise": "Meer dan {{n}} machines. Van een gecertificeerde partner in uw land, of rechtstreeks van Rediacc."
         },
         "priceNote": {

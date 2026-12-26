@@ -2798,7 +2798,7 @@
           "community": "Una persona con pocas apps y su propio almacenamiento de copias",
           "professionalFree": "Particulares, educación, código abierto, uso no comercial y organizaciones pequeñas",
           "professional": "Equipos pequeños con unas pocas máquinas en producción",
-          "business": "Equipos en crecimiento que necesitan apps más grandes, más máquinas e inicio de sesión único obligatorio",
+          "business": "Equipos en crecimiento que necesitan apps más grandes y más máquinas",
           "enterprise": "Más de {{n}} máquinas. A través de un partner certificado en tu país o directamente con Rediacc."
         },
         "priceNote": {
@@ -3266,7 +3266,7 @@
       },
       "plans": {
         "business": {
-          "description": "Repositorios más grandes, hasta 39 licencias, inicio de sesión único obligatorio y una consola alojada por Rediacc más potente.",
+          "description": "Repositorios más grandes, hasta 39 licencias y una consola alojada por Rediacc más potente.",
           "name": "Business"
         },
         "enterprise": {

@@ -816,7 +816,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Večji repozitoriji, do 39 licenc, obvezna enotna prijava in večja konzola, ki jo gosti Rediacc."
+          "description": "Večji repozitoriji, do 39 licenc in večja konzola, ki jo gosti Rediacc."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1348,7 +1348,7 @@
           "community": "Ena oseba z nekaj aplikacijami in lastno shrambo varnostnih kopij",
           "professionalFree": "Posamezniki, izobraževanje, odprta koda, nekomercialna raba in majhne organizacije",
           "professional": "Majhne ekipe z nekaj produkcijskimi stroji",
-          "business": "Rastoče ekipe, ki potrebujejo večje aplikacije, več strojev in obvezno enotno prijavo",
+          "business": "Rastoče ekipe, ki potrebujejo večje aplikacije in več strojev",
           "enterprise": "Več kot {{n}} strojev. Pri certificiranem partnerju v vaši državi ali neposredno pri Rediacc."
         },
         "priceNote": {

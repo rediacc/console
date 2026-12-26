@@ -810,7 +810,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "更大的儲存庫、最多 39 份授權、強制單一登入，以及更大的 Rediacc 代管主控台。"
+          "description": "更大的儲存庫、最多 39 份授權，以及更大的 Rediacc 代管主控台。"
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1338,7 +1338,7 @@
           "community": "一個人、幾個應用程式，搭配自己的備份儲存空間",
           "professionalFree": "個人、教育、開放原始碼、非商業用途及小型組織",
           "professional": "維運幾台正式機器的小型團隊",
-          "business": "需要更大應用程式、更多機器與強制單一登入的成長中團隊",
+          "business": "需要更大應用程式與更多機器的成長中團隊",
           "enterprise": "超過 {{n}} 台機器。由您所在國家／地區的認證合作夥伴或直接由 Rediacc 提供。"
         },
         "priceNote": {

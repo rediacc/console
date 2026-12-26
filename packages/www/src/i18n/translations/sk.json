@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Väčšie repozitáre, až 39 licencií, povinné jednotné prihlásenie (SSO) a väčšia konzola hosťovaná v Rediacc."
+          "description": "Väčšie repozitáre, až 39 licencií a väčšia konzola hosťovaná v Rediacc."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "Jeden človek s niekoľkými aplikáciami a vlastným úložiskom záloh",
           "professionalFree": "Jednotlivci, vzdelávanie, open source, nekomerčné použitie a malé organizácie",
           "professional": "Malé tímy s niekoľkými produkčnými strojmi",
-          "business": "Rastúce tímy, ktoré potrebujú väčšie aplikácie, viac strojov a povinné jednotné prihlásenie (SSO)",
+          "business": "Rastúce tímy, ktoré potrebujú väčšie aplikácie a viac strojov",
           "enterprise": "Viac strojov ako {{n}}. Od certifikovaného partnera vo vašej krajine alebo priamo od Rediacc."
         },
         "priceNote": {

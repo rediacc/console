@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Lielāki repozitoriji, līdz 39 licencēm, obligāta vienotā pierakstīšanās un lielāka Rediacc mitināta konsole."
+          "description": "Lielāki repozitoriji, līdz 39 licencēm, un lielāka Rediacc mitināta konsole."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "Viens cilvēks ar dažām lietotnēm un savu rezerves kopiju krātuvi",
           "professionalFree": "Privātpersonas, izglītība, atvērtais kods, nekomerciāla lietošana un nelielas organizācijas",
           "professional": "Mazas komandas ar dažām ierīcēm produkcijas vidē",
-          "business": "Augošas komandas, kurām vajag lielākas lietotnes, vairāk ierīču un obligātu vienoto pierakstīšanos",
+          "business": "Augošas komandas, kurām vajag lielākas lietotnes un vairāk ierīču",
           "enterprise": "Vairāk nekā {{n}} ierīces. No sertificēta partnera jūsu valstī vai tieši no Rediacc."
         },
         "priceNote": {

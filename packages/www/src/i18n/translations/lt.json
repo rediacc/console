@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Didesnės saugyklos, iki 39 licencijų, privalomas bendrasis prisijungimas (SSO) ir didesnė Rediacc debesijos konsolė."
+          "description": "Didesnės saugyklos, iki 39 licencijų ir didesnė Rediacc debesijos konsolė."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "Vienam žmogui su keliomis programomis ir nuosava atsarginių kopijų duomenų saugykla",
           "professionalFree": "Fiziniams asmenims, švietimui, atvirajam kodui, nekomerciniam naudojimui ir mažoms organizacijoms",
           "professional": "Mažoms komandoms, turinčioms kelis gamybinius įrenginius",
-          "business": "Augančioms komandoms, kurioms reikia didesnių programų, daugiau įrenginių ir privalomo bendrojo prisijungimo (SSO)",
+          "business": "Augančioms komandoms, kurioms reikia didesnių programų ir daugiau įrenginių",
           "enterprise": "Daugiau nei {{n}} įrenginių. Iš sertifikuoto partnerio jūsų šalyje arba tiesiogiai iš Rediacc."
         },
         "priceNote": {

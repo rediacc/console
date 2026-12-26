@@ -816,7 +816,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Větší repozitáře, až 39 licencí, vynucené jednotné přihlášení a větší konzole hostovaná u Rediacc."
+          "description": "Větší repozitáře, až 39 licencí a větší konzole hostovaná u Rediacc."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1348,7 +1348,7 @@
           "community": "Jeden člověk s několika aplikacemi a vlastním úložištěm záloh",
           "professionalFree": "Jednotlivci, vzdělávání, open source, nekomerční použití a malé organizace",
           "professional": "Malé týmy s několika produkčními stroji",
-          "business": "Rostoucí týmy, které potřebují větší aplikace, víc strojů a vynucené jednotné přihlášení",
+          "business": "Rostoucí týmy, které potřebují větší aplikace a víc strojů",
           "enterprise": "Více než {{n}} strojů. Od certifikovaného partnera ve vaší zemi, nebo přímo od Rediacc."
         },
         "priceNote": {

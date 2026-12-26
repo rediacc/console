@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Suuremmat säilöt, enintään 39 lisenssiä, pakollinen kertakirjautuminen ja suurempi Rediaccin ylläpitämä konsoli."
+          "description": "Suuremmat säilöt, enintään 39 lisenssiä ja suurempi Rediaccin ylläpitämä konsoli."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "Yksi henkilö, muutama sovellus ja oma varmuuskopiotila",
           "professionalFree": "Yksityishenkilöt, opetus, avoin lähdekoodi, ei-kaupallinen käyttö ja pienet organisaatiot",
           "professional": "Pienet tiimit, joilla on muutama tuotantokone",
-          "business": "Kasvavat tiimit, jotka tarvitsevat suurempia sovelluksia, lisää koneita ja pakollisen kertakirjautumisen",
+          "business": "Kasvavat tiimit, jotka tarvitsevat suurempia sovelluksia ja lisää koneita",
           "enterprise": "Yli {{n}} konetta. Maassasi toimivalta sertifioidulta kumppanilta tai suoraan Rediaccilta."
         },
         "priceNote": {

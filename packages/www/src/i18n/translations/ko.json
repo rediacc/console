@@ -2793,7 +2793,7 @@
           "community": "앱 몇 개와 자체 백업 스토리지를 가진 개인",
           "professionalFree": "개인, 교육, 오픈 소스, 비상업적 용도, 소규모 조직",
           "professional": "운영 머신 몇 대를 굴리는 소규모 팀",
-          "business": "더 큰 앱, 더 많은 머신, 필수 SSO가 필요한 성장 중인 팀",
+          "business": "더 큰 앱과 더 많은 머신이 필요한 성장 중인 팀",
           "enterprise": "머신 {{n}}대 초과. 해당 국가의 인증 파트너 또는 Rediacc에서 직접 구매할 수 있어요."
         },
         "priceNote": {
@@ -3261,7 +3261,7 @@
       },
       "plans": {
         "business": {
-          "description": "더 큰 리포지터리, 최대 39개 라이선스, 필수 SSO 적용, 더 큰 Rediacc 호스팅 콘솔.",
+          "description": "더 큰 리포지터리, 최대 39개 라이선스, 더 큰 Rediacc 호스팅 콘솔.",
           "name": "Business"
         },
         "enterprise": {

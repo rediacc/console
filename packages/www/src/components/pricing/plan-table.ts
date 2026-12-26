@@ -235,10 +235,9 @@ export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> 
   byo: ['byoBackup', 'byoAiKey'],
   backup: ['backupStorage', 'destinations', 'retention', 'window', 'forensics'],
   console: ['agents', 'console', 'ai'],
-  // Signing in with the company identity provider (every Professional, Business and Enterprise) beside requiring it
-  // for everyone with directory sync (Business and Enterprise).
+  // Requiring the company sign-in for everyone, with directory sync, has no row: nothing turns it on yet (PLAN-identity-sso E1 to E6).
   // Repository ownership protection sits with the other security rows: it holds on every plan with an organization.
-  access: ['orgSso', 'domainsJit', 'auditLog', 'ssoDirectory', 'repoOwnership'],
+  access: ['orgSso', 'domainsJit', 'auditLog', 'repoOwnership'],
   service: ['grace', 'offline', 'sla'],
 };
 

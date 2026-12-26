@@ -2802,7 +2802,7 @@
           "community": "Una persona con poche app e il proprio storage di backup",
           "professionalFree": "Privati, istruzione, open source, uso non commerciale e piccole organizzazioni",
           "professional": "Piccoli team con alcune macchine in produzione",
-          "business": "Team in crescita che hanno bisogno di app più grandi, più macchine e single sign-on obbligatorio",
+          "business": "Team in crescita che hanno bisogno di app più grandi e più macchine",
           "enterprise": "Più di {{n}} macchine. Da un partner certificato nel tuo Paese, o direttamente da Rediacc."
         },
         "priceNote": {
@@ -3270,7 +3270,7 @@
       },
       "plans": {
         "business": {
-          "description": "Repository più grandi, fino a 39 licenze, single sign-on obbligatorio e una console ospitata da Rediacc più potente.",
+          "description": "Repository più grandi, fino a 39 licenze e una console ospitata da Rediacc più potente.",
           "name": "Business"
         },
         "enterprise": {

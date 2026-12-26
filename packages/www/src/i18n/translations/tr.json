@@ -2777,7 +2777,7 @@
           "community": "Birkaç uygulaması ve kendi yedekleme depolaması olan tek kişi",
           "professionalFree": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve küçük kuruluşlar",
           "professional": "Birkaç üretim makinesi çalıştıran küçük ekipler",
-          "business": "Daha büyük uygulamalara, daha fazla makineye ve zorunlu tek oturum açmaya ihtiyaç duyan büyüyen ekipler",
+          "business": "Daha büyük uygulamalara ve daha fazla makineye ihtiyaç duyan büyüyen ekipler",
           "enterprise": "{{n}} makineden fazlası. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten."
         },
         "priceNote": {
@@ -3245,7 +3245,7 @@
       },
       "plans": {
         "business": {
-          "description": "Daha büyük depolar, en fazla 39 lisans, zorunlu tek oturum açma ve daha güçlü, Rediacc tarafından barındırılan konsol.",
+          "description": "Daha büyük depolar, en fazla 39 lisans ve daha güçlü, Rediacc tarafından barındırılan konsol.",
           "name": "Business"
         },
         "enterprise": {

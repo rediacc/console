@@ -2780,7 +2780,7 @@
           "community": "个人用户，应用不多，自备备份存储",
           "professionalFree": "个人、教育、开源、非商业用途以及小型组织",
           "professional": "运行少量生产机器的小型团队",
-          "business": "需要更大应用、更多机器和强制单点登录的成长型团队",
+          "business": "需要更大应用和更多机器的成长型团队",
           "enterprise": "超过 {{n}} 台机器。可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。"
         },
         "priceNote": {
@@ -3248,7 +3248,7 @@
       },
       "plans": {
         "business": {
-          "description": "更大的仓库、最多 39 个许可证、强制单点登录，以及更大的 Rediacc 托管控制台。",
+          "description": "更大的仓库、最多 39 个许可证，以及更大的 Rediacc 托管控制台。",
           "name": "Business"
         },
         "enterprise": {

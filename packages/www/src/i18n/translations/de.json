@@ -2802,7 +2802,7 @@
           "community": "Eine Person mit wenigen Apps und eigenem Backup-Speicher",
           "professionalFree": "Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung und kleine Organisationen",
           "professional": "Kleine Teams mit einigen Produktionsmaschinen",
-          "business": "Wachsende Teams, die größere Apps, mehr Maschinen und verpflichtendes Single Sign-on brauchen",
+          "business": "Wachsende Teams, die größere Apps und mehr Maschinen brauchen",
           "enterprise": "Mehr als {{n}} Maschinen. Von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc."
         },
         "priceNote": {
@@ -3270,7 +3270,7 @@
       },
       "plans": {
         "business": {
-          "description": "Größere Repositories, bis zu 39 Lizenzen, verpflichtendes Single Sign-on und eine größere von Rediacc gehostete Konsole.",
+          "description": "Größere Repositories, bis zu 39 Lizenzen und eine größere von Rediacc gehostete Konsole.",
           "name": "Business"
         },
         "enterprise": {

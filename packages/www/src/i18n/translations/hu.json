@@ -819,7 +819,7 @@
         },
         "business": {
           "name": "Business",
-          "description": "Nagyobb adattárak, legfeljebb 39 licenc, kötelező egyszeri bejelentkezés és nagyobb, Rediacc által üzemeltetett konzol."
+          "description": "Nagyobb adattárak, legfeljebb 39 licenc és nagyobb, Rediacc által üzemeltetett konzol."
         },
         "enterprise": {
           "name": "Enterprise",
@@ -1351,7 +1351,7 @@
           "community": "Egy személy néhány alkalmazással és saját mentési tárhellyel",
           "professionalFree": "Magánszemélyek, oktatás, nyílt forráskód, nem kereskedelmi használat és kis szervezetek",
           "professional": "Néhány éles gépet üzemeltető kis csapatok",
-          "business": "Növekvő csapatok, amelyeknek nagyobb alkalmazások, több gép és kötelező egyszeri bejelentkezés kell",
+          "business": "Növekvő csapatok, amelyeknek nagyobb alkalmazások és több gép kell",
           "enterprise": "{{n}} gépnél több. Az Ön országában működő minősített partnertől vagy közvetlenül tőlünk."
         },
         "priceNote": {
