@@ -2465,7 +2465,10 @@ def _originals(tree, start, onto, made):
 
 
 def _aborted_rebase_copies(tree):
-    """The commits a rebase made and then gave up: every head a rebase entry (or a commit at one of its stops) wrote between its `rebase (start)` and a `rebase (abort)`, or a `reset: moving to` back onto the head the rebase started from. HEAD went back to that head, which still holds the originals of the copies, so a copy is no work of its own (worklist #d7a6b276: the copies an aborted `worktree refresh --resolve` left read as unlanded in leases 893 and 909, which land never picks). A rebase that finishes, or that the reflog leaves any other way, keeps every head it made judged. A head whose author, author date and subject match no commit the rebase replayed (`_originals`) is new work written at a stop, which nothing else holds, so it stays judged too. An unreadable reflog gives up nothing."""
+    """The commits a rebase made and then gave up: every head a rebase entry (or a commit at one of its stops) wrote between its `rebase (start)` and a `rebase (abort)`, or a `reset: moving to` back onto the head the rebase started from.
+    HEAD went back to that head, which still holds the originals of the copies, so a copy is no work of its own (worklist #d7a6b276: the copies an aborted `worktree refresh --resolve` left read as unlanded in leases 893 and 909, which land never picks).
+    A rebase that finishes, or that the reflog leaves any other way, keeps every head it made judged.
+    A head whose author, author date and subject match no commit the rebase replayed (`_originals`) is new work written at a stop, which nothing else holds, so it stays judged too. An unreadable reflog gives up nothing."""
     logged = _quiet(tree, "log", "-g", "--format=%H%x00%gs", "HEAD")
     if logged is None:
         return set()

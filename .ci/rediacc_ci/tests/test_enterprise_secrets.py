@@ -1189,12 +1189,9 @@ def test_a_missing_shared_ingest_token_is_refused_before_anything_is_written():
 
 # --- the account secret set gaps: report pair, forensics key, mail addresses -----
 #
-# The account secret set sweep (rediacc_ci.deploy.account_secret_set, PATHS["enterprise"]) found a company Worker
-# missing the report signing pair, the forensics S3 connection and the four contact and alerts addresses that every
-# shared account Worker is pushed.
+# The account secret set sweep (rediacc_ci.deploy.account_secret_set, PATHS["enterprise"]) found a company Worker missing the report signing pair, the forensics S3 connection and the four contact and alerts addresses that every shared account Worker is pushed.
 
-# The payload of a company before those keys were added, in push order, and the sha256 of its values under this
-# file's fixed fixtures and `counter_bytes`. A new key is drawn after these, so none of them moves.
+# The payload of a company before those keys were added, in push order, and the sha256 of its values under this file's fixed fixtures and `counter_bytes`. A new key is drawn after these, so none of them moves.
 PRE_GAP_PAYLOAD_KEYS = (
     "ACCOUNT_X25519_PRIVATE_KEY",
     "ACCOUNT_X25519_PUBLIC_KEY",
