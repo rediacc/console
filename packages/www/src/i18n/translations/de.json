@@ -3364,7 +3364,7 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Jobs pro Monat",
+            "label": "Server-Setups pro Monat",
             "tooltip": "Wie viele neue Server-Setups in einem Kalendermonat gezählt werden. Das Erstellen eines Servers oder Kopieren eines bestehenden zählt jeweils als eines."
           },
           {

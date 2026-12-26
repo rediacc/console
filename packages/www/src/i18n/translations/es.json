@@ -2579,7 +2579,7 @@
         "limits": {
           "cpus": "CPU por máquina",
           "repositories": "Repositorios",
-          "setups": "Configuraciones de servidor por mes",
+          "setups": "Configuraciones de servidor al mes",
           "unlimited": "Ilimitado",
           "fairUse": "Uso razonable: {{n}} licencias nuevas por red cada {{hours}} horas",
           "size": "Repositorio más grande",
@@ -3360,7 +3360,7 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Configuraciones por mes",
+            "label": "Configuraciones de servidor al mes",
             "tooltip": "Cuántas configuraciones nuevas de servidor se contabilizan en un mes calendario. Crear un servidor o copiar uno existente cuenta como una."
           },
           {

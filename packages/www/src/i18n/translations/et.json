@@ -2558,7 +2558,7 @@
         "limits": {
           "cpus": "Protsessoreid masina kohta",
           "repositories": "Hoidlad",
-          "setups": "Serveri seadistusi kuus",
+          "setups": "Serverite seadistusi kuus",
           "unlimited": "Piiramatu",
           "fairUse": "Õiglane kasutus: {{n}} uut litsentsi võrgu kohta iga {{hours}} tunni järel",
           "size": "Suurim hoidla",
@@ -3339,7 +3339,7 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Serveri seadistusi kuus",
+            "label": "Serverite seadistusi kuus",
             "tooltip": "Mitu uut serveriseadistust loendatakse kalendrikuu jooksul. Serveri loomine või olemasoleva kopeerimine loetakse mõlemad ühe seadistusena."
           },
           {

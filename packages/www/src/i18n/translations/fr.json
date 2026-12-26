@@ -2579,7 +2579,7 @@
         "limits": {
           "cpus": "CPU par machine",
           "repositories": "Dépôts",
-          "setups": "Configurations de serveur par mois",
+          "setups": "Mises en place de serveurs par mois",
           "unlimited": "Illimité",
           "fairUse": "Usage raisonnable : {{n}} nouvelles licences par réseau toutes les {{hours}} heures",
           "size": "Plus grand dépôt",
@@ -3360,8 +3360,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Configurations par mois",
-            "tooltip": "Nombre de nouvelles configurations serveur comptabilisées sur un mois calendaire. Créer un serveur ou en copier un existant compte chacun pour une unité."
+            "label": "Mises en place de serveurs par mois",
+            "tooltip": "Nombre de nouvelles mises en place de serveurs comptabilisées sur un mois calendaire. Créer un serveur ou en copier un existant compte chacun pour une unité."
           },
           {
             "key": "usersTeams",

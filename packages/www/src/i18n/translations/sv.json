@@ -1067,7 +1067,7 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Serveruppsättningar per månad",
+            "label": "Serveruppsättningar i månaden",
             "tooltip": "Hur många nya serveruppsättningar som räknas under en kalendermånad. Varje server du skapar och varje befintlig server du kopierar räknas som en."
           },
           {
@@ -1132,7 +1132,7 @@
           "users": "Användare",
           "repositories": "Repositoryn",
           "cpus": "Processorer per maskin",
-          "setups": "Serveruppsättningar per månad",
+          "setups": "Serveruppsättningar i månaden",
           "unlimited": "Obegränsat",
           "fairUse": "Skälig användning: {{n}} nya licenser per nätverk per {{hours}} timmar",
           "size": "Största repository",

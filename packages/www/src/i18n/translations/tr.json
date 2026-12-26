@@ -3339,7 +3339,7 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Aylık iş sayısı",
+            "label": "Aylık sunucu kurulumu",
             "tooltip": "Bir takvim ayında sayılan yeni sunucu kurulumları. Sunucu oluşturmak veya mevcut birini kopyalamak birer işlem sayılır."
           },
           {
