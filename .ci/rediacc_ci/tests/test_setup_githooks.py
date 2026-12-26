@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from rediacc_ci.dev import land_resolvers
 from rediacc_ci.setup import githooks as gh
 
 SUB = "private/account"
@@ -121,6 +122,11 @@ def test_names_come_from_the_table_when_present(tmp_path, monkeypatch):
     assert gh.resolver_names(root) == ["identical", "json-3way"]
     _install(monkeypatch, root)
     assert "x.json merge=rediacc-json-3way" in gh._attributes_path(root / SUB).read_text()
+
+
+def test_the_setup_writes_the_driver_of_the_landing_tool(tmp_path):
+    for name in ("json-3way", "generated"):
+        assert gh.driver_command(tmp_path, name) == land_resolvers.driver_command(tmp_path, name)
 
 
 def test_driver_command_refuses_a_name_with_shell_text(tmp_path):

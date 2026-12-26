@@ -282,6 +282,14 @@ def test_driver_resolves_disjoint_keys_on_a_real_pick(tmp_path):
     assert json.loads((repo / "conf.json").read_text()) == {"a": "2", "b": "2"}
 
 
+def test_the_driver_runs_for_whoever_merges_without_a_python_path(tmp_path, monkeypatch):
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    repo = _pick_repo(tmp_path, with_driver=True)
+    p = git(repo, "cherry-pick", _branch_edit(repo, "2", "2"))
+    assert p.returncode == 0, p.stderr
+    assert "ModuleNotFoundError" not in p.stderr
+
+
 def test_without_the_driver_config_it_merges_as_plain_text(tmp_path):
     repo = _pick_repo(tmp_path, with_driver=False)
     pick = _branch_edit(repo, "2", "2")

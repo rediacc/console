@@ -174,7 +174,8 @@ def driver_command(root: pathlib.Path, name: str) -> str:
     if not _RESOLVER_NAME.fullmatch(name):
         raise ValueError("resolver name %r is not a lowercase slug" % name)
     script = shlex.quote(str(root.joinpath(*RESOLVER_SCRIPT)))
-    return "python3 %s driver %s %%O %%A %%B %%P" % (script, shlex.quote(name))
+    path = shlex.quote(str(root / ".ci"))
+    return "PYTHONPATH=%s python3 %s driver %s %%O %%A %%B %%P" % (path, script, shlex.quote(name))
 
 
 def wanted_config(root: pathlib.Path) -> dict[str, str]:
