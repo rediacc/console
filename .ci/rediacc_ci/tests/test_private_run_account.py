@@ -618,7 +618,12 @@ def test_the_portal_vitest_gates_still_exclude_each_other():
 def test_a_shard_reaches_vitest_and_leaves_the_carry_record_alone(tmp_path, monkeypatch):
     """A leg of `Quality / Account` runs a part of the suite: the part goes to vitest, and nothing is planned or recorded from it. Without the flag the whole suite runs, as before."""
     npm_calls: list[list[str]] = []
-    monkeypatch.setattr(run_account, "_npm", lambda args: npm_calls.append(list(args)) or 7)
+
+    def npm(args: list[str]) -> int:
+        npm_calls.append(list(args))
+        return 7
+
+    monkeypatch.setattr(run_account, "_npm", npm)
 
     def planned(_root):
         raise AssertionError("a shard asked for the carry plan")
