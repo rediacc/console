@@ -19,6 +19,7 @@ const m = vi.hoisted(() => ({
   forgotten: [] as string[],
   state: {} as Record<string, unknown>,
   own: [] as string[],
+  names: {} as Record<string, string>,
   backend: {} as Record<string, string>,
   agent: false,
   answer: false,
@@ -70,7 +71,12 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getCurrent: () => Promise.resolve({}),
     getLocalConfig: () => Promise.resolve({ machines: { m1: { ip: '1.2.3.4' } } }),
     listRepositories: () =>
-      Promise.resolve([{ name: 'app:latest', config: { repositoryGuid: OWN } }]),
+      Promise.resolve(
+        Object.entries(m.names).map(([repositoryGuid, name]) => ({
+          name,
+          config: { repositoryGuid },
+        }))
+      ),
   },
 }));
 /** The datastore in the machine's registry, which keeps it after the detach. */
@@ -107,7 +113,10 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => m.agent }));
 vi.mock('../../utils/prompt.js', () => ({
-  askConfirm: () => Promise.resolve(true),
+  askConfirm: (question: string) => {
+    m.asked.push(question);
+    return Promise.resolve(m.answer);
+  },
   askInPerson: (question: string) => {
     m.asked.push(question);
     return Promise.resolve(m.answer);
@@ -136,6 +145,7 @@ beforeEach(() => {
   m.forgotten = [];
   m.state = { 'pg:t1': { attachedTo: 'm1' } };
   m.own = [];
+  m.names = { [OWN]: 'app:latest' };
   m.backend = { kind: 'rbd', pool: 'rbd', image: 'pg-t1' };
   m.agent = false;
   m.answer = false;
@@ -157,10 +167,12 @@ beforeEach(() => {
 });
 afterEach(() => restore());
 
-async function remove(...flags: string[]): Promise<void> {
+const remove = (...flags: string[]): Promise<void> => run('-y', ...flags);
+
+async function run(...flags: string[]): Promise<void> {
   const program = new Command().exitOverride();
   registerDatastoreCommands(program);
-  await program.parseAsync(['node', 'rdc', 'datastore', 'delete', 'pg:t1', '-y', ...flags]);
+  await program.parseAsync(['node', 'rdc', 'datastore', 'delete', 'pg:t1', ...flags]);
 }
 
 async function refused(reason: RegExp): Promise<void> {
@@ -234,6 +246,48 @@ describe('control: datastore delete goes through', () => {
     expect(jobs).toEqual(['datastore_detach']);
     expect(m.direct).toEqual(['datastore_delete']);
     expect(m.forgotten).toEqual(['pg:t1']);
+  });
+});
+
+describe('the question before a datastore is deleted', () => {
+  const FORK = '55555555-5555-4555-8555-555555555555';
+
+  it('names the apps and forks the machine lists, and what becomes of their backups', async () => {
+    m.names = { [OWN]: 'app:latest', [FORK]: 'app:test', [APP]: 'elsewhere:latest' };
+    m.listing = listing([FORK, OWN]);
+    await run('--force');
+    expect(m.asked).toEqual([
+      expect.stringMatching(
+        /"pg:t1" on m1\. It holds app, app:test\. Their backups in the cloud stay\. Backups that lie in this datastore go with it\. DELETE IT FOR GOOD/
+      ),
+    ]);
+    // Nobody said yes.
+    expect([jobs, m.direct, m.forgotten]).toEqual([[], [], []]);
+  });
+
+  it('names five and counts the others, a Kubernetes one among them', async () => {
+    const guids = [1, 2, 3, 4, 5, 6].map(
+      (n) => `${String(n).repeat(8)}-1111-4111-8111-111111111111`
+    );
+    m.names = Object.fromEntries(guids.map((guid, i) => [guid, `a${i}:latest`]));
+    m.listing = listing(guids.slice(0, 5));
+    m.all = { repositories: [{ guid: guids[5], kubernetes: true }] };
+    await run('--force');
+    expect(m.asked[0]).toContain('It holds a0, a1, a2, a3, a4 and 1 more.');
+  });
+
+  it('calls one empty only by the list of the machine', async () => {
+    m.listing = listing([]);
+    m.answer = true;
+    await run();
+    expect(m.asked[0]).toContain('No app and no fork is in it.');
+    expect(m.direct).toEqual(['datastore_delete']);
+  });
+
+  it('is not asked when the delete is refused anyway', async () => {
+    m.listing = listing([FOREIGN]);
+    await expect(run('--force')).rejects.toMatchObject({ exitCode: 12 });
+    expect(m.asked).toEqual([]);
   });
 });
 

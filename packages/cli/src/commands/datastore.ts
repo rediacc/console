@@ -50,7 +50,7 @@ import {
   type StepContext,
   type StepHandler,
 } from '../services/jobs/steps.js';
-import { assertDatastoreDeletable } from '../services/repo/datastore-delete-guard.js';
+import { assertDatastoreDeletable, sayHolds } from '../services/repo/datastore-delete-guard.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { EXIT_CODES } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
@@ -1145,14 +1145,15 @@ function registerMutators(datastore: Command): void {
           return;
         }
         if (!host) throw stateMismatch(detachedRefusal(ref, backend));
+        const holds = await assertDatastoreDeletable(ref, host, options.debug);
         if (!options.yes) {
-          const ok = await askConfirm(t('commands.datastore.delete.confirm', { ref }));
+          const about = { ref, machine: host, holds: sayHolds(holds) };
+          const ok = await askConfirm(t('commands.datastore.delete.confirm', about));
           if (!ok) {
             outputService.info(t('commands.datastore.delete.aborted'));
             return;
           }
         }
-        await assertDatastoreDeletable(ref, host, options.debug);
         // A failed detach fails the delete: never unlink a record whose pool is still mounted somewhere (03 rule 1).
         // The detach is the ticket's job; clearing the routing hint and the unlink (`datastore_delete` on the same host, then the record) are the steps after it, so a ticket handed back early never unlinks a pool whose detach has not happened.
         const outcome = await dispatchAsJob(
@@ -1164,6 +1165,7 @@ function registerMutators(datastore: Command): void {
             planStep('setDatastoreState', { datastore: ref }),
             planStep('deleteDatastoreTail', {
               datastore: ref,
+              holds: JSON.stringify(holds),
               ...(options.debug && { debug: true }),
             }),
           ],

@@ -1306,7 +1306,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "4a18d3dd7ef0ba5b5f45166a097c75dd7d0667e3de6342b52d85cc783c0a0a3b"
+      "sourcesHash": "57bf1a50bbea7c61b66b2c8ab9804503e39161417f1662b13b69e03d68696f7f"
     },
     "datastore create": {
       "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
@@ -1333,7 +1333,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "13fd7972b0c824353f67ffa4205c25d9f67f2e4868ee933eeb17c3336654acee"
+      "sourcesHash": "e7ef16174b881e648a4799aafe2e4d57599a4a8678e3c89d41b5d379cc532780"
     },
     "datastore delete": {
       "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
@@ -1360,7 +1360,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "1e03799f6b845b1ba8c8653e771fb8d20c3020c9887cace26e6bedcfe03855fb"
+      "sourcesHash": "cc9e3f1935696696d9f7bb8980b7e7212dfbdf1f3a961b5b13f5b4200f49ba30"
     },
     "datastore detach": {
       "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
@@ -1387,7 +1387,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "d99d442518ae89044baa87a013a77e93d1efef02efd2dd77592f5b896a1414e7"
+      "sourcesHash": "57161489e8092a02bce8789ba39027364f06fc21d646399d79c4812bf80ce79d"
     },
     "datastore fork": {
       "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
@@ -1414,7 +1414,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "2d2925e16c85b19dcdafa3ad82f676b7af3602d4465d97869072462acbb43fbd"
+      "sourcesHash": "2c77e41647fda824ec61b3d7b68ea8df903ae39e0b905e1c6c1b00237bec8a90"
     },
     "datastore list": {
       "purpose": "Lists the named datastores.",
@@ -1441,7 +1441,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "cac6ec67473fd1ba0bea0414017f8c204b9a4cf7018cc4b39391f65e5bc1a2c7"
+      "sourcesHash": "2725fa3d0f3c92c5aa0b91d3e641cda7fac3088820088615c8baf65c82f26fc5"
     },
     "datastore resize": {
       "purpose": "Grows or shrinks a local datastore offline: detach it first, then attach it again.",
@@ -1468,7 +1468,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "1c1815450a396fc32d25a3bbd16f914ce7e83f4553a5efc1877e93e4d532121e"
+      "sourcesHash": "30d21bff5d8e4ce63e07d62f167aa76088ff9ad1c841457ad5679227035f9621"
     },
     "datastore snapshot create": {
       "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
@@ -1495,7 +1495,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "7f2cbde007649a7f5b8f0f124cf146370ba4ac6a3673d9c61af6fd1a6a7f5a18"
+      "sourcesHash": "d17830df0d3781ba64e1de5da1f76015c3fe6fe4b93c8b591b553b9a9af4d4c0"
     },
     "datastore snapshot list": {
       "purpose": "Lists the snapshots of an attached datastore.",
@@ -1522,7 +1522,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "01fcfb23a50b8bf922e29f429316432523d811fc0fb0ca7bd01e43542bfe7fb8"
+      "sourcesHash": "01d55e729df2251adb0e3b59e07a487ac0fc3d668e59cab68822b5400da563a9"
     },
     "datastore status": {
       "purpose": "Shows the state of one datastore.",
@@ -1549,7 +1549,7 @@
         "at": "2026-12-26",
         "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
-      "sourcesHash": "651ae1c5abe68f5976bd296da357012667322902185ded14ac0a00da87c5ead4"
+      "sourcesHash": "a111b33cf6c3b54cca9f824dcfab56bff2045e92338cdbc9e9134568b12b8a19"
     },
     "feedback list": {
       "purpose": "Lists feedback reports and their status.",

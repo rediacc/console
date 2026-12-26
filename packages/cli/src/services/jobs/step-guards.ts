@@ -194,7 +194,10 @@ const GUARDS: Record<string, StepGuard> = {
       if (users.length > 0) return { why: `it is used by ${users.join(', ')}` };
       const elsewhere = await otherConfigsWith(ref, String(row.datastoreId));
       if (elsewhere) return elsewhere;
-      const question = `Datastore "${ref}" (${meant}) is detached on "${ctx.machine}". DELETE IT FOR GOOD, with everything in it?`;
+      const { readHolds, sayHolds } = await import('../repo/datastore-delete-guard.js');
+      const holds = readHolds(ctx.params.holds);
+      const list = holds ? 'The list of the machine from right before the detach: ' : '';
+      const question = `Datastore "${ref}" (${meant}) is detached on "${ctx.machine}", so the machine cannot look into it now. ${list}${sayHolds(holds)} DELETE IT FOR GOOD, with everything in it?`;
       return { ask: question, ...(repeat ? { repeat } : {}) };
     },
   },

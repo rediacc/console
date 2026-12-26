@@ -320,7 +320,7 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'deleteDatastoreTail',
     'success',
-    ['datastore', 'debug'],
+    ['datastore', 'holds', 'debug'],
     () => import('../../commands/datastore.js')
   ),
   // The second phase of `cluster evict` (services/cluster/cluster-membership.ts).

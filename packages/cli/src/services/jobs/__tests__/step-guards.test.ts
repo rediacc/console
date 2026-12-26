@@ -475,7 +475,18 @@ describe('datastore delete: its job detached the datastore, its step did not run
     await command(PLAN, true);
     await later();
     expect(w.asked[0]).toMatch(/"pool".*d1.*DELETE IT FOR GOOD/);
+    // This ticket carries no list, and nobody calls the datastore empty for that.
+    expect(w.asked[0]).toContain('Nobody wrote down what is in it. It may hold apps and forks.');
     expect(w.calls).toEqual(['datastore_delete@m1 d1', 'forget pool']);
+  });
+
+  it('the question names what the machine listed right before the detach', async () => {
+    const holds = JSON.stringify({ names: ['shop', 'shop:test'], more: 3 });
+    await command([PLAN[0], ['deleteDatastoreTail', { datastore: 'pool', holds }]], true);
+    await later();
+    expect(w.asked[0]).toContain(
+      'The list of the machine from right before the detach: It holds shop, shop:test and 3 more. Their backups in the cloud stay.'
+    );
   });
 
   it.each(NOBODY_THERE)('unchanged, with %s: nothing is done', async (_name, away) => {

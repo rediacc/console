@@ -418,13 +418,13 @@ export interface DestroyRefusal {
  * included, was listed and the current config names each one, and no copy is put aside there. No flag overrides it: an image of another
  * config or team would be lost, or the only copy of what was written on a machine before a transfer replaced it.
  *
- * @returns the Ceph datastores of the machine; the images of a detached one were not listed.
+ * @returns the names of all of them in the config, and the Ceph datastores of the machine; the images of a detached one were not listed.
  */
 export async function assertImagesNamed(
   machineName: string,
   refusal: DestroyRefusal,
   options: { mount?: string; debug?: boolean } = {}
-): Promise<CephDatastores> {
+): Promise<CephDatastores & { holds: string[] }> {
   const listed = async <T>(read: Promise<T>): Promise<T> => {
     try {
       return await read;
@@ -467,7 +467,11 @@ export async function assertImagesNamed(
     everything.filter((one) => one.kubernetes),
     refusal.unnamedKube
   );
-  if (aside.length === 0) return found.ceph;
+  if (aside.length === 0) {
+    const guids = [...found.images.map((one) => one.name), ...everything.map((one) => one.guid)];
+    const holds = new Set(guids.flatMap((guid) => names.get(guid.toLowerCase()) ?? []));
+    return { ...found.ceph, holds: [...holds].sort((a, b) => a.localeCompare(b)) };
+  }
   const lines = aside.map((copy) => {
     const name = names.get(copy.name.toLowerCase());
     const label = name === undefined ? copy.name : `${name} (${copy.name})`;
