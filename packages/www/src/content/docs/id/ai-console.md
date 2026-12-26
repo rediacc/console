@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "3fad2032cfcb3f2a"
+sourceHash: "bb41da4bb12b0046"
 ---
 
 Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci ([Penyimpanan Konfigurasi](/id/docs/config-storage)).

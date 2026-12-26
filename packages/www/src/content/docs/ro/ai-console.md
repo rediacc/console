@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "3fad2032cfcb3f2a"
+sourceHash: "bb41da4bb12b0046"
 ---
 
 Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată ([Stocarea configurațiilor](/ro/docs/config-storage)).

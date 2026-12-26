@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "3fad2032cfcb3f2a"
+sourceHash: "bb41da4bb12b0046"
 ---
 
 Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käyttämä palveluntarjoajien luettelo ja sivu, joka raportoi mallien käytön ja Rediacc AI -krediittien saldon. Keskustelu lukee tekoälyprofiilinsa salatusta konfiguraatiosta, joten lähettäminen ei ole käytössä, kun konfiguraatio on lukittu ([Konfiguraatiovarasto](/fi/docs/config-storage)).

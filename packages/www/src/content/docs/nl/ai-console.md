@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: nl
-sourceHash: "3fad2032cfcb3f2a"
+sourceHash: "bb41da4bb12b0046"
 ---
 
 Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo van de Rediacc AI-credits. De chat leest zijn AI-profiel uit de versleutelde configuratie, dus verzenden is uitgeschakeld zolang de configuratie vergrendeld is ([Configuratieopslag](/nl/docs/config-storage)).

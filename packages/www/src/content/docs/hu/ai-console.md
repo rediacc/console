@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hu
-sourceHash: "3fad2032cfcb3f2a"
+sourceHash: "bb41da4bb12b0046"
 ---
 
 A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasználatot és a Rediacc AI kreditegyenlegét mutatja. A csevegés a titkosított konfigurációból olvassa be az AI-profilját, ezért zárolt konfiguráció esetén a küldés le van tiltva ([Konfigurációtár](/hu/docs/config-storage)).

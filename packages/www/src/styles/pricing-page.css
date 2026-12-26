@@ -349,8 +349,7 @@
   line-height: var(--leading-normal);
 }
 
-.pre-cta-section .value-note,
-.pre-cta-section .subtext {
+.pre-cta-section .value-note {
   text-align: center;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);

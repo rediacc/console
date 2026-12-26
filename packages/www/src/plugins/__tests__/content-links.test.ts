@@ -25,6 +25,22 @@ function problemsOf(text: string, kind: string, language: string, self: string):
   });
 }
 
+/** Every page of a kind, in every language. */
+const pagesOf = (kind: string) =>
+  readdirSync(join(CONTENT, kind))
+    .filter((language) => statSync(join(CONTENT, kind, language)).isDirectory())
+    .flatMap((language) =>
+      readdirSync(join(CONTENT, kind, language))
+        .filter((file) => /\.mdx?$/.test(file))
+        .map((file) => ({ language, file }))
+    );
+
+function problemsOfPage(kind: string, { language, file }: { language: string; file: string }) {
+  const text = readFileSync(join(CONTENT, kind, language, file), 'utf8');
+  const self = file.replace(/\.mdx?$/, '');
+  return problemsOf(text, kind, language, self).map((link) => `${language}/${file} ${link}`);
+}
+
 describe('links between the pages', () => {
   it('control: a translated mark and an English page are found', () => {
     const of = (text: string) => problemsOf(text, 'docs', 'de', 'hub');
@@ -34,19 +50,9 @@ describe('links between the pages', () => {
   });
 
   it.each(['docs', 'blog'])('%s: every link leads to a heading that is there', (kind) => {
-    const found: string[] = [];
-    for (const language of readdirSync(join(CONTENT, kind))) {
-      const folder = join(CONTENT, kind, language);
-      if (!statSync(folder).isDirectory()) continue;
-      for (const file of readdirSync(folder)) {
-        if (!/\.mdx?$/.test(file)) continue;
-        const text = readFileSync(join(folder, file), 'utf8');
-        const self = file.replace(/\.mdx?$/, '');
-        found.push(
-          ...problemsOf(text, kind, language, self).map((l) => `${language}/${file} ${l}`)
-        );
-      }
-    }
+    const pages = pagesOf(kind);
+    expect(pages.length).toBeGreaterThan(20);
+    const found = pages.flatMap((page) => problemsOfPage(kind, page));
     expect(found).toEqual([]);
   });
 });

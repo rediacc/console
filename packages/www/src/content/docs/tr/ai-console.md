@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "3fad2032cfcb3f2a"
-sourceCommit: "ff87a593ab31d63cf0a3ac14a02b3f9e9196c6e5"
+sourceHash: "bb41da4bb12b0046"
+sourceCommit: "f20e279eadcdf2484528d7b37ad530b57a36d50d"
 ---
 
 Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/tr/docs/config-storage)).
