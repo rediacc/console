@@ -53,6 +53,26 @@ describe('nameRepoGuids', () => {
     );
   });
 
+  it.each([
+    ['in the config', CONFIGURED, 'shop'],
+    ['that nothing names', UNKNOWN, `${UNKNOWN} (not in the config)`],
+  ])(
+    'an app %s: the sentence has the name, its path and its command the GUID',
+    (_name, guid, said) => {
+      const text = (id: string) =>
+        `${id} is not started: its disk can be half changed. The disk from before is whole at /mnt/rediacc/.snapshots/${guid}-resize. To put it back, run on the machine: sudo renet repository resize --undo --name ${guid} --datastore '/mnt/rediacc'`;
+      const finding = { code: 'repo.interrupted', severity: 'error' as const };
+      const cut = {
+        ...verdict,
+        issues: [text(guid)],
+        findings: [{ ...finding, subject: guid, detail: text(guid) }],
+      };
+      const named = nameRepoGuids(cut, namer);
+      expect(named.issues).toEqual([text(said)]);
+      expect(named.findings).toEqual([{ ...finding, subject: said, detail: text(said) }]);
+    }
+  );
+
   it('control: with nothing that knows the GUIDs, the real naming leaves each one marked unknown', () => {
     const before = JSON.stringify(verdict);
     const named = nameRepoGuids(verdict, repoNamerOf({}, []));

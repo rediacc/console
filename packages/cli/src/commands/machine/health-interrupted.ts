@@ -87,14 +87,22 @@ function missedFindings(listed: Listed): HealthFinding[] {
   return [...new Map(failed.flatMap(findingsOf)).values()];
 }
 
+/** The finding without a fix that starts the app: its own finding names the only way on, and until then a start is refused. */
+function withoutStart(finding: HealthFinding, cutOff: ReadonlySet<string>): HealthFinding {
+  const { fix, ...rest } = finding;
+  const starts = fix?.action === 'repo-up' || fix?.action === 'repo-repair';
+  return starts && cutOff.has(finding.target?.repository ?? '') ? rest : finding;
+}
+
 /** Fold both into the verdict. An older renet sends neither, and that says nothing. */
 export function applyInterrupted(health: MachineHealthResult, listed: Listed): MachineHealthResult {
   const added = [...interruptedFindings(listed), ...missedFindings(listed)];
   if (added.length === 0) return health;
+  const cutOff = new Set((listed.interrupted ?? []).map((left) => left.guid));
   return {
     ...health,
     issues: [...health.issues, ...added.map((f) => f.detail)],
-    findings: [...health.findings, ...added],
+    findings: [...health.findings.map((f) => withoutStart(f, cutOff)), ...added],
     exitCode: Math.max(health.exitCode, ...added.map((f) => severityExitCode(f.severity))),
     healthy: false,
     message: health.exitCode >= severityExitCode('error') ? health.message : 'System has errors',

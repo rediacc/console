@@ -1,4 +1,9 @@
-import { isKnownFindingCode, operatorCommand } from '@rediacc/shared/services/machine/findings';
+import { execFileSync } from 'node:child_process';
+import {
+  isKnownFindingCode,
+  operatorCommand,
+  withFix,
+} from '@rediacc/shared/services/machine/findings';
 import { describe, expect, it } from 'vitest';
 import { applyInterrupted } from '../health-interrupted.js';
 
@@ -37,6 +42,52 @@ describe('machine health', () => {
     expect(operatorCommand(finding, 'm1')).toBe(
       "rdc term connect m1 -c 'sudo renet repository merge-backup --restore'"
     );
+  });
+
+  it('gives no command that starts an app whose own finding names the way on', () => {
+    const down = (repository: string) => [
+      withFix({
+        code: 'repo.unmounted',
+        severity: 'warning',
+        subject: repository,
+        detail: 'down',
+        target: { repository },
+      }),
+      withFix({
+        code: 'repo.health.error',
+        severity: 'error',
+        subject: repository,
+        detail: 'does not run',
+        target: { repository },
+      }),
+    ];
+    const left = { guid: GUID, operation: 'resize', path: '/p', text: 'cut off', command: 'way' };
+    const { findings } = applyInterrupted(
+      { ...healthy, findings: [...down(GUID), ...down('another')] },
+      { interrupted: [left] }
+    );
+    expect(findings.map((f) => f.fix?.action)).toEqual([
+      undefined,
+      undefined,
+      'repo-up',
+      'repo-repair',
+      'finish-interrupted',
+    ]);
+  });
+
+  it('gives a command that has quotes of its own as one that a shell takes', () => {
+    const command = `sudo renet repository resize --undo --name ${GUID} --datastore '/mnt/rediacc'`;
+    const left = { guid: GUID, operation: 'resize', path: '/p', text: 'cut off', command };
+    const [finding] = applyInterrupted(healthy, { interrupted: [left] }).findings;
+    const typed = operatorCommand(finding, 'm1') ?? '';
+    const words = execFileSync('sh', ['-c', typed.replace(/^rdc /, 'printf "%s\\n" ')]);
+    expect(words.toString().trimEnd().split('\n')).toEqual([
+      'term',
+      'connect',
+      'm1',
+      '-c',
+      command,
+    ]);
   });
 
   it('names what a failed run left out, and says nothing of one that was only busy', () => {

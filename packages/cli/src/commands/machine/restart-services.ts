@@ -26,8 +26,9 @@ import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
+import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { assertMachineExists } from '../_validate.js';
-import { repoNamerOf, withRepoNames } from './health-folds.js';
+import { repoNamerOf } from './health-folds.js';
 
 interface RestartServicesOptions {
   includeDocker?: boolean;

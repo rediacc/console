@@ -276,6 +276,23 @@ describe('machine restart-services --repo', () => {
         `start it with rdc repo up ${STRANGER}`,
       ]);
     });
+
+    it('leaves the GUID in a command of the machine and in a path', async () => {
+      mocks.names = { [OPS]: 'ops:latest' };
+      const way = `sudo renet repository resize --undo --name ${OPS} --datastore '/mnt/rediacc'`;
+      const error = (id: string) =>
+        `${id} is not started. Its disk is at /mnt/rediacc/.snapshots/${OPS}-resize. To put it back, run on the machine: ${way}`;
+      answer = {
+        ...OK,
+        stdout: JSON.stringify({
+          processes: [],
+          repos: [{ ...report.repos[0], error: error(OPS) }],
+        }),
+      };
+      await run('--include-docker', '--json');
+      const [printed] = mocks.print.mock.calls[0];
+      expect(printed.repos[0].error).toBe(error('ops'));
+    });
   });
 
   it('refuses a successful job whose stdout ends in a progress line (review a3da6bd9.1: renet prints the report last on success, so its absence is an error, never "nothing stale")', async () => {

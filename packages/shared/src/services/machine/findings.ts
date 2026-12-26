@@ -322,7 +322,9 @@ export function severityOfExit(exitCode: number): FindingSeverity {
 const OPERATOR_COMMANDS: Readonly<
   Partial<Record<FixAction, (f: HealthFinding, machine: string) => string>>
 > = {
-  'repo-up': (f, m) => `rdc repo up ${f.subject}@${m}`,
+  // An app without a name in the config reads "<guid> (not in the config)", and rdc starts an app by its name only.
+  'repo-up': (f, m) =>
+    /\s/.test(f.subject) ? `rdc machine status ${m}` : `rdc repo up ${f.subject}@${m}`,
   'restart-service': (f, m) =>
     `rdc term connect ${m} -c 'sudo systemctl restart ${f.target?.unit ?? f.subject}'`,
   'run-backup': (_f, m) => `rdc backup status -m ${m}`,
@@ -336,7 +338,7 @@ const OPERATOR_COMMANDS: Readonly<
   'deploy-backup-schedule': (_f, m) => `rdc backup schedule -m ${m}`,
   'finish-interrupted': (f, m) =>
     f.target?.command
-      ? `rdc term connect ${m} -c '${f.target.command}'`
+      ? `rdc term connect ${m} -c '${f.target.command.replaceAll("'", `'\\''`)}'`
       : `rdc machine status ${m}`,
   'redeploy-ops-health': () => 'PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_ops_health',
 };

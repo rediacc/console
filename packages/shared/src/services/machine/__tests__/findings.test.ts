@@ -248,6 +248,18 @@ describe('findings table (X1)', () => {
     }
   });
 
+  it('starts an app by its name, and shows the machine for one that the config does not name', () => {
+    const start = (subject: string) =>
+      operatorCommand(
+        withFix({ code: 'repo.unmounted', severity: 'warning', subject, detail: '' }),
+        'm1'
+      );
+    expect(start('shop')).toBe('rdc repo up shop@m1');
+    expect(start('a026a459-b9bc-4ccc-a50f-71b5e2c616a3 (not in the config)')).toBe(
+      'rdc machine status m1'
+    );
+  });
+
   it('names the finding’s own code in the by-hand command of a trim-prune fix', () => {
     for (const code of ['datastore.usage.high', 'repo.disk.high']) {
       expect(

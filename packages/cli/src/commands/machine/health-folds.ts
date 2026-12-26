@@ -24,6 +24,7 @@ import {
   readTransferState,
   type TransferState,
 } from '../../services/repo/put-aside.js';
+import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { utcTime } from '../../utils/utc-time.js';
 import type { RepoHealthFile, RepoHealthLevel } from '../repo-health.js';
 
@@ -329,24 +330,14 @@ export function applyOutdatedSchedule(
   ]);
 }
 
-/** A repository GUID anywhere in a finding or issue text. */
-const REPO_GUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
-
 /** What a GUID with no known name reads as. */
 export const NOT_IN_CONFIG = 'not in the config';
-
-/** The text with a name for every repository GUID; `unnamed` says what one without a name reads as. */
-export const withRepoNames = (
-  text: string,
-  nameOf: (guid: string) => string | undefined,
-  unnamed: (guid: string) => string
-): string => text.replaceAll(REPO_GUID, (guid) => nameOf(guid.toLowerCase()) ?? unnamed(guid));
 
 /**
  * Name every repository GUID the verdict's findings and issues carry (worklist 3b7bc3fd): a finding
  * that named a repo only by its GUID read as noise to the operator and to the assistant. `nameOf`
  * answers the config's name, else the machine listing's; a GUID neither knows reads
- * `<guid> (not in the config)`.
+ * `<guid> (not in the config)`. In a path and in a command of the machine every GUID stays (withRepoNames).
  */
 export function nameRepoGuids(
   health: MachineHealthResult,
