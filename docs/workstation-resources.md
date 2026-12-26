@@ -509,6 +509,8 @@ bash -ic 'type -t kill; bash -c "type -t kill"'    # function, twice
 
 It does not cover `pkill`, `killall`, `/usr/bin/kill`, `sh` scripts or a kill from another language.
 
+The repository adds a second layer for its agent sessions: the guard `block_session_kill` (`.claude/rediacc_hooks/guards/`) reads a Bash call before it runs. It refuses a kill of a parent looked up in the same command, `-1`, a `pkill` or `killall` of a name that other sessions run too, and the commands that end the login session or the tmux server. A kill inside a script file or a program is seen by neither layer.
+
 ## What this does and doesn't guarantee
 
 - When memory really runs out, something still gets killed. These settings choose what: browser tabs, IDE renderers and VMs go before tmux, GNOME Shell and agents.
