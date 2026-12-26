@@ -14,7 +14,6 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); `test-block_session_kill.py` b
 
 import re
 import signal
-import subprocess
 from fnmatch import fnmatchcase
 
 from rediacc_hooks import hookio, shellscan
@@ -153,9 +152,9 @@ def _kill_reason(one, parent_asked):
 
 
 def _finds_session(pattern, whole_line):
-    """Does a pattern of pkill find a process of the session? grep -E reads it as pkill does; one that it cannot read counts as found."""
+    """Does a pattern of pkill find a process of the session? grep -E reads it as pkill does; one that it cannot read, or not in time, counts as found."""
     lines = SESSION_LINES if whole_line else SESSION_NAMES
-    found = subprocess.run(
+    found = hookio.run(
         ["grep", "-Eq", "-e", pattern],
         input="\n".join(lines),
         capture_output=True,
