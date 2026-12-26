@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ Le lacune contano di più, perché sono proprio quello che NIS2 porta alla luce:
 Rediacc copre le categorie del piano dei dati con un unico prodotto che gira sui server del cliente:
 
 - **Backup.** Snapshot pianificati, a caldo o a freddo, verso una seconda macchina o verso lo storage ospitato da Rediacc, che riceve solo dati cifrati. Dopo la prima esecuzione vengono caricati solo i dati modificati, e la conservazione si imposta per repository ([Backup e ripristino](/it/docs/backup-restore)).
-- **DR.** Gli stessi backup si ripristinano su qualsiasi macchina raggiungibile via SSH, e `rdc repo migrate shop --to spare` sposta un repository tra macchine. Il sito di DR può essere un altro server a noleggio o un rack on-premise, senza il cloud di un fornitore di DR nel percorso dei dati ([Strategia di backup incrociato](/it/docs/cross-backup)).
+- **DR.** Gli stessi backup si ripristinano su qualsiasi macchina con un Linux supportato raggiungibile via SSH, e `rdc repo migrate shop --to spare` sposta un repository tra macchine. Il sito di DR può essere un altro server a noleggio o un rack on-premise, senza il cloud di un fornitore di DR nel percorso dei dati ([Strategia di backup incrociato](/it/docs/cross-backup)).
 - **Copie della produzione per i test.** Un fork è una copia completa di un repository (dati, configurazioni, container) creata in pochi secondi e isolata dall'originale ([Aggiornamenti senza rischi](/it/docs/risk-free-upgrades)).
 - **Un ripristino dimostrato.** `rdc backup verify shop --restore-test` ripristina uno snapshot con un nome usa e getta e lo confronta, così l'evidenza è un ripristino che ha funzionato, non un file che è stato caricato ([Verificare e riparare i backup](/it/docs/backup-restore-verify)).
 

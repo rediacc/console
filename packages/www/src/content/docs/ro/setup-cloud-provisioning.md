@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: ro
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Provizionare în cloud
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Opțiune | Descriere |
 |--------|-------------|
-| `--provider <source>` | Furnizor cunoscut, de exemplu `linode/linode` sau `hetznercloud/hcloud` |
+| `--provider <source>` | Furnizor cunoscut, de exemplu `linode/linode` sau `hetznercloud/hcloud`. Doar câțiva sunt testați. Setările pentru AWS, Azure și Google Cloud nu sunt încă testate |
 | `--source <source>` | Sursa OpenTofu a unui furnizor personalizat, cu `--resource`, `--ipv4-output` și `--ssh-key-attr` pentru maparea lui |
 | `--token-env <var>` | Variabila de mediu care conține tokenul API |
 | `--region <region>`, `--type <type>`, `--image <image>` | Valori implicite pentru sistemele noi |

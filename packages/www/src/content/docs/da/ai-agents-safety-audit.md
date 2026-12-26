@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: da
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Hver ændring, hver afvisning og hver `--reveal`-tilladelse, der gives gennem `rdc`, skriver én linje i en lokal revisionslog. Hver linje indeholder hashværdien af linjen før den, så hvis en linje redigeres eller slettes, brydes kæden for alle efterfølgende linjer. Loggen indeholder aldrig hemmelige værdier, så du kan trygt dele den med en sikkerhedsrevisor eller vedhæfte den til en fejlrapport.
+Hver ændring af konfigurationen, hver afvisning og hver `--reveal`-tilladelse, der gives gennem `rdc`, skriver én linje i en lokal revisionslog. Hver linje indeholder hashværdien af linjen før den, så hvis en linje redigeres eller slettes, brydes kæden for alle efterfølgende linjer. Loggen indeholder aldrig hemmelige værdier, så du kan trygt dele den med en sikkerhedsrevisor eller vedhæfte den til en fejlrapport. Kæden har en grænse: loggen er en fil på den computer, hvor `rdc` kører, så en person, der styrer den computer, kunne stadig udskifte hele filen.
 
 ## Hvad en linje registrerer
 

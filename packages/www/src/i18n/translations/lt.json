@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Kas įeina į Enterprise?",
-            "answer": "Enterprise prasideda nuo {{enterpriseFrom}} licencijų, apimančių {{enterpriseMachines}} įrenginių, o kiekvienas klasterio mazgas skaičiuojamas kaip vienas. Jį įsigyjate iš sertifikuoto partnerio jūsų šalyje arba tiesiogiai iš Rediacc. Kainoraščio kaina yra {{enterprisePrice}} už licenciją per metus, prieš pritaikant nuolaidą už kiekį. Sąlygos derinamos, o darbo krūviai veikia keliuose įrenginiuose. Įeina: standartinė pagalba el. paštu ir internetu darbo valandomis, sustojus gamybinei aplinkai siekiame atsakyti per 2 valandas, ir 3 vietos viešuose grupiniuose mokymuose. Pasirinktinai, su kaina jūsų pasiūlyme: pagalba 24/7, vadybininkas, saugumo peržiūra, ketvirtinės pratybos, papildomi mokymai, perkėlimas ir valdomas atkūrimas."
+            "answer": "Enterprise prasideda nuo {{enterpriseFrom}} licencijų, apimančių {{enterpriseMachines}} įrenginių, o kiekvienas klasterio mazgas skaičiuojamas kaip vienas. Jį įsigyjate iš sertifikuoto partnerio jūsų šalyje arba tiesiogiai iš Rediacc. Kainoraščio kaina yra {{enterprisePrice}} už licenciją per metus, prieš pritaikant nuolaidą už kiekį. Sąlygos derinamos, ir jis gali vykdyti Kubernetes klasterius (k3s) su vienu valdymo serveriu. Kai kurios funkcijos, pavyzdžiui, GPU, tuneliai ir atsarginės kopijos debesijoje, veikia tik su Docker programomis. Įeina: standartinė pagalba el. paštu ir internetu darbo valandomis, sustojus gamybinei aplinkai siekiame atsakyti per 2 valandas, ir 3 vietos viešuose grupiniuose mokymuose. Pasirinktinai, su kaina jūsų pasiūlyme: pagalba 24/7, vadybininkas, saugumo peržiūra, ketvirtinės pratybos, papildomi mokymai, perkėlimas ir valdomas atkūrimas."
           },
           {
             "id": "servers",
             "question": "Ar Rediacc veikia mano serveriuose, net neprisijungus prie interneto?",
-            "answer": "Taip. Rediacc veikia bet kuriame Linux serveryje, palaikančiame btrfs (į Linux įtrauktą atvirojo kodo duomenų saugojimo sistemą): fiziniuose serveriuose, virtualiosiose mašinose ir debesijos serveriuose (AWS, Azure, GCP, Hetzner, OVH ir kt.). Rediacc paskyrų ir licencijų serveris taip pat gali veikti jūsų patalpose be interneto ryšio; jis pratęsiamas pasirašytu licencijos failu, kurį atsinešate ir įkeliate patys. Eilutėje apie licencijos failo galiojimą nurodyta, kiek laiko galioja pratęsimas kiekviename plane."
+            "answer": "Taip. Rediacc veikia serveriuose su Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 arba Oracle Linux 10 (UEK), x86-64 architektūroje: jūsų pačių aparatinėje įrangoje, virtualiosiose mašinose ar debesijos serveriuose. Rediacc paskyrų ir licencijų serveris taip pat gali veikti jūsų patalpose be interneto ryšio; jis pratęsiamas pasirašytu licencijos failu, kurį atsinešate ir įkeliate patys. Eilutėje apie licencijos failo galiojimą nurodyta, kiek laiko galioja pratęsimas kiekviename plane."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Atsarginių kopijų saugojimas",
-            "tip": "Kur keliauja atsarginės kopijos. Kiekviena paskyra gali naudoti savo su S3 suderinamą duomenų saugyklą; mokamuose planuose yra ir duomenų saugykla Rediacc debesijoje."
+            "tip": "Kur keliauja atsarginės kopijos. Kiekviena paskyra gali naudoti savo su S3 suderinamą duomenų saugyklą; mokamuose planuose yra ir duomenų saugykla Rediacc debesijoje. Kubernetes saugyklos neįtraukiamos."
           },
           "destinations": {
             "label": "Atsarginių kopijų paskirties vietos",
@@ -3377,7 +3377,7 @@
         "heading": "Sukurta kiekvienam etapui",
         "copy": "Pradėkite nuo šiandien tinkančio lygio. Dauguma komandų jame lieka ilgiau, nei tikisi. Aukštyn kilkite tik tada, kai lėtas atkūrimas verslui tikrai kažką kainuotų. Produktas visur tas pats. Naudojate Kubernetes? Ištisi klasteriai perkeliami tarp įrenginių toje pačioje Ceph duomenų saugykloje, su trumpu išmatuotu perjungimu.",
         "distribution": [
-          "Nuo atkūrimo įvertinimo prie atkūrimo programos: atsarginės kopijos saugomos antroje vietoje. Momentinės kopijos gali būti daromos net kas 5 minutes; per gedimą galima prarasti pakeitimus nuo paskutinės kopijos. Atkūrimo tikslas: 4 valandos nuo jūsų skambučio. Įtrauktas paskirtas pagalbos kontaktas.",
+          "Nuo atkūrimo įvertinimo prie atkūrimo programos: atsarginės kopijos saugomos antroje vietoje. Momentinės kopijos gali būti daromos net kas 5 minutes, jei kiekvienas vykdymas spėja baigtis laiku. Pirmiausia tai išmatuojame su jūsų programomis. Per gedimą galima prarasti pakeitimus nuo paskutinės kopijos. Atkūrimo tikslas: 4 valandos nuo jūsų skambučio. Įtrauktas paskirtas pagalbos kontaktas.",
           "Nuo atkūrimo programos prie parengties sutarties: atkūrimo laikas suderinamas su jumis. Atkuriama visiškai atskiroje aplinkoje, kurios veikiančios sistemos negali paliesti, o kai svarbiausia, padedame tiesiogiai."
         ]
       },
@@ -3403,11 +3403,11 @@
           },
           {
             "question": "Ar mano atsarginės kopijos iš tiesų testuojamos ir tikrinamos?",
-            "answer": "Taip. Kiekvieną kartą darant atsarginę kopiją patikrinama atsitiktinė saugomų duomenų imtis. Visas atkūrimo testas atliekamas pagal užklausą ir per kiekvienas atkūrimo pratybas."
+            "answer": "Iš dalies. Po kiekvieno suplanuoto atsarginio kopijavimo serveris patikrina savo vietinės kopijos imtį, o kasdien visiškai perskaito tą vienos saugyklos kopiją. Kopijų saugyklos patikra ir visas atkūrimo testas pradedami tik tada, kai kas nors to paprašo."
           },
           {
             "question": "Kas nutiks mano duomenims, jei paslauga neveiks?",
-            "answer": "Duomenys lieka užšifruoti pasirinktoje vietoje. Valdymas lieka jūsų rankose, o atsarginės kopijos pasiekiamos, net jei mūsų paslauga neveikia."
+            "answer": "Duomenys lieka užšifruoti pasirinktoje vietoje. Jūsų programos toliau veikia, net jei mūsų paslauga neveikia. Atkūrimas iš kopijų saugyklos laukia, kol ji vėl veiks, nebent turite savo paskyrų serverį. Atsisiųsta kopija atveriama Linux sistemoje be mūsų."
           }
         ]
       },
@@ -3460,17 +3460,17 @@
           "assessment": {
             "rpo": "Pakeitimai nuo paskutinės momentinės kopijos",
             "rto": "Atkūrimas į pasirinktą laiko tašką",
-            "auditLogs": "30 dienų"
+            "auditLogs": "90 dienų arba dveji metai su mokamu planu"
           },
           "program": {
-            "rpo": "Pakeitimai nuo paskutinės momentinės kopijos, daromos net kas 5 minutes",
+            "rpo": "Pakeitimai nuo paskutinės momentinės kopijos, daromos net kas 5 minutes, jei kiekvienas vykdymas spėja baigtis laiku",
             "rto": "Tikslas: 4 valandos nuo jūsų skambučio",
-            "auditLogs": "90 dienų"
+            "auditLogs": "90 dienų arba dveji metai su mokamu planu"
           },
           "retainer": {
             "rpo": "Pagal susitarimą",
             "rto": "Pagal susitarimą",
-            "auditLogs": "1 metai ar daugiau"
+            "auditLogs": "90 dienų arba dveji metai su mokamu planu"
           }
         }
       }
@@ -4728,7 +4728,7 @@
             },
             {
               "title": "Atkūrimas",
-              "description": "Atkūrimo taškai išlieka. Jie laikomi ne įrenginyje, todėl sugedęs įrenginys jų nepasiima su savimi, o atkūrimas grąžina visą programą ir jos duomenis kaip naują kopiją bet kuriame serveryje ir paleidžia programą.",
+              "description": "Atkūrimo taškai išlieka. Jie laikomi ne įrenginyje, todėl sugedęs įrenginys jų nepasiima su savimi, o atkūrimas grąžina visą programą ir jos duomenis kaip naują kopiją bet kuriame palaikomame serveryje ir paleidžia programą.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4750,7 +4750,7 @@
             },
             {
               "traditional": "Baigta užduotis reiškia, kad įkėlimas baigėsi, o ne kad kopiją pavyks atkurti",
-              "rediacc": "Momentinės kopijos pereina iš nepatikrintų į patikrintas (saugomos dalys atitinka maišos reikšmes) ir į įrodytas (atkūrimas atvėrė tikrą turinį)"
+              "rediacc": "Momentinės kopijos pereina iš nepatikrintų į patikrintas (patikrintos dalys atitinka maišos reikšmes) ir į įrodytas (atkūrimas atvėrė tikrą turinį)"
             },
             {
               "traditional": "Ištrynimas įsigalioja iš karto",
@@ -5154,7 +5154,7 @@
         "blurb": "Išbandykite atnaujinimus veikiančios sistemos kopijoje",
         "meta": {
           "title": "Saugus atnaujinimų bandymas kopijoje | Rediacc",
-          "description": "Nukopijuokite veikiančią sistemą. Atnaujinimą įdiekite kopijoje. Pažiūrėkite, kas lūžta. Jei reikia, kopiją ištrinkite. Tikrieji serveriai neliečiami.",
+          "description": "Nukopijuokite veikiančią sistemą. Atnaujinimą įdiekite kopijoje. Pažiūrėkite, kas lūžta. Jei reikia, kopiją ištrinkite. Veikianti programa nepakeičiama.",
           "keywords": "saugus atnaujinimų bandymas, pataisų testavimas, paketų ir atvaizdų atnaujinimai, gamybinės aplinkos kopija, copy-on-write, atnaujinimo tikrinimas"
         },
         "hero": {
@@ -5241,7 +5241,7 @@
         },
         "techDiff": {
           "title": "Kodėl kopija yra saugi vieta atnaujinimams išbandyti",
-          "description": "Rediacc nukopijuoja visą veikiančią programą: konteinerius, duomenų bazes ir nustatymus. Kopija veikia su savo Docker demonu atskirame izoliuotame tinkle, todėl kopijos atnaujinimai nepaliečia tikrųjų serverių. Jei kopija sugenda, ištrinkite ją. Jei veikia, pritaikykite tą patį atnaujinimą iš tikrųjų. Kopija naudoja bendrą pagrindinio kompiuterio branduolį, todėl jo branduolio atnaujinimai čia neapimami.",
+          "description": "Rediacc nukopijuoja visą veikiančią programą: konteinerius, duomenų bazes ir nustatymus. Kopija veikia su savo Docker demonu atskirame izoliuotame tinkle, todėl kopijos atnaujinimai nepakeičia veikiančios programos. Ji veikia tame pačiame serveryje kaip ir veikianti programa, todėl sunkus testas gali tą programą sulėtinti. Jei kopija sugenda, ištrinkite ją. Jei veikia, pritaikykite tą patį atnaujinimą iš tikrųjų. Kopija naudoja bendrą pagrindinio kompiuterio branduolį, todėl jo branduolio atnaujinimai čia neapimami.",
           "traditionalLabel": "Įprastas būdas",
           "rediaccLabel": "Rediacc (veikiančios programos kopija)",
           "rows": [
@@ -5303,7 +5303,7 @@
           ]
         },
         "mechanism": {
-          "note": "Atnaujinimas diegiamas kopijoje, kuri dalijasi originalo blokais ir veikia su savo Docker demonu bei tinklu. Veikianti programa pakeičiama tik tada, kai kopija praeina būklės patikrą ir žingsnis patvirtinamas prieigos raktu (passkey). Kopija naudoja bendrą pagrindinio kompiuterio branduolį, todėl branduolio atnaujinimai neapimami."
+          "note": "Atnaujinimas diegiamas kopijoje, kuri dalijasi originalo blokais ir veikia su savo Docker demonu bei tinklu. Veikianti programa pakeičiama tik tada, kai kopija praeina būklės patikrą ir žingsnis patvirtinamas prieigos raktu (passkey). Kopija naudoja bendrą pagrindinio kompiuterio branduolį, todėl branduolio atnaujinimai neapimami, o sunkus testas gali sulėtinti veikiančią programą."
         },
         "rows": {
           "copyFirst": {
@@ -5589,7 +5589,7 @@
             },
             {
               "traditional": "Pririšta prie vieno tiekėjo (iš AWS į AWS, iš Azure į Azure)",
-              "rediacc": "Iš vieno Linux įrenginio į kitą, pas bet kurį tiekėją"
+              "rediacc": "Iš vieno serverio su palaikoma Linux sistema į kitą, pas bet kurį tiekėją"
             },
             {
               "traditional": "Rankinis surinkimas ir DNS perjungimas kitoje vietoje",
@@ -5904,7 +5904,7 @@
             },
             {
               "title": "Tikrinimas",
-              "description": "Kiekvieno vykdymo metu atrankiniu būdu patikrinamos kelios atsitiktinės įkeltos dalys, o kasdienė patikra visiškai patikrina vieną saugyklą, paeiliui imdama kiekvieną. Bandomasis atkūrimas, paleidžiamas iš komandų eilutės, atkuria kopiją laikinu pavadinimu ir palygina ją su šaltiniu.",
+              "description": "Po kiekvieno vykdymo serveris patikrina kelias atsitiktines savo vietinės kopijos dalis, o kasdienė patikra visiškai perskaito tą vienos saugyklos kopiją, paeiliui imdama kiekvieną saugyklą. Nė viena iš jų neskaito kopijų saugyklos. Bandomasis atkūrimas, paleidžiamas iš komandų eilutės, atkuria kopiją iš kopijų saugyklos laikinu pavadinimu ir palygina ją su šaltiniu.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5932,7 +5932,7 @@
             },
             {
               "traditional": "Rankinė atrankinė patikra, geriausiu atveju kas ketvirtį",
-              "rediacc": "Kiekvienas vykdymas atrankiniu būdu tikrina tai, ką įkėlė, o kasdienė patikra visiškai patikrina vieną saugyklą, paeiliui kiekvieną"
+              "rediacc": "Po kiekvieno vykdymo patikrinama serverio vietinės kopijos imtis, o kasdien visiškai ta vienos saugyklos kopija, paeiliui kiekvienos"
             },
             {
               "traditional": "Atskira testavimo aplinka ir valandos parengimo",
@@ -5979,7 +5979,7 @@
           ]
         },
         "mechanism": {
-          "note": "Bandomasis atkūrimas atkuria momentinę kopiją iš duomenų saugyklos laikinu pavadinimu, palygina ją su šaltiniu ir ištrina. Momentinės kopijos pereina iš nepatikrintų (dar niekas netikrinta) į patikrintas (saugomos dalys atitinka maišos reikšmes) ir į įrodytas (atkūrimas atvėrė tikrą turinį)."
+          "note": "Bandomasis atkūrimas atkuria momentinę kopiją iš kopijų saugyklos laikinu pavadinimu, palygina ją su šaltiniu ir ištrina. Momentinės kopijos pereina iš nepatikrintų (dar niekas netikrinta) į patikrintas (patikrintos dalys atitinka maišos reikšmes) ir į įrodytas (atkūrimas atvėrė tikrą turinį)."
         },
         "rows": {
           "testRestore": {
@@ -5988,7 +5988,7 @@
           },
           "checkCadence": {
             "heading": "Po kiekvieno vykdymo tikrinamos atsitiktinės dalys, o kasdien visa viena saugykla",
-            "body": "Dalys palyginamos su atsarginės kopijos darymo metu išsaugotais atspaudais (kontrolinėmis sumomis). Kasdienė visa patikra paeiliui ima kiekvieną saugyklą."
+            "body": "Serverio vietinės kopijos dalys palyginamos su atsarginės kopijos darymo metu išsaugotais atspaudais (kontrolinėmis sumomis). Kasdienė visa patikra paeiliui ima kiekvieną saugyklą. Nė viena iš jų neskaito kopijų saugyklos."
           },
           "failureReaches": {
             "heading": "Apie nepavykusią ar vėluojančią kopiją praneša kasdienis laiškas ir nesėkminga būklės patikra",
@@ -6202,7 +6202,7 @@
         "blurb": "Klonuokite gamybinę aplinką. Atakuokite kopiją.",
         "meta": {
           "title": "Saugumo testas kopijoje: atakuokite kopiją | Rediacc",
-          "description": "Padarykite izoliuotą gamybinės aplinkos kopiją be saugomų paslapčių ir su prieiga tik prie registrų.",
+          "description": "Padarykite izoliuotą gamybinės aplinkos kopiją be saugomų paslapčių ir su prieiga tik prie registrų. Atakuokite kopiją, paskui ją ištrinkite. Gamybinės aplinkos duomenys nepakeičiami.",
           "keywords": "įsilaužimo testavimas, įsilaužimo testai, saugumo testavimas, pažeidžiamumų skenavimas, klono ataka"
         },
         "hero": {
@@ -6292,7 +6292,7 @@
             },
             {
               "traditional": "Didelė rizika (testuojant veikiančią sistemą) arba jokios (bet netikslu)",
-              "rediacc": "Kopija vienkartinė, ataka nepasiekia gamybinės aplinkos"
+              "rediacc": "Kopija vienkartinė, ataka vykdoma kopijoje"
             },
             {
               "traditional": "Išvalyti arba netikri duomenys",
@@ -6327,7 +6327,7 @@
           ]
         },
         "mechanism": {
-          "note": "Bandomoji kopija dalijasi originalo blokais. Ji veikia su savo Docker demonu ir tinklu, paleidžiama be saugykloje laikomų paslapčių ir pasiekia tik konteinerių registrus. Atvaizde ar tome esantys prisijungimo duomenys nukopijuojami kartu."
+          "note": "Bandomoji kopija dalijasi originalo blokais. Ji veikia su savo Docker demonu ir tinklu, paleidžiama be išsaugotų saugyklos paslapčių ir pasiekia tik konteinerių registrus. Atvaizde ar tome esantys prisijungimo duomenys nukopijuojami kartu. Ji veikia tame pačiame serveryje kaip ir veikianti programa, todėl sunkus testas gali tą programą sulėtinti."
         },
         "comparison": {
           "title": "Automatinių testų platformos ir kopija atakai",
@@ -6673,12 +6673,12 @@
         "blurb": "Žurnalas, kuriame matyti kiekviena pakeista eilutė",
         "meta": {
           "title": "Audito žurnalas: visos veiklos registravimas | Rediacc",
-          "description": "Visiškas matomumas: kas, ką, kada ir kodėl padarė. Klastojimą atskleidžiantys audito žurnalai: pakeista ar ištrinta eilutė išaiškėja.",
-          "keywords": "audito žurnalas, atitikties registravimas, klastojimą atskleidžiantys žurnalai, SHA-256 parašas, audito ataskaita"
+          "description": "Matykite, kas keitė konfigūraciją, kada ir kokia komanda. Klastojimą atskleidžiantys audito žurnalai: pakeista ar ištrinta eilutė išaiškėja.",
+          "keywords": "audito žurnalas, atitikties registravimas, klastojimą atskleidžiantys žurnalai, SHA-256 maišos grandinė, audito ataskaita"
         },
         "hero": {
-          "title": "Visų pakeitimų žurnalas, kuriame matyti bet kuri taisyta eilutė",
-          "line": "Kiekvienas per rdc atliktas pakeitimas, atsisakymas ir paslapties atskleidimas įrašomas, o viena komanda patikrina grandinę ir nurodo pirmąją pakeistą eilutę."
+          "title": "Visų konfigūracijos pakeitimų žurnalas, kuriame matyti taisyta eilutė",
+          "line": "Kiekvienas per rdc atliktas konfigūracijos pakeitimas, atsisakymas ir paslapties atskleidimas įrašomas, o viena komanda patikrina grandinę ir nurodo pirmąją pakeistą eilutę."
         },
         "problem": {
           "title": "Be viso įrašo incidentas tėra spėjimas",
@@ -6740,7 +6740,7 @@
           "steps": [
             {
               "title": "Registravimas",
-              "description": "Įrašomas kiekvienas per rdc atliktas pakeitimas, atsisakymas ir paslapties atskleidimas, o portalas fiksuoja prisijungimus ir paskyros įvykius. Tai įjungta pagal numatytuosius nustatymus. Žurnalą skaitykite susiaurinę pagal laiką, kelią ar veikėją.",
+              "description": "Įrašomas kiekvienas per rdc atliktas konfigūracijos pakeitimas, atsisakymas ir paslapties atskleidimas, o portalas fiksuoja prisijungimus ir paskyros įvykius. Tai įjungta pagal numatytuosius nustatymus. Žurnalą skaitykite susiaurinę pagal laiką, kelią ar veikėją.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6774,7 +6774,7 @@
             },
             {
               "traditional": "Registravimą reikia įjungti: įvykiai praleidžiami ar atfiltruojami",
-              "rediacc": "Pagal numatytuosius nustatymus įjungta kiekvienam per rdc atliktam pakeitimui"
+              "rediacc": "Pagal numatytuosius nustatymus įjungta kiekvienam per rdc atliktam konfigūracijos pakeitimui"
             },
             {
               "traditional": "Surinkimas trunka valandas: duomenys iš skirtingų sistemų gretinami rankomis",
@@ -6819,7 +6819,7 @@
           ]
         },
         "mechanism": {
-          "note": "Kiekvienoje audito žurnalo eilutėje yra ankstesnės eilutės maiša, todėl pakeista ar pašalinta eilutė nutraukia grandinę. Viena komanda patikrina visą grandinę ir nurodo pirmą nesutampančią eilutę."
+          "note": "Kiekvienoje audito žurnalo eilutėje yra ankstesnės eilutės maiša, todėl pakeista ar pašalinta eilutė nutraukia grandinę. Viena komanda patikrina visą grandinę ir nurodo pirmą nesutampančią eilutę. Žurnalas yra failas kompiuteryje, kuriame veikia rdc, todėl tą kompiuterį valdantis asmuo vis tiek galėtų pakeisti visą failą."
         },
         "rows": {
           "chain": {
@@ -6942,7 +6942,7 @@
             },
             {
               "traditional": "Paties tiekėjo žurnalai, kurių klientas negali patikrinti",
-              "rediacc": "Kiekvieno per rdc atlikto pakeitimo ir paslapties atskleidimo žurnalas, kuriame kiekviena eilutė susieta su ankstesne"
+              "rediacc": "Kiekvieno per rdc atlikto konfigūracijos pakeitimo ir paslapties atskleidimo žurnalas, kuriame kiekviena eilutė susieta su ankstesne"
             },
             {
               "traditional": "Uždaras atsarginių kopijų formatas. Norint išeiti, reikia tiekėjo vykdomo perkėlimo.",
@@ -7103,7 +7103,7 @@
         },
         "techDiff": {
           "title": "Kodėl atkūrimas į laiką prieš ataką veikia",
-          "description": "Naujausioje atsarginėje kopijoje jau gali būti užpuoliko pakeitimai. Kiekvienas Rediacc atsarginės kopijos taškas (momentinė kopija: programa ir jos duomenys, išsaugoti vienu momentu) turi savo laiką, todėl atkuriant pasirenkamas paskutinis <span class=\"sp-emphasis\">prieš ataką</span> ir grąžinamas kaip nauja kopija šalia užpultosios. Sugedęs serveris atsarginių kopijų nepražudo: jos saugomos už įrenginio ribų, o atkurti galima bet kuriame kitame serveryje.",
+          "description": "Naujausioje atsarginėje kopijoje jau gali būti užpuoliko pakeitimai. Kiekvienas Rediacc atsarginės kopijos taškas (momentinė kopija: programa ir jos duomenys, išsaugoti vienu momentu) turi savo laiką, todėl atkuriant pasirenkamas paskutinis <span class=\"sp-emphasis\">prieš ataką</span> ir grąžinamas kaip nauja kopija šalia užpultosios. Sugedęs serveris atsarginių kopijų nepražudo: jos saugomos už įrenginio ribų, o atkurti galima kitame palaikomame serveryje.",
           "traditionalLabel": "Įprastas atstatymas",
           "rediaccLabel": "Rediacc (atkūrimas iš pasirinkto laiko taško)",
           "rows": [
@@ -7412,8 +7412,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Bet kuris Linux įrenginys",
-              "description": "Jokios konkrečiai debesijai skirtos sąrankos. Programą galima perkelti į bet kurį Linux įrenginį, pasiekiamą per SSH, ir jį paruošia viena komanda.",
+              "title": "Serveris su palaikoma Linux sistema",
+              "description": "Jokios konkrečiai debesijai skirtos sąrankos. Programą galima perkelti į bet kurį serverį su palaikoma Linux sistema, pasiekiamą per SSH, ir jį paruošia viena komanda.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7431,11 +7431,11 @@
             },
             {
               "traditional": "Visų duomenų eksportas: uždaras formatas, būtinas konvertavimas",
-              "rediacc": "Standartinė Linux duomenų saugykla: jokio konvertavimo, bet kuris Linux įrenginys"
+              "rediacc": "Standartinė Linux duomenų saugykla: jokio konvertavimo, bet kuris serveris su palaikoma Linux sistema"
             },
             {
               "traditional": "Reikia konkrečiai debesijai skirtų įrankių: perrašomas Terraform, keičiami API",
-              "rediacc": "Tos pačios rdc komandos kiekviename Linux įrenginyje"
+              "rediacc": "Tos pačios rdc komandos kiekviename serveryje"
             },
             {
               "traditional": "Kubernetes klasteriai pas naują tiekėją atstatomi rankomis",
@@ -7498,8 +7498,8 @@
             "body": "Kiekviena saugykla yra LUKS (standartiniu Linux disko šifravimu) užšifruotas disko atvaizdas btrfs sistemoje; abu įtaisyti į Linux, todėl standartinės komandos cryptsetup ir mount jį atveria su jūsų raktu. Eksporto žingsnio nėra."
           },
           "anyLinux": {
-            "heading": "Programą galima perkelti į per SSH pasiekiamą Linux serverį",
-            "body": "Konkrečiai debesijai skirtos sąrankos nereikia. Pridėkite Linux serverį, kurį pasiekiate per SSH (nuotolinis prisijungimas), ir viena komanda jį paruoš."
+            "heading": "Programą galima perkelti į serverį su palaikoma Linux sistema",
+            "body": "Konkrečiai debesijai skirtos sąrankos nereikia. Pridėkite serverį su viena iš penkių palaikomų Linux sistemų, kurį pasiekiate per SSH (nuotolinis prisijungimas), ir viena komanda jį paruoš."
           }
         }
       },
@@ -9515,7 +9515,7 @@
     "getStarted": {
       "meta": {
         "title": "Pradėkite su Rediacc | Nemokama paskyra arba CLI",
-        "description": "Du nemokami būdai pradėti: paskyra su apžvalga, licencijomis, kopijų saugyklomis, konsole naršyklėje ir DI pokalbiais arba CLI be paskyros."
+        "description": "Du nemokami būdai pradėti: susikurkite paskyrą su apžvalga, licencijomis ir kopijų saugyklomis arba įdiekite CLI be paskyros."
       }
     },
     "workWithUs": {
@@ -11703,7 +11703,7 @@
           },
           {
             "tone": "original",
-            "text": "Bet koks Linux serveris, be debesijos sąrankos"
+            "text": "Palaikomas Linux serveris, be debesijos sąrankos"
           },
           {
             "tone": "done",
@@ -12211,7 +12211,7 @@
         "failoverDrill": "Atkūrimo pratybos atsarginiame įrenginyje",
         "moveCluster": "Perkelti prod klasterį į server-2",
         "migrateEncrypted": "Perkelti accounting į Helsinkį",
-        "auditVerify": "Įrodyti, kad audito žurnalas nekeistas",
+        "auditVerify": "Patikrinti, ar audito žurnale nėra pakeistų eilučių",
         "configWhere": "Kur laikoma mūsų konfigūracija?",
         "restoreShop": "Atkurti shop, kokia buvo iki atakos",
         "pipelineCopy": "Kiekvienai pull request atskira app kopija",
@@ -12850,7 +12850,7 @@
         "cve": "Pašalinti išnaudojamą CVE",
         "results": {
           "fork": "Atnaujinimas išbandytas kopijoje. shop nebuvo paliesta.",
-          "backupNow": "Įkeltos tik pakeistos dalys, užšifruotos. Momentinė kopija nuskaityta ir patikrinta.",
+          "backupNow": "Įkeltos tik pakeistos dalys, užšifruotos. Kopijų saugykla mato tik užšifruotus duomenis.",
           "moveShop": "shop veikia čia: {targetCity}. Vienas patvirtinimas prieigos raktu, 20,5 s prastovos.",
           "cve": "Pataisa išbandyta kopijoje, tada shop pataisyta vienu patvirtinimu prieigos raktu."
         }

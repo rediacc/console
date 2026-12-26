@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: ja
-sourceHash: "155c44d3026e15c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cb5828c9e951fc17"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Kubernetesクラスター
@@ -24,10 +24,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   プールの指定は、`name:role:count[:size]`の形式です。ロールは、`ceph`、`k8s-server`、`k8s-agent`、`hyperconverged`です。hyperconvergedのノードは、ストレージとKubernetesを一緒に実行します。両者がメモリを奪い合うため、明示的にオプトインする必要があります。
+   プールの指定は、`name:role:count[:size]`の形式です。ロールは、`ceph`、`k8s-server`、`k8s-agent`、`hyperconverged`です。クラスターのコントロールサーバーは一台です。複数を宣言しても、インストールされるのは最初の一台だけです。hyperconvergedのノードは、ストレージとKubernetesを一緒に実行します。両者がメモリを奪い合うため、明示的にオプトインする必要があります。
 
 2. マシンをプロビジョニングし、それぞれにRediaccエージェントをセットアップして、コンポーネントをインストールします。Cephが先です。
 
@@ -42,13 +43,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent`のプールは、その場でスケールします。`ceph`のプールを増やすには、cephadmを直接使います。
+`k8s-agent`のプールは、その場でスケールします。この方法でプールを増やせるのは、今のところ`--provider kvm`だけです。クラウドプロバイダーでは、先にマシンを作成し、`rdc cluster join`で追加してください。`ceph`のプールを増やすには、cephadmを直接使います。
 
 ## kubeconfigを取得する
 

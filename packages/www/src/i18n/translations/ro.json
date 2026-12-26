@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Ce include Enterprise?",
-            "answer": "Enterprise începe de la {{enterpriseFrom}} de licențe, care acoperă {{enterpriseMachines}} de sisteme, fiecare nod de cluster numărând ca unul. Se cumpără de la un partener certificat din țara dumneavoastră sau direct de la Rediacc. Prețul de listă este de {{enterprisePrice}} pe licență pe an, înainte de reducerea de volum. Condițiile sunt negociabile, iar sarcinile de lucru rulează pe mai multe sisteme. Incluse: asistență standard prin e-mail și web în timpul programului de lucru, cu timp țintă de răspuns de 2 ore când producția este oprită, și 3 locuri la instruirea publică de grup. Opțional, cu preț în ofertă: asistență 24/7, manager de cont, audit de securitate, exerciții de test trimestriale, instruire suplimentară, migrare și recuperare administrată."
+            "answer": "Enterprise începe de la {{enterpriseFrom}} de licențe, care acoperă {{enterpriseMachines}} de sisteme, fiecare nod de cluster numărând ca unul. Se cumpără de la un partener certificat din țara dumneavoastră sau direct de la Rediacc. Prețul de listă este de {{enterprisePrice}} pe licență pe an, înainte de reducerea de volum. Condițiile sunt negociabile, iar Enterprise poate rula clustere Kubernetes (k3s) cu un singur server de control. Unele funcții, precum GPU, tunelurile și backupul în cloud, funcționează doar pentru aplicațiile Docker. Incluse: asistență standard prin e-mail și web în timpul programului de lucru, cu timp țintă de răspuns de 2 ore când producția este oprită, și 3 locuri la instruirea publică de grup. Opțional, cu preț în ofertă: asistență 24/7, manager de cont, audit de securitate, exerciții de test trimestriale, instruire suplimentară, migrare și recuperare administrată."
           },
           {
             "id": "servers",
             "question": "Rediacc rulează pe propriile mele servere, chiar și offline?",
-            "answer": "Da. Rediacc rulează pe orice server Linux cu suport btrfs (un sistem de stocare open source integrat în Linux): servere fizice, mașini virtuale și servere cloud (AWS, Azure, GCP, Hetzner, OVH etc.). Serverul de conturi și licențe Rediacc poate rula și la sediul dumneavoastră, fără conexiune la internet, reînnoit cu un fișier de licență semnat, adus manual; rândul „Valabilitatea fișierului de licență” arată cât durează o reînnoire la fiecare plan."
+            "answer": "Da. Rediacc rulează pe servere cu Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 sau Oracle Linux 10 (UEK), pe x86-64: hardware propriu, mașini virtuale sau servere cloud. Serverul de conturi și licențe Rediacc poate rula și la sediul dumneavoastră, fără conexiune la internet, reînnoit cu un fișier de licență semnat, adus manual; rândul „Valabilitatea fișierului de licență” arată cât durează o reînnoire la fiecare plan."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Stocare de backup",
-            "tip": "Unde ajung backupurile. Fiecare cont își poate folosi propria stocare compatibilă S3; planurile plătite includ și stocare găzduită de Rediacc."
+            "tip": "Unde ajung backupurile. Fiecare cont își poate folosi propria stocare compatibilă S3; planurile plătite includ și stocare găzduită de Rediacc. Depozitele Kubernetes nu sunt incluse."
           },
           "destinations": {
             "label": "Destinații de backup",
@@ -3381,7 +3381,7 @@
         "heading": "Creat pentru fiecare etapă",
         "copy": "Începeți cu nivelul potrivit astăzi. Majoritatea echipelor rămân la el mai mult decât se așteaptă. Treceți mai sus doar când o recuperare lentă ar costa într-adevăr ceva afacerea. Același produs de la început la sfârșit. Rulați Kubernetes? Clustere întregi se mută între sisteme pe același spațiu de stocare Ceph, cu o comutare scurtă, măsurată.",
         "distribution": [
-          "De la Recovery Assessment la Recovery Program: backupurile se stochează într-o a doua locație. Instantaneele pot rula chiar și la fiecare 5 minute; la o defecțiune se pot pierde modificările de după ultimul instantaneu. Ținta de recuperare: 4 ore de la apelul dumneavoastră. Este inclus un contact dedicat de asistență.",
+          "De la Recovery Assessment la Recovery Program: backupurile se stochează într-o a doua locație. Instantaneele pot rula chiar și la fiecare 5 minute, dacă fiecare rulare se termină la timp. Măsurăm mai întâi acest lucru cu aplicațiile dumneavoastră. La o defecțiune se pot pierde modificările de după ultimul instantaneu. Ținta de recuperare: 4 ore de la apelul dumneavoastră. Este inclus un contact dedicat de asistență.",
           "De la Recovery Program la Recovery Retainer: timpul de recuperare se convine cu dumneavoastră. Recuperarea are loc într-un mediu complet separat, la care sistemele live nu au acces, iar asistența directă este acolo când contează cel mai mult."
         ]
       },
@@ -3407,11 +3407,11 @@
           },
           {
             "question": "Backupurile mele sunt cu adevărat testate și verificate?",
-            "answer": "Da. Fiecare rulare de backup verifică un eșantion aleatoriu din datele stocate. Un test complet de restaurare se face la cerere și la fiecare exercițiu de recuperare."
+            "answer": "Parțial. După fiecare backup programat, serverul verifică un eșantion din propria copie locală, iar în fiecare zi citește integral acea copie pentru un depozit. Verificarea spațiului de backup și un test complet de restaurare pornesc doar când le cere o persoană."
           },
           {
             "question": "Ce se întâmplă cu datele mele dacă serviciul nu mai funcționează?",
-            "answer": "Datele rămân criptate în locația aleasă. Controlul rămâne local, iar backupurile rămân accesibile chiar dacă serviciul nostru nu funcționează."
+            "answer": "Datele rămân criptate în locația aleasă. Aplicațiile dumneavoastră continuă să ruleze dacă serviciul nostru nu funcționează. O restaurare din spațiul de backup așteaptă până când serviciul revine, cu excepția cazului în care rulați propriul server de conturi. O copie descărcată se deschide pe Linux fără noi."
           }
         ]
       },
@@ -3464,17 +3464,17 @@
           "assessment": {
             "rpo": "Modificările de după ultimul instantaneu",
             "rto": "Restaurare la un moment anterior",
-            "auditLogs": "30 de zile"
+            "auditLogs": "90 de zile sau doi ani cu un plan plătit"
           },
           "program": {
-            "rpo": "Modificările de după ultimul instantaneu, făcut chiar și la fiecare 5 minute",
+            "rpo": "Modificările de după ultimul instantaneu, făcut chiar și la fiecare 5 minute dacă fiecare rulare se termină la timp",
             "rto": "Țintă: 4 ore de la apelul dumneavoastră",
-            "auditLogs": "90 de zile"
+            "auditLogs": "90 de zile sau doi ani cu un plan plătit"
           },
           "retainer": {
             "rpo": "Personalizat",
             "rto": "Personalizat",
-            "auditLogs": "1 an sau mai mult"
+            "auditLogs": "90 de zile sau doi ani cu un plan plătit"
           }
         }
       }
@@ -4730,7 +4730,7 @@
             },
             {
               "title": "Recuperare",
-              "description": "Punctele de backup sunt tot acolo. Sunt stocate în afara sistemului, așa că un sistem defect nu le ia cu el, iar o restaurare readuce întreaga aplicație cu datele ei ca o copie nouă pe orice server și pornește aplicația.",
+              "description": "Punctele de backup sunt tot acolo. Sunt stocate în afara sistemului, așa că un sistem defect nu le ia cu el, iar o restaurare readuce întreaga aplicație cu datele ei ca o copie nouă pe orice server acceptat și pornește aplicația.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4752,7 +4752,7 @@
             },
             {
               "traditional": "Un job terminat spune că încărcarea s-a încheiat, nu că se poate restaura",
-              "rediacc": "Instantaneele trec de la neverificate la verificate (bucățile stocate corespund hashurilor) și apoi la dovedite (o restaurare a deschis conținut real)"
+              "rediacc": "Instantaneele trec de la neverificate la verificate (bucățile verificate corespund hashurilor) și apoi la dovedite (o restaurare a deschis conținut real)"
             },
             {
               "traditional": "O ștergere are efect imediat",
@@ -5156,7 +5156,7 @@
         "blurb": "Testați actualizările pe o copie a configurației live",
         "meta": {
           "title": "Testați actualizările în siguranță, pe o copie | Rediacc",
-          "description": "Copiați configurația live. Aplicați actualizarea pe copie. Vedeți ce se strică. Ștergeți copia dacă e nevoie. Serverele reale nu sunt atinse.",
+          "description": "Copiați configurația live. Aplicați actualizarea pe copie. Vedeți ce se strică. Ștergeți copia dacă e nevoie. Aplicația live nu este modificată.",
           "keywords": "testare sigură a actualizărilor, testarea patch-urilor, actualizări de pachete și imagini, copie de producție, copy-on-write, verificarea actualizărilor"
         },
         "hero": {
@@ -5239,7 +5239,7 @@
         },
         "techDiff": {
           "title": "De ce o copie este un loc sigur pentru testarea actualizărilor",
-          "description": "Rediacc copiază o aplicație live întreagă: containerele, bazele de date și setările ei. Copia rulează cu propriul daemon Docker, în propria rețea izolată, așa că actualizările de pe copie nu ating serverele reale. Dacă copia se strică, ștergeți-o. Dacă funcționează, aplicați aceeași actualizare în producție. O copie partajează kernelul gazdei, așa că actualizările kernelului gazdei nu sunt acoperite.",
+          "description": "Rediacc copiază o aplicație live întreagă: containerele, bazele de date și setările ei. Copia rulează cu propriul daemon Docker, în propria rețea izolată, așa că actualizările de pe copie nu modifică aplicația live. Copia împarte serverul cu aplicația live, așa că un test solicitant o poate încetini pe aceasta. Dacă copia se strică, ștergeți-o. Dacă funcționează, aplicați aceeași actualizare în producție. O copie partajează kernelul gazdei, așa că actualizările kernelului gazdei nu sunt acoperite.",
           "traditionalLabel": "Abordarea tradițională",
           "rediaccLabel": "Rediacc (o copie a aplicației live)",
           "rows": [
@@ -5301,7 +5301,7 @@
           ]
         },
         "mechanism": {
-          "note": "Actualizarea ajunge pe o copie care partajează blocurile originalului și rulează cu propriul daemon Docker și propria rețea. Aplicația live se modifică abia după ce copia trece verificarea de stare și o cheie de acces aprobă pasul. Copia partajează kernelul gazdei, așa că actualizările kernelului nu sunt acoperite."
+          "note": "Actualizarea ajunge pe o copie care partajează blocurile originalului și rulează cu propriul daemon Docker și propria rețea. Aplicația live se modifică abia după ce copia trece verificarea de stare și o cheie de acces aprobă pasul. Copia partajează kernelul gazdei, așa că actualizările kernelului nu sunt acoperite, iar un test solicitant poate încetini aplicația live."
         },
         "rows": {
           "copyFirst": {
@@ -5587,7 +5587,7 @@
             },
             {
               "traditional": "Legat de un singur furnizor (AWS către AWS, Azure către Azure)",
-              "rediacc": "De pe un sistem Linux pe altul, la orice furnizor"
+              "rediacc": "De pe un server cu un Linux acceptat pe altul, la orice furnizor"
             },
             {
               "traditional": "Reconstruire manuală și schimbare DNS în cealaltă locație",
@@ -5902,7 +5902,7 @@
             },
             {
               "title": "Verificare",
-              "description": "Fiecare rulare verifică prin sondaj câteva bucăți aleatorii din ce a încărcat, iar o verificare zilnică controlează integral un depozit, luând depozitele pe rând. O restaurare de test, rulată din linia de comandă, readuce backupul sub un nume temporar și îl compară cu sursa.",
+              "description": "După fiecare rulare, serverul verifică câteva bucăți aleatorii din propria copie locală, iar o verificare zilnică citește integral acea copie pentru un depozit, luând depozitele pe rând. Niciuna nu citește spațiul de backup. O restaurare de test, rulată din linia de comandă, readuce backupul din spațiul de backup sub un nume temporar și îl compară cu sursa.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5930,7 +5930,7 @@
             },
             {
               "traditional": "Verificare manuală prin sondaj, cel mult trimestrial",
-              "rediacc": "Fiecare rulare își verifică prin sondaj încărcarea, iar o verificare zilnică controlează integral un depozit, pe rând"
+              "rediacc": "După fiecare rulare se verifică un eșantion din copia locală a serverului, iar în fiecare zi se verifică integral acea copie pentru un depozit, pe rând"
             },
             {
               "traditional": "Un mediu de test separat și ore de pregătire",
@@ -5977,7 +5977,7 @@
           ]
         },
         "mechanism": {
-          "note": "O restaurare de test readuce instantaneul din spațiul de backup sub un nume temporar, îl compară cu sursa și îl șterge. Instantaneele urcă de la neverificate (nimic verificat încă) la verificate (bucățile stocate corespund hashurilor) și apoi la dovedite (o restaurare a deschis conținut real)."
+          "note": "O restaurare de test readuce instantaneul din spațiul de backup sub un nume temporar, îl compară cu sursa și îl șterge. Instantaneele urcă de la neverificate (nimic verificat încă) la verificate (bucățile verificate corespund hashurilor) și apoi la dovedite (o restaurare a deschis conținut real)."
         },
         "rows": {
           "testRestore": {
@@ -5986,7 +5986,7 @@
           },
           "checkCadence": {
             "heading": "Bucăți aleatorii verificate la fiecare rulare, un depozit complet zilnic",
-            "body": "Bucățile sunt comparate cu amprentele (sumele de control) salvate la backup. Verificarea zilnică integrală ia depozitele pe rând."
+            "body": "Bucățile din copia locală a serverului sunt comparate cu amprentele (sumele de control) salvate la backup. Verificarea zilnică integrală ia depozitele pe rând. Niciuna nu citește spațiul de backup."
           },
           "failureReaches": {
             "heading": "Un backup eșuat sau întârziat apare în e-mailul zilnic și duce la eșecul verificării de stare",
@@ -6196,7 +6196,7 @@
         "blurb": "Clonați producția. Atacați copia.",
         "meta": {
           "title": "Pentest pe o copie - Atacați o copie a producției | Rediacc",
-          "description": "Faceți o copie izolată a producției, fără secrete stocate și cu acces de rețea doar la registre. Atacați copia, apoi ștergeți-o, fără să riscați producția.",
+          "description": "Faceți o copie izolată a producției, fără secrete stocate și cu acces de rețea doar la registre. Atacați copia, apoi ștergeți-o. Datele producției nu sunt modificate.",
           "keywords": "pentesting, testare de penetrare, testare de securitate, scanare de vulnerabilități, atac pe clonă"
         },
         "hero": {
@@ -6282,7 +6282,7 @@
             },
             {
               "traditional": "Risc mare (test pe sisteme live) sau niciunul (dar cu rezultate greșite)",
-              "rediacc": "Copia este de unică folosință; atacul nu ajunge în producție"
+              "rediacc": "Copia este de unică folosință; atacul rulează pe copie"
             },
             {
               "traditional": "Date curățate sau fictive",
@@ -6317,7 +6317,7 @@
           ]
         },
         "mechanism": {
-          "note": "Copia de test partajează blocurile originalului. Rulează cu propriul daemon Docker și propria rețea, pornește fără secretele stocate ale depozitului și ajunge doar la registrele de containere. Datele de autentificare dintr-o imagine sau dintr-un volum sunt copiate odată cu ea."
+          "note": "Copia de test partajează blocurile originalului. Rulează cu propriul daemon Docker și propria rețea, pornește fără secretele stocate ale depozitului și ajunge doar la registrele de containere. Datele de autentificare dintr-o imagine sau dintr-un volum sunt copiate odată cu ea. Copia împarte serverul cu aplicația live, așa că un test solicitant o poate încetini pe aceasta."
         },
         "comparison": {
           "title": "Platforme de pentest automat și o copie de atacat",
@@ -6663,12 +6663,12 @@
         "blurb": "Un jurnal în care orice rând modificat se vede",
         "meta": {
           "title": "Jurnal de audit - Toată activitatea, înregistrată | Rediacc",
-          "description": "Vizibilitate completă: cine a făcut ce, când și de ce. Jurnale de audit care fac vizibilă falsificarea: un rând modificat sau șters iese la iveală.",
-          "keywords": "jurnal de audit, jurnalizare pentru conformitate, jurnale care fac vizibilă falsificarea, semnat SHA-256, raport de audit"
+          "description": "Vedeți cine a modificat o configurație, când și cu ce comandă. Jurnale de audit care fac vizibilă falsificarea: un rând modificat sau șters iese la iveală.",
+          "keywords": "jurnal de audit, jurnalizare pentru conformitate, jurnale care fac vizibilă falsificarea, lanț de hashuri SHA-256, raport de audit"
         },
         "hero": {
-          "title": "Un jurnal al fiecărei modificări, în care orice rând modificat se vede",
-          "line": "Fiecare modificare, refuz și dezvăluire de secret făcută prin rdc este înregistrată, iar o comandă verifică lanțul și indică primul rând modificat."
+          "title": "Un jurnal al fiecărei modificări de configurație, în care un rând modificat se vede",
+          "line": "Fiecare modificare de configurație, refuz și dezvăluire de secret făcută prin rdc este înregistrată, iar o comandă verifică lanțul și indică primul rând modificat."
         },
         "problem": {
           "title": "Fără o evidență completă, un incident rămâne o presupunere",
@@ -6730,7 +6730,7 @@
           "steps": [
             {
               "title": "Jurnalizare",
-              "description": "Fiecare modificare, refuz și dezvăluire de secret făcută prin rdc este înregistrată, iar portalul înregistrează conectările și evenimentele contului. Este activ implicit. Citiți jurnalul filtrat după timp, cale sau autor.",
+              "description": "Fiecare modificare de configurație, refuz și dezvăluire de secret făcută prin rdc este înregistrată, iar portalul înregistrează conectările și evenimentele contului. Este activ implicit. Citiți jurnalul filtrat după timp, cale sau autor.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6764,7 +6764,7 @@
             },
             {
               "traditional": "Jurnalizare opțională: evenimente scăpate sau filtrate",
-              "rediacc": "Activ implicit pentru fiecare modificare făcută prin rdc"
+              "rediacc": "Activ implicit pentru fiecare modificare de configurație făcută prin rdc"
             },
             {
               "traditional": "Ore de compilare: date potrivite manual între sisteme",
@@ -6809,7 +6809,7 @@
           ]
         },
         "mechanism": {
-          "note": "Fiecare rând din jurnalul de audit conține hashul rândului dinainte, așa că un rând modificat sau șters rupe lanțul. O singură comandă verifică tot lanțul și indică primul rând care nu se potrivește."
+          "note": "Fiecare rând din jurnalul de audit conține hashul rândului dinainte, așa că un rând modificat sau șters rupe lanțul. O singură comandă verifică tot lanțul și indică primul rând care nu se potrivește. Jurnalul este un fișier pe computerul pe care rulează rdc, așa că o persoană care controlează acel computer ar putea totuși să înlocuiască întregul fișier."
         },
         "rows": {
           "chain": {
@@ -6932,7 +6932,7 @@
             },
             {
               "traditional": "Jurnalele proprii ale furnizorului, pe care clientul nu le poate verifica",
-              "rediacc": "Un jurnal al fiecărei modificări și afișări de secret făcute prin rdc, fiecare rând legat de cel dinainte"
+              "rediacc": "Un jurnal al fiecărei modificări de configurație și afișări de secret făcute prin rdc, fiecare rând legat de cel dinainte"
             },
             {
               "traditional": "Format de backup închis. Plecarea înseamnă o migrare făcută de furnizor.",
@@ -7093,7 +7093,7 @@
         },
         "techDiff": {
           "title": "De ce funcționează restaurarea de dinaintea atacului",
-          "description": "Cel mai nou backup poate conține deja modificările atacatorului. Fiecare punct de backup Rediacc (un instantaneu: aplicația și datele ei salvate într-un singur moment) își păstrează ora, așa că restaurarea îl alege pe ultimul <span class=\"sp-emphasis\">dinaintea atacului</span> și îl aduce înapoi ca o copie nouă, lângă cea atacată. Un server defect nu ia backupurile cu el: ele sunt stocate în afara sistemului, iar restaurarea poate rula pe orice alt server.",
+          "description": "Cel mai nou backup poate conține deja modificările atacatorului. Fiecare punct de backup Rediacc (un instantaneu: aplicația și datele ei salvate într-un singur moment) își păstrează ora, așa că restaurarea îl alege pe ultimul <span class=\"sp-emphasis\">dinaintea atacului</span> și îl aduce înapoi ca o copie nouă, lângă cea atacată. Un server defect nu ia backupurile cu el: ele sunt stocate în afara sistemului, iar restaurarea poate rula pe un alt server acceptat.",
           "traditionalLabel": "Reconstrucție tradițională",
           "rediaccLabel": "Rediacc (restaurare dintr-un moment anume)",
           "rows": [
@@ -7402,8 +7402,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Orice sistem Linux",
-              "description": "Fără configurare specifică vreunui cloud. Orice sistem Linux accesat prin SSH poate fi noua gazdă, iar o singură comandă îl pregătește.",
+              "title": "Un server cu un Linux acceptat",
+              "description": "Fără configurare specifică vreunui cloud. Orice server cu un Linux acceptat, accesat prin SSH, poate fi noua gazdă, iar o singură comandă îl pregătește.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7421,11 +7421,11 @@
             },
             {
               "traditional": "Export complet de date: format închis, necesită conversie",
-              "rediacc": "Stocare Linux standard: fără conversie, orice sistem Linux"
+              "rediacc": "Stocare Linux standard: fără conversie, orice server cu un Linux acceptat"
             },
             {
               "traditional": "Necesită instrumente specifice cloudului: rescrieri Terraform, modificări de API",
-              "rediacc": "Aceleași comenzi rdc pe orice sistem Linux"
+              "rediacc": "Aceleași comenzi rdc pe orice server"
             },
             {
               "traditional": "Clusterele Kubernetes se reconstruiesc manual la noul furnizor",
@@ -7488,8 +7488,8 @@
             "body": "Fiecare depozit este o imagine de disc criptată cu LUKS (criptarea standard de disc din Linux) pe btrfs, ambele integrate în Linux, așa că comenzile standard cryptsetup și mount o deschid cu cheia dumneavoastră. Nu există pas de export."
           },
           "anyLinux": {
-            "heading": "Un server Linux accesat prin SSH poate fi noua gazdă",
-            "body": "Nu este necesară nicio configurare specifică vreunui cloud. Adăugați un server Linux accesat prin SSH (o conectare de la distanță), iar o singură comandă îl pregătește."
+            "heading": "Un server cu un Linux acceptat poate fi noua gazdă",
+            "body": "Nu este necesară nicio configurare specifică vreunui cloud. Adăugați un server cu unul dintre cele cinci sisteme Linux acceptate, accesat prin SSH (o conectare de la distanță), iar o singură comandă îl pregătește."
           }
         }
       },
@@ -9505,7 +9505,7 @@
     "getStarted": {
       "meta": {
         "title": "Începeți cu Rediacc | Cont gratuit sau CLI",
-        "description": "Două moduri gratuite de a începe: creați un cont pentru tabloul de bord, licențe, spații de backup, consolă în browser și chat AI sau instalați CLI fără cont."
+        "description": "Două moduri gratuite de a începe: creați un cont pentru tabloul de bord, licențe și spații de backup sau instalați CLI fără cont."
       }
     },
     "workWithUs": {
@@ -11693,7 +11693,7 @@
           },
           {
             "tone": "original",
-            "text": "Orice server Linux, fără configurare cloud"
+            "text": "Un server cu un Linux acceptat, fără configurare cloud"
           },
           {
             "tone": "done",
@@ -12201,7 +12201,7 @@
         "failoverDrill": "Exercițiu de restaurare pe un sistem de rezervă",
         "moveCluster": "Mutarea clusterului prod pe server-2",
         "migrateEncrypted": "Mutarea accounting în Helsinki",
-        "auditVerify": "Dovada că jurnalul de audit nu a fost modificat",
+        "auditVerify": "Verificați dacă jurnalul de audit are rânduri modificate",
         "configWhere": "Unde este păstrată configurația noastră?",
         "restoreShop": "Restaurarea shop dinainte de atac",
         "pipelineCopy": "O copie proprie a app pentru fiecare pull request",
@@ -12840,7 +12840,7 @@
         "cve": "Remediere CVE exploatat",
         "results": {
           "fork": "Upgrade testat pe copie. shop nu a fost atins.",
-          "backupNow": "Doar părțile modificate au fost încărcate, criptate. Instantaneul a fost recitit și verificat.",
+          "backupNow": "Doar părțile modificate au fost încărcate, criptate. Spațiul de backup vede numai date criptate.",
           "moveShop": "shop rulează în {targetCity} după o cheie de acces și 20,5 s de indisponibilitate.",
           "cve": "Remedierea testată pe o copie, apoi shop remediat după o cheie de acces."
         }

@@ -12,7 +12,7 @@ language: en
 
 > **Back Up Every Day, Copy Only What Changed.**
 
-**Note:** This is a **use case example** showing how Rediacc backs up a large database. We're a startup with no paying customers yet, so treat this as a scenario we've designed the product for, not a finished case study.
+**Note:** This is a **use case example** showing how Rediacc backs up a large database. We're a startup with no paying customers yet, so treat this as a scenario we've designed the product for, not a finished case study. Such a size needs an Enterprise order that allows it: without one, an app can hold up to 1 TB.
 
 ## The Problem
 

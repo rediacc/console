@@ -946,12 +946,12 @@
           {
             "id": "enterprise",
             "question": "Kaj vključuje Enterprise?",
-            "answer": "Enterprise se začne pri {{enterpriseFrom}} licencah, ki pokrivajo {{enterpriseMachines}} strojev, pri čemer se vsako vozlišče gruče šteje kot en stroj. Na voljo je pri certificiranem partnerju v vaši državi ali neposredno pri Rediacc. Cena po ceniku je {{enterprisePrice}} na licenco na leto, pred količinskim popustom. O pogojih se je mogoče dogovoriti, delovne obremenitve pa tečejo na več strojih. Vključeno: standardna podpora po e-pošti in spletu v delovnem času s ciljnim odzivnim časom 2 uri, ko produkcija ne deluje, in 3 mesta na javnem skupinskem usposabljanju. Izbirno, cena v vaši ponudbi: podpora 24/7, skrbnik stranke, varnostni pregled, četrtletne preizkusne vaje, dodatno usposabljanje, selitev in upravljana obnovitev."
+            "answer": "Enterprise se začne pri {{enterpriseFrom}} licencah, ki pokrivajo {{enterpriseMachines}} strojev, pri čemer se vsako vozlišče gruče šteje kot en stroj. Na voljo je pri certificiranem partnerju v vaši državi ali neposredno pri Rediacc. Cena po ceniku je {{enterprisePrice}} na licenco na leto, pred količinskim popustom. O pogojih se je mogoče dogovoriti, Enterprise pa lahko poganja gruče Kubernetes (k3s) z enim nadzornim strežnikom. Nekatere funkcije, na primer grafične kartice, tuneli in varnostno kopiranje v oblak, delujejo samo za aplikacije Docker. Vključeno: standardna podpora po e-pošti in spletu v delovnem času s ciljnim odzivnim časom 2 uri, ko produkcija ne deluje, in 3 mesta na javnem skupinskem usposabljanju. Izbirno, cena v vaši ponudbi: podpora 24/7, skrbnik stranke, varnostni pregled, četrtletne preizkusne vaje, dodatno usposabljanje, selitev in upravljana obnovitev."
           },
           {
             "id": "servers",
             "question": "Ali Rediacc teče na mojih strežnikih, tudi brez povezave?",
-            "answer": "Da. Rediacc teče na vsakem strežniku Linux s podporo za btrfs (odprtokodni sistem za shranjevanje, vgrajen v Linux): na fizičnih strežnikih, virtualnih strojih in strežnikih v oblaku (AWS, Azure, GCP, Hetzner, OVH itd.). Strežnik za uporabniške račune in licence Rediacc lahko teče tudi v vaših prostorih brez internetne povezave, podaljša pa se s podpisano licenčno datoteko, ki jo prenesete ročno; vrstica o veljavnosti licenčne datoteke pokaže, kako dolgo velja podaljšanje pri posameznem paketu."
+            "answer": "Da. Rediacc teče na strežnikih s sistemom Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 ali Oracle Linux 10 (UEK) na arhitekturi x86-64: na vaši lastni strojni opremi, virtualnih strojih ali strežnikih v oblaku. Strežnik za uporabniške račune in licence Rediacc lahko teče tudi v vaših prostorih brez internetne povezave, podaljša pa se s podpisano licenčno datoteko, ki jo prenesete ročno; vrstica o veljavnosti licenčne datoteke pokaže, kako dolgo velja podaljšanje pri posameznem paketu."
           },
           {
             "id": "contact",
@@ -1479,7 +1479,7 @@
           },
           "backupStorage": {
             "label": "Shramba varnostnih kopij",
-            "tip": "Kam gredo varnostne kopije. Vsak uporabniški račun lahko uporablja lastno shrambo, združljivo s S3; plačljivi paketi vključujejo tudi shrambo, ki jo gosti Rediacc."
+            "tip": "Kam gredo varnostne kopije. Vsak uporabniški račun lahko uporablja lastno shrambo, združljivo s S3; plačljivi paketi vključujejo tudi shrambo, ki jo gosti Rediacc. Repozitoriji Kubernetes niso vključeni."
           },
           "destinations": {
             "label": "Cilji varnostnih kopij",
@@ -3376,7 +3376,7 @@
         "heading": "Narejeno za vsako stopnjo",
         "copy": "Začnite z ravnjo, ki ustreza današnjim potrebam. Večina ekip na njej ostane dlje, kot pričakuje. Višje preidite šele, ko bi počasna obnovitev podjetje res kaj stala. Izdelek je ves čas isti. Uporabljate Kubernetes? Cele gruče se selijo med stroji na isti shrambi Ceph, s kratkim izmerjenim preklopom.",
         "distribution": [
-          "Od Recovery Assessment do Recovery Program: varnostne kopije so shranjene na drugi lokaciji. Posnetki stanja lahko nastajajo najpogosteje vsakih 5 minut; ob izpadu se lahko izgubijo spremembe od zadnjega posnetka. Ciljni čas obnovitve: 4 ure od vašega klica. Vključen je namenski kontakt za podporo.",
+          "Od Recovery Assessment do Recovery Program: varnostne kopije so shranjene na drugi lokaciji. Posnetki stanja lahko nastajajo najpogosteje vsakih 5 minut, če se vsak zagon konča pravočasno. To najprej izmerimo z vašimi aplikacijami. Ob izpadu se lahko izgubijo spremembe od zadnjega posnetka. Ciljni čas obnovitve: 4 ure od vašega klica. Vključen je namenski kontakt za podporo.",
           "Od Recovery Program do Recovery Retainer: čas obnovitve se dogovori z vami. Obnovitev poteka v povsem ločenem okolju, do katerega delujoči sistemi ne morejo, praktična podpora pa je na voljo, ko je najbolj pomembna."
         ]
       },
@@ -3402,11 +3402,11 @@
           },
           {
             "question": "Ali so moje varnostne kopije res preizkušene in preverjene?",
-            "answer": "Da. Vsako izvajanje varnostnega kopiranja preveri naključni vzorec shranjenih podatkov. Popoln preizkus obnovitve se izvede na zahtevo in pri vsaki vaji obnovitve."
+            "answer": "Delno. Po vsakem načrtovanem varnostnem kopiranju strežnik preveri vzorec lastne lokalne kopije, vsak dan pa v celoti prebere to kopijo enega repozitorija. Preverjanje shrambe in popoln preizkus obnovitve se začneta šele, ko ju nekdo zahteva."
           },
           {
             "question": "Kaj se zgodi z mojimi podatki, če storitev preneha delovati?",
-            "answer": "Podatki ostanejo šifrirani na izbrani lokaciji. Nadzor ostane pri vas, varnostne kopije pa so dosegljive, tudi če naša storitev ne deluje."
+            "answer": "Podatki ostanejo šifrirani na izbrani lokaciji. Vaše aplikacije tečejo naprej, tudi če naša storitev ne deluje. Obnovitev iz shrambe varnostnih kopij počaka, da storitev spet deluje, razen če imate lasten strežnik za uporabniške račune. Preneseno kopijo odprete v sistemu Linux brez nas."
           }
         ]
       },
@@ -3459,17 +3459,17 @@
           "assessment": {
             "rpo": "Spremembe od zadnjega posnetka stanja",
             "rto": "Obnovitev na izbrani trenutek",
-            "auditLogs": "30 dni"
+            "auditLogs": "90 dni ali dve leti s plačljivim paketom"
           },
           "program": {
-            "rpo": "Spremembe od zadnjega posnetka stanja; posnetki najpogosteje vsakih 5 minut",
+            "rpo": "Spremembe od zadnjega posnetka stanja; posnetki najpogosteje vsakih 5 minut, če se vsak zagon konča pravočasno",
             "rto": "Cilj: 4 ure od vašega klica",
-            "auditLogs": "90 dni"
+            "auditLogs": "90 dni ali dve leti s plačljivim paketom"
           },
           "retainer": {
             "rpo": "Po meri",
             "rto": "Po meri",
-            "auditLogs": "1 leto ali več"
+            "auditLogs": "90 dni ali dve leti s plačljivim paketom"
           }
         }
       }
@@ -4721,7 +4721,7 @@
             },
             {
               "title": "Obnovitev",
-              "description": "Varnostne kopije so še vedno tam. Shranjene so zunaj stroja, zato jih okvarjen stroj ne potegne s seboj, obnovitev pa vrne celotno aplikacijo z njenimi podatki kot novo kopijo na kateri koli strežnik in aplikacijo zažene.",
+              "description": "Varnostne kopije so še vedno tam. Shranjene so zunaj stroja, zato jih okvarjen stroj ne potegne s seboj, obnovitev pa vrne celotno aplikacijo z njenimi podatki kot novo kopijo na kateri koli podprt strežnik in aplikacijo zažene.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4743,7 +4743,7 @@
             },
             {
               "traditional": "Končano opravilo pove, da se je nalaganje končalo, ne pa, da je obnovitev mogoča",
-              "rediacc": "Posnetki stanja napredujejo iz nepreverjenih v preverjene (shranjeni deli se ujemajo s svojimi zgoščenimi vrednostmi) in v dokazane (obnovitev je odprla resnično vsebino)"
+              "rediacc": "Posnetki stanja napredujejo iz nepreverjenih v preverjene (preverjeni deli se ujemajo s svojimi zgoščenimi vrednostmi) in v dokazane (obnovitev je odprla resnično vsebino)"
             },
             {
               "traditional": "Brisanje začne veljati takoj",
@@ -5147,7 +5147,7 @@
         "blurb": "Posodobitve preizkusite na kopiji produkcije",
         "meta": {
           "title": "Varno preizkušanje posodobitev na kopiji | Rediacc",
-          "description": "Kopirajte delujočo postavitev. Namestite posodobitev na kopijo. Poglejte, kaj se pokvari. Po potrebi kopijo izbrišite. Pravih strežnikov se nič ne dotakne.",
+          "description": "Kopirajte delujočo postavitev. Namestite posodobitev na kopijo. Poglejte, kaj se pokvari. Po potrebi kopijo izbrišite. Delujoča aplikacija se ne spremeni.",
           "keywords": "varno preizkušanje posodobitev, preizkušanje popravkov, posodobitve paketov in slik, kopija produkcije, copy-on-write, preverjanje posodobitev"
         },
         "hero": {
@@ -5234,7 +5234,7 @@
         },
         "techDiff": {
           "title": "Zakaj je kopija varno mesto za preizkušanje posodobitev",
-          "description": "Rediacc kopira celotno delujočo aplikacijo: njene vsebnike, podatkovne zbirke in nastavitve. Kopija teče z lastnim demonom Docker v lastnem izoliranem omrežju, zato se posodobitve na kopiji pravih strežnikov ne dotaknejo. Če se kopija pokvari, jo izbrišite. Če deluje, isto posodobitev zares uveljavite. Kopija si z gostiteljem deli jedro, zato posodobitve jedra gostitelja niso zajete.",
+          "description": "Rediacc kopira celotno delujočo aplikacijo: njene vsebnike, podatkovne zbirke in nastavitve. Kopija teče z lastnim demonom Docker v lastnem izoliranem omrežju, zato posodobitve na kopiji ne spremenijo delujoče aplikacije. Z delujočo aplikacijo si deli strežnik, zato jo lahko zahteven preizkus upočasni. Če se kopija pokvari, jo izbrišite. Če deluje, isto posodobitev zares uveljavite. Kopija si z gostiteljem deli jedro, zato posodobitve jedra gostitelja niso zajete.",
           "traditionalLabel": "Običajni pristop",
           "rediaccLabel": "Rediacc (kopija delujoče aplikacije)",
           "rows": [
@@ -5296,7 +5296,7 @@
           ]
         },
         "mechanism": {
-          "note": "Posodobitev gre na kopijo, ki si z izvirnikom deli bloke in teče z lastnim demonom Docker in omrežjem. Delujoča aplikacija se spremeni šele, ko kopija prestane preverjanje stanja in ključ za dostop odobri korak. Kopija si z gostiteljem deli jedro, zato posodobitve jedra niso zajete."
+          "note": "Posodobitev gre na kopijo, ki si z izvirnikom deli bloke in teče z lastnim demonom Docker in omrežjem. Delujoča aplikacija se spremeni šele, ko kopija prestane preverjanje stanja in ključ za dostop odobri korak. Kopija si z gostiteljem deli jedro, zato posodobitve jedra niso zajete, zahteven preizkus pa lahko upočasni delujočo aplikacijo."
         },
         "rows": {
           "copyFirst": {
@@ -5582,7 +5582,7 @@
             },
             {
               "traditional": "Vezano na enega ponudnika (AWS v AWS, Azure v Azure)",
-              "rediacc": "Z enega stroja Linux na drugega, pri katerem koli ponudniku"
+              "rediacc": "Z enega strežnika s podprtim sistemom Linux na drugega, pri katerem koli ponudniku"
             },
             {
               "traditional": "Ročna ponovna postavitev in preklop DNS na drugi lokaciji",
@@ -5897,7 +5897,7 @@
             },
             {
               "title": "Preverjanje",
-              "description": "Vsak zagon naključno preveri nekaj delov tega, kar je naložil, dnevno preverjanje pa v celoti preveri en repozitorij, vsak dan naslednjega. Preizkusna obnovitev, zagnana iz ukazne vrstice, vrne varnostno kopijo pod začasnim imenom in jo primerja z izvorom.",
+              "description": "Po vsakem zagonu strežnik naključno preveri nekaj delov lastne lokalne kopije, dnevno preverjanje pa v celoti prebere to kopijo enega repozitorija, vsak dan naslednjega. Nobeno od njiju ne bere shrambe. Preizkusna obnovitev, zagnana iz ukazne vrstice, vrne varnostno kopijo iz shrambe pod začasnim imenom in jo primerja z izvorom.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5925,7 +5925,7 @@
             },
             {
               "traditional": "Ročni naključni pregled, v najboljšem primeru vsako četrtletje",
-              "rediacc": "Vsak zagon naključno preveri naloženo, dnevno preverjanje pa v celoti preveri en repozitorij, vsak dan naslednjega"
+              "rediacc": "Po vsakem zagonu se preveri vzorec strežnikove lastne lokalne kopije, vsak dan pa ta kopija enega repozitorija v celoti, vsak dan naslednjega"
             },
             {
               "traditional": "Ločeno testno okolje in ure postavljanja",
@@ -5972,7 +5972,7 @@
           ]
         },
         "mechanism": {
-          "note": "Preizkusna obnovitev vrne posnetek stanja iz shrambe pod začasnim imenom, ga primerja z izvorom in izbriše. Posnetki stanja napredujejo iz nepreverjenih (nič še ni preverjeno) v preverjene (shranjeni deli se ujemajo s svojimi zgoščenimi vrednostmi) in v dokazane (obnovitev je odprla resnično vsebino)."
+          "note": "Preizkusna obnovitev vrne posnetek stanja iz shrambe pod začasnim imenom, ga primerja z izvorom in izbriše. Posnetki stanja napredujejo iz nepreverjenih (nič še ni preverjeno) v preverjene (preverjeni deli se ujemajo s svojimi zgoščenimi vrednostmi) in v dokazane (obnovitev je odprla resnično vsebino)."
         },
         "rows": {
           "testRestore": {
@@ -5981,7 +5981,7 @@
           },
           "checkCadence": {
             "heading": "Naključni deli po vsakem zagonu, dnevno en cel repozitorij",
-            "body": "Deli se primerjajo s prstnimi odtisi (kontrolnimi vsotami), shranjenimi ob varnostnem kopiranju. Dnevno popolno preverjanje po vrsti zajame vsak repozitorij."
+            "body": "Deli strežnikove lastne lokalne kopije se primerjajo s prstnimi odtisi (kontrolnimi vsotami), shranjenimi ob varnostnem kopiranju. Dnevno popolno preverjanje po vrsti zajame vsak repozitorij. Nobeno od njiju ne bere shrambe."
           },
           "failureReaches": {
             "heading": "Neuspešna ali zamujena varnostna kopija je v dnevnem e-sporočilu in v preverjanju stanja",
@@ -6191,7 +6191,7 @@
         "blurb": "Klonirajte produkcijo. Napadite kopijo.",
         "meta": {
           "title": "Pentest na kopiji – napadite kopijo produkcije | Rediacc",
-          "description": "Naredite izolirano kopijo produkcije brez shranjenih skrivnosti in z dostopom samo do registrov. Napadite kopijo in jo izbrišite, brez tveganja za produkcijo.",
+          "description": "Naredite izolirano kopijo produkcije brez shranjenih skrivnosti in z dostopom samo do registrov. Napadite kopijo in jo izbrišite. Podatki produkcije se ne spremenijo.",
           "keywords": "pentest, penetracijsko testiranje, varnostno preizkušanje, iskanje ranljivosti, napad na klon"
         },
         "hero": {
@@ -6277,7 +6277,7 @@
             },
             {
               "traditional": "Veliko tveganje (preizkus v živo) ali nobeno (a napačno)",
-              "rediacc": "Kopija je za enkratno rabo; napad ne doseže produkcije"
+              "rediacc": "Kopija je za enkratno rabo; napad teče na kopiji"
             },
             {
               "traditional": "Prečiščeni ali izmišljeni podatki",
@@ -6312,7 +6312,7 @@
           ]
         },
         "mechanism": {
-          "note": "Preizkusna kopija si z izvirnikom deli bloke. Teče z lastnim demonom Docker in omrežjem, zažene se brez shranjenih skrivnosti repozitorija in dosega samo registre vsebnikov. Poverilnice v sliki ali nosilcu se kopirajo z njo."
+          "note": "Preizkusna kopija si z izvirnikom deli bloke. Teče z lastnim demonom Docker in omrežjem, zažene se brez shranjenih skrivnosti repozitorija in dosega samo registre vsebnikov. Poverilnice v sliki ali nosilcu se kopirajo z njo. Z delujočo aplikacijo si deli strežnik, zato jo lahko zahteven preizkus upočasni."
         },
         "comparison": {
           "title": "Samodejne platforme za pentest in kopija za napad",
@@ -6658,12 +6658,12 @@
         "blurb": "Dnevnik, v katerem se pokaže vsaka spremenjena vrstica",
         "meta": {
           "title": "Revizijska sled – popolno beleženje dejavnosti | Rediacc",
-          "description": "Popoln vpogled v to, kdo je naredil kaj, kdaj in zakaj. Revizijski dnevniki, v katerih se poseganje opazi: urejena ali izbrisana vrstica se pokaže.",
-          "keywords": "revizijska sled, beleženje za skladnost, dnevniki z zaznavanjem poseganja, podpis SHA-256, revizijsko poročilo"
+          "description": "Poglejte, kdo je spremenil konfiguracijo, kdaj in s katerim ukazom. Revizijski dnevniki, v katerih se poseganje opazi: urejena ali izbrisana vrstica se pokaže.",
+          "keywords": "revizijska sled, beleženje za skladnost, dnevniki z zaznavanjem poseganja, veriga zgoščenih vrednosti SHA-256, revizijsko poročilo"
         },
         "hero": {
-          "title": "Dnevnik vsake spremembe, v katerem se pokaže vsaka spremenjena vrstica",
-          "line": "Vsaka sprememba, zavrnitev in razkritje skrivnosti prek rdc se zabeleži, en ukaz pa preveri verigo in navede prvo spremenjeno vrstico."
+          "title": "Dnevnik vsake spremembe konfiguracije, v katerem se pokaže spremenjena vrstica",
+          "line": "Vsaka sprememba konfiguracije, zavrnitev in razkritje skrivnosti prek rdc se zabeleži, en ukaz pa preveri verigo in navede prvo spremenjeno vrstico."
         },
         "problem": {
           "title": "Brez popolnega zapisa je incident ugibanje",
@@ -6725,7 +6725,7 @@
           "steps": [
             {
               "title": "Beleženje",
-              "description": "Vsaka sprememba, zavrnitev in razkritje skrivnosti prek rdc se zabeleži, portal pa beleži prijave in dogodke uporabniškega računa. Privzeto je vklopljeno. Dnevnik berite zožen po času, poti ali akterju.",
+              "description": "Vsaka sprememba konfiguracije, zavrnitev in razkritje skrivnosti prek rdc se zabeleži, portal pa beleži prijave in dogodke uporabniškega računa. Privzeto je vklopljeno. Dnevnik berite zožen po času, poti ali akterju.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6759,7 +6759,7 @@
             },
             {
               "traditional": "Beleženje po izbiri: dogodki se spregledajo ali izločijo",
-              "rediacc": "Privzeto vklopljeno za vsako spremembo prek rdc"
+              "rediacc": "Privzeto vklopljeno za vsako spremembo konfiguracije prek rdc"
             },
             {
               "traditional": "Ure zbiranja: ročno usklajevanje podatkov med sistemi",
@@ -6804,7 +6804,7 @@
           ]
         },
         "mechanism": {
-          "note": "Vsaka vrstica revizijskega dnevnika vsebuje zgoščeno vrednost prejšnje vrstice, zato spremenjena ali odstranjena vrstica prekine verigo. En ukaz preveri celotno verigo in pove, katera je prva vrstica, ki se ne ujema."
+          "note": "Vsaka vrstica revizijskega dnevnika vsebuje zgoščeno vrednost prejšnje vrstice, zato spremenjena ali odstranjena vrstica prekine verigo. En ukaz preveri celotno verigo in pove, katera je prva vrstica, ki se ne ujema. Dnevnik je datoteka na računalniku, na katerem teče rdc, zato bi oseba, ki ta računalnik obvladuje, še vedno lahko zamenjala celotno datoteko."
         },
         "rows": {
           "chain": {
@@ -6927,7 +6927,7 @@
             },
             {
               "traditional": "Ponudnikovi lastni dnevniki, ki jih stranka ne more preveriti",
-              "rediacc": "Dnevnik vseh sprememb in razkritij skrivnosti prek rdc, v katerem je vsaka vrstica povezana s prejšnjo"
+              "rediacc": "Dnevnik vseh sprememb konfiguracije in razkritij skrivnosti prek rdc, v katerem je vsaka vrstica povezana s prejšnjo"
             },
             {
               "traditional": "Zaklenjena oblika varnostnih kopij. Odhod pomeni selitev, ki jo vodi ponudnik.",
@@ -7088,7 +7088,7 @@
         },
         "techDiff": {
           "title": "Zakaj obnovitev stanja pred napadom deluje",
-          "description": "Najnovejša varnostna kopija morda že vsebuje napadalčeve spremembe. Vsaka točka varnostne kopije Rediacc (posnetek stanja: aplikacija in njeni podatki, shranjeni v enem trenutku) ohrani svoj čas, zato obnovitev izbere zadnjo <span class=\"sp-emphasis\">pred napadom</span> in jo vrne kot novo kopijo poleg napadene. Okvarjen strežnik varnostnih kopij ne vzame s seboj: shranjene so zunaj stroja, obnovitev pa lahko teče na katerem koli drugem strežniku.",
+          "description": "Najnovejša varnostna kopija morda že vsebuje napadalčeve spremembe. Vsaka točka varnostne kopije Rediacc (posnetek stanja: aplikacija in njeni podatki, shranjeni v enem trenutku) ohrani svoj čas, zato obnovitev izbere zadnjo <span class=\"sp-emphasis\">pred napadom</span> in jo vrne kot novo kopijo poleg napadene. Okvarjen strežnik varnostnih kopij ne vzame s seboj: shranjene so zunaj stroja, obnovitev pa lahko teče na drugem podprtem strežniku.",
           "traditionalLabel": "Klasična ponovna postavitev",
           "rediaccLabel": "Rediacc (obnovitev iz izbranega trenutka)",
           "rows": [
@@ -7397,8 +7397,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Kateri koli stroj Linux",
-              "description": "Brez nastavitev, vezanih na določen oblak. Novi dom je lahko kateri koli stroj Linux, dosegljiv prek SSH, en ukaz pa ga pripravi.",
+              "title": "Strežnik s podprtim sistemom Linux",
+              "description": "Brez nastavitev, vezanih na določen oblak. Novi dom je lahko kateri koli strežnik s podprtim sistemom Linux, do katerega dostopate prek SSH, en ukaz pa ga pripravi.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7416,11 +7416,11 @@
             },
             {
               "traditional": "Popoln izvoz podatkov: zaklenjena oblika, potrebna pretvorba",
-              "rediacc": "Standardna shramba Linux: brez pretvorbe, kateri koli stroj Linux"
+              "rediacc": "Standardna shramba Linux: brez pretvorbe, kateri koli strežnik s podprtim sistemom Linux"
             },
             {
               "traditional": "Potrebna so orodja za določen oblak: prepisovanje konfiguracij Terraform, spremembe API",
-              "rediacc": "Isti ukazi rdc na vsakem stroju Linux"
+              "rediacc": "Isti ukazi rdc na vsakem strežniku"
             },
             {
               "traditional": "Gruče Kubernetes se pri novem ponudniku ročno postavijo znova",
@@ -7483,8 +7483,8 @@
             "body": "Vsak repozitorij je slika diska na btrfs, šifrirana z LUKS (standardno šifriranje diskov v sistemu Linux); oboje je vgrajeno v Linux, zato jo standardna ukaza cryptsetup in mount odpreta z vašim ključem. Koraka izvoza ni."
           },
           "anyLinux": {
-            "heading": "Novi dom je lahko strežnik Linux, dosegljiv prek SSH",
-            "body": "Nastavitve, vezane na določen oblak, niso potrebne. Dodajte strežnik Linux, dosegljiv prek SSH (oddaljena prijava), in en ukaz ga pripravi."
+            "heading": "Novi dom je lahko strežnik s podprtim sistemom Linux",
+            "body": "Nastavitve, vezane na določen oblak, niso potrebne. Dodajte strežnik z enim od petih podprtih sistemov Linux, do katerega dostopate prek SSH (oddaljena prijava), in en ukaz ga pripravi."
           }
         }
       },
@@ -9500,7 +9500,7 @@
     "getStarted": {
       "meta": {
         "title": "Začnite z Rediacc | Brezplačen uporabniški račun ali CLI",
-        "description": "Dve brezplačni poti: uporabniški račun za nadzorno ploščo, licence, shrambe kopij, konzolo in klepet z UI ali CLI brez uporabniškega računa."
+        "description": "Dve brezplačni poti: ustvarite uporabniški račun za nadzorno ploščo, licence in shrambe kopij ali namestite CLI brez uporabniškega računa."
       }
     },
     "workWithUs": {
@@ -11688,7 +11688,7 @@
           },
           {
             "tone": "original",
-            "text": "Vsak strežnik Linux, brez nastavljanja oblaka"
+            "text": "Podprt strežnik Linux, brez nastavljanja oblaka"
           },
           {
             "tone": "done",
@@ -12196,7 +12196,7 @@
         "failoverDrill": "Vaja obnovitve na rezervnem stroju",
         "moveCluster": "Preseli produkcijsko gručo na server-2",
         "migrateEncrypted": "Preseli accounting v Helsinke",
-        "auditVerify": "Dokaži, da revizijskega dnevnika nihče ni spreminjal",
+        "auditVerify": "Preveri, ali so v revizijskem dnevniku spremenjene vrstice",
         "configWhere": "Kje je shranjena naša konfiguracija?",
         "restoreShop": "Obnovi shop na stanje pred napadom",
         "pipelineCopy": "Vsak pull request naj dobi svojo kopijo app",
@@ -12835,7 +12835,7 @@
         "cve": "Popravite izkoriščan CVE",
         "results": {
           "fork": "Nadgradnja preizkušena na kopiji. shop je ostal nedotaknjen.",
-          "backupNow": "Naloženi le spremenjeni deli, šifrirani. Posnetek stanja prebran nazaj in preverjen.",
+          "backupNow": "Naloženi le spremenjeni deli, šifrirani. Shramba vidi samo šifrirane podatke.",
           "moveShop": "shop teče v mestu {targetCity} po eni potrditvi s ključem za dostop in 20,5 s nedelovanja.",
           "cve": "Popravek preizkušen na kopiji, nato shop popravljen po eni potrditvi s ključem za dostop."
         }

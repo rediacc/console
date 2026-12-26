@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: zh-Hant
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # 雲端佈建
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | 選項 | 說明 |
 |--------|-------------|
-| `--provider <source>` | 已知的供應商，例如 `linode/linode` 或 `hetznercloud/hcloud` |
+| `--provider <source>` | 已知的供應商，例如 `linode/linode` 或 `hetznercloud/hcloud`。僅少數經過測試。AWS、Azure 與 Google Cloud 的設定尚未測試 |
 | `--source <source>` | 自訂供應商的 OpenTofu 來源，搭配 `--resource`、`--ipv4-output` 與 `--ssh-key-attr` 進行對應 |
 | `--token-env <var>` | 存放 API 權杖的環境變數 |
 | `--region <region>`、`--type <type>`、`--image <image>` | 新機器的預設值 |

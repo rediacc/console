@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: tr
-sourceHash: "155c44d3026e15c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cb5828c9e951fc17"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Kubernetes Kümeleri
@@ -24,10 +24,11 @@ Küme, özel bir ağdaki adlandırılmış düğüm havuzları kümesidir. Önce
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Bir havuz tanımı `name:role:count[:size]` biçimindedir. Roller `ceph`, `k8s-server`, `k8s-agent` ve `hyperconverged`'dir. Hiper yakınsak düğümler depolamayı ve Kubernetes'i birlikte çalıştırır ve ikisi bellek için rekabet ettiğinden açıkça seçilmesi gereken bir tercihtir.
+   Bir havuz tanımı `name:role:count[:size]` biçimindedir. Roller `ceph`, `k8s-server`, `k8s-agent` ve `hyperconverged`'dir. Bir kümenin tek bir kontrol sunucusu vardır: birden fazlası tanımlanırsa yalnızca ilki kurulur. Hiper yakınsak düğümler depolamayı ve Kubernetes'i birlikte çalıştırır ve ikisi bellek için rekabet ettiğinden açıkça seçilmesi gereken bir tercihtir.
 
 2. Makineleri sağlayın, her birinde Rediacc ajanını kurun ve bileşenleri, önce Ceph olmak üzere yükleyin:
 
@@ -42,13 +43,13 @@ Bulut sağlayıcıları, `rdc machine provision` gibi OpenTofu üzerinden sağla
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent` havuzları yerinde ölçeklenir. Bir `ceph` havuzunu büyütmek doğrudan cephadm ile yapılır.
+`k8s-agent` havuzları yerinde ölçeklenir. Bir havuzu bu yolla büyütmek şimdilik yalnızca `--provider kvm` ile çalışır. Bir bulut sağlayıcısında önce makineyi oluşturun ve `rdc cluster join` ile ekleyin. Bir `ceph` havuzunu büyütmek doğrudan cephadm ile yapılır.
 
 ## Kubeconfig alma
 

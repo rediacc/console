@@ -946,12 +946,12 @@
           {
             "id": "enterprise",
             "question": "Wat zit er in Enterprise?",
-            "answer": "Enterprise begint bij {{enterpriseFrom}} licenties, die {{enterpriseMachines}} machines dekken, waarbij elke clusternode als één telt. U krijgt het van een gecertificeerde partner in uw land, of rechtstreeks van Rediacc. De catalogusprijs is {{enterprisePrice}} per licentie per jaar, vóór volumekorting. Over de voorwaarden kan worden onderhandeld, en workloads draaien over meerdere machines. Inbegrepen: standaardondersteuning per e-mail en web tijdens kantooruren, met een reactiedoel van 2 uur als productie stilligt, en 3 plaatsen in openbare groepstraining. Optioneel, met prijs in uw offerte: 24/7-ondersteuning, een accountmanager, een beveiligingsbeoordeling, oefeningen per kwartaal, extra training, migratie en beheerd herstel."
+            "answer": "Enterprise begint bij {{enterpriseFrom}} licenties, die {{enterpriseMachines}} machines dekken, waarbij elke clusternode als één telt. U krijgt het van een gecertificeerde partner in uw land, of rechtstreeks van Rediacc. De catalogusprijs is {{enterprisePrice}} per licentie per jaar, vóór volumekorting. Over de voorwaarden kan worden onderhandeld, en het kan Kubernetes-clusters (k3s) met één besturingsserver draaien. Sommige functies, zoals GPU, tunnels en cloudback-up, werken alleen voor Docker-apps. Inbegrepen: standaardondersteuning per e-mail en web tijdens kantooruren, met een reactiedoel van 2 uur als productie stilligt, en 3 plaatsen in openbare groepstraining. Optioneel, met prijs in uw offerte: 24/7-ondersteuning, een accountmanager, een beveiligingsbeoordeling, oefeningen per kwartaal, extra training, migratie en beheerd herstel."
           },
           {
             "id": "servers",
             "question": "Draait Rediacc op mijn eigen servers, ook offline?",
-            "answer": "Ja. Rediacc draait op elke Linux-server met ondersteuning voor btrfs (een opensourceopslagsysteem dat in Linux is ingebouwd): fysieke servers, virtuele machines en cloudservers (AWS, Azure, GCP, Hetzner, OVH enz.). De account- en licentieserver van Rediacc kan ook bij u op locatie draaien zonder internetverbinding, verlengd met een ondertekend licentiebestand dat u handmatig overbrengt; de rij Geldigheid van het licentiebestand toont hoe lang een verlenging bij elk abonnement geldig is."
+            "answer": "Ja. Rediacc draait op servers met Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 of Oracle Linux 10 (UEK), op x86-64: uw eigen hardware, virtuele machines of cloudservers. De account- en licentieserver van Rediacc kan ook bij u op locatie draaien zonder internetverbinding, verlengd met een ondertekend licentiebestand dat u handmatig overbrengt; de rij Geldigheid van het licentiebestand toont hoe lang een verlenging bij elk abonnement geldig is."
           },
           {
             "id": "contact",
@@ -1479,7 +1479,7 @@
           },
           "backupStorage": {
             "label": "Back-upopslag",
-            "tip": "Waar back-ups naartoe gaan. Elk account kan eigen S3-compatibele opslag gebruiken; betaalde abonnementen bevatten ook door Rediacc gehoste opslag."
+            "tip": "Waar back-ups naartoe gaan. Elk account kan eigen S3-compatibele opslag gebruiken; betaalde abonnementen bevatten ook door Rediacc gehoste opslag. Kubernetes-repository's zijn niet inbegrepen."
           },
           "destinations": {
             "label": "Back-upbestemmingen",
@@ -3378,7 +3378,7 @@
         "heading": "Gemaakt voor elke fase",
         "copy": "Begin met het niveau dat nu past. De meeste teams blijven daar langer dan ze verwachten. Kies pas een hoger niveau wanneer traag herstel het bedrijf echt iets zou kosten. Het blijft hetzelfde product. Draait u Kubernetes? Hele clusters verhuizen tussen machines op dezelfde Ceph-opslag, met een korte, gemeten omschakeling.",
         "distribution": [
-          "Van Recovery Assessment naar Recovery Program: back-ups worden op een tweede locatie bewaard. Snapshots kunnen elke 5 minuten lopen; bij een storing kunnen de wijzigingen sinds de laatste snapshot verloren gaan. Hersteldoel: 4 uur vanaf uw telefoontje. Een vaste contactpersoon voor ondersteuning is inbegrepen.",
+          "Van Recovery Assessment naar Recovery Program: back-ups worden op een tweede locatie bewaard. Snapshots kunnen elke 5 minuten lopen, als elke run op tijd klaar is. Dat meten we eerst met uw apps. Bij een storing kunnen de wijzigingen sinds de laatste snapshot verloren gaan. Hersteldoel: 4 uur vanaf uw telefoontje. Een vaste contactpersoon voor ondersteuning is inbegrepen.",
           "Van Recovery Program naar Recovery Retainer: de hersteltijd wordt met u afgesproken. Het herstel gebeurt in een volledig gescheiden omgeving waar live systemen niet bij kunnen, en er is directe hulp wanneer die het hardst nodig is."
         ]
       },
@@ -3404,11 +3404,11 @@
           },
           {
             "question": "Worden mijn back-ups echt getest en geverifieerd?",
-            "answer": "Ja. Elke back-uprun controleert een willekeurige steekproef van de opgeslagen gegevens. Een volledige hersteltest wordt op verzoek en bij elke hersteloefening uitgevoerd."
+            "answer": "Deels. Na elke geplande back-up controleert de server een steekproef van zijn eigen lokale kopie, en elke dag leest hij die kopie van één repository volledig. De opslag controleren en een volledige hersteltest starten alleen als iemand erom vraagt."
           },
           {
             "question": "Wat gebeurt er met mijn gegevens als de dienst uitvalt?",
-            "answer": "De gegevens blijven versleuteld op de gekozen locatie. U houdt lokaal de controle, en back-ups blijven bereikbaar, ook als onze dienst uitvalt."
+            "answer": "De gegevens blijven versleuteld op de gekozen locatie. Uw apps blijven draaien als onze dienst uitvalt. Herstellen uit de back-upopslag wacht tot de dienst terug is, tenzij u een eigen accountserver draait. Een gedownloade kopie opent u op Linux zonder ons."
           }
         ]
       },
@@ -3461,17 +3461,17 @@
           "assessment": {
             "rpo": "Wijzigingen sinds de laatste snapshot",
             "rto": "Herstel naar een moment in de tijd",
-            "auditLogs": "30 dagen"
+            "auditLogs": "90 dagen, of twee jaar bij een betaald abonnement"
           },
           "program": {
-            "rpo": "Wijzigingen sinds de laatste snapshot, mogelijk elke 5 minuten",
+            "rpo": "Wijzigingen sinds de laatste snapshot, mogelijk elke 5 minuten als elke run op tijd klaar is",
             "rto": "Doel: 4 uur vanaf uw telefoontje",
-            "auditLogs": "90 dagen"
+            "auditLogs": "90 dagen, of twee jaar bij een betaald abonnement"
           },
           "retainer": {
             "rpo": "Op maat",
             "rto": "Op maat",
-            "auditLogs": "1+ jaar"
+            "auditLogs": "90 dagen, of twee jaar bij een betaald abonnement"
           }
         }
       }
@@ -4731,7 +4731,7 @@
             },
             {
               "title": "Herstellen",
-              "description": "De back-uppunten zijn er nog. Ze staan buiten de machine, dus een defecte machine neemt ze niet mee, en een herstel brengt de hele app met zijn gegevens terug als nieuwe kopie op elke server en start de app.",
+              "description": "De back-uppunten zijn er nog. Ze staan buiten de machine, dus een defecte machine neemt ze niet mee, en een herstel brengt de hele app met zijn gegevens terug als nieuwe kopie op elke ondersteunde server en start de app.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4753,7 +4753,7 @@
             },
             {
               "traditional": "Een voltooide taak zegt dat de upload klaar is, niet dat herstel lukt",
-              "rediacc": "Snapshots gaan van niet-geverifieerd naar geverifieerd (opgeslagen stukken komen overeen met hun hashes) naar bewezen (een herstel heeft echte inhoud geopend)"
+              "rediacc": "Snapshots gaan van niet-geverifieerd naar geverifieerd (de gecontroleerde stukken komen overeen met hun hashes) naar bewezen (een herstel heeft echte inhoud geopend)"
             },
             {
               "traditional": "Verwijderen werkt meteen",
@@ -5157,7 +5157,7 @@
         "blurb": "Updates testen op een kopie van de live omgeving",
         "meta": {
           "title": "Updates veilig testen - probeer ze op een kopie | Rediacc",
-          "description": "Kopieer de live omgeving. Voer de update uit op de kopie. Zie wat er stukgaat. Verwijder de kopie zo nodig. De echte servers blijven onaangeraakt.",
+          "description": "Kopieer de live omgeving. Voer de update uit op de kopie. Zie wat er stukgaat. Verwijder de kopie zo nodig. De live app wordt niet gewijzigd.",
           "keywords": "updates veilig testen, patches testen, updates van pakketten en images, productiekopie, copy-on-write, updates verifiëren"
         },
         "hero": {
@@ -5240,7 +5240,7 @@
         },
         "techDiff": {
           "title": "Waarom een kopie een veilige plek is om updates te testen",
-          "description": "Rediacc kopieert een hele live app: zijn containers, databases en instellingen. De kopie draait met een eigen Docker-daemon op een eigen geïsoleerd netwerk, dus updates op de kopie raken de echte servers niet. Gaat de kopie stuk, verwijder die dan. Werkt het, voer dan dezelfde update uit op de live app. Een kopie deelt de kernel van de host, dus updates van de hostkernel vallen buiten het bereik.",
+          "description": "Rediacc kopieert een hele live app: zijn containers, databases en instellingen. De kopie draait met een eigen Docker-daemon op een eigen geïsoleerd netwerk, dus updates op de kopie veranderen de live app niet. Ze deelt de server met de live app, dus een zware test kan die vertragen. Gaat de kopie stuk, verwijder die dan. Werkt het, voer dan dezelfde update uit op de live app. Een kopie deelt de kernel van de host, dus updates van de hostkernel vallen buiten het bereik.",
           "traditionalLabel": "Traditionele aanpak",
           "rediaccLabel": "Rediacc (een kopie van de live app)",
           "rows": [
@@ -5302,7 +5302,7 @@
           ]
         },
         "mechanism": {
-          "note": "De update gaat op een kopie die de blokken van het origineel deelt en met een eigen Docker-daemon en netwerk draait. De live app verandert pas nadat de kopie de gezondheidscontrole doorstaat en een passkey de stap goedkeurt. De kopie deelt de kernel van de host, dus kernelupdates vallen buiten het bereik."
+          "note": "De update gaat op een kopie die de blokken van het origineel deelt en met een eigen Docker-daemon en netwerk draait. De live app verandert pas nadat de kopie de gezondheidscontrole doorstaat en een passkey de stap goedkeurt. De kopie deelt de kernel van de host, dus kernelupdates vallen buiten het bereik, en een zware test kan de live app vertragen."
         },
         "rows": {
           "copyFirst": {
@@ -5588,7 +5588,7 @@
             },
             {
               "traditional": "Vast aan één leverancier (AWS naar AWS, Azure naar Azure)",
-              "rediacc": "Van de ene Linux-machine naar de andere, bij elke provider"
+              "rediacc": "Van de ene server met een ondersteunde Linux naar de andere, bij elke provider"
             },
             {
               "traditional": "Handmatig opnieuw opbouwen en DNS omzetten op de andere locatie",
@@ -5903,7 +5903,7 @@
             },
             {
               "title": "Verifiëren",
-              "description": "Elke run controleert steekproefsgewijs een paar willekeurige stukken van wat is geüpload, en een dagelijkse controle verifieert één repository volledig, telkens de volgende. Een testherstel, gestart vanaf de opdrachtregel, haalt de back-up onder een tijdelijke naam terug en vergelijkt hem met de bron.",
+              "description": "Na elke run controleert de server een paar willekeurige stukken van zijn eigen lokale kopie, en een dagelijkse controle leest die kopie van één repository volledig, telkens de volgende. Geen van beide leest de opslag. Een testherstel, gestart vanaf de opdrachtregel, haalt de back-up onder een tijdelijke naam terug uit de opslag en vergelijkt hem met de bron.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5931,7 +5931,7 @@
             },
             {
               "traditional": "Handmatige steekproef, hooguit per kwartaal",
-              "rediacc": "Elke run controleert zijn upload steekproefsgewijs, en een dagelijkse controle verifieert één repository volledig, telkens de volgende"
+              "rediacc": "Na elke run wordt een steekproef van de eigen lokale kopie van de server gecontroleerd, en elke dag die kopie van één repository volledig, telkens de volgende"
             },
             {
               "traditional": "Een aparte testomgeving en uren voorbereiding",
@@ -5978,7 +5978,7 @@
           ]
         },
         "mechanism": {
-          "note": "Een testherstel haalt de snapshot onder een tijdelijke naam terug uit de opslag, vergelijkt hem met de bron en verwijdert hem. Snapshots gaan van niet-geverifieerd (nog niets gecontroleerd) naar geverifieerd (opgeslagen stukken komen overeen met hun hashes) naar bewezen (een herstel heeft echte inhoud geopend)."
+          "note": "Een testherstel haalt de snapshot onder een tijdelijke naam terug uit de opslag, vergelijkt hem met de bron en verwijdert hem. Snapshots gaan van niet-geverifieerd (nog niets gecontroleerd) naar geverifieerd (de gecontroleerde stukken komen overeen met hun hashes) naar bewezen (een herstel heeft echte inhoud geopend)."
         },
         "rows": {
           "testRestore": {
@@ -5987,7 +5987,7 @@
           },
           "checkCadence": {
             "heading": "Na elke run worden willekeurige stukken gecontroleerd, en elke dag één repository volledig",
-            "body": "De stukken worden vergeleken met vingerafdrukken (checksums) die bij de back-up zijn opgeslagen. De dagelijkse volledige controle neemt telkens de volgende repository."
+            "body": "De stukken van de eigen lokale kopie van de server worden vergeleken met vingerafdrukken (checksums) die bij de back-up zijn opgeslagen. De dagelijkse volledige controle neemt telkens de volgende repository. Geen van beide leest de opslag."
           },
           "failureReaches": {
             "heading": "Een mislukte of late back-up staat in uw dagelijkse e-mail en laat de gezondheidscontrole falen",
@@ -6197,7 +6197,7 @@
         "blurb": "Kloon productie. Val de kopie aan.",
         "meta": {
           "title": "Pentest op een kopie - val een productiekopie aan | Rediacc",
-          "description": "Maak een geïsoleerde kopie van productie zonder opgeslagen geheimen en met alleen toegang tot registries.",
+          "description": "Maak een geïsoleerde kopie van productie zonder opgeslagen geheimen en met alleen toegang tot registries. Val de kopie aan en verwijder haar daarna. De productiegegevens worden niet gewijzigd.",
           "keywords": "pentesten, penetratietests, beveiligingstests, kwetsbaarheden scannen, aanval op een kloon"
         },
         "hero": {
@@ -6283,7 +6283,7 @@
             },
             {
               "traditional": "Hoog risico (live testen) of geen (maar onjuist)",
-              "rediacc": "De kopie is om weg te gooien; de aanval bereikt productie niet"
+              "rediacc": "De kopie is om weg te gooien; de aanval draait op de kopie"
             },
             {
               "traditional": "Opgeschoonde of nepgegevens",
@@ -6318,7 +6318,7 @@
           ]
         },
         "mechanism": {
-          "note": "De testkopie deelt de blokken van het origineel. Ze draait met een eigen Docker-daemon en netwerk, start zonder de opgeslagen geheimen van de repository en bereikt alleen containerregistries. Inloggegevens in een image of volume worden meegekopieerd."
+          "note": "De testkopie deelt de blokken van het origineel. Ze draait met een eigen Docker-daemon en netwerk, start zonder de opgeslagen geheimen van de repository en bereikt alleen containerregistries. Inloggegevens in een image of volume worden meegekopieerd. Ze deelt de server met de live app, dus een zware test kan die vertragen."
         },
         "comparison": {
           "title": "Geautomatiseerde pentestplatforms en een kopie om aan te vallen",
@@ -6664,12 +6664,12 @@
         "blurb": "Een logboek waarin elke bewerkte regel opvalt",
         "meta": {
           "title": "Auditlogboek - alle activiteit vastgelegd | Rediacc",
-          "description": "Volledig zicht op wie wat deed, wanneer en waarom. Auditlogboeken waarin manipulatie zichtbaar wordt: een bewerkte of verwijderde regel valt op.",
-          "keywords": "audittrail, logging voor compliance, logs waarin manipulatie zichtbaar wordt, SHA-256-ondertekend, auditrapport"
+          "description": "Zie wie een configuratie heeft gewijzigd, wanneer en met welke opdracht. Auditlogboeken waarin manipulatie zichtbaar wordt: een bewerkte of verwijderde regel valt op.",
+          "keywords": "audittrail, logging voor compliance, logs waarin manipulatie zichtbaar wordt, SHA-256-hashketen, auditrapport"
         },
         "hero": {
-          "title": "Een logboek van elke wijziging, waarin elke bewerkte regel opvalt",
-          "line": "Elke wijziging, weigering en onthulling van een geheim via rdc wordt vastgelegd, en één opdracht controleert de keten en noemt de eerste bewerkte regel."
+          "title": "Een logboek van elke configuratiewijziging, waarin een bewerkte regel opvalt",
+          "line": "Elke configuratiewijziging, weigering en onthulling van een geheim via rdc wordt vastgelegd, en één opdracht controleert de keten en noemt de eerste bewerkte regel."
         },
         "problem": {
           "title": "Zonder volledig verslag is het bij een incident gissen",
@@ -6731,7 +6731,7 @@
           "steps": [
             {
               "title": "Vastleggen",
-              "description": "Elke wijziging, weigering en onthulling van een geheim via rdc wordt vastgelegd, en het portaal registreert logins en accountgebeurtenissen. Dit staat standaard aan. Lees het logboek gefilterd op tijd, pad of actor.",
+              "description": "Elke configuratiewijziging, weigering en onthulling van een geheim via rdc wordt vastgelegd, en het portaal registreert logins en accountgebeurtenissen. Dit staat standaard aan. Lees het logboek gefilterd op tijd, pad of actor.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6765,7 +6765,7 @@
             },
             {
               "traditional": "Logging die u zelf aanzet: gebeurtenissen worden gemist of weggefilterd",
-              "rediacc": "Standaard aan voor elke wijziging via rdc"
+              "rediacc": "Standaard aan voor elke configuratiewijziging via rdc"
             },
             {
               "traditional": "Uren werk: gegevens uit verschillende systemen met de hand samenvoegen",
@@ -6810,7 +6810,7 @@
           ]
         },
         "mechanism": {
-          "note": "Elke regel van het auditlogboek bevat de hash van de regel ervoor, zodat een gewijzigde of verwijderde regel de keten breekt. Eén opdracht controleert de hele keten en noemt de eerste regel die niet klopt."
+          "note": "Elke regel van het auditlogboek bevat de hash van de regel ervoor, zodat een gewijzigde of verwijderde regel de keten breekt. Eén opdracht controleert de hele keten en noemt de eerste regel die niet klopt. Het logboek is een bestand op de computer waar rdc draait, dus iemand die die computer beheert, zou nog steeds het hele bestand kunnen vervangen."
         },
         "rows": {
           "chain": {
@@ -6933,7 +6933,7 @@
             },
             {
               "traditional": "De eigen logboeken van de leverancier, die de klant niet kan controleren",
-              "rediacc": "Een logboek van elke wijziging en elke onthulling van een geheim via rdc, waarbij elke regel aan de vorige is geketend"
+              "rediacc": "Een logboek van elke configuratiewijziging en elke onthulling van een geheim via rdc, waarbij elke regel aan de vorige is geketend"
             },
             {
               "traditional": "Gesloten back-upformaat. Vertrekken betekent een migratie die de leverancier uitvoert.",
@@ -7094,7 +7094,7 @@
         },
         "techDiff": {
           "title": "Waarom herstellen van vóór de aanval werkt",
-          "description": "De nieuwste back-up kan de wijzigingen van de aanvaller al bevatten. Elk back-uppunt van Rediacc (een snapshot: de app en zijn gegevens, opgeslagen op één moment) houdt zijn tijdstip, zodat het herstel het laatste punt <span class=\"sp-emphasis\">van vóór de aanval</span> kiest en het als nieuwe kopie terugbrengt, naast de aangevallen kopie. Een defecte server neemt de back-ups niet mee: ze staan buiten de machine en het herstel kan op elke andere server draaien.",
+          "description": "De nieuwste back-up kan de wijzigingen van de aanvaller al bevatten. Elk back-uppunt van Rediacc (een snapshot: de app en zijn gegevens, opgeslagen op één moment) houdt zijn tijdstip, zodat het herstel het laatste punt <span class=\"sp-emphasis\">van vóór de aanval</span> kiest en het als nieuwe kopie terugbrengt, naast de aangevallen kopie. Een defecte server neemt de back-ups niet mee: ze staan buiten de machine en het herstel kan op een andere ondersteunde server draaien.",
           "traditionalLabel": "Traditionele heropbouw",
           "rediaccLabel": "Rediacc (herstel vanaf een tijdstip)",
           "rows": [
@@ -7403,8 +7403,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Elke Linux-machine",
-              "description": "Geen cloudspecifieke inrichting. Elke Linux-machine die via SSH bereikbaar is, kan het nieuwe onderkomen zijn, en één opdracht maakt die klaar.",
+              "title": "Een server met een ondersteunde Linux",
+              "description": "Geen cloudspecifieke inrichting. Elke server met een ondersteunde Linux die u via SSH bereikt, kan het nieuwe onderkomen zijn, en één opdracht maakt die klaar.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7422,11 +7422,11 @@
             },
             {
               "traditional": "Volledige gegevensexport: gesloten formaat, conversie nodig",
-              "rediacc": "Standaard Linux-opslag: geen conversie, elke Linux-machine"
+              "rediacc": "Standaard Linux-opslag: geen conversie, elke server met een ondersteunde Linux"
             },
             {
               "traditional": "Vraagt cloudspecifieke tools: Terraform herschrijven, API-wijzigingen",
-              "rediacc": "Dezelfde rdc-opdrachten op elke Linux-machine"
+              "rediacc": "Dezelfde rdc-opdrachten op elke server"
             },
             {
               "traditional": "Kubernetes-clusters worden bij de nieuwe provider met de hand opnieuw opgebouwd",
@@ -7489,8 +7489,8 @@
             "body": "Elke repository is een met LUKS (standaard schijfversleuteling van Linux) versleutelde schijfimage op btrfs, beide in Linux ingebouwd, zodat de standaardopdrachten cryptsetup en mount ze met uw sleutel openen. Er is geen exportstap."
           },
           "anyLinux": {
-            "heading": "Een Linux-server die u via SSH bereikt, kan het nieuwe onderkomen zijn",
-            "body": "Er is geen cloudspecifieke inrichting nodig. Voeg een Linux-server toe die u via SSH (inloggen op afstand) bereikt, en één opdracht maakt hem klaar."
+            "heading": "Een server met een ondersteunde Linux kan het nieuwe onderkomen zijn",
+            "body": "Er is geen cloudspecifieke inrichting nodig. Voeg een server met een van de vijf ondersteunde Linux-systemen toe die u via SSH (inloggen op afstand) bereikt, en één opdracht maakt hem klaar."
           }
         }
       },
@@ -9506,7 +9506,7 @@
     "getStarted": {
       "meta": {
         "title": "Aan de slag met Rediacc | Gratis account of CLI",
-        "description": "Twee gratis manieren om te beginnen: een account voor dashboard, licenties, back-upopslag, browserconsole en AI-chat, of de CLI zonder account."
+        "description": "Twee gratis manieren om te beginnen: een account voor dashboard, licenties en back-upopslag, of de CLI zonder account."
       }
     },
     "workWithUs": {
@@ -11694,7 +11694,7 @@
           },
           {
             "tone": "original",
-            "text": "Elke Linux-server, geen cloudconfiguratie"
+            "text": "Een ondersteunde Linux-server, geen cloudconfiguratie"
           },
           {
             "tone": "done",
@@ -12202,7 +12202,7 @@
         "failoverDrill": "Een hersteloefening op een reservemachine doen",
         "moveCluster": "Het prodcluster naar server-2 verplaatsen",
         "migrateEncrypted": "accounting naar Helsinki verplaatsen",
-        "auditVerify": "Aantonen dat het auditlogboek niet is aangepast",
+        "auditVerify": "Het auditlogboek controleren op bewerkte regels",
         "configWhere": "Waar wordt onze configuratie bewaard?",
         "restoreShop": "shop herstellen van vóór de aanval",
         "pipelineCopy": "Elk pull request een eigen kopie van app geven",
@@ -12841,7 +12841,7 @@
         "cve": "Een misbruikte CVE patchen",
         "results": {
           "fork": "Upgrade getest op de kopie. shop is niet aangeraakt.",
-          "backupNow": "Alleen gewijzigde delen geüpload, versleuteld. Snapshot teruggelezen en gecontroleerd.",
+          "backupNow": "Alleen gewijzigde delen geüpload, versleuteld. De opslag ziet alleen versleutelde gegevens.",
           "moveShop": "shop draait in {targetCity} na één passkey en 20,5 s downtime.",
           "cve": "Oplossing getest op een kopie, daarna shop hersteld na één passkey."
         }

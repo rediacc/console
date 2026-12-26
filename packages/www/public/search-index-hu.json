@@ -1354,7 +1354,7 @@
   {
     "id": "search-2114",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/hu/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-30795",
     "content": "Az AI-ügynökök műveleteinek auditnaplója",
-    "body": "Az rdc-n keresztül végzett minden módosítás, minden elutasítás és minden engedélyezett --reveal egy sort ír a helyi auditnaplóba. Minden sor tartalmazza az előző sor hash értékét, így bármelyik sor szerkesztése vagy törlése megszakítja a láncot az összes utána következő sornál. A napló sosem tartalmaz titkos értékeket, ezért biztonságosan átadható egy biztonsági ellenőrnek, vagy csatolható egy hibajelentéshez.",
-    "excerpt": "Az rdc-n keresztül végzett minden módosítás, minden elutasítás és minden engedélyezett --reveal egy sort ír a helyi auditnaplóba. Minden sor tartalmaz...",
+    "body": "Az rdc-n keresztül a konfiguráción végzett minden módosítás, minden elutasítás és minden engedélyezett --reveal egy sort ír a helyi auditnaplóba. Minden sor tartalmazza az előző sor hash értékét, így bármelyik sor szerkesztése vagy törlése megszakítja a láncot az összes utána következő sornál. A napló sosem tartalmaz titkos értékeket, ezért biztonságosan átadható egy biztonsági ellenőrnek, vagy csatolható egy hibajelentéshez. A láncnak van egy korlátja: a napló egy fájl azon a számítógépen, amelyen az rdc fut, így aki azt a számítógépet irányítja, továbbra is lecserélheti az egész fájlt.",
+    "excerpt": "Az rdc-n keresztül a konfiguráción végzett minden módosítás, minden elutasítás és minden engedélyezett --reveal egy sort ír a helyi auditnaplóba. Mind...",
     "category": "Documentation",
     "page": "/hu/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-30844",
     "content": "Tárhely és titkosítás",
-    "body": "# Tárhely és titkosítás Mindkét tárolási háttéren minden adattár nyugalmi állapotban, saját kulccsal van titkosítva, és a kulcsot az ügyfél konfigurációja őrzi. Az adattárak gépenként egy datastore-on találhatók. Ez az oldal leírja, mit véd a titkosítás, a két datastore-hátteret és a Kubernetes-adattárakat. A teljes felépítést az Architektúra oldal mutatja be. Az adattárak a kiszolgáló datastore-ján tárolódnak (alapértelmezés szerint /mnt/rediacc). Minden adattár: Véletlenszerűen generált jelmondattal rendelkezik, ez a lemezkulcs. Egészében titkosított: az alkalmazásadatok, a Docker-lemezképek és a kötetek egyaránt. Csak addig van feloldva, amíg csatolva van, és csak a saját lemezkulcsával. A lemezkulcs a CLI konfigurációjában tárolódik, a kiszolgálón soha, ezért nélküle az adatok nem olvashatók, még annak sem, aki root jogosultsággal rendelkezik a kiszolgálón, vagy birtokolja a lemezei másolatát. Bekapcsolt automatikus indítás esetén egy másodlagos kulcs a kiszolgálón marad, hogy az adattár rendszerindításkor csatolódjon. Lásd Automatikus indítás.",
+    "body": "# Tárhely és titkosítás Mindkét tárolási háttéren minden adattár nyugalmi állapotban, saját kulccsal van titkosítva, és a kulcsot az ügyfél konfigurációja őrzi. Az adattárak gépenként egy datastore-on találhatók. Ez az oldal leírja, mit véd a titkosítás, a két datastore-hátteret és a Kubernetes-adattárakat. A teljes felépítést az Architektúra oldal mutatja be. Az adattárak a kiszolgáló datastore-ján tárolódnak (alapértelmezés szerint /mnt/rediacc). Minden adattár: Véletlenszerűen generált jelmondattal rendelkezik, ez a lemezkulcs. Egészében titkosított: az alkalmazásadatok, a Docker-lemezképek és a kötetek egyaránt. Csak addig van feloldva, amíg csatolva van, és csak a saját lemezkulcsával. A lemezkulcs a CLI konfigurációjában tárolódik, a kiszolgálón soha, ezért amíg az alkalmazás le van állítva és zárolva, nélküle senki sem tudja elolvasni az adatokat, még root jogosultsággal a kiszolgálón vagy a lemezei másolatával sem. Amíg az alkalmazás fut, a kiszolgálón root jogosultsággal rendelkező személy el tudja olvasni őket. Bekapcsolt automatikus indítás esetén egy másodlagos kulcs a kiszolgálón marad, hogy az adattár rendszerindításkor csatolódjon. Lásd Automatikus indítás.",
     "excerpt": "# Tárhely és titkosítás Mindkét tárolási háttéren minden adattár nyugalmi állapotban, saját kulccsal van titkosítva, és a kulcsot az ügyfél konfigurác...",
     "category": "Documentation",
     "page": "/hu/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-31261",
     "content": "Fürt létrehozása",
-    "body": "Deklarálja a fürtöt és a készleteit. Ekkor még semmi nem jön létre: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` A készlet leírása: name:role:count[:size]. A szerepek: ceph, k8s-server, k8s-agent és hyperconverged. A hyperconverged csomópontok a tárolást és a Kubernetest együtt futtatják; ezt külön kell választani, mert a kettő verseng a memóriáért. Hozza létre a gépeket, állítsa be mindegyiken a Rediacc-ügynököt, és telepítse az összetevőket, elsőként a Cephet: `bash rdc cluster create prod ` A felhőszolgáltatóknál a létrehozás OpenTofuval történik, ugyanúgy, mint az rdc machine provision esetén. A --provider kvm` helyi tesztfürtöt hoz létre (lásd Kísérleti virtuális gépek).",
+    "body": "Deklarálja a fürtöt és a készleteit. Ekkor még semmi nem jön létre: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` A készlet leírása: name:role:count[:size]. A szerepek: ceph, k8s-server, k8s-agent és hyperconverged. Egy fürtnek egy vezérlőkiszolgálója van: ha többet adnak meg, csak az első települ. A hyperconverged csomópontok a tárolást és a Kubernetest együtt futtatják; ezt külön kell választani, mert a kettő verseng a memóriáért. Hozza létre a gépeket, állítsa be mindegyiken a Rediacc-ügynököt, és telepítse az összetevőket, elsőként a Cephet: `bash rdc cluster create prod ` A felhőszolgáltatóknál a létrehozás OpenTofuval történik, ugyanúgy, mint az rdc machine provision esetén. A --provider kvm` helyi tesztfürtöt hoz létre (lásd Kísérleti virtuális gépek).",
     "excerpt": "Deklarálja a fürtöt és a készleteit. Ekkor még semmi nem jön létre: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph...",
     "category": "Documentation",
     "page": "/hu/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-31262",
     "content": "Fürt megtekintése és módosítása",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config A k8s-agent készletek helyben skálázhatók. A ceph készletet közvetlenül a cephadm eszközzel lehet bővíteni.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config A k8s-agent készletek helyben skálázhatók. Egy készlet ilyen módon történő bővítése egyelőre csak a --provider kvm beállítással működik. Felhőszolgáltatónál előbb hozza létre a gépet, majd adja hozzá az rdc cluster join paranccsal. A ceph készletet közvetlenül a cephadm eszközzel lehet bővíteni.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/hu/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-31282",
     "content": "Fogalmak",
-    "body": "| Fogalom | Docker-adattár | Kubernetes-adattár | |---|---|---| | Futtatókörnyezet helye | Elkülönített Docker-démon | Névtér egy fürtben | | Környezeti változó | DOCKER_HOST | KUBECONFIG | | Telepítés módja | A Rediaccfile-ban lévő renet compose | A manifests/ mappa fájljai, amelyeket az rdc repo up alkalmaz | | Fork | Az adattár másolata | A névtér és köteteinek másolata | | A teljes egység másolata | Nem értelmezhető | rdc cluster fork, rdc cluster migrate | A fürt csomópontjai közönséges gépekként vannak regisztrálva, <cluster>-<pool>-<n> néven. Az állapot-, terminál- és mentési parancsok változtatás nélkül működnek rajtuk.",
+    "body": "| Fogalom | Docker-adattár | Kubernetes-adattár | |---|---|---| | Futtatókörnyezet helye | Elkülönített Docker-démon | Névtér egy fürtben | | Környezeti változó | DOCKER_HOST | KUBECONFIG | | Telepítés módja | A Rediaccfile-ban lévő renet compose | A manifests/ mappa fájljai, amelyeket az rdc repo up alkalmaz | | Fork | Az adattár másolata | A névtér és köteteinek másolata | | A teljes egység másolata | Nem értelmezhető | rdc cluster fork, rdc cluster migrate | A fürt csomópontjai közönséges gépekként vannak regisztrálva, <cluster>-<pool>-<n> néven. Az állapot- és terminálparancsok változtatás nélkül működnek rajtuk. A mentési tárba készülő mentések csak a Docker-adattárakra terjednek ki: a fürtben lévő adattárak nem szerepelnek bennük.",
     "excerpt": "| Fogalom | Docker-adattár | Kubernetes-adattár | |---|---|---| | Futtatókörnyezet helye | Elkülönített Docker-démon | Névtér egy fürtben | | Környeze...",
     "category": "Documentation",
     "page": "/hu/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-31307",
     "content": "2. **Lekérdezések elosztása**",
-    "body": "Az olvasási lekérdezéseket több gép között osztották el Az írási műveletek a konzisztencia érdekében a fő adatbázisban maradtak",
-    "excerpt": "Az olvasási lekérdezéseket több gép között osztották el Az írási műveletek a konzisztencia érdekében a fő adatbázisban maradtak",
+    "body": "Az olvasási lekérdezéseket több gép között osztották el. Fürtben a Rediacc osztja el őket. Különálló kiszolgálóknál az alkalmazásnak kell odaküldenie őket Az írási műveletek a konzisztencia érdekében a fő adatbázisban maradtak",
+    "excerpt": "Az olvasási lekérdezéseket több gép között osztották el. Fürtben a Rediacc osztja el őket. Különálló kiszolgálóknál az alkalmazásnak kell odaküldenie...",
     "category": "Documentation",
     "page": "/hu/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-31308",
     "content": "3. **Skálázás alacsony költséggel**",
-    "body": "A régi rendszert módosítás nélkül egészítették ki további kiszolgálókkal Nem volt szükség új hardver beszerzésére → a költségek optimalizálására felhőkiszolgálókat béreltek óránként",
-    "excerpt": "A régi rendszert módosítás nélkül egészítették ki további kiszolgálókkal Nem volt szükség új hardver beszerzésére → a költségek optimalizálására felhő...",
+    "body": "A régi adatbázist módosítás nélkül egészítették ki további kiszolgálókkal Nem volt szükség új hardver beszerzésére → a költségek optimalizálására felhőkiszolgálókat béreltek óránként",
+    "excerpt": "A régi adatbázist módosítás nélkül egészítették ki további kiszolgálókkal Nem volt szükség új hardver beszerzésére → a költségek optimalizálására felh...",
     "category": "Documentation",
     "page": "/hu/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-31872",
     "content": "Kockázatmentes frissítések",
-    "body": "Teszteljen mindent. Ne kockáztasson semmit. Frissítsen magabiztosan. Rövid megjegyzés: a Rediacc szoftvert még egyetlen ügyfél sem használja éles környezetben. Ez egy felhasználási példa, amely azt mutatja be, hogyan kezeli az architektúra ezt a helyzetet a gyakorlatban, nem egy valós telepítés esettanulmánya. Válsághelyzet: Egy adatbázis-frissítés közben váratlan hiba történt, amely sem a régi verzióra való visszatérést, sem az újra való továbblépést nem tette lehetővé. Az ügyfelek nem érték el a rendszereket, és több mint 5000 alkalmazott nem tudott dolgozni. Az egyetlen kiút a teljes rendszer-visszaállítás volt, ami órákig tartó mérnöki munkába került, miközben az üzlet állt.",
+    "body": "Teszteljen mindent. Ne kockáztasson semmit. Frissítsen magabiztosan. Rövid megjegyzés: a Rediacc szoftvert még egyetlen ügyfél sem használja éles környezetben. Ez egy felhasználási példa, amely azt mutatja be, hogyan kezeli az architektúra ezt a helyzetet a gyakorlatban, nem egy valós telepítés esettanulmánya. Ekkora mérethez olyan Enterprise megrendelés kell, amely ezt megengedi: enélkül egy alkalmazás legfeljebb 1 TB lehet. Válsághelyzet: Egy adatbázis-frissítés közben váratlan hiba történt, amely sem a régi verzióra való visszatérést, sem az újra való továbblépést nem tette lehetővé. Az ügyfelek nem érték el a rendszereket, és több mint 5000 alkalmazott nem tudott dolgozni. Az egyetlen kiút a teljes rendszer-visszaállítás volt, ami órákig tartó mérnöki munkába került, miközben az üzlet állt.",
     "excerpt": "Teszteljen mindent. Ne kockáztasson semmit. Frissítsen magabiztosan. Rövid megjegyzés: a Rediacc szoftvert még egyetlen ügyfél sem használja éles körn...",
     "category": "Documentation",
     "page": "/hu/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-32107",
     "content": "Szolgáltató hozzáadása",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Kapcsoló | Leírás | |--------|-------------| | --provider <source> | Ismert szolgáltató, például linode/linode vagy hetznercloud/hcloud | | --source <source> | Egyéni szolgáltató OpenTofu forrása, a leképezéshez --resource, --ipv4-output és --ssh-key-attr kapcsolókkal | | --token-env <var> | Az API-tokent tartalmazó környezeti változó | | --region <region>, --type <type>, --image <image> | Az új gépek alapértelmezései | | --ssh-user <user> | SSH-felhasználó, alapértelmezés szerint root | A --provider és a --source közül az egyik kötelező. Az rdc provider list a regisztrált szolgáltatókat mutatja, az rdc provider remove <name> pedig töröl egyet.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Kapcsoló | Leírás | |--------|-------------| | --provider <source> | Ismert szolgáltató, például linode/linode vagy hetznercloud/hcloud. Csak néhányat teszteltünk. Az AWS, az Azure és a Google Cloud beállításait még nem teszteltük | | --source <source> | Egyéni szolgáltató OpenTofu forrása, a leképezéshez --resource, --ipv4-output és --ssh-key-attr kapcsolókkal | | --token-env <var> | Az API-tokent tartalmazó környezeti változó | | --region <region>, --type <type>, --image <image> | Az új gépek alapértelmezései | | --ssh-user <user> | SSH-felhasználó, alapértelmezés szerint root | A --provider és a --source közül az egyik kötelező. Az rdc provider list a regisztrált szolgáltatókat mutatja, az rdc provider remove <name> pedig töröl egyet.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Kapcsoló | Leírás | |...",
     "category": "Documentation",
     "page": "/hu/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-32479",
     "content": "Biztonsági mentések, amelyek csak a változást másolják",
-    "body": "Készítsen mentést minden nap, és csak a változást másolja. Megjegyzés: Ez egy példa, amely megmutatja, hogyan készít a Rediacc biztonsági mentést egy nagy adatbázisról. Startup vagyunk, még nincs fizető ügyfelünk, ezért tekintse ezt olyan forgatókönyvnek, amelyre a terméket terveztük, nem kész esettanulmánynak.",
+    "body": "Készítsen mentést minden nap, és csak a változást másolja. Megjegyzés: Ez egy példa, amely megmutatja, hogyan készít a Rediacc biztonsági mentést egy nagy adatbázisról. Startup vagyunk, még nincs fizető ügyfelünk, ezért tekintse ezt olyan forgatókönyvnek, amelyre a terméket terveztük, nem kész esettanulmánynak. Ekkora mérethez olyan Enterprise megrendelés kell, amely ezt megengedi: enélkül egy alkalmazás legfeljebb 1 TB lehet.",
     "excerpt": "Készítsen mentést minden nap, és csak a változást másolja. Megjegyzés: Ez egy példa, amely megmutatja, hogyan készít a Rediacc biztonsági mentést egy...",
     "category": "Documentation",
     "page": "/hu/docs/zero-cost-backup",

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: fi
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Tallennus ja salaus
@@ -21,7 +21,7 @@ Säilöt tallennetaan palvelimen tietovarastoon (oletuksena `/mnt/rediacc`). Jok
 2. Salataan kokonaisuutena: niin sovellustiedot, Docker-levykuvat kuin taltiotkin.
 3. Avataan vain siksi aikaa, kun se on liitettynä, ja vain omalla levyavaimellaan.
 
-Levyavain tallennetaan CLI:n konfiguraatioon eikä **koskaan** palvelimelle. Ilman sitä tietoja ei voi lukea, ei edes sellainen, jolla on palvelimen root-oikeudet tai kopio sen levyistä. Kun automaattikäynnistys on käytössä, palvelimelle jää toissijainen avain, jotta säilö liitetään käynnistyksen yhteydessä. Katso [Automaattikäynnistys](/fi/docs/services-autostart).
+Levyavain tallennetaan CLI:n konfiguraatioon eikä **koskaan** palvelimelle. Siksi kukaan ei voi lukea tietoja ilman sitä, kun sovellus on pysäytetty ja lukittu, ei edes sellainen, jolla on palvelimen root-oikeudet tai kopio sen levyistä. Kun sovellus on käynnissä, palvelimen root-oikeudet omaava henkilö voi lukea ne. Kun automaattikäynnistys on käytössä, palvelimelle jää toissijainen avain, jotta säilö liitetään käynnistyksen yhteydessä. Katso [Automaattikäynnistys](/fi/docs/services-autostart).
 
 ## Tallennuksen taustajärjestelmät
 

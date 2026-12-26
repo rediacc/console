@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: hr
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Stvaranje strojeva u oblaku
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Opcija | Opis |
 |--------|-------------|
-| `--provider <source>` | Poznati pružatelj, kao što su `linode/linode` ili `hetznercloud/hcloud` |
+| `--provider <source>` | Poznati pružatelj, kao što su `linode/linode` ili `hetznercloud/hcloud`. Testirano ih je samo nekoliko. Postavke za AWS, Azure i Google Cloud još nisu testirane |
 | `--source <source>` | OpenTofu izvor prilagođenog pružatelja, uz `--resource`, `--ipv4-output` i `--ssh-key-attr` za mapiranje |
 | `--token-env <var>` | Varijabla okruženja koja sadrži API token |
 | `--region <region>`, `--type <type>`, `--image <image>` | Zadane vrijednosti za nove strojeve |

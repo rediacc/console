@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Apa saja yang termasuk dalam Enterprise?",
-            "answer": "Enterprise dimulai dari {{enterpriseFrom}} lisensi, yang mencakup {{enterpriseMachines}} mesin, dengan setiap node klaster dihitung satu. Paket ini diperoleh dari mitra bersertifikat di negara Anda, atau langsung dari Rediacc. Harga daftarnya {{enterprisePrice}} per lisensi per tahun, sebelum diskon volume. Ketentuannya dapat dinegosiasikan, dan beban kerja berjalan di banyak mesin. Termasuk: dukungan standar lewat email dan web pada jam kerja, dengan target balasan 2 jam saat produksi mati, dan 3 kursi dalam pelatihan kelompok publik. Opsional, dengan harga dalam penawaran Anda: dukungan 24/7, manajer akun, tinjauan keamanan, latihan uji triwulanan, pelatihan lanjutan, migrasi, dan pemulihan terkelola."
+            "answer": "Enterprise dimulai dari {{enterpriseFrom}} lisensi, yang mencakup {{enterpriseMachines}} mesin, dengan setiap node klaster dihitung satu. Paket ini diperoleh dari mitra bersertifikat di negara Anda, atau langsung dari Rediacc. Harga daftarnya {{enterprisePrice}} per lisensi per tahun, sebelum diskon volume. Ketentuannya dapat dinegosiasikan, dan paket ini dapat menjalankan klaster Kubernetes (k3s) dengan satu server kontrol. Sebagian fungsi, seperti GPU, tunnel, dan pencadangan cloud, hanya berfungsi untuk aplikasi Docker. Termasuk: dukungan standar lewat email dan web pada jam kerja, dengan target balasan 2 jam saat produksi mati, dan 3 kursi dalam pelatihan kelompok publik. Opsional, dengan harga dalam penawaran Anda: dukungan 24/7, manajer akun, tinjauan keamanan, latihan uji triwulanan, pelatihan lanjutan, migrasi, dan pemulihan terkelola."
           },
           {
             "id": "servers",
             "question": "Apakah Rediacc berjalan di server saya sendiri, bahkan secara offline?",
-            "answer": "Ya. Rediacc berjalan di server Linux apa pun yang mendukung btrfs (sistem penyimpanan open source bawaan Linux): server fisik, mesin virtual, dan server cloud (AWS, Azure, GCP, Hetzner, OVH, dll.). Server akun dan lisensi Rediacc juga dapat berjalan di tempat Anda sendiri tanpa koneksi internet, diperpanjang dengan file lisensi bertanda tangan yang dibawa secara manual; baris Masa berlaku file lisensi menunjukkan berapa lama satu perpanjangan berlaku pada tiap paket."
+            "answer": "Ya. Rediacc berjalan di server dengan Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0, atau Oracle Linux 10 (UEK), pada x86-64: perangkat keras Anda sendiri, mesin virtual, atau server cloud. Server akun dan lisensi Rediacc juga dapat berjalan di tempat Anda sendiri tanpa koneksi internet, diperpanjang dengan file lisensi bertanda tangan yang dibawa secara manual; baris Masa berlaku file lisensi menunjukkan berapa lama satu perpanjangan berlaku pada tiap paket."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Penyimpanan cadangan",
-            "tip": "Ke mana cadangan disimpan. Setiap akun dapat memakai penyimpanan kompatibel S3 miliknya sendiri; paket berbayar juga menyertakan penyimpanan yang di-hosting Rediacc."
+            "tip": "Ke mana cadangan disimpan. Setiap akun dapat memakai penyimpanan kompatibel S3 miliknya sendiri; paket berbayar juga menyertakan penyimpanan yang di-hosting Rediacc. Repositori Kubernetes tidak disertakan."
           },
           "destinations": {
             "label": "Tujuan cadangan",
@@ -3379,7 +3379,7 @@
         "heading": "Dibuat untuk setiap tahap",
         "copy": "Mulailah dengan tingkat yang pas untuk saat ini. Kebanyakan tim bertahan di sana lebih lama dari perkiraan mereka. Naik tingkat hanya ketika pemulihan yang lambat benar-benar akan merugikan bisnis. Produknya tetap sama. Menjalankan Kubernetes? Seluruh klaster berpindah antarmesin pada penyimpanan Ceph yang sama, dengan peralihan singkat yang terukur.",
         "distribution": [
-          "Dari Recovery Assessment ke Recovery Program: cadangan disimpan di lokasi kedua. Snapshot dapat berjalan sesering setiap 5 menit; kegagalan dapat menghilangkan perubahan sejak snapshot terakhir. Target pemulihan: 4 jam sejak panggilan Anda. Termasuk kontak dukungan khusus.",
+          "Dari Recovery Assessment ke Recovery Program: cadangan disimpan di lokasi kedua. Snapshot dapat berjalan sesering setiap 5 menit, jika setiap proses selesai tepat waktu. Kami mengukurnya dulu dengan aplikasi Anda. Kegagalan dapat menghilangkan perubahan sejak snapshot terakhir. Target pemulihan: 4 jam sejak panggilan Anda. Termasuk kontak dukungan khusus.",
           "Dari Recovery Program ke Recovery Retainer: waktu pemulihan disepakati bersama Anda. Pemulihan dilakukan di lingkungan yang sepenuhnya terpisah dan tidak dapat disentuh sistem aktif, dan dukungan langsung tersedia saat paling dibutuhkan."
         ]
       },
@@ -3405,11 +3405,11 @@
           },
           {
             "question": "Apakah cadangan saya benar-benar diuji dan diverifikasi?",
-            "answer": "Ya. Setiap pencadangan memeriksa sampel acak dari data yang tersimpan. Uji pemulihan penuh dijalankan atas permintaan dan dalam setiap latihan pemulihan."
+            "answer": "Sebagian. Setelah setiap pencadangan terjadwal, server memeriksa sampel dari salinan lokalnya sendiri, dan setiap hari membaca salinan itu untuk satu repositori secara penuh. Pemeriksaan penyimpanan dan uji pemulihan penuh hanya dimulai saat seseorang memintanya."
           },
           {
             "question": "Apa yang terjadi pada data saya jika layanan mati?",
-            "answer": "Data tetap terenkripsi di lokasi yang dipilih. Kendali tetap berada di pihak Anda, dan cadangan tetap dapat dijangkau meskipun layanan kami mati."
+            "answer": "Data tetap terenkripsi di lokasi yang dipilih. Aplikasi Anda tetap berjalan jika layanan kami mati. Pemulihan dari penyimpanan cadangan menunggu sampai layanan kembali, kecuali Anda menjalankan server akun sendiri. Salinan yang sudah diunduh dapat dibuka di Linux tanpa kami."
           }
         ]
       },
@@ -3462,17 +3462,17 @@
           "assessment": {
             "rpo": "Perubahan sejak snapshot terakhir",
             "rto": "Pemulihan ke titik waktu tertentu",
-            "auditLogs": "30 hari"
+            "auditLogs": "90 hari, atau dua tahun dengan paket berbayar"
           },
           "program": {
-            "rpo": "Perubahan sejak snapshot terakhir, sesering setiap 5 menit",
+            "rpo": "Perubahan sejak snapshot terakhir, sesering setiap 5 menit jika setiap proses selesai tepat waktu",
             "rto": "Target: 4 jam sejak panggilan Anda",
-            "auditLogs": "90 hari"
+            "auditLogs": "90 hari, atau dua tahun dengan paket berbayar"
           },
           "retainer": {
             "rpo": "Khusus",
             "rto": "Khusus",
-            "auditLogs": "1+ tahun"
+            "auditLogs": "90 hari, atau dua tahun dengan paket berbayar"
           }
         }
       }
@@ -4732,7 +4732,7 @@
             },
             {
               "title": "Pulihkan",
-              "description": "Titik cadangan masih ada. Cadangan disimpan di luar mesin, sehingga mesin yang rusak tidak membuatnya ikut hilang, dan pemulihan mengembalikan seluruh aplikasi beserta datanya sebagai salinan baru di server mana pun lalu menjalankan aplikasinya.",
+              "description": "Titik cadangan masih ada. Cadangan disimpan di luar mesin, sehingga mesin yang rusak tidak membuatnya ikut hilang, dan pemulihan mengembalikan seluruh aplikasi beserta datanya sebagai salinan baru di server yang didukung mana pun lalu menjalankan aplikasinya.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4754,7 +4754,7 @@
             },
             {
               "traditional": "Job yang selesai menandakan unggahan berakhir, bukan bahwa cadangannya bisa dipulihkan",
-              "rediacc": "Snapshot berubah status dari belum diverifikasi menjadi terverifikasi (potongan tersimpan cocok dengan hash-nya) lalu terbukti (pemulihan berhasil membuka konten asli)"
+              "rediacc": "Snapshot berubah status dari belum diverifikasi menjadi terverifikasi (potongan yang diperiksa cocok dengan hash-nya) lalu terbukti (pemulihan berhasil membuka konten asli)"
             },
             {
               "traditional": "Penghapusan langsung berlaku",
@@ -5158,7 +5158,7 @@
         "blurb": "Uji pembaruan pada salinan sistem yang berjalan",
         "meta": {
           "title": "Uji Pembaruan Aman - Coba pada Salinan | Rediacc",
-          "description": "Salin sistem yang berjalan. Terapkan pembaruan pada salinan. Lihat apa yang rusak. Hapus salinan bila perlu. Server asli tidak pernah disentuh.",
+          "description": "Salin sistem yang berjalan. Terapkan pembaruan pada salinan. Lihat apa yang rusak. Hapus salinan bila perlu. Aplikasi aktif tidak diubah.",
           "keywords": "uji pembaruan aman, pengujian patch, pembaruan paket dan image, salinan produksi, copy-on-write, verifikasi pembaruan"
         },
         "hero": {
@@ -5241,7 +5241,7 @@
         },
         "techDiff": {
           "title": "Mengapa salinan adalah tempat aman untuk menguji pembaruan",
-          "description": "Rediacc menyalin seluruh aplikasi aktif: kontainer, database, dan pengaturannya. Salinan berjalan dengan daemon Docker sendiri di jaringan terisolasi sendiri, sehingga pembaruan pada salinan tidak menyentuh server asli. Jika salinan rusak, hapus saja. Jika berhasil, terapkan pembaruan yang sama secara sungguhan. Salinan berbagi kernel host, sehingga pembaruan kernel host berada di luar cakupan.",
+          "description": "Rediacc menyalin seluruh aplikasi aktif: kontainer, database, dan pengaturannya. Salinan berjalan dengan daemon Docker sendiri di jaringan terisolasi sendiri, sehingga pembaruan pada salinan tidak mengubah aplikasi aktif. Salinan berbagi server dengan aplikasi aktif, sehingga pengujian yang berat dapat memperlambat aplikasi itu. Jika salinan rusak, hapus saja. Jika berhasil, terapkan pembaruan yang sama secara sungguhan. Salinan berbagi kernel host, sehingga pembaruan kernel host berada di luar cakupan.",
           "traditionalLabel": "Pendekatan tradisional",
           "rediaccLabel": "Rediacc (salinan aplikasi aktif)",
           "rows": [
@@ -5303,7 +5303,7 @@
           ]
         },
         "mechanism": {
-          "note": "Pembaruan diterapkan pada salinan yang berbagi blok dengan aslinya dan berjalan dengan daemon Docker serta jaringan sendiri. Aplikasi aktif baru berubah setelah salinan lulus pemeriksaan kesehatan dan sebuah passkey menyetujui langkah tersebut. Salinan berbagi kernel host, sehingga pembaruan kernel berada di luar cakupan."
+          "note": "Pembaruan diterapkan pada salinan yang berbagi blok dengan aslinya dan berjalan dengan daemon Docker serta jaringan sendiri. Aplikasi aktif baru berubah setelah salinan lulus pemeriksaan kesehatan dan sebuah passkey menyetujui langkah tersebut. Salinan berbagi kernel host, sehingga pembaruan kernel berada di luar cakupan, dan pengujian yang berat dapat memperlambat aplikasi aktif."
         },
         "rows": {
           "copyFirst": {
@@ -5589,7 +5589,7 @@
             },
             {
               "traditional": "Terkunci pada satu vendor (AWS ke AWS, Azure ke Azure)",
-              "rediacc": "Dari satu mesin Linux ke mesin lain, di penyedia mana pun"
+              "rediacc": "Dari satu server dengan Linux yang didukung ke server lain, di penyedia mana pun"
             },
             {
               "traditional": "Bangun ulang manual dan alihkan DNS di lokasi lain",
@@ -5904,7 +5904,7 @@
             },
             {
               "title": "Verifikasi",
-              "description": "Setiap proses memeriksa secara acak beberapa potongan yang diunggahnya, dan pemeriksaan harian memverifikasi satu repositori secara penuh, bergiliran untuk setiap repositori. Uji pemulihan, yang dijalankan dari baris perintah, mengembalikan cadangan dengan nama sementara dan membandingkannya dengan sumbernya.",
+              "description": "Setelah setiap proses, server memeriksa beberapa potongan acak dari salinan lokalnya sendiri, dan pemeriksaan harian membaca salinan itu untuk satu repositori secara penuh, bergiliran untuk setiap repositori. Keduanya tidak membaca penyimpanan. Uji pemulihan, yang dijalankan dari baris perintah, mengembalikan cadangan dari penyimpanan dengan nama sementara dan membandingkannya dengan sumbernya.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5932,7 +5932,7 @@
             },
             {
               "traditional": "Pemeriksaan acak manual, paling sering per kuartal",
-              "rediacc": "Setiap proses memeriksa acak unggahannya, dan pemeriksaan harian memverifikasi satu repositori penuh secara bergiliran"
+              "rediacc": "Setelah setiap proses, sampel dari salinan lokal milik server diperiksa, dan setiap hari salinan itu untuk satu repositori diperiksa penuh, secara bergiliran"
             },
             {
               "traditional": "Lingkungan uji terpisah dan penyiapan berjam-jam",
@@ -5979,7 +5979,7 @@
           ]
         },
         "mechanism": {
-          "note": "Uji pemulihan mengembalikan snapshot dari penyimpanan dengan nama sementara, membandingkannya dengan sumber, lalu menghapusnya. Status snapshot naik dari belum diverifikasi (belum ada yang diperiksa) menjadi terverifikasi (potongan tersimpan cocok dengan hash-nya) lalu terbukti (pemulihan berhasil membuka konten asli)."
+          "note": "Uji pemulihan mengembalikan snapshot dari penyimpanan dengan nama sementara, membandingkannya dengan sumber, lalu menghapusnya. Status snapshot naik dari belum diverifikasi (belum ada yang diperiksa) menjadi terverifikasi (potongan yang diperiksa cocok dengan hash-nya) lalu terbukti (pemulihan berhasil membuka konten asli)."
         },
         "rows": {
           "testRestore": {
@@ -5988,7 +5988,7 @@
           },
           "checkCadence": {
             "heading": "Potongan acak diperiksa setiap proses, satu repositori penuh tiap hari",
-            "body": "Potongan dibandingkan dengan sidik jari (checksum) yang disimpan saat pencadangan. Pemeriksaan penuh harian dilakukan bergiliran untuk setiap repositori."
+            "body": "Potongan dari salinan lokal milik server dibandingkan dengan sidik jari (checksum) yang disimpan saat pencadangan. Pemeriksaan penuh harian dilakukan bergiliran untuk setiap repositori. Keduanya tidak membaca penyimpanan."
           },
           "failureReaches": {
             "heading": "Cadangan yang gagal atau terlambat muncul di email harian dan membuat pemeriksaan kesehatan gagal",
@@ -6198,7 +6198,7 @@
         "blurb": "Kloning produksi. Serang salinannya.",
         "meta": {
           "title": "Pentest pada Salinan - Serang Salinan Produksi | Rediacc",
-          "description": "Buat salinan produksi terisolasi tanpa rahasia tersimpan dan dengan akses jaringan hanya ke registry.",
+          "description": "Buat salinan produksi terisolasi tanpa rahasia tersimpan dan dengan akses jaringan hanya ke registry. Serang salinannya, lalu hapus. Data produksi tidak diubah.",
           "keywords": "pentest, uji penetrasi, pengujian keamanan, pemindaian kerentanan, serangan pada klon"
         },
         "hero": {
@@ -6284,7 +6284,7 @@
             },
             {
               "traditional": "Risiko tinggi (menguji sistem aktif) atau tanpa risiko (tetapi keliru)",
-              "rediacc": "Salinan sekali pakai; serangan tidak mencapai produksi"
+              "rediacc": "Salinan sekali pakai; serangan berjalan pada salinan"
             },
             {
               "traditional": "Data yang sudah dibersihkan atau data palsu",
@@ -6319,7 +6319,7 @@
           ]
         },
         "mechanism": {
-          "note": "Salinan uji berbagi blok dengan aslinya. Salinan berjalan dengan daemon Docker dan jaringan sendiri, dimulai tanpa rahasia yang tersimpan di repositori, dan hanya menjangkau registry kontainer. Kredensial di dalam image atau volume ikut tersalin."
+          "note": "Salinan uji berbagi blok dengan aslinya. Salinan berjalan dengan daemon Docker dan jaringan sendiri, dimulai tanpa rahasia tersimpan milik repositori, dan hanya menjangkau registry kontainer. Kredensial di dalam image atau volume ikut tersalin. Salinan berbagi server dengan aplikasi aktif, sehingga pengujian yang berat dapat memperlambat aplikasi itu."
         },
         "comparison": {
           "title": "Platform pentest otomatis dan salinan untuk diserang",
@@ -6665,12 +6665,12 @@
         "blurb": "Log yang memperlihatkan setiap baris yang diubah",
         "meta": {
           "title": "Jejak Audit - Pencatatan Aktivitas Lengkap | Rediacc",
-          "description": "Visibilitas penuh atas siapa melakukan apa, kapan, dan mengapa. Log audit membuat manipulasi terlihat: baris yang diubah atau dihapus akan ketahuan.",
-          "keywords": "jejak audit, pencatatan kepatuhan, log yang memperlihatkan manipulasi, ditandatangani SHA-256, laporan audit"
+          "description": "Lihat siapa yang mengubah konfigurasi, kapan, dan dengan perintah apa. Log audit membuat manipulasi terlihat: baris yang diubah atau dihapus akan ketahuan.",
+          "keywords": "jejak audit, pencatatan kepatuhan, log yang memperlihatkan manipulasi, rantai hash SHA-256, laporan audit"
         },
         "hero": {
-          "title": "Log setiap perubahan, dan baris yang diubah akan ketahuan",
-          "line": "Setiap perubahan, penolakan, dan pembukaan rahasia lewat rdc dicatat, dan satu perintah memeriksa rantai serta menyebut baris pertama yang diubah."
+          "title": "Log setiap perubahan konfigurasi, dan baris yang diubah akan ketahuan",
+          "line": "Setiap perubahan konfigurasi, penolakan, dan pembukaan rahasia lewat rdc dicatat, dan satu perintah memeriksa rantai serta menyebut baris pertama yang diubah."
         },
         "problem": {
           "title": "Tanpa catatan lengkap, insiden hanyalah tebakan",
@@ -6728,7 +6728,7 @@
           "steps": [
             {
               "title": "Catat",
-              "description": "Setiap perubahan, penolakan, dan pembukaan rahasia lewat rdc dicatat, dan portal merekam proses masuk serta peristiwa akun. Fitur ini aktif secara default. Baca log dengan filter waktu, path, atau pelaku.",
+              "description": "Setiap perubahan konfigurasi, penolakan, dan pembukaan rahasia lewat rdc dicatat, dan portal merekam proses masuk serta peristiwa akun. Fitur ini aktif secara default. Baca log dengan filter waktu, path, atau pelaku.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6762,7 +6762,7 @@
             },
             {
               "traditional": "Pencatatan opsional: peristiwa terlewat atau tersaring",
-              "rediacc": "Aktif secara default untuk setiap perubahan lewat rdc"
+              "rediacc": "Aktif secara default untuk setiap perubahan konfigurasi lewat rdc"
             },
             {
               "traditional": "Berjam-jam menyusun: mencocokkan data antarsistem secara manual",
@@ -6807,7 +6807,7 @@
           ]
         },
         "mechanism": {
-          "note": "Setiap baris log audit membawa hash dari baris sebelumnya, sehingga baris yang diubah atau dihapus memutus rantai. Satu perintah memeriksa seluruh rantai dan menyebut baris pertama yang tidak cocok."
+          "note": "Setiap baris log audit membawa hash dari baris sebelumnya, sehingga baris yang diubah atau dihapus memutus rantai. Satu perintah memeriksa seluruh rantai dan menyebut baris pertama yang tidak cocok. Log ini adalah file di komputer tempat rdc berjalan, sehingga orang yang mengendalikan komputer itu tetap bisa mengganti seluruh filenya."
         },
         "rows": {
           "chain": {
@@ -6930,7 +6930,7 @@
             },
             {
               "traditional": "Log milik vendor sendiri, yang tidak dapat diperiksa pelanggan",
-              "rediacc": "Log setiap perubahan dan pembukaan rahasia melalui rdc, tiap baris dirantai ke baris sebelumnya"
+              "rediacc": "Log setiap perubahan konfigurasi dan pembukaan rahasia melalui rdc, tiap baris dirantai ke baris sebelumnya"
             },
             {
               "traditional": "Format cadangan terkunci. Pindah berarti migrasi yang dijalankan vendor.",
@@ -7091,7 +7091,7 @@
         },
         "techDiff": {
           "title": "Mengapa memulihkan dari sebelum serangan berhasil",
-          "description": "Cadangan terbaru mungkin sudah berisi perubahan dari penyerang. Setiap titik cadangan Rediacc (snapshot: aplikasi dan datanya yang disimpan pada satu saat) menyimpan waktunya, sehingga pemulihan memilih yang terakhir <span class=\"sp-emphasis\">dari sebelum serangan</span> dan mengembalikannya sebagai salinan baru, di samping yang diserang. Server yang rusak tidak membawa serta cadangannya: cadangan disimpan di luar mesin, dan pemulihan dapat dijalankan di server lain mana pun.",
+          "description": "Cadangan terbaru mungkin sudah berisi perubahan dari penyerang. Setiap titik cadangan Rediacc (snapshot: aplikasi dan datanya yang disimpan pada satu saat) menyimpan waktunya, sehingga pemulihan memilih yang terakhir <span class=\"sp-emphasis\">dari sebelum serangan</span> dan mengembalikannya sebagai salinan baru, di samping yang diserang. Server yang rusak tidak membawa serta cadangannya: cadangan disimpan di luar mesin, dan pemulihan dapat dijalankan di server lain yang didukung.",
           "traditionalLabel": "Bangun ulang tradisional",
           "rediaccLabel": "Rediacc (pulihkan dari satu titik waktu)",
           "rows": [
@@ -7400,8 +7400,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Mesin Linux apa pun",
-              "description": "Tanpa pengaturan khusus cloud. Mesin Linux apa pun yang dijangkau lewat SSH bisa menjadi rumah baru, dan satu perintah menyiapkannya.",
+              "title": "Server dengan Linux yang didukung",
+              "description": "Tanpa pengaturan khusus cloud. Server apa pun dengan Linux yang didukung dan dijangkau lewat SSH bisa menjadi rumah baru, dan satu perintah menyiapkannya.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7419,11 +7419,11 @@
             },
             {
               "traditional": "Ekspor data penuh: format terkunci, perlu konversi",
-              "rediacc": "Penyimpanan Linux standar: tanpa konversi, mesin Linux apa pun"
+              "rediacc": "Penyimpanan Linux standar: tanpa konversi, server apa pun dengan Linux yang didukung"
             },
             {
               "traditional": "Perlu alat khusus cloud: menulis ulang Terraform, mengubah API",
-              "rediacc": "Perintah rdc yang sama di setiap mesin Linux"
+              "rediacc": "Perintah rdc yang sama di setiap server"
             },
             {
               "traditional": "Klaster Kubernetes dibangun ulang secara manual di penyedia baru",
@@ -7486,8 +7486,8 @@
             "body": "Setiap repositori adalah image disk yang dienkripsi dengan LUKS (enkripsi disk standar Linux) di atas btrfs, keduanya sudah ada di Linux, sehingga perintah cryptsetup dan mount standar membukanya dengan kunci Anda. Tidak ada langkah ekspor."
           },
           "anyLinux": {
-            "heading": "Server Linux yang Anda jangkau lewat SSH bisa jadi rumah baru",
-            "body": "Tidak perlu pengaturan khusus cloud. Tambahkan server Linux yang Anda jangkau lewat SSH (masuk jarak jauh), dan satu perintah menyiapkannya."
+            "heading": "Server dengan Linux yang didukung bisa jadi rumah baru",
+            "body": "Tidak perlu pengaturan khusus cloud. Tambahkan server dengan salah satu dari lima sistem Linux yang didukung yang Anda jangkau lewat SSH (masuk jarak jauh), dan satu perintah menyiapkannya."
           }
         }
       },
@@ -9503,7 +9503,7 @@
     "getStarted": {
       "meta": {
         "title": "Mulai dengan Rediacc | Akun Gratis atau CLI",
-        "description": "Dua jalan masuk gratis: buat akun untuk dasbor, lisensi, penyimpanan cadangan, konsol browser, dan obrolan AI, atau pasang CLI tanpa akun."
+        "description": "Dua jalan masuk gratis: buat akun untuk dasbor, lisensi, dan penyimpanan cadangan, atau pasang CLI tanpa akun."
       }
     },
     "workWithUs": {
@@ -11691,7 +11691,7 @@
           },
           {
             "tone": "original",
-            "text": "Server Linux apa pun, tanpa penyiapan cloud"
+            "text": "Server Linux yang didukung, tanpa penyiapan cloud"
           },
           {
             "tone": "done",
@@ -12199,7 +12199,7 @@
         "failoverDrill": "Latihan pemulihan di server siaga",
         "moveCluster": "Pindahkan klaster prod ke server-2",
         "migrateEncrypted": "Pindahkan accounting ke Helsinki",
-        "auditVerify": "Buktikan log audit tidak diubah",
+        "auditVerify": "Periksa apakah ada baris log audit yang diubah",
         "configWhere": "Di mana konfigurasi kami disimpan?",
         "restoreShop": "Pulihkan shop dari sebelum serangan",
         "pipelineCopy": "Beri tiap pull request salinan app sendiri",
@@ -12838,7 +12838,7 @@
         "cve": "Tambal CVE yang dieksploitasi",
         "results": {
           "fork": "Upgrade diuji pada salinan. shop tidak disentuh.",
-          "backupNow": "Hanya bagian yang berubah diunggah, terenkripsi. Snapshot dibaca kembali dan diperiksa.",
+          "backupNow": "Hanya bagian yang berubah diunggah, terenkripsi. Penyimpanan hanya melihat data terenkripsi.",
           "moveShop": "shop berjalan di {targetCity} setelah satu passkey dan waktu henti 20,5 dtk.",
           "cve": "Perbaikan diuji pada salinan, lalu shop diperbaiki setelah satu passkey."
         }

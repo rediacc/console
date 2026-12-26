@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ Frontier Economics가 유럽 위원회를 위해 수행한 2024년 연구는 EU 
 Rediacc는 고객 자신의 서버에서 실행되는 제품 하나로 데이터 플레인 범주를 다룹니다.
 
 - **백업.** 핫 또는 콜드 방식의 예약 스냅샷을 두 번째 머신이나 암호화된 데이터만 받는 Rediacc 호스팅 스토리지로 보냅니다. 첫 실행 이후에는 변경된 데이터만 업로드되며, 보존 기간은 리포지터리별로 설정합니다([백업 및 복원](/ko/docs/backup-restore)).
-- **DR.** 같은 백업을 SSH로 접속할 수 있는 어느 머신에서든 복원할 수 있고, `rdc repo migrate shop --to spare`로 리포지터리를 머신 간에 옮길 수 있습니다. DR 사이트는 임대한 다른 서버여도 되고 온프레미스 랙이어도 되며, 데이터 경로에 DR 벤더의 클라우드가 없습니다([교차 백업 전략](/ko/docs/cross-backup)).
+- **DR.** 같은 백업을 지원되는 Linux가 설치되어 있고 SSH로 접속할 수 있는 어느 머신에서든 복원할 수 있고, `rdc repo migrate shop --to spare`로 리포지터리를 머신 간에 옮길 수 있습니다. DR 사이트는 임대한 다른 서버여도 되고 온프레미스 랙이어도 되며, 데이터 경로에 DR 벤더의 클라우드가 없습니다([교차 백업 전략](/ko/docs/cross-backup)).
 - **테스트용 프로덕션 복사본.** 포크는 리포지터리(데이터, 설정, 컨테이너)의 완전한 복사본으로, 몇 초 만에 만들어지고 원본과 격리됩니다([위험 없는 업그레이드](/ko/docs/risk-free-upgrades)).
 - **증명된 복원.** `rdc backup verify shop --restore-test`는 스냅샷을 임시 이름으로 복원하고 비교하므로, 증거는 업로드된 파일이 아니라 실제로 성공한 복원입니다([백업 검증 및 복구](/ko/docs/backup-restore-verify)).
 

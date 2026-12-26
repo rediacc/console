@@ -26,8 +26,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -74,7 +74,7 @@ translatedFrom: en
 يغطي Rediacc فئات مستوى البيانات بمنتج واحد يعمل على خوادم العميل نفسه:
 
 - **النسخ الاحتياطي.** لقطات مجدولة، ساخنة أو باردة، إلى جهاز ثانٍ أو إلى تخزين يستضيفه Rediacc ولا يستقبل إلا بيانات مشفرة. بعد التشغيل الأول لا تُرفع إلا البيانات المتغيّرة، ويُضبط الاحتفاظ لكل مستودع ([النسخ الاحتياطي والاستعادة](/ar/docs/backup-restore)).
-- **التعافي من الكوارث.** النسخ الاحتياطية نفسها تُستعاد على أي جهاز يصل إليه SSH، وينقل `rdc repo migrate shop --to spare` المستودع بين الأجهزة. ويمكن أن يكون موقع التعافي خادمًا مستأجرًا آخر أو خزانة خوادم محلية، دون سحابة لمورد تعافٍ في مسار البيانات ([استراتيجية النسخ الاحتياطي المتقاطع](/ar/docs/cross-backup)).
+- **التعافي من الكوارث.** النسخ الاحتياطية نفسها تُستعاد على أي جهاز بنظام Linux مدعوم يصل إليه SSH، وينقل `rdc repo migrate shop --to spare` المستودع بين الأجهزة. ويمكن أن يكون موقع التعافي خادمًا مستأجرًا آخر أو خزانة خوادم محلية، دون سحابة لمورد تعافٍ في مسار البيانات ([استراتيجية النسخ الاحتياطي المتقاطع](/ar/docs/cross-backup)).
 - **نسخ الإنتاج للاختبار.** النسخة المتفرعة نسخة كاملة من المستودع (البيانات والإعدادات والحاويات) تُنشأ في ثوانٍ ومعزولة عن الأصل ([ترقيات بلا مخاطر](/ar/docs/risk-free-upgrades)).
 - **استعادة مُثبتة.** يستعيد `rdc backup verify shop --restore-test` لقطة باسم مؤقت ويقارنها، فيكون الدليل استعادة نجحت، لا ملفًا رُفع ([التحقق من النسخ الاحتياطية وإصلاحها](/ar/docs/backup-restore-verify)).
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: hu
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes-fürtök
@@ -23,10 +23,11 @@ A fürt csomópontkészletek névvel ellátott halmaza egy magánhálózaton. El
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   A készlet leírása: `name:role:count[:size]`. A szerepek: `ceph`, `k8s-server`, `k8s-agent` és `hyperconverged`. A hyperconverged csomópontok a tárolást és a Kubernetest együtt futtatják; ezt külön kell választani, mert a kettő verseng a memóriáért.
+   A készlet leírása: `name:role:count[:size]`. A szerepek: `ceph`, `k8s-server`, `k8s-agent` és `hyperconverged`. Egy fürtnek egy vezérlőkiszolgálója van: ha többet adnak meg, csak az első települ. A hyperconverged csomópontok a tárolást és a Kubernetest együtt futtatják; ezt külön kell választani, mert a kettő verseng a memóriáért.
 
 2. Hozza létre a gépeket, állítsa be mindegyiken a Rediacc-ügynököt, és telepítse az összetevőket, elsőként a Cephet:
 
@@ -41,13 +42,13 @@ A felhőszolgáltatóknál a létrehozás OpenTofuval történik, ugyanúgy, min
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-A `k8s-agent` készletek helyben skálázhatók. A `ceph` készletet közvetlenül a cephadm eszközzel lehet bővíteni.
+A `k8s-agent` készletek helyben skálázhatók. Egy készlet ilyen módon történő bővítése egyelőre csak a `--provider kvm` beállítással működik. Felhőszolgáltatónál előbb hozza létre a gépet, majd adja hozzá az `rdc cluster join` paranccsal. A `ceph` készletet közvetlenül a cephadm eszközzel lehet bővíteni.
 
 ## Kubeconfig lekérése
 

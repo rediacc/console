@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: da
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Test alt. Risiker intet. Opgrader med ro i maven.**
 
-En kort bemærkning: Rediacc har endnu ingen kunder i produktion. Dette er et eksempel på en anvendelse, der viser, hvordan arkitekturen håndterer scenariet i praksis, ikke et casestudie fra en rigtig udrulning.
+En kort bemærkning: Rediacc har endnu ingen kunder i produktion. Dette er et eksempel på en anvendelse, der viser, hvordan arkitekturen håndterer scenariet i praksis, ikke et casestudie fra en rigtig udrulning. En sådan størrelse kræver en Enterprise-ordre, der tillader det: uden den kan en app rumme op til 1 TB.
 
 **Krisescenarie:** Under en databaseopgradering opstod en **uventet fejl**, som gjorde det umuligt at gå tilbage til den gamle version eller videre til den nye. Kunderne kunne ikke få adgang til systemerne, og over 5.000 medarbejdere kunne ikke arbejde. Den eneste udvej var en fuld gendannelse af systemet, som kostede ingeniørerne mange timers arbejde, mens virksomheden var offline.
 

@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: sl
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Vsaka sprememba, vsaka zavrnitev in vsaka odobritev `--reveal`, narejena prek `rdc`, zapiše eno vrstico v lokalni revizijski dnevnik. Vsaka vrstica vsebuje zgoščeno vrednost vrstice pred njo, zato urejanje ali brisanje katere koli vrstice prekine verigo za vse vrstice za njo. Dnevnik nikoli ne vsebuje skrivnih vrednosti, zato ga lahko varno pokažete varnostnemu pregledovalcu ali priložite poročilu o napaki.
+Vsaka sprememba konfiguracije, vsaka zavrnitev in vsaka odobritev `--reveal`, narejena prek `rdc`, zapiše eno vrstico v lokalni revizijski dnevnik. Vsaka vrstica vsebuje zgoščeno vrednost vrstice pred njo, zato urejanje ali brisanje katere koli vrstice prekine verigo za vse vrstice za njo. Dnevnik nikoli ne vsebuje skrivnih vrednosti, zato ga lahko varno pokažete varnostnemu pregledovalcu ali priložite poročilu o napaki. Veriga ima omejitev: dnevnik je datoteka na računalniku, na katerem teče `rdc`, zato bi oseba, ki ta računalnik obvladuje, še vedno lahko zamenjala celotno datoteko.
 
 ## Kaj zapiše vrstica
 

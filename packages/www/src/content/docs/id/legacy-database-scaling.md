@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: id
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Database Lama Anda Menghambat Anda. Bebaskan Diri Tanpa Merusaknya.**
@@ -48,11 +48,11 @@ Engineer sistem Yüksel memakai fitur pencadangan silang Rediacc:
 * **Hanya data yang berubah** yang ditransfer, bukan seluruh database
 
 ### 2. **Pembagian kueri**
-* Kueri baca **dibagi ke beberapa mesin**
+* Kueri baca **dibagi ke beberapa mesin**. Di klaster, Rediacc yang menyebarkannya. Pada server tunggal, aplikasi harus mengirimnya ke sana sendiri
 * Operasi tulis tetap dilakukan **di database utama** untuk menjaga konsistensi
 
 ### 3. **Penskalaan berbiaya rendah**
-* Sistem lama didukung server tambahan **tanpa diubah**
+* Database lama didukung server tambahan **tanpa diubah**
 * Tidak perlu membeli perangkat keras baru → **server cloud disewa per jam** untuk menghemat biaya
 
 ## Hasil

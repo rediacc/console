@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: sv
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Testa allt. Riskera ingenting. Uppgradera med tillförsikt.**
 
-Kort notis: Rediacc har ännu inga kunder i produktion. Det här är ett exempel på användningsfall som visar hur arkitekturen hanterar scenariot i praktiken, inte en fallstudie från en verklig driftsättning.
+Kort notis: Rediacc har ännu inga kunder i produktion. Det här är ett exempel på användningsfall som visar hur arkitekturen hanterar scenariot i praktiken, inte en fallstudie från en verklig driftsättning. En sådan storlek kräver en Enterprise-beställning som tillåter det: utan en sådan kan en app rymma upp till 1 TB.
 
 **Krisscenario:** Under en databasuppgradering uppstod ett **oväntat fel** som gjorde det omöjligt att vare sig gå tillbaka till den gamla versionen eller fortsätta till den nya. Kunderna kom inte åt systemen och fler än 5 000 anställda kunde inte arbeta. Den enda utvägen var en fullständig återställning av systemet, som kostade timmar av ingenjörstid medan verksamheten låg nere.
 

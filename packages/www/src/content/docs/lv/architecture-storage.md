@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: lv
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Krātuve un šifrēšana
@@ -21,7 +21,7 @@ Repozitoriji tiek glabāti servera datu krātuvē (pēc noklusējuma `/mnt/redia
 2. Ir šifrēts kā viens veselums: lietotnes dati, Docker attēli un sējumi.
 3. Ir atbloķēts tikai tad, kad ir piemontēts, un atbloķējams tikai ar savu diska atslēgu.
 
-Diska atslēga tiek glabāta CLI konfigurācijā un **nekad** serverī, tāpēc bez tās datus nevar nolasīt pat tas, kam ir root tiesības serverī vai servera disku kopija. Ja ir ieslēgta automātiskā palaišana, serverī paliek sekundāra atslēga, lai repozitorijs tiktu piemontēts sāknēšanas laikā. Skatiet [Automātiska palaišana pēc ierīces ieslēgšanas](/lv/docs/services-autostart).
+Diska atslēga tiek glabāta CLI konfigurācijā un **nekad** serverī, tāpēc, kamēr lietotne ir apturēta un aizslēgta, bez tās datus nevar nolasīt neviens, pat ne ar root tiesībām serverī vai ar servera disku kopiju. Kamēr lietotne darbojas, persona ar root tiesībām serverī to var. Ja ir ieslēgta automātiskā palaišana, serverī paliek sekundāra atslēga, lai repozitorijs tiktu piemontēts sāknēšanas laikā. Skatiet [Automātiska palaišana pēc ierīces ieslēgšanas](/lv/docs/services-autostart).
 
 ## Krātuves aizmugursistēmas
 

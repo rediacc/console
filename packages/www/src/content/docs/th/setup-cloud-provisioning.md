@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: th
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # การจัดเตรียมเครื่องบนคลาวด์
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | ตัวเลือก | คำอธิบาย |
 |--------|-------------|
-| `--provider <source>` | ผู้ให้บริการที่รู้จัก เช่น `linode/linode` หรือ `hetznercloud/hcloud` |
+| `--provider <source>` | ผู้ให้บริการที่รู้จัก เช่น `linode/linode` หรือ `hetznercloud/hcloud` ทดสอบแล้วเพียงไม่กี่ราย การตั้งค่าสำหรับ AWS, Azure และ Google Cloud ยังไม่ได้ทดสอบ |
 | `--source <source>` | แหล่ง OpenTofu ของผู้ให้บริการที่กำหนดเอง โดยใช้ `--resource`, `--ipv4-output` และ `--ssh-key-attr` เพื่อจับคู่ |
 | `--token-env <var>` | ตัวแปรสภาพแวดล้อมที่เก็บโทเค็น API |
 | `--region <region>`, `--type <type>`, `--image <image>` | ค่าเริ่มต้นสำหรับเครื่องใหม่ |

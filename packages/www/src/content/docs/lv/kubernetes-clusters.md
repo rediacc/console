@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: lv
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes klasteri
@@ -23,10 +23,11 @@ Klasteris ir nosaukta mezglu pūlu kopa privātā tīklā. Vispirms to deklarē 
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Pūla specifikācija ir `name:role:count[:size]`. Lomas ir `ceph`, `k8s-server`, `k8s-agent` un `hyperconverged`. Hiperkonverģētie mezgli vienlaikus darbina krātuvi un Kubernetes, un tie jāizvēlas apzināti, jo abi konkurē par atmiņu.
+   Pūla specifikācija ir `name:role:count[:size]`. Lomas ir `ceph`, `k8s-server`, `k8s-agent` un `hyperconverged`. Klasterim ir viens vadības serveris: ja deklarēti vairāki, tiek uzstādīts tikai pirmais. Hiperkonverģētie mezgli vienlaikus darbina krātuvi un Kubernetes, un tie jāizvēlas apzināti, jo abi konkurē par atmiņu.
 
 2. Sagatavojiet ierīces, iestatiet katrā Rediacc aģentu un instalējiet komponentes, vispirms Ceph:
 
@@ -41,13 +42,13 @@ Mākoņpakalpojumu sniedzēji resursus izveido ar OpenTofu, tāpat kā `rdc mach
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Pūlus `k8s-agent` var mērogot uz vietas. Pūlu `ceph` paplašina tieši ar cephadm.
+Pūlus `k8s-agent` var mērogot uz vietas. Šādi palielināt pūlu pagaidām var tikai ar `--provider kvm`. Pie mākoņa pakalpojumu sniedzēja vispirms izveidojiet ierīci un pievienojiet to ar `rdc cluster join`. Pūlu `ceph` paplašina tieši ar cephadm.
 
 ## Kubeconfig iegūšana
 

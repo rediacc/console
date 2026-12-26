@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: hu
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Teszteljen mindent. Ne kockáztasson semmit. Frissítsen magabiztosan.**
 
-Rövid megjegyzés: a Rediacc szoftvert még egyetlen ügyfél sem használja éles környezetben. Ez egy felhasználási példa, amely azt mutatja be, hogyan kezeli az architektúra ezt a helyzetet a gyakorlatban, nem egy valós telepítés esettanulmánya.
+Rövid megjegyzés: a Rediacc szoftvert még egyetlen ügyfél sem használja éles környezetben. Ez egy felhasználási példa, amely azt mutatja be, hogyan kezeli az architektúra ezt a helyzetet a gyakorlatban, nem egy valós telepítés esettanulmánya. Ekkora mérethez olyan Enterprise megrendelés kell, amely ezt megengedi: enélkül egy alkalmazás legfeljebb 1 TB lehet.
 
 **Válsághelyzet:** Egy adatbázis-frissítés közben **váratlan hiba** történt, amely sem a régi verzióra való visszatérést, sem az újra való továbblépést nem tette lehetővé. Az ügyfelek nem érték el a rendszereket, és több mint 5000 alkalmazott nem tudott dolgozni. Az egyetlen kiút a teljes rendszer-visszaállítás volt, ami órákig tartó mérnöki munkába került, miközben az üzlet állt.
 

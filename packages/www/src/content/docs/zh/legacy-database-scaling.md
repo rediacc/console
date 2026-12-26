@@ -8,8 +8,8 @@ tags:
 subcategory: scaling
 order: 3
 language: zh
-sourceHash: "7665e7b18145d8a4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "2655892f756dd63a"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **您的旧数据库正在阻碍您。 不破坏它就挣脱束缚。**
@@ -49,11 +49,11 @@ sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
  * **只传输变化的数据**，而不是整个数据库
 
 ### 2. **查询分布**
- * 读取查询**分布到多台机器**
+ * 读取查询**分布到多台机器**。在集群中，由 Rediacc 分发查询。在单台服务器上，需要由应用把查询发送过去
  * 写操作被保留在主数据库中以确保一致性
 
 ### 3. **低成本扩展**
- * 旧系统由额外的服务器支持 **无需更改**
+ * 旧数据库由额外的服务器支持 **无需更改**
  * 无需购买新硬件 → **云服务器按小时租用**以优化成本
 
 ## 结果

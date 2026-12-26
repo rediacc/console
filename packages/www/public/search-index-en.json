@@ -1354,7 +1354,7 @@
   {
     "id": "search-1118",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/en/blog/nis2-the-real-bill",
@@ -3897,8 +3897,8 @@
   {
     "id": "search-18085",
     "content": "Audit Log for AI Agent Actions",
-    "body": "Every mutation, every refusal and every --reveal grant made through rdc writes one line to a local audit log. Each line carries the hash of the line before it, so editing or deleting any line breaks the chain for every line after it. The log never holds secret values, which makes it safe to share with a security reviewer or attach to a bug report.",
-    "excerpt": "Every mutation, every refusal and every --reveal grant made through rdc writes one line to a local audit log. Each line carries the hash of the line b...",
+    "body": "Every change of the config, every refusal and every --reveal grant made through rdc writes one line to a local audit log. Each line carries the hash of the line before it, so editing or deleting any line breaks the chain for every line after it. The log never holds secret values, which makes it safe to share with a security reviewer or attach to a bug report. The chain has a limit: the log is a file on the computer where rdc runs, so a person who controls that computer could still replace the whole file.",
+    "excerpt": "Every change of the config, every refusal and every --reveal grant made through rdc writes one line to a local audit log. Each line carries the hash o...",
     "category": "Documentation",
     "page": "/en/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -4442,7 +4442,7 @@
   {
     "id": "search-18134",
     "content": "Storage and Encryption",
-    "body": "# Storage and encryption On both storage backends, each repository is encrypted at rest with its own key, and the key is kept in the customer's config. Repositories live in a per-machine datastore. This page covers what the encryption protects, the two datastore backends and Kubernetes repositories. For the overall design, see Architecture. Repositories are stored on the server's datastore (default /mnt/rediacc). Each repository: Has a randomly generated passphrase, called the disk key. Is encrypted as a whole: application data, Docker images and volumes alike. Is unlocked only while it is mounted, and only with its disk key. The disk key is stored in the CLI config and never on the server, so without it the data cannot be read, not even by someone with root on the server or a copy of its disks. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See Autostart.",
+    "body": "# Storage and encryption On both storage backends, each repository is encrypted at rest with its own key, and the key is kept in the customer's config. Repositories live in a per-machine datastore. This page covers what the encryption protects, the two datastore backends and Kubernetes repositories. For the overall design, see Architecture. Repositories are stored on the server's datastore (default /mnt/rediacc). Each repository: Has a randomly generated passphrase, called the disk key. Is encrypted as a whole: application data, Docker images and volumes alike. Is unlocked only while it is mounted, and only with its disk key. The disk key is stored in the CLI config and never on the server, so while the app is stopped and locked, nobody can read the data without it, not even with root on the server or a copy of its disks. While the app runs, a person with root on the server can. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See Autostart.",
     "excerpt": "# Storage and encryption On both storage backends, each repository is encrypted at rest with its own key, and the key is kept in the customer's config...",
     "category": "Documentation",
     "page": "/en/docs/architecture-storage",
@@ -11998,7 +11998,7 @@
   {
     "id": "search-18791",
     "content": "Create a cluster",
-    "body": "Declare the cluster and its pools. Nothing is provisioned yet: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` A pool spec is name:role:count[:size]. Roles are ceph, k8s-server, k8s-agent and hyperconverged. Hyperconverged nodes run storage and Kubernetes together and are an explicit opt-in, since the two compete for memory. Provision the machines, set up the Rediacc agent on each and install the components, Ceph first: `bash rdc cluster create prod ` Cloud providers provision through OpenTofu, as rdc machine provision does. --provider kvm` creates a local test cluster (see Experimental VMs).",
+    "body": "Declare the cluster and its pools. Nothing is provisioned yet: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` A pool spec is name:role:count[:size]. Roles are ceph, k8s-server, k8s-agent and hyperconverged. A cluster has one control server: of several declared ones, only the first is installed. Hyperconverged nodes run storage and Kubernetes together and are an explicit opt-in, since the two compete for memory. Provision the machines, set up the Rediacc agent on each and install the components, Ceph first: `bash rdc cluster create prod ` Cloud providers provision through OpenTofu, as rdc machine provision does. --provider kvm` creates a local test cluster (see Experimental VMs).",
     "excerpt": "Declare the cluster and its pools. Nothing is provisioned yet: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph...",
     "category": "Documentation",
     "page": "/en/docs/kubernetes-clusters",
@@ -12010,8 +12010,8 @@
   {
     "id": "search-18792",
     "content": "Inspect and change a cluster",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent pools scale in place. Growing a ceph pool is done with cephadm directly.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent pools scale in place. Growing a pool this way works only with --provider kvm so far. At a cloud provider, create the machine first and add it with rdc cluster join. Growing a ceph pool is done with cephadm directly.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/en/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -12232,7 +12232,7 @@
   {
     "id": "search-18812",
     "content": "Concepts",
-    "body": "| Concept | Docker repository | Kubernetes repository | |---|---|---| | Runtime home | Isolated Docker daemon | Namespace in a cluster | | Environment variable | DOCKER_HOST | KUBECONFIG | | Deployed by | renet compose in the Rediaccfile | The files in manifests/, applied by rdc repo up | | Fork | Copy of the repository | Copy of the namespace and its volumes | | Whole-place copy | Not applicable | rdc cluster fork, rdc cluster migrate | Cluster nodes are registered as ordinary machines named <cluster>-<pool>-<n>. Status, terminal and backup commands work on them unchanged.",
+    "body": "| Concept | Docker repository | Kubernetes repository | |---|---|---| | Runtime home | Isolated Docker daemon | Namespace in a cluster | | Environment variable | DOCKER_HOST | KUBECONFIG | | Deployed by | renet compose in the Rediaccfile | The files in manifests/, applied by rdc repo up | | Fork | Copy of the repository | Copy of the namespace and its volumes | | Whole-place copy | Not applicable | rdc cluster fork, rdc cluster migrate | Cluster nodes are registered as ordinary machines named <cluster>-<pool>-<n>. Status and terminal commands work on them unchanged. Backups to a store cover Docker repositories only: repositories in a cluster are not included.",
     "excerpt": "| Concept | Docker repository | Kubernetes repository | |---|---|---| | Runtime home | Isolated Docker daemon | Namespace in a cluster | | Environment...",
     "category": "Documentation",
     "page": "/en/docs/kubernetes",
@@ -12514,8 +12514,8 @@
   {
     "id": "search-18837",
     "content": "2. **Query Distribution**",
-    "body": "Read queries were distributed to multiple machines Write operations were kept in the main database to ensure consistency",
-    "excerpt": "Read queries were distributed to multiple machines Write operations were kept in the main database to ensure consistency",
+    "body": "Read queries were distributed to multiple machines. In a cluster, Rediacc spreads them. On single servers, the app must send them there Write operations were kept in the main database to ensure consistency",
+    "excerpt": "Read queries were distributed to multiple machines. In a cluster, Rediacc spreads them. On single servers, the app must send them there Write operatio...",
     "category": "Documentation",
     "page": "/en/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -12526,8 +12526,8 @@
   {
     "id": "search-18838",
     "content": "3. **Low-Cost Scaling**",
-    "body": "The legacy system was supported with additional servers without being changed No need for new hardware acquisition → Cloud servers were rented hourly for cost optimization",
-    "excerpt": "The legacy system was supported with additional servers without being changed No need for new hardware acquisition → Cloud servers were rented hourly...",
+    "body": "The legacy database was supported with additional servers without being changed No need for new hardware acquisition → Cloud servers were rented hourly for cost optimization",
+    "excerpt": "The legacy database was supported with additional servers without being changed No need for new hardware acquisition → Cloud servers were rented hourl...",
     "category": "Documentation",
     "page": "/en/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -18978,7 +18978,7 @@
   {
     "id": "search-19414",
     "content": "Risk-Free Upgrades",
-    "body": "Test Everything. Risk Nothing. Upgrade With Confidence. Quick note: Rediacc has no production customers yet. This is a use case example showing how the architecture handles this scenario in practice, not a case study from a real deployment. Crisis scenario: During a database upgrade, an unexpected error occurred that prevented reverting to the old version or proceeding to the new one. Customers couldn't access systems, and 5000+ employees couldn't work. The only exit was a full system restore, costing hours of engineer time while the business was offline.",
+    "body": "Test Everything. Risk Nothing. Upgrade With Confidence. Quick note: Rediacc has no production customers yet. This is a use case example showing how the architecture handles this scenario in practice, not a case study from a real deployment. Such a size needs an Enterprise order that allows it: without one, an app can hold up to 1 TB. Crisis scenario: During a database upgrade, an unexpected error occurred that prevented reverting to the old version or proceeding to the new one. Customers couldn't access systems, and 5000+ employees couldn't work. The only exit was a full system restore, costing hours of engineer time while the business was offline.",
     "excerpt": "Test Everything. Risk Nothing. Upgrade With Confidence. Quick note: Rediacc has no production customers yet. This is a use case example showing how th...",
     "category": "Documentation",
     "page": "/en/docs/risk-free-upgrades",
@@ -21608,7 +21608,7 @@
   {
     "id": "search-19649",
     "content": "Add a provider",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Option | Description | |--------|-------------| | --provider <source> | Known provider such as linode/linode or hetznercloud/hcloud | | --source <source> | OpenTofu source of a custom provider, with --resource, --ipv4-output and --ssh-key-attr to map it | | --token-env <var> | Environment variable that holds the API token | | --region <region>, --type <type>, --image <image> | Defaults for new machines | | --ssh-user <user> | SSH user, root by default | One of --provider or --source is required. rdc provider list shows registered providers and rdc provider remove <name> deletes one.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Option | Description | |--------|-------------| | --provider <source> | Known provider such as linode/linode or hetznercloud/hcloud. Only a few are tested. The settings for AWS, Azure and Google Cloud are not tested yet | | --source <source> | OpenTofu source of a custom provider, with --resource, --ipv4-output and --ssh-key-attr to map it | | --token-env <var> | Environment variable that holds the API token | | --region <region>, --type <type>, --image <image> | Defaults for new machines | | --ssh-user <user> | SSH user, root by default | One of --provider or --source is required. rdc provider list shows registered providers and rdc provider remove <name> deletes one.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Option | Description...",
     "category": "Documentation",
     "page": "/en/docs/setup-cloud-provisioning",
@@ -25781,7 +25781,7 @@
   {
     "id": "search-20021",
     "content": "Backups That Copy Only What Changed",
-    "body": "Back Up Every Day, Copy Only What Changed. Note: This is a use case example showing how Rediacc backs up a large database. We're a startup with no paying customers yet, so treat this as a scenario we've designed the product for, not a finished case study.",
+    "body": "Back Up Every Day, Copy Only What Changed. Note: This is a use case example showing how Rediacc backs up a large database. We're a startup with no paying customers yet, so treat this as a scenario we've designed the product for, not a finished case study. Such a size needs an Enterprise order that allows it: without one, an app can hold up to 1 TB.",
     "excerpt": "Back Up Every Day, Copy Only What Changed. Note: This is a use case example showing how Rediacc backs up a large database. We're a startup with no pay...",
     "category": "Documentation",
     "page": "/en/docs/zero-cost-backup",

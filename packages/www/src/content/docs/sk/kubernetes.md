@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: sk
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Na klastri beží [k3s](https://k3s.io/), ktorý inštaluje a spravuje Rediacc.
 | Fork | Kópia repozitára | Kópia menného priestoru a jeho zväzkov |
 | Kópia celého prostredia | Neuplatňuje sa | `rdc cluster fork`, `rdc cluster migrate` |
 
-Uzly klastra sú zaregistrované ako bežné stroje s názvom `<cluster>-<pool>-<n>`. Príkazy na stav, terminál a zálohy na nich fungujú bez zmien.
+Uzly klastra sú zaregistrované ako bežné stroje s názvom `<cluster>-<pool>-<n>`. Príkazy na stav a terminál na nich fungujú bez zmien. Zálohy do úložiska záloh zahŕňajú iba repozitáre Docker: repozitáre v klastri v nich nie sú zahrnuté.
 
 ## Vytvorenie repozitára v klastri
 

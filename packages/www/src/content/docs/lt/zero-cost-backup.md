@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: lt
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Darykite atsargines kopijas kasdien, kopijuokite tik tai, kas pasikeitė.**
 
-**Pastaba:** tai **panaudojimo atvejo pavyzdys**, rodantis, kaip Rediacc daro didelės duomenų bazės atsarginę kopiją. Esame startuolis, dar neturintis mokančių klientų, todėl laikykite tai scenarijumi, kuriam produktą sukūrėme, o ne baigta atvejo analize.
+**Pastaba:** tai **panaudojimo atvejo pavyzdys**, rodantis, kaip Rediacc daro didelės duomenų bazės atsarginę kopiją. Esame startuolis, dar neturintis mokančių klientų, todėl laikykite tai scenarijumi, kuriam produktą sukūrėme, o ne baigta atvejo analize. Tokiam dydžiui reikia jį leidžiančio Enterprise užsakymo: be jo programa gali talpinti iki 1 TB.
 
 ## Problema
 

@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 37
 language: pt
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Cada alteração, cada recusa e cada concessão de `--reveal` feita através do `rdc` escreve uma linha num registo de auditoria local. Cada linha contém o hash da linha anterior, pelo que editar ou apagar qualquer linha quebra a cadeia de todas as linhas seguintes. O registo nunca guarda valores secretos, o que o torna seguro para partilhar com um revisor de segurança ou anexar a um relatório de erro.
+Cada alteração da configuração, cada recusa e cada concessão de `--reveal` feita através do `rdc` escreve uma linha num registo de auditoria local. Cada linha contém o hash da linha anterior, pelo que editar ou apagar qualquer linha quebra a cadeia de todas as linhas seguintes. O registo nunca guarda valores secretos, o que o torna seguro para partilhar com um revisor de segurança ou anexar a um relatório de erro. A cadeia tem um limite: o registo é um ficheiro no computador onde o `rdc` corre, por isso quem controlar esse computador ainda pode substituir o ficheiro inteiro.
 
 ## O que uma linha regista
 

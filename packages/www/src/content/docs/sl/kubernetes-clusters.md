@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: sl
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Gruče Kubernetes
@@ -23,10 +23,11 @@ Gruča je poimenovan nabor skupin vozlišč v zasebnem omrežju. Najprej jo dekl
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Opis skupine je `name:role:count[:size]`. Vloge so `ceph`, `k8s-server`, `k8s-agent` in `hyperconverged`. Hiperkonvergirana vozlišča poganjajo shrambo in Kubernetes skupaj in jih je treba izrecno izbrati, saj tekmujeta za isti pomnilnik.
+   Opis skupine je `name:role:count[:size]`. Vloge so `ceph`, `k8s-server`, `k8s-agent` in `hyperconverged`. Gruča ima en nadzorni strežnik: če jih navedete več, se namesti samo prvi. Hiperkonvergirana vozlišča poganjajo shrambo in Kubernetes skupaj in jih je treba izrecno izbrati, saj tekmujeta za isti pomnilnik.
 
 2. Pripravite stroje, na vsakem nastavite agenta Rediacc in namestite komponente, najprej Ceph:
 
@@ -41,13 +42,13 @@ Pri ponudnikih v oblaku se stroji pripravijo prek OpenTofu, tako kot `rdc machin
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Skupinam `k8s-agent` lahko število strojev spreminjate med delovanjem. Skupino `ceph` povečate neposredno s cephadm.
+Skupinam `k8s-agent` lahko število strojev spreminjate med delovanjem. Povečanje skupine na ta način za zdaj deluje samo z `--provider kvm`. Pri ponudniku v oblaku najprej ustvarite stroj in ga dodajte z `rdc cluster join`. Skupino `ceph` povečate neposredno s cephadm.
 
 ## Pridobitev datoteke kubeconfig
 

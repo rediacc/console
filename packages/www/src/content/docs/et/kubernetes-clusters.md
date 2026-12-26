@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: et
-sourceHash: "155c44d3026e15c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cb5828c9e951fc17"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Kubernetese klastrid
@@ -24,10 +24,11 @@ Klaster on privaatvõrgus asuvate sõlmepoolide nimega hulk. See deklareeritakse
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Poolimääratlus on `name:role:count[:size]`. Rollid on `ceph`, `k8s-server`, `k8s-agent` ja `hyperconverged`. Hüperkonvergeeritud sõlmed käitavad salvestust ja Kubernetest koos ning on selge vabatahtlik valik, sest need konkureerivad mälu pärast.
+   Poolimääratlus on `name:role:count[:size]`. Rollid on `ceph`, `k8s-server`, `k8s-agent` ja `hyperconverged`. Klastril on üks juhtserver: kui neid on deklareeritud mitu, paigaldatakse ainult esimene. Hüperkonvergeeritud sõlmed käitavad salvestust ja Kubernetest koos ning on selge vabatahtlik valik, sest need konkureerivad mälu pärast.
 
 2. Loo masinad, seadista igaühes Rediacci agent ja paigalda komponendid, Ceph esimesena:
 
@@ -42,13 +43,13 @@ Pilveteenuse pakkujad luuakse OpenTofu kaudu, nagu teeb `rdc machine provision`.
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent` poolid skaleeruvad kohapeal. `ceph` pooli kasvatatakse otse cephadmiga.
+`k8s-agent` poolid skaleeruvad kohapeal. Pooli kasvatamine sel viisil töötab seni ainult valikuga `--provider kvm`. Pilveteenuse pakkuja juures loo kõigepealt masin ja lisa see käsuga `rdc cluster join`. `ceph` pooli kasvatatakse otse cephadmiga.
 
 ## Kubeconfigi hankimine
 

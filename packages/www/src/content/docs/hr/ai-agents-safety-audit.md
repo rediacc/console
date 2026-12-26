@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: hr
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Svaka promjena, svako odbijanje i svako odobrenje zastavice `--reveal` putem `rdc` zapisuje jedan redak u lokalni revizijski dnevnik. Svaki redak sadrži hash prethodnog retka, pa uređivanje ili brisanje bilo kojeg retka prekida lanac za sve retke iza njega. Dnevnik nikada ne sadrži tajne vrijednosti, pa ga je sigurno podijeliti sa sigurnosnim revizorom ili priložiti prijavi pogreške.
+Svaka promjena konfiguracije, svako odbijanje i svako odobrenje zastavice `--reveal` putem `rdc` zapisuje jedan redak u lokalni revizijski dnevnik. Svaki redak sadrži hash prethodnog retka, pa uređivanje ili brisanje bilo kojeg retka prekida lanac za sve retke iza njega. Dnevnik nikada ne sadrži tajne vrijednosti, pa ga je sigurno podijeliti sa sigurnosnim revizorom ili priložiti prijavi pogreške. Lanac ima ograničenje: dnevnik je datoteka na računalu na kojem se pokreće `rdc`, pa bi osoba koja upravlja tim računalom i dalje mogla zamijeniti cijelu datoteku.
 
 ## Što redak bilježi
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: ja
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # ストレージと暗号化
@@ -22,7 +22,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 2. アプリケーションのデータも、Dockerのイメージやボリュームも含めて、全体が暗号化されます。
 3. マウントされている間だけ、そのディスク鍵によってのみロックが解除されます。
 
-ディスク鍵はCLIのconfigに保存され、サーバーには**決して**保存されません。そのため、ディスク鍵がなければ、サーバーのroot権限を持つ人やディスクのコピーを持つ人であっても、データは読み取れません。autostartを有効にすると、起動時にリポジトリをマウントできるよう、2つ目の鍵がサーバーに残ります。[Autostart](/ja/docs/services-autostart)を参照してください。
+ディスク鍵はCLIのconfigに保存され、サーバーには**決して**保存されません。そのため、アプリが停止してロックされている間は、ディスク鍵がなければ、サーバーのroot権限やディスクのコピーがあっても、誰もデータを読み取れません。アプリの実行中は、サーバーのroot権限を持つ人は読み取れます。autostartを有効にすると、起動時にリポジトリをマウントできるよう、2つ目の鍵がサーバーに残ります。[Autostart](/ja/docs/services-autostart)を参照してください。
 
 ## ストレージバックエンド
 

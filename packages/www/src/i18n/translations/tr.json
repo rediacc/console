@@ -969,11 +969,11 @@
             "question": "Bir felaketten ne kadar hızlı kurtulabilirim?"
           },
           {
-            "answer": "Evet. Her yedekleme, saklanan verilerin rastgele bir örneğini kontrol eder. Tam geri yükleme testi istek üzerine ve her kurtarma tatbikatında yapılır.",
+            "answer": "Kısmen. Zamanlanmış her yedeklemeden sonra sunucu kendi yerel kopyasından bir örneği kontrol eder ve her gün bir deponun o kopyasını baştan sona okur. Depolama alanının kontrolü ve tam geri yükleme testi yalnızca biri istediğinde başlar.",
             "question": "Yedeklemelerim test ediliyor ve doğrulanıyor mu?"
           },
           {
-            "answer": "Verileriniz seçtiğiniz konumda şifrelenmiş kalıyor. Kontrol tamamen sizde, ve yedeklemelerinize hizmet dursa bile erişim devam ediyor.",
+            "answer": "Verileriniz seçtiğiniz konumda şifrelenmiş kalıyor. Hizmetimiz durursa uygulamalarınız çalışmaya devam eder. Kendi hesap sunucunuzu çalıştırmıyorsanız, yedek depolamasından geri yükleme hizmet geri gelene kadar bekler. İndirilmiş bir kopya Linux'ta bizsiz açılır.",
             "question": "Hizmet kesilirse verilerime ne olur?"
           }
         ]
@@ -1014,7 +1014,7 @@
       "strategy": {
         "copy": "Bugün size uyan kademeyle başlayın. Çoğu ekip o kademede tahmin ettiğinden daha uzun kalır. Bir üst kademeye ancak yavaş kurtarmanın işletmeye gerçekten bir maliyeti olacaksa geçin. Baştan sona aynı ürün. Kubernetes mi çalıştırıyorsunuz? Bütün cluster'lar, aynı Ceph depolaması üzerindeki makineler arasında kısa ve ölçülmüş bir geçiş süresiyle taşınır.",
         "distribution": [
-          "Değerlendirmeden Programa: Yedekler ikinci bir konumda tutulur. Anlık görüntüler en sık 5 dakikada bir alınabilir; bir arızada son anlık görüntüden sonraki değişiklikler kaybolabilir. Kurtarma hedefi: aramanızdan itibaren 4 saat. Özel bir destek iletişim görevlisi dahil.",
+          "Değerlendirmeden Programa: Yedekler ikinci bir konumda tutulur. Her çalıştırma zamanında biterse anlık görüntüler en sık 5 dakikada bir alınabilir. Bunu önce uygulamalarınızla ölçeriz. Bir arızada son anlık görüntüden sonraki değişiklikler kaybolabilir. Kurtarma hedefi: aramanızdan itibaren 4 saat. Özel bir destek iletişim görevlisi dahil.",
           "Programdan Retainer'a: Kurtarma süresi sizinle birlikte belirlenir. Kurtarma, canlı sistemlerinizin dokunamayacağı tamamen izole bir ortamda yapılır; en kritik anlarda birebir destek yanınızda."
         ],
         "heading": "Her Aşama İçin Tasarlandı"
@@ -1039,17 +1039,17 @@
         "recoveryNote": "RPO (Kurtarma Noktası Hedefi): Zaman cinsinden ne kadar veri kaybedebileceğinizi gösterir. Örneğin 15 dakikalık RPO, son 15 dakikada yapılan değişikliklerin kaybedilebileceği anlamına gelir.\n\nRTO (Kurtarma Süresi Hedefi): Bir felaketten sonra sistemlerinizin ne kadar hızlı geri gelmesi gerektiğini gösterir. Örneğin 4 saatlik RTO, sistemlerinizin 4 saat içinde çalışmaya başlayacağı demektir.",
         "values": {
           "assessment": {
-            "auditLogs": "30 gün",
+            "auditLogs": "90 gün, ücretli planda ise iki yıl",
             "rpo": "Son anlık görüntüden sonraki değişiklikler",
             "rto": "İstediğiniz noktaya dönüş"
           },
           "program": {
-            "auditLogs": "90 gün",
-            "rpo": "Son anlık görüntüden sonraki değişiklikler, en sık 5 dakikada bir",
+            "auditLogs": "90 gün, ücretli planda ise iki yıl",
+            "rpo": "Son anlık görüntüden sonraki değişiklikler, her çalıştırma zamanında biterse en sık 5 dakikada bir",
             "rto": "Hedef: aramanızdan itibaren 4 saat"
           },
           "retainer": {
-            "auditLogs": "1+ yıl",
+            "auditLogs": "90 gün, ücretli planda ise iki yıl",
             "rpo": "Özel",
             "rto": "Özel"
           }
@@ -2908,7 +2908,7 @@
           },
           "backupStorage": {
             "label": "Yedekleme depolaması",
-            "tip": "Yedeklerin gittiği yer. Her hesap kendi S3 uyumlu depolamasını kullanabilir; ücretli planlarda ayrıca Rediacc tarafından barındırılan depolama da bulunur."
+            "tip": "Yedeklerin gittiği yer. Her hesap kendi S3 uyumlu depolamasını kullanabilir; ücretli planlarda ayrıca Rediacc tarafından barındırılan depolama da bulunur. Kubernetes depoları dahil değildir."
           },
           "destinations": {
             "label": "Yedekleme hedefleri",
@@ -3207,12 +3207,12 @@
           {
             "id": "enterprise",
             "question": "Enterprise neleri içerir?",
-            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; bunlar, her küme düğümü bir sayılarak {{enterpriseMachines}} makineyi kapsar. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Liste fiyatı, hacim indirimi öncesinde lisans başına yıllık {{enterprisePrice}} tutarındadır. Koşullar pazarlığa açıktır ve iş yükleri birden çok makinede çalışır. Dahil olanlar: mesai saatlerinde e-posta ve web üzerinden standart destek (üretim durduğunda yanıt hedefi 2 saat) ve herkese açık grup eğitiminde 3 kişilik yer. İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma."
+            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; bunlar, her küme düğümü bir sayılarak {{enterpriseMachines}} makineyi kapsar. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Liste fiyatı, hacim indirimi öncesinde lisans başına yıllık {{enterprisePrice}} tutarındadır. Koşullar pazarlığa açıktır ve Enterprise, tek bir kontrol sunucusuyla Kubernetes (k3s) kümeleri çalıştırabilir. GPU, tüneller ve bulut yedekleme gibi bazı işlevler yalnızca Docker uygulamalarında çalışır. Dahil olanlar: mesai saatlerinde e-posta ve web üzerinden standart destek (üretim durduğunda yanıt hedefi 2 saat) ve herkese açık grup eğitiminde 3 kişilik yer. İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma."
           },
           {
             "id": "servers",
             "question": "Rediacc kendi sunucularımda, internet bağlantısı olmadan da çalışır mı?",
-            "answer": "Evet. Rediacc, btrfs (Linux'a yerleşik, açık kaynaklı bir depolama sistemi) desteği olan her Linux sunucusunda çalışır: fiziksel sunucular, sanal makineler ve bulut sunucuları (AWS, Azure, GCP, Hetzner, OVH vb.). Rediacc'ın hesap ve lisans sunucusu da internet bağlantısı olmadan kendi tesisinizde çalışabilir ve elle taşınan imzalı bir lisans dosyasıyla yenilenir; Lisans dosyası geçerliliği satırı, her planda bir yenilemenin ne kadar sürdüğünü gösterir."
+            "answer": "Evet. Rediacc, x86-64 üzerinde Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 veya Oracle Linux 10 (UEK) çalıştıran sunucularda çalışır: kendi donanımınız, sanal makineler veya bulut sunucuları. Rediacc'ın hesap ve lisans sunucusu da internet bağlantısı olmadan kendi tesisinizde çalışabilir ve elle taşınan imzalı bir lisans dosyasıyla yenilenir; Lisans dosyası geçerliliği satırı, her planda bir yenilemenin ne kadar sürdüğünü gösterir."
           },
           {
             "id": "contact",
@@ -5095,7 +5095,7 @@
     "getStarted": {
       "meta": {
         "title": "Rediacc ile Başlayın | Ücretsiz Hesap veya CLI",
-        "description": "İki ücretsiz başlangıç yolu: Dashboard, lisanslar, yedek depolama, tarayıcı konsolu ve yapay zekâ sohbeti için hesap açın ya da hesapsız CLI'ı kurun."
+        "description": "İki ücretsiz başlangıç yolu: Dashboard, lisanslar ve yedek depolama için hesap açın ya da hesapsız CLI'ı kurun."
       }
     },
     "serviceLevelAgreement": {
@@ -5255,10 +5255,10 @@
         },
         "label": "Kopya Üzerinde Sızma Testi",
         "mechanism": {
-          "note": "Test kopyası, aslının bloklarını paylaşır. Kendi Docker daemon'u ve ağıyla çalışır, deponun saklanan sırları olmadan başlar ve yalnızca konteyner kayıt defterlerine ulaşır. Bir imajın veya biriminin içindeki kimlik bilgileri onunla birlikte kopyalanır."
+          "note": "Test kopyası, aslının bloklarını paylaşır. Kendi Docker daemon'u ve ağıyla çalışır, deponun saklanan sırları olmadan başlar ve yalnızca konteyner kayıt defterlerine ulaşır. Bir imajın veya biriminin içindeki kimlik bilgileri onunla birlikte kopyalanır. Kopya, sunucuyu canlı uygulamayla paylaşır, bu yüzden ağır bir test canlı uygulamayı yavaşlatabilir."
         },
         "meta": {
-          "description": "Canlı ortamın, saklı sır içermeyen ve ağ erişimi yalnızca kayıt defterine açık yalıtılmış bir kopyasını alın. Kopyaya saldırın, silin; canlı ortam risk almaz.",
+          "description": "Canlı ortamın, saklı sır içermeyen ve ağ erişimi yalnızca kayıt defterine açık yalıtılmış bir kopyasını alın. Kopyaya saldırın, sonra silin. Canlı ortamın verileri değiştirilmez.",
           "keywords": "sızma testi, penetrasyon testi, güvenlik testi, zafiyet taraması, klon saldırı",
           "title": "Canlı Ortamın Kopyasında Sızma Testi | Rediacc"
         },
@@ -5344,7 +5344,7 @@
             },
             {
               "traditional": "Yüksek (prod test edilirse) veya Hiç (ama yanlış)",
-              "rediacc": "Kopya harcanabilirdir; saldırı canlı ortama ulaşmaz"
+              "rediacc": "Kopya harcanabilirdir; saldırı kopya üzerinde çalışır"
             },
             {
               "traditional": "Temizlenmiş / yapay veriler",
@@ -5396,14 +5396,14 @@
           "title": "Denetim izi karşılaştırması"
         },
         "hero": {
-          "title": "Her değişikliğin günlüğü, düzenlenen her satır ortada",
-          "line": "rdc ile yapılan her değişiklik, ret ve sır görüntüleme günlüğe yazılır ve tek bir komut zinciri kontrol edip ilk düzenlenen satırı gösterir."
+          "title": "Her yapılandırma değişikliğinin günlüğü, düzenlenen bir satır ortada",
+          "line": "rdc ile yapılan her yapılandırma değişikliği, ret ve sır görüntüleme günlüğe yazılır ve tek bir komut zinciri kontrol edip ilk düzenlenen satırı gösterir."
         },
         "howItWorks": {
           "steps": [
             {
               "title": "Kaydedin",
-              "description": "rdc ile yapılan her değişiklik, ret ve sır görüntüleme günlüğe yazılır; portal ise oturum açmaları ve hesap olaylarını kaydeder. Varsayılan olarak açıktır. Günlüğü zamana, yola veya işlemi yapana göre daraltarak okuyun.",
+              "description": "rdc ile yapılan her yapılandırma değişikliği, ret ve sır görüntüleme günlüğe yazılır; portal ise oturum açmaları ve hesap olaylarını kaydeder. Varsayılan olarak açıktır. Günlüğü zamana, yola veya işlemi yapana göre daraltarak okuyun.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -5424,11 +5424,11 @@
         },
         "label": "Denetim İzi",
         "mechanism": {
-          "note": "Denetim günlüğünün her satırı kendisinden önceki satırın hash'ini taşır; böylece düzenlenen veya kaldırılan bir satır zinciri bozar. Tek bir komut tüm zinciri kontrol eder ve eşleşmeyen ilk satırı gösterir."
+          "note": "Denetim günlüğünün her satırı kendisinden önceki satırın hash'ini taşır; böylece düzenlenen veya kaldırılan bir satır zinciri bozar. Tek bir komut tüm zinciri kontrol eder ve eşleşmeyen ilk satırı gösterir. Günlük, rdc'nin çalıştığı bilgisayarda bir dosyadır; dolayısıyla o bilgisayarı kontrol eden biri yine de dosyanın tamamını başka bir dosyayla değiştirebilir."
         },
         "meta": {
-          "description": "Kimin ne yaptığına, ne zaman ve neden yaptığına tam görünürlük. Değiştirilen veya silinen her satırın belli olduğu denetim günlükleri.",
-          "keywords": "denetim izi, uyumluluk günlüğü, kurcalamayı belli eden günlükler, SHA-256 imzalı, denetim raporu",
+          "description": "Bir yapılandırmayı kimin, ne zaman ve hangi komutla değiştirdiğini görün. Değiştirilen veya silinen her satırın belli olduğu denetim günlükleri.",
+          "keywords": "denetim izi, uyumluluk günlüğü, kurcalamayı belli eden günlükler, SHA-256 hash zinciri, denetim raporu",
           "title": "Denetim İzi - Tam Aktivite Kaydı | Rediacc"
         },
         "problem": {
@@ -5519,7 +5519,7 @@
             },
             {
               "traditional": "İsteğe bağlı günlükleme: olaylar atlanır veya filtrelenir",
-              "rediacc": "rdc ile yapılan her değişiklik için varsayılan olarak açık"
+              "rediacc": "rdc ile yapılan her yapılandırma değişikliği için varsayılan olarak açık"
             },
             {
               "traditional": "Derlemesi saatler sürer: sistemler arasında verileri elle eşleştirme",
@@ -5571,7 +5571,7 @@
             },
             {
               "title": "Doğrula",
-              "description": "Her çalıştırma, yüklediği parçalardan rastgele birkaçını örnekleyerek kontrol eder; günlük bir kontrol de sırayla her depoyu ele alıp bir depoyu baştan sona doğrular. Komut satırından çalıştırılan bir test geri yüklemesi, yedeği geçici bir adla geri getirir ve kaynakla karşılaştırır.",
+              "description": "Her çalıştırmadan sonra sunucu kendi yerel kopyasından rastgele birkaç parçayı kontrol eder; günlük bir kontrol de sırayla her depoyu ele alıp bir deponun o kopyasını baştan sona okur. İkisi de yedek depolama alanını okumaz. Komut satırından çalıştırılan bir test geri yüklemesi, yedeği depolama alanından geçici bir adla geri getirir ve kaynakla karşılaştırır.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5586,7 +5586,7 @@
         },
         "label": "Yedek Doğrulama",
         "mechanism": {
-          "note": "Bir test geri yüklemesi, anlık görüntüyü depodan geçici bir adla geri getirir, kaynakla karşılaştırır ve siler. Anlık görüntüler doğrulanmamış (henüz hiçbir şey kontrol edilmedi) düzeyinden doğrulanmış (saklanan parçalar hash'leriyle eşleşiyor) düzeyine, oradan kanıtlanmış (bir geri yükleme gerçek içeriği açtı) düzeyine yükselir."
+          "note": "Bir test geri yüklemesi, anlık görüntüyü depolama alanından geçici bir adla geri getirir, kaynakla karşılaştırır ve siler. Anlık görüntüler doğrulanmamış (henüz hiçbir şey kontrol edilmedi) düzeyinden doğrulanmış (kontrol edilen parçalar hash'leriyle eşleşiyor) düzeyine, oradan kanıtlanmış (bir geri yükleme gerçek içeriği açtı) düzeyine yükselir."
         },
         "meta": {
           "description": "Bir yedeğin bozuk olduğunu öğrenmek için felaketi beklemeyin. Rediacc depodan bir test kopyası geri yükler ve kaynakla karşılaştırır.",
@@ -5661,7 +5661,7 @@
           },
           "checkCadence": {
             "heading": "Her çalıştırmadan sonra rastgele parçalar, her gün de bir depo baştan sona kontrol edilir",
-            "body": "Parçalar, yedekleme sırasında kaydedilen parmak izleriyle (sağlama toplamlarıyla) karşılaştırılır. Günlük tam kontrol sırayla her depoyu ele alır."
+            "body": "Sunucunun kendi yerel kopyasının parçaları, yedekleme sırasında kaydedilen parmak izleriyle (sağlama toplamlarıyla) karşılaştırılır. Günlük tam kontrol sırayla her depoyu ele alır. İkisi de yedek depolama alanını okumaz."
           },
           "failureReaches": {
             "heading": "Başarısız veya geciken bir yedek günlük e-postanızda görünür ve sağlık kontrolünü başarısız kılar",
@@ -5682,7 +5682,7 @@
             },
             {
               "traditional": "Elle rastgele kontrol, en iyi ihtimalle üç ayda bir",
-              "rediacc": "Her çalıştırma yüklemesini örnekleyerek kontrol eder, günlük bir kontrol de sırayla bir depoyu baştan sona doğrular"
+              "rediacc": "Her çalıştırmadan sonra sunucunun kendi yerel kopyasından bir örnek kontrol edilir ve her gün sırayla bir deponun o kopyası baştan sona kontrol edilir"
             },
             {
               "traditional": "Ayrı bir test ortamı ve saatler süren kurulum",
@@ -5852,7 +5852,7 @@
             },
             {
               "traditional": "Tedarikçiye bağlı çoğaltma (AWS'den AWS'ye, Azure'dan Azure'a)",
-              "rediacc": "Bir Linux makinesinden diğerine, herhangi bir sağlayıcıda"
+              "rediacc": "Desteklenen bir Linux çalıştıran bir sunucudan diğerine, herhangi bir sağlayıcıda"
             },
             {
               "traditional": "Diğer sitede elle yeniden kurulum ve DNS geçişi",
@@ -6162,7 +6162,7 @@
             },
             {
               "traditional": "Müşterinin doğrulayamadığı, satıcının kendi günlükleri",
-              "rediacc": "rdc ile yapılan her değişikliğin ve sır görüntülemenin, her satırı bir öncekine zincirlenmiş günlüğü"
+              "rediacc": "rdc ile yapılan her yapılandırma değişikliğinin ve sır görüntülemenin, her satırı bir öncekine zincirlenmiş günlüğü"
             },
             {
               "traditional": "Tescilli yedekleme formatı: çıkış için satıcı araçlı geçiş gerekir",
@@ -6748,7 +6748,7 @@
             },
             {
               "title": "Kurtar",
-              "description": "Yedek noktaları hâlâ yerinde. Makinenin dışında saklanırlar, dolayısıyla arızalanan bir makine onları da götürmez; geri yükleme ise tüm uygulamayı ve verisini herhangi bir sunucuda yeni bir kopya olarak geri getirir ve uygulamayı başlatır.",
+              "description": "Yedek noktaları hâlâ yerinde. Makinenin dışında saklanırlar, dolayısıyla arızalanan bir makine onları da götürmez; geri yükleme ise tüm uygulamayı ve verisini desteklenen herhangi bir sunucuda yeni bir kopya olarak geri getirir ve uygulamayı başlatır.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -6853,7 +6853,7 @@
             },
             {
               "traditional": "Biten bir iş yüklemenin bittiğini söyler, geri yüklenebildiğini değil",
-              "rediacc": "Anlık görüntüler doğrulanmamış durumdan doğrulanmışa (saklanan parçalar hash'leriyle eşleşir), oradan kanıtlanmışa (bir geri yükleme gerçek içeriği açtı) geçer"
+              "rediacc": "Anlık görüntüler doğrulanmamış durumdan doğrulanmışa (kontrol edilen parçalar hash'leriyle eşleşir), oradan kanıtlanmışa (bir geri yükleme gerçek içeriği açtı) geçer"
             },
             {
               "traditional": "Silme anında yürürlüğe girer",
@@ -7969,7 +7969,7 @@
           }
         },
         "techDiff": {
-          "description": "En yeni yedek, saldırganın değişikliklerini zaten içeriyor olabilir. Her Rediacc yedek noktası (anlık görüntü: uygulama ve verisinin tek bir anda kaydı) zamanını korur, bu yüzden geri yükleme <span class=\"sp-emphasis\">saldırıdan önceki</span> sonuncuyu seçer ve onu saldırıya uğrayanın yanında yeni bir kopya olarak geri getirir. Arızalanan bir sunucu yedekleri de götürmez: yedekler makinenin dışında saklanır ve geri yükleme başka herhangi bir sunucuda çalışabilir.",
+          "description": "En yeni yedek, saldırganın değişikliklerini zaten içeriyor olabilir. Her Rediacc yedek noktası (anlık görüntü: uygulama ve verisinin tek bir anda kaydı) zamanını korur, bu yüzden geri yükleme <span class=\"sp-emphasis\">saldırıdan önceki</span> sonuncuyu seçer ve onu saldırıya uğrayanın yanında yeni bir kopya olarak geri getirir. Arızalanan bir sunucu yedekleri de götürmez: yedekler makinenin dışında saklanır ve geri yükleme desteklenen başka bir sunucuda çalışabilir.",
           "traditionalLabel": "Geleneksel yeniden kurulum",
           "rediaccLabel": "Rediacc (belirli bir ana geri yükleme)",
           "rows": [
@@ -8211,10 +8211,10 @@
         },
         "label": "Güvenli Güncelleme Testi",
         "mechanism": {
-          "note": "Güncelleme, orijinalin bloklarını paylaşan ve kendi Docker daemon'ı ile ağıyla çalışan bir kopyaya uygulanır. Canlı uygulama yalnızca kopya sağlık kontrolünü geçtikten ve bir passkey adımı onayladıktan sonra değişir. Kopya ana makine çekirdeğini paylaşır, bu yüzden çekirdek güncellemeleri kapsam dışıdır."
+          "note": "Güncelleme, orijinalin bloklarını paylaşan ve kendi Docker daemon'ı ile ağıyla çalışan bir kopyaya uygulanır. Canlı uygulama yalnızca kopya sağlık kontrolünü geçtikten ve bir passkey adımı onayladıktan sonra değişir. Kopya ana makine çekirdeğini paylaşır, bu yüzden çekirdek güncellemeleri kapsam dışıdır ve ağır bir test canlı uygulamayı yavaşlatabilir."
         },
         "meta": {
-          "description": "Canlı kurulumu kopyalayın. Güncellemeyi kopyaya uygulayın. Neyin bozulduğunu görün. Gerekirse kopyayı silin. Gerçek sunuculara asla dokunulmaz.",
+          "description": "Canlı kurulumu kopyalayın. Güncellemeyi kopyaya uygulayın. Neyin bozulduğunu görün. Gerekirse kopyayı silin. Canlı uygulama değiştirilmez.",
           "keywords": "güvenli güncelleme testi, yama testi, paket ve imaj güncellemeleri, üretim kopyası, yazarken kopyalama, güncelleme doğrulaması",
           "title": "Güvenli Güncelleme Testi - Önce Kopyada Deneyin | Rediacc"
         },
@@ -8304,7 +8304,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc canlı bir uygulamanın tamamını kopyalar: konteynerlerini, veritabanlarını ve ayarlarını. Kopya, kendi yalıtılmış ağında kendi Docker daemon'ıyla çalışır, bu yüzden kopyadaki güncellemeler gerçek sunuculara dokunmaz. Kopya bozulursa silin. Çalışırsa aynı güncellemeyi gerçekten uygulayın. Bir kopya ana makine çekirdeğini paylaşır, bu yüzden ana makine çekirdeği güncellemeleri kapsam dışıdır.",
+          "description": "Rediacc canlı bir uygulamanın tamamını kopyalar: konteynerlerini, veritabanlarını ve ayarlarını. Kopya, kendi yalıtılmış ağında kendi Docker daemon'ıyla çalışır, bu yüzden kopyadaki güncellemeler canlı uygulamayı değiştirmez. Kopya, sunucuyu canlı uygulamayla paylaşır, bu yüzden ağır bir test canlı uygulamayı yavaşlatabilir. Kopya bozulursa silin. Çalışırsa aynı güncellemeyi gerçekten uygulayın. Bir kopya ana makine çekirdeğini paylaşır, bu yüzden ana makine çekirdeği güncellemeleri kapsam dışıdır.",
           "rediaccLabel": "Rediacc (canlı uygulamanın kopyası)",
           "rows": [
             {
@@ -8377,8 +8377,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Herhangi bir Linux makinesi",
-              "description": "Buluta özgü bir kurulum yoktur. SSH ile erişilen herhangi bir Linux makinesi yeni ev olabilir ve tek komut onu hazırlar.",
+              "title": "Desteklenen bir Linux çalıştıran bir sunucu",
+              "description": "Buluta özgü bir kurulum yoktur. SSH ile eriştiğiniz, desteklenen bir Linux çalıştıran herhangi bir sunucu yeni ev olabilir ve tek komut onu hazırlar.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -8470,8 +8470,8 @@
             "body": "Her repository, btrfs üzerinde LUKS (standart Linux disk şifrelemesi) ile şifrelenmiş bir disk imajıdır; ikisi de Linux'a yerleşiktir, bu yüzden standart cryptsetup ve mount komutları onu anahtarınızla açar. Dışa aktarma adımı yoktur."
           },
           "anyLinux": {
-            "heading": "SSH ile eriştiğiniz bir Linux sunucusu yeni ev olabilir",
-            "body": "Buluta özgü bir kurulum gerekmez. SSH (uzaktan oturum) ile eriştiğiniz bir Linux sunucusu ekleyin ve tek komut onu hazırlar."
+            "heading": "Desteklenen bir Linux çalıştıran bir sunucu yeni ev olabilir",
+            "body": "Buluta özgü bir kurulum gerekmez. SSH (uzaktan oturum) ile eriştiğiniz, desteklenen beş Linux sisteminden birini çalıştıran bir sunucu ekleyin ve tek komut onu hazırlar."
           }
         },
         "techDiff": {
@@ -8485,11 +8485,11 @@
             },
             {
               "traditional": "Tam veri dışa aktarma: tedarikçiye özgü format, dönüştürme gerekli",
-              "rediacc": "Standart dosya sistemi: format dönüştürme yok, herhangi bir Linux hedefi"
+              "rediacc": "Standart dosya sistemi: format dönüştürme yok, desteklenen bir Linux çalıştıran herhangi bir sunucu"
             },
             {
               "traditional": "Buluta özgü araçlar gerektirir: Terraform yeniden yazımları, API değişiklikleri",
-              "rediacc": "Her Linux makinesinde aynı rdc komutları"
+              "rediacc": "Her sunucuda aynı rdc komutları"
             },
             {
               "traditional": "Kubernetes cluster'ları yeni sağlayıcıda elle yeniden kurulur",
@@ -11689,7 +11689,7 @@
           },
           {
             "tone": "original",
-            "text": "Herhangi bir Linux sunucusu, bulut kurulumu yok"
+            "text": "Desteklenen bir Linux sunucusu, bulut kurulumu yok"
           },
           {
             "tone": "done",
@@ -12200,7 +12200,7 @@
         "failoverDrill": "Yedek makinede geri yükleme tatbikatı yap",
         "moveCluster": "prod kümesini server-2'ye taşı",
         "migrateEncrypted": "accounting deposunu Helsinki'ye taşı",
-        "auditVerify": "Denetim günlüğünün değiştirilmediğini kanıtla",
+        "auditVerify": "Denetim günlüğünde düzenlenmiş satır olup olmadığını kontrol et",
         "configWhere": "Yapılandırmamız nerede tutuluyor?",
         "restoreShop": "shop'u saldırıdan önceki haline geri yükle",
         "pipelineCopy": "Her çekme isteğine app deposunun kendi kopyasını ver",
@@ -12478,7 +12478,7 @@
         "cve": "İstismar edilen CVE'yi yamala",
         "results": {
           "fork": "Yükseltme kopyada test edildi. shop deposuna dokunulmadı.",
-          "backupNow": "Yalnızca değişen kısımlar şifreli olarak yüklendi. Anlık görüntü geri okunup doğrulandı.",
+          "backupNow": "Yalnızca değişen kısımlar şifreli olarak yüklendi. Depolama alanı yalnızca şifreli veri görür.",
           "moveShop": "shop deposu, tek passkey onayı ve 20,5 sn kesintiyle artık {targetCity} konumunda çalışıyor.",
           "cve": "Düzeltme bir kopyada test edildi, ardından shop deposu tek passkey onayıyla düzeltildi."
         }

@@ -990,11 +990,11 @@
             "question": "Quanto tempo ci vuole per il ripristino?"
           },
           {
-            "answer": "Sì. Ogni backup controlla un campione casuale dei dati salvati. Un test di ripristino completo si fa su richiesta e a ogni esercitazione di ripristino.",
+            "answer": "In parte. Dopo ogni backup programmato, il server controlla un campione della propria copia locale, e ogni giorno legge per intero quella copia di un repository. Il controllo dello storage e un test di ripristino completo partono solo quando qualcuno li richiede.",
             "question": "I backup vengono effettivamente testati e verificati?"
           },
           {
-            "answer": "I dati rimangono cifrati dove li hai scelti. Il controllo è tutto tuo, e i backup rimangono accessibili anche se il nostro servizio cade.",
+            "answer": "I dati rimangono cifrati dove li hai scelti. Le tue app continuano a funzionare se il nostro servizio cade. Un ripristino dallo storage di backup aspetta che torni, a meno che tu non gestisca un tuo server account. Una copia scaricata si apre su Linux senza di noi.",
             "question": "Cosa succede ai miei dati se il servizio non è disponibile?"
           }
         ]
@@ -1035,7 +1035,7 @@
       "strategy": {
         "copy": "Inizia dal livello adatto a oggi. La maggior parte dei team ci resta più a lungo del previsto. Passa a un livello superiore solo quando un ripristino lento costerebbe davvero qualcosa all'azienda. Sempre lo stesso prodotto. Usi Kubernetes? Interi cluster si spostano tra macchine sullo stesso storage Ceph, con un cutover breve e misurato.",
         "distribution": [
-          "Da Valutazione di Ripristino a Programma di Ripristino: i backup si conservano in una seconda sede. Gli snapshot si possono fare fino a ogni 5 minuti; un guasto può far perdere le modifiche successive all'ultimo. Obiettivo di ripristino: 4 ore dalla tua chiamata. Supporto dedicato incluso.",
+          "Da Valutazione di Ripristino a Programma di Ripristino: i backup si conservano in una seconda sede. Gli snapshot si possono fare fino a ogni 5 minuti, se ogni esecuzione finisce in tempo. Prima lo misuriamo con le tue app. Un guasto può far perdere le modifiche successive all'ultimo snapshot. Obiettivo di ripristino: 4 ore dalla tua chiamata. Supporto dedicato incluso.",
           "Da Programma di Ripristino a Contratto di Ripristino: il tempo di ripristino si concorda con te. Il ripristino avviene in un ambiente separato che i tuoi sistemi non possono toccare, con supporto diretto quando conta davvero."
         ],
         "heading": "Progettato per ogni fase"
@@ -1060,17 +1060,17 @@
         "recoveryNote": "RPO (Recovery Point Objective): La quantità di dati che puoi permetterti di perdere, in tempo. Un RPO di 15 minuti significa fino a 15 minuti di modifiche recenti che potrebbero andare perse.\n\nRTO (Recovery Time Objective): La velocità con cui devi tornare online dopo un disastro. Un RTO di 4 ore significa che i tuoi sistemi tornano operativi entro 4 ore.",
         "values": {
           "assessment": {
-            "auditLogs": "30 giorni",
+            "auditLogs": "90 giorni, o due anni con un piano a pagamento",
             "rpo": "Modifiche dall'ultimo snapshot",
             "rto": "Ripristino point-in-time"
           },
           "program": {
-            "auditLogs": "90 giorni",
-            "rpo": "Modifiche dall'ultimo snapshot, fino a ogni 5 minuti",
+            "auditLogs": "90 giorni, o due anni con un piano a pagamento",
+            "rpo": "Modifiche dall'ultimo snapshot, fino a ogni 5 minuti se ogni esecuzione finisce in tempo",
             "rto": "Obiettivo: 4 ore dalla tua chiamata"
           },
           "retainer": {
-            "auditLogs": "1+ anno",
+            "auditLogs": "90 giorni, o due anni con un piano a pagamento",
             "rpo": "Personalizzato",
             "rto": "Personalizzato"
           }
@@ -2933,7 +2933,7 @@
           },
           "backupStorage": {
             "label": "Storage di backup",
-            "tip": "Dove finiscono i backup. Ogni account può usare il proprio storage compatibile S3; i piani a pagamento includono anche storage ospitato da Rediacc."
+            "tip": "Dove finiscono i backup. Ogni account può usare il proprio storage compatibile S3; i piani a pagamento includono anche storage ospitato da Rediacc. I repository Kubernetes non sono inclusi."
           },
           "destinations": {
             "label": "Destinazioni di backup",
@@ -3232,12 +3232,12 @@
           {
             "id": "enterprise",
             "question": "Cosa include Enterprise?",
-            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, che coprono {{enterpriseMachines}} macchine, con ogni nodo di un cluster contato come una. Enterprise si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. Il prezzo di listino è {{enterprisePrice}} per licenza all'anno, prima dello sconto volume. I termini sono negoziabili e i carichi di lavoro girano su più macchine. Inclusi: assistenza standard via email e web in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma, e 3 posti nella formazione di gruppo pubblica. Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito."
+            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, che coprono {{enterpriseMachines}} macchine, con ogni nodo di un cluster contato come una. Enterprise si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. Il prezzo di listino è {{enterprisePrice}} per licenza all'anno, prima dello sconto volume. I termini sono negoziabili, ed Enterprise può eseguire cluster Kubernetes (k3s) con un solo server di controllo. Alcune funzioni, come GPU, tunnel e backup nel cloud, valgono solo per le app Docker. Inclusi: assistenza standard via email e web in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma, e 3 posti nella formazione di gruppo pubblica. Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito."
           },
           {
             "id": "servers",
             "question": "Rediacc funziona sui miei server, anche offline?",
-            "answer": "Sì. Rediacc funziona su qualsiasi server Linux con supporto btrfs (un sistema di storage open source integrato in Linux): server fisici, macchine virtuali e server cloud (AWS, Azure, GCP, Hetzner, OVH, ecc.). Il server account e licenze di Rediacc può anche girare nella tua sede senza connessione a internet, rinnovato con un file di licenza firmato portato a mano; la riga Validità del file di licenza mostra quanto dura un rinnovo su ogni piano."
+            "answer": "Sì. Rediacc funziona su server con Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 o Oracle Linux 10 (UEK), su x86-64: il tuo hardware, macchine virtuali o server cloud. Il server account e licenze di Rediacc può anche girare nella tua sede senza connessione a internet, rinnovato con un file di licenza firmato portato a mano; la riga Validità del file di licenza mostra quanto dura un rinnovo su ogni piano."
           },
           {
             "id": "contact",
@@ -5122,7 +5122,7 @@
     "getStarted": {
       "meta": {
         "title": "Inizia con Rediacc | Account gratuito o CLI",
-        "description": "Due modi gratuiti per iniziare: crea un account con Dashboard, licenze, storage di backup, console nel browser e chat IA, oppure installa la CLI senza account."
+        "description": "Due modi gratuiti per iniziare: crea un account con Dashboard, licenze e storage di backup, oppure installa la CLI senza account."
       }
     },
     "serviceLevelAgreement": {
@@ -5282,10 +5282,10 @@
         },
         "label": "Pentest su una copia",
         "mechanism": {
-          "note": "La copia di test condivide i blocchi dell'originale. Gira con un proprio daemon Docker e una propria rete, parte senza i secret salvati del repository e raggiunge solo i registry dei container. Le credenziali dentro un'immagine o un volume vengono copiate con essa."
+          "note": "La copia di test condivide i blocchi dell'originale. Gira con un proprio daemon Docker e una propria rete, parte senza i secret salvati del repository e raggiunge solo i registry dei container. Le credenziali dentro un'immagine o un volume vengono copiate con essa. Condivide il server con l'app in produzione, quindi un test pesante può rallentare quest'ultima."
         },
         "meta": {
-          "description": "Crea una copia isolata della produzione, senza secret salvati e con rete solo verso i registry. Attacca la copia, poi eliminala, senza rischiare la produzione.",
+          "description": "Crea una copia isolata della produzione, senza secret salvati e con rete solo verso i registry. Attacca la copia, poi eliminala. I dati di produzione non vengono modificati.",
           "keywords": "pentesting, penetration test, test di sicurezza, scansione delle vulnerabilità, attacco su clone",
           "title": "Pentest su una copia della produzione | Rediacc"
         },
@@ -5371,7 +5371,7 @@
             },
             {
               "traditional": "Alto (se si testa la prod) o Nessuno (ma impreciso)",
-              "rediacc": "La copia è usa e getta; l'attacco non raggiunge la produzione"
+              "rediacc": "La copia è usa e getta; l'attacco gira sulla copia"
             },
             {
               "traditional": "Dati anonimizzati / sintetici",
@@ -5423,14 +5423,14 @@
           "title": "Audit trail a confronto"
         },
         "hero": {
-          "title": "Un registro di ogni modifica, in cui ogni riga alterata salta fuori",
-          "line": "Ogni modifica, rifiuto e rivelazione di un secret fatti tramite rdc viene registrato, e un comando controlla la catena e indica la prima riga modificata."
+          "title": "Un registro di ogni modifica della configurazione, in cui una riga alterata salta fuori",
+          "line": "Ogni modifica della configurazione, rifiuto e rivelazione di un secret fatti tramite rdc viene registrato, e un comando controlla la catena e indica la prima riga modificata."
         },
         "howItWorks": {
           "steps": [
             {
               "title": "Registra",
-              "description": "Ogni modifica, rifiuto e rivelazione di un secret fatti tramite rdc viene registrato, e il portale annota gli accessi e gli eventi dell'account. È attivo per impostazione predefinita. Leggi il registro filtrato per ora, percorso o autore.",
+              "description": "Ogni modifica della configurazione, rifiuto e rivelazione di un secret fatti tramite rdc viene registrato, e il portale annota gli accessi e gli eventi dell'account. È attivo per impostazione predefinita. Leggi il registro filtrato per ora, percorso o autore.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -5451,11 +5451,11 @@
         },
         "label": "Registro di Audit",
         "mechanism": {
-          "note": "Ogni riga del registro di audit contiene l'hash della riga precedente, quindi una riga modificata o rimossa spezza la catena. Un comando controlla l'intera catena e indica la prima riga che non corrisponde."
+          "note": "Ogni riga del registro di audit contiene l'hash della riga precedente, quindi una riga modificata o rimossa spezza la catena. Un comando controlla l'intera catena e indica la prima riga che non corrisponde. Il registro è un file sul computer dove gira rdc, quindi chi controlla quel computer potrebbe comunque sostituire l'intero file."
         },
         "meta": {
-          "description": "Visibilità completa su chi ha fatto cosa, quando e perché. Log di audit in cui ogni riga modificata o eliminata si nota.",
-          "keywords": "audit trail, log di conformità, log con rilevamento delle manomissioni, firmati SHA-256, report di audit",
+          "description": "Vedi chi ha modificato una configurazione, quando e con quale comando. Log di audit in cui ogni riga modificata o eliminata si nota.",
+          "keywords": "audit trail, log di conformità, log con rilevamento delle manomissioni, catena di hash SHA-256, report di audit",
           "title": "Audit Trail - Registrazione Completa delle Attività"
         },
         "problem": {
@@ -5550,7 +5550,7 @@
             },
             {
               "traditional": "Logging opzionale: gli eventi vengono persi o filtrati",
-              "rediacc": "Attivo per impostazione predefinita per ogni modifica fatta tramite rdc"
+              "rediacc": "Attivo per impostazione predefinita per ogni modifica della configurazione fatta tramite rdc"
             },
             {
               "traditional": "Ore per compilare il report: correlazione manuale dei dati tra sistemi",
@@ -5602,7 +5602,7 @@
             },
             {
               "title": "Verifica",
-              "description": "A ogni esecuzione si controllano a campione alcuni pezzi casuali di ciò che è stato caricato, e un controllo giornaliero verifica per intero un repository, a rotazione. Un ripristino di prova, eseguito dalla riga di comando, riporta il backup con un nome temporaneo e lo confronta con l'origine.",
+              "description": "Dopo ogni esecuzione, il server controlla alcuni pezzi casuali della propria copia locale, e un controllo giornaliero legge per intero quella copia di un repository, a rotazione. Nessuno dei due legge lo storage. Un ripristino di prova, eseguito dalla riga di comando, riporta il backup dallo storage con un nome temporaneo e lo confronta con l'origine.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5617,7 +5617,7 @@
         },
         "label": "Verifica dei Backup",
         "mechanism": {
-          "note": "Un ripristino di prova riporta lo snapshot dallo storage con un nome temporaneo, lo confronta con l'origine e lo elimina. Gli snapshot salgono da non verificato (nulla ancora controllato) a verificato (i pezzi archiviati corrispondono ai loro hash) a provato (un ripristino ha aperto contenuti reali)."
+          "note": "Un ripristino di prova riporta lo snapshot dallo storage con un nome temporaneo, lo confronta con l'origine e lo elimina. Gli snapshot salgono da non verificato (nulla ancora controllato) a verificato (i pezzi controllati corrispondono ai loro hash) a provato (un ripristino ha aperto contenuti reali)."
         },
         "meta": {
           "description": "Non aspettare un disastro per scoprire che un backup è corrotto. Rediacc ripristina una copia di prova dallo storage e la confronta con l'origine.",
@@ -5692,7 +5692,7 @@
           },
           "checkCadence": {
             "heading": "Dopo ogni esecuzione si controllano pezzi casuali, e ogni giorno un repository per intero",
-            "body": "I pezzi vengono confrontati con le impronte (checksum) salvate al momento del backup. Il controllo completo giornaliero prende un repository alla volta a rotazione."
+            "body": "I pezzi della copia locale del server vengono confrontati con le impronte (checksum) salvate al momento del backup. Il controllo completo giornaliero prende un repository alla volta a rotazione. Nessuno dei due legge lo storage."
           },
           "failureReaches": {
             "heading": "Un backup fallito o in ritardo compare nella tua email giornaliera e fa fallire l'health check",
@@ -5713,7 +5713,7 @@
             },
             {
               "traditional": "Controllo manuale a campione, al massimo trimestrale",
-              "rediacc": "Ogni esecuzione controlla a campione il proprio caricamento, e un controllo giornaliero verifica un repository per intero, a rotazione"
+              "rediacc": "Dopo ogni esecuzione si controlla un campione della copia locale del server, e ogni giorno quella copia di un repository per intero, a rotazione"
             },
             {
               "traditional": "Un ambiente di test separato e ore di configurazione",
@@ -5883,7 +5883,7 @@
             },
             {
               "traditional": "Replica vincolata al fornitore (AWS verso AWS, Azure verso Azure)",
-              "rediacc": "Da una macchina Linux a un'altra, su qualsiasi provider"
+              "rediacc": "Da un server con un Linux supportato a un altro, presso qualsiasi provider"
             },
             {
               "traditional": "Ricostruzione manuale e cambio del DNS sull'altro sito",
@@ -6193,7 +6193,7 @@
             },
             {
               "traditional": "I log del fornitore, che il cliente non può verificare",
-              "rediacc": "Un log di ogni modifica e di ogni rivelazione di un secret fatta tramite rdc, con ogni riga collegata alla precedente"
+              "rediacc": "Un log di ogni modifica della configurazione e di ogni rivelazione di un secret fatta tramite rdc, con ogni riga collegata alla precedente"
             },
             {
               "traditional": "Formato di backup proprietario: l'uscita richiede una migrazione con strumenti del vendor",
@@ -6779,7 +6779,7 @@
             },
             {
               "title": "Ripristina",
-              "description": "I punti di backup ci sono ancora. Sono archiviati fuori dalla macchina, quindi una macchina guasta non se li porta via, e un ripristino riporta l'intera app e i suoi dati come nuova copia su qualsiasi server e avvia l'app.",
+              "description": "I punti di backup ci sono ancora. Sono archiviati fuori dalla macchina, quindi una macchina guasta non se li porta via, e un ripristino riporta l'intera app e i suoi dati come nuova copia su qualsiasi server supportato e avvia l'app.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -6884,7 +6884,7 @@
             },
             {
               "traditional": "Un job concluso dice che il caricamento è finito, non che si ripristina",
-              "rediacc": "Gli snapshot passano da non verificato a verificato (i pezzi archiviati corrispondono ai loro hash) a provato (un ripristino ha aperto contenuti reali)"
+              "rediacc": "Gli snapshot passano da non verificato a verificato (i pezzi controllati corrispondono ai loro hash) a provato (un ripristino ha aperto contenuti reali)"
             },
             {
               "traditional": "Un'eliminazione ha effetto subito",
@@ -8012,7 +8012,7 @@
           }
         },
         "techDiff": {
-          "description": "Il backup più recente potrebbe già contenere le modifiche dell'aggressore. Ogni punto di backup Rediacc (uno snapshot: l'app e i suoi dati salvati in un momento) conserva il suo orario, quindi il ripristino sceglie l'ultimo <span class=\"sp-emphasis\">precedente all'attacco</span> e lo riporta come nuova copia, accanto a quella attaccata. Un server guasto non si porta dietro i backup: sono archiviati fuori dalla macchina, e il ripristino può girare su qualsiasi altro server.",
+          "description": "Il backup più recente potrebbe già contenere le modifiche dell'aggressore. Ogni punto di backup Rediacc (uno snapshot: l'app e i suoi dati salvati in un momento) conserva il suo orario, quindi il ripristino sceglie l'ultimo <span class=\"sp-emphasis\">precedente all'attacco</span> e lo riporta come nuova copia, accanto a quella attaccata. Un server guasto non si porta dietro i backup: sono archiviati fuori dalla macchina, e il ripristino può girare su un altro server supportato.",
           "traditionalLabel": "Ricostruzione tradizionale",
           "rediaccLabel": "Rediacc (ripristino a un punto nel tempo)",
           "rows": [
@@ -8254,10 +8254,10 @@
         },
         "label": "Test sicuro degli aggiornamenti",
         "mechanism": {
-          "note": "L'aggiornamento va su una copia che condivide i blocchi dell'originale e gira con un proprio daemon Docker e una propria rete. L'app in produzione cambia solo dopo che la copia supera il suo health check e una passkey approva il passaggio. La copia condivide il kernel dell'host, quindi gli aggiornamenti del kernel sono esclusi."
+          "note": "L'aggiornamento va su una copia che condivide i blocchi dell'originale e gira con un proprio daemon Docker e una propria rete. L'app in produzione cambia solo dopo che la copia supera il suo health check e una passkey approva il passaggio. La copia condivide il kernel dell'host, quindi gli aggiornamenti del kernel sono esclusi e un test pesante può rallentare l'app in produzione."
         },
         "meta": {
-          "description": "Copia la configurazione in produzione. Applica l'aggiornamento alla copia. Guarda cosa si rompe. Elimina la copia se serve. I server reali restano intatti.",
+          "description": "Copia la configurazione in produzione. Applica l'aggiornamento alla copia. Guarda cosa si rompe. Elimina la copia se serve. L'app in produzione non viene modificata.",
           "keywords": "test sicuro degli aggiornamenti, test delle patch, aggiornamenti di pacchetti e immagini, copia della produzione, copy-on-write, verifica degli aggiornamenti",
           "title": "Prova gli aggiornamenti su una copia | Rediacc"
         },
@@ -8347,7 +8347,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc copia un'intera app in produzione: i suoi container, database e impostazioni. La copia gira con un proprio daemon Docker su una propria rete isolata, quindi gli aggiornamenti sulla copia non toccano i server reali. Se la copia si rompe, eliminala. Se funziona, applica davvero lo stesso aggiornamento. Una copia condivide il kernel dell'host, quindi gli aggiornamenti del kernel dell'host sono esclusi.",
+          "description": "Rediacc copia un'intera app in produzione: i suoi container, database e impostazioni. La copia gira con un proprio daemon Docker su una propria rete isolata, quindi gli aggiornamenti sulla copia non modificano l'app in produzione. Condivide il server con l'app in produzione, quindi un test pesante può rallentare quest'ultima. Se la copia si rompe, eliminala. Se funziona, applica davvero lo stesso aggiornamento. Una copia condivide il kernel dell'host, quindi gli aggiornamenti del kernel dell'host sono esclusi.",
           "rediaccLabel": "Rediacc (una copia dell'app in produzione)",
           "rows": [
             {
@@ -8420,8 +8420,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Qualsiasi macchina Linux",
-              "description": "Nessuna configurazione specifica del cloud. Qualsiasi macchina Linux raggiungibile via SSH può essere la nuova casa, e un comando la prepara.",
+              "title": "Un server con un Linux supportato",
+              "description": "Nessuna configurazione specifica del cloud. Qualsiasi server con un Linux supportato che raggiungi via SSH può essere la nuova casa, e un comando la prepara.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -8513,8 +8513,8 @@
             "body": "Ogni repository è un'immagine disco cifrata con LUKS (la cifratura del disco standard di Linux) su btrfs, entrambi integrati in Linux, quindi i comandi standard cryptsetup e mount la aprono con la tua chiave. Non c'è alcun passaggio di esportazione."
           },
           "anyLinux": {
-            "heading": "Un server Linux raggiungibile via SSH può essere la nuova casa",
-            "body": "Non serve alcuna configurazione specifica del cloud. Aggiungi un server Linux che raggiungi via SSH (un accesso remoto), e un comando lo prepara."
+            "heading": "Un server con un Linux supportato può essere la nuova casa",
+            "body": "Non serve alcuna configurazione specifica del cloud. Aggiungi un server con uno dei cinque sistemi Linux supportati che raggiungi via SSH (un accesso remoto), e un comando lo prepara."
           }
         },
         "techDiff": {
@@ -8528,11 +8528,11 @@
             },
             {
               "traditional": "Esportazione completa dei dati: formato specifico del fornitore, conversione necessaria",
-              "rediacc": "Filesystem standard: nessuna conversione di formato, qualsiasi target Linux"
+              "rediacc": "Filesystem standard: nessuna conversione di formato, qualsiasi server con un Linux supportato"
             },
             {
               "traditional": "Richiede tooling specifico del cloud: riscritture Terraform, modifiche API",
-              "rediacc": "Gli stessi comandi rdc su ogni macchina Linux"
+              "rediacc": "Gli stessi comandi rdc su ogni server"
             },
             {
               "traditional": "I cluster Kubernetes vengono ricostruiti a mano presso il nuovo provider",
@@ -11713,7 +11713,7 @@
           },
           {
             "tone": "original",
-            "text": "Qualsiasi server Linux, nessuna configurazione cloud"
+            "text": "Un server Linux supportato, nessuna configurazione cloud"
           },
           {
             "tone": "done",
@@ -12224,7 +12224,7 @@
         "failoverDrill": "Esegui una prova di ripristino su uno standby",
         "moveCluster": "Sposta il cluster prod su server-2",
         "migrateEncrypted": "Sposta accounting a Helsinki",
-        "auditVerify": "Dimostra che il log di audit non è stato modificato",
+        "auditVerify": "Controlla se nel log di audit ci sono righe modificate",
         "configWhere": "Dove viene conservata la nostra config?",
         "restoreShop": "Ripristina shop a prima dell'attacco",
         "pipelineCopy": "Dai a ogni pull request la sua copia di app",
@@ -12502,7 +12502,7 @@
         "cve": "Correggi una CVE sfruttata",
         "results": {
           "fork": "Upgrade testato sulla copia. shop non è stato toccato.",
-          "backupNow": "Caricate solo le parti modificate, cifrate. Snapshot riletto e verificato.",
+          "backupNow": "Caricate solo le parti modificate, cifrate. Lo storage vede solo dati cifrati.",
           "moveShop": "shop gira a {targetCity} dopo una passkey e 20,5 s di inattività.",
           "cve": "Fix testato su una copia, poi shop corretto dopo una passkey."
         }

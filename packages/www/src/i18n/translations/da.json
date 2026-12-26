@@ -946,12 +946,12 @@
           {
             "id": "enterprise",
             "question": "Hvad omfatter Enterprise?",
-            "answer": "Enterprise starter ved {{enterpriseFrom}} licenser, som dækker {{enterpriseMachines}} maskiner, hvor hver klyngenode tælles som én. Den leveres af en certificeret partner i dit land eller direkte af Rediacc. Listeprisen er {{enterprisePrice}} pr. licens om året før mængderabat. Vilkårene kan forhandles, og workloads kører på tværs af flere maskiner. Inkluderet: Standardsupport via e-mail og web i kontortiden, med et svarmål på 2 timer, når produktionen er nede, og 3 pladser på åbne holdkurser. Valgfrit, prissat i dit tilbud: support 24/7, en kundeansvarlig, en sikkerhedsgennemgang, kvartalsvise testøvelser, mere uddannelse, migrering og administreret gendannelse."
+            "answer": "Enterprise starter ved {{enterpriseFrom}} licenser, som dækker {{enterpriseMachines}} maskiner, hvor hver klyngenode tælles som én. Den leveres af en certificeret partner i dit land eller direkte af Rediacc. Listeprisen er {{enterprisePrice}} pr. licens om året før mængderabat. Vilkårene kan forhandles, og den kan køre Kubernetes-klynger (k3s) med én styringsserver. Nogle funktioner, såsom GPU, tunneler og cloudbackup, virker kun for Docker-apps. Inkluderet: Standardsupport via e-mail og web i kontortiden, med et svarmål på 2 timer, når produktionen er nede, og 3 pladser på åbne holdkurser. Valgfrit, prissat i dit tilbud: support 24/7, en kundeansvarlig, en sikkerhedsgennemgang, kvartalsvise testøvelser, mere uddannelse, migrering og administreret gendannelse."
           },
           {
             "id": "servers",
             "question": "Kører Rediacc på mine egne servere, også offline?",
-            "answer": "Ja. Rediacc kører på enhver Linux-server med understøttelse af btrfs (et open source-lagringssystem indbygget i Linux): fysiske servere, virtuelle maskiner og cloudservere (AWS, Azure, GCP, Hetzner, OVH osv.). Rediaccs konto- og licensserver kan også køre hos dig uden internetforbindelse og fornyes med en signeret licensfil, der overføres manuelt. Rækken om licensfilens gyldighed viser, hvor længe en fornyelse gælder på hver plan."
+            "answer": "Ja. Rediacc kører på servere med Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 eller Oracle Linux 10 (UEK), på x86-64: din egen hardware, virtuelle maskiner eller cloudservere. Rediaccs konto- og licensserver kan også køre hos dig uden internetforbindelse og fornyes med en signeret licensfil, der overføres manuelt. Rækken om licensfilens gyldighed viser, hvor længe en fornyelse gælder på hver plan."
           },
           {
             "id": "contact",
@@ -1479,7 +1479,7 @@
           },
           "backupStorage": {
             "label": "Backuplager",
-            "tip": "Her havner sikkerhedskopierne. Alle konti kan bruge deres eget S3-kompatible lager, og betalte planer omfatter også lager hostet af Rediacc."
+            "tip": "Her havner sikkerhedskopierne. Alle konti kan bruge deres eget S3-kompatible lager, og betalte planer omfatter også lager hostet af Rediacc. Kubernetes-repositories er ikke med."
           },
           "destinations": {
             "label": "Backupdestinationer",
@@ -3376,7 +3376,7 @@
         "heading": "Bygget til alle faser",
         "copy": "Start med det niveau, der passer i dag. De fleste teams bliver der længere, end de regner med. Opgrader først, når langsom gendannelse faktisk ville koste virksomheden noget. Samme produkt hele vejen. Kører du Kubernetes? Hele klynger flyttes mellem maskiner på samme Ceph-lager, med en kort, målt omskiftning.",
         "distribution": [
-          "Fra Recovery Assessment til Recovery Program: Sikkerhedskopier gemmes på en ekstra placering. Snapshots kan køre så ofte som hvert 5. minut. Ved et nedbrud kan ændringerne siden det seneste snapshot gå tabt. Gendannelsesmål: 4 timer fra dit opkald. En fast supportkontakt er inkluderet.",
+          "Fra Recovery Assessment til Recovery Program: Sikkerhedskopier gemmes på en ekstra placering. Snapshots kan køre så ofte som hvert 5. minut, hvis hver kørsel bliver færdig til tiden. Vi måler det med dine apps først. Ved et nedbrud kan ændringerne siden det seneste snapshot gå tabt. Gendannelsesmål: 4 timer fra dit opkald. En fast supportkontakt er inkluderet.",
           "Fra Recovery Program til Recovery Retainer: Gendannelsestiden aftales med dig. Gendannelsen sker i et helt adskilt miljø, som systemer i drift ikke kan røre, og der er praktisk hjælp, når det betyder mest."
         ]
       },
@@ -3402,11 +3402,11 @@
           },
           {
             "question": "Bliver mine sikkerhedskopier faktisk testet og verificeret?",
-            "answer": "Ja. Hver backupkørsel tjekker en tilfældig stikprøve af de gemte data. En fuld gendannelsestest udføres på anmodning og i hver gendannelsesøvelse."
+            "answer": "Delvist. Efter hver planlagt sikkerhedskopiering tjekker serveren en stikprøve af sin egen lokale kopi, og hver dag læser serveren den kopi af ét repository i sin helhed. Tjek af lageret og en fuld gendannelsestest starter kun, når nogen beder om det."
           },
           {
             "question": "Hvad sker der med mine data, hvis tjenesten går ned?",
-            "answer": "Data forbliver krypteret på den valgte placering. Kontrollen forbliver lokal, og sikkerhedskopierne kan stadig nås, også hvis vores tjeneste går ned."
+            "answer": "Data forbliver krypteret på den valgte placering. Dine apps kører videre, hvis vores tjeneste går ned. En gendannelse fra backuplageret venter, til den er tilbage, medmindre du kører din egen kontoserver. En downloadet kopi kan åbnes på Linux uden os."
           }
         ]
       },
@@ -3459,17 +3459,17 @@
           "assessment": {
             "rpo": "Ændringer siden det seneste snapshot",
             "rto": "Gendannelse til et bestemt tidspunkt",
-            "auditLogs": "30 dage"
+            "auditLogs": "90 dage, eller to år med en betalt plan"
           },
           "program": {
-            "rpo": "Ændringer siden det seneste snapshot, så ofte som hvert 5. minut",
+            "rpo": "Ændringer siden det seneste snapshot, så ofte som hvert 5. minut, hvis hver kørsel bliver færdig til tiden",
             "rto": "Mål: 4 timer fra dit opkald",
-            "auditLogs": "90 dage"
+            "auditLogs": "90 dage, eller to år med en betalt plan"
           },
           "retainer": {
             "rpo": "Efter aftale",
             "rto": "Efter aftale",
-            "auditLogs": "1+ år"
+            "auditLogs": "90 dage, eller to år med en betalt plan"
           }
         }
       }
@@ -4717,7 +4717,7 @@
             },
             {
               "title": "Gendan",
-              "description": "Sikkerhedskopierne er der stadig. De opbevares uden for maskinen, så en defekt maskine ikke tager dem med sig, og en gendannelse henter hele appen og dens data tilbage som en ny kopi på en hvilken som helst server og starter appen.",
+              "description": "Sikkerhedskopierne er der stadig. De opbevares uden for maskinen, så en defekt maskine ikke tager dem med sig, og en gendannelse henter hele appen og dens data tilbage som en ny kopi på en hvilken som helst understøttet server og starter appen.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4739,7 +4739,7 @@
             },
             {
               "traditional": "Et færdigt job siger, at uploadet er slut, ikke at det kan gendannes",
-              "rediacc": "Snapshots går fra uverificeret til verificeret (de gemte dele matcher deres hashværdier) til bevist (en gendannelse har åbnet rigtigt indhold)"
+              "rediacc": "Snapshots går fra uverificeret til verificeret (de dele, der blev tjekket, matcher deres hashværdier) til bevist (en gendannelse har åbnet rigtigt indhold)"
             },
             {
               "traditional": "En sletning træder i kraft med det samme",
@@ -5139,7 +5139,7 @@
         "blurb": "Test opdateringer på en kopi af den kørende opsætning",
         "meta": {
           "title": "Sikker opdatering - prøv den først på en kopi | Rediacc",
-          "description": "Kopiér den kørende opsætning. Installer opdateringen på kopien. Se, hvad der går i stykker. Slet kopien om nødvendigt. De rigtige servere bliver aldrig rørt.",
+          "description": "Kopiér den kørende opsætning. Installer opdateringen på kopien. Se, hvad der går i stykker. Slet kopien om nødvendigt. Den kørende app ændres ikke.",
           "keywords": "sikker opdateringstest, test af patches, opdatering af pakker og images, kopi af produktion, copy-on-write, verifikation af opdateringer"
         },
         "hero": {
@@ -5222,7 +5222,7 @@
         },
         "techDiff": {
           "title": "Derfor er en kopi et sikkert sted at teste opdateringer",
-          "description": "Rediacc kopierer en hel kørende app: dens containere, databaser og indstillinger. Kopien kører med sin egen Docker-daemon på sit eget isolerede netværk, så opdateringer på kopien rører ikke de rigtige servere. Går kopien i stykker, så slet den. Virker den, så installer den samme opdatering for alvor. En kopi deler værtens kerne, så opdateringer af værtens kerne er ikke omfattet.",
+          "description": "Rediacc kopierer en hel kørende app: dens containere, databaser og indstillinger. Kopien kører med sin egen Docker-daemon på sit eget isolerede netværk, så opdateringer på kopien ændrer ikke den kørende app. Den deler server med den kørende app, så en tung test kan gøre den langsommere. Går kopien i stykker, så slet den. Virker den, så installer den samme opdatering for alvor. En kopi deler værtens kerne, så opdateringer af værtens kerne er ikke omfattet.",
           "traditionalLabel": "Traditionel metode",
           "rediaccLabel": "Rediacc (en kopi af den kørende app)",
           "rows": [
@@ -5284,7 +5284,7 @@
           ]
         },
         "mechanism": {
-          "note": "Opdateringen lægges på en kopi, der deler originalens blokke og kører med sin egen Docker-daemon og sit eget netværk. Den kørende app ændres først, når kopien har bestået sit sundhedstjek, og en adgangsnøgle godkender trinnet. Kopien deler værtens kerne, så kerneopdateringer er ikke omfattet."
+          "note": "Opdateringen lægges på en kopi, der deler originalens blokke og kører med sin egen Docker-daemon og sit eget netværk. Den kørende app ændres først, når kopien har bestået sit sundhedstjek, og en adgangsnøgle godkender trinnet. Kopien deler værtens kerne, så kerneopdateringer er ikke omfattet, og en tung test kan gøre den kørende app langsommere."
         },
         "rows": {
           "copyFirst": {
@@ -5570,7 +5570,7 @@
             },
             {
               "traditional": "Låst til én leverandør (AWS til AWS, Azure til Azure)",
-              "rediacc": "Fra én Linux-maskine til en anden, hos enhver udbyder"
+              "rediacc": "Fra én server med en understøttet Linux til en anden, hos enhver udbyder"
             },
             {
               "traditional": "Manuel genopbygning og DNS-skift på den anden lokation",
@@ -5885,7 +5885,7 @@
             },
             {
               "title": "Verificer",
-              "description": "Hver kørsel tager stikprøver af nogle få tilfældige dele af det, den har uploadet, og et dagligt tjek verificerer ét repository i sin helhed, ét repository ad gangen efter tur. En testgendannelse, der køres fra kommandolinjen, henter sikkerhedskopien tilbage under et midlertidigt navn og sammenligner den med kilden.",
+              "description": "Efter hver kørsel tjekker serveren nogle få tilfældige dele af sin egen lokale kopi, og et dagligt tjek læser den kopi af ét repository i sin helhed, ét repository ad gangen efter tur. Ingen af dem læser lageret. En testgendannelse, der køres fra kommandolinjen, henter sikkerhedskopien tilbage fra lageret under et midlertidigt navn og sammenligner den med kilden.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5913,7 +5913,7 @@
             },
             {
               "traditional": "Manuel stikprøve, i bedste fald hvert kvartal",
-              "rediacc": "Hver kørsel tager stikprøver af sit upload, og et dagligt tjek verificerer ét repository i sin helhed, ét ad gangen efter tur"
+              "rediacc": "Efter hver kørsel tjekkes en stikprøve af serverens egen lokale kopi, og hver dag den kopi af ét repository i sin helhed, ét ad gangen efter tur"
             },
             {
               "traditional": "Et separat testmiljø og timers opsætning",
@@ -5960,7 +5960,7 @@
           ]
         },
         "mechanism": {
-          "note": "En testgendannelse henter snapshottet tilbage fra lageret under et midlertidigt navn, sammenligner det med kilden og sletter det. Snapshots går fra uverificeret (intet tjekket endnu) til verificeret (de gemte dele matcher deres hashværdier) til bevist (en gendannelse har åbnet rigtigt indhold)."
+          "note": "En testgendannelse henter snapshottet tilbage fra lageret under et midlertidigt navn, sammenligner det med kilden og sletter det. Snapshots går fra uverificeret (intet tjekket endnu) til verificeret (de dele, der blev tjekket, matcher deres hashværdier) til bevist (en gendannelse har åbnet rigtigt indhold)."
         },
         "rows": {
           "testRestore": {
@@ -5969,7 +5969,7 @@
           },
           "checkCadence": {
             "heading": "Tilfældige dele tjekkes efter hver kørsel, og ét repository i sin helhed hver dag",
-            "body": "Delene sammenlignes med fingeraftryk (checksummer), der blev gemt ved sikkerhedskopieringen. Det daglige fulde tjek tager hvert repository efter tur."
+            "body": "Delene af serverens egen lokale kopi sammenlignes med fingeraftryk (checksummer), der blev gemt ved sikkerhedskopieringen. Det daglige fulde tjek tager hvert repository efter tur. Ingen af dem læser lageret."
           },
           "failureReaches": {
             "heading": "En mislykket eller forsinket sikkerhedskopi ses i din daglige e-mail og får sundhedstjekket til at fejle",
@@ -6179,7 +6179,7 @@
         "blurb": "Klon produktionen. Angrib kopien.",
         "meta": {
           "title": "Pentest på en kopi af produktionen | Rediacc",
-          "description": "Lav en isoleret kopi af produktionen uden gemte hemmeligheder og med netværksadgang kun til registre.",
+          "description": "Lav en isoleret kopi af produktionen uden gemte hemmeligheder og med netværksadgang kun til registre. Angrib kopien, og slet den derefter. Produktionens data ændres ikke.",
           "keywords": "pentest, penetrationstest, sikkerhedstest, sårbarhedsscanning, angreb på klon"
         },
         "hero": {
@@ -6265,7 +6265,7 @@
             },
             {
               "traditional": "Høj risiko (test i drift) eller ingen (men forkert)",
-              "rediacc": "Kopien er til engangsbrug; angrebet når ikke produktionen"
+              "rediacc": "Kopien er til engangsbrug; angrebet kører på kopien"
             },
             {
               "traditional": "Rensede eller falske data",
@@ -6300,7 +6300,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testkopien deler originalens blokke. Den kører med sin egen Docker-daemon og sit eget netværk, starter uden repositoryets gemte hemmeligheder og kan kun nå containerregistre. Adgangsoplysninger i et image eller et volumen kopieres med."
+          "note": "Testkopien deler originalens blokke. Den kører med sin egen Docker-daemon og sit eget netværk, starter uden repositoryets gemte hemmeligheder og kan kun nå containerregistre. Adgangsoplysninger i et image eller et volumen kopieres med. Den deler server med den kørende app, så en tung test kan gøre den langsommere."
         },
         "comparison": {
           "title": "Automatiske pentestplatforme og en kopi at angribe",
@@ -6646,12 +6646,12 @@
         "blurb": "En log, hvor enhver redigeret linje afsløres",
         "meta": {
           "title": "Revisionsspor - komplet logning af aktivitet | Rediacc",
-          "description": "Fuldt overblik over, hvem der gjorde hvad, hvornår og hvorfor. Revisionslogge, der afslører ændringer: en redigeret eller slettet linje bliver synlig.",
-          "keywords": "revisionsspor, logning til compliance, logge der afslører ændringer, SHA-256-signeret, revisionsrapport"
+          "description": "Se, hvem der ændrede en konfiguration, hvornår og med hvilken kommando. Revisionslogge, der afslører ændringer: en redigeret eller slettet linje bliver synlig.",
+          "keywords": "revisionsspor, logning til compliance, logge der afslører ændringer, SHA-256-hashkæde, revisionsrapport"
         },
         "hero": {
-          "title": "En log over alle ændringer, hvor enhver redigeret linje afsløres",
-          "line": "Hver ændring, hver afvisning og hver visning af en hemmelighed gennem rdc logges, og én kommando tjekker kæden og udpeger den første redigerede linje."
+          "title": "En log over alle konfigurationsændringer, hvor en redigeret linje afsløres",
+          "line": "Hver konfigurationsændring, hver afvisning og hver visning af en hemmelighed gennem rdc logges, og én kommando tjekker kæden og udpeger den første redigerede linje."
         },
         "problem": {
           "title": "Uden en fuld historik er en hændelse et gæt",
@@ -6709,7 +6709,7 @@
           "steps": [
             {
               "title": "Log",
-              "description": "Hver ændring, hver afvisning og hver visning af en hemmelighed gennem rdc logges, og portalen registrerer logins og kontohændelser. Det er slået til som standard. Læs loggen afgrænset efter tidspunkt, sti eller aktør.",
+              "description": "Hver konfigurationsændring, hver afvisning og hver visning af en hemmelighed gennem rdc logges, og portalen registrerer logins og kontohændelser. Det er slået til som standard. Læs loggen afgrænset efter tidspunkt, sti eller aktør.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6743,7 +6743,7 @@
             },
             {
               "traditional": "Logning efter tilvalg: hændelser overses eller filtreres fra",
-              "rediacc": "Slået til som standard for alle ændringer gennem rdc"
+              "rediacc": "Slået til som standard for alle konfigurationsændringer gennem rdc"
             },
             {
               "traditional": "Timers arbejde at samle: data matches i hånden på tværs af systemer",
@@ -6788,7 +6788,7 @@
           ]
         },
         "mechanism": {
-          "note": "Hver linje i revisionsloggen indeholder hashværdien af linjen før den, så en redigeret eller fjernet linje bryder kæden. Én kommando kontrollerer hele kæden og udpeger den første linje, der ikke stemmer."
+          "note": "Hver linje i revisionsloggen indeholder hashværdien af linjen før den, så en redigeret eller fjernet linje bryder kæden. Én kommando kontrollerer hele kæden og udpeger den første linje, der ikke stemmer. Loggen er en fil på den computer, hvor rdc kører, så en person, der styrer den computer, kunne stadig udskifte hele filen."
         },
         "rows": {
           "chain": {
@@ -6911,7 +6911,7 @@
             },
             {
               "traditional": "Leverandørens egne logfiler, som kunden ikke kan kontrollere",
-              "rediacc": "En log over hver ændring og visning af en hemmelighed via rdc, hvor hver linje er kædet til den forrige"
+              "rediacc": "En log over hver konfigurationsændring og visning af en hemmelighed via rdc, hvor hver linje er kædet til den forrige"
             },
             {
               "traditional": "Låst format til sikkerhedskopier. At skifte kræver en migrering, som leverandøren kører.",
@@ -7072,7 +7072,7 @@
         },
         "techDiff": {
           "title": "Derfor virker det at gendanne fra før angrebet",
-          "description": "Den nyeste sikkerhedskopi indeholder måske allerede angriberens ændringer. Hvert af Rediaccs sikkerhedskopipunkter (et snapshot: appen og dens data gemt på ét tidspunkt) har sit tidspunkt, så gendannelsen vælger det sidste <span class=\"sp-emphasis\">fra før angrebet</span> og henter det tilbage som en ny kopi ved siden af den angrebne. En server, der går ned, tager ikke sikkerhedskopierne med sig: de gemmes uden for maskinen, og gendannelsen kan køre på en hvilken som helst anden server.",
+          "description": "Den nyeste sikkerhedskopi indeholder måske allerede angriberens ændringer. Hvert af Rediaccs sikkerhedskopipunkter (et snapshot: appen og dens data gemt på ét tidspunkt) har sit tidspunkt, så gendannelsen vælger det sidste <span class=\"sp-emphasis\">fra før angrebet</span> og henter det tilbage som en ny kopi ved siden af den angrebne. En server, der går ned, tager ikke sikkerhedskopierne med sig: de gemmes uden for maskinen, og gendannelsen kan køre på en anden understøttet server.",
           "traditionalLabel": "Traditionel genopbygning",
           "rediaccLabel": "Rediacc (gendan fra et tidspunkt)",
           "rows": [
@@ -7381,8 +7381,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Enhver Linux-maskine",
-              "description": "Ingen opsætning, der er bundet til en bestemt cloud. Enhver Linux-maskine, der nås via SSH, kan blive det nye hjem, og én kommando klargør den.",
+              "title": "En server med en understøttet Linux",
+              "description": "Ingen opsætning, der er bundet til en bestemt cloud. Enhver server med en understøttet Linux, som du når via SSH, kan blive det nye hjem, og én kommando klargør den.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7400,11 +7400,11 @@
             },
             {
               "traditional": "Fuld dataeksport: låst format, konvertering kræves",
-              "rediacc": "Almindelig Linux-lagerplads: ingen konvertering, enhver Linux-maskine"
+              "rediacc": "Almindelig Linux-lagerplads: ingen konvertering, enhver server med en understøttet Linux"
             },
             {
               "traditional": "Kræver værktøjer til den bestemte cloud: omskrivning af Terraform, ændringer i API",
-              "rediacc": "De samme rdc-kommandoer på alle Linux-maskiner"
+              "rediacc": "De samme rdc-kommandoer på alle servere"
             },
             {
               "traditional": "Kubernetes-klynger genopbygges i hånden hos den nye udbyder",
@@ -7467,8 +7467,8 @@
             "body": "Hvert repository er et diskimage, der er krypteret med LUKS (standarddiskkryptering i Linux) på btrfs, begge indbygget i Linux, så standardkommandoerne cryptsetup og mount åbner det med din nøgle. Der er intet eksporttrin."
           },
           "anyLinux": {
-            "heading": "En Linux-server, du når via SSH, kan blive det nye hjem",
-            "body": "Der kræves ingen opsætning, der er bundet til en bestemt cloud. Tilføj en Linux-server, du når via SSH (et fjernlogin), og én kommando klargør den."
+            "heading": "En server med en understøttet Linux kan blive det nye hjem",
+            "body": "Der kræves ingen opsætning, der er bundet til en bestemt cloud. Tilføj en server med et af de fem understøttede Linux-systemer, som du når via SSH (et fjernlogin), og én kommando klargør den."
           }
         }
       },
@@ -9484,7 +9484,7 @@
     "getStarted": {
       "meta": {
         "title": "Kom i gang med Rediacc | Gratis konto eller CLI",
-        "description": "To gratis veje ind: opret en konto for at få dashboard, licenser, backuplagre, browserkonsol og AI-chat, eller installer CLI uden konto."
+        "description": "To gratis veje ind: opret en konto for at få dashboard, licenser og backuplagre, eller installer CLI uden konto."
       }
     },
     "workWithUs": {
@@ -11672,7 +11672,7 @@
           },
           {
             "tone": "original",
-            "text": "Enhver Linux-server, ingen cloudopsætning"
+            "text": "En understøttet Linux-server, ingen cloudopsætning"
           },
           {
             "tone": "done",
@@ -12180,7 +12180,7 @@
         "failoverDrill": "Kør en gendannelsesøvelse på en standbyserver",
         "moveCluster": "Flyt prod-klyngen til server-2",
         "migrateEncrypted": "Flyt accounting til Helsinki",
-        "auditVerify": "Bevis, at revisionsloggen ikke er ændret",
+        "auditVerify": "Tjek revisionsloggen for redigerede linjer",
         "configWhere": "Hvor ligger vores konfiguration?",
         "restoreShop": "Gendan shop fra før angrebet",
         "pipelineCopy": "Giv hver pull request sin egen kopi af app",
@@ -12819,7 +12819,7 @@
         "cve": "Patch en udnyttet CVE",
         "results": {
           "fork": "Opgraderingen testet på kopien. shop blev ikke rørt.",
-          "backupNow": "Kun ændrede dele uploadet, krypteret. Snapshot læst tilbage og tjekket.",
+          "backupNow": "Kun ændrede dele uploadet, krypteret. Lageret ser kun krypterede data.",
           "moveShop": "shop kører i {targetCity} efter én adgangsnøgle og 20,5 s nedetid.",
           "cve": "Rettelsen testet på en kopi, derefter shop rettet efter én adgangsnøgle."
         }

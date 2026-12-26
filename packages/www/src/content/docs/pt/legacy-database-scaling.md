@@ -1,5 +1,5 @@
 ---
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 title: Escalamento de Bases de Dados Legadas
 description: "Escale bases de dados antigas sem migração: copie os dados regularmente para outros servidores e distribua as consultas de leitura."
 category: Use Cases
@@ -48,11 +48,11 @@ O engenheiro de sistemas Yüksel usa a funcionalidade de cross-backup da Rediacc
 * **Só são transferidos os dados alterados**, não toda a base de dados
 
 ### 2. **Distribuição de Consultas**
-* As consultas de leitura foram **distribuídas por múltiplas máquinas**
+* As consultas de leitura foram **distribuídas por múltiplas máquinas**. Num cluster, é a Rediacc que as distribui. Em servidores individuais, tem de ser a aplicação a enviá-las para lá
 * As operações de escrita foram mantidas **na base de dados principal** para garantir consistência
 
 ### 3. **Escalamento de Baixo Custo**
-* O sistema legado foi suportado com servidores adicionais **sem ser alterado**
+* A base de dados legada foi suportada com servidores adicionais **sem ser alterada**
 * Sem necessidade de aquisição de hardware novo -- **os servidores cloud foram alugados à hora** para otimização de custos
 
 ## Resultado

@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: fr
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Sauvegarder chaque jour, ne copier que ce qui a changé.**
 
-**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** montrant comment Rediacc sauvegarde une grande base de données. Nous sommes une startup sans clients payants pour l'instant ; traitez donc ceci comme un scénario pour lequel nous avons conçu le produit, et non comme une étude de cas aboutie.
+**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** montrant comment Rediacc sauvegarde une grande base de données. Nous sommes une startup sans clients payants pour l'instant ; traitez donc ceci comme un scénario pour lequel nous avons conçu le produit, et non comme une étude de cas aboutie. Une telle taille exige une commande Enterprise qui l'autorise : sans elle, une application peut contenir jusqu'à 1 To.
 
 ## Le problème
 

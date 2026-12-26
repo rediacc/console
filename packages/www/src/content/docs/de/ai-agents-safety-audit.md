@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 37
 language: de
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Jede Änderung, jede Ablehnung und jede `--reveal`-Freigabe über `rdc` schreibt eine Zeile in ein lokales Audit-Log. Jede Zeile enthält den Hash der vorherigen Zeile, sodass das Bearbeiten oder Löschen einer beliebigen Zeile die Kette für alle folgenden Zeilen bricht. Das Log enthält nie Secret-Werte, daher lässt es sich bedenkenlos einem Sicherheitsprüfer zeigen oder einem Fehlerbericht beifügen.
+Jede Änderung der Konfiguration, jede Ablehnung und jede `--reveal`-Freigabe über `rdc` schreibt eine Zeile in ein lokales Audit-Log. Jede Zeile enthält den Hash der vorherigen Zeile, sodass das Bearbeiten oder Löschen einer beliebigen Zeile die Kette für alle folgenden Zeilen bricht. Das Log enthält nie Secret-Werte, daher lässt es sich bedenkenlos einem Sicherheitsprüfer zeigen oder einem Fehlerbericht beifügen. Die Kette hat eine Grenze: Das Log ist eine Datei auf dem Computer, auf dem `rdc` läuft. Wer diesen Computer kontrolliert, könnte also weiterhin die ganze Datei ersetzen.
 
 ## Was eine Zeile festhält
 

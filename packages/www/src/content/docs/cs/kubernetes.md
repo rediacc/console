@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: cs
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Cluster provozuje [k3s](https://k3s.io/), který instaluje a spravuje Rediacc.
 | Fork | Kopie repozitáře | Kopie namespace a jeho svazků |
 | Kopie celého prostředí | Nelze použít | `rdc cluster fork`, `rdc cluster migrate` |
 
-Uzly clusteru jsou zaregistrované jako běžné stroje s názvy `<cluster>-<pool>-<n>`. Příkazy pro stav, terminál a zálohy na nich fungují beze změny.
+Uzly clusteru jsou zaregistrované jako běžné stroje s názvy `<cluster>-<pool>-<n>`. Příkazy pro stav a terminál na nich fungují beze změny. Zálohy do úložiště zahrnují jen repozitáře Dockeru: repozitáře v clusteru zahrnuté nejsou.
 
 ## Vytvoření repozitáře v clusteru
 

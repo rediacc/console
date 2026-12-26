@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: id
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Setiap perubahan, setiap penolakan, dan setiap pemberian izin `--reveal` melalui `rdc` menulis satu baris ke log audit lokal. Setiap baris membawa hash dari baris sebelumnya, sehingga mengedit atau menghapus satu baris memutus rantai untuk semua baris sesudahnya. Log ini tidak pernah menyimpan nilai rahasia, sehingga aman dibagikan kepada peninjau keamanan atau dilampirkan pada laporan bug.
+Setiap perubahan konfigurasi, setiap penolakan, dan setiap pemberian izin `--reveal` melalui `rdc` menulis satu baris ke log audit lokal. Setiap baris membawa hash dari baris sebelumnya, sehingga mengedit atau menghapus satu baris memutus rantai untuk semua baris sesudahnya. Log ini tidak pernah menyimpan nilai rahasia, sehingga aman dibagikan kepada peninjau keamanan atau dilampirkan pada laporan bug. Rantai ini punya batas: log ini adalah file di komputer tempat `rdc` berjalan, sehingga orang yang mengendalikan komputer itu tetap bisa mengganti seluruh filenya.
 
 ## Isi setiap baris
 

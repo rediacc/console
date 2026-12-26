@@ -330,13 +330,18 @@ describe('the fold', () => {
     ]);
   });
 
-  it('meters the hosted console on the free plans and sizes it up on Business and Enterprise', () => {
-    expect(renderCell('console', 'free', t, en).type).toBe('no');
-    expect(lines('console', 'community')).toEqual([
+  it('has no hosted console on the Free plan, meters it on free Professional and sizes it up on Business and Enterprise', () => {
+    // The flag that the account server refuses by (console-entitlement.service.ts).
+    expect(PLAN_METADATA.COMMUNITY.webConsole).toBe(false);
+    for (const col of ['free', 'community'] as const) {
+      for (const row of ['console', 'agents', 'ai'] as const) {
+        expect(renderCell(row, col, t, en).type, `${row}/${col}`).toBe('no');
+      }
+    }
+    expect(lines('console', 'professionalFree')).toEqual([
       '15 minutes a day',
       '0.25 vCPU, 1 GiB container',
     ]);
-    expect(lines('console', 'professionalFree')[0]).toBe('15 minutes a day');
     expect(lines('console', 'professional')).toEqual([
       'No time limit',
       '0.25 vCPU, 1 GiB container',
@@ -348,20 +353,18 @@ describe('the fold', () => {
     // The Rediacc-hosted AI agents follow the console's meter; the local rdc mcp is in the row tip.
     expect(FOLD_COLUMNS.map((col) => words('agents', col))).toEqual([
       'Not included',
-      '15 minutes a day',
+      'Not included',
       '15 minutes a day',
       'No time limit',
       'No time limit',
       'No time limit',
     ]);
     for (const col of FOLD_COLUMNS) {
-      expect(lines('console', col)[0], col).toBe(
-        col === 'free' ? 'Not included' : words('agents', col)
-      );
+      expect(lines('console', col)[0], col).toBe(words('agents', col));
     }
-    // Hosted agents, console and AI all start on the Free plan, so the stable staircase keeps their order.
+    // Hosted agents, console and AI all start on free Professional, so the stable staircase keeps their order.
     expect(FOLD_SECTIONS.console).toEqual(['agents', 'console', 'ai']);
-    expect(firstTier('agents')).toBe(FOLD_COLUMNS.indexOf('community'));
+    expect(firstTier('agents')).toBe(FOLD_COLUMNS.indexOf('professionalFree'));
     expect(lines('ai', 'professional')).toEqual(['Your own AI key']);
     expect(lines('ai', 'business')).toEqual([
       'Your own AI key',

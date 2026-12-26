@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: sk
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Každá zmena, každé odmietnutie a každé povolenie `--reveal` cez `rdc` zapíše jeden riadok do lokálneho auditného záznamu. Každý riadok obsahuje hash predchádzajúceho riadka, takže úprava alebo odstránenie ktoréhokoľvek riadka preruší reťaz pre všetky riadky po ňom. Záznam nikdy neobsahuje hodnoty tajomstiev, preto ho možno bezpečne poskytnúť bezpečnostnému kontrolórovi alebo priložiť k hláseniu chyby.
+Každá zmena konfigurácie, každé odmietnutie a každé povolenie `--reveal` cez `rdc` zapíše jeden riadok do lokálneho auditného záznamu. Každý riadok obsahuje hash predchádzajúceho riadka, takže úprava alebo odstránenie ktoréhokoľvek riadka preruší reťaz pre všetky riadky po ňom. Záznam nikdy neobsahuje hodnoty tajomstiev, preto ho možno bezpečne poskytnúť bezpečnostnému kontrolórovi alebo priložiť k hláseniu chyby. Reťaz má jedno obmedzenie: záznam je súbor v počítači, na ktorom beží `rdc`, takže kto tento počítač ovláda, mohol by stále nahradiť celý súbor.
 
 ## Čo obsahuje riadok
 

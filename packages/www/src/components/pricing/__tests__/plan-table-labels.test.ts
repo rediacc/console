@@ -56,8 +56,10 @@ describe('bring your own', () => {
     ]);
     expect(words('byoBackup', 'free')).toBe('Local storage only');
     expect(words('byoBackup', 'community')).toBe('Any S3-compatible bucket');
+    // Without the hosted console the key works on the user's own computer only.
     expect(lines('byoAiKey', 'free')).toEqual(['Local rdc and MCP']);
-    for (const col of FOLD_COLUMNS.filter((c) => c !== 'free')) {
+    expect(lines('byoAiKey', 'community')).toEqual(['Local rdc and MCP']);
+    for (const col of FOLD_COLUMNS.filter((c) => c !== 'free' && c !== 'community')) {
       expect(lines('byoAiKey', col), col).toEqual(['Console, AI agents, local rdc and MCP']);
     }
     // "Never metered" and "no Rediacc charge" are said once, in the section note and the tips.

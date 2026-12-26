@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: lt
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes klasteriai
@@ -23,10 +23,11 @@ Klasteris yra mazgų telkinių rinkinys privačiame tinkle, turintis savo pavadi
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Telkinio aprašas yra `name:role:count[:size]`. Vaidmenys: `ceph`, `k8s-server`, `k8s-agent` ir `hyperconverged`. Hyperconverged mazguose duomenų saugykla ir Kubernetes veikia kartu, todėl juos reikia aiškiai pasirinkti: abu varžosi dėl atminties.
+   Telkinio aprašas yra `name:role:count[:size]`. Vaidmenys: `ceph`, `k8s-server`, `k8s-agent` ir `hyperconverged`. Klasteris turi vieną valdymo serverį: jei nurodyti keli, įdiegiamas tik pirmasis. Hyperconverged mazguose duomenų saugykla ir Kubernetes veikia kartu, todėl juos reikia aiškiai pasirinkti: abu varžosi dėl atminties.
 
 2. Paruoškite įrenginius, kiekviename įdiekite Rediacc agentą ir komponentus, pirmiausia Ceph:
 
@@ -41,13 +42,13 @@ Debesijos teikėjų įrenginiai paruošiami per OpenTofu, kaip ir komandos `rdc 
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent` telkinių dydis keičiamas vietoje. `ceph` telkinys didinamas tiesiogiai su cephadm.
+`k8s-agent` telkinių dydis keičiamas vietoje. Padidinti telkinį šiuo būdu kol kas galima tik su `--provider kvm`. Pas debesijos tiekėją pirmiausia sukurkite įrenginį ir pridėkite jį komanda `rdc cluster join`. `ceph` telkinys didinamas tiesiogiai su cephadm.
 
 ## Kubeconfig gavimas
 

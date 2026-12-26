@@ -1354,7 +1354,7 @@
   {
     "id": "search-4770",
     "content": "Ne değişir",
-    "body": "Rediacc veri katmanı kategorilerini, müşterinin kendi sunucularında çalışan tek bir ürünle karşılar: Yedekleme. İkinci bir makineye ya da yalnızca şifreli veri alan, Rediacc tarafından barındırılan depolamaya sıcak ya da soğuk zamanlanmış anlık görüntüler. İlk çalıştırmadan sonra yalnızca değişen veri yüklenir ve saklama süresi depo bazında ayarlanır (Yedekleme ve Geri Yükleme). Felaket kurtarma. Aynı yedekler SSH'nin ulaştığı her makinede geri yüklenir ve rdc repo migrate shop --to spare bir depoyu makineler arasında taşır. Felaket kurtarma sahası kiralık başka bir sunucu ya da şirket içi bir kabin olabilir; veri yolunda bir felaket kurtarma tedarikçisinin bulutu yoktur (Çapraz Yedekleme Stratejisi). Test için canlı ortam kopyaları. Fork, bir deponun saniyeler içinde oluşturulan ve asıl depodan yalıtılmış tam bir kopyasıdır (veri, yapılandırmalar, konteynerler) (Risksiz Yükseltmeler). Kanıtlanmış geri yükleme. rdc backup verify shop --restore-test bir anlık görüntüyü geçici bir adla geri yükler ve karşılaştırır; böylece kanıt, yüklenmiş bir dosya değil, işe yaramış bir geri yüklemedir (Yedekleri Doğrulama ve Onarma). Bu, tek bir lisans, tek bir yükseltme kararları dizisi ve tek bir kayıt girdisi içinde dört kategori demektir (yedekleme, felaket kurtarma, test verisi, anında geri yükleme).",
+    "body": "Rediacc veri katmanı kategorilerini, müşterinin kendi sunucularında çalışan tek bir ürünle karşılar: Yedekleme. İkinci bir makineye ya da yalnızca şifreli veri alan, Rediacc tarafından barındırılan depolamaya sıcak ya da soğuk zamanlanmış anlık görüntüler. İlk çalıştırmadan sonra yalnızca değişen veri yüklenir ve saklama süresi depo bazında ayarlanır (Yedekleme ve Geri Yükleme). Felaket kurtarma. Aynı yedekler SSH'nin ulaştığı, desteklenen bir Linux çalıştıran her makinede geri yüklenir ve rdc repo migrate shop --to spare bir depoyu makineler arasında taşır. Felaket kurtarma sahası kiralık başka bir sunucu ya da şirket içi bir kabin olabilir; veri yolunda bir felaket kurtarma tedarikçisinin bulutu yoktur (Çapraz Yedekleme Stratejisi). Test için canlı ortam kopyaları. Fork, bir deponun saniyeler içinde oluşturulan ve asıl depodan yalıtılmış tam bir kopyasıdır (veri, yapılandırmalar, konteynerler) (Risksiz Yükseltmeler). Kanıtlanmış geri yükleme. rdc backup verify shop --restore-test bir anlık görüntüyü geçici bir adla geri yükler ve karşılaştırır; böylece kanıt, yüklenmiş bir dosya değil, işe yaramış bir geri yüklemedir (Yedekleri Doğrulama ve Onarma). Bu, tek bir lisans, tek bir yükseltme kararları dizisi ve tek bir kayıt girdisi içinde dört kategori demektir (yedekleme, felaket kurtarma, test verisi, anında geri yükleme).",
     "excerpt": "Rediacc veri katmanı kategorilerini, müşterinin kendi sunucularında çalışan tek bir ürünle karşılar: Yedekleme. İkinci bir makineye ya da yalnızca şif...",
     "category": "Blog",
     "page": "/tr/blog/nis2-the-real-bill",
@@ -3897,8 +3897,8 @@
   {
     "id": "search-64857",
     "content": "Yapay Zekâ Ajanı Eylemleri için Denetim Günlüğü",
-    "body": "rdc üzerinden yapılan her değişiklik, her ret ve her --reveal izni yerel bir denetim günlüğüne tek satır yazar. Her satır kendinden önceki satırın özetini (hash) taşır; bu yüzden herhangi bir satırı düzenlemek veya silmek, sonrasındaki tüm satırlar için zinciri bozar. Günlük hiçbir zaman gizli değer tutmaz; bu da onu bir güvenlik denetçisiyle paylaşmayı veya bir hata raporuna eklemeyi güvenli kılar.",
-    "excerpt": "rdc üzerinden yapılan her değişiklik, her ret ve her --reveal izni yerel bir denetim günlüğüne tek satır yazar. Her satır kendinden önceki satırın öze...",
+    "body": "rdc üzerinden yapılan her yapılandırma değişikliği, her ret ve her --reveal izni yerel bir denetim günlüğüne tek satır yazar. Her satır kendinden önceki satırın özetini (hash) taşır; bu yüzden herhangi bir satırı düzenlemek veya silmek, sonrasındaki tüm satırlar için zinciri bozar. Günlük hiçbir zaman gizli değer tutmaz; bu da onu bir güvenlik denetçisiyle paylaşmayı veya bir hata raporuna eklemeyi güvenli kılar. Zincirin bir sınırı vardır: günlük, rdc'nin çalıştığı bilgisayarda bir dosyadır; dolayısıyla o bilgisayarı kontrol eden biri yine de dosyanın tamamını başka bir dosyayla değiştirebilir.",
+    "excerpt": "rdc üzerinden yapılan her yapılandırma değişikliği, her ret ve her --reveal izni yerel bir denetim günlüğüne tek satır yazar. Her satır kendinden önce...",
     "category": "Documentation",
     "page": "/tr/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -4442,7 +4442,7 @@
   {
     "id": "search-64906",
     "content": "Depolama ve Şifreleme",
-    "body": "# Depolama ve şifreleme Her iki depolama arka ucunda da her depo, bekleyen veri olarak kendi anahtarıyla şifrelenir ve anahtar müşterinin yapılandırmasında tutulur. Depolar makine başına bir veri deposunda durur. Bu sayfa şifrelemenin neyi koruduğunu, iki veri deposu arka ucunu ve Kubernetes depolarını kapsar. Genel tasarım için bkz. Mimari. Depolar, sunucunun veri deposunda (varsayılan /mnt/rediacc) saklanır. Her depo: Disk anahtarı adı verilen, rastgele üretilmiş bir parolaya sahiptir. Bir bütün olarak şifrelenir: uygulama verileri, Docker imajları ve birimleri dahil. Yalnızca bağlıyken ve yalnızca kendi disk anahtarıyla kilidi açılır. Disk anahtarı CLI yapılandırmasında saklanır ve sunucuda asla tutulmaz; bu yüzden onsuz veri, sunucuda root yetkisine sahip biri ya da disklerinin bir kopyasını elinde tutan biri tarafından bile okunamaz. Otomatik başlatma etkinse ikincil bir anahtar sunucuda kalır ve depo açılışta bağlanır. Bkz. Otomatik başlatma.",
+    "body": "# Depolama ve şifreleme Her iki depolama arka ucunda da her depo, bekleyen veri olarak kendi anahtarıyla şifrelenir ve anahtar müşterinin yapılandırmasında tutulur. Depolar makine başına bir veri deposunda durur. Bu sayfa şifrelemenin neyi koruduğunu, iki veri deposu arka ucunu ve Kubernetes depolarını kapsar. Genel tasarım için bkz. Mimari. Depolar, sunucunun veri deposunda (varsayılan /mnt/rediacc) saklanır. Her depo: Disk anahtarı adı verilen, rastgele üretilmiş bir parolaya sahiptir. Bir bütün olarak şifrelenir: uygulama verileri, Docker imajları ve birimleri dahil. Yalnızca bağlıyken ve yalnızca kendi disk anahtarıyla kilidi açılır. Disk anahtarı CLI yapılandırmasında saklanır ve sunucuda asla tutulmaz; bu yüzden uygulama durdurulmuş ve kilitliyken veriyi onsuz kimse okuyamaz; sunucuda root yetkisiyle ya da disklerinin bir kopyasıyla bile. Uygulama çalışırken sunucuda root yetkisine sahip biri okuyabilir. Otomatik başlatma etkinse ikincil bir anahtar sunucuda kalır ve depo açılışta bağlanır. Bkz. Otomatik başlatma.",
     "excerpt": "# Depolama ve şifreleme Her iki depolama arka ucunda da her depo, bekleyen veri olarak kendi anahtarıyla şifrelenir ve anahtar müşterinin yapılandırma...",
     "category": "Documentation",
     "page": "/tr/docs/architecture-storage",
@@ -11998,7 +11998,7 @@
   {
     "id": "search-65563",
     "content": "Küme oluşturma",
-    "body": "Kümeyi ve havuzlarını tanımlayın. Henüz hiçbir şey sağlanmaz: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Bir havuz tanımı name:role:count[:size] biçimindedir. Roller ceph, k8s-server, k8s-agent ve hyperconverged'dir. Hiper yakınsak düğümler depolamayı ve Kubernetes'i birlikte çalıştırır ve ikisi bellek için rekabet ettiğinden açıkça seçilmesi gereken bir tercihtir. Makineleri sağlayın, her birinde Rediacc ajanını kurun ve bileşenleri, önce Ceph olmak üzere yükleyin: `bash rdc cluster create prod ` Bulut sağlayıcıları, rdc machine provision gibi OpenTofu üzerinden sağlama yapar. --provider kvm` yerel bir test kümesi oluşturur (bkz. Deneysel VM'ler).",
+    "body": "Kümeyi ve havuzlarını tanımlayın. Henüz hiçbir şey sağlanmaz: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Bir havuz tanımı name:role:count[:size] biçimindedir. Roller ceph, k8s-server, k8s-agent ve hyperconverged'dir. Bir kümenin tek bir kontrol sunucusu vardır: birden fazlası tanımlanırsa yalnızca ilki kurulur. Hiper yakınsak düğümler depolamayı ve Kubernetes'i birlikte çalıştırır ve ikisi bellek için rekabet ettiğinden açıkça seçilmesi gereken bir tercihtir. Makineleri sağlayın, her birinde Rediacc ajanını kurun ve bileşenleri, önce Ceph olmak üzere yükleyin: `bash rdc cluster create prod ` Bulut sağlayıcıları, rdc machine provision gibi OpenTofu üzerinden sağlama yapar. --provider kvm` yerel bir test kümesi oluşturur (bkz. Deneysel VM'ler).",
     "excerpt": "Kümeyi ve havuzlarını tanımlayın. Henüz hiçbir şey sağlanmaz: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:...",
     "category": "Documentation",
     "page": "/tr/docs/kubernetes-clusters",
@@ -12010,8 +12010,8 @@
   {
     "id": "search-65564",
     "content": "Kümeyi inceleme ve değiştirme",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent havuzları yerinde ölçeklenir. Bir ceph havuzunu büyütmek doğrudan cephadm ile yapılır.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent havuzları yerinde ölçeklenir. Bir havuzu bu yolla büyütmek şimdilik yalnızca --provider kvm ile çalışır. Bir bulut sağlayıcısında önce makineyi oluşturun ve rdc cluster join ile ekleyin. Bir ceph havuzunu büyütmek doğrudan cephadm ile yapılır.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/tr/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -12232,7 +12232,7 @@
   {
     "id": "search-65584",
     "content": "Kavramlar",
-    "body": "| Kavram | Docker deposu | Kubernetes deposu | |---|---|---| | Çalışma ortamı | Yalıtılmış Docker daemon'u | Bir kümedeki ad alanı | | Ortam değişkeni | DOCKER_HOST | KUBECONFIG | | Dağıtımı yapan | Rediaccfile içindeki renet compose | manifests/ içindeki dosyalar, rdc repo up tarafından uygulanır | | Fork | Deponun kopyası | Ad alanının ve birimlerinin kopyası | | Tüm yerin kopyası | Uygulanmaz | rdc cluster fork, rdc cluster migrate | Küme düğümleri <cluster>-<pool>-<n> adlı sıradan makineler olarak kaydedilir. Durum, terminal ve yedek komutları bunlar üzerinde değişmeden çalışır.",
+    "body": "| Kavram | Docker deposu | Kubernetes deposu | |---|---|---| | Çalışma ortamı | Yalıtılmış Docker daemon'u | Bir kümedeki ad alanı | | Ortam değişkeni | DOCKER_HOST | KUBECONFIG | | Dağıtımı yapan | Rediaccfile içindeki renet compose | manifests/ içindeki dosyalar, rdc repo up tarafından uygulanır | | Fork | Deponun kopyası | Ad alanının ve birimlerinin kopyası | | Tüm yerin kopyası | Uygulanmaz | rdc cluster fork, rdc cluster migrate | Küme düğümleri <cluster>-<pool>-<n> adlı sıradan makineler olarak kaydedilir. Durum ve terminal komutları bunlar üzerinde değişmeden çalışır. Bir depolama alanına yedekleme yalnızca Docker depolarını kapsar: kümedeki depolar dahil değildir.",
     "excerpt": "| Kavram | Docker deposu | Kubernetes deposu | |---|---|---| | Çalışma ortamı | Yalıtılmış Docker daemon'u | Bir kümedeki ad alanı | | Ortam değişkeni...",
     "category": "Documentation",
     "page": "/tr/docs/kubernetes",
@@ -12514,8 +12514,8 @@
   {
     "id": "search-65609",
     "content": "2. **Sorgu Dağıtımı**",
-    "body": "Okuma sorguları birden fazla makineye dağıtıldı Tutarlılığı sağlamak için yazma işlemleri ana veritabanında tutuldu",
-    "excerpt": "Okuma sorguları birden fazla makineye dağıtıldı Tutarlılığı sağlamak için yazma işlemleri ana veritabanında tutuldu",
+    "body": "Okuma sorguları birden fazla makineye dağıtıldı. Bir kümede bunları Rediacc dağıtır. Tekil sunucularda ise uygulamanın onları oraya göndermesi gerekir Tutarlılığı sağlamak için yazma işlemleri ana veritabanında tutuldu",
+    "excerpt": "Okuma sorguları birden fazla makineye dağıtıldı. Bir kümede bunları Rediacc dağıtır. Tekil sunucularda ise uygulamanın onları oraya göndermesi gerekir...",
     "category": "Documentation",
     "page": "/tr/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -12526,8 +12526,8 @@
   {
     "id": "search-65610",
     "content": "3. **Düşük Maliyetli Ölçeklendirme**",
-    "body": "Eski sistem değiştirilmeden ek sunucularla desteklendi Yeni donanım alımına gerek yok → Maliyet optimizasyonu için Bulut sunucular saatlik olarak kiralandı",
-    "excerpt": "Eski sistem değiştirilmeden ek sunucularla desteklendi Yeni donanım alımına gerek yok → Maliyet optimizasyonu için Bulut sunucular saatlik olarak kira...",
+    "body": "Eski veritabanı değiştirilmeden ek sunucularla desteklendi Yeni donanım alımına gerek yok → Maliyet optimizasyonu için Bulut sunucular saatlik olarak kiralandı",
+    "excerpt": "Eski veritabanı değiştirilmeden ek sunucularla desteklendi Yeni donanım alımına gerek yok → Maliyet optimizasyonu için Bulut sunucular saatlik olarak...",
     "category": "Documentation",
     "page": "/tr/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -18978,8 +18978,8 @@
   {
     "id": "search-66186",
     "content": "Risksiz Yükseltmeler",
-    "body": "Her Şeyi Test Edin. Risk Yok. Güvenle Yükseltin. Kısa not: Rediacc henüz hiçbir üretim müşteriye sahip değil. Bu, mimarinin bu senaryoyu pratikte nasıl işlediğini gösteren bir kullanım örneğidir ve gerçek bir dağıtımdan bir vaka çalışması değildir. Kriz Senaryosu: Veritabanı yükseltmesi sırasında, eski sürüme dönmeyi veya yeni sürüme geçmeyi engelleyen beklenmeyen bir hata oluştu. Müşteriler sistemlere erişemedi ve 5000'den fazla çalışan çalışamadı. Tek çözüm tam bir sistem geri yükleme yapılmaktan geçiyordu ve bu işletme çevrimdışıyken mühendis saatlerine mal oldu.",
-    "excerpt": "Her Şeyi Test Edin. Risk Yok. Güvenle Yükseltin. Kısa not: Rediacc henüz hiçbir üretim müşteriye sahip değil. Bu, mimarinin bu senaryoyu pratikte nası...",
+    "body": "Her Şeyi Test Edin. Risk Yok. Güvenle Yükseltin. Kısa not: Rediacc'ın henüz canlı ortamda çalışan bir müşterisi yok. Bu, mimarinin bu senaryoyu pratikte nasıl işlediğini gösteren bir kullanım örneğidir ve gerçek bir dağıtımdan bir vaka çalışması değildir. Bu büyüklük, buna izin veren bir Enterprise siparişi gerektirir: böyle bir sipariş yoksa bir uygulama en fazla 1 TB tutabilir. Kriz Senaryosu: Veritabanı yükseltmesi sırasında, eski sürüme dönmeyi veya yeni sürüme geçmeyi engelleyen beklenmeyen bir hata oluştu. Müşteriler sistemlere erişemedi ve 5000'den fazla çalışan çalışamadı. Tek çözüm tam bir sistem geri yükleme yapılmaktan geçiyordu ve bu işletme çevrimdışıyken mühendis saatlerine mal oldu.",
+    "excerpt": "Her Şeyi Test Edin. Risk Yok. Güvenle Yükseltin. Kısa not: Rediacc'ın henüz canlı ortamda çalışan bir müşterisi yok. Bu, mimarinin bu senaryoyu pratik...",
     "category": "Documentation",
     "page": "/tr/docs/risk-free-upgrades",
     "path": "docs.risk-free-upgrades.content",
@@ -21608,7 +21608,7 @@
   {
     "id": "search-66421",
     "content": "Sağlayıcı ekleme",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Seçenek | Açıklama | |--------|-------------| | --provider <source> | linode/linode veya hetznercloud/hcloud gibi bilinen sağlayıcı | | --source <source> | Özel bir sağlayıcının OpenTofu kaynağı; eşlemek için --resource, --ipv4-output ve --ssh-key-attr ile birlikte | | --token-env <var> | API token'ını tutan ortam değişkeni | | --region <region>, --type <type>, --image <image> | Yeni makineler için varsayılanlar | | --ssh-user <user> | SSH kullanıcısı, varsayılan olarak root | --provider veya --source değerlerinden biri zorunludur. rdc provider list kayıtlı sağlayıcıları gösterir ve rdc provider remove <name> birini siler.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Seçenek | Açıklama | |--------|-------------| | --provider <source> | linode/linode veya hetznercloud/hcloud gibi bilinen sağlayıcı. Yalnızca birkaçı test edildi. AWS, Azure ve Google Cloud ayarları henüz test edilmedi | | --source <source> | Özel bir sağlayıcının OpenTofu kaynağı; eşlemek için --resource, --ipv4-output ve --ssh-key-attr ile birlikte | | --token-env <var> | API token'ını tutan ortam değişkeni | | --region <region>, --type <type>, --image <image> | Yeni makineler için varsayılanlar | | --ssh-user <user> | SSH kullanıcısı, varsayılan olarak root | --provider veya --source değerlerinden biri zorunludur. rdc provider list kayıtlı sağlayıcıları gösterir ve rdc provider remove <name> birini siler.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Seçenek | Açıklama |...",
     "category": "Documentation",
     "page": "/tr/docs/setup-cloud-provisioning",
@@ -25781,7 +25781,7 @@
   {
     "id": "search-66793",
     "content": "Yalnızca Değişeni Kopyalayan Yedekler",
-    "body": "Her Gün Yedekleyin, Yalnızca Değişeni Kopyalayın. Not: Bu, Rediacc'ın büyük bir veritabanını nasıl yedeklediğini gösteren bir kullanım örneğidir. Henüz ödeme yapan müşterimiz bulunmayan bir startup'ız; bu nedenle bunu, ürünü tasarlarken öngördüğümüz bir senaryo olarak değerlendirin, tamamlanmış bir vaka çalışması olarak değil.",
+    "body": "Her Gün Yedekleyin, Yalnızca Değişeni Kopyalayın. Not: Bu, Rediacc'ın büyük bir veritabanını nasıl yedeklediğini gösteren bir kullanım örneğidir. Henüz ödeme yapan müşterimiz bulunmayan bir startup'ız; bu nedenle bunu, ürünü tasarlarken öngördüğümüz bir senaryo olarak değerlendirin, tamamlanmış bir vaka çalışması olarak değil. Bu büyüklük, buna izin veren bir Enterprise siparişi gerektirir: böyle bir sipariş yoksa bir uygulama en fazla 1 TB tutabilir.",
     "excerpt": "Her Gün Yedekleyin, Yalnızca Değişeni Kopyalayın. Not: Bu, Rediacc'ın büyük bir veritabanını nasıl yedeklediğini gösteren bir kullanım örneğidir. Henü...",
     "category": "Documentation",
     "page": "/tr/docs/zero-cost-backup",

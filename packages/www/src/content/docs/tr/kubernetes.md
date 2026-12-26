@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ Küme, Rediacc tarafından kurulan ve yönetilen [k3s](https://k3s.io/) çalış
 | Fork | Deponun kopyası | Ad alanının ve birimlerinin kopyası |
 | Tüm yerin kopyası | Uygulanmaz | `rdc cluster fork`, `rdc cluster migrate` |
 
-Küme düğümleri `<cluster>-<pool>-<n>` adlı sıradan makineler olarak kaydedilir. Durum, terminal ve yedek komutları bunlar üzerinde değişmeden çalışır.
+Küme düğümleri `<cluster>-<pool>-<n>` adlı sıradan makineler olarak kaydedilir. Durum ve terminal komutları bunlar üzerinde değişmeden çalışır. Bir depolama alanına yedekleme yalnızca Docker depolarını kapsar: kümedeki depolar dahil değildir.
 
 ## Kümede depo oluşturma
 

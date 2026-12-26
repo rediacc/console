@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: lt
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Duomenų saugojimas ir šifravimas
@@ -21,7 +21,7 @@ Saugyklos laikomos serverio duomenų talpykloje (pagal numatytuosius nustatymus 
 2. Šifruojama visa: programos duomenys, Docker atvaizdai ir tomai.
 3. Atrakinta tik tol, kol prijungta, ir tik su savo disko raktu.
 
-Disko raktas laikomas CLI konfigūracijoje ir **niekada** serveryje, todėl be jo duomenų neperskaitys net tas, kas serveryje turi root teises ar diskų kopiją. Įjungus automatinį paleidimą, serveryje lieka antrinis raktas, kad saugykla prisijungtų įkeliant sistemą. Žr. [Automatinis paleidimas įjungus įrenginį](/lt/docs/services-autostart).
+Disko raktas laikomas CLI konfigūracijoje ir **niekada** serveryje, todėl, kol programa sustabdyta ir užrakinta, be jo duomenų neperskaitys niekas, net tas, kas serveryje turi root teises ar diskų kopiją. Kol programa veikia, root teises serveryje turintis asmuo tai gali. Įjungus automatinį paleidimą, serveryje lieka antrinis raktas, kad saugykla prisijungtų įkeliant sistemą. Žr. [Automatinis paleidimas įjungus įrenginį](/lt/docs/services-autostart).
 
 ## Saugojimo posistemiai
 

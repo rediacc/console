@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: sv
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Din gamla databas håller dig tillbaka. Bli fri utan att ha sönder den.**
@@ -48,11 +48,11 @@ Systemingenjören Yüksel använder Rediaccs funktion för säkerhetskopiering m
 * **Bara ändrade data** förs över, inte hela databasen
 
 ### 2. **Fördelning av frågor**
-* Läsfrågor **fördelades över flera maskiner**
+* Läsfrågor **fördelades över flera maskiner**. I ett kluster sprider Rediacc dem. På enskilda servrar måste appen skicka dem dit
 * Skrivningar hölls kvar **i huvuddatabasen** för att hålla data konsistenta
 
 ### 3. **Skalning till låg kostnad**
-* Det äldre systemet fick stöd av extra servrar **utan att ändras**
+* Den äldre databasen fick stöd av extra servrar **utan att ändras**
 * Ingen ny hårdvara behövde köpas in → **Molnservrar hyrdes per timme** för att hålla nere kostnaden
 
 ## Resultat

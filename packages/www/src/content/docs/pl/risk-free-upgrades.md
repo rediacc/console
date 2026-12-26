@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: pl
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Testuj wszystko. Niczego nie ryzykuj. Aktualizuj z pewnością.**
 
-Krótka uwaga: Rediacc nie ma jeszcze klientów produkcyjnych. To przykładowy scenariusz, który pokazuje, jak architektura radzi sobie w praktyce, a nie studium przypadku z prawdziwego wdrożenia.
+Krótka uwaga: Rediacc nie ma jeszcze klientów produkcyjnych. To przykładowy scenariusz, który pokazuje, jak architektura radzi sobie w praktyce, a nie studium przypadku z prawdziwego wdrożenia. Taki rozmiar wymaga zamówienia Enterprise, które na to pozwala: bez niego aplikacja może mieć do 1 TB.
 
 **Scenariusz kryzysowy:** podczas aktualizacji bazy danych wystąpił **nieoczekiwany błąd**, który uniemożliwił powrót do starej wersji i przejście na nową. Klienci nie mieli dostępu do systemów, a ponad 5000 pracowników nie mogło pracować. Jedynym wyjściem było pełne przywrócenie systemu, które kosztowało wiele godzin pracy inżynierów, gdy firma stała.
 

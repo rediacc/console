@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: sl
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Stara podatkovna zbirka vas zavira. Osvobodite se, ne da bi jo pokvarili.**
@@ -48,11 +48,11 @@ Sistemski inženir Yüksel uporabi funkcijo Rediacc za navzkrižno varnostno kop
 * Prenesejo se **samo spremenjeni podatki**, ne cela podatkovna zbirka
 
 ### 2. **Porazdelitev poizvedb**
-* Bralne poizvedbe so bile **porazdeljene na več strojev**
+* Bralne poizvedbe so bile **porazdeljene na več strojev**. V gruči jih porazdeli Rediacc. Na posameznih strežnikih jih mora tja pošiljati aplikacija
 * Pisalne operacije so zaradi skladnosti ostale **v glavni podatkovni zbirki**
 
 ### 3. **Razširjanje z nizkimi stroški**
-* Stari sistem so podprli z dodatnimi strežniki, **ne da bi ga spremenili**
+* Staro podatkovno zbirko so podprli z dodatnimi strežniki, **ne da bi jo spremenili**
 * Nakup nove strojne opreme ni bil potreben → za nižje stroške so **oblačne strežnike najemali po urah**
 
 ## Rezultat

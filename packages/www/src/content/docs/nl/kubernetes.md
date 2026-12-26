@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: nl
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Het cluster draait [k3s](https://k3s.io/), geïnstalleerd en beheerd door Rediac
 | Fork | Kopie van de repository | Kopie van de namespace en zijn volumes |
 | Kopie van de hele omgeving | Niet van toepassing | `rdc cluster fork`, `rdc cluster migrate` |
 
-Clusternodes worden geregistreerd als gewone machines met de naam `<cluster>-<pool>-<n>`. Status-, terminal- en back-upopdrachten werken er ongewijzigd op.
+Clusternodes worden geregistreerd als gewone machines met de naam `<cluster>-<pool>-<n>`. Status- en terminalopdrachten werken er ongewijzigd op. Back-ups naar een opslag omvatten alleen Docker-repository's: repository's in een cluster zijn niet inbegrepen.
 
 ## Een repository in een cluster aanmaken
 

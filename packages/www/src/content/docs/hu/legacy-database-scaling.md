@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: hu
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **A régi adatbázisa visszatartja Önt. Szabaduljon ki, anélkül hogy tönkretenné.**
@@ -48,11 +48,11 @@ Yüksel rendszermérnök a Rediacc gépek közötti mentési funkcióját haszn�
 * **Csak a megváltozott adatok** kerülnek átvitelre, nem a teljes adatbázis
 
 ### 2. **Lekérdezések elosztása**
-* Az olvasási lekérdezéseket **több gép között osztották el**
+* Az olvasási lekérdezéseket **több gép között osztották el**. Fürtben a Rediacc osztja el őket. Különálló kiszolgálóknál az alkalmazásnak kell odaküldenie őket
 * Az írási műveletek a konzisztencia érdekében **a fő adatbázisban** maradtak
 
 ### 3. **Skálázás alacsony költséggel**
-* A régi rendszert **módosítás nélkül** egészítették ki további kiszolgálókkal
+* A régi adatbázist **módosítás nélkül** egészítették ki további kiszolgálókkal
 * Nem volt szükség új hardver beszerzésére → a költségek optimalizálására **felhőkiszolgálókat béreltek óránként**
 
 ## Eredmény

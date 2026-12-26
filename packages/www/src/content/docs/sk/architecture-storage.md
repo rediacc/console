@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: sk
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Úložisko a šifrovanie
@@ -21,7 +21,7 @@ Repozitáre sa ukladajú do dátového úložiska servera (predvolene `/mnt/redi
 2. Je zašifrovaný ako celok: údaje aplikácie, obrazy Docker aj zväzky.
 3. Je odomknutý iba počas pripojenia a iba svojím kľúčom disku.
 
-Kľúč disku je uložený v konfigurácii CLI a na serveri **nikdy**, takže bez neho údaje neprečíta ani niekto s právami root na serveri alebo s kópiou jeho diskov. Keď je zapnuté automatické spúšťanie, na serveri zostáva sekundárny kľúč, aby sa repozitár pripojil pri štarte. Pozrite si [Automatické spúšťanie](/sk/docs/services-autostart).
+Kľúč disku je uložený v konfigurácii CLI a na serveri **nikdy**, takže kým je aplikácia zastavená a zamknutá, nikto bez neho údaje neprečíta, ani s právami root na serveri alebo s kópiou jeho diskov. Kým aplikácia beží, osoba s právami root na serveri to dokáže. Keď je zapnuté automatické spúšťanie, na serveri zostáva sekundárny kľúč, aby sa repozitár pripojil pri štarte. Pozrite si [Automatické spúšťanie](/sk/docs/services-autostart).
 
 ## Backendy úložiska
 

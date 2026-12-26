@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: nl
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Servers in de cloud aanmaken
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Optie | Beschrijving |
 |--------|-------------|
-| `--provider <source>` | Bekende provider, zoals `linode/linode` of `hetznercloud/hcloud` |
+| `--provider <source>` | Bekende provider, zoals `linode/linode` of `hetznercloud/hcloud`. Er zijn er maar een paar getest. De instellingen voor AWS, Azure en Google Cloud zijn nog niet getest |
 | `--source <source>` | OpenTofu-bron van een eigen provider, met `--resource`, `--ipv4-output` en `--ssh-key-attr` om die te koppelen |
 | `--token-env <var>` | Omgevingsvariabele die het API-token bevat |
 | `--region <region>`, `--type <type>`, `--image <image>` | Standaardwaarden voor nieuwe machines |

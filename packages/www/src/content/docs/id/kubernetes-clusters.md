@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: id
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Klaster Kubernetes
@@ -23,10 +23,11 @@ Klaster adalah sekumpulan kelompok node (pool) bernama di jaringan privat. Klast
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Spesifikasi pool berbentuk `name:role:count[:size]`. Peran yang tersedia adalah `ceph`, `k8s-server`, `k8s-agent`, dan `hyperconverged`. Node hyperconverged menjalankan penyimpanan dan Kubernetes sekaligus, dan harus dipilih secara eksplisit karena keduanya berebut memori.
+   Spesifikasi pool berbentuk `name:role:count[:size]`. Peran yang tersedia adalah `ceph`, `k8s-server`, `k8s-agent`, dan `hyperconverged`. Sebuah klaster memiliki satu server kontrol: jika beberapa dideklarasikan, hanya yang pertama yang dipasang. Node hyperconverged menjalankan penyimpanan dan Kubernetes sekaligus, dan harus dipilih secara eksplisit karena keduanya berebut memori.
 
 2. Sediakan mesinnya, siapkan agen Rediacc di tiap mesin, dan instal komponennya, dimulai dari Ceph:
 
@@ -41,13 +42,13 @@ Penyedia cloud menyediakan mesin lewat OpenTofu, sama seperti `rdc machine provi
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Pool `k8s-agent` diskalakan di tempat. Penambahan pool `ceph` dilakukan langsung dengan cephadm.
+Pool `k8s-agent` diskalakan di tempat. Menambah pool dengan cara ini sejauh ini hanya berfungsi dengan `--provider kvm`. Di penyedia cloud, buat mesinnya dulu lalu tambahkan dengan `rdc cluster join`. Penambahan pool `ceph` dilakukan langsung dengan cephadm.
 
 ## Mendapatkan kubeconfig
 

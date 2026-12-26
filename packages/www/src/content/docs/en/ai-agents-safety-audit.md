@@ -10,7 +10,7 @@ order: 37
 language: en
 ---
 
-Every mutation, every refusal and every `--reveal` grant made through `rdc` writes one line to a local audit log. Each line carries the hash of the line before it, so editing or deleting any line breaks the chain for every line after it. The log never holds secret values, which makes it safe to share with a security reviewer or attach to a bug report.
+Every change of the config, every refusal and every `--reveal` grant made through `rdc` writes one line to a local audit log. Each line carries the hash of the line before it, so editing or deleting any line breaks the chain for every line after it. The log never holds secret values, which makes it safe to share with a security reviewer or attach to a bug report. The chain has a limit: the log is a file on the computer where `rdc` runs, so a person who controls that computer could still replace the whole file.
 
 ## What a line records
 

@@ -990,11 +990,11 @@
             "question": "¿Qué tan rápido puedo recuperarme de un desastre?"
           },
           {
-            "answer": "Sí. Cada copia de seguridad comprueba una muestra aleatoria de los datos guardados. La prueba de restauración completa se hace a petición y en cada simulacro de recuperación.",
+            "answer": "En parte. Después de cada copia programada, el servidor comprueba una muestra de su propia copia local, y cada día lee entera esa copia de un repositorio. La comprobación del almacén y la prueba de restauración completa solo se inician cuando una persona las pide.",
             "question": "¿Mis copias de seguridad están realmente probadas y verificadas?"
           },
           {
-            "answer": "Los datos quedan cifrados donde los pongas. El control es tuyo. Accedes a las copias aunque caiga nuestro servicio.",
+            "answer": "Los datos quedan cifrados en el lugar elegido. Tus apps siguen funcionando si nuestro servicio se cae. Una restauración desde el almacén de copias espera a que vuelva, salvo que tengas tu propio servidor de cuentas. Una copia descargada se abre en Linux sin nosotros.",
             "question": "¿Qué pasa con mis datos si el servicio se cae?"
           }
         ]
@@ -1035,7 +1035,7 @@
       "strategy": {
         "copy": "Empieza por el nivel que te encaje hoy. La mayoría de equipos se queda en él más tiempo del que piensa. Sube solo cuando una recuperación lenta le cueste algo de verdad al negocio. Mismo producto en todo. ¿Usas Kubernetes? Clústeres enteros se mueven entre máquinas del mismo almacenamiento Ceph, con un cambio breve y medido.",
         "distribution": [
-          "De Evaluación a Programa: copias en otra ubicación. Las instantáneas pueden hacerse hasta cada 5 minutos; un fallo puede perder los cambios desde la última. Objetivo de recuperación: 4 horas desde tu llamada. Soporte dedicado incluido.",
+          "De Evaluación a Programa: copias en otra ubicación. Las instantáneas pueden hacerse hasta cada 5 minutos, si cada ejecución termina a tiempo. Primero lo medimos con tus apps. Un fallo puede perder los cambios desde la última instantánea. Objetivo de recuperación: 4 horas desde tu llamada. Soporte dedicado incluido.",
           "De Programa a Contrato: acordamos contigo el tiempo de recuperación. La recuperación ocurre en un entorno aparte, donde tu producción no llega. Soporte directo cuando más importa."
         ],
         "heading": "Diseñado para cada etapa"
@@ -1060,17 +1060,17 @@
         "recoveryNote": "RPO (Objetivo de Punto de Recuperación): cuánto pierdes si algo falla, medido en tiempo. Ejemplo: RPO 15 min = hasta 15 minutos de cambios recientes.\n\nRTO (Objetivo de Tiempo de Recuperación): cuánto tardas en estar online tras un desastre. Ejemplo: RTO 4h = operativo en 4 horas.",
         "values": {
           "assessment": {
-            "auditLogs": "30 días",
+            "auditLogs": "90 días, o dos años con un plan de pago",
             "rpo": "Cambios desde la última instantánea",
             "rto": "Restauración a un momento dado"
           },
           "program": {
-            "auditLogs": "90 días",
-            "rpo": "Cambios desde la última instantánea, hasta cada 5 minutos",
+            "auditLogs": "90 días, o dos años con un plan de pago",
+            "rpo": "Cambios desde la última instantánea, hasta cada 5 minutos si cada ejecución termina a tiempo",
             "rto": "Objetivo: 4 horas desde tu llamada"
           },
           "retainer": {
-            "auditLogs": "1+ año",
+            "auditLogs": "90 días, o dos años con un plan de pago",
             "rpo": "Personalizado",
             "rto": "Personalizado"
           }
@@ -2929,7 +2929,7 @@
           },
           "backupStorage": {
             "label": "Almacenamiento de copias",
-            "tip": "Dónde van las copias de seguridad. Todas las cuentas pueden usar su propio almacenamiento compatible con S3; los planes de pago incluyen además almacenamiento alojado por Rediacc."
+            "tip": "Dónde van las copias de seguridad. Todas las cuentas pueden usar su propio almacenamiento compatible con S3; los planes de pago incluyen además almacenamiento alojado por Rediacc. Los repositorios de Kubernetes no están incluidos."
           },
           "destinations": {
             "label": "Destinos de copia",
@@ -3228,12 +3228,12 @@
           {
             "id": "enterprise",
             "question": "¿Qué incluye Enterprise?",
-            "answer": "Enterprise empieza en {{enterpriseFrom}} licencias, que cubren {{enterpriseMachines}} máquinas, contando cada nodo de un clúster como una. Se contrata a través de un partner certificado en tu país o directamente con Rediacc. El precio de lista es de {{enterprisePrice}} por licencia al año, antes del descuento por volumen. Las condiciones son negociables y las cargas de trabajo se ejecutan en varias máquinas. Incluido: soporte estándar por correo y web en horario laboral, con un objetivo de respuesta de 2 horas si producción está caída, y 3 plazas en la formación pública en grupo. Opcional, con precio en tu oferta: soporte 24/7, un gestor de cuenta, una revisión de seguridad, simulacros trimestrales, más formación, migración y recuperación gestionada."
+            "answer": "Enterprise empieza en {{enterpriseFrom}} licencias, que cubren {{enterpriseMachines}} máquinas, contando cada nodo de un clúster como una. Se contrata a través de un partner certificado en tu país o directamente con Rediacc. El precio de lista es de {{enterprisePrice}} por licencia al año, antes del descuento por volumen. Las condiciones son negociables y Enterprise puede ejecutar clústeres de Kubernetes (k3s) con un solo servidor de control. Algunas funciones, como GPU, túneles y copia de seguridad en la nube, solo funcionan con apps de Docker. Incluido: soporte estándar por correo y web en horario laboral, con un objetivo de respuesta de 2 horas si producción está caída, y 3 plazas en la formación pública en grupo. Opcional, con precio en tu oferta: soporte 24/7, un gestor de cuenta, una revisión de seguridad, simulacros trimestrales, más formación, migración y recuperación gestionada."
           },
           {
             "id": "servers",
             "question": "¿Rediacc funciona en mis propios servidores, incluso sin conexión?",
-            "answer": "Sí. Rediacc funciona en cualquier servidor Linux compatible con btrfs (un sistema de almacenamiento de código abierto integrado en Linux): servidores físicos, máquinas virtuales y servidores en la nube (AWS, Azure, GCP, Hetzner, OVH, etc.). El servidor de cuentas y licencias de Rediacc también puede funcionar en tus instalaciones sin conexión a internet, y se renueva con un archivo de licencia firmado que se lleva a mano; la fila Validez del archivo de licencia muestra cuánto dura una renovación en cada plan."
+            "answer": "Sí. Rediacc funciona en servidores con Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 u Oracle Linux 10 (UEK), en x86-64: tu propio hardware, máquinas virtuales o servidores en la nube. El servidor de cuentas y licencias de Rediacc también puede funcionar en tus instalaciones sin conexión a internet, y se renueva con un archivo de licencia firmado que se lleva a mano; la fila Validez del archivo de licencia muestra cuánto dura una renovación en cada plan."
           },
           {
             "id": "contact",
@@ -5118,7 +5118,7 @@
     "getStarted": {
       "meta": {
         "title": "Empieza con Rediacc | Cuenta gratuita o CLI",
-        "description": "Dos formas gratuitas de empezar: crea una cuenta con Dashboard, licencias, almacenes de copias, consola web y chat de IA, o instala la CLI sin cuenta."
+        "description": "Dos formas gratuitas de empezar: crea una cuenta con Dashboard, licencias y almacenes de copias, o instala la CLI sin cuenta."
       }
     },
     "serviceLevelAgreement": {
@@ -5278,10 +5278,10 @@
         },
         "label": "Pentest en una copia",
         "mechanism": {
-          "note": "La copia de prueba comparte los bloques del original. Funciona con su propio demonio de Docker y su propia red, arranca sin los secretos almacenados del repositorio y solo llega a los registros de contenedores. Las credenciales dentro de una imagen o un volumen se copian con ella."
+          "note": "La copia de prueba comparte los bloques del original. Funciona con su propio demonio de Docker y su propia red, arranca sin los secretos almacenados del repositorio y solo llega a los registros de contenedores. Las credenciales dentro de una imagen o un volumen se copian con ella. Comparte el servidor con la app en producción, así que una prueba pesada puede ralentizar a esta."
         },
         "meta": {
-          "description": "Crea una copia aislada de producción sin secretos almacenados y con acceso de red solo a registros. Ataca la copia y bórrala, sin poner en riesgo producción.",
+          "description": "Crea una copia aislada de producción sin secretos almacenados y con acceso de red solo a registros. Ataca la copia y bórrala. Los datos de producción no se cambian.",
           "keywords": "pentesting, pruebas de penetración, pruebas de seguridad, análisis de vulnerabilidades, ataque a un clon",
           "title": "Pentest en una copia de producción | Rediacc"
         },
@@ -5367,7 +5367,7 @@
             },
             {
               "traditional": "Alto (si se prueba prod) o Ninguno (pero inexacto)",
-              "rediacc": "La copia es desechable; el ataque no llega a producción"
+              "rediacc": "La copia es desechable; el ataque se ejecuta en la copia"
             },
             {
               "traditional": "Datos sanitizados / sintéticos",
@@ -5419,14 +5419,14 @@
           "title": "Registro de auditoría comparado"
         },
         "hero": {
-          "title": "Un registro de cada cambio, donde se nota cualquier línea editada",
-          "line": "Cada cambio, rechazo y revelación de secretos hecho con rdc queda registrado, y un comando comprueba la cadena y señala la primera línea editada."
+          "title": "Un registro de cada cambio de configuración, donde se nota una línea editada",
+          "line": "Cada cambio de configuración, rechazo y revelación de secretos hecho con rdc queda registrado, y un comando comprueba la cadena y señala la primera línea editada."
         },
         "howItWorks": {
           "steps": [
             {
               "title": "Registrar",
-              "description": "Cada cambio, rechazo y revelación de secretos hecho con rdc queda registrado, y el portal anota los inicios de sesión y los eventos de la cuenta. Viene activado por defecto. Consulta el registro filtrado por fecha, ruta o autor.",
+              "description": "Cada cambio de configuración, rechazo y revelación de secretos hecho con rdc queda registrado, y el portal anota los inicios de sesión y los eventos de la cuenta. Viene activado por defecto. Consulta el registro filtrado por fecha, ruta o autor.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -5447,11 +5447,11 @@
         },
         "label": "Registro de auditoría",
         "mechanism": {
-          "note": "Cada línea del registro de auditoría lleva el hash de la línea anterior, así que una línea editada o eliminada rompe la cadena. Un comando comprueba toda la cadena y señala la primera línea que no coincide."
+          "note": "Cada línea del registro de auditoría lleva el hash de la línea anterior, así que una línea editada o eliminada rompe la cadena. Un comando comprueba toda la cadena y señala la primera línea que no coincide. El registro es un archivo en el ordenador donde se ejecuta rdc, así que quien controle ese ordenador aún podría sustituir el archivo entero."
         },
         "meta": {
-          "description": "Visibilidad completa de quién hizo qué, cuándo y por qué. Registros de auditoría en los que se nota cada línea cambiada o borrada.",
-          "keywords": "registro de auditoría, logging de cumplimiento, logs con detección de manipulaciones, firmado SHA-256, informe de auditoría",
+          "description": "Mira quién cambió una configuración, cuándo y con qué comando. Registros de auditoría en los que se nota cada línea cambiada o borrada.",
+          "keywords": "registro de auditoría, logging de cumplimiento, logs con detección de manipulaciones, cadena de hashes SHA-256, informe de auditoría",
           "title": "Registro de auditoría - Rediacc"
         },
         "problem": {
@@ -5546,7 +5546,7 @@
             },
             {
               "traditional": "Registro opt-in: los eventos se pierden o se filtran",
-              "rediacc": "Activado por defecto para cada cambio hecho con rdc"
+              "rediacc": "Activado por defecto para cada cambio de configuración hecho con rdc"
             },
             {
               "traditional": "Horas para compilarlo: cruzar datos a mano entre sistemas",
@@ -5598,7 +5598,7 @@
             },
             {
               "title": "Verificar",
-              "description": "Cada ejecución revisa por muestreo unas cuantas piezas aleatorias de lo que subió, y una comprobación diaria verifica un repositorio completo, por turnos. Una restauración de prueba, lanzada desde la línea de comandos, recupera la copia con un nombre desechable y la compara con el origen.",
+              "description": "Después de cada ejecución, el servidor comprueba unas cuantas piezas aleatorias de su propia copia local, y una comprobación diaria lee entera esa copia de un repositorio, por turnos. Ninguna de las dos lee el almacén. Una restauración de prueba, lanzada desde la línea de comandos, recupera la copia desde el almacén con un nombre desechable y la compara con el origen.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5613,7 +5613,7 @@
         },
         "label": "Verificación de backups",
         "mechanism": {
-          "note": "Una restauración de prueba recupera la instantánea del almacén con un nombre desechable, la compara con el origen y la elimina. Las instantáneas suben de sin verificar (aún no se ha comprobado nada) a verificada (las piezas almacenadas coinciden con sus hashes) y a probada (una restauración abrió contenido real)."
+          "note": "Una restauración de prueba recupera la instantánea del almacén con un nombre desechable, la compara con el origen y la elimina. Las instantáneas suben de sin verificar (aún no se ha comprobado nada) a verificada (las piezas comprobadas coinciden con sus hashes) y a probada (una restauración abrió contenido real)."
         },
         "meta": {
           "description": "No esperes a un desastre para descubrir que una copia de seguridad está dañada. Rediacc restaura una copia de prueba del almacén y la compara con el origen.",
@@ -5688,7 +5688,7 @@
           },
           "checkCadence": {
             "heading": "Se comprueban piezas aleatorias tras cada ejecución y un repositorio completo cada día",
-            "body": "Las piezas se comparan con huellas digitales (sumas de comprobación) guardadas al hacer la copia. La comprobación diaria completa recorre un repositorio por turno."
+            "body": "Las piezas de la copia local del propio servidor se comparan con huellas digitales (sumas de comprobación) guardadas al hacer la copia. La comprobación diaria completa recorre un repositorio por turno. Ninguna de las dos lee el almacén."
           },
           "failureReaches": {
             "heading": "Una copia fallida o atrasada aparece en tu correo diario y hace fallar la comprobación de estado",
@@ -5709,7 +5709,7 @@
             },
             {
               "traditional": "Comprobación manual puntual, trimestral en el mejor de los casos",
-              "rediacc": "Cada ejecución revisa por muestreo su subida, y una comprobación diaria verifica un repositorio completo, por turnos"
+              "rediacc": "Después de cada ejecución se comprueba una muestra de la copia local del propio servidor, y cada día esa copia de un repositorio entera, por turnos"
             },
             {
               "traditional": "Un entorno de pruebas aparte y horas de preparación",
@@ -5879,7 +5879,7 @@
             },
             {
               "traditional": "Replicación atada al proveedor (AWS a AWS, Azure a Azure)",
-              "rediacc": "De una máquina Linux a otra, en cualquier proveedor"
+              "rediacc": "De un servidor con un Linux compatible a otro, en cualquier proveedor"
             },
             {
               "traditional": "Reconstrucción manual y cambio de DNS en el otro sitio",
@@ -6192,7 +6192,7 @@
             },
             {
               "traditional": "Los registros del propio proveedor, que el cliente no puede comprobar",
-              "rediacc": "Un registro de cada cambio y cada revelación de secretos hecho con rdc, con cada línea encadenada a la anterior"
+              "rediacc": "Un registro de cada cambio de configuración y cada revelación de secretos hecho con rdc, con cada línea encadenada a la anterior"
             },
             {
               "traditional": "Formato de backup propietario: la salida requiere migración con herramientas del proveedor",
@@ -6778,7 +6778,7 @@
             },
             {
               "title": "Recuperar",
-              "description": "Los puntos de copia siguen ahí. Se guardan fuera de la máquina, así que una máquina averiada no se los lleva consigo, y una restauración recupera toda la app y sus datos como una copia nueva en cualquier servidor y arranca la app.",
+              "description": "Los puntos de copia siguen ahí. Se guardan fuera de la máquina, así que una máquina averiada no se los lleva consigo, y una restauración recupera toda la app y sus datos como una copia nueva en cualquier servidor compatible y arranca la app.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -6883,7 +6883,7 @@
             },
             {
               "traditional": "Un trabajo terminado dice que la subida acabó, no que se pueda restaurar",
-              "rediacc": "Las instantáneas pasan de sin verificar a verificadas (las piezas almacenadas coinciden con sus hashes) y a probadas (una restauración abrió contenido real)"
+              "rediacc": "Las instantáneas pasan de sin verificar a verificadas (las piezas comprobadas coinciden con sus hashes) y a probadas (una restauración abrió contenido real)"
             },
             {
               "traditional": "Un borrado surte efecto al instante",
@@ -8003,7 +8003,7 @@
           }
         },
         "techDiff": {
-          "description": "La copia más reciente puede contener ya los cambios del atacante. Cada punto de copia de Rediacc (una instantánea: la app y sus datos guardados en un momento) conserva su hora, así que la restauración elige la última <span class=\"sp-emphasis\">anterior al ataque</span> y la recupera como una copia nueva, junto a la atacada. Un servidor averiado no se lleva las copias consigo: se almacenan fuera de la máquina, y la restauración puede ejecutarse en cualquier otro servidor.",
+          "description": "La copia más reciente puede contener ya los cambios del atacante. Cada punto de copia de Rediacc (una instantánea: la app y sus datos guardados en un momento) conserva su hora, así que la restauración elige la última <span class=\"sp-emphasis\">anterior al ataque</span> y la recupera como una copia nueva, junto a la atacada. Un servidor averiado no se lleva las copias consigo: se almacenan fuera de la máquina, y la restauración puede ejecutarse en otro servidor compatible.",
           "traditionalLabel": "Reconstrucción tradicional",
           "rediaccLabel": "Rediacc (restaurar a un momento dado)",
           "rows": [
@@ -8245,10 +8245,10 @@
         },
         "label": "Pruebas seguras de actualizaciones",
         "mechanism": {
-          "note": "La actualización se aplica en una copia que comparte los bloques del original y se ejecuta con su propio demonio de Docker y su propia red. La app en producción cambia solo después de que la copia supere su comprobación de estado y una passkey apruebe el paso. La copia comparte el kernel del host, así que las actualizaciones del kernel quedan fuera del alcance."
+          "note": "La actualización se aplica en una copia que comparte los bloques del original y se ejecuta con su propio demonio de Docker y su propia red. La app en producción cambia solo después de que la copia supere su comprobación de estado y una passkey apruebe el paso. La copia comparte el kernel del host, así que las actualizaciones del kernel quedan fuera del alcance, y una prueba pesada puede ralentizar la app en producción."
         },
         "meta": {
-          "description": "Copia la instalación en producción. Aplica la actualización a la copia. Mira qué se rompe. Elimina la copia si hace falta. Los servidores reales nunca se tocan.",
+          "description": "Copia la instalación en producción. Aplica la actualización a la copia. Mira qué se rompe. Elimina la copia si hace falta. La app en producción no se cambia.",
           "keywords": "pruebas seguras de actualizaciones, pruebas de parches, actualizaciones de paquetes e imágenes, copia de producción, copy-on-write, verificación de actualizaciones",
           "title": "Prueba segura de actualizaciones: en una copia | Rediacc"
         },
@@ -8338,7 +8338,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc copia una app en producción entera: sus contenedores, bases de datos y ajustes. La copia se ejecuta con su propio demonio de Docker en su propia red aislada, así que las actualizaciones en la copia no tocan los servidores reales. Si la copia se rompe, elimínala. Si funciona, aplica la misma actualización de verdad. Una copia comparte el kernel del host, así que las actualizaciones del kernel del host quedan fuera del alcance.",
+          "description": "Rediacc copia una app en producción entera: sus contenedores, bases de datos y ajustes. La copia se ejecuta con su propio demonio de Docker en su propia red aislada, así que las actualizaciones en la copia no cambian la app en producción. Comparte el servidor con la app en producción, así que una prueba pesada puede ralentizar a esta. Si la copia se rompe, elimínala. Si funciona, aplica la misma actualización de verdad. Una copia comparte el kernel del host, así que las actualizaciones del kernel del host quedan fuera del alcance.",
           "rediaccLabel": "Rediacc (una copia de la app en producción)",
           "rows": [
             {
@@ -8411,8 +8411,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Cualquier máquina Linux",
-              "description": "Sin configuración específica de ninguna nube. Cualquier máquina Linux a la que se llegue por SSH puede ser el nuevo hogar, y un comando la prepara.",
+              "title": "Un servidor con un Linux compatible",
+              "description": "Sin configuración específica de ninguna nube. Cualquier servidor con un Linux compatible al que llegues por SSH puede ser el nuevo hogar, y un comando lo prepara.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -8504,8 +8504,8 @@
             "body": "Cada repositorio es una imagen de disco cifrada con LUKS (el cifrado de disco estándar de Linux) sobre btrfs, ambos integrados en Linux, así que los comandos estándar cryptsetup y mount la abren con tu clave. No hay paso de exportación."
           },
           "anyLinux": {
-            "heading": "Un servidor Linux al que llegues por SSH puede ser el nuevo hogar",
-            "body": "No hace falta ninguna configuración específica de una nube. Añade un servidor Linux al que llegues por SSH (un inicio de sesión remoto), y un comando lo prepara."
+            "heading": "Un servidor con un Linux compatible puede ser el nuevo hogar",
+            "body": "No hace falta ninguna configuración específica de una nube. Añade un servidor con uno de los cinco sistemas Linux compatibles al que llegues por SSH (un inicio de sesión remoto), y un comando lo prepara."
           }
         },
         "techDiff": {
@@ -8519,11 +8519,11 @@
             },
             {
               "traditional": "Exportación completa de datos: formato específico del proveedor, requiere conversión",
-              "rediacc": "Sistema de archivos estándar: sin conversión de formato, cualquier destino Linux"
+              "rediacc": "Sistema de archivos estándar: sin conversión de formato, cualquier servidor con un Linux compatible"
             },
             {
               "traditional": "Requiere herramientas específicas de la nube: reescritura de Terraform, cambios de API",
-              "rediacc": "Los mismos comandos rdc en cada máquina Linux"
+              "rediacc": "Los mismos comandos rdc en cada servidor"
             },
             {
               "traditional": "Los clústeres de Kubernetes se reconstruyen a mano en el nuevo proveedor",
@@ -11706,7 +11706,7 @@
           },
           {
             "tone": "original",
-            "text": "Cualquier servidor Linux, sin configuración en la nube"
+            "text": "Un servidor Linux compatible, sin configuración en la nube"
           },
           {
             "tone": "done",
@@ -12217,7 +12217,7 @@
         "failoverDrill": "Hacer un simulacro de restauración en una máquina en espera",
         "moveCluster": "Mover el clúster prod a server-2",
         "migrateEncrypted": "Mover accounting a Helsinki",
-        "auditVerify": "Demostrar que el registro de auditoría no se editó",
+        "auditVerify": "Comprobar si hay líneas editadas en el registro de auditoría",
         "configWhere": "¿Dónde se guarda nuestra configuración?",
         "restoreShop": "Restaurar shop a antes del ataque",
         "pipelineCopy": "Dar a cada pull request su propia copia de app",
@@ -12495,7 +12495,7 @@
         "cve": "Parchear una CVE explotada",
         "results": {
           "fork": "Actualización probada en la copia. shop no se tocó.",
-          "backupNow": "Solo se subieron las partes cambiadas, cifradas. Snapshot releído y comprobado.",
+          "backupNow": "Solo se subieron las partes cambiadas, cifradas. El almacén solo ve datos cifrados.",
           "moveShop": "shop funciona en {targetCity} tras una passkey y 20,5 s de inactividad.",
           "cve": "Corrección probada en una copia y luego shop corregido tras una passkey."
         }

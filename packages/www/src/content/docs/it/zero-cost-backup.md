@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: it
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Un backup al giorno, copiando solo ciò che è cambiato.**
 
-**Nota:** Questo è un **esempio di caso d'uso** che mostra come Rediacc esegue il backup di un database di grandi dimensioni. Siamo una startup senza clienti paganti, quindi considera questo come uno scenario per cui abbiamo progettato il prodotto, non un caso studio completato.
+**Nota:** Questo è un **esempio di caso d'uso** che mostra come Rediacc esegue il backup di un database di grandi dimensioni. Siamo una startup senza clienti paganti, quindi considera questo come uno scenario per cui abbiamo progettato il prodotto, non un caso studio completato. Una dimensione del genere richiede un ordine Enterprise che la consenta: senza, un'app può contenere fino a 1 TB.
 
 ## Il Problema
 

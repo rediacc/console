@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: da
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Klargøring i skyen
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Mulighed | Beskrivelse |
 |--------|-------------|
-| `--provider <source>` | Kendt udbyder som `linode/linode` eller `hetznercloud/hcloud` |
+| `--provider <source>` | Kendt udbyder som `linode/linode` eller `hetznercloud/hcloud`. Kun få er testet. Indstillingerne for AWS, Azure og Google Cloud er ikke testet endnu |
 | `--source <source>` | OpenTofu-kilde til en egen udbyder, med `--resource`, `--ipv4-output` og `--ssh-key-attr` til at knytte den til CLI'en |
 | `--token-env <var>` | Miljøvariabel, der indeholder API-tokenet |
 | `--region <region>`, `--type <type>`, `--image <image>` | Standardværdier for nye maskiner |

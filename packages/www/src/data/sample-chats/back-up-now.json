@@ -7,7 +7,7 @@
   "source": "Changed-cell uploads and encrypted store: agent/plans/PLAN-backup-program.md (a mail server rerun uploaded 92 MB). The home Backup tab tells this chat.",
   "intent": {
     "worry": "I change shop today. I want a backup from right now.",
-    "result": "Only changed parts uploaded, encrypted. Snapshot read back and checked."
+    "result": "Only changed parts uploaded, encrypted. The store sees only encrypted data."
   },
   "messages": [
     {

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: id
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klaster menjalankan [k3s](https://k3s.io/), yang diinstal dan dikelola oleh Redi
 | Fork | Salinan repositori | Salinan namespace dan volumenya |
 | Salinan seluruh klaster | Tidak berlaku | `rdc cluster fork`, `rdc cluster migrate` |
 
-Node klaster didaftarkan sebagai mesin biasa bernama `<cluster>-<pool>-<n>`. Perintah status, terminal, dan pencadangan berfungsi pada node tersebut tanpa perubahan.
+Node klaster didaftarkan sebagai mesin biasa bernama `<cluster>-<pool>-<n>`. Perintah status dan terminal berfungsi pada node tersebut tanpa perubahan. Pencadangan ke penyimpanan hanya mencakup repositori Docker: repositori di klaster tidak disertakan.
 
 ## Membuat repositori di klaster
 

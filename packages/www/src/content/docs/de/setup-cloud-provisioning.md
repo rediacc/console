@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: de
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
@@ -39,7 +39,7 @@ rdc provider add my-linode \
 
 | Option | Beschreibung |
 |--------|-------------|
-| `--provider <source>` | Bekannter Anbieter wie `linode/linode` oder `hetznercloud/hcloud` |
+| `--provider <source>` | Bekannter Anbieter wie `linode/linode` oder `hetznercloud/hcloud`. Nur wenige sind getestet. Die Einstellungen für AWS, Azure und Google Cloud sind noch nicht getestet |
 | `--source <source>` | OpenTofu-Quelle eines eigenen Anbieters, mit `--resource`, `--ipv4-output` und `--ssh-key-attr` zur Zuordnung |
 | `--token-env <var>` | Umgebungsvariable, die das API-Token enthält |
 | `--region <region>`, `--type <type>`, `--image <image>` | Standardwerte für neue Maschinen |

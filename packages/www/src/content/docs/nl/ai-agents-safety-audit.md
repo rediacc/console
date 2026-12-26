@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: nl
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Elke wijziging, elke weigering en elke toestemming voor `--reveal` via `rdc` schrijft één regel naar een lokaal auditlogboek. Elke regel bevat de hash van de regel ervoor. Wie een regel bewerkt of verwijdert, verbreekt daarmee de keten voor alle regels erna. Het logboek bevat nooit geheime waarden. U kunt het dus veilig delen met een beveiligingscontroleur of bij een bugrapport voegen.
+Elke wijziging van de configuratie, elke weigering en elke toestemming voor `--reveal` via `rdc` schrijft één regel naar een lokaal auditlogboek. Elke regel bevat de hash van de regel ervoor. Wie een regel bewerkt of verwijdert, verbreekt daarmee de keten voor alle regels erna. Het logboek bevat nooit geheime waarden. U kunt het dus veilig delen met een beveiligingscontroleur of bij een bugrapport voegen. De keten heeft een grens: het logboek is een bestand op de computer waar `rdc` draait, dus iemand die die computer beheert, zou nog steeds het hele bestand kunnen vervangen.
 
 ## Wat een regel vastlegt
 

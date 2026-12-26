@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: lt
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Sena duomenų bazė jus stabdo. Išsilaisvinkite jos nesugadindami.**
@@ -48,11 +48,11 @@ Sistemų inžinierius Yüksel naudoja Rediacc kryžminių atsarginių kopijų fu
 * Perduodami **tik pasikeitę duomenys**, o ne visa duomenų bazė
 
 ### 2. **Užklausų paskirstymas**
-* Skaitymo užklausos buvo **paskirstytos keliems įrenginiams**
+* Skaitymo užklausos buvo **paskirstytos keliems įrenginiams**. Klasteryje jas paskirsto Rediacc. Atskiruose serveriuose programa turi pati jas ten siųsti
 * Kad duomenys liktų neprieštaringi, rašymo operacijos liko **pagrindinėje duomenų bazėje**
 
 ### 3. **Plėtimas mažomis išlaidomis**
-* Sena sistema buvo sustiprinta papildomais serveriais **jos nekeičiant**
+* Sena duomenų bazė buvo sustiprinta papildomais serveriais **jos nekeičiant**
 * Naujos aparatinės įrangos pirkti nereikėjo → siekiant optimizuoti išlaidas, **debesijos serveriai buvo nuomojami valandomis**
 
 ## Rezultatas

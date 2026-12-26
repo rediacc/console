@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: lt
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Serverių kūrimas debesijoje
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Parinktis | Aprašymas |
 |--------|-------------|
-| `--provider <source>` | Žinomas teikėjas, pavyzdžiui, `linode/linode` arba `hetznercloud/hcloud` |
+| `--provider <source>` | Žinomas teikėjas, pavyzdžiui, `linode/linode` arba `hetznercloud/hcloud`. Išbandyti tik keli. AWS, Azure ir Google Cloud nustatymai dar neišbandyti |
 | `--source <source>` | Nuosavo teikėjo OpenTofu šaltinis, su `--resource`, `--ipv4-output` ir `--ssh-key-attr` jo laukams susieti |
 | `--token-env <var>` | Aplinkos kintamasis, kuriame laikomas API žetonas |
 | `--region <region>`, `--type <type>`, `--image <image>` | Numatytosios naujų įrenginių reikšmės |

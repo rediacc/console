@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: ko
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
@@ -39,7 +39,7 @@ rdc provider add my-linode \
 
 | 옵션 | 설명 |
 |--------|-------------|
-| `--provider <source>` | `linode/linode`나 `hetznercloud/hcloud` 같은 알려진 공급자 |
+| `--provider <source>` | `linode/linode`나 `hetznercloud/hcloud` 같은 알려진 공급자. 일부만 테스트했습니다. AWS, Azure, Google Cloud의 설정은 아직 테스트하지 않았습니다 |
 | `--source <source>` | 사용자 정의 공급자의 OpenTofu 소스. `--resource`, `--ipv4-output`, `--ssh-key-attr`로 매핑 |
 | `--token-env <var>` | API 토큰을 담은 환경 변수 |
 | `--region <region>`, `--type <type>`, `--image <image>` | 새 머신의 기본값 |

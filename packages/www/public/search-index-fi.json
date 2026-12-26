@@ -1354,7 +1354,7 @@
   {
     "id": "search-1616",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/fi/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-24417",
     "content": "Tekoälyagenttien toimien auditointiloki",
-    "body": "Jokainen rdc:n kautta tehty muutos, esto ja --reveal-valtuutus kirjoittaa yhden rivin paikalliseen auditointilokiin. Jokaisella rivillä on edellisen rivin tiiviste, joten minkä tahansa rivin muokkaaminen tai poistaminen katkaisee ketjun kaikilta sen jälkeisiltä riveiltä. Lokissa ei koskaan ole salaisia arvoja, joten sen voi turvallisesti jakaa tietoturvatarkastajalle tai liittää vikailmoitukseen.",
-    "excerpt": "Jokainen rdc:n kautta tehty muutos, esto ja --reveal-valtuutus kirjoittaa yhden rivin paikalliseen auditointilokiin. Jokaisella rivillä on edellisen r...",
+    "body": "Jokainen rdc:n kautta tehty konfiguraation muutos, esto ja --reveal-valtuutus kirjoittaa yhden rivin paikalliseen auditointilokiin. Jokaisella rivillä on edellisen rivin tiiviste, joten minkä tahansa rivin muokkaaminen tai poistaminen katkaisee ketjun kaikilta sen jälkeisiltä riveiltä. Lokissa ei koskaan ole salaisia arvoja, joten sen voi turvallisesti jakaa tietoturvatarkastajalle tai liittää vikailmoitukseen. Ketjulla on rajansa: loki on tiedosto tietokoneella, jolla rdc:tä ajetaan, joten tietokonetta hallitseva henkilö voisi silti vaihtaa koko tiedoston.",
+    "excerpt": "Jokainen rdc:n kautta tehty konfiguraation muutos, esto ja --reveal-valtuutus kirjoittaa yhden rivin paikalliseen auditointilokiin. Jokaisella rivillä...",
     "category": "Documentation",
     "page": "/fi/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-24466",
     "content": "Tallennus ja salaus",
-    "body": "# Tallennus ja salaus Kummassakin tallennuksen taustajärjestelmässä jokainen säilö on salattu levossa omalla avaimellaan, ja avainta säilytetään asiakkaan konfiguraatiossa. Säilöt ovat konekohtaisessa tietovarastossa. Tällä sivulla kerrotaan, mitä salaus suojaa, sekä esitellään kaksi tietovaraston taustajärjestelmää ja Kubernetes-säilöt. Kokonaisrakenne on kuvattu sivulla Arkkitehtuuri. Säilöt tallennetaan palvelimen tietovarastoon (oletuksena /mnt/rediacc). Jokainen säilö: Saa satunnaisesti luodun salalauseen, jota kutsutaan levyavaimeksi. Salataan kokonaisuutena: niin sovellustiedot, Docker-levykuvat kuin taltiotkin. Avataan vain siksi aikaa, kun se on liitettynä, ja vain omalla levyavaimellaan. Levyavain tallennetaan CLI:n konfiguraatioon eikä koskaan palvelimelle. Ilman sitä tietoja ei voi lukea, ei edes sellainen, jolla on palvelimen root-oikeudet tai kopio sen levyistä. Kun automaattikäynnistys on käytössä, palvelimelle jää toissijainen avain, jotta säilö liitetään käynnistyksen yhteydessä. Katso Automaattikäynnistys.",
+    "body": "# Tallennus ja salaus Kummassakin tallennuksen taustajärjestelmässä jokainen säilö on salattu levossa omalla avaimellaan, ja avainta säilytetään asiakkaan konfiguraatiossa. Säilöt ovat konekohtaisessa tietovarastossa. Tällä sivulla kerrotaan, mitä salaus suojaa, sekä esitellään kaksi tietovaraston taustajärjestelmää ja Kubernetes-säilöt. Kokonaisrakenne on kuvattu sivulla Arkkitehtuuri. Säilöt tallennetaan palvelimen tietovarastoon (oletuksena /mnt/rediacc). Jokainen säilö: Saa satunnaisesti luodun salalauseen, jota kutsutaan levyavaimeksi. Salataan kokonaisuutena: niin sovellustiedot, Docker-levykuvat kuin taltiotkin. Avataan vain siksi aikaa, kun se on liitettynä, ja vain omalla levyavaimellaan. Levyavain tallennetaan CLI:n konfiguraatioon eikä koskaan palvelimelle. Siksi kukaan ei voi lukea tietoja ilman sitä, kun sovellus on pysäytetty ja lukittu, ei edes sellainen, jolla on palvelimen root-oikeudet tai kopio sen levyistä. Kun sovellus on käynnissä, palvelimen root-oikeudet omaava henkilö voi lukea ne. Kun automaattikäynnistys on käytössä, palvelimelle jää toissijainen avain, jotta säilö liitetään käynnistyksen yhteydessä. Katso Automaattikäynnistys.",
     "excerpt": "# Tallennus ja salaus Kummassakin tallennuksen taustajärjestelmässä jokainen säilö on salattu levossa omalla avaimellaan, ja avainta säilytetään asiak...",
     "category": "Documentation",
     "page": "/fi/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-24883",
     "content": "Luo klusteri",
-    "body": "Määrittele klusteri ja sen varannot. Mitään ei vielä pystytetä: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Varannon määrittely on muotoa name:role:count[:size]. Roolit ovat ceph, k8s-server, k8s-agent ja hyperconverged. Hyperkonvergoiduissa solmuissa tallennus ja Kubernetes toimivat yhdessä. Ne on valittava erikseen, koska nämä kaksi kilpailevat muistista. Pystytä koneet, ota Rediacc-agentti käyttöön jokaisella ja asenna komponentit, Ceph ensin: `bash rdc cluster create prod ` Pilvipalvelujen tarjoajilla pystytys tapahtuu OpenTofun kautta, kuten komennossa rdc machine provision. --provider kvm` luo paikallisen testiklusterin (katso Kokeelliset virtuaalikoneet).",
+    "body": "Määrittele klusteri ja sen varannot. Mitään ei vielä pystytetä: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Varannon määrittely on muotoa name:role:count[:size]. Roolit ovat ceph, k8s-server, k8s-agent ja hyperconverged. Klusterissa on yksi ohjauspalvelin: jos niitä on määritelty useita, vain ensimmäinen asennetaan. Hyperkonvergoiduissa solmuissa tallennus ja Kubernetes toimivat yhdessä. Ne on valittava erikseen, koska nämä kaksi kilpailevat muistista. Pystytä koneet, ota Rediacc-agentti käyttöön jokaisella ja asenna komponentit, Ceph ensin: `bash rdc cluster create prod ` Pilvipalvelujen tarjoajilla pystytys tapahtuu OpenTofun kautta, kuten komennossa rdc machine provision. --provider kvm` luo paikallisen testiklusterin (katso Kokeelliset virtuaalikoneet).",
     "excerpt": "Määrittele klusteri ja sen varannot. Mitään ei vielä pystytetä: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:cep...",
     "category": "Documentation",
     "page": "/fi/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-24884",
     "content": "Tarkastele ja muuta klusteria",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent-varannot skaalautuvat paikallaan. ceph-varantoa kasvatetaan suoraan cephadm-työkalulla.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent-varannot skaalautuvat paikallaan. Varannon kasvattaminen tällä tavalla toimii toistaiseksi vain valinnalla --provider kvm. Pilvipalvelussa luo ensin kone ja lisää se komennolla rdc cluster join. ceph-varantoa kasvatetaan suoraan cephadm-työkalulla.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/fi/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-24904",
     "content": "Käsitteet",
-    "body": "| Käsite | Docker-säilö | Kubernetes-säilö | |---|---|---| | Ajoympäristö | Eristetty Docker-daemon | Nimiavaruus klusterissa | | Ympäristömuuttuja | DOCKER_HOST | KUBECONFIG | | Käyttöönoton tekee | renet compose Rediaccfilessä | Hakemiston manifests/ tiedostot, jotka rdc repo up soveltaa | | Haarauma | Säilön kopio | Nimiavaruuden ja sen taltioiden kopio | | Koko ympäristön kopio | Ei koske | rdc cluster fork, rdc cluster migrate | Klusterisolmut rekisteröidään tavallisina koneina, joiden nimi on <cluster>-<pool>-<n>. Tila-, pääte- ja varmuuskopiokomennot toimivat niillä sellaisinaan.",
+    "body": "| Käsite | Docker-säilö | Kubernetes-säilö | |---|---|---| | Ajoympäristö | Eristetty Docker-daemon | Nimiavaruus klusterissa | | Ympäristömuuttuja | DOCKER_HOST | KUBECONFIG | | Käyttöönoton tekee | renet compose Rediaccfilessä | Hakemiston manifests/ tiedostot, jotka rdc repo up soveltaa | | Haarauma | Säilön kopio | Nimiavaruuden ja sen taltioiden kopio | | Koko ympäristön kopio | Ei koske | rdc cluster fork, rdc cluster migrate | Klusterisolmut rekisteröidään tavallisina koneina, joiden nimi on <cluster>-<pool>-<n>. Tila- ja päätekomennot toimivat niillä sellaisinaan. Varmuuskopiot kopiovarastoon kattavat vain Docker-säilöt: klusterin säilöt eivät sisälly niihin.",
     "excerpt": "| Käsite | Docker-säilö | Kubernetes-säilö | |---|---|---| | Ajoympäristö | Eristetty Docker-daemon | Nimiavaruus klusterissa | | Ympäristömuuttuja |...",
     "category": "Documentation",
     "page": "/fi/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-24929",
     "content": "2. **Kyselyiden jakaminen**",
-    "body": "Lukukyselyt jaettiin usealle koneelle Kirjoitukset pidettiin päätietokannassa eheyden varmistamiseksi",
-    "excerpt": "Lukukyselyt jaettiin usealle koneelle Kirjoitukset pidettiin päätietokannassa eheyden varmistamiseksi",
+    "body": "Lukukyselyt jaettiin usealle koneelle. Klusterissa Rediacc hajauttaa ne. Yksittäisillä palvelimilla sovelluksen on lähetettävä ne sinne Kirjoitukset pidettiin päätietokannassa eheyden varmistamiseksi",
+    "excerpt": "Lukukyselyt jaettiin usealle koneelle. Klusterissa Rediacc hajauttaa ne. Yksittäisillä palvelimilla sovelluksen on lähetettävä ne sinne Kirjoitukset p...",
     "category": "Documentation",
     "page": "/fi/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-24930",
     "content": "3. **Edullinen skaalaus**",
-    "body": "Vanhaa järjestelmää tuettiin lisäpalvelimilla muuttamatta sitä Uutta laitteistoa ei tarvinnut hankkia → pilvipalvelimia vuokrattiin tuntiperusteisesti kustannusten optimoimiseksi",
-    "excerpt": "Vanhaa järjestelmää tuettiin lisäpalvelimilla muuttamatta sitä Uutta laitteistoa ei tarvinnut hankkia → pilvipalvelimia vuokrattiin tuntiperusteisesti...",
+    "body": "Vanhaa tietokantaa tuettiin lisäpalvelimilla muuttamatta sitä Uutta laitteistoa ei tarvinnut hankkia → pilvipalvelimia vuokrattiin tuntiperusteisesti kustannusten optimoimiseksi",
+    "excerpt": "Vanhaa tietokantaa tuettiin lisäpalvelimilla muuttamatta sitä Uutta laitteistoa ei tarvinnut hankkia → pilvipalvelimia vuokrattiin tuntiperusteisesti...",
     "category": "Documentation",
     "page": "/fi/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-25494",
     "content": "Riskittömät päivitykset",
-    "body": "Testaa kaikki. Älä riskeeraa mitään. Päivitä luottavaisin mielin. Lyhyt huomautus: Rediaccilla ei vielä ole tuotantoasiakkaita. Tämä on käyttötapausesimerkki, joka näyttää, miten arkkitehtuuri käytännössä hoitaa tällaisen tilanteen, ei tapaustutkimus todellisesta käyttöönotosta. Kriisitilanne: Tietokannan päivityksen aikana tapahtui odottamaton virhe, joka esti sekä paluun vanhaan versioon että etenemisen uuteen. Asiakkaat eivät päässeet järjestelmiin, eivätkä yli 5000 työntekijää voineet tehdä töitä. Ainoa ulospääsy oli koko järjestelmän palautus, mikä vei insinööreiltä tuntikausia yrityksen toiminnan seistessä.",
+    "body": "Testaa kaikki. Älä riskeeraa mitään. Päivitä luottavaisin mielin. Lyhyt huomautus: Rediaccilla ei vielä ole tuotantoasiakkaita. Tämä on käyttötapausesimerkki, joka näyttää, miten arkkitehtuuri käytännössä hoitaa tällaisen tilanteen, ei tapaustutkimus todellisesta käyttöönotosta. Tämän kokoinen tietokanta vaatii Enterprise-tilauksen, joka sallii sen: ilman sitä sovellus voi olla enintään 1 TB. Kriisitilanne: Tietokannan päivityksen aikana tapahtui odottamaton virhe, joka esti sekä paluun vanhaan versioon että etenemisen uuteen. Asiakkaat eivät päässeet järjestelmiin, eivätkä yli 5000 työntekijää voineet tehdä töitä. Ainoa ulospääsy oli koko järjestelmän palautus, mikä vei insinööreiltä tuntikausia yrityksen toiminnan seistessä.",
     "excerpt": "Testaa kaikki. Älä riskeeraa mitään. Päivitä luottavaisin mielin. Lyhyt huomautus: Rediaccilla ei vielä ole tuotantoasiakkaita. Tämä on käyttötapauses...",
     "category": "Documentation",
     "page": "/fi/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-25729",
     "content": "Lisää palveluntarjoaja",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Valitsin | Kuvaus | |--------|-------------| | --provider <source> | Tunnettu palveluntarjoaja, kuten linode/linode tai hetznercloud/hcloud | | --source <source> | Oman palveluntarjoajan OpenTofu-lähde. Määritä vastaavuudet valitsimilla --resource, --ipv4-output ja --ssh-key-attr | | --token-env <var> | Ympäristömuuttuja, jossa API-tunnus on | | --region <region>, --type <type>, --image <image> | Uusien koneiden oletusarvot | | --ssh-user <user> | SSH-käyttäjä, oletuksena root | Toinen valitsimista --provider tai --source on pakollinen. rdc provider list näyttää rekisteröidyt palveluntarjoajat, ja rdc provider remove <name> poistaa yhden.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Valitsin | Kuvaus | |--------|-------------| | --provider <source> | Tunnettu palveluntarjoaja, kuten linode/linode tai hetznercloud/hcloud. Vain muutama on testattu. AWS:n, Azuren ja Google Cloudin asetuksia ei ole vielä testattu | | --source <source> | Oman palveluntarjoajan OpenTofu-lähde. Määritä vastaavuudet valitsimilla --resource, --ipv4-output ja --ssh-key-attr | | --token-env <var> | Ympäristömuuttuja, jossa API-tunnus on | | --region <region>, --type <type>, --image <image> | Uusien koneiden oletusarvot | | --ssh-user <user> | SSH-käyttäjä, oletuksena root | Toinen valitsimista --provider tai --source on pakollinen. rdc provider list näyttää rekisteröidyt palveluntarjoajat, ja rdc provider remove <name> poistaa yhden.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Valitsin | Kuvaus | |...",
     "category": "Documentation",
     "page": "/fi/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-26101",
     "content": "Varmuuskopiot, jotka kopioivat vain muutokset",
-    "body": "Varmuuskopioi joka päivä, kopioi vain muutokset. Huomautus: Tämä on käyttötapausesimerkki, joka näyttää, miten Rediacc varmuuskopioi suuren tietokannan. Olemme startup-yritys, jolla ei vielä ole maksavia asiakkaita, joten pidä tätä tilanteena, jota varten olemme suunnitelleet tuotteen, ei valmiina asiakastapauksena.",
+    "body": "Varmuuskopioi joka päivä, kopioi vain muutokset. Huomautus: Tämä on käyttötapausesimerkki, joka näyttää, miten Rediacc varmuuskopioi suuren tietokannan. Olemme startup-yritys, jolla ei vielä ole maksavia asiakkaita, joten pidä tätä tilanteena, jota varten olemme suunnitelleet tuotteen, ei valmiina asiakastapauksena. Tämän kokoinen tietokanta vaatii Enterprise-tilauksen, joka sallii sen: ilman sitä sovellus voi olla enintään 1 TB.",
     "excerpt": "Varmuuskopioi joka päivä, kopioi vain muutokset. Huomautus: Tämä on käyttötapausesimerkki, joka näyttää, miten Rediacc varmuuskopioi suuren tietokanna...",
     "category": "Documentation",
     "page": "/fi/docs/zero-cost-backup",

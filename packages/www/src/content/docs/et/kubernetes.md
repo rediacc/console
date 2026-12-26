@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ Klaster käitab [k3s](https://k3s.io/), mille paigaldab ja haldab Rediacc.
 | Hargnemine | Hoidla koopia | Nimeruumi ja selle köidete koopia |
 | Terve koha koopia | Ei kehti | `rdc cluster fork`, `rdc cluster migrate` |
 
-Klastri sõlmed registreeritakse tavaliste masinatena nimega `<cluster>-<pool>-<n>`. Oleku, terminali ja varukoopia käsud töötavad neil muutmata kujul.
+Klastri sõlmed registreeritakse tavaliste masinatena nimega `<cluster>-<pool>-<n>`. Oleku ja terminali käsud töötavad neil muutmata kujul. Varundused salvestuskohta hõlmavad ainult Dockeri hoidlaid: klastris olevad hoidlad ei ole kaasatud.
 
 ## Hoidla loomine klastris
 

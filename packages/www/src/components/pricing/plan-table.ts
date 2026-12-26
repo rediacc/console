@@ -100,9 +100,9 @@ export const MAIN_ROWS = [
  *   PLAN-pricing-plan-model.md PM2's correction confirms for COMMUNITY (2: `home` plus one own bucket)
  *   (`home` included; a customer bucket is never metered by size, :84-90). FREE has no account,
  *   so its backups stay local.
- * - console: PLAN-console-ai-credits.md RD1 gives the Free plan (COMMUNITY) "the 15 awake
- *   minutes a day per verified email", and PLAN-sma-executor-cost.md R53/R54 the same 15 minutes
- *   to free orgs (free Professional, the free-eligible basis); paid plans have no limit (R56).
+ * - console: PLAN-sma-executor-cost.md R53/R54 gives free Professional (the free-eligible basis)
+ *   15 awake minutes a day; paid plans have no limit (R56). The Free plan (COMMUNITY) is refused
+ *   (PLAN_METADATA webConsole, console-entitlement.service.ts).
  *   Container sizes: workers/proxy/src/sizing.ts and executor-issuer.service.ts HIGH_TIER_PLANS
  *   (LIGHT 0.25 vCPU and 1 GiB; HEAVY `standard-1`, 0.5 vCPU and 4 GiB, for BUSINESS and
  *   ENTERPRISE when a heavy slot is free).

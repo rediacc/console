@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: sl
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Varnostno kopirajte vsak dan, kopirajte samo spremembe.**
 
-**Opomba:** To je **primer uporabe**, ki pokaže, kako Rediacc varnostno kopira veliko podatkovno zbirko. Smo zagonsko podjetje in še nimamo plačujočih strank, zato ta primer obravnavajte kot scenarij, za katerega smo izdelek zasnovali, ne kot zaključeno študijo primera.
+**Opomba:** To je **primer uporabe**, ki pokaže, kako Rediacc varnostno kopira veliko podatkovno zbirko. Smo zagonsko podjetje in še nimamo plačujočih strank, zato ta primer obravnavajte kot scenarij, za katerega smo izdelek zasnovali, ne kot zaključeno študijo primera. Takšna velikost zahteva naročilo Enterprise, ki jo dovoljuje: brez njega lahko aplikacija obsega največ 1 TB.
 
 ## Težava
 

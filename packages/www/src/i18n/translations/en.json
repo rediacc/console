@@ -946,12 +946,12 @@
           {
             "id": "enterprise",
             "question": "What does Enterprise include?",
-            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, which cover {{enterpriseMachines}} machines, with each cluster node counted as one. It comes from a certified partner in your country, or directly from Rediacc. The list price is {{enterprisePrice}} per license a year, before volume discount. Terms are negotiable, and workloads run across multiple machines. Included: Standard support by email and web in business hours, with a reply target of 2 hours when production is down, and 3 seats in public group training. Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery."
+            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, which cover {{enterpriseMachines}} machines, with each cluster node counted as one. It comes from a certified partner in your country, or directly from Rediacc. The list price is {{enterprisePrice}} per license a year, before volume discount. Terms are negotiable, and it can run Kubernetes clusters (k3s) with one control server. Some functions, such as GPU, tunnels and cloud backup, work only for Docker apps. Included: Standard support by email and web in business hours, with a reply target of 2 hours when production is down, and 3 seats in public group training. Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery."
           },
           {
             "id": "servers",
             "question": "Does Rediacc run on my own servers, even offline?",
-            "answer": "Yes. Rediacc runs on any Linux server with btrfs (an open-source storage system built into Linux) support: physical servers, virtual machines, and cloud servers (AWS, Azure, GCP, Hetzner, OVH, etc.). Rediacc's account and license server can also run on your premises with no internet connection, renewed with a signed license file carried in by hand; the License file validity row shows how long a renewal lasts on each plan."
+            "answer": "Yes. Rediacc runs on servers with Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 or Oracle Linux 10 (UEK), on x86-64: your own hardware, virtual machines or cloud servers. Rediacc's account and license server can also run on your premises with no internet connection, renewed with a signed license file carried in by hand; the License file validity row shows how long a renewal lasts on each plan."
           },
           {
             "id": "contact",
@@ -1479,7 +1479,7 @@
           },
           "backupStorage": {
             "label": "Backup storage",
-            "tip": "Where backups go. Every account can use its own S3-compatible storage; paid plans also include Rediacc-hosted storage."
+            "tip": "Where backups go. Every account can use its own S3-compatible storage; paid plans also include Rediacc-hosted storage. Kubernetes repositories are not included."
           },
           "destinations": {
             "label": "Backup destinations",
@@ -3374,7 +3374,7 @@
         "heading": "Built for every stage",
         "copy": "Start with the tier that fits today. Most teams stay there longer than they expect. Move up only when slow recovery would actually cost the business something. Same product throughout. Run Kubernetes? Whole clusters move between machines on the same Ceph storage, with a short measured cutover.",
         "distribution": [
-          "Recovery Assessment to Recovery Program: Backups are stored in a second location. Snapshots can run as often as every 5 minutes; a failure can lose the changes since the last snapshot. Recovery target: 4 hours from your call. A dedicated support contact is included.",
+          "Recovery Assessment to Recovery Program: Backups are stored in a second location. Snapshots can run as often as every 5 minutes, if each run ends in time. We measure this with your apps first. A failure can lose the changes since the last snapshot. Recovery target: 4 hours from your call. A dedicated support contact is included.",
           "Recovery Program to Recovery Retainer: The recovery time is agreed with you. Recovery happens in a completely separate environment live systems cannot touch, and hands-on support is there when it matters most."
         ]
       },
@@ -3400,11 +3400,11 @@
           },
           {
             "question": "Are my backups actually tested and verified?",
-            "answer": "Yes. Every backup run checks a random sample of the stored data. A full restore test is run on request and in each recovery drill."
+            "answer": "Partly. After each scheduled backup, the server checks a sample of its own local copy, and each day it reads that copy of one repository in full. Checking the store and a full restore test start only when a person asks for them."
           },
           {
             "question": "What happens to my data if the service goes down?",
-            "answer": "Data stays encrypted in the chosen location. Control stays local, and backups stay reachable even if our service goes down."
+            "answer": "Data stays encrypted in the chosen location. Your apps keep running if our service goes down. A restore from the backup store waits until it is back, unless you run your own account server. A downloaded copy opens on Linux without us."
           }
         ]
       },
@@ -3457,17 +3457,17 @@
           "assessment": {
             "rpo": "Changes since the last snapshot",
             "rto": "Point-in-time restore",
-            "auditLogs": "30 days"
+            "auditLogs": "90 days, or two years with a paid plan"
           },
           "program": {
-            "rpo": "Changes since the last snapshot, as often as every 5 minutes",
+            "rpo": "Changes since the last snapshot, as often as every 5 minutes if each run ends in time",
             "rto": "Target: 4 hours from your call",
-            "auditLogs": "90 days"
+            "auditLogs": "90 days, or two years with a paid plan"
           },
           "retainer": {
             "rpo": "Custom",
             "rto": "Custom",
-            "auditLogs": "1+ year"
+            "auditLogs": "90 days, or two years with a paid plan"
           }
         }
       }
@@ -4717,7 +4717,7 @@
             },
             {
               "title": "Recover",
-              "description": "The backup points are still there. They are stored off the machine, so a failed machine does not take them with it, and a restore brings the whole app and its data back as a new copy on any server and starts the app.",
+              "description": "The backup points are still there. They are stored off the machine, so a failed machine does not take them with it, and a restore brings the whole app and its data back as a new copy on any supported server and starts the app.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4739,7 +4739,7 @@
             },
             {
               "traditional": "A finished job says the upload ended, not that it restores",
-              "rediacc": "Snapshots move from unverified to verified (stored pieces match their hashes) to proven (a restore opened real content)"
+              "rediacc": "Snapshots move from unverified to verified (the pieces that were checked match their hashes) to proven (a restore opened real content)"
             },
             {
               "traditional": "A delete takes effect at once",
@@ -5143,7 +5143,7 @@
         "blurb": "Test updates on a copy of the live setup",
         "meta": {
           "title": "Safe Update Testing - Try Updates on a Copy | Rediacc",
-          "description": "Copy the live setup. Apply the update to the copy. See what breaks. Delete the copy if needed. The real servers are never touched.",
+          "description": "Copy the live setup. Apply the update to the copy. See what breaks. Delete the copy if needed. The live app is not changed.",
           "keywords": "safe update testing, patch testing, package and image updates, production copy, copy-on-write, update verification"
         },
         "hero": {
@@ -5226,7 +5226,7 @@
         },
         "techDiff": {
           "title": "Why a copy is a safe place to test updates",
-          "description": "Rediacc copies a whole live app: its containers, databases and settings. The copy runs with its own Docker daemon on its own isolated network, so updates on the copy do not touch the real servers. If the copy breaks, delete it. If it works, apply the same update for real. A copy shares the host kernel, so host kernel updates are out of scope.",
+          "description": "Rediacc copies a whole live app: its containers, databases and settings. The copy runs with its own Docker daemon on its own isolated network, so updates on the copy do not change the live app. It shares the server with the live app, so a heavy test can slow that one down. If the copy breaks, delete it. If it works, apply the same update for real. A copy shares the host kernel, so host kernel updates are out of scope.",
           "traditionalLabel": "Traditional approach",
           "rediaccLabel": "Rediacc (a copy of the live app)",
           "rows": [
@@ -5288,7 +5288,7 @@
           ]
         },
         "mechanism": {
-          "note": "The update goes onto a copy that shares the original's blocks and runs with its own Docker daemon and network. The live app changes only after the copy passes its health check and a passkey approves the step. The copy shares the host kernel, so kernel updates are out of scope."
+          "note": "The update goes onto a copy that shares the original's blocks and runs with its own Docker daemon and network. The live app changes only after the copy passes its health check and a passkey approves the step. The copy shares the host kernel, so kernel updates are out of scope, and a heavy test can slow the live app down."
         },
         "rows": {
           "copyFirst": {
@@ -5574,7 +5574,7 @@
             },
             {
               "traditional": "Locked to one vendor (AWS to AWS, Azure to Azure)",
-              "rediacc": "From one Linux machine to another, on any provider"
+              "rediacc": "From one server with a supported Linux to another, at any provider"
             },
             {
               "traditional": "Manual rebuild and DNS switch on the other site",
@@ -5889,7 +5889,7 @@
             },
             {
               "title": "Verify",
-              "description": "Each run spot-checks a few random pieces of what it uploaded, and a daily check verifies one repository in full, taking each repository in turn. A test restore, run from the command line, brings the backup back under a throwaway name and compares it with the source.",
+              "description": "After each run, the server checks a few random pieces of its own local copy, and a daily check reads that copy of one repository in full, taking each repository in turn. Neither reads the store. A test restore, run from the command line, brings the backup back from the store under a throwaway name and compares it with the source.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5917,7 +5917,7 @@
             },
             {
               "traditional": "Manual spot-check, quarterly at best",
-              "rediacc": "Every run spot-checks its upload, and a daily check verifies one repository in full, taking each in turn"
+              "rediacc": "After every run, a sample of the server’s own local copy is checked, and each day that copy of one repository in full, taking each in turn"
             },
             {
               "traditional": "A separate test environment and hours of setup",
@@ -5964,7 +5964,7 @@
           ]
         },
         "mechanism": {
-          "note": "A test restore brings the snapshot back from the store under a throwaway name, compares it with the source and deletes it. Snapshots climb from unverified (nothing checked yet) to verified (stored pieces match their hashes) to proven (a restore opened real content)."
+          "note": "A test restore brings the snapshot back from the store under a throwaway name, compares it with the source and deletes it. Snapshots climb from unverified (nothing checked yet) to verified (the pieces that were checked match their hashes) to proven (a restore opened real content)."
         },
         "rows": {
           "testRestore": {
@@ -5973,7 +5973,7 @@
           },
           "checkCadence": {
             "heading": "Random pieces are checked after every run, and one repository in full each day",
-            "body": "The pieces are compared with fingerprints (checksums) saved at backup time. The daily full check takes each repository in turn."
+            "body": "The pieces of the server’s own local copy are compared with fingerprints (checksums) saved at backup time. The daily full check takes each repository in turn. Neither reads the store."
           },
           "failureReaches": {
             "heading": "A failed or late backup shows in your daily email and fails the health check",
@@ -6183,7 +6183,7 @@
         "blurb": "Clone production. Attack the copy.",
         "meta": {
           "title": "Pentest on a Copy - Attack a Copy of Production | Rediacc",
-          "description": "Make an isolated copy of production with no stored secrets and registry-only network access. Attack the copy, then delete it, without risking production.",
+          "description": "Make an isolated copy of production with no stored secrets and registry-only network access. Attack the copy, then delete it. The data of production is not changed.",
           "keywords": "pentesting, penetration testing, security testing, vulnerability scanning, clone attack"
         },
         "hero": {
@@ -6269,7 +6269,7 @@
             },
             {
               "traditional": "High risk (testing live) or none (but wrong)",
-              "rediacc": "The copy is throwaway; the attack does not reach production"
+              "rediacc": "The copy is throwaway; the attack runs on the copy"
             },
             {
               "traditional": "Cleaned-up or fake data",
@@ -6304,7 +6304,7 @@
           ]
         },
         "mechanism": {
-          "note": "The test copy shares the original’s blocks. It runs with its own Docker daemon and network, starts without the repository’s stored secrets and reaches only container registries. Credentials inside an image or a volume are copied with it."
+          "note": "The test copy shares the original’s blocks. It runs with its own Docker daemon and network, starts without the repository’s stored secrets and reaches only container registries. Credentials inside an image or a volume are copied with it. It shares the server with the live app, so a heavy test can slow that one down."
         },
         "comparison": {
           "title": "Automated pentest platforms and a copy to attack",
@@ -6650,12 +6650,12 @@
         "blurb": "A log where any edited line shows up",
         "meta": {
           "title": "Audit Trail - Complete Activity Logging | Rediacc",
-          "description": "Complete visibility into who did what, when, and why. Tamper-evident audit logs: an edited or deleted line shows up.",
-          "keywords": "audit trail, compliance logging, tamper-evident logs, SHA-256 signed, audit report"
+          "description": "See who changed a config, when and with which command. Tamper-evident audit logs: an edited or deleted line shows up.",
+          "keywords": "audit trail, compliance logging, tamper-evident logs, SHA-256 hash chain, audit report"
         },
         "hero": {
-          "title": "A log of every change, where any edited line shows up",
-          "line": "Every change, refusal and secret reveal made through rdc is logged, and one command checks the chain and names the first edited line."
+          "title": "A log of every config change, where an edited line shows up",
+          "line": "Every config change, refusal and secret reveal made through rdc is logged, and one command checks the chain and names the first edited line."
         },
         "problem": {
           "title": "Without a full record, an incident is a guess",
@@ -6713,7 +6713,7 @@
           "steps": [
             {
               "title": "Log",
-              "description": "Every change, refusal and secret reveal made through rdc is logged, and the portal records sign-ins and account events. It is on by default. Read the log narrowed by time, path or actor.",
+              "description": "Every config change, refusal and secret reveal made through rdc is logged, and the portal records sign-ins and account events. It is on by default. Read the log narrowed by time, path or actor.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6747,7 +6747,7 @@
             },
             {
               "traditional": "Opt-in logging: events get missed or filtered out",
-              "rediacc": "On by default for every change made through rdc"
+              "rediacc": "On by default for every config change made through rdc"
             },
             {
               "traditional": "Hours to compile: matching data by hand across systems",
@@ -6792,7 +6792,7 @@
           ]
         },
         "mechanism": {
-          "note": "Every line of the audit log carries the hash of the line before it, so an edited or removed line breaks the chain. One command checks the whole chain and names the first line that does not match."
+          "note": "Every line of the audit log carries the hash of the line before it, so an edited or removed line breaks the chain. One command checks the whole chain and names the first line that does not match. The log is a file on the computer where rdc runs, so a person who controls that computer could still replace the whole file."
         },
         "rows": {
           "chain": {
@@ -6915,7 +6915,7 @@
             },
             {
               "traditional": "The vendor’s own logs, which the customer cannot check",
-              "rediacc": "A log of every change and secret reveal made through rdc, each line chained to the one before"
+              "rediacc": "A log of every config change and secret reveal made through rdc, each line chained to the one before"
             },
             {
               "traditional": "Locked backup format. Leaving means a vendor-run migration.",
@@ -7076,7 +7076,7 @@
         },
         "techDiff": {
           "title": "Why restoring from before the attack works",
-          "description": "The newest backup may already hold the attacker’s changes. Every Rediacc backup point (a snapshot: the app and its data saved at one moment) keeps its time, so the restore picks the last one <span class=\"sp-emphasis\">from before the attack</span> and brings it back as a new copy, next to the attacked one. A failed server does not take the backups with it: they are stored off the machine, and the restore can run on any other server.",
+          "description": "The newest backup may already hold the attacker’s changes. Every Rediacc backup point (a snapshot: the app and its data saved at one moment) keeps its time, so the restore picks the last one <span class=\"sp-emphasis\">from before the attack</span> and brings it back as a new copy, next to the attacked one. A failed server does not take the backups with it: they are stored off the machine, and the restore can run on another supported server.",
           "traditionalLabel": "Traditional rebuild",
           "rediaccLabel": "Rediacc (restore from a point in time)",
           "rows": [
@@ -7385,8 +7385,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Any Linux machine",
-              "description": "No cloud-specific setup. Any Linux machine reached over SSH can be the new home, and one command prepares it.",
+              "title": "A server with a supported Linux",
+              "description": "No cloud-specific setup. Any server with a supported Linux that you reach over SSH can be the new home, and one command prepares it.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7404,11 +7404,11 @@
             },
             {
               "traditional": "Full data export: locked-in format, conversion required",
-              "rediacc": "Standard Linux storage: no conversion, any Linux machine"
+              "rediacc": "Standard Linux storage: no conversion, any server with a supported Linux"
             },
             {
               "traditional": "Needs cloud-specific tools: Terraform rewrites, API changes",
-              "rediacc": "The same rdc commands on every Linux machine"
+              "rediacc": "The same rdc commands on every server"
             },
             {
               "traditional": "Kubernetes clusters get rebuilt by hand on the new provider",
@@ -7471,8 +7471,8 @@
             "body": "Each repository is a disk image encrypted with LUKS (standard Linux disk encryption) on btrfs, both built into Linux, so the standard cryptsetup and mount commands open it with your key. There is no export step."
           },
           "anyLinux": {
-            "heading": "A Linux server you reach over SSH can be the new home",
-            "body": "No cloud-specific setup is needed. Add a Linux server you reach over SSH (a remote login), and one command prepares it."
+            "heading": "A server with a supported Linux can be the new home",
+            "body": "No cloud-specific setup is needed. Add a server with one of the five supported Linux systems that you reach over SSH (a remote login), and one command prepares it."
           }
         }
       },
@@ -9488,7 +9488,7 @@
     "getStarted": {
       "meta": {
         "title": "Get Started with Rediacc | Free Account or CLI",
-        "description": "Two free ways in: create an account for the dashboard, licenses, backup stores, browser console and AI chat, or install the CLI with no account."
+        "description": "Two free ways in: create an account for the dashboard, licenses and backup stores, or install the CLI with no account."
       }
     },
     "workWithUs": {
@@ -11676,7 +11676,7 @@
           },
           {
             "tone": "original",
-            "text": "Any Linux server, no cloud setup"
+            "text": "A supported Linux server, no cloud setup"
           },
           {
             "tone": "done",
@@ -12184,7 +12184,7 @@
         "failoverDrill": "Run a restore drill on a standby",
         "moveCluster": "Move the prod cluster to server-2",
         "migrateEncrypted": "Move accounting to Helsinki",
-        "auditVerify": "Prove the audit log was not edited",
+        "auditVerify": "Check the audit log for edited lines",
         "configWhere": "Where is our config kept?",
         "restoreShop": "Restore shop from before the attack",
         "pipelineCopy": "Give every pull request its own copy of app",
@@ -12823,7 +12823,7 @@
         "cve": "Patch an exploited CVE",
         "results": {
           "fork": "Upgrade tested on the copy. shop was not touched.",
-          "backupNow": "Only changed parts uploaded, encrypted. Snapshot read back and checked.",
+          "backupNow": "Only changed parts uploaded, encrypted. The store sees only encrypted data.",
           "moveShop": "shop runs in {targetCity} after one passkey and 20.5 s of downtime.",
           "cve": "Fix tested on a copy, then shop fixed after one passkey."
         }

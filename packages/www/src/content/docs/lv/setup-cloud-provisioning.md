@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: lv
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Serveru izveide mākonī
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Opcija | Apraksts |
 |--------|-------------|
-| `--provider <source>` | Zināms sniedzējs, piemēram, `linode/linode` vai `hetznercloud/hcloud` |
+| `--provider <source>` | Zināms sniedzējs, piemēram, `linode/linode` vai `hetznercloud/hcloud`. Pārbaudīti ir tikai daži. AWS, Azure un Google Cloud iestatījumi vēl nav pārbaudīti |
 | `--source <source>` | Pielāgota sniedzēja OpenTofu avots, kopā ar `--resource`, `--ipv4-output` un `--ssh-key-attr` tā sasaistei |
 | `--token-env <var>` | Vides mainīgais, kurā ir API pilnvara |
 | `--region <region>`, `--type <type>`, `--image <image>` | Noklusējuma vērtības jaunām ierīcēm |

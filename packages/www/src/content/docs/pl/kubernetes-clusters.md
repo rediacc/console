@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: pl
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Klastry Kubernetes
@@ -23,10 +23,11 @@ Klaster to nazwany zestaw pul węzłów w sieci prywatnej. Najpierw deklarujesz 
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Specyfikacja puli ma postać `name:role:count[:size]`. Role to `ceph`, `k8s-server`, `k8s-agent` i `hyperconverged`. Węzły hiperkonwergentne obsługują jednocześnie pamięć masową i Kubernetes i trzeba je wybrać jawnie, ponieważ oba rywalizują o pamięć operacyjną.
+   Specyfikacja puli ma postać `name:role:count[:size]`. Role to `ceph`, `k8s-server`, `k8s-agent` i `hyperconverged`. Klaster ma jeden serwer sterujący: z kilku zadeklarowanych instalowany jest tylko pierwszy. Węzły hiperkonwergentne obsługują jednocześnie pamięć masową i Kubernetes i trzeba je wybrać jawnie, ponieważ oba rywalizują o pamięć operacyjną.
 
 2. Utwórz maszyny, skonfiguruj na każdej agenta Rediacc i zainstaluj komponenty, najpierw Ceph:
 
@@ -41,13 +42,13 @@ U dostawców chmury maszyny powstają przez OpenTofu, tak jak przy `rdc machine 
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Pule `k8s-agent` można skalować w miejscu. Pulę `ceph` powiększa się bezpośrednio narzędziem cephadm.
+Pule `k8s-agent` można skalować w miejscu. Powiększanie puli w ten sposób działa na razie tylko z `--provider kvm`. U dostawcy chmurowego najpierw utwórz maszynę i dodaj ją poleceniem `rdc cluster join`. Pulę `ceph` powiększa się bezpośrednio narzędziem cephadm.
 
 ## Pobieranie kubeconfig
 

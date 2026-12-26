@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: hr
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klaster koristi [k3s](https://k3s.io/), koji instalira i kojim upravlja Rediacc.
 | Fork | Kopija repozitorija | Kopija imenskog prostora i njegovih volumena |
 | Kopija cijelog okruženja | Nije primjenjivo | `rdc cluster fork`, `rdc cluster migrate` |
 
-Čvorovi klastera registriraju se kao obični strojevi s nazivom `<cluster>-<pool>-<n>`. Naredbe za status, terminal i sigurnosne kopije rade na njima bez promjena.
+Čvorovi klastera registriraju se kao obični strojevi s nazivom `<cluster>-<pool>-<n>`. Naredbe za status i terminal rade na njima bez promjena. Sigurnosne kopije u spremište obuhvaćaju samo Docker repozitorije: repozitoriji u klasteru nisu uključeni.
 
 ## Stvaranje repozitorija u klasteru
 

@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ Lüngad on olulisemad, sest just lüngad toob NIS2 välja:
 Rediacc katab andmetasandi kategooriad ühe tootega, mis töötab kliendi enda serverites:
 
 - **Varundus.** Ajastatud hetktõmmised, kuumad või külmad, teise masinasse või Rediacci majutatud salvestusse, mis saab ainult krüpteeritud andmeid. Pärast esimest käivitust laaditakse üles ainult muutunud andmed ja säilitusaeg määratakse hoidla kaupa ([Varundamine ja taastamine](/et/docs/backup-restore)).
-- **Avariitaaste.** Samad varukoopiad taastuvad igas masinas, kuhu SSH ulatub, ja `rdc repo migrate shop --to spare` teisaldab hoidla masinate vahel. Avariitaaste asukoht võib olla teine renditud server või kohapealne riiul, ilma avariitaaste tarnija pilveta andmeteel ([Ristivarunduse strateegia](/et/docs/cross-backup)).
+- **Avariitaaste.** Samad varukoopiad taastuvad igas toetatud Linuxiga masinas, kuhu SSH ulatub, ja `rdc repo migrate shop --to spare` teisaldab hoidla masinate vahel. Avariitaaste asukoht võib olla teine renditud server või kohapealne riiul, ilma avariitaaste tarnija pilveta andmeteel ([Ristivarunduse strateegia](/et/docs/cross-backup)).
 - **Tootmiskoopiad testimiseks.** Fork on hoidla täielik koopia (andmed, seaded, konteinerid), mis tehakse sekunditega ja on algsest isoleeritud ([Riskivabad täiendused](/et/docs/risk-free-upgrades)).
 - **Tõestatud taaste.** `rdc backup verify shop --restore-test` taastab hetktõmmise ajutise nime all ja võrdleb seda, nii et tõend on taaste, mis töötas, mitte fail, mis üles laaditi ([Varukoopiate kontrollimine ja parandamine](/et/docs/backup-restore-verify)).
 

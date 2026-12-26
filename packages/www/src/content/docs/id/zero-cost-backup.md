@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: id
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Cadangkan Setiap Hari, Salin Hanya yang Berubah.**
 
-**Catatan:** Ini adalah **contoh kasus penggunaan** yang menunjukkan bagaimana Rediacc mencadangkan database besar. Kami perusahaan rintisan yang belum memiliki pelanggan berbayar, jadi anggaplah ini sebagai skenario yang menjadi sasaran rancangan produk kami, bukan studi kasus yang sudah rampung.
+**Catatan:** Ini adalah **contoh kasus penggunaan** yang menunjukkan bagaimana Rediacc mencadangkan database besar. Kami perusahaan rintisan yang belum memiliki pelanggan berbayar, jadi anggaplah ini sebagai skenario yang menjadi sasaran rancangan produk kami, bukan studi kasus yang sudah rampung. Ukuran sebesar itu memerlukan pesanan Enterprise yang mengizinkannya: tanpa itu, satu aplikasi dapat menampung hingga 1 TB.
 
 ## Masalahnya
 

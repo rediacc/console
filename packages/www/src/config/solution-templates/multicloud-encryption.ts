@@ -101,7 +101,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
       hero: {
         kind: 'chat',
         chat: 'audit-trail',
-        recent: { key: 'auditVerify', en: 'Prove the audit log was not edited' },
+        recent: { key: 'auditVerify', en: 'Check the audit log for edited lines' },
       },
     },
     sections: SECTIONS,

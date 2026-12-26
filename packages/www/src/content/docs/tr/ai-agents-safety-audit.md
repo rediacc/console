@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 37
 language: tr
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-`rdc` üzerinden yapılan her değişiklik, her ret ve her `--reveal` izni yerel bir denetim günlüğüne tek satır yazar. Her satır kendinden önceki satırın özetini (hash) taşır; bu yüzden herhangi bir satırı düzenlemek veya silmek, sonrasındaki tüm satırlar için zinciri bozar. Günlük hiçbir zaman gizli değer tutmaz; bu da onu bir güvenlik denetçisiyle paylaşmayı veya bir hata raporuna eklemeyi güvenli kılar.
+`rdc` üzerinden yapılan her yapılandırma değişikliği, her ret ve her `--reveal` izni yerel bir denetim günlüğüne tek satır yazar. Her satır kendinden önceki satırın özetini (hash) taşır; bu yüzden herhangi bir satırı düzenlemek veya silmek, sonrasındaki tüm satırlar için zinciri bozar. Günlük hiçbir zaman gizli değer tutmaz; bu da onu bir güvenlik denetçisiyle paylaşmayı veya bir hata raporuna eklemeyi güvenli kılar. Zincirin bir sınırı vardır: günlük, `rdc`'nin çalıştığı bilgisayarda bir dosyadır; dolayısıyla o bilgisayarı kontrol eden biri yine de dosyanın tamamını başka bir dosyayla değiştirebilir.
 
 ## Bir satır neyi kaydeder
 

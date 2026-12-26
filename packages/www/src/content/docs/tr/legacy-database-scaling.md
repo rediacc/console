@@ -8,8 +8,8 @@ tags:
 subcategory: scaling
 order: 3
 language: tr
-sourceHash: "7665e7b18145d8a4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "2655892f756dd63a"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Eski Veritabanınız Sizi Geride Tutuyor. Kırmadan Özgürleşin.**
@@ -49,11 +49,11 @@ Sistem mühendisi Yüksel, Rediacc'ın çapraz yedekleme özelliğini kullanır:
 * Veritabanının tamamı değil, **yalnızca değişen veriler** aktarılır
 
 ### 2. **Sorgu Dağıtımı** 
-* Okuma sorguları **birden fazla makineye dağıtıldı** 
+* Okuma sorguları **birden fazla makineye dağıtıldı**. Bir kümede bunları Rediacc dağıtır. Tekil sunucularda ise uygulamanın onları oraya göndermesi gerekir
 * Tutarlılığı sağlamak için yazma işlemleri **ana veritabanında** tutuldu
 
 ### 3. **Düşük Maliyetli Ölçeklendirme** 
-* Eski sistem **değiştirilmeden** ek sunucularla desteklendi 
+* Eski veritabanı **değiştirilmeden** ek sunucularla desteklendi
 * Yeni donanım alımına gerek yok → Maliyet optimizasyonu için **Bulut sunucular saatlik olarak kiralandı**
 
 ## Sonuç

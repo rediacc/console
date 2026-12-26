@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: et
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Varunda iga päev, kopeeri ainult muutunud andmed.**
 
-**Märkus:** See on **kasutusjuhtumi näide**, mis näitab, kuidas Rediacc varundab suurt andmebaasi. Oleme idufirma ilma maksvate klientideta, seega käsitle seda stsenaariumina, mille jaoks oleme toote kujundanud, mitte lõpetatud juhtumiuuringuna.
+**Märkus:** See on **kasutusjuhtumi näide**, mis näitab, kuidas Rediacc varundab suurt andmebaasi. Oleme idufirma ilma maksvate klientideta, seega käsitle seda stsenaariumina, mille jaoks oleme toote kujundanud, mitte lõpetatud juhtumiuuringuna. Selline maht vajab Enterprise'i tellimust, mis seda lubab: ilma selleta mahutab rakendus kuni 1 TB.
 
 ## Probleem
 

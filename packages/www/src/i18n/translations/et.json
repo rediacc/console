@@ -969,11 +969,11 @@
             "question": "Kui kiiresti saan katastroofist taastuda?"
           },
           {
-            "answer": "Jah. Iga varundus kontrollib salvestatud andmete juhuslikku valimit. Täielik taastetest tehakse soovi korral ja igal taasteharjutusel.",
+            "answer": "Osaliselt. Pärast iga ajastatud varundust kontrollib server valimit oma kohalikust koopiast ja iga päev loeb ta ühe hoidla selle koopia täielikult läbi. Salvestuskoha kontroll ja täielik taastetest käivituvad ainult siis, kui inimene neid küsib.",
             "question": "Kas minu varukoopiad on tegelikult testitud ja kontrollitud?"
           },
           {
-            "answer": "Sinu andmed jäävad krüpteerituna valitud asukohas. Kontroll on sinu käes ja varukoopiad on kätte saadavad, isegi kui meie teenus langeks.",
+            "answer": "Andmed jäävad valitud asukohas krüpteerituks. Sinu rakendused töötavad edasi, kui meie teenus ei tööta. Taaste varunduse salvestuskohast ootab, kuni teenus on tagasi, välja arvatud juhul, kui käitad oma kontoserverit. Allalaaditud koopia avaneb Linuxis ilma meieta.",
             "question": "Mis juhtub minu andmetega, kui teenus läheb maha?"
           }
         ]
@@ -1014,7 +1014,7 @@
       "strategy": {
         "copy": "Alusta tasemest, mis sulle täna sobib. Enamik meeskondi jääb sinna kauemaks, kui arvab. Liigu kõrgemale alles siis, kui aeglane taastamine läheks ettevõttele päriselt midagi maksma. Toode on kõigil tasemetel sama. Kasutad Kubernetesi? Terved klastrid liiguvad masinate vahel samal Ceph-salvestusel, lühikese mõõdetud ümberlülitusega.",
         "distribution": [
-          "Taasteanalüüsist taasteprogrammi: varukoopiaid peetakse teises asukohas. Hetktõmmiseid saab teha kuni iga 5 minuti järel; rikke korral võivad kaduda muudatused pärast viimast hetktõmmist. Taastamise siht: 4 tundi sinu kõnest. Kaasas on kindel tugikontakt.",
+          "Taasteanalüüsist taasteprogrammi: varukoopiaid peetakse teises asukohas. Hetktõmmiseid saab teha kuni iga 5 minuti järel, kui iga käivitus jõuab õigeks ajaks lõpule. Mõõdame seda kõigepealt sinu rakendustega. Rikke korral võivad kaduda muudatused pärast viimast hetktõmmist. Taastamise siht: 4 tundi sinu kõnest. Kaasas on kindel tugikontakt.",
           "Taasteprogrammist taastelepingusse: taastamise aja lepime sinuga kokku. Taastamine käib täiesti eraldi keskkonnas, millele su süsteemid ligi ei pääse, ja tugimeeskond on käepärast siis, kui sul seda kõige rohkem vaja on."
         ],
         "heading": "Ehitatud igale etapile"
@@ -1039,17 +1039,17 @@
         "recoveryNote": "RPO (taastepunkti eesmärk): kui palju andmeid võid sa kaotada – mõõdetuna ajaga. Näiteks 15-minutiline RPO tähendab, et sa võid kaotada kuni 15 minuti jagu uusimaid muudatusi.\n\nRTO (taastamise aja eesmärk): kui kiiresti peavad sinu süsteemid pärast katastroofi jooksma. Näiteks 4-tunnine RTO tähendab, et taastumine võtab 4 tundi.",
         "values": {
           "assessment": {
-            "auditLogs": "30 päeva",
+            "auditLogs": "90 päeva, tasulise paketiga kaks aastat",
             "rpo": "Muudatused pärast viimast hetktõmmist",
             "rto": "Ajahetke taaste"
           },
           "program": {
-            "auditLogs": "90 päeva",
-            "rpo": "Muudatused pärast viimast hetktõmmist, kuni iga 5 minuti järel",
+            "auditLogs": "90 päeva, tasulise paketiga kaks aastat",
+            "rpo": "Muudatused pärast viimast hetktõmmist, kuni iga 5 minuti järel, kui iga käivitus jõuab õigeks ajaks lõpule",
             "rto": "Siht: 4 tundi sinu kõnest"
           },
           "retainer": {
-            "auditLogs": "1+ aasta",
+            "auditLogs": "90 päeva, tasulise paketiga kaks aastat",
             "rpo": "Kohandatud",
             "rto": "Kohandatud"
           }
@@ -2908,7 +2908,7 @@
           },
           "backupStorage": {
             "label": "Varunduse salvestusruum",
-            "tip": "Kuhu varundused lähevad. Iga konto saab kasutada oma S3-ühilduvat salvestusruumi; tasulistes pakettides on lisaks Rediacci majutatud salvestusruum."
+            "tip": "Kuhu varundused lähevad. Iga konto saab kasutada oma S3-ühilduvat salvestusruumi; tasulistes pakettides on lisaks Rediacci majutatud salvestusruum. Kubernetese hoidlad ei ole kaasatud."
           },
           "destinations": {
             "label": "Varunduse sihtkohad",
@@ -3207,12 +3207,12 @@
           {
             "id": "enterprise",
             "question": "Mida Enterprise sisaldab?",
-            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist, mis katavad {{enterpriseMachines}} masinat; iga klastri sõlm loetakse üheks. Selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Hinnakirja hind on {{enterprisePrice}} litsentsi kohta aastas, enne mahusoodustust. Tingimused on läbiräägitavad ja töökoormused jooksevad mitmel masinal. Hinnas: tavatugi e-posti ja veebi teel tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta, ning 3 kohta avalikus rühmakoolituses. Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste."
+            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist, mis katavad {{enterpriseMachines}} masinat; iga klastri sõlm loetakse üheks. Selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Hinnakirja hind on {{enterprisePrice}} litsentsi kohta aastas, enne mahusoodustust. Tingimused on läbiräägitavad ning Enterprise saab käitada Kubernetese klastreid (k3s) ühe juhtserveriga. Mõned funktsioonid, näiteks GPU, tunnelid ja pilvevarundus, töötavad ainult Dockeri rakendustega. Hinnas: tavatugi e-posti ja veebi teel tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta, ning 3 kohta avalikus rühmakoolituses. Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste."
           },
           {
             "id": "servers",
             "question": "Kas Rediacc töötab minu enda serverites, ka võrguühenduseta?",
-            "answer": "Jah. Rediacc töötab igas Linuxi serveris, mis toetab btrfs-i (Linuxisse sisseehitatud avatud lähtekoodiga salvestussüsteem): füüsilistes serverites, virtuaalmasinates ja pilveserverites (AWS, Azure, GCP, Hetzner, OVH jne). Rediacci konto- ja litsentsiserver saab töötada ka sinu enda ruumides ilma internetiühenduseta ning seda uuendatakse käsitsi kohale toodud allkirjastatud litsentsifailiga; rida Litsentsifaili kehtivus näitab, kui kaua uuendus igas paketis kestab."
+            "answer": "Jah. Rediacc töötab serverites, kus on Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 või Oracle Linux 10 (UEK), arhitektuuril x86-64: sinu oma riistvara, virtuaalmasinad või pilveserverid. Rediacci konto- ja litsentsiserver saab töötada ka sinu enda ruumides ilma internetiühenduseta ning seda uuendatakse käsitsi kohale toodud allkirjastatud litsentsifailiga; rida Litsentsifaili kehtivus näitab, kui kaua uuendus igas paketis kestab."
           },
           {
             "id": "contact",
@@ -5095,7 +5095,7 @@
     "getStarted": {
       "meta": {
         "title": "Alusta Rediacciga | Tasuta konto või CLI",
-        "description": "Kaks tasuta viisi alustada: loo konto, et saada Dashboard, litsentsid, varunduse salvestuskohad, brauserikonsool ja AI-vestlus, või paigalda CLI ilma kontota."
+        "description": "Kaks tasuta viisi alustada: loo konto, et saada Dashboard, litsentsid ja varunduse salvestuskohad, või paigalda CLI ilma kontota."
       }
     },
     "serviceLevelAgreement": {
@@ -5255,10 +5255,10 @@
         },
         "label": "Pentest koopial",
         "mechanism": {
-          "note": "Testkoopia jagab originaali plokke. See töötab oma Dockeri deemoni ja võrguga, käivitub ilma hoidla salvestatud saladusteta ning ulatub ainult konteineriregistriteni. Kujutises või andmekogus olevad mandaadid kopeeritakse kaasa."
+          "note": "Testkoopia jagab originaali plokke. See töötab oma Dockeri deemoni ja võrguga, käivitub ilma hoidla salvestatud saladusteta ning ulatub ainult konteineriregistriteni. Kujutises või andmekogus olevad mandaadid kopeeritakse kaasa. Koopia jagab serverit töötava rakendusega, nii et raske test võib töötavat rakendust aeglustada."
         },
         "meta": {
-          "description": "Tee tootmisest isoleeritud koopia ilma salvestatud saladuste ja ainult registrisse pääseva võrguühendusega. Ründa koopiat ja kustuta see, ohustamata tootmist.",
+          "description": "Tee tootmisest isoleeritud koopia ilma salvestatud saladuste ja ainult registrisse pääseva võrguühendusega. Ründa koopiat ja kustuta see. Tootmise andmeid ei muudeta.",
           "keywords": "pentestimine, läbitungimistestimine, turvatestimine, haavatavuste skaneerimine, kloonrünnak",
           "title": "Pentest koopial: ründa tootmise koopiat | Rediacc"
         },
@@ -5344,7 +5344,7 @@
             },
             {
               "traditional": "Kõrge (tootmise testimisel) või puudub (kuid ebatäpne)",
-              "rediacc": "Koopia on ühekordne; rünnak ei ulatu tootmiseni"
+              "rediacc": "Koopia on ühekordne; rünnak käib koopial"
             },
             {
               "traditional": "Saniteeritud / sünteetilised andmed",
@@ -5396,14 +5396,14 @@
           "title": "Auditirada võrdlus"
         },
         "hero": {
-          "title": "Iga muudatuse logi, kus iga muudetud rida on nähtav",
-          "line": "Iga rdc kaudu tehtud muudatus, keeldumine ja saladuse avaldamine logitakse ning üks käsk kontrollib ahelat ja nimetab esimese muudetud rea."
+          "title": "Iga seadistuse muudatuse logi, kus muudetud rida on nähtav",
+          "line": "Iga rdc kaudu tehtud seadistuse muudatus, keeldumine ja saladuse avaldamine logitakse ning üks käsk kontrollib ahelat ja nimetab esimese muudetud rea."
         },
         "howItWorks": {
           "steps": [
             {
               "title": "Logi",
-              "description": "Iga rdc kaudu tehtud muudatus, keeldumine ja saladuse avaldamine logitakse ning portaal salvestab sisselogimised ja konto sündmused. See on vaikimisi sees. Loe logi, kitsendatuna aja, tee või tegija järgi.",
+              "description": "Iga rdc kaudu tehtud seadistuse muudatus, keeldumine ja saladuse avaldamine logitakse ning portaal salvestab sisselogimised ja konto sündmused. See on vaikimisi sees. Loe logi, kitsendatuna aja, tee või tegija järgi.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -5424,11 +5424,11 @@
         },
         "label": "Auditirada",
         "mechanism": {
-          "note": "Auditilogi iga rida sisaldab sellele eelneva rea räsi, seega muudetud või eemaldatud rida katkestab ahela. Üks käsk kontrollib kogu ahelat ja nimetab esimese rea, mis ei klapi."
+          "note": "Auditilogi iga rida sisaldab sellele eelneva rea räsi, seega muudetud või eemaldatud rida katkestab ahela. Üks käsk kontrollib kogu ahelat ja nimetab esimese rea, mis ei klapi. Logi on fail arvutis, kus rdc töötab, nii et selle arvuti üle kontrolli omav inimene saaks endiselt kogu faili asendada."
         },
         "meta": {
-          "description": "Täielik ülevaade sellest, kes mida tegi, millal ja miks. Auditilogid, milles iga muudetud või kustutatud rida paistab välja.",
-          "keywords": "auditirada, vastavuse logimine, muudatusi paljastavad logid, SHA-256 allkirjastatud, auditiaruanne",
+          "description": "Vaata, kes muutis seadistust, millal ja millise käsuga. Auditilogid, milles iga muudetud või kustutatud rida paistab välja.",
+          "keywords": "auditirada, vastavuse logimine, muudatusi paljastavad logid, SHA-256 räsiahel, auditiaruanne",
           "title": "Auditirada - täielik tegevuse logimine | Rediacc"
         },
         "problem": {
@@ -5519,7 +5519,7 @@
             },
             {
               "traditional": "Valikuline logimine - sündmusi on lihtne vahele jätta või filtreerida",
-              "rediacc": "Vaikimisi sees iga rdc kaudu tehtud muudatuse jaoks"
+              "rediacc": "Vaikimisi sees iga rdc kaudu tehtud seadistuse muudatuse jaoks"
             },
             {
               "traditional": "Tunde auditi jaoks koostamiseks - manuaalne korrelatsioon süsteemide vahel",
@@ -5571,7 +5571,7 @@
             },
             {
               "title": "Kontrolli",
-              "description": "Iga käivitus kontrollib pistelisi juhuslikke tükke sellest, mille ta üles laadis, ning igapäevane kontroll verifitseerib ühe hoidla täielikult, võttes iga hoidla kordamööda. Käsurealt käivitatud testtaaste toob varukoopia tagasi ühekordse nime all ja võrdleb seda allikaga.",
+              "description": "Pärast iga käivitust kontrollib server mõnda juhuslikku tükki oma kohalikust koopiast ja igapäevane kontroll loeb ühe hoidla selle koopia täielikult läbi, võttes iga hoidla kordamööda. Kumbki ei loe salvestuskohta. Käsurealt käivitatud testtaaste toob varukoopia salvestuskohast tagasi ühekordse nime all ja võrdleb seda allikaga.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5586,7 +5586,7 @@
         },
         "label": "Varukoopiate kontrollimine",
         "mechanism": {
-          "note": "Testtaaste toob hetktõmmise hoidlast tagasi ühekordse nime all, võrdleb seda allikaga ja kustutab selle. Hetktõmmised tõusevad kontrollimata (midagi pole veel kontrollitud) seisundist verifitseeritud (salvestatud tükid klapivad oma räsidega) seisundisse ja sealt tõestatud (taaste avas päris sisu) seisundisse."
+          "note": "Testtaaste toob hetktõmmise salvestuskohast tagasi ühekordse nime all, võrdleb seda allikaga ja kustutab selle. Hetktõmmised tõusevad kontrollimata (midagi pole veel kontrollitud) seisundist verifitseeritud (kontrollitud tükid klapivad oma räsidega) seisundisse ja sealt tõestatud (taaste avas päris sisu) seisundisse."
         },
         "meta": {
           "description": "Ära oota katastroofi, et teada saada, et varukoopia on rikutud. Rediacc taastab hoidlast testkoopia ja võrdleb seda allikaga.",
@@ -5661,7 +5661,7 @@
           },
           "checkCadence": {
             "heading": "Juhuslikke tükke kontrollitakse pärast iga käivitust ja ühte hoidlat täielikult iga päev",
-            "body": "Tükke võrreldakse sõrmejälgedega (kontrollsummadega), mis salvestati varundamise ajal. Igapäevane täielik kontroll võtab iga hoidla kordamööda."
+            "body": "Serveri enda kohaliku koopia tükke võrreldakse sõrmejälgedega (kontrollsummadega), mis salvestati varundamise ajal. Igapäevane täielik kontroll võtab iga hoidla kordamööda. Kumbki ei loe salvestuskohta."
           },
           "failureReaches": {
             "heading": "Ebaõnnestunud või hilinenud varukoopia ilmub sinu igapäevases e-kirjas ja ebaõnnestub tervisekontrolli",
@@ -5682,7 +5682,7 @@
             },
             {
               "traditional": "Manuaalne pistekontroll - kvartalis parimal juhul",
-              "rediacc": "Iga käivitus kontrollib oma üleslaadimist pisteliselt ja igapäevane kontroll verifitseerib ühe hoidla täielikult, võttes iga kordamööda"
+              "rediacc": "Pärast iga käivitust kontrollitakse valimit serveri enda kohalikust koopiast ja iga päev ühe hoidla seda koopiat täielikult, võttes iga kordamööda"
             },
             {
               "traditional": "Eraldi testkeskkond ja tunde seadistamist",
@@ -5852,7 +5852,7 @@
             },
             {
               "traditional": "Hankijaga seotud replikatsioon (AWS kuni AWS, Azure kuni Azure)",
-              "rediacc": "Ühelt Linuxi masinalt teisele, mis tahes pakkujal"
+              "rediacc": "Ühest toetatud Linuxiga serverist teise, mis tahes pakkujal"
             },
             {
               "traditional": "Käsitsi uuesti ülesehitamine ja DNS-i ümberlülitamine teises asukohas",
@@ -6162,7 +6162,7 @@
             },
             {
               "traditional": "Tarnija enda logid, mida klient kontrollida ei saa",
-              "rediacc": "Logi igast rdc kaudu tehtud muudatusest ja saladuse paljastamisest, iga rida seotud eelmisega"
+              "rediacc": "Logi igast rdc kaudu tehtud seadistuse muudatusest ja saladuse paljastamisest, iga rida seotud eelmisega"
             },
             {
               "traditional": "Patenteeritud varukoopia formaat: lahkumine nõuab müüja tööriistadega migratsiooni",
@@ -6744,7 +6744,7 @@
             },
             {
               "title": "Taasta",
-              "description": "Varukoopia punktid on endiselt olemas. Neid hoitakse masinast väljaspool, nii et rikkis masin ei vii neid endaga kaasa, ja taaste toob kogu rakenduse ja selle andmed tagasi uue koopiana mis tahes serveris ning käivitab rakenduse.",
+              "description": "Varukoopia punktid on endiselt olemas. Neid hoitakse masinast väljaspool, nii et rikkis masin ei vii neid endaga kaasa, ja taaste toob kogu rakenduse ja selle andmed tagasi uue koopiana mis tahes toetatud serveris ning käivitab rakenduse.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -6849,7 +6849,7 @@
             },
             {
               "traditional": "Lõpetatud töö ütleb, et üleslaadimine lõppes, mitte et see taastub",
-              "rediacc": "Hetktõmmised liiguvad kontrollimata olekust kontrollitud olekusse (salvestatud tükid vastavad oma räsidele) ja tõestatud olekusse (taaste avas päris sisu)"
+              "rediacc": "Hetktõmmised liiguvad kontrollimata olekust kontrollitud olekusse (kontrollitud tükid vastavad oma räsidele) ja tõestatud olekusse (taaste avas päris sisu)"
             },
             {
               "traditional": "Kustutamine jõustub kohe",
@@ -7957,7 +7957,7 @@
           }
         },
         "techDiff": {
-          "description": "Uusim varukoopia võib juba sisaldada ründaja muudatusi. Iga Rediacci varukoopia punkt (hetktõmmis: rakendus ja selle andmed ühel hetkel salvestatuna) säilitab oma aja, nii et taaste valib viimase <span class=\"sp-emphasis\">enne rünnakut</span> tehtu ja toob selle tagasi uue koopiana, rünnatu kõrvale. Rikkis server ei vii varukoopiaid endaga kaasa: neid hoitakse masinast väljaspool ja taaste saab käia mis tahes teises serveris.",
+          "description": "Uusim varukoopia võib juba sisaldada ründaja muudatusi. Iga Rediacci varukoopia punkt (hetktõmmis: rakendus ja selle andmed ühel hetkel salvestatuna) säilitab oma aja, nii et taaste valib viimase <span class=\"sp-emphasis\">enne rünnakut</span> tehtu ja toob selle tagasi uue koopiana, rünnatu kõrvale. Rikkis server ei vii varukoopiaid endaga kaasa: neid hoitakse masinast väljaspool ja taaste saab käia mõnes teises toetatud serveris.",
           "traditionalLabel": "Traditsiooniline taasülesehitus",
           "rediaccLabel": "Rediacc (taaste ajahetkest)",
           "rows": [
@@ -8199,10 +8199,10 @@
         },
         "label": "Turvaline uuenduste testimine",
         "mechanism": {
-          "note": "Uuendus läheb koopiale, mis jagab originaali plokke ning töötab oma Docker daemoni ja võrguga. Töötav rakendus muutub alles pärast seda, kui koopia läbib tervisekontrolli ja pääsuvõti sammu kinnitab. Koopia jagab hosti tuuma, seega tuumauuendused jäävad väljapoole."
+          "note": "Uuendus läheb koopiale, mis jagab originaali plokke ning töötab oma Docker daemoni ja võrguga. Töötav rakendus muutub alles pärast seda, kui koopia läbib tervisekontrolli ja pääsuvõti sammu kinnitab. Koopia jagab hosti tuuma, seega tuumauuendused jäävad väljapoole ja raske test võib töötavat rakendust aeglustada."
         },
         "meta": {
-          "description": "Tee töötava keskkonna koopia. Rakenda uuendus koopiale. Vaata, mis läheb katki. Kustuta koopia, kui vaja. Päris servereid ei puututa kunagi.",
+          "description": "Tee töötava keskkonna koopia. Rakenda uuendus koopiale. Vaata, mis läheb katki. Kustuta koopia, kui vaja. Töötavat rakendust ei muudeta.",
           "keywords": "turvaline uuenduste testimine, plaastrite testimine, pakettide ja imagede uuendused, toodangu koopia, copy-on-write, uuenduste kontroll",
           "title": "Turvaline uuenduste testimine - proovi koopial | Rediacc"
         },
@@ -8288,7 +8288,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc kopeerib terve töötava rakenduse: selle konteinerid, andmebaasid ja seaded. Koopia töötab oma Docker daemoniga oma isoleeritud võrgus, seega koopia uuendused päris servereid ei puuduta. Kui koopia läheb katki, kustuta see. Kui see töötab, rakenda sama uuendus päriselt. Koopia jagab hosti tuuma, seega hosti tuumauuendused jäävad väljapoole.",
+          "description": "Rediacc kopeerib terve töötava rakenduse: selle konteinerid, andmebaasid ja seaded. Koopia töötab oma Docker daemoniga oma isoleeritud võrgus, seega koopia uuendused töötavat rakendust ei muuda. Koopia jagab serverit töötava rakendusega, nii et raske test võib töötavat rakendust aeglustada. Kui koopia läheb katki, kustuta see. Kui see töötab, rakenda sama uuendus päriselt. Koopia jagab hosti tuuma, seega hosti tuumauuendused jäävad väljapoole.",
           "rediaccLabel": "Rediacc (töötava rakenduse koopia)",
           "rows": [
             {
@@ -8361,8 +8361,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Iga Linuxi masin",
-              "description": "Pilvepõhist seadistust pole. Uueks koduks sobib iga Linuxi masin, millele pääseb SSH kaudu ligi, ja üks käsk valmistab selle ette.",
+              "title": "Toetatud Linuxiga server",
+              "description": "Pilvepõhist seadistust pole. Uueks koduks sobib iga toetatud Linuxiga server, millele pääsed SSH kaudu ligi, ja üks käsk valmistab selle ette.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -8454,8 +8454,8 @@
             "body": "Iga hoidla on btrfs-il LUKS-iga (Linuxi standardne kettakrüpteering) krüpteeritud kettapilt; mõlemad on Linuxi sisseehitatud, seega standardsed cryptsetup- ja mount-käsud avavad selle sinu võtmega. Eksporditoimingut pole."
           },
           "anyLinux": {
-            "heading": "Uueks koduks sobib Linuxi server, millele pääsed SSH kaudu ligi",
-            "body": "Pilvepõhist seadistust pole vaja. Lisa Linuxi server, millele pääsed SSH (kaugsisselogimine) kaudu ligi, ja üks käsk valmistab selle ette."
+            "heading": "Uueks koduks sobib toetatud Linuxiga server",
+            "body": "Pilvepõhist seadistust pole vaja. Lisa server ühega viiest toetatud Linuxi süsteemist, millele pääsed SSH (kaugsisselogimine) kaudu ligi, ja üks käsk valmistab selle ette."
           }
         },
         "techDiff": {
@@ -8469,11 +8469,11 @@
             },
             {
               "traditional": "Täielik andmeeksport: tarnija-spetsiifiline vorming, teisendamine vajalik",
-              "rediacc": "Standardne failisüsteem: vorminguteisendust pole, mis tahes Linuxi sihtmärk"
+              "rediacc": "Standardne failisüsteem: vorminguteisendust pole, iga toetatud Linuxiga server"
             },
             {
               "traditional": "Pilve-spetsiifilisi tööriistu vajalik: Terraformi ümberkirjutused, API muudatused",
-              "rediacc": "Samad rdc käsud igas Linuxi masinas"
+              "rediacc": "Samad rdc käsud igas serveris"
             },
             {
               "traditional": "Kubernetese klastrid ehitatakse uue tarnija juures käsitsi uuesti üles",
@@ -11673,7 +11673,7 @@
           },
           {
             "tone": "original",
-            "text": "Iga Linuxi server, pilvepõhist seadistust pole"
+            "text": "Toetatud Linuxi server, pilvepõhist seadistust pole"
           },
           {
             "tone": "done",
@@ -12184,7 +12184,7 @@
         "failoverDrill": "Käivita taasteõppus ooterežiimis masinal",
         "moveCluster": "Vii prod-klaster masinasse server-2",
         "migrateEncrypted": "Vii accounting Helsingisse",
-        "auditVerify": "Tõesta, et auditilogi ei muudetud",
+        "auditVerify": "Kontrolli, kas auditilogis on muudetud ridu",
         "configWhere": "Kus meie konfiguratsiooni hoitakse?",
         "restoreShop": "Taasta shop seisuga enne rünnakut",
         "pipelineCopy": "Anna igale pull requestile oma koopia hoidlast app",
@@ -12462,7 +12462,7 @@
         "cve": "Paika rünnakutes kasutatud CVE",
         "results": {
           "fork": "Uuendus testitud koopial. shop hoidlat ei puudutatud.",
-          "backupNow": "Üles laaditi ainult muutunud osad, krüptitult. Hetktõmmis loeti tagasi ja kontrolliti.",
+          "backupNow": "Üles laaditi ainult muutunud osad, krüptitult. Salvestuskoht näeb ainult krüpteeritud andmeid.",
           "moveShop": "shop hoidla töötab asukohas {targetCity} pärast üht pääsuvõtit ja 20,5 s seisakut.",
           "cve": "Parandus testiti koopial, seejärel parandati shop hoidla pärast üht pääsuvõtit."
         }

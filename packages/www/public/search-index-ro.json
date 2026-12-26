@@ -1354,7 +1354,7 @@
   {
     "id": "search-3774",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/ro/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-52055",
     "content": "Jurnal de audit pentru acțiunile agenților AI",
-    "body": "Fiecare modificare, fiecare refuz și fiecare permisiune --reveal acordată prin rdc scrie un rând într-un jurnal de audit local. Fiecare rând conține hashul rândului dinaintea lui, așa că editarea sau ștergerea oricărui rând rupe lanțul pentru toate rândurile de după el. Jurnalul nu conține niciodată valori secrete, așa că îl puteți arăta fără risc unui evaluator de securitate sau atașa la un raport de eroare.",
-    "excerpt": "Fiecare modificare, fiecare refuz și fiecare permisiune --reveal acordată prin rdc scrie un rând într-un jurnal de audit local. Fiecare rând conține h...",
+    "body": "Fiecare modificare a configurației, fiecare refuz și fiecare permisiune --reveal acordată prin rdc scrie un rând într-un jurnal de audit local. Fiecare rând conține hashul rândului dinaintea lui, așa că editarea sau ștergerea oricărui rând rupe lanțul pentru toate rândurile de după el. Jurnalul nu conține niciodată valori secrete, așa că îl puteți arăta fără risc unui evaluator de securitate sau atașa la un raport de eroare. Lanțul are o limită: jurnalul este un fișier pe computerul pe care rulează rdc, așa că o persoană care controlează acel computer ar putea totuși să înlocuiască întregul fișier.",
+    "excerpt": "Fiecare modificare a configurației, fiecare refuz și fiecare permisiune --reveal acordată prin rdc scrie un rând într-un jurnal de audit local. Fiecar...",
     "category": "Documentation",
     "page": "/ro/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-52104",
     "content": "Stocare și criptare",
-    "body": "# Stocare și criptare Pe ambele backend-uri de stocare, fiecare depozit este criptat în repaus cu propria cheie, iar cheia este păstrată în configurația clientului. Depozitele se află într-un datastore propriu fiecărui sistem. Această pagină descrie ce protejează criptarea, cele două backend-uri de datastore și depozitele Kubernetes. Pentru arhitectura de ansamblu, consultați Arhitectură. Depozitele sunt stocate în datastore-ul serverului (implicit /mnt/rediacc). Fiecare depozit: Are o frază de acces generată aleatoriu, numită cheie de disc. Este criptat în întregime: datele aplicației, imaginile și volumele Docker deopotrivă. Este deblocat numai cât timp este montat și numai cu cheia de disc proprie. Cheia de disc este stocată în configurația CLI și niciodată pe server, deci fără ea datele nu pot fi citite, nici măcar de cineva cu acces root pe server sau cu o copie a discurilor. Când pornirea automată este activată, o cheie secundară rămâne pe server, astfel încât depozitul să se monteze la pornirea sistemului. Consultați Pornirea automată.",
+    "body": "# Stocare și criptare Pe ambele backend-uri de stocare, fiecare depozit este criptat în repaus cu propria cheie, iar cheia este păstrată în configurația clientului. Depozitele se află într-un datastore propriu fiecărui sistem. Această pagină descrie ce protejează criptarea, cele două backend-uri de datastore și depozitele Kubernetes. Pentru arhitectura de ansamblu, consultați Arhitectură. Depozitele sunt stocate în datastore-ul serverului (implicit /mnt/rediacc). Fiecare depozit: Are o frază de acces generată aleatoriu, numită cheie de disc. Este criptat în întregime: datele aplicației, imaginile și volumele Docker deopotrivă. Este deblocat numai cât timp este montat și numai cu cheia de disc proprie. Cheia de disc este stocată în configurația CLI și niciodată pe server, deci, cât timp aplicația este oprită și blocată, nimeni nu poate citi datele fără ea, nici măcar cu acces root pe server sau cu o copie a discurilor. Cât timp aplicația rulează, o persoană cu acces root pe server le poate citi. Când pornirea automată este activată, o cheie secundară rămâne pe server, astfel încât depozitul să se monteze la pornirea sistemului. Consultați Pornirea automată.",
     "excerpt": "# Stocare și criptare Pe ambele backend-uri de stocare, fiecare depozit este criptat în repaus cu propria cheie, iar cheia este păstrată în configuraț...",
     "category": "Documentation",
     "page": "/ro/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-52521",
     "content": "Crearea unui cluster",
-    "body": "Declarați clusterul și grupurile lui. Încă nu se provizionează nimic: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Specificația unui grup este name:role:count[:size]. Rolurile sunt ceph, k8s-server, k8s-agent și hyperconverged. Nodurile hiperconvergente rulează împreună stocarea și Kubernetes și trebuie cerute explicit, pentru că cele două concurează pentru memorie. Provizionați sistemele, configurați pe fiecare agentul Rediacc și instalați componentele, mai întâi Ceph: `bash rdc cluster create prod ` Furnizorii de cloud provizionează prin OpenTofu, la fel ca rdc machine provision. --provider kvm` creează un cluster local de test (vedeți Mașini virtuale experimentale).",
+    "body": "Declarați clusterul și grupurile lui. Încă nu se provizionează nimic: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Specificația unui grup este name:role:count[:size]. Rolurile sunt ceph, k8s-server, k8s-agent și hyperconverged. Un cluster are un singur server de control: dintre cele declarate, se instalează doar primul. Nodurile hiperconvergente rulează împreună stocarea și Kubernetes și trebuie cerute explicit, pentru că cele două concurează pentru memorie. Provizionați sistemele, configurați pe fiecare agentul Rediacc și instalați componentele, mai întâi Ceph: `bash rdc cluster create prod ` Furnizorii de cloud provizionează prin OpenTofu, la fel ca rdc machine provision. --provider kvm` creează un cluster local de test (vedeți Mașini virtuale experimentale).",
     "excerpt": "Declarați clusterul și grupurile lui. Încă nu se provizionează nimic: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ce...",
     "category": "Documentation",
     "page": "/ro/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-52522",
     "content": "Verificarea și modificarea unui cluster",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Grupurile k8s-agent se scalează pe loc. Un grup ceph se mărește direct cu cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Grupurile k8s-agent se scalează pe loc. Mărirea unui grup în acest mod funcționează deocamdată doar cu --provider kvm. La un furnizor cloud, creați mai întâi mașina și adăugați-o cu rdc cluster join. Un grup ceph se mărește direct cu cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/ro/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-52542",
     "content": "Concepte",
-    "body": "| Concept | Depozit Docker | Depozit Kubernetes | |---|---|---| | Mediul de rulare | Daemon Docker izolat | Namespace într-un cluster | | Variabilă de mediu | DOCKER_HOST | KUBECONFIG | | Implementat prin | renet compose în Rediaccfile | Fișierele din manifests/, aplicate de rdc repo up | | Fork | Copie a depozitului | Copie a namespace-ului și a volumelor lui | | Copia întregului ansamblu | Nu se aplică | rdc cluster fork, rdc cluster migrate | Nodurile clusterului sunt înregistrate ca sisteme obișnuite, cu numele <cluster>-<pool>-<n>. Comenzile de stare, terminal și backup funcționează pe ele fără modificări.",
+    "body": "| Concept | Depozit Docker | Depozit Kubernetes | |---|---|---| | Mediul de rulare | Daemon Docker izolat | Namespace într-un cluster | | Variabilă de mediu | DOCKER_HOST | KUBECONFIG | | Implementat prin | renet compose în Rediaccfile | Fișierele din manifests/, aplicate de rdc repo up | | Fork | Copie a depozitului | Copie a namespace-ului și a volumelor lui | | Copia întregului ansamblu | Nu se aplică | rdc cluster fork, rdc cluster migrate | Nodurile clusterului sunt înregistrate ca sisteme obișnuite, cu numele <cluster>-<pool>-<n>. Comenzile de stare și de terminal funcționează pe ele fără modificări. Backupurile într-un spațiu de backup acoperă doar depozitele Docker: depozitele dintr-un cluster nu sunt incluse.",
     "excerpt": "| Concept | Depozit Docker | Depozit Kubernetes | |---|---|---| | Mediul de rulare | Daemon Docker izolat | Namespace într-un cluster | | Variabilă de...",
     "category": "Documentation",
     "page": "/ro/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-52567",
     "content": "2. **Distribuirea interogărilor**",
-    "body": "Interogările de citire au fost distribuite pe mai multe sisteme Operațiile de scriere au rămas în baza de date principală, pentru a asigura consistența",
-    "excerpt": "Interogările de citire au fost distribuite pe mai multe sisteme Operațiile de scriere au rămas în baza de date principală, pentru a asigura consistenț...",
+    "body": "Interogările de citire au fost distribuite pe mai multe sisteme. Într-un cluster, Rediacc le distribuie. Pe servere individuale, aplicația trebuie să le trimită acolo Operațiile de scriere au rămas în baza de date principală, pentru a asigura consistența",
+    "excerpt": "Interogările de citire au fost distribuite pe mai multe sisteme. Într-un cluster, Rediacc le distribuie. Pe servere individuale, aplicația trebuie să...",
     "category": "Documentation",
     "page": "/ro/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-52568",
     "content": "3. **Scalare cu costuri reduse**",
-    "body": "Sistemul vechi a fost susținut cu servere suplimentare fără a fi modificat Nu a fost nevoie de hardware nou → Serverele cloud au fost închiriate cu ora pentru optimizarea costurilor",
-    "excerpt": "Sistemul vechi a fost susținut cu servere suplimentare fără a fi modificat Nu a fost nevoie de hardware nou → Serverele cloud au fost închiriate cu or...",
+    "body": "Baza de date veche a fost susținută cu servere suplimentare fără a fi modificată Nu a fost nevoie de hardware nou → Serverele cloud au fost închiriate cu ora pentru optimizarea costurilor",
+    "excerpt": "Baza de date veche a fost susținută cu servere suplimentare fără a fi modificată Nu a fost nevoie de hardware nou → Serverele cloud au fost închiriate...",
     "category": "Documentation",
     "page": "/ro/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-53132",
     "content": "Actualizări fără risc",
-    "body": "Testați totul. Nu riscați nimic. Actualizați cu încredere. O scurtă notă: Rediacc nu are încă niciun client în producție. Acesta este un exemplu de caz de utilizare care arată cum gestionează arhitectura, în practică, acest scenariu, nu un studiu de caz dintr-o implementare reală. Scenariu de criză: În timpul actualizării unei baze de date a apărut o eroare neașteptată care a împiedicat atât revenirea la versiunea veche, cât și trecerea la cea nouă. Clienții nu au putut accesa sistemele, iar peste 5000 de angajați nu au putut lucra. Singura ieșire a fost restaurarea completă a sistemului, care a costat ore de muncă ale inginerilor cât timp firma era offline.",
+    "body": "Testați totul. Nu riscați nimic. Actualizați cu încredere. O scurtă notă: Rediacc nu are încă niciun client în producție. Acesta este un exemplu de caz de utilizare care arată cum gestionează arhitectura, în practică, acest scenariu, nu un studiu de caz dintr-o implementare reală. O asemenea dimensiune necesită o comandă Enterprise care o permite: fără ea, o aplicație poate avea cel mult 1 TB. Scenariu de criză: În timpul actualizării unei baze de date a apărut o eroare neașteptată care a împiedicat atât revenirea la versiunea veche, cât și trecerea la cea nouă. Clienții nu au putut accesa sistemele, iar peste 5000 de angajați nu au putut lucra. Singura ieșire a fost restaurarea completă a sistemului, care a costat ore de muncă ale inginerilor cât timp firma era offline.",
     "excerpt": "Testați totul. Nu riscați nimic. Actualizați cu încredere. O scurtă notă: Rediacc nu are încă niciun client în producție. Acesta este un exemplu de ca...",
     "category": "Documentation",
     "page": "/ro/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-53367",
     "content": "Adăugarea unui furnizor",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opțiune | Descriere | |--------|-------------| | --provider <source> | Furnizor cunoscut, de exemplu linode/linode sau hetznercloud/hcloud | | --source <source> | Sursa OpenTofu a unui furnizor personalizat, cu --resource, --ipv4-output și --ssh-key-attr pentru maparea lui | | --token-env <var> | Variabila de mediu care conține tokenul API | | --region <region>, --type <type>, --image <image> | Valori implicite pentru sistemele noi | | --ssh-user <user> | Utilizatorul SSH, implicit root | Una dintre opțiunile --provider sau --source este obligatorie. rdc provider list afișează furnizorii înregistrați, iar rdc provider remove <name> șterge unul.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opțiune | Descriere | |--------|-------------| | --provider <source> | Furnizor cunoscut, de exemplu linode/linode sau hetznercloud/hcloud. Doar câțiva sunt testați. Setările pentru AWS, Azure și Google Cloud nu sunt încă testate | | --source <source> | Sursa OpenTofu a unui furnizor personalizat, cu --resource, --ipv4-output și --ssh-key-attr pentru maparea lui | | --token-env <var> | Variabila de mediu care conține tokenul API | | --region <region>, --type <type>, --image <image> | Valori implicite pentru sistemele noi | | --ssh-user <user> | Utilizatorul SSH, implicit root | Una dintre opțiunile --provider sau --source este obligatorie. rdc provider list afișează furnizorii înregistrați, iar rdc provider remove <name> șterge unul.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opțiune | Descriere |...",
     "category": "Documentation",
     "page": "/ro/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-53739",
     "content": "Backupuri care copiază doar ce s-a schimbat",
-    "body": "Faceți backup în fiecare zi, copiați doar ce s-a schimbat. Notă: Acesta este un exemplu de utilizare care arată cum face Rediacc backup unei baze de date mari. Suntem un startup care nu are încă clienți plătitori, așa că priviți-l ca pe un scenariu pentru care am proiectat produsul, nu ca pe un studiu de caz încheiat.",
+    "body": "Faceți backup în fiecare zi, copiați doar ce s-a schimbat. Notă: Acesta este un exemplu de utilizare care arată cum face Rediacc backup unei baze de date mari. Suntem un startup care nu are încă clienți plătitori, așa că priviți-l ca pe un scenariu pentru care am proiectat produsul, nu ca pe un studiu de caz încheiat. O asemenea dimensiune necesită o comandă Enterprise care o permite: fără ea, o aplicație poate avea cel mult 1 TB.",
     "excerpt": "Faceți backup în fiecare zi, copiați doar ce s-a schimbat. Notă: Acesta este un exemplu de utilizare care arată cum face Rediacc backup unei baze de d...",
     "category": "Documentation",
     "page": "/ro/docs/zero-cost-backup",

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: bg
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Създаване на сървъри в облака
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Опция | Описание |
 |--------|-------------|
-| `--provider <source>` | Познат доставчик, например `linode/linode` или `hetznercloud/hcloud` |
+| `--provider <source>` | Познат доставчик, например `linode/linode` или `hetznercloud/hcloud`. Изпробвани са само няколко. Настройките за AWS, Azure и Google Cloud още не са изпробвани |
 | `--source <source>` | Източник в OpenTofu на друг доставчик, с `--resource`, `--ipv4-output` и `--ssh-key-attr` за съпоставянето |
 | `--token-env <var>` | Променлива на средата, в която е API токенът |
 | `--region <region>`, `--type <type>`, `--image <image>` | Стойности по подразбиране за нови машини |

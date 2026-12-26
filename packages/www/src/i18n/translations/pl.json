@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Co obejmuje Enterprise?",
-            "answer": "Enterprise zaczyna się od {{enterpriseFrom}} licencji, które obejmują {{enterpriseMachines}} maszyn, przy czym każdy węzeł klastra liczy się jako jedna. Kupuje się go od certyfikowanego partnera w twoim kraju albo bezpośrednio od Rediacc. Cena katalogowa to {{enterprisePrice}} za licencję rocznie, przed rabatem ilościowym. Warunki można negocjować, a obciążenia działają na wielu maszynach. W cenie: standardowa pomoc e-mailem i przez stronę WWW w godzinach pracy, z docelowym czasem odpowiedzi 2 godziny, gdy produkcja nie działa, oraz 3 miejsca na otwartym szkoleniu grupowym. Opcjonalnie, z ceną w ofercie: pomoc 24/7, opiekun klienta, przegląd bezpieczeństwa, kwartalne próby testowe, dalsze szkolenia, migracja i zarządzane odtwarzanie."
+            "answer": "Enterprise zaczyna się od {{enterpriseFrom}} licencji, które obejmują {{enterpriseMachines}} maszyn, przy czym każdy węzeł klastra liczy się jako jedna. Kupuje się go od certyfikowanego partnera w twoim kraju albo bezpośrednio od Rediacc. Cena katalogowa to {{enterprisePrice}} za licencję rocznie, przed rabatem ilościowym. Warunki można negocjować, a plan pozwala uruchamiać klastry Kubernetes (k3s) z jednym serwerem sterującym. Niektóre funkcje, takie jak GPU, tunele i kopie w chmurze, działają tylko w aplikacjach Docker. W cenie: standardowa pomoc e-mailem i przez stronę WWW w godzinach pracy, z docelowym czasem odpowiedzi 2 godziny, gdy produkcja nie działa, oraz 3 miejsca na otwartym szkoleniu grupowym. Opcjonalnie, z ceną w ofercie: pomoc 24/7, opiekun klienta, przegląd bezpieczeństwa, kwartalne próby testowe, dalsze szkolenia, migracja i zarządzane odtwarzanie."
           },
           {
             "id": "servers",
             "question": "Czy Rediacc działa na moich serwerach, także offline?",
-            "answer": "Tak. Rediacc działa na każdym serwerze z systemem Linux z obsługą btrfs (system pamięci masowej o otwartym kodzie wbudowany w system Linux): na serwerach fizycznych, maszynach wirtualnych i serwerach w chmurze (AWS, Azure, GCP, Hetzner, OVH itd.). Serwer kont i licencji Rediacc może też działać u ciebie bez połączenia z internetem, odnawiany podpisanym plikiem licencji wnoszonym ręcznie; wiersz „Ważność pliku licencji” pokazuje, jak długo trwa odnowienie w każdym planie."
+            "answer": "Tak. Rediacc działa na serwerach z Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 lub Oracle Linux 10 (UEK), na x86-64: na własnym sprzęcie, maszynach wirtualnych lub serwerach w chmurze. Serwer kont i licencji Rediacc może też działać u ciebie bez połączenia z internetem, odnawiany podpisanym plikiem licencji wnoszonym ręcznie; wiersz „Ważność pliku licencji” pokazuje, jak długo trwa odnowienie w każdym planie."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Magazyn kopii",
-            "tip": "Dokąd trafiają kopie. Każde konto może używać własnego magazynu zgodnego z S3; plany płatne obejmują też magazyn hostowany przez Rediacc."
+            "tip": "Dokąd trafiają kopie. Każde konto może używać własnego magazynu zgodnego z S3; plany płatne obejmują też magazyn hostowany przez Rediacc. Repozytoria Kubernetes nie są uwzględniane."
           },
           "destinations": {
             "label": "Miejsca docelowe kopii",
@@ -3381,7 +3381,7 @@
         "heading": "Na każdy etap",
         "copy": "Zacznij od poziomu, który pasuje dziś. Większość zespołów zostaje na nim dłużej, niż się spodziewa. Przejdź wyżej dopiero wtedy, gdy wolne odtwarzanie naprawdę kosztowałoby firmę. Przez cały czas ten sam produkt. Używasz platformy Kubernetes? Całe klastry przenoszą się między maszynami na tej samej pamięci Ceph, z krótkim, zmierzonym przełączeniem.",
         "distribution": [
-          "Od Recovery Assessment do Recovery Program: kopie są przechowywane w drugiej lokalizacji. Migawki mogą powstawać nawet co 5 minut; awaria może oznaczać utratę zmian od ostatniej migawki. Docelowy czas odtworzenia: 4 godziny od twojego telefonu. W cenie dedykowana osoba do kontaktu w sprawach pomocy.",
+          "Od Recovery Assessment do Recovery Program: kopie są przechowywane w drugiej lokalizacji. Migawki mogą powstawać nawet co 5 minut, jeśli każdy przebieg kończy się na czas. Najpierw mierzymy to z twoimi aplikacjami. Awaria może oznaczać utratę zmian od ostatniej migawki. Docelowy czas odtworzenia: 4 godziny od twojego telefonu. W cenie dedykowana osoba do kontaktu w sprawach pomocy.",
           "Od Recovery Program do Recovery Retainer: czas odtworzenia jest z tobą uzgadniany. Odtwarzanie odbywa się w całkowicie oddzielnym środowisku, do którego działające systemy nie mają dostępu, a bezpośrednia pomoc jest wtedy, gdy liczy się najbardziej."
         ]
       },
@@ -3407,11 +3407,11 @@
           },
           {
             "question": "Czy moje kopie są naprawdę testowane i weryfikowane?",
-            "answer": "Tak. Każde tworzenie kopii sprawdza losową próbkę przechowywanych danych. Pełny test przywracania wykonywany jest na żądanie i podczas każdej próby odtwarzania."
+            "answer": "Częściowo. Po każdym zaplanowanym tworzeniu kopii serwer sprawdza próbkę własnej kopii lokalnej, a codziennie odczytuje w całości tę kopię jednego repozytorium. Sprawdzenie magazynu i pełny test przywracania uruchamiane są tylko wtedy, gdy ktoś o to poprosi."
           },
           {
             "question": "Co stanie się z moimi danymi, jeśli usługa przestanie działać?",
-            "answer": "Dane pozostają zaszyfrowane w wybranej lokalizacji. Kontrola pozostaje lokalna, a kopie są dostępne nawet wtedy, gdy nasza usługa nie działa."
+            "answer": "Dane pozostają zaszyfrowane w wybranej lokalizacji. Twoje aplikacje działają dalej, gdy nasza usługa nie działa. Przywrócenie z magazynu kopii czeka, aż usługa wróci, chyba że prowadzisz własny serwer kont. Pobraną kopię otworzysz w systemie Linux bez nas."
           }
         ]
       },
@@ -3464,17 +3464,17 @@
           "assessment": {
             "rpo": "Zmiany od ostatniej migawki",
             "rto": "Przywracanie do punktu w czasie",
-            "auditLogs": "30 dni"
+            "auditLogs": "90 dni, a w planie płatnym dwa lata"
           },
           "program": {
-            "rpo": "Zmiany od ostatniej migawki, wykonywanej nawet co 5 minut",
+            "rpo": "Zmiany od ostatniej migawki, wykonywanej nawet co 5 minut, jeśli każdy przebieg kończy się na czas",
             "rto": "Cel: 4 godziny od twojego telefonu",
-            "auditLogs": "90 dni"
+            "auditLogs": "90 dni, a w planie płatnym dwa lata"
           },
           "retainer": {
             "rpo": "Indywidualnie",
             "rto": "Indywidualnie",
-            "auditLogs": "1 rok lub dłużej"
+            "auditLogs": "90 dni, a w planie płatnym dwa lata"
           }
         }
       }
@@ -4726,7 +4726,7 @@
             },
             {
               "title": "Odtwarzanie",
-              "description": "Punkty kopii nadal istnieją. Są przechowywane poza maszyną, więc awaria maszyny ich nie zabiera, a przywracanie odtwarza całą aplikację z danymi jako nową kopię na dowolnym serwerze i ją uruchamia.",
+              "description": "Punkty kopii nadal istnieją. Są przechowywane poza maszyną, więc awaria maszyny ich nie zabiera, a przywracanie odtwarza całą aplikację z danymi jako nową kopię na dowolnym obsługiwanym serwerze i ją uruchamia.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4748,7 +4748,7 @@
             },
             {
               "traditional": "Ukończone zadanie mówi, że przesyłanie się zakończyło, a nie że da się przywrócić",
-              "rediacc": "Migawki przechodzą od niezweryfikowanych przez zweryfikowane (zapisane fragmenty zgadzają się ze skrótami) do sprawdzonych w praktyce (przywracanie otworzyło prawdziwą zawartość)"
+              "rediacc": "Migawki przechodzą od niezweryfikowanych przez zweryfikowane (sprawdzone fragmenty zgadzają się ze skrótami) do sprawdzonych w praktyce (przywracanie otworzyło prawdziwą zawartość)"
             },
             {
               "traditional": "Usunięcie działa natychmiast",
@@ -5152,7 +5152,7 @@
         "blurb": "Testuj aktualizacje na kopii działającego systemu",
         "meta": {
           "title": "Testy aktualizacji: wypróbuj je na kopii | Rediacc",
-          "description": "Skopiuj działający system. Zainstaluj aktualizację na kopii. Zobacz, co przestaje działać. W razie potrzeby usuń kopię. Prawdziwe serwery pozostają nietknięte.",
+          "description": "Skopiuj działający system. Zainstaluj aktualizację na kopii. Zobacz, co przestaje działać. W razie potrzeby usuń kopię. Działająca aplikacja się nie zmienia.",
           "keywords": "bezpieczne testy aktualizacji, testowanie poprawek, aktualizacje pakietów i obrazów, kopia produkcji, copy-on-write, weryfikacja aktualizacji"
         },
         "hero": {
@@ -5239,7 +5239,7 @@
         },
         "techDiff": {
           "title": "Dlaczego kopia to bezpieczne miejsce na testy aktualizacji",
-          "description": "Rediacc kopiuje całą działającą aplikację: jej kontenery, bazy danych i ustawienia. Kopia działa z własnym demonem Docker we własnej izolowanej sieci, więc aktualizacje na kopii nie dotykają prawdziwych serwerów. Jeśli kopia się zepsuje, usuń ją. Jeśli działa, zastosuj tę samą aktualizację naprawdę. Kopia współdzieli jądro hosta, więc aktualizacje jądra hosta są poza zakresem.",
+          "description": "Rediacc kopiuje całą działającą aplikację: jej kontenery, bazy danych i ustawienia. Kopia działa z własnym demonem Docker we własnej izolowanej sieci, więc aktualizacje na kopii nie zmieniają działającej aplikacji. Kopia dzieli serwer z działającą aplikacją, więc ciężki test może ją spowolnić. Jeśli kopia się zepsuje, usuń ją. Jeśli działa, zastosuj tę samą aktualizację naprawdę. Kopia współdzieli jądro hosta, więc aktualizacje jądra hosta są poza zakresem.",
           "traditionalLabel": "Tradycyjne podejście",
           "rediaccLabel": "Rediacc (kopia działającej aplikacji)",
           "rows": [
@@ -5301,7 +5301,7 @@
           ]
         },
         "mechanism": {
-          "note": "Aktualizacja trafia na kopię, która współdzieli bloki z oryginałem i działa z własnym demonem Docker i własną siecią. Działająca aplikacja zmienia się dopiero wtedy, gdy kopia przejdzie kontrolę stanu, a krok zostanie zatwierdzony kluczem dostępu. Kopia współdzieli jądro hosta, więc aktualizacje jądra są poza zakresem."
+          "note": "Aktualizacja trafia na kopię, która współdzieli bloki z oryginałem i działa z własnym demonem Docker i własną siecią. Działająca aplikacja zmienia się dopiero wtedy, gdy kopia przejdzie kontrolę stanu, a krok zostanie zatwierdzony kluczem dostępu. Kopia współdzieli jądro hosta, więc aktualizacje jądra są poza zakresem, a ciężki test może spowolnić działającą aplikację."
         },
         "rows": {
           "copyFirst": {
@@ -5587,7 +5587,7 @@
             },
             {
               "traditional": "Uzależnienie od jednego dostawcy (z AWS do AWS, z Azure do Azure)",
-              "rediacc": "Z jednej maszyny z systemem Linux na drugą, u dowolnego dostawcy"
+              "rediacc": "Z jednego serwera z obsługiwanym systemem Linux na drugi, u dowolnego dostawcy"
             },
             {
               "traditional": "Ręczna odbudowa i przełączenie DNS w drugiej lokalizacji",
@@ -5902,7 +5902,7 @@
             },
             {
               "title": "Weryfikacja",
-              "description": "Każdy przebieg wyrywkowo sprawdza kilka losowych fragmentów tego, co przesłał, a codzienna kontrola weryfikuje jedno repozytorium w całości, biorąc repozytoria po kolei. Próbne przywrócenie, uruchamiane z wiersza poleceń, przywraca kopię pod tymczasową nazwą i porównuje ją ze źródłem.",
+              "description": "Po każdym przebiegu serwer sprawdza kilka losowych fragmentów własnej kopii lokalnej, a codzienna kontrola odczytuje w całości tę kopię jednego repozytorium, biorąc repozytoria po kolei. Żadna z tych kontroli nie czyta magazynu. Próbne przywrócenie, uruchamiane z wiersza poleceń, przywraca kopię z magazynu pod tymczasową nazwą i porównuje ją ze źródłem.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5930,7 +5930,7 @@
             },
             {
               "traditional": "Ręczna kontrola wyrywkowa, najwyżej co kwartał",
-              "rediacc": "Każdy przebieg wyrywkowo sprawdza to, co przesłał, a codzienna kontrola weryfikuje jedno repozytorium w całości, po kolei"
+              "rediacc": "Po każdym przebiegu sprawdzana jest próbka własnej kopii lokalnej serwera, a codziennie ta kopia jednego repozytorium w całości, po kolei"
             },
             {
               "traditional": "Osobne środowisko testowe i godziny przygotowań",
@@ -5977,7 +5977,7 @@
           ]
         },
         "mechanism": {
-          "note": "Próbne przywrócenie przywraca migawkę z magazynu pod tymczasową nazwą, porównuje ją ze źródłem i usuwa. Migawki przechodzą od niezweryfikowanych (nic jeszcze nie sprawdzono) przez zweryfikowane (zapisane fragmenty zgadzają się ze skrótami) do sprawdzonych w praktyce (przywracanie otworzyło prawdziwą zawartość)."
+          "note": "Próbne przywrócenie przywraca migawkę z magazynu pod tymczasową nazwą, porównuje ją ze źródłem i usuwa. Migawki przechodzą od niezweryfikowanych (nic jeszcze nie sprawdzono) przez zweryfikowane (sprawdzone fragmenty zgadzają się ze skrótami) do sprawdzonych w praktyce (przywracanie otworzyło prawdziwą zawartość)."
         },
         "rows": {
           "testRestore": {
@@ -5986,7 +5986,7 @@
           },
           "checkCadence": {
             "heading": "Losowe fragmenty po każdym przebiegu, a codziennie jedno repozytorium w całości",
-            "body": "Fragmenty są porównywane z odciskami (sumami kontrolnymi) zapisanymi podczas tworzenia kopii. Codzienna pełna kontrola bierze repozytoria po kolei."
+            "body": "Fragmenty własnej kopii lokalnej serwera są porównywane z odciskami (sumami kontrolnymi) zapisanymi podczas tworzenia kopii. Codzienna pełna kontrola bierze repozytoria po kolei. Żadna z tych kontroli nie czyta magazynu."
           },
           "failureReaches": {
             "heading": "Nieudaną lub spóźnioną kopię pokazują codzienny e-mail i kontrola stanu",
@@ -6196,7 +6196,7 @@
         "blurb": "Sklonuj produkcję. Zaatakuj kopię.",
         "meta": {
           "title": "Pentest na kopii: zaatakuj kopię produkcji | Rediacc",
-          "description": "Utwórz izolowaną kopię produkcji bez przechowywanych sekretów i z dostępem do sieci tylko do rejestrów. Zaatakuj ją, potem usuń, bez ryzyka dla produkcji.",
+          "description": "Utwórz izolowaną kopię produkcji bez przechowywanych sekretów i z dostępem do sieci tylko do rejestrów. Zaatakuj ją, potem usuń. Dane produkcji się nie zmieniają.",
           "keywords": "pentesty, testy penetracyjne, testy bezpieczeństwa, skanowanie podatności, atak na klon"
         },
         "hero": {
@@ -6282,7 +6282,7 @@
             },
             {
               "traditional": "Duże ryzyko (test na żywo) albo żadne (ale błędny obraz)",
-              "rediacc": "Kopia jest jednorazowa; atak nie dociera do produkcji"
+              "rediacc": "Kopia jest jednorazowa; atak odbywa się na kopii"
             },
             {
               "traditional": "Oczyszczone lub sztuczne dane",
@@ -6317,7 +6317,7 @@
           ]
         },
         "mechanism": {
-          "note": "Kopia testowa współdzieli bloki z oryginałem. Działa z własnym demonem Docker i własną siecią, startuje bez sekretów przechowywanych dla repozytorium i łączy się tylko z rejestrami kontenerów. Dane logowania zawarte w obrazie lub woluminie są kopiowane razem z nimi."
+          "note": "Kopia testowa współdzieli bloki z oryginałem. Działa z własnym demonem Docker i własną siecią, startuje bez sekretów przechowywanych dla repozytorium i łączy się tylko z rejestrami kontenerów. Dane logowania zawarte w obrazie lub woluminie są kopiowane razem z nimi. Kopia dzieli serwer z działającą aplikacją, więc ciężki test może ją spowolnić."
         },
         "comparison": {
           "title": "Platformy do automatycznych pentestów a kopia do atakowania",
@@ -6663,12 +6663,12 @@
         "blurb": "Dziennik, w którym widać każdy zmieniony wiersz",
         "meta": {
           "title": "Ścieżka audytu: pełny dziennik aktywności | Rediacc",
-          "description": "Pełny wgląd w to, kto, co, kiedy i dlaczego zrobił. Dzienniki audytu ujawniające manipulacje: widać każdy zmieniony lub usunięty wiersz.",
-          "keywords": "ścieżka audytu, dziennik zgodności, dzienniki ujawniające manipulacje, podpis SHA-256, raport z audytu"
+          "description": "Zobacz, kto, kiedy i którym poleceniem zmienił konfigurację. Dzienniki audytu ujawniające manipulacje: widać każdy zmieniony lub usunięty wiersz.",
+          "keywords": "ścieżka audytu, dziennik zgodności, dzienniki ujawniające manipulacje, łańcuch skrótów SHA-256, raport z audytu"
         },
         "hero": {
-          "title": "Dziennik każdej zmiany, w którym widać każdy zmieniony wiersz",
-          "line": "Każda zmiana, odmowa i ujawnienie sekretu przez rdc trafia do dziennika, a jedno polecenie sprawdza łańcuch i wskazuje pierwszy zmieniony wiersz."
+          "title": "Dziennik każdej zmiany konfiguracji, w którym widać zmieniony wiersz",
+          "line": "Każda zmiana konfiguracji, odmowa i ujawnienie sekretu przez rdc trafia do dziennika, a jedno polecenie sprawdza łańcuch i wskazuje pierwszy zmieniony wiersz."
         },
         "problem": {
           "title": "Bez pełnego zapisu incydent to zgadywanka",
@@ -6730,7 +6730,7 @@
           "steps": [
             {
               "title": "Zapis",
-              "description": "Każda zmiana, odmowa i ujawnienie sekretu przez rdc trafia do dziennika, a portal zapisuje logowania i zdarzenia na koncie. Jest to domyślnie włączone. Czytaj dziennik zawężony według czasu, ścieżki lub wykonawcy.",
+              "description": "Każda zmiana konfiguracji, odmowa i ujawnienie sekretu przez rdc trafia do dziennika, a portal zapisuje logowania i zdarzenia na koncie. Jest to domyślnie włączone. Czytaj dziennik zawężony według czasu, ścieżki lub wykonawcy.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6764,7 +6764,7 @@
             },
             {
               "traditional": "Rejestrowanie na życzenie: zdarzenia umykają lub są odfiltrowywane",
-              "rediacc": "Domyślnie włączone dla każdej zmiany przez rdc"
+              "rediacc": "Domyślnie włączone dla każdej zmiany konfiguracji przez rdc"
             },
             {
               "traditional": "Godziny zestawiania: ręczne dopasowywanie danych z wielu systemów",
@@ -6809,7 +6809,7 @@
           ]
         },
         "mechanism": {
-          "note": "Każdy wiersz dziennika audytu zawiera skrót poprzedniego wiersza, więc zmieniony lub usunięty wiersz przerywa łańcuch. Jedno polecenie sprawdza cały łańcuch i wskazuje pierwszy niezgodny wiersz."
+          "note": "Każdy wiersz dziennika audytu zawiera skrót poprzedniego wiersza, więc zmieniony lub usunięty wiersz przerywa łańcuch. Jedno polecenie sprawdza cały łańcuch i wskazuje pierwszy niezgodny wiersz. Dziennik to plik na komputerze, na którym działa rdc, więc osoba, która ma kontrolę nad tym komputerem, mimo to może zastąpić cały plik."
         },
         "rows": {
           "chain": {
@@ -6932,7 +6932,7 @@
             },
             {
               "traditional": "Dzienniki dostawcy, których klient nie może sprawdzić",
-              "rediacc": "Dziennik każdej zmiany i ujawnienia sekretu przez rdc, każdy wiersz połączony z poprzednim"
+              "rediacc": "Dziennik każdej zmiany konfiguracji i ujawnienia sekretu przez rdc, każdy wiersz połączony z poprzednim"
             },
             {
               "traditional": "Zamknięty format kopii. Odejście oznacza migrację prowadzoną przez dostawcę.",
@@ -7089,7 +7089,7 @@
         },
         "techDiff": {
           "title": "Dlaczego przywracanie stanu sprzed ataku działa",
-          "description": "Najnowsza kopia może już zawierać zmiany atakującego. Każdy punkt kopii Rediacc (migawka: aplikacja i jej dane zapisane w jednej chwili) ma swój czas, więc przywracanie bierze ostatni <span class=\"sp-emphasis\">sprzed ataku</span> i odtwarza go jako nową kopię, obok zaatakowanej. Awaria serwera nie zabiera kopii: są przechowywane poza maszyną, a przywrócić można na dowolnym innym serwerze.",
+          "description": "Najnowsza kopia może już zawierać zmiany atakującego. Każdy punkt kopii Rediacc (migawka: aplikacja i jej dane zapisane w jednej chwili) ma swój czas, więc przywracanie bierze ostatni <span class=\"sp-emphasis\">sprzed ataku</span> i odtwarza go jako nową kopię, obok zaatakowanej. Awaria serwera nie zabiera kopii: są przechowywane poza maszyną, a przywrócić można na innym obsługiwanym serwerze.",
           "traditionalLabel": "Tradycyjna odbudowa",
           "rediaccLabel": "Rediacc (stan z wybranej chwili)",
           "rows": [
@@ -7398,8 +7398,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Dowolna maszyna z systemem Linux",
-              "description": "Bez konfiguracji specyficznej dla chmury. Nowym miejscem może być każda maszyna z systemem Linux dostępna przez SSH, a przygotuje ją jedno polecenie.",
+              "title": "Serwer z obsługiwanym systemem Linux",
+              "description": "Bez konfiguracji specyficznej dla chmury. Nowym miejscem może być każdy serwer z obsługiwanym systemem Linux dostępny dla ciebie przez SSH, a przygotuje go jedno polecenie.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7417,11 +7417,11 @@
             },
             {
               "traditional": "Pełny eksport danych: zamknięty format, konieczna konwersja",
-              "rediacc": "Standardowa pamięć systemu Linux: bez konwersji, dowolna maszyna z systemem Linux"
+              "rediacc": "Standardowa pamięć systemu Linux: bez konwersji, dowolny serwer z obsługiwanym systemem Linux"
             },
             {
               "traditional": "Wymaga narzędzi danej chmury: przepisywanie Terraform, zmiany API",
-              "rediacc": "Te same polecenia rdc na każdej maszynie z systemem Linux"
+              "rediacc": "Te same polecenia rdc na każdym serwerze"
             },
             {
               "traditional": "Klastry Kubernetes odbudowuje się ręcznie u nowego dostawcy",
@@ -7484,8 +7484,8 @@
             "body": "Każde repozytorium to obraz dysku zaszyfrowany LUKS (standardowe szyfrowanie dysków w systemie Linux) na btrfs, oba wbudowane w system Linux, więc standardowe polecenia cryptsetup i mount otwierają go twoim kluczem. Nie ma etapu eksportu."
           },
           "anyLinux": {
-            "heading": "Nowym miejscem może być serwer z systemem Linux dostępny przez SSH",
-            "body": "Nie trzeba konfiguracji specyficznej dla chmury. Dodaj serwer z systemem Linux dostępny przez SSH (zdalne logowanie), a jedno polecenie go przygotuje."
+            "heading": "Nowym miejscem może być serwer z obsługiwanym systemem Linux",
+            "body": "Nie trzeba konfiguracji specyficznej dla chmury. Dodaj dostępny dla ciebie przez SSH (zdalne logowanie) serwer z jednym z pięciu obsługiwanych systemów Linux, a jedno polecenie go przygotuje."
           }
         }
       },
@@ -9501,7 +9501,7 @@
     "getStarted": {
       "meta": {
         "title": "Zacznij z Rediacc | Bezpłatne konto lub CLI",
-        "description": "Dwie darmowe drogi: konto z pulpitem, licencjami, magazynami kopii, konsolą w przeglądarce i czatem AI albo instalacja CLI bez konta."
+        "description": "Dwie darmowe drogi: konto z pulpitem, licencjami i magazynami kopii albo instalacja CLI bez konta."
       }
     },
     "workWithUs": {
@@ -11689,7 +11689,7 @@
           },
           {
             "tone": "original",
-            "text": "Dowolny serwer Linux, bez konfiguracji chmury"
+            "text": "Serwer z obsługiwanym systemem Linux, bez konfiguracji chmury"
           },
           {
             "tone": "done",
@@ -12197,7 +12197,7 @@
         "failoverDrill": "Przećwicz przywracanie na maszynie zapasowej",
         "moveCluster": "Przenieś klaster prod na server-2",
         "migrateEncrypted": "Przenieś accounting do Helsinek",
-        "auditVerify": "Udowodnij, że dziennik audytu jest nienaruszony",
+        "auditVerify": "Sprawdź, czy w dzienniku audytu są zmienione wiersze",
         "configWhere": "Gdzie jest nasza konfiguracja?",
         "restoreShop": "Przywróć shop sprzed ataku",
         "pipelineCopy": "Daj każdemu pull requestowi własną kopię app",
@@ -12836,7 +12836,7 @@
         "cve": "Załataj wykorzystywaną lukę CVE",
         "results": {
           "fork": "Aktualizacja sprawdzona na kopii. shop pozostał nietknięty.",
-          "backupNow": "Przesłano tylko zmienione części, zaszyfrowane. Migawka odczytana i sprawdzona.",
+          "backupNow": "Przesłano tylko zmienione części, zaszyfrowane. Magazyn widzi tylko zaszyfrowane dane.",
           "moveShop": "shop działa w mieście {targetCity} po jednym potwierdzeniu kluczem dostępu i 20,5 s przestoju.",
           "cve": "Poprawka sprawdzona na kopii, potem shop naprawiony po jednym potwierdzeniu kluczem dostępu."
         }

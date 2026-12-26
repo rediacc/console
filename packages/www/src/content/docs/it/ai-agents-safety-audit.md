@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 37
 language: it
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Ogni modifica, ogni rifiuto e ogni concessione di `--reveal` effettuati tramite `rdc` scrivono una riga in un registro di audit locale. Ogni riga contiene l'hash della riga precedente, quindi modificare o eliminare una riga qualsiasi spezza la catena per tutte le righe successive. Il registro non contiene mai valori segreti, e per questo può essere condiviso con chi esegue una revisione di sicurezza o allegato a una segnalazione di bug.
+Ogni modifica della configurazione, ogni rifiuto e ogni concessione di `--reveal` effettuati tramite `rdc` scrivono una riga in un registro di audit locale. Ogni riga contiene l'hash della riga precedente, quindi modificare o eliminare una riga qualsiasi spezza la catena per tutte le righe successive. Il registro non contiene mai valori segreti, e per questo può essere condiviso con chi esegue una revisione di sicurezza o allegato a una segnalazione di bug. La catena ha un limite: il registro è un file sul computer dove gira `rdc`, quindi chi controlla quel computer potrebbe comunque sostituire l'intero file.
 
 ## Cosa registra una riga
 

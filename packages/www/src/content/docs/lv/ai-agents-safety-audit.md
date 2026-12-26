@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: lv
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Katra izmaiņa, katrs atteikums un katra `--reveal` atļauja, kas veikta ar `rdc`, ieraksta vienu rindu lokālajā audita žurnālā. Katrā rindā ir iepriekšējās rindas jaucējvērtība, tāpēc jebkuras rindas rediģēšana vai dzēšana pārrauj ķēdi visām rindām pēc tās. Žurnālā nekad nav noslēpumu vērtību, tāpēc to var droši nodot drošības pārbaudītājam vai pievienot kļūdas ziņojumam.
+Katra konfigurācijas izmaiņa, katrs atteikums un katra `--reveal` atļauja, kas veikta ar `rdc`, ieraksta vienu rindu lokālajā audita žurnālā. Katrā rindā ir iepriekšējās rindas jaucējvērtība, tāpēc jebkuras rindas rediģēšana vai dzēšana pārrauj ķēdi visām rindām pēc tās. Žurnālā nekad nav noslēpumu vērtību, tāpēc to var droši nodot drošības pārbaudītājam vai pievienot kļūdas ziņojumam. Ķēdei ir ierobežojums: žurnāls ir fails datorā, kurā darbojas `rdc`, tāpēc persona, kas kontrolē šo datoru, tik un tā varētu nomainīt visu failu.
 
 ## Ko ieraksta rinda
 

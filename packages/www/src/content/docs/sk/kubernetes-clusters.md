@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: sk
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Klastre Kubernetes
@@ -23,10 +23,11 @@ Klaster je pomenovaná množina skupín uzlov v súkromnej sieti. Najprv sa dekl
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Špecifikácia skupiny je `name:role:count[:size]`. Roly sú `ceph`, `k8s-server`, `k8s-agent` a `hyperconverged`. Hyperkonvergované uzly prevádzkujú úložisko aj Kubernetes spolu a zapínajú sa len výslovne, pretože obe zložky súperia o pamäť.
+   Špecifikácia skupiny je `name:role:count[:size]`. Roly sú `ceph`, `k8s-server`, `k8s-agent` a `hyperconverged`. Klaster má jeden riadiaci server: ak ich deklarujete viacero, nainštaluje sa iba prvý. Hyperkonvergované uzly prevádzkujú úložisko aj Kubernetes spolu a zapínajú sa len výslovne, pretože obe zložky súperia o pamäť.
 
 2. Vytvorte stroje, na každom nastavte agenta Rediacc a nainštalujte komponenty, ako prvý Ceph:
 
@@ -41,13 +42,13 @@ Cloudoví poskytovatelia vytvárajú stroje cez OpenTofu, rovnako ako `rdc machi
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Skupiny `k8s-agent` sa škálujú na mieste. Skupina `ceph` sa rozširuje priamo pomocou cephadm.
+Skupiny `k8s-agent` sa škálujú na mieste. Rozšírenie skupiny týmto spôsobom funguje zatiaľ len s `--provider kvm`. U cloudového poskytovateľa najprv vytvorte stroj a pridajte ho príkazom `rdc cluster join`. Skupina `ceph` sa rozširuje priamo pomocou cephadm.
 
 ## Získanie kubeconfig
 

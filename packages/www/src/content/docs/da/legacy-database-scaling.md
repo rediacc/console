@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: da
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Din gamle database holder dig tilbage. Bryd fri uden at bryde den ned.**
@@ -48,11 +48,11 @@ Systemingeniør Yüksel bruger Rediaccs funktion til krydsbackup:
 * **Kun ændrede data** overføres, ikke hele databasen
 
 ### 2. **Fordeling af forespørgsler**
-* Læseforespørgsler blev **fordelt på flere maskiner**
+* Læseforespørgsler blev **fordelt på flere maskiner**. I en klynge fordeler Rediacc dem. På enkeltstående servere skal appen sende dem derhen
 * Skrivninger blev **holdt i hoveddatabasen** for at sikre konsistens
 
 ### 3. **Skalering med lave omkostninger**
-* Det ældre system blev understøttet med ekstra servere **uden at blive ændret**
+* Den ældre database blev understøttet med ekstra servere **uden at blive ændret**
 * Der var ikke behov for at købe ny hardware → **Cloudservere blev lejet på timebasis** for at optimere omkostningerne
 
 ## Resultat

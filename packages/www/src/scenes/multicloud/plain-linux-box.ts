@@ -18,7 +18,7 @@ export const scene: Scene = {
   labels: [],
   legend: [
     { role: 'flow', mark: 'arrow', text: 'One command over SSH' },
-    { role: 'live', text: 'Any Linux server, no cloud setup' },
+    { role: 'live', text: 'A supported Linux server, no cloud setup' },
     { role: 'pass', mark: 'tick', text: 'Prepared as the new home' },
   ],
   timeline: [],

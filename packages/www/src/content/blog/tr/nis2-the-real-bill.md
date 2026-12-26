@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ Açıklar daha önemlidir, çünkü NIS2'nin gün yüzüne çıkardığı şey a
 Rediacc veri katmanı kategorilerini, müşterinin kendi sunucularında çalışan tek bir ürünle karşılar:
 
 - **Yedekleme.** İkinci bir makineye ya da yalnızca şifreli veri alan, Rediacc tarafından barındırılan depolamaya sıcak ya da soğuk zamanlanmış anlık görüntüler. İlk çalıştırmadan sonra yalnızca değişen veri yüklenir ve saklama süresi depo bazında ayarlanır ([Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)).
-- **Felaket kurtarma.** Aynı yedekler SSH'nin ulaştığı her makinede geri yüklenir ve `rdc repo migrate shop --to spare` bir depoyu makineler arasında taşır. Felaket kurtarma sahası kiralık başka bir sunucu ya da şirket içi bir kabin olabilir; veri yolunda bir felaket kurtarma tedarikçisinin bulutu yoktur ([Çapraz Yedekleme Stratejisi](/tr/docs/cross-backup)).
+- **Felaket kurtarma.** Aynı yedekler SSH'nin ulaştığı, desteklenen bir Linux çalıştıran her makinede geri yüklenir ve `rdc repo migrate shop --to spare` bir depoyu makineler arasında taşır. Felaket kurtarma sahası kiralık başka bir sunucu ya da şirket içi bir kabin olabilir; veri yolunda bir felaket kurtarma tedarikçisinin bulutu yoktur ([Çapraz Yedekleme Stratejisi](/tr/docs/cross-backup)).
 - **Test için canlı ortam kopyaları.** Fork, bir deponun saniyeler içinde oluşturulan ve asıl depodan yalıtılmış tam bir kopyasıdır (veri, yapılandırmalar, konteynerler) ([Risksiz Yükseltmeler](/tr/docs/risk-free-upgrades)).
 - **Kanıtlanmış geri yükleme.** `rdc backup verify shop --restore-test` bir anlık görüntüyü geçici bir adla geri yükler ve karşılaştırır; böylece kanıt, yüklenmiş bir dosya değil, işe yaramış bir geri yüklemedir ([Yedekleri Doğrulama ve Onarma](/tr/docs/backup-restore-verify)).
 

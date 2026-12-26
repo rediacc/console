@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: es
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ El clúster ejecuta [k3s](https://k3s.io/), instalado y gestionado por Rediacc.
 | Fork | Copia del repositorio | Copia del namespace y sus volúmenes |
 | Copia de todo el lugar | No aplicable | `rdc cluster fork`, `rdc cluster migrate` |
 
-Los nodos del clúster se registran como máquinas normales con el nombre `<cluster>-<pool>-<n>`. Los comandos de estado, terminal y copia de seguridad funcionan en ellos sin cambios.
+Los nodos del clúster se registran como máquinas normales con el nombre `<cluster>-<pool>-<n>`. Los comandos de estado y terminal funcionan en ellos sin cambios. Las copias de seguridad a un almacén solo cubren repositorios de Docker: los repositorios de un clúster no están incluidos.
 
 ## Crear un repositorio en un clúster
 

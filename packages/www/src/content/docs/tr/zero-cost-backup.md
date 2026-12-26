@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: tr
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Her Gün Yedekleyin, Yalnızca Değişeni Kopyalayın.**
 
-**Not:** Bu, Rediacc'ın büyük bir veritabanını nasıl yedeklediğini gösteren bir **kullanım örneğidir**. Henüz ödeme yapan müşterimiz bulunmayan bir startup'ız; bu nedenle bunu, ürünü tasarlarken öngördüğümüz bir senaryo olarak değerlendirin, tamamlanmış bir vaka çalışması olarak değil.
+**Not:** Bu, Rediacc'ın büyük bir veritabanını nasıl yedeklediğini gösteren bir **kullanım örneğidir**. Henüz ödeme yapan müşterimiz bulunmayan bir startup'ız; bu nedenle bunu, ürünü tasarlarken öngördüğümüz bir senaryo olarak değerlendirin, tamamlanmış bir vaka çalışması olarak değil. Bu büyüklük, buna izin veren bir Enterprise siparişi gerektirir: böyle bir sipariş yoksa bir uygulama en fazla 1 TB tutabilir.
 
 ## Sorun
 

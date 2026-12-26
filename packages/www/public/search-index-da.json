@@ -1354,7 +1354,7 @@
   {
     "id": "search-620",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/da/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-11661",
     "content": "Revisionslog for AI-agenters handlinger",
-    "body": "Hver ændring, hver afvisning og hver --reveal-tilladelse, der gives gennem rdc, skriver én linje i en lokal revisionslog. Hver linje indeholder hashværdien af linjen før den, så hvis en linje redigeres eller slettes, brydes kæden for alle efterfølgende linjer. Loggen indeholder aldrig hemmelige værdier, så du kan trygt dele den med en sikkerhedsrevisor eller vedhæfte den til en fejlrapport.",
-    "excerpt": "Hver ændring, hver afvisning og hver --reveal-tilladelse, der gives gennem rdc, skriver én linje i en lokal revisionslog. Hver linje indeholder hashvæ...",
+    "body": "Hver ændring af konfigurationen, hver afvisning og hver --reveal-tilladelse, der gives gennem rdc, skriver én linje i en lokal revisionslog. Hver linje indeholder hashværdien af linjen før den, så hvis en linje redigeres eller slettes, brydes kæden for alle efterfølgende linjer. Loggen indeholder aldrig hemmelige værdier, så du kan trygt dele den med en sikkerhedsrevisor eller vedhæfte den til en fejlrapport. Kæden har en grænse: loggen er en fil på den computer, hvor rdc kører, så en person, der styrer den computer, kunne stadig udskifte hele filen.",
+    "excerpt": "Hver ændring af konfigurationen, hver afvisning og hver --reveal-tilladelse, der gives gennem rdc, skriver én linje i en lokal revisionslog. Hver linj...",
     "category": "Documentation",
     "page": "/da/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-11710",
     "content": "Lagerplads og kryptering",
-    "body": "# Lagerplads og kryptering På begge lagerbackends er hvert repository krypteret i hvile med sin egen nøgle, og nøglen opbevares i kundens konfiguration. Repositories ligger i en datastore pr. maskine. Denne side beskriver, hvad krypteringen beskytter, de to datastore-backends og Kubernetes-repositories. Det overordnede design er beskrevet i Arkitektur. Repositories gemmes i serverens datastore (som standard /mnt/rediacc). Hvert repository: Har en tilfældigt genereret adgangssætning, som kaldes disknøglen. Er krypteret som en helhed: programdata, Docker-images og volumener. Er kun låst op, mens det er monteret, og kun med sin disknøgle. Disknøglen gemmes i CLI-konfigurationen og aldrig på serveren. Uden den kan dataene ikke læses, heller ikke af en person med root på serveren eller en kopi af dens diske. Når autostart er aktiveret, bliver en sekundær nøgle på serveren, så repositoryet monteres ved opstart. Se Autostart.",
+    "body": "# Lagerplads og kryptering På begge lagerbackends er hvert repository krypteret i hvile med sin egen nøgle, og nøglen opbevares i kundens konfiguration. Repositories ligger i en datastore pr. maskine. Denne side beskriver, hvad krypteringen beskytter, de to datastore-backends og Kubernetes-repositories. Det overordnede design er beskrevet i Arkitektur. Repositories gemmes i serverens datastore (som standard /mnt/rediacc). Hvert repository: Har en tilfældigt genereret adgangssætning, som kaldes disknøglen. Er krypteret som en helhed: programdata, Docker-images og volumener. Er kun låst op, mens det er monteret, og kun med sin disknøgle. Disknøglen gemmes i CLI-konfigurationen og aldrig på serveren, så mens appen er stoppet og låst, kan ingen læse dataene uden den, heller ikke med root på serveren eller en kopi af dens diske. Mens appen kører, kan en person med root på serveren gøre det. Når autostart er aktiveret, bliver en sekundær nøgle på serveren, så repositoryet monteres ved opstart. Se Autostart.",
     "excerpt": "# Lagerplads og kryptering På begge lagerbackends er hvert repository krypteret i hvile med sin egen nøgle, og nøglen opbevares i kundens konfiguratio...",
     "category": "Documentation",
     "page": "/da/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-12127",
     "content": "Opret en klynge",
-    "body": "Deklarer klyngen og dens puljer. Der klargøres ikke noget endnu: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` En puljespecifikation er name:role:count[:size]. Rollerne er ceph, k8s-server, k8s-agent og hyperconverged. Hyperkonvergerede noder kører både lagring og Kubernetes og skal vælges udtrykkeligt, fordi de to konkurrerer om hukommelsen. Klargør maskinerne, opsæt Rediacc-agenten på hver af dem, og installer komponenterne, Ceph først: `bash rdc cluster create prod ` Cloududbydere klargør gennem OpenTofu, på samme måde som rdc machine provision. --provider kvm` opretter en lokal testklynge (se Eksperimentelle VM'er).",
+    "body": "Deklarer klyngen og dens puljer. Der klargøres ikke noget endnu: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` En puljespecifikation er name:role:count[:size]. Rollerne er ceph, k8s-server, k8s-agent og hyperconverged. En klynge har én styringsserver: af flere angivne installeres kun den første. Hyperkonvergerede noder kører både lagring og Kubernetes og skal vælges udtrykkeligt, fordi de to konkurrerer om hukommelsen. Klargør maskinerne, opsæt Rediacc-agenten på hver af dem, og installer komponenterne, Ceph først: `bash rdc cluster create prod ` Cloududbydere klargør gennem OpenTofu, på samme måde som rdc machine provision. --provider kvm` opretter en lokal testklynge (se Eksperimentelle VM'er).",
     "excerpt": "Deklarer klyngen og dens puljer. Der klargøres ikke noget endnu: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ce...",
     "category": "Documentation",
     "page": "/da/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-12128",
     "content": "Undersøg og ændr en klynge",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent-puljer skaleres på stedet. En ceph-pulje udvides direkte med cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent-puljer skaleres på stedet. At udvide en pulje på denne måde virker indtil videre kun med --provider kvm. Hos en cloududbyder skal du først oprette maskinen og tilføje den med rdc cluster join. En ceph-pulje udvides direkte med cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/da/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-12148",
     "content": "Begreber",
-    "body": "| Begreb | Docker-repository | Kubernetes-repository | |---|---|---| | Kørselsmiljø | Isoleret Docker-daemon | Namespace i en klynge | | Miljøvariabel | DOCKER_HOST | KUBECONFIG | | Udrulles med | renet compose i Rediaccfilen | Filerne i manifests/, som rdc repo up anvender | | Fork | Kopi af repositoryet | Kopi af namespacet og dets volumener | | Kopi af hele klyngen | Ikke relevant | rdc cluster fork, rdc cluster migrate | Klyngens noder er registreret som almindelige maskiner med navnet <cluster>-<pool>-<n>. Kommandoer til status, terminal og sikkerhedskopiering virker uændret på dem.",
+    "body": "| Begreb | Docker-repository | Kubernetes-repository | |---|---|---| | Kørselsmiljø | Isoleret Docker-daemon | Namespace i en klynge | | Miljøvariabel | DOCKER_HOST | KUBECONFIG | | Udrulles med | renet compose i Rediaccfilen | Filerne i manifests/, som rdc repo up anvender | | Fork | Kopi af repositoryet | Kopi af namespacet og dets volumener | | Kopi af hele klyngen | Ikke relevant | rdc cluster fork, rdc cluster migrate | Klyngens noder er registreret som almindelige maskiner med navnet <cluster>-<pool>-<n>. Kommandoer til status og terminal virker uændret på dem. Sikkerhedskopiering til et lager dækker kun Docker-repositories: repositories i en klynge er ikke med.",
     "excerpt": "| Begreb | Docker-repository | Kubernetes-repository | |---|---|---| | Kørselsmiljø | Isoleret Docker-daemon | Namespace i en klynge | | Miljøvariabel...",
     "category": "Documentation",
     "page": "/da/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-12173",
     "content": "2. **Fordeling af forespørgsler**",
-    "body": "Læseforespørgsler blev fordelt på flere maskiner Skrivninger blev holdt i hoveddatabasen for at sikre konsistens",
-    "excerpt": "Læseforespørgsler blev fordelt på flere maskiner Skrivninger blev holdt i hoveddatabasen for at sikre konsistens",
+    "body": "Læseforespørgsler blev fordelt på flere maskiner. I en klynge fordeler Rediacc dem. På enkeltstående servere skal appen sende dem derhen Skrivninger blev holdt i hoveddatabasen for at sikre konsistens",
+    "excerpt": "Læseforespørgsler blev fordelt på flere maskiner. I en klynge fordeler Rediacc dem. På enkeltstående servere skal appen sende dem derhen Skrivninger b...",
     "category": "Documentation",
     "page": "/da/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-12174",
     "content": "3. **Skalering med lave omkostninger**",
-    "body": "Det ældre system blev understøttet med ekstra servere uden at blive ændret Der var ikke behov for at købe ny hardware → Cloudservere blev lejet på timebasis for at optimere omkostningerne",
-    "excerpt": "Det ældre system blev understøttet med ekstra servere uden at blive ændret Der var ikke behov for at købe ny hardware → Cloudservere blev lejet på tim...",
+    "body": "Den ældre database blev understøttet med ekstra servere uden at blive ændret Der var ikke behov for at købe ny hardware → Cloudservere blev lejet på timebasis for at optimere omkostningerne",
+    "excerpt": "Den ældre database blev understøttet med ekstra servere uden at blive ændret Der var ikke behov for at købe ny hardware → Cloudservere blev lejet på t...",
     "category": "Documentation",
     "page": "/da/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-12738",
     "content": "Opgraderinger uden risiko",
-    "body": "Test alt. Risiker intet. Opgrader med ro i maven. En kort bemærkning: Rediacc har endnu ingen kunder i produktion. Dette er et eksempel på en anvendelse, der viser, hvordan arkitekturen håndterer scenariet i praksis, ikke et casestudie fra en rigtig udrulning. Krisescenarie: Under en databaseopgradering opstod en uventet fejl, som gjorde det umuligt at gå tilbage til den gamle version eller videre til den nye. Kunderne kunne ikke få adgang til systemerne, og over 5.000 medarbejdere kunne ikke arbejde. Den eneste udvej var en fuld gendannelse af systemet, som kostede ingeniørerne mange timers arbejde, mens virksomheden var offline.",
+    "body": "Test alt. Risiker intet. Opgrader med ro i maven. En kort bemærkning: Rediacc har endnu ingen kunder i produktion. Dette er et eksempel på en anvendelse, der viser, hvordan arkitekturen håndterer scenariet i praksis, ikke et casestudie fra en rigtig udrulning. En sådan størrelse kræver en Enterprise-ordre, der tillader det: uden den kan en app rumme op til 1 TB. Krisescenarie: Under en databaseopgradering opstod en uventet fejl, som gjorde det umuligt at gå tilbage til den gamle version eller videre til den nye. Kunderne kunne ikke få adgang til systemerne, og over 5.000 medarbejdere kunne ikke arbejde. Den eneste udvej var en fuld gendannelse af systemet, som kostede ingeniørerne mange timers arbejde, mens virksomheden var offline.",
     "excerpt": "Test alt. Risiker intet. Opgrader med ro i maven. En kort bemærkning: Rediacc har endnu ingen kunder i produktion. Dette er et eksempel på en anvendel...",
     "category": "Documentation",
     "page": "/da/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-12973",
     "content": "Tilføj en udbyder",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Mulighed | Beskrivelse | |--------|-------------| | --provider <source> | Kendt udbyder som linode/linode eller hetznercloud/hcloud | | --source <source> | OpenTofu-kilde til en egen udbyder, med --resource, --ipv4-output og --ssh-key-attr til at knytte den til CLI'en | | --token-env <var> | Miljøvariabel, der indeholder API-tokenet | | --region <region>, --type <type>, --image <image> | Standardværdier for nye maskiner | | --ssh-user <user> | SSH-bruger, som standard root | Enten --provider eller --source er påkrævet. rdc provider list viser de registrerede udbydere, og rdc provider remove <name> sletter en.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Mulighed | Beskrivelse | |--------|-------------| | --provider <source> | Kendt udbyder som linode/linode eller hetznercloud/hcloud. Kun få er testet. Indstillingerne for AWS, Azure og Google Cloud er ikke testet endnu | | --source <source> | OpenTofu-kilde til en egen udbyder, med --resource, --ipv4-output og --ssh-key-attr til at knytte den til CLI'en | | --token-env <var> | Miljøvariabel, der indeholder API-tokenet | | --region <region>, --type <type>, --image <image> | Standardværdier for nye maskiner | | --ssh-user <user> | SSH-bruger, som standard root | Enten --provider eller --source er påkrævet. rdc provider list viser de registrerede udbydere, og rdc provider remove <name> sletter en.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Mulighed | Beskrivels...",
     "category": "Documentation",
     "page": "/da/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-13345",
     "content": "Sikkerhedskopier, der kun kopierer det ændrede",
-    "body": "Sikkerhedskopiér hver dag, og kopiér kun det ændrede. Bemærk: Dette er et eksempel på en anvendelse, der viser, hvordan Rediacc sikkerhedskopierer en stor database. Vi er en startup uden betalende kunder endnu, så se det som et scenarie, vi har designet produktet til, ikke som en færdig kundecase.",
+    "body": "Sikkerhedskopiér hver dag, og kopiér kun det ændrede. Bemærk: Dette er et eksempel på en anvendelse, der viser, hvordan Rediacc sikkerhedskopierer en stor database. Vi er en startup uden betalende kunder endnu, så se det som et scenarie, vi har designet produktet til, ikke som en færdig kundecase. En sådan størrelse kræver en Enterprise-ordre, der tillader det: uden den kan en app rumme op til 1 TB.",
     "excerpt": "Sikkerhedskopiér hver dag, og kopiér kun det ændrede. Bemærk: Dette er et eksempel på en anvendelse, der viser, hvordan Rediacc sikkerhedskopierer en...",
     "category": "Documentation",
     "page": "/da/docs/zero-cost-backup",

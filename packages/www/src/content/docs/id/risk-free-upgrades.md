@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: id
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Uji Semuanya. Tanpa Risiko. Upgrade dengan Percaya Diri.**
 
-Catatan singkat: Rediacc belum memiliki pelanggan produksi. Ini adalah contoh kasus penggunaan yang menunjukkan bagaimana arsitekturnya menangani skenario ini dalam praktik, bukan studi kasus dari penerapan nyata.
+Catatan singkat: Rediacc belum memiliki pelanggan produksi. Ini adalah contoh kasus penggunaan yang menunjukkan bagaimana arsitekturnya menangani skenario ini dalam praktik, bukan studi kasus dari penerapan nyata. Ukuran sebesar itu memerlukan pesanan Enterprise yang mengizinkannya: tanpa itu, satu aplikasi dapat menampung hingga 1 TB.
 
 **Skenario krisis:** Saat upgrade database, terjadi **kesalahan tak terduga** sehingga tidak bisa kembali ke versi lama maupun lanjut ke versi baru. Pelanggan tidak dapat mengakses sistem, dan 5.000+ karyawan tidak dapat bekerja. Satu-satunya jalan keluar adalah pemulihan seluruh sistem, yang menghabiskan berjam-jam waktu engineer selagi bisnis offline.
 

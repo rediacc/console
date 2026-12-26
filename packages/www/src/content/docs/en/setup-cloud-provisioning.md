@@ -37,7 +37,7 @@ rdc provider add my-linode \
 
 | Option | Description |
 |--------|-------------|
-| `--provider <source>` | Known provider such as `linode/linode` or `hetznercloud/hcloud` |
+| `--provider <source>` | Known provider such as `linode/linode` or `hetznercloud/hcloud`. Only a few are tested. The settings for AWS, Azure and Google Cloud are not tested yet |
 | `--source <source>` | OpenTofu source of a custom provider, with `--resource`, `--ipv4-output` and `--ssh-key-attr` to map it |
 | `--token-env <var>` | Environment variable that holds the API token |
 | `--region <region>`, `--type <type>`, `--image <image>` | Defaults for new machines |

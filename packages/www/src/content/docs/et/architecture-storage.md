@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: et
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Salvestus ja krüptimine
@@ -22,7 +22,7 @@ Hoidlaid hoitakse serveri andmehoidlas (vaikimisi `/mnt/rediacc`). Iga hoidla:
 2. On krüptitud tervikuna: nii rakenduse andmed kui ka Dockeri kujutised ja köited.
 3. On avatud ainult haagituna ja ainult oma kettavõtmega.
 
-Kettavõti salvestatakse CLI seadistusse ja **mitte kunagi** serverisse, nii et ilma selleta ei saa andmeid lugeda, isegi mitte keegi, kellel on serveris juurõigused või koopia selle ketastest. Kui automaatkäivitus on lubatud, jääb serverisse teisene võti, et hoidla haakuks alglaadimisel. Vaata [Automaatkäivitus](/et/docs/services-autostart).
+Kettavõti salvestatakse CLI seadistusse ja **mitte kunagi** serverisse, nii et kui rakendus on peatatud ja lukustatud, ei saa keegi andmeid ilma selleta lugeda, isegi mitte serveri juurõigustega või selle ketaste koopiaga. Kui rakendus töötab, saab seda teha serveris juurõigusi omav inimene. Kui automaatkäivitus on lubatud, jääb serverisse teisene võti, et hoidla haakuks alglaadimisel. Vaata [Automaatkäivitus](/et/docs/services-autostart).
 
 ## Salvestuse taustaprogrammid
 

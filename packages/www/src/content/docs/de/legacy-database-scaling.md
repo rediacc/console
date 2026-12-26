@@ -8,8 +8,8 @@ tags:
 subcategory: scaling
 order: 3
 language: de
-sourceHash: "7665e7b18145d8a4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "2655892f756dd63a"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Ihre alte Datenbank hält Sie zurück. Befreien Sie sich, ohne es zu zerstören.**
@@ -49,11 +49,11 @@ Systemingenieur Yüksel nutzt die Cross-Backup-Funktion von Rediacc:
 * **Nur geänderte Daten** werden übertragen, nicht die ganze Datenbank
 
 ### 2. **Abfrageverteilung** 
-* Leseabfragen wurden **auf mehrere Maschinen verteilt** 
+* Leseabfragen wurden **auf mehrere Maschinen verteilt**. In einem Cluster verteilt Rediacc sie. Bei einzelnen Servern muss die App sie selbst dorthin schicken
 * Schreibvorgänge wurden **in der Hauptdatenbank** gespeichert, um die Konsistenz sicherzustellen
 
 ### 3. **Kostengünstige Skalierung** 
-* Das Altsystem wurde **ohne Änderungen** mit zusätzlichen Servern unterstützt 
+* Die alte Datenbank wurde **ohne Änderungen** mit zusätzlichen Servern unterstützt
 * Keine Notwendigkeit für die Anschaffung neuer Hardware → **Cloud-Server wurden stundenweise angemietet** zur Kostenoptimierung
 
 ## Ergebnis

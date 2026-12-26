@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: de
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Speicher und Verschlüsselung
@@ -22,7 +22,7 @@ Repositories liegen im Datastore des Servers (Standard `/mnt/rediacc`). Jedes Re
 2. Ist als Ganzes verschlüsselt: Anwendungsdaten, Docker-Images und Volumes gleichermaßen.
 3. Wird nur entsperrt, solange es eingebunden ist, und nur mit seinem Datenträgerschlüssel.
 
-Der Datenträgerschlüssel liegt in der CLI-Config und **nie** auf dem Server, ohne ihn sind die Daten also nicht lesbar, nicht einmal für jemanden mit Root-Zugriff auf den Server oder mit einer Kopie seiner Platten. Bei aktiviertem Autostart bleibt ein zweiter Schlüssel auf dem Server, damit das Repository beim Booten eingebunden wird. Siehe [Autostart](/de/docs/services-autostart).
+Der Datenträgerschlüssel liegt in der CLI-Config und **nie** auf dem Server. Solange die App gestoppt und gesperrt ist, kann also niemand die Daten ohne ihn lesen, nicht einmal mit Root-Zugriff auf den Server oder mit einer Kopie seiner Platten. Während die App läuft, kann das eine Person mit Root-Zugriff auf den Server. Bei aktiviertem Autostart bleibt ein zweiter Schlüssel auf dem Server, damit das Repository beim Booten eingebunden wird. Siehe [Autostart](/de/docs/services-autostart).
 
 ## Speicher-Backends
 

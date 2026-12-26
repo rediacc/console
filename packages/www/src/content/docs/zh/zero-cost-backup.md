@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: zh
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **每天备份，只复制变化的数据。**
 
-**注意：**这是一个**用例示例**，展示了 Rediacc 如何备份大型数据库。我们是一家初创公司，目前尚无付费用户，请将此视为我们为产品设计的应用场景，而非已完成的案例研究。
+**注意：**这是一个**用例示例**，展示了 Rediacc 如何备份大型数据库。我们是一家初创公司，目前尚无付费用户，请将此视为我们为产品设计的应用场景，而非已完成的案例研究。这样的规模需要允许它的 Enterprise 订单：没有这样的订单，一个应用最多可容纳 1 TB。
 
 ## 问题
 

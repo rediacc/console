@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: lt
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klasteryje veikia [k3s](https://k3s.io/), kurį įdiegia ir valdo Rediacc.
 | Atšaka | Saugyklos kopija | Vardų srities ir jos tomų kopija |
 | Viso klasterio kopija | Netaikoma | `rdc cluster fork`, `rdc cluster migrate` |
 
-Klasterio mazgai registruojami kaip įprasti įrenginiai, pavadinti `<cluster>-<pool>-<n>`. Būsenos, terminalo ir atsarginių kopijų komandos su jais veikia taip pat.
+Klasterio mazgai registruojami kaip įprasti įrenginiai, pavadinti `<cluster>-<pool>-<n>`. Būsenos ir terminalo komandos su jais veikia taip pat. Atsarginės kopijos į kopijų saugyklą apima tik Docker saugyklas: klasterio saugyklos neįtraukiamos.
 
 ## Saugyklos sukūrimas klasteryje
 

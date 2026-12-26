@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: ar
-sourceHash: "155c44d3026e15c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cb5828c9e951fc17"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # عناقيد Kubernetes
@@ -24,10 +24,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   مواصفة المجمّع هي `name:role:count[:size]`. الأدوار هي `ceph` و`k8s-server` و`k8s-agent` و`hyperconverged`. تشغّل العقد المتقاربة التخزين وKubernetes معاً، وهي اختيار صريح، لأن الاثنين يتنافسان على الذاكرة.
+   مواصفة المجمّع هي `name:role:count[:size]`. الأدوار هي `ceph` و`k8s-server` و`k8s-agent` و`hyperconverged`. وللعنقود خادم تحكم واحد: فإذا أُعلن عن عدة خوادم تحكم، لا يُثبَّت إلا الأول. تشغّل العقد المتقاربة التخزين وKubernetes معاً، وهي اختيار صريح، لأن الاثنين يتنافسان على الذاكرة.
 
 2. وفّر الأجهزة، وأعدّ وكيل Rediacc على كل منها وثبّت المكوّنات، وCeph أولاً:
 
@@ -42,13 +43,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-تتغير أحجام مجمّعات `k8s-agent` في مكانها. وتوسيع مجمّع `ceph` يتم باستخدام cephadm مباشرة.
+تتغير أحجام مجمّعات `k8s-agent` في مكانها. ولا يعمل توسيع المجمّع بهذه الطريقة إلا مع `--provider kvm` حتى الآن. ولدى مزوّد سحابي، أنشئ الجهاز أولًا ثم أضفه باستخدام `rdc cluster join`. وتوسيع مجمّع `ceph` يتم باستخدام cephadm مباشرة.
 
 ## الحصول على kubeconfig
 

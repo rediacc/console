@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: hu
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Készítsen mentést minden nap, és csak a változást másolja.**
 
-**Megjegyzés:** Ez egy **példa**, amely megmutatja, hogyan készít a Rediacc biztonsági mentést egy nagy adatbázisról. Startup vagyunk, még nincs fizető ügyfelünk, ezért tekintse ezt olyan forgatókönyvnek, amelyre a terméket terveztük, nem kész esettanulmánynak.
+**Megjegyzés:** Ez egy **példa**, amely megmutatja, hogyan készít a Rediacc biztonsági mentést egy nagy adatbázisról. Startup vagyunk, még nincs fizető ügyfelünk, ezért tekintse ezt olyan forgatókönyvnek, amelyre a terméket terveztük, nem kész esettanulmánynak. Ekkora mérethez olyan Enterprise megrendelés kell, amely ezt megengedi: enélkül egy alkalmazás legfeljebb 1 TB lehet.
 
 ## A probléma
 

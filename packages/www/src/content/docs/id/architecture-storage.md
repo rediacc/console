@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: id
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Penyimpanan dan enkripsi
@@ -21,7 +21,7 @@ Repositori disimpan di datastore server (default `/mnt/rediacc`). Setiap reposit
 2. Dienkripsi secara utuh: data aplikasi, image Docker, dan volume.
 3. Terbuka hanya selama dipasang (mount), dan hanya dengan kunci disknya.
 
-Kunci disk disimpan di konfigurasi CLI dan **tidak pernah** di server, sehingga tanpanya data tidak dapat dibaca, bahkan oleh orang yang memiliki akses root di server atau salinan disknya. Jika autostart diaktifkan, sebuah kunci sekunder tetap berada di server agar repositori dipasang saat boot. Lihat [Autostart](/id/docs/services-autostart).
+Kunci disk disimpan di konfigurasi CLI dan **tidak pernah** di server, sehingga selama aplikasi dihentikan dan terkunci, tidak ada yang dapat membaca data tanpanya, bahkan dengan akses root di server atau salinan disknya. Selama aplikasi berjalan, orang yang memiliki akses root di server bisa membacanya. Jika autostart diaktifkan, sebuah kunci sekunder tetap berada di server agar repositori dipasang saat boot. Lihat [Autostart](/id/docs/services-autostart).
 
 ## Backend penyimpanan
 

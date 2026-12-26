@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: da
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klyngen kører [k3s](https://k3s.io/), som Rediacc installerer og administrerer.
 | Fork | Kopi af repositoryet | Kopi af namespacet og dets volumener |
 | Kopi af hele klyngen | Ikke relevant | `rdc cluster fork`, `rdc cluster migrate` |
 
-Klyngens noder er registreret som almindelige maskiner med navnet `<cluster>-<pool>-<n>`. Kommandoer til status, terminal og sikkerhedskopiering virker uændret på dem.
+Klyngens noder er registreret som almindelige maskiner med navnet `<cluster>-<pool>-<n>`. Kommandoer til status og terminal virker uændret på dem. Sikkerhedskopiering til et lager dækker kun Docker-repositories: repositories i en klynge er ikke med.
 
 ## Opret et repository i en klynge
 

@@ -20,7 +20,7 @@ Repositories are stored on the server's datastore (default `/mnt/rediacc`). Each
 2. Is encrypted as a whole: application data, Docker images and volumes alike.
 3. Is unlocked only while it is mounted, and only with its disk key.
 
-The disk key is stored in the CLI config and **never** on the server, so without it the data cannot be read, not even by someone with root on the server or a copy of its disks. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See [Autostart](/en/docs/services-autostart).
+The disk key is stored in the CLI config and **never** on the server, so while the app is stopped and locked, nobody can read the data without it, not even with root on the server or a copy of its disks. While the app runs, a person with root on the server can. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See [Autostart](/en/docs/services-autostart).
 
 ## Storage backends
 

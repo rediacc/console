@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: lv
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Veidojiet rezerves kopiju katru dienu, kopējiet tikai izmaiņas.**
 
-**Piezīme:** šis ir **lietojuma piemērs**, kas parāda, kā Rediacc veido lielas datubāzes rezerves kopiju. Esam jaunuzņēmums, kam vēl nav maksājošu klientu, tāpēc uztveriet to kā scenāriju, kuram esam izstrādājuši produktu, nevis kā pabeigtu gadījuma izpēti.
+**Piezīme:** šis ir **lietojuma piemērs**, kas parāda, kā Rediacc veido lielas datubāzes rezerves kopiju. Esam jaunuzņēmums, kam vēl nav maksājošu klientu, tāpēc uztveriet to kā scenāriju, kuram esam izstrādājuši produktu, nevis kā pabeigtu gadījuma izpēti. Šādam apjomam vajag Enterprise pasūtījumu, kas to atļauj: bez tāda lietotnē var būt līdz 1 TB.
 
 ## Problēma
 

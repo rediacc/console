@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: hu
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ A fürtön [k3s](https://k3s.io/) fut, amelyet a Rediacc telepít és kezel.
 | Fork | Az adattár másolata | A névtér és köteteinek másolata |
 | A teljes egység másolata | Nem értelmezhető | `rdc cluster fork`, `rdc cluster migrate` |
 
-A fürt csomópontjai közönséges gépekként vannak regisztrálva, `<cluster>-<pool>-<n>` néven. Az állapot-, terminál- és mentési parancsok változtatás nélkül működnek rajtuk.
+A fürt csomópontjai közönséges gépekként vannak regisztrálva, `<cluster>-<pool>-<n>` néven. Az állapot- és terminálparancsok változtatás nélkül működnek rajtuk. A mentési tárba készülő mentések csak a Docker-adattárakra terjednek ki: a fürtben lévő adattárak nem szerepelnek bennük.
 
 ## Adattár létrehozása fürtben
 

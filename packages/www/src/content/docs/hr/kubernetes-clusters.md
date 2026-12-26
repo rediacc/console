@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: hr
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes klasteri
@@ -23,10 +23,11 @@ Klaster je imenovani skup grupa čvorova u privatnoj mreži. Najprije se deklari
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Specifikacija grupe je `name:role:count[:size]`. Uloge su `ceph`, `k8s-server`, `k8s-agent` i `hyperconverged`. Hiperkonvergirani čvorovi zajedno izvode pohranu i Kubernetes i morate ih izričito odabrati jer se to dvoje natječe za memoriju.
+   Specifikacija grupe je `name:role:count[:size]`. Uloge su `ceph`, `k8s-server`, `k8s-agent` i `hyperconverged`. Klaster ima jedan upravljački poslužitelj: ako ih je navedeno više, instalira se samo prvi. Hiperkonvergirani čvorovi zajedno izvode pohranu i Kubernetes i morate ih izričito odabrati jer se to dvoje natječe za memoriju.
 
 2. Pripremite strojeve, postavite Rediacc agenta na svaki i instalirajte komponente, najprije Ceph:
 
@@ -41,13 +42,13 @@ Pružatelji usluga u oblaku pripremaju strojeve putem alata OpenTofu, kao i nare
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Grupe `k8s-agent` skaliraju se na mjestu. Grupa `ceph` povećava se izravno alatom cephadm.
+Grupe `k8s-agent` skaliraju se na mjestu. Povećavanje grupe na ovaj način zasad radi samo uz `--provider kvm`. Kod pružatelja u oblaku najprije izradite stroj i dodajte ga naredbom `rdc cluster join`. Grupa `ceph` povećava se izravno alatom cephadm.
 
 ## Dohvaćanje datoteke kubeconfig
 

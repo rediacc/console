@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: zh-Hant
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes 叢集
@@ -23,10 +23,11 @@ sourceHash: "155c44d3026e15c4"
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   集區規格的格式為 `name:role:count[:size]`。角色有 `ceph`、`k8s-server`、`k8s-agent` 與 `hyperconverged`。超融合節點同時執行儲存與 Kubernetes，由於兩者會爭用記憶體，必須明確指定才會啟用。
+   集區規格的格式為 `name:role:count[:size]`。角色有 `ceph`、`k8s-server`、`k8s-agent` 與 `hyperconverged`。一個叢集只有一台控制伺服器：若宣告了多台，只會安裝第一台。超融合節點同時執行儲存與 Kubernetes，由於兩者會爭用記憶體，必須明確指定才會啟用。
 
 2. 佈建機器、在每台機器上安裝並設定 Rediacc 代理程式，再安裝元件，其中 Ceph 最先安裝：
 
@@ -41,13 +42,13 @@ sourceHash: "155c44d3026e15c4"
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent` 集區可直接擴縮。擴充 `ceph` 集區則需直接使用 cephadm。
+`k8s-agent` 集區可直接擴縮。以這種方式擴充集區，目前僅適用於 `--provider kvm`。在雲端供應商上，請先建立機器，再以 `rdc cluster join` 加入。擴充 `ceph` 集區則需直接使用 cephadm。
 
 ## 取得 kubeconfig
 

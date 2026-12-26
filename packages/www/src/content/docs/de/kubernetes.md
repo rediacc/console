@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ Der Cluster betreibt [k3s](https://k3s.io/), das Rediacc installiert und verwalt
 | Fork | Kopie des Repositorys | Kopie des Namespace und seiner Volumes |
 | Kopie des ganzen Ortes | Nicht zutreffend | `rdc cluster fork`, `rdc cluster migrate` |
 
-Cluster-Nodes werden als gewöhnliche Maschinen mit dem Namen `<cluster>-<pool>-<n>` registriert. Status-, Terminal- und Backup-Befehle funktionieren unverändert darauf.
+Cluster-Nodes werden als gewöhnliche Maschinen mit dem Namen `<cluster>-<pool>-<n>` registriert. Status- und Terminal-Befehle funktionieren unverändert darauf. Backups in einen Speicher umfassen nur Docker-Repositories: Repositories in einem Cluster sind nicht enthalten.
 
 ## Ein Repository in einem Cluster anlegen
 

@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: sv
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Varje ändring, varje nekande och varje beviljad `--reveal` via `rdc` ger en rad i en lokal granskningslogg. Varje rad innehåller hashen för raden före. Om en rad redigeras eller tas bort bryts därför kedjan för alla rader efter den. Loggen innehåller aldrig värden på hemligheter, så du kan tryggt dela den med en säkerhetsgranskare eller bifoga den till en buggrapport.
+Varje ändring av konfigurationen, varje nekande och varje beviljad `--reveal` via `rdc` ger en rad i en lokal granskningslogg. Varje rad innehåller hashen för raden före. Om en rad redigeras eller tas bort bryts därför kedjan för alla rader efter den. Loggen innehåller aldrig värden på hemligheter, så du kan tryggt dela den med en säkerhetsgranskare eller bifoga den till en buggrapport. Kedjan har en gräns: loggen är en fil på datorn där `rdc` körs, så den som styr den datorn skulle ändå kunna byta ut hela filen.
 
 ## Vad en rad registrerar
 

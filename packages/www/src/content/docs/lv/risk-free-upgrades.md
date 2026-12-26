@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: lv
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Pārbaudiet visu. Neriskējiet ne ar ko. Jauniniet ar pārliecību.**
 
-Īsa piezīme: Rediacc vēl nav klientu, kas to izmanto produkcijas vidē. Šis ir lietojuma piemērs, kas parāda, kā arhitektūra praksē risina šo scenāriju, nevis reālas ieviešanas izpēte.
+Īsa piezīme: Rediacc vēl nav klientu, kas to izmanto produkcijas vidē. Šis ir lietojuma piemērs, kas parāda, kā arhitektūra praksē risina šo scenāriju, nevis reālas ieviešanas izpēte. Šādam apjomam vajag Enterprise pasūtījumu, kas to atļauj: bez tāda lietotnē var būt līdz 1 TB.
 
 **Krīzes scenārijs:** datubāzes jaunināšanas laikā radās **negaidīta kļūda**, kas neļāva ne atgriezties pie vecās versijas, ne pāriet uz jauno. Klienti nevarēja piekļūt sistēmām, un vairāk nekā 5000 darbinieku nevarēja strādāt. Vienīgā izeja bija pilna sistēmas atjaunošana, kas prasīja no inženieriem daudzas darba stundas, kamēr uzņēmums nevarēja strādāt.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: zh-Hant
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Kubernetes 叢集採用與 Docker 儲存庫相同的模型。叢集是一組具�
 | 分叉 | 儲存庫的副本 | 命名空間及其磁碟區的副本 |
 | 整個環境的複製 | 不適用 | `rdc cluster fork`、`rdc cluster migrate` |
 
-叢集節點會註冊為一般機器，名稱為 `<cluster>-<pool>-<n>`。狀態、終端機和備份指令不需調整即可用於這些節點。
+叢集節點會註冊為一般機器，名稱為 `<cluster>-<pool>-<n>`。狀態和終端機指令不需調整即可用於這些節點。備份到儲存區僅涵蓋 Docker 儲存庫：叢集中的儲存庫不包含在內。
 
 ## 在叢集中建立儲存庫
 

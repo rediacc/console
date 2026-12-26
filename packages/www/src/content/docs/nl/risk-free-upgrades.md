@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: nl
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Test alles. Riskeer niets. Upgrade met vertrouwen.**
 
-Even vooraf: Rediacc heeft nog geen klanten in productie. Dit is een voorbeeld van een toepassing dat laat zien hoe de architectuur dit scenario in de praktijk aanpakt, geen praktijkvoorbeeld van een echte deployment.
+Even vooraf: Rediacc heeft nog geen klanten in productie. Dit is een voorbeeld van een toepassing dat laat zien hoe de architectuur dit scenario in de praktijk aanpakt, geen praktijkvoorbeeld van een echte deployment. Voor zo'n omvang is een Enterprise-bestelling nodig die dat toestaat: zonder die kan een app tot 1 TB bevatten.
 
 **Crisisscenario:** tijdens een upgrade van een database trad een **onverwachte fout** op, waardoor zowel teruggaan naar de oude versie als doorgaan naar de nieuwe onmogelijk was. Klanten konden niet bij de systemen en meer dan 5.000 medewerkers konden niet werken. De enige uitweg was een volledig herstel van het systeem, wat uren werk van ontwikkelaars kostte terwijl het bedrijf offline was.
 

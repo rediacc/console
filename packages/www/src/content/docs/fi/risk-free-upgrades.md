@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: fi
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Testaa kaikki. Älä riskeeraa mitään. Päivitä luottavaisin mielin.**
 
-Lyhyt huomautus: Rediaccilla ei vielä ole tuotantoasiakkaita. Tämä on käyttötapausesimerkki, joka näyttää, miten arkkitehtuuri käytännössä hoitaa tällaisen tilanteen, ei tapaustutkimus todellisesta käyttöönotosta.
+Lyhyt huomautus: Rediaccilla ei vielä ole tuotantoasiakkaita. Tämä on käyttötapausesimerkki, joka näyttää, miten arkkitehtuuri käytännössä hoitaa tällaisen tilanteen, ei tapaustutkimus todellisesta käyttöönotosta. Tämän kokoinen tietokanta vaatii Enterprise-tilauksen, joka sallii sen: ilman sitä sovellus voi olla enintään 1 TB.
 
 **Kriisitilanne:** Tietokannan päivityksen aikana tapahtui **odottamaton virhe**, joka esti sekä paluun vanhaan versioon että etenemisen uuteen. Asiakkaat eivät päässeet järjestelmiin, eivätkä yli 5000 työntekijää voineet tehdä töitä. Ainoa ulospääsy oli koko järjestelmän palautus, mikä vei insinööreiltä tuntikausia yrityksen toiminnan seistessä.
 

@@ -1354,7 +1354,7 @@
   {
     "id": "search-3442",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/pl/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-47803",
     "content": "Dziennik audytu działań agentów AI",
-    "body": "Po każdej zmianie, odmowie i zgodzie na --reveal w rdc w lokalnym dzienniku audytu powstaje jeden wiersz. Każdy wiersz zawiera skrót poprzedniego, więc edycja lub usunięcie dowolnego wiersza przerywa łańcuch we wszystkich kolejnych. Dziennik nigdy nie zawiera wartości sekretów, więc można go bezpiecznie udostępnić osobie sprawdzającej bezpieczeństwo lub dołączyć do zgłoszenia błędu.",
-    "excerpt": "Po każdej zmianie, odmowie i zgodzie na --reveal w rdc w lokalnym dzienniku audytu powstaje jeden wiersz. Każdy wiersz zawiera skrót poprzedniego, wię...",
+    "body": "Po każdej zmianie konfiguracji, odmowie i zgodzie na --reveal w rdc w lokalnym dzienniku audytu powstaje jeden wiersz. Każdy wiersz zawiera skrót poprzedniego, więc edycja lub usunięcie dowolnego wiersza przerywa łańcuch we wszystkich kolejnych. Dziennik nigdy nie zawiera wartości sekretów, więc można go bezpiecznie udostępnić osobie sprawdzającej bezpieczeństwo lub dołączyć do zgłoszenia błędu. Łańcuch ma swoją granicę: dziennik to plik na komputerze, na którym działa rdc, więc osoba, która ma kontrolę nad tym komputerem, mimo to może zastąpić cały plik.",
+    "excerpt": "Po każdej zmianie konfiguracji, odmowie i zgodzie na --reveal w rdc w lokalnym dzienniku audytu powstaje jeden wiersz. Każdy wiersz zawiera skrót popr...",
     "category": "Documentation",
     "page": "/pl/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-47852",
     "content": "Pamięć masowa i szyfrowanie",
-    "body": "# Pamięć masowa i szyfrowanie W obu rodzajach pamięci masowej każde repozytorium jest szyfrowane w spoczynku własnym kluczem, a klucz jest przechowywany w konfiguracji klienta. Repozytoria znajdują się w magazynie danych, osobnym na każdej maszynie. Ta strona opisuje, co chroni szyfrowanie, dwa rodzaje magazynu danych i repozytoria Kubernetes. Ogólny projekt opisuje strona Architektura. Repozytoria są przechowywane w magazynie danych serwera (domyślnie /mnt/rediacc). Każde repozytorium: Ma losowo wygenerowane hasło, zwane kluczem dysku. Jest zaszyfrowane w całości: dane aplikacji, obrazy Docker i woluminy. Jest odblokowane tylko wtedy, gdy jest zamontowane, i tylko swoim kluczem dysku. Klucz dysku jest przechowywany w konfiguracji CLI i nigdy na serwerze, więc bez niego danych nie da się odczytać, nawet z uprawnieniami root na serwerze lub z kopią jego dysków. Gdy włączony jest autostart, na serwerze zostaje drugi klucz, aby repozytorium montowało się przy starcie systemu. Zobacz Autostart przy starcie systemu.",
+    "body": "# Pamięć masowa i szyfrowanie W obu rodzajach pamięci masowej każde repozytorium jest szyfrowane w spoczynku własnym kluczem, a klucz jest przechowywany w konfiguracji klienta. Repozytoria znajdują się w magazynie danych, osobnym na każdej maszynie. Ta strona opisuje, co chroni szyfrowanie, dwa rodzaje magazynu danych i repozytoria Kubernetes. Ogólny projekt opisuje strona Architektura. Repozytoria są przechowywane w magazynie danych serwera (domyślnie /mnt/rediacc). Każde repozytorium: Ma losowo wygenerowane hasło, zwane kluczem dysku. Jest zaszyfrowane w całości: dane aplikacji, obrazy Docker i woluminy. Jest odblokowane tylko wtedy, gdy jest zamontowane, i tylko swoim kluczem dysku. Klucz dysku jest przechowywany w konfiguracji CLI i nigdy na serwerze, więc gdy aplikacja jest zatrzymana i zablokowana, bez niego nikt nie odczyta danych, nawet z uprawnieniami root na serwerze lub z kopią jego dysków. Gdy aplikacja działa, osoba z uprawnieniami root na serwerze może je odczytać. Gdy włączony jest autostart, na serwerze zostaje drugi klucz, aby repozytorium montowało się przy starcie systemu. Zobacz Autostart przy starcie systemu.",
     "excerpt": "# Pamięć masowa i szyfrowanie W obu rodzajach pamięci masowej każde repozytorium jest szyfrowane w spoczynku własnym kluczem, a klucz jest przechowywa...",
     "category": "Documentation",
     "page": "/pl/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-48269",
     "content": "Tworzenie klastra",
-    "body": "Zadeklaruj klaster i jego pule. Na tym etapie nie powstają jeszcze żadne maszyny: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Specyfikacja puli ma postać name:role:count[:size]. Role to ceph, k8s-server, k8s-agent i hyperconverged. Węzły hiperkonwergentne obsługują jednocześnie pamięć masową i Kubernetes i trzeba je wybrać jawnie, ponieważ oba rywalizują o pamięć operacyjną. Utwórz maszyny, skonfiguruj na każdej agenta Rediacc i zainstaluj komponenty, najpierw Ceph: `bash rdc cluster create prod ` U dostawców chmury maszyny powstają przez OpenTofu, tak jak przy rdc machine provision. --provider kvm` tworzy lokalny klaster testowy (zobacz Eksperymentalne maszyny wirtualne).",
+    "body": "Zadeklaruj klaster i jego pule. Na tym etapie nie powstają jeszcze żadne maszyny: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Specyfikacja puli ma postać name:role:count[:size]. Role to ceph, k8s-server, k8s-agent i hyperconverged. Klaster ma jeden serwer sterujący: z kilku zadeklarowanych instalowany jest tylko pierwszy. Węzły hiperkonwergentne obsługują jednocześnie pamięć masową i Kubernetes i trzeba je wybrać jawnie, ponieważ oba rywalizują o pamięć operacyjną. Utwórz maszyny, skonfiguruj na każdej agenta Rediacc i zainstaluj komponenty, najpierw Ceph: `bash rdc cluster create prod ` U dostawców chmury maszyny powstają przez OpenTofu, tak jak przy rdc machine provision. --provider kvm` tworzy lokalny klaster testowy (zobacz Eksperymentalne maszyny wirtualne).",
     "excerpt": "Zadeklaruj klaster i jego pule. Na tym etapie nie powstają jeszcze żadne maszyny: ``bash rdc cluster create prod --declare-only \\ --provider my-linode...",
     "category": "Documentation",
     "page": "/pl/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-48270",
     "content": "Przeglądanie i zmienianie klastra",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Pule k8s-agent można skalować w miejscu. Pulę ceph powiększa się bezpośrednio narzędziem cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Pule k8s-agent można skalować w miejscu. Powiększanie puli w ten sposób działa na razie tylko z --provider kvm. U dostawcy chmurowego najpierw utwórz maszynę i dodaj ją poleceniem rdc cluster join. Pulę ceph powiększa się bezpośrednio narzędziem cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/pl/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-48290",
     "content": "Pojęcia",
-    "body": "| Pojęcie | Repozytorium Docker | Repozytorium Kubernetes | |---|---|---| | Środowisko działania | Izolowany demon Docker | Przestrzeń nazw w klastrze | | Zmienna środowiskowa | DOCKER_HOST | KUBECONFIG | | Sposób wdrażania | renet compose w pliku Rediaccfile | Pliki w manifests/, stosowane przez rdc repo up | | Fork | Kopia repozytorium | Kopia przestrzeni nazw i jej woluminów | | Kopia całego środowiska | Nie dotyczy | rdc cluster fork, rdc cluster migrate | Węzły klastra są rejestrowane jako zwykłe maszyny o nazwach <cluster>-<pool>-<n>. Polecenia statusu, terminala i kopii zapasowych działają na nich bez zmian.",
+    "body": "| Pojęcie | Repozytorium Docker | Repozytorium Kubernetes | |---|---|---| | Środowisko działania | Izolowany demon Docker | Przestrzeń nazw w klastrze | | Zmienna środowiskowa | DOCKER_HOST | KUBECONFIG | | Sposób wdrażania | renet compose w pliku Rediaccfile | Pliki w manifests/, stosowane przez rdc repo up | | Fork | Kopia repozytorium | Kopia przestrzeni nazw i jej woluminów | | Kopia całego środowiska | Nie dotyczy | rdc cluster fork, rdc cluster migrate | Węzły klastra są rejestrowane jako zwykłe maszyny o nazwach <cluster>-<pool>-<n>. Polecenia statusu i terminala działają na nich bez zmian. Kopie zapasowe w magazynie obejmują tylko repozytoria Docker: repozytoria w klastrze nie są uwzględniane.",
     "excerpt": "| Pojęcie | Repozytorium Docker | Repozytorium Kubernetes | |---|---|---| | Środowisko działania | Izolowany demon Docker | Przestrzeń nazw w klastrze...",
     "category": "Documentation",
     "page": "/pl/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-48315",
     "content": "2. **Rozdzielanie zapytań**",
-    "body": "Zapytania odczytu zostały rozdzielone na wiele maszyn Operacje zapisu pozostały w głównej bazie, aby zachować spójność",
-    "excerpt": "Zapytania odczytu zostały rozdzielone na wiele maszyn Operacje zapisu pozostały w głównej bazie, aby zachować spójność",
+    "body": "Zapytania odczytu zostały rozdzielone na wiele maszyn. W klastrze Rediacc rozkłada je sam. Na pojedynczych serwerach aplikacja musi je tam wysyłać Operacje zapisu pozostały w głównej bazie, aby zachować spójność",
+    "excerpt": "Zapytania odczytu zostały rozdzielone na wiele maszyn. W klastrze Rediacc rozkłada je sam. Na pojedynczych serwerach aplikacja musi je tam wysyłać Ope...",
     "category": "Documentation",
     "page": "/pl/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-48316",
     "content": "3. **Skalowanie niskim kosztem**",
-    "body": "Starszy system wsparto dodatkowymi serwerami bez wprowadzania w nim zmian Nie trzeba było kupować nowego sprzętu → Aby zoptymalizować koszty, serwery w chmurze wynajmowano na godziny",
-    "excerpt": "Starszy system wsparto dodatkowymi serwerami bez wprowadzania w nim zmian Nie trzeba było kupować nowego sprzętu → Aby zoptymalizować koszty, serwery...",
+    "body": "Starszą bazę danych wsparto dodatkowymi serwerami bez wprowadzania w niej zmian Nie trzeba było kupować nowego sprzętu → Aby zoptymalizować koszty, serwery w chmurze wynajmowano na godziny",
+    "excerpt": "Starszą bazę danych wsparto dodatkowymi serwerami bez wprowadzania w niej zmian Nie trzeba było kupować nowego sprzętu → Aby zoptymalizować koszty, se...",
     "category": "Documentation",
     "page": "/pl/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-48880",
     "content": "Aktualizacje bez ryzyka",
-    "body": "Testuj wszystko. Niczego nie ryzykuj. Aktualizuj z pewnością. Krótka uwaga: Rediacc nie ma jeszcze klientów produkcyjnych. To przykładowy scenariusz, który pokazuje, jak architektura radzi sobie w praktyce, a nie studium przypadku z prawdziwego wdrożenia. Scenariusz kryzysowy: podczas aktualizacji bazy danych wystąpił nieoczekiwany błąd, który uniemożliwił powrót do starej wersji i przejście na nową. Klienci nie mieli dostępu do systemów, a ponad 5000 pracowników nie mogło pracować. Jedynym wyjściem było pełne przywrócenie systemu, które kosztowało wiele godzin pracy inżynierów, gdy firma stała.",
+    "body": "Testuj wszystko. Niczego nie ryzykuj. Aktualizuj z pewnością. Krótka uwaga: Rediacc nie ma jeszcze klientów produkcyjnych. To przykładowy scenariusz, który pokazuje, jak architektura radzi sobie w praktyce, a nie studium przypadku z prawdziwego wdrożenia. Taki rozmiar wymaga zamówienia Enterprise, które na to pozwala: bez niego aplikacja może mieć do 1 TB. Scenariusz kryzysowy: podczas aktualizacji bazy danych wystąpił nieoczekiwany błąd, który uniemożliwił powrót do starej wersji i przejście na nową. Klienci nie mieli dostępu do systemów, a ponad 5000 pracowników nie mogło pracować. Jedynym wyjściem było pełne przywrócenie systemu, które kosztowało wiele godzin pracy inżynierów, gdy firma stała.",
     "excerpt": "Testuj wszystko. Niczego nie ryzykuj. Aktualizuj z pewnością. Krótka uwaga: Rediacc nie ma jeszcze klientów produkcyjnych. To przykładowy scenariusz,...",
     "category": "Documentation",
     "page": "/pl/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-49115",
     "content": "Dodaj dostawcę",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opcja | Opis | |--------|-------------| | --provider <source> | Znany dostawca, taki jak linode/linode lub hetznercloud/hcloud | | --source <source> | Źródło OpenTofu własnego dostawcy, opisanego opcjami --resource, --ipv4-output i --ssh-key-attr | | --token-env <var> | Zmienna środowiskowa z tokenem API | | --region <region>, --type <type>, --image <image> | Domyślne wartości dla nowych maszyn | | --ssh-user <user> | Użytkownik SSH, domyślnie root | Wymagana jest jedna z opcji --provider lub --source. rdc provider list pokazuje zarejestrowanych dostawców, a rdc provider remove <name> usuwa wybranego.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opcja | Opis | |--------|-------------| | --provider <source> | Znany dostawca, taki jak linode/linode lub hetznercloud/hcloud. Przetestowanych jest tylko kilku. Ustawienia dla AWS, Azure i Google Cloud nie są jeszcze przetestowane | | --source <source> | Źródło OpenTofu własnego dostawcy, opisanego opcjami --resource, --ipv4-output i --ssh-key-attr | | --token-env <var> | Zmienna środowiskowa z tokenem API | | --region <region>, --type <type>, --image <image> | Domyślne wartości dla nowych maszyn | | --ssh-user <user> | Użytkownik SSH, domyślnie root | Wymagana jest jedna z opcji --provider lub --source. rdc provider list pokazuje zarejestrowanych dostawców, a rdc provider remove <name> usuwa wybranego.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opcja | Opis | |-----...",
     "category": "Documentation",
     "page": "/pl/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-49487",
     "content": "Kopie zapasowe, które kopiują tylko zmiany",
-    "body": "Twórz kopie codziennie, kopiuj tylko zmiany. Uwaga: To przykład zastosowania pokazujący, jak Rediacc tworzy kopię zapasową dużej bazy danych. Jesteśmy startupem i nie mamy jeszcze płacących klientów, więc traktuj to jako scenariusz, z myślą o którym zaprojektowaliśmy produkt, a nie jako gotowe studium przypadku.",
+    "body": "Twórz kopie codziennie, kopiuj tylko zmiany. Uwaga: To przykład zastosowania pokazujący, jak Rediacc tworzy kopię zapasową dużej bazy danych. Jesteśmy startupem i nie mamy jeszcze płacących klientów, więc traktuj to jako scenariusz, z myślą o którym zaprojektowaliśmy produkt, a nie jako gotowe studium przypadku. Taki rozmiar wymaga zamówienia Enterprise, które na to pozwala: bez niego aplikacja może mieć do 1 TB.",
     "excerpt": "Twórz kopie codziennie, kopiuj tylko zmiany. Uwaga: To przykład zastosowania pokazujący, jak Rediacc tworzy kopię zapasową dużej bazy danych. Jesteśmy...",
     "category": "Documentation",
     "page": "/pl/docs/zero-cost-backup",

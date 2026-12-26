@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: fi
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klusteri ajaa [k3s](https://k3s.io/)-jakelua, jonka Rediacc asentaa ja hallinnoi
 | Haarauma | Säilön kopio | Nimiavaruuden ja sen taltioiden kopio |
 | Koko ympäristön kopio | Ei koske | `rdc cluster fork`, `rdc cluster migrate` |
 
-Klusterisolmut rekisteröidään tavallisina koneina, joiden nimi on `<cluster>-<pool>-<n>`. Tila-, pääte- ja varmuuskopiokomennot toimivat niillä sellaisinaan.
+Klusterisolmut rekisteröidään tavallisina koneina, joiden nimi on `<cluster>-<pool>-<n>`. Tila- ja päätekomennot toimivat niillä sellaisinaan. Varmuuskopiot kopiovarastoon kattavat vain Docker-säilöt: klusterin säilöt eivät sisälly niihin.
 
 ## Luo säilö klusteriin
 

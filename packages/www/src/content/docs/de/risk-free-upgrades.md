@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 4
 language: de
-sourceHash: "107dd413cec8a945"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Alles testen. Nichts riskieren. Upgraden Sie mit Zuversicht.**
 
-Kurzer Hinweis: Rediacc hat derzeit keine produktiven Kunden. Dies ist ein Anwendungsbeispiel, das zeigt, wie die Architektur dieses Szenario in der Praxis bewältigt, keine Fallstudie einer echten Bereitstellung.
+Kurzer Hinweis: Rediacc hat derzeit keine produktiven Kunden. Dies ist ein Anwendungsbeispiel, das zeigt, wie die Architektur dieses Szenario in der Praxis bewältigt, keine Fallstudie einer echten Bereitstellung. Eine solche Größe braucht eine Enterprise-Bestellung, die sie erlaubt: Ohne diese kann eine App bis zu 1 TB fassen.
 
 **Krisenszenario:** Während eines Datenbank-Upgrades tritt ein **unerwarteter Fehler** auf, der sowohl das Zurücksetzen auf die alte Version als auch den Übergang zur neuen Version verhindert. Kunden können nicht auf Systeme zugreifen, und 5000+ Mitarbeiter können nicht arbeiten. Die einzige Lösung ist eine vollständige Systemwiederherstellung, die Stunden Engineerzeit kostet, während das Geschäft offline ist.
 

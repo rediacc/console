@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: sv
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klustret kör [k3s](https://k3s.io/), som installeras och hanteras av Rediacc.
 | Fork | Kopia av repositoryt | Kopia av namnrymden och dess volymer |
 | Kopia av hela klustret | Inte tillämpligt | `rdc cluster fork`, `rdc cluster migrate` |
 
-Klustrets noder registreras som vanliga maskiner med namnet `<cluster>-<pool>-<n>`. Kommandona för status, terminal och säkerhetskopiering fungerar oförändrade på dem.
+Klustrets noder registreras som vanliga maskiner med namnet `<cluster>-<pool>-<n>`. Kommandona för status och terminal fungerar oförändrade på dem. Säkerhetskopiering till ett lager omfattar bara Docker-repositoryn: repositoryn i ett kluster ingår inte.
 
 ## Skapa ett repository i ett kluster
 

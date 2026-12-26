@@ -1,5 +1,5 @@
 ---
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 title: Scalabilità dei Database Legacy
 description: "Scala i database legacy senza migrazione: copia regolarmente i dati su altri server e distribuisci le query di lettura."
 category: Use Cases
@@ -48,11 +48,11 @@ L'ingegnere di sistema Yüksel usa la funzionalità di cross-backup di Rediacc:
 * **Solo i dati modificati** vengono trasferiti, non l'intero database
 
 ### 2. **Distribuzione delle Query**
-* Le query di lettura venivano **distribuite a più macchine**
+* Le query di lettura venivano **distribuite a più macchine**. In un cluster le distribuisce Rediacc. Su server singoli, deve essere l'app a inviarle lì
 * Le operazioni di scrittura venivano mantenute **nel database principale** per garantire la coerenza
 
 ### 3. **Scalabilità a Basso Costo**
-* Il sistema legacy è stato supportato con server aggiuntivi **senza essere modificato**
+* Il database legacy è stato supportato con server aggiuntivi **senza essere modificato**
 * Nessuna necessità di acquistare nuovo hardware - **I server cloud venivano noleggiati su base oraria** per l'ottimizzazione dei costi
 
 ## Risultato

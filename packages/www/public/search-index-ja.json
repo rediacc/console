@@ -1354,7 +1354,7 @@
   {
     "id": "search-2612",
     "content": "何が変わるのか",
-    "body": "Rediaccは、データプレーンのカテゴリーを、顧客自身のサーバーで動く1つの製品でカバーします。 バックアップ。 ホットまたはコールドのスケジュールされたスナップショットを、2台目のマシン、または暗号化されたデータだけを受け取るRediaccホスト型のストレージに保存します。初回以降は変更されたデータだけがアップロードされ、保持期間はリポジトリごとに設定します(バックアップとリストア)。 DR。 同じバックアップを、SSHで到達できるどのマシンにもリストアでき、rdc repo migrate shop --to spare でリポジトリをマシン間で移動できます。DRサイトは、別のレンタルサーバーでもオンプレミスのラックでもよく、データパスにDRベンダーのクラウドはありません(クロスバックアップ戦略)。 テスト用の本番環境のコピー。 フォークはリポジトリ(データ、設定、コンテナ)の完全なコピーで、数秒で作成され、元の環境から隔離されます(リスクのないアップグレード)。 証明されたリストア。 rdc backup verify shop --restore-test はスナップショットを使い捨ての名前でリストアして比較します。つまり証拠となるのは、アップロードされたファイルではなく、うまくいったリストアです(バックアップの検証と修復)。 これで4つのカテゴリー(バックアップ、DR、テストデータ、インスタントリストア)が、1つのライセンス、1組のアップグレード判断、1つの登録簿の項目にまとまります。",
+    "body": "Rediaccは、データプレーンのカテゴリーを、顧客自身のサーバーで動く1つの製品でカバーします。 バックアップ。 ホットまたはコールドのスケジュールされたスナップショットを、2台目のマシン、または暗号化されたデータだけを受け取るRediaccホスト型のストレージに保存します。初回以降は変更されたデータだけがアップロードされ、保持期間はリポジトリごとに設定します(バックアップとリストア)。 DR。 同じバックアップを、対応するLinuxを搭載し、SSHで到達できるどのマシンにもリストアでき、rdc repo migrate shop --to spare でリポジトリをマシン間で移動できます。DRサイトは、別のレンタルサーバーでもオンプレミスのラックでもよく、データパスにDRベンダーのクラウドはありません(クロスバックアップ戦略)。 テスト用の本番環境のコピー。 フォークはリポジトリ(データ、設定、コンテナ)の完全なコピーで、数秒で作成され、元の環境から隔離されます(リスクのないアップグレード)。 証明されたリストア。 rdc backup verify shop --restore-test はスナップショットを使い捨ての名前でリストアして比較します。つまり証拠となるのは、アップロードされたファイルではなく、うまくいったリストアです(バックアップの検証と修復)。 これで4つのカテゴリー(バックアップ、DR、テストデータ、インスタントリストア)が、1つのライセンス、1組のアップグレード判断、1つの登録簿の項目にまとまります。",
     "excerpt": "Rediaccは、データプレーンのカテゴリーを、顧客自身のサーバーで動く1つの製品でカバーします。 バックアップ。 ホットまたはコールドのスケジュールされたスナップショットを、2台目のマシン、または暗号化されたデータだけを受け取るRediaccホスト型のストレージに保存します。初回以降は変更されたデ...",
     "category": "Blog",
     "page": "/ja/blog/nis2-the-real-bill",
@@ -3897,8 +3897,8 @@
   {
     "id": "search-37219",
     "content": "AIエージェントの操作の監査ログ",
-    "body": "rdcを通じて行われたすべての変更、すべての拒否、すべての--revealの許可は、ローカルの監査ログに1行として書き込まれます。各行には直前の行のハッシュが含まれるため、どの行を編集または削除しても、それ以降のすべての行でチェーンが壊れます。ログにシークレットの値は含まれないため、セキュリティレビュアーとの共有やバグレポートへの添付も安全です。",
-    "excerpt": "rdcを通じて行われたすべての変更、すべての拒否、すべての--revealの許可は、ローカルの監査ログに1行として書き込まれます。各行には直前の行のハッシュが含まれるため、どの行を編集または削除しても、それ以降のすべての行でチェーンが壊れます。ログにシークレットの値は含まれないため、セキュリティレビ...",
+    "body": "rdcを通じて行われたconfigのすべての変更、すべての拒否、すべての--revealの許可は、ローカルの監査ログに1行として書き込まれます。各行には直前の行のハッシュが含まれるため、どの行を編集または削除しても、それ以降のすべての行でチェーンが壊れます。ログにシークレットの値は含まれないため、セキュリティレビュアーとの共有やバグレポートへの添付も安全です。このチェーンには限界があります。ログはrdcを実行するコンピューター上のファイルなので、そのコンピューターを操作できる人は、ファイル全体を差し替えることができます。",
+    "excerpt": "rdcを通じて行われたconfigのすべての変更、すべての拒否、すべての--revealの許可は、ローカルの監査ログに1行として書き込まれます。各行には直前の行のハッシュが含まれるため、どの行を編集または削除しても、それ以降のすべての行でチェーンが壊れます。ログにシークレットの値は含まれないため、セ...",
     "category": "Documentation",
     "page": "/ja/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -4442,7 +4442,7 @@
   {
     "id": "search-37268",
     "content": "ストレージと暗号化",
-    "body": "# ストレージと暗号化 どちらのストレージバックエンドでも、各リポジトリは専用の鍵で保存時に暗号化され、その鍵は顧客の設定に保管されます。リポジトリは、マシンごとのデータストアに置かれます。このページでは、暗号化が何を保護するか、2つのデータストアバックエンド、Kubernetesリポジトリを説明します。全体の設計については、アーキテクチャを参照してください。 リポジトリは、サーバーのデータストア（既定は/mnt/rediacc）に保存されます。各リポジトリは次のようになっています。 ディスク鍵と呼ばれる、ランダムに生成されたパスフレーズを持ちます。 アプリケーションのデータも、Dockerのイメージやボリュームも含めて、全体が暗号化されます。 マウントされている間だけ、そのディスク鍵によってのみロックが解除されます。 ディスク鍵はCLIのconfigに保存され、サーバーには決して保存されません。そのため、ディスク鍵がなければ、サーバーのroot権限を持つ人やディスクのコピーを持つ人であっても、データは読み取れません。autostartを有効にすると、起動時にリポジトリをマウントできるよう、2つ目の鍵がサーバーに残ります。Autostartを参照してください。",
+    "body": "# ストレージと暗号化 どちらのストレージバックエンドでも、各リポジトリは専用の鍵で保存時に暗号化され、その鍵は顧客の設定に保管されます。リポジトリは、マシンごとのデータストアに置かれます。このページでは、暗号化が何を保護するか、2つのデータストアバックエンド、Kubernetesリポジトリを説明します。全体の設計については、アーキテクチャを参照してください。 リポジトリは、サーバーのデータストア（既定は/mnt/rediacc）に保存されます。各リポジトリは次のようになっています。 ディスク鍵と呼ばれる、ランダムに生成されたパスフレーズを持ちます。 アプリケーションのデータも、Dockerのイメージやボリュームも含めて、全体が暗号化されます。 マウントされている間だけ、そのディスク鍵によってのみロックが解除されます。 ディスク鍵はCLIのconfigに保存され、サーバーには決して保存されません。そのため、アプリが停止してロックされている間は、ディスク鍵がなければ、サーバーのroot権限やディスクのコピーがあっても、誰もデータを読み取れません。アプリの実行中は、サーバーのroot権限を持つ人は読み取れます。autostartを有効にすると、起動時にリポジトリをマウントできるよう、2つ目の鍵がサーバーに残ります。Autostartを参照してください。",
     "excerpt": "# ストレージと暗号化 どちらのストレージバックエンドでも、各リポジトリは専用の鍵で保存時に暗号化され、その鍵は顧客の設定に保管されます。リポジトリは、マシンごとのデータストアに置かれます。このページでは、暗号化が何を保護するか、2つのデータストアバックエンド、Kubernetesリポジトリを説明し...",
     "category": "Documentation",
     "page": "/ja/docs/architecture-storage",
@@ -11998,7 +11998,7 @@
   {
     "id": "search-37925",
     "content": "クラスターを作成する",
-    "body": "クラスターとそのプールを宣言します。この時点では、何もプロビジョニングされません。 ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` プールの指定は、name:role:count[:size]の形式です。ロールは、ceph、k8s-server、k8s-agent、hyperconvergedです。hyperconvergedのノードは、ストレージとKubernetesを一緒に実行します。両者がメモリを奪い合うため、明示的にオプトインする必要があります。 マシンをプロビジョニングし、それぞれにRediaccエージェントをセットアップして、コンポーネントをインストールします。Cephが先です。 `bash rdc cluster create prod ` クラウドプロバイダーは、rdc machine provisionと同じく、OpenTofuを通じてプロビジョニングされます。--provider kvm`は、ローカルのテスト用クラスターを作成します（実験的なVMを参照）。",
+    "body": "クラスターとそのプールを宣言します。この時点では、何もプロビジョニングされません。 ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` プールの指定は、name:role:count[:size]の形式です。ロールは、ceph、k8s-server、k8s-agent、hyperconvergedです。クラスターのコントロールサーバーは一台です。複数を宣言しても、インストールされるのは最初の一台だけです。hyperconvergedのノードは、ストレージとKubernetesを一緒に実行します。両者がメモリを奪い合うため、明示的にオプトインする必要があります。 マシンをプロビジョニングし、それぞれにRediaccエージェントをセットアップして、コンポーネントをインストールします。Cephが先です。 `bash rdc cluster create prod ` クラウドプロバイダーは、rdc machine provisionと同じく、OpenTofuを通じてプロビジョニングされます。--provider kvm`は、ローカルのテスト用クラスターを作成します（実験的なVMを参照）。",
     "excerpt": "クラスターとそのプールを宣言します。この時点では、何もプロビジョニングされません。 ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-s...",
     "category": "Documentation",
     "page": "/ja/docs/kubernetes-clusters",
@@ -12010,8 +12010,8 @@
   {
     "id": "search-37926",
     "content": "クラスターを確認して変更する",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agentのプールは、その場でスケールします。cephのプールを増やすには、cephadmを直接使います。",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agentのプールは、その場でスケールします。この方法でプールを増やせるのは、今のところ--provider kvmだけです。クラウドプロバイダーでは、先にマシンを作成し、rdc cluster joinで追加してください。cephのプールを増やすには、cephadmを直接使います。",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/ja/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -12232,7 +12232,7 @@
   {
     "id": "search-37946",
     "content": "概念",
-    "body": "| 概念 | Dockerリポジトリ | Kubernetesリポジトリ | |---|---|---| | 実行環境 | 分離されたDockerデーモン | クラスター内のネームスペース | | 環境変数 | DOCKER_HOST | KUBECONFIG | | デプロイの手段 | Rediaccfile内のrenet compose | manifests/内のファイル。rdc repo upが適用 | | フォーク | リポジトリのコピー | ネームスペースとそのボリュームのコピー | | 全体のコピー | 該当なし | rdc cluster fork、rdc cluster migrate | クラスターのノードは、<cluster>-<pool>-<n>という名前の通常のマシンとして登録されます。ステータス、ターミナル、バックアップのコマンドは、そのまま使えます。",
+    "body": "| 概念 | Dockerリポジトリ | Kubernetesリポジトリ | |---|---|---| | 実行環境 | 分離されたDockerデーモン | クラスター内のネームスペース | | 環境変数 | DOCKER_HOST | KUBECONFIG | | デプロイの手段 | Rediaccfile内のrenet compose | manifests/内のファイル。rdc repo upが適用 | | フォーク | リポジトリのコピー | ネームスペースとそのボリュームのコピー | | 全体のコピー | 該当なし | rdc cluster fork、rdc cluster migrate | クラスターのノードは、<cluster>-<pool>-<n>という名前の通常のマシンとして登録されます。ステータスとターミナルのコマンドは、そのまま使えます。ストアへのバックアップの対象はDockerリポジトリだけです。クラスター内のリポジトリは含まれません。",
     "excerpt": "| 概念 | Dockerリポジトリ | Kubernetesリポジトリ | |---|---|---| | 実行環境 | 分離されたDockerデーモン | クラスター内のネームスペース | | 環境変数 | DOCKER_HOST | KUBECONFIG | | デプロイの手段 | Redia...",
     "category": "Documentation",
     "page": "/ja/docs/kubernetes",
@@ -12514,8 +12514,8 @@
   {
     "id": "search-37971",
     "content": "2. **クエリの分散**",
-    "body": "読み取りクエリは 複数のマシンに分散されました 書き込み操作は一貫性を確保するために メイン データベースに保持されました",
-    "excerpt": "読み取りクエリは 複数のマシンに分散されました 書き込み操作は一貫性を確保するために メイン データベースに保持されました",
+    "body": "読み取りクエリは 複数のマシンに分散されました。クラスターではRediaccが分散します。単体のサーバーでは、アプリがそこへクエリを送る必要があります 書き込み操作は一貫性を確保するために メイン データベースに保持されました",
+    "excerpt": "読み取りクエリは 複数のマシンに分散されました。クラスターではRediaccが分散します。単体のサーバーでは、アプリがそこへクエリを送る必要があります 書き込み操作は一貫性を確保するために メイン データベースに保持されました",
     "category": "Documentation",
     "page": "/ja/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -12526,8 +12526,8 @@
   {
     "id": "search-37972",
     "content": "3. **低コストのスケーリング**",
-    "body": "レガシー システムは 変更されずに追加サーバーでサポートされました 新しいハードウェアを購入する必要はありません → コストを最適化するために、クラウド サーバーを時間単位でレンタルしました**",
-    "excerpt": "レガシー システムは 変更されずに追加サーバーでサポートされました 新しいハードウェアを購入する必要はありません → コストを最適化するために、クラウド サーバーを時間単位でレンタルしました**",
+    "body": "レガシー データベースは 変更されずに追加サーバーでサポートされました 新しいハードウェアを購入する必要はありません → コストを最適化するために、クラウド サーバーを時間単位でレンタルしました**",
+    "excerpt": "レガシー データベースは 変更されずに追加サーバーでサポートされました 新しいハードウェアを購入する必要はありません → コストを最適化するために、クラウド サーバーを時間単位でレンタルしました**",
     "category": "Documentation",
     "page": "/ja/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -18978,8 +18978,8 @@
   {
     "id": "search-38548",
     "content": "リスクのないアップグレード",
-    "body": "すべてをテストします。リスクは何もありません。自信を持ってアップグレードしてください。 注: Rediaccはまだ本番顧客がありません。これはアーキテクチャがこのシナリオをどのように処理するかを実際に示す使用例であり、実際のデプロイメントからのケーススタディではありません。 危機シナリオ: データベースのアップグレード中に、予期しないエラーが発生し、古いバージョンに戻すことも新しいバージョンに進むこともできなくなりました。顧客はシステムにアクセスできなくなり、5000人以上の従業員が仕事ができなくなりました。唯一の解決策はシステム全体を復元することで、ビジネスがオフラインの間、エンジニアの時間がかかりました。",
-    "excerpt": "すべてをテストします。リスクは何もありません。自信を持ってアップグレードしてください。 注: Rediaccはまだ本番顧客がありません。これはアーキテクチャがこのシナリオをどのように処理するかを実際に示す使用例であり、実際のデプロイメントからのケーススタディではありません。 危機シナリオ: データベ...",
+    "body": "すべてをテストします。リスクは何もありません。自信を持ってアップグレードしてください。 注: Rediaccはまだ本番顧客がありません。これはアーキテクチャがこのシナリオをどのように処理するかを実際に示す使用例であり、実際のデプロイメントからのケーススタディではありません。この規模には、それを認めるEnterpriseの注文が必要です。注文がない場合、一つのアプリが保持できるのは 1 TB までです。 危機シナリオ: データベースのアップグレード中に、予期しないエラーが発生し、古いバージョンに戻すことも新しいバージョンに進むこともできなくなりました。顧客はシステムにアクセスできなくなり、5000人以上の従業員が仕事ができなくなりました。唯一の解決策はシステム全体を復元することで、ビジネスがオフラインの間、エンジニアの時間がかかりました。",
+    "excerpt": "すべてをテストします。リスクは何もありません。自信を持ってアップグレードしてください。 注: Rediaccはまだ本番顧客がありません。これはアーキテクチャがこのシナリオをどのように処理するかを実際に示す使用例であり、実際のデプロイメントからのケーススタディではありません。この規模には、それを認める...",
     "category": "Documentation",
     "page": "/ja/docs/risk-free-upgrades",
     "path": "docs.risk-free-upgrades.content",
@@ -21608,7 +21608,7 @@
   {
     "id": "search-38783",
     "content": "プロバイダーを追加する",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | オプション | 説明 | |--------|-------------| | --provider <source> | linode/linodeやhetznercloud/hcloudなどの、既知のプロバイダー | | --source <source> | カスタムプロバイダーのOpenTofuのソース。--resource、--ipv4-output、--ssh-key-attrでマッピングします | | --token-env <var> | APIトークンを保持する環境変数 | | --region <region>、--type <type>、--image <image> | 新しいマシンの既定値 | | --ssh-user <user> | SSHユーザー。既定はrootです | --providerまたは--sourceのどちらかが必須です。rdc provider listは、登録済みのプロバイダーを表示し、rdc provider remove <name>は、1つを削除します。",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | オプション | 説明 | |--------|-------------| | --provider <source> | linode/linodeやhetznercloud/hcloudなどの、既知のプロバイダー。テスト済みはごく一部です。AWS、Azure、Google Cloudの設定はまだテストしていません | | --source <source> | カスタムプロバイダーのOpenTofuのソース。--resource、--ipv4-output、--ssh-key-attrでマッピングします | | --token-env <var> | APIトークンを保持する環境変数 | | --region <region>、--type <type>、--image <image> | 新しいマシンの既定値 | | --ssh-user <user> | SSHユーザー。既定はrootです | --providerまたは--sourceのどちらかが必須です。rdc provider listは、登録済みのプロバイダーを表示し、rdc provider remove <name>は、1つを削除します。",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | オプション | 説明 | |-------...",
     "category": "Documentation",
     "page": "/ja/docs/setup-cloud-provisioning",
@@ -25781,8 +25781,8 @@
   {
     "id": "search-39155",
     "content": "変更分だけをコピーするバックアップ",
-    "body": "毎日バックアップし、コピーするのは変更分だけ。 注: これは、Rediacc が大規模なデータベースをどのようにバックアップするかを示す ユースケース例 です。私たちはスタートアップであり、まだ有料顧客はいません。これは完成したケーススタディではなく、製品が想定するシナリオとして扱ってください。",
-    "excerpt": "毎日バックアップし、コピーするのは変更分だけ。 注: これは、Rediacc が大規模なデータベースをどのようにバックアップするかを示す ユースケース例 です。私たちはスタートアップであり、まだ有料顧客はいません。これは完成したケーススタディではなく、製品が想定するシナリオとして扱ってください。",
+    "body": "毎日バックアップし、コピーするのは変更分だけ。 注: これは、Rediacc が大規模なデータベースをどのようにバックアップするかを示す ユースケース例 です。私たちはスタートアップであり、まだ有料顧客はいません。これは完成したケーススタディではなく、製品が想定するシナリオとして扱ってください。この規模には、それを認めるEnterpriseの注文が必要です。注文がない場合、一つのアプリが保持できるのは 1 TB までです。",
+    "excerpt": "毎日バックアップし、コピーするのは変更分だけ。 注: これは、Rediacc が大規模なデータベースをどのようにバックアップするかを示す ユースケース例 です。私たちはスタートアップであり、まだ有料顧客はいません。これは完成したケーススタディではなく、製品が想定するシナリオとして扱ってください。この...",
     "category": "Documentation",
     "page": "/ja/docs/zero-cost-backup",
     "path": "docs.zero-cost-backup.content",

@@ -115,7 +115,7 @@
               "Organization key",
               "On the device of a member",
               "Sealed for each member. Rediacc stores only this sealed form",
-              "All configs of the company, or of one team if you turn on team isolation"
+              "All configs of the company"
             ],
             [
               "Unlock key",

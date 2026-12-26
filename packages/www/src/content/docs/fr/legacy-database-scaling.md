@@ -8,8 +8,8 @@ tags:
 subcategory: scaling
 order: 3
 language: fr
-sourceHash: "7665e7b18145d8a4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "2655892f756dd63a"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Votre base de données héritée vous retient. Libérez-vous sans le casser.**
@@ -49,11 +49,11 @@ L'ingénieur système Yüksel utilise la fonctionnalité de sauvegarde croisée 
 * **Seules les données modifiées** sont transférées, pas toute la base
 
 ### 2. **Distribution des requêtes** 
-* Les requêtes de lecture ont été **distribuées sur plusieurs machines** 
+* Les requêtes de lecture ont été **distribuées sur plusieurs machines**. Dans un cluster, Rediacc les répartit. Sur des serveurs individuels, l'application doit les y envoyer
 * Les opérations d'écriture ont été conservées **dans la base de données principale** pour assurer la cohérence
 
 ### 3. **Mise à l'échelle à faible coût** 
-* L'ancien système a été pris en charge avec des serveurs supplémentaires **sans être modifié** 
+* L'ancienne base de données a été prise en charge avec des serveurs supplémentaires **sans être modifiée**
 * Pas besoin d'acquisition de nouveau matériel → **Les serveurs cloud ont été loués à l'heure** pour optimiser les coûts
 
 ## Résultat

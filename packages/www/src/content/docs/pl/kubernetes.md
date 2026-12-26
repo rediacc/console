@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: pl
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klaster działa na [k3s](https://k3s.io/), instalowanym i zarządzanym przez Red
 | Fork | Kopia repozytorium | Kopia przestrzeni nazw i jej woluminów |
 | Kopia całego środowiska | Nie dotyczy | `rdc cluster fork`, `rdc cluster migrate` |
 
-Węzły klastra są rejestrowane jako zwykłe maszyny o nazwach `<cluster>-<pool>-<n>`. Polecenia statusu, terminala i kopii zapasowych działają na nich bez zmian.
+Węzły klastra są rejestrowane jako zwykłe maszyny o nazwach `<cluster>-<pool>-<n>`. Polecenia statusu i terminala działają na nich bez zmian. Kopie zapasowe w magazynie obejmują tylko repozytoria Docker: repozytoria w klastrze nie są uwzględniane.
 
 ## Utwórz repozytorium w klastrze
 

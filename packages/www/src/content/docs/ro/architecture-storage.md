@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: ro
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Stocare și criptare
@@ -21,7 +21,7 @@ Depozitele sunt stocate în datastore-ul serverului (implicit `/mnt/rediacc`). F
 2. Este criptat în întregime: datele aplicației, imaginile și volumele Docker deopotrivă.
 3. Este deblocat numai cât timp este montat și numai cu cheia de disc proprie.
 
-Cheia de disc este stocată în configurația CLI și **niciodată** pe server, deci fără ea datele nu pot fi citite, nici măcar de cineva cu acces root pe server sau cu o copie a discurilor. Când pornirea automată este activată, o cheie secundară rămâne pe server, astfel încât depozitul să se monteze la pornirea sistemului. Consultați [Pornirea automată](/ro/docs/services-autostart).
+Cheia de disc este stocată în configurația CLI și **niciodată** pe server, deci, cât timp aplicația este oprită și blocată, nimeni nu poate citi datele fără ea, nici măcar cu acces root pe server sau cu o copie a discurilor. Cât timp aplicația rulează, o persoană cu acces root pe server le poate citi. Când pornirea automată este activată, o cheie secundară rămâne pe server, astfel încât depozitul să se monteze la pornirea sistemului. Consultați [Pornirea automată](/ro/docs/services-autostart).
 
 ## Backend-uri de stocare
 

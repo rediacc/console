@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: da
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Sikkerhedskopiér hver dag, og kopiér kun det ændrede.**
 
-**Bemærk:** Dette er et **eksempel på en anvendelse**, der viser, hvordan Rediacc sikkerhedskopierer en stor database. Vi er en startup uden betalende kunder endnu, så se det som et scenarie, vi har designet produktet til, ikke som en færdig kundecase.
+**Bemærk:** Dette er et **eksempel på en anvendelse**, der viser, hvordan Rediacc sikkerhedskopierer en stor database. Vi er en startup uden betalende kunder endnu, så se det som et scenarie, vi har designet produktet til, ikke som en færdig kundecase. En sådan størrelse kræver en Enterprise-ordre, der tillader det: uden den kan en app rumme op til 1 TB.
 
 ## Problemet
 

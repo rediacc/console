@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: sl
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Preizkusite vse. Ne tvegajte ničesar. Nadgrajujte z zaupanjem.**
 
-Na kratko: Rediacc še nima produkcijskih strank. To je primer uporabe, ki prikazuje, kako arhitektura v praksi obravnava ta scenarij, in ne študija primera iz resnične uvedbe.
+Na kratko: Rediacc še nima produkcijskih strank. To je primer uporabe, ki prikazuje, kako arhitektura v praksi obravnava ta scenarij, in ne študija primera iz resnične uvedbe. Takšna velikost zahteva naročilo Enterprise, ki jo dovoljuje: brez njega lahko aplikacija obsega največ 1 TB.
 
 **Krizni scenarij:** Med nadgradnjo podatkovne zbirke je prišlo do **nepričakovane napake**, ki je preprečila tako vrnitev na staro različico kot nadaljevanje na novo. Stranke niso mogle do sistemov, več kot 5000 zaposlenih pa ni moglo delati. Edini izhod je bila popolna obnovitev sistema, ki je inženirjem vzela ure časa, medtem ko je bilo poslovanje ustavljeno.
 

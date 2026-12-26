@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: ro
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Fiecare modificare, fiecare refuz și fiecare permisiune `--reveal` acordată prin `rdc` scrie un rând într-un jurnal de audit local. Fiecare rând conține hashul rândului dinaintea lui, așa că editarea sau ștergerea oricărui rând rupe lanțul pentru toate rândurile de după el. Jurnalul nu conține niciodată valori secrete, așa că îl puteți arăta fără risc unui evaluator de securitate sau atașa la un raport de eroare.
+Fiecare modificare a configurației, fiecare refuz și fiecare permisiune `--reveal` acordată prin `rdc` scrie un rând într-un jurnal de audit local. Fiecare rând conține hashul rândului dinaintea lui, așa că editarea sau ștergerea oricărui rând rupe lanțul pentru toate rândurile de după el. Jurnalul nu conține niciodată valori secrete, așa că îl puteți arăta fără risc unui evaluator de securitate sau atașa la un raport de eroare. Lanțul are o limită: jurnalul este un fișier pe computerul pe care rulează `rdc`, așa că o persoană care controlează acel computer ar putea totuși să înlocuiască întregul fișier.
 
 ## Ce înregistrează un rând
 

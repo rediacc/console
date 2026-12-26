@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 37
 language: et
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Iga muudatus, iga keeldumine ja iga `--reveal` luba, mis tehakse `rdc` kaudu, kirjutab kohalikku auditilogisse ühe rea. Iga rida kannab eelmise rea räsi, nii et mis tahes rea muutmine või kustutamine katkestab ahela kõigi järgnevate ridade jaoks. Logi ei sisalda kunagi saladuste väärtusi, mistõttu on seda ohutu jagada turvaauditoriga või lisada veaaruandele.
+Iga seadistuse muudatus, iga keeldumine ja iga `--reveal` luba, mis tehakse `rdc` kaudu, kirjutab kohalikku auditilogisse ühe rea. Iga rida kannab eelmise rea räsi, nii et mis tahes rea muutmine või kustutamine katkestab ahela kõigi järgnevate ridade jaoks. Logi ei sisalda kunagi saladuste väärtusi, mistõttu on seda ohutu jagada turvaauditoriga või lisada veaaruandele. Ahelal on piir: logi on fail arvutis, kus `rdc` töötab, nii et selle arvuti üle kontrolli omav inimene saaks endiselt kogu faili asendada.
 
 ## Mida rida kirjeldab
 

@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: fi
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Varmuuskopioi joka päivä, kopioi vain muutokset.**
 
-**Huomautus:** Tämä on **käyttötapausesimerkki**, joka näyttää, miten Rediacc varmuuskopioi suuren tietokannan. Olemme startup-yritys, jolla ei vielä ole maksavia asiakkaita, joten pidä tätä tilanteena, jota varten olemme suunnitelleet tuotteen, ei valmiina asiakastapauksena.
+**Huomautus:** Tämä on **käyttötapausesimerkki**, joka näyttää, miten Rediacc varmuuskopioi suuren tietokannan. Olemme startup-yritys, jolla ei vielä ole maksavia asiakkaita, joten pidä tätä tilanteena, jota varten olemme suunnitelleet tuotteen, ei valmiina asiakastapauksena. Tämän kokoinen tietokanta vaatii Enterprise-tilauksen, joka sallii sen: ilman sitä sovellus voi olla enintään 1 TB.
 
 ## Ongelma
 

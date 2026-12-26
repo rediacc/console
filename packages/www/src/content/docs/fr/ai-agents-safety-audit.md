@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 37
 language: fr
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Chaque modification, chaque refus et chaque autorisation `--reveal` effectués via `rdc` écrivent une ligne dans un journal d'audit local. Chaque ligne porte le hachage de la ligne précédente, de sorte que modifier ou supprimer une ligne rompt la chaîne pour toutes les lignes suivantes. Le journal ne contient jamais de valeurs secrètes, ce qui permet de le partager avec un auditeur de sécurité ou de le joindre à un rapport de bogue.
+Chaque modification de la configuration, chaque refus et chaque autorisation `--reveal` effectués via `rdc` écrivent une ligne dans un journal d'audit local. Chaque ligne porte le hachage de la ligne précédente, de sorte que modifier ou supprimer une ligne rompt la chaîne pour toutes les lignes suivantes. Le journal ne contient jamais de valeurs secrètes, ce qui permet de le partager avec un auditeur de sécurité ou de le joindre à un rapport de bogue. La chaîne a une limite : le journal est un fichier sur l'ordinateur où `rdc` s'exécute, donc une personne qui contrôle cet ordinateur pourrait toujours remplacer le fichier entier.
 
 ## Ce qu'une ligne enregistre
 

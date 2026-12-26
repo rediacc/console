@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: da
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Lagerplads og kryptering
@@ -21,7 +21,7 @@ Repositories gemmes i serverens datastore (som standard `/mnt/rediacc`). Hvert r
 2. Er krypteret som en helhed: programdata, Docker-images og volumener.
 3. Er kun låst op, mens det er monteret, og kun med sin disknøgle.
 
-Disknøglen gemmes i CLI-konfigurationen og **aldrig** på serveren. Uden den kan dataene ikke læses, heller ikke af en person med root på serveren eller en kopi af dens diske. Når autostart er aktiveret, bliver en sekundær nøgle på serveren, så repositoryet monteres ved opstart. Se [Autostart](/da/docs/services-autostart).
+Disknøglen gemmes i CLI-konfigurationen og **aldrig** på serveren, så mens appen er stoppet og låst, kan ingen læse dataene uden den, heller ikke med root på serveren eller en kopi af dens diske. Mens appen kører, kan en person med root på serveren gøre det. Når autostart er aktiveret, bliver en sekundær nøgle på serveren, så repositoryet monteres ved opstart. Se [Autostart](/da/docs/services-autostart).
 
 ## Lagerbackends
 

@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ Frontier Economics 2024 年为欧盟委员会所做的研究估计，欧盟范�
 Rediacc 用一款运行在客户自己服务器上的产品覆盖数据平面的几类工具：
 
 - **备份。** 定时快照，热备或冷备均可，发往第二台机器，或发往只接收加密数据的 Rediacc 托管存储。首次之后只上传变化的数据，保留策略按仓库设置（[备份与恢复](/zh/docs/backup-restore)）。
-- **灾难恢复。** 同样的备份可以在任何 SSH 能连上的机器上恢复，`rdc repo migrate shop --to spare` 可以在机器之间迁移仓库。灾难恢复站点可以是另一台租用的服务器，也可以是本地机柜，数据路径上没有灾难恢复厂商的云（[交叉备份策略](/zh/docs/cross-backup)）。
+- **灾难恢复。** 同样的备份可以在任何装有受支持的 Linux、SSH 能连上的机器上恢复，`rdc repo migrate shop --to spare` 可以在机器之间迁移仓库。灾难恢复站点可以是另一台租用的服务器，也可以是本地机柜，数据路径上没有灾难恢复厂商的云（[交叉备份策略](/zh/docs/cross-backup)）。
 - **用于测试的生产副本。** fork 是一个仓库的完整副本（数据、配置、容器），几秒内完成，并与原仓库隔离（[无风险升级](/zh/docs/risk-free-upgrades)）。
 - **经过证明的恢复。** `rdc backup verify shop --restore-test` 会用临时名称恢复快照并进行比较，所以证据是一次成功的恢复，而不是一个上传完成的文件（[验证与修复备份](/zh/docs/backup-restore-verify)）。
 

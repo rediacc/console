@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: lt
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Išbandykite viską. Nerizikuokite niekuo. Atnaujinkite užtikrintai.**
 
-Trumpa pastaba: Rediacc dar neturi klientų, naudojančių ją gamybinėje aplinkoje. Tai panaudojimo pavyzdys, rodantis, kaip architektūra praktiškai veikia tokiu atveju, o ne tikro diegimo atvejo analizė.
+Trumpa pastaba: Rediacc dar neturi klientų, naudojančių ją gamybinėje aplinkoje. Tai panaudojimo pavyzdys, rodantis, kaip architektūra praktiškai veikia tokiu atveju, o ne tikro diegimo atvejo analizė. Tokiam dydžiui reikia jį leidžiančio Enterprise užsakymo: be jo programa gali talpinti iki 1 TB.
 
 **Krizės scenarijus:** atnaujinant duomenų bazę įvyko **netikėta klaida**, dėl kurios nebuvo galima nei grįžti į senąją versiją, nei pereiti prie naujosios. Klientai negalėjo prisijungti prie sistemų, o daugiau kaip 5000 darbuotojų negalėjo dirbti. Vienintelė išeitis buvo atkurti visą sistemą, o tai kainavo daug inžinierių valandų, kol verslas neveikė.
 

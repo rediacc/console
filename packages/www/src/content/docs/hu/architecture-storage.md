@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: hu
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Tárhely és titkosítás
@@ -21,7 +21,7 @@ Az adattárak a kiszolgáló datastore-ján tárolódnak (alapértelmezés szeri
 2. Egészében titkosított: az alkalmazásadatok, a Docker-lemezképek és a kötetek egyaránt.
 3. Csak addig van feloldva, amíg csatolva van, és csak a saját lemezkulcsával.
 
-A lemezkulcs a CLI konfigurációjában tárolódik, a kiszolgálón **soha**, ezért nélküle az adatok nem olvashatók, még annak sem, aki root jogosultsággal rendelkezik a kiszolgálón, vagy birtokolja a lemezei másolatát. Bekapcsolt automatikus indítás esetén egy másodlagos kulcs a kiszolgálón marad, hogy az adattár rendszerindításkor csatolódjon. Lásd [Automatikus indítás](/hu/docs/services-autostart).
+A lemezkulcs a CLI konfigurációjában tárolódik, a kiszolgálón **soha**, ezért amíg az alkalmazás le van állítva és zárolva, nélküle senki sem tudja elolvasni az adatokat, még root jogosultsággal a kiszolgálón vagy a lemezei másolatával sem. Amíg az alkalmazás fut, a kiszolgálón root jogosultsággal rendelkező személy el tudja olvasni őket. Bekapcsolt automatikus indítás esetén egy másodlagos kulcs a kiszolgálón marad, hogy az adattár rendszerindításkor csatolódjon. Lásd [Automatikus indítás](/hu/docs/services-autostart).
 
 ## Tárolási hátterek
 

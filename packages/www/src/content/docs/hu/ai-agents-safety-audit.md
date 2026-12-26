@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: hu
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Az `rdc`-n keresztül végzett minden módosítás, minden elutasítás és minden engedélyezett `--reveal` egy sort ír a helyi auditnaplóba. Minden sor tartalmazza az előző sor hash értékét, így bármelyik sor szerkesztése vagy törlése megszakítja a láncot az összes utána következő sornál. A napló sosem tartalmaz titkos értékeket, ezért biztonságosan átadható egy biztonsági ellenőrnek, vagy csatolható egy hibajelentéshez.
+Az `rdc`-n keresztül a konfiguráción végzett minden módosítás, minden elutasítás és minden engedélyezett `--reveal` egy sort ír a helyi auditnaplóba. Minden sor tartalmazza az előző sor hash értékét, így bármelyik sor szerkesztése vagy törlése megszakítja a láncot az összes utána következő sornál. A napló sosem tartalmaz titkos értékeket, ezért biztonságosan átadható egy biztonsági ellenőrnek, vagy csatolható egy hibajelentéshez. A láncnak van egy korlátja: a napló egy fájl azon a számítógépen, amelyen az `rdc` fut, így aki azt a számítógépet irányítja, továbbra is lecserélheti az egész fájlt.
 
 ## Mit rögzít egy sor
 

@@ -1354,7 +1354,7 @@
   {
     "id": "search-4604",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/th/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-62685",
     "content": "บันทึกการตรวจสอบสำหรับการกระทำของเอเจนต์ AI",
-    "body": "ทุกการเปลี่ยนแปลง ทุกการปฏิเสธ และทุกการให้สิทธิ์ --reveal ที่ทำผ่าน rdc จะเขียนหนึ่งบรรทัดลงบันทึกการตรวจสอบในเครื่อง แต่ละบรรทัดมีแฮชของบรรทัดก่อนหน้า การแก้ไขหรือลบบรรทัดใดก็ตามจึงทำให้ห่วงโซ่ขาดสำหรับทุกบรรทัดถัดจากนั้น บันทึกนี้ไม่เก็บค่าของข้อมูลลับเลย จึงแชร์ให้ผู้ตรวจสอบความปลอดภัยหรือแนบกับรายงานข้อบกพร่องได้อย่างปลอดภัย",
-    "excerpt": "ทุกการเปลี่ยนแปลง ทุกการปฏิเสธ และทุกการให้สิทธิ์ --reveal ที่ทำผ่าน rdc จะเขียนหนึ่งบรรทัดลงบันทึกการตรวจสอบในเครื่อง แต่ละบรรทัดมีแฮชของบรรทัดก่อนหน...",
+    "body": "ทุกการเปลี่ยนแปลงคอนฟิก ทุกการปฏิเสธ และทุกการให้สิทธิ์ --reveal ที่ทำผ่าน rdc จะเขียนหนึ่งบรรทัดลงบันทึกการตรวจสอบในเครื่อง แต่ละบรรทัดมีแฮชของบรรทัดก่อนหน้า การแก้ไขหรือลบบรรทัดใดก็ตามจึงทำให้ห่วงโซ่ขาดสำหรับทุกบรรทัดถัดจากนั้น บันทึกนี้ไม่เก็บค่าของข้อมูลลับเลย จึงแชร์ให้ผู้ตรวจสอบความปลอดภัยหรือแนบกับรายงานข้อบกพร่องได้อย่างปลอดภัย ห่วงโซ่นี้มีข้อจำกัด: บันทึกเป็นไฟล์บนคอมพิวเตอร์ที่รัน rdc ดังนั้นผู้ที่ควบคุมคอมพิวเตอร์เครื่องนั้นยังคงแทนที่ไฟล์ทั้งไฟล์ได้",
+    "excerpt": "ทุกการเปลี่ยนแปลงคอนฟิก ทุกการปฏิเสธ และทุกการให้สิทธิ์ --reveal ที่ทำผ่าน rdc จะเขียนหนึ่งบรรทัดลงบันทึกการตรวจสอบในเครื่อง แต่ละบรรทัดมีแฮชของบรรทัด...",
     "category": "Documentation",
     "page": "/th/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-62734",
     "content": "พื้นที่จัดเก็บข้อมูลและการเข้ารหัส",
-    "body": "# พื้นที่จัดเก็บข้อมูลและการเข้ารหัส บนแบ็กเอนด์จัดเก็บทั้งสองแบบ แต่ละรีโพซิทอรีถูกเข้ารหัสขณะจัดเก็บด้วยคีย์ของตัวเอง และคีย์เก็บอยู่ในคอนฟิกของลูกค้า รีโพซิทอรีอยู่ในดาต้าสโตร์ของแต่ละเครื่อง หน้านี้อธิบายว่าการเข้ารหัสปกป้องอะไร แบ็กเอนด์ดาต้าสโตร์สองแบบ และรีโพซิทอรี Kubernetes การออกแบบโดยรวมดูที่ สถาปัตยกรรม รีโพซิทอรีเก็บอยู่ในดาต้าสโตร์ของเซิร์ฟเวอร์ (ค่าเริ่มต้น /mnt/rediacc) แต่ละรีโพซิทอรี มีวลีรหัสผ่านที่สร้างแบบสุ่ม เรียกว่าคีย์ดิสก์ ถูกเข้ารหัสทั้งหมด ทั้งข้อมูลแอปพลิเคชัน อิมเมจ Docker และโวลุ่ม ถูกปลดล็อกเฉพาะขณะเมานต์ และปลดล็อกได้ด้วยคีย์ดิสก์ของตัวเองเท่านั้น คีย์ดิสก์เก็บอยู่ในคอนฟิก CLI และไม่เคยอยู่บนเซิร์ฟเวอร์ หากไม่มีคีย์ดิสก์จะอ่านข้อมูลไม่ได้ แม้แต่ผู้ที่มีสิทธิ์ root บนเซิร์ฟเวอร์หรือมีสำเนาดิสก์ก็อ่านไม่ได้ เมื่อเปิดการเริ่มอัตโนมัติ จะมีคีย์ชุดที่สองอยู่บนเซิร์ฟเวอร์เพื่อให้รีโพซิทอรีเมานต์ตอนบูต ดู เริ่มอัตโนมัติเมื่อบูต",
+    "body": "# พื้นที่จัดเก็บข้อมูลและการเข้ารหัส บนแบ็กเอนด์จัดเก็บทั้งสองแบบ แต่ละรีโพซิทอรีถูกเข้ารหัสขณะจัดเก็บด้วยคีย์ของตัวเอง และคีย์เก็บอยู่ในคอนฟิกของลูกค้า รีโพซิทอรีอยู่ในดาต้าสโตร์ของแต่ละเครื่อง หน้านี้อธิบายว่าการเข้ารหัสปกป้องอะไร แบ็กเอนด์ดาต้าสโตร์สองแบบ และรีโพซิทอรี Kubernetes การออกแบบโดยรวมดูที่ สถาปัตยกรรม รีโพซิทอรีเก็บอยู่ในดาต้าสโตร์ของเซิร์ฟเวอร์ (ค่าเริ่มต้น /mnt/rediacc) แต่ละรีโพซิทอรี มีวลีรหัสผ่านที่สร้างแบบสุ่ม เรียกว่าคีย์ดิสก์ ถูกเข้ารหัสทั้งหมด ทั้งข้อมูลแอปพลิเคชัน อิมเมจ Docker และโวลุ่ม ถูกปลดล็อกเฉพาะขณะเมานต์ และปลดล็อกได้ด้วยคีย์ดิสก์ของตัวเองเท่านั้น คีย์ดิสก์เก็บอยู่ในคอนฟิก CLI และไม่เคยอยู่บนเซิร์ฟเวอร์ ดังนั้นขณะที่แอปหยุดและถูกล็อกอยู่ จะไม่มีใครอ่านข้อมูลได้หากไม่มีคีย์ดิสก์ แม้จะมีสิทธิ์ root บนเซิร์ฟเวอร์หรือมีสำเนาดิสก์ก็ตาม แต่ขณะที่แอปรันอยู่ ผู้ที่มีสิทธิ์ root บนเซิร์ฟเวอร์อ่านได้ เมื่อเปิดการเริ่มอัตโนมัติ จะมีคีย์ชุดที่สองอยู่บนเซิร์ฟเวอร์เพื่อให้รีโพซิทอรีเมานต์ตอนบูต ดู เริ่มอัตโนมัติเมื่อบูต",
     "excerpt": "# พื้นที่จัดเก็บข้อมูลและการเข้ารหัส บนแบ็กเอนด์จัดเก็บทั้งสองแบบ แต่ละรีโพซิทอรีถูกเข้ารหัสขณะจัดเก็บด้วยคีย์ของตัวเอง และคีย์เก็บอยู่ในคอนฟิกของลูกค...",
     "category": "Documentation",
     "page": "/th/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-63151",
     "content": "สร้างคลัสเตอร์",
-    "body": "ประกาศคลัสเตอร์และ pool ของคลัสเตอร์ ขั้นนี้ยังไม่จัดเตรียมสิ่งใด: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` ข้อกำหนดของ pool เขียนเป็น name:role:count[:size] บทบาทมี ceph, k8s-server, k8s-agent และ hyperconverged โหนดแบบ hyperconverged รันพื้นที่จัดเก็บข้อมูลและ Kubernetes ร่วมกัน ต้องเลือกใช้อย่างชัดเจน เพราะทั้งสองส่วนแย่งหน่วยความจำกัน จัดเตรียมเครื่อง ติดตั้งเอเจนต์ Rediacc บนแต่ละเครื่อง แล้วติดตั้งส่วนประกอบต่างๆ โดยเริ่มจาก Ceph: `bash rdc cluster create prod ` ผู้ให้บริการคลาวด์จัดเตรียมผ่าน OpenTofu เช่นเดียวกับ rdc machine provision ส่วน --provider kvm` สร้างคลัสเตอร์ทดสอบบนคอมพิวเตอร์ของคุณ (ดู VM ทดลอง)",
+    "body": "ประกาศคลัสเตอร์และ pool ของคลัสเตอร์ ขั้นนี้ยังไม่จัดเตรียมสิ่งใด: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` ข้อกำหนดของ pool เขียนเป็น name:role:count[:size] บทบาทมี ceph, k8s-server, k8s-agent และ hyperconverged คลัสเตอร์หนึ่งมีเซิร์ฟเวอร์ควบคุมเครื่องเดียว หากประกาศไว้หลายเครื่อง จะติดตั้งเฉพาะเครื่องแรก โหนดแบบ hyperconverged รันพื้นที่จัดเก็บข้อมูลและ Kubernetes ร่วมกัน ต้องเลือกใช้อย่างชัดเจน เพราะทั้งสองส่วนแย่งหน่วยความจำกัน จัดเตรียมเครื่อง ติดตั้งเอเจนต์ Rediacc บนแต่ละเครื่อง แล้วติดตั้งส่วนประกอบต่างๆ โดยเริ่มจาก Ceph: `bash rdc cluster create prod ` ผู้ให้บริการคลาวด์จัดเตรียมผ่าน OpenTofu เช่นเดียวกับ rdc machine provision ส่วน --provider kvm` สร้างคลัสเตอร์ทดสอบบนคอมพิวเตอร์ของคุณ (ดู VM ทดลอง)",
     "excerpt": "ประกาศคลัสเตอร์และ pool ของคลัสเตอร์ ขั้นนี้ยังไม่จัดเตรียมสิ่งใด: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:...",
     "category": "Documentation",
     "page": "/th/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-63152",
     "content": "ตรวจดูและเปลี่ยนแปลงคลัสเตอร์",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config pool แบบ k8s-agent ปรับขนาดได้ทันทีโดยไม่ต้องสร้างใหม่ การเพิ่มขนาด pool แบบ ceph ทำด้วย cephadm โดยตรง",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config pool แบบ k8s-agent ปรับขนาดได้ทันทีโดยไม่ต้องสร้างใหม่ การเพิ่มขนาด pool ด้วยวิธีนี้ตอนนี้ใช้ได้เฉพาะกับ --provider kvm สำหรับผู้ให้บริการคลาวด์ ให้สร้างเครื่องก่อน แล้วเพิ่มด้วย rdc cluster join การเพิ่มขนาด pool แบบ ceph ทำด้วย cephadm โดยตรง",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/th/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-63172",
     "content": "แนวคิด",
-    "body": "| แนวคิด | รีโพซิทอรี Docker | รีโพซิทอรี Kubernetes | |---|---|---| | ที่ที่รันไทม์ทำงาน | Docker daemon แยกต่างหาก | namespace ในคลัสเตอร์ | | ตัวแปรสภาพแวดล้อม | DOCKER_HOST | KUBECONFIG | | ติดตั้งใช้งานโดย | renet compose ใน Rediaccfile | ไฟล์ใน manifests/ ซึ่ง rdc repo up เป็นผู้นำไปใช้ | | ฟอร์ก | สำเนาของรีโพซิทอรี | สำเนาของ namespace และโวลุ่ม | | การคัดลอกทั้งคลัสเตอร์ | ไม่มี | rdc cluster fork, rdc cluster migrate | โหนดของคลัสเตอร์ลงทะเบียนเป็นเครื่องธรรมดาชื่อ <cluster>-<pool>-<n> คำสั่งดูสถานะ เทอร์มินัล และการสำรองข้อมูลใช้กับโหนดได้เหมือนเดิม",
+    "body": "| แนวคิด | รีโพซิทอรี Docker | รีโพซิทอรี Kubernetes | |---|---|---| | ที่ที่รันไทม์ทำงาน | Docker daemon แยกต่างหาก | namespace ในคลัสเตอร์ | | ตัวแปรสภาพแวดล้อม | DOCKER_HOST | KUBECONFIG | | ติดตั้งใช้งานโดย | renet compose ใน Rediaccfile | ไฟล์ใน manifests/ ซึ่ง rdc repo up เป็นผู้นำไปใช้ | | ฟอร์ก | สำเนาของรีโพซิทอรี | สำเนาของ namespace และโวลุ่ม | | การคัดลอกทั้งคลัสเตอร์ | ไม่มี | rdc cluster fork, rdc cluster migrate | โหนดของคลัสเตอร์ลงทะเบียนเป็นเครื่องธรรมดาชื่อ <cluster>-<pool>-<n> คำสั่งดูสถานะและเทอร์มินัลใช้กับโหนดได้เหมือนเดิม การสำรองข้อมูลไปยังที่เก็บครอบคลุมเฉพาะรีโพซิทอรี Docker เท่านั้น ไม่รวมรีโพซิทอรีในคลัสเตอร์",
     "excerpt": "| แนวคิด | รีโพซิทอรี Docker | รีโพซิทอรี Kubernetes | |---|---|---| | ที่ที่รันไทม์ทำงาน | Docker daemon แยกต่างหาก | namespace ในคลัสเตอร์ | | ตัวแป...",
     "category": "Documentation",
     "page": "/th/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-63197",
     "content": "2. **กระจายคิวรี**",
-    "body": "คำสั่งอ่านถูกกระจายไปหลายเครื่อง การเขียนยังทำในฐานข้อมูลหลักเพื่อให้ข้อมูลสอดคล้องกัน",
-    "excerpt": "คำสั่งอ่านถูกกระจายไปหลายเครื่อง การเขียนยังทำในฐานข้อมูลหลักเพื่อให้ข้อมูลสอดคล้องกัน",
+    "body": "คำสั่งอ่านถูกกระจายไปหลายเครื่อง ในคลัสเตอร์ Rediacc เป็นผู้กระจายให้ ส่วนบนเซิร์ฟเวอร์เดี่ยว แอปต้องส่งคำสั่งไปที่นั่นเอง การเขียนยังทำในฐานข้อมูลหลักเพื่อให้ข้อมูลสอดคล้องกัน",
+    "excerpt": "คำสั่งอ่านถูกกระจายไปหลายเครื่อง ในคลัสเตอร์ Rediacc เป็นผู้กระจายให้ ส่วนบนเซิร์ฟเวอร์เดี่ยว แอปต้องส่งคำสั่งไปที่นั่นเอง การเขียนยังทำในฐานข้อมูลหลั...",
     "category": "Documentation",
     "page": "/th/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-63198",
     "content": "3. **ขยายระบบด้วยต้นทุนต่ำ**",
-    "body": "ระบบเดิมได้รับการเสริมด้วยเซิร์ฟเวอร์เพิ่มโดยไม่ต้องเปลี่ยนแปลง ไม่ต้องซื้อฮาร์ดแวร์ใหม่ → เช่าคลาวด์เซิร์ฟเวอร์รายชั่วโมงเพื่อคุมต้นทุน",
-    "excerpt": "ระบบเดิมได้รับการเสริมด้วยเซิร์ฟเวอร์เพิ่มโดยไม่ต้องเปลี่ยนแปลง ไม่ต้องซื้อฮาร์ดแวร์ใหม่ → เช่าคลาวด์เซิร์ฟเวอร์รายชั่วโมงเพื่อคุมต้นทุน",
+    "body": "ฐานข้อมูลเดิมได้รับการเสริมด้วยเซิร์ฟเวอร์เพิ่มโดยไม่ต้องเปลี่ยนแปลง ไม่ต้องซื้อฮาร์ดแวร์ใหม่ → เช่าคลาวด์เซิร์ฟเวอร์รายชั่วโมงเพื่อคุมต้นทุน",
+    "excerpt": "ฐานข้อมูลเดิมได้รับการเสริมด้วยเซิร์ฟเวอร์เพิ่มโดยไม่ต้องเปลี่ยนแปลง ไม่ต้องซื้อฮาร์ดแวร์ใหม่ → เช่าคลาวด์เซิร์ฟเวอร์รายชั่วโมงเพื่อคุมต้นทุน",
     "category": "Documentation",
     "page": "/th/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-63762",
     "content": "อัปเกรดโดยไม่เสี่ยง",
-    "body": "ทดสอบทุกอย่าง ไม่เสี่ยงสิ่งใด อัปเกรดอย่างมั่นใจ หมายเหตุสั้นๆ: Rediacc ยังไม่มีลูกค้าที่ใช้ในระบบจริง นี่เป็นตัวอย่างกรณีการใช้งานที่แสดงว่าสถาปัตยกรรมรับมือกับสถานการณ์นี้อย่างไรในทางปฏิบัติ ไม่ใช่กรณีศึกษาจากการใช้งานจริง สถานการณ์วิกฤต: ระหว่างการอัปเกรดฐานข้อมูล เกิดข้อผิดพลาดที่ไม่คาดคิด ซึ่งทำให้ทั้งย้อนกลับไปเวอร์ชันเก่าและไปต่อเป็นเวอร์ชันใหม่ไม่ได้ ลูกค้าเข้าระบบไม่ได้ และพนักงานกว่า 5,000 คนทำงานไม่ได้ ทางออกเดียวคือกู้คืนทั้งระบบ ซึ่งใช้เวลาของวิศวกรหลายชั่วโมงขณะที่ธุรกิจหยุดชะงัก",
+    "body": "ทดสอบทุกอย่าง ไม่เสี่ยงสิ่งใด อัปเกรดอย่างมั่นใจ หมายเหตุสั้นๆ: Rediacc ยังไม่มีลูกค้าที่ใช้ในระบบจริง นี่เป็นตัวอย่างกรณีการใช้งานที่แสดงว่าสถาปัตยกรรมรับมือกับสถานการณ์นี้อย่างไรในทางปฏิบัติ ไม่ใช่กรณีศึกษาจากการใช้งานจริง ขนาดระดับนี้ต้องมีคำสั่งซื้อ Enterprise ที่อนุญาต หากไม่มี แอปหนึ่งเก็บข้อมูลได้สูงสุด 1 TB สถานการณ์วิกฤต: ระหว่างการอัปเกรดฐานข้อมูล เกิดข้อผิดพลาดที่ไม่คาดคิด ซึ่งทำให้ทั้งย้อนกลับไปเวอร์ชันเก่าและไปต่อเป็นเวอร์ชันใหม่ไม่ได้ ลูกค้าเข้าระบบไม่ได้ และพนักงานกว่า 5,000 คนทำงานไม่ได้ ทางออกเดียวคือกู้คืนทั้งระบบ ซึ่งใช้เวลาของวิศวกรหลายชั่วโมงขณะที่ธุรกิจหยุดชะงัก",
     "excerpt": "ทดสอบทุกอย่าง ไม่เสี่ยงสิ่งใด อัปเกรดอย่างมั่นใจ หมายเหตุสั้นๆ: Rediacc ยังไม่มีลูกค้าที่ใช้ในระบบจริง นี่เป็นตัวอย่างกรณีการใช้งานที่แสดงว่าสถาปัตยกร...",
     "category": "Documentation",
     "page": "/th/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-63997",
     "content": "เพิ่มผู้ให้บริการ",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | ตัวเลือก | คำอธิบาย | |--------|-------------| | --provider <source> | ผู้ให้บริการที่รู้จัก เช่น linode/linode หรือ hetznercloud/hcloud | | --source <source> | แหล่ง OpenTofu ของผู้ให้บริการที่กำหนดเอง โดยใช้ --resource, --ipv4-output และ --ssh-key-attr เพื่อจับคู่ | | --token-env <var> | ตัวแปรสภาพแวดล้อมที่เก็บโทเค็น API | | --region <region>, --type <type>, --image <image> | ค่าเริ่มต้นสำหรับเครื่องใหม่ | | --ssh-user <user> | ผู้ใช้ SSH ค่าเริ่มต้นคือ root | ต้องระบุ --provider หรือ --source อย่างใดอย่างหนึ่ง rdc provider list แสดงผู้ให้บริการที่ลงทะเบียน และ rdc provider remove <name> ลบรายการหนึ่ง",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | ตัวเลือก | คำอธิบาย | |--------|-------------| | --provider <source> | ผู้ให้บริการที่รู้จัก เช่น linode/linode หรือ hetznercloud/hcloud ทดสอบแล้วเพียงไม่กี่ราย การตั้งค่าสำหรับ AWS, Azure และ Google Cloud ยังไม่ได้ทดสอบ | | --source <source> | แหล่ง OpenTofu ของผู้ให้บริการที่กำหนดเอง โดยใช้ --resource, --ipv4-output และ --ssh-key-attr เพื่อจับคู่ | | --token-env <var> | ตัวแปรสภาพแวดล้อมที่เก็บโทเค็น API | | --region <region>, --type <type>, --image <image> | ค่าเริ่มต้นสำหรับเครื่องใหม่ | | --ssh-user <user> | ผู้ใช้ SSH ค่าเริ่มต้นคือ root | ต้องระบุ --provider หรือ --source อย่างใดอย่างหนึ่ง rdc provider list แสดงผู้ให้บริการที่ลงทะเบียน และ rdc provider remove <name> ลบรายการหนึ่ง",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | ตัวเลือก | คำอธิบาย |...",
     "category": "Documentation",
     "page": "/th/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-64369",
     "content": "การสำรองข้อมูลที่คัดลอกเฉพาะส่วนที่เปลี่ยน",
-    "body": "สำรองข้อมูลทุกวัน คัดลอกเฉพาะส่วนที่เปลี่ยน หมายเหตุ: นี่คือ ตัวอย่างกรณีการใช้งาน ที่แสดงว่า Rediacc สำรองฐานข้อมูลขนาดใหญ่อย่างไร เราเป็นสตาร์ตอัปที่ยังไม่มีลูกค้าที่ชำระเงิน จึงขอให้ถือว่าเป็นสถานการณ์ที่เราออกแบบผลิตภัณฑ์มาเพื่อรองรับ ไม่ใช่กรณีศึกษาที่เสร็จสมบูรณ์",
+    "body": "สำรองข้อมูลทุกวัน คัดลอกเฉพาะส่วนที่เปลี่ยน หมายเหตุ: นี่คือ ตัวอย่างกรณีการใช้งาน ที่แสดงว่า Rediacc สำรองฐานข้อมูลขนาดใหญ่อย่างไร เราเป็นสตาร์ตอัปที่ยังไม่มีลูกค้าที่ชำระเงิน จึงขอให้ถือว่าเป็นสถานการณ์ที่เราออกแบบผลิตภัณฑ์มาเพื่อรองรับ ไม่ใช่กรณีศึกษาที่เสร็จสมบูรณ์ ขนาดระดับนี้ต้องมีคำสั่งซื้อ Enterprise ที่อนุญาต หากไม่มี แอปหนึ่งเก็บข้อมูลได้สูงสุด 1 TB",
     "excerpt": "สำรองข้อมูลทุกวัน คัดลอกเฉพาะส่วนที่เปลี่ยน หมายเหตุ: นี่คือ ตัวอย่างกรณีการใช้งาน ที่แสดงว่า Rediacc สำรองฐานข้อมูลขนาดใหญ่อย่างไร เราเป็นสตาร์ตอัปที...",
     "category": "Documentation",
     "page": "/th/docs/zero-cost-backup",

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: lv
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Klasterī darbojas [k3s](https://k3s.io/), ko instalē un pārvalda Rediacc.
 | Atzarojums | Repozitorija kopija | Nosaukumvietas un tās sējumu kopija |
 | Visas vides kopija | Nav attiecināms | `rdc cluster fork`, `rdc cluster migrate` |
 
-Klastera mezgli ir reģistrēti kā parastas ierīces ar nosaukumiem formātā `<cluster>-<pool>-<n>`. Statusa, termināļa un rezerves kopiju komandas ar tiem darbojas tāpat.
+Klastera mezgli ir reģistrēti kā parastas ierīces ar nosaukumiem formātā `<cluster>-<pool>-<n>`. Statusa un termināļa komandas ar tiem darbojas tāpat. Rezerves kopēšana uz krātuvi aptver tikai Docker repozitorijus: klastera repozitoriji netiek iekļauti.
 
 ## Repozitorija izveide klasterī
 

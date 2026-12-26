@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: it
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Storage e cifratura
@@ -22,7 +22,7 @@ Nel datastore del server (predefinito `/mnt/rediacc`) ogni repository:
 2. È cifrato per intero: dati dell'applicazione, immagini Docker e volumi allo stesso modo.
 3. Viene sbloccato solo mentre è montato, e solo con la sua chiave del disco.
 
-La chiave del disco è memorizzata nella configurazione della CLI e **mai** sul server, quindi senza di essa i dati non possono essere letti, nemmeno da chi ha accesso root al server o una copia dei suoi dischi. Con l'avvio automatico attivo, sul server resta una chiave secondaria in modo che il repository venga montato all'avvio. Vedi [Avvio automatico](/it/docs/services-autostart).
+La chiave del disco è memorizzata nella configurazione della CLI e **mai** sul server, quindi, mentre l'app è ferma e bloccata, nessuno può leggere i dati senza di essa, nemmeno con accesso root al server o con una copia dei suoi dischi. Mentre l'app è in esecuzione, chi ha accesso root al server può farlo. Con l'avvio automatico attivo, sul server resta una chiave secondaria in modo che il repository venga montato all'avvio. Vedi [Avvio automatico](/it/docs/services-autostart).
 
 ## Backend di storage
 

@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: fi
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Vanha tietokantasi jarruttaa sinua. Vapaudu siitä rikkomatta sitä.**
@@ -48,11 +48,11 @@ Järjestelmäinsinööri Yüksel käyttää Rediaccin ristiinvarmuuskopiointia:
 * Vain **muuttunut data** siirretään, ei koko tietokantaa
 
 ### 2. **Kyselyiden jakaminen**
-* Lukukyselyt **jaettiin usealle koneelle**
+* Lukukyselyt **jaettiin usealle koneelle**. Klusterissa Rediacc hajauttaa ne. Yksittäisillä palvelimilla sovelluksen on lähetettävä ne sinne
 * Kirjoitukset pidettiin **päätietokannassa** eheyden varmistamiseksi
 
 ### 3. **Edullinen skaalaus**
-* Vanhaa järjestelmää tuettiin lisäpalvelimilla **muuttamatta sitä**
+* Vanhaa tietokantaa tuettiin lisäpalvelimilla **muuttamatta sitä**
 * Uutta laitteistoa ei tarvinnut hankkia → **pilvipalvelimia vuokrattiin tuntiperusteisesti** kustannusten optimoimiseksi
 
 ## Tulos

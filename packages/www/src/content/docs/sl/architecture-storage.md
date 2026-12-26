@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: sl
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Shramba in šifriranje
@@ -21,7 +21,7 @@ Repozitoriji so shranjeni v shrambi podatkov na strežniku (privzeto `/mnt/redia
 2. Je šifriran kot celota: podatki aplikacije, slike Docker in nosilci.
 3. Je odklenjen samo, dokler je priklopljen, in samo s svojim ključem diska.
 
-Ključ diska je shranjen v konfiguraciji CLI in **nikoli** na strežniku. Brez njega podatkov ni mogoče prebrati, niti z dostopom root na strežniku ali s kopijo njegovih diskov. Če je omogočen samodejni zagon, na strežniku ostane sekundarni ključ, da se repozitorij priklopi ob zagonu sistema. Glejte [Samodejni zagon](/sl/docs/services-autostart).
+Ključ diska je shranjen v konfiguraciji CLI in **nikoli** na strežniku, zato, dokler je aplikacija ustavljena in zaklenjena, podatkov brez njega ne more prebrati nihče, niti z dostopom root na strežniku ali s kopijo njegovih diskov. Med delovanjem aplikacije pa jih oseba z dostopom root na strežniku lahko prebere. Če je omogočen samodejni zagon, na strežniku ostane sekundarni ključ, da se repozitorij priklopi ob zagonu sistema. Glejte [Samodejni zagon](/sl/docs/services-autostart).
 
 ## Zaledja shrambe
 

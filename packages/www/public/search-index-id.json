@@ -1354,7 +1354,7 @@
   {
     "id": "search-2280",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/id/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-32921",
     "content": "Log Audit untuk Tindakan Agen AI",
-    "body": "Setiap perubahan, setiap penolakan, dan setiap pemberian izin --reveal melalui rdc menulis satu baris ke log audit lokal. Setiap baris membawa hash dari baris sebelumnya, sehingga mengedit atau menghapus satu baris memutus rantai untuk semua baris sesudahnya. Log ini tidak pernah menyimpan nilai rahasia, sehingga aman dibagikan kepada peninjau keamanan atau dilampirkan pada laporan bug.",
-    "excerpt": "Setiap perubahan, setiap penolakan, dan setiap pemberian izin --reveal melalui rdc menulis satu baris ke log audit lokal. Setiap baris membawa hash da...",
+    "body": "Setiap perubahan konfigurasi, setiap penolakan, dan setiap pemberian izin --reveal melalui rdc menulis satu baris ke log audit lokal. Setiap baris membawa hash dari baris sebelumnya, sehingga mengedit atau menghapus satu baris memutus rantai untuk semua baris sesudahnya. Log ini tidak pernah menyimpan nilai rahasia, sehingga aman dibagikan kepada peninjau keamanan atau dilampirkan pada laporan bug. Rantai ini punya batas: log ini adalah file di komputer tempat rdc berjalan, sehingga orang yang mengendalikan komputer itu tetap bisa mengganti seluruh filenya.",
+    "excerpt": "Setiap perubahan konfigurasi, setiap penolakan, dan setiap pemberian izin --reveal melalui rdc menulis satu baris ke log audit lokal. Setiap baris mem...",
     "category": "Documentation",
     "page": "/id/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-32970",
     "content": "Penyimpanan dan Enkripsi",
-    "body": "# Penyimpanan dan enkripsi Pada kedua backend penyimpanan, setiap repositori dienkripsi saat tersimpan dengan kuncinya sendiri, dan kunci itu disimpan di konfigurasi pelanggan. Repositori berada di datastore milik masing-masing mesin. Halaman ini membahas apa yang dilindungi enkripsi, dua backend datastore, dan repositori Kubernetes. Untuk rancangan keseluruhan, lihat Arsitektur. Repositori disimpan di datastore server (default /mnt/rediacc). Setiap repositori: Memiliki frasa sandi yang dibuat secara acak, disebut kunci disk. Dienkripsi secara utuh: data aplikasi, image Docker, dan volume. Terbuka hanya selama dipasang (mount), dan hanya dengan kunci disknya. Kunci disk disimpan di konfigurasi CLI dan tidak pernah di server, sehingga tanpanya data tidak dapat dibaca, bahkan oleh orang yang memiliki akses root di server atau salinan disknya. Jika autostart diaktifkan, sebuah kunci sekunder tetap berada di server agar repositori dipasang saat boot. Lihat Autostart.",
+    "body": "# Penyimpanan dan enkripsi Pada kedua backend penyimpanan, setiap repositori dienkripsi saat tersimpan dengan kuncinya sendiri, dan kunci itu disimpan di konfigurasi pelanggan. Repositori berada di datastore milik masing-masing mesin. Halaman ini membahas apa yang dilindungi enkripsi, dua backend datastore, dan repositori Kubernetes. Untuk rancangan keseluruhan, lihat Arsitektur. Repositori disimpan di datastore server (default /mnt/rediacc). Setiap repositori: Memiliki frasa sandi yang dibuat secara acak, disebut kunci disk. Dienkripsi secara utuh: data aplikasi, image Docker, dan volume. Terbuka hanya selama dipasang (mount), dan hanya dengan kunci disknya. Kunci disk disimpan di konfigurasi CLI dan tidak pernah di server, sehingga selama aplikasi dihentikan dan terkunci, tidak ada yang dapat membaca data tanpanya, bahkan dengan akses root di server atau salinan disknya. Selama aplikasi berjalan, orang yang memiliki akses root di server bisa membacanya. Jika autostart diaktifkan, sebuah kunci sekunder tetap berada di server agar repositori dipasang saat boot. Lihat Autostart.",
     "excerpt": "# Penyimpanan dan enkripsi Pada kedua backend penyimpanan, setiap repositori dienkripsi saat tersimpan dengan kuncinya sendiri, dan kunci itu disimpan...",
     "category": "Documentation",
     "page": "/id/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-33387",
     "content": "Membuat klaster",
-    "body": "Deklarasikan klaster dan pool-nya. Belum ada yang disediakan: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Spesifikasi pool berbentuk name:role:count[:size]. Peran yang tersedia adalah ceph, k8s-server, k8s-agent, dan hyperconverged. Node hyperconverged menjalankan penyimpanan dan Kubernetes sekaligus, dan harus dipilih secara eksplisit karena keduanya berebut memori. Sediakan mesinnya, siapkan agen Rediacc di tiap mesin, dan instal komponennya, dimulai dari Ceph: `bash rdc cluster create prod ` Penyedia cloud menyediakan mesin lewat OpenTofu, sama seperti rdc machine provision. --provider kvm` membuat klaster uji lokal (lihat VM Eksperimental).",
+    "body": "Deklarasikan klaster dan pool-nya. Belum ada yang disediakan: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Spesifikasi pool berbentuk name:role:count[:size]. Peran yang tersedia adalah ceph, k8s-server, k8s-agent, dan hyperconverged. Sebuah klaster memiliki satu server kontrol: jika beberapa dideklarasikan, hanya yang pertama yang dipasang. Node hyperconverged menjalankan penyimpanan dan Kubernetes sekaligus, dan harus dipilih secara eksplisit karena keduanya berebut memori. Sediakan mesinnya, siapkan agen Rediacc di tiap mesin, dan instal komponennya, dimulai dari Ceph: `bash rdc cluster create prod ` Penyedia cloud menyediakan mesin lewat OpenTofu, sama seperti rdc machine provision. --provider kvm` membuat klaster uji lokal (lihat VM Eksperimental).",
     "excerpt": "Deklarasikan klaster dan pool-nya. Belum ada yang disediakan: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:...",
     "category": "Documentation",
     "page": "/id/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-33388",
     "content": "Memeriksa dan mengubah klaster",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Pool k8s-agent diskalakan di tempat. Penambahan pool ceph dilakukan langsung dengan cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Pool k8s-agent diskalakan di tempat. Menambah pool dengan cara ini sejauh ini hanya berfungsi dengan --provider kvm. Di penyedia cloud, buat mesinnya dulu lalu tambahkan dengan rdc cluster join. Penambahan pool ceph dilakukan langsung dengan cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/id/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-33408",
     "content": "Konsep",
-    "body": "| Konsep | Repositori Docker | Repositori Kubernetes | |---|---|---| | Tempat berjalan | Daemon Docker terisolasi | Namespace dalam klaster | | Variabel lingkungan | DOCKER_HOST | KUBECONFIG | | Di-deploy oleh | renet compose di Rediaccfile | File di manifests/, diterapkan oleh rdc repo up | | Fork | Salinan repositori | Salinan namespace dan volumenya | | Salinan seluruh klaster | Tidak berlaku | rdc cluster fork, rdc cluster migrate | Node klaster didaftarkan sebagai mesin biasa bernama <cluster>-<pool>-<n>. Perintah status, terminal, dan pencadangan berfungsi pada node tersebut tanpa perubahan.",
+    "body": "| Konsep | Repositori Docker | Repositori Kubernetes | |---|---|---| | Tempat berjalan | Daemon Docker terisolasi | Namespace dalam klaster | | Variabel lingkungan | DOCKER_HOST | KUBECONFIG | | Di-deploy oleh | renet compose di Rediaccfile | File di manifests/, diterapkan oleh rdc repo up | | Fork | Salinan repositori | Salinan namespace dan volumenya | | Salinan seluruh klaster | Tidak berlaku | rdc cluster fork, rdc cluster migrate | Node klaster didaftarkan sebagai mesin biasa bernama <cluster>-<pool>-<n>. Perintah status dan terminal berfungsi pada node tersebut tanpa perubahan. Pencadangan ke penyimpanan hanya mencakup repositori Docker: repositori di klaster tidak disertakan.",
     "excerpt": "| Konsep | Repositori Docker | Repositori Kubernetes | |---|---|---| | Tempat berjalan | Daemon Docker terisolasi | Namespace dalam klaster | | Variab...",
     "category": "Documentation",
     "page": "/id/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-33433",
     "content": "2. **Pembagian kueri**",
-    "body": "Kueri baca dibagi ke beberapa mesin Operasi tulis tetap dilakukan di database utama untuk menjaga konsistensi",
-    "excerpt": "Kueri baca dibagi ke beberapa mesin Operasi tulis tetap dilakukan di database utama untuk menjaga konsistensi",
+    "body": "Kueri baca dibagi ke beberapa mesin. Di klaster, Rediacc yang menyebarkannya. Pada server tunggal, aplikasi harus mengirimnya ke sana sendiri Operasi tulis tetap dilakukan di database utama untuk menjaga konsistensi",
+    "excerpt": "Kueri baca dibagi ke beberapa mesin. Di klaster, Rediacc yang menyebarkannya. Pada server tunggal, aplikasi harus mengirimnya ke sana sendiri Operasi...",
     "category": "Documentation",
     "page": "/id/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-33434",
     "content": "3. **Penskalaan berbiaya rendah**",
-    "body": "Sistem lama didukung server tambahan tanpa diubah Tidak perlu membeli perangkat keras baru → server cloud disewa per jam untuk menghemat biaya",
-    "excerpt": "Sistem lama didukung server tambahan tanpa diubah Tidak perlu membeli perangkat keras baru → server cloud disewa per jam untuk menghemat biaya",
+    "body": "Database lama didukung server tambahan tanpa diubah Tidak perlu membeli perangkat keras baru → server cloud disewa per jam untuk menghemat biaya",
+    "excerpt": "Database lama didukung server tambahan tanpa diubah Tidak perlu membeli perangkat keras baru → server cloud disewa per jam untuk menghemat biaya",
     "category": "Documentation",
     "page": "/id/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-33998",
     "content": "Upgrade Tanpa Risiko",
-    "body": "Uji Semuanya. Tanpa Risiko. Upgrade dengan Percaya Diri. Catatan singkat: Rediacc belum memiliki pelanggan produksi. Ini adalah contoh kasus penggunaan yang menunjukkan bagaimana arsitekturnya menangani skenario ini dalam praktik, bukan studi kasus dari penerapan nyata. Skenario krisis: Saat upgrade database, terjadi kesalahan tak terduga sehingga tidak bisa kembali ke versi lama maupun lanjut ke versi baru. Pelanggan tidak dapat mengakses sistem, dan 5.000+ karyawan tidak dapat bekerja. Satu-satunya jalan keluar adalah pemulihan seluruh sistem, yang menghabiskan berjam-jam waktu engineer selagi bisnis offline.",
+    "body": "Uji Semuanya. Tanpa Risiko. Upgrade dengan Percaya Diri. Catatan singkat: Rediacc belum memiliki pelanggan produksi. Ini adalah contoh kasus penggunaan yang menunjukkan bagaimana arsitekturnya menangani skenario ini dalam praktik, bukan studi kasus dari penerapan nyata. Ukuran sebesar itu memerlukan pesanan Enterprise yang mengizinkannya: tanpa itu, satu aplikasi dapat menampung hingga 1 TB. Skenario krisis: Saat upgrade database, terjadi kesalahan tak terduga sehingga tidak bisa kembali ke versi lama maupun lanjut ke versi baru. Pelanggan tidak dapat mengakses sistem, dan 5.000+ karyawan tidak dapat bekerja. Satu-satunya jalan keluar adalah pemulihan seluruh sistem, yang menghabiskan berjam-jam waktu engineer selagi bisnis offline.",
     "excerpt": "Uji Semuanya. Tanpa Risiko. Upgrade dengan Percaya Diri. Catatan singkat: Rediacc belum memiliki pelanggan produksi. Ini adalah contoh kasus penggunaa...",
     "category": "Documentation",
     "page": "/id/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-34233",
     "content": "Menambahkan penyedia",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opsi | Keterangan | |--------|-------------| | --provider <source> | Penyedia yang dikenal, seperti linode/linode atau hetznercloud/hcloud | | --source <source> | Sumber OpenTofu untuk penyedia kustom, dengan --resource, --ipv4-output, dan --ssh-key-attr untuk memetakannya | | --token-env <var> | Variabel lingkungan yang menyimpan token API | | --region <region>, --type <type>, --image <image> | Nilai default untuk mesin baru | | --ssh-user <user> | Pengguna SSH, root secara default | Salah satu dari --provider atau --source wajib diisi. rdc provider list menampilkan penyedia yang terdaftar dan rdc provider remove <name> menghapus satu penyedia.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opsi | Keterangan | |--------|-------------| | --provider <source> | Penyedia yang dikenal, seperti linode/linode atau hetznercloud/hcloud. Hanya beberapa yang sudah diuji. Pengaturan untuk AWS, Azure, dan Google Cloud belum diuji | | --source <source> | Sumber OpenTofu untuk penyedia kustom, dengan --resource, --ipv4-output, dan --ssh-key-attr untuk memetakannya | | --token-env <var> | Variabel lingkungan yang menyimpan token API | | --region <region>, --type <type>, --image <image> | Nilai default untuk mesin baru | | --ssh-user <user> | Pengguna SSH, root secara default | Salah satu dari --provider atau --source wajib diisi. rdc provider list menampilkan penyedia yang terdaftar dan rdc provider remove <name> menghapus satu penyedia.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opsi | Keterangan | |...",
     "category": "Documentation",
     "page": "/id/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-34605",
     "content": "Cadangan yang Hanya Menyalin Perubahan",
-    "body": "Cadangkan Setiap Hari, Salin Hanya yang Berubah. Catatan: Ini adalah contoh kasus penggunaan yang menunjukkan bagaimana Rediacc mencadangkan database besar. Kami perusahaan rintisan yang belum memiliki pelanggan berbayar, jadi anggaplah ini sebagai skenario yang menjadi sasaran rancangan produk kami, bukan studi kasus yang sudah rampung.",
+    "body": "Cadangkan Setiap Hari, Salin Hanya yang Berubah. Catatan: Ini adalah contoh kasus penggunaan yang menunjukkan bagaimana Rediacc mencadangkan database besar. Kami perusahaan rintisan yang belum memiliki pelanggan berbayar, jadi anggaplah ini sebagai skenario yang menjadi sasaran rancangan produk kami, bukan studi kasus yang sudah rampung. Ukuran sebesar itu memerlukan pesanan Enterprise yang mengizinkannya: tanpa itu, satu aplikasi dapat menampung hingga 1 TB.",
     "excerpt": "Cadangkan Setiap Hari, Salin Hanya yang Berubah. Catatan: Ini adalah contoh kasus penggunaan yang menunjukkan bagaimana Rediacc mencadangkan database...",
     "category": "Documentation",
     "page": "/id/docs/zero-cost-backup",

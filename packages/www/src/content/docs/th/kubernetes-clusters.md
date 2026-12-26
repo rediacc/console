@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: th
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # คลัสเตอร์ Kubernetes
@@ -23,10 +23,11 @@ sourceHash: "155c44d3026e15c4"
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   ข้อกำหนดของ pool เขียนเป็น `name:role:count[:size]` บทบาทมี `ceph`, `k8s-server`, `k8s-agent` และ `hyperconverged` โหนดแบบ hyperconverged รันพื้นที่จัดเก็บข้อมูลและ Kubernetes ร่วมกัน ต้องเลือกใช้อย่างชัดเจน เพราะทั้งสองส่วนแย่งหน่วยความจำกัน
+   ข้อกำหนดของ pool เขียนเป็น `name:role:count[:size]` บทบาทมี `ceph`, `k8s-server`, `k8s-agent` และ `hyperconverged` คลัสเตอร์หนึ่งมีเซิร์ฟเวอร์ควบคุมเครื่องเดียว หากประกาศไว้หลายเครื่อง จะติดตั้งเฉพาะเครื่องแรก โหนดแบบ hyperconverged รันพื้นที่จัดเก็บข้อมูลและ Kubernetes ร่วมกัน ต้องเลือกใช้อย่างชัดเจน เพราะทั้งสองส่วนแย่งหน่วยความจำกัน
 
 2. จัดเตรียมเครื่อง ติดตั้งเอเจนต์ Rediacc บนแต่ละเครื่อง แล้วติดตั้งส่วนประกอบต่างๆ โดยเริ่มจาก Ceph:
 
@@ -41,13 +42,13 @@ sourceHash: "155c44d3026e15c4"
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-pool แบบ `k8s-agent` ปรับขนาดได้ทันทีโดยไม่ต้องสร้างใหม่ การเพิ่มขนาด pool แบบ `ceph` ทำด้วย cephadm โดยตรง
+pool แบบ `k8s-agent` ปรับขนาดได้ทันทีโดยไม่ต้องสร้างใหม่ การเพิ่มขนาด pool ด้วยวิธีนี้ตอนนี้ใช้ได้เฉพาะกับ `--provider kvm` สำหรับผู้ให้บริการคลาวด์ ให้สร้างเครื่องก่อน แล้วเพิ่มด้วย `rdc cluster join` การเพิ่มขนาด pool แบบ `ceph` ทำด้วย cephadm โดยตรง
 
 ## รับ kubeconfig
 

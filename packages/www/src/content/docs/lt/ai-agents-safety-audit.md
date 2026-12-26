@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: lt
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Kiekvienas per `rdc` atliktas pakeitimas, kiekvienas atmetimas ir kiekvienas `--reveal` leidimas įrašo vieną eilutę į vietinį audito žurnalą. Kiekvienoje eilutėje yra ankstesnės eilutės maiša, todėl redagavus ar ištrynus bet kurią eilutę grandinė nutrūksta visoms po jos einančioms eilutėms. Žurnale niekada nėra slaptų reikšmių, todėl jį saugu parodyti saugumo tikrintojui ar pridėti prie pranešimo apie klaidą.
+Kiekvienas per `rdc` atliktas konfigūracijos pakeitimas, kiekvienas atmetimas ir kiekvienas `--reveal` leidimas įrašo vieną eilutę į vietinį audito žurnalą. Kiekvienoje eilutėje yra ankstesnės eilutės maiša, todėl redagavus ar ištrynus bet kurią eilutę grandinė nutrūksta visoms po jos einančioms eilutėms. Žurnale niekada nėra slaptų reikšmių, todėl jį saugu parodyti saugumo tikrintojui ar pridėti prie pranešimo apie klaidą. Grandinė turi ribą: žurnalas yra failas kompiuteryje, kuriame veikia `rdc`, todėl tą kompiuterį valdantis asmuo vis tiek galėtų pakeisti visą failą.
 
 ## Kas įrašoma eilutėje
 

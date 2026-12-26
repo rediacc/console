@@ -10,13 +10,13 @@ tags:
 subcategory: resilience
 order: 4
 language: tr
-sourceHash: "107dd413cec8a945"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Her Şeyi Test Edin. Risk Yok. Güvenle Yükseltin.**
 
-Kısa not: Rediacc henüz hiçbir üretim müşteriye sahip değil. Bu, mimarinin bu senaryoyu pratikte nasıl işlediğini gösteren bir kullanım örneğidir ve gerçek bir dağıtımdan bir vaka çalışması değildir.
+Kısa not: Rediacc'ın henüz canlı ortamda çalışan bir müşterisi yok. Bu, mimarinin bu senaryoyu pratikte nasıl işlediğini gösteren bir kullanım örneğidir ve gerçek bir dağıtımdan bir vaka çalışması değildir. Bu büyüklük, buna izin veren bir Enterprise siparişi gerektirir: böyle bir sipariş yoksa bir uygulama en fazla 1 TB tutabilir.
 
 **Kriz Senaryosu:** Veritabanı yükseltmesi sırasında, eski sürüme dönmeyi veya yeni sürüme geçmeyi engelleyen **beklenmeyen bir hata** oluştu. Müşteriler sistemlere erişemedi ve 5000'den fazla çalışan çalışamadı. Tek çözüm tam bir sistem geri yükleme yapılmaktan geçiyordu ve bu işletme çevrimdışıyken mühendis saatlerine mal oldu.
 

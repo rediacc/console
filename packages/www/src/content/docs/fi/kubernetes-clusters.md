@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: fi
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes-klusterit
@@ -23,10 +23,11 @@ Klusteri on nimetty joukko solmuvarantoja yksityisessä verkossa. Se määritell
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Varannon määrittely on muotoa `name:role:count[:size]`. Roolit ovat `ceph`, `k8s-server`, `k8s-agent` ja `hyperconverged`. Hyperkonvergoiduissa solmuissa tallennus ja Kubernetes toimivat yhdessä. Ne on valittava erikseen, koska nämä kaksi kilpailevat muistista.
+   Varannon määrittely on muotoa `name:role:count[:size]`. Roolit ovat `ceph`, `k8s-server`, `k8s-agent` ja `hyperconverged`. Klusterissa on yksi ohjauspalvelin: jos niitä on määritelty useita, vain ensimmäinen asennetaan. Hyperkonvergoiduissa solmuissa tallennus ja Kubernetes toimivat yhdessä. Ne on valittava erikseen, koska nämä kaksi kilpailevat muistista.
 
 2. Pystytä koneet, ota Rediacc-agentti käyttöön jokaisella ja asenna komponentit, Ceph ensin:
 
@@ -41,13 +42,13 @@ Pilvipalvelujen tarjoajilla pystytys tapahtuu OpenTofun kautta, kuten komennossa
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent`-varannot skaalautuvat paikallaan. `ceph`-varantoa kasvatetaan suoraan cephadm-työkalulla.
+`k8s-agent`-varannot skaalautuvat paikallaan. Varannon kasvattaminen tällä tavalla toimii toistaiseksi vain valinnalla `--provider kvm`. Pilvipalvelussa luo ensin kone ja lisää se komennolla `rdc cluster join`. `ceph`-varantoa kasvatetaan suoraan cephadm-työkalulla.
 
 ## Hae kubeconfig
 

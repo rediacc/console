@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.4
 language: de
-sourceHash: "155c44d3026e15c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cb5828c9e951fc17"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Kubernetes-Cluster
@@ -24,10 +24,11 @@ Ein Cluster ist ein benannter Satz von Node-Pools in einem privaten Netzwerk. Er
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Eine Pool-Angabe lautet `name:role:count[:size]`. Rollen sind `ceph`, `k8s-server`, `k8s-agent` und `hyperconverged`. Hyperconverged-Nodes betreiben Storage und Kubernetes zusammen und sind eine ausdrückliche Entscheidung, da beide um Arbeitsspeicher konkurrieren.
+   Eine Pool-Angabe lautet `name:role:count[:size]`. Rollen sind `ceph`, `k8s-server`, `k8s-agent` und `hyperconverged`. Ein Cluster hat einen Control-Server: Werden mehrere deklariert, wird nur der erste installiert. Hyperconverged-Nodes betreiben Storage und Kubernetes zusammen und sind eine ausdrückliche Entscheidung, da beide um Arbeitsspeicher konkurrieren.
 
 2. Stellen Sie die Maschinen bereit, richten Sie den Rediacc-Agenten auf jeder ein und installieren Sie die Komponenten, zuerst Ceph:
 
@@ -42,13 +43,13 @@ Cloud-Anbieter stellen über OpenTofu bereit, wie es `rdc machine provision` tut
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent`-Pools skalieren an Ort und Stelle. Einen `ceph`-Pool vergrößern Sie direkt mit cephadm.
+`k8s-agent`-Pools skalieren an Ort und Stelle. Einen Pool auf diese Weise zu vergrößern, funktioniert bisher nur mit `--provider kvm`. Bei einem Cloud-Anbieter legen Sie zuerst die Maschine an und fügen sie mit `rdc cluster join` hinzu. Einen `ceph`-Pool vergrößern Sie direkt mit cephadm.
 
 ## Eine kubeconfig abrufen
 

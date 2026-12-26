@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: sk
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Zriaďovanie serverov v cloude
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Voľba | Popis |
 |--------|-------------|
-| `--provider <source>` | Známy poskytovateľ, napríklad `linode/linode` alebo `hetznercloud/hcloud` |
+| `--provider <source>` | Známy poskytovateľ, napríklad `linode/linode` alebo `hetznercloud/hcloud`. Otestovaných je len niekoľko. Nastavenia pre AWS, Azure a Google Cloud zatiaľ nie sú otestované |
 | `--source <source>` | Zdroj OpenTofu pre vlastného poskytovateľa, s `--resource`, `--ipv4-output` a `--ssh-key-attr` na jeho namapovanie |
 | `--token-env <var>` | Premenná prostredia s tokenom API |
 | `--region <region>`, `--type <type>`, `--image <image>` | Predvolené hodnoty pre nové stroje |

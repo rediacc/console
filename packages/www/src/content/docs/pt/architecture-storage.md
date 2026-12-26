@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: pt
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Armazenamento e encriptação
@@ -22,7 +22,7 @@ Os repositórios são guardados no datastore do servidor (por omissão `/mnt/red
 2. É encriptado por inteiro: dados das aplicações, imagens Docker e volumes, sem exceção.
 3. Só é desbloqueado enquanto está montado, e apenas com a sua chave de disco.
 
-A chave de disco é guardada na configuração da CLI e **nunca** no servidor, pelo que, sem ela, os dados não podem ser lidos, nem sequer por alguém com root no servidor ou com uma cópia dos seus discos. Com o arranque automático ativado, fica no servidor uma chave secundária, para que o repositório seja montado no arranque. Consulte [Arranque automático](/pt/docs/services-autostart).
+A chave de disco é guardada na configuração da CLI e **nunca** no servidor, pelo que, enquanto a aplicação está parada e bloqueada, ninguém pode ler os dados sem ela, nem sequer com root no servidor ou com uma cópia dos seus discos. Enquanto a aplicação está em execução, uma pessoa com root no servidor pode. Com o arranque automático ativado, fica no servidor uma chave secundária, para que o repositório seja montado no arranque. Consulte [Arranque automático](/pt/docs/services-autostart).
 
 ## Backends de armazenamento
 

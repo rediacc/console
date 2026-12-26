@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Kas ietilpst Enterprise?",
-            "answer": "Enterprise sākas no {{enterpriseFrom}} licencēm, kas aptver {{enterpriseMachines}} ierīces, katru klastera mezglu skaitot kā vienu. To var iegādāties no sertificēta partnera jūsu valstī vai tieši no Rediacc. Cenrāža cena ir {{enterprisePrice}} par licenci gadā pirms apjoma atlaides. Par noteikumiem var vienoties, un darba slodzes darbojas vairākās ierīcēs. Iekļauts: standarta atbalsts pa e-pastu un tīmeklī darba laikā ar mērķa atbildes laiku 2 stundas, ja produkcijas vide nedarbojas, un 3 vietas publiskās grupas apmācībā. Pēc izvēles, ar cenu jūsu piedāvājumā: 24/7 atbalsts, klientu vadītājs, drošības pārbaude, ceturkšņa pārbaudes mācības, papildu apmācība, migrācija un pārvaldīta atkopšana."
+            "answer": "Enterprise sākas no {{enterpriseFrom}} licencēm, kas aptver {{enterpriseMachines}} ierīces, katru klastera mezglu skaitot kā vienu. To var iegādāties no sertificēta partnera jūsu valstī vai tieši no Rediacc. Cenrāža cena ir {{enterprisePrice}} par licenci gadā pirms apjoma atlaides. Par noteikumiem var vienoties, un tas var darbināt Kubernetes klasterus (k3s) ar vienu vadības serveri. Dažas funkcijas, piemēram, GPU, tuneļi un mākoņa rezerves kopijas, darbojas tikai Docker lietotnēm. Iekļauts: standarta atbalsts pa e-pastu un tīmeklī darba laikā ar mērķa atbildes laiku 2 stundas, ja produkcijas vide nedarbojas, un 3 vietas publiskās grupas apmācībā. Pēc izvēles, ar cenu jūsu piedāvājumā: 24/7 atbalsts, klientu vadītājs, drošības pārbaude, ceturkšņa pārbaudes mācības, papildu apmācība, migrācija un pārvaldīta atkopšana."
           },
           {
             "id": "servers",
             "question": "Vai Rediacc darbojas manos serveros, arī bez interneta?",
-            "answer": "Jā. Rediacc darbojas jebkurā Linux serverī ar btrfs (Linux iebūvēta atvērtā koda krātuves sistēma) atbalstu: fiziskos serveros, virtuālajās mašīnās un mākoņserveros (AWS, Azure, GCP, Hetzner, OVH u. c.). Arī Rediacc kontu un licenču serveris var darboties jūsu telpās bez interneta savienojuma, to pagarina ar parakstītu licences failu, ko ienes ar rokām; rindā „Licences faila derīgums” redzams, cik ilgs ir pagarinājums katrā plānā."
+            "answer": "Jā. Rediacc darbojas serveros ar Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 vai Oracle Linux 10 (UEK), arhitektūrā x86-64: jūsu pašu aparatūrā, virtuālajās mašīnās vai mākoņserveros. Arī Rediacc kontu un licenču serveris var darboties jūsu telpās bez interneta savienojuma, to pagarina ar parakstītu licences failu, ko ienes ar rokām; rindā „Licences faila derīgums” redzams, cik ilgs ir pagarinājums katrā plānā."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Rezerves kopiju krātuve",
-            "tip": "Kur nonāk rezerves kopijas. Katrs konts var izmantot savu ar S3 saderīgu krātuvi; maksas plānos ir iekļauta arī Rediacc mitināta krātuve."
+            "tip": "Kur nonāk rezerves kopijas. Katrs konts var izmantot savu ar S3 saderīgu krātuvi; maksas plānos ir iekļauta arī Rediacc mitināta krātuve. Kubernetes repozitoriji netiek iekļauti."
           },
           "destinations": {
             "label": "Rezerves kopiju galamērķi",
@@ -3379,7 +3379,7 @@
         "heading": "Radīts katram izaugsmes posmam",
         "copy": "Sāciet ar līmeni, kas der šodien. Vairums komandu tajā paliek ilgāk, nekā gaida. Pārejiet augstāk tikai tad, kad lēna atkopšana uzņēmumam patiešām kaut ko izmaksātu. Visu laiku tas pats produkts. Izmantojat Kubernetes? Veseli klasteri pārceļas starp ierīcēm tajā pašā Ceph krātuvē ar īsu, izmērītu pārslēgšanos.",
         "distribution": [
-          "No Recovery Assessment uz Recovery Program: rezerves kopijas glabā otrā vietā. Momentuzņēmumus var veidot pat ik pēc 5 minūtēm; atteices gadījumā var zust izmaiņas kopš pēdējā momentuzņēmuma. Atkopšanas mērķis: 4 stundas no jūsu zvana. Iekļauta jums norīkota atbalsta kontaktpersona.",
+          "No Recovery Assessment uz Recovery Program: rezerves kopijas glabā otrā vietā. Momentuzņēmumus var veidot pat ik pēc 5 minūtēm, ja katra palaišana beidzas laikā. Vispirms to izmērām ar jūsu lietotnēm. Atteices gadījumā var zust izmaiņas kopš pēdējā momentuzņēmuma. Atkopšanas mērķis: 4 stundas no jūsu zvana. Iekļauta jums norīkota atbalsta kontaktpersona.",
           "No Recovery Program uz Recovery Retainer: par atkopšanas laiku vienojas ar jums. Atkopšana notiek pilnīgi atsevišķā vidē, kurai strādājošās sistēmas nevar piekļūt, un praktiska palīdzība ir pieejama tad, kad tā ir vissvarīgākā."
         ]
       },
@@ -3405,11 +3405,11 @@
           },
           {
             "question": "Vai manas rezerves kopijas tiešām tiek testētas un pārbaudītas?",
-            "answer": "Jā. Katrā rezerves kopēšanas reizē pārbauda nejauši izvēlētu glabāto datu daļu. Pilnu atjaunošanas testu veic pēc pieprasījuma un katrās atkopšanas mācībās."
+            "answer": "Daļēji. Pēc katras ieplānotās rezerves kopēšanas serveris pārbauda izlasi no savas lokālās kopijas, un katru dienu pilnībā nolasa viena repozitorija šo kopiju. Krātuves pārbaude un pilns atjaunošanas tests sākas tikai tad, kad persona to pieprasa."
           },
           {
             "question": "Kas notiek ar maniem datiem, ja pakalpojums nedarbojas?",
-            "answer": "Dati paliek šifrēti jūsu izvēlētajā vietā. Kontrole paliek pie jums, un rezerves kopijas ir pieejamas arī tad, ja mūsu pakalpojums nedarbojas."
+            "answer": "Dati paliek šifrēti jūsu izvēlētajā vietā. Jūsu lietotnes turpina darboties, ja mūsu pakalpojums nedarbojas. Atjaunošana no rezerves kopiju krātuves gaida, līdz tas atkal darbojas, ja vien neuzturat savu kontu serveri. Lejupielādēta kopija atveras Linux sistēmā bez mums."
           }
         ]
       },
@@ -3462,17 +3462,17 @@
           "assessment": {
             "rpo": "Izmaiņas kopš pēdējā momentuzņēmuma",
             "rto": "Atjaunošana uz noteiktu brīdi",
-            "auditLogs": "30 dienas"
+            "auditLogs": "90 dienas vai divi gadi maksas plānā"
           },
           "program": {
-            "rpo": "Izmaiņas kopš pēdējā momentuzņēmuma, pat ik pēc 5 minūtēm",
+            "rpo": "Izmaiņas kopš pēdējā momentuzņēmuma, pat ik pēc 5 minūtēm, ja katra palaišana beidzas laikā",
             "rto": "Mērķis: 4 stundas no jūsu zvana",
-            "auditLogs": "90 dienas"
+            "auditLogs": "90 dienas vai divi gadi maksas plānā"
           },
           "retainer": {
             "rpo": "Pēc vienošanās",
             "rto": "Pēc vienošanās",
-            "auditLogs": "1+ gads"
+            "auditLogs": "90 dienas vai divi gadi maksas plānā"
           }
         }
       }
@@ -4728,7 +4728,7 @@
             },
             {
               "title": "Atjaunošana",
-              "description": "Rezerves kopiju punkti joprojām ir vietā. Tie glabājas ārpus ierīces, tāpēc bojāta ierīce tos nepaņem līdzi, un atjaunošana atgriež visu lietotni ar tās datiem kā jaunu kopiju jebkurā serverī un palaiž lietotni.",
+              "description": "Rezerves kopiju punkti joprojām ir vietā. Tie glabājas ārpus ierīces, tāpēc bojāta ierīce tos nepaņem līdzi, un atjaunošana atgriež visu lietotni ar tās datiem kā jaunu kopiju jebkurā atbalstītā serverī un palaiž lietotni.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4750,7 +4750,7 @@
             },
             {
               "traditional": "Pabeigts uzdevums liecina, ka augšupielāde beigusies, nevis ka kopiju var atjaunot",
-              "rediacc": "Momentuzņēmumi virzās no nepārbaudītiem uz pārbaudītiem (saglabātie gabali atbilst jaucējvērtībām) un uz pierādītiem (atjaunošana atvēra īstu saturu)"
+              "rediacc": "Momentuzņēmumi virzās no nepārbaudītiem uz pārbaudītiem (pārbaudītie gabali atbilst jaucējvērtībām) un uz pierādītiem (atjaunošana atvēra īstu saturu)"
             },
             {
               "traditional": "Dzēšana stājas spēkā uzreiz",
@@ -5154,7 +5154,7 @@
         "blurb": "Pārbaudiet atjauninājumus strādājošās vides kopijā",
         "meta": {
           "title": "Droša atjauninājumu pārbaude - izmēģiniet kopijā | Rediacc",
-          "description": "Nokopējiet strādājošo vidi. Uzstādiet atjauninājumu kopijā. Skatiet, kas salūst. Ja vajag, izdzēsiet kopiju. Īstie serveri netiek aiztikti.",
+          "description": "Nokopējiet strādājošo vidi. Uzstādiet atjauninājumu kopijā. Skatiet, kas salūst. Ja vajag, izdzēsiet kopiju. Strādājošā lietotne netiek mainīta.",
           "keywords": "droša atjauninājumu pārbaude, ielāpu testēšana, pakotņu un attēlu atjauninājumi, produkcijas vides kopija, copy-on-write, atjauninājumu verifikācija"
         },
         "hero": {
@@ -5237,7 +5237,7 @@
         },
         "techDiff": {
           "title": "Kāpēc kopija ir droša vieta atjauninājumu pārbaudei",
-          "description": "Rediacc nokopē visu strādājošo lietotni: tās konteinerus, datubāzes un iestatījumus. Kopija darbojas ar savu Docker dēmonu savā izolētā tīklā, tāpēc atjauninājumi kopijā neskar īstos serverus. Ja kopija salūst, izdzēsiet to. Ja strādā, piemērojiet to pašu atjauninājumu īstajā vidē. Kopija koplieto resursdatora kodolu, tāpēc resursdatora kodola atjauninājumi šeit neietilpst.",
+          "description": "Rediacc nokopē visu strādājošo lietotni: tās konteinerus, datubāzes un iestatījumus. Kopija darbojas ar savu Docker dēmonu savā izolētā tīklā, tāpēc atjauninājumi kopijā nemaina strādājošo lietotni. Tā koplieto serveri ar strādājošo lietotni, tāpēc smags tests var to palēnināt. Ja kopija salūst, izdzēsiet to. Ja strādā, piemērojiet to pašu atjauninājumu īstajā vidē. Kopija koplieto resursdatora kodolu, tāpēc resursdatora kodola atjauninājumi šeit neietilpst.",
           "traditionalLabel": "Tradicionālā pieeja",
           "rediaccLabel": "Rediacc (strādājošās lietotnes kopija)",
           "rows": [
@@ -5299,7 +5299,7 @@
           ]
         },
         "mechanism": {
-          "note": "Atjauninājumu uzstāda kopijā, kas koplieto oriģināla blokus un darbojas ar savu Docker dēmonu un tīklu. Strādājošā lietotne mainās tikai tad, kad kopija iztur darbspējas pārbaudi un piekļuves atslēga apstiprina šo soli. Kopija koplieto resursdatora kodolu, tāpēc kodola atjauninājumi šeit neietilpst."
+          "note": "Atjauninājumu uzstāda kopijā, kas koplieto oriģināla blokus un darbojas ar savu Docker dēmonu un tīklu. Strādājošā lietotne mainās tikai tad, kad kopija iztur darbspējas pārbaudi un piekļuves atslēga apstiprina šo soli. Kopija koplieto resursdatora kodolu, tāpēc kodola atjauninājumi šeit neietilpst, un smags tests var palēnināt strādājošo lietotni."
         },
         "rows": {
           "copyFirst": {
@@ -5585,7 +5585,7 @@
             },
             {
               "traditional": "Piesaiste vienam piegādātājam (no AWS uz AWS, no Azure uz Azure)",
-              "rediacc": "No vienas Linux ierīces uz citu, pie jebkura pakalpojumu sniedzēja"
+              "rediacc": "No viena servera ar atbalstītu Linux uz citu, pie jebkura pakalpojumu sniedzēja"
             },
             {
               "traditional": "Atjaunošana ar rokām un DNS pārslēgšana citā vietā",
@@ -5900,7 +5900,7 @@
             },
             {
               "title": "Pārbaude",
-              "description": "Katra palaišana izlases veidā pārbauda dažus nejaušus augšupielādētos gabalus, un ikdienas pārbaude pilnībā pārbauda vienu repozitoriju, ņemot tos pēc kārtas. Testa atjaunošana, ko palaiž no komandrindas, atgriež rezerves kopiju ar pagaidu nosaukumu un salīdzina to ar avotu.",
+              "description": "Pēc katras palaišanas serveris pārbauda dažus nejaušus gabalus no savas lokālās kopijas, un ikdienas pārbaude pilnībā nolasa viena repozitorija šo kopiju, ņemot tos pēc kārtas. Neviena no tām nelasa krātuvi. Testa atjaunošana, ko palaiž no komandrindas, atgriež rezerves kopiju no krātuves ar pagaidu nosaukumu un salīdzina to ar avotu.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5928,7 +5928,7 @@
             },
             {
               "traditional": "Izlases pārbaude ar rokām, labākajā gadījumā reizi ceturksnī",
-              "rediacc": "Katra palaišana izlases veidā pārbauda augšupielādēto, un ikdienas pārbaude pilnībā pārbauda vienu repozitoriju, ņemot tos pēc kārtas"
+              "rediacc": "Pēc katras palaišanas pārbauda izlasi no servera paša lokālās kopijas un katru dienu viena repozitorija šo kopiju pilnībā, ņemot tos pēc kārtas"
             },
             {
               "traditional": "Atsevišķa testa vide un stundām ilga uzstādīšana",
@@ -5975,7 +5975,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testa atjaunošana atgriež momentuzņēmumu no krātuves ar pagaidu nosaukumu, salīdzina to ar avotu un izdzēš. Momentuzņēmumi virzās no nepārbaudītiem (vēl nekas nav pārbaudīts) uz pārbaudītiem (saglabātie gabali atbilst jaucējvērtībām) un uz pierādītiem (atjaunošana atvēra īstu saturu)."
+          "note": "Testa atjaunošana atgriež momentuzņēmumu no krātuves ar pagaidu nosaukumu, salīdzina to ar avotu un izdzēš. Momentuzņēmumi virzās no nepārbaudītiem (vēl nekas nav pārbaudīts) uz pārbaudītiem (pārbaudītie gabali atbilst jaucējvērtībām) un uz pierādītiem (atjaunošana atvēra īstu saturu)."
         },
         "rows": {
           "testRestore": {
@@ -5984,7 +5984,7 @@
           },
           "checkCadence": {
             "heading": "Izlases pārbaude pēc katras palaišanas, un katru dienu pilnībā viens repozitorijs",
-            "body": "Gabalus salīdzina ar nospiedumiem (kontrolsummām), kas saglabāti rezerves kopēšanas brīdī. Ikdienas pilnā pārbaude ņem repozitorijus pēc kārtas."
+            "body": "Servera paša lokālās kopijas gabalus salīdzina ar nospiedumiem (kontrolsummām), kas saglabāti rezerves kopēšanas brīdī. Ikdienas pilnā pārbaude ņem repozitorijus pēc kārtas. Neviena no tām nelasa krātuvi."
           },
           "failureReaches": {
             "heading": "Neizdevusies vai kavēta rezerves kopija ir redzama dienas e-pastā un neiztur darbspējas pārbaudi",
@@ -6194,7 +6194,7 @@
         "blurb": "Klonējiet produkcijas vidi. Uzbrūciet kopijai.",
         "meta": {
           "title": "Ielaušanās tests produkcijas vides kopijā | Rediacc",
-          "description": "Izveidojiet izolētu produkcijas vides kopiju bez saglabātajiem noslēpumiem, ar tīkla piekļuvi tikai reģistriem.",
+          "description": "Izveidojiet izolētu produkcijas vides kopiju bez saglabātajiem noslēpumiem, ar tīkla piekļuvi tikai reģistriem. Uzbrūciet kopijai un pēc tam izdzēsiet to. Produkcijas vides dati netiek mainīti.",
           "keywords": "ielaušanās testēšana, penetrācijas testēšana, drošības testēšana, ievainojamību skenēšana, uzbrukums klonam"
         },
         "hero": {
@@ -6280,7 +6280,7 @@
             },
             {
               "traditional": "Liels risks (testējot īsto) vai nekāds (bet neprecīzi)",
-              "rediacc": "Kopija ir vienreizēja; uzbrukums produkcijas vidi nesasniedz"
+              "rediacc": "Kopija ir vienreizēja; uzbrukums notiek kopijā"
             },
             {
               "traditional": "Attīrīti vai izdomāti dati",
@@ -6315,7 +6315,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testa kopija koplieto oriģināla blokus. Tā darbojas ar savu Docker dēmonu un tīklu, startē bez repozitorija saglabātajiem noslēpumiem un sasniedz tikai konteineru reģistrus. Attēlā vai sējumā esošie piekļuves dati tiek nokopēti līdzi."
+          "note": "Testa kopija koplieto oriģināla blokus. Tā darbojas ar savu Docker dēmonu un tīklu, startē bez repozitorija saglabātajiem noslēpumiem un sasniedz tikai konteineru reģistrus. Attēlā vai sējumā esošie piekļuves dati tiek nokopēti līdzi. Tā koplieto serveri ar strādājošo lietotni, tāpēc smags tests var to palēnināt."
         },
         "comparison": {
           "title": "Automatizētas testu platformas un kopija uzbrukumam",
@@ -6661,12 +6661,12 @@
         "blurb": "Žurnāls, kurā redzama katra labota rinda",
         "meta": {
           "title": "Audita žurnāls - pilna darbību reģistrēšana | Rediacc",
-          "description": "Pilns pārskats, kurš ko, kad un kāpēc darīja. Audita žurnāli, kuros manipulācijas ir pamanāmas: rediģēta vai izdzēsta rinda atklājas.",
-          "keywords": "audita pēdas, atbilstības žurnalēšana, žurnāli ar pamanāmām manipulācijām, SHA-256 parakstīts, audita atskaite"
+          "description": "Skatiet, kurš mainīja konfigurāciju, kad un ar kuru komandu. Audita žurnāli, kuros manipulācijas ir pamanāmas: rediģēta vai izdzēsta rinda atklājas.",
+          "keywords": "audita pēdas, atbilstības žurnalēšana, žurnāli ar pamanāmām manipulācijām, SHA-256 jaucējvērtību ķēde, audita atskaite"
         },
         "hero": {
-          "title": "Visu izmaiņu žurnāls, kurā redzama katra labota rinda",
-          "line": "Katra izmaiņa, atteikums un noslēpuma atklāšana caur rdc tiek reģistrēta, un viena komanda pārbauda ķēdi un nosauc pirmo laboto rindu."
+          "title": "Visu konfigurācijas izmaiņu žurnāls, kurā redzama labota rinda",
+          "line": "Katra konfigurācijas izmaiņa, atteikums un noslēpuma atklāšana caur rdc tiek reģistrēta, un viena komanda pārbauda ķēdi un nosauc pirmo laboto rindu."
         },
         "problem": {
           "title": "Bez pilna ieraksta incidents ir minējums",
@@ -6724,7 +6724,7 @@
           "steps": [
             {
               "title": "Žurnāls",
-              "description": "Katra izmaiņa, atteikums un noslēpuma atklāšana caur rdc tiek reģistrēta, un portāls pieraksta pierakstīšanos un konta notikumus. Pēc noklusējuma tas ir ieslēgts. Žurnālu var lasīt, sašaurinot pēc laika, ceļa vai izpildītāja.",
+              "description": "Katra konfigurācijas izmaiņa, atteikums un noslēpuma atklāšana caur rdc tiek reģistrēta, un portāls pieraksta pierakstīšanos un konta notikumus. Pēc noklusējuma tas ir ieslēgts. Žurnālu var lasīt, sašaurinot pēc laika, ceļa vai izpildītāja.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6758,7 +6758,7 @@
             },
             {
               "traditional": "Žurnalēšana jāieslēdz: notikumus palaiž garām vai atfiltrē",
-              "rediacc": "Pēc noklusējuma ieslēgts visām izmaiņām caur rdc"
+              "rediacc": "Pēc noklusējuma ieslēgts visām konfigurācijas izmaiņām caur rdc"
             },
             {
               "traditional": "Stundas apkopošanai: datus starp sistēmām salīdzina ar rokām",
@@ -6803,7 +6803,7 @@
           ]
         },
         "mechanism": {
-          "note": "Katrā audita žurnāla rindā ir iepriekšējās rindas jaucējvērtība, tāpēc rediģēta vai izņemta rinda pārrauj ķēdi. Viena komanda pārbauda visu ķēdi un nosauc pirmo neatbilstošo rindu."
+          "note": "Katrā audita žurnāla rindā ir iepriekšējās rindas jaucējvērtība, tāpēc rediģēta vai izņemta rinda pārrauj ķēdi. Viena komanda pārbauda visu ķēdi un nosauc pirmo neatbilstošo rindu. Žurnāls ir fails datorā, kurā darbojas rdc, tāpēc persona, kas kontrolē šo datoru, tik un tā varētu nomainīt visu failu."
         },
         "rows": {
           "chain": {
@@ -6926,7 +6926,7 @@
             },
             {
               "traditional": "Piegādātāja paša žurnāli, ko klients nevar pārbaudīt",
-              "rediacc": "Ar rdc veikto izmaiņu un noslēpumu atklāšanas žurnāls, kurā katra rinda ir saistīta ar iepriekšējo"
+              "rediacc": "Ar rdc veikto konfigurācijas izmaiņu un noslēpumu atklāšanas žurnāls, kurā katra rinda ir saistīta ar iepriekšējo"
             },
             {
               "traditional": "Slēgts rezerves kopiju formāts. Aiziešana nozīmē piegādātāja veiktu migrāciju.",
@@ -7087,7 +7087,7 @@
         },
         "techDiff": {
           "title": "Kāpēc atjaunošana no laika pirms uzbrukuma darbojas",
-          "description": "Jaunākajā rezerves kopijā jau var būt uzbrucēja veiktās izmaiņas. Katrs Rediacc rezerves punkts (momentuzņēmums: lietotne un tās dati, saglabāti vienā brīdī) patur savu laiku, tāpēc atjaunošana izvēlas pēdējo <span class=\"sp-emphasis\">pirms uzbrukuma</span> un atgriež to kā jaunu kopiju blakus uzbrukumā cietušajai. Bojāts serveris nepaņem rezerves kopijas līdzi: tās tiek glabātas ārpus ierīces, un atjaunošanu var veikt jebkurā citā serverī.",
+          "description": "Jaunākajā rezerves kopijā jau var būt uzbrucēja veiktās izmaiņas. Katrs Rediacc rezerves punkts (momentuzņēmums: lietotne un tās dati, saglabāti vienā brīdī) patur savu laiku, tāpēc atjaunošana izvēlas pēdējo <span class=\"sp-emphasis\">pirms uzbrukuma</span> un atgriež to kā jaunu kopiju blakus uzbrukumā cietušajai. Bojāts serveris nepaņem rezerves kopijas līdzi: tās tiek glabātas ārpus ierīces, un atjaunošanu var veikt citā atbalstītā serverī.",
           "traditionalLabel": "Tradicionāla atjaunošana no jauna",
           "rediaccLabel": "Rediacc (atjaunošana no konkrēta brīža)",
           "rows": [
@@ -7396,8 +7396,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Jebkura Linux ierīce",
-              "description": "Nekādas mākonim specifiskas sagatavošanas. Jauna mājvieta var būt jebkura Linux ierīce, kam piekļūst caur SSH, un viena komanda to sagatavo.",
+              "title": "Serveris ar atbalstītu Linux",
+              "description": "Nekādas mākonim specifiskas sagatavošanas. Jauna mājvieta var būt jebkurš serveris ar atbalstītu Linux, kam piekļūstat caur SSH, un viena komanda to sagatavo.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7415,11 +7415,11 @@
             },
             {
               "traditional": "Pilns datu eksports: slēgts formāts, vajadzīga konvertēšana",
-              "rediacc": "Standarta Linux krātuve: bez konvertēšanas, jebkura Linux ierīce"
+              "rediacc": "Standarta Linux krātuve: bez konvertēšanas, jebkurš serveris ar atbalstītu Linux"
             },
             {
               "traditional": "Vajadzīgi mākonim specifiski rīki: Terraform pārrakstīšana, API izmaiņas",
-              "rediacc": "Tās pašas rdc komandas katrā Linux ierīcē"
+              "rediacc": "Tās pašas rdc komandas katrā serverī"
             },
             {
               "traditional": "Kubernetes klasterus pie jaunā sniedzēja uzbūvē no jauna ar rokām",
@@ -7482,8 +7482,8 @@
             "body": "Katrs repozitorijs ir ar LUKS (Linux standarta diska šifrēšana) šifrēts diska attēls btrfs sistēmā, abi ir iebūvēti Linux, tāpēc standarta komandas cryptsetup un mount to atver ar jūsu atslēgu. Eksporta soļa nav."
           },
           "anyLinux": {
-            "heading": "Jauna mājvieta var būt Linux serveris, kam piekļūstat caur SSH",
-            "body": "Nekāda mākonim specifiska sagatavošana nav vajadzīga. Pievienojiet Linux serveri, kam piekļūstat caur SSH (attālā pierakstīšanās), un viena komanda to sagatavo."
+            "heading": "Jauna mājvieta var būt serveris ar atbalstītu Linux",
+            "body": "Nekāda mākonim specifiska sagatavošana nav vajadzīga. Pievienojiet serveri ar vienu no piecām atbalstītajām Linux sistēmām, kam piekļūstat caur SSH (attālā pierakstīšanās), un viena komanda to sagatavo."
           }
         }
       },
@@ -9499,7 +9499,7 @@
     "getStarted": {
       "meta": {
         "title": "Sāciet ar Rediacc | Bezmaksas konts vai CLI",
-        "description": "Divi bezmaksas ceļi: izveidojiet kontu informācijas panelim, licencēm, rezerves kopiju krātuvēm, pārlūka konsolei un MI tērzēšanai vai uzstādiet CLI bez konta."
+        "description": "Divi bezmaksas ceļi: izveidojiet kontu informācijas panelim, licencēm un rezerves kopiju krātuvēm vai uzstādiet CLI bez konta."
       }
     },
     "workWithUs": {
@@ -11687,7 +11687,7 @@
           },
           {
             "tone": "original",
-            "text": "Jebkurš Linux serveris, bez mākoņa iestatīšanas"
+            "text": "Serveris ar atbalstītu Linux, bez mākoņa iestatīšanas"
           },
           {
             "tone": "done",
@@ -12195,7 +12195,7 @@
         "failoverDrill": "Veikt atjaunošanas mācības rezerves ierīcē",
         "moveCluster": "Pārcelt prod klasteri uz server-2",
         "migrateEncrypted": "Pārcelt accounting uz Helsinkiem",
-        "auditVerify": "Pierādīt, ka audita žurnāls nav labots",
+        "auditVerify": "Pārbaudīt, vai audita žurnālā nav labotu rindu",
         "configWhere": "Kur glabājas mūsu konfigurācija?",
         "restoreShop": "Atjaunot shop no laika pirms uzbrukuma",
         "pipelineCopy": "Katram pull request savu app kopiju",
@@ -12834,7 +12834,7 @@
         "cve": "Salabot uzbrukumos izmantotu CVE",
         "results": {
           "fork": "Jauninājums pārbaudīts kopijā. shop netika aiztikts.",
-          "backupNow": "Augšupielādētas tikai mainītās daļas, šifrētas. Momentuzņēmums nolasīts un pārbaudīts.",
+          "backupNow": "Augšupielādētas tikai mainītās daļas, šifrētas. Krātuve redz tikai šifrētus datus.",
           "moveShop": "{targetCity}: shop darbojas pēc vienas piekļuves atslēgas un 20,5 s dīkstāves.",
           "cve": "Labojums pārbaudīts kopijā, tad shop salabots pēc vienas piekļuves atslēgas."
         }

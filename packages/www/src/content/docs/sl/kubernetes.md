@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: sl
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Gruča poganja [k3s](https://k3s.io/), ki ga namesti in upravlja Rediacc.
 | Fork | Kopija repozitorija | Kopija imenskega prostora in njegovih nosilcev |
 | Kopija celotne gruče | Ni na voljo | `rdc cluster fork`, `rdc cluster migrate` |
 
-Vozlišča gruče so registrirana kot običajni stroji z imenom `<cluster>-<pool>-<n>`. Ukazi za stanje, terminal in varnostno kopiranje na njih delujejo brez sprememb.
+Vozlišča gruče so registrirana kot običajni stroji z imenom `<cluster>-<pool>-<n>`. Ukazi za stanje in terminal na njih delujejo brez sprememb. Varnostne kopije v shrambo zajemajo samo repozitorije Docker: repozitoriji v gruči niso vključeni.
 
 ## Ustvarjanje repozitorija v gruči
 

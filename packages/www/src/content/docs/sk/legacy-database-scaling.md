@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: sk
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Staršia databáza vás brzdí. Zbavte sa obmedzení a nič nepokazte.**
@@ -48,11 +48,11 @@ Systémový inžinier Yüksel používa funkciu krížového zálohovania v Redi
 * Prenášajú sa **iba zmenené údaje**, nie celá databáza
 
 ### 2. **Rozdelenie dopytov**
-* Dopyty na čítanie sa **rozdelili medzi viacero strojov**
+* Dopyty na čítanie sa **rozdelili medzi viacero strojov**. V klastri ich rozdeľuje Rediacc. Na samostatných serveroch ich tam musí posielať aplikácia
 * Zápisy zostali **v hlavnej databáze**, aby bola zachovaná konzistencia
 
 ### 3. **Škálovanie s nízkymi nákladmi**
-* Starší systém sa podporil ďalšími servermi **bez toho, aby sa menil**
+* Staršia databáza sa podporila ďalšími servermi **bez toho, aby sa menila**
 * Netreba kupovať nový hardvér → Kvôli nákladom sa **cloudové servery prenajali po hodinách**
 
 ## Výsledok

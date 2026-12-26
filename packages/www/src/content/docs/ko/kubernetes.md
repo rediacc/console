@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ Kubernetes 클러스터는 Docker 리포지터리와 같은 모델을 따릅니�
 | 포크 | 리포지터리의 복사본 | 네임스페이스와 그 볼륨의 복사본 |
 | 위치 전체 복사 | 해당 없음 | `rdc cluster fork`, `rdc cluster migrate` |
 
-클러스터 노드는 `<cluster>-<pool>-<n>`이라는 이름의 일반 머신으로 등록됩니다. 상태, 터미널, 백업 명령은 그대로 동작합니다.
+클러스터 노드는 `<cluster>-<pool>-<n>`이라는 이름의 일반 머신으로 등록됩니다. 상태와 터미널 명령은 그대로 동작합니다. 백업 저장소로의 백업은 Docker 리포지터리만 대상으로 합니다. 클러스터의 리포지터리는 포함되지 않습니다.
 
 ## 클러스터에 리포지터리 만들기
 

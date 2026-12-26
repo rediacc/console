@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 4
 language: it
-sourceHash: "107dd413cec8a945"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Testa tutto. Nessun rischio. Aggiorna con fiducia.**
 
-Nota importante: Rediacc al momento non ha clienti in produzione. Questo è un esempio di caso d'uso che mostra come l'architettura gestisce questo scenario in pratica, non un caso di studio da una distribuzione reale.
+Nota importante: Rediacc al momento non ha clienti in produzione. Questo è un esempio di caso d'uso che mostra come l'architettura gestisce questo scenario in pratica, non un caso di studio da una distribuzione reale. Una dimensione del genere richiede un ordine Enterprise che la consenta: senza, un'app può contenere fino a 1 TB.
 
 **Scenario di crisi:** Durante un aggiornamento del database, si è verificato un **errore inatteso** che ha impedito sia il ripristino della versione precedente sia il passaggio a quella nuova. I clienti non riuscivano ad accedere ai sistemi e oltre 5.000 dipendenti non potevano lavorare. L'unica soluzione era un ripristino completo del sistema, che è costato ore di lavoro agli ingegneri mentre l'azienda era offline.
 

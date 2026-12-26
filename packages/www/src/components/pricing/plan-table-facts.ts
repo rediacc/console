@@ -93,15 +93,14 @@ function retentionFact(code: PlanCode): Fact {
   return allowKeepAll ? lines(main, { kind: 'keepAll' }) : main;
 }
 
-/** Whether a column has the hosted console (PLAN-console-ai-credits RD1: the Free plan too). */
+/** Whether a column has the hosted console, by the flag that the account server reads (console-entitlement.service.ts). */
 function hasConsole(code: PlanCode): boolean {
-  return code !== 'FREE';
+  return PLAN_METADATA[code].webConsole;
 }
 
-/** Free orgs (the Free plan and free Professional) are metered; paid plans are not (R53). */
+/** Free Professional is metered; paid plans are not (R53). The Free plan has no hosted console. */
 function consoleMinutes(column: ColumnId): number | null {
-  const { code, basis } = COLUMN_DEFS[column];
-  return code === 'COMMUNITY' || basis === 'free-eligible'
+  return COLUMN_DEFS[column].basis === 'free-eligible'
     ? SERVICE_TERMS.console.freeMinutesPerDay
     : null;
 }
@@ -307,7 +306,7 @@ function graceFact({ code, isFree, isFreePro }: FactContext): Fact {
 }
 
 function byoAiKeyFact({ code }: FactContext): Fact {
-  // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the customer's config that the account Worker never sees, so Rediacc never charges for it (said once, in the section note and the row tip). Without an account there is no console, so the key works in the local rdc and MCP only.
+  // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the customer's config that the account Worker never sees, so Rediacc never charges for it (said once, in the section note and the row tip). Without the hosted console the key works in the local rdc and MCP only.
   return hasConsole(code) ? { kind: 'keyEverywhere' } : { kind: 'keyLocal' };
 }
 

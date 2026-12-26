@@ -1354,7 +1354,7 @@
   {
     "id": "search-2944",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/lt/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-41425",
     "content": "DI agentų veiksmų audito žurnalas",
-    "body": "Kiekvienas per rdc atliktas pakeitimas, kiekvienas atmetimas ir kiekvienas --reveal leidimas įrašo vieną eilutę į vietinį audito žurnalą. Kiekvienoje eilutėje yra ankstesnės eilutės maiša, todėl redagavus ar ištrynus bet kurią eilutę grandinė nutrūksta visoms po jos einančioms eilutėms. Žurnale niekada nėra slaptų reikšmių, todėl jį saugu parodyti saugumo tikrintojui ar pridėti prie pranešimo apie klaidą.",
-    "excerpt": "Kiekvienas per rdc atliktas pakeitimas, kiekvienas atmetimas ir kiekvienas --reveal leidimas įrašo vieną eilutę į vietinį audito žurnalą. Kiekvienoje...",
+    "body": "Kiekvienas per rdc atliktas konfigūracijos pakeitimas, kiekvienas atmetimas ir kiekvienas --reveal leidimas įrašo vieną eilutę į vietinį audito žurnalą. Kiekvienoje eilutėje yra ankstesnės eilutės maiša, todėl redagavus ar ištrynus bet kurią eilutę grandinė nutrūksta visoms po jos einančioms eilutėms. Žurnale niekada nėra slaptų reikšmių, todėl jį saugu parodyti saugumo tikrintojui ar pridėti prie pranešimo apie klaidą. Grandinė turi ribą: žurnalas yra failas kompiuteryje, kuriame veikia rdc, todėl tą kompiuterį valdantis asmuo vis tiek galėtų pakeisti visą failą.",
+    "excerpt": "Kiekvienas per rdc atliktas konfigūracijos pakeitimas, kiekvienas atmetimas ir kiekvienas --reveal leidimas įrašo vieną eilutę į vietinį audito žurnal...",
     "category": "Documentation",
     "page": "/lt/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-41474",
     "content": "Duomenų saugojimas ir šifravimas",
-    "body": "# Duomenų saugojimas ir šifravimas Abiejuose saugojimo posistemiuose kiekvienos saugyklos duomenys diske šifruojami atskiru raktu, o raktas laikomas kliento konfigūracijoje. Saugyklos laikomos kiekvieno įrenginio duomenų talpykloje. Šiame puslapyje aprašoma, ką apsaugo šifravimas, du duomenų talpyklos posistemiai ir Kubernetes saugyklos. Apie bendrą sandarą žr. Architektūra. Saugyklos laikomos serverio duomenų talpykloje (pagal numatytuosius nustatymus /mnt/rediacc). Kiekviena saugykla: Turi atsitiktinai sugeneruotą slaptafrazę, vadinamą disko raktu. Šifruojama visa: programos duomenys, Docker atvaizdai ir tomai. Atrakinta tik tol, kol prijungta, ir tik su savo disko raktu. Disko raktas laikomas CLI konfigūracijoje ir niekada serveryje, todėl be jo duomenų neperskaitys net tas, kas serveryje turi root teises ar diskų kopiją. Įjungus automatinį paleidimą, serveryje lieka antrinis raktas, kad saugykla prisijungtų įkeliant sistemą. Žr. Automatinis paleidimas įjungus įrenginį.",
+    "body": "# Duomenų saugojimas ir šifravimas Abiejuose saugojimo posistemiuose kiekvienos saugyklos duomenys diske šifruojami atskiru raktu, o raktas laikomas kliento konfigūracijoje. Saugyklos laikomos kiekvieno įrenginio duomenų talpykloje. Šiame puslapyje aprašoma, ką apsaugo šifravimas, du duomenų talpyklos posistemiai ir Kubernetes saugyklos. Apie bendrą sandarą žr. Architektūra. Saugyklos laikomos serverio duomenų talpykloje (pagal numatytuosius nustatymus /mnt/rediacc). Kiekviena saugykla: Turi atsitiktinai sugeneruotą slaptafrazę, vadinamą disko raktu. Šifruojama visa: programos duomenys, Docker atvaizdai ir tomai. Atrakinta tik tol, kol prijungta, ir tik su savo disko raktu. Disko raktas laikomas CLI konfigūracijoje ir niekada serveryje, todėl, kol programa sustabdyta ir užrakinta, be jo duomenų neperskaitys niekas, net tas, kas serveryje turi root teises ar diskų kopiją. Kol programa veikia, root teises serveryje turintis asmuo tai gali. Įjungus automatinį paleidimą, serveryje lieka antrinis raktas, kad saugykla prisijungtų įkeliant sistemą. Žr. Automatinis paleidimas įjungus įrenginį.",
     "excerpt": "# Duomenų saugojimas ir šifravimas Abiejuose saugojimo posistemiuose kiekvienos saugyklos duomenys diske šifruojami atskiru raktu, o raktas laikomas k...",
     "category": "Documentation",
     "page": "/lt/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-41891",
     "content": "Klasterio sukūrimas",
-    "body": "Aprašykite klasterį ir jo telkinius. Kol kas niekas neparuošiama: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Telkinio aprašas yra name:role:count[:size]. Vaidmenys: ceph, k8s-server, k8s-agent ir hyperconverged. Hyperconverged mazguose duomenų saugykla ir Kubernetes veikia kartu, todėl juos reikia aiškiai pasirinkti: abu varžosi dėl atminties. Paruoškite įrenginius, kiekviename įdiekite Rediacc agentą ir komponentus, pirmiausia Ceph: `bash rdc cluster create prod ` Debesijos teikėjų įrenginiai paruošiami per OpenTofu, kaip ir komandos rdc machine provision atveju. --provider kvm` sukuria vietinį bandomąjį klasterį (žr. Eksperimentinės virtualiosios mašinos).",
+    "body": "Aprašykite klasterį ir jo telkinius. Kol kas niekas neparuošiama: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Telkinio aprašas yra name:role:count[:size]. Vaidmenys: ceph, k8s-server, k8s-agent ir hyperconverged. Klasteris turi vieną valdymo serverį: jei nurodyti keli, įdiegiamas tik pirmasis. Hyperconverged mazguose duomenų saugykla ir Kubernetes veikia kartu, todėl juos reikia aiškiai pasirinkti: abu varžosi dėl atminties. Paruoškite įrenginius, kiekviename įdiekite Rediacc agentą ir komponentus, pirmiausia Ceph: `bash rdc cluster create prod ` Debesijos teikėjų įrenginiai paruošiami per OpenTofu, kaip ir komandos rdc machine provision atveju. --provider kvm` sukuria vietinį bandomąjį klasterį (žr. Eksperimentinės virtualiosios mašinos).",
     "excerpt": "Aprašykite klasterį ir jo telkinius. Kol kas niekas neparuošiama: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:c...",
     "category": "Documentation",
     "page": "/lt/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-41892",
     "content": "Klasterio peržiūra ir keitimas",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent telkinių dydis keičiamas vietoje. ceph telkinys didinamas tiesiogiai su cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent telkinių dydis keičiamas vietoje. Padidinti telkinį šiuo būdu kol kas galima tik su --provider kvm. Pas debesijos tiekėją pirmiausia sukurkite įrenginį ir pridėkite jį komanda rdc cluster join. ceph telkinys didinamas tiesiogiai su cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/lt/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-41912",
     "content": "Sąvokos",
-    "body": "| Sąvoka | Docker saugykla | Kubernetes saugykla | |---|---|---| | Vykdymo aplinka | Izoliuotas Docker demonas | Vardų sritis klasteryje | | Aplinkos kintamasis | DOCKER_HOST | KUBECONFIG | | Diegimo būdas | renet compose faile Rediaccfile | manifests/ aplanko failai, kuriuos pritaiko rdc repo up | | Atšaka | Saugyklos kopija | Vardų srities ir jos tomų kopija | | Viso klasterio kopija | Netaikoma | rdc cluster fork, rdc cluster migrate | Klasterio mazgai registruojami kaip įprasti įrenginiai, pavadinti <cluster>-<pool>-<n>. Būsenos, terminalo ir atsarginių kopijų komandos su jais veikia taip pat.",
+    "body": "| Sąvoka | Docker saugykla | Kubernetes saugykla | |---|---|---| | Vykdymo aplinka | Izoliuotas Docker demonas | Vardų sritis klasteryje | | Aplinkos kintamasis | DOCKER_HOST | KUBECONFIG | | Diegimo būdas | renet compose faile Rediaccfile | manifests/ aplanko failai, kuriuos pritaiko rdc repo up | | Atšaka | Saugyklos kopija | Vardų srities ir jos tomų kopija | | Viso klasterio kopija | Netaikoma | rdc cluster fork, rdc cluster migrate | Klasterio mazgai registruojami kaip įprasti įrenginiai, pavadinti <cluster>-<pool>-<n>. Būsenos ir terminalo komandos su jais veikia taip pat. Atsarginės kopijos į kopijų saugyklą apima tik Docker saugyklas: klasterio saugyklos neįtraukiamos.",
     "excerpt": "| Sąvoka | Docker saugykla | Kubernetes saugykla | |---|---|---| | Vykdymo aplinka | Izoliuotas Docker demonas | Vardų sritis klasteryje | | Aplinkos...",
     "category": "Documentation",
     "page": "/lt/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-41937",
     "content": "2. **Užklausų paskirstymas**",
-    "body": "Skaitymo užklausos buvo paskirstytos keliems įrenginiams Kad duomenys liktų neprieštaringi, rašymo operacijos liko pagrindinėje duomenų bazėje",
-    "excerpt": "Skaitymo užklausos buvo paskirstytos keliems įrenginiams Kad duomenys liktų neprieštaringi, rašymo operacijos liko pagrindinėje duomenų bazėje",
+    "body": "Skaitymo užklausos buvo paskirstytos keliems įrenginiams. Klasteryje jas paskirsto Rediacc. Atskiruose serveriuose programa turi pati jas ten siųsti Kad duomenys liktų neprieštaringi, rašymo operacijos liko pagrindinėje duomenų bazėje",
+    "excerpt": "Skaitymo užklausos buvo paskirstytos keliems įrenginiams. Klasteryje jas paskirsto Rediacc. Atskiruose serveriuose programa turi pati jas ten siųsti K...",
     "category": "Documentation",
     "page": "/lt/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-41938",
     "content": "3. **Plėtimas mažomis išlaidomis**",
-    "body": "Sena sistema buvo sustiprinta papildomais serveriais jos nekeičiant Naujos aparatinės įrangos pirkti nereikėjo → siekiant optimizuoti išlaidas, debesijos serveriai buvo nuomojami valandomis",
-    "excerpt": "Sena sistema buvo sustiprinta papildomais serveriais jos nekeičiant Naujos aparatinės įrangos pirkti nereikėjo → siekiant optimizuoti išlaidas, debesi...",
+    "body": "Sena duomenų bazė buvo sustiprinta papildomais serveriais jos nekeičiant Naujos aparatinės įrangos pirkti nereikėjo → siekiant optimizuoti išlaidas, debesijos serveriai buvo nuomojami valandomis",
+    "excerpt": "Sena duomenų bazė buvo sustiprinta papildomais serveriais jos nekeičiant Naujos aparatinės įrangos pirkti nereikėjo → siekiant optimizuoti išlaidas, d...",
     "category": "Documentation",
     "page": "/lt/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-42502",
     "content": "Atnaujinimai be rizikos",
-    "body": "Išbandykite viską. Nerizikuokite niekuo. Atnaujinkite užtikrintai. Trumpa pastaba: Rediacc dar neturi klientų, naudojančių ją gamybinėje aplinkoje. Tai panaudojimo pavyzdys, rodantis, kaip architektūra praktiškai veikia tokiu atveju, o ne tikro diegimo atvejo analizė. Krizės scenarijus: atnaujinant duomenų bazę įvyko netikėta klaida, dėl kurios nebuvo galima nei grįžti į senąją versiją, nei pereiti prie naujosios. Klientai negalėjo prisijungti prie sistemų, o daugiau kaip 5000 darbuotojų negalėjo dirbti. Vienintelė išeitis buvo atkurti visą sistemą, o tai kainavo daug inžinierių valandų, kol verslas neveikė.",
+    "body": "Išbandykite viską. Nerizikuokite niekuo. Atnaujinkite užtikrintai. Trumpa pastaba: Rediacc dar neturi klientų, naudojančių ją gamybinėje aplinkoje. Tai panaudojimo pavyzdys, rodantis, kaip architektūra praktiškai veikia tokiu atveju, o ne tikro diegimo atvejo analizė. Tokiam dydžiui reikia jį leidžiančio Enterprise užsakymo: be jo programa gali talpinti iki 1 TB. Krizės scenarijus: atnaujinant duomenų bazę įvyko netikėta klaida, dėl kurios nebuvo galima nei grįžti į senąją versiją, nei pereiti prie naujosios. Klientai negalėjo prisijungti prie sistemų, o daugiau kaip 5000 darbuotojų negalėjo dirbti. Vienintelė išeitis buvo atkurti visą sistemą, o tai kainavo daug inžinierių valandų, kol verslas neveikė.",
     "excerpt": "Išbandykite viską. Nerizikuokite niekuo. Atnaujinkite užtikrintai. Trumpa pastaba: Rediacc dar neturi klientų, naudojančių ją gamybinėje aplinkoje. Ta...",
     "category": "Documentation",
     "page": "/lt/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-42737",
     "content": "Teikėjo pridėjimas",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Parinktis | Aprašymas | |--------|-------------| | --provider <source> | Žinomas teikėjas, pavyzdžiui, linode/linode arba hetznercloud/hcloud | | --source <source> | Nuosavo teikėjo OpenTofu šaltinis, su --resource, --ipv4-output ir --ssh-key-attr jo laukams susieti | | --token-env <var> | Aplinkos kintamasis, kuriame laikomas API žetonas | | --region <region>, --type <type>, --image <image> | Numatytosios naujų įrenginių reikšmės | | --ssh-user <user> | SSH naudotojas, pagal numatytuosius nustatymus root | Būtina viena iš --provider arba --source. rdc provider list rodo užregistruotus teikėjus, o rdc provider remove <name> vieną pašalina.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Parinktis | Aprašymas | |--------|-------------| | --provider <source> | Žinomas teikėjas, pavyzdžiui, linode/linode arba hetznercloud/hcloud. Išbandyti tik keli. AWS, Azure ir Google Cloud nustatymai dar neišbandyti | | --source <source> | Nuosavo teikėjo OpenTofu šaltinis, su --resource, --ipv4-output ir --ssh-key-attr jo laukams susieti | | --token-env <var> | Aplinkos kintamasis, kuriame laikomas API žetonas | | --region <region>, --type <type>, --image <image> | Numatytosios naujų įrenginių reikšmės | | --ssh-user <user> | SSH naudotojas, pagal numatytuosius nustatymus root | Būtina viena iš --provider arba --source. rdc provider list rodo užregistruotus teikėjus, o rdc provider remove <name> vieną pašalina.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Parinktis | Aprašymas...",
     "category": "Documentation",
     "page": "/lt/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-43109",
     "content": "Atsarginės kopijos, kurios kopijuoja tik tai, kas pasikeitė",
-    "body": "Darykite atsargines kopijas kasdien, kopijuokite tik tai, kas pasikeitė. Pastaba: tai panaudojimo atvejo pavyzdys, rodantis, kaip Rediacc daro didelės duomenų bazės atsarginę kopiją. Esame startuolis, dar neturintis mokančių klientų, todėl laikykite tai scenarijumi, kuriam produktą sukūrėme, o ne baigta atvejo analize.",
+    "body": "Darykite atsargines kopijas kasdien, kopijuokite tik tai, kas pasikeitė. Pastaba: tai panaudojimo atvejo pavyzdys, rodantis, kaip Rediacc daro didelės duomenų bazės atsarginę kopiją. Esame startuolis, dar neturintis mokančių klientų, todėl laikykite tai scenarijumi, kuriam produktą sukūrėme, o ne baigta atvejo analize. Tokiam dydžiui reikia jį leidžiančio Enterprise užsakymo: be jo programa gali talpinti iki 1 TB.",
     "excerpt": "Darykite atsargines kopijas kasdien, kopijuokite tik tai, kas pasikeitė. Pastaba: tai panaudojimo atvejo pavyzdys, rodantis, kaip Rediacc daro didelės...",
     "category": "Documentation",
     "page": "/lt/docs/zero-cost-backup",

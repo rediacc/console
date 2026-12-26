@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: cs
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Úložiště a šifrování
@@ -21,7 +21,7 @@ Repozitáře se ukládají do datového úložiště serveru (ve výchozím stav
 2. Je zašifrován jako celek: data aplikace, obrazy Dockeru i svazky.
 3. Je odemčený jen po dobu, kdy je připojený, a jen svým klíčem disku.
 
-Klíč disku je uložen v konfiguraci CLI a **nikdy** na serveru. Bez něj tedy data nelze přečíst, a to ani s právy root na serveru nebo s kopií jeho disků. Při zapnutém automatickém spouštění zůstává na serveru sekundární klíč, aby se repozitář připojil při startu serveru. Viz [Automatické spouštění při startu](/cs/docs/services-autostart).
+Klíč disku je uložen v konfiguraci CLI a **nikdy** na serveru, takže dokud je aplikace zastavená a zamčená, nikdo bez něj data nepřečte, a to ani s právy root na serveru nebo s kopií jeho disků. Když aplikace běží, člověk s právy root na serveru je přečíst může. Při zapnutém automatickém spouštění zůstává na serveru sekundární klíč, aby se repozitář připojil při startu serveru. Viz [Automatické spouštění při startu](/cs/docs/services-autostart).
 
 ## Backendy úložiště
 

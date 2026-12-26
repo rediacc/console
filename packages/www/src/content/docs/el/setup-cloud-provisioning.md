@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: el
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Δημιουργία διακομιστών σε cloud
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Επιλογή | Περιγραφή |
 |--------|-------------|
-| `--provider <source>` | Γνωστός πάροχος, όπως `linode/linode` ή `hetznercloud/hcloud` |
+| `--provider <source>` | Γνωστός πάροχος, όπως `linode/linode` ή `hetznercloud/hcloud`. Μόνο λίγοι έχουν δοκιμαστεί. Οι ρυθμίσεις για AWS, Azure και Google Cloud δεν έχουν δοκιμαστεί ακόμη |
 | `--source <source>` | Πηγή OpenTofu ενός προσαρμοσμένου παρόχου, με `--resource`, `--ipv4-output` και `--ssh-key-attr` για την αντιστοίχισή του |
 | `--token-env <var>` | Μεταβλητή περιβάλλοντος που περιέχει το token API |
 | `--region <region>`, `--type <type>`, `--image <image>` | Προεπιλογές για νέα μηχανήματα |

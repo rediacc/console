@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: zh
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
@@ -39,7 +39,7 @@ rdc provider add my-linode \
 
 | 选项 | 描述 |
 |--------|-------------|
-| `--provider <source>` | 已知的提供商，例如 `linode/linode` 或 `hetznercloud/hcloud` |
+| `--provider <source>` | 已知的提供商，例如 `linode/linode` 或 `hetznercloud/hcloud`。只有少数经过测试。AWS、Azure 和 Google Cloud 的设置尚未测试 |
 | `--source <source>` | 自定义提供商的 OpenTofu 来源，配合 `--resource`、`--ipv4-output` 和 `--ssh-key-attr` 来映射 |
 | `--token-env <var>` | 保存 API 令牌的环境变量 |
 | `--region <region>`、`--type <type>`、`--image <image>` | 新机器的默认值 |

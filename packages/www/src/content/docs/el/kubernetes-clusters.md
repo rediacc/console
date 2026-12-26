@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: el
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Συμπλέγματα Kubernetes
@@ -23,10 +23,11 @@ sourceHash: "155c44d3026e15c4"
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Η περιγραφή μιας ομάδας κόμβων είναι `name:role:count[:size]`. Οι ρόλοι είναι `ceph`, `k8s-server`, `k8s-agent` και `hyperconverged`. Οι υπερσυγκλίνοντες (hyperconverged) κόμβοι εκτελούν μαζί τον αποθηκευτικό χώρο και το Kubernetes, και πρέπει να τους επιλέξετε ρητά, επειδή τα δύο ανταγωνίζονται για τη μνήμη.
+   Η περιγραφή μιας ομάδας κόμβων είναι `name:role:count[:size]`. Οι ρόλοι είναι `ceph`, `k8s-server`, `k8s-agent` και `hyperconverged`. Ένα σύμπλεγμα έχει έναν διακομιστή ελέγχου: αν έχουν δηλωθεί περισσότεροι, εγκαθίσταται μόνο ο πρώτος. Οι υπερσυγκλίνοντες (hyperconverged) κόμβοι εκτελούν μαζί τον αποθηκευτικό χώρο και το Kubernetes, και πρέπει να τους επιλέξετε ρητά, επειδή τα δύο ανταγωνίζονται για τη μνήμη.
 
 2. Δημιουργήστε τα μηχανήματα, εγκαταστήστε τον πράκτορα Rediacc σε καθένα και εγκαταστήστε τα στοιχεία, πρώτα το Ceph:
 
@@ -41,13 +42,13 @@ sourceHash: "155c44d3026e15c4"
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Οι ομάδες `k8s-agent` κλιμακώνονται επί τόπου. Η επέκταση μιας ομάδας `ceph` γίνεται απευθείας με το cephadm.
+Οι ομάδες `k8s-agent` κλιμακώνονται επί τόπου. Η επέκταση μιας ομάδας με αυτόν τον τρόπο λειτουργεί προς το παρόν μόνο με `--provider kvm`. Σε πάροχο cloud, δημιουργήστε πρώτα το μηχάνημα και προσθέστε το με `rdc cluster join`. Η επέκταση μιας ομάδας `ceph` γίνεται απευθείας με το cephadm.
 
 ## Λήψη kubeconfig
 

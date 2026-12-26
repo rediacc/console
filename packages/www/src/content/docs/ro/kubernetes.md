@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: ro
-sourceHash: "afa8f58c72e791d7"
+sourceHash: "971beef3c272997d"
 ---
 
 # Kubernetes
@@ -27,7 +27,7 @@ Clusterul rulează [k3s](https://k3s.io/), instalat și administrat de Rediacc.
 | Fork | Copie a depozitului | Copie a namespace-ului și a volumelor lui |
 | Copia întregului ansamblu | Nu se aplică | `rdc cluster fork`, `rdc cluster migrate` |
 
-Nodurile clusterului sunt înregistrate ca sisteme obișnuite, cu numele `<cluster>-<pool>-<n>`. Comenzile de stare, terminal și backup funcționează pe ele fără modificări.
+Nodurile clusterului sunt înregistrate ca sisteme obișnuite, cu numele `<cluster>-<pool>-<n>`. Comenzile de stare și de terminal funcționează pe ele fără modificări. Backupurile într-un spațiu de backup acoperă doar depozitele Docker: depozitele dintr-un cluster nu sunt incluse.
 
 ## Crearea unui depozit într-un cluster
 

@@ -1354,7 +1354,7 @@
   {
     "id": "search-1284",
     "content": "Qué cambia",
-    "body": "Rediacc cubre las categorías del plano de datos con un único producto que se ejecuta en los propios servidores del cliente: Copias de seguridad. Snapshots programadas, en caliente o en frío, a una segunda máquina o a un almacenamiento alojado por Rediacc que solo recibe datos cifrados. Tras la primera ejecución solo se suben los datos modificados, y la retención se define por repositorio (Copia de seguridad y restauración). Recuperación ante desastres. Las mismas copias de seguridad se restauran en cualquier máquina a la que llegue SSH, y rdc repo migrate shop --to spare mueve un repositorio entre máquinas. El sitio de recuperación puede ser otro servidor alquilado o un rack propio, sin la nube de un proveedor de recuperación en la ruta de los datos (Estrategia de copia de seguridad cruzada). Copias de producción para pruebas. Un fork es una copia completa de un repositorio (datos, configuraciones, contenedores) hecha en segundos y aislada del original (Actualizaciones sin riesgos). Una restauración demostrada. rdc backup verify shop --restore-test restaura una snapshot con un nombre desechable y la compara, así que la evidencia es una restauración que funcionó, no un archivo que se subió (Verificar y reparar copias de seguridad). Son cuatro categorías (copias de seguridad, recuperación ante desastres, datos de prueba, restauración instantánea) en una licencia, un único conjunto de decisiones de actualización y una entrada en el registro.",
+    "body": "Rediacc cubre las categorías del plano de datos con un único producto que se ejecuta en los propios servidores del cliente: Copias de seguridad. Snapshots programadas, en caliente o en frío, a una segunda máquina o a un almacenamiento alojado por Rediacc que solo recibe datos cifrados. Tras la primera ejecución solo se suben los datos modificados, y la retención se define por repositorio (Copia de seguridad y restauración). Recuperación ante desastres. Las mismas copias de seguridad se restauran en cualquier máquina con un Linux compatible a la que llegue SSH, y rdc repo migrate shop --to spare mueve un repositorio entre máquinas. El sitio de recuperación puede ser otro servidor alquilado o un rack propio, sin la nube de un proveedor de recuperación en la ruta de los datos (Estrategia de copia de seguridad cruzada). Copias de producción para pruebas. Un fork es una copia completa de un repositorio (datos, configuraciones, contenedores) hecha en segundos y aislada del original (Actualizaciones sin riesgos). Una restauración demostrada. rdc backup verify shop --restore-test restaura una snapshot con un nombre desechable y la compara, así que la evidencia es una restauración que funcionó, no un archivo que se subió (Verificar y reparar copias de seguridad). Son cuatro categorías (copias de seguridad, recuperación ante desastres, datos de prueba, restauración instantánea) en una licencia, un único conjunto de decisiones de actualización y una entrada en el registro.",
     "excerpt": "Rediacc cubre las categorías del plano de datos con un único producto que se ejecuta en los propios servidores del cliente: Copias de seguridad. Snaps...",
     "category": "Blog",
     "page": "/es/blog/nis2-the-real-bill",
@@ -3897,8 +3897,8 @@
   {
     "id": "search-20211",
     "content": "Registro de auditoría de las acciones de agentes de IA",
-    "body": "Cada modificación, cada rechazo y cada concesión de --reveal hechos mediante rdc escriben una línea en un registro de auditoría local. Cada línea lleva el hash de la anterior, así que editar o borrar cualquier línea rompe la cadena de todas las siguientes. El registro nunca contiene valores secretos, por lo que se puede compartir con un revisor de seguridad o adjuntar a un informe de error.",
-    "excerpt": "Cada modificación, cada rechazo y cada concesión de --reveal hechos mediante rdc escriben una línea en un registro de auditoría local. Cada línea llev...",
+    "body": "Cada cambio de la configuración, cada rechazo y cada concesión de --reveal hechos mediante rdc escriben una línea en un registro de auditoría local. Cada línea lleva el hash de la anterior, así que editar o borrar cualquier línea rompe la cadena de todas las siguientes. El registro nunca contiene valores secretos, por lo que se puede compartir con un revisor de seguridad o adjuntar a un informe de error. La cadena tiene un límite: el registro es un archivo en el ordenador donde se ejecuta rdc, así que quien controle ese ordenador aún podría sustituir el archivo entero.",
+    "excerpt": "Cada cambio de la configuración, cada rechazo y cada concesión de --reveal hechos mediante rdc escriben una línea en un registro de auditoría local. C...",
     "category": "Documentation",
     "page": "/es/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -4442,7 +4442,7 @@
   {
     "id": "search-20260",
     "content": "Almacenamiento y cifrado",
-    "body": "# Almacenamiento y cifrado En ambos backends de almacenamiento, cada repositorio se cifra en reposo con su propia clave, y la clave se guarda en la configuración del cliente. Los repositorios viven en un datastore por máquina. Esta página explica qué protege el cifrado, los dos backends de datastore y los repositorios de Kubernetes. Para el diseño general, consulta Arquitectura. Los repositorios se guardan en el datastore del servidor (por defecto /mnt/rediacc). Cada repositorio: Tiene una frase de contraseña generada al azar, llamada clave de disco. Se cifra por completo: los datos de la aplicación, las imágenes y los volúmenes de Docker por igual. Solo se desbloquea mientras está montado, y solo con su clave de disco. La clave de disco se guarda en la configuración de la CLI y nunca en el servidor, así que sin ella no se pueden leer los datos, ni siquiera alguien con root en el servidor o con una copia de sus discos. Con el inicio automático activado, en el servidor queda una clave secundaria para que el repositorio se monte en el arranque. Consulta Inicio automático.",
+    "body": "# Almacenamiento y cifrado En ambos backends de almacenamiento, cada repositorio se cifra en reposo con su propia clave, y la clave se guarda en la configuración del cliente. Los repositorios viven en un datastore por máquina. Esta página explica qué protege el cifrado, los dos backends de datastore y los repositorios de Kubernetes. Para el diseño general, consulta Arquitectura. Los repositorios se guardan en el datastore del servidor (por defecto /mnt/rediacc). Cada repositorio: Tiene una frase de contraseña generada al azar, llamada clave de disco. Se cifra por completo: los datos de la aplicación, las imágenes y los volúmenes de Docker por igual. Solo se desbloquea mientras está montado, y solo con su clave de disco. La clave de disco se guarda en la configuración de la CLI y nunca en el servidor, así que, mientras la app está detenida y bloqueada, nadie puede leer los datos sin ella, ni siquiera con root en el servidor o con una copia de sus discos. Mientras la app está en ejecución, una persona con root en el servidor sí puede. Con el inicio automático activado, en el servidor queda una clave secundaria para que el repositorio se monte en el arranque. Consulta Inicio automático.",
     "excerpt": "# Almacenamiento y cifrado En ambos backends de almacenamiento, cada repositorio se cifra en reposo con su propia clave, y la clave se guarda en la co...",
     "category": "Documentation",
     "page": "/es/docs/architecture-storage",
@@ -11998,7 +11998,7 @@
   {
     "id": "search-20917",
     "content": "Crear un clúster",
-    "body": "Declara el clúster y sus grupos. Todavía no se aprovisiona nada: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` La especificación de un grupo es name:role:count[:size]. Los roles son ceph, k8s-server, k8s-agent e hyperconverged. Los nodos hiperconvergentes ejecutan almacenamiento y Kubernetes a la vez y requieren una activación explícita, ya que ambos compiten por la memoria. Aprovisiona las máquinas, configura el agente de Rediacc en cada una e instala los componentes, empezando por Ceph: `bash rdc cluster create prod ` Los proveedores de nube aprovisionan mediante OpenTofu, igual que rdc machine provision. --provider kvm` crea un clúster de pruebas local (consulta VM experimentales).",
+    "body": "Declara el clúster y sus grupos. Todavía no se aprovisiona nada: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` La especificación de un grupo es name:role:count[:size]. Los roles son ceph, k8s-server, k8s-agent e hyperconverged. Un clúster tiene un solo servidor de control: si se declaran varios, solo se instala el primero. Los nodos hiperconvergentes ejecutan almacenamiento y Kubernetes a la vez y requieren una activación explícita, ya que ambos compiten por la memoria. Aprovisiona las máquinas, configura el agente de Rediacc en cada una e instala los componentes, empezando por Ceph: `bash rdc cluster create prod ` Los proveedores de nube aprovisionan mediante OpenTofu, igual que rdc machine provision. --provider kvm` crea un clúster de pruebas local (consulta VM experimentales).",
     "excerpt": "Declara el clúster y sus grupos. Todavía no se aprovisiona nada: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ce...",
     "category": "Documentation",
     "page": "/es/docs/kubernetes-clusters",
@@ -12010,8 +12010,8 @@
   {
     "id": "search-20918",
     "content": "Inspeccionar y modificar un clúster",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Los grupos k8s-agent se escalan en el sitio. Ampliar un grupo ceph se hace directamente con cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Los grupos k8s-agent se escalan en el sitio. Ampliar un grupo de esta forma solo funciona por ahora con --provider kvm. En un proveedor de nube, crea primero la máquina y añádela con rdc cluster join. Ampliar un grupo ceph se hace directamente con cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/es/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -12232,7 +12232,7 @@
   {
     "id": "search-20938",
     "content": "Conceptos",
-    "body": "| Concepto | Repositorio Docker | Repositorio Kubernetes | |---|---|---| | Hogar de ejecución | Daemon de Docker aislado | Namespace en un clúster | | Variable de entorno | DOCKER_HOST | KUBECONFIG | | Desplegado con | renet compose en el Rediaccfile | Los archivos de manifests/, aplicados por rdc repo up | | Fork | Copia del repositorio | Copia del namespace y sus volúmenes | | Copia de todo el lugar | No aplicable | rdc cluster fork, rdc cluster migrate | Los nodos del clúster se registran como máquinas normales con el nombre <cluster>-<pool>-<n>. Los comandos de estado, terminal y copia de seguridad funcionan en ellos sin cambios.",
+    "body": "| Concepto | Repositorio Docker | Repositorio Kubernetes | |---|---|---| | Hogar de ejecución | Daemon de Docker aislado | Namespace en un clúster | | Variable de entorno | DOCKER_HOST | KUBECONFIG | | Desplegado con | renet compose en el Rediaccfile | Los archivos de manifests/, aplicados por rdc repo up | | Fork | Copia del repositorio | Copia del namespace y sus volúmenes | | Copia de todo el lugar | No aplicable | rdc cluster fork, rdc cluster migrate | Los nodos del clúster se registran como máquinas normales con el nombre <cluster>-<pool>-<n>. Los comandos de estado y terminal funcionan en ellos sin cambios. Las copias de seguridad a un almacén solo cubren repositorios de Docker: los repositorios de un clúster no están incluidos.",
     "excerpt": "| Concepto | Repositorio Docker | Repositorio Kubernetes | |---|---|---| | Hogar de ejecución | Daemon de Docker aislado | Namespace en un clúster | |...",
     "category": "Documentation",
     "page": "/es/docs/kubernetes",
@@ -12514,8 +12514,8 @@
   {
     "id": "search-20963",
     "content": "2. **Distribución de consultas**",
-    "body": "Las consultas de lectura se distribuyeron a varias máquinas Las operaciones de escritura se mantuvieron en la base de datos principal para garantizar la coherencia.",
-    "excerpt": "Las consultas de lectura se distribuyeron a varias máquinas Las operaciones de escritura se mantuvieron en la base de datos principal para garantizar...",
+    "body": "Las consultas de lectura se distribuyeron a varias máquinas. En un clúster, Rediacc las reparte. En servidores individuales, la app tiene que enviarlas allí Las operaciones de escritura se mantuvieron en la base de datos principal para garantizar la coherencia.",
+    "excerpt": "Las consultas de lectura se distribuyeron a varias máquinas. En un clúster, Rediacc las reparte. En servidores individuales, la app tiene que enviarla...",
     "category": "Documentation",
     "page": "/es/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -12526,8 +12526,8 @@
   {
     "id": "search-20964",
     "content": "3. **Escalamiento de bajo costo**",
-    "body": "El sistema heredado fue soportado con servidores adicionales sin ser modificado No es necesario adquirir nuevo hardware → Los servidores en la nube se alquilaron por horas para optimizar costos",
-    "excerpt": "El sistema heredado fue soportado con servidores adicionales sin ser modificado No es necesario adquirir nuevo hardware → Los servidores en la nube se...",
+    "body": "La base de datos heredada fue soportada con servidores adicionales sin ser modificada No es necesario adquirir nuevo hardware → Los servidores en la nube se alquilaron por horas para optimizar costos",
+    "excerpt": "La base de datos heredada fue soportada con servidores adicionales sin ser modificada No es necesario adquirir nuevo hardware → Los servidores en la n...",
     "category": "Documentation",
     "page": "/es/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -18978,7 +18978,7 @@
   {
     "id": "search-21540",
     "content": "Actualizaciones sin riesgos",
-    "body": "Pruébalo todo. No arriesgues nada. Actualice con confianza. Nota rápida: Rediacc aún no tiene clientes en producción. Este es un ejemplo de caso de uso que muestra cómo la arquitectura maneja este escenario en la práctica, no un estudio de caso de una implementación real. Escenario de crisis: Durante una actualización de la base de datos, se produjo un error inesperado que impidió volver a la versión anterior o continuar con la nueva. Los clientes no podían acceder a los sistemas, y más de 5000 empleados no podían trabajar. La única salida fue una restauración completa del sistema, lo que costó horas de tiempo del ingeniero mientras el negocio estuvo sin funcionar.",
+    "body": "Pruébalo todo. No arriesgues nada. Actualice con confianza. Nota rápida: Rediacc aún no tiene clientes en producción. Este es un ejemplo de caso de uso que muestra cómo la arquitectura maneja este escenario en la práctica, no un estudio de caso de una implementación real. Un tamaño así necesita un pedido Enterprise que lo permita: sin él, una app puede contener hasta 1 TB. Escenario de crisis: Durante una actualización de la base de datos, se produjo un error inesperado que impidió volver a la versión anterior o continuar con la nueva. Los clientes no podían acceder a los sistemas, y más de 5000 empleados no podían trabajar. La única salida fue una restauración completa del sistema, lo que costó horas de tiempo del ingeniero mientras el negocio estuvo sin funcionar.",
     "excerpt": "Pruébalo todo. No arriesgues nada. Actualice con confianza. Nota rápida: Rediacc aún no tiene clientes en producción. Este es un ejemplo de caso de us...",
     "category": "Documentation",
     "page": "/es/docs/risk-free-upgrades",
@@ -21608,7 +21608,7 @@
   {
     "id": "search-21775",
     "content": "Añadir un proveedor",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opción | Descripción | |--------|-------------| | --provider <source> | Proveedor conocido, como linode/linode o hetznercloud/hcloud | | --source <source> | Origen de OpenTofu de un proveedor personalizado, con --resource, --ipv4-output y --ssh-key-attr para asignarlo | | --token-env <var> | Variable de entorno que contiene el token de API | | --region <region>, --type <type>, --image <image> | Valores predeterminados para las máquinas nuevas | | --ssh-user <user> | Usuario SSH, root por defecto | Se necesita una de las dos opciones, --provider o --source. rdc provider list muestra los proveedores registrados y rdc provider remove <name> elimina uno.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opción | Descripción | |--------|-------------| | --provider <source> | Proveedor conocido, como linode/linode o hetznercloud/hcloud. Solo unos pocos están probados. Los ajustes para AWS, Azure y Google Cloud aún no están probados | | --source <source> | Origen de OpenTofu de un proveedor personalizado, con --resource, --ipv4-output y --ssh-key-attr para asignarlo | | --token-env <var> | Variable de entorno que contiene el token de API | | --region <region>, --type <type>, --image <image> | Valores predeterminados para las máquinas nuevas | | --ssh-user <user> | Usuario SSH, root por defecto | Se necesita una de las dos opciones, --provider o --source. rdc provider list muestra los proveedores registrados y rdc provider remove <name> elimina uno.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Opción | Descripción...",
     "category": "Documentation",
     "page": "/es/docs/setup-cloud-provisioning",
@@ -25781,7 +25781,7 @@
   {
     "id": "search-22147",
     "content": "Copias de seguridad que solo copian lo que cambió",
-    "body": "Copia cada día, solo lo que cambió. Nota: Este es un ejemplo de caso de uso que muestra cómo Rediacc hace copias de seguridad de una base de datos grande. Somos una startup sin clientes de pago todavía, así que trátalo como un escenario para el que hemos diseñado el producto, no como un estudio de caso terminado.",
+    "body": "Copia cada día, solo lo que cambió. Nota: Este es un ejemplo de caso de uso que muestra cómo Rediacc hace copias de seguridad de una base de datos grande. Somos una startup sin clientes de pago todavía, así que trátalo como un escenario para el que hemos diseñado el producto, no como un estudio de caso terminado. Un tamaño así necesita un pedido Enterprise que lo permita: sin él, una app puede contener hasta 1 TB.",
     "excerpt": "Copia cada día, solo lo que cambió. Nota: Este es un ejemplo de caso de uso que muestra cómo Rediacc hace copias de seguridad de una base de datos gra...",
     "category": "Documentation",
     "page": "/es/docs/zero-cost-backup",

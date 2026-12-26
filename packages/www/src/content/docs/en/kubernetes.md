@@ -26,7 +26,7 @@ The cluster runs [k3s](https://k3s.io/), installed and managed by Rediacc.
 | Fork | Copy of the repository | Copy of the namespace and its volumes |
 | Whole-place copy | Not applicable | `rdc cluster fork`, `rdc cluster migrate` |
 
-Cluster nodes are registered as ordinary machines named `<cluster>-<pool>-<n>`. Status, terminal and backup commands work on them unchanged.
+Cluster nodes are registered as ordinary machines named `<cluster>-<pool>-<n>`. Status and terminal commands work on them unchanged. Backups to a store cover Docker repositories only: repositories in a cluster are not included.
 
 ## Create a repository in a cluster
 

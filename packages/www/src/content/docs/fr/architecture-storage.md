@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: fr
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Stockage et chiffrement
@@ -22,7 +22,7 @@ Les dépôts sont stockés dans le datastore du serveur (par défaut `/mnt/redia
 2. Est chiffré dans son intégralité : données applicatives, images Docker et volumes compris.
 3. N'est déverrouillé que lorsqu'il est monté, et uniquement avec sa clé de disque.
 
-La clé de disque est stockée dans la configuration de la CLI et **jamais** sur le serveur : sans elle, les données ne peuvent pas être lues, pas même par quelqu'un qui dispose de l'accès root au serveur ou d'une copie de ses disques. Lorsque le démarrage automatique est activé, une clé secondaire reste sur le serveur afin que le dépôt soit monté au démarrage. Voir [Démarrage automatique](/fr/docs/services-autostart).
+La clé de disque est stockée dans la configuration de la CLI et **jamais** sur le serveur : tant que l'application est arrêtée et verrouillée, personne ne peut lire les données sans elle, pas même avec l'accès root au serveur ou une copie de ses disques. Pendant que l'application s'exécute, une personne disposant de l'accès root au serveur le peut. Lorsque le démarrage automatique est activé, une clé secondaire reste sur le serveur afin que le dépôt soit monté au démarrage. Voir [Démarrage automatique](/fr/docs/services-autostart).
 
 ## Backends de stockage
 

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: sv
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Lagring och kryptering
@@ -21,7 +21,7 @@ Repositoryn lagras i serverns datalager (standard `/mnt/rediacc`). Varje reposit
 2. Krypteras i sin helhet: programdata, Docker-avbildningar och volymer.
 3. Låses bara upp medan det är monterat, och bara med sin disknyckel.
 
-Disknyckeln lagras i CLI:ts konfiguration och **aldrig** på servern. Utan den går det inte att läsa innehållet, inte ens av någon med root på servern eller en kopia av diskarna. Med autostart påslagen ligger en sekundär nyckel kvar på servern så att repositoryt monteras vid uppstart. Se [Autostart vid uppstart](/sv/docs/services-autostart).
+Disknyckeln lagras i CLI:ts konfiguration och **aldrig** på servern. Så länge appen är stoppad och låst kan därför ingen läsa innehållet utan den, inte ens med root på servern eller en kopia av diskarna. Medan appen körs kan en person med root på servern göra det. Med autostart påslagen ligger en sekundär nyckel kvar på servern så att repositoryt monteras vid uppstart. Se [Autostart vid uppstart](/sv/docs/services-autostart).
 
 ## Lagringstyper
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: pt
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ O cluster corre o [k3s](https://k3s.io/), instalado e gerido pelo Rediacc.
 | Fork | Cópia do repositório | Cópia do namespace e dos seus volumes |
 | Cópia do local inteiro | Não aplicável | `rdc cluster fork`, `rdc cluster migrate` |
 
-Os nós do cluster são registados como máquinas normais com o nome `<cluster>-<pool>-<n>`. Os comandos de estado, terminal e backup funcionam neles sem alterações.
+Os nós do cluster são registados como máquinas normais com o nome `<cluster>-<pool>-<n>`. Os comandos de estado e terminal funcionam neles sem alterações. Os backups para um armazenamento cobrem apenas repositórios Docker: os repositórios num cluster não estão incluídos.
 
 ## Criar um repositório num cluster
 

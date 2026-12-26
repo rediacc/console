@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: ro
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Faceți backup în fiecare zi, copiați doar ce s-a schimbat.**
 
-**Notă:** Acesta este un **exemplu de utilizare** care arată cum face Rediacc backup unei baze de date mari. Suntem un startup care nu are încă clienți plătitori, așa că priviți-l ca pe un scenariu pentru care am proiectat produsul, nu ca pe un studiu de caz încheiat.
+**Notă:** Acesta este un **exemplu de utilizare** care arată cum face Rediacc backup unei baze de date mari. Suntem un startup care nu are încă clienți plătitori, așa că priviți-l ca pe un scenariu pentru care am proiectat produsul, nu ca pe un studiu de caz încheiat. O asemenea dimensiune necesită o comandă Enterprise care o permite: fără ea, o aplicație poate avea cel mult 1 TB.
 
 ## Problema
 

@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Mit tartalmaz az Enterprise?",
-            "answer": "Az Enterprise {{enterpriseFrom}} licenctől indul, ami {{enterpriseMachines}} gépre érvényes, a fürt minden csomópontja egy gépnek számít. Az Ön országában működő minősített partnertől vagy közvetlenül tőlünk szerezhető be. A listaár licencenként évi {{enterprisePrice}}, mennyiségi kedvezmény előtt. A feltételek egyeztethetők, és a munkaterhelések több gépen futnak. Tartalmazza: normál támogatás e-mailben és weben munkaidőben, 2 órás válaszadási céllal, ha az éles rendszer leállt, valamint 3 hely a nyilvános csoportos képzésen. Választható, az ajánlatban megadott áron: 24/7 támogatás, ügyfélfelelős, biztonsági átvizsgálás, negyedéves próbagyakorlatok, további képzés, migráció és menedzselt helyreállítás."
+            "answer": "Az Enterprise {{enterpriseFrom}} licenctől indul, ami {{enterpriseMachines}} gépre érvényes, a fürt minden csomópontja egy gépnek számít. Az Ön országában működő minősített partnertől vagy közvetlenül a Rediacctól szerezhető be. A listaár licencenként évi {{enterprisePrice}}, mennyiségi kedvezmény előtt. A feltételek egyeztethetők, és az Enterprise Kubernetes-fürtöket (k3s) is futtathat egyetlen vezérlőkiszolgálóval. Egyes funkciók, például a GPU, az alagutak és a felhőbe mentés, csak Docker-alkalmazásoknál működnek. Tartalmazza: normál támogatás e-mailben és weben munkaidőben, 2 órás válaszadási céllal, ha az éles rendszer leállt, valamint 3 hely a nyilvános csoportos képzésen. Választható, az ajánlatban megadott áron: 24/7 támogatás, ügyfélfelelős, biztonsági átvizsgálás, negyedéves próbagyakorlatok, további képzés, migráció és menedzselt helyreállítás."
           },
           {
             "id": "servers",
             "question": "Fut a Rediacc a saját kiszolgálóimon, akár offline is?",
-            "answer": "Igen. A Rediacc bármely, btrfs (a Linux beépített, nyílt forráskódú tárolórendszere) támogatással rendelkező Linux-kiszolgálón fut: fizikai kiszolgálókon, virtuális gépeken és felhőkiszolgálókon (AWS, Azure, GCP, Hetzner, OVH stb.). A Rediacc fiók- és licenckiszolgálója az Ön telephelyén is futhat internetkapcsolat nélkül, kézzel bevitt, aláírt licencfájllal megújítva; a „Licencfájl érvényessége” sor mutatja, hogy az egyes csomagoknál meddig tart egy megújítás."
+            "answer": "Igen. A Rediacc Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 vagy Oracle Linux 10 (UEK) rendszerű kiszolgálókon fut, x86-64 architektúrán: saját hardveren, virtuális gépeken vagy felhőkiszolgálókon. A Rediacc fiók- és licenckiszolgálója az Ön telephelyén is futhat internetkapcsolat nélkül, kézzel bevitt, aláírt licencfájllal megújítva; a „Licencfájl érvényessége” sor mutatja, hogy az egyes csomagoknál meddig tart egy megújítás."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Mentési tárhely",
-            "tip": "Ahová a mentések kerülnek. Minden fiók használhatja saját S3-kompatibilis tárhelyét; a fizetős csomagok Rediacc által üzemeltetett tárhelyet is tartalmaznak."
+            "tip": "Ahová a mentések kerülnek. Minden fiók használhatja saját S3-kompatibilis tárhelyét; a fizetős csomagok Rediacc által üzemeltetett tárhelyet is tartalmaznak. A Kubernetes-adattárak nem tartoznak ide."
           },
           "destinations": {
             "label": "Mentési célhelyek",
@@ -3381,7 +3381,7 @@
         "heading": "Minden szakaszhoz",
         "copy": "Kezdje azzal a szinttel, amely ma megfelel. A legtöbb csapat tovább marad ott, mint gondolná. Csak akkor váltson magasabbra, ha a lassú helyreállítás ténylegesen pénzbe kerülne a vállalkozásnak. Végig ugyanaz a termék. Kubernetes környezetet futtat? Teljes fürtök költöztethetők gépek között ugyanazon a Ceph tárhelyen, rövid, mért átállással.",
         "distribution": [
-          "A Helyreállítási felmérésről a Helyreállítási programra váltva: a mentések egy második helyen tárolódnak. Pillanatképek akár 5 percenként készülhetnek; hiba esetén az utolsó pillanatkép óta történt változások elveszhetnek. Helyreállítási cél: a hívásától számított 4 óra. Kijelölt támogatási kapcsolattartó is jár hozzá.",
+          "A Helyreállítási felmérésről a Helyreállítási programra váltva: a mentések egy második helyen tárolódnak. Pillanatképek akár 5 percenként készülhetnek, ha minden futás időben befejeződik. Ezt először az Ön alkalmazásaival mérjük meg. Hiba esetén az utolsó pillanatkép óta történt változások elveszhetnek. Helyreállítási cél: a hívásától számított 4 óra. Kijelölt támogatási kapcsolattartó is jár hozzá.",
           "A Helyreállítási programról a Helyreállítási készenlétre váltva: a helyreállítási időt Önnel egyeztetjük. A helyreállítás teljesen elkülönített környezetben történik, amelyhez az éles rendszerek nem férnek hozzá, és közvetlen, gyakorlati segítséget kap, amikor a legfontosabb."
         ]
       },
@@ -3407,11 +3407,11 @@
           },
           {
             "question": "Valóban tesztelik és ellenőrzik a mentéseimet?",
-            "answer": "Igen. Minden mentési futás ellenőrzi a tárolt adatok egy véletlenszerű mintáját. Teljes visszaállítási tesztet kérésre és minden helyreállítási gyakorlaton futtatunk."
+            "answer": "Részben. Minden ütemezett mentés után a kiszolgáló ellenőrzi a saját helyi másolatának egy mintáját, és naponta egy adattár ilyen másolatát teljesen beolvassa. A mentési tár ellenőrzése és a teljes visszaállítási teszt csak akkor indul el, ha valaki kéri."
           },
           {
             "question": "Mi történik az adataimmal, ha a szolgáltatás leáll?",
-            "answer": "Az adatok titkosítva maradnak a választott helyen. Az irányítás helyben marad, és a mentések akkor is elérhetők, ha a szolgáltatásunk leáll."
+            "answer": "Az adatok titkosítva maradnak a választott helyen. Alkalmazásai tovább futnak, ha a szolgáltatásunk leáll. A mentési tárból való visszaállítás megvárja, amíg a szolgáltatás visszatér, hacsak nem saját fiókkiszolgálót üzemeltet. A letöltött másolat Linuxon nélkülünk is megnyílik."
           }
         ]
       },
@@ -3464,17 +3464,17 @@
           "assessment": {
             "rpo": "Az utolsó pillanatkép óta történt változások",
             "rto": "Visszaállítás adott időpontra",
-            "auditLogs": "30 nap"
+            "auditLogs": "90 nap, fizetős csomaggal két év"
           },
           "program": {
-            "rpo": "Az utolsó pillanatkép óta történt változások, akár 5 perces gyakorisággal",
+            "rpo": "Az utolsó pillanatkép óta történt változások, akár 5 perces gyakorisággal, ha minden futás időben befejeződik",
             "rto": "Cél: a hívásától számított 4 óra",
-            "auditLogs": "90 nap"
+            "auditLogs": "90 nap, fizetős csomaggal két év"
           },
           "retainer": {
             "rpo": "Egyedi",
             "rto": "Egyedi",
-            "auditLogs": "1+ év"
+            "auditLogs": "90 nap, fizetős csomaggal két év"
           }
         }
       }
@@ -4730,7 +4730,7 @@
             },
             {
               "title": "Helyreállítás",
-              "description": "A mentési pontok továbbra is megvannak. A gépen kívül tárolódnak, így a meghibásodott gép nem viszi magával őket, a visszaállítás pedig a teljes alkalmazást az adataival együtt új másolatként hozza vissza bármely kiszolgálón, és elindítja.",
+              "description": "A mentési pontok továbbra is megvannak. A gépen kívül tárolódnak, így a meghibásodott gép nem viszi magával őket, a visszaállítás pedig a teljes alkalmazást az adataival együtt új másolatként hozza vissza bármely támogatott kiszolgálón, és elindítja.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4752,7 +4752,7 @@
             },
             {
               "traditional": "A lefutott feladat csak a feltöltés végét jelzi, a visszaállíthatóságot nem",
-              "rediacc": "A pillanatkép az ellenőrizetlen állapotból ellenőrzötté (a darabok egyeznek a hash-eikkel), majd bizonyítottá (egy visszaállítás valódi tartalmat nyitott meg) válik"
+              "rediacc": "A pillanatkép az ellenőrizetlen állapotból ellenőrzötté (az ellenőrzött darabok egyeznek a hash-eikkel), majd bizonyítottá (egy visszaállítás valódi tartalmat nyitott meg) válik"
             },
             {
               "traditional": "A törlés azonnal érvénybe lép",
@@ -5156,7 +5156,7 @@
         "blurb": "Tesztelje a frissítést az éles rendszer másolatán",
         "meta": {
           "title": "Biztonságos frissítés: próba egy másolaton | Rediacc",
-          "description": "Másolja le az éles rendszert. Telepítse a frissítést a másolatra. Nézze meg, mi romlik el. Ha kell, törölje a másolatot.",
+          "description": "Másolja le az éles rendszert. Telepítse a frissítést a másolatra. Nézze meg, mi romlik el. Ha kell, törölje a másolatot. Az éles alkalmazás nem változik.",
           "keywords": "biztonságos frissítéstesztelés, javítások tesztelése, csomag- és lemezképfrissítés, éles másolat, copy-on-write, frissítés ellenőrzése"
         },
         "hero": {
@@ -5243,7 +5243,7 @@
         },
         "techDiff": {
           "title": "Miért biztonságos hely a másolat a frissítések tesztelésére",
-          "description": "A Rediacc egy teljes éles alkalmazást másol le: konténereket, adatbázisokat és beállításokat. A másolat saját Docker-démonnal, saját elszigetelt hálózaton fut, így a rajta végzett frissítés nem érinti a valódi kiszolgálókat. Ha a másolat elromlik, törölje. Ha működik, végezze el élesben ugyanazt a frissítést. A másolat a gazdagép kerneljét használja, ezért a gazdagép kernelfrissítései nem tartoznak ide.",
+          "description": "A Rediacc egy teljes éles alkalmazást másol le: konténereket, adatbázisokat és beállításokat. A másolat saját Docker-démonnal, saját elszigetelt hálózaton fut, így a rajta végzett frissítés nem változtatja meg az éles alkalmazást. A másolat egy kiszolgálón osztozik az éles alkalmazással, így egy nehéz teszt lelassíthatja azt. Ha a másolat elromlik, törölje. Ha működik, végezze el élesben ugyanazt a frissítést. A másolat a gazdagép kerneljét használja, ezért a gazdagép kernelfrissítései nem tartoznak ide.",
           "traditionalLabel": "Hagyományos megközelítés",
           "rediaccLabel": "Rediacc (az éles alkalmazás másolata)",
           "rows": [
@@ -5305,7 +5305,7 @@
           ]
         },
         "mechanism": {
-          "note": "A frissítés egy olyan másolatra kerül, amely osztozik az eredeti blokkjain, és saját Docker-démonnal és hálózattal fut. Az éles alkalmazás csak azután változik, hogy a másolat átment az állapotellenőrzésen, és egy passkey jóváhagyta a lépést. A másolat a gazdagép kerneljét használja, ezért a kernelfrissítések nem tartoznak ide."
+          "note": "A frissítés egy olyan másolatra kerül, amely osztozik az eredeti blokkjain, és saját Docker-démonnal és hálózattal fut. Az éles alkalmazás csak azután változik, hogy a másolat átment az állapotellenőrzésen, és egy passkey jóváhagyta a lépést. A másolat a gazdagép kerneljét használja, ezért a kernelfrissítések nem tartoznak ide, és egy nehéz teszt lelassíthatja az éles alkalmazást."
         },
         "rows": {
           "copyFirst": {
@@ -5591,7 +5591,7 @@
             },
             {
               "traditional": "Egy gyártóhoz kötött (AWS-ből AWS-be, Azure-ból Azure-ba)",
-              "rediacc": "Egyik Linux-gépről a másikra, bármely szolgáltatónál"
+              "rediacc": "Egyik támogatott Linuxot futtató kiszolgálóról a másikra, bármely szolgáltatónál"
             },
             {
               "traditional": "Kézi újraépítés és DNS-átállítás a másik helyszínen",
@@ -5906,7 +5906,7 @@
             },
             {
               "title": "Ellenőrzés",
-              "description": "Minden futás szúrópróbaszerűen ellenőriz néhány véletlenszerű darabot a feltöltöttekből, egy napi ellenőrzés pedig egy adattárat teljesen átvizsgál, sorra véve mindegyiket. A parancssorból futtatott tesztvisszaállítás eldobható néven hozza vissza a mentést, és összeveti a forrással.",
+              "description": "Minden futás után a kiszolgáló ellenőriz néhány véletlenszerű darabot a saját helyi másolatából, egy napi ellenőrzés pedig egy adattár ilyen másolatát teljesen beolvassa, sorra véve mindegyiket. Egyik sem olvassa a mentési tárat. A parancssorból futtatott tesztvisszaállítás eldobható néven hozza vissza a mentést a mentési tárból, és összeveti a forrással.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5934,7 +5934,7 @@
             },
             {
               "traditional": "Kézi szúrópróba, legjobb esetben negyedévente",
-              "rediacc": "Minden futás szúrópróbázza a feltöltését, egy napi ellenőrzés pedig sorra egy-egy adattárat vizsgál át teljesen"
+              "rediacc": "Minden futás után ellenőrzés alá kerül a kiszolgáló saját helyi másolatának egy mintája, és naponta egy adattár ilyen másolata teljes egészében, sorra véve mindegyiket"
             },
             {
               "traditional": "Külön tesztkörnyezet és órákig tartó előkészítés",
@@ -5981,7 +5981,7 @@
           ]
         },
         "mechanism": {
-          "note": "A tesztvisszaállítás eldobható néven hozza vissza a pillanatképet a mentési tárból, összeveti a forrással, majd törli. A pillanatképek az ellenőrizetlen állapotból (még semmi sincs ellenőrizve) ellenőrzötté (a tárolt darabok egyeznek a hash-eikkel), majd bizonyítottá (egy visszaállítás valódi tartalmat nyitott meg) lépnek elő."
+          "note": "A tesztvisszaállítás eldobható néven hozza vissza a pillanatképet a mentési tárból, összeveti a forrással, majd törli. A pillanatképek az ellenőrizetlen állapotból (még semmi sincs ellenőrizve) ellenőrzötté (az ellenőrzött darabok egyeznek a hash-eikkel), majd bizonyítottá (egy visszaállítás valódi tartalmat nyitott meg) lépnek elő."
         },
         "rows": {
           "testRestore": {
@@ -5990,7 +5990,7 @@
           },
           "checkCadence": {
             "heading": "Véletlen darabok minden futás után, naponta egy adattár teljesen",
-            "body": "A darabokat a mentéskor elmentett ujjlenyomatokkal (ellenőrzőösszegekkel) veti össze a rendszer. A napi teljes ellenőrzés sorra veszi az adattárakat."
+            "body": "A kiszolgáló saját helyi másolatának darabjait a mentéskor elmentett ujjlenyomatokkal (ellenőrzőösszegekkel) veti össze a rendszer. A napi teljes ellenőrzés sorra veszi az adattárakat. Egyik sem olvassa a mentési tárat."
           },
           "failureReaches": {
             "heading": "A hibás vagy késő mentés megjelenik a napi e-mailben, és az állapotellenőrzés is hibát jelez",
@@ -6200,7 +6200,7 @@
         "blurb": "Klónozza az éles rendszert. Támadja a másolatot.",
         "meta": {
           "title": "Pentest az éles rendszer másolatán | Rediacc",
-          "description": "Készítsen elszigetelt másolatot az éles rendszerről, tárolt titkok nélkül, csak konténer-nyilvántartói hálózati hozzáféréssel.",
+          "description": "Készítsen elszigetelt másolatot az éles rendszerről, tárolt titkok nélkül, csak konténer-nyilvántartói hálózati hozzáféréssel. Támadja a másolatot, majd törölje. Az éles rendszer adatai nem változnak.",
           "keywords": "pentest, behatolástesztelés, biztonsági tesztelés, sebezhetőség-vizsgálat, klón támadása"
         },
         "hero": {
@@ -6286,7 +6286,7 @@
             },
             {
               "traditional": "Nagy kockázat (éles teszt), vagy semmi (de hamis)",
-              "rediacc": "A másolat eldobható; a támadás nem éri el az éles rendszert"
+              "rediacc": "A másolat eldobható; a támadás a másolaton fut"
             },
             {
               "traditional": "Megtisztított vagy hamis adatok",
@@ -6321,7 +6321,7 @@
           ]
         },
         "mechanism": {
-          "note": "A tesztmásolat osztozik az eredeti blokkjain. Saját Docker-démonnal és hálózattal fut, az adattár tárolt titkai nélkül indul, és csak a konténer-nyilvántartókat éri el. A lemezképben vagy kötetben lévő hitelesítő adatok vele együtt másolódnak."
+          "note": "A tesztmásolat osztozik az eredeti blokkjain. Saját Docker-démonnal és hálózattal fut, az adattár tárolt titkai nélkül indul, és csak a konténer-nyilvántartókat éri el. A lemezképben vagy kötetben lévő hitelesítő adatok vele együtt másolódnak. A másolat egy kiszolgálón osztozik az éles alkalmazással, így egy nehéz teszt lelassíthatja azt."
         },
         "comparison": {
           "title": "Automatizált pentest-platformok és támadható másolat",
@@ -6667,12 +6667,12 @@
         "blurb": "Napló, amelyben minden módosított sor kiderül",
         "meta": {
           "title": "Auditnapló: teljes tevékenységnaplózás | Rediacc",
-          "description": "Teljes rálátás arra, ki mit, mikor és miért tett. Manipulációt jelző auditnaplók: a módosított vagy törölt sor kiderül.",
-          "keywords": "auditnapló, megfelelőségi naplózás, manipulációt jelző naplók, SHA-256 aláírás, auditjelentés"
+          "description": "Lássa, ki módosított egy konfigurációt, mikor és melyik paranccsal. Manipulációt jelző auditnaplók: a módosított vagy törölt sor kiderül.",
+          "keywords": "auditnapló, megfelelőségi naplózás, manipulációt jelző naplók, SHA-256 hash-lánc, auditjelentés"
         },
         "hero": {
-          "title": "Napló minden változásról, amelyben minden módosított sor kiderül",
-          "line": "Az rdc-n keresztül végzett minden változtatás, elutasítás és titokfelfedés naplózódik, egy parancs pedig ellenőrzi a láncot, és megnevezi az első módosított sort."
+          "title": "Napló a konfiguráció minden változásáról, amelyben a módosított sor kiderül",
+          "line": "Az rdc-n keresztül végzett minden konfigurációváltoztatás, elutasítás és titokfelfedés naplózódik, egy parancs pedig ellenőrzi a láncot, és megnevezi az első módosított sort."
         },
         "problem": {
           "title": "Teljes nyilvántartás nélkül az incidens csak találgatás",
@@ -6734,7 +6734,7 @@
           "steps": [
             {
               "title": "Naplózás",
-              "description": "Az rdc-n keresztül végzett minden változtatás, elutasítás és titokfelfedés naplózódik, a portál pedig rögzíti a bejelentkezéseket és a fiókeseményeket. Alapértelmezés szerint be van kapcsolva. A napló idő, útvonal vagy szereplő szerint szűkíthető.",
+              "description": "Az rdc-n keresztül végzett minden konfigurációváltoztatás, elutasítás és titokfelfedés naplózódik, a portál pedig rögzíti a bejelentkezéseket és a fiókeseményeket. Alapértelmezés szerint be van kapcsolva. A napló idő, útvonal vagy szereplő szerint szűkíthető.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6768,7 +6768,7 @@
             },
             {
               "traditional": "Opcionális naplózás: események maradnak ki vagy szűrődnek ki",
-              "rediacc": "Alapértelmezés szerint be van kapcsolva az rdc-n keresztüli minden változtatásra"
+              "rediacc": "Alapértelmezés szerint be van kapcsolva az rdc-n keresztüli minden konfigurációváltoztatásra"
             },
             {
               "traditional": "Órákig tartó összeállítás: adatok kézi egyeztetése a rendszerek között",
@@ -6813,7 +6813,7 @@
           ]
         },
         "mechanism": {
-          "note": "Az auditnapló minden sora tartalmazza az előtte lévő sor hashét, így egy módosított vagy törölt sor megszakítja a láncot. Egyetlen parancs ellenőrzi a teljes láncot, és megnevezi az első nem egyező sort."
+          "note": "Az auditnapló minden sora tartalmazza az előtte lévő sor hashét, így egy módosított vagy törölt sor megszakítja a láncot. Egyetlen parancs ellenőrzi a teljes láncot, és megnevezi az első nem egyező sort. A napló egy fájl azon a számítógépen, amelyen az rdc fut, így aki azt a számítógépet irányítja, továbbra is lecserélheti az egész fájlt."
         },
         "rows": {
           "chain": {
@@ -6936,7 +6936,7 @@
             },
             {
               "traditional": "A gyártó saját naplói, amelyeket az ügyfél nem tud ellenőrizni",
-              "rediacc": "Napló az rdc-vel végzett minden módosításról és titokfelfedésről, minden sor az előzőhöz láncolva"
+              "rediacc": "Napló az rdc-vel végzett minden konfigurációmódosításról és titokfelfedésről, minden sor az előzőhöz láncolva"
             },
             {
               "traditional": "Zárt mentési formátum. A kilépéshez a gyártó által végzett migráció kell.",
@@ -7097,7 +7097,7 @@
         },
         "techDiff": {
           "title": "Miért működik a támadás előtti állapot visszaállítása",
-          "description": "A legújabb mentés már tartalmazhatja a támadó módosításait. Minden Rediacc mentési pont (pillanatkép: az alkalmazás és adatai egy adott pillanatban elmentve) megőrzi az időpontját, így a visszaállítás a <span class=\"sp-emphasis\">támadás előtti</span> utolsót választja, és új másolatként hozza vissza a megtámadott mellé. Egy meghibásodott kiszolgáló nem viszi magával a mentéseket: a gépen kívül tárolódnak, és a visszaállítás bármely más kiszolgálón lefuthat.",
+          "description": "A legújabb mentés már tartalmazhatja a támadó módosításait. Minden Rediacc mentési pont (pillanatkép: az alkalmazás és adatai egy adott pillanatban elmentve) megőrzi az időpontját, így a visszaállítás a <span class=\"sp-emphasis\">támadás előtti</span> utolsót választja, és új másolatként hozza vissza a megtámadott mellé. Egy meghibásodott kiszolgáló nem viszi magával a mentéseket: a gépen kívül tárolódnak, és a visszaállítás egy másik támogatott kiszolgálón lefuthat.",
           "traditionalLabel": "Hagyományos újraépítés",
           "rediaccLabel": "Rediacc (visszaállítás egy időpontból)",
           "rows": [
@@ -7406,8 +7406,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Bármely Linux-gép",
-              "description": "Nincs felhőspecifikus beállítás. Bármely SSH-n elérhető Linux-gép lehet az új otthon, és egyetlen parancs előkészíti.",
+              "title": "Támogatott Linuxot futtató kiszolgáló",
+              "description": "Nincs felhőspecifikus beállítás. Bármely SSH-n elérhető, támogatott Linuxot futtató kiszolgáló lehet az új otthon, és egyetlen parancs előkészíti.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7425,11 +7425,11 @@
             },
             {
               "traditional": "Teljes adatexport: zárt formátum, konvertálás szükséges",
-              "rediacc": "Szabványos Linux-tárhely: nincs konvertálás, bármely Linux-gép"
+              "rediacc": "Szabványos Linux-tárhely: nincs konvertálás, bármely támogatott Linuxot futtató kiszolgáló"
             },
             {
               "traditional": "Felhőspecifikus eszközök kellenek: Terraform-átírás, API-változások",
-              "rediacc": "Ugyanazok az rdc-parancsok minden Linux-gépen"
+              "rediacc": "Ugyanazok az rdc-parancsok minden kiszolgálón"
             },
             {
               "traditional": "A Kubernetes-fürtöket kézzel építik újra az új szolgáltatónál",
@@ -7492,8 +7492,8 @@
             "body": "Minden adattár LUKS-szal (a Linux szabványos lemeztitkosításával) titkosított lemezkép btrfs-en, mindkettő a Linuxba van építve, így a szabványos cryptsetup és mount parancs az Ön kulcsával megnyitja. Nincs exportálási lépés."
           },
           "anyLinux": {
-            "heading": "Egy SSH-n elérhető Linux-kiszolgáló lehet az új otthon",
-            "body": "Nincs szükség felhőspecifikus beállításra. Adjon hozzá egy SSH-n (távoli bejelentkezés) elérhető Linux-kiszolgálót, és egyetlen parancs előkészíti."
+            "heading": "Egy támogatott Linuxot futtató kiszolgáló lehet az új otthon",
+            "body": "Nincs szükség felhőspecifikus beállításra. Adjon hozzá egy, az öt támogatott Linux-rendszer valamelyikét futtató, SSH-n (távoli bejelentkezés) elérhető kiszolgálót, és egyetlen parancs előkészíti."
           }
         }
       },
@@ -9509,7 +9509,7 @@
     "getStarted": {
       "meta": {
         "title": "Kezdje el: ingyenes fiók vagy CLI | Rediacc",
-        "description": "Két ingyenes belépő: fiók az irányítópulthoz, licencekhez, mentési tárakhoz, böngészős konzolhoz és AI-csevegéshez, vagy a CLI fiók nélkül."
+        "description": "Két ingyenes belépő: fiók az irányítópulthoz, licencekhez és mentési tárakhoz, vagy a CLI fiók nélkül."
       }
     },
     "workWithUs": {
@@ -11697,7 +11697,7 @@
           },
           {
             "tone": "original",
-            "text": "Bármely Linux-kiszolgáló, felhőbeállítás nélkül"
+            "text": "Támogatott Linuxot futtató kiszolgáló, felhőbeállítás nélkül"
           },
           {
             "tone": "done",
@@ -12205,7 +12205,7 @@
         "failoverDrill": "Visszaállítási gyakorlat tartalékgépen",
         "moveCluster": "A prod fürt költöztetése ide: server-2",
         "migrateEncrypted": "Az accounting költöztetése ide: Helsinki",
-        "auditVerify": "Bizonyítsa, hogy az auditnaplót nem módosították",
+        "auditVerify": "Ellenőrizze, vannak-e módosított sorok az auditnaplóban",
         "configWhere": "Hol van a konfigurációnk?",
         "restoreShop": "A shop visszaállítása a támadás előttről",
         "pipelineCopy": "Minden pull request kapjon saját app másolatot",
@@ -12844,7 +12844,7 @@
         "cve": "Kihasznált CVE javítása",
         "results": {
           "fork": "A frissítés a másolaton tesztelve. A shop érintetlen maradt.",
-          "backupNow": "Csak a módosult részek töltődtek fel, titkosítva. A pillanatkép visszaolvasva és ellenőrizve.",
+          "backupNow": "Csak a módosult részek töltődtek fel, titkosítva. A mentési tár csak titkosított adatot lát.",
           "moveShop": "A shop itt fut: {targetCity}, egyetlen passkey-jóváhagyás és 20,5 s leállás után.",
           "cve": "A javítás másolaton tesztelve, majd egyetlen passkey-jóváhagyás után a shop is javítva."
         }

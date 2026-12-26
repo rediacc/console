@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: zh
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 存储与加密
@@ -22,7 +22,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 2. 整体加密：应用数据、Docker 镜像和卷全部包含在内。
 3. 只在挂载期间、并且只能用其磁盘密钥解锁。
 
-磁盘密钥保存在 CLI 配置中，**绝不**保存在服务器上，因此没有它就无法读取数据，即使拥有服务器 root 权限或其磁盘副本的人也不行。启用自动启动后，服务器上会保留一个辅助密钥，使仓库能在开机时挂载。参见[自动启动](/zh/docs/services-autostart)。
+磁盘密钥保存在 CLI 配置中，**绝不**保存在服务器上，因此当应用停止并锁定时，没有它任何人都无法读取数据，即使拥有服务器 root 权限或其磁盘副本也不行。应用运行期间，拥有服务器 root 权限的人可以读取。启用自动启动后，服务器上会保留一个辅助密钥，使仓库能在开机时挂载。参见[自动启动](/zh/docs/services-autostart)。
 
 ## 存储后端
 

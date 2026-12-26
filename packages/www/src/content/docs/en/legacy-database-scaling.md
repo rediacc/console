@@ -47,11 +47,11 @@ System engineer Yüksel uses the cross-backup feature of Rediacc:
 * **Only changed data** is transferred, not the whole database
 
 ### 2. **Query Distribution**
-* Read queries were **distributed to multiple machines**
+* Read queries were **distributed to multiple machines**. In a cluster, Rediacc spreads them. On single servers, the app must send them there
 * Write operations were kept **in the main database** to ensure consistency
 
 ### 3. **Low-Cost Scaling**
-* The legacy system was supported with additional servers **without being changed**
+* The legacy database was supported with additional servers **without being changed**
 * No need for new hardware acquisition → **Cloud servers were rented hourly** for cost optimization
 
 ## Result

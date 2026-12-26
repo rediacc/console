@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ Kubernetesクラスターは、Dockerリポジトリと同じモデルに従い�
 | フォーク | リポジトリのコピー | ネームスペースとそのボリュームのコピー |
 | 全体のコピー | 該当なし | `rdc cluster fork`、`rdc cluster migrate` |
 
-クラスターのノードは、`<cluster>-<pool>-<n>`という名前の通常のマシンとして登録されます。ステータス、ターミナル、バックアップのコマンドは、そのまま使えます。
+クラスターのノードは、`<cluster>-<pool>-<n>`という名前の通常のマシンとして登録されます。ステータスとターミナルのコマンドは、そのまま使えます。ストアへのバックアップの対象はDockerリポジトリだけです。クラスター内のリポジトリは含まれません。
 
 ## クラスターにリポジトリを作成する
 

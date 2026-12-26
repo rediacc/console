@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: fi
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Pilvipalvelinten luonti
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Valitsin | Kuvaus |
 |--------|-------------|
-| `--provider <source>` | Tunnettu palveluntarjoaja, kuten `linode/linode` tai `hetznercloud/hcloud` |
+| `--provider <source>` | Tunnettu palveluntarjoaja, kuten `linode/linode` tai `hetznercloud/hcloud`. Vain muutama on testattu. AWS:n, Azuren ja Google Cloudin asetuksia ei ole vielä testattu |
 | `--source <source>` | Oman palveluntarjoajan OpenTofu-lähde. Määritä vastaavuudet valitsimilla `--resource`, `--ipv4-output` ja `--ssh-key-attr` |
 | `--token-env <var>` | Ympäristömuuttuja, jossa API-tunnus on |
 | `--region <region>`, `--type <type>`, `--image <image>` | Uusien koneiden oletusarvot |

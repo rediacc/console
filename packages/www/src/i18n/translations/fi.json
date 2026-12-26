@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Mitä Enterprise sisältää?",
-            "answer": "Enterprise alkaa {{enterpriseFrom}} lisenssistä, jotka kattavat {{enterpriseMachines}} konetta, kun jokainen klusterisolmu lasketaan yhdeksi. Sen saa maassasi toimivalta sertifioidulta kumppanilta tai suoraan Rediaccilta. Listahinta on {{enterprisePrice}} lisenssiä kohti vuodessa ennen määräalennusta. Ehdoista voi neuvotella, ja työkuormat toimivat useilla koneilla. Sisältyy: perustason tuki sähköpostitse ja verkossa toimistoaikana, vastaustavoite 2 tuntia, kun tuotanto on alhaalla, sekä 3 paikkaa avoimessa ryhmäkoulutuksessa. Valinnaisina, tarjouksessasi hinnoiteltuina: 24/7-tuki, asiakasvastaava, tietoturvakatselmus, neljännesvuosittaiset testiharjoitukset, lisäkoulutus, siirrot ja hallinnoitu palautus."
+            "answer": "Enterprise alkaa {{enterpriseFrom}} lisenssistä, jotka kattavat {{enterpriseMachines}} konetta, kun jokainen klusterisolmu lasketaan yhdeksi. Sen saa maassasi toimivalta sertifioidulta kumppanilta tai suoraan Rediaccilta. Listahinta on {{enterprisePrice}} lisenssiä kohti vuodessa ennen määräalennusta. Ehdoista voi neuvotella, ja Enterprise voi ajaa Kubernetes-klustereita (k3s), joissa on yksi ohjauspalvelin. Jotkin toiminnot, kuten GPU, tunnelit ja pilvivarmuuskopiointi, toimivat vain Docker-sovelluksissa. Sisältyy: perustason tuki sähköpostitse ja verkossa toimistoaikana, vastaustavoite 2 tuntia, kun tuotanto on alhaalla, sekä 3 paikkaa avoimessa ryhmäkoulutuksessa. Valinnaisina, tarjouksessasi hinnoiteltuina: 24/7-tuki, asiakasvastaava, tietoturvakatselmus, neljännesvuosittaiset testiharjoitukset, lisäkoulutus, siirrot ja hallinnoitu palautus."
           },
           {
             "id": "servers",
             "question": "Toimiiko Rediacc omilla palvelimillani, jopa ilman verkkoyhteyttä?",
-            "answer": "Kyllä. Rediacc toimii millä tahansa Linux-palvelimella, joka tukee btrfs-tiedostojärjestelmää (Linuxiin sisäänrakennettu avoimen lähdekoodin tallennusjärjestelmä): fyysisillä palvelimilla, virtuaalikoneilla ja pilvipalvelimilla (AWS, Azure, GCP, Hetzner, OVH jne.). Rediaccin tili- ja lisenssipalvelin voi myös toimia omissa tiloissasi ilman internetyhteyttä, ja se uusitaan käsin tuotavalla allekirjoitetulla lisenssitiedostolla. Rivi ”Lisenssitiedoston voimassaolo” näyttää, kuinka kauan uusiminen on voimassa kussakin paketissa."
+            "answer": "Kyllä. Rediacc toimii palvelimilla, joissa on Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 tai Oracle Linux 10 (UEK), x86-64-arkkitehtuurilla: omalla laitteistollasi, virtuaalikoneilla tai pilvipalvelimilla. Rediaccin tili- ja lisenssipalvelin voi myös toimia omissa tiloissasi ilman internetyhteyttä, ja se uusitaan käsin tuotavalla allekirjoitetulla lisenssitiedostolla. Rivi ”Lisenssitiedoston voimassaolo” näyttää, kuinka kauan uusiminen on voimassa kussakin paketissa."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Varmuuskopiotila",
-            "tip": "Minne varmuuskopiot menevät. Jokainen tili voi käyttää omaa S3-yhteensopivaa tallennustilaa; maksullisiin paketteihin kuuluu myös Rediaccin ylläpitämä tallennustila."
+            "tip": "Minne varmuuskopiot menevät. Jokainen tili voi käyttää omaa S3-yhteensopivaa tallennustilaa; maksullisiin paketteihin kuuluu myös Rediaccin ylläpitämä tallennustila. Kubernetes-säilöt eivät sisälly."
           },
           "destinations": {
             "label": "Varmuuskopiokohteet",
@@ -3377,7 +3377,7 @@
         "heading": "Tehty jokaiseen vaiheeseen",
         "copy": "Aloita tasolta, joka sopii nyt. Useimmat tiimit pysyvät siinä odotettua pidempään. Siirry ylöspäin vasta, kun hidas palautuminen todella maksaisi yritykselle jotain. Tuote pysyy koko ajan samana. Käytätkö Kubernetesia? Kokonaiset klusterit siirtyvät koneiden välillä samassa Ceph-tallennustilassa, lyhyellä mitatulla vaihdolla.",
         "distribution": [
-          "Palautumisarvioinnista palautumisohjelmaan: Varmuuskopiot tallennetaan toiseen sijaintiin. Tilannevedoksia voidaan ottaa jopa 5 minuutin välein; vian sattuessa voidaan menettää viimeisimmän tilannevedoksen jälkeiset muutokset. Palautumistavoite: 4 tuntia soitostasi. Sisältää nimetyn tukiyhteyshenkilön.",
+          "Palautumisarvioinnista palautumisohjelmaan: Varmuuskopiot tallennetaan toiseen sijaintiin. Tilannevedoksia voidaan ottaa jopa 5 minuutin välein, jos jokainen ajo valmistuu ajoissa. Mittaamme tämän ensin sovelluksillasi. Vian sattuessa voidaan menettää viimeisimmän tilannevedoksen jälkeiset muutokset. Palautumistavoite: 4 tuntia soitostasi. Sisältää nimetyn tukiyhteyshenkilön.",
           "Palautumisohjelmasta päivystyssopimukseen: Palautumisaika sovitaan kanssasi. Palautus tehdään täysin erillisessä ympäristössä, johon käytössä olevat järjestelmät eivät voi koskea, ja käytännön tuki on saatavilla silloin, kun sillä on eniten merkitystä."
         ]
       },
@@ -3403,11 +3403,11 @@
           },
           {
             "question": "Testataanko ja todennetaanko varmuuskopioni oikeasti?",
-            "answer": "Kyllä. Jokainen varmuuskopiointiajo tarkistaa satunnaisotoksen tallennetusta datasta. Täysi testipalautus ajetaan pyynnöstä ja jokaisessa palautusharjoituksessa."
+            "answer": "Osittain. Jokaisen ajastetun varmuuskopioinnin jälkeen palvelin tarkistaa otoksen omasta paikallisesta kopiostaan, ja joka päivä se lukee yhden säilön kyseisen kopion kokonaan. Kopiovaraston tarkistus ja täysi testipalautus käynnistyvät vain, kun joku pyytää niitä."
           },
           {
             "question": "Mitä tiedoilleni tapahtuu, jos palvelu on poissa käytöstä?",
-            "answer": "Tiedot pysyvät salattuina valitsemassasi sijainnissa. Hallinta pysyy sinulla, ja varmuuskopioihin pääsee käsiksi, vaikka palvelumme olisi poissa käytöstä."
+            "answer": "Tiedot pysyvät salattuina valitsemassasi sijainnissa. Sovelluksesi toimivat edelleen, jos palvelumme on poissa käytöstä. Palautus kopiovarastosta odottaa, kunnes palvelu on taas käytössä, ellet käytä omaa tilipalvelinta. Ladattu kopio avautuu Linuxissa ilman meitä."
           }
         ]
       },
@@ -3460,17 +3460,17 @@
           "assessment": {
             "rpo": "Muutokset viimeisimmän tilannevedoksen jälkeen",
             "rto": "Palautus valittuun ajankohtaan",
-            "auditLogs": "30 päivää"
+            "auditLogs": "90 päivää tai kaksi vuotta maksullisessa paketissa"
           },
           "program": {
-            "rpo": "Muutokset viimeisimmän tilannevedoksen jälkeen, vedos jopa 5 minuutin välein",
+            "rpo": "Muutokset viimeisimmän tilannevedoksen jälkeen, vedos jopa 5 minuutin välein, jos jokainen ajo valmistuu ajoissa",
             "rto": "Tavoite: 4 tuntia soitostasi",
-            "auditLogs": "90 päivää"
+            "auditLogs": "90 päivää tai kaksi vuotta maksullisessa paketissa"
           },
           "retainer": {
             "rpo": "Räätälöity",
             "rto": "Räätälöity",
-            "auditLogs": "Vähintään 1 vuosi"
+            "auditLogs": "90 päivää tai kaksi vuotta maksullisessa paketissa"
           }
         }
       }
@@ -4722,7 +4722,7 @@
             },
             {
               "title": "Palauta",
-              "description": "Varmuuskopiopisteet ovat yhä tallessa. Ne säilytetään koneen ulkopuolella, joten vikaantunut kone ei vie niitä mukanaan, ja palautus tuo koko sovelluksen tietoineen takaisin uutena kopiona mille tahansa palvelimelle ja käynnistää sovelluksen.",
+              "description": "Varmuuskopiopisteet ovat yhä tallessa. Ne säilytetään koneen ulkopuolella, joten vikaantunut kone ei vie niitä mukanaan, ja palautus tuo koko sovelluksen tietoineen takaisin uutena kopiona mille tahansa tuetulle palvelimelle ja käynnistää sovelluksen.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4744,7 +4744,7 @@
             },
             {
               "traditional": "Valmis työ kertoo, että lähetys päättyi, ei sitä, että palautus onnistuu",
-              "rediacc": "Tilannevedokset etenevät todentamattomasta todennetuksi (tallennetut palat vastaavat tiivisteitään) ja todistetuksi (palautus avasi oikeaa sisältöä)"
+              "rediacc": "Tilannevedokset etenevät todentamattomasta todennetuksi (tarkistetut palat vastaavat tiivisteitään) ja todistetuksi (palautus avasi oikeaa sisältöä)"
             },
             {
               "traditional": "Poisto tulee voimaan heti",
@@ -5144,7 +5144,7 @@
         "blurb": "Testaa päivitykset tuotannon kopiolla",
         "meta": {
           "title": "Turvallinen päivitystestaus: kokeile kopiolla | Rediacc",
-          "description": "Kopioi tuotantoympäristö. Asenna päivitys kopioon. Katso, mikä hajoaa. Poista kopio tarvittaessa. Oikeisiin palvelimiin ei kosketa.",
+          "description": "Kopioi tuotantoympäristö. Asenna päivitys kopioon. Katso, mikä hajoaa. Poista kopio tarvittaessa. Tuotantosovellus ei muutu.",
           "keywords": "turvallinen päivitystestaus, korjauspäivitysten testaus, paketti- ja levykuvapäivitykset, tuotannon kopio, copy-on-write, päivitysten todentaminen"
         },
         "hero": {
@@ -5231,7 +5231,7 @@
         },
         "techDiff": {
           "title": "Miksi kopio on turvallinen paikka testata päivityksiä",
-          "description": "Rediacc kopioi koko tuotantosovelluksen: sen kontit, tietokannat ja asetukset. Kopio toimii omalla Docker-daemonillaan omassa eristetyssä verkossaan, joten kopioon tehdyt päivitykset eivät koske oikeisiin palvelimiin. Jos kopio hajoaa, poista se. Jos se toimii, tee sama päivitys oikeasti. Kopio jakaa isäntäkoneen ytimen, joten isäntäytimen päivitykset eivät kuulu tämän piiriin.",
+          "description": "Rediacc kopioi koko tuotantosovelluksen: sen kontit, tietokannat ja asetukset. Kopio toimii omalla Docker-daemonillaan omassa eristetyssä verkossaan, joten kopioon tehdyt päivitykset eivät muuta tuotantosovellusta. Kopio jakaa palvelimen tuotantosovelluksen kanssa, joten raskas testi voi hidastaa sitä. Jos kopio hajoaa, poista se. Jos se toimii, tee sama päivitys oikeasti. Kopio jakaa isäntäkoneen ytimen, joten isäntäytimen päivitykset eivät kuulu tämän piiriin.",
           "traditionalLabel": "Perinteinen tapa",
           "rediaccLabel": "Rediacc (tuotantosovelluksen kopio)",
           "rows": [
@@ -5293,7 +5293,7 @@
           ]
         },
         "mechanism": {
-          "note": "Päivitys tehdään kopioon, joka jakaa alkuperäisen lohkot ja toimii omalla Docker-daemonillaan ja verkollaan. Tuotantosovellus muuttuu vasta, kun kopio läpäisee kuntotarkistuksensa ja vaihe hyväksytään pääsyavaimella. Kopio jakaa isäntäkoneen ytimen, joten ytimen päivitykset eivät kuulu tämän piiriin."
+          "note": "Päivitys tehdään kopioon, joka jakaa alkuperäisen lohkot ja toimii omalla Docker-daemonillaan ja verkollaan. Tuotantosovellus muuttuu vasta, kun kopio läpäisee kuntotarkistuksensa ja vaihe hyväksytään pääsyavaimella. Kopio jakaa isäntäkoneen ytimen, joten ytimen päivitykset eivät kuulu tämän piiriin, ja raskas testi voi hidastaa tuotantosovellusta."
         },
         "rows": {
           "copyFirst": {
@@ -5579,7 +5579,7 @@
             },
             {
               "traditional": "Lukittu yhteen toimittajaan (AWS:stä AWS:ään, Azuresta Azureen)",
-              "rediacc": "Linux-koneelta toiselle, millä tahansa palveluntarjoajalla"
+              "rediacc": "Palvelimelta, jossa on tuettu Linux, toiselle, millä tahansa palveluntarjoajalla"
             },
             {
               "traditional": "Käsin tehtävä uudelleenrakennus ja DNS-vaihto toisessa sijainnissa",
@@ -5894,7 +5894,7 @@
             },
             {
               "title": "Todenna",
-              "description": "Jokainen ajo pistotarkistaa muutaman satunnaisen palan lähettämästään, ja päivittäinen tarkistus todentaa yhden säilön kokonaan, kunkin säilön vuorollaan. Komentoriviltä ajettava testipalautus tuo varmuuskopion takaisin väliaikaisella nimellä ja vertaa sitä lähteeseen.",
+              "description": "Jokaisen ajon jälkeen palvelin tarkistaa muutaman satunnaisen palan omasta paikallisesta kopiostaan, ja päivittäinen tarkistus lukee yhden säilön kyseisen kopion kokonaan, kunkin säilön vuorollaan. Kumpikaan ei lue kopiovarastoa. Komentoriviltä ajettava testipalautus tuo varmuuskopion kopiovarastosta takaisin väliaikaisella nimellä ja vertaa sitä lähteeseen.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5922,7 +5922,7 @@
             },
             {
               "traditional": "Käsin tehtävä pistotarkistus, parhaimmillaan neljännesvuosittain",
-              "rediacc": "Joka ajo pistotarkistaa lähetyksensä, ja päivittäinen tarkistus todentaa yhden säilön kokonaan, kunkin vuorollaan"
+              "rediacc": "Joka ajon jälkeen tarkistetaan otos palvelimen omasta paikallisesta kopiosta, ja joka päivä yhden säilön kyseinen kopio kokonaan, kunkin vuorollaan"
             },
             {
               "traditional": "Erillinen testiympäristö ja tuntien valmistelu",
@@ -5969,7 +5969,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testipalautus tuo tilannevedoksen takaisin varastosta väliaikaisella nimellä, vertaa sitä lähteeseen ja poistaa sen. Tilannevedokset etenevät todentamattomasta (mitään ei ole vielä tarkistettu) todennetuksi (tallennetut palat vastaavat tiivisteitään) ja todistetuksi (palautus avasi oikeaa sisältöä)."
+          "note": "Testipalautus tuo tilannevedoksen takaisin varastosta väliaikaisella nimellä, vertaa sitä lähteeseen ja poistaa sen. Tilannevedokset etenevät todentamattomasta (mitään ei ole vielä tarkistettu) todennetuksi (tarkistetut palat vastaavat tiivisteitään) ja todistetuksi (palautus avasi oikeaa sisältöä)."
         },
         "rows": {
           "testRestore": {
@@ -5978,7 +5978,7 @@
           },
           "checkCadence": {
             "heading": "Satunnaiset palat tarkistetaan joka ajon jälkeen, ja yksi säilö kokonaan joka päivä",
-            "body": "Paloja verrataan varmuuskopioinnin aikana tallennettuihin sormenjälkiin (tarkistussummiin). Päivittäinen täysi tarkistus käy säilöt läpi vuorotellen."
+            "body": "Palvelimen oman paikallisen kopion paloja verrataan varmuuskopioinnin aikana tallennettuihin sormenjälkiin (tarkistussummiin). Päivittäinen täysi tarkistus käy säilöt läpi vuorotellen. Kumpikaan ei lue kopiovarastoa."
           },
           "failureReaches": {
             "heading": "Epäonnistunut tai myöhässä oleva kopio näkyy päivittäisessä sähköpostissa, ja kuntotarkistus epäonnistuu",
@@ -6188,7 +6188,7 @@
         "blurb": "Kloonaa tuotanto. Hyökkää kopioon.",
         "meta": {
           "title": "Tunkeutumistesti tuotannon kopiolla | Rediacc",
-          "description": "Tee tuotannosta eristetty kopio ilman tallennettuja salaisuuksia ja vain rekistereihin rajatulla verkkoyhteydellä.",
+          "description": "Tee tuotannosta eristetty kopio ilman tallennettuja salaisuuksia ja vain rekistereihin rajatulla verkkoyhteydellä. Hyökkää kopiota vastaan ja poista se sitten. Tuotannon tiedot eivät muutu.",
           "keywords": "tunkeutumistestaus, penetraatiotestaus, tietoturvatestaus, haavoittuvuusskannaus, hyökkäys klooniin"
         },
         "hero": {
@@ -6274,7 +6274,7 @@
             },
             {
               "traditional": "Suuri riski (testaus tuotannossa) tai ei riskiä (mutta väärä kohde)",
-              "rediacc": "Kopio on kertakäyttöinen, eikä hyökkäys ulotu tuotantoon"
+              "rediacc": "Kopio on kertakäyttöinen, ja hyökkäys tehdään kopioon"
             },
             {
               "traditional": "Siistitty tai keksitty data",
@@ -6309,7 +6309,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testikopio jakaa alkuperäisen lohkot. Se toimii omalla Docker-daemonillaan ja verkollaan, käynnistyy ilman säilöön tallennettuja salaisuuksia ja tavoittaa vain konttirekisterit. Levykuvan tai taltion sisällä olevat tunnistetiedot kopioituvat sen mukana."
+          "note": "Testikopio jakaa alkuperäisen lohkot. Se toimii omalla Docker-daemonillaan ja verkollaan, käynnistyy ilman säilöön tallennettuja salaisuuksia ja tavoittaa vain konttirekisterit. Levykuvan tai taltion sisällä olevat tunnistetiedot kopioituvat sen mukana. Kopio jakaa palvelimen tuotantosovelluksen kanssa, joten raskas testi voi hidastaa sitä."
         },
         "comparison": {
           "title": "Automaattiset testialustat ja hyökättävä kopio",
@@ -6655,12 +6655,12 @@
         "blurb": "Loki, jossa jokainen muokattu rivi paljastuu",
         "meta": {
           "title": "Kirjausketju: kattava tapahtumaloki | Rediacc",
-          "description": "Täysi näkyvyys siihen, kuka teki mitä, milloin ja miksi. Peukaloinnin paljastavat auditointilokit: muokattu tai poistettu rivi näkyy.",
-          "keywords": "kirjausketju, vaatimustenmukaisuuden lokitus, peukaloinnin paljastavat lokit, SHA-256-allekirjoitettu, tarkastusraportti"
+          "description": "Näe, kuka muutti konfiguraatiota, milloin ja millä komennolla. Peukaloinnin paljastavat auditointilokit: muokattu tai poistettu rivi näkyy.",
+          "keywords": "kirjausketju, vaatimustenmukaisuuden lokitus, peukaloinnin paljastavat lokit, SHA-256-tiivisteketju, tarkastusraportti"
         },
         "hero": {
-          "title": "Loki jokaisesta muutoksesta, jossa muokattu rivi paljastuu",
-          "line": "Jokainen rdc:n kautta tehty muutos, evätty toiminto ja salaisuuden paljastus kirjataan, ja yksi komento tarkistaa ketjun ja nimeää ensimmäisen muokatun rivin."
+          "title": "Loki jokaisesta konfiguraation muutoksesta, jossa muokattu rivi paljastuu",
+          "line": "Jokainen rdc:n kautta tehty konfiguraation muutos, evätty toiminto ja salaisuuden paljastus kirjataan, ja yksi komento tarkistaa ketjun ja nimeää ensimmäisen muokatun rivin."
         },
         "problem": {
           "title": "Ilman täydellistä kirjanpitoa poikkeama on arvailua",
@@ -6718,7 +6718,7 @@
           "steps": [
             {
               "title": "Kirjaa",
-              "description": "Jokainen rdc:n kautta tehty muutos, evätty toiminto ja salaisuuden paljastus kirjataan, ja portaali tallentaa kirjautumiset ja tilitapahtumat. Se on oletuksena päällä. Lue lokia rajattuna ajan, polun tai tekijän mukaan.",
+              "description": "Jokainen rdc:n kautta tehty konfiguraation muutos, evätty toiminto ja salaisuuden paljastus kirjataan, ja portaali tallentaa kirjautumiset ja tilitapahtumat. Se on oletuksena päällä. Lue lokia rajattuna ajan, polun tai tekijän mukaan.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6752,7 +6752,7 @@
             },
             {
               "traditional": "Erikseen kytkettävä lokitus: tapahtumat jäävät puuttumaan tai suodattuvat pois",
-              "rediacc": "Oletuksena päällä jokaiselle rdc:n kautta tehdylle muutokselle"
+              "rediacc": "Oletuksena päällä jokaiselle rdc:n kautta tehdylle konfiguraation muutokselle"
             },
             {
               "traditional": "Koostaminen kestää tunteja: tietoja yhdistellään käsin eri järjestelmistä",
@@ -6797,7 +6797,7 @@
           ]
         },
         "mechanism": {
-          "note": "Jokainen auditointilokin rivi sisältää edellisen rivin tiivisteen, joten muokattu tai poistettu rivi katkaisee ketjun. Yksi komento tarkistaa koko ketjun ja nimeää ensimmäisen rivin, joka ei täsmää."
+          "note": "Jokainen auditointilokin rivi sisältää edellisen rivin tiivisteen, joten muokattu tai poistettu rivi katkaisee ketjun. Yksi komento tarkistaa koko ketjun ja nimeää ensimmäisen rivin, joka ei täsmää. Loki on tiedosto tietokoneella, jolla rdc:tä ajetaan, joten tietokonetta hallitseva henkilö voisi silti vaihtaa koko tiedoston."
         },
         "rows": {
           "chain": {
@@ -6920,7 +6920,7 @@
             },
             {
               "traditional": "Toimittajan omat lokit, joita asiakas ei voi tarkistaa",
-              "rediacc": "Loki jokaisesta rdc:n kautta tehdystä muutoksesta ja salaisuuden paljastuksesta, jokainen rivi ketjutettuna edelliseen"
+              "rediacc": "Loki jokaisesta rdc:n kautta tehdystä konfiguraation muutoksesta ja salaisuuden paljastuksesta, jokainen rivi ketjutettuna edelliseen"
             },
             {
               "traditional": "Suljettu varmuuskopiomuoto. Lähteminen vaatii toimittajan hoitaman siirron.",
@@ -7081,7 +7081,7 @@
         },
         "techDiff": {
           "title": "Miksi palautus hyökkäystä edeltävältä ajalta toimii",
-          "description": "Uusin varmuuskopio voi jo sisältää hyökkääjän tekemiä muutoksia. Jokainen Rediaccin varmuuskopiopiste (tilannevedos: sovellus ja sen tiedot tallennettuina yhdellä hetkellä) säilyttää aikansa, joten palautuksessa valitaan viimeinen <span class=\"sp-emphasis\">ennen hyökkäystä</span> otettu ja tuodaan se takaisin uutena kopiona hyökkäyksen kohteeksi joutuneen rinnalle. Vikaantunut palvelin ei vie varmuuskopioita mukanaan: ne säilytetään koneen ulkopuolella, ja palautuksen voi ajaa millä tahansa muulla palvelimella.",
+          "description": "Uusin varmuuskopio voi jo sisältää hyökkääjän tekemiä muutoksia. Jokainen Rediaccin varmuuskopiopiste (tilannevedos: sovellus ja sen tiedot tallennettuina yhdellä hetkellä) säilyttää aikansa, joten palautuksessa valitaan viimeinen <span class=\"sp-emphasis\">ennen hyökkäystä</span> otettu ja tuodaan se takaisin uutena kopiona hyökkäyksen kohteeksi joutuneen rinnalle. Vikaantunut palvelin ei vie varmuuskopioita mukanaan: ne säilytetään koneen ulkopuolella, ja palautuksen voi ajaa toisella tuetulla palvelimella.",
           "traditionalLabel": "Perinteinen uudelleenrakennus",
           "rediaccLabel": "Rediacc (palautus valitulta ajanhetkeltä)",
           "rows": [
@@ -7390,8 +7390,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Mikä tahansa Linux-kone",
-              "description": "Ei pilvikohtaisia asetuksia. Mikä tahansa SSH:n kautta tavoitettava Linux-kone voi olla uusi koti, ja yksi komento valmistelee sen.",
+              "title": "Palvelin, jossa on tuettu Linux",
+              "description": "Ei pilvikohtaisia asetuksia. Mikä tahansa SSH:n kautta tavoitettava palvelin, jossa on tuettu Linux, voi olla uusi koti, ja yksi komento valmistelee sen.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7409,11 +7409,11 @@
             },
             {
               "traditional": "Koko datan vienti: lukittu muoto, muunnos pakollinen",
-              "rediacc": "Tavallinen Linux-tallennustila: ei muunnosta, mikä tahansa Linux-kone"
+              "rediacc": "Tavallinen Linux-tallennustila: ei muunnosta, mikä tahansa palvelin, jossa on tuettu Linux"
             },
             {
               "traditional": "Vaatii pilvikohtaisia työkaluja: Terraform-määritysten uudelleenkirjoitus, API-muutokset",
-              "rediacc": "Samat rdc-komennot jokaisella Linux-koneella"
+              "rediacc": "Samat rdc-komennot jokaisella palvelimella"
             },
             {
               "traditional": "Kubernetes-klusterit rakennetaan käsin uudelleen uudella palveluntarjoajalla",
@@ -7476,8 +7476,8 @@
             "body": "Jokainen säilö on LUKS:lla (Linuxin vakiomuotoinen levynsalaus) salattu levykuva btrfs:ssä, ja molemmat ovat sisäänrakennettuina Linuxissa, joten tavalliset cryptsetup- ja mount-komennot avaavat sen avaimellasi. Vientivaihetta ei ole."
           },
           "anyLinux": {
-            "heading": "SSH:n kautta tavoitettava Linux-palvelin voi olla uusi koti",
-            "body": "Pilvikohtaisia asetuksia ei tarvita. Lisää Linux-palvelin, johon saat yhteyden SSH:lla (etäkirjautuminen), ja yksi komento valmistelee sen."
+            "heading": "Palvelin, jossa on tuettu Linux, voi olla uusi koti",
+            "body": "Pilvikohtaisia asetuksia ei tarvita. Lisää palvelin, jossa on jokin viidestä tuetusta Linux-järjestelmästä ja johon saat yhteyden SSH:lla (etäkirjautuminen), ja yksi komento valmistelee sen."
           }
         }
       },
@@ -9493,7 +9493,7 @@
     "getStarted": {
       "meta": {
         "title": "Aloita Rediaccin käyttö | Maksuton tili tai CLI",
-        "description": "Kaksi maksutonta tapaa aloittaa: tili, jolla saat koontinäytön, lisenssit, kopiovarastot, selainkonsolin ja tekoälychatin, tai CLI ilman tiliä."
+        "description": "Kaksi maksutonta tapaa aloittaa: tili, jolla saat koontinäytön, lisenssit ja kopiovarastot, tai CLI ilman tiliä."
       }
     },
     "workWithUs": {
@@ -11681,7 +11681,7 @@
           },
           {
             "tone": "original",
-            "text": "Mikä tahansa Linux-palvelin, ei pilviasetuksia"
+            "text": "Palvelin, jossa on tuettu Linux, ei pilviasetuksia"
           },
           {
             "tone": "done",
@@ -12189,7 +12189,7 @@
         "failoverDrill": "Aja palautusharjoitus varakoneella",
         "moveCluster": "Siirrä tuotantoklusteri koneelle server-2",
         "migrateEncrypted": "Siirrä accounting Helsinkiin",
-        "auditVerify": "Todista, ettei auditointilokia ole muokattu",
+        "auditVerify": "Tarkista, onko auditointilokissa muokattuja rivejä",
         "configWhere": "Missä konfiguraatiomme säilytetään?",
         "restoreShop": "Palauta shop hyökkäystä edeltävään tilaan",
         "pipelineCopy": "Anna jokaiselle pull requestille oma app-kopio",
@@ -12828,7 +12828,7 @@
         "cve": "Paikkaa hyväksikäytetty CVE",
         "results": {
           "fork": "Päivitys testattu kopiossa. shop-säilöön ei koskettu.",
-          "backupNow": "Vain muuttuneet osat lähetettiin, salattuina. Vedos luettiin takaisin ja tarkistettiin.",
+          "backupNow": "Vain muuttuneet osat lähetettiin, salattuina. Kopiovarasto näkee vain salattua dataa.",
           "moveShop": "shop toimii kohteessa {targetCity} yhden pääsyavaimen ja 20,5 s:n katkon jälkeen.",
           "cve": "Korjaus testattiin kopiossa, sitten shop korjattiin yhden pääsyavaimen jälkeen."
         }

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: ja
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
@@ -39,7 +39,7 @@ rdc provider add my-linode \
 
 | オプション | 説明 |
 |--------|-------------|
-| `--provider <source>` | `linode/linode`や`hetznercloud/hcloud`などの、既知のプロバイダー |
+| `--provider <source>` | `linode/linode`や`hetznercloud/hcloud`などの、既知のプロバイダー。テスト済みはごく一部です。AWS、Azure、Google Cloudの設定はまだテストしていません |
 | `--source <source>` | カスタムプロバイダーのOpenTofuのソース。`--resource`、`--ipv4-output`、`--ssh-key-attr`でマッピングします |
 | `--token-env <var>` | APIトークンを保持する環境変数 |
 | `--region <region>`、`--type <type>`、`--image <image>` | 新しいマシンの既定値 |

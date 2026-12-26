@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: fr
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ Le cluster exécute [k3s](https://k3s.io/), installé et géré par Rediacc.
 | Fork | Copie du dépôt | Copie de l'espace de noms et de ses volumes |
 | Copie d'un ensemble | Sans objet | `rdc cluster fork`, `rdc cluster migrate` |
 
-Les nœuds du cluster sont enregistrés comme des machines ordinaires nommées `<cluster>-<pool>-<n>`. Les commandes d'état, de terminal et de sauvegarde fonctionnent sur eux sans changement.
+Les nœuds du cluster sont enregistrés comme des machines ordinaires nommées `<cluster>-<pool>-<n>`. Les commandes d'état et de terminal fonctionnent sur eux sans changement. Les sauvegardes vers un stockage ne couvrent que les dépôts Docker : les dépôts d'un cluster ne sont pas inclus.
 
 ## Créer un dépôt dans un cluster
 

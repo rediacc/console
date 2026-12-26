@@ -12,7 +12,7 @@ language: en
 
 > **Test Everything. Risk Nothing. Upgrade With Confidence.**
 
-Quick note: Rediacc has no production customers yet. This is a use case example showing how the architecture handles this scenario in practice, not a case study from a real deployment.
+Quick note: Rediacc has no production customers yet. This is a use case example showing how the architecture handles this scenario in practice, not a case study from a real deployment. Such a size needs an Enterprise order that allows it: without one, an app can hold up to 1 TB.
 
 **Crisis scenario:** During a database upgrade, an **unexpected error** occurred that prevented reverting to the old version or proceeding to the new one. Customers couldn't access systems, and 5000+ employees couldn't work. The only exit was a full system restore, costing hours of engineer time while the business was offline.
 

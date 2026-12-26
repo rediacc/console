@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: hu
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Felhős kiszolgálók létrehozása
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Kapcsoló | Leírás |
 |--------|-------------|
-| `--provider <source>` | Ismert szolgáltató, például `linode/linode` vagy `hetznercloud/hcloud` |
+| `--provider <source>` | Ismert szolgáltató, például `linode/linode` vagy `hetznercloud/hcloud`. Csak néhányat teszteltünk. Az AWS, az Azure és a Google Cloud beállításait még nem teszteltük |
 | `--source <source>` | Egyéni szolgáltató OpenTofu forrása, a leképezéshez `--resource`, `--ipv4-output` és `--ssh-key-attr` kapcsolókkal |
 | `--token-env <var>` | Az API-tokent tartalmazó környezeti változó |
 | `--region <region>`, `--type <type>`, `--image <image>` | Az új gépek alapértelmezései |

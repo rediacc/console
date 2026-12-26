@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: pl
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Po każdej zmianie, odmowie i zgodzie na `--reveal` w `rdc` w lokalnym dzienniku audytu powstaje jeden wiersz. Każdy wiersz zawiera skrót poprzedniego, więc edycja lub usunięcie dowolnego wiersza przerywa łańcuch we wszystkich kolejnych. Dziennik nigdy nie zawiera wartości sekretów, więc można go bezpiecznie udostępnić osobie sprawdzającej bezpieczeństwo lub dołączyć do zgłoszenia błędu.
+Po każdej zmianie konfiguracji, odmowie i zgodzie na `--reveal` w `rdc` w lokalnym dzienniku audytu powstaje jeden wiersz. Każdy wiersz zawiera skrót poprzedniego, więc edycja lub usunięcie dowolnego wiersza przerywa łańcuch we wszystkich kolejnych. Dziennik nigdy nie zawiera wartości sekretów, więc można go bezpiecznie udostępnić osobie sprawdzającej bezpieczeństwo lub dołączyć do zgłoszenia błędu. Łańcuch ma swoją granicę: dziennik to plik na komputerze, na którym działa `rdc`, więc osoba, która ma kontrolę nad tym komputerem, mimo to może zastąpić cały plik.
 
 ## Co zapisuje wiersz
 

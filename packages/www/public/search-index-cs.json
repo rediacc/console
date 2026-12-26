@@ -1354,7 +1354,7 @@
   {
     "id": "search-454",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/cs/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-9535",
     "content": "Auditní log akcí AI agentů",
-    "body": "Každá změna, každé odmítnutí a každé povolené --reveal provedené přes rdc zapíše jeden řádek do místního auditního logu. Každý řádek nese hash řádku před ním, takže úprava nebo odstranění kteréhokoli řádku přeruší řetězec pro všechny následující. Log nikdy neobsahuje hodnoty tajných údajů, a proto ho můžete bezpečně sdílet s bezpečnostním auditorem nebo přiložit k hlášení chyby.",
-    "excerpt": "Každá změna, každé odmítnutí a každé povolené --reveal provedené přes rdc zapíše jeden řádek do místního auditního logu. Každý řádek nese hash řádku p...",
+    "body": "Každá změna konfigurace, každé odmítnutí a každé povolené --reveal provedené přes rdc zapíše jeden řádek do místního auditního logu. Každý řádek nese hash řádku před ním, takže úprava nebo odstranění kteréhokoli řádku přeruší řetězec pro všechny následující. Log nikdy neobsahuje hodnoty tajných údajů, a proto ho můžete bezpečně sdílet s bezpečnostním auditorem nebo přiložit k hlášení chyby. Řetězec má svou mez: log je soubor na počítači, na kterém běží rdc, takže kdo má ten počítač pod kontrolou, mohl by i tak nahradit celý soubor.",
+    "excerpt": "Každá změna konfigurace, každé odmítnutí a každé povolené --reveal provedené přes rdc zapíše jeden řádek do místního auditního logu. Každý řádek nese...",
     "category": "Documentation",
     "page": "/cs/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-9584",
     "content": "Úložiště a šifrování",
-    "body": "# Úložiště a šifrování Na obou backendech úložiště je každý repozitář v klidu zašifrován vlastním klíčem a klíč je uložený v konfiguraci zákazníka. Repozitáře jsou uloženy v datovém úložišti na každém stroji. Tato stránka popisuje, co šifrování chrání, oba backendy datového úložiště a repozitáře Kubernetes. Celkový návrh popisuje stránka Architektura. Repozitáře se ukládají do datového úložiště serveru (ve výchozím stavu /mnt/rediacc). Každý repozitář: Má náhodně vygenerovanou heslovou frázi, které se říká klíč disku. Je zašifrován jako celek: data aplikace, obrazy Dockeru i svazky. Je odemčený jen po dobu, kdy je připojený, a jen svým klíčem disku. Klíč disku je uložen v konfiguraci CLI a nikdy na serveru. Bez něj tedy data nelze přečíst, a to ani s právy root na serveru nebo s kopií jeho disků. Při zapnutém automatickém spouštění zůstává na serveru sekundární klíč, aby se repozitář připojil při startu serveru. Viz Automatické spouštění při startu.",
+    "body": "# Úložiště a šifrování Na obou backendech úložiště je každý repozitář v klidu zašifrován vlastním klíčem a klíč je uložený v konfiguraci zákazníka. Repozitáře jsou uloženy v datovém úložišti na každém stroji. Tato stránka popisuje, co šifrování chrání, oba backendy datového úložiště a repozitáře Kubernetes. Celkový návrh popisuje stránka Architektura. Repozitáře se ukládají do datového úložiště serveru (ve výchozím stavu /mnt/rediacc). Každý repozitář: Má náhodně vygenerovanou heslovou frázi, které se říká klíč disku. Je zašifrován jako celek: data aplikace, obrazy Dockeru i svazky. Je odemčený jen po dobu, kdy je připojený, a jen svým klíčem disku. Klíč disku je uložen v konfiguraci CLI a nikdy na serveru, takže dokud je aplikace zastavená a zamčená, nikdo bez něj data nepřečte, a to ani s právy root na serveru nebo s kopií jeho disků. Když aplikace běží, člověk s právy root na serveru je přečíst může. Při zapnutém automatickém spouštění zůstává na serveru sekundární klíč, aby se repozitář připojil při startu serveru. Viz Automatické spouštění při startu.",
     "excerpt": "# Úložiště a šifrování Na obou backendech úložiště je každý repozitář v klidu zašifrován vlastním klíčem a klíč je uložený v konfiguraci zákazníka. Re...",
     "category": "Documentation",
     "page": "/cs/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-10001",
     "content": "Vytvoření clusteru",
-    "body": "Deklarujte cluster a jeho skupiny uzlů. Zatím se nic nezřizuje: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Skupina uzlů se zapisuje jako name:role:count[:size]. Role jsou ceph, k8s-server, k8s-agent a hyperconverged. Hyperkonvergované uzly provozují úložiště i Kubernetes zároveň a musíte je zvolit výslovně, protože obojí soupeří o paměť. Zřiďte stroje, na každém nastavte agenta Rediacc a nainstalujte komponenty, nejprve Ceph: `bash rdc cluster create prod ` Stroje u poskytovatelů cloudu se zřizují přes OpenTofu, stejně jako rdc machine provision. --provider kvm` vytvoří místní testovací cluster (viz Experimentální virtuální stroje).",
+    "body": "Deklarujte cluster a jeho skupiny uzlů. Zatím se nic nezřizuje: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Skupina uzlů se zapisuje jako name:role:count[:size]. Role jsou ceph, k8s-server, k8s-agent a hyperconverged. Cluster má jeden řídicí server: z několika uvedených se nainstaluje jen první. Hyperkonvergované uzly provozují úložiště i Kubernetes zároveň a musíte je zvolit výslovně, protože obojí soupeří o paměť. Zřiďte stroje, na každém nastavte agenta Rediacc a nainstalujte komponenty, nejprve Ceph: `bash rdc cluster create prod ` Stroje u poskytovatelů cloudu se zřizují přes OpenTofu, stejně jako rdc machine provision. --provider kvm` vytvoří místní testovací cluster (viz Experimentální virtuální stroje).",
     "excerpt": "Deklarujte cluster a jeho skupiny uzlů. Zatím se nic nezřizuje: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:cep...",
     "category": "Documentation",
     "page": "/cs/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-10002",
     "content": "Kontrola a úprava clusteru",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Skupiny k8s-agent se škálují na místě. Skupinu ceph rozšiřujte přímo nástrojem cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Skupiny k8s-agent se škálují na místě. Rozšíření skupiny tímto způsobem zatím funguje jen s --provider kvm. U cloudového poskytovatele nejprve vytvořte stroj a přidejte ho příkazem rdc cluster join. Skupinu ceph rozšiřujte přímo nástrojem cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/cs/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-10022",
     "content": "Pojmy",
-    "body": "| Pojem | Repozitář Docker | Repozitář Kubernetes | |---|---|---| | Kde běží | Izolovaný démon Dockeru | Namespace v clusteru | | Proměnná prostředí | DOCKER_HOST | KUBECONFIG | | Nasazuje | renet compose v Rediaccfile | Soubory v manifests/, které aplikuje rdc repo up | | Fork | Kopie repozitáře | Kopie namespace a jeho svazků | | Kopie celého prostředí | Nelze použít | rdc cluster fork, rdc cluster migrate | Uzly clusteru jsou zaregistrované jako běžné stroje s názvy <cluster>-<pool>-<n>. Příkazy pro stav, terminál a zálohy na nich fungují beze změny.",
+    "body": "| Pojem | Repozitář Docker | Repozitář Kubernetes | |---|---|---| | Kde běží | Izolovaný démon Dockeru | Namespace v clusteru | | Proměnná prostředí | DOCKER_HOST | KUBECONFIG | | Nasazuje | renet compose v Rediaccfile | Soubory v manifests/, které aplikuje rdc repo up | | Fork | Kopie repozitáře | Kopie namespace a jeho svazků | | Kopie celého prostředí | Nelze použít | rdc cluster fork, rdc cluster migrate | Uzly clusteru jsou zaregistrované jako běžné stroje s názvy <cluster>-<pool>-<n>. Příkazy pro stav a terminál na nich fungují beze změny. Zálohy do úložiště zahrnují jen repozitáře Dockeru: repozitáře v clusteru zahrnuté nejsou.",
     "excerpt": "| Pojem | Repozitář Docker | Repozitář Kubernetes | |---|---|---| | Kde běží | Izolovaný démon Dockeru | Namespace v clusteru | | Proměnná prostředí |...",
     "category": "Documentation",
     "page": "/cs/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-10047",
     "content": "2. **Rozdělení dotazů**",
-    "body": "Dotazy pro čtení se rozdělily mezi více strojů Zápisy zůstaly v hlavní databázi, aby byla zachována konzistence",
-    "excerpt": "Dotazy pro čtení se rozdělily mezi více strojů Zápisy zůstaly v hlavní databázi, aby byla zachována konzistence",
+    "body": "Dotazy pro čtení se rozdělily mezi více strojů. V clusteru je rozděluje Rediacc. U samostatných serverů je tam musí posílat aplikace Zápisy zůstaly v hlavní databázi, aby byla zachována konzistence",
+    "excerpt": "Dotazy pro čtení se rozdělily mezi více strojů. V clusteru je rozděluje Rediacc. U samostatných serverů je tam musí posílat aplikace Zápisy zůstaly v...",
     "category": "Documentation",
     "page": "/cs/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-10048",
     "content": "3. **Škálování s nízkými náklady**",
-    "body": "Zastaralý systém doplnily další servery, aniž by se měnil Nebylo potřeba kupovat nový hardware → Cloudové servery si firma pronajímala po hodinách, aby optimalizovala náklady",
-    "excerpt": "Zastaralý systém doplnily další servery, aniž by se měnil Nebylo potřeba kupovat nový hardware → Cloudové servery si firma pronajímala po hodinách, ab...",
+    "body": "Zastaralou databázi doplnily další servery, aniž by se měnila Nebylo potřeba kupovat nový hardware → Cloudové servery si firma pronajímala po hodinách, aby optimalizovala náklady",
+    "excerpt": "Zastaralou databázi doplnily další servery, aniž by se měnila Nebylo potřeba kupovat nový hardware → Cloudové servery si firma pronajímala po hodinách...",
     "category": "Documentation",
     "page": "/cs/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-10612",
     "content": "Aktualizace bez rizika",
-    "body": "Vše otestujte. Nic neriskujte. Aktualizujte s jistotou. Krátká poznámka: Rediacc zatím nemá žádné produkční zákazníky. Toto je příklad použití, který ukazuje, jak architektura takový scénář v praxi zvládá, ne případová studie ze skutečného nasazení. Krizový scénář: Během aktualizace databáze nastala neočekávaná chyba, která znemožnila vrátit se ke staré verzi i pokračovat k nové. Zákazníci se nedostali do systémů a více než 5000 zaměstnanců nemohlo pracovat. Jedinou cestou bylo úplné obnovení systému, které stálo hodiny práce techniků, zatímco firma byla mimo provoz.",
+    "body": "Vše otestujte. Nic neriskujte. Aktualizujte s jistotou. Krátká poznámka: Rediacc zatím nemá žádné produkční zákazníky. Toto je příklad použití, který ukazuje, jak architektura takový scénář v praxi zvládá, ne případová studie ze skutečného nasazení. Taková velikost vyžaduje objednávku Enterprise, která ji dovoluje: bez ní může mít aplikace nejvýše 1 TB. Krizový scénář: Během aktualizace databáze nastala neočekávaná chyba, která znemožnila vrátit se ke staré verzi i pokračovat k nové. Zákazníci se nedostali do systémů a více než 5000 zaměstnanců nemohlo pracovat. Jedinou cestou bylo úplné obnovení systému, které stálo hodiny práce techniků, zatímco firma byla mimo provoz.",
     "excerpt": "Vše otestujte. Nic neriskujte. Aktualizujte s jistotou. Krátká poznámka: Rediacc zatím nemá žádné produkční zákazníky. Toto je příklad použití, který...",
     "category": "Documentation",
     "page": "/cs/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-10847",
     "content": "Přidání poskytovatele",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Volba | Popis | |--------|-------------| | --provider <source> | Známý poskytovatel, například linode/linode nebo hetznercloud/hcloud | | --source <source> | Zdroj OpenTofu vlastního poskytovatele, s --resource, --ipv4-output a --ssh-key-attr pro jeho namapování | | --token-env <var> | Proměnná prostředí, která obsahuje API token | | --region <region>, --type <type>, --image <image> | Výchozí hodnoty pro nové stroje | | --ssh-user <user> | Uživatel SSH, ve výchozím stavu root | Je nutné zadat jednu z voleb --provider nebo --source. rdc provider list zobrazí zaregistrované poskytovatele a rdc provider remove <name> jednoho odebere.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Volba | Popis | |--------|-------------| | --provider <source> | Známý poskytovatel, například linode/linode nebo hetznercloud/hcloud. Otestovaných je jen několik. Nastavení pro AWS, Azure a Google Cloud zatím otestovaná nejsou | | --source <source> | Zdroj OpenTofu vlastního poskytovatele, s --resource, --ipv4-output a --ssh-key-attr pro jeho namapování | | --token-env <var> | Proměnná prostředí, která obsahuje API token | | --region <region>, --type <type>, --image <image> | Výchozí hodnoty pro nové stroje | | --ssh-user <user> | Uživatel SSH, ve výchozím stavu root | Je nutné zadat jednu z voleb --provider nebo --source. rdc provider list zobrazí zaregistrované poskytovatele a rdc provider remove <name> jednoho odebere.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Volba | Popis | |----...",
     "category": "Documentation",
     "page": "/cs/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-11219",
     "content": "Zálohy, které kopírují jen změny",
-    "body": "Zálohujte každý den, kopírujte jen to, co se změnilo. Poznámka: Toto je příklad použití, který ukazuje, jak Rediacc zálohuje velkou databázi. Jsme startup a zatím nemáme platící zákazníky, proto to berte jako scénář, pro který jsme produkt navrhli, ne jako hotovou případovou studii.",
+    "body": "Zálohujte každý den, kopírujte jen to, co se změnilo. Poznámka: Toto je příklad použití, který ukazuje, jak Rediacc zálohuje velkou databázi. Jsme startup a zatím nemáme platící zákazníky, proto to berte jako scénář, pro který jsme produkt navrhli, ne jako hotovou případovou studii. Taková velikost vyžaduje objednávku Enterprise, která ji dovoluje: bez ní může mít aplikace nejvýše 1 TB.",
     "excerpt": "Zálohujte každý den, kopírujte jen to, co se změnilo. Poznámka: Toto je příklad použití, který ukazuje, jak Rediacc zálohuje velkou databázi. Jsme sta...",
     "category": "Documentation",
     "page": "/cs/docs/zero-cost-backup",

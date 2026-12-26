@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: fi
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Jokainen `rdc`:n kautta tehty muutos, esto ja `--reveal`-valtuutus kirjoittaa yhden rivin paikalliseen auditointilokiin. Jokaisella rivillä on edellisen rivin tiiviste, joten minkä tahansa rivin muokkaaminen tai poistaminen katkaisee ketjun kaikilta sen jälkeisiltä riveiltä. Lokissa ei koskaan ole salaisia arvoja, joten sen voi turvallisesti jakaa tietoturvatarkastajalle tai liittää vikailmoitukseen.
+Jokainen `rdc`:n kautta tehty konfiguraation muutos, esto ja `--reveal`-valtuutus kirjoittaa yhden rivin paikalliseen auditointilokiin. Jokaisella rivillä on edellisen rivin tiiviste, joten minkä tahansa rivin muokkaaminen tai poistaminen katkaisee ketjun kaikilta sen jälkeisiltä riveiltä. Lokissa ei koskaan ole salaisia arvoja, joten sen voi turvallisesti jakaa tietoturvatarkastajalle tai liittää vikailmoitukseen. Ketjulla on rajansa: loki on tiedosto tietokoneella, jolla `rdc`:tä ajetaan, joten tietokonetta hallitseva henkilö voisi silti vaihtaa koko tiedoston.
 
 ## Mitä rivi tallentaa
 

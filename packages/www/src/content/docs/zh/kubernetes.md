@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ Kubernetes 集群遵循与 Docker 仓库相同的模型。集群是一组命名�
 | 分叉 | 仓库的副本 | 命名空间及其卷的副本 |
 | 整体复制 | 不适用 | `rdc cluster fork`、`rdc cluster migrate` |
 
-集群节点会注册为名为 `<cluster>-<pool>-<n>` 的普通机器。状态、终端和备份命令在它们上面照常使用。
+集群节点会注册为名为 `<cluster>-<pool>-<n>` 的普通机器。状态和终端命令在它们上面照常使用。到备份存储的备份只涵盖 Docker 仓库：集群中的仓库不包括在内。
 
 ## 在集群中创建仓库
 

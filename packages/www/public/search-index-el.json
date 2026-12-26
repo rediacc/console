@@ -1354,7 +1354,7 @@
   {
     "id": "search-952",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/el/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-15913",
     "content": "Αρχείο ελέγχου για τις ενέργειες πρακτόρων AI",
-    "body": "Κάθε μεταβολή, κάθε άρνηση και κάθε εξουσιοδότηση --reveal μέσω του rdc γράφει μία γραμμή σε ένα τοπικό αρχείο ελέγχου. Κάθε γραμμή φέρει το hash της προηγούμενης γραμμής, επομένως η επεξεργασία ή η διαγραφή οποιασδήποτε γραμμής σπάει την αλυσίδα για όλες τις επόμενες. Το αρχείο δεν περιέχει ποτέ μυστικές τιμές, άρα μπορείτε με ασφάλεια να το δώσετε σε έναν ελεγκτή ασφαλείας ή να το επισυνάψετε σε μια αναφορά σφάλματος.",
-    "excerpt": "Κάθε μεταβολή, κάθε άρνηση και κάθε εξουσιοδότηση --reveal μέσω του rdc γράφει μία γραμμή σε ένα τοπικό αρχείο ελέγχου. Κάθε γραμμή φέρει το hash της...",
+    "body": "Κάθε αλλαγή της διαμόρφωσης, κάθε άρνηση και κάθε εξουσιοδότηση --reveal μέσω του rdc γράφει μία γραμμή σε ένα τοπικό αρχείο ελέγχου. Κάθε γραμμή φέρει το hash της προηγούμενης γραμμής, επομένως η επεξεργασία ή η διαγραφή οποιασδήποτε γραμμής σπάει την αλυσίδα για όλες τις επόμενες. Το αρχείο δεν περιέχει ποτέ μυστικές τιμές, άρα μπορείτε με ασφάλεια να το δώσετε σε έναν ελεγκτή ασφαλείας ή να το επισυνάψετε σε μια αναφορά σφάλματος. Η αλυσίδα έχει ένα όριο: το αρχείο βρίσκεται στον υπολογιστή όπου τρέχει το rdc, οπότε όποιος ελέγχει αυτόν τον υπολογιστή θα μπορούσε παρ' όλα αυτά να αντικαταστήσει ολόκληρο το αρχείο.",
+    "excerpt": "Κάθε αλλαγή της διαμόρφωσης, κάθε άρνηση και κάθε εξουσιοδότηση --reveal μέσω του rdc γράφει μία γραμμή σε ένα τοπικό αρχείο ελέγχου. Κάθε γραμμή φέρε...",
     "category": "Documentation",
     "page": "/el/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-15962",
     "content": "Αποθηκευτικός χώρος και κρυπτογράφηση",
-    "body": "# Αποθηκευτικός χώρος και κρυπτογράφηση Και στα δύο συστήματα αποθήκευσης, κάθε αποθετήριο κρυπτογραφείται σε αδράνεια με το δικό του κλειδί, και το κλειδί φυλάσσεται στη διαμόρφωση του πελάτη. Τα αποθετήρια βρίσκονται σε ένα datastore ανά μηχάνημα. Η σελίδα αυτή περιγράφει τι προστατεύει η κρυπτογράφηση, τα δύο συστήματα του datastore και τα αποθετήρια Kubernetes. Για τον συνολικό σχεδιασμό, δείτε την Αρχιτεκτονική. Τα αποθετήρια αποθηκεύονται στο datastore του διακομιστή (προεπιλογή /mnt/rediacc). Κάθε αποθετήριο: Έχει μια τυχαία παραγόμενη φράση πρόσβασης, που ονομάζεται κλειδί δίσκου. Κρυπτογραφείται ολόκληρο: τα δεδομένα της εφαρμογής, οι εικόνες Docker και οι τόμοι. Ξεκλειδώνεται μόνο όσο είναι προσαρτημένο και μόνο με το κλειδί δίσκου του. Το κλειδί δίσκου αποθηκεύεται στη διαμόρφωση του CLI και ποτέ στον διακομιστή, επομένως χωρίς αυτό τα δεδομένα δεν μπορούν να διαβαστούν, ούτε από κάποιον με δικαιώματα root στον διακομιστή ή με αντίγραφο των δίσκων του. Όταν είναι ενεργοποιημένη η αυτόματη εκκίνηση, ένα δευτερεύον κλειδί μένει στον διακομιστή, ώστε το αποθετήριο να προσαρτάται κατά την εκκίνηση. Δείτε την Αυτόματη εκκίνηση.",
+    "body": "# Αποθηκευτικός χώρος και κρυπτογράφηση Και στα δύο συστήματα αποθήκευσης, κάθε αποθετήριο κρυπτογραφείται σε αδράνεια με το δικό του κλειδί, και το κλειδί φυλάσσεται στη διαμόρφωση του πελάτη. Τα αποθετήρια βρίσκονται σε ένα datastore ανά μηχάνημα. Η σελίδα αυτή περιγράφει τι προστατεύει η κρυπτογράφηση, τα δύο συστήματα του datastore και τα αποθετήρια Kubernetes. Για τον συνολικό σχεδιασμό, δείτε την Αρχιτεκτονική. Τα αποθετήρια αποθηκεύονται στο datastore του διακομιστή (προεπιλογή /mnt/rediacc). Κάθε αποθετήριο: Έχει μια τυχαία παραγόμενη φράση πρόσβασης, που ονομάζεται κλειδί δίσκου. Κρυπτογραφείται ολόκληρο: τα δεδομένα της εφαρμογής, οι εικόνες Docker και οι τόμοι. Ξεκλειδώνεται μόνο όσο είναι προσαρτημένο και μόνο με το κλειδί δίσκου του. Το κλειδί δίσκου αποθηκεύεται στη διαμόρφωση του CLI και ποτέ στον διακομιστή, επομένως, όσο η εφαρμογή είναι σταματημένη και κλειδωμένη, κανείς δεν μπορεί να διαβάσει τα δεδομένα χωρίς αυτό, ούτε με δικαιώματα root στον διακομιστή ή με αντίγραφο των δίσκων του. Όσο η εφαρμογή τρέχει, κάποιος με δικαιώματα root στον διακομιστή μπορεί. Όταν είναι ενεργοποιημένη η αυτόματη εκκίνηση, ένα δευτερεύον κλειδί μένει στον διακομιστή, ώστε το αποθετήριο να προσαρτάται κατά την εκκίνηση. Δείτε την Αυτόματη εκκίνηση.",
     "excerpt": "# Αποθηκευτικός χώρος και κρυπτογράφηση Και στα δύο συστήματα αποθήκευσης, κάθε αποθετήριο κρυπτογραφείται σε αδράνεια με το δικό του κλειδί, και το κ...",
     "category": "Documentation",
     "page": "/el/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-16379",
     "content": "Δημιουργία συμπλέγματος",
-    "body": "Δηλώστε το σύμπλεγμα και τις ομάδες κόμβων του. Δεν δημιουργείται ακόμη τίποτα: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Η περιγραφή μιας ομάδας κόμβων είναι name:role:count[:size]. Οι ρόλοι είναι ceph, k8s-server, k8s-agent και hyperconverged. Οι υπερσυγκλίνοντες (hyperconverged) κόμβοι εκτελούν μαζί τον αποθηκευτικό χώρο και το Kubernetes, και πρέπει να τους επιλέξετε ρητά, επειδή τα δύο ανταγωνίζονται για τη μνήμη. Δημιουργήστε τα μηχανήματα, εγκαταστήστε τον πράκτορα Rediacc σε καθένα και εγκαταστήστε τα στοιχεία, πρώτα το Ceph: `bash rdc cluster create prod ` Οι πάροχοι cloud δημιουργούν τα μηχανήματα μέσω του OpenTofu, όπως κάνει το rdc machine provision. Το --provider kvm` δημιουργεί ένα τοπικό δοκιμαστικό σύμπλεγμα (δείτε τα Πειραματικά VM).",
+    "body": "Δηλώστε το σύμπλεγμα και τις ομάδες κόμβων του. Δεν δημιουργείται ακόμη τίποτα: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Η περιγραφή μιας ομάδας κόμβων είναι name:role:count[:size]. Οι ρόλοι είναι ceph, k8s-server, k8s-agent και hyperconverged. Ένα σύμπλεγμα έχει έναν διακομιστή ελέγχου: αν έχουν δηλωθεί περισσότεροι, εγκαθίσταται μόνο ο πρώτος. Οι υπερσυγκλίνοντες (hyperconverged) κόμβοι εκτελούν μαζί τον αποθηκευτικό χώρο και το Kubernetes, και πρέπει να τους επιλέξετε ρητά, επειδή τα δύο ανταγωνίζονται για τη μνήμη. Δημιουργήστε τα μηχανήματα, εγκαταστήστε τον πράκτορα Rediacc σε καθένα και εγκαταστήστε τα στοιχεία, πρώτα το Ceph: `bash rdc cluster create prod ` Οι πάροχοι cloud δημιουργούν τα μηχανήματα μέσω του OpenTofu, όπως κάνει το rdc machine provision. Το --provider kvm` δημιουργεί ένα τοπικό δοκιμαστικό σύμπλεγμα (δείτε τα Πειραματικά VM).",
     "excerpt": "Δηλώστε το σύμπλεγμα και τις ομάδες κόμβων του. Δεν δημιουργείται ακόμη τίποτα: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\...",
     "category": "Documentation",
     "page": "/el/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-16380",
     "content": "Έλεγχος και αλλαγή συμπλέγματος",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Οι ομάδες k8s-agent κλιμακώνονται επί τόπου. Η επέκταση μιας ομάδας ceph γίνεται απευθείας με το cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Οι ομάδες k8s-agent κλιμακώνονται επί τόπου. Η επέκταση μιας ομάδας με αυτόν τον τρόπο λειτουργεί προς το παρόν μόνο με --provider kvm. Σε πάροχο cloud, δημιουργήστε πρώτα το μηχάνημα και προσθέστε το με rdc cluster join. Η επέκταση μιας ομάδας ceph γίνεται απευθείας με το cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/el/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-16400",
     "content": "Έννοιες",
-    "body": "| Έννοια | Αποθετήριο Docker | Αποθετήριο Kubernetes | |---|---|---| | Περιβάλλον εκτέλεσης | Απομονωμένος Docker daemon | Namespace σε σύμπλεγμα | | Μεταβλητή περιβάλλοντος | DOCKER_HOST | KUBECONFIG | | Αναπτύσσεται με | renet compose στο Rediaccfile | Τα αρχεία στο manifests/, που εφαρμόζει το rdc repo up | | Fork | Αντίγραφο του αποθετηρίου | Αντίγραφο του namespace και των τόμων του | | Αντίγραφο ολόκληρου του χώρου | Δεν ισχύει | rdc cluster fork, rdc cluster migrate | Οι κόμβοι του συμπλέγματος καταχωρίζονται ως κανονικά μηχανήματα με όνομα <cluster>-<pool>-<n>. Οι εντολές κατάστασης, τερματικού και αντιγράφων ασφαλείας λειτουργούν σε αυτούς χωρίς αλλαγές.",
+    "body": "| Έννοια | Αποθετήριο Docker | Αποθετήριο Kubernetes | |---|---|---| | Περιβάλλον εκτέλεσης | Απομονωμένος Docker daemon | Namespace σε σύμπλεγμα | | Μεταβλητή περιβάλλοντος | DOCKER_HOST | KUBECONFIG | | Αναπτύσσεται με | renet compose στο Rediaccfile | Τα αρχεία στο manifests/, που εφαρμόζει το rdc repo up | | Fork | Αντίγραφο του αποθετηρίου | Αντίγραφο του namespace και των τόμων του | | Αντίγραφο ολόκληρου του χώρου | Δεν ισχύει | rdc cluster fork, rdc cluster migrate | Οι κόμβοι του συμπλέγματος καταχωρίζονται ως κανονικά μηχανήματα με όνομα <cluster>-<pool>-<n>. Οι εντολές κατάστασης και τερματικού λειτουργούν σε αυτούς χωρίς αλλαγές. Τα αντίγραφα σε χώρο αντιγράφων καλύπτουν μόνο αποθετήρια Docker: τα αποθετήρια ενός συμπλέγματος δεν περιλαμβάνονται.",
     "excerpt": "| Έννοια | Αποθετήριο Docker | Αποθετήριο Kubernetes | |---|---|---| | Περιβάλλον εκτέλεσης | Απομονωμένος Docker daemon | Namespace σε σύμπλεγμα | |...",
     "category": "Documentation",
     "page": "/el/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-16425",
     "content": "2. **Κατανομή των ερωτημάτων**",
-    "body": "Τα ερωτήματα ανάγνωσης κατανεμήθηκαν σε πολλά μηχανήματα Οι εγγραφές παρέμειναν στην κύρια βάση δεδομένων για να διασφαλιστεί η συνέπεια",
-    "excerpt": "Τα ερωτήματα ανάγνωσης κατανεμήθηκαν σε πολλά μηχανήματα Οι εγγραφές παρέμειναν στην κύρια βάση δεδομένων για να διασφαλιστεί η συνέπεια",
+    "body": "Τα ερωτήματα ανάγνωσης κατανεμήθηκαν σε πολλά μηχανήματα. Σε ένα σύμπλεγμα τα κατανέμει το Rediacc. Σε μεμονωμένους διακομιστές, η εφαρμογή πρέπει να τα στέλνει εκεί Οι εγγραφές παρέμειναν στην κύρια βάση δεδομένων για να διασφαλιστεί η συνέπεια",
+    "excerpt": "Τα ερωτήματα ανάγνωσης κατανεμήθηκαν σε πολλά μηχανήματα. Σε ένα σύμπλεγμα τα κατανέμει το Rediacc. Σε μεμονωμένους διακομιστές, η εφαρμογή πρέπει να...",
     "category": "Documentation",
     "page": "/el/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-16426",
     "content": "3. **Κλιμάκωση με χαμηλό κόστος**",
-    "body": "Το παλαιό σύστημα υποστηρίχθηκε με πρόσθετους διακομιστές χωρίς να αλλάξει Δεν χρειάστηκε αγορά νέου υλικού → Ενοικιάστηκαν διακομιστές cloud με την ώρα για βελτιστοποίηση του κόστους",
-    "excerpt": "Το παλαιό σύστημα υποστηρίχθηκε με πρόσθετους διακομιστές χωρίς να αλλάξει Δεν χρειάστηκε αγορά νέου υλικού → Ενοικιάστηκαν διακομιστές cloud με την ώ...",
+    "body": "Η παλαιά βάση δεδομένων υποστηρίχθηκε με πρόσθετους διακομιστές χωρίς να αλλάξει Δεν χρειάστηκε αγορά νέου υλικού → Ενοικιάστηκαν διακομιστές cloud με την ώρα για βελτιστοποίηση του κόστους",
+    "excerpt": "Η παλαιά βάση δεδομένων υποστηρίχθηκε με πρόσθετους διακομιστές χωρίς να αλλάξει Δεν χρειάστηκε αγορά νέου υλικού → Ενοικιάστηκαν διακομιστές cloud με...",
     "category": "Documentation",
     "page": "/el/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-16990",
     "content": "Αναβαθμίσεις χωρίς ρίσκο",
-    "body": "Δοκιμάστε τα πάντα. Μη ρισκάρετε τίποτα. Αναβαθμίστε με σιγουριά. Μια σύντομη σημείωση: Η Rediacc δεν έχει ακόμη πελάτες σε παραγωγή. Αυτό είναι ένα παράδειγμα χρήσης που δείχνει πώς η αρχιτεκτονική χειρίζεται αυτό το σενάριο στην πράξη, όχι μελέτη περίπτωσης από πραγματική εγκατάσταση. Σενάριο κρίσης: Κατά την αναβάθμιση μιας βάσης δεδομένων, παρουσιάστηκε ένα απρόσμενο σφάλμα που εμπόδισε την επιστροφή στην παλιά έκδοση ή τη συνέχιση στη νέα. Οι πελάτες δεν μπορούσαν να έχουν πρόσβαση στα συστήματα, και πάνω από 5000 εργαζόμενοι δεν μπορούσαν να δουλέψουν. Η μόνη διέξοδος ήταν μια πλήρης επαναφορά του συστήματος, που κόστισε ώρες δουλειάς μηχανικών ενώ η επιχείρηση ήταν εκτός λειτουργίας.",
+    "body": "Δοκιμάστε τα πάντα. Μη ρισκάρετε τίποτα. Αναβαθμίστε με σιγουριά. Μια σύντομη σημείωση: Η Rediacc δεν έχει ακόμη πελάτες σε παραγωγή. Αυτό είναι ένα παράδειγμα χρήσης που δείχνει πώς η αρχιτεκτονική χειρίζεται αυτό το σενάριο στην πράξη, όχι μελέτη περίπτωσης από πραγματική εγκατάσταση. Ένα τέτοιο μέγεθος χρειάζεται παραγγελία Enterprise που το επιτρέπει: χωρίς αυτήν, μια εφαρμογή χωρά έως 1 TB. Σενάριο κρίσης: Κατά την αναβάθμιση μιας βάσης δεδομένων, παρουσιάστηκε ένα απρόσμενο σφάλμα που εμπόδισε την επιστροφή στην παλιά έκδοση ή τη συνέχιση στη νέα. Οι πελάτες δεν μπορούσαν να έχουν πρόσβαση στα συστήματα, και πάνω από 5000 εργαζόμενοι δεν μπορούσαν να δουλέψουν. Η μόνη διέξοδος ήταν μια πλήρης επαναφορά του συστήματος, που κόστισε ώρες δουλειάς μηχανικών ενώ η επιχείρηση ήταν εκτός λειτουργίας.",
     "excerpt": "Δοκιμάστε τα πάντα. Μη ρισκάρετε τίποτα. Αναβαθμίστε με σιγουριά. Μια σύντομη σημείωση: Η Rediacc δεν έχει ακόμη πελάτες σε παραγωγή. Αυτό είναι ένα π...",
     "category": "Documentation",
     "page": "/el/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-17225",
     "content": "Προσθήκη παρόχου",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Επιλογή | Περιγραφή | |--------|-------------| | --provider <source> | Γνωστός πάροχος, όπως linode/linode ή hetznercloud/hcloud | | --source <source> | Πηγή OpenTofu ενός προσαρμοσμένου παρόχου, με --resource, --ipv4-output και --ssh-key-attr για την αντιστοίχισή του | | --token-env <var> | Μεταβλητή περιβάλλοντος που περιέχει το token API | | --region <region>, --type <type>, --image <image> | Προεπιλογές για νέα μηχανήματα | | --ssh-user <user> | Χρήστης SSH, από προεπιλογή root | Απαιτείται ένα από τα --provider ή --source. Το rdc provider list εμφανίζει τους καταχωρισμένους παρόχους και το rdc provider remove <name> διαγράφει έναν.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Επιλογή | Περιγραφή | |--------|-------------| | --provider <source> | Γνωστός πάροχος, όπως linode/linode ή hetznercloud/hcloud. Μόνο λίγοι έχουν δοκιμαστεί. Οι ρυθμίσεις για AWS, Azure και Google Cloud δεν έχουν δοκιμαστεί ακόμη | | --source <source> | Πηγή OpenTofu ενός προσαρμοσμένου παρόχου, με --resource, --ipv4-output και --ssh-key-attr για την αντιστοίχισή του | | --token-env <var> | Μεταβλητή περιβάλλοντος που περιέχει το token API | | --region <region>, --type <type>, --image <image> | Προεπιλογές για νέα μηχανήματα | | --ssh-user <user> | Χρήστης SSH, από προεπιλογή root | Απαιτείται ένα από τα --provider ή --source. Το rdc provider list εμφανίζει τους καταχωρισμένους παρόχους και το rdc provider remove <name> διαγράφει έναν.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Επιλογή | Περιγραφή |...",
     "category": "Documentation",
     "page": "/el/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-17597",
     "content": "Αντίγραφα ασφαλείας που αντιγράφουν μόνο ό,τι άλλαξε",
-    "body": "Αντίγραφο ασφαλείας κάθε μέρα, αντιγραφή μόνο όσων άλλαξαν. Σημείωση: Αυτό είναι ένα παράδειγμα περίπτωσης χρήσης που δείχνει πώς το Rediacc δημιουργεί αντίγραφο ασφαλείας μιας μεγάλης βάσης δεδομένων. Είμαστε μια νεοφυής επιχείρηση που δεν έχει ακόμη πελάτες που πληρώνουν, γι' αυτό δείτε το ως ένα σενάριο για το οποίο σχεδιάσαμε το προϊόν, όχι ως ολοκληρωμένη μελέτη περίπτωσης.",
+    "body": "Αντίγραφο ασφαλείας κάθε μέρα, αντιγραφή μόνο όσων άλλαξαν. Σημείωση: Αυτό είναι ένα παράδειγμα περίπτωσης χρήσης που δείχνει πώς το Rediacc δημιουργεί αντίγραφο ασφαλείας μιας μεγάλης βάσης δεδομένων. Είμαστε μια νεοφυής επιχείρηση που δεν έχει ακόμη πελάτες που πληρώνουν, γι' αυτό δείτε το ως ένα σενάριο για το οποίο σχεδιάσαμε το προϊόν, όχι ως ολοκληρωμένη μελέτη περίπτωσης. Ένα τέτοιο μέγεθος χρειάζεται παραγγελία Enterprise που το επιτρέπει: χωρίς αυτήν, μια εφαρμογή χωρά έως 1 TB.",
     "excerpt": "Αντίγραφο ασφαλείας κάθε μέρα, αντιγραφή μόνο όσων άλλαξαν. Σημείωση: Αυτό είναι ένα παράδειγμα περίπτωσης χρήσης που δείχνει πώς το Rediacc δημιουργε...",
     "category": "Documentation",
     "page": "/el/docs/zero-cost-backup",

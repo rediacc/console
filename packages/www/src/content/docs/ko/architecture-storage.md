@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: ko
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 스토리지와 암호화
@@ -22,7 +22,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 2. 전체가 암호화됩니다. 애플리케이션 데이터, Docker 이미지, 볼륨 모두 마찬가지입니다.
 3. 마운트되어 있는 동안에만, 그리고 디스크 키가 있을 때만 잠금 해제됩니다.
 
-디스크 키는 CLI 구성에 저장되며 서버에는 **절대** 저장되지 않으므로, 이것 없이는 서버의 root 권한을 가진 사람이나 서버 디스크의 사본을 가진 사람조차 데이터를 읽을 수 없습니다. 자동 시작을 켜면 보조 키가 서버에 남아 부팅 시 리포지터리가 마운트됩니다. [자동 시작](/ko/docs/services-autostart)을 참고하세요.
+디스크 키는 CLI 구성에 저장되며 서버에는 **절대** 저장되지 않으므로, 앱이 중지되어 잠겨 있는 동안에는 서버의 root 권한이나 서버 디스크의 사본이 있어도 이 키 없이는 아무도 데이터를 읽을 수 없습니다. 앱이 실행되는 동안에는 서버의 root 권한을 가진 사람이 읽을 수 있습니다. 자동 시작을 켜면 보조 키가 서버에 남아 부팅 시 리포지터리가 마운트됩니다. [자동 시작](/ko/docs/services-autostart)을 참고하세요.
 
 ## 스토리지 백엔드
 

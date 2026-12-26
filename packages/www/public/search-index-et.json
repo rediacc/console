@@ -1354,7 +1354,7 @@
   {
     "id": "search-1450",
     "content": "Mis muutub",
-    "body": "Rediacc katab andmetasandi kategooriad ühe tootega, mis töötab kliendi enda serverites: Varundus. Ajastatud hetktõmmised, kuumad või külmad, teise masinasse või Rediacci majutatud salvestusse, mis saab ainult krüpteeritud andmeid. Pärast esimest käivitust laaditakse üles ainult muutunud andmed ja säilitusaeg määratakse hoidla kaupa (Varundamine ja taastamine). Avariitaaste. Samad varukoopiad taastuvad igas masinas, kuhu SSH ulatub, ja rdc repo migrate shop --to spare teisaldab hoidla masinate vahel. Avariitaaste asukoht võib olla teine renditud server või kohapealne riiul, ilma avariitaaste tarnija pilveta andmeteel (Ristivarunduse strateegia). Tootmiskoopiad testimiseks. Fork on hoidla täielik koopia (andmed, seaded, konteinerid), mis tehakse sekunditega ja on algsest isoleeritud (Riskivabad täiendused). Tõestatud taaste. rdc backup verify shop --restore-test taastab hetktõmmise ajutise nime all ja võrdleb seda, nii et tõend on taaste, mis töötas, mitte fail, mis üles laaditi (Varukoopiate kontrollimine ja parandamine). See teeb neli kategooriat (varundus, avariitaaste, testandmed, kiirtaaste) ühes litsentsis, ühe uuendusotsuste komplektiga ja ühe registrikirjega.",
+    "body": "Rediacc katab andmetasandi kategooriad ühe tootega, mis töötab kliendi enda serverites: Varundus. Ajastatud hetktõmmised, kuumad või külmad, teise masinasse või Rediacci majutatud salvestusse, mis saab ainult krüpteeritud andmeid. Pärast esimest käivitust laaditakse üles ainult muutunud andmed ja säilitusaeg määratakse hoidla kaupa (Varundamine ja taastamine). Avariitaaste. Samad varukoopiad taastuvad igas toetatud Linuxiga masinas, kuhu SSH ulatub, ja rdc repo migrate shop --to spare teisaldab hoidla masinate vahel. Avariitaaste asukoht võib olla teine renditud server või kohapealne riiul, ilma avariitaaste tarnija pilveta andmeteel (Ristivarunduse strateegia). Tootmiskoopiad testimiseks. Fork on hoidla täielik koopia (andmed, seaded, konteinerid), mis tehakse sekunditega ja on algsest isoleeritud (Riskivabad täiendused). Tõestatud taaste. rdc backup verify shop --restore-test taastab hetktõmmise ajutise nime all ja võrdleb seda, nii et tõend on taaste, mis töötas, mitte fail, mis üles laaditi (Varukoopiate kontrollimine ja parandamine). See teeb neli kategooriat (varundus, avariitaaste, testandmed, kiirtaaste) ühes litsentsis, ühe uuendusotsuste komplektiga ja ühe registrikirjega.",
     "excerpt": "Rediacc katab andmetasandi kategooriad ühe tootega, mis töötab kliendi enda serverites: Varundus. Ajastatud hetktõmmised, kuumad või külmad, teise mas...",
     "category": "Blog",
     "page": "/et/blog/nis2-the-real-bill",
@@ -3897,8 +3897,8 @@
   {
     "id": "search-22337",
     "content": "AI agendi toimingute auditilogi",
-    "body": "Iga muudatus, iga keeldumine ja iga --reveal luba, mis tehakse rdc kaudu, kirjutab kohalikku auditilogisse ühe rea. Iga rida kannab eelmise rea räsi, nii et mis tahes rea muutmine või kustutamine katkestab ahela kõigi järgnevate ridade jaoks. Logi ei sisalda kunagi saladuste väärtusi, mistõttu on seda ohutu jagada turvaauditoriga või lisada veaaruandele.",
-    "excerpt": "Iga muudatus, iga keeldumine ja iga --reveal luba, mis tehakse rdc kaudu, kirjutab kohalikku auditilogisse ühe rea. Iga rida kannab eelmise rea räsi,...",
+    "body": "Iga seadistuse muudatus, iga keeldumine ja iga --reveal luba, mis tehakse rdc kaudu, kirjutab kohalikku auditilogisse ühe rea. Iga rida kannab eelmise rea räsi, nii et mis tahes rea muutmine või kustutamine katkestab ahela kõigi järgnevate ridade jaoks. Logi ei sisalda kunagi saladuste väärtusi, mistõttu on seda ohutu jagada turvaauditoriga või lisada veaaruandele. Ahelal on piir: logi on fail arvutis, kus rdc töötab, nii et selle arvuti üle kontrolli omav inimene saaks endiselt kogu faili asendada.",
+    "excerpt": "Iga seadistuse muudatus, iga keeldumine ja iga --reveal luba, mis tehakse rdc kaudu, kirjutab kohalikku auditilogisse ühe rea. Iga rida kannab eelmise...",
     "category": "Documentation",
     "page": "/et/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -4442,7 +4442,7 @@
   {
     "id": "search-22386",
     "content": "Salvestus ja krüptimine",
-    "body": "# Salvestus ja krüptimine Mõlemal salvestuse taustaprogrammil on iga hoidla puhkeolekus krüptitud oma võtmega ja võtit hoitakse kliendi konfiguratsioonis. Hoidlad asuvad masinapõhises andmehoidlas. See leht katab selle, mida krüptimine kaitseb, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad. Üldise disaini kohta vaata Arhitektuur. Hoidlaid hoitakse serveri andmehoidlas (vaikimisi /mnt/rediacc). Iga hoidla: Omab juhuslikult genereeritud salafraasi, mida nimetatakse kettavõtmeks. On krüptitud tervikuna: nii rakenduse andmed kui ka Dockeri kujutised ja köited. On avatud ainult haagituna ja ainult oma kettavõtmega. Kettavõti salvestatakse CLI seadistusse ja mitte kunagi serverisse, nii et ilma selleta ei saa andmeid lugeda, isegi mitte keegi, kellel on serveris juurõigused või koopia selle ketastest. Kui automaatkäivitus on lubatud, jääb serverisse teisene võti, et hoidla haakuks alglaadimisel. Vaata Automaatkäivitus.",
+    "body": "# Salvestus ja krüptimine Mõlemal salvestuse taustaprogrammil on iga hoidla puhkeolekus krüptitud oma võtmega ja võtit hoitakse kliendi konfiguratsioonis. Hoidlad asuvad masinapõhises andmehoidlas. See leht katab selle, mida krüptimine kaitseb, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad. Üldise disaini kohta vaata Arhitektuur. Hoidlaid hoitakse serveri andmehoidlas (vaikimisi /mnt/rediacc). Iga hoidla: Omab juhuslikult genereeritud salafraasi, mida nimetatakse kettavõtmeks. On krüptitud tervikuna: nii rakenduse andmed kui ka Dockeri kujutised ja köited. On avatud ainult haagituna ja ainult oma kettavõtmega. Kettavõti salvestatakse CLI seadistusse ja mitte kunagi serverisse, nii et kui rakendus on peatatud ja lukustatud, ei saa keegi andmeid ilma selleta lugeda, isegi mitte serveri juurõigustega või selle ketaste koopiaga. Kui rakendus töötab, saab seda teha serveris juurõigusi omav inimene. Kui automaatkäivitus on lubatud, jääb serverisse teisene võti, et hoidla haakuks alglaadimisel. Vaata Automaatkäivitus.",
     "excerpt": "# Salvestus ja krüptimine Mõlemal salvestuse taustaprogrammil on iga hoidla puhkeolekus krüptitud oma võtmega ja võtit hoitakse kliendi konfiguratsioo...",
     "category": "Documentation",
     "page": "/et/docs/architecture-storage",
@@ -11998,7 +11998,7 @@
   {
     "id": "search-23043",
     "content": "Klastri loomine",
-    "body": "Deklareeri klaster ja selle poolid. Midagi veel ei looda: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Poolimääratlus on name:role:count[:size]. Rollid on ceph, k8s-server, k8s-agent ja hyperconverged. Hüperkonvergeeritud sõlmed käitavad salvestust ja Kubernetest koos ning on selge vabatahtlik valik, sest need konkureerivad mälu pärast. Loo masinad, seadista igaühes Rediacci agent ja paigalda komponendid, Ceph esimesena: `bash rdc cluster create prod ` Pilveteenuse pakkujad luuakse OpenTofu kaudu, nagu teeb rdc machine provision. --provider kvm` loob kohaliku testklastri (vt Eksperimentaalsed VM-id).",
+    "body": "Deklareeri klaster ja selle poolid. Midagi veel ei looda: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Poolimääratlus on name:role:count[:size]. Rollid on ceph, k8s-server, k8s-agent ja hyperconverged. Klastril on üks juhtserver: kui neid on deklareeritud mitu, paigaldatakse ainult esimene. Hüperkonvergeeritud sõlmed käitavad salvestust ja Kubernetest koos ning on selge vabatahtlik valik, sest need konkureerivad mälu pärast. Loo masinad, seadista igaühes Rediacci agent ja paigalda komponendid, Ceph esimesena: `bash rdc cluster create prod ` Pilveteenuse pakkujad luuakse OpenTofu kaudu, nagu teeb rdc machine provision. --provider kvm` loob kohaliku testklastri (vt Eksperimentaalsed VM-id).",
     "excerpt": "Deklareeri klaster ja selle poolid. Midagi veel ei looda: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\...",
     "category": "Documentation",
     "page": "/et/docs/kubernetes-clusters",
@@ -12010,8 +12010,8 @@
   {
     "id": "search-23044",
     "content": "Klastri uurimine ja muutmine",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent poolid skaleeruvad kohapeal. ceph pooli kasvatatakse otse cephadmiga.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent poolid skaleeruvad kohapeal. Pooli kasvatamine sel viisil töötab seni ainult valikuga --provider kvm. Pilveteenuse pakkuja juures loo kõigepealt masin ja lisa see käsuga rdc cluster join. ceph pooli kasvatatakse otse cephadmiga.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/et/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -12232,7 +12232,7 @@
   {
     "id": "search-23064",
     "content": "Mõisted",
-    "body": "| Mõiste | Dockeri hoidla | Kubernetese hoidla | |---|---|---| | Käitusaja kodu | Eraldatud Dockeri deemon | Nimeruum klastris | | Keskkonnamuutuja | DOCKER_HOST | KUBECONFIG | | Juurutaja | renet compose Rediaccfile'is | Kaustas manifests/ olevad failid, mille rakendab rdc repo up | | Hargnemine | Hoidla koopia | Nimeruumi ja selle köidete koopia | | Terve koha koopia | Ei kehti | rdc cluster fork, rdc cluster migrate | Klastri sõlmed registreeritakse tavaliste masinatena nimega <cluster>-<pool>-<n>. Oleku, terminali ja varukoopia käsud töötavad neil muutmata kujul.",
+    "body": "| Mõiste | Dockeri hoidla | Kubernetese hoidla | |---|---|---| | Käitusaja kodu | Eraldatud Dockeri deemon | Nimeruum klastris | | Keskkonnamuutuja | DOCKER_HOST | KUBECONFIG | | Juurutaja | renet compose Rediaccfile'is | Kaustas manifests/ olevad failid, mille rakendab rdc repo up | | Hargnemine | Hoidla koopia | Nimeruumi ja selle köidete koopia | | Terve koha koopia | Ei kehti | rdc cluster fork, rdc cluster migrate | Klastri sõlmed registreeritakse tavaliste masinatena nimega <cluster>-<pool>-<n>. Oleku ja terminali käsud töötavad neil muutmata kujul. Varundused salvestuskohta hõlmavad ainult Dockeri hoidlaid: klastris olevad hoidlad ei ole kaasatud.",
     "excerpt": "| Mõiste | Dockeri hoidla | Kubernetese hoidla | |---|---|---| | Käitusaja kodu | Eraldatud Dockeri deemon | Nimeruum klastris | | Keskkonnamuutuja |...",
     "category": "Documentation",
     "page": "/et/docs/kubernetes",
@@ -12514,8 +12514,8 @@
   {
     "id": "search-23089",
     "content": "2. **Päringujaotus**",
-    "body": "Lugemispäringud jagati mitme masina vahel Kirjutamisoperatsioonid jäid põhiandmebaasi, et tagada järjepidevus",
-    "excerpt": "Lugemispäringud jagati mitme masina vahel Kirjutamisoperatsioonid jäid põhiandmebaasi, et tagada järjepidevus",
+    "body": "Lugemispäringud jagati mitme masina vahel. Klastris jagab Rediacc need ise. Üksikute serverite puhul peab rakendus need sinna ise saatma Kirjutamisoperatsioonid jäid põhiandmebaasi, et tagada järjepidevus",
+    "excerpt": "Lugemispäringud jagati mitme masina vahel. Klastris jagab Rediacc need ise. Üksikute serverite puhul peab rakendus need sinna ise saatma Kirjutamisope...",
     "category": "Documentation",
     "page": "/et/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -12526,8 +12526,8 @@
   {
     "id": "search-23090",
     "content": "3. **Odav skaleerimine**",
-    "body": "Pärandsüsteemi toetati lisaserveritega ilma seda muutmata Uut riistvara pole vaja osta -- pilvservereid renditi tunni kaupa kulude optimeerimiseks",
-    "excerpt": "Pärandsüsteemi toetati lisaserveritega ilma seda muutmata Uut riistvara pole vaja osta -- pilvservereid renditi tunni kaupa kulude optimeerimiseks",
+    "body": "Pärandandmebaasi toetati lisaserveritega ilma seda muutmata Uut riistvara pole vaja osta -- pilvservereid renditi tunni kaupa kulude optimeerimiseks",
+    "excerpt": "Pärandandmebaasi toetati lisaserveritega ilma seda muutmata Uut riistvara pole vaja osta -- pilvservereid renditi tunni kaupa kulude optimeerimiseks",
     "category": "Documentation",
     "page": "/et/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -18978,8 +18978,8 @@
   {
     "id": "search-23666",
     "content": "Riskivabad täiendused",
-    "body": "Testi kõike. Riskita midagi. Värskendu enesekindlalt. Kiire märkus: Rediaccil ei ole hetkel tootmisettevõtete kliente. See on kasutusalade näide, mis näitab, kuidas arhitektuuri see stsenaarium praktikas käsitletakse, mitte reaalsest juurutusest pärinev juhtum. Kriisistsenarium: Andmebaasi täienduse käigus esines oodamatu viga, mis ei võimaldanud tagasi vanade versioonile pöörduda ega jätkata uue versiooniga. Kliendid ei pääsenud süsteemidele ligi ja 5000+ töötajat ei saanud töötada. Ainus lahendus oli süsteemi täielik taastamine, mis nõudis tundide jagu inseneride tööd, kuigi ettevõte oli ühenduseta.",
-    "excerpt": "Testi kõike. Riskita midagi. Värskendu enesekindlalt. Kiire märkus: Rediaccil ei ole hetkel tootmisettevõtete kliente. See on kasutusalade näide, mis...",
+    "body": "Testi kõike. Riskita midagi. Värskendu enesekindlalt. Kiire märkus: Rediaccil ei ole veel kliente, kes kasutaksid seda tootmiskeskkonnas. See on kasutusalade näide, mis näitab, kuidas arhitektuuri see stsenaarium praktikas käsitletakse, mitte reaalsest juurutusest pärinev juhtum. Selline maht vajab Enterprise'i tellimust, mis seda lubab: ilma selleta mahutab rakendus kuni 1 TB. Kriisistsenarium: Andmebaasi täienduse käigus esines oodamatu viga, mis ei võimaldanud tagasi vanade versioonile pöörduda ega jätkata uue versiooniga. Kliendid ei pääsenud süsteemidele ligi ja 5000+ töötajat ei saanud töötada. Ainus lahendus oli süsteemi täielik taastamine, mis nõudis tundide jagu inseneride tööd, kuigi ettevõte oli ühenduseta.",
+    "excerpt": "Testi kõike. Riskita midagi. Värskendu enesekindlalt. Kiire märkus: Rediaccil ei ole veel kliente, kes kasutaksid seda tootmiskeskkonnas. See on kasut...",
     "category": "Documentation",
     "page": "/et/docs/risk-free-upgrades",
     "path": "docs.risk-free-upgrades.content",
@@ -21608,7 +21608,7 @@
   {
     "id": "search-23901",
     "content": "Pakkuja lisamine",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Valik | Kirjeldus | |--------|-------------| | --provider <source> | Tuntud pakkuja, näiteks linode/linode või hetznercloud/hcloud | | --source <source> | Kohandatud pakkuja OpenTofu allikas, koos valikutega --resource, --ipv4-output ja --ssh-key-attr selle vastendamiseks | | --token-env <var> | Keskkonnamuutuja, mis hoiab API tokenit | | --region <region>, --type <type>, --image <image> | Uute masinate vaikeväärtused | | --ssh-user <user> | SSH-kasutaja, vaikimisi root | Nõutav on kas --provider või --source. rdc provider list näitab registreeritud pakkujaid ja rdc provider remove <name> kustutab ühe.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Valik | Kirjeldus | |--------|-------------| | --provider <source> | Tuntud pakkuja, näiteks linode/linode või hetznercloud/hcloud. Testitud on ainult mõned. AWS-i, Azure'i ja Google Cloudi seadeid pole veel testitud | | --source <source> | Kohandatud pakkuja OpenTofu allikas, koos valikutega --resource, --ipv4-output ja --ssh-key-attr selle vastendamiseks | | --token-env <var> | Keskkonnamuutuja, mis hoiab API tokenit | | --region <region>, --type <type>, --image <image> | Uute masinate vaikeväärtused | | --ssh-user <user> | SSH-kasutaja, vaikimisi root | Nõutav on kas --provider või --source. rdc provider list näitab registreeritud pakkujaid ja rdc provider remove <name> kustutab ühe.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Valik | Kirjeldus | |...",
     "category": "Documentation",
     "page": "/et/docs/setup-cloud-provisioning",
@@ -25781,7 +25781,7 @@
   {
     "id": "search-24273",
     "content": "Varukoopiad, mis kopeerivad ainult muutunud andmed",
-    "body": "Varunda iga päev, kopeeri ainult muutunud andmed. Märkus: See on kasutusjuhtumi näide, mis näitab, kuidas Rediacc varundab suurt andmebaasi. Oleme idufirma ilma maksvate klientideta, seega käsitle seda stsenaariumina, mille jaoks oleme toote kujundanud, mitte lõpetatud juhtumiuuringuna.",
+    "body": "Varunda iga päev, kopeeri ainult muutunud andmed. Märkus: See on kasutusjuhtumi näide, mis näitab, kuidas Rediacc varundab suurt andmebaasi. Oleme idufirma ilma maksvate klientideta, seega käsitle seda stsenaariumina, mille jaoks oleme toote kujundanud, mitte lõpetatud juhtumiuuringuna. Selline maht vajab Enterprise'i tellimust, mis seda lubab: ilma selleta mahutab rakendus kuni 1 TB.",
     "excerpt": "Varunda iga päev, kopeeri ainult muutunud andmed. Märkus: See on kasutusjuhtumi näide, mis näitab, kuidas Rediacc varundab suurt andmebaasi. Oleme idu...",
     "category": "Documentation",
     "page": "/et/docs/zero-cost-backup",

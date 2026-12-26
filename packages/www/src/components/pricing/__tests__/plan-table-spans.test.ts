@@ -90,10 +90,7 @@ describe('which plans share a cell', () => {
   });
 
   it('tells "No time limit" with another container apart', () => {
-    expect(mergeRuns('console', FOLD_COLUMNS)).toEqual([
-      ['community', 'professionalFree'],
-      ['business', 'enterprise'],
-    ]);
+    expect(mergeRuns('console', FOLD_COLUMNS)).toEqual([['business', 'enterprise']]);
   });
 });
 

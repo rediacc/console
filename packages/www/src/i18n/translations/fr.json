@@ -990,11 +990,11 @@
             "question": "Quelle est la vitesse de reprise après sinistre ?"
           },
           {
-            "answer": "Oui. Chaque sauvegarde vérifie un échantillon aléatoire des données stockées. Un test de restauration complet est fait sur demande et à chaque exercice de reprise.",
+            "answer": "En partie. Après chaque sauvegarde planifiée, le serveur vérifie un échantillon de sa propre copie locale, et chaque jour il lit en entier cette copie d'un dépôt. La vérification du stockage et le test de restauration complet ne démarrent que lorsqu'une personne les demande.",
             "question": "Mes sauvegardes sont-elles vraiment testées ?"
           },
           {
-            "answer": "Vos données restent chiffrées où vous les mettez. Vous gardez le contrôle et y accédez même si notre service s'arrête.",
+            "answer": "Les données restent chiffrées à l'emplacement choisi. Vos applications continuent de fonctionner si notre service s'arrête. Une restauration depuis le stockage de sauvegarde attend son retour, sauf si vous exploitez votre propre serveur de compte. Une copie téléchargée s'ouvre sous Linux sans nous.",
             "question": "Qu'arrive-t-il à mes données si le service s'arrête ?"
           }
         ]
@@ -1035,7 +1035,7 @@
       "strategy": {
         "copy": "Commencez par le niveau qui vous convient aujourd'hui. La plupart des équipes y restent plus longtemps qu'elles ne le prévoient. Montez d'un niveau seulement quand une reprise lente coûterait vraiment quelque chose à l'entreprise. Le même produit partout. Vous utilisez Kubernetes ? Des clusters entiers se déplacent entre machines sur le même stockage Ceph, avec une courte bascule mesurée.",
         "distribution": [
-          "De l'Évaluation au Programme : sauvegardes sur un site secondaire. Les instantanés peuvent être pris jusqu'à toutes les 5 minutes ; une panne peut faire perdre les modifications depuis le dernier. Objectif de reprise : 4 heures à compter de votre appel. Support dédié inclus.",
+          "De l'Évaluation au Programme : sauvegardes sur un site secondaire. Les instantanés peuvent être pris jusqu'à toutes les 5 minutes, si chaque exécution se termine à temps. Nous le mesurons d'abord avec vos applications. Une panne peut faire perdre les modifications depuis le dernier instantané. Objectif de reprise : 4 heures à compter de votre appel. Support dédié inclus.",
           "Du Programme au Contrat : le délai de reprise est convenu avec vous. La récupération se fait dans un environnement entièrement isolé, inaccessible à votre production. Support humain quand ça compte."
         ],
         "heading": "Pensé pour chaque étape"
@@ -1060,17 +1060,17 @@
         "recoveryNote": "RPO (Objectif de point de récupération) : quantité de données perdues en cas de sinistre, mesurée en temps. Par exemple, un RPO de 15 minutes = jusqu'à 15 minutes de modifications risquent d'être perdues.\n\nRTO (Objectif de temps de récupération) : délai pour revenir en ligne après un sinistre. Par exemple, un RTO de 4 heures = vos systèmes sont rétablis en 4 heures.",
         "values": {
           "assessment": {
-            "auditLogs": "30 jours",
+            "auditLogs": "90 jours, ou deux ans avec un forfait payant",
             "rpo": "Modifications depuis le dernier instantané",
             "rto": "Restauration ponctuelle"
           },
           "program": {
-            "auditLogs": "90 jours",
-            "rpo": "Modifications depuis le dernier instantané, jusqu'à toutes les 5 minutes",
+            "auditLogs": "90 jours, ou deux ans avec un forfait payant",
+            "rpo": "Modifications depuis le dernier instantané, jusqu'à toutes les 5 minutes si chaque exécution se termine à temps",
             "rto": "Objectif : 4 heures à compter de votre appel"
           },
           "retainer": {
-            "auditLogs": "1+ ans",
+            "auditLogs": "90 jours, ou deux ans avec un forfait payant",
             "rpo": "Personnalisé",
             "rto": "Personnalisé"
           }
@@ -2929,7 +2929,7 @@
           },
           "backupStorage": {
             "label": "Stockage des sauvegardes",
-            "tip": "L'endroit où vont les sauvegardes. Chaque compte peut utiliser son propre stockage compatible S3 ; les forfaits payants incluent aussi un stockage hébergé par Rediacc."
+            "tip": "L'endroit où vont les sauvegardes. Chaque compte peut utiliser son propre stockage compatible S3 ; les forfaits payants incluent aussi un stockage hébergé par Rediacc. Les dépôts Kubernetes ne sont pas inclus."
           },
           "destinations": {
             "label": "Destinations de sauvegarde",
@@ -3228,12 +3228,12 @@
           {
             "id": "enterprise",
             "question": "Que comprend Enterprise ?",
-            "answer": "Enterprise commence à {{enterpriseFrom}} licences, qui couvrent {{enterpriseMachines}} machines, chaque nœud de cluster comptant pour une. Enterprise s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Le tarif catalogue est de {{enterprisePrice}} par licence et par an, avant remise sur volume. Les conditions sont négociables et les charges de travail s'exécutent sur plusieurs machines. Compris : l'assistance standard par e-mail et sur le web aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée, et 3 places en formation de groupe publique. En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée."
+            "answer": "Enterprise commence à {{enterpriseFrom}} licences, qui couvrent {{enterpriseMachines}} machines, chaque nœud de cluster comptant pour une. Enterprise s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Le tarif catalogue est de {{enterprisePrice}} par licence et par an, avant remise sur volume. Les conditions sont négociables et Enterprise peut exécuter des clusters Kubernetes (k3s) avec un seul serveur de contrôle. Certaines fonctions, comme le GPU, les tunnels et la sauvegarde cloud, ne fonctionnent que pour les applications Docker. Compris : l'assistance standard par e-mail et sur le web aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée, et 3 places en formation de groupe publique. En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée."
           },
           {
             "id": "servers",
             "question": "Rediacc fonctionne-t-il sur mes propres serveurs, même hors ligne ?",
-            "answer": "Oui. Rediacc fonctionne sur tout serveur Linux prenant en charge btrfs (un système de stockage open source intégré à Linux) : serveurs physiques, machines virtuelles et serveurs cloud (AWS, Azure, GCP, Hetzner, OVH, etc.). Le serveur de compte et de licences de Rediacc peut aussi fonctionner dans vos locaux sans connexion internet, renouvelé avec un fichier de licence signé apporté à la main ; la ligne Validité du fichier de licence indique la durée d'un renouvellement pour chaque forfait."
+            "answer": "Oui. Rediacc fonctionne sur des serveurs sous Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 ou Oracle Linux 10 (UEK), en x86-64 : votre propre matériel, des machines virtuelles ou des serveurs cloud. Le serveur de compte et de licences de Rediacc peut aussi fonctionner dans vos locaux sans connexion internet, renouvelé avec un fichier de licence signé apporté à la main ; la ligne Validité du fichier de licence indique la durée d'un renouvellement pour chaque forfait."
           },
           {
             "id": "contact",
@@ -5118,7 +5118,7 @@
     "getStarted": {
       "meta": {
         "title": "Commencer avec Rediacc | Compte gratuit ou CLI",
-        "description": "Deux accès gratuits : créez un compte (Dashboard, licences, stockages de sauvegarde, console dans le navigateur, chat IA) ou installez la CLI sans compte."
+        "description": "Deux accès gratuits : créez un compte (Dashboard, licences et stockages de sauvegarde) ou installez la CLI sans compte."
       }
     },
     "serviceLevelAgreement": {
@@ -5278,10 +5278,10 @@
         },
         "label": "Pentest sur une copie",
         "mechanism": {
-          "note": "La copie de test partage les blocs de l'original. Elle tourne avec son propre démon Docker et son propre réseau, démarre sans les secrets stockés du dépôt et n'atteint que les registres de conteneurs. Les identifiants contenus dans une image ou un volume sont copiés avec elle."
+          "note": "La copie de test partage les blocs de l'original. Elle tourne avec son propre démon Docker et son propre réseau, démarre sans les secrets stockés du dépôt et n'atteint que les registres de conteneurs. Les identifiants contenus dans une image ou un volume sont copiés avec elle. Elle partage le serveur avec l'application en production, un test lourd peut donc ralentir celle-ci."
         },
         "meta": {
-          "description": "Créez une copie isolée de la production, sans secrets stockés, réseau limité aux registres. Attaquez-la puis supprimez-la, sans risque pour la production.",
+          "description": "Créez une copie isolée de la production, sans secrets stockés, réseau limité aux registres. Attaquez-la puis supprimez-la. Les données de la production ne sont pas modifiées.",
           "keywords": "pentest, test d'intrusion, tests de sécurité, analyse de vulnérabilités, attaque sur un clone",
           "title": "Pentest sur une copie de la production | Rediacc"
         },
@@ -5367,7 +5367,7 @@
             },
             {
               "traditional": "Élevé (si test en prod) ou nul (mais imprécis)",
-              "rediacc": "La copie est jetable ; l'attaque n'atteint pas la production"
+              "rediacc": "La copie est jetable ; l'attaque se déroule sur la copie"
             },
             {
               "traditional": "Données assainies / synthétiques",
@@ -5419,14 +5419,14 @@
           "title": "Piste d’audit comparée"
         },
         "hero": {
-          "title": "Un journal de chaque changement, où toute ligne modifiée se voit",
-          "line": "Chaque changement, refus et affichage de secret effectués via rdc est journalisé, et une commande vérifie la chaîne et désigne la première ligne modifiée."
+          "title": "Un journal de chaque changement de configuration, où une ligne modifiée se voit",
+          "line": "Chaque changement de configuration, refus et affichage de secret effectués via rdc est journalisé, et une commande vérifie la chaîne et désigne la première ligne modifiée."
         },
         "howItWorks": {
           "steps": [
             {
               "title": "Journaliser",
-              "description": "Chaque changement, refus et affichage de secret effectués via rdc est journalisé, et le portail enregistre les connexions et les événements de compte. C'est activé par défaut. Lisez le journal filtré par période, chemin ou acteur.",
+              "description": "Chaque changement de configuration, refus et affichage de secret effectués via rdc est journalisé, et le portail enregistre les connexions et les événements de compte. C'est activé par défaut. Lisez le journal filtré par période, chemin ou acteur.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -5447,11 +5447,11 @@
         },
         "label": "Piste d'audit",
         "mechanism": {
-          "note": "Chaque ligne du journal d'audit porte le hachage de la ligne précédente : une ligne modifiée ou retirée casse la chaîne. Une commande vérifie toute la chaîne et désigne la première ligne qui ne correspond pas."
+          "note": "Chaque ligne du journal d'audit porte le hachage de la ligne précédente : une ligne modifiée ou retirée casse la chaîne. Une commande vérifie toute la chaîne et désigne la première ligne qui ne correspond pas. Le journal est un fichier sur l'ordinateur où rdc s'exécute, donc une personne qui contrôle cet ordinateur pourrait toujours remplacer le fichier entier."
         },
         "meta": {
-          "description": "Visibilité complète sur qui a fait quoi, quand et pourquoi. Journaux d’audit où toute ligne modifiée ou supprimée se voit.",
-          "keywords": "piste d'audit, journalisation de conformité, détection des modifications, signature SHA-256, rapport d'audit",
+          "description": "Voyez qui a modifié une configuration, quand et avec quelle commande. Journaux d’audit où toute ligne modifiée ou supprimée se voit.",
+          "keywords": "piste d'audit, journalisation de conformité, détection des modifications, chaîne de hachage SHA-256, rapport d'audit",
           "title": "Piste d’audit - Journalisation complète | Rediacc"
         },
         "problem": {
@@ -5546,7 +5546,7 @@
             },
             {
               "traditional": "Journalisation opt-in : des événements sont manqués ou filtrés",
-              "rediacc": "Activé par défaut pour chaque changement effectué via rdc"
+              "rediacc": "Activé par défaut pour chaque changement de configuration effectué via rdc"
             },
             {
               "traditional": "Des heures de compilation : recoupement manuel des données entre systèmes",
@@ -5598,7 +5598,7 @@
             },
             {
               "title": "Vérifier",
-              "description": "Chaque exécution contrôle par sondage quelques morceaux aléatoires de ce qu'elle a envoyé, et une vérification quotidienne contrôle un dépôt en entier, chaque dépôt à tour de rôle. Une restauration de test, lancée depuis la ligne de commande, ramène la sauvegarde sous un nom jetable et la compare à la source.",
+              "description": "Après chaque exécution, le serveur vérifie quelques morceaux aléatoires de sa propre copie locale, et une vérification quotidienne lit en entier cette copie d'un dépôt, chaque dépôt à tour de rôle. Aucune des deux ne lit le stockage. Une restauration de test, lancée depuis la ligne de commande, ramène la sauvegarde depuis le stockage sous un nom jetable et la compare à la source.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5613,7 +5613,7 @@
         },
         "label": "Vérification des backups",
         "mechanism": {
-          "note": "Une restauration de test ramène l'instantané depuis le stockage sous un nom jetable, le compare à la source et le supprime. Les instantanés montent de non vérifié (rien n'a encore été contrôlé) à vérifié (les morceaux stockés correspondent à leurs hachages) puis à prouvé (une restauration a ouvert du vrai contenu)."
+          "note": "Une restauration de test ramène l'instantané depuis le stockage sous un nom jetable, le compare à la source et le supprime. Les instantanés montent de non vérifié (rien n'a encore été contrôlé) à vérifié (les morceaux vérifiés correspondent à leurs hachages) puis à prouvé (une restauration a ouvert du vrai contenu)."
         },
         "meta": {
           "description": "N'attendez pas un sinistre pour découvrir qu'une sauvegarde est corrompue. Rediacc restaure une copie de test depuis le stockage et la compare à la source.",
@@ -5688,7 +5688,7 @@
           },
           "checkCadence": {
             "heading": "Des morceaux aléatoires sont contrôlés après chaque exécution, et un dépôt en entier chaque jour",
-            "body": "Les morceaux sont comparés à des empreintes (sommes de contrôle) enregistrées au moment de la sauvegarde. La vérification complète quotidienne prend chaque dépôt à tour de rôle."
+            "body": "Les morceaux de la copie locale du serveur sont comparés à des empreintes (sommes de contrôle) enregistrées au moment de la sauvegarde. La vérification complète quotidienne prend chaque dépôt à tour de rôle. Aucune des deux ne lit le stockage."
           },
           "failureReaches": {
             "heading": "Une sauvegarde en échec ou en retard apparaît dans votre e-mail quotidien et fait échouer le contrôle de santé",
@@ -5709,7 +5709,7 @@
             },
             {
               "traditional": "Contrôle ponctuel manuel, trimestriel au mieux",
-              "rediacc": "Chaque exécution contrôle son envoi par sondage, et une vérification quotidienne contrôle un dépôt en entier, chacun à son tour"
+              "rediacc": "Après chaque exécution, un échantillon de la copie locale du serveur est vérifié, et chaque jour cette copie d'un dépôt en entier, chacun à son tour"
             },
             {
               "traditional": "Un environnement de test séparé et des heures de mise en place",
@@ -5879,7 +5879,7 @@
             },
             {
               "traditional": "Réplication liée au fournisseur (AWS vers AWS, Azure vers Azure)",
-              "rediacc": "D'une machine Linux à une autre, chez n'importe quel fournisseur"
+              "rediacc": "D'un serveur avec un Linux pris en charge à un autre, chez n'importe quel fournisseur"
             },
             {
               "traditional": "Reconstruction manuelle et bascule DNS sur l'autre site",
@@ -6189,7 +6189,7 @@
             },
             {
               "traditional": "Les propres journaux de l'éditeur, que le client ne peut pas vérifier",
-              "rediacc": "Un journal de chaque changement et de chaque affichage de secret effectués via rdc, chaque ligne chaînée à la précédente"
+              "rediacc": "Un journal de chaque changement de configuration et de chaque affichage de secret effectués via rdc, chaque ligne chaînée à la précédente"
             },
             {
               "traditional": "Format de backup propriétaire : la sortie nécessite une migration outillée par le fournisseur",
@@ -6775,7 +6775,7 @@
             },
             {
               "title": "Récupérer",
-              "description": "Les points de sauvegarde sont toujours là. Ils sont stockés hors de la machine, si bien qu'une machine défaillante ne les emporte pas, et une restauration ramène toute l'application et ses données comme nouvelle copie sur n'importe quel serveur, puis démarre l'application.",
+              "description": "Les points de sauvegarde sont toujours là. Ils sont stockés hors de la machine, si bien qu'une machine défaillante ne les emporte pas, et une restauration ramène toute l'application et ses données comme nouvelle copie sur n'importe quel serveur pris en charge, puis démarre l'application.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -6880,7 +6880,7 @@
             },
             {
               "traditional": "Une tâche terminée dit que l'envoi s'est achevé, pas que la restauration fonctionne",
-              "rediacc": "Les instantanés passent de non vérifié à vérifié (les morceaux stockés correspondent à leurs hachages) puis à prouvé (une restauration a ouvert du vrai contenu)"
+              "rediacc": "Les instantanés passent de non vérifié à vérifié (les morceaux vérifiés correspondent à leurs hachages) puis à prouvé (une restauration a ouvert du vrai contenu)"
             },
             {
               "traditional": "Une suppression prend effet aussitôt",
@@ -8004,7 +8004,7 @@
           }
         },
         "techDiff": {
-          "description": "La sauvegarde la plus récente peut déjà contenir les modifications de l'attaquant. Chaque point de sauvegarde Rediacc (un instantané : l'application et ses données enregistrées à un moment précis) garde son horodatage : la restauration choisit donc le dernier point <span class=\"sp-emphasis\">d'avant l'attaque</span> et le ramène comme nouvelle copie, à côté de la copie attaquée. La panne d'un serveur n'emporte pas les sauvegardes : elles sont stockées hors de la machine, et la restauration peut s'exécuter sur n'importe quel autre serveur.",
+          "description": "La sauvegarde la plus récente peut déjà contenir les modifications de l'attaquant. Chaque point de sauvegarde Rediacc (un instantané : l'application et ses données enregistrées à un moment précis) garde son horodatage : la restauration choisit donc le dernier point <span class=\"sp-emphasis\">d'avant l'attaque</span> et le ramène comme nouvelle copie, à côté de la copie attaquée. La panne d'un serveur n'emporte pas les sauvegardes : elles sont stockées hors de la machine, et la restauration peut s'exécuter sur un autre serveur pris en charge.",
           "traditionalLabel": "Reconstruction traditionnelle",
           "rediaccLabel": "Rediacc (restauration à un instant donné)",
           "rows": [
@@ -8246,10 +8246,10 @@
         },
         "label": "Test sûr des mises à jour",
         "mechanism": {
-          "note": "La mise à jour s'applique à une copie qui partage les blocs de l'original et s'exécute avec son propre démon Docker et son propre réseau. L'application en production ne change qu'une fois que la copie a passé son contrôle de santé et qu'une passkey a approuvé l'étape. La copie partage le noyau de l'hôte : les mises à jour du noyau sont donc hors périmètre."
+          "note": "La mise à jour s'applique à une copie qui partage les blocs de l'original et s'exécute avec son propre démon Docker et son propre réseau. L'application en production ne change qu'une fois que la copie a passé son contrôle de santé et qu'une passkey a approuvé l'étape. La copie partage le noyau de l'hôte : les mises à jour du noyau sont donc hors périmètre, et un test lourd peut ralentir l'application en production."
         },
         "meta": {
-          "description": "Copiez l'environnement en production. Appliquez la mise à jour à la copie. Voyez ce qui casse. Supprimez la copie au besoin. Les vrais serveurs restent intacts.",
+          "description": "Copiez l'environnement en production. Appliquez la mise à jour à la copie. Voyez ce qui casse. Supprimez la copie au besoin. L'application en production n'est pas modifiée.",
           "keywords": "test sûr des mises à jour, test de correctifs, mises à jour de paquets et d'images, copie de la production, copie sur écriture, vérification des mises à jour",
           "title": "Tester les mises à jour sur une copie | Rediacc"
         },
@@ -8339,7 +8339,7 @@
           }
         },
         "techDiff": {
-          "description": "Rediacc copie toute une application en production : ses conteneurs, ses bases de données et ses réglages. La copie s'exécute avec son propre démon Docker sur son propre réseau isolé : les mises à jour faites sur la copie ne touchent donc pas les vrais serveurs. Si la copie casse, supprimez-la. Si elle fonctionne, appliquez la même mise à jour pour de bon. Une copie partage le noyau de l'hôte : les mises à jour du noyau de l'hôte sont donc hors périmètre.",
+          "description": "Rediacc copie toute une application en production : ses conteneurs, ses bases de données et ses réglages. La copie s'exécute avec son propre démon Docker sur son propre réseau isolé : les mises à jour faites sur la copie ne modifient donc pas l'application en production. Elle partage le serveur avec l'application en production, un test lourd peut donc ralentir celle-ci. Si la copie casse, supprimez-la. Si elle fonctionne, appliquez la même mise à jour pour de bon. Une copie partage le noyau de l'hôte : les mises à jour du noyau de l'hôte sont donc hors périmètre.",
           "rediaccLabel": "Rediacc (une copie de l'application en production)",
           "rows": [
             {
@@ -8412,8 +8412,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "N'importe quelle machine Linux",
-              "description": "Aucune configuration propre à un cloud. Toute machine Linux accessible en SSH peut devenir la nouvelle destination, et une seule commande la prépare.",
+              "title": "Un serveur avec un Linux pris en charge",
+              "description": "Aucune configuration propre à un cloud. Tout serveur avec un Linux pris en charge et accessible en SSH peut devenir la nouvelle destination, et une seule commande le prépare.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -8505,8 +8505,8 @@
             "body": "Chaque dépôt est une image disque chiffrée avec LUKS (le chiffrement de disque standard de Linux) sur btrfs, tous deux intégrés à Linux : les commandes standard cryptsetup et mount l'ouvrent donc avec votre clé. Il n'y a aucune étape d'export."
           },
           "anyLinux": {
-            "heading": "Un serveur Linux accessible en SSH peut devenir la nouvelle destination",
-            "body": "Aucune configuration propre à un cloud n'est nécessaire. Ajoutez un serveur Linux accessible en SSH (une connexion à distance), et une seule commande le prépare."
+            "heading": "Un serveur avec un Linux pris en charge peut devenir la nouvelle destination",
+            "body": "Aucune configuration propre à un cloud n'est nécessaire. Ajoutez un serveur avec l'un des cinq systèmes Linux pris en charge, accessible en SSH (une connexion à distance), et une seule commande le prépare."
           }
         },
         "techDiff": {
@@ -8520,11 +8520,11 @@
             },
             {
               "traditional": "Export complet des données : format spécifique au fournisseur, conversion requise",
-              "rediacc": "Système de fichiers standard : aucune conversion de format, toute cible Linux"
+              "rediacc": "Système de fichiers standard : aucune conversion de format, tout serveur avec un Linux pris en charge"
             },
             {
               "traditional": "Nécessite des outils spécifiques au cloud : réécriture Terraform, changements d'API",
-              "rediacc": "Les mêmes commandes rdc sur chaque machine Linux"
+              "rediacc": "Les mêmes commandes rdc sur chaque serveur"
             },
             {
               "traditional": "Les clusters Kubernetes sont reconstruits à la main chez le nouveau fournisseur",
@@ -11711,7 +11711,7 @@
           },
           {
             "tone": "original",
-            "text": "N'importe quel serveur Linux, sans configuration cloud"
+            "text": "Un serveur Linux pris en charge, sans configuration cloud"
           },
           {
             "tone": "done",
@@ -12222,7 +12222,7 @@
         "failoverDrill": "Lancer un exercice de restauration sur une machine de secours",
         "moveCluster": "Déplacer le cluster prod vers server-2",
         "migrateEncrypted": "Déplacer accounting vers Helsinki",
-        "auditVerify": "Prouver que le journal d'audit n'a pas été modifié",
+        "auditVerify": "Vérifier si le journal d'audit contient des lignes modifiées",
         "configWhere": "Où est conservée notre configuration ?",
         "restoreShop": "Restaurer shop à l'état d'avant l'attaque",
         "pipelineCopy": "Donner à chaque pull request sa propre copie de app",
@@ -12500,7 +12500,7 @@
         "cve": "Corriger une CVE exploitée",
         "results": {
           "fork": "Mise à niveau testée sur la copie. shop n'a pas été touché.",
-          "backupNow": "Seules les parties modifiées envoyées, chiffrées. Snapshot relu et vérifié.",
+          "backupNow": "Seules les parties modifiées envoyées, chiffrées. Le stockage ne voit que des données chiffrées.",
           "moveShop": "shop tourne à {targetCity} après une passkey et 20,5 s d'interruption.",
           "cve": "Correctif testé sur une copie, puis shop corrigé après une passkey."
         }

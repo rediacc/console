@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: lv
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Jūsu novecojusī datubāze jūs bremzē. Atbrīvojieties, to nesalaužot.**
@@ -48,11 +48,11 @@ Sistēmu inženieris Yüksel izmanto Rediacc rezerves kopēšanu starp ierīcēm
 * Tiek pārsūtīti **tikai mainītie dati**, nevis visa datubāze
 
 ### 2. **Vaicājumu sadale**
-* Lasīšanas vaicājumus **sadalīja pa vairākām ierīcēm**
+* Lasīšanas vaicājumus **sadalīja pa vairākām ierīcēm**. Klasterī tos sadala Rediacc. Atsevišķos serveros lietotnei tie turp jānosūta pašai
 * Rakstīšanas darbības palika **galvenajā datubāzē**, lai saglabātu saskaņotību
 
 ### 3. **Mērogošana ar nelielām izmaksām**
-* Novecojušajai sistēmai pievienoja papildu serverus, **to nemainot**
+* Novecojušajai datubāzei pievienoja papildu serverus, **to nemainot**
 * Jaunu aparatūru nevajadzēja iegādāties → Izmaksu optimizēšanai **mākoņserverus īrēja pa stundām**
 
 ## Rezultāts

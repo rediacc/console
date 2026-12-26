@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ Die Lücken wiegen schwerer, denn genau sie bringt NIS2 ans Licht:
 Rediacc deckt die Kategorien der Datenebene mit einem Produkt ab, das auf den eigenen Servern des Kunden läuft:
 
 - **Backup.** Geplante Snapshots, im laufenden oder gestoppten Zustand, auf eine zweite Maschine oder in von Rediacc gehosteten Speicher, der nur verschlüsselte Daten erhält. Nach dem ersten Lauf werden nur geänderte Daten hochgeladen, und die Aufbewahrung wird pro Repository festgelegt ([Backup und Wiederherstellung](/de/docs/backup-restore)).
-- **Notfallwiederherstellung.** Dieselben Backups lassen sich auf jeder per SSH erreichbaren Maschine wiederherstellen, und `rdc repo migrate shop --to spare` verschiebt ein Repository zwischen Maschinen. Der Ausweichstandort kann ein weiterer gemieteter Server oder ein eigenes Rack sein, ohne Cloud eines DR-Anbieters im Datenpfad ([Cross-Backup-Strategie](/de/docs/cross-backup)).
+- **Notfallwiederherstellung.** Dieselben Backups lassen sich auf jeder per SSH erreichbaren Maschine mit einem unterstützten Linux wiederherstellen, und `rdc repo migrate shop --to spare` verschiebt ein Repository zwischen Maschinen. Der Ausweichstandort kann ein weiterer gemieteter Server oder ein eigenes Rack sein, ohne Cloud eines DR-Anbieters im Datenpfad ([Cross-Backup-Strategie](/de/docs/cross-backup)).
 - **Produktionskopien für Tests.** Ein Fork ist eine vollständige Kopie eines Repositorys (Daten, Konfigurationen, Container), in Sekunden erstellt und vom Original isoliert ([Risikofreie Upgrades](/de/docs/risk-free-upgrades)).
 - **Belegte Wiederherstellung.** `rdc backup verify shop --restore-test` stellt einen Snapshot unter einem Wegwerfnamen wieder her und vergleicht ihn. Der Nachweis ist also eine Wiederherstellung, die funktioniert hat, und nicht eine Datei, die hochgeladen wurde ([Backups prüfen und reparieren](/de/docs/backup-restore-verify)).
 

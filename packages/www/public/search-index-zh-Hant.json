@@ -1354,7 +1354,7 @@
   {
     "id": "search-5102",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/zh-Hant/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-69063",
     "content": "AI 代理程式操作的稽核紀錄",
-    "body": "透過 rdc 進行的每一次變更、每一次拒絕以及每一次 --reveal 授予，都會在本機稽核紀錄中寫入一行。每一行都帶有前一行的雜湊值，因此編輯或刪除任何一行，都會使之後所有行的鏈結斷裂。紀錄從不包含機密值，因此可以放心交給安全審查人員，或附在錯誤報告中。",
-    "excerpt": "透過 rdc 進行的每一次變更、每一次拒絕以及每一次 --reveal 授予，都會在本機稽核紀錄中寫入一行。每一行都帶有前一行的雜湊值，因此編輯或刪除任何一行，都會使之後所有行的鏈結斷裂。紀錄從不包含機密值，因此可以放心交給安全審查人員，或附在錯誤報告中。",
+    "body": "透過 rdc 進行的每一次設定變更、每一次拒絕以及每一次 --reveal 授予，都會在本機稽核紀錄中寫入一行。每一行都帶有前一行的雜湊值，因此編輯或刪除任何一行，都會使之後所有行的鏈結斷裂。紀錄從不包含機密值，因此可以放心交給安全審查人員，或附在錯誤報告中。這條鏈有其限制：紀錄是執行 rdc 的電腦上的一個檔案，因此控制該電腦的人仍可能替換整個檔案。",
+    "excerpt": "透過 rdc 進行的每一次設定變更、每一次拒絕以及每一次 --reveal 授予，都會在本機稽核紀錄中寫入一行。每一行都帶有前一行的雜湊值，因此編輯或刪除任何一行，都會使之後所有行的鏈結斷裂。紀錄從不包含機密值，因此可以放心交給安全審查人員，或附在錯誤報告中。這條鏈有其限制：紀錄是執行 rdc 的電...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-69112",
     "content": "儲存空間與加密",
-    "body": "# 儲存空間與加密 在兩種儲存後端上，每個儲存庫都以自己的金鑰進行靜態加密，金鑰保存在客戶的設定檔中。儲存庫位於每台機器各自的資料儲存區。本頁說明加密保護哪些內容、兩種資料儲存區後端，以及 Kubernetes 儲存庫。整體設計請參閱架構。 儲存庫存放在伺服器的資料儲存區（預設為 /mnt/rediacc）。每個儲存庫： 有一組隨機產生的通關密語，稱為磁碟金鑰。 整體加密：應用程式資料、Docker 映像檔與磁碟區都包含在內。 只在掛載期間解鎖，而且只能用自己的磁碟金鑰解鎖。 磁碟金鑰存放在 CLI 設定檔中，絕不存放在伺服器上。沒有磁碟金鑰就無法讀取資料，即使擁有伺服器 root 權限或磁碟副本的人也不行。啟用自動啟動時，伺服器上會保留一把次要金鑰，讓儲存庫能在開機時掛載。請參閱開機自動啟動。",
+    "body": "# 儲存空間與加密 在兩種儲存後端上，每個儲存庫都以自己的金鑰進行靜態加密，金鑰保存在客戶的設定檔中。儲存庫位於每台機器各自的資料儲存區。本頁說明加密保護哪些內容、兩種資料儲存區後端，以及 Kubernetes 儲存庫。整體設計請參閱架構。 儲存庫存放在伺服器的資料儲存區（預設為 /mnt/rediacc）。每個儲存庫： 有一組隨機產生的通關密語，稱為磁碟金鑰。 整體加密：應用程式資料、Docker 映像檔與磁碟區都包含在內。 只在掛載期間解鎖，而且只能用自己的磁碟金鑰解鎖。 磁碟金鑰存放在 CLI 設定檔中，絕不存放在伺服器上。因此在應用程式停止並鎖定時，沒有磁碟金鑰任何人都無法讀取資料，即使擁有伺服器 root 權限或磁碟副本也不行。應用程式執行期間，擁有伺服器 root 權限的人則可以讀取。啟用自動啟動時，伺服器上會保留一把次要金鑰，讓儲存庫能在開機時掛載。請參閱開機自動啟動。",
     "excerpt": "# 儲存空間與加密 在兩種儲存後端上，每個儲存庫都以自己的金鑰進行靜態加密，金鑰保存在客戶的設定檔中。儲存庫位於每台機器各自的資料儲存區。本頁說明加密保護哪些內容、兩種資料儲存區後端，以及 Kubernetes 儲存庫。整體設計請參閱架構。 儲存庫存放在伺服器的資料儲存區（預設為 /mnt/redi...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/architecture-storage",
@@ -8601,8 +8601,8 @@
   {
     "id": "search-69529",
     "content": "建立叢集",
-    "body": "宣告叢集及其集區。此時尚未佈建任何東西： ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` 集區規格的格式為 name:role:count[:size]。角色有 ceph、k8s-server、k8s-agent 與 hyperconverged。超融合節點同時執行儲存與 Kubernetes，由於兩者會爭用記憶體，必須明確指定才會啟用。 佈建機器、在每台機器上安裝並設定 Rediacc 代理程式，再安裝元件，其中 Ceph 最先安裝： `bash rdc cluster create prod ` 雲端供應商透過 OpenTofu 佈建，方式與 rdc machine provision 相同。--provider kvm` 會建立本機測試叢集（請參閱實驗用虛擬機器）。",
-    "excerpt": "宣告叢集及其集區。此時尚未佈建任何東西： ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` 集區規格的格式為 na...",
+    "body": "宣告叢集及其集區。此時尚未佈建任何東西： ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` 集區規格的格式為 name:role:count[:size]。角色有 ceph、k8s-server、k8s-agent 與 hyperconverged。一個叢集只有一台控制伺服器：若宣告了多台，只會安裝第一台。超融合節點同時執行儲存與 Kubernetes，由於兩者會爭用記憶體，必須明確指定才會啟用。 佈建機器、在每台機器上安裝並設定 Rediacc 代理程式，再安裝元件，其中 Ceph 最先安裝： `bash rdc cluster create prod ` 雲端供應商透過 OpenTofu 佈建，方式與 rdc machine provision 相同。--provider kvm` 會建立本機測試叢集（請參閱實驗用虛擬機器）。",
+    "excerpt": "宣告叢集及其集區。此時尚未佈建任何東西： ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool work...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/kubernetes-clusters",
     "fragment": "create-a-cluster",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-69530",
     "content": "查看與變更叢集",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent 集區可直接擴縮。擴充 ceph 集區則需直接使用 cephadm。",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent 集區可直接擴縮。以這種方式擴充集區，目前僅適用於 --provider kvm。在雲端供應商上，請先建立機器，再以 rdc cluster join 加入。擴充 ceph 集區則需直接使用 cephadm。",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-69550",
     "content": "概念",
-    "body": "| 概念 | Docker 儲存庫 | Kubernetes 儲存庫 | |---|---|---| | 執行環境 | 隔離的 Docker 常駐程式 | 叢集中的命名空間 | | 環境變數 | DOCKER_HOST | KUBECONFIG | | 部署方式 | Rediaccfile 中的 renet compose | manifests/ 中的檔案，由 rdc repo up 套用 | | 分叉 | 儲存庫的副本 | 命名空間及其磁碟區的副本 | | 整個環境的複製 | 不適用 | rdc cluster fork、rdc cluster migrate | 叢集節點會註冊為一般機器，名稱為 <cluster>-<pool>-<n>。狀態、終端機和備份指令不需調整即可用於這些節點。",
+    "body": "| 概念 | Docker 儲存庫 | Kubernetes 儲存庫 | |---|---|---| | 執行環境 | 隔離的 Docker 常駐程式 | 叢集中的命名空間 | | 環境變數 | DOCKER_HOST | KUBECONFIG | | 部署方式 | Rediaccfile 中的 renet compose | manifests/ 中的檔案，由 rdc repo up 套用 | | 分叉 | 儲存庫的副本 | 命名空間及其磁碟區的副本 | | 整個環境的複製 | 不適用 | rdc cluster fork、rdc cluster migrate | 叢集節點會註冊為一般機器，名稱為 <cluster>-<pool>-<n>。狀態和終端機指令不需調整即可用於這些節點。備份到儲存區僅涵蓋 Docker 儲存庫：叢集中的儲存庫不包含在內。",
     "excerpt": "| 概念 | Docker 儲存庫 | Kubernetes 儲存庫 | |---|---|---| | 執行環境 | 隔離的 Docker 常駐程式 | 叢集中的命名空間 | | 環境變數 | DOCKER_HOST | KUBECONFIG | | 部署方式 | Rediaccfile 中的 r...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-69575",
     "content": "2. **分散查詢**",
-    "body": "讀取查詢分散到多台機器 寫入操作保留在主資料庫，以確保一致性",
-    "excerpt": "讀取查詢分散到多台機器 寫入操作保留在主資料庫，以確保一致性",
+    "body": "讀取查詢分散到多台機器。在叢集中由 Rediacc 分散。在單一伺服器上，則必須由應用程式自行送過去 寫入操作保留在主資料庫，以確保一致性",
+    "excerpt": "讀取查詢分散到多台機器。在叢集中由 Rediacc 分散。在單一伺服器上，則必須由應用程式自行送過去 寫入操作保留在主資料庫，以確保一致性",
     "category": "Documentation",
     "page": "/zh-Hant/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-69576",
     "content": "3. **低成本的擴充**",
-    "body": "舊系統在不做任何變更的情況下，由額外的伺服器支援 不需要添購新硬體 → 為了節省成本，按小時租用雲端伺服器",
-    "excerpt": "舊系統在不做任何變更的情況下，由額外的伺服器支援 不需要添購新硬體 → 為了節省成本，按小時租用雲端伺服器",
+    "body": "舊資料庫在不做任何變更的情況下，由額外的伺服器支援 不需要添購新硬體 → 為了節省成本，按小時租用雲端伺服器",
+    "excerpt": "舊資料庫在不做任何變更的情況下，由額外的伺服器支援 不需要添購新硬體 → 為了節省成本，按小時租用雲端伺服器",
     "category": "Documentation",
     "page": "/zh-Hant/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,8 +15444,8 @@
   {
     "id": "search-70140",
     "content": "零風險升級",
-    "body": "全部先測試，不冒任何風險。安心升級。 簡短說明：Rediacc 目前還沒有正式環境的客戶。這是一個使用案例範例，展示此架構在實務上如何處理這個情境，並非實際部署的案例研究。 危機情境： 資料庫升級期間發生非預期錯誤，既無法回到舊版本，也無法前進到新版本。客戶無法存取系統，5000 名以上員工無法工作。唯一的出路是完整系統還原，在業務停擺期間耗費工程師數小時。",
-    "excerpt": "全部先測試，不冒任何風險。安心升級。 簡短說明：Rediacc 目前還沒有正式環境的客戶。這是一個使用案例範例，展示此架構在實務上如何處理這個情境，並非實際部署的案例研究。 危機情境： 資料庫升級期間發生非預期錯誤，既無法回到舊版本，也無法前進到新版本。客戶無法存取系統，5000 名以上員工無法工作...",
+    "body": "全部先測試，不冒任何風險。安心升級。 簡短說明：Rediacc 目前還沒有正式環境的客戶。這是一個使用案例範例，展示此架構在實務上如何處理這個情境，並非實際部署的案例研究。這樣的規模需要允許此容量的 Enterprise 訂單：沒有的話，一個應用程式最多可容納 1 TB。 危機情境： 資料庫升級期間發生非預期錯誤，既無法回到舊版本，也無法前進到新版本。客戶無法存取系統，5000 名以上員工無法工作。唯一的出路是完整系統還原，在業務停擺期間耗費工程師數小時。",
+    "excerpt": "全部先測試，不冒任何風險。安心升級。 簡短說明：Rediacc 目前還沒有正式環境的客戶。這是一個使用案例範例，展示此架構在實務上如何處理這個情境，並非實際部署的案例研究。這樣的規模需要允許此容量的 Enterprise 訂單：沒有的話，一個應用程式最多可容納 1 TB。 危機情境： 資料庫升級期間...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/risk-free-upgrades",
     "path": "docs.risk-free-upgrades.content",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-70375",
     "content": "新增供應商",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | 選項 | 說明 | |--------|-------------| | --provider <source> | 已知的供應商，例如 linode/linode 或 hetznercloud/hcloud | | --source <source> | 自訂供應商的 OpenTofu 來源，搭配 --resource、--ipv4-output 與 --ssh-key-attr 進行對應 | | --token-env <var> | 存放 API 權杖的環境變數 | | --region <region>、--type <type>、--image <image> | 新機器的預設值 | | --ssh-user <user> | SSH 使用者，預設為 root | --provider 或 --source 必須擇一提供。rdc provider list 顯示已註冊的供應商，rdc provider remove <name> 刪除其中一個。",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | 選項 | 說明 | |--------|-------------| | --provider <source> | 已知的供應商，例如 linode/linode 或 hetznercloud/hcloud。僅少數經過測試。AWS、Azure 與 Google Cloud 的設定尚未測試 | | --source <source> | 自訂供應商的 OpenTofu 來源，搭配 --resource、--ipv4-output 與 --ssh-key-attr 進行對應 | | --token-env <var> | 存放 API 權杖的環境變數 | | --region <region>、--type <type>、--image <image> | 新機器的預設值 | | --ssh-user <user> | SSH 使用者，預設為 root | --provider 或 --source 必須擇一提供。rdc provider list 顯示已註冊的供應商，rdc provider remove <name> 刪除其中一個。",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | 選項 | 說明 | |--------|-...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/setup-cloud-provisioning",
@@ -22247,8 +22247,8 @@
   {
     "id": "search-70747",
     "content": "只複製變更部分的備份",
-    "body": "天天備份，只複製變更的部分。 注意： 這是一個使用案例範例，說明 Rediacc 如何備份大型資料庫。我們是尚無付費客戶的新創公司，因此請把它視為我們設計產品時設想的情境，而不是已完成的案例研究。",
-    "excerpt": "天天備份，只複製變更的部分。 注意： 這是一個使用案例範例，說明 Rediacc 如何備份大型資料庫。我們是尚無付費客戶的新創公司，因此請把它視為我們設計產品時設想的情境，而不是已完成的案例研究。",
+    "body": "天天備份，只複製變更的部分。 注意： 這是一個使用案例範例，說明 Rediacc 如何備份大型資料庫。我們是尚無付費客戶的新創公司，因此請把它視為我們設計產品時設想的情境，而不是已完成的案例研究。這樣的規模需要允許此容量的 Enterprise 訂單：沒有的話，一個應用程式最多可容納 1 TB。",
+    "excerpt": "天天備份，只複製變更的部分。 注意： 這是一個使用案例範例，說明 Rediacc 如何備份大型資料庫。我們是尚無付費客戶的新創公司，因此請把它視為我們設計產品時設想的情境，而不是已完成的案例研究。這樣的規模需要允許此容量的 Enterprise 訂單：沒有的話，一個應用程式最多可容納 1 TB。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/zero-cost-backup",
     "path": "docs.zero-cost-backup.content",

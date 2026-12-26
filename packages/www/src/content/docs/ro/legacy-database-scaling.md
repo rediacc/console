@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: ro
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Baza de date veche vă ține pe loc. Eliberați-vă fără să o stricați.**
@@ -48,11 +48,11 @@ Inginerul de sisteme Yüksel folosește funcția de backup încrucișat a Rediac
 * Se transferă **doar datele modificate**, nu întreaga bază de date
 
 ### 2. **Distribuirea interogărilor**
-* Interogările de citire au fost **distribuite pe mai multe sisteme**
+* Interogările de citire au fost **distribuite pe mai multe sisteme**. Într-un cluster, Rediacc le distribuie. Pe servere individuale, aplicația trebuie să le trimită acolo
 * Operațiile de scriere au rămas **în baza de date principală**, pentru a asigura consistența
 
 ### 3. **Scalare cu costuri reduse**
-* Sistemul vechi a fost susținut cu servere suplimentare **fără a fi modificat**
+* Baza de date veche a fost susținută cu servere suplimentare **fără a fi modificată**
 * Nu a fost nevoie de hardware nou → **Serverele cloud au fost închiriate cu ora** pentru optimizarea costurilor
 
 ## Rezultat

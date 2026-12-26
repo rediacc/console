@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: et
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
@@ -39,7 +39,7 @@ rdc provider add my-linode \
 
 | Valik | Kirjeldus |
 |--------|-------------|
-| `--provider <source>` | Tuntud pakkuja, näiteks `linode/linode` või `hetznercloud/hcloud` |
+| `--provider <source>` | Tuntud pakkuja, näiteks `linode/linode` või `hetznercloud/hcloud`. Testitud on ainult mõned. AWS-i, Azure'i ja Google Cloudi seadeid pole veel testitud |
 | `--source <source>` | Kohandatud pakkuja OpenTofu allikas, koos valikutega `--resource`, `--ipv4-output` ja `--ssh-key-attr` selle vastendamiseks |
 | `--token-env <var>` | Keskkonnamuutuja, mis hoiab API tokenit |
 | `--region <region>`, `--type <type>`, `--image <image>` | Uute masinate vaikeväärtused |

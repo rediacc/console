@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: hr
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Pohrana i šifriranje
@@ -21,7 +21,7 @@ Repozitoriji se pohranjuju u spremište podataka na poslužitelju (zadano `/mnt/
 2. Šifriran je u cijelosti: podaci aplikacije, Docker slike i volumeni.
 3. Otključan je samo dok je montiran i samo svojim ključem diska.
 
-Ključ diska čuva se u CLI konfiguraciji i **nikada** na poslužitelju, pa se bez njega podaci ne mogu pročitati, ni s root pristupom poslužitelju ni s kopijom njegovih diskova. Kad je uključeno automatsko pokretanje, na poslužitelju ostaje sekundarni ključ kako bi se repozitorij montirao pri pokretanju sustava. Pogledajte [Automatsko pokretanje pri podizanju sustava](/hr/docs/services-autostart).
+Ključ diska čuva se u CLI konfiguraciji i **nikada** na poslužitelju, pa dok je aplikacija zaustavljena i zaključana, bez njega nitko ne može pročitati podatke, ni s root pristupom poslužitelju ni s kopijom njegovih diskova. Dok aplikacija radi, osoba s root pristupom poslužitelju to može. Kad je uključeno automatsko pokretanje, na poslužitelju ostaje sekundarni ključ kako bi se repozitorij montirao pri pokretanju sustava. Pogledajte [Automatsko pokretanje pri podizanju sustava](/hr/docs/services-autostart).
 
 ## Vrste pohrane
 

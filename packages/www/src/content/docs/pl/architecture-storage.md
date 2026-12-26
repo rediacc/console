@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: pl
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Pamięć masowa i szyfrowanie
@@ -21,7 +21,7 @@ Repozytoria są przechowywane w magazynie danych serwera (domyślnie `/mnt/redia
 2. Jest zaszyfrowane w całości: dane aplikacji, obrazy Docker i woluminy.
 3. Jest odblokowane tylko wtedy, gdy jest zamontowane, i tylko swoim kluczem dysku.
 
-Klucz dysku jest przechowywany w konfiguracji CLI i **nigdy** na serwerze, więc bez niego danych nie da się odczytać, nawet z uprawnieniami root na serwerze lub z kopią jego dysków. Gdy włączony jest autostart, na serwerze zostaje drugi klucz, aby repozytorium montowało się przy starcie systemu. Zobacz [Autostart przy starcie systemu](/pl/docs/services-autostart).
+Klucz dysku jest przechowywany w konfiguracji CLI i **nigdy** na serwerze, więc gdy aplikacja jest zatrzymana i zablokowana, bez niego nikt nie odczyta danych, nawet z uprawnieniami root na serwerze lub z kopią jego dysków. Gdy aplikacja działa, osoba z uprawnieniami root na serwerze może je odczytać. Gdy włączony jest autostart, na serwerze zostaje drugi klucz, aby repozytorium montowało się przy starcie systemu. Zobacz [Autostart przy starcie systemu](/pl/docs/services-autostart).
 
 ## Rodzaje pamięci masowej
 

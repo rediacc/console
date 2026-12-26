@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ar
-sourceHash: "afa8f58c72e791d7"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "971beef3c272997d"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Kubernetes
@@ -28,7 +28,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 | التفرّع | نسخة من المستودع | نسخة من فضاء الأسماء ووحداته |
 | نسخ المكان بأكمله | لا ينطبق | `rdc cluster fork` و`rdc cluster migrate` |
 
-تُسجَّل عقد العنقود أجهزةً عادية باسم `<cluster>-<pool>-<n>`. وتعمل عليها أوامر الحالة والطرفية والنسخ الاحتياطي دون تغيير.
+تُسجَّل عقد العنقود أجهزةً عادية باسم `<cluster>-<pool>-<n>`. وتعمل عليها أوامر الحالة والطرفية دون تغيير. والنسخ الاحتياطية إلى مخزن تشمل مستودعات Docker فقط: أما المستودعات الموجودة في عنقود فغير مشمولة.
 
 ## إنشاء مستودع في عنقود
 

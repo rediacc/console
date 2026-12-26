@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: hr
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Ispitajte sve. Ne riskirajte ništa. Nadograđujte s povjerenjem.**
 
-Kratka napomena: Rediacc još nema kupaca u produkciji. Ovo je primjer upotrebe koji pokazuje kako arhitektura u praksi rješava ovakvu situaciju, a ne studija slučaja iz stvarne primjene.
+Kratka napomena: Rediacc još nema kupaca u produkciji. Ovo je primjer upotrebe koji pokazuje kako arhitektura u praksi rješava ovakvu situaciju, a ne studija slučaja iz stvarne primjene. Za takvu veličinu potrebna je Enterprise narudžba koja je dopušta: bez nje aplikacija može sadržavati do 1 TB.
 
 **Krizni scenarij:** Tijekom nadogradnje baze podataka dogodila se **neočekivana pogreška** koja je onemogućila i povratak na staru verziju i prelazak na novu. Kupci nisu mogli pristupiti sustavima, a više od 5000 zaposlenika nije moglo raditi. Jedini izlaz bila je potpuna obnova sustava, na koju su inženjeri potrošili sate dok je poslovanje stajalo.
 

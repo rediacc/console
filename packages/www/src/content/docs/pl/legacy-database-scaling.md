@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: pl
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Twoja starsza baza danych cię hamuje. Uwolnij się, nie psując jej.**
@@ -48,11 +48,11 @@ Inżynier systemowy Yüksel korzysta z funkcji kopii między maszynami w Rediacc
 * Przesyłane są **tylko zmienione dane**, a nie cała baza
 
 ### 2. **Rozdzielanie zapytań**
-* Zapytania odczytu zostały **rozdzielone na wiele maszyn**
+* Zapytania odczytu zostały **rozdzielone na wiele maszyn**. W klastrze Rediacc rozkłada je sam. Na pojedynczych serwerach aplikacja musi je tam wysyłać
 * Operacje zapisu pozostały **w głównej bazie**, aby zachować spójność
 
 ### 3. **Skalowanie niskim kosztem**
-* Starszy system wsparto dodatkowymi serwerami **bez wprowadzania w nim zmian**
+* Starszą bazę danych wsparto dodatkowymi serwerami **bez wprowadzania w niej zmian**
 * Nie trzeba było kupować nowego sprzętu → Aby zoptymalizować koszty, **serwery w chmurze wynajmowano na godziny**
 
 ## Wynik

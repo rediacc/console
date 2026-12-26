@@ -1354,7 +1354,7 @@
   {
     "id": "search-3276",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/nl/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-45677",
     "content": "Auditlogboek voor acties van AI-agents",
-    "body": "Elke wijziging, elke weigering en elke toestemming voor --reveal via rdc schrijft één regel naar een lokaal auditlogboek. Elke regel bevat de hash van de regel ervoor. Wie een regel bewerkt of verwijdert, verbreekt daarmee de keten voor alle regels erna. Het logboek bevat nooit geheime waarden. U kunt het dus veilig delen met een beveiligingscontroleur of bij een bugrapport voegen.",
-    "excerpt": "Elke wijziging, elke weigering en elke toestemming voor --reveal via rdc schrijft één regel naar een lokaal auditlogboek. Elke regel bevat de hash van...",
+    "body": "Elke wijziging van de configuratie, elke weigering en elke toestemming voor --reveal via rdc schrijft één regel naar een lokaal auditlogboek. Elke regel bevat de hash van de regel ervoor. Wie een regel bewerkt of verwijdert, verbreekt daarmee de keten voor alle regels erna. Het logboek bevat nooit geheime waarden. U kunt het dus veilig delen met een beveiligingscontroleur of bij een bugrapport voegen. De keten heeft een grens: het logboek is een bestand op de computer waar rdc draait, dus iemand die die computer beheert, zou nog steeds het hele bestand kunnen vervangen.",
+    "excerpt": "Elke wijziging van de configuratie, elke weigering en elke toestemming voor --reveal via rdc schrijft één regel naar een lokaal auditlogboek. Elke reg...",
     "category": "Documentation",
     "page": "/nl/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-45726",
     "content": "Opslag en versleuteling",
-    "body": "# Opslag en versleuteling Op beide opslag-backends wordt elke repository in rust versleuteld met een eigen sleutel, en die sleutel wordt in de configuratie van de klant bewaard. Repository's staan in een datastore per machine. Deze pagina beschrijft wat de versleuteling beschermt, de twee datastore-backends en Kubernetes-repository's. Zie Architectuur voor het ontwerp als geheel. Repository's worden opgeslagen in de datastore van de server (standaard /mnt/rediacc). Elke repository: Heeft een willekeurig gegenereerde wachtwoordzin, de schijfsleutel. Is als geheel versleuteld: applicatiegegevens, Docker-images en volumes. Is alleen ontgrendeld zolang ze aangekoppeld is, en alleen met haar schijfsleutel. De schijfsleutel wordt in de CLI-configuratie opgeslagen en nooit op de server. Zonder de schijfsleutel zijn de gegevens dus niet te lezen, ook niet door iemand met root op de server of met een kopie van de schijven. Als autostart is ingeschakeld, blijft er een tweede sleutel op de server achter, zodat de repository bij het opstarten wordt aangekoppeld. Zie Autostart.",
+    "body": "# Opslag en versleuteling Op beide opslag-backends wordt elke repository in rust versleuteld met een eigen sleutel, en die sleutel wordt in de configuratie van de klant bewaard. Repository's staan in een datastore per machine. Deze pagina beschrijft wat de versleuteling beschermt, de twee datastore-backends en Kubernetes-repository's. Zie Architectuur voor het ontwerp als geheel. Repository's worden opgeslagen in de datastore van de server (standaard /mnt/rediacc). Elke repository: Heeft een willekeurig gegenereerde wachtwoordzin, de schijfsleutel. Is als geheel versleuteld: applicatiegegevens, Docker-images en volumes. Is alleen ontgrendeld zolang ze aangekoppeld is, en alleen met haar schijfsleutel. De schijfsleutel wordt in de CLI-configuratie opgeslagen en nooit op de server. Zolang de app gestopt en vergrendeld is, kan dus niemand de gegevens zonder de schijfsleutel lezen, ook niet met root op de server of met een kopie van de schijven. Zolang de app draait, kan iemand met root op de server dat wel. Als autostart is ingeschakeld, blijft er een tweede sleutel op de server achter, zodat de repository bij het opstarten wordt aangekoppeld. Zie Autostart.",
     "excerpt": "# Opslag en versleuteling Op beide opslag-backends wordt elke repository in rust versleuteld met een eigen sleutel, en die sleutel wordt in de configu...",
     "category": "Documentation",
     "page": "/nl/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-46143",
     "content": "Een cluster aanmaken",
-    "body": "Declareer het cluster en de pools. Er wordt nog niets geprovisioneerd: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Een poolspecificatie is name:role:count[:size]. De rollen zijn ceph, k8s-server, k8s-agent en hyperconverged. Hyperconverged-nodes draaien opslag en Kubernetes samen en moet u expliciet kiezen, omdat de twee om geheugen concurreren. Provisioneer de machines, zet op elke machine de Rediacc-agent op en installeer de onderdelen, Ceph eerst: `bash rdc cluster create prod ` Bij cloudproviders verloopt het provisioneren via OpenTofu, net als bij rdc machine provision. --provider kvm` maakt een lokaal testcluster aan (zie Experimentele VM's).",
+    "body": "Declareer het cluster en de pools. Er wordt nog niets geprovisioneerd: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Een poolspecificatie is name:role:count[:size]. De rollen zijn ceph, k8s-server, k8s-agent en hyperconverged. Een cluster heeft één besturingsserver: van meerdere opgegeven servers wordt alleen de eerste geïnstalleerd. Hyperconverged-nodes draaien opslag en Kubernetes samen en moet u expliciet kiezen, omdat de twee om geheugen concurreren. Provisioneer de machines, zet op elke machine de Rediacc-agent op en installeer de onderdelen, Ceph eerst: `bash rdc cluster create prod ` Bij cloudproviders verloopt het provisioneren via OpenTofu, net als bij rdc machine provision. --provider kvm` maakt een lokaal testcluster aan (zie Experimentele VM's).",
     "excerpt": "Declareer het cluster en de pools. Er wordt nog niets geprovisioneerd: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool c...",
     "category": "Documentation",
     "page": "/nl/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-46144",
     "content": "Een cluster bekijken en wijzigen",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent-pools schaalt u in het bestaande cluster. Een ceph-pool vergroot u rechtstreeks met cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config k8s-agent-pools schaalt u in het bestaande cluster. Een pool op deze manier vergroten werkt voorlopig alleen met --provider kvm. Bij een cloudprovider maakt u eerst de machine aan en voegt u die toe met rdc cluster join. Een ceph-pool vergroot u rechtstreeks met cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/nl/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-46164",
     "content": "Begrippen",
-    "body": "| Begrip | Docker-repository | Kubernetes-repository | |---|---|---| | Waar de runtime draait | Geïsoleerde Docker-daemon | Namespace in een cluster | | Omgevingsvariabele | DOCKER_HOST | KUBECONFIG | | Gedeployd door | renet compose in de Rediaccfile | De bestanden in manifests/, toegepast door rdc repo up | | Fork | Kopie van de repository | Kopie van de namespace en zijn volumes | | Kopie van de hele omgeving | Niet van toepassing | rdc cluster fork, rdc cluster migrate | Clusternodes worden geregistreerd als gewone machines met de naam <cluster>-<pool>-<n>. Status-, terminal- en back-upopdrachten werken er ongewijzigd op.",
+    "body": "| Begrip | Docker-repository | Kubernetes-repository | |---|---|---| | Waar de runtime draait | Geïsoleerde Docker-daemon | Namespace in een cluster | | Omgevingsvariabele | DOCKER_HOST | KUBECONFIG | | Gedeployd door | renet compose in de Rediaccfile | De bestanden in manifests/, toegepast door rdc repo up | | Fork | Kopie van de repository | Kopie van de namespace en zijn volumes | | Kopie van de hele omgeving | Niet van toepassing | rdc cluster fork, rdc cluster migrate | Clusternodes worden geregistreerd als gewone machines met de naam <cluster>-<pool>-<n>. Status- en terminalopdrachten werken er ongewijzigd op. Back-ups naar een opslag omvatten alleen Docker-repository's: repository's in een cluster zijn niet inbegrepen.",
     "excerpt": "| Begrip | Docker-repository | Kubernetes-repository | |---|---|---| | Waar de runtime draait | Geïsoleerde Docker-daemon | Namespace in een cluster |...",
     "category": "Documentation",
     "page": "/nl/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-46189",
     "content": "2. **Verdeling van query's**",
-    "body": "Leesquery's werden over meerdere machines verdeeld Schrijfbewerkingen bleven in de hoofddatabase om de consistentie te waarborgen",
-    "excerpt": "Leesquery's werden over meerdere machines verdeeld Schrijfbewerkingen bleven in de hoofddatabase om de consistentie te waarborgen",
+    "body": "Leesquery's werden over meerdere machines verdeeld. In een cluster verdeelt Rediacc ze. Bij losse servers moet de app ze erheen sturen Schrijfbewerkingen bleven in de hoofddatabase om de consistentie te waarborgen",
+    "excerpt": "Leesquery's werden over meerdere machines verdeeld. In een cluster verdeelt Rediacc ze. Bij losse servers moet de app ze erheen sturen Schrijfbewerkin...",
     "category": "Documentation",
     "page": "/nl/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-46190",
     "content": "3. **Schalen tegen lage kosten**",
-    "body": "Het verouderde systeem kreeg ondersteuning van extra servers zonder dat het werd aangepast Geen nieuwe hardware nodig → Cloudservers werden per uur gehuurd om de kosten te optimaliseren",
-    "excerpt": "Het verouderde systeem kreeg ondersteuning van extra servers zonder dat het werd aangepast Geen nieuwe hardware nodig → Cloudservers werden per uur ge...",
+    "body": "De verouderde database kreeg ondersteuning van extra servers zonder dat ze werd aangepast Geen nieuwe hardware nodig → Cloudservers werden per uur gehuurd om de kosten te optimaliseren",
+    "excerpt": "De verouderde database kreeg ondersteuning van extra servers zonder dat ze werd aangepast Geen nieuwe hardware nodig → Cloudservers werden per uur geh...",
     "category": "Documentation",
     "page": "/nl/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-46754",
     "content": "Upgrades zonder risico",
-    "body": "Test alles. Riskeer niets. Upgrade met vertrouwen. Even vooraf: Rediacc heeft nog geen klanten in productie. Dit is een voorbeeld van een toepassing dat laat zien hoe de architectuur dit scenario in de praktijk aanpakt, geen praktijkvoorbeeld van een echte deployment. Crisisscenario: tijdens een upgrade van een database trad een onverwachte fout op, waardoor zowel teruggaan naar de oude versie als doorgaan naar de nieuwe onmogelijk was. Klanten konden niet bij de systemen en meer dan 5.000 medewerkers konden niet werken. De enige uitweg was een volledig herstel van het systeem, wat uren werk van ontwikkelaars kostte terwijl het bedrijf offline was.",
+    "body": "Test alles. Riskeer niets. Upgrade met vertrouwen. Even vooraf: Rediacc heeft nog geen klanten in productie. Dit is een voorbeeld van een toepassing dat laat zien hoe de architectuur dit scenario in de praktijk aanpakt, geen praktijkvoorbeeld van een echte deployment. Voor zo'n omvang is een Enterprise-bestelling nodig die dat toestaat: zonder die kan een app tot 1 TB bevatten. Crisisscenario: tijdens een upgrade van een database trad een onverwachte fout op, waardoor zowel teruggaan naar de oude versie als doorgaan naar de nieuwe onmogelijk was. Klanten konden niet bij de systemen en meer dan 5.000 medewerkers konden niet werken. De enige uitweg was een volledig herstel van het systeem, wat uren werk van ontwikkelaars kostte terwijl het bedrijf offline was.",
     "excerpt": "Test alles. Riskeer niets. Upgrade met vertrouwen. Even vooraf: Rediacc heeft nog geen klanten in productie. Dit is een voorbeeld van een toepassing d...",
     "category": "Documentation",
     "page": "/nl/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-46989",
     "content": "Een provider toevoegen",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Optie | Beschrijving | |--------|-------------| | --provider <source> | Bekende provider, zoals linode/linode of hetznercloud/hcloud | | --source <source> | OpenTofu-bron van een eigen provider, met --resource, --ipv4-output en --ssh-key-attr om die te koppelen | | --token-env <var> | Omgevingsvariabele die het API-token bevat | | --region <region>, --type <type>, --image <image> | Standaardwaarden voor nieuwe machines | | --ssh-user <user> | SSH-gebruiker, standaard root | --provider of --source is verplicht. rdc provider list toont de geregistreerde providers en rdc provider remove <name> verwijdert er een.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Optie | Beschrijving | |--------|-------------| | --provider <source> | Bekende provider, zoals linode/linode of hetznercloud/hcloud. Er zijn er maar een paar getest. De instellingen voor AWS, Azure en Google Cloud zijn nog niet getest | | --source <source> | OpenTofu-bron van een eigen provider, met --resource, --ipv4-output en --ssh-key-attr om die te koppelen | | --token-env <var> | Omgevingsvariabele die het API-token bevat | | --region <region>, --type <type>, --image <image> | Standaardwaarden voor nieuwe machines | | --ssh-user <user> | SSH-gebruiker, standaard root | --provider of --source is verplicht. rdc provider list toont de geregistreerde providers en rdc provider remove <name> verwijdert er een.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Optie | Beschrijving...",
     "category": "Documentation",
     "page": "/nl/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-47361",
     "content": "Back-ups die alleen kopiëren wat is veranderd",
-    "body": "Elke dag een back-up, alleen kopiëren wat is veranderd. Let op: Dit is een voorbeeld van een toepassing dat laat zien hoe Rediacc een back-up maakt van een grote database. Wij zijn een startup die nog geen betalende klanten heeft, dus zie dit als een scenario waarvoor we het product hebben ontworpen, niet als een afgerond praktijkvoorbeeld.",
+    "body": "Elke dag een back-up, alleen kopiëren wat is veranderd. Let op: Dit is een voorbeeld van een toepassing dat laat zien hoe Rediacc een back-up maakt van een grote database. Wij zijn een startup die nog geen betalende klanten heeft, dus zie dit als een scenario waarvoor we het product hebben ontworpen, niet als een afgerond praktijkvoorbeeld. Voor zo'n omvang is een Enterprise-bestelling nodig die dat toestaat: zonder die kan een app tot 1 TB bevatten.",
     "excerpt": "Elke dag een back-up, alleen kopiëren wat is veranderd. Let op: Dit is een voorbeeld van een toepassing dat laat zien hoe Rediacc een back-up maakt va...",
     "category": "Documentation",
     "page": "/nl/docs/zero-cost-backup",

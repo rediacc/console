@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: da
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes-klynger
@@ -23,10 +23,11 @@ En klynge er et navngivet sæt nodepuljer på et privat netværk. Den deklareres
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   En puljespecifikation er `name:role:count[:size]`. Rollerne er `ceph`, `k8s-server`, `k8s-agent` og `hyperconverged`. Hyperkonvergerede noder kører både lagring og Kubernetes og skal vælges udtrykkeligt, fordi de to konkurrerer om hukommelsen.
+   En puljespecifikation er `name:role:count[:size]`. Rollerne er `ceph`, `k8s-server`, `k8s-agent` og `hyperconverged`. En klynge har én styringsserver: af flere angivne installeres kun den første. Hyperkonvergerede noder kører både lagring og Kubernetes og skal vælges udtrykkeligt, fordi de to konkurrerer om hukommelsen.
 
 2. Klargør maskinerne, opsæt Rediacc-agenten på hver af dem, og installer komponenterne, Ceph først:
 
@@ -41,13 +42,13 @@ Cloududbydere klargør gennem OpenTofu, på samme måde som `rdc machine provisi
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent`-puljer skaleres på stedet. En `ceph`-pulje udvides direkte med cephadm.
+`k8s-agent`-puljer skaleres på stedet. At udvide en pulje på denne måde virker indtil videre kun med `--provider kvm`. Hos en cloududbyder skal du først oprette maskinen og tilføje den med `rdc cluster join`. En `ceph`-pulje udvides direkte med cephadm.
 
 ## Hent en kubeconfig
 

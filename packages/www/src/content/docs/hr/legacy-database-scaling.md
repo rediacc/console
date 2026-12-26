@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: hr
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Koči vas naslijeđena baza podataka. Oslobodite se, a da je ne razbijete.**
@@ -48,11 +48,11 @@ Sistemski inženjer Yüksel koristi značajku sustava Rediacc za sigurnosno kopi
 * Prenose se **samo promijenjeni podaci**, a ne cijela baza
 
 ### 2. **Raspodjela upita**
-* Upiti za čitanje **raspodijeljeni su na više strojeva**
+* Upiti za čitanje **raspodijeljeni su na više strojeva**. U klasteru ih raspodjeljuje Rediacc. Na pojedinačnim poslužiteljima aplikacija ih mora slati onamo
 * Operacije pisanja zadržane su **u glavnoj bazi** radi konzistentnosti
 
 ### 3. **Skaliranje uz nizak trošak**
-* Naslijeđeni sustav dobio je podršku dodatnih poslužitelja **bez ikakve izmjene**
+* Naslijeđena baza podataka dobila je podršku dodatnih poslužitelja **bez ikakve izmjene**
 * Nije trebalo kupovati novi hardver → **Poslužitelji u oblaku unajmljivali su se po satu** radi optimizacije troškova
 
 ## Rezultat

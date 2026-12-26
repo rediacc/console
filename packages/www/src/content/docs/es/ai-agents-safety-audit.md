@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 37
 language: es
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Cada modificación, cada rechazo y cada concesión de `--reveal` hechos mediante `rdc` escriben una línea en un registro de auditoría local. Cada línea lleva el hash de la anterior, así que editar o borrar cualquier línea rompe la cadena de todas las siguientes. El registro nunca contiene valores secretos, por lo que se puede compartir con un revisor de seguridad o adjuntar a un informe de error.
+Cada cambio de la configuración, cada rechazo y cada concesión de `--reveal` hechos mediante `rdc` escriben una línea en un registro de auditoría local. Cada línea lleva el hash de la anterior, así que editar o borrar cualquier línea rompe la cadena de todas las siguientes. El registro nunca contiene valores secretos, por lo que se puede compartir con un revisor de seguridad o adjuntar a un informe de error. La cadena tiene un límite: el registro es un archivo en el ordenador donde se ejecuta `rdc`, así que quien controle ese ordenador aún podría sustituir el archivo entero.
 
 ## Qué anota una línea
 

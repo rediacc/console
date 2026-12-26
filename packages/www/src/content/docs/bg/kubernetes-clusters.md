@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: bg
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes клъстери
@@ -23,10 +23,11 @@ sourceHash: "155c44d3026e15c4"
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Описанието на пул е `name:role:count[:size]`. Ролите са `ceph`, `k8s-server`, `k8s-agent` и `hyperconverged`. Хиперконвергентните възли изпълняват заедно мястото за съхранение и Kubernetes и се избират изрично, тъй като двете се конкурират за памет.
+   Описанието на пул е `name:role:count[:size]`. Ролите са `ceph`, `k8s-server`, `k8s-agent` и `hyperconverged`. Клъстерът има един управляващ сървър: ако са обявени няколко, инсталира се само първият. Хиперконвергентните възли изпълняват заедно мястото за съхранение и Kubernetes и се избират изрично, тъй като двете се конкурират за памет.
 
 2. Създайте машините, настройте на всяка агента на Rediacc и инсталирайте компонентите, като Ceph е пръв:
 
@@ -41,13 +42,13 @@ sourceHash: "155c44d3026e15c4"
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Пуловете `k8s-agent` се мащабират на място. Разширяването на пул `ceph` се прави директно с cephadm.
+Пуловете `k8s-agent` се мащабират на място. Разширяването на пул по този начин засега работи само с `--provider kvm`. При облачен доставчик първо създайте машината и я добавете с `rdc cluster join`. Разширяването на пул `ceph` се прави директно с cephadm.
 
 ## Получаване на kubeconfig
 

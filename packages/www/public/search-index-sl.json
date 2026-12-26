@@ -1354,7 +1354,7 @@
   {
     "id": "search-4272",
     "content": "What changes",
-    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
+    "body": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository (Backup & Restore). DR. The same backups restore on any machine with a supported Linux that SSH reaches, and rdc repo migrate shop --to spare moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path (Cross Backup Strategy). Production copies for testing. A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original (Risk-Free Upgrades). Restore that is proven. rdc backup verify shop --restore-test restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded (Verify and Repair Backups). That is four categories (backup, DR, test data, instant restore) in one licence, one set of upgrade decisions and one register entry.",
     "excerpt": "Rediacc covers the data-plane categories with one product that runs on the customer's own servers: Backup. Scheduled snapshots, hot or cold, to a seco...",
     "category": "Blog",
     "page": "/sl/blog/nis2-the-real-bill",
@@ -3375,8 +3375,8 @@
   {
     "id": "search-58433",
     "content": "Revizijski dnevnik dejanj agentov UI",
-    "body": "Vsaka sprememba, vsaka zavrnitev in vsaka odobritev --reveal, narejena prek rdc, zapiše eno vrstico v lokalni revizijski dnevnik. Vsaka vrstica vsebuje zgoščeno vrednost vrstice pred njo, zato urejanje ali brisanje katere koli vrstice prekine verigo za vse vrstice za njo. Dnevnik nikoli ne vsebuje skrivnih vrednosti, zato ga lahko varno pokažete varnostnemu pregledovalcu ali priložite poročilu o napaki.",
-    "excerpt": "Vsaka sprememba, vsaka zavrnitev in vsaka odobritev --reveal, narejena prek rdc, zapiše eno vrstico v lokalni revizijski dnevnik. Vsaka vrstica vsebuj...",
+    "body": "Vsaka sprememba konfiguracije, vsaka zavrnitev in vsaka odobritev --reveal, narejena prek rdc, zapiše eno vrstico v lokalni revizijski dnevnik. Vsaka vrstica vsebuje zgoščeno vrednost vrstice pred njo, zato urejanje ali brisanje katere koli vrstice prekine verigo za vse vrstice za njo. Dnevnik nikoli ne vsebuje skrivnih vrednosti, zato ga lahko varno pokažete varnostnemu pregledovalcu ali priložite poročilu o napaki. Veriga ima omejitev: dnevnik je datoteka na računalniku, na katerem teče rdc, zato bi oseba, ki ta računalnik obvladuje, še vedno lahko zamenjala celotno datoteko.",
+    "excerpt": "Vsaka sprememba konfiguracije, vsaka zavrnitev in vsaka odobritev --reveal, narejena prek rdc, zapiše eno vrstico v lokalni revizijski dnevnik. Vsaka...",
     "category": "Documentation",
     "page": "/sl/docs/ai-agents-safety-audit",
     "path": "docs.ai-agents-safety-audit.content",
@@ -3920,7 +3920,7 @@
   {
     "id": "search-58482",
     "content": "Shramba in šifriranje",
-    "body": "# Shramba in šifriranje Na obeh zaledjih shrambe je vsak repozitorij v mirovanju šifriran z lastnim ključem, ključ pa je shranjen v strankini konfiguraciji. Repozitoriji so v shrambi podatkov posameznega stroja. Ta stran opisuje, kaj šifriranje ščiti, dve zaledji shrambe podatkov in repozitorije Kubernetes. Za celotno zasnovo glejte Arhitektura. Repozitoriji so shranjeni v shrambi podatkov na strežniku (privzeto /mnt/rediacc). Vsak repozitorij: Ima naključno ustvarjeno šifrirno geslo, imenovano ključ diska. Je šifriran kot celota: podatki aplikacije, slike Docker in nosilci. Je odklenjen samo, dokler je priklopljen, in samo s svojim ključem diska. Ključ diska je shranjen v konfiguraciji CLI in nikoli na strežniku. Brez njega podatkov ni mogoče prebrati, niti z dostopom root na strežniku ali s kopijo njegovih diskov. Če je omogočen samodejni zagon, na strežniku ostane sekundarni ključ, da se repozitorij priklopi ob zagonu sistema. Glejte Samodejni zagon.",
+    "body": "# Shramba in šifriranje Na obeh zaledjih shrambe je vsak repozitorij v mirovanju šifriran z lastnim ključem, ključ pa je shranjen v strankini konfiguraciji. Repozitoriji so v shrambi podatkov posameznega stroja. Ta stran opisuje, kaj šifriranje ščiti, dve zaledji shrambe podatkov in repozitorije Kubernetes. Za celotno zasnovo glejte Arhitektura. Repozitoriji so shranjeni v shrambi podatkov na strežniku (privzeto /mnt/rediacc). Vsak repozitorij: Ima naključno ustvarjeno šifrirno geslo, imenovano ključ diska. Je šifriran kot celota: podatki aplikacije, slike Docker in nosilci. Je odklenjen samo, dokler je priklopljen, in samo s svojim ključem diska. Ključ diska je shranjen v konfiguraciji CLI in nikoli na strežniku, zato, dokler je aplikacija ustavljena in zaklenjena, podatkov brez njega ne more prebrati nihče, niti z dostopom root na strežniku ali s kopijo njegovih diskov. Med delovanjem aplikacije pa jih oseba z dostopom root na strežniku lahko prebere. Če je omogočen samodejni zagon, na strežniku ostane sekundarni ključ, da se repozitorij priklopi ob zagonu sistema. Glejte Samodejni zagon.",
     "excerpt": "# Shramba in šifriranje Na obeh zaledjih shrambe je vsak repozitorij v mirovanju šifriran z lastnim ključem, ključ pa je shranjen v strankini konfigur...",
     "category": "Documentation",
     "page": "/sl/docs/architecture-storage",
@@ -8601,7 +8601,7 @@
   {
     "id": "search-58899",
     "content": "Ustvarjanje gruče",
-    "body": "Deklarirajte gručo in njene skupine. Stroji se pri tem še ne pripravijo: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:3 ` Opis skupine je name:role:count[:size]. Vloge so ceph, k8s-server, k8s-agent in hyperconverged. Hiperkonvergirana vozlišča poganjajo shrambo in Kubernetes skupaj in jih je treba izrecno izbrati, saj tekmujeta za isti pomnilnik. Pripravite stroje, na vsakem nastavite agenta Rediacc in namestite komponente, najprej Ceph: `bash rdc cluster create prod ` Pri ponudnikih v oblaku se stroji pripravijo prek OpenTofu, tako kot rdc machine provision. --provider kvm` ustvari lokalno testno gručo (glejte Poskusni virtualni stroji).",
+    "body": "Deklarirajte gručo in njene skupine. Stroji se pri tem še ne pripravijo: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool ceph:ceph:3 \\ --pool k8s:k8s-server:1 \\ --pool workers:k8s-agent:2 ` Opis skupine je name:role:count[:size]. Vloge so ceph, k8s-server, k8s-agent in hyperconverged. Gruča ima en nadzorni strežnik: če jih navedete več, se namesti samo prvi. Hiperkonvergirana vozlišča poganjajo shrambo in Kubernetes skupaj in jih je treba izrecno izbrati, saj tekmujeta za isti pomnilnik. Pripravite stroje, na vsakem nastavite agenta Rediacc in namestite komponente, najprej Ceph: `bash rdc cluster create prod ` Pri ponudnikih v oblaku se stroji pripravijo prek OpenTofu, tako kot rdc machine provision. --provider kvm` ustvari lokalno testno gručo (glejte Poskusni virtualni stroji).",
     "excerpt": "Deklarirajte gručo in njene skupine. Stroji se pri tem še ne pripravijo: ``bash rdc cluster create prod --declare-only \\ --provider my-linode \\ --pool...",
     "category": "Documentation",
     "page": "/sl/docs/kubernetes-clusters",
@@ -8613,8 +8613,8 @@
   {
     "id": "search-58900",
     "content": "Pregled in spreminjanje gruče",
-    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Skupinam k8s-agent lahko število strojev spreminjate med delovanjem. Skupino ceph povečate neposredno s cephadm.",
-    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool k8s --count 5 # add or remove ma...",
+    "body": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remove machines rdc cluster join <machine> --cluster prod # adopt an existing machine as an agent node rdc cluster evict <machine> # drain and remove a node rdc cluster destroy prod # tear down members and remove from the config Skupinam k8s-agent lahko število strojev spreminjate med delovanjem. Povečanje skupine na ta način za zdaj deluje samo z --provider kvm. Pri ponudniku v oblaku najprej ustvarite stroj in ga dodajte z rdc cluster join. Skupino ceph povečate neposredno s cephadm.",
+    "excerpt": "rdc cluster status # all clusters rdc cluster status prod # one cluster's configuration rdc cluster scale prod --pool workers --count 5 # add or remov...",
     "category": "Documentation",
     "page": "/sl/docs/kubernetes-clusters",
     "fragment": "inspect-and-change-a-cluster",
@@ -8835,7 +8835,7 @@
   {
     "id": "search-58920",
     "content": "Pojmi",
-    "body": "| Pojem | Repozitorij Docker | Repozitorij Kubernetes | |---|---|---| | Okolje izvajanja | Izoliran demon Docker | Imenski prostor v gruči | | Spremenljivka okolja | DOCKER_HOST | KUBECONFIG | | Način uvedbe | renet compose v datoteki Rediaccfile | Datoteke v manifests/, ki jih uveljavi rdc repo up | | Fork | Kopija repozitorija | Kopija imenskega prostora in njegovih nosilcev | | Kopija celotne gruče | Ni na voljo | rdc cluster fork, rdc cluster migrate | Vozlišča gruče so registrirana kot običajni stroji z imenom <cluster>-<pool>-<n>. Ukazi za stanje, terminal in varnostno kopiranje na njih delujejo brez sprememb.",
+    "body": "| Pojem | Repozitorij Docker | Repozitorij Kubernetes | |---|---|---| | Okolje izvajanja | Izoliran demon Docker | Imenski prostor v gruči | | Spremenljivka okolja | DOCKER_HOST | KUBECONFIG | | Način uvedbe | renet compose v datoteki Rediaccfile | Datoteke v manifests/, ki jih uveljavi rdc repo up | | Fork | Kopija repozitorija | Kopija imenskega prostora in njegovih nosilcev | | Kopija celotne gruče | Ni na voljo | rdc cluster fork, rdc cluster migrate | Vozlišča gruče so registrirana kot običajni stroji z imenom <cluster>-<pool>-<n>. Ukazi za stanje in terminal na njih delujejo brez sprememb. Varnostne kopije v shrambo zajemajo samo repozitorije Docker: repozitoriji v gruči niso vključeni.",
     "excerpt": "| Pojem | Repozitorij Docker | Repozitorij Kubernetes | |---|---|---| | Okolje izvajanja | Izoliran demon Docker | Imenski prostor v gruči | | Spremen...",
     "category": "Documentation",
     "page": "/sl/docs/kubernetes",
@@ -9117,8 +9117,8 @@
   {
     "id": "search-58945",
     "content": "2. **Porazdelitev poizvedb**",
-    "body": "Bralne poizvedbe so bile porazdeljene na več strojev Pisalne operacije so zaradi skladnosti ostale v glavni podatkovni zbirki",
-    "excerpt": "Bralne poizvedbe so bile porazdeljene na več strojev Pisalne operacije so zaradi skladnosti ostale v glavni podatkovni zbirki",
+    "body": "Bralne poizvedbe so bile porazdeljene na več strojev. V gruči jih porazdeli Rediacc. Na posameznih strežnikih jih mora tja pošiljati aplikacija Pisalne operacije so zaradi skladnosti ostale v glavni podatkovni zbirki",
+    "excerpt": "Bralne poizvedbe so bile porazdeljene na več strojev. V gruči jih porazdeli Rediacc. Na posameznih strežnikih jih mora tja pošiljati aplikacija Pisaln...",
     "category": "Documentation",
     "page": "/sl/docs/legacy-database-scaling",
     "fragment": "2-query-distribution",
@@ -9129,8 +9129,8 @@
   {
     "id": "search-58946",
     "content": "3. **Razširjanje z nizkimi stroški**",
-    "body": "Stari sistem so podprli z dodatnimi strežniki, ne da bi ga spremenili Nakup nove strojne opreme ni bil potreben → za nižje stroške so oblačne strežnike najemali po urah",
-    "excerpt": "Stari sistem so podprli z dodatnimi strežniki, ne da bi ga spremenili Nakup nove strojne opreme ni bil potreben → za nižje stroške so oblačne strežnik...",
+    "body": "Staro podatkovno zbirko so podprli z dodatnimi strežniki, ne da bi jo spremenili Nakup nove strojne opreme ni bil potreben → za nižje stroške so oblačne strežnike najemali po urah",
+    "excerpt": "Staro podatkovno zbirko so podprli z dodatnimi strežniki, ne da bi jo spremenili Nakup nove strojne opreme ni bil potreben → za nižje stroške so oblač...",
     "category": "Documentation",
     "page": "/sl/docs/legacy-database-scaling",
     "fragment": "3-low-cost-scaling",
@@ -15444,7 +15444,7 @@
   {
     "id": "search-59510",
     "content": "Nadgradnje brez tveganja",
-    "body": "Preizkusite vse. Ne tvegajte ničesar. Nadgrajujte z zaupanjem. Na kratko: Rediacc še nima produkcijskih strank. To je primer uporabe, ki prikazuje, kako arhitektura v praksi obravnava ta scenarij, in ne študija primera iz resnične uvedbe. Krizni scenarij: Med nadgradnjo podatkovne zbirke je prišlo do nepričakovane napake, ki je preprečila tako vrnitev na staro različico kot nadaljevanje na novo. Stranke niso mogle do sistemov, več kot 5000 zaposlenih pa ni moglo delati. Edini izhod je bila popolna obnovitev sistema, ki je inženirjem vzela ure časa, medtem ko je bilo poslovanje ustavljeno.",
+    "body": "Preizkusite vse. Ne tvegajte ničesar. Nadgrajujte z zaupanjem. Na kratko: Rediacc še nima produkcijskih strank. To je primer uporabe, ki prikazuje, kako arhitektura v praksi obravnava ta scenarij, in ne študija primera iz resnične uvedbe. Takšna velikost zahteva naročilo Enterprise, ki jo dovoljuje: brez njega lahko aplikacija obsega največ 1 TB. Krizni scenarij: Med nadgradnjo podatkovne zbirke je prišlo do nepričakovane napake, ki je preprečila tako vrnitev na staro različico kot nadaljevanje na novo. Stranke niso mogle do sistemov, več kot 5000 zaposlenih pa ni moglo delati. Edini izhod je bila popolna obnovitev sistema, ki je inženirjem vzela ure časa, medtem ko je bilo poslovanje ustavljeno.",
     "excerpt": "Preizkusite vse. Ne tvegajte ničesar. Nadgrajujte z zaupanjem. Na kratko: Rediacc še nima produkcijskih strank. To je primer uporabe, ki prikazuje, ka...",
     "category": "Documentation",
     "page": "/sl/docs/risk-free-upgrades",
@@ -18074,7 +18074,7 @@
   {
     "id": "search-59745",
     "content": "Dodajte ponudnika",
-    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Možnost | Opis | |--------|-------------| | --provider <source> | Znani ponudnik, na primer linode/linode ali hetznercloud/hcloud | | --source <source> | Izvor OpenTofu za ponudnika po meri, z --resource, --ipv4-output in --ssh-key-attr za preslikavo | | --token-env <var> | Okoljska spremenljivka, ki vsebuje žeton API | | --region <region>, --type <type>, --image <image> | Privzete vrednosti za nove stroje | | --ssh-user <user> | Uporabnik SSH, privzeto root | Obvezna je ena od možnosti --provider ali --source. rdc provider list pokaže registrirane ponudnike, rdc provider remove <name> pa enega izbriše.",
+    "body": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Možnost | Opis | |--------|-------------| | --provider <source> | Znani ponudnik, na primer linode/linode ali hetznercloud/hcloud. Preizkušenih je le nekaj. Nastavitve za AWS, Azure in Google Cloud še niso preizkušene | | --source <source> | Izvor OpenTofu za ponudnika po meri, z --resource, --ipv4-output in --ssh-key-attr za preslikavo | | --token-env <var> | Okoljska spremenljivka, ki vsebuje žeton API | | --region <region>, --type <type>, --image <image> | Privzete vrednosti za nove stroje | | --ssh-user <user> | Uporabnik SSH, privzeto root | Obvezna je ena od možnosti --provider ali --source. rdc provider list pokaže registrirane ponudnike, rdc provider remove <name> pa enega izbriše.",
     "excerpt": "rdc provider add my-linode \\ --provider linode/linode \\ --token-env LINODE_API_TOKEN \\ --region us-east \\ --type g6-standard-2 | Možnost | Opis | |---...",
     "category": "Documentation",
     "page": "/sl/docs/setup-cloud-provisioning",
@@ -22247,7 +22247,7 @@
   {
     "id": "search-60117",
     "content": "Varnostne kopije, ki kopirajo samo spremembe",
-    "body": "Varnostno kopirajte vsak dan, kopirajte samo spremembe. Opomba: To je primer uporabe, ki pokaže, kako Rediacc varnostno kopira veliko podatkovno zbirko. Smo zagonsko podjetje in še nimamo plačujočih strank, zato ta primer obravnavajte kot scenarij, za katerega smo izdelek zasnovali, ne kot zaključeno študijo primera.",
+    "body": "Varnostno kopirajte vsak dan, kopirajte samo spremembe. Opomba: To je primer uporabe, ki pokaže, kako Rediacc varnostno kopira veliko podatkovno zbirko. Smo zagonsko podjetje in še nimamo plačujočih strank, zato ta primer obravnavajte kot scenarij, za katerega smo izdelek zasnovali, ne kot zaključeno študijo primera. Takšna velikost zahteva naročilo Enterprise, ki jo dovoljuje: brez njega lahko aplikacija obsega največ 1 TB.",
     "excerpt": "Varnostno kopirajte vsak dan, kopirajte samo spremembe. Opomba: To je primer uporabe, ki pokaže, kako Rediacc varnostno kopira veliko podatkovno zbirk...",
     "category": "Documentation",
     "page": "/sl/docs/zero-cost-backup",

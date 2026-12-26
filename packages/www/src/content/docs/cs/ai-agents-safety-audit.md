@@ -8,10 +8,10 @@ tags:
 subcategory: ai-agents
 order: 37
 language: cs
-sourceHash: "6d9d182250e40041"
+sourceHash: "e4ad9668090b51c9"
 ---
 
-Každá změna, každé odmítnutí a každé povolené `--reveal` provedené přes `rdc` zapíše jeden řádek do místního auditního logu. Každý řádek nese hash řádku před ním, takže úprava nebo odstranění kteréhokoli řádku přeruší řetězec pro všechny následující. Log nikdy neobsahuje hodnoty tajných údajů, a proto ho můžete bezpečně sdílet s bezpečnostním auditorem nebo přiložit k hlášení chyby.
+Každá změna konfigurace, každé odmítnutí a každé povolené `--reveal` provedené přes `rdc` zapíše jeden řádek do místního auditního logu. Každý řádek nese hash řádku před ním, takže úprava nebo odstranění kteréhokoli řádku přeruší řetězec pro všechny následující. Log nikdy neobsahuje hodnoty tajných údajů, a proto ho můžete bezpečně sdílet s bezpečnostním auditorem nebo přiložit k hlášení chyby. Řetězec má svou mez: log je soubor na počítači, na kterém běží `rdc`, takže kdo má ten počítač pod kontrolou, mohl by i tak nahradit celý soubor.
 
 ## Co řádek zaznamenává
 

@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: pt
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Backup Todos os Dias, Copiando Apenas o Que Mudou.**
 
-**Nota:** Este é um **exemplo de caso de uso** que mostra como o Rediacc faz o backup de uma base de dados grande. Somos uma startup sem clientes pagantes ainda, por isso trate isto como um cenário para o qual concebemos o produto, não como um estudo de caso concluído.
+**Nota:** Este é um **exemplo de caso de uso** que mostra como o Rediacc faz o backup de uma base de dados grande. Somos uma startup sem clientes pagantes ainda, por isso trate isto como um cenário para o qual concebemos o produto, não como um estudo de caso concluído. Um tamanho destes exige uma encomenda Enterprise que o permita: sem ela, uma aplicação pode ter até 1 TB.
 
 ## O Problema
 

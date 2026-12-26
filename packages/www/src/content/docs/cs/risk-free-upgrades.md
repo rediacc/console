@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: cs
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Vše otestujte. Nic neriskujte. Aktualizujte s jistotou.**
 
-Krátká poznámka: Rediacc zatím nemá žádné produkční zákazníky. Toto je příklad použití, který ukazuje, jak architektura takový scénář v praxi zvládá, ne případová studie ze skutečného nasazení.
+Krátká poznámka: Rediacc zatím nemá žádné produkční zákazníky. Toto je příklad použití, který ukazuje, jak architektura takový scénář v praxi zvládá, ne případová studie ze skutečného nasazení. Taková velikost vyžaduje objednávku Enterprise, která ji dovoluje: bez ní může mít aplikace nejvýše 1 TB.
 
 **Krizový scénář:** Během aktualizace databáze nastala **neočekávaná chyba**, která znemožnila vrátit se ke staré verzi i pokračovat k nové. Zákazníci se nedostali do systémů a více než 5000 zaměstnanců nemohlo pracovat. Jedinou cestou bylo úplné obnovení systému, které stálo hodiny práce techniků, zatímco firma byla mimo provoz.
 

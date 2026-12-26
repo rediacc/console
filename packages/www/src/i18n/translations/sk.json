@@ -949,12 +949,12 @@
           {
             "id": "enterprise",
             "question": "Čo obsahuje Enterprise?",
-            "answer": "Enterprise začína na {{enterpriseFrom}} licenciách, ktoré pokrývajú {{enterpriseMachines}} strojov, pričom každý uzol klastra sa počíta ako jeden. Dodáva ho certifikovaný partner vo vašej krajine alebo priamo Rediacc. Cenníková cena je {{enterprisePrice}} za licenciu ročne, pred množstevnou zľavou. Podmienky sa dajú dohodnúť a záťaž beží na viacerých strojoch. V cene: štandardná podpora e-mailom a cez web v pracovnom čase s cieľovým časom odpovede 2 hodiny pri výpadku produkcie a 3 miesta na verejnom skupinovom školení. Voliteľne, ocenené vo vašej ponuke: podpora 24/7, account manažér, bezpečnostné posúdenie, štvrťročné testovacie cvičenia, ďalšie školenia, migrácia a spravovaná obnova."
+            "answer": "Enterprise začína na {{enterpriseFrom}} licenciách, ktoré pokrývajú {{enterpriseMachines}} strojov, pričom každý uzol klastra sa počíta ako jeden. Dodáva ho certifikovaný partner vo vašej krajine alebo priamo Rediacc. Cenníková cena je {{enterprisePrice}} za licenciu ročne, pred množstevnou zľavou. Podmienky sa dajú dohodnúť a Enterprise môže prevádzkovať klastre Kubernetes (k3s) s jedným riadiacim serverom. Niektoré funkcie, napríklad GPU, tunely a zálohovanie do cloudu, fungujú len pre aplikácie Docker. V cene: štandardná podpora e-mailom a cez web v pracovnom čase s cieľovým časom odpovede 2 hodiny pri výpadku produkcie a 3 miesta na verejnom skupinovom školení. Voliteľne, ocenené vo vašej ponuke: podpora 24/7, account manažér, bezpečnostné posúdenie, štvrťročné testovacie cvičenia, ďalšie školenia, migrácia a spravovaná obnova."
           },
           {
             "id": "servers",
             "question": "Beží Rediacc na mojich vlastných serveroch, aj offline?",
-            "answer": "Áno. Rediacc beží na akomkoľvek serveri s Linuxom s podporou btrfs (open source úložný systém zabudovaný do Linuxu): fyzické servery, virtuálne stroje aj cloudové servery (AWS, Azure, GCP, Hetzner, OVH atď.). Aj server účtov a licencií Rediacc môže bežať vo vašich priestoroch bez pripojenia na internet a predlžovať sa podpísaným licenčným súborom, ktorý prenesiete ručne. Riadok Platnosť licenčného súboru ukazuje, ako dlho platí predĺženie v jednotlivých balíkoch."
+            "answer": "Áno. Rediacc beží na serveroch s Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 alebo Oracle Linux 10 (UEK), na x86-64: na vašom vlastnom hardvéri, virtuálnych strojoch alebo cloudových serveroch. Aj server účtov a licencií Rediacc môže bežať vo vašich priestoroch bez pripojenia na internet a predlžovať sa podpísaným licenčným súborom, ktorý prenesiete ručne. Riadok Platnosť licenčného súboru ukazuje, ako dlho platí predĺženie v jednotlivých balíkoch."
           },
           {
             "id": "contact",
@@ -1482,7 +1482,7 @@
           },
           "backupStorage": {
             "label": "Úložisko záloh",
-            "tip": "Kam sa ukladajú zálohy. Každý účet môže používať vlastné úložisko kompatibilné s S3. Platené balíky obsahujú aj úložisko hosťované v Rediacc."
+            "tip": "Kam sa ukladajú zálohy. Každý účet môže používať vlastné úložisko kompatibilné s S3. Platené balíky obsahujú aj úložisko hosťované v Rediacc. Repozitáre Kubernetes nie sú zahrnuté."
           },
           "destinations": {
             "label": "Ciele záloh",
@@ -3379,7 +3379,7 @@
         "heading": "Stavané pre každú fázu",
         "copy": "Začnite s úrovňou, ktorá vám vyhovuje dnes. Väčšina tímov na nej zostane dlhšie, než čaká. Vyššie prejdite, až keď by pomalá obnova firmu naozaj niečo stála. Po celý čas ide o ten istý produkt. Prevádzkujete Kubernetes? Celé klastre sa presúvajú medzi strojmi na tom istom úložisku Ceph, s krátkym nameraným prepnutím.",
         "distribution": [
-          "Z Posúdenia obnovy na Program obnovy: Zálohy sa ukladajú na druhom mieste. Snímky sa môžu vytvárať až každých 5 minút a pri havárii sa môžu stratiť zmeny od poslednej snímky. Cieľ obnovy: 4 hodiny od vášho zavolania. Súčasťou je vyhradený kontakt podpory.",
+          "Z Posúdenia obnovy na Program obnovy: Zálohy sa ukladajú na druhom mieste. Snímky sa môžu vytvárať až každých 5 minút, ak sa každý beh skončí včas. Najprv to odmeriame s vašimi aplikáciami. Pri havárii sa môžu stratiť zmeny od poslednej snímky. Cieľ obnovy: 4 hodiny od vášho zavolania. Súčasťou je vyhradený kontakt podpory.",
           "Z Programu obnovy na Paušál obnovy: Čas obnovy sa dohodne s vami. Obnova prebieha v úplne oddelenom prostredí, na ktoré ostré systémy nedosiahnu, a praktická pomoc je k dispozícii, keď je najdôležitejšia."
         ]
       },
@@ -3405,11 +3405,11 @@
           },
           {
             "question": "Sú moje zálohy naozaj testované a overené?",
-            "answer": "Áno. Každé zálohovanie skontroluje náhodnú vzorku uložených údajov. Úplný test obnovenia sa robí na požiadanie a pri každom cvičení obnovy."
+            "answer": "Čiastočne. Po každom naplánovanom zálohovaní server skontroluje vzorku svojej vlastnej lokálnej kópie a každý deň prečíta túto kópiu jedného repozitára celú. Kontrola úložiska záloh a úplný test obnovenia sa spustia len vtedy, keď o ne niekto požiada."
           },
           {
             "question": "Čo sa stane s mojimi údajmi, ak služba vypadne?",
-            "answer": "Údaje zostávajú zašifrované na zvolenom mieste. Kontrola zostáva u vás a zálohy sú dostupné, aj keď naša služba vypadne."
+            "answer": "Údaje zostávajú zašifrované na zvolenom mieste. Vaše aplikácie bežia ďalej, aj keď naša služba vypadne. Obnovenie z úložiska záloh počká, kým bude služba opäť dostupná, ak neprevádzkujete vlastný server účtov. Stiahnutá kópia sa otvorí na Linuxe aj bez nás."
           }
         ]
       },
@@ -3462,17 +3462,17 @@
           "assessment": {
             "rpo": "Zmeny od poslednej snímky",
             "rto": "Obnovenie k bodu v čase",
-            "auditLogs": "30 dní"
+            "auditLogs": "90 dní alebo dva roky pri platenom balíku"
           },
           "program": {
-            "rpo": "Zmeny od poslednej snímky, až každých 5 minút",
+            "rpo": "Zmeny od poslednej snímky, až každých 5 minút, ak sa každý beh skončí včas",
             "rto": "Cieľ: 4 hodiny od vášho zavolania",
-            "auditLogs": "90 dní"
+            "auditLogs": "90 dní alebo dva roky pri platenom balíku"
           },
           "retainer": {
             "rpo": "Na mieru",
             "rto": "Na mieru",
-            "auditLogs": "1+ rok"
+            "auditLogs": "90 dní alebo dva roky pri platenom balíku"
           }
         }
       }
@@ -4720,7 +4720,7 @@
             },
             {
               "title": "Obnova",
-              "description": "Body zálohy sú stále k dispozícii. Sú uložené mimo stroja, takže pri poruche stroja o ne neprídete, a obnovenie vráti celú aplikáciu aj s údajmi ako novú kópiu na ľubovoľný server a aplikáciu spustí.",
+              "description": "Body zálohy sú stále k dispozícii. Sú uložené mimo stroja, takže pri poruche stroja o ne neprídete, a obnovenie vráti celú aplikáciu aj s údajmi ako novú kópiu na ľubovoľný podporovaný server a aplikáciu spustí.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4742,7 +4742,7 @@
             },
             {
               "traditional": "Dokončená úloha hovorí, že nahrávanie skončilo, nie že sa záloha dá obnoviť",
-              "rediacc": "Snímky prechádzajú zo stavu neoverená na overená (uložené časti zodpovedajú svojim hashom) a preukázaná (obnovenie otvorilo skutočný obsah)"
+              "rediacc": "Snímky prechádzajú zo stavu neoverená na overená (skontrolované časti zodpovedajú svojim hashom) a preukázaná (obnovenie otvorilo skutočný obsah)"
             },
             {
               "traditional": "Odstránenie sa prejaví okamžite",
@@ -5146,7 +5146,7 @@
         "blurb": "Testujte aktualizácie na kópii ostrého prostredia",
         "meta": {
           "title": "Bezpečné testovanie aktualizácií na kópii | Rediacc",
-          "description": "Skopírujte ostré prostredie. Aktualizujte kópiu. Zistite, čo sa pokazí. V prípade potreby kópiu odstráňte. Skutočných serverov sa nič nedotkne.",
+          "description": "Skopírujte ostré prostredie. Aktualizujte kópiu. Zistite, čo sa pokazí. V prípade potreby kópiu odstráňte. Ostrá aplikácia sa nemení.",
           "keywords": "bezpečné testovanie aktualizácií, testovanie záplat, aktualizácie balíčkov a obrazov, kópia produkcie, copy-on-write, overovanie aktualizácií"
         },
         "hero": {
@@ -5233,7 +5233,7 @@
         },
         "techDiff": {
           "title": "Prečo je kópia bezpečné miesto na test aktualizácií",
-          "description": "Rediacc skopíruje celú ostrú aplikáciu: jej kontajnery, databázy a nastavenia. Kópia beží s vlastným démonom Docker vo vlastnej izolovanej sieti, takže aktualizácie na kópii sa skutočných serverov nedotknú. Ak sa kópia pokazí, odstráňte ju. Ak funguje, nasaďte rovnakú aktualizáciu naostro. Kópia zdieľa jadro hostiteľa, preto sa to nevzťahuje na aktualizácie jadra hostiteľa.",
+          "description": "Rediacc skopíruje celú ostrú aplikáciu: jej kontajnery, databázy a nastavenia. Kópia beží s vlastným démonom Docker vo vlastnej izolovanej sieti, takže aktualizácie na kópii ostrú aplikáciu nezmenia. Kópia zdieľa server s ostrou aplikáciou, takže náročný test ju môže spomaliť. Ak sa kópia pokazí, odstráňte ju. Ak funguje, nasaďte rovnakú aktualizáciu naostro. Kópia zdieľa jadro hostiteľa, preto sa to nevzťahuje na aktualizácie jadra hostiteľa.",
           "traditionalLabel": "Tradičný postup",
           "rediaccLabel": "Rediacc (kópia ostrej aplikácie)",
           "rows": [
@@ -5295,7 +5295,7 @@
           ]
         },
         "mechanism": {
-          "note": "Aktualizácia sa nasadí na kópiu, ktorá zdieľa bloky s originálom a beží s vlastným démonom Docker a vlastnou sieťou. Ostrá aplikácia sa zmení až po tom, ako kópia prejde kontrolou stavu a krok schváli prístupový kľúč (passkey). Kópia zdieľa jadro hostiteľa, preto sa to nevzťahuje na aktualizácie jadra."
+          "note": "Aktualizácia sa nasadí na kópiu, ktorá zdieľa bloky s originálom a beží s vlastným démonom Docker a vlastnou sieťou. Ostrá aplikácia sa zmení až po tom, ako kópia prejde kontrolou stavu a krok schváli prístupový kľúč (passkey). Kópia zdieľa jadro hostiteľa, preto sa to nevzťahuje na aktualizácie jadra, a náročný test môže ostrú aplikáciu spomaliť."
         },
         "rows": {
           "copyFirst": {
@@ -5581,7 +5581,7 @@
             },
             {
               "traditional": "Viazanosť na jedného dodávateľa (z AWS do AWS, z Azure do Azure)",
-              "rediacc": "Z jedného linuxového stroja na druhý, u ľubovoľného poskytovateľa"
+              "rediacc": "Z jedného servera s podporovaným Linuxom na druhý, u ľubovoľného poskytovateľa"
             },
             {
               "traditional": "Ručné zostavenie a prepnutie DNS na druhej lokalite",
@@ -5896,7 +5896,7 @@
             },
             {
               "title": "Overenie",
-              "description": "Každý beh náhodne skontroluje niekoľko častí toho, čo nahral, a denná kontrola overí jeden repozitár celý, pričom repozitáre strieda. Skúšobné obnovenie spustené z príkazového riadka vráti zálohu pod dočasným názvom a porovná ju so zdrojom.",
+              "description": "Po každom behu server skontroluje niekoľko náhodných častí svojej vlastnej lokálnej kópie a denná kontrola prečíta túto kópiu jedného repozitára celú, pričom repozitáre strieda. Ani jedna z kontrol nečíta úložisko záloh. Skúšobné obnovenie spustené z príkazového riadka vráti zálohu z úložiska záloh pod dočasným názvom a porovná ju so zdrojom.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5924,7 +5924,7 @@
             },
             {
               "traditional": "Ručná náhodná kontrola, v najlepšom prípade štvrťročne",
-              "rediacc": "Každý beh náhodne skontroluje svoje nahrávanie a denná kontrola overí jeden repozitár celý, pričom ich strieda"
+              "rediacc": "Po každom behu sa skontroluje vzorka vlastnej lokálnej kópie servera a každý deň celá táto kópia jedného repozitára, pričom sa repozitáre striedajú"
             },
             {
               "traditional": "Samostatné testovacie prostredie a hodiny prípravy",
@@ -5971,7 +5971,7 @@
           ]
         },
         "mechanism": {
-          "note": "Skúšobné obnovenie vráti snímku z úložiska pod dočasným názvom, porovná ju so zdrojom a odstráni. Snímky postupujú zo stavu neoverená (zatiaľ nič neskontrolované) na overená (uložené časti zodpovedajú svojim hashom) a preukázaná (obnovenie otvorilo skutočný obsah)."
+          "note": "Skúšobné obnovenie vráti snímku z úložiska záloh pod dočasným názvom, porovná ju so zdrojom a odstráni. Snímky postupujú zo stavu neoverená (zatiaľ nič neskontrolované) na overená (skontrolované časti zodpovedajú svojim hashom) a preukázaná (obnovenie otvorilo skutočný obsah)."
         },
         "rows": {
           "testRestore": {
@@ -5980,7 +5980,7 @@
           },
           "checkCadence": {
             "heading": "Po každom behu náhodné časti, každý deň jeden celý repozitár",
-            "body": "Časti sa porovnávajú s odtlačkami (kontrolnými súčtami) uloženými pri zálohovaní. Denná úplná kontrola repozitáre strieda."
+            "body": "Časti vlastnej lokálnej kópie servera sa porovnávajú s odtlačkami (kontrolnými súčtami) uloženými pri zálohovaní. Denná úplná kontrola repozitáre strieda. Ani jedna z kontrol nečíta úložisko záloh."
           },
           "failureReaches": {
             "heading": "Neúspešnú či oneskorenú zálohu ukáže denný e-mail aj kontrola stavu",
@@ -6190,7 +6190,7 @@
         "blurb": "Naklonujte produkciu. Útočte na kópiu.",
         "meta": {
           "title": "Pentest na kópii - útok na kópiu produkcie | Rediacc",
-          "description": "Vytvorte izolovanú kópiu produkcie bez uložených tajomstiev a so sieťovým prístupom iba k registrom.",
+          "description": "Vytvorte izolovanú kópiu produkcie bez uložených tajomstiev a so sieťovým prístupom iba k registrom. Zaútočte na kópiu a potom ju odstráňte. Údaje produkcie sa nemenia.",
           "keywords": "pentesting, penetračné testovanie, bezpečnostné testovanie, skenovanie zraniteľností, útok na klon"
         },
         "hero": {
@@ -6276,7 +6276,7 @@
             },
             {
               "traditional": "Vysoké riziko (test naostro) alebo žiadne (ale nepresné)",
-              "rediacc": "Kópia je jednorazová; útok sa k produkcii nedostane"
+              "rediacc": "Kópia je jednorazová; útok beží na kópii"
             },
             {
               "traditional": "Vyčistené alebo vymyslené údaje",
@@ -6311,7 +6311,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testovacia kópia zdieľa bloky s originálom. Beží s vlastným démonom Docker a vlastnou sieťou, štartuje bez tajomstiev uložených v repozitári a dosiahne iba na registre kontajnerov. Prihlasovacie údaje v obraze alebo zväzku sa skopírujú s ňou."
+          "note": "Testovacia kópia zdieľa bloky s originálom. Beží s vlastným démonom Docker a vlastnou sieťou, štartuje bez uložených tajomstiev repozitára a dosiahne iba na registre kontajnerov. Prihlasovacie údaje v obraze alebo zväzku sa skopírujú s ňou. Kópia zdieľa server s ostrou aplikáciou, takže náročný test ju môže spomaliť."
         },
         "comparison": {
           "title": "Platformy na automatický pentest a kópia na útok",
@@ -6657,12 +6657,12 @@
         "blurb": "Záznam, v ktorom sa ukáže každý upravený riadok",
         "meta": {
           "title": "Auditný záznam - úplné zaznamenávanie činnosti | Rediacc",
-          "description": "Úplný prehľad o tom, kto čo urobil, kedy a prečo. Auditné záznamy, v ktorých sa manipulácia prejaví: upravený alebo vymazaný riadok sa odhalí.",
-          "keywords": "auditný záznam, záznamy pre súlad s predpismi, záznamy s odhaliteľnou manipuláciou, podpis SHA-256, auditná správa"
+          "description": "Zistite, kto zmenil konfiguráciu, kedy a akým príkazom. Auditné záznamy, v ktorých sa manipulácia prejaví: upravený alebo vymazaný riadok sa odhalí.",
+          "keywords": "auditný záznam, záznamy pre súlad s predpismi, záznamy s odhaliteľnou manipuláciou, reťaz hashov SHA-256, auditná správa"
         },
         "hero": {
-          "title": "Záznam každej zmeny, v ktorom sa ukáže každý upravený riadok",
-          "line": "Každá zmena, zamietnutie a odhalenie tajomstva cez rdc sa zaznamená a jeden príkaz skontroluje reťaz a označí prvý upravený riadok."
+          "title": "Záznam každej zmeny konfigurácie, v ktorom sa ukáže upravený riadok",
+          "line": "Každá zmena konfigurácie, zamietnutie a odhalenie tajomstva cez rdc sa zaznamená a jeden príkaz skontroluje reťaz a označí prvý upravený riadok."
         },
         "problem": {
           "title": "Bez úplného záznamu je incident len hádanie",
@@ -6724,7 +6724,7 @@
           "steps": [
             {
               "title": "Záznam",
-              "description": "Každá zmena, zamietnutie a odhalenie tajomstva cez rdc sa zaznamená a portál zapisuje prihlásenia a udalosti účtu. Predvolene je to zapnuté. Záznam si môžete zúžiť podľa času, cesty alebo aktéra.",
+              "description": "Každá zmena konfigurácie, zamietnutie a odhalenie tajomstva cez rdc sa zaznamená a portál zapisuje prihlásenia a udalosti účtu. Predvolene je to zapnuté. Záznam si môžete zúžiť podľa času, cesty alebo aktéra.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6758,7 +6758,7 @@
             },
             {
               "traditional": "Zaznamenávanie, ktoré treba zapnúť: udalosti unikajú alebo sa odfiltrujú",
-              "rediacc": "Predvolene zapnuté pre každú zmenu vykonanú cez rdc"
+              "rediacc": "Predvolene zapnuté pre každú zmenu konfigurácie vykonanú cez rdc"
             },
             {
               "traditional": "Hodiny zostavovania: ručné párovanie údajov medzi systémami",
@@ -6803,7 +6803,7 @@
           ]
         },
         "mechanism": {
-          "note": "Každý riadok auditného záznamu nesie hash predchádzajúceho riadka, takže upravený alebo odstránený riadok reťaz preruší. Jeden príkaz skontroluje celú reťaz a označí prvý riadok, ktorý nesedí."
+          "note": "Každý riadok auditného záznamu nesie hash predchádzajúceho riadka, takže upravený alebo odstránený riadok reťaz preruší. Jeden príkaz skontroluje celú reťaz a označí prvý riadok, ktorý nesedí. Záznam je súbor v počítači, na ktorom beží rdc, takže kto tento počítač ovláda, mohol by stále nahradiť celý súbor."
         },
         "rows": {
           "chain": {
@@ -6926,7 +6926,7 @@
             },
             {
               "traditional": "Vlastné záznamy dodávateľa, ktoré zákazník nemôže skontrolovať",
-              "rediacc": "Záznam každej zmeny a odhalenia tajomstva cez rdc, každý riadok zreťazený s predchádzajúcim"
+              "rediacc": "Záznam každej zmeny konfigurácie a odhalenia tajomstva cez rdc, každý riadok zreťazený s predchádzajúcim"
             },
             {
               "traditional": "Uzavretý formát záloh. Odchod znamená migráciu riadenú dodávateľom.",
@@ -7083,7 +7083,7 @@
         },
         "techDiff": {
           "title": "Prečo funguje obnovenie stavu spred útoku",
-          "description": "Najnovšia záloha už môže obsahovať zmeny útočníka. Každý bod zálohy Rediacc (snímka: aplikácia a jej údaje uložené v jednom okamihu) si pamätá svoj čas, takže obnovenie vyberie posledný <span class=\"sp-emphasis\">spred útoku</span> a vráti ho ako novú kópiu vedľa napadnutej. Pri poruche servera o zálohy neprídete: sú uložené mimo stroja a obnovenie môže bežať na ktoromkoľvek inom serveri.",
+          "description": "Najnovšia záloha už môže obsahovať zmeny útočníka. Každý bod zálohy Rediacc (snímka: aplikácia a jej údaje uložené v jednom okamihu) si pamätá svoj čas, takže obnovenie vyberie posledný <span class=\"sp-emphasis\">spred útoku</span> a vráti ho ako novú kópiu vedľa napadnutej. Pri poruche servera o zálohy neprídete: sú uložené mimo stroja a obnovenie môže bežať na inom podporovanom serveri.",
           "traditionalLabel": "Tradičná nová inštalácia",
           "rediaccLabel": "Rediacc (obnovenie z bodu v čase)",
           "rows": [
@@ -7392,8 +7392,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Ľubovoľný stroj s Linuxom",
-              "description": "Žiadne nastavenie špecifické pre cloud. Novým domovom môže byť ľubovoľný stroj s Linuxom dostupný cez SSH a pripraví ho jeden príkaz.",
+              "title": "Server s podporovaným Linuxom",
+              "description": "Žiadne nastavenie špecifické pre cloud. Novým domovom môže byť ľubovoľný server s podporovaným Linuxom dostupný cez SSH a pripraví ho jeden príkaz.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7411,11 +7411,11 @@
             },
             {
               "traditional": "Úplný export údajov: uzavretý formát, nutná konverzia",
-              "rediacc": "Štandardné linuxové úložisko: bez konverzie, ľubovoľný stroj s Linuxom"
+              "rediacc": "Štandardné linuxové úložisko: bez konverzie, ľubovoľný server s podporovaným Linuxom"
             },
             {
               "traditional": "Vyžaduje nástroje špecifické pre cloud: prepisovanie Terraformu, zmeny API",
-              "rediacc": "Rovnaké príkazy rdc na každom stroji s Linuxom"
+              "rediacc": "Rovnaké príkazy rdc na každom serveri"
             },
             {
               "traditional": "Klastre Kubernetes sa u nového poskytovateľa stavajú ručne nanovo",
@@ -7478,8 +7478,8 @@
             "body": "Každý repozitár je obraz disku šifrovaný pomocou LUKS (štandardné šifrovanie diskov v Linuxe) na btrfs, pričom oboje je zabudované v Linuxe, takže ho s vaším kľúčom otvoria štandardné príkazy cryptsetup a mount. Netreba nič exportovať."
           },
           "anyLinux": {
-            "heading": "Novým domovom môže byť linuxový server dostupný cez SSH",
-            "body": "Netreba žiadne nastavenie špecifické pre cloud. Pridajte linuxový server dostupný cez SSH (vzdialené prihlásenie) a jeden príkaz ho pripraví."
+            "heading": "Novým domovom môže byť server s podporovaným Linuxom",
+            "body": "Netreba žiadne nastavenie špecifické pre cloud. Pridajte server s jedným z piatich podporovaných linuxových systémov, dostupný cez SSH (vzdialené prihlásenie), a jeden príkaz ho pripraví."
           }
         }
       },
@@ -9495,7 +9495,7 @@
     "getStarted": {
       "meta": {
         "title": "Začnite s Rediacc | Bezplatný účet alebo CLI",
-        "description": "Dve bezplatné cesty: vytvorte si účet s prehľadom, licenciami, úložiskami záloh, konzolou v prehliadači a chatom s AI, alebo nainštalujte CLI bez účtu."
+        "description": "Dve bezplatné cesty: vytvorte si účet s prehľadom, licenciami a úložiskami záloh, alebo nainštalujte CLI bez účtu."
       }
     },
     "workWithUs": {
@@ -11683,7 +11683,7 @@
           },
           {
             "tone": "original",
-            "text": "Ľubovoľný linuxový server, bez nastavovania cloudu"
+            "text": "Server s podporovaným Linuxom, bez nastavovania cloudu"
           },
           {
             "tone": "done",
@@ -12191,7 +12191,7 @@
         "failoverDrill": "Spustiť cvičné obnovenie na záložnom stroji",
         "moveCluster": "Presunúť produkčný klaster na server-2",
         "migrateEncrypted": "Presunúť accounting do Helsínk",
-        "auditVerify": "Dokázať, že auditný záznam nikto neupravil",
+        "auditVerify": "Skontrolujte, či auditný záznam nemá upravené riadky",
         "configWhere": "Kde je uložená naša konfigurácia?",
         "restoreShop": "Obnoviť shop do stavu pred útokom",
         "pipelineCopy": "Dať každému pull requestu vlastnú kópiu aplikácie",
@@ -12830,7 +12830,7 @@
         "cve": "Zaplátať zneužívanú CVE",
         "results": {
           "fork": "Aktualizácia otestovaná na kópii. shop zostal nedotknutý.",
-          "backupNow": "Nahrali sa len zmenené časti, zašifrované. Snímka prečítaná späť a skontrolovaná.",
+          "backupNow": "Nahrali sa len zmenené časti, zašifrované. Úložisko záloh vidí iba zašifrované údaje.",
           "moveShop": "shop beží v lokalite {targetCity} po jednom schválení prístupovým kľúčom a 20,5 s výpadku.",
           "cve": "Oprava otestovaná na kópii, potom shop opravený po jednom schválení prístupovým kľúčom."
         }

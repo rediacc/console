@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: id
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 ---
 
 # Penyediaan Cloud
@@ -38,7 +38,7 @@ rdc provider add my-linode \
 
 | Opsi | Keterangan |
 |--------|-------------|
-| `--provider <source>` | Penyedia yang dikenal, seperti `linode/linode` atau `hetznercloud/hcloud` |
+| `--provider <source>` | Penyedia yang dikenal, seperti `linode/linode` atau `hetznercloud/hcloud`. Hanya beberapa yang sudah diuji. Pengaturan untuk AWS, Azure, dan Google Cloud belum diuji |
 | `--source <source>` | Sumber OpenTofu untuk penyedia kustom, dengan `--resource`, `--ipv4-output`, dan `--ssh-key-attr` untuk memetakannya |
 | `--token-env <var>` | Variabel lingkungan yang menyimpan token API |
 | `--region <region>`, `--type <type>`, `--image <image>` | Nilai default untuk mesin baru |

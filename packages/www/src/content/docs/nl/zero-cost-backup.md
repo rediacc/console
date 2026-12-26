@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: nl
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Elke dag een back-up, alleen kopiëren wat is veranderd.**
 
-**Let op:** Dit is een **voorbeeld van een toepassing** dat laat zien hoe Rediacc een back-up maakt van een grote database. Wij zijn een startup die nog geen betalende klanten heeft, dus zie dit als een scenario waarvoor we het product hebben ontworpen, niet als een afgerond praktijkvoorbeeld.
+**Let op:** Dit is een **voorbeeld van een toepassing** dat laat zien hoe Rediacc een back-up maakt van een grote database. Wij zijn een startup die nog geen betalende klanten heeft, dus zie dit als een scenario waarvoor we het product hebben ontworpen, niet als een afgerond praktijkvoorbeeld. Voor zo'n omvang is een Enterprise-bestelling nodig die dat toestaat: zonder die kan een app tot 1 TB bevatten.
 
 ## Het probleem
 

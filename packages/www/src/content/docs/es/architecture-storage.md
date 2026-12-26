@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: es
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Almacenamiento y cifrado
@@ -22,7 +22,7 @@ Los repositorios se guardan en el datastore del servidor (por defecto `/mnt/redi
 2. Se cifra por completo: los datos de la aplicación, las imágenes y los volúmenes de Docker por igual.
 3. Solo se desbloquea mientras está montado, y solo con su clave de disco.
 
-La clave de disco se guarda en la configuración de la CLI y **nunca** en el servidor, así que sin ella no se pueden leer los datos, ni siquiera alguien con root en el servidor o con una copia de sus discos. Con el inicio automático activado, en el servidor queda una clave secundaria para que el repositorio se monte en el arranque. Consulta [Inicio automático](/es/docs/services-autostart).
+La clave de disco se guarda en la configuración de la CLI y **nunca** en el servidor, así que, mientras la app está detenida y bloqueada, nadie puede leer los datos sin ella, ni siquiera con root en el servidor o con una copia de sus discos. Mientras la app está en ejecución, una persona con root en el servidor sí puede. Con el inicio automático activado, en el servidor queda una clave secundaria para que el repositorio se monte en el arranque. Consulta [Inicio automático](/es/docs/services-autostart).
 
 ## Backends de almacenamiento
 

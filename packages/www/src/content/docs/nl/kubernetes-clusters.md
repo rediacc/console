@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: nl
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes-clusters
@@ -23,10 +23,11 @@ Een cluster is een benoemde verzameling nodepools op een privénetwerk. Eerst de
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   Een poolspecificatie is `name:role:count[:size]`. De rollen zijn `ceph`, `k8s-server`, `k8s-agent` en `hyperconverged`. Hyperconverged-nodes draaien opslag en Kubernetes samen en moet u expliciet kiezen, omdat de twee om geheugen concurreren.
+   Een poolspecificatie is `name:role:count[:size]`. De rollen zijn `ceph`, `k8s-server`, `k8s-agent` en `hyperconverged`. Een cluster heeft één besturingsserver: van meerdere opgegeven servers wordt alleen de eerste geïnstalleerd. Hyperconverged-nodes draaien opslag en Kubernetes samen en moet u expliciet kiezen, omdat de twee om geheugen concurreren.
 
 2. Provisioneer de machines, zet op elke machine de Rediacc-agent op en installeer de onderdelen, Ceph eerst:
 
@@ -41,13 +42,13 @@ Bij cloudproviders verloopt het provisioneren via OpenTofu, net als bij `rdc mac
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-`k8s-agent`-pools schaalt u in het bestaande cluster. Een `ceph`-pool vergroot u rechtstreeks met cephadm.
+`k8s-agent`-pools schaalt u in het bestaande cluster. Een pool op deze manier vergroten werkt voorlopig alleen met `--provider kvm`. Bij een cloudprovider maakt u eerst de machine aan en voegt u die toe met `rdc cluster join`. Een `ceph`-pool vergroot u rechtstreeks met cephadm.
 
 ## Een kubeconfig ophalen
 

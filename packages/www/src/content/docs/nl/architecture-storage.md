@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 0.1
 language: nl
-sourceHash: "391171aa807ad2e8"
+sourceHash: "f5d9b49f65289ae0"
 ---
 
 # Opslag en versleuteling
@@ -21,7 +21,7 @@ Repository's worden opgeslagen in de datastore van de server (standaard `/mnt/re
 2. Is als geheel versleuteld: applicatiegegevens, Docker-images en volumes.
 3. Is alleen ontgrendeld zolang ze aangekoppeld is, en alleen met haar schijfsleutel.
 
-De schijfsleutel wordt in de CLI-configuratie opgeslagen en **nooit** op de server. Zonder de schijfsleutel zijn de gegevens dus niet te lezen, ook niet door iemand met root op de server of met een kopie van de schijven. Als autostart is ingeschakeld, blijft er een tweede sleutel op de server achter, zodat de repository bij het opstarten wordt aangekoppeld. Zie [Autostart](/nl/docs/services-autostart).
+De schijfsleutel wordt in de CLI-configuratie opgeslagen en **nooit** op de server. Zolang de app gestopt en vergrendeld is, kan dus niemand de gegevens zonder de schijfsleutel lezen, ook niet met root op de server of met een kopie van de schijven. Zolang de app draait, kan iemand met root op de server dat wel. Als autostart is ingeschakeld, blijft er een tweede sleutel op de server achter, zodat de repository bij het opstarten wordt aangekoppeld. Zie [Autostart](/nl/docs/services-autostart).
 
 ## Opslag-backends
 

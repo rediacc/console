@@ -67,7 +67,7 @@ The gaps matter more, because the gaps are what NIS2 surfaces:
 Rediacc covers the data-plane categories with one product that runs on the customer's own servers:
 
 - **Backup.** Scheduled snapshots, hot or cold, to a second machine or to Rediacc-hosted storage that receives only encrypted data. Only changed data is uploaded after the first run, and retention is set per repository ([Backup & Restore](/en/docs/backup-restore)).
-- **DR.** The same backups restore on any machine SSH reaches, and `rdc repo migrate shop --to spare` moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path ([Cross Backup Strategy](/en/docs/cross-backup)).
+- **DR.** The same backups restore on any machine with a supported Linux that SSH reaches, and `rdc repo migrate shop --to spare` moves a repository between machines. The DR site can be another rented server or an on-premise rack, with no DR vendor cloud in the data path ([Cross Backup Strategy](/en/docs/cross-backup)).
 - **Production copies for testing.** A fork is a full copy of a repository (data, configs, containers) made in seconds and isolated from the original ([Risk-Free Upgrades](/en/docs/risk-free-upgrades)).
 - **Restore that is proven.** `rdc backup verify shop --restore-test` restores a snapshot under a throwaway name and compares it, so the evidence is a restore that worked, not a file that uploaded ([Verify and Repair Backups](/en/docs/backup-restore-verify)).
 

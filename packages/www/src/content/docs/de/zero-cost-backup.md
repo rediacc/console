@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: de
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Jeden Tag sichern, nur Geändertes kopieren.**
 
-**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc eine große Datenbank sichert. Wir sind ein Startup ohne zahlende Kunden, daher handelt es sich um ein Szenario, für das wir das Produkt entworfen haben, nicht um eine fertige Fallstudie.
+**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc eine große Datenbank sichert. Wir sind ein Startup ohne zahlende Kunden, daher handelt es sich um ein Szenario, für das wir das Produkt entworfen haben, nicht um eine fertige Fallstudie. Eine solche Größe braucht eine Enterprise-Bestellung, die sie erlaubt: Ohne diese kann eine App bis zu 1 TB fassen.
 
 ## Das Problem
 

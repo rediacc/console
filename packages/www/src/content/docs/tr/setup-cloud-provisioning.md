@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.3
 language: tr
-sourceHash: "72daeee8c2ffe3c7"
+sourceHash: "c11ae943b94e8040"
 sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
@@ -39,7 +39,7 @@ rdc provider add my-linode \
 
 | Seçenek | Açıklama |
 |--------|-------------|
-| `--provider <source>` | `linode/linode` veya `hetznercloud/hcloud` gibi bilinen sağlayıcı |
+| `--provider <source>` | `linode/linode` veya `hetznercloud/hcloud` gibi bilinen sağlayıcı. Yalnızca birkaçı test edildi. AWS, Azure ve Google Cloud ayarları henüz test edilmedi |
 | `--source <source>` | Özel bir sağlayıcının OpenTofu kaynağı; eşlemek için `--resource`, `--ipv4-output` ve `--ssh-key-attr` ile birlikte |
 | `--token-env <var>` | API token'ını tutan ortam değişkeni |
 | `--region <region>`, `--type <type>`, `--image <image>` | Yeni makineler için varsayılanlar |

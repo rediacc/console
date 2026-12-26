@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: nl
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Uw verouderde database houdt u tegen. Kom ervan los zonder iets stuk te maken.**
@@ -48,11 +48,11 @@ Systeemengineer Yüksel gebruikt de functie voor kruislingse back-ups van Rediac
 * **Alleen gewijzigde gegevens** worden overgebracht, niet de hele database
 
 ### 2. **Verdeling van query's**
-* Leesquery's werden **over meerdere machines verdeeld**
+* Leesquery's werden **over meerdere machines verdeeld**. In een cluster verdeelt Rediacc ze. Bij losse servers moet de app ze erheen sturen
 * Schrijfbewerkingen bleven **in de hoofddatabase** om de consistentie te waarborgen
 
 ### 3. **Schalen tegen lage kosten**
-* Het verouderde systeem kreeg ondersteuning van extra servers **zonder dat het werd aangepast**
+* De verouderde database kreeg ondersteuning van extra servers **zonder dat ze werd aangepast**
 * Geen nieuwe hardware nodig → **Cloudservers werden per uur gehuurd** om de kosten te optimaliseren
 
 ## Resultaat

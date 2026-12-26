@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ Les lacunes comptent davantage, car ce sont elles que NIS2 met au jour :
 Rediacc couvre les catégories du plan de données avec un seul produit qui tourne sur les propres serveurs du client :
 
 - **Sauvegarde.** Des snapshots planifiés, à chaud ou à froid, vers une deuxième machine ou vers un stockage hébergé par Rediacc qui ne reçoit que des données chiffrées. Après le premier passage, seules les données modifiées sont envoyées, et la rétention se règle par dépôt ([Sauvegarde et restauration](/fr/docs/backup-restore)).
-- **Reprise après sinistre.** Les mêmes sauvegardes se restaurent sur n'importe quelle machine accessible en SSH, et `rdc repo migrate shop --to spare` déplace un dépôt d'une machine à l'autre. Le site de reprise peut être un autre serveur loué ou une baie sur site, sans cloud de fournisseur de reprise sur le chemin des données ([Stratégie de sauvegarde croisée](/fr/docs/cross-backup)).
+- **Reprise après sinistre.** Les mêmes sauvegardes se restaurent sur n'importe quelle machine dotée d'un Linux pris en charge et accessible en SSH, et `rdc repo migrate shop --to spare` déplace un dépôt d'une machine à l'autre. Le site de reprise peut être un autre serveur loué ou une baie sur site, sans cloud de fournisseur de reprise sur le chemin des données ([Stratégie de sauvegarde croisée](/fr/docs/cross-backup)).
 - **Des copies de production pour les tests.** Un fork est une copie complète d'un dépôt (données, configurations, conteneurs) créée en quelques secondes et isolée de l'original ([Mises à jour sans risque](/fr/docs/risk-free-upgrades)).
 - **Une restauration prouvée.** `rdc backup verify shop --restore-test` restaure un snapshot sous un nom jetable et le compare : la preuve est une restauration qui a fonctionné, pas un fichier qui a été envoyé ([Vérifier et réparer les sauvegardes](/fr/docs/backup-restore-verify)).
 

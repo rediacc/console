@@ -1,5 +1,5 @@
 ---
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 title: Päranddandmebaasi skaleerimine
 description: "Skaleeri pärandandmebaase ilma migratsioonita: kopeeri andmed regulaarselt teistesse serveritesse ja jaota lugemispäringud."
 category: Use Cases
@@ -48,11 +48,11 @@ Süsteemiinsener Yüksel kasutab Rediacci ristvarukoopia funktsiooni:
 * **Edastatakse ainult muutunud andmed**, mitte kogu andmebaas
 
 ### 2. **Päringujaotus**
-* Lugemispäringud **jagati mitme masina vahel**
+* Lugemispäringud **jagati mitme masina vahel**. Klastris jagab Rediacc need ise. Üksikute serverite puhul peab rakendus need sinna ise saatma
 * Kirjutamisoperatsioonid jäid **põhiandmebaasi**, et tagada järjepidevus
 
 ### 3. **Odav skaleerimine**
-* Pärandsüsteemi toetati lisaserveritega **ilma seda muutmata**
+* Pärandandmebaasi toetati lisaserveritega **ilma seda muutmata**
 * Uut riistvara pole vaja osta -- **pilvservereid renditi tunni kaupa** kulude optimeerimiseks
 
 ## Tulemus

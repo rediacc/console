@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 7
 language: ko
-sourceHash: "ad928d3d26d04dfc"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **매일 백업하고, 변경된 것만 복사하세요.**
 
-**참고:** 이것은 Rediacc가 큰 데이터베이스를 어떻게 백업하는지를 보여주는 **활용 사례 예시**입니다. 아직 유료 고객이 없는 스타트업이므로, 완성된 사례 연구가 아닌 제품이 목표로 하는 시나리오로 참고해 주세요.
+**참고:** 이것은 Rediacc가 큰 데이터베이스를 어떻게 백업하는지를 보여주는 **활용 사례 예시**입니다. 아직 유료 고객이 없는 스타트업이므로, 완성된 사례 연구가 아닌 제품이 목표로 하는 시나리오로 참고해 주세요. 이 정도 크기는 이를 허용하는 Enterprise 주문이 필요합니다. 그런 주문이 없으면 앱 하나에 담을 수 있는 용량은 최대 1 TB입니다.
 
 ## 문제 상황
 

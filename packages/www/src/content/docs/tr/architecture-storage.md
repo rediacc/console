@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.1
 language: tr
-sourceHash: "391171aa807ad2e8"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "f5d9b49f65289ae0"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Depolama ve şifreleme
@@ -22,7 +22,7 @@ Depolar, sunucunun veri deposunda (varsayılan `/mnt/rediacc`) saklanır. Her de
 2. Bir bütün olarak şifrelenir: uygulama verileri, Docker imajları ve birimleri dahil.
 3. Yalnızca bağlıyken ve yalnızca kendi disk anahtarıyla kilidi açılır.
 
-Disk anahtarı CLI yapılandırmasında saklanır ve sunucuda **asla** tutulmaz; bu yüzden onsuz veri, sunucuda root yetkisine sahip biri ya da disklerinin bir kopyasını elinde tutan biri tarafından bile okunamaz. Otomatik başlatma etkinse ikincil bir anahtar sunucuda kalır ve depo açılışta bağlanır. Bkz. [Otomatik başlatma](/tr/docs/services-autostart).
+Disk anahtarı CLI yapılandırmasında saklanır ve sunucuda **asla** tutulmaz; bu yüzden uygulama durdurulmuş ve kilitliyken veriyi onsuz kimse okuyamaz; sunucuda root yetkisiyle ya da disklerinin bir kopyasıyla bile. Uygulama çalışırken sunucuda root yetkisine sahip biri okuyabilir. Otomatik başlatma etkinse ikincil bir anahtar sunucuda kalır ve depo açılışta bağlanır. Bkz. [Otomatik başlatma](/tr/docs/services-autostart).
 
 ## Depolama arka uçları
 

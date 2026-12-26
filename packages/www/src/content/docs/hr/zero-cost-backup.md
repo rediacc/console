@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: hr
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Sigurnosna kopija svaki dan, a kopira se samo ono što se promijenilo.**
 
-**Napomena:** Ovo je **primjer upotrebe** koji pokazuje kako Rediacc sigurnosno kopira veliku bazu podataka. Mi smo startup koji još nema kupaca koji plaćaju, stoga ovo shvatite kao scenarij za koji smo proizvod osmislili, a ne kao dovršenu studiju slučaja.
+**Napomena:** Ovo je **primjer upotrebe** koji pokazuje kako Rediacc sigurnosno kopira veliku bazu podataka. Mi smo startup koji još nema kupaca koji plaćaju, stoga ovo shvatite kao scenarij za koji smo proizvod osmislili, a ne kao dovršenu studiju slučaja. Za takvu veličinu potrebna je Enterprise narudžba koja je dopušta: bez nje aplikacija može sadržavati do 1 TB.
 
 ## Problem
 

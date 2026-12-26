@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: cs
-sourceHash: "7665e7b18145d8a4"
+sourceHash: "2655892f756dd63a"
 ---
 
 > **Vaše zastaralá databáze vás brzdí. Osvoboďte se, aniž byste ji rozbili.**
@@ -48,11 +48,11 @@ Systémový inženýr Yüksel využívá funkci křížového zálohování v Re
 * Přenášejí se **jen změněná data**, ne celá databáze
 
 ### 2. **Rozdělení dotazů**
-* Dotazy pro čtení se **rozdělily mezi více strojů**
+* Dotazy pro čtení se **rozdělily mezi více strojů**. V clusteru je rozděluje Rediacc. U samostatných serverů je tam musí posílat aplikace
 * Zápisy zůstaly **v hlavní databázi**, aby byla zachována konzistence
 
 ### 3. **Škálování s nízkými náklady**
-* Zastaralý systém doplnily další servery, **aniž by se měnil**
+* Zastaralou databázi doplnily další servery, **aniž by se měnila**
 * Nebylo potřeba kupovat nový hardware → **Cloudové servery si firma pronajímala po hodinách**, aby optimalizovala náklady
 
 ## Výsledek

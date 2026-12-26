@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: pl
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Twórz kopie codziennie, kopiuj tylko zmiany.**
 
-**Uwaga:** To **przykład zastosowania** pokazujący, jak Rediacc tworzy kopię zapasową dużej bazy danych. Jesteśmy startupem i nie mamy jeszcze płacących klientów, więc traktuj to jako scenariusz, z myślą o którym zaprojektowaliśmy produkt, a nie jako gotowe studium przypadku.
+**Uwaga:** To **przykład zastosowania** pokazujący, jak Rediacc tworzy kopię zapasową dużej bazy danych. Jesteśmy startupem i nie mamy jeszcze płacących klientów, więc traktuj to jako scenariusz, z myślą o którym zaprojektowaliśmy produkt, a nie jako gotowe studium przypadku. Taki rozmiar wymaga zamówienia Enterprise, które na to pozwala: bez niego aplikacja może mieć do 1 TB.
 
 ## Problem
 

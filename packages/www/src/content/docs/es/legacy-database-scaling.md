@@ -8,8 +8,8 @@ tags:
 subcategory: scaling
 order: 3
 language: es
-sourceHash: "7665e7b18145d8a4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "2655892f756dd63a"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Su base de datos heredada lo está frenando. Libérate sin romperlo.**
@@ -49,11 +49,11 @@ El ingeniero de sistemas Yüksel utiliza la función de respaldo cruzado de Redi
 * **Solo se transfieren los datos modificados**, no toda la base de datos
 
 ### 2. **Distribución de consultas** 
-* Las consultas de lectura se **distribuyeron a varias máquinas** 
+* Las consultas de lectura se **distribuyeron a varias máquinas**. En un clúster, Rediacc las reparte. En servidores individuales, la app tiene que enviarlas allí
 * Las operaciones de escritura se mantuvieron **en la base de datos principal** para garantizar la coherencia.
 
 ### 3. **Escalamiento de bajo costo** 
-* El sistema heredado fue soportado con servidores adicionales **sin ser modificado** 
+* La base de datos heredada fue soportada con servidores adicionales **sin ser modificada**
 * No es necesario adquirir nuevo hardware → **Los servidores en la nube se alquilaron por horas** para optimizar costos
 
 ## Resultado

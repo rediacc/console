@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 4
 language: et
-sourceHash: "107dd413cec8a945"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Testi kõike. Riskita midagi. Värskendu enesekindlalt.**
 
-Kiire märkus: Rediaccil ei ole hetkel tootmisettevõtete kliente. See on kasutusalade näide, mis näitab, kuidas arhitektuuri see stsenaarium praktikas käsitletakse, mitte reaalsest juurutusest pärinev juhtum.
+Kiire märkus: Rediaccil ei ole veel kliente, kes kasutaksid seda tootmiskeskkonnas. See on kasutusalade näide, mis näitab, kuidas arhitektuuri see stsenaarium praktikas käsitletakse, mitte reaalsest juurutusest pärinev juhtum. Selline maht vajab Enterprise'i tellimust, mis seda lubab: ilma selleta mahutab rakendus kuni 1 TB.
 
 **Kriisistsenarium:** Andmebaasi täienduse käigus esines **oodamatu viga**, mis ei võimaldanud tagasi vanade versioonile pöörduda ega jätkata uue versiooniga. Kliendid ei pääsenud süsteemidele ligi ja 5000+ töötajat ei saanud töötada. Ainus lahendus oli süsteemi täielik taastamine, mis nõudis tundide jagu inseneride tööd, kuigi ettevõte oli ühenduseta.
 

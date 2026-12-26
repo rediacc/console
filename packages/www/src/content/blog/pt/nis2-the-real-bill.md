@@ -22,8 +22,8 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "697ac5bac607c92e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7419365a8352f124"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -70,7 +70,7 @@ As lacunas importam mais, porque são as lacunas que a NIS2 põe a descoberto:
 O Rediacc cobre as categorias do plano de dados com um único produto que corre nos servidores do próprio cliente:
 
 - **Cópias de segurança.** Snapshots agendados, a quente ou a frio, para uma segunda máquina ou para o armazenamento alojado pelo Rediacc, que só recebe dados encriptados. Depois da primeira execução só são enviados os dados alterados, e a retenção é definida por repositório ([Cópias de segurança e restauro](/pt/docs/backup-restore)).
-- **DR.** As mesmas cópias de segurança restauram em qualquer máquina acessível por SSH, e o `rdc repo migrate shop --to spare` move um repositório entre máquinas. O site de DR pode ser outro servidor alugado ou um rack nas próprias instalações, sem nenhuma cloud de um fornecedor de DR no caminho dos dados ([Estratégia de cópias de segurança cruzadas](/pt/docs/cross-backup)).
+- **DR.** As mesmas cópias de segurança restauram em qualquer máquina com um Linux suportado e acessível por SSH, e o `rdc repo migrate shop --to spare` move um repositório entre máquinas. O site de DR pode ser outro servidor alugado ou um rack nas próprias instalações, sem nenhuma cloud de um fornecedor de DR no caminho dos dados ([Estratégia de cópias de segurança cruzadas](/pt/docs/cross-backup)).
 - **Cópias da produção para testes.** Um fork é uma cópia completa de um repositório (dados, configurações, contentores) feita em segundos e isolada do original ([Atualizações sem risco](/pt/docs/risk-free-upgrades)).
 - **Um restauro comprovado.** O `rdc backup verify shop --restore-test` restaura um snapshot com um nome descartável e compara-o, por isso a prova é um restauro que funcionou e não um ficheiro que foi enviado ([Verificar e reparar cópias de segurança](/pt/docs/backup-restore-verify)).
 

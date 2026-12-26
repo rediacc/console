@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 4
 language: fr
-sourceHash: "107dd413cec8a945"
-sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Testez tout. Ne risquez rien. Mettez à niveau en toute confiance.**
 
-Remarque rapide : Rediacc n'a pas encore de clients en production. Il s'agit d'un exemple de cas d'utilisation montrant comment l'architecture gère ce scénario en pratique, et non d'une étude de cas d'un déploiement réel.
+Remarque rapide : Rediacc n'a pas encore de clients en production. Il s'agit d'un exemple de cas d'utilisation montrant comment l'architecture gère ce scénario en pratique, et non d'une étude de cas d'un déploiement réel. Une telle taille exige une commande Enterprise qui l'autorise : sans elle, une application peut contenir jusqu'à 1 To.
 
 **Scénario de crise :** lors d'une mise à niveau de la base de données, une **erreur inattendue** s'est produite et a empêché de revenir à l'ancienne version ou de passer à la nouvelle. Les clients ne pouvaient pas accéder aux systèmes et plus de 5 000 employés ne pouvaient pas travailler. La seule solution a été une restauration complète du système, coûtant des heures de travail d'ingénierie tandis que l'entreprise était hors ligne.
 

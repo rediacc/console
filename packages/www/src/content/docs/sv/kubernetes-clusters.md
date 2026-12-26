@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.4
 language: sv
-sourceHash: "155c44d3026e15c4"
+sourceHash: "cb5828c9e951fc17"
 ---
 
 # Kubernetes-kluster
@@ -23,10 +23,11 @@ Ett kluster är en namngiven uppsättning nodpooler på ett privat nätverk. Det
    rdc cluster create prod --declare-only \
      --provider my-linode \
      --pool ceph:ceph:3 \
-     --pool k8s:k8s-server:3
+     --pool k8s:k8s-server:1 \
+     --pool workers:k8s-agent:2
    ```
 
-   En poolspecifikation är `name:role:count[:size]`. Rollerna är `ceph`, `k8s-server`, `k8s-agent` och `hyperconverged`. Hyperkonvergerade noder kör lagring och Kubernetes tillsammans och måste väljas uttryckligen, eftersom de två konkurrerar om minnet.
+   En poolspecifikation är `name:role:count[:size]`. Rollerna är `ceph`, `k8s-server`, `k8s-agent` och `hyperconverged`. Ett kluster har en styrserver: av flera deklarerade installeras bara den första. Hyperkonvergerade noder kör lagring och Kubernetes tillsammans och måste väljas uttryckligen, eftersom de två konkurrerar om minnet.
 
 2. Provisionera maskinerna, sätt upp Rediacc-agenten på var och en och installera komponenterna, Ceph först:
 
@@ -41,13 +42,13 @@ Molnleverantörer provisioneras med OpenTofu, på samma sätt som med `rdc machi
 ```bash
 rdc cluster status                          # all clusters
 rdc cluster status prod                     # one cluster's configuration
-rdc cluster scale prod --pool k8s --count 5 # add or remove machines
+rdc cluster scale prod --pool workers --count 5 # add or remove machines
 rdc cluster join <machine> --cluster prod   # adopt an existing machine as an agent node
 rdc cluster evict <machine>                 # drain and remove a node
 rdc cluster destroy prod                    # tear down members and remove from the config
 ```
 
-Pooler av typen `k8s-agent` skalas på plats. En `ceph`-pool utökar du direkt med cephadm.
+Pooler av typen `k8s-agent` skalas på plats. Att utöka en pool på det här sättet fungerar hittills bara med `--provider kvm`. Hos en molnleverantör skapar du först maskinen och lägger till den med `rdc cluster join`. En `ceph`-pool utökar du direkt med cephadm.
 
 ## Hämta en kubeconfig
 

@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 4
 language: ro
-sourceHash: "107dd413cec8a945"
+sourceHash: "723b6fe2c2aba9e6"
 ---
 
 > **Testați totul. Nu riscați nimic. Actualizați cu încredere.**
 
-O scurtă notă: Rediacc nu are încă niciun client în producție. Acesta este un exemplu de caz de utilizare care arată cum gestionează arhitectura, în practică, acest scenariu, nu un studiu de caz dintr-o implementare reală.
+O scurtă notă: Rediacc nu are încă niciun client în producție. Acesta este un exemplu de caz de utilizare care arată cum gestionează arhitectura, în practică, acest scenariu, nu un studiu de caz dintr-o implementare reală. O asemenea dimensiune necesită o comandă Enterprise care o permite: fără ea, o aplicație poate avea cel mult 1 TB.
 
 **Scenariu de criză:** În timpul actualizării unei baze de date a apărut o **eroare neașteptată** care a împiedicat atât revenirea la versiunea veche, cât și trecerea la cea nouă. Clienții nu au putut accesa sistemele, iar peste 5000 de angajați nu au putut lucra. Singura ieșire a fost restaurarea completă a sistemului, care a costat ore de muncă ale inginerilor cât timp firma era offline.
 

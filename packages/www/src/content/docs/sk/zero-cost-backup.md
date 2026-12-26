@@ -8,12 +8,12 @@ tags:
 subcategory: resilience
 order: 7
 language: sk
-sourceHash: "ad928d3d26d04dfc"
+sourceHash: "c81d9aebd85c1470"
 ---
 
 > **Zálohujte každý deň, kopírujte iba to, čo sa zmenilo.**
 
-**Poznámka:** Toto je **príklad použitia**, ktorý ukazuje, ako Rediacc zálohuje veľkú databázu. Sme startup, ktorý zatiaľ nemá platiacich zákazníkov, preto príklad berte ako scenár, pre ktorý sme produkt navrhli, nie ako hotovú prípadovú štúdiu.
+**Poznámka:** Toto je **príklad použitia**, ktorý ukazuje, ako Rediacc zálohuje veľkú databázu. Sme startup, ktorý zatiaľ nemá platiacich zákazníkov, preto príklad berte ako scenár, pre ktorý sme produkt navrhli, nie ako hotovú prípadovú štúdiu. Takáto veľkosť vyžaduje objednávku Enterprise, ktorá ju povoľuje: bez nej môže mať aplikácia najviac 1 TB.
 
 ## Problém
 

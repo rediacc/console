@@ -946,12 +946,12 @@
           {
             "id": "enterprise",
             "question": "Vad ingår i Enterprise?",
-            "answer": "Enterprise börjar vid {{enterpriseFrom}} licenser, som täcker {{enterpriseMachines}} maskiner, där varje klusternod räknas som en. Du köper den av en certifierad partner i ditt land, eller direkt av Rediacc. Listpriset är {{enterprisePrice}} per licens och år, före volymrabatt. Villkoren går att förhandla och arbetslasterna körs på flera maskiner. Ingår: Standardsupport via e-post och webb under kontorstid, med målet att svara inom 2 timmar när produktionen ligger nere, och 3 platser på öppna gruppkurser. Tillval som prissätts i din offert: support dygnet runt, en kundansvarig, en säkerhetsgranskning, testövningar varje kvartal, mer utbildning, migrering och hanterad återställning."
+            "answer": "Enterprise börjar vid {{enterpriseFrom}} licenser, som täcker {{enterpriseMachines}} maskiner, där varje klusternod räknas som en. Du köper den av en certifierad partner i ditt land, eller direkt av Rediacc. Listpriset är {{enterprisePrice}} per licens och år, före volymrabatt. Villkoren går att förhandla och det går att köra Kubernetes-kluster (k3s) med en styrserver. Vissa funktioner, som GPU, tunnlar och molnsäkerhetskopiering, fungerar bara för Docker-appar. Ingår: Standardsupport via e-post och webb under kontorstid, med målet att svara inom 2 timmar när produktionen ligger nere, och 3 platser på öppna gruppkurser. Tillval som prissätts i din offert: 24/7-support, en kundansvarig, en säkerhetsgranskning, testövningar varje kvartal, mer utbildning, migrering och hanterad återställning."
           },
           {
             "id": "servers",
             "question": "Körs Rediacc på mina egna servrar, även offline?",
-            "answer": "Ja. Rediacc körs på alla Linux-servrar med stöd för btrfs (ett lagringssystem med öppen källkod som är inbyggt i Linux): fysiska servrar, virtuella maskiner och molnservrar (AWS, Azure, GCP, Hetzner, OVH med flera). Rediaccs konto- och licensserver kan också köras i dina egna lokaler utan internetanslutning, förnyad med en signerad licensfil som förs in för hand. Raden om licensfilens giltighet visar hur länge en förnyelse räcker i varje plan."
+            "answer": "Ja. Rediacc körs på servrar med Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 eller Oracle Linux 10 (UEK), på x86-64: din egen hårdvara, virtuella maskiner eller molnservrar. Rediaccs konto- och licensserver kan också köras i dina egna lokaler utan internetanslutning, förnyad med en signerad licensfil som förs in för hand. Raden om licensfilens giltighet visar hur länge en förnyelse räcker i varje plan."
           },
           {
             "id": "contact",
@@ -1479,7 +1479,7 @@
           },
           "backupStorage": {
             "label": "Lagring för säkerhetskopior",
-            "tip": "Dit säkerhetskopiorna går. Varje konto kan använda egen S3-kompatibel lagring. Betalda planer innehåller även lagring hos Rediacc."
+            "tip": "Dit säkerhetskopiorna går. Varje konto kan använda egen S3-kompatibel lagring. Betalda planer innehåller även lagring hos Rediacc. Kubernetes-repositoryn ingår inte."
           },
           "destinations": {
             "label": "Mål för säkerhetskopior",
@@ -3376,7 +3376,7 @@
         "heading": "Byggt för varje skede",
         "copy": "Börja med den nivå som passar i dag. De flesta team stannar där längre än de tror. Gå upp en nivå först när en långsam återställning faktiskt skulle kosta verksamheten något. Samma produkt hela vägen. Kör du Kubernetes? Hela kluster flyttas mellan maskiner på samma Ceph-lagring, med en kort uppmätt omkoppling.",
         "distribution": [
-          "Från Återställningsbedömning till Återställningsprogram: säkerhetskopiorna lagras på en andra plats. Ögonblicksbilder kan tas så ofta som var 5:e minut; vid ett fel kan ändringarna sedan den senaste ögonblicksbilden gå förlorade. Återställningsmål: 4 timmar från att du ringer. En särskild supportkontakt ingår.",
+          "Från Återställningsbedömning till Återställningsprogram: säkerhetskopiorna lagras på en andra plats. Ögonblicksbilder kan tas så ofta som var 5:e minut, om varje körning hinner bli klar i tid. Vi mäter detta med dina appar först. Vid ett fel kan ändringarna sedan den senaste ögonblicksbilden gå förlorade. Återställningsmål: 4 timmar från att du ringer. En särskild supportkontakt ingår.",
           "Från Återställningsprogram till Återställningsavtal: återställningstiden avtalas med dig. Återställningen sker i en helt separat miljö som systemen i drift inte kommer åt, och praktisk hjälp finns när den behövs som mest."
         ]
       },
@@ -3402,11 +3402,11 @@
           },
           {
             "question": "Testas och verifieras mina säkerhetskopior verkligen?",
-            "answer": "Ja. Varje säkerhetskopiering kontrollerar ett slumpmässigt urval av de lagrade data. Ett fullständigt återställningstest körs på begäran och vid varje återställningsövning."
+            "answer": "Delvis. Efter varje schemalagd säkerhetskopiering kontrollerar servern ett urval av sin egen lokala kopia, och varje dag läser servern den kopian av ett repository i sin helhet. Kontroll av lagret och ett fullständigt återställningstest startar bara när någon begär det."
           },
           {
             "question": "Vad händer med mina data om tjänsten ligger nere?",
-            "answer": "Data förblir krypterade på den valda platsen. Du behåller kontrollen lokalt, och säkerhetskopiorna går att nå även om vår tjänst ligger nere."
+            "answer": "Data förblir krypterade på den valda platsen. Dina appar fortsätter att köra om vår tjänst ligger nere. En återställning från säkerhetskopielagret väntar tills tjänsten är tillbaka, om du inte kör en egen kontoserver. En nedladdad kopia öppnas på Linux utan oss."
           }
         ]
       },
@@ -3459,17 +3459,17 @@
           "assessment": {
             "rpo": "Ändringar sedan den senaste ögonblicksbilden",
             "rto": "Återställning till en viss tidpunkt",
-            "auditLogs": "30 dagar"
+            "auditLogs": "90 dagar, eller två år med en betald plan"
           },
           "program": {
-            "rpo": "Ändringar sedan den senaste ögonblicksbilden, så ofta som var 5:e minut",
+            "rpo": "Ändringar sedan den senaste ögonblicksbilden, så ofta som var 5:e minut om varje körning hinner bli klar i tid",
             "rto": "Mål: 4 timmar från att du ringer",
-            "auditLogs": "90 dagar"
+            "auditLogs": "90 dagar, eller två år med en betald plan"
           },
           "retainer": {
             "rpo": "Anpassat",
             "rto": "Anpassat",
-            "auditLogs": "1 år eller mer"
+            "auditLogs": "90 dagar, eller två år med en betald plan"
           }
         }
       }
@@ -4719,7 +4719,7 @@
             },
             {
               "title": "Återställ",
-              "description": "Återställningspunkterna finns kvar. De lagras utanför maskinen, så en trasig maskin tar dem inte med sig, och en återställning tar tillbaka hela appen och dess data som en ny kopia på valfri server och startar appen.",
+              "description": "Återställningspunkterna finns kvar. De lagras utanför maskinen, så en trasig maskin tar dem inte med sig, och en återställning tar tillbaka hela appen och dess data som en ny kopia på valfri server som stöds och startar appen.",
               "icon": "refresh",
               "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
             }
@@ -4741,7 +4741,7 @@
             },
             {
               "traditional": "Ett avslutat jobb visar att uppladdningen är klar, inte att den går att återställa",
-              "rediacc": "Ögonblicksbilder går från overifierade till verifierade (lagrade delar stämmer med sina hashvärden) till bevisade (en återställning öppnade verkligt innehåll)"
+              "rediacc": "Ögonblicksbilder går från overifierade till verifierade (de delar som kontrollerats stämmer med sina hashvärden) till bevisade (en återställning öppnade verkligt innehåll)"
             },
             {
               "traditional": "En borttagning verkar direkt",
@@ -5141,7 +5141,7 @@
         "blurb": "Testa uppdateringar på en kopia av den skarpa miljön",
         "meta": {
           "title": "Testa uppdateringar säkert - prova på en kopia | Rediacc",
-          "description": "Kopiera den skarpa miljön. Installera uppdateringen på kopian. Se vad som går sönder. Ta bort kopian vid behov. De riktiga servrarna rörs aldrig.",
+          "description": "Kopiera den skarpa miljön. Installera uppdateringen på kopian. Se vad som går sönder. Ta bort kopian vid behov. Den skarpa appen ändras inte.",
           "keywords": "säker testning av uppdateringar, patchtestning, uppdateringar av paket och avbildningar, produktionskopia, copy-on-write, verifiering av uppdateringar"
         },
         "hero": {
@@ -5228,7 +5228,7 @@
         },
         "techDiff": {
           "title": "Därför är en kopia en säker plats att testa uppdateringar på",
-          "description": "Rediacc kopierar en hel skarp app: dess containrar, databaser och inställningar. Kopian körs med en egen Docker-daemon i ett eget isolerat nätverk, så uppdateringar på kopian rör inte de riktiga servrarna. Går kopian sönder, ta bort den. Fungerar den, tillämpa samma uppdatering på riktigt. En kopia delar värdens kärna, så uppdateringar av värdens kärna ingår inte.",
+          "description": "Rediacc kopierar en hel skarp app: dess containrar, databaser och inställningar. Kopian körs med en egen Docker-daemon i ett eget isolerat nätverk, så uppdateringar på kopian ändrar inte den skarpa appen. Den delar server med den skarpa appen, så ett tungt test kan göra den långsammare. Går kopian sönder, ta bort den. Fungerar den, tillämpa samma uppdatering på riktigt. En kopia delar värdens kärna, så uppdateringar av värdens kärna ingår inte.",
           "traditionalLabel": "Traditionellt arbetssätt",
           "rediaccLabel": "Rediacc (en kopia av den skarpa appen)",
           "rows": [
@@ -5290,7 +5290,7 @@
           ]
         },
         "mechanism": {
-          "note": "Uppdateringen läggs på en kopia som delar originalets block och körs med en egen Docker-daemon och ett eget nätverk. Den skarpa appen ändras först när kopian har klarat sin hälsokontroll och en passkey har godkänt steget. Kopian delar värdens kärna, så kärnuppdateringar ingår inte."
+          "note": "Uppdateringen läggs på en kopia som delar originalets block och körs med en egen Docker-daemon och ett eget nätverk. Den skarpa appen ändras först när kopian har klarat sin hälsokontroll och en passkey har godkänt steget. Kopian delar värdens kärna, så kärnuppdateringar ingår inte, och ett tungt test kan göra den skarpa appen långsammare."
         },
         "rows": {
           "copyFirst": {
@@ -5576,7 +5576,7 @@
             },
             {
               "traditional": "Låst till en leverantör (AWS till AWS, Azure till Azure)",
-              "rediacc": "Från en Linux-maskin till en annan, hos valfri leverantör"
+              "rediacc": "Från en server med en Linux som stöds till en annan, hos valfri leverantör"
             },
             {
               "traditional": "Manuell återuppbyggnad och DNS-byte på den andra platsen",
@@ -5891,7 +5891,7 @@
             },
             {
               "title": "Verifiera",
-              "description": "Varje körning kontrollerar några slumpvisa delar av det den laddade upp, och en daglig kontroll verifierar ett helt repository, ett repository i taget efter varandra. En teståterställning, som körs från kommandoraden, tar tillbaka säkerhetskopian under ett tillfälligt namn och jämför den med källan.",
+              "description": "Efter varje körning kontrollerar servern några slumpvisa delar av sin egen lokala kopia, och en daglig kontroll läser den kopian av ett repository i sin helhet, ett repository i taget efter varandra. Ingen av dem läser lagret. En teståterställning, som körs från kommandoraden, tar tillbaka säkerhetskopian från lagret under ett tillfälligt namn och jämför den med källan.",
               "icon": "check-circle",
               "command": "rdc backup verify accounting --restore-test"
             },
@@ -5919,7 +5919,7 @@
             },
             {
               "traditional": "Manuella stickprov, på sin höjd varje kvartal",
-              "rediacc": "Varje körning gör stickprov på sin uppladdning, och en daglig kontroll verifierar ett helt repository, ett i taget"
+              "rediacc": "Efter varje körning kontrolleras ett urval av serverns egen lokala kopia, och varje dag den kopian av ett repository i sin helhet, ett i taget"
             },
             {
               "traditional": "En separat testmiljö och timmar av uppsättning",
@@ -5966,7 +5966,7 @@
           ]
         },
         "mechanism": {
-          "note": "En teståterställning tar tillbaka ögonblicksbilden från lagret under ett tillfälligt namn, jämför den med källan och tar bort den. Ögonblicksbilder klättrar från overifierade (inget kontrollerat än) till verifierade (lagrade delar stämmer med sina hashvärden) till bevisade (en återställning öppnade verkligt innehåll)."
+          "note": "En teståterställning tar tillbaka ögonblicksbilden från lagret under ett tillfälligt namn, jämför den med källan och tar bort den. Ögonblicksbilder klättrar från overifierade (inget kontrollerat än) till verifierade (de delar som kontrollerats stämmer med sina hashvärden) till bevisade (en återställning öppnade verkligt innehåll)."
         },
         "rows": {
           "testRestore": {
@@ -5975,7 +5975,7 @@
           },
           "checkCadence": {
             "heading": "Slumpvisa delar kontrolleras efter varje körning, och ett helt repository varje dag",
-            "body": "Delarna jämförs med fingeravtryck (kontrollsummor) som sparats vid säkerhetskopieringen. Den dagliga fullständiga kontrollen tar ett repository i taget efter varandra."
+            "body": "Delarna av serverns egen lokala kopia jämförs med fingeravtryck (kontrollsummor) som sparats vid säkerhetskopieringen. Den dagliga fullständiga kontrollen tar ett repository i taget efter varandra. Ingen av dem läser lagret."
           },
           "failureReaches": {
             "heading": "En misslyckad eller sen säkerhetskopia syns i det dagliga mejlet och underkänns i hälsokontrollen",
@@ -6185,7 +6185,7 @@
         "blurb": "Klona produktionen. Attackera kopian.",
         "meta": {
           "title": "Pentest på en kopia av produktionen | Rediacc",
-          "description": "Gör en isolerad kopia av produktionen utan lagrade hemligheter och med nätverksåtkomst bara till register.",
+          "description": "Gör en isolerad kopia av produktionen utan lagrade hemligheter och med nätverksåtkomst bara till register. Attackera kopian och ta sedan bort den. Produktionens data ändras inte.",
           "keywords": "pentest, penetrationstest, säkerhetstestning, sårbarhetsskanning, attack mot klon"
         },
         "hero": {
@@ -6271,7 +6271,7 @@
             },
             {
               "traditional": "Hög risk (test i skarp drift) eller ingen (men fel miljö)",
-              "rediacc": "Kopian är en engångskopia; attacken når inte produktionen"
+              "rediacc": "Kopian är en engångskopia; attacken körs på kopian"
             },
             {
               "traditional": "Tvättade eller påhittade data",
@@ -6306,7 +6306,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testkopian delar originalets block. Den körs med en egen Docker-daemon och ett eget nätverk, startar utan repositoryts lagrade hemligheter och når bara containerregister. Inloggningsuppgifter i en avbildning eller en volym kopieras med."
+          "note": "Testkopian delar originalets block. Den körs med en egen Docker-daemon och ett eget nätverk, startar utan repositoryts lagrade hemligheter och når bara containerregister. Inloggningsuppgifter i en avbildning eller en volym kopieras med. Den delar server med den skarpa appen, så ett tungt test kan göra den långsammare."
         },
         "comparison": {
           "title": "Automatiska pentestplattformar och en kopia att attackera",
@@ -6652,12 +6652,12 @@
         "blurb": "En logg där varje ändrad rad syns",
         "meta": {
           "title": "Granskningslogg - all aktivitet loggas | Rediacc",
-          "description": "Full insyn i vem som gjorde vad, när och varför. Granskningsloggar där manipulation syns: en ändrad eller raderad rad syns.",
-          "keywords": "granskningslogg, loggning för regelefterlevnad, loggar där manipulation syns, SHA-256-signerad, revisionsrapport"
+          "description": "Se vem som ändrade en konfiguration, när och med vilket kommando. Granskningsloggar där manipulation syns: en ändrad eller raderad rad syns.",
+          "keywords": "granskningslogg, loggning för regelefterlevnad, loggar där manipulation syns, SHA-256-hashkedja, revisionsrapport"
         },
         "hero": {
-          "title": "En logg över varje ändring, där varje ändrad rad syns",
-          "line": "Varje ändring, nekande och visning av en hemlighet som görs via rdc loggas, och ett kommando kontrollerar kedjan och pekar ut den första ändrade raden."
+          "title": "En logg över varje konfigurationsändring, där en ändrad rad syns",
+          "line": "Varje konfigurationsändring, nekande och visning av en hemlighet som görs via rdc loggas, och ett kommando kontrollerar kedjan och pekar ut den första ändrade raden."
         },
         "problem": {
           "title": "Utan fullständiga uppgifter blir en incident en gissning",
@@ -6715,7 +6715,7 @@
           "steps": [
             {
               "title": "Logga",
-              "description": "Varje ändring, nekande och visning av en hemlighet som görs via rdc loggas, och portalen registrerar inloggningar och kontohändelser. Det är på som standard. Läs loggen avgränsad efter tid, sökväg eller aktör.",
+              "description": "Varje konfigurationsändring, nekande och visning av en hemlighet som görs via rdc loggas, och portalen registrerar inloggningar och kontohändelser. Det är på som standard. Läs loggen avgränsad efter tid, sökväg eller aktör.",
               "icon": "eye",
               "command": "rdc config audit log"
             },
@@ -6749,7 +6749,7 @@
             },
             {
               "traditional": "Loggning som måste slås på: händelser missas eller filtreras bort",
-              "rediacc": "På som standard för varje ändring som görs via rdc"
+              "rediacc": "På som standard för varje konfigurationsändring som görs via rdc"
             },
             {
               "traditional": "Timmar att sammanställa: data matchas för hand mellan system",
@@ -6794,7 +6794,7 @@
           ]
         },
         "mechanism": {
-          "note": "Varje rad i granskningsloggen bär hashen av raden före, så en ändrad eller borttagen rad bryter kedjan. Ett kommando kontrollerar hela kedjan och anger den första raden som inte stämmer."
+          "note": "Varje rad i granskningsloggen bär hashen av raden före, så en ändrad eller borttagen rad bryter kedjan. Ett kommando kontrollerar hela kedjan och anger den första raden som inte stämmer. Loggen är en fil på datorn där rdc körs, så den som styr den datorn skulle ändå kunna byta ut hela filen."
         },
         "rows": {
           "chain": {
@@ -6917,7 +6917,7 @@
             },
             {
               "traditional": "Leverantörens egna loggar, som kunden inte kan kontrollera",
-              "rediacc": "En logg över varje ändring och visad hemlighet som görs via rdc, där varje rad är länkad till den föregående"
+              "rediacc": "En logg över varje konfigurationsändring och visad hemlighet som görs via rdc, där varje rad är länkad till den föregående"
             },
             {
               "traditional": "Låst format för säkerhetskopior. Att lämna innebär en migrering som leverantören kör.",
@@ -7078,7 +7078,7 @@
         },
         "techDiff": {
           "title": "Därför fungerar det att återställa från före attacken",
-          "description": "Den senaste säkerhetskopian kan redan innehålla angriparens ändringar. Varje återställningspunkt i Rediacc (en ögonblicksbild: appen och dess data sparade i ett visst ögonblick) behåller sin tidpunkt, så återställningen väljer den sista <span class=\"sp-emphasis\">från före attacken</span> och tar fram den som en ny kopia bredvid den angripna. En trasig server tar inte säkerhetskopiorna med sig: de lagras utanför maskinen, och återställningen kan köras på vilken annan server som helst.",
+          "description": "Den senaste säkerhetskopian kan redan innehålla angriparens ändringar. Varje återställningspunkt i Rediacc (en ögonblicksbild: appen och dess data sparade i ett visst ögonblick) behåller sin tidpunkt, så återställningen väljer den sista <span class=\"sp-emphasis\">från före attacken</span> och tar fram den som en ny kopia bredvid den angripna. En trasig server tar inte säkerhetskopiorna med sig: de lagras utanför maskinen, och återställningen kan köras på en annan server som stöds.",
           "traditionalLabel": "Traditionell återuppbyggnad",
           "rediaccLabel": "Rediacc (återställning från en tidpunkt)",
           "rows": [
@@ -7387,8 +7387,8 @@
               "command": "rdc repo migrate files --to new-provider"
             },
             {
-              "title": "Vilken Linux-maskin som helst",
-              "description": "Ingen molnspecifik konfiguration. Varje Linux-maskin som nås över SSH kan bli det nya hemmet, och ett kommando förbereder den.",
+              "title": "En server med en Linux som stöds",
+              "description": "Ingen molnspecifik konfiguration. Varje server med en Linux som stöds och som du når över SSH kan bli det nya hemmet, och ett kommando förbereder den.",
               "icon": "lock",
               "command": "rdc machine setup new-provider"
             }
@@ -7406,11 +7406,11 @@
             },
             {
               "traditional": "Full dataexport: låst format, konvertering krävs",
-              "rediacc": "Vanlig Linux-lagring: ingen konvertering, vilken Linux-maskin som helst"
+              "rediacc": "Vanlig Linux-lagring: ingen konvertering, vilken server som helst med en Linux som stöds"
             },
             {
               "traditional": "Kräver molnspecifika verktyg: omskriven Terraform, API-ändringar",
-              "rediacc": "Samma rdc-kommandon på varje Linux-maskin"
+              "rediacc": "Samma rdc-kommandon på varje server"
             },
             {
               "traditional": "Kubernetes-kluster byggs om för hand hos den nya leverantören",
@@ -7473,8 +7473,8 @@
             "body": "Varje repository är en diskavbildning krypterad med LUKS (standarden för diskkryptering i Linux) på btrfs, båda inbyggda i Linux, så standardkommandona cryptsetup och mount öppnar den med din nyckel. Det finns inget exportsteg."
           },
           "anyLinux": {
-            "heading": "En Linux-server som du når över SSH kan bli det nya hemmet",
-            "body": "Ingen molnspecifik konfiguration behövs. Lägg till en Linux-server som du når över SSH (en fjärrinloggning), och ett kommando förbereder den."
+            "heading": "En server med en Linux som stöds kan bli det nya hemmet",
+            "body": "Ingen molnspecifik konfiguration behövs. Lägg till en server med något av de fem Linux-system som stöds, som du når över SSH (en fjärrinloggning), och ett kommando förbereder den."
           }
         }
       },
@@ -9490,7 +9490,7 @@
     "getStarted": {
       "meta": {
         "title": "Kom igång med Rediacc | Gratiskonto eller CLI",
-        "description": "Två gratis vägar in: ett konto för instrumentpanel, licenser, lager för kopior, webbläsarkonsol och AI-chatt, eller CLI:t utan konto."
+        "description": "Två gratis vägar in: ett konto för instrumentpanel, licenser och lager för kopior, eller CLI:t utan konto."
       }
     },
     "workWithUs": {
@@ -11678,7 +11678,7 @@
           },
           {
             "tone": "original",
-            "text": "Valfri Linux-server, ingen molninstallation"
+            "text": "En Linux-server som stöds, ingen molninstallation"
           },
           {
             "tone": "done",
@@ -12186,7 +12186,7 @@
         "failoverDrill": "Kör en återställningsövning på en reservmaskin",
         "moveCluster": "Flytta prod-klustret till server-2",
         "migrateEncrypted": "Flytta accounting till Helsingfors",
-        "auditVerify": "Bevisa att granskningsloggen inte har ändrats",
+        "auditVerify": "Kontrollera granskningsloggen efter ändrade rader",
         "configWhere": "Var lagras vår konfiguration?",
         "restoreShop": "Återställ shop från före attacken",
         "pipelineCopy": "Ge varje pull request en egen kopia av app",
@@ -12825,7 +12825,7 @@
         "cve": "Patcha en utnyttjad CVE",
         "results": {
           "fork": "Uppgraderingen testades på kopian. shop rördes inte.",
-          "backupNow": "Bara ändrade delar laddades upp, krypterade. Ögonblicksbilden lästes tillbaka och kontrollerades.",
+          "backupNow": "Bara ändrade delar laddades upp, krypterade. Lagret ser bara krypterade data.",
           "moveShop": "shop körs i {targetCity} efter ett tryck med passkey och 20,5 s driftstopp.",
           "cve": "Rättningen testades på en kopia, sedan rättades shop efter ett tryck med passkey."
         }
