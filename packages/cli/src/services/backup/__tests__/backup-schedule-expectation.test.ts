@@ -348,3 +348,46 @@ describe('a report that does not arrive', () => {
     expect(aboutServer()).toHaveLength(1);
   });
 });
+
+const MOVED = 'aaaaaaaa-0000-4000-8000-000000000004';
+const NEW = 'e'.repeat(64);
+const shop = {
+  shop: { ...family({ latest: { repositoryGuid: MOVED } }), placement: { machine: 'new' } },
+};
+function useMoved(code: string | undefined = NEW): void {
+  useConfig({ ...withFork, ...shop });
+  const config = mocks.config.current as { state: { machines: Record<string, unknown> } };
+  if (code) config.state.machines.new = { machineCode: code };
+  server([stream(MOVED, { lineageGuid: MOVED })]);
+}
+
+describe('an app that was moved to another machine', () => {
+  it('is told with the machine it lives on, and nothing is ended here', async () => {
+    useMoved();
+    await pushBackupSchedule('web');
+    expect(told()).toMatchObject({
+      machineId: CODE,
+      ended: [],
+      moved: [{ repositoryGuid: MOVED, toMachineId: NEW }],
+    });
+  });
+
+  it('is not told while a timer here still names it, nor before the new machine has a code', async () => {
+    useMoved();
+    stuck = true;
+    onMachine += ` --repo ${MOVED}`;
+    await pushBackupSchedule('web');
+    expect(told()).toBeUndefined();
+    stuck = false;
+    useMoved('');
+    await pushBackupSchedule('web');
+    expect(told()).toBeUndefined();
+  });
+
+  it('and not when nothing is owed here any more', async () => {
+    useMoved();
+    server([stream(MOVED, { lineageGuid: MOVED, ...ENDED })]);
+    await pushBackupSchedule('web');
+    expect(told()).toBeUndefined();
+  });
+});

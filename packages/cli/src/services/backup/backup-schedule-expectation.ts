@@ -7,6 +7,9 @@
  * covers it, and the timers, read again AFTER the deploy, leave it out. A unit that a running backup kept as it was
  * therefore ends nothing. A deploy without changes asks again, which repairs a report that did not arrive.
  *
+ * An app that was moved leaves an expectation on its old machine too. Here the config proves the move, and the timers name it no
+ * more. The server is told where it lives now, and ends the old stream itself once the new machine has a backup, never before.
+ *
  * Another deploy can cover the fork between that look and the report, and it saw nothing to repair. So config and timers
  * are read once more after the report, and what they cover then is expected again. A later deploy sees the end itself.
  */
@@ -18,7 +21,11 @@ import { type AccountFetchError, accountServerFetch } from '../account/account-c
 import { machineCodesOf } from '../account/machine-codes.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
-import { forksOutOfTimers, readDeployedSnapshots } from './backup-schedule-deployed.js';
+import {
+  forksOutOfTimers,
+  parseSnapshots,
+  readDeployedSnapshots,
+} from './backup-schedule-deployed.js';
 import { cronMaxGapSeconds } from './backup-schedule-interval.js';
 import { enabledStrategiesOf } from './backup-schedule-repo-change.js';
 import {
@@ -145,11 +152,53 @@ interface ExpectationAnswer {
   refused?: { repositoryGuid: string }[];
 }
 
-const send = (machineId: string, scheduled: ScheduledRepository[], ended: EndedStream[]) =>
+interface MovedRepository {
+  repositoryGuid: string;
+  toMachineId: string;
+}
+
+const send = (
+  machineId: string,
+  scheduled: ScheduledRepository[],
+  ended: EndedStream[],
+  moved: MovedRepository[] = []
+) =>
   accountServerFetch<ExpectationAnswer | undefined>('/account/api/v1/backups/expectations', {
     method: 'POST',
-    body: { machineId, scheduled, ended },
+    body: { machineId, scheduled, ended, ...(moved.length > 0 && { moved }) },
   });
+
+/**
+ * The repositories of which this machine still owes a backup, and that the config has on another one. Not while a timer here
+ * names one, and not before the new machine has a code, which its first license gives it. A timer for a whole datastore names
+ * none: where it still finds a copy it runs, and the server takes the move back.
+ */
+async function movedAway(
+  own: OwedStream[],
+  { config, covered }: Awaited<ReturnType<typeof readSchedule>>,
+  machineName: string
+): Promise<MovedRepository[]> {
+  const owed = new Set(own.flatMap((s) => (s.nextExpectedAt && s.repositoryGuid) || []));
+  const gone = Object.values(config.resources?.repositories ?? {}).flatMap((family) => {
+    const to = family.placement && 'machine' in family.placement ? family.placement.machine : '';
+    if (!to || to === machineName) return [];
+    return Object.values(family.tags).flatMap(({ repositoryGuid }) =>
+      owed.has(repositoryGuid) && !covered.has(repositoryGuid) ? [{ repositoryGuid, to }] : []
+    );
+  });
+  if (gone.length === 0) return [];
+  const timers = parseSnapshots(await readDeployedSnapshots(machineName));
+  const left = gone.filter(({ repositoryGuid }) =>
+    timers.every(({ include }) => !include.has(repositoryGuid))
+  );
+  const moved = await Promise.all(
+    left.map(async ({ repositoryGuid, to }) => {
+      const toMachineId = (await machineCodesOf(to)).at(0);
+      return toMachineId === undefined ? [] : [{ repositoryGuid, toMachineId }];
+    })
+  );
+  return moved.flat();
+}
 
 /**
  * Read config and timers again, and give each ended stream that is covered now the time it had. A look that fails
@@ -184,10 +233,11 @@ async function sendAndCheck(
   code: string,
   scheduled: ScheduledRepository[],
   ended: EndedStream[],
-  machineName: string
+  machineName: string,
+  moved: MovedRepository[]
 ): Promise<string[]> {
   try {
-    const answer = await send(code, scheduled, ended);
+    const answer = await send(code, scheduled, ended, moved);
     return (answer?.refused ?? []).map(({ repositoryGuid }) => repositoryGuid);
   } finally {
     if (ended.length > 0) await restoreCovered(code, ended, machineName);
@@ -223,8 +273,9 @@ export async function reportExpectations(machineName: string): Promise<void> {
     const back = own.filter((s) => !s.nextExpectedAt && isWritten(s));
     named = namesOf([...leaving, ...back].map((s) => s.repositoryGuid ?? ''));
     const ended = await reallyEnded(leaving, schedule, machineName);
-    if (ended.length === 0 && back.length === 0) return;
-    const refused = namesOf(await sendAndCheck(code, scheduled, ended, machineName));
+    const moved = await movedAway(own, schedule, machineName);
+    if (ended.length === 0 && back.length === 0 && moved.length === 0) return;
+    const refused = namesOf(await sendAndCheck(code, scheduled, ended, machineName, moved));
     if (refused.length === 0) return;
     outputService.warn(
       t('commands.backup.schedule.expectationKept', {
