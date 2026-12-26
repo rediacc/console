@@ -32,6 +32,17 @@ The AI can be wrong. It asks before some steps, and other steps can run without 
 
 An edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider.
 
+## Portal Settings in the Chat
+
+The chat can help with the portal itself. It answers with buttons and cards that the page draws, and nothing opens or changes before a click.
+
+1. **Find a setting.** Ask where a setting is, for example "Where do I add a member?". The answer has a **Show me** button that opens the page and frames the setting for a moment. When a role cannot open a page, the chat says who can.
+2. **Get safety tips.** Ask "What would make us safer?". Owners and admins see at most three open points of the [security checklist](/en/docs/organization-security), each with a button to its page. The browser makes this list, and the AI does not see it.
+3. **Change a personal setting.** Ask for another portal language, a dark or light look, or for pop-up notices on or off. A card shows the old and the new value. **Change** sets it, and **Undo** puts the old value back.
+4. **Make a rule stricter.** Owners and admins can require two-factor sign-in for everybody, or set a shorter idle time. The card says whom the rule affects first, and each change needs a passkey. A rule is made looser on its own page only.
+
+The chat does not change members, roles, plans, payments, passwords or the vault. It names the page where a person does that. Do not type passwords, keys or recovery codes into the chat, because the chat is stored.
+
 ## AI Providers
 
 The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config, and the account server stores them only in encrypted form. For the chat, the hosted command service opens only the key of the provider in use, in its working memory ([what it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). With a self-hosted command service, Rediacc cannot open them.
