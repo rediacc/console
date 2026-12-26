@@ -15,14 +15,14 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 1913,
- "files": 537,
+ "count": 1910,
+ "files": 534,
  "by_rule": {
-  "R1": 881,
+  "R1": 880,
   "R11": 96,
   "R18": 1,
   "R2": 546,
-  "R7": 389
+  "R7": 387
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -3638,16 +3638,6 @@
     "393f3b230fba240d"
    ]
   },
-  "packages/cli/src/commands/__tests__/datastore-relocate.test.ts": {
-   "R7": [
-    "c84bb67ff66ff430"
-   ]
-  },
-  "packages/cli/src/commands/__tests__/machine-status-storage.test.ts": {
-   "R1": [
-    "4c8ffedeb1fd8b53"
-   ]
-  },
   "packages/cli/src/commands/__tests__/repo-maintenance-datastore.test.ts": {
    "R7": [
     "a943082e9831dbdf"
@@ -3820,11 +3810,6 @@
   "packages/cli/src/utils/platform.ts": {
    "R7": [
     "2c93d62f539ab141"
-   ]
-  },
-  "packages/e2e-tests/README.md": {
-   "R7": [
-    "380fd930874e4547"
    ]
   },
   "packages/e2e-tests/playwright.ceph-workers.config.ts": {
