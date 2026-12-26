@@ -8,7 +8,7 @@
  * classifies by instanceof).
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockConfigFileStorage } = vi.hoisted(() => ({
   mockConfigFileStorage: {
@@ -78,6 +78,9 @@ function loadState(adapter: ReturnType<typeof createAdapter>, version = 4) {
 }
 
 describe('RemoteResourceState persist', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     // The on-disk cache: loadDecrypted reads it, updateCache rewrites it (the rebase writes the fresh pull here).
@@ -491,18 +494,43 @@ describe('RemoteResourceState persist', () => {
         .mockResolvedValue({ version: 6 });
       const state = loadState(adapter);
       // Both sides have changed the address, and saying so fails.
-      const warn = vi.spyOn(outputService, 'warn').mockImplementationOnce(() => {
+      vi.spyOn(outputService, 'warn').mockImplementationOnce(() => {
         throw new Error('write EPIPE');
       });
       await expect(state.setMachines({ m1: { ip: '10.0.0.9', user: 'root' } })).rejects.toThrow(
         'EPIPE'
       );
-      warn.mockRestore();
       await state.setDeletedRepositories([]);
       await state.setMachines({ ...state.getMachines(), m2: { ip: '10.0.0.2', user: 'root' } });
       const doc = adapter.push.mock.calls.at(-1)?.[0] as RdcConfig;
       expect(guidsOf(doc)).toContain(`mail:latest ${MAIL}`);
       expect(doc.resources?.machines?.m1).toMatchObject({ ip: '10.0.0.7' });
+    });
+
+    it('a taken name is said also when the copy here cannot be read then, and its edit is gone', async () => {
+      const adapter = createAdapter();
+      adapter.pull.mockResolvedValue({ config: withMail(), version: 5, sdkEpoch: 1 });
+      adapter.push.mockResolvedValue({ version: 6 });
+      const state = loadState(adapter);
+      const repos = state.getRepositories();
+      repos['rOld:latest'] = { repositoryGuid: NEW };
+      const unreadable = new Error('EACCES: permission denied');
+      const read = mockConfigFileStorage.loadDecrypted.getMockImplementation();
+      let reads = 0;
+      mockConfigFileStorage.loadDecrypted.mockImplementation((name: string) => {
+        reads += 1;
+        // Read before the push, and once more after the server's copy has refused the name too.
+        return reads === 2 ? Promise.reject(unreadable) : read?.(name);
+      });
+      const refused = state.setRepositories(repos);
+      await expect(refused).rejects.toThrow('"rOld:latest" is the entry of');
+      await expect(refused).rejects.toMatchObject({ cause: unreadable });
+      expect(reads).toBe(2);
+      // Both are the copy of the server: the next write brings neither the refused edit nor a loss of what is new there.
+      expect(state.getRepositories()['rOld:latest'].repositoryGuid).toBe(OLD);
+      await state.setMachines({ ...state.getMachines(), m2: { ip: '10.0.0.2', user: 'root' } });
+      const doc = adapter.push.mock.calls.at(-1)?.[0] as RdcConfig;
+      expect(guidsOf(doc).sort()).toEqual([`mail:latest ${MAIL}`, `rOld:latest ${OLD}`]);
     });
 
     it('nor does the replay, when another device has given the same name first', async () => {

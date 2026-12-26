@@ -579,15 +579,26 @@ export class RemoteResourceState implements ResourceState {
    * server's copy is read once, and it decides.
    */
   private async pushOnServerCopy(): Promise<void> {
+    const pulled = await this.rebaseOnFreshPull();
     try {
-      this.reseat(await this.rebaseOnFreshPull());
+      this.reseat(pulled);
       await this.pushEdits();
     } catch (error) {
-      // The refused edit is not kept, or the next write of this process would carry it again.
-      if (error instanceof EntryTakenError) {
-        this.seatOn(await configFileStorage.loadDecrypted(this.configName));
-      }
+      if (error instanceof EntryTakenError) await this.dropRefusedEdit(error, pulled);
       throw error;
+    }
+  }
+
+  /**
+   * The refused edit is not kept, or the next write of this process would carry it again. When the copy on this device cannot be
+   * read, state and base are both `pulled`, and the person still hears of the taken name; the failed read is its cause.
+   */
+  private async dropRefusedEdit(refusal: EntryTakenError, pulled: RdcConfig): Promise<void> {
+    try {
+      this.seatOn(await configFileStorage.loadDecrypted(this.configName));
+    } catch (error) {
+      this.seatOn(pulled);
+      refusal.cause = error;
     }
   }
 
