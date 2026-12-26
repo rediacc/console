@@ -125,7 +125,7 @@ async function deleteCopy(
     ok = false;
   }
   if (ok) {
-    await dropRegistrationAfterFailure(name);
+    await dropRegistrationAfterFailure(name, copyGuid);
     // The copy ran under its own GUID, so its licence would otherwise stay tracked and hard-expire on the account.
     await settleDeletedRepoLicense(name, copyGuid);
     return 'deleted';

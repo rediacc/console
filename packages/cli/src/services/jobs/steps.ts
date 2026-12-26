@@ -155,16 +155,15 @@ const DEFINITIONS: StepDefinition[] = [
     name: 'rollbackRestoreRegistration',
     on: 'failure',
     needsOutput: true,
-    params: ['repo'],
+    params: ['repo', 'guid'],
     load: async () => {
-      const [{ configService }, { compositeKey }, { parseRestoreStats }] = await Promise.all([
-        import('../config/config-resources.js'),
-        import('../../utils/config-schema.js'),
+      const [{ removeRestoredEntry }, { parseRestoreStats }] = await Promise.all([
+        import('../../commands/registration-cleanup.js'),
         import('../../commands/backup-storage-parser.js'),
       ]);
       return async (ctx) => {
         if (parseRestoreStats(ctx.output)?.status === 'restored-damaged') return;
-        await configService.removeRepository(compositeKey(str(ctx.params, 'repo'), 'latest'));
+        await removeRestoredEntry(str(ctx.params, 'repo'), optStr(ctx.params, 'guid'));
       };
     },
   },

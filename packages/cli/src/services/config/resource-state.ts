@@ -598,21 +598,42 @@ export class RemoteResourceState implements ResourceState {
     try {
       await this.pushEdits();
     } catch (error) {
+      if (!(error instanceof EntryTakenError)) throw error;
+      await this.pushOnServerCopy();
+    }
+    this.base = structuredClone(this.state);
+  }
+
+  /**
+   * The copy on this device said that a name is taken. Another device can have removed or moved that entry since, so the
+   * server's copy is read once, and it decides.
+   */
+  private async pushOnServerCopy(): Promise<void> {
+    try {
+      this.reseat(await this.rebaseOnFreshPull());
+      await this.pushEdits();
+    } catch (error) {
       // The refused edit is not kept, or the next write of this process would carry it again.
       if (error instanceof EntryTakenError) this.state = structuredClone(this.base);
       throw error;
     }
-    this.base = structuredClone(this.state);
+  }
+
+  /** Put this process's edits on top of `view`, the server's copy as it is now. */
+  private reseat(view: RdcConfig): void {
+    const fresh = loadLocalState(view);
+    try {
+      const next = rebaseOnto(this.configName, this.base, this.state, view, this.version);
+      this.state = loadLocalState(next);
+    } finally {
+      this.base = fresh;
+    }
   }
 
   private async pushEdits(): Promise<void> {
     await this.pushWithReplay(
       (base) => withoutLostEntry(persistPatch(this.state, base), base),
-      (view) => {
-        const next = rebaseOnto(this.configName, this.base, this.state, view, this.version);
-        this.state = loadLocalState(next);
-        this.base = loadLocalState(view);
-      }
+      (view) => this.reseat(view)
     );
   }
 

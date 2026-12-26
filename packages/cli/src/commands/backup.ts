@@ -250,12 +250,13 @@ function registerBackupRestore(backup: Command): void {
           ? (chunk.resolve.pick ?? (await pickStores(readFrom, options.from)))
           : undefined;
         // One registration per chunk attempt, after its store resolved the snapshot: a failed attempt's rollback step removes it, and the next store registers it again.
-        const registerTarget = async (snapshot?: string): Promise<void> => {
+        const registerTarget = async (snapshot?: string): Promise<string> => {
+          const identity = restoredIdentity();
           const networkId = await configService.allocateNetworkId({
             floor: await targetFloor({ machine: targetMachine }),
           });
           await configService.addRepository(compositeKey(targetBare, targetTag), {
-            ...restoredIdentity(),
+            ...identity,
             restored: {
               from: source.repositoryGuid,
               at: new Date().toISOString(),
@@ -267,8 +268,9 @@ function registerBackupRestore(backup: Command): void {
             networkId,
             placement,
           });
+          return identity.repositoryGuid;
         };
-        if (!chunk) await registerTarget();
+        const pulled = chunk ? undefined : await registerTarget();
 
         // DR nudge: a restore into a config with no config-storage enrollment cannot recover the repo credential (the LUKS passphrase) on a fresh host, warn, never block (spec/02 decision 14).
         await warnIfConfigStorageUnenrolled();
@@ -276,17 +278,17 @@ function registerBackupRestore(backup: Command): void {
         // `--at` selects a point in time, which only the CHUNK store can answer: it addresses a snapshot in a manifest chain, not an artifact on a machine or a storage remote. So the flag routes to `backup_restore` rather than `backup_pull`. It is a route, not a second user-facing command: growing `rdc backup restore-snapshot` beside this one would make the operator choose between
         // two verbs that mean the same thing.
         // The run record, the stats report, the registration rollback, the unit re-render (G4) and the `--up` deploy ride the job's ticket (PLAN-detached-jobs J4), so a backgrounded restore records nothing until it finishes and deploys only a restore that succeeded.
-        const after = restoreTailSteps(targetName, targetMachine, lineage, datastore, options);
         if (chunk && storePick) {
           await restoreFromStores({
             pick: storePick,
             resolve: chunk.resolve,
             attempt: async (store, snapshotId, deferIf) => {
               // Registered only once the store resolved a snapshot; a later attempt follows the previous one's rollback.
-              await registerTarget(snapshotId);
+              const registered = await registerTarget(snapshotId);
               const upload = await announceFirstBackup(targetName, readFrom, snapshotId, store);
               return runChunkRestore({
                 targetName,
+                registered,
                 targetMachine,
                 datastore,
                 lineage: readFrom,
@@ -298,17 +300,21 @@ function registerBackupRestore(backup: Command): void {
                 deferIf,
                 debug: options.debug,
                 after: [
-                  ...restoreTailSteps(targetName, targetMachine, lineage, datastore, options, {
-                    ownLicence: true,
-                  }),
+                  ...restoreTailSteps(
+                    { name: targetName, guid: registered, machine: targetMachine, datastore },
+                    lineage,
+                    options,
+                    { ownLicence: true }
+                  ),
                   ...(upload ? [planStep('sayFirstBackup', { ...upload })] : []),
                 ],
               });
             },
           });
-        } else {
+        } else if (pulled !== undefined) {
           await runRestorePull({
             targetName,
+            registered: pulled,
             targetMachine,
             datastore,
             sourceType,
@@ -319,7 +325,11 @@ function registerBackupRestore(backup: Command): void {
             debug: options.debug,
             place: ref.place,
             allowUnopenable: options.allowUnopenable,
-            after,
+            after: restoreTailSteps(
+              { name: targetName, guid: pulled, machine: targetMachine, datastore },
+              lineage,
+              options
+            ),
           });
         }
       } catch (error) {
@@ -466,6 +476,8 @@ async function resolveRestoreTarget(
  */
 async function runRestorePull(args: {
   targetName: string;
+  /** The GUID the target was registered under. */
+  registered: string;
   targetMachine: string;
   datastore: string | undefined;
   sourceType: 'machine';
@@ -493,7 +505,7 @@ async function runRestorePull(args: {
   } catch (error) {
     // Nothing ran yet, so the job's rollback step never will: drop the registration here, or a retry meets target-exists.
     // A failing cleanup must not hide the deploy or licence error the user needs to see.
-    await dropRegistrationAfterFailure(targetName);
+    await dropRegistrationAfterFailure(targetName, args.registered);
     throw error;
   }
   // No `at` here. `backup_pull` no longer declares the parameter, and the caller routes `--at` to `backup_restore` before reaching this function. Passing one anyway would fail schema validation, which is the honest outcome: a parameter wired to a verb that refuses it is how the next session concludes the path works.
@@ -527,19 +539,18 @@ async function runRestorePull(args: {
  * the target machine) and, with `--up`, the deploy.
  */
 function restoreTailSteps(
-  targetName: string,
-  targetMachine: string,
+  target: { name: string; guid: string; machine: string; datastore: string | undefined },
   /** The lineage of the source, whose rules the app does not take along. */
   lineage: string,
-  datastore: string | undefined,
   options: RestoreOptions,
   /** The licence of a chunk restore names the source's lineage and has to be issued again for the app itself. */
   { ownLicence = false }: { ownLicence?: boolean } = {}
 ): PlannedStep[] {
+  const { name: targetName, guid, machine: targetMachine, datastore } = target;
   return [
     planStep('reportRestoreStats'),
     planStep('reportRestoreDamage'),
-    planStep('rollbackRestoreRegistration', { repo: targetName }),
+    planStep('rollbackRestoreRegistration', { repo: targetName, guid }),
     ...(ownLicence ? [planStep('ownRestoredLicence', { repo: targetName })] : []),
     planStep('reconcileBackupSchedules', { machine: targetMachine }),
     planStep('sayRulesLeftBehind', { repo: targetName, machine: targetMachine, lineage }),

@@ -418,13 +418,39 @@ describe('RemoteResourceState persist', () => {
 
     it('no push takes a name over from another repository', async () => {
       const adapter = createAdapter();
+      const config = structuredClone(baseConfig);
+      adapter.pull.mockResolvedValue({ config, version: 4, sdkEpoch: 1 });
       const state = loadState(adapter);
       const repos = state.getRepositories();
       repos['rOld:latest'] = { repositoryGuid: NEW };
       await expect(state.setRepositories(repos)).rejects.toThrow('"rOld:latest" is the entry of');
       expect(adapter.push).not.toHaveBeenCalled();
+      expect(adapter.pull).toHaveBeenCalledTimes(1);
       expect(state.getRepositories()['rOld:latest'].repositoryGuid).toBe(OLD);
     });
+
+    it.each([
+      ['removed', {}],
+      ['moved', { moved: { grand: 'latest', tags: { latest: { repositoryGuid: OLD } } } }],
+    ])(
+      'a name that another device has %s since is free: the server decides, not the copy here',
+      async (_what, repositories) => {
+        const adapter = createAdapter();
+        const config = structuredClone(baseConfig);
+        config.resources = { ...config.resources, repositories } as RdcConfig['resources'];
+        adapter.pull.mockResolvedValue({ config, version: 5, sdkEpoch: 1 });
+        adapter.push.mockResolvedValue({ version: 6 });
+        const state = loadState(adapter);
+        const repos = state.getRepositories();
+        repos['rOld:latest'] = { repositoryGuid: NEW };
+        await state.setRepositories(repos);
+        expect(adapter.pull).toHaveBeenCalledTimes(1);
+        const [doc, version] = adapter.push.mock.calls[0] as [RdcConfig, number];
+        expect(version).toBe(5);
+        expect(guidsOf(doc)).toContain(`rOld:latest ${NEW}`);
+        expect(guidsOf(doc)).toHaveLength(1 + Object.keys(repositories).length);
+      }
+    );
 
     it('nor does the replay, when another device has given the same name first', async () => {
       const adapter = createAdapter();

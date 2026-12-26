@@ -88,12 +88,24 @@ describe('the entry of the data that a promote has replaced', () => {
     const planned = await choosePrePromoteKey('shop:first', DAY);
     const written = await keepReplacedData('shop:first', FIRST, planned);
     const after = await configFileStorage.load(NAME);
-    expect(await keepReplacedData('shop:first', FIRST, planned)).toBe(written);
+    // A later day has chosen another name for it by then.
+    const later = await choosePrePromoteKey('shop:first', new Date('2026-12-27T10:00:00Z'));
+    expect(later).toBe('shop:pre-promote-20261227');
+    expect(await keepReplacedData('shop:first', FIRST, later)).toBe(written);
     // Somebody has made a new fork of the same name since: that is not the one that was promoted.
     await configService.addRepository('shop:first', fork(guid(5)) as never);
     expect(await keepReplacedData('shop:first', FIRST, planned)).toBe(written);
     expect(await entries()).toMatchObject({ first: guid(5), 'pre-promote-20261225': FIRST });
     expect(after.resources?.repositories?.shop.tags).toHaveProperty(['pre-promote-20261225']);
+  });
+
+  it('a chosen name with a number that is taken by now is followed by the next number', async () => {
+    const of = (n: number) => `pre-promote-20261225${n > 1 ? `-${n}` : ''}`;
+    await seed({ first: fork(FIRST), [of(1)]: fork(guid(4)), [of(2)]: fork(guid(5)) });
+    expect(await keepReplacedData('shop:first', FIRST, `shop:${of(2)}`)).toBe(`shop:${of(3)}`);
+    // Control: a chosen name that is free is taken as it is.
+    await seed({ first: fork(FIRST), [of(1)]: fork(guid(4)) });
+    expect(await keepReplacedData('shop:first', FIRST, `shop:${of(4)}`)).toBe(`shop:${of(4)}`);
   });
 
   it('one that an older rdc has written twice, since it was stopped in between, is one again', async () => {

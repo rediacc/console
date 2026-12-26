@@ -323,7 +323,8 @@ describe('a router that runs an older engine', () => {
     expect(machine.restarts).toBe(0);
     expect(warnings()).toEqual([
       expect.stringMatching(
-        /unit of rediacc-router on web .*rdc term connect web -c "sudo renet proxy install/
+        // The engine that was tried, by its path: a bare `renet` can be another one.
+        /unit of rediacc-router on web could not be written anew, so it can still be.*rdc term connect web -c "sudo \/r\/renet proxy install && /
       ),
     ]);
   });

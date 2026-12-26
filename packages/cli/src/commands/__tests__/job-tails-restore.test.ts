@@ -33,7 +33,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
     addRepository: mockAddRepository,
     removeRepository: mockRemoveRepository,
     allocateNetworkId: vi.fn().mockResolvedValue(4242),
-    getRepository: (ref: string) => Promise.resolve(ref === 'src' ? SOURCE : undefined),
+    // The source, else the entry that the restore itself has registered.
+    getRepository: (ref: string) =>
+      Promise.resolve(
+        ref === 'src' ? SOURCE : mockAddRepository.mock.calls.findLast(([key]) => key === ref)?.[1]
+      ),
     getRepositoryKey: (ref: string) => Promise.resolve(ref),
     listRepositories: vi.fn().mockResolvedValue([]),
   },
@@ -117,7 +121,10 @@ const { setCommandJobDeps } = await import('../../services/jobs/command-job.js')
 const { TicketStore } = await import('../../services/jobs/ticket-store.js');
 const { registerBackupCommands } = await import('../backup.js');
 
-type Executed = Record<string, unknown> & { functionName: string; jobSteps?: { name: string }[] };
+type Executed = Record<string, unknown> & {
+  functionName: string;
+  jobSteps?: { name: string; params?: object }[];
+};
 
 const RECORD = {
   snapshotId: SNAPSHOT,
@@ -255,6 +262,10 @@ describe('backup restore --at (a successor and finalizers on the backup_restore 
     answer = FAILED;
     await run([...SNAPSHOT_RESTORE, '--up']);
 
+    // The plan says which entry it is, since the name can be another app's when the step runs.
+    const { repositoryGuid } = mockAddRepository.mock.calls[0][1] as { repositoryGuid: string };
+    const plan = (jobCalls[0].jobSteps ?? []).find((s) => s.name === 'rollbackRestoreRegistration');
+    expect(plan?.params).toEqual({ repo: 'copy', guid: repositoryGuid });
     expect(mockRemoveRepository).toHaveBeenCalledExactlyOnceWith('copy:latest');
     expect(mockRecordBackupRun).toHaveBeenCalledExactlyOnceWith(
       'copy',

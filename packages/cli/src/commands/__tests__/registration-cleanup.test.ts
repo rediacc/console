@@ -1,33 +1,64 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const removeRepository = vi.fn();
-const warn = vi.fn();
+const entries = vi.hoisted(() => ({ live: {} as Record<string, object> }));
+const removeRepository = vi.hoisted(() => vi.fn());
+const warn = vi.hoisted(() => vi.fn());
 
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { removeRepository: (...a: unknown[]) => removeRepository(...a) },
+  configService: {
+    getRepository: (key: string) => Promise.resolve(entries.live[key]),
+    removeRepository,
+  },
 }));
-vi.mock('../../services/core/output.js', () => ({
-  outputService: { warn: (...a: unknown[]) => warn(...a) },
-}));
+vi.mock('../../services/core/output.js', () => ({ outputService: { warn } }));
 
-const { dropRegistrationAfterFailure } = await import('../registration-cleanup.js');
+const { dropRegistrationAfterFailure, removeRestoredEntry } = await import(
+  '../registration-cleanup.js'
+);
 
-describe('dropRegistrationAfterFailure', () => {
-  beforeEach(() => {
-    removeRepository.mockReset();
-    warn.mockReset();
+const MINE = { repositoryGuid: 'g-restored', restored: { from: 'g-shop', at: '2026-12-25' } };
+
+beforeEach(() => {
+  entries.live = { 'web:latest': MINE };
+  removeRepository.mockReset().mockResolvedValue(undefined);
+  warn.mockReset();
+});
+
+describe('the entry of a failed restore', () => {
+  it('goes, under a bare name and under a tag', async () => {
+    await removeRestoredEntry('web', 'g-restored');
+    entries.live = { 'web:test': MINE, 'web:latest': { repositoryGuid: 'g-web' } };
+    await removeRestoredEntry('web:test', 'g-restored');
+    expect(removeRepository.mock.calls).toEqual([['web:latest'], ['web:test']]);
   });
 
-  it('removes the latest registration and stays quiet when that works', async () => {
-    removeRepository.mockResolvedValue(undefined);
-    await dropRegistrationAfterFailure('web');
+  it('stays when the name is that of another app by now, which has the only disk key of its data', async () => {
+    entries.live = { 'web:latest': { repositoryGuid: 'g-new' } };
+    await removeRestoredEntry('web', 'g-restored');
+    entries.live = {};
+    await removeRestoredEntry('web', 'g-restored');
+    expect(removeRepository).not.toHaveBeenCalled();
+  });
+
+  it('of a ticket without a GUID goes only when it says itself that it was restored', async () => {
+    await removeRestoredEntry('web', undefined);
+    expect(removeRepository).toHaveBeenCalledTimes(1);
+    entries.live = { 'web:latest': { repositoryGuid: 'g-new' } };
+    await removeRestoredEntry('web', undefined);
+    expect(removeRepository).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('dropRegistrationAfterFailure', () => {
+  it('stays quiet when it works', async () => {
+    await dropRegistrationAfterFailure('web', 'g-restored');
     expect(removeRepository).toHaveBeenCalledWith('web:latest');
     expect(warn).not.toHaveBeenCalled();
   });
 
   it('never throws, and warns with the name and the cause when the cleanup fails', async () => {
     removeRepository.mockRejectedValue(new Error('config write refused'));
-    await expect(dropRegistrationAfterFailure('web')).resolves.toBeUndefined();
+    await expect(dropRegistrationAfterFailure('web', 'g-restored')).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledTimes(1);
     const line = String(warn.mock.calls[0]?.[0]);
     expect(line).toContain('web');

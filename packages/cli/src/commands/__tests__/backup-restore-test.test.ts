@@ -76,7 +76,11 @@ vi.mock('../../utils/repo-ref-local.js', () => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
-    getRepository: mocks.getRepository,
+    // The copy that the test itself has registered, else the source.
+    getRepository: (ref: string) => {
+      const own = mocks.addRepository.mock.calls.findLast(([key]) => key === ref)?.[1];
+      return own ? Promise.resolve(own) : mocks.getRepository(ref);
+    },
     getLocalConfig: mocks.getLocalConfig,
     allocateNetworkId: vi.fn().mockResolvedValue(77),
     addRepository: mocks.addRepository,

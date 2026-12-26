@@ -67,7 +67,10 @@ vi.mock('../backup-storage-browse.js', () => ({
   runBrowseAt: vi.fn(),
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { removeRepository: mocks.removeRepository },
+  configService: {
+    getRepository: () => Promise.resolve({ repositoryGuid: 'g-copy' }),
+    removeRepository: mocks.removeRepository,
+  },
 }));
 
 import { registerBackupRepair } from '../backup-repair.js';
@@ -286,7 +289,8 @@ describe('a salvage that placed a damaged image', () => {
     await import('../backup.js');
     const { resolveStepHandler } = await import('../../services/jobs/steps.js');
     const rollback = await resolveStepHandler('rollbackRestoreRegistration');
-    const base = { jobId: 'j', machine: 'm1', params: { repo: 'copy' }, state: 'failed' as const };
+    const params = { repo: 'copy', guid: 'g-copy' };
+    const base = { jobId: 'j', machine: 'm1', params, state: 'failed' as const };
     await rollback({ ...base, output: damaged });
     expect(mocks.removeRepository).not.toHaveBeenCalled();
     await rollback({

@@ -28,6 +28,13 @@ function freeTag(config: RdcConfig, name: string, base: string): string {
   return tag;
 }
 
+/** `wanted` when it is free, else the next of its row: a name that has a number already gets no second one. */
+function nextTag(config: RdcConfig, name: string, wanted: string): string {
+  return freeTag(config, name, wanted) === wanted
+    ? wanted
+    : freeTag(config, name, wanted.replace(/^(pre-promote-\d{8})-\d+$/, '$1'));
+}
+
 /** The key for what a promote of `fork` replaces today. A way back on the same day gets a name of its own too. */
 export async function choosePrePromoteKey(fork: string, now = new Date()): Promise<string> {
   const { name } = parseRepoRef(fork);
@@ -87,7 +94,7 @@ export async function keepReplacedData(
     if (!isThere && kept === undefined) {
       throw new Error(`Repository "${fork}" (${guid}) is not in the config`);
     }
-    written = kept ?? freeTag(config, name, wanted);
+    written = kept ?? nextTag(config, name, wanted);
     return isThere ? withMovedTag(config, name, from, written) : config;
   });
   configService.resetResourceView();

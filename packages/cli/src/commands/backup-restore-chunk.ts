@@ -265,6 +265,8 @@ export type ChunkRestoreResult =
  */
 export async function runChunkRestore(args: {
   targetName: string;
+  /** The GUID the target was registered under. */
+  registered: string;
   targetMachine: string;
   datastore: string | undefined;
   lineage: string;
@@ -291,7 +293,7 @@ export async function runChunkRestore(args: {
     await deployRepoKeyIfNeeded(targetName, targetMachine);
   } catch (error) {
     // The job never started, so its rollback step never runs: drop the registration here, as the pull route does.
-    await dropRegistrationAfterFailure(targetName);
+    await dropRegistrationAfterFailure(targetName, args.registered);
     throw error;
   }
   const outcome = await runCommandJob(

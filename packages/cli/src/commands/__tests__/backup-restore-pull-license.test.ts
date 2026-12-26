@@ -33,7 +33,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
     addRepository: mockAddRepository,
     removeRepository: mockRemoveRepository,
     allocateNetworkId: vi.fn().mockResolvedValue(4242),
-    getRepository: (ref: string) => Promise.resolve(ref === 'src' ? mockSource.current : undefined),
+    // The source, else the entry that the restore itself has registered.
+    getRepository: (ref: string) =>
+      Promise.resolve(
+        ref === 'src'
+          ? mockSource.current
+          : mockAddRepository.mock.calls.findLast(([key]) => key === ref)?.[1]
+      ),
     listRepositories: vi.fn().mockResolvedValue([]),
   },
 }));

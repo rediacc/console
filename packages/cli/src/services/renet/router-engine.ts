@@ -96,10 +96,13 @@ function warnOlderEngine(service: string, { name, host }: NamedMachine): void {
   );
 }
 
-/** The router runs the installed engine with the unit of an older one, whose text can name other paths. */
-function warnOlderUnit({ name, host }: NamedMachine): void {
+/**
+ * `proxy install` of the engine at `renetPath` failed, so the unit is the one that was there. Whether that is of an older engine,
+ * whose text can name other paths, nobody has seen.
+ */
+function warnUnitStays({ name, host }: NamedMachine, renetPath: string): void {
   warnOnce(
-    `The unit of ${ROUTER_SERVICE} on ${name} could not be written anew for the installed engine, so it can still be that of an older one. To repeat it: rdc term connect ${name} -c "sudo renet proxy install && sudo systemctl restart ${ROUTER_SERVICE}"`,
+    `The unit of ${ROUTER_SERVICE} on ${name} could not be written anew, so it can still be that of an older engine. To repeat it: rdc term connect ${name} -c "sudo ${renetPath} proxy install && sudo systemctl restart ${ROUTER_SERVICE}"`,
     `unit@${host}`
   );
 }
@@ -191,7 +194,7 @@ export async function refreshServices(
   const { hubStaysOlder, hasHelpedRouter } = output.includes(HUB_STAYS)
     ? leaveHub(machine)
     : await refreshHub(sftp, paths, machine);
-  if (output.includes(UNIT_STAYS)) warnOlderUnit(machine);
+  if (output.includes(UNIT_STAYS)) warnUnitStays(machine, paths.slot);
   const hasFailed = output.includes('RESTART_FAILED') || output.includes(ROUTER_STAYS);
   const routerStaysOlder = hasFailed && !hasHelpedRouter;
   if (routerStaysOlder) warnOlderEngine(ROUTER_SERVICE, machine);
