@@ -961,6 +961,8 @@ export interface RepositoryPermissionShowParams {}
 export interface RepositoryPolicyGetParams {
   /** Repository GUID (empty = machine-wide default only) */
   name?: string;
+  /** Test whether the password of the app opens the old copy that runs in its place; the answer is in serving.key_opens */
+  tryCopyKey?: boolean;
 }
 
 /** Set automatic size policy (auto-grow, scheduled trim) */
@@ -1262,7 +1264,7 @@ export const RENET_FUNCTIONS = [
   'setup',
 ] as const;
 
-export const RENET_FUNCTIONS_VERSION = 'v4.0.1-592-gc8e151cc';
+export const RENET_FUNCTIONS_VERSION = 'v4.0.1-609-g6e3643b5';
 
 export type RenetFunctionName = (typeof RENET_FUNCTIONS)[number];
 
@@ -4231,6 +4233,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       name: {
         type: 'string',
         help: 'Repository GUID (empty = machine-wide default only)',
+      },
+      tryCopyKey: {
+        type: 'bool',
+        help: 'Test whether the password of the app opens the old copy that runs in its place; the answer is in serving.key_opens',
       },
     },
   },

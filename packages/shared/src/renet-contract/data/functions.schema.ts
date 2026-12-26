@@ -698,6 +698,7 @@ export const RepositoryPermissionShowParamsSchema = z.object({});
 /** Show automatic size policy (machine default, repo override, effective) */
 export const RepositoryPolicyGetParamsSchema = z.object({
   name: z.string().optional().describe('Repository GUID (empty = machine-wide default only)'),
+  tryCopyKey: z.boolean().optional().describe('Test whether the password of the app opens the old copy that runs in its place; the answer is in serving.key_opens'),
 });
 
 /** Set automatic size policy (auto-grow, scheduled trim) */
