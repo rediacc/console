@@ -300,7 +300,7 @@ def test_with_no_credential_bound_it_re_executes_under_its_profile(monkeypatch):
 
 
 def test_the_committed_configs_name_a_database_and_a_bucket_for_every_target():
-    for region in config_blob_audit.REGIONS:
+    for region in config_blob_audit.regions.region_ids():
         names, _ = config_blob_audit.names_for(region, bench=False)
         assert names.database_id
         assert names.config_bucket

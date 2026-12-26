@@ -1,5 +1,6 @@
 import { t } from '../../i18n/index.js';
 import { EXIT_CODES } from '../../types/index.js';
+import { setExitCode } from './request-context.js';
 
 /**
  * What rdc does when the program that reads its output has gone (`rdc repo list | head -1`).
@@ -65,7 +66,7 @@ function noteIncomplete(
   if (incomplete) return;
   incomplete = true;
   process.once('exit', () => {
-    if (!process.exitCode) process.exitCode = EXIT_CODES.GENERAL_ERROR;
+    if (!process.exitCode) setExitCode(EXIT_CODES.GENERAL_ERROR);
   });
   const other = stream === 'stdout' ? 'stderr' : 'stdout';
   say(other, watched, t('errors.outputNotWritten', { stream, message: error.message }));

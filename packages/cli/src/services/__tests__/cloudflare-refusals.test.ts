@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { WK_OPT_DIR } from '@rediacc/shared/config/well-known.generated';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type Answer,
@@ -303,7 +304,7 @@ describe('the infra push', () => {
         writeFileSync(file, text);
         const line = state.looks[0]
           .replace('sudo -n ', '')
-          .replace('/opt/rediacc/proxy/config.env', file);
+          .replace(`${WK_OPT_DIR}/proxy/config.env`, file);
         const { status, output } = spawnSync('sh', ['-c', line], { encoding: 'utf8' });
         return [status, output.join('')];
       };
@@ -315,7 +316,7 @@ describe('the infra push', () => {
         expect(look('CF_DNS_API_TOKEN=""\n')).toEqual([1, '']);
         expect(look('# CF_DNS_API_TOKEN="x"\n')).toEqual([1, '']);
         rmSync(file);
-        const gone = state.looks[0].replace('sudo -n ', '').replace('/opt/rediacc/proxy', folder);
+        const gone = state.looks[0].replace('sudo -n ', '').replace(`${WK_OPT_DIR}/proxy`, folder);
         const { status, output } = spawnSync('sh', ['-c', gone], { encoding: 'utf8' });
         expect([status, output.join('')]).toEqual([2, '']);
       } finally {

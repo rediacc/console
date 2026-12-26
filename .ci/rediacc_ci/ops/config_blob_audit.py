@@ -40,7 +40,6 @@ if TYPE_CHECKING:
 SELF = "rediacc_ci.ops.config_blob_audit"
 PURPOSE = "mirror-config-store"
 PROFILE = "mirror-config-store"
-REGIONS = tuple(regions.region_ids())
 EXIT_OK = 0
 EXIT_DANGLING = 1
 EXIT_USAGE = 2
@@ -473,8 +472,9 @@ def _parse(argv: list[str]) -> tuple[str, bool] | str:
             region = arg.split("=", 1)[1]
         else:
             return "unknown argument: %s" % arg
-    if region not in REGIONS:
-        return "--region must be one of %s (got %r)" % (", ".join(REGIONS), region)
+    known = regions.region_ids()
+    if region not in known:
+        return "--region must be one of %s (got %r)" % (", ".join(known), region)
     return region, bench
 
 

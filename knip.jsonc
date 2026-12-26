@@ -164,7 +164,9 @@
     },
     "packages/cli": {
       "entry": [
-        "src/types/index.ts"
+        "src/types/index.ts",
+        // Started BY PATH as a process of its own: closed-output.test.ts runs the real entry with stand-ins behind real pipes.
+        "src/__tests__/fixtures/closed-output-program.ts"
       ],
       "project": [
         "src/**/*.ts"

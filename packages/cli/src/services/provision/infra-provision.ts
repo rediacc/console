@@ -8,6 +8,7 @@
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { WK_OPT_DIR } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
 import { parentRepoName } from '../../remote/repository/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
@@ -347,7 +348,7 @@ bindStepHandler('pushProvisionedInfra', async ({ machine, params }) => {
 });
 
 /** What `renet proxy configure` writes the Cloudflare token to, and the line that holds one. */
-const ROUTER_SETTINGS = '/opt/rediacc/proxy/config.env';
+const ROUTER_SETTINGS = `${WK_OPT_DIR}/proxy/config.env`;
 const TOKEN_LINE = '^CF_DNS_API_TOKEN="[^"]';
 
 /** Whether the machine's router holds a Cloudflare token. grep answers by its exit code alone, so no value leaves the machine. */
