@@ -145,7 +145,7 @@ export interface DispatchArgs {
   daemon?: boolean;
   /** The server of this daemon wants the caller named (SessionPrincipal.callerRoutes). */
   callerRoutes?: boolean;
-  /** The caller is an AI agent (CommandRequest.agent, or a call over MCP). */
+  /** Whether the caller is an AI agent (CommandRequest.agent, or a call over MCP); absent when nobody has said it. */
   agent?: boolean;
   /**
    * Awaited before each machine call that is not a probe (PLAN-config-unlock-security Design E4):
@@ -638,7 +638,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
     ...(args.principalTokenId ? { caller: args.principalTokenId } : {}),
-    ...(args.agent ? { agent: true } : {}),
+    ...(args.agent === undefined ? {} : { agent: args.agent }),
     ...(args.prepared.proof ? { proof: args.prepared.proof } : {}),
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
     ...(args.config ? { config: createRequestConfigScope(currentRunConfig(args.config)) } : {}),

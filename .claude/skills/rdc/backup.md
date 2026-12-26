@@ -97,6 +97,8 @@ rdc backup list <artifact-ref> -m <machine>
 rdc backup restore <repo>@<place> --as <new-name> -m <machine> --up
 ```
 
+A backup becomes a copy with its mailers, schedules and workers held back, or the app itself. Without a person at a terminal: a copy while the app is still on its machine, the app itself when it is gone. When the machine of the app does not answer, an agent is refused: add `--lineage fork` for a copy, or let a person run it. `--lineage original` is for a person or a script, never for an agent.
+
 ## File sync (rsync-based file transfer)
 
 File transfer between local machine and remote repositories. See [sync.md](sync.md) for full details on file sync options and behavior.

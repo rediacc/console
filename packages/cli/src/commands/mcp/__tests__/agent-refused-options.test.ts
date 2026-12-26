@@ -66,6 +66,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'is refused to an agent whole, and is no MCP tool',
   },
+  'backup-restore-lineage.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'refuses one choice of --lineage, that a copy is the app itself, and leaves the option to an agent for a copy',
+  },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
   'datastore.ts': {
     sites: 1,

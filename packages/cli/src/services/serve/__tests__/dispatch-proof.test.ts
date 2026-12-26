@@ -9,6 +9,7 @@ import { currentRequestContext } from '../../core/request-context.js';
 import type { DispatchArgs } from '../command-dispatch.js';
 
 const seen: { proof: unknown; value: string }[] = [];
+const agents: unknown[] = [];
 vi.mock('../../../cli.js', () => ({
   createCli: () => {
     const program = new Command();
@@ -16,6 +17,7 @@ vi.mock('../../../cli.js', () => ({
       .command('probe')
       .requiredOption('--value <v>')
       .action(({ value }: { value: string }) => {
+        agents.push(currentRequestContext()?.agent);
         seen.push({ proof: currentRequestContext()?.proof, value });
       });
     return program;
@@ -24,7 +26,7 @@ vi.mock('../../../cli.js', () => ({
 
 const { dispatchCommand } = await import('../command-dispatch.js');
 
-const dispatch = (extra: Partial<DispatchArgs['prepared']>) =>
+const dispatch = (extra: Partial<DispatchArgs['prepared']>, more: Partial<DispatchArgs> = {}) =>
   dispatchCommand({
     prepared: {
       entry: { pathKey: 'probe' } as DispatchArgs['prepared']['entry'],
@@ -33,10 +35,12 @@ const dispatch = (extra: Partial<DispatchArgs['prepared']>) =>
     },
     executor: { execute: () => Promise.reject(new Error('no machine call')) },
     onEvent: () => undefined,
+    ...more,
   });
 
 beforeEach(() => {
   seen.length = 0;
+  agents.length = 0;
 });
 
 describe('the proof of a request', () => {
@@ -58,4 +62,15 @@ describe('the proof of a request', () => {
     await dispatch({});
     expect(seen).toEqual([{ proof: undefined, value: 'token' }]);
   });
+});
+
+describe('who has made a request', () => {
+  // `false` is the word that a person did, and nothing said is not that word.
+  it.each([true, false, undefined])(
+    'agent %s reaches the command as it was said',
+    async (agent) => {
+      await dispatch({}, { agent });
+      expect(agents).toEqual([agent]);
+    }
+  );
 });

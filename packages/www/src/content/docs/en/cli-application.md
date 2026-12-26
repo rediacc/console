@@ -7,7 +7,7 @@ order: 2
 language: en
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "b8eaeb6eec2f04cb"
+sourceHash: "9315eea52b9bb4e4"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -4860,6 +4860,7 @@ rdc backup restore <artifact-ref> [options]
 | `--salvage` | {{t:cli.commands.backup.restore.optionSalvage}} | {{t:cliReference.optionLabels.no}} | - |
 | `--path <file-or-dir>` | {{t:cli.commands.backup.restore.optionPath}} | {{t:cliReference.optionLabels.no}} | - |
 | `--to <dir>` | {{t:cli.commands.backup.restore.optionTo}} | {{t:cliReference.optionLabels.no}} | - |
+| `--lineage <kind>` | {{t:cli.commands.backup.restore.optionLineage}} | {{t:cliReference.optionLabels.no}} | - |
 | `--up` | {{t:cli.commands.backup.restore.optionUp}} | {{t:cliReference.optionLabels.no}} | - |
 | `--health-window <seconds>` | {{t:cli.options.healthWindow}} | {{t:cliReference.optionLabels.no}} | - |
 | `--health-timeout <seconds>` | {{t:cli.options.healthTimeout}} | {{t:cliReference.optionLabels.no}} | - |

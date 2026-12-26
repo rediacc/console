@@ -296,7 +296,7 @@ describe('G4 wiring (source): verbs behind executors and prompts', () => {
 
   it('restore --as plans the target machine reconcile as a success step, before the --up deploy', () => {
     // PLAN-detached-jobs J4: the reconcile rides the restore job's ticket as a success step, so it runs once the restore succeeded, and the step order puts it before the deploy.
-    const body = sourceFrom('backup.ts', 'function restoreTailSteps(');
+    const body = sourceFrom('backup-restore-steps.ts', 'function restoreTailSteps(');
     const hook = body.indexOf("planStep('reconcileBackupSchedules', { machine: targetMachine })");
     const up = body.indexOf("planStep('restoreDeploy'");
     expect(hook).toBeGreaterThan(-1);

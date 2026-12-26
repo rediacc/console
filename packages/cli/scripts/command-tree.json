@@ -2544,6 +2544,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--lineage <kind>",
+              "descriptionKey": "commands.backup.restore.optionLineage",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--up",
               "descriptionKey": "commands.backup.restore.optionUp",
               "mandatory": false,

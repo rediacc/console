@@ -1,5 +1,5 @@
 {
-  "version": "0f40841964b09963",
+  "version": "ed559614db016bb0",
   "languages": [
     "en"
   ],
@@ -1725,6 +1725,21 @@
           "label": "Directory to place the restored path under (default: the machine's restores folder for the snapshot)"
         },
         {
+          "flags": "--lineage <kind>",
+          "long": "lineage",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "fork",
+            "original"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.backup.restore.optionLineage",
+          "label": "What the restored repository is: fork for a copy, which starts without its mailers, schedules and workers, or original for the app itself. Without it the machine of the app is asked whether the app is still there"
+        },
+        {
           "flags": "--up",
           "long": "up",
           "valueTaking": false,
@@ -1829,6 +1844,7 @@
           "name": "path",
           "conflicts": [
             "as",
+            "lineage",
             "up",
             "health-window",
             "health-timeout",

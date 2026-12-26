@@ -2530,12 +2530,18 @@
         "retentionLeftBehind": "How long backups are kept was set for the source and is not set for {{name}}. To keep them the same way, run: rdc backup retention set {{name}} {{options}}",
         "copiesLeftBehind": "The backups of the source are copied to {{stores}}, those of {{name}} are not. The backup strategy that covers {{name}} sets this: rdc backup strategy bind <strategy> -m {{machine}}",
         "rulesUnknown": "Whether the source has rules for its backups that {{name}} does not have could not be read: {{reason}}",
-        "askCopy": "Is {{name}} a copy, or the app itself? {{source}} is gone, or its machine does not answer",
         "isApp": "The app itself: it starts with all its mailers, schedules and workers",
         "isCopy": "A copy: it starts without them, and its network reaches the container registries only",
         "copyNotMarked": "{{name}} could not be marked as a copy, so it was not started: {{error}}. It would start like a real app, with its mailers",
         "lookingForApp": "Looking whether {{name}} is still on its machine",
-        "askCopyBeside": "Is {{name}} a copy, or the app itself? {{source}} is still on its machine: the app itself would send its mail a second time"
+        "askCopyBeside": "Is {{name}} a copy, or the app itself? {{source}} is still on its machine: the app itself would send its mail a second time",
+        "askCopyGone": "Is {{name}} a copy, or the app itself? {{source}} is gone from its machine",
+        "askCopyUnseen": "Is {{name}} a copy, or the app itself? The machine of {{source}} does not answer, so it is not known whether the app still runs there",
+        "optionLineage": "What the restored repository is: fork for a copy, which starts without its mailers, schedules and workers, or original for the app itself. Without it the machine of the app is asked whether the app is still there",
+        "takenAsCopy": "{{source}} is still on its machine, so {{name}} is restored as a copy: its mailers, schedules and workers are held back, and its network reaches the container registries only. To restore it as the app itself, add --lineage original",
+        "takenAsApp": "{{source}} is gone from its machine, so {{name}} is restored as the app itself, with all its mailers, schedules and workers. For a copy, add --lineage fork",
+        "takenAsAppUnseen": "The machine of {{source}} does not answer, so it is not known whether the app still runs there. {{name}} is restored as the app itself, with all its mailers, schedules and workers. If {{source}} runs somewhere, both send the same mail. For a copy, add --lineage fork",
+        "chooseUnseen": "Nothing was restored. The machine of {{source}} does not answer, so it is not known whether the app still runs there. Choose what {{name}} is and run the restore again. The app itself (--lineage original): it starts with all its mailers, schedules and workers, which is right when that machine is lost. If {{source}} runs somewhere, both send the same mail and run the same jobs. A copy (--lineage fork): it starts without them, and its data can be looked into"
       },
       "retention": {
         "clear": {
@@ -4619,7 +4625,9 @@
       "dedicatedWrapper": "Agents cannot run \"{{program}}\" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  {{dedicated}}",
       "lineageByPerson": "Nothing was changed. Whether \"{{name}}\" is a real app or a copy is for a person to say: it decides about its network, its mailers and what an AI agent may do with it. Ask them which one it is, and to run \"rdc repo policy set {{name}} --lineage {{lineage}}\" at a terminal if that is right. An AI agent, a served request, a script and --yes do not count",
       "workersByPerson": "Nothing was changed. The mailers, schedules and workers of a fork send real mail and work on real orders, so only a person can let them run. Ask them to run \"rdc repo policy set {{name}} --workers run\" at a terminal if that is right. An AI agent, a served request, a script and --yes do not count",
-      "takeBackByPerson": "Nothing was stopped. To start \"{{name}}\" with its own data changes what its site shows, and what came in since is only in the old copy. Only a person can decide that. Ask them to run the command at a terminal. An AI agent, a served request, a script and --yes do not count"
+      "takeBackByPerson": "Nothing was stopped. To start \"{{name}}\" with its own data changes what its site shows, and what came in since is only in the old copy. Only a person can decide that. Ask them to run the command at a terminal. An AI agent, a served request, a script and --yes do not count",
+      "restoreUnseen": "Nothing was restored. The machine of \"{{source}}\" does not answer, so it is not known whether the app still runs there. A second one would send its mail and run its jobs twice, and only a person can judge that. To look into the backup, restore a copy: add --lineage fork. Or ask them to run the restore at a terminal",
+      "restoreAsApp": "Nothing was restored. That \"{{name}}\" is the app itself and not a copy is for a person to say: it would start with all its mailers, schedules and workers. To look into the backup, restore a copy: add --lineage fork. Or ask them to run the restore at a terminal"
     },
     "approval": {
       "needsTap": "This command needs an approval tap ({{reasons}}).",

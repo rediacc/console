@@ -58,6 +58,7 @@ vi.mock('../../config/config-resources.js', () => ({
 
 process.env.REDIACC_TELEMETRY_DISABLED = '1';
 
+import { currentRequestContext } from '../../core/request-context.js';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { JOB_ATTACH_WINDOW_MS } from '../../jobs/attach.js';
 import { setCommandJobDeps } from '../../jobs/command-job.js';
@@ -86,6 +87,8 @@ describe('background flag over /v1/command', () => {
   let dir: string;
   let windows: (number | undefined)[];
   let followed: number;
+  /** What the command knows of its sender: whether it is an AI agent. */
+  let agents: (boolean | undefined)[];
 
   function boot(): void {
     const deps: ServeDeps = {
@@ -117,6 +120,7 @@ describe('background flag over /v1/command', () => {
             return Promise.resolve({ success: true, exitCode: 0, durationMs: 1 });
           }
           windows.push(options.attachWindowMs);
+          agents.push(currentRequestContext()?.agent);
           options.onJobStarted?.(JOB, options.machineName);
           // A zero window returns the ticket at once; any other window would hold the call and follow the job.
           if (options.attachWindowMs !== 0) followed += 1;
@@ -160,6 +164,7 @@ describe('background flag over /v1/command', () => {
     dir = mkdtempSync(join(tmpdir(), 'job-background-'));
     const store = new TicketStore('test', dir);
     windows = [];
+    agents = [];
     followed = 0;
     setCommandJobDeps({
       store: () => store,
@@ -192,6 +197,12 @@ describe('background flag over /v1/command', () => {
     await (await up()).text();
     await (await up({ background: false })).text();
     expect(windows).toEqual([JOB_ATTACH_WINDOW_MS, JOB_ATTACH_WINDOW_MS]);
+  });
+
+  it('the command knows whether an AI agent or somebody in the web console sent it', async () => {
+    await (await up({ agent: true })).text();
+    await (await up()).text();
+    expect(agents).toEqual([true, false]);
   });
 
   it('a backgrounded request never leaks its flag into the next request', async () => {

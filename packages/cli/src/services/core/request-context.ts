@@ -122,8 +122,9 @@ export interface CommandRequestContext {
    */
   confirmed?: boolean;
   /**
-   * The caller is an AI agent. The executor sets it for every call of the product AI and over MCP. A plain command request has it only
-   * when its client says so, so an agent that calls the executor itself, with the token of a person, passes for that person. It stays in
+   * Whether the caller is an AI agent, as the route that took the request knows. Absent where nobody said it, as in work that runs unattended:
+   * whatever a person has to decide takes that for no person. The executor sets it for every call of the product AI and over MCP. A plain
+   * command request says yes only when its client does, so an agent that calls the executor itself, with the token of a person, passes for that person. It stays in
    * the executor: which caller the account server hears of is decided elsewhere (withCallerPrincipal).
    */
   agent?: boolean;

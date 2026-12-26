@@ -367,7 +367,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           // The executor seam gives every call of a served dispatch the attach window (executor-factory attachDecorator), so a job that outlives it returns its ticket and the client follows with polls.
           ...(request.requestId ? { requestId: request.requestId } : {}),
           ...(request.background ? { background: true } : {}),
-          ...(request.agent ? { agent: true } : {}),
+          agent: request.agent === true,
           // Announce the job the instant it starts, before any event, so a dropped request can be followed by polling it.
           onJobStarted: (jobId, machine, overlaps) => {
             run?.job(jobId, machine);

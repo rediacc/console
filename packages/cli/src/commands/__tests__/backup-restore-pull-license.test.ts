@@ -10,6 +10,11 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// What comes back is the app itself. Whether it is one has tests of its own (backup-restore-lineage.test.ts).
+vi.mock('../backup-restore-lineage.js', async (actual) => ({
+  ...(await actual<typeof import('../backup-restore-lineage.js')>()),
+  isRestoredCopy: () => Promise.resolve(false),
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,

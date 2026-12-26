@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '0f40841964b09963';
+export const CLI_CONTRACT_VERSION = 'ed559614db016bb0';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "0f40841964b09963",
+  "version": "ed559614db016bb0",
   "languages": [
     "en"
   ],
@@ -1733,6 +1733,21 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Directory to place the restored path under (default: the machine's restores folder for the snapshot)"
         },
         {
+          "flags": "--lineage <kind>",
+          "long": "lineage",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "fork",
+            "original"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.backup.restore.optionLineage",
+          "label": "What the restored repository is: fork for a copy, which starts without its mailers, schedules and workers, or original for the app itself. Without it the machine of the app is asked whether the app is still there"
+        },
+        {
           "flags": "--up",
           "long": "up",
           "valueTaking": false,
@@ -1837,6 +1852,7 @@ export const CLI_CONTRACT: CliContract = {
           "name": "path",
           "conflicts": [
             "as",
+            "lineage",
             "up",
             "health-window",
             "health-timeout",

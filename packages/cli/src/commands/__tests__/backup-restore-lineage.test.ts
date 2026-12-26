@@ -2,10 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
   person: true,
+  agent: false,
+  served: undefined as { agent?: boolean } | undefined,
+  opsVm: false,
   format: 'table',
   askChoice: vi.fn(),
   execute: vi.fn(),
   dead: false,
+  said: [] as string[],
 }));
 
 vi.mock('../../i18n/index.js', () => ({ t: (key: string) => key }));
@@ -19,7 +23,18 @@ vi.mock('../../utils/errors.js', async (actual) => ({
   ...(await actual<typeof import('../../utils/errors.js')>()),
   getOutputFormat: () => m.format,
 }));
-vi.mock('../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
+vi.mock('../../services/core/output.js', () => ({
+  outputService: {
+    info: (line: string) => m.said.push(line),
+    warn: (line: string) => m.said.push(line),
+  },
+}));
+vi.mock('../../services/core/request-context.js', async (actual) => ({
+  ...(await actual<typeof import('../../services/core/request-context.js')>()),
+  currentRequestContext: () => m.served,
+}));
+vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => m.agent }));
+vi.mock('../../utils/ops-vm.js', () => ({ isOpsVmMachine: async () => m.opsVm }));
 vi.mock('../../utils/repo-executor.js', () => ({ recordedDatastoreMount: async () => '/data' }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () =>
@@ -37,48 +52,131 @@ const APP = { repositoryGuid: 'a' };
 
 beforeEach(() => {
   vi.resetAllMocks();
-  Object.assign(m, { person: true, format: 'table', dead: false });
+  Object.assign(m, { person: true, format: 'table', dead: false, said: [] });
+  Object.assign(m, { agent: false, served: undefined, opsVm: false });
   m.execute.mockResolvedValue({ success: true, stdout: '[]' });
 });
 
+const T = 'commands.backup.restore';
+const restored = (more: Partial<Parameters<typeof isRestoredCopy>[0]> = {}) =>
+  isRestoredCopy({ source: APP, name: 'x', machine: 'm2', sourceKey: 'shop', ...more });
+/** What the machine of the app answers; undefined for no answer at all. */
+const machineHas = (stdout: string | undefined) => {
+  m.dead = stdout === undefined;
+  m.execute.mockResolvedValue({ success: true, stdout });
+};
+const THERE = '[{"name":"a"}]';
+const GONE = '[{"name":"b"}]';
+
 describe('a copy or the app itself', () => {
-  it('asks nobody about the backup of a fork', async () => {
-    expect(
-      await isRestoredCopy({ repositoryGuid: 'f', grandGuid: 'a', parentGuid: 'a' }, 'x', 'shop')
-    ).toBe(true);
+  it('looks for nothing and asks nobody about the backup of a fork', async () => {
+    const source = { repositoryGuid: 'f', grandGuid: 'a', parentGuid: 'a' };
+    expect(await restored({ source })).toBe(true);
     expect(m.askChoice).not.toHaveBeenCalled();
+    expect(m.execute).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['copy', true],
-    ['app', false],
+    ['fork', true],
+    ['original', false],
   ])('takes the word of a person: %s', async (answer, copy) => {
     m.askChoice.mockResolvedValue(answer);
-    expect(await isRestoredCopy(APP, 'x', 'shop')).toBe(copy);
-  });
-
-  it.each([
-    ['is still on its machine', '[{"name":"a"}]', false, 'copy', 'askCopyBeside'],
-    ['is gone from it', '[{"name":"b"}]', false, 'app', 'askCopy'],
-    ['was on a machine that is dead', '', true, 'app', 'askCopy'],
-  ])('proposes what is likely when the app %s', async (_how, stdout, dead, proposed, question) => {
-    m.dead = dead;
-    m.execute.mockResolvedValue({ success: true, stdout });
-    m.askChoice.mockResolvedValue(proposed);
-    expect(await isRestoredCopy(APP, 'x', 'shop')).toBe(proposed === 'copy');
-    const [asked, , enter] = m.askChoice.mock.calls[0];
-    expect([asked, enter]).toEqual([`commands.backup.restore.${question}`, proposed]);
-    if (!dead) {
-      expect(m.execute.mock.calls[0][0]).toMatchObject({ machineName: 'home', datastore: '/data' });
+    for (const found of [THERE, GONE, undefined]) {
+      machineHas(found);
+      expect(await restored()).toBe(copy);
     }
   });
 
   it.each([
-    ['nobody at a terminal', { person: false }],
-    ['an output that a program reads', { format: 'json' }],
-  ])('takes it for the app with %s', async (_who, set) => {
+    ['is still on its machine', THERE, 'fork', 'askCopyBeside'],
+    ['is gone from it', GONE, 'original', 'askCopyGone'],
+    ['was on a machine that does not answer', undefined, 'original', 'askCopyUnseen'],
+    ['was on a datastore that shows nothing', '[]', 'original', 'askCopyUnseen'],
+  ])(
+    'proposes to a person what is likely when the app %s',
+    async (_how, found, enter, question) => {
+      machineHas(found);
+      m.askChoice.mockResolvedValue(enter);
+      await restored();
+      const [asked, , proposed] = m.askChoice.mock.calls[0];
+      expect([asked, proposed]).toEqual([`${T}.${question}`, enter]);
+      if (found) {
+        expect(m.execute.mock.calls[0][0]).toMatchObject({
+          machineName: 'home',
+          datastore: '/data',
+        });
+      }
+    }
+  );
+
+  describe.each([
+    ['a script', { person: false }],
+    ['a person whose output a program reads', { format: 'json' }],
+    ['an AI agent', { person: false, agent: true }],
+    ['a person in the web console', { person: false, served: { agent: false } }],
+    ['an AI in the web console', { person: false, served: { agent: true } }],
+  ])('%s is not asked', (_who, set) => {
+    beforeEach(() => Object.assign(m, set));
+
+    it.each([
+      ['there', THERE, true, 'takenAsCopy'],
+      ['gone', GONE, false, 'takenAsApp'],
+    ])('gets what is likely, and it is said: %s', async (_how, found, copy, line) => {
+      machineHas(found);
+      expect(await restored()).toBe(copy);
+      expect(m.said.at(-1)).toBe(`${T}.${line}`);
+      expect(m.askChoice).not.toHaveBeenCalled();
+    });
+  });
+
+  it('takes a list that failed for no answer, whatever it holds', async () => {
+    m.person = false;
+    m.execute.mockResolvedValue({ success: false, stdout: GONE });
+    await restored();
+    expect(m.said.at(-1)).toBe(`${T}.takenAsAppUnseen`);
+  });
+
+  it('gives a script the app when the machine does not answer, with a warning', async () => {
+    m.person = false;
+    machineHas(undefined);
+    expect(await restored()).toBe(false);
+    expect(m.said.at(-1)).toBe(`${T}.takenAsAppUnseen`);
+  });
+
+  it.each([
+    ['an AI agent', { person: false, agent: true }],
+    ['an AI in the web console', { person: false, served: { agent: true } }],
+    ['a request that nobody calls a person’s', { person: false, served: {} }],
+  ])('refuses %s then, and the word that it is the app always', async (_who, set) => {
     Object.assign(m, set);
-    expect(await isRestoredCopy(APP, 'x', 'shop')).toBe(false);
+    for (const nothing of [undefined, '[]', 'no list']) {
+      machineHas(nothing);
+      await expect(restored()).rejects.toThrow('restoreUnseen');
+    }
+    for (const found of [THERE, GONE]) {
+      machineHas(found);
+      await expect(restored({ as: 'original' })).rejects.toThrow('restoreAsApp');
+    }
+    expect(await restored({ as: 'fork' })).toBe(true);
+    // A throwaway VM is no place where somebody could be harmed.
+    m.opsVm = true;
+    machineHas(undefined);
+    expect(await restored()).toBe(false);
+    expect(await restored({ as: 'original' })).toBe(false);
+  });
+
+  it('lets a person in the web console choose, since nothing else may be left in a disaster', async () => {
+    Object.assign(m, { person: false, served: { agent: false } });
+    machineHas(undefined);
+    await expect(restored()).rejects.toThrow('chooseUnseen');
+    expect(await restored({ as: 'original' })).toBe(false);
+    expect(await restored({ as: 'fork' })).toBe(true);
+  });
+
+  it('looks for nothing when it is said beforehand', async () => {
+    expect(await restored({ as: 'original' })).toBe(false);
+    expect(await restored({ as: 'fork' })).toBe(true);
+    expect(m.execute).not.toHaveBeenCalled();
     expect(m.askChoice).not.toHaveBeenCalled();
   });
 });

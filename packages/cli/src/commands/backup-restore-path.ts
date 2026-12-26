@@ -41,6 +41,7 @@ interface RestorePathRecord {
 /** The flags `--path` cannot be combined with: each belongs to the whole-image restore, or is a placement the verb cannot honour (`backup_restore_path` takes the datastore from the machine's vault, not a parameter). */
 const PATH_INCOMPATIBLE_FLAGS = [
   ['as', '--as'],
+  ['lineage', '--lineage'],
   ['up', '--up'],
   ['healthWindow', '--health-window'],
   ['healthTimeout', '--health-timeout'],
@@ -76,6 +77,7 @@ export function assertRestorePathFlags(options: {
   to?: string;
   machine?: string;
   as?: string;
+  lineage?: string;
   datastore?: string;
   up?: boolean;
   healthWindow?: string;

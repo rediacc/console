@@ -16,6 +16,11 @@ import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Whose snapshot is read is backup-lines.test.ts.
+// What comes back is the app itself. Whether it is one has tests of its own (backup-restore-lineage.test.ts).
+vi.mock('../backup-restore-lineage.js', async (actual) => ({
+  ...(await actual<typeof import('../backup-restore-lineage.js')>()),
+  isRestoredCopy: () => Promise.resolve(false),
+}));
 vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>

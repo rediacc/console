@@ -827,6 +827,7 @@ Turn a backup artifact into a live repository. Placement is stated here.
 - `--salvage`: Continue past lost or corrupt backup data and leave the affected ranges empty (needs --as)
 - `--path <file-or-dir>`: Restore only this file or directory from the snapshot, without restoring the whole repository (needs --at)
 - `--to <dir>`: Directory to place the restored path under (default: the machine's restores folder for the snapshot)
+- `--lineage <kind>`: What the restored repository is: fork for a copy, which starts without its mailers, schedules and workers, or original for the app itself. Without it the machine of the app is asked whether the app is still there
 - `--up`: Deploy the restored repository after the transfer
 - `--health-window <seconds>`: Total health-gate window in seconds (default 300)
 - `--health-timeout <seconds>`: Per-attempt health-check timeout in seconds (default 30)

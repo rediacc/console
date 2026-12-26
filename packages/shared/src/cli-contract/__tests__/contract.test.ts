@@ -280,6 +280,7 @@ describe('CLI contract', () => {
       .sort((a, b) => Number(a > b) - Number(a < b));
 
     expect(enums).toEqual([
+      'backup restore --lineage=fork|original',
       'backup strategy set --mode=hot|cold',
       'cluster create --control-ds-backend=local|ceph',
       'cluster fork --writes=local|ceph',
@@ -302,6 +303,7 @@ describe('CLI contract', () => {
       'repo policy set --auto-trim=true|false',
       'repo policy set --egress-shells=bound|exempt',
       'repo policy set --lineage=fork|original',
+      'repo policy set --workers=run|held',
       'repo pull --strategy=auto|physical|shared',
       'repo push --strategy=auto|physical|shared',
       'repo secret set --fork=none|placeholder|test-value',

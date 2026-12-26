@@ -358,6 +358,11 @@
           "type": "string",
           "description": "Directory to place the restored path under (default: the machine's restores folder for the snapshot)"
         },
+        "lineage": {
+          "type": "string",
+          "enum": ["fork", "original"],
+          "description": "What the restored repository is: fork for a copy, which starts without its mailers, schedules and workers, or original for the app itself. Without it the machine of the app is asked whether the app is still there"
+        },
         "up": {
           "type": "boolean",
           "description": "Deploy the restored repository after the transfer"

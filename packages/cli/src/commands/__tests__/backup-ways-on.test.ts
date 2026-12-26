@@ -160,7 +160,7 @@ function renet({ functionName, machineName, params }: Asked) {
     return ok(JSON.stringify({ status: 'verified', snapshotId: w.journal || LAST.id }));
   }
   // Whether the app is still there, for the question of a restore; no backup is read by it.
-  if (functionName === 'repository_list') return ok('[]');
+  if (functionName === 'repository_list') return ok('[{"name":"another"}]');
   w.read.push(`${functionName} ${String(params.at)} on ${machineName}`);
   w.lineages.push(String(params.lineage));
   w.stores.push(String(params.store ?? 'home'));
@@ -522,6 +522,18 @@ describe('an id that was typed is a choice', () => {
     expect(text).toContain('name that repository: shop:test');
     await rdc(typed(`rdc backup download shop:test --store --to <directory> --at ${FORK.id}`));
     expect(idsRead()).toEqual([FORK.id]);
+  });
+});
+
+describe('a copy or the app itself, said beforehand', () => {
+  it.each(['fork', 'original'])('--lineage %s is not asked about', async (lineage) => {
+    as('a person');
+    const line = `rdc backup restore shop@web -m fresh --as back --at ${LAST.id}`;
+    await rdc(line);
+    expect(w.asked.join()).toContain('a copy, or the app itself');
+    w.asked = [];
+    await rdc(`${line} --lineage ${lineage}`);
+    expect(w.asked).toEqual([]);
   });
 });
 

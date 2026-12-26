@@ -404,7 +404,7 @@
       "path": "backup restore",
       "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
       "notFor": [],
-      "signature": "<artifact-ref> [--machine <name>] [--datastore <name>]",
+      "signature": "<artifact-ref> [--machine <name>] [--datastore <name>] [--lineage <kind>]",
       "example": "rdc backup restore shop@backup-1 -m prod-1",
       "run": {
         "kind": "tool",

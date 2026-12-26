@@ -221,7 +221,7 @@
         "at": "2026-12-26",
         "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
       },
-      "sourcesHash": "a07b7ba6667b1bc43bf31300a6bc089c599803b52e1b93634f63a6df52ac31db"
+      "sourcesHash": "069c1d12b5183d36e293dd71f996f465268c0e47e390f9bd112c5e196cce4305"
     },
     "backup manifests": {
       "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
@@ -334,7 +334,7 @@
         "at": "2026-12-26",
         "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
       },
-      "sourcesHash": "fdc8c9af11a15f360453bcd3c76ddea0cb8a0da7a9ddf4cad3c023c366dfe6b5"
+      "sourcesHash": "ed07079eb25f4fcdb07d444bdc88054d30e3a26d308b0da361cfae4991c5edbd"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
