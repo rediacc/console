@@ -276,6 +276,24 @@ describe('backup coverage', () => {
     expect(issues.join(' ')).toContain('never been backed up');
   });
 
+  it('names the first five of them, and how many more there are', () => {
+    const repos = (count: number, more: object) =>
+      cov(Array.from({ length: count }, (_, i) => ({ guid: `r${i + 1}`, age_days: -1, ...more })));
+    const skipped = { last_skipped_at: '2026-07-18T00:00:00Z' };
+    expect(getMachineHealth(repos(2, skipped)).issues).toContain(
+      '2 repository(ies) have never been backed up: r1, r2'
+    );
+    expect(getMachineHealth(repos(5, skipped)).issues).toContain(
+      '5 repository(ies) have never been backed up: r1, r2, r3, r4, r5'
+    );
+    expect(getMachineHealth(repos(8, skipped)).issues).toContain(
+      '8 repository(ies) have never been backed up: r1, r2, r3, r4, r5 and 3 more'
+    );
+    expect(getMachineHealth(repos(6, { age_days: 11 })).issues).toContain(
+      '6 repository(ies) not backed up in over 10 days: r1, r2, r3, r4, r5 and 1 more'
+    );
+  });
+
   // ...but a brand new repo that simply has not had its first run is not.
   it('stays quiet for a new repo with no skip recorded', () => {
     const issues = getMachineHealth(cov([{ guid: 'a', age_days: -1 }])).issues;

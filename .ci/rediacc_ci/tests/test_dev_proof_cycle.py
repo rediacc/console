@@ -2899,6 +2899,21 @@ def test_run_restart_runs_nothing_by_day(monkeypatch, tmp_path):
     assert ran == []
 
 
+def test_an_app_that_stays_down_is_no_reason_to_restart_every_daemon_again(monkeypatch, tmp_path):
+    line = "Repository not healthy after the restart: rediacc-docker-2880.service: shop (containers: none)\n"
+    ran, (rc, cause, fix) = restart_with(monkeypatch, tmp_path, (1, line))
+    assert rc == 1
+    assert "rediacc-docker-2880.service" in cause
+    assert "restart-services" not in fix
+    assert "machine health" in fix
+    assert ran.count(RESTART) == 1
+    # A daemon that did not come up keeps the restart as its cure.
+    failed = "renet daemon restart failed: rediacc-docker-2880.service (pid 7)\n" + line
+    _ran, (rc, _cause, fix) = restart_with(monkeypatch, tmp_path, (1, failed))
+    assert rc == 1
+    assert "restart-services" in fix
+
+
 def test_run_restart_asks_the_clock_again_after_a_wait(monkeypatch, tmp_path):
     """The wait for another job may outlast the night: the restart is refused then, not run by day."""
     clock = iter([NIGHT, NOON])

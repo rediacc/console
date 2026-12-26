@@ -8,8 +8,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { setExitCode } from '../../services/core/request-context.js';
 import type { JobWaitDeps } from '../../services/jobs/job-wait.js';
-import type { StepRunnerDeps } from '../../services/jobs/run-job.js';
+import { JobGoneError, type StepRunnerDeps } from '../../services/jobs/run-job.js';
 import { planStep, toTicketSteps } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 import { EXIT_CODES } from '../../types/index.js';
@@ -230,26 +231,73 @@ describe('rdc job wait', () => {
   });
 });
 
-it.each([
-  ['done', {}, 0],
-  ['left open, since nobody could be asked', { refusal: 'why', open: 'nobody' as const }, 1],
-])('a step that is %s: the exit code says so', async (_name, verdict, code) => {
-  const steps: StepRunnerDeps = {
-    claim: ({ steps: names }) =>
-      Promise.resolve(names.map((name) => ({ name, result: 'claimed' as const }))),
-    observer: { configName: 'rediacc' },
-    warn: vi.fn(),
-    judge: () => Promise.resolve(verdict),
-    resolve: () => Promise.resolve(() => Promise.resolve()),
+describe('the steps after a job that succeeded', () => {
+  const JOB = 'j2-0123abcd';
+  const waitWith = async (over: Partial<StepRunnerDeps>, exitCode = 0) => {
+    const steps: StepRunnerDeps = {
+      claim: ({ steps: names }) =>
+        Promise.resolve(names.map((name) => ({ name, result: 'claimed' as const }))),
+      observer: { configName: 'rediacc' },
+      warn: vi.fn(),
+      judge: () => Promise.resolve({}),
+      resolve: () => Promise.resolve(() => Promise.resolve()),
+      ...over,
+    };
+    holder.deps = { ...(holder.deps as JobWaitDeps), steps };
+    store.append('starting', 'req-2', {
+      machine: 'm1',
+      steps: toTicketSteps([planStep('settleRepoDelete', { repo: 'shop' })]),
+    });
+    store.append('started', 'req-2', { jobId: JOB });
+    store.append('finished', 'req-2', { state: exitCode ? 'failed' : 'succeeded', exitCode });
+    await run('wait', JOB);
+    return {
+      code: process.exitCode ?? 0,
+      said: out.warn.mock.calls.map((c) => String(c[0])).join('\n'),
+      acknowledged: store.find('req-2')?.acknowledged ?? true,
+    };
   };
-  holder.deps = { ...(holder.deps as JobWaitDeps), steps };
-  store.append('starting', 'req-2', {
-    machine: 'm1',
-    steps: toTicketSteps([planStep('settleRepoDelete', { repo: 'shop' })]),
+
+  it('control: done, and the exit code is 0', async () => {
+    expect(await waitWith({})).toEqual({ code: 0, said: '', acknowledged: true });
   });
-  store.append('started', 'req-2', { jobId: 'j2-0123abcd' });
-  store.append('finished', 'req-2', { state: 'succeeded', exitCode: 0 });
-  await run('wait', 'j2-0123abcd');
-  expect(process.exitCode ?? 0).toBe(code);
-  expect(store.find('req-2')?.acknowledged ?? true).toBe(code === 0);
+
+  it('left open, since nobody could be asked: 1', async () => {
+    const judge = () => Promise.resolve({ refusal: 'why', open: 'nobody' as const });
+    expect(await waitWith({ judge })).toMatchObject({ code: 1, acknowledged: false });
+  });
+
+  it.each<[string, Partial<StepRunnerDeps>]>([
+    ['failed', { resolve: () => Promise.resolve(() => Promise.reject(new Error('no route'))) }],
+    ['could not be claimed', { claim: () => Promise.reject(new Error('no route')) }],
+    [
+      'is held by another rdc',
+      {
+        claim: ({ steps: names }) =>
+          Promise.resolve(names.map((name) => ({ name, result: 'already-claimed' as const }))),
+      },
+    ],
+  ])('a step that %s: 1, with its name and the command', async (_name, over) => {
+    const { code, said, acknowledged } = await waitWith(over);
+    expect([code, acknowledged]).toEqual([1, false]);
+    expect(said).toContain('settleRepoDelete');
+    expect(said).toContain(`rdc job wait ${JOB}`);
+    expect(said).toContain(`rdc job dismiss ${JOB}`);
+  });
+
+  it('the job is gone from its machine, so the step never runs: 1', async () => {
+    const claim = () => Promise.reject(new JobGoneError(JOB));
+    expect(await waitWith({ claim })).toMatchObject({ code: 1 });
+    expect(store.find('req-2')?.expiredReason).toBe('gone');
+  });
+
+  it('a step that has found something out keeps its own code', async () => {
+    const resolve = () => Promise.resolve(() => Promise.resolve(setExitCode(2)));
+    expect(await waitWith({ resolve })).toMatchObject({ code: 2, acknowledged: true });
+  });
+
+  it('control: the code of a job that failed is not covered', async () => {
+    const resolve = () => Promise.resolve(() => Promise.resolve(setExitCode(2)));
+    expect(await waitWith({ resolve }, 9)).toMatchObject({ code: 9 });
+  });
 });

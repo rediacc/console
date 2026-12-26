@@ -337,6 +337,12 @@ ORG_KEYED = (
 )
 
 
+# A part of a key change names its change alone, and the change names the store. `in_list` quotes the ids.
+PARTS_OF_STORES = (
+    "rotation_id IN (SELECT id FROM config_cek_rotations WHERE config_store_id IN STORES)"
+)
+
+
 def scope_where(table: str, columns: list[str], scope: Scope) -> str | None:
     """The WHERE clause selecting the moved rows of a tenant table; None when the set is empty."""
     if "subscription_id" in columns:
@@ -351,6 +357,8 @@ def scope_where(table: str, columns: list[str], scope: Scope) -> str | None:
         return "org_id IN %s" % in_list(scope.orgs) if scope.orgs else None
     if "config_store_id" in columns:
         return "config_store_id IN %s" % in_list(scope.stores) if scope.stores else None
+    if table == "config_key_change_parts":
+        return PARTS_OF_STORES.replace("STORES", in_list(scope.stores)) if scope.stores else None
     if "config_entry_id" in columns:
         return "config_entry_id IN %s" % in_list(scope.entries) if scope.entries else None
     raise MoveError("tenant table %s has no column this tool can scope by" % table)

@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'b078997119cb8617';
+export const CLI_CONTRACT_VERSION = 'b21160abbf1ce46c';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "b078997119cb8617",
+  "version": "b21160abbf1ce46c",
   "languages": [
     "en"
   ],
@@ -9394,8 +9394,8 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "job",
       "group": "EXECUTION",
       "plane": "machine",
-      "descriptionKey": "commands.job.wait.descriptionShort",
-      "label": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code",
+      "descriptionKey": "commands.job.wait.description",
+      "label": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code. When the job succeeded and a step after it is still owed, it exits with 1",
       "summaryKey": "commands.job.wait.descriptionShort",
       "summary": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code",
       "severity": "none",

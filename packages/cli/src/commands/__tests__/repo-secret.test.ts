@@ -461,7 +461,16 @@ describe('rdc repo secret get/list', () => {
       words = JSON.stringify(refused?.next);
       return refused?.next?.options?.map((o) => o.run) ?? [];
     };
-    const SET = ['set', 'app', '--key', 'X', '--value', 'the-new-secret', '--mode', 'file'];
+    const SET = [
+      'set',
+      'app',
+      '--key',
+      'X',
+      '--value',
+      'the-new-secret',
+      '--mode',
+      'file',
+    ] as const;
 
     it('names an agent the way that it has: both values through stdin, one after the other', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'the-old-secret' });

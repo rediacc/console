@@ -52,7 +52,7 @@ const { registerAdd } = await import('../add.js');
 const PASSWORD = `pw-${randomBytes(9).toString('hex')}`;
 const PROVED = { sealed: true, approved: true };
 const PIN = `SHA256:${'A'.repeat(43)}`;
-const WHERE = ['--ip', '203.0.113.10', '--user', 'root'];
+const WHERE = ['--ip', '203.0.113.10', '--user', 'root'] as const;
 const ANSWER = {
   name: 'web1',
   ip: '203.0.113.10',

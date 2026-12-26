@@ -479,13 +479,14 @@ export function generateServiceUnit(
   //
   // TimeoutStopSec is what systemd allows renet AFTER a SIGTERM before it SIGKILLs, and the two modes need very different budgets:
   //
-  // hot (90s): renet aborts the transfer and deletes its datastore snapshot, bounded at 60s renet-side. Without a window systemd would SIGKILL mid-cleanup and orphan the snapshot. cold (960s): a SIGTERM inside the outage window leaves containers STOPPED, and renet's handler must bring every one of them back before it exits. That restart is bounded at 15 min renet-side
-  // (coldRestartTimeout), so a 90s window would SIGKILL mid-restart and leave the repositories down, converting a clean shutdown into the exact outage cold mode exists to keep brief. The budget is the renet bound plus a minute of slack.
+  // hot (90s): renet aborts the transfer and deletes its datastore snapshot, bounded at 60s renet-side. Without a window systemd would SIGKILL mid-cleanup and orphan the snapshot.
+  //
+  // cold (1860s): renet lets the stops under way finish (at most 15 minutes) and only then starts every stopped app again (at most 15 minutes more, both coldRestartTimeout). The window is the sum of the two and a minute of slack: one that ends earlier would SIGKILL renet in the middle of the start and leave the apps down.
   //
   // Reconcile repairs a machine left in that state within a tick, but a backstop measured in minutes is not a reason to hand systemd a knife.
   const startTimeout =
     run?.rpoSeconds === undefined ? 'infinity' : String(startTimeoutSeconds(run.rpoSeconds));
-  const stopTimeout = (strategy.mode ?? BACKUP_DEFAULTS.MODE) === 'cold' ? 960 : 90;
+  const stopTimeout = (strategy.mode ?? BACKUP_DEFAULTS.MODE) === 'cold' ? 1860 : 90;
   const serviceContent = `[Unit]
 Description=Rediacc Scheduled Backup (${strategyName})
 After=network-online.target

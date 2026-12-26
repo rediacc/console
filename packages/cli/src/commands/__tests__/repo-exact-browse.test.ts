@@ -268,6 +268,7 @@ describe('repo exact-browse: what the answer says', () => {
 });
 
 function withoutName(status: typeof STATUS): Omit<typeof STATUS, 'name'> {
-  const { name: _name, ...rest } = status;
-  return rest;
+  const rest: Partial<typeof STATUS> = { ...status };
+  delete rest.name;
+  return rest as Omit<typeof STATUS, 'name'>;
 }

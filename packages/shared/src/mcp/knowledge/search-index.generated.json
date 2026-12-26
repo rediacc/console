@@ -2120,7 +2120,7 @@
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
-        "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code",
+        "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code. When the job succeeded and a step after it is still owed, it exits with 1",
         "wait for a job",
         "resume following a job",
         "wait for a job",

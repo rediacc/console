@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const w = vi.hoisted(() => ({
   repos: {} as Record<string, { repositoryGuid: string; placement?: unknown }>,
   hints: {} as Record<string, unknown>,
+  /** The datastores that the config describes. */
+  records: {} as Record<string, object>,
   /** Rows of `repository_list` and `datastore_list` by machine; a machine without an entry does not answer. */
   images: {} as Record<string, Record<string, unknown>[]>,
   datastores: {} as Record<string, Record<string, unknown>[]>,
@@ -47,7 +49,7 @@ vi.mock('../../config/config-resources.js', () => ({
 vi.mock('../../config/config-datastores.js', async (original) => ({
   ...(await original<object>()),
   listDatastoreState: () => Promise.resolve(w.hints),
-  listDatastores: () => Promise.resolve({}),
+  listDatastores: () => Promise.resolve(w.records),
   reposInDatastore: () => Promise.resolve([]),
   childDatastores: () => Promise.resolve([]),
   setDatastoreState: (ref: string, state: unknown) => {
@@ -160,6 +162,7 @@ beforeEach(() => {
   Object.assign(w, {
     repos: { shop: { repositoryGuid: 'g1', placement: { machine: 'm1' } } },
     hints: { pool: { attachedTo: 'm1' } },
+    records: {},
     images: { m1: [] },
     datastores: { m1: [{ name: 'pool', datastoreId: 'd1', state: 'detached' }] },
     ...{ calls: [], claimed: [], asked: [], settled: [], said: [] },
@@ -351,6 +354,41 @@ describe('repo delete: its job deleted the repository, its step did not run', ()
     expect(said()).toContain(COMMAND);
   });
 
+  describe.each([
+    ['of a cluster', { kube: { cluster: 'c1' } }, /it belongs to cluster "c1"/],
+    ['that the config has no record of', {}, /the config has no record of datastore "kube"/],
+  ])('on a datastore %s, which no machine will ever answer for', (_name, records, why) => {
+    beforeEach(async () => {
+      Object.assign(w, { records, images: {} });
+      w.repos.shop.placement = { datastore: 'kube' };
+      await command(PLAN, true);
+    });
+
+    it('a person is asked, and the question says what rdc cannot see, and why', async () => {
+      await later();
+      expect(w.asked).toEqual([
+        expect.stringMatching(/RDC CANNOT SEE WHETHER IT EXISTS AGAIN.*DELETE ITS CLOUD BACKUPS/),
+      ]);
+      expect(w.asked[0]).toMatch(why);
+      expect(w.settled).toContainEqual(['backups', 'shop', true]);
+      expect(pending()).toEqual([]);
+    });
+
+    it('the person says no: settled, and nothing went', async () => {
+      w.answer = false;
+      await later();
+      expect([w.settled, pending()]).toEqual([[], []]);
+    });
+
+    it('nobody there: it stays open for a person', async () => {
+      keyboard(false);
+      await later();
+      expect([w.asked, w.claimed, w.settled]).toEqual([[], [], []]);
+      expect(pending()).toEqual(['settleRepoDelete-guarded']);
+      expect(said()).toContain('A person finishes it at a terminal with: rdc job wait j1');
+    });
+  });
+
   it.each(NOBODY_THERE)(
     'unchanged, with %s: nobody is asked, nothing is done',
     async (_name, away) => {
@@ -489,7 +527,7 @@ describe('repo migrate: its job copied the repository, its steps did not run', (
     w.images.m1 = [{ name: 'g1', mounted: false }];
     await late();
     expect(w.asked).toEqual([
-      'Repository "shop" was copied from "m1" to "m2", and the config still has it on "m1". It is stopped on "m1". Use the copy on "m2" from now on?',
+      'Repository "shop" was copied from "m1" to "m2", and the config still has it on "m1". It is stopped on "m1" now. Whether it ran there in between is not known; what was written there since the copy is not on "m2". Use the copy on "m2" from now on?',
     ]);
     expect(w.repos.shop.placement).toEqual(at('m2'));
     expect(w.calls).toEqual(['repository_up@m2']);
@@ -507,13 +545,27 @@ describe('repo migrate: its job copied the repository, its steps did not run', (
       () => void delete w.images.m1,
       /"m1" does not say whether it was started there again/,
     ],
+    ['is gone', () => void (w.images.m1 = []), /"m1" does not have it any more/],
   ])('the question says when the source %s', async (_name, change, says) => {
     w.answer = false;
     await late(change);
     expect(w.asked).toEqual([expect.stringMatching(says)]);
+    // Whatever it says, it never sounds as if nothing could have been written there.
+    expect(w.asked[0]).toContain('what was written there since the copy is not on "m2"');
     expect(w.repos.shop.placement).toEqual(at('m1'));
     expect(w.calls).toEqual([]);
     expect(pending()).toEqual([]);
+  });
+
+  it('the question says when no machine will ever answer for the source, and why', async () => {
+    w.answer = false;
+    w.repos.shop.placement = { datastore: 'kube' };
+    await late();
+    expect(w.asked).toEqual([
+      expect.stringMatching(
+        /this CLI cannot see it on "m1": the config has no record of datastore "kube"\. Whether it ran there in between is not known/
+      ),
+    ]);
   });
 
   it.each(NOBODY_THERE)(
@@ -532,7 +584,7 @@ describe('repo migrate: its job copied the repository, its steps did not run', (
     w.images.m1 = [{ name: 'g1', mounted: false }];
     w.meanwhile = () => void (w.images.m1 = [{ name: 'g1', mounted: true }]);
     await late();
-    expect(w.asked).toEqual([expect.stringContaining('It is stopped on "m1".')]);
+    expect(w.asked).toEqual([expect.stringContaining('It is stopped on "m1" now.')]);
     expect(w.repos.shop.placement).toEqual(at('m1'));
     expect(w.calls).toEqual([]);
     expect(said()).toContain('something changed while the question was open');

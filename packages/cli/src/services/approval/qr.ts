@@ -7,6 +7,8 @@
  * The symbol is ISO/IEC 18004; the test holds it equal to the `qrcode` package's.
  */
 
+import { DEFAULTS } from '@rediacc/shared/config';
+
 /** Per version: error correction codewords of a block, then the data codewords of each block. */
 const BLOCKS: readonly (readonly [number, readonly number[]])[] = [
   [10, [16]],
@@ -121,7 +123,7 @@ function interleaved(words: readonly number[], version: number): number[] {
 // ── The symbol ──────────────────────────────────────────────────────────────────────────────────
 
 /** Where the format bits run beside the top left finder: the timing line (6) is skipped. */
-const FORMAT_TRACK = [0, 1, 2, 3, 4, 5, 7, 8];
+const FORMAT_TRACK = [0, 1, 2, 3, 4, 5, 7, 8] as const;
 
 /** `value` followed by the remainder of its BCH division, `width` bits of it. */
 function withRemainder(value: number, width: number, polynomial: number): number {
@@ -286,7 +288,7 @@ export function qrModules(text: string): boolean[][] | null {
 /** The light border a reader needs around the symbol. */
 const QUIET = 2;
 /** A character cell by its two modules: none, the lower, the upper, both. */
-const CELLS = [' ', '▄', '▀', '█'];
+const CELLS = [' ', '▄', '▀', '█'] as const;
 
 /**
  * The code as terminal lines, two modules to a character cell, black on white in any colour theme.
@@ -316,5 +318,5 @@ export function qrLinesFor(
   env: NodeJS.ProcessEnv = process.env
 ): string[] {
   if (!stream.isTTY || env.NO_COLOR) return [];
-  return qrLines(text, stream.columns ?? 80);
+  return qrLines(text, stream.columns ?? DEFAULTS.SSH.TERMINAL_COLS);
 }

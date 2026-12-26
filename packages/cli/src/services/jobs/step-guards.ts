@@ -79,18 +79,20 @@ const GUARDS: Record<string, StepGuard> = {
       }
       if (ctx.own) return undefined;
       const machine = optStr(ctx.params, 'machine') ?? ctx.machine;
-      const image = await repoRow(repo, guidOf(meant), machine);
-      if (image === undefined) {
+      const { row, blind } = await repoRow(repo, guidOf(meant), machine);
+      if (row === undefined && !blind) {
         return {
           why: `machine "${machine}" does not say whether the repository exists again`,
           open: 'silent',
         };
       }
-      if (image) return { why: `the repository exists on "${machine}" again`, repeat };
-      const purge = ctx.params.purgeBackups === true;
-      const question =
-        `Repository "${repo}" (${guidOf(meant)}) was deleted on "${machine}". Settle its config entry` +
-        `${purge ? ' and DELETE ITS CLOUD BACKUPS FOR GOOD' : ' and let its cloud backups expire'}?`;
+      if (row) return { why: `the repository exists on "${machine}" again`, repeat };
+      const question = aboutTheDeleted(
+        `"${repo}" (${guidOf(meant)})`,
+        machine,
+        blind,
+        ctx.params.purgeBackups
+      );
       return { ask: question, ...(repeat ? { repeat } : {}) };
     },
   },
@@ -108,12 +110,8 @@ const GUARDS: Record<string, StepGuard> = {
         return { why: `"${repo}" in the config is another repository now, or has moved since` };
       }
       const source = ctx.machine;
-      const row = await repoRow(repo, guidOf(meant), source);
       // The source is complete, and somebody may have started it again and worked there. The copy would be the older one then.
-      let since = `"${source}" does not say whether it was started there again. What was written there since the copy is not on "${target}".`;
-      if (row?.mounted) {
-        since = `IT WAS STARTED AGAIN ON "${source}": what was written there since the copy is not on "${target}".`;
-      } else if (row !== undefined) since = `It is stopped on "${source}".`;
+      const since = sinceTheCopy(source, target, await repoRow(repo, guidOf(meant), source));
       return {
         ask: `Repository "${repo}" was copied from "${source}" to "${target}", and the config still has it on "${source}". ${since} Use the copy on "${target}" from now on?`,
       };
@@ -232,12 +230,39 @@ async function otherConfigsWith(ref: string, id: string): Promise<Refusal | unde
   return undefined;
 }
 
-/** The repository on the machine, null when it is not there; undefined when the machine does not say, or keeps it for kubernetes. */
-async function repoRow(
-  ref: string,
-  guid: string,
-  machine: string
-): Promise<Record<string, unknown> | null | undefined> {
+/** What a machine says about a repository. */
+interface RepoSeen {
+  /** Null when the repository is not there; undefined when nothing has said so. */
+  row?: Record<string, unknown> | null;
+  /** Why no machine will ever say it, where asking once more is no use. */
+  blind?: string;
+}
+
+function aboutTheDeleted(
+  repo: string,
+  machine: string,
+  blind: string | undefined,
+  purge: unknown
+): string {
+  const doubt = blind ? `RDC CANNOT SEE WHETHER IT EXISTS AGAIN: ${blind}. ` : '';
+  const backups =
+    purge === true ? 'DELETE ITS CLOUD BACKUPS FOR GOOD' : 'let its cloud backups expire';
+  return `Repository ${repo} was deleted on "${machine}". ${doubt}Settle its config entry and ${backups}?`;
+}
+
+/** For the question about the new place. None of these says that all is well: a stop leaves no trace of what ran before it. */
+function sinceTheCopy(source: string, target: string, { row, blind }: RepoSeen): string {
+  const lost = `what was written there since the copy is not on "${target}"`;
+  if (row?.mounted) return `IT WAS STARTED AGAIN ON "${source}": ${lost}.`;
+  const unknown = `Whether it ran there in between is not known; ${lost}.`;
+  if (row) return `It is stopped on "${source}" now. ${unknown}`;
+  if (row === null) return `"${source}" does not have it any more. ${unknown}`;
+  return blind
+    ? `this CLI cannot see it on "${source}": ${blind}. ${unknown}`
+    : `"${source}" does not say whether it was started there again. ${unknown}`;
+}
+
+async function repoRow(ref: string, guid: string, machine: string): Promise<RepoSeen> {
   const [{ recordedDatastoreMount }, { probeRepoRow }, { listDatastores }] = await Promise.all([
     import('../../utils/repo-executor.js'),
     import('../repo/repo-mount-check.js'),
@@ -249,10 +274,16 @@ async function repoRow(
     const datastore = (await listDatastores())[placement.datastore] as
       | { cluster?: string }
       | undefined;
-    if (!datastore || datastore.cluster) return undefined;
+    if (!datastore)
+      return { blind: `the config has no record of datastore "${placement.datastore}"` };
+    if (datastore.cluster) {
+      return {
+        blind: `it belongs to cluster "${datastore.cluster}", and a machine lists docker repositories only`,
+      };
+    }
   }
   const datastore = await recordedDatastoreMount(ref);
-  return await probeRepoRow(guid, machine, { datastore });
+  return { row: await probeRepoRow(guid, machine, { datastore }) };
 }
 
 /** The plan with what each guarded step is meant for. Read before the job starts, so it is what the person sees now. */

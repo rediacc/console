@@ -81,6 +81,8 @@ interface RepoHealth {
   unit: string;
   networkId: number;
   healthy: boolean;
+  /** Nothing of the app runs, and nobody knows whether a person has stopped it: an earlier renet started it last. No failure. */
+  unsure?: true;
   containers: RepoContainerHealth[];
   error?: string;
 }
@@ -151,6 +153,7 @@ function parseRepoHealth(value: unknown): RepoHealth[] {
     unit: text(entry.unit) || '-',
     networkId: Number(entry.network_id),
     healthy: entry.healthy === true,
+    ...(entry.unsure === true && { unsure: true as const }),
     containers: (Array.isArray(entry.containers) ? entry.containers : [])
       .filter(isRecord)
       .map((c) => ({
@@ -162,6 +165,13 @@ function parseRepoHealth(value: unknown): RepoHealth[] {
     ...(typeof entry.error === 'string' && entry.error && { error: entry.error }),
   }));
 }
+
+/**
+ * The repositories of a report that should run and do not. renet reports them with exit code 0 when their supervisor itself
+ * restarted well. An older renet has no `unsure`, and names only repositories whose containers did not come back.
+ */
+export const reposDown = (repos: readonly RepoHealth[]): RepoHealth[] =>
+  repos.filter((repo) => !repo.healthy && !repo.unsure);
 
 function toRenetProcess(e: DaemonUpgradeEntry): RenetProcess {
   return {

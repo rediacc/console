@@ -750,7 +750,8 @@ describe('a run that gives a password', () => {
     expect(read).toEqual(honest);
     const opened = request({ password: PASSWORD });
     await expect(verifyRunDescriptor(read, entry, opened, STEP_KEY)).resolves.toEqual(honest);
-    const { firstLogin: _hidden, ...before } = honest;
+    const before: Partial<typeof honest> = { ...honest };
+    delete before.firstLogin;
     const hidden = decodeRunDescriptor(encodeRunDescriptor(before as typeof honest));
     await expect(verifyRunDescriptor(hidden, entry, opened, STEP_KEY)).rejects.toThrow(
       'firstLogin'

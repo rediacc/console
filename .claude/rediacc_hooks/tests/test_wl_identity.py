@@ -35,6 +35,7 @@ ACCEPTED_RC = {
     "--hint-resolve": 2,
     "--armed-start": 1,
     "--survey-judge": 2,
+    "--box-trigger": 2,
 }
 
 
@@ -524,6 +525,13 @@ def drive_l1(fix) -> L1Drive:
             "--plan-investigate @WHO@ %s %s present fileline:%s:1 plan:%s -- l1 fixture note for --plan-investigate, long enough to clear the floor"
             % (inv_rel, inv_selector, inv_rel, inv_rel),
             "[verdict: present]",
+        ),
+        # The box of the fixture is no contingency box, so the accepted run is the verb's own refusal (ACCEPTED_RC), after the same _identity_or_die.
+        (
+            "--box-trigger",
+            "--box-trigger @WHO@ %s %s fired fileline:%s:1 -- l1 fixture note for --box-trigger, long enough to clear the floor"
+            % (inv_rel, inv_selector, inv_rel),
+            "box-trigger refused",
         ),
         # Dry run (no --write): the fixture's pending-tick queue is empty, so the accepted run lists zero rows after the same _identity_or_die its --write mode runs.
         ("--apply-ticks", "--apply-ticks @WHO@", "apply-ticks: 0 pending row(s)"),

@@ -88,7 +88,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 /** These two are judged by their action, which knows the cluster. What they do after that is replaced. */
-const JUDGED_BY_ACTION = ['cluster join', 'cluster evict'];
+const JUDGED_BY_ACTION: readonly string[] = ['cluster join', 'cluster evict'] as const;
 const done = vi.hoisted(() => vi.fn());
 vi.mock('../../cluster/cluster-membership.js', async (orig) => ({
   ...(await orig<object>()),

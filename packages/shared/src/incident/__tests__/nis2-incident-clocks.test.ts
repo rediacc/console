@@ -6,7 +6,12 @@ import { nis2IncidentClocks, nis2Submissions } from '../regimes/nis2/regime.js';
 const AWARE = '2026-01-31T10:00:00.000Z';
 const NOTIFIED = '2026-02-02T08:00:00.000Z';
 const CLOSED = '2026-02-20T08:00:00.000Z';
-const TIMES = ['2026-01-31T11:00', '2026-02-01T08:00', '2026-02-05T00:00', '2026-04-01T00:00'];
+const TIMES = [
+  '2026-01-31T11:00',
+  '2026-02-01T08:00',
+  '2026-02-05T00:00',
+  '2026-04-01T00:00',
+] as const;
 
 describe('nis2IncidentClocks', () => {
   it('gives the instants and states of the direct calls for every record and time', () => {

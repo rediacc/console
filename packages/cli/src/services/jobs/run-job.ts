@@ -164,6 +164,8 @@ export interface StepRunReport {
   deferred: string[];
   /** Due, but nobody could be asked or a machine did not say, and the steps behind such a one. Not claimed. */
   open: string[];
+  /** The job is gone from its machine, so what was still owed never runs. */
+  abandoned?: true;
   /**
    * Wall time of the work done here, in run order: `claim` for each claim exec, then each step that ran (its handler
    * and its machine-side done marker), so a command can account for the time its steps took.
@@ -298,6 +300,7 @@ function openStepSession(
         if (error instanceof JobGoneError) {
           // The job left the spool, so no observer can ever claim its steps: close the ticket instead of retrying forever.
           gone = true;
+          report.abandoned = true;
           store.append('expired', ticket.requestId, { reason: 'gone' });
           deps.warn(abandonedLine(jobId, 'gone'));
           return undefined;

@@ -1701,7 +1701,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "e8d2e35f1e4239cf88baea80c3591cecf881828c9c3d3f29e54f1ff3ff612e12"
+      "sourcesHash": "4532b42bc8338ae3ecc1f5216f21043481dd5509fad8cdcd3ad3ee59a6cc3496"
     },
     "job dismiss": {
       "purpose": "Gives up on job tickets locally without calling the machine.",
@@ -1728,7 +1728,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "5dd52f5e218ae61b372a591530e0102b21582fa5f6d56b7e2a0f6693227fc50d"
+      "sourcesHash": "79cc773f878f8c5d7ca38c823caf877006f30c39acaac1a694d7ccc92c371c9a"
     },
     "job gc": {
       "purpose": "Removes finished jobs and their logs.",
@@ -1755,7 +1755,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "228033fa2765e25630c61392091cd4e86e68a31d415fda95c4c312bdb07f3fe6"
+      "sourcesHash": "edc9626710622f392b794da111c367a5fbc1bddfce82f4759d1a842921d69a3c"
     },
     "job list": {
       "purpose": "Lists the detached jobs on a machine, newest first.",
@@ -1782,7 +1782,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "754fc7c198c33588cb00c9a8bb7ba3dcf5d57503f8471c68dcecc518ff09e258"
+      "sourcesHash": "555ead9e4e1c464a3386b9631475c2538c8d0bc0880830c9a1b57bf5c6777d8c"
     },
     "job logs": {
       "purpose": "Replays or follows the event log of a detached job.",
@@ -1809,7 +1809,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "85c6231719f8c3d0617a23d1a4c659333be393edb234b6f800aab9efefb72029"
+      "sourcesHash": "fd80d57575181d615a97d16e11b68bffde1a992797a310334eaaa862db3e4f3a"
     },
     "job status": {
       "purpose": "Shows the status of a detached job.",
@@ -1836,7 +1836,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "4a35142db1e79cd7e089f2ef2c4ad16ebc911c679ddd1bfa17eb5078ab41d610"
+      "sourcesHash": "55e639421ace5573064084cc313dbf0e64c647e4df9d58666d0691fcb68d8f4e"
     },
     "job wait": {
       "purpose": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
@@ -1863,7 +1863,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "affe27c03e14fd147e6c34c9fb7241cf6eb082f4f7a0a65440b6f5f269a09c37"
+      "sourcesHash": "4af5697ee7ec1189a815f8e3315bb297614343138d1dd67c1cd4f1d6930c66e4"
     },
     "legal credits": {
       "purpose": "Shows the third party attributions and license compliance information.",
@@ -2497,7 +2497,7 @@
         "at": "2026-12-07",
         "sourceHash": "044c3cc1d8a0e9c10db1697b7cfbf47d84668b0152f4b4d97cf7f74bc111987e"
       },
-      "sourcesHash": "01475489f523dbd056029020e271f0cf604fa17c9eb64be0efbbbae50bf4a8b9"
+      "sourcesHash": "9e84b4a8ce932c45ed562e75cd6bb689afe2a88f938c08331e8ba0a77a60f2c0"
     },
     "machine scan-keys": {
       "purpose": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",

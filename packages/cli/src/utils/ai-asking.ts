@@ -9,7 +9,3 @@ export function isAiAsking(): boolean {
   const request = currentRequestContext();
   return request ? request.agent === true : isAgentEnvironment();
 }
-
-/** For a call whose log can name a delete at once: an AI does not see the log while the call runs. */
-export const logForAi = (): { captureOutput?: true } =>
-  isAiAsking() ? { captureOutput: true } : {};

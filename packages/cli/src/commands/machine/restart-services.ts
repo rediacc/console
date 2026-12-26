@@ -16,7 +16,11 @@ import { setExitCode } from '../../services/core/request-context.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
-import { parseDaemonUpgradeJson, reportDaemonUpgrade } from '../../services/renet/renet-daemons.js';
+import {
+  parseDaemonUpgradeJson,
+  reportDaemonUpgrade,
+  reposDown,
+} from '../../services/renet/renet-daemons.js';
 import type { OutputFormat } from '../../types/index.js';
 import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
@@ -131,7 +135,7 @@ async function resolveRepoNetworkId(
 
 /**
  * Print the report of the `daemons-restart` job, as tables or as data, and settle the exit code:
- * `jobExitCode` (a failed job's), else 1 when a unit failed. Set before the print, so the JSON
+ * `jobExitCode` (a failed job's), else 1 when a unit failed or an app that should run does not. Set before the print, so the JSON
  * envelope of a failed restart says success:false.
  */
 function renderRestartReport(
@@ -141,8 +145,9 @@ function renderRestartReport(
   jobExitCode?: number
 ): void {
   const table = format === 'table';
+  const isWell = report.failed.length === 0 && reposDown(report.repos).length === 0;
   if (jobExitCode !== undefined) setExitCode(jobExitCode);
-  else if (report.failed.length > 0) setExitCode(1);
+  else if (!isWell) setExitCode(1);
   if (table) {
     reportDaemonUpgrade({ ran: true, ...report });
     if (report.restarted.length === 0 && report.failed.length === 0 && report.stale.length === 0) {
@@ -154,7 +159,7 @@ function renderRestartReport(
     outputService.print(report, format);
   }
 
-  if (jobExitCode === undefined && report.failed.length === 0 && table) {
+  if (jobExitCode === undefined && isWell && table) {
     outputService.success(
       t('commands.machine.restartServices.completed', { machine: machineName })
     );

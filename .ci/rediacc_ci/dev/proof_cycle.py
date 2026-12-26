@@ -1045,6 +1045,8 @@ RC_BUSY = 15
 RC_FOLLOW_LOST = 16
 RC_DETACHED = 130
 JOB_ID_RE = re.compile(r"\bj[0-9a-f]{1,16}-[0-9a-f]{8}\b")
+# What rdc says of an app that does not run after the restart (warnUnhealthyRepos in packages/cli).
+NOT_HEALTHY_RE = re.compile(r"Repository not healthy after the restart: (\S+)")
 REPLACED_RE = re.compile(r"^renet on \S+ was [0-9a-f]+, now the proof tree's")
 
 
@@ -1083,6 +1085,16 @@ def run_restart(tree, main, target, machine):
             if rc == 0:
                 return 0, "daemons on %s restarted" % machine, fix
             if rc not in (RC_BUSY, RC_FOLLOW_LOST, RC_DETACHED):
+                down = sorted(set(NOT_HEALTHY_RE.findall(out)))
+                if down and "renet daemon restart failed" not in out:
+                    # The daemons did restart. The same command again would restart every one of them for an app that does not start.
+                    return (
+                        1,
+                        "the daemons on %s restarted, but no healthy app is behind %s; log %s"
+                        % (machine, ", ".join(down), log_path),
+                        shlex.join(["./rdc.sh", "--config", config, "machine", "health", machine])
+                        + ", then rdc repo up for each app it names",
+                    )
                 return (
                     1,
                     "`%s` failed (rc=%d): %s; log %s"

@@ -357,8 +357,8 @@ describe('generateServiceUnit', () => {
     expect(gen('cold')).not.toContain('--mode');
   });
 
-  it('gives a cold unit a stop window longer than renet needs to restart', async () => {
-    // A SIGTERM inside the cold window leaves containers STOPPED, and renet's handler has to bring them all back before it exits, bounded at 15 min renet-side. The hot budget of 90s would SIGKILL mid-restart and leave the repositories down, turning a clean `systemctl stop` into the outage cold mode exists to keep brief.
+  it('gives a cold unit the time to finish its stops and then to start every app again', async () => {
+    // A cold run that is ended lets the stops under way finish, and only then starts the apps again. A window that is over earlier would SIGKILL renet in the middle of the start and leave the apps down.
     const { _testing } = await import('../backup/backup-schedule.js');
     const stopSec = (mode: 'hot' | 'cold') => {
       const { serviceContent } = _testing.generateServiceUnit(
@@ -373,10 +373,9 @@ describe('generateServiceUnit', () => {
       return Number(m[1]);
     };
 
-    // 15 min is renet's coldRestartTimeout; anything at or under it can SIGKILL
-    // a restart that is still working.
-    expect(stopSec('cold')).toBeGreaterThan(15 * 60);
-    // And the hot unit must NOT inherit it: a 16-minute shutdown wait on every reboot, for a path whose cleanup is bounded at 60s, is its own defect.
+    // Both are bounded at 15 minutes in renet, one after the other, and a minute is left over.
+    expect(stopSec('cold')).toBe((15 + 15 + 1) * 60);
+    // And the hot unit must NOT inherit it: a shutdown wait of half an hour on every reboot, for a path whose cleanup is bounded at 60s, is its own defect.
     expect(stopSec('hot')).toBe(90);
   });
 

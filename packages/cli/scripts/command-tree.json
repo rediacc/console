@@ -180,7 +180,7 @@
         },
         {
           "name": "wait",
-          "descriptionKey": "commands.job.wait.descriptionShort",
+          "descriptionKey": "commands.job.wait.description",
           "options": [
             {
               "flags": "-m, --machine <name>",

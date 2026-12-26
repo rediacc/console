@@ -16,7 +16,7 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { currentExitCode, setExitCode } from '../services/core/request-context.js';
 import {
   formatJobDuration,
   isJobId,
@@ -39,6 +39,7 @@ import type { RenetEvent } from '../services/executor/types.js';
 import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
 import { type WaitOutcome, waitForJob } from '../services/jobs/job-wait.js';
 import { openTicketStore, sshWaitDeps } from '../services/jobs/remote-deps.js';
+import { outstandingSteps, type StepRunReport } from '../services/jobs/run-job.js';
 import { pendingStepNames } from '../services/jobs/steps.js';
 import type { Ticket } from '../services/jobs/ticket-store.js';
 import type { RenetAccess } from '../services/renet/renet-execution.js';
@@ -428,6 +429,20 @@ async function runJobWait(requested: string, options: JobCommandOptions): Promis
   store.compactIfNeeded();
 }
 
+/**
+ * What the steps behind a job that succeeded make of the exit code. A script goes on after a 0, so one that is still owed
+ * is no 0, and neither is what a step has found out itself, such as a check that failed.
+ */
+function stepsExitCode(steps: StepRunReport, jobId: string): number {
+  // An open step has said itself what it waits for, and a job that is gone from its machine has been named too.
+  const left = [...steps.failed, ...steps.heldElsewhere, ...steps.deferred];
+  if (left.length > 0) {
+    outputService.warn(t('commands.job.wait.stepsLeft', { jobId, steps: left.join(', ') }));
+  }
+  if (outstandingSteps(steps).length > 0 || steps.abandoned) return EXIT_CODES.GENERAL_ERROR;
+  return currentExitCode() ?? 0;
+}
+
 function reportWaitOutcome(outcome: WaitOutcome, jobId: string, machine: string): void {
   switch (outcome.kind) {
     case 'finished':
@@ -442,12 +457,7 @@ function reportWaitOutcome(outcome: WaitOutcome, jobId: string, machine: string)
           })
         );
       }
-      // A step that nobody could decide is still owed, and a script has to see that.
-      setExitCode(
-        outcome.exitCode === 0 && outcome.steps.open.length > 0
-          ? EXIT_CODES.GENERAL_ERROR
-          : outcome.exitCode
-      );
+      setExitCode(outcome.exitCode || stepsExitCode(outcome.steps, jobId));
       return;
     case 'timeout':
       outputService.warn(t('commands.job.wait.timedOut', { jobId, machine }));

@@ -48,7 +48,7 @@ import {
 } from './command-reversibility-builders.js';
 import { COMMAND_REVERSIBILITY } from './command-reversibility-table.js';
 
-export { COMMAND_REVERSIBILITY, type OptionLevel, type ReversibilityRow };
+export { COMMAND_REVERSIBILITY, type ReversibilityRow };
 
 /** The signature the header's `Signed-Off:` line carries; `null` before the operator signs. */
 export const REVERSIBILITY_SIGNED_OFF: string | null = 'ASKED:2026-12-18T20:47Z';

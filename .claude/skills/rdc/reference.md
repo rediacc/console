@@ -50,7 +50,7 @@ Cancel a running detached job
 
 ### rdc job wait <job-id>
 
-Resume following a job from its ticket, then acknowledge it and exit with the job's exit code
+Resume following a job from its ticket, then acknowledge it and exit with the job's exit code. When the job succeeded and a step after it is still owed, it exits with 1
 
 **Options:**
 
