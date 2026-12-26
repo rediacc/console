@@ -2932,7 +2932,7 @@
                 "<code>access_token</code>（15 分鐘）及 <code>refresh_token</code>（7 天）：讓您保持登入的 Cookie。",
                 "<code>ml_bind</code>、<code>__Host-rdc_oidc_flow</code>、<code>rdc_idl_intent</code> 及 <code>rdc_idl_bind</code>：保護以電子郵件連結或其他帳戶登入的 Cookie。最長保存 15 分鐘。",
                 "<code>sidebar_state</code>：記住側邊選單是否開啟的 Cookie。保存 7 天。",
-                "本機儲存空間，直到您清除瀏覽器資料為止：您最後使用的組織與團隊、顯示與麥克風設定、您看過或關閉的通知、您在起步步驟中輸入的內容，以及 AI 工作的狀態。行銷活動代碼（<code>rediacc_campaign_code</code>）會保留到您兌換或忽略它為止。",
+                "本機儲存空間，直到您清除瀏覽器資料為止：您最後使用的組織與團隊、顯示與麥克風設定、您看過或關閉的通知、您在起步步驟中輸入的內容、AI 工作的狀態，以及保險庫金鑰最近一次更換的識別碼，讓入口網站能夠說明哪一份復原套件有效。行銷活動代碼（<code>rediacc_campaign_code</code>）會保留到您兌換或忽略它為止。",
                 "工作階段儲存空間，直到您關閉分頁為止：登入後要開啟的頁面，以及表單、課程與對話的狀態。",
                 "瀏覽器資料庫與快取，直到您清除瀏覽器資料為止：此裝置用於加密設定檔的金鑰（<code>rediacc-device-keys</code>）及入口網站的程式檔案（<code>account-shell-...</code>）。",
                 "<code>rediacc_place</code>（本機儲存空間）：您的所在地，以及您選擇的幣別（如有），各附您選擇的時間。僅在您於入口網站選擇時，或您從我們網站前來且已在該處選擇時寫入。它保留到您清除瀏覽器資料為止。",

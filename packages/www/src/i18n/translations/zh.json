@@ -724,7 +724,7 @@
                 "<code>access_token</code>（15 分钟）和 <code>refresh_token</code>（7 天）：让您保持登录状态的 Cookie。",
                 "<code>ml_bind</code>、<code>__Host-rdc_oidc_flow</code>、<code>rdc_idl_intent</code> 和 <code>rdc_idl_bind</code>：保护通过邮件链接或其他账户登录的 Cookie。最长有效 15 分钟。",
                 "<code>sidebar_state</code>：记住侧边菜单是否打开的 Cookie。有效期 7 天。",
-                "本地存储，直到您清除浏览器数据：您上次使用的组织和团队、显示和麦克风设置、您看过或关闭的提示、您在初始步骤中输入的内容以及 AI 任务的状态。活动代码（<code>rediacc_campaign_code</code>）会保留到您兑换或关闭它为止。",
+                "本地存储，直到您清除浏览器数据：您上次使用的组织和团队、显示和麦克风设置、您看过或关闭的提示、您在初始步骤中输入的内容、AI 任务的状态，以及保险库密钥最近一次更改的标识符，以便门户能够说明哪份恢复套件有效。活动代码（<code>rediacc_campaign_code</code>）会保留到您兑换或关闭它为止。",
                 "会话存储，直到您关闭标签页：登录后要打开的页面，以及表单、课程和对话的状态。",
                 "浏览器数据库和缓存，直到您清除浏览器数据：此设备用于加密配置的密钥（<code>rediacc-device-keys</code>）以及门户的程序文件（<code>account-shell-...</code>）。",
                 "<code>rediacc_place</code>（本地存储）：您的所在地，以及您选择过的货币（如有），各自附带您作出选择的时间。仅当您在门户中作出选择，或您从我们的网站进入且曾在网站上作出选择时，才会写入。它会一直保留，直到您清除浏览器数据。",

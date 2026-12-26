@@ -5021,12 +5021,21 @@
      "version": "Effective Date: January 28, 2027",
      "parts": {
       "sections/cookiesWeUse/subsections/accountEntries/content/0": "a2006896ab76 7659e7a4c4e0",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 164a9311b601",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 7c6c3e14858c",
       "sections/cookiesWeUse/subsections/accountEntries/items/7": "0a80fa2518c4 da8779b9ce6d",
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea e6acc374939a"
      },
-     "seal": "e6882e5d648c1e4e"
+     "seal": "20a940cf84417646"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f a2e375ae5f49"
+     },
+     "seal": "65188ee9f2fb90aa"
     }
    ],
    "bg": [
@@ -5057,7 +5066,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 49dacdf6d047",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 127e0428cc80",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 7b2a3d43c7b4",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a e41f554d3e29",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 54b15250ec8f",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 337eda024ad7",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 839689988c5f",
@@ -5114,7 +5122,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b a701a1f07f52",
       "sections/whatWeDontUse/title": "35cccccdc587 cffb5ef176cd"
      },
-     "seal": "43ca0f44a924bb4f"
+     "seal": "fe654c079b910692"
     },
     {
      "day": "2026-12-25",
@@ -5125,6 +5133,16 @@
       "hero/effectiveDate": "67f04b568b19 d62edd58e299"
      },
      "seal": "0580ab0877a114a4"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f e0ca9da37f76"
+     },
+     "seal": "d00efa5910fe1ddc"
     }
    ],
    "cs": [
@@ -5155,7 +5173,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 c5bde4874810",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 80d2993213fb",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 2141caef8218",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 607e08c92ae4",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 85f62e7856af",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 430c52fda136",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 8d8013e66296",
@@ -5212,7 +5229,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b bb8bfda98c42",
       "sections/whatWeDontUse/title": "35cccccdc587 e51ebd6de288"
      },
-     "seal": "fdb14ee61bac9747"
+     "seal": "da45d8ae71e65cbd"
     },
     {
      "day": "2026-12-25",
@@ -5223,6 +5240,16 @@
       "hero/effectiveDate": "67f04b568b19 499448e9ffc0"
      },
      "seal": "c8dd19d7c9805928"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 86f5ee0851fa"
+     },
+     "seal": "b770fac702f2f718"
     }
    ],
    "da": [
@@ -5253,7 +5280,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 38e28111e864",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 be0bd4b33b66",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 517dfbf7f114",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a e27c73d69154",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 227b78ca5145",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 7303d9ad4326",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 778cfa162bac",
@@ -5310,7 +5336,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 15d3383b3469",
       "sections/whatWeDontUse/title": "35cccccdc587 94e872724741"
      },
-     "seal": "ed679a8d9c731141"
+     "seal": "c9fa41f3fce907ef"
     },
     {
      "day": "2026-12-25",
@@ -5321,6 +5347,16 @@
       "hero/effectiveDate": "67f04b568b19 180a2c2c3d8b"
      },
      "seal": "b11701c1debaeaaf"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 9e438802e87a"
+     },
+     "seal": "eff658c7c84d33e5"
     }
    ],
    "de": [
@@ -5376,7 +5412,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 21c988c4f88e",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 038e475a1efa",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a a3132c33e33b",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 4d849e0cf2a1",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 9c7f3fe6d25c",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 79902372f2fd",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 d336fa6eacb8",
@@ -5409,7 +5444,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 ceef54a87c7d",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 3638bc31ab8e"
      },
-     "seal": "1f094675eedf71c4"
+     "seal": "436ff55eb5cd2106"
     },
     {
      "day": "2026-12-24",
@@ -5482,6 +5517,16 @@
       "sections/cookiesWeUse/subsections/visitAttribution/content/0": "fda25457eae3 873142b56c91"
      },
      "seal": "97473b08d9156846"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f cc13c2809e72"
+     },
+     "seal": "3ab5df68ffbf87f9"
     }
    ],
    "el": [
@@ -5512,7 +5557,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 1b1c9e826eee",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 a3db301387ab",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 5aa0e94b843d",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 1fbb254144ee",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 3ddd001a16f9",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 b0df624fb76f",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 ad27ec816b97",
@@ -5569,7 +5613,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 64540c28d9b6",
       "sections/whatWeDontUse/title": "35cccccdc587 96d741a2fe8a"
      },
-     "seal": "0be0188307d2681c"
+     "seal": "f9331d4339805763"
     },
     {
      "day": "2026-12-25",
@@ -5580,6 +5624,16 @@
       "hero/effectiveDate": "67f04b568b19 49be99dbcdb8"
      },
      "seal": "23e090af50aa53ab"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f bcd77326e418"
+     },
+     "seal": "513753fabc64eefb"
     }
    ],
    "es": [
@@ -5635,7 +5689,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 423b904867c4",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 fc94b547f7e8",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a c6e1b5469f21",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a a176ee0751f2",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 5f6a06c803f6",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 36bc841e6f8c",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 3cd724b3900e",
@@ -5670,7 +5723,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 0a697fb9a542",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 71cc3ec7736b"
      },
-     "seal": "d103e6b75c81a494"
+     "seal": "d7e1ce7be3a6f730"
     },
     {
      "day": "2026-12-24",
@@ -5732,6 +5785,16 @@
       "sections/cookiesWeUse/subsections/consentTools/content/0": "86016b6bdeb8 c8fc76a28da8"
      },
      "seal": "c399f71fd1630111"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 2cb9bd700a3c"
+     },
+     "seal": "14c71c2dcf2afa3b"
     }
    ],
    "et": [
@@ -5794,7 +5857,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 e0658ef491db",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 de6e31676bfc",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 999d144a35a3",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a e07d8b120d0f",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 7d8dd4a95256",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 1396da703abc",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 9ad5a68fb574",
@@ -5830,7 +5892,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 56dbfb00795b",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 069b11b1c66f"
      },
-     "seal": "b84a0d42a1d5fbed"
+     "seal": "ecb0638cb7afeb02"
     },
     {
      "day": "2026-12-25",
@@ -5875,6 +5937,16 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea dedad0562b1e"
      },
      "seal": "b9dd8012e9385fa5"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f db662796fc0b"
+     },
+     "seal": "7a2aaba4ab714832"
     }
    ],
    "fi": [
@@ -5905,7 +5977,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 15430588542b",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 350c35e4041b",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 4f47e533f29b",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 602e6020b5d6",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 af9007b17a18",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 6714e7c2b949",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 c65caff361b4",
@@ -5962,7 +6033,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 0088404c8af0",
       "sections/whatWeDontUse/title": "35cccccdc587 f1b3dad37151"
      },
-     "seal": "fd3237614c5dcf7a"
+     "seal": "2d609eb909c290f0"
     },
     {
      "day": "2026-12-25",
@@ -5973,6 +6044,16 @@
       "hero/effectiveDate": "67f04b568b19 8dedeb9dcd2f"
      },
      "seal": "8df338af82a40968"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 15b5affce7ed"
+     },
+     "seal": "65b40ec97f528860"
     }
    ],
    "fr": [
@@ -6028,7 +6109,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 c91cfb60a409",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 97586aa1766e",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a dbb77b8fd997",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 1a7223af9281",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 61f9c4b44888",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 95ca7cc5eda3",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 5392924229f0",
@@ -6063,7 +6143,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 06105718bdfc",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 303457d0fc17"
      },
-     "seal": "17e272dc08aaaea9"
+     "seal": "9c25c9035ded984e"
     },
     {
      "day": "2026-12-24",
@@ -6125,6 +6205,16 @@
       "sections/cookiesWeUse/subsections/consentTools/content/0": "86016b6bdeb8 fcc291f75613"
      },
      "seal": "a567380ee966c106"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 4621d1164846"
+     },
+     "seal": "dcc24287879c6aff"
     }
    ],
    "hr": [
@@ -6155,7 +6245,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 aea5dcaa37a7",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 87ea19f6c2d2",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 9fb7731ff713",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 9f44b8832e3c",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 18c98415d504",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 369829a72360",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 03d27682784a",
@@ -6212,7 +6301,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 2127cb369a34",
       "sections/whatWeDontUse/title": "35cccccdc587 ec7abc87e931"
      },
-     "seal": "18b2022d429f6677"
+     "seal": "1cbaa6b5ac99b9bb"
     },
     {
      "day": "2026-12-25",
@@ -6223,6 +6312,16 @@
       "hero/effectiveDate": "67f04b568b19 5bb81c2fc744"
      },
      "seal": "12ac4cf3cea1bc8e"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 22207aa83c12"
+     },
+     "seal": "19f6b863d745cd7d"
     }
    ],
    "hu": [
@@ -6253,7 +6352,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 d57b8d8ebf7e",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 d67d11dad9d9",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 9c454738f93b",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a f35cac1ce625",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 9b1c08ba9271",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 2e0fdc83f2ad",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 9ddd88d871c0",
@@ -6310,7 +6408,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 45dfb458e0d4",
       "sections/whatWeDontUse/title": "35cccccdc587 55dacb347d36"
      },
-     "seal": "37cb635cedb7eb84"
+     "seal": "f8ce4cac305bcaf1"
     },
     {
      "day": "2026-12-25",
@@ -6321,6 +6419,16 @@
       "hero/effectiveDate": "67f04b568b19 3ca47e132acb"
      },
      "seal": "b818bbc0c65c7623"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 2b2259536f64"
+     },
+     "seal": "348962e1bb0912a4"
     }
    ],
    "id": [
@@ -6351,7 +6459,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 c1e1350cf6c0",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 bcb64c978795",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 6894b1cadf3b",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 16fb8c71c43c",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 0ba140c157e0",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 d4e062f325dc",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 897d83adf3b2",
@@ -6408,7 +6515,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 66810eaf79e9",
       "sections/whatWeDontUse/title": "35cccccdc587 7eae849caad7"
      },
-     "seal": "5ae2a1c3fcae264a"
+     "seal": "61caeab19b2206a2"
     },
     {
      "day": "2026-12-25",
@@ -6419,6 +6526,16 @@
       "hero/effectiveDate": "67f04b568b19 ece65de44187"
      },
      "seal": "c2e41697e2fcbdc0"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 89a9e4055eb5"
+     },
+     "seal": "4817edc841fabbf7"
     }
    ],
    "it": [
@@ -6481,7 +6598,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 2ff7b7d2f192",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 29548795bad2",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 053010b92b19",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 5c49ad11f09f",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 190d42a7b06a",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 642188648364",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 19fd1abaf77f",
@@ -6517,7 +6633,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 5ea35dd95928",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a c49f1209d083"
      },
-     "seal": "cfc88c6895d3b055"
+     "seal": "cd99897906d5fb85"
     },
     {
      "day": "2026-12-25",
@@ -6562,6 +6678,16 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea 843ffebb2c68"
      },
      "seal": "f2ac679781941403"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 76653a7b9bcf"
+     },
+     "seal": "c8257c315d50aeee"
     }
    ],
    "ja": [
@@ -6617,7 +6743,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 06986f15e0b7",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 a71eb2833ce4",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a f00392caa184",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a c66c48357bc6",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 a0782ca64c73",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 f7350288ca02",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 ef58b96a5f8c",
@@ -6653,7 +6778,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 69a1d729391c",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 5f3b8505c77e"
      },
-     "seal": "4bb147cb41dae45e"
+     "seal": "8625a2275f975096"
     },
     {
      "day": "2026-12-24",
@@ -6714,6 +6839,16 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea e3410308542b"
      },
      "seal": "ce0eec1cd1b2bcb6"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 15b7cfc0bb8c"
+     },
+     "seal": "82718342d72a616c"
     }
    ],
    "ko": [
@@ -6776,7 +6911,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 8e11e5315cf5",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 f33e876a0e08",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 8c0b94f9711c",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 88c15891a1f5",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 97f6706ad347",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 7ce853488324",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 a15036103eb3",
@@ -6812,7 +6946,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 2a8eda8da04c",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 4dc6913cdc50"
      },
-     "seal": "5cd1044ca85a0337"
+     "seal": "b451d0a7dc8eec96"
     },
     {
      "day": "2026-12-25",
@@ -6857,6 +6991,16 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea 0a3a8808e7e5"
      },
      "seal": "206dcb0d1095e5a1"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f b0c4f2f78f35"
+     },
+     "seal": "e3f1ba13eff4e0a1"
     }
    ],
    "lt": [
@@ -6887,7 +7031,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 fd63f92c6f9a",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 aeb93586feed",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a a6aa6d085337",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 364cb912608a",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 33d34a00d867",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 28b516a7657e",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 22488e3047d7",
@@ -6944,7 +7087,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 95e34149c58e",
       "sections/whatWeDontUse/title": "35cccccdc587 49a33655cc71"
      },
-     "seal": "8bf10d2f141f6853"
+     "seal": "5071da6c4cc8403c"
     },
     {
      "day": "2026-12-25",
@@ -6955,6 +7098,16 @@
       "hero/effectiveDate": "67f04b568b19 b4914660ef5d"
      },
      "seal": "29ccce95dc6a8f04"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 16fee02cb0fc"
+     },
+     "seal": "87fe9226060f0456"
     }
    ],
    "lv": [
@@ -6985,7 +7138,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 1322b629a9ae",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 4996c9c3fa69",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 96f56f3cfbc4",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a f7b46a2cf0e5",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 e789cd5fc040",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 e67bc712ad7f",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 d7487111350b",
@@ -7042,7 +7194,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b c91373b994e4",
       "sections/whatWeDontUse/title": "35cccccdc587 09edae41926d"
      },
-     "seal": "2879aa88639edb95"
+     "seal": "8c389a47ff734f85"
     },
     {
      "day": "2026-12-25",
@@ -7053,6 +7205,16 @@
       "hero/effectiveDate": "67f04b568b19 b22cc979e82e"
      },
      "seal": "9cee9048cf02336c"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 681a74747e70"
+     },
+     "seal": "95d881eaa5b45b24"
     }
    ],
    "nl": [
@@ -7083,7 +7245,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 ca317b7f7b5d",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 42e156d2df55",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 9695a4304cbd",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a cf9335c13f71",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 6bba5c3bd675",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 640bec5b23e5",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 870f481d30a6",
@@ -7140,7 +7301,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 3f7273658644",
       "sections/whatWeDontUse/title": "35cccccdc587 bf5d01d755a7"
      },
-     "seal": "e9430031479447a7"
+     "seal": "b4767b7a9b3bd67e"
     },
     {
      "day": "2026-12-25",
@@ -7151,6 +7312,16 @@
       "hero/effectiveDate": "67f04b568b19 d0f782a15759"
      },
      "seal": "33f832de34622958"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f eef0f2200af3"
+     },
+     "seal": "88257bbbb02f3ecb"
     }
    ],
    "pl": [
@@ -7244,10 +7415,9 @@
      "kind": "translated",
      "version": "Effective Date: January 28, 2027",
      "parts": {
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a dc1513402629",
       "sections/cookiesWeUse/subsections/websiteEntries/items/6": "0d0977f82486 7bc50988670f"
      },
-     "seal": "849f7d088dfca99e"
+     "seal": "a46078aaf8d6c17b"
     },
     {
      "day": "2026-12-25",
@@ -7258,6 +7428,16 @@
       "hero/effectiveDate": "67f04b568b19 68329e322e1e"
      },
      "seal": "041207bf863d10da"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 5182c0c242f6"
+     },
+     "seal": "56caf51d8b32a3e3"
     }
    ],
    "pt": [
@@ -7319,7 +7499,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 6642a86d217f",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 851b88edbb04",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a e522b75b718e",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a dde3ec771334",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 501fa136138b",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 238c3d429e72",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 80a5d076c5c3",
@@ -7354,7 +7533,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 2c64917c3bc1",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 6703a15d3eae"
      },
-     "seal": "60d426b212df0dcc"
+     "seal": "2f894e9d53f4a627"
     },
     {
      "day": "2026-12-25",
@@ -7401,6 +7580,16 @@
       "sections/cookiesWeUse/subsections/consentTools/content/0": "86016b6bdeb8 62509b6b2be2"
      },
      "seal": "3d12537e0c149179"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 1e3af6242159"
+     },
+     "seal": "f379e6de38ce0274"
     }
    ],
    "ro": [
@@ -7431,7 +7620,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 9b5617d911c3",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 5f29efbc2001",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a c9d0b00e72ed",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a f4cb3ad4391e",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 77c670723258",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 f9c6caf625fd",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 b57c94a1f463",
@@ -7488,7 +7676,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 1624951a8924",
       "sections/whatWeDontUse/title": "35cccccdc587 88a755356664"
      },
-     "seal": "57b36d3e8b92684c"
+     "seal": "47d3c2850fbc7d8a"
     },
     {
      "day": "2026-12-25",
@@ -7499,6 +7687,16 @@
       "hero/effectiveDate": "67f04b568b19 8b75d3e10206"
      },
      "seal": "771ee188cc290a98"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f c59b6207f96a"
+     },
+     "seal": "07e61bee40b884a0"
     }
    ],
    "ru": [
@@ -7553,7 +7751,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 f23b2d8bda21",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 9fa2eb674dc3",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a bc626c7fbb38",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 07d53da065c9",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 fe2adee7d6ab",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 5632682f0ecc",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 ea401b09899e",
@@ -7587,7 +7784,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 990cf4d90774",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 74624e43506a"
      },
-     "seal": "2d79031dbf1c158b"
+     "seal": "099338d1b44badf8"
     },
     {
      "day": "2026-12-24",
@@ -7660,6 +7857,16 @@
       "sections/whatWeDontUse/content2/0": "4560e72f02fd 300c636d2765"
      },
      "seal": "a0de6773483f7966"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f d182f9cab161"
+     },
+     "seal": "641f8b41cbde0ba5"
     }
    ],
    "sk": [
@@ -7690,7 +7897,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 e6c4bc3857d3",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 2a5c9885e124",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a c698029dd984",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 1874a360dac8",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 354ced41f32d",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 eff72dc368f6",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 e3608942b7db",
@@ -7747,7 +7953,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 01f16dcfafa6",
       "sections/whatWeDontUse/title": "35cccccdc587 4c332a0753bf"
      },
-     "seal": "7c8a742c697b6b7d"
+     "seal": "aa70ec62042ef9ef"
     },
     {
      "day": "2026-12-25",
@@ -7758,6 +7964,16 @@
       "hero/effectiveDate": "67f04b568b19 5ae7c9e2b339"
      },
      "seal": "6e3cd9d6682fbcbd"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 4c62b65d0ed1"
+     },
+     "seal": "f6650f98755c56ec"
     }
    ],
    "sl": [
@@ -7788,7 +8004,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 14c3440d4dbd",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 8985c2da773d",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 4c265a8ee1b8",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 9cc48b357084",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 2e39d08a4306",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 90a7ce855246",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 b9363e5e5309",
@@ -7845,7 +8060,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 7715dea53aff",
       "sections/whatWeDontUse/title": "35cccccdc587 28b4fd86ad25"
      },
-     "seal": "bed71ad39e7c2b3d"
+     "seal": "180b8c4f48317a1d"
     },
     {
      "day": "2026-12-25",
@@ -7856,6 +8071,16 @@
       "hero/effectiveDate": "67f04b568b19 5fc9a952085a"
      },
      "seal": "d92896a33e13f5cd"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 215ee196c332"
+     },
+     "seal": "ff8d0bc17a8108ba"
     }
    ],
    "sv": [
@@ -7885,7 +8110,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 e2eb25a85ca5",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 d6d982e4b22f",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 3c6998574c40",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a f1c836f9e9b0",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 d59b3abdc355",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 ea55d795a4b1",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 518c528497b6",
@@ -7941,7 +8165,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 166d0ee7539f",
       "sections/whatWeDontUse/title": "35cccccdc587 eb3a87e1d011"
      },
-     "seal": "7f41178a6a4c380c"
+     "seal": "94bc4296bfe75330"
     },
     {
      "day": "2026-12-25",
@@ -7974,6 +8198,16 @@
       "hero/effectiveDate": "67f04b568b19 8f5e949142c1"
      },
      "seal": "67a802801362971c"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f b11a50e6f4cb"
+     },
+     "seal": "88a5acef813eb83a"
     }
    ],
    "th": [
@@ -8004,7 +8238,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 39ca60aaffed",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 d4fc90769fc7",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a d30c2595ab67",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 656648edbb88",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 613d8f9576ae",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 f3d0add3ef96",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 d09ad2c1440f",
@@ -8061,7 +8294,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 3705b8d7c158",
       "sections/whatWeDontUse/title": "35cccccdc587 cd2677900a4d"
      },
-     "seal": "88b2e8e7dffcad0f"
+     "seal": "2b77c0af607444de"
     },
     {
      "day": "2026-12-25",
@@ -8072,6 +8305,16 @@
       "hero/effectiveDate": "67f04b568b19 a81f890c6588"
      },
      "seal": "b390f90457c0ed12"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 4468c87d217e"
+     },
+     "seal": "b8b9f27acad45254"
     }
    ],
    "tr": [
@@ -8128,7 +8371,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 65b006b84bb8",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 df378347d46e",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 9260a62ac18d",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a b650672b1a58",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 5bbccdafbb08",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 1279b90cb13e",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 0d39f26febdd",
@@ -8164,7 +8406,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 e924f1d3f5d7",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a f926c0310f11"
      },
-     "seal": "b3e310827e141b5e"
+     "seal": "6af49ccaadee2ec5"
     },
     {
      "day": "2026-12-24",
@@ -8224,6 +8466,16 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea ec89572ed271"
      },
      "seal": "f11d2c5cb8cf5d33"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 2b5141628696"
+     },
+     "seal": "6e3eb365f756428b"
     }
    ],
    "zh": [
@@ -8279,7 +8531,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 f9277e43b07f",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 369c12e66a64",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 08c35efcf3ec",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 8b0d4a5fb58d",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 74a0d5682a13",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 6f659665953d",
       "sections/cookiesWeUse/subsections/accountEntries/title": "c0833c4b0511 af0e9f1ec112",
@@ -8315,7 +8566,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 6c46869a3b3a",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 268c7f40b6af"
      },
-     "seal": "bf6be247807785f9"
+     "seal": "01bd03dc28089c27"
     },
     {
      "day": "2026-12-24",
@@ -8376,6 +8627,16 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea b70ff93db43f"
      },
      "seal": "fea80373177d343b"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 7a6dcaab6f76"
+     },
+     "seal": "5619d347d2437c74"
     }
    ],
    "zh-Hant": [
@@ -8406,7 +8667,6 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/0": "9c22655f61e5 7053e93e7913",
       "sections/cookiesWeUse/subsections/accountEntries/items/1": "e369644b2936 2c2cd74d0259",
       "sections/cookiesWeUse/subsections/accountEntries/items/2": "e0120a75a67a 17708a926f5d",
-      "sections/cookiesWeUse/subsections/accountEntries/items/3": "8eaf540a546a 4249f8bed281",
       "sections/cookiesWeUse/subsections/accountEntries/items/4": "e86bc1156f20 4eb8bb595d48",
       "sections/cookiesWeUse/subsections/accountEntries/items/5": "35508e235a01 1b455388bcd6",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 ea767b28f027",
@@ -8463,7 +8723,7 @@
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 68a79bb3c24e",
       "sections/whatWeDontUse/title": "35cccccdc587 ed19601392e5"
      },
-     "seal": "5a0bed6dfdd6fed5"
+     "seal": "c7d6cb1c387705fb"
     },
     {
      "day": "2026-12-25",
@@ -8474,6 +8734,16 @@
       "hero/effectiveDate": "67f04b568b19 5711b97a654d"
      },
      "seal": "5a256e2a02c25077"
+    },
+    {
+     "day": "2026-12-26",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 34c8aa2e6a3c"
+     },
+     "seal": "3fc6c27c89f6d946"
     }
    ]
   },
