@@ -6,14 +6,25 @@ import { compositeKey, parseRepoRef } from '../utils/config-schema.js';
 /**
  * Take back the config entry that a failed restore made under `ref` (`name` or `name:tag`). The GUID says which one that is:
  * the step can run days later, and by then the name can be that of another app, whose entry has the only disk key of its data.
- * A ticket of an older rdc names no GUID. Then only an entry that says itself that it was restored goes.
+ * A ticket of an older rdc names no GUID. Then nothing goes, since the entry can be that of another restore, and one that was
+ * restored is named with the command that takes it out.
  */
 export async function removeRestoredEntry(ref: string, guid: string | undefined): Promise<void> {
   const { name, tag } = parseRepoRef(ref);
   const key = compositeKey(name, tag);
   const entry = await configService.getRepository(key);
-  const isIt = guid === undefined ? entry?.restored !== undefined : entry?.repositoryGuid === guid;
-  if (isIt) await configService.removeRepository(key);
+  if (guid !== undefined) {
+    if (entry?.repositoryGuid === guid) await configService.removeRepository(key);
+    return;
+  }
+  if (entry?.restored === undefined) return;
+  outputService.warn(
+    t('commands.backup.restore.registrationNotSure', {
+      name: key,
+      guid: entry.repositoryGuid,
+      command: `rdc repo delete ${key} --archive-config`,
+    })
+  );
 }
 
 /**

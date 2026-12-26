@@ -100,6 +100,21 @@ describe('an archive intent', () => {
     expect(ids(run([old(1, 'blog'), old(2, 'shop')]))).toEqual([guid(5)]);
   });
 
+  it('does not count an entry that the same run deletes', () => {
+    const intents = [
+      { op: 'delete' as const, pointer: '/repositories/blog' },
+      {
+        op: 'archive' as const,
+        pointer: '/repositories/shop',
+        tag: 'latest',
+        repositoryGuid: guid(5),
+        deletedAt: new Date().toISOString(),
+      },
+    ];
+    const out = applyWriteIntents(sections([old(1, 'blog')], 'shop'), intents);
+    expect(ids(out.deletedRepositories as ArchivedRepository[])).toEqual([guid(1), guid(5)]);
+  });
+
   it('does not count the entry it archives as a live holder', () => {
     // The tag is gone when the archive is bounded, so its key has one holder: the new record.
     const out = applyWriteIntents(sections([], 'shop'), [

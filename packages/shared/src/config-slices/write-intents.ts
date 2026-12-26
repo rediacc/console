@@ -323,7 +323,15 @@ export function applyWriteIntents(
     ...intents.filter((intent) => intent.op === 'set'),
   ];
   for (const intent of ordered) applyOne(out, intent);
+  if (intents.some((intent) => intent.op === 'archive')) boundTheArchive(out);
   return out;
+}
+
+/** Last of all, in place: an entry that these intents archive or delete holds no disk key for an old record any more. */
+function boundTheArchive(out: Record<string, unknown>): void {
+  const archive = archiveOf(out);
+  if (archive.length === 0) return;
+  out[ARCHIVE_SECTION] = boundArchive(archive, liveKeyHolders(out[REPOSITORIES_SECTION]));
 }
 
 /**
@@ -356,11 +364,7 @@ function applyArchive(out: Record<string, unknown>, intent: ArchiveIntent): void
     ...takeRuntime(out, name, tag),
   };
   putOrDelete(out, pointer, withoutKey(tags, tag), (rest) => ({ ...family, tags: rest }));
-  // Bounded once the tag is gone, so that its own live entry is no holder of the disk key any more.
-  out[ARCHIVE_SECTION] = boundArchive(
-    [...archive, archivedRecordOf(flat, name, tag, deletedAt)],
-    liveKeyHolders(out[REPOSITORIES_SECTION])
-  );
+  out[ARCHIVE_SECTION] = [...archive, archivedRecordOf(flat, name, tag, deletedAt)];
 }
 
 /** Remove the runtime of one tag from these sections, in place, and answer it. */

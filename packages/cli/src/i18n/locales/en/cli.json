@@ -2325,6 +2325,7 @@
         "salvageNeedsSnapshot": "--salvage needs a chunk-store snapshot to restore from.",
         "salvageWholeImage": "--salvage restores a whole image; it cannot be combined with --path or --to.",
         "atIndexGap": "Snapshot {{snapshot}} has no stored listing, so {{indexed}} is read instead, taken {{gap}} earlier.",
+        "registrationNotSure": "A restore under the name {{name}} failed, and an older rdc did not write down which entry it had made. The entry of that name ({{guid}}) stays. When it is that of the failed restore, take it out with: {{command}}",
         "registrationCleanupFailed": "Could not drop the {{name}} registration after the failure ({{error}}); the config still lists it.",
         "firstBackupFits": "{{name}} becomes an app of its own, so its first backup uploads the whole image again: up to {{bytes}}. The quota has {{free}} free",
         "firstBackupTooLarge": "{{name}} becomes an app of its own, so its first backup uploads the whole image again: up to {{bytes}}, and the quota has only {{free}} free. The restore works, but {{name}} may not be backed up until there is room: delete backups that are no longer needed, or raise the quota",

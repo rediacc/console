@@ -40,12 +40,22 @@ describe('the entry of a failed restore', () => {
     expect(removeRepository).not.toHaveBeenCalled();
   });
 
-  it('of a ticket without a GUID goes only when it says itself that it was restored', async () => {
+  it('of a ticket without a GUID stays, since nothing says whose it is, and is named with the command', async () => {
     await removeRestoredEntry('web', undefined);
-    expect(removeRepository).toHaveBeenCalledTimes(1);
+    expect(removeRepository).not.toHaveBeenCalled();
+    const line = String(warn.mock.calls[0]?.[0]);
+    expect(line).toContain('web:latest');
+    expect(line).toContain('g-restored');
+    expect(line).toContain('rdc repo delete web:latest --archive-config');
+  });
+
+  it('of a ticket without a GUID is not spoken of when nothing restored has the name', async () => {
     entries.live = { 'web:latest': { repositoryGuid: 'g-new' } };
     await removeRestoredEntry('web', undefined);
-    expect(removeRepository).toHaveBeenCalledTimes(1);
+    entries.live = {};
+    await removeRestoredEntry('web', undefined);
+    expect(removeRepository).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 

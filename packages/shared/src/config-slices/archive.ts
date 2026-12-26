@@ -109,10 +109,10 @@ function forksPastTheCount(records: readonly ArchivedRepository[]): ArchivedRepo
 /**
  * The archive after an archive write, bounded so a repeated fork/delete or create/delete cycle cannot grow it without limit (vm:check left 663 records named `vmcheck-base` in one config).
  *
- * The archive exists so `repo admin archive restore <guid>` can bring a record back, and so a backup taken before the delete stays decryptable: what a restore needs is the GUID plus the LUKS credential. Records are keyed by GUID, and every create and fork mints a new one, so a repeat never replaces an older record and deduping by GUID bounds nothing. Two rules bound it, and neither drops a record that holds the only copy of a disk key (`withoutLastKeys`); only a person's purge ends such a record:
+ * The archive exists so `repo admin archive restore <guid>` can bring a record back, and so a backup taken before the delete stays decryptable: what a restore needs is the GUID plus the LUKS credential. Records are keyed by GUID, and every create and fork mints a new one, so a repeat never replaces an older record and deduping by GUID bounds nothing. Two rules bound it. A record that holds the only copy of a disk key is dropped by neither, however old it is (`withoutLastKeys`), and only a person's purge ends it:
  *
- * - Records older than ARCHIVE_RETENTION_DAYS are dropped.
- * - Fork records beyond the newest ARCHIVED_FORKS_PER_NAME per repository name are dropped. A fork's backups ride the parent's lineage (repo-delete-settle.ts settleCloudBackups). Grand records are never capped by count.
+ * - Of the records older than ARCHIVE_RETENTION_DAYS, those go whose disk key a live entry or a record that stays holds.
+ * - Of the fork records beyond the newest ARCHIVED_FORKS_PER_NAME per repository name, those go by the same condition. A fork's backups ride the parent's lineage (repo-delete-settle.ts settleCloudBackups). Grand records are never capped by count.
  *
  * `live` is every live entry of the same config, after the write. A record with an unparseable `deletedAt` is kept. Order is preserved. `rdc config prune --gone-machine-repos` does not apply this: its buckets are selected one by one, and archive expiry belongs to the archives bucket.
  */

@@ -126,3 +126,28 @@ it('machine prune names what it keeps for its key, with the command of a person'
   expect(said).toContain('rdc repo admin archive purge 00000000-0000-4000-8000-000000000003');
   expect(said).not.toContain('000000000001');
 });
+
+describe('config prune --orphan-repos', () => {
+  const withLive = (placement: object) => {
+    const cfg = h.disk as RdcConfig;
+    const latest = {
+      repositoryGuid: '00000000-0000-4000-8000-000000000009',
+      credential: 'key-gone',
+    };
+    const shop = { grand: 'latest', ...placement, tags: { latest } };
+    h.disk = { ...cfg, resources: { ...cfg.resources, repositories: { shop } } } as RdcConfig;
+  };
+
+  it('keeps the old record whose key only an entry has that goes in the same run', async () => {
+    withLive({});
+    await applyConfigPrune({ orphanRepos: true });
+    expect((h.disk as RdcConfig).resources?.repositories).toEqual({});
+    expect(keys()).toEqual(['key-week', 'key-last-day', 'key-gone']);
+  });
+
+  it('control: an entry that stays holds the key, so the old record goes', async () => {
+    withLive({ placement: { machine: 'm1' } });
+    await applyConfigPrune({ orphanRepos: true });
+    expect(keys()).toEqual(['key-week', 'key-last-day']);
+  });
+});

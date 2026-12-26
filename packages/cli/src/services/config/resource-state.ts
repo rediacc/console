@@ -39,6 +39,7 @@ import type {
   SSHContent,
 } from '../../types/index.js';
 import { outputService } from '../core/output.js';
+import { EntryTakenError, withoutLostEntry } from './entry-taken.js';
 import { grandTagFor, isCommitFamily } from './grand-tag.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
 import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
@@ -273,37 +274,6 @@ function persistPatch(state: LocalState, cfg: RdcConfig, keepEmpty = false): Rdc
       repos: section({ ...unownedRuntime(cfg), ...stateRepos }),
     },
   };
-}
-
-/** A write would have taken over the entry of another repository (withoutLostEntry). Nothing was written. */
-class EntryTakenError extends Error {}
-
-/** The GUIDs in a document: of the live repositories by `name:tag`, and of all, the archived ones included. */
-function guidsIn(doc: RdcConfig): { live: Map<string, string>; all: Set<string> } {
-  const live = new Map<string, string>();
-  for (const [name, family] of Object.entries(doc.resources?.repositories ?? {})) {
-    for (const [tag, record] of Object.entries(family.tags)) {
-      live.set(`${name}:${tag}`, record.repositoryGuid);
-    }
-  }
-  const archived = (doc.resources?.deletedRepositories ?? []).map((r) => r.repositoryGuid);
-  return { live, all: new Set([...live.values(), ...archived]) };
-}
-
-/**
- * `next` as it is, unless a name in it has got another repository than in `over`, the document it is written over, and the one
- * it had is nowhere in `next`. An entry is the only place of the GUID and the disk key of its data, so no write takes it over:
- * neither a caller's mistake nor another rdc that has given the same name at the same time.
- */
-function withoutLostEntry(next: RdcConfig, over: RdcConfig): RdcConfig {
-  const before = guidsIn(over);
-  const after = guidsIn(next);
-  for (const [name, guid] of before.live) {
-    const now = after.live.get(name);
-    if (now === undefined || now === guid || after.all.has(guid)) continue;
-    throw new EntryTakenError(t('services.resourceState.entryTaken', { name, guid, other: now }));
-  }
-  return next;
 }
 
 /**
@@ -614,20 +584,35 @@ export class RemoteResourceState implements ResourceState {
       await this.pushEdits();
     } catch (error) {
       // The refused edit is not kept, or the next write of this process would carry it again.
-      if (error instanceof EntryTakenError) this.state = structuredClone(this.base);
+      if (error instanceof EntryTakenError) {
+        this.seatOn(await configFileStorage.loadDecrypted(this.configName));
+      }
       throw error;
     }
   }
 
-  /** Put this process's edits on top of `view`, the server's copy as it is now. */
+  /** This view and what it is compared with, both from `view`, the server's copy. An edit of this process is gone then. */
+  private seatOn(view: RdcConfig): void {
+    this.state = loadLocalState(view);
+    this.base = structuredClone(this.state);
+  }
+
+  /**
+   * Put this process's edits on top of `view`, the server's copy as it is now. The edits are the difference between state and
+   * base, so the two change together or not at all. A taken name leaves both, and the edits are tried once more on a newer
+   * copy. After any other error both are the server's copy: the cache is that already, and the old state written over it would
+   * remove what another device has added.
+   */
   private reseat(view: RdcConfig): void {
-    const fresh = loadLocalState(view);
+    let next: RdcConfig;
     try {
-      const next = rebaseOnto(this.configName, this.base, this.state, view, this.version);
-      this.state = loadLocalState(next);
-    } finally {
-      this.base = fresh;
+      next = rebaseOnto(this.configName, this.base, this.state, view, this.version);
+    } catch (error) {
+      if (!(error instanceof EntryTakenError)) this.seatOn(view);
+      throw error;
     }
+    this.state = loadLocalState(next);
+    this.base = loadLocalState(view);
   }
 
   private async pushEdits(): Promise<void> {

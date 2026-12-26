@@ -339,7 +339,7 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   const archive = [...(cfg.resources?.deletedRepositories ?? [])];
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
   const arch: ArchiveClasses = wantArchives
-    ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived))
+    ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived), holdersAfter(cfg, options))
     : { expired: [], lastKeys: [], inGrace: [] };
 
   const goneMachineRepos = findGoneMachineRepos(cfg);
@@ -556,12 +556,23 @@ function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix:
   return gone.map((machine) => `${prefix}.${machine}`);
 }
 
+/** The entries that still hold a disk key at the end of this run: one that the run removes keeps none for an old record. */
+function holdersAfter(cfg: RdcConfig, options: ConfigPruneOptions): KeyHolder[] {
+  const families = { ...cfg.resources?.repositories };
+  if (options.orphanRepos) for (const { name } of findOrphanRepos(cfg)) delete families[name];
+  return liveKeyHolders(families);
+}
+
 /** Classify and remove expired archives from `cfg` in-place; return both lists. */
-function mutateAndExtractArchives(cfg: RdcConfig, purgeAll: boolean): ArchiveClasses {
+function mutateAndExtractArchives(
+  cfg: RdcConfig,
+  purgeAll: boolean,
+  holders: readonly KeyHolder[]
+): ArchiveClasses {
   const all = cfg.resources?.deletedRepositories ?? [];
   const cls: ArchiveClasses = purgeAll
     ? { expired: all, lastKeys: [], inGrace: [] }
-    : classifyArchives(all, liveKeyHolders(cfg.resources?.repositories));
+    : classifyArchives(all, holders);
   if (cfg.resources && cls.expired.length > 0) {
     // By record, not by GUID: a repository that was restored and deleted again has a second, younger one.
     cfg.resources.deletedRepositories = all.filter((a) => !cls.expired.includes(a));

@@ -294,6 +294,7 @@
   "commands.backup.restore.placeRequired": "A restore artifact must name where it lives: use repo@place (for example shop:nightly@backup-1).",
   "commands.backup.restore.pulling": "Pulling {{name}} from {{place}}...",
   "commands.backup.restore.registrationCleanupFailed": "Could not drop the {{name}} registration after the failure ({{error}}); the config still lists it.",
+  "commands.backup.restore.registrationNotSure": "A restore under the name {{name}} failed, and an older rdc did not write down which entry it had made. The entry of that name ({{guid}}) stays. When it is that of the failed restore, take it out with: {{command}}",
   "commands.backup.restore.restored": "Restored {{name}} onto {{machine}}",
   "commands.backup.restore.restoringSnapshot": "Restoring {{name}} from snapshot {{snapshot}}...",
   "commands.backup.restore.retentionLeftBehind": "How long backups are kept was set for the source and is not set for {{name}}. To keep them the same way, run: rdc backup retention set {{name}} {{options}}",

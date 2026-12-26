@@ -16,6 +16,7 @@ const { mockConfigFileStorage } = vi.hoisted(() => ({
     updateCache: vi.fn(),
     update: vi.fn(),
     save: vi.fn(),
+    setRemoteStateWriter: vi.fn(),
   },
 }));
 
@@ -452,6 +453,58 @@ describe('RemoteResourceState persist', () => {
       }
     );
 
+    /** The server's copy with an app of another device in it, and `more` on top. */
+    const withMail = (more: object = {}, machines?: object) => {
+      const config = structuredClone(baseConfig);
+      const mail = { grand: 'latest', tags: { latest: { repositoryGuid: MAIL } } };
+      Object.assign(config.resources?.repositories ?? {}, { mail, ...more });
+      if (machines) Object.assign(config.resources?.machines ?? {}, machines);
+      return config;
+    };
+
+    it('a second look at the server takes no entry of another device away', async () => {
+      const adapter = createAdapter();
+      const theirs = { grand: 'latest', tags: { latest: { repositoryGuid: OLD_BLOG } } };
+      adapter.pull
+        .mockResolvedValueOnce({ config: withMail({ blog: theirs }), version: 5, sdkEpoch: 1 })
+        .mockResolvedValue({ config: withMail(), version: 6, sdkEpoch: 1 });
+      adapter.push
+        .mockRejectedValueOnce(new RemoteVersionConflictError('Version conflict: current is 5'))
+        .mockResolvedValue({ version: 7 });
+      const state = loadState(adapter);
+      const repos = state.getRepositories();
+      repos['blog:latest'] = { repositoryGuid: NEW };
+      // The name was taken at the first look and is free at the second one.
+      await state.setRepositories(repos);
+      const doc = adapter.push.mock.calls.at(-1)?.[0] as RdcConfig;
+      expect(guidsOf(doc)).toContain(`mail:latest ${MAIL}`);
+      expect(guidsOf(doc)).toContain(`blog:latest ${NEW}`);
+    });
+
+    it('nor does the next write after a merge that failed for another reason', async () => {
+      const { outputService } = await import('../core/output.js');
+      const adapter = createAdapter();
+      const theirs = withMail({}, { m1: { ip: '10.0.0.7', user: 'root' } });
+      adapter.pull.mockResolvedValue({ config: theirs, version: 5, sdkEpoch: 1 });
+      adapter.push
+        .mockRejectedValueOnce(new RemoteVersionConflictError('Version conflict: current is 5'))
+        .mockResolvedValue({ version: 6 });
+      const state = loadState(adapter);
+      // Both sides have changed the address, and saying so fails.
+      const warn = vi.spyOn(outputService, 'warn').mockImplementationOnce(() => {
+        throw new Error('write EPIPE');
+      });
+      await expect(state.setMachines({ m1: { ip: '10.0.0.9', user: 'root' } })).rejects.toThrow(
+        'EPIPE'
+      );
+      warn.mockRestore();
+      await state.setDeletedRepositories([]);
+      await state.setMachines({ ...state.getMachines(), m2: { ip: '10.0.0.2', user: 'root' } });
+      const doc = adapter.push.mock.calls.at(-1)?.[0] as RdcConfig;
+      expect(guidsOf(doc)).toContain(`mail:latest ${MAIL}`);
+      expect(doc.resources?.machines?.m1).toMatchObject({ ip: '10.0.0.7' });
+    });
+
     it('nor does the replay, when another device has given the same name first', async () => {
       const adapter = createAdapter();
       adapter.push.mockRejectedValue(
@@ -472,4 +525,5 @@ describe('RemoteResourceState persist', () => {
   });
 });
 
+const MAIL = '55555555-5555-4555-8555-555555555555';
 const OLD_BLOG = '11111111-1111-4111-8111-cccccccccccc';
