@@ -28,7 +28,7 @@ Resolution: fixed dd29b55eddca086a026a1649c5e0730a10040fc7 | d778be9d 2026-12-26
 Anchor: in-diff
 Claim: Organization() is now attached to every span (telemetry.go StartSpan) and every log record (EmitLog), but no test asserts the user.organization attribute is present on spans or logs, or absent from metrics as the new comment promises.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | a test holds it: private/renet pkg/telemetry/sent_test.go:27 fails when the attribute is missing where it is sent, or stands on a metric | d778be9d 2026-12-26T05:18:47Z
 
 ### e261bd31.3 [low] pkg/telemetry/switch_test.go:31
 Anchor: in-diff
