@@ -71,6 +71,8 @@ export const PROXY_EXCLUSIONS: Record<string, string> = {
   // ── The caller's config set ───────────────────────────────────────────
   'repo admin orphan list':
     "Judges each image against every config the CALLER can read; a remote executor would judge against its own configs and report the caller's repositories as orphans. Run it without --proxy.",
+  'repo admin orphan adopt':
+    "Gives a disk key of the caller's config to a disk that no config names, which only a person at the caller's terminal may do. Run it without --proxy.",
   'repo admin orphan delete':
     "Refuses a GUID any config the CALLER can read still names; a remote executor would check its own configs and could delete an image the caller's config names. Run it without --proxy.",
 };
@@ -157,14 +159,19 @@ const DEFAULT_POSITIONAL_KIND: PositionalKind = 'plain';
  */
 const MACHINE_NAME_CREATORS = new Set<string>(['machine add', 'machine provision', 'provider add']);
 
+const ORPHAN_REF_COMMANDS = new Set<string>([
+  'repo admin orphan adopt',
+  'repo admin orphan delete',
+]);
+
 export function classifyPositional(pathKey: string, domain: string, name: string): PositionalKind {
   // `rdc job status <job-id>` and `rdc job logs <job-id>` name the job; an `id`
   // argument on the `job` domain is the same thing under an older spelling.
   if (domain === 'job' && (name === 'id' || name === 'job-id')) return 'job-id';
   // `provider remove <name>` names an EXISTING configured provider, so the console can bind its provider picker to it. Path-aware on purpose: `provider add <name>` and `machine provision <name>` name NEW resources, so there is nothing to pick and they stay plain.
   if (pathKey === 'provider remove' && name === 'name') return 'provider';
-  // `repo admin orphan delete <ref>` names an orphan image as `<guid>@<machine>`, which no config repository carries, so it is not a repo-ref: the AI tool path's config check would refuse every orphan as an unknown repository.
-  if (pathKey === 'repo admin orphan delete' && name === 'ref') return 'plain';
+  // `repo admin orphan delete <ref>` and `adopt <ref>` name an orphan image as `<guid>@<machine>`, which no config repository carries, so it is not a repo-ref: the AI tool path's config check would refuse every orphan as an unknown repository.
+  if (ORPHAN_REF_COMMANDS.has(pathKey) && name === 'ref') return 'plain';
   // A machine verb's `<name>` positional names an EXISTING configured machine (`machine status`, `health`, `deprovision`, `prune`, `remove`, `setup`, `scan-keys`), so the console can bind its machine picker to it and its container discovery / context / policy layers can resolve the machine from the ref. Same path-aware carve-out as `provider remove` above: the commands
   // below name a machine (or provider) that does NOT exist yet, so there is nothing to pick and they stay plain: `machine add` registers a brand-new machine under this name, `machine provision` provisions a brand-new cloud machine under this name, `provider add` names a new cloud PROVIDER, not a machine.
   if (domain === 'machine' && name === 'name' && !MACHINE_NAME_CREATORS.has(pathKey)) {

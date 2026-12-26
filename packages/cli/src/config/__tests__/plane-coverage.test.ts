@@ -175,8 +175,9 @@ describe('command plane coverage', () => {
     // 260 -> 261, machine 134 -> 135: `repo import-check` reads a source machine over SSH with one fixed script (PLAN-comparison-import CM4).
     // 261 -> 265, other 62 -> 66: `plan machines list|remove|undo|extra` ask the account server and reach no machine (PLAN-license-machines LM6).
     // 265 -> 268, other 66 -> 69: `telemetry off|on|status` read and write one file of this device and reach no machine.
-    expect(COMMANDS.length).toBe(268);
-    expect(counts).toEqual({ config: 64, machine: 135, other: 69 });
+    // 268 -> 269, machine 135 -> 136: `repo admin orphan adopt` reads the list of a machine for a disk without an entry.
+    expect(COMMANDS.length).toBe(269);
+    expect(counts).toEqual({ config: 64, machine: 136, other: 69 });
   });
 
   it('records the interactive commands', () => {
@@ -244,7 +245,8 @@ describe('command plane coverage', () => {
     // 126 -> 127: `stack propose` (PLAN-ai-security-fixes-mobile SL2).
     // 127 -> 128: `machine enrol` is machine-plane and non-interactive (MA15).
     // 128 -> 129: `repo import-check` is machine-plane and non-interactive, and PROXY_EXCLUSIONS keeps it off the proxy (CM4).
-    expect(machineNonInteractive.length).toBe(129);
+    // 129 -> 130: `repo admin orphan adopt`, which PROXY_EXCLUSIONS keeps off the proxy.
+    expect(machineNonInteractive.length).toBe(130);
   });
 
   it('plane and interactive entries all point at real commands', () => {

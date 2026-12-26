@@ -37,7 +37,7 @@ vi.mock('../core/output.js', () => ({
   outputService: { info: vi.fn(), warn: vi.fn(), success: vi.fn(), print: vi.fn() },
 }));
 
-import { analyzePrune, buildPruneReport } from '../repo/prune.js';
+import { analyzePrune, buildPruneReport, configsThatKnow } from '../repo/prune.js';
 
 const ORPHAN = '260f0a05-1111-4222-8333-444455556666';
 const KNOWN = 'b9521afd-0cbd-4481-92ed-f798268a69dd';
@@ -49,6 +49,27 @@ beforeEach(() => {
   mocks.others = {};
   mocks.inRequest = false;
   mocks.loaded = [];
+});
+
+describe('configsThatKnow', () => {
+  it('names each config that has the GUID, live or archived, and nothing of its contents', async () => {
+    const live = { repositories: { app: { tags: { latest: { repositoryGuid: ORPHAN } } } } };
+    const record = { repositoryGuid: ORPHAN.toUpperCase(), deletedAt: '2026-01-01T00:00:00Z' };
+    mocks.others = {
+      work: { resources: live },
+      old: { resources: { deletedRepositories: [record] } },
+      other: { resources: { repositories: {} } },
+    };
+    expect(new Set(await configsThatKnow(ORPHAN))).toEqual(new Set(['old', 'work']));
+    expect(await configsThatKnow(KNOWN)).toEqual(['dev']);
+    mocks.archived = [record];
+    expect(new Set(await configsThatKnow(ORPHAN))).toEqual(new Set(['dev', 'old', 'work']));
+  });
+
+  it('says so when one of them cannot be read', async () => {
+    mocks.others = { locked: { encryption: { mode: 'master-password' } } };
+    await expect(configsThatKnow(ORPHAN)).rejects.toThrow(/locked/);
+  });
 });
 
 describe('analyzePrune', () => {

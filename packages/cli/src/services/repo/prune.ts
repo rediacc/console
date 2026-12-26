@@ -60,6 +60,8 @@ interface ConfigScanResult {
   guidSources: Map<string, string[]>;
   /** GUID -> most recent deletedAt across every archive; null when no record of it carries a readable date. */
   archived: Map<string, Date | null>;
+  /** GUID -> the configs whose archive has it. */
+  archivedIn: Map<string, Set<string>>;
   /** Grand GUID of configured forks -> those forks, as `name:tag in config`: lineages a config still names. */
   lineages: Map<string, Set<string>>;
   configsRead: string[];
@@ -69,11 +71,13 @@ const keyOf = (guid: string): string => guid.toLowerCase();
 
 /** Record an archive entry, keeping the most recent readable deletedAt when several records name the GUID. */
 function recordArchived(
-  archived: ConfigScanResult['archived'],
-  record: { repositoryGuid?: string; deletedAt?: string }
+  { archived, archivedIn }: ConfigScanResult,
+  record: { repositoryGuid?: string; deletedAt?: string },
+  name: string
 ): void {
   if (!record.repositoryGuid) return;
   const guid = keyOf(record.repositoryGuid);
+  archivedIn.set(guid, (archivedIn.get(guid) ?? new Set()).add(name));
   const at = new Date(record.deletedAt ?? '');
   const known = archived.get(guid) ?? null;
   if (Number.isNaN(at.getTime())) archived.set(guid, known);
@@ -116,7 +120,7 @@ async function scanCurrentConfig(scan: ConfigScanResult, name: string): Promise<
     recordNamed(scan, repo.config, repo.name, name);
   }
   for (const record of await readCurrent(() => configService.listArchivedRepositories())) {
-    recordArchived(scan.archived, record);
+    recordArchived(scan, record, name);
   }
 }
 
@@ -151,7 +155,7 @@ function recordCopy(scan: ConfigScanResult, config: RdcConfig, name: string): vo
     }
   }
   for (const record of config.resources?.deletedRepositories ?? []) {
-    recordArchived(scan.archived, record);
+    recordArchived(scan, record, name);
   }
 }
 
@@ -174,6 +178,7 @@ async function scanConfigs(): Promise<ConfigScanResult> {
   const scan: ConfigScanResult = {
     guidSources: new Map(),
     archived: new Map(),
+    archivedIn: new Map(),
     lineages: new Map(),
     configsRead: [current],
   };
@@ -204,6 +209,14 @@ async function scanConfigs(): Promise<ConfigScanResult> {
     );
   }
   return scan;
+}
+
+/** The names of the configs of this computer that have an entry or an archived record of `guid`. Throws when one cannot be read. */
+export async function configsThatKnow(guid: string): Promise<string[]> {
+  const { guidSources, archivedIn } = await scanConfigs();
+  return [
+    ...new Set([...(guidSources.get(keyOf(guid)) ?? []), ...(archivedIn.get(keyOf(guid)) ?? [])]),
+  ];
 }
 
 /** Resolve the grace-day threshold from options or config. No flag shortens it in a hosted run. */

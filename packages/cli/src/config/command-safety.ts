@@ -188,6 +188,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'repo admin autostart enable': 'caution',
   'repo admin autostart list': 'none',
   'repo admin fsck': 'none',
+  'repo admin orphan adopt': 'caution',
   'repo admin orphan delete': 'destructive',
   'repo admin orphan list': 'none',
   'repo admin ownership': 'caution',

@@ -1,5 +1,5 @@
 {
-  "version": "e25138f70d5e3244",
+  "version": "ad1551ab6ddaa999",
   "languages": [
     "en"
   ],
@@ -13968,6 +13968,88 @@
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "repo",
+        "admin",
+        "orphan",
+        "adopt"
+      ],
+      "pathKey": "repo admin orphan adopt",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.admin.orphan.adopt.description",
+      "label": "Make a config entry for a repository that is on a machine and that no config of this computer names any more, with the disk key of another repository. It is for an app that lost its entry while a fork of it still has the same key. Only a person at a terminal can do this. The machine is not changed, and whether the key opens the disk shows when the app starts.",
+      "summaryKey": "commands.repo.admin.orphan.adopt.descriptionShort",
+      "summary": "Make a config entry for a disk that no config names",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--key-of <repository>",
+          "long": "key-of",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.repo.admin.orphan.adopt.keyOfOption",
+          "label": "The repository, live or archived, whose disk key opens the disk"
+        },
+        {
+          "flags": "--as <name>",
+          "long": "as",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.admin.orphan.adopt.asOption",
+          "label": "The name of the new entry; without it, the name that the machine has"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.repo.admin.orphan.adopt.refArgument",
+          "label": "The disk, as <guid>@<machine>"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Gives a disk key of the caller's config to a disk that no config names, which only a person at the caller's terminal may do. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoAdminOrphanAdopt",
+      "detachable": false,
+      "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": null

@@ -7,7 +7,7 @@ order: 2
 language: zh
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "d3fa2ea5701ede50"
+sourceHash: "f4c30ab59dddeeef"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3495,6 +3495,22 @@ rdc repo admin orphan delete <ref> [options]
 | `--force-delete-mounted` | {{t:cli.commands.repo.admin.orphan.delete.forceOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--dry-run` | {{t:cli.options.dryRun}} | {{t:cliReference.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+
+
+<a id="cli-local-repo-admin-orphan-adopt"></a>
+**adopt:**
+
+{{t:cli.commands.repo.admin.orphan.adopt.description}}
+
+```bash
+rdc repo admin orphan adopt <ref> [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--key-of <repository>` | {{t:cli.commands.repo.admin.orphan.adopt.keyOfOption}} | {{t:cliReference.optionLabels.yes}} | - |
+| `--as <name>` | {{t:cli.commands.repo.admin.orphan.adopt.asOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 

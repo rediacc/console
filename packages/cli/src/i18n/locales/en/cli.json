@@ -1820,6 +1820,30 @@
             "starting": "Deleting repository image {{guid}} on {{machine}}...",
             "completed": "Deleted repository image {{guid}} from {{machine}}",
             "failed": "Deleting repository image {{guid}} failed"
+          },
+          "adopt": {
+            "descriptionShort": "Make a config entry for a disk that no config names",
+            "description": "Make a config entry for a repository that is on a machine and that no config of this computer names any more, with the disk key of another repository. It is for an app that lost its entry while a fork of it still has the same key. Only a person at a terminal can do this. The machine is not changed, and whether the key opens the disk shows when the app starts.",
+            "refArgument": "The disk, as <guid>@<machine>",
+            "keyOfOption": "The repository, live or archived, whose disk key opens the disk",
+            "asOption": "The name of the new entry; without it, the name that the machine has",
+            "personOnly": "Only a person at a terminal can make an entry for a disk that no config names.",
+            "keyAmbiguous": "\"{{ref}}\" means several archived repositories with different disk keys. Name one by its GUID.",
+            "noKey": "This config has no disk key of \"{{ref}}\".",
+            "known": "This config has an entry for {{guid}} already: \"{{name}}\". Nothing was changed.",
+            "knownElsewhere": "{{guid}} is known to another config of this computer: {{configs}}. Its entry or its archived record there has the right disk key. Nothing was changed.",
+            "archived": "The archive of this config has the entry of {{guid}}, with its own disk key: \"{{name}}\". Nothing was changed.",
+            "archivedNext": "Take that one, its key is the right one.",
+            "archivedRestore": "Bring the archived entry back",
+            "notThere": "\"{{machine}}\" has no repository {{guid}}.",
+            "needsName": "The machine has no name for {{guid}}. Give it one with --as.",
+            "needsTag": "The disk is one of a fork, so its name needs a tag: --as {{name}}:<tag>",
+            "nameTaken": "The name \"{{name}}\" belongs to another repository in this config. Give another one with --as.",
+            "familyOnMachine": "\"{{relative}}\" lives on \"{{other}}\". The entries of an app and its forks share one place, so \"{{name}}\" cannot be entered on \"{{machine}}\". Give it a name of its own with --as. Nothing was changed.",
+            "familyInDatastore": "\"{{relative}}\" lives in the datastore \"{{other}}\". The entries of an app and its forks share one place, so \"{{name}}\" cannot be entered on \"{{machine}}\". Give it a name of its own with --as. Nothing was changed.",
+            "familyNowhere": "\"{{relative}}\" lives at no known place. The entries of an app and its forks share one place, so \"{{name}}\" cannot be entered on \"{{machine}}\". Give it a name of its own with --as. Nothing was changed. \"rdc config reconcile\" finds the place of the others.",
+            "confirm": "Make the entry \"{{name}}\" for {{guid}} on \"{{machine}}\", with the disk key of \"{{holder}}\"?",
+            "completed": "The entry \"{{name}}\" is in this config. Whether the key opens the disk shows now: {{command}}"
           }
         },
         "description": "Repository administration and maintenance verbs.",
@@ -3716,7 +3740,8 @@
       "serverCertMint": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
       "serverStatus": "Finds the server through the caller's local install record; a remote executor holds none. Run it without --proxy.",
       "serverUpgrade": "Drives child commands and the caller's local install record (and --local-image, the caller's Docker); a remote executor would act from its own. Run it without --proxy.",
-      "repoImportCheck": "Checks the caller's own computer, source tree or a machine with the caller's local renet; a remote executor would check itself. Run it without --proxy."
+      "repoImportCheck": "Checks the caller's own computer, source tree or a machine with the caller's local renet; a remote executor would check itself. Run it without --proxy.",
+      "repoAdminOrphanAdopt": "Gives a disk key of the caller's config to a disk that no config names, which only a person at the caller's terminal may do. Run it without --proxy."
     },
     "advisory": {
       "description": "Curated security advisories Rediacc publishes as a signed feed, and the deterministic exposure check that runs an advisory's probe spec over a repository's containers. Every advisory is verified under the signing keys shipped with the CLI before it is shown or probed.",

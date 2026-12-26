@@ -3202,6 +3202,21 @@
       ]
     },
     {
+      "path": "repo admin orphan adopt",
+      "purpose": "Make a config entry for a disk that no config names",
+      "notFor": [],
+      "signature": "<ref> --key-of <repository>",
+      "example": "rdc repo admin orphan adopt <ref> --key-of <repository>",
+      "run": {
+        "kind": "handoff",
+        "line": "rdc repo admin orphan adopt <ref> --key-of <repository>",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+      },
+      "terms": [
+        "Make a config entry for a repository that is on a machine and that no config of this computer names any more, with the disk key of another repository. It is for an app that lost its entry while a fork of it still has the same key. Only a person at a terminal can do this. The machine is not changed, and whether the key opens the disk shows when the app starts."
+      ]
+    },
+    {
       "path": "repo admin orphan delete",
       "purpose": "Delete one orphan repository image by GUID",
       "notFor": [],

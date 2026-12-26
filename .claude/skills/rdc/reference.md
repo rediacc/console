@@ -1529,6 +1529,16 @@ Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-frie
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Requires file upload; use CLI directly.
 
+### rdc repo admin orphan adopt <ref>
+
+Make a config entry for a repository that is on a machine and that no config of this computer names any more, with the disk key of another repository. It is for an app that lost its entry while a fork of it still has the same key. Only a person at a terminal can do this. The machine is not changed, and whether the key opens the disk shows when the app starts.
+
+**Options:**
+
+- `--key-of <repository>`: The repository, live or archived, whose disk key opens the disk
+- `--as <name>`: The name of the new entry; without it, the name that the machine has
+- `--debug`: Enable debug output
+
 ### rdc repo admin orphan list <machine>
 
 List the repository images on a machine and whether each one is an orphan that no config names.

@@ -169,15 +169,24 @@ function validNetworkId(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
 }
 
+/** One repository of a machine's list, by its GUID in lowercase. */
+export interface ListedRepo {
+  guid: string;
+  repoName?: string;
+  networkId?: number;
+  isFork: boolean;
+  grandGuid?: string;
+}
+
 /**
- * Every repository GUID (lowercase) one datastore of the machine holds: one `repository_list` call. Unlike the
- * probes above this THROWS when the listing cannot be read, because its caller (`plan retire --expired`)
- * treats an absent GUID as proof the repository is gone and must never read a failed probe as an empty machine.
+ * Every repository one datastore of the machine holds: one `repository_list` call. Unlike the
+ * probes above this THROWS when the listing cannot be read, because its callers
+ * treat an absent GUID as proof the repository is gone and must never read a failed probe as an empty machine.
  */
-export async function listRepoGuids(
+export async function listRepos(
   machineName: string,
   options: ProbeOptions = {}
-): Promise<Set<string>> {
+): Promise<ListedRepo[]> {
   const result = await getExecutor().execute({
     functionName: 'repository_list',
     machineName,
@@ -194,5 +203,27 @@ export async function listRepoGuids(
     throw new Error(reason || `repository_list exited ${result.exitCode}`);
   }
   const repos = parseRepositoryListOutput(result.stdout);
-  return new Set(repos.map((r) => String(r.name ?? '').toLowerCase()).filter(Boolean));
+  const text = (value: unknown): string | undefined =>
+    typeof value === 'string' && value !== '' ? value : undefined;
+  return repos.flatMap((r) => {
+    const guid = text(r.name)?.toLowerCase();
+    if (guid === undefined) return [];
+    return [
+      {
+        guid,
+        repoName: text(r.repo_name),
+        networkId: validNetworkId(r.network_id),
+        isFork: r.is_fork === true,
+        grandGuid: text(r.grand_guid),
+      },
+    ];
+  });
+}
+
+/** The GUIDs (lowercase) of `listRepos`, which throws when the list cannot be read. */
+export async function listRepoGuids(
+  machineName: string,
+  options: ProbeOptions = {}
+): Promise<Set<string>> {
+  return new Set((await listRepos(machineName, options)).map((r) => r.guid));
 }

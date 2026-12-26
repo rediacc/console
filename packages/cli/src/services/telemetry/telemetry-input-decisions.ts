@@ -142,6 +142,7 @@ export const MASKED_OPTION_VALUES: ReadonlySet<string> = new Set([
   'keep-within',
   'keep-yearly',
   'key',
+  'key-of',
   'kind',
   'label-attr',
   'limit',

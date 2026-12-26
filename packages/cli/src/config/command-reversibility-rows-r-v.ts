@@ -52,6 +52,11 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     'Check config refs against machine objects. Reads only.'
   ),
+  'repo admin orphan adopt': row(
+    'R local tool',
+    CLICK,
+    'Make a config entry for a disk that no config names, with the disk key of another repository. Changes state that its inverse command restores.'
+  ),
   'repo admin orphan delete': row(
     'X machine tool',
     TAP,

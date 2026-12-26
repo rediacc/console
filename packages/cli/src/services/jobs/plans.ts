@@ -89,6 +89,8 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
     'local ssh2 host-key read; the config write is the command (section 24 not-proxyable row)',
   'datastore list': 'reads config and state only, with no machine call',
   // Not proxyable (PROXY_EXCLUSIONS): the verdict reads every config the caller can read, which a job unit on the machine cannot.
+  'repo admin orphan adopt':
+    'reads the list of the machine and writes the config of the caller; the machine is not changed (not proxyable)',
   'repo admin orphan delete':
     "judges the GUID against the caller's configs before its one delete call (not proxyable)",
   'repo admin orphan list':

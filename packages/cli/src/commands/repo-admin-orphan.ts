@@ -30,6 +30,7 @@ import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { assertMachineExists } from './_validate.js';
+import { registerRepoOrphanAdopt } from './repo-orphan-adopt.js';
 
 interface OrphanDeleteOptions {
   yes?: boolean;
@@ -157,9 +158,10 @@ async function deleteOrphan(
   outputService.success(t('commands.repo.admin.orphan.delete.completed', { guid, machine }));
 }
 
-/** Register `repo admin orphan {list,delete}` onto the `repo admin` parent. */
+/** Register `repo admin orphan {adopt,list,delete}` onto the `repo admin` parent. */
 export function registerRepoAdminOrphan(admin: Command): void {
   const orphan = admin.command('orphan').description(t('commands.repo.admin.orphan.description'));
+  registerRepoOrphanAdopt(orphan);
 
   orphan
     .command('list')

@@ -61,6 +61,11 @@ const CLASSIFIED: Record<string, Site> = {
     sites: 2,
     refuses: [{ command: 'config prune', option: 'purge-archived' }],
   },
+  'repo-orphan-adopt.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'is refused to an agent whole, and is no MCP tool',
+  },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
   'datastore.ts': {
     sites: 1,
