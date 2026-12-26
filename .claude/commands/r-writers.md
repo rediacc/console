@@ -21,7 +21,7 @@ One round moves the Promoted plans forward in the development tree (the main che
 
 ### 0a. Own every idle session's work
 
-`worklist.py --migrate <me> --all --plans` moves the open items and plans of every session that is not live here. Running it is the consent, so nothing is asked. Each printed `HANDED OFF NEXT ACTION` is added with `--add` before step 0, which makes it a seed of the round. After an adopted plan, run `npm run check:ci-plan-record -- --update`. The moved store and plan files are committed by name in the tick batch (step 8).
+`worklist.py --migrate <me> --all --plans` moves the open items and plans of every session that is not live here. It asks nothing. Each printed `HANDED OFF NEXT ACTION` is added with `--add` before step 0, which makes it a seed of the round. After an adopted plan, run `npm run check:ci-plan-record -- --update`. The moved store and plan files are committed by name in the tick batch (step 8).
 
 ### 0. Compile the survey
 
@@ -34,13 +34,13 @@ No agent reads the queue. The verb classes every open box, records the round and
 - `<branch>-<UTC stamp>-armed/`: one brief draft per held cluster;
 - `<branch>-<UTC stamp>-unsure.jsonl`: the boxes no rule decides.
 
-A round the verb records as a **skip round** ends here with one report line. Its counts are the baseline of step 10. How rounds, seeds and judgments are counted is in `docs/agent-reference/plan-records.md` (*Round cadence and seeds*), read only when the verb's answer looks wrong. A wrong class is a defect of the rule named in the row's evidence cell (`wl_survey.py`) and is fixed there.
+A round the verb records as a **skip round** ends here with one report line. Its counts are the baseline of step 10. How rounds, seeds and judgments are counted is in `docs/agent-reference/plan-records.md` (*Round cadence and seeds*), read only when the verb's answer looks wrong. A wrong class is fixed in the rule its evidence cell names (`wl_survey.py`).
 
 ### 1. Judge the UNSURE rows, then read the classes
 
-UNSURE rows are the only boxes a model reads. A handful is judged inline. More go to one read-only `general-purpose` agent on the strongest model offered, with the judge's brief of `docs/agent-reference/writer-brief.md`. The answers are recorded with `worklist.py --survey-judge <me> <unsure file> --from <answers.jsonl>`.
+UNSURE rows are the only boxes a model reads. A handful is judged inline, more by one read-only `general-purpose` agent on the strongest model offered, with the judge's brief of `docs/agent-reference/writer-brief.md`. The answers are recorded with `worklist.py --survey-judge <me> <unsure file> --from <answers.jsonl>`.
 
-**Judge before the final write**: the command of step 0 then runs again with the same path, and that survey is the one staffed from. The clusters a rule already classed may start while the judge works.
+**Judge before the final write**: the command of step 0 then runs again with the same path, and staffing follows that survey. Clusters a rule already classed may start meanwhile.
 
 | Class in the survey | What the lead does |
 |---|---|
@@ -60,10 +60,10 @@ A `[writer]` box waits only for what its own `Depends on:` names, or for the wri
 
 ### 2. The lead's own batch, before any new writer
 
-1. **Pipeline first.** `PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_backlog` answers REPAIR, DRAIN, BUILD or UNKNOWN. Under REPAIR or DRAIN no new code lease starts: only repairs, writers inside an existing lease and live runs do, while the queue is landed and the set-aside leases are rechecked. Under every answer, finished work lands before new work is written.
+1. **Pipeline first.** `PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_backlog` answers REPAIR, DRAIN, BUILD or UNKNOWN. Under REPAIR or DRAIN no new code lease starts: only repairs, writers inside an existing lease and live runs do, while the queue is landed and the set-aside leases are rechecked. Finished work always lands before new work is written.
 2. **A gate red on the tip** (`./run.sh worktree land --queue --status`) is repaired in the main checkout and committed by path with that gate at rc=0, never through a lease (ASKED:2026-12-19T06:07Z).
 3. **Land and judge first:** finished `IN-FLIGHT` leases (step 7), then `worklist.py --box-judge <me> --landed --write`, then due `--box-trigger` verdicts (a `not-fired` box ticks with no commit).
-4. **PRESENT boxes.** Check the cited evidence against the tree, then `worklist.py --plan-investigate <me> <plan> <sig> present <kind>:<token> -- <evidence> --write` and `--plan-tick <me> <plan> <sig> '<evidence>' --write`. A box whose evidence does not hold goes back to its real class.
+4. **PRESENT boxes.** Check the cited evidence against the tree, then `worklist.py --plan-investigate <me> <plan> <sig> present <kind>:<token> -- <evidence> --write` and `--plan-tick <me> <plan> <sig> '<evidence>' --write`. Without evidence that holds, it goes back to its real class.
 5. **Unlock steps** of the survey's *Lead steps that come first*, since startable clusters name them.
 6. **Arm** the `## Armed` rows: `worklist.py --arm-from-survey <me> <survey path>`. The briefs under `agent/<me>/armed/` join the tick batch.
 7. **Bench corrections**: the box line stays byte-identical, with `(corrected ASKED:<minute>Z) <bench form>` on an indented line under it. A clause bench cannot prove is named in its own box, never dropped.
@@ -77,8 +77,8 @@ Read `docs/agent-reference/writer-brief.md` now: the brief, the lease rules and 
 - **Route**: `isolation: "worktree"` on the Agent call cuts the lease. A hand-cut lease takes `--box <PLAN-file>.md#<sig8>`. A writer inside an existing lease (`Works-In-Lease:`) is started without it.
 - **Model**: `sonnet` where the oracle exists, `opus` where the box creates it (a gate, a guard, a schema).
 - **Signatures** come from the `worklist.py` listing with their labels, never from `open_sigs` in `plan-boxes.json`, which is sorted and pairs them wrongly.
-- **Track** the wave with one `worklist.py --add-many <me>` call, one line per agent with its plan or target and its box signatures. Lease each to the real agent id once the Agent call returns it (`--lease <me> <id> +120 worker:<agent-id>`), and `--plan-investigate` each CODE box.
-- **A free slot is refilled at once** from the same survey. Follow-ups, review findings and deferred landings go back to the lease's author by `SendMessage`.
+- **Track** the wave with one `worklist.py --add-many <me>` call, one line per agent with its plan or target and its box signatures. Lease each to the real agent id the Agent call returns (`--lease <me> <id> +120 worker:<agent-id>`), and `--plan-investigate` each CODE box.
+- **A free slot is refilled at once** from the same survey. Follow-ups, findings and deferred landings go to the lease's author by `SendMessage`.
 
 ### 4. The review writer and the speed-up writer
 
@@ -90,8 +90,8 @@ Read `docs/agent-reference/writer-brief.md` now: the brief, the lease rules and 
 
 Every target with startable boxes is covered in every round.
 
-- **The proof cycle** takes the LIVE boxes: `./run.sh worktree proof cycle --me <me> --targets vm,bench,hostinger`, typed once per round in the main checkout. It prints the tick lines and commits nothing.
-- **`/r-drill`** takes what the cycle cannot reach: the HAND-DRILL boxes of every target, and production. Its facts print the limits per target, and `docs/agent-reference/live-runs.md` holds the runner brief, the evidence and the tick rules. An idle lead starts these rather than stopping (ASKED:2026-12-17T13:26Z).
+- **The proof cycle** takes the LIVE boxes: `./run.sh worktree proof cycle --me <me> --targets vm,bench,hostinger`, typed once per round in the main checkout. It prints tick lines and commits nothing.
+- **`/r-drill`** takes what the cycle cannot reach: the HAND-DRILL boxes of every target, and production. Its facts print the limits per target, and `docs/agent-reference/live-runs.md` holds the runner brief, the evidence and the tick rules. An idle lead starts these (ASKED:2026-12-17T13:26Z).
 
 A box starts by its `Needs:` value: `none` at once, `bench-deploy` after the cycle's deploy, `verified-vmcheck` after a VERIFIED receipt, `pushed-head` after the push of step 8.
 
@@ -107,19 +107,19 @@ The tokens go in the item's `--add` text, since a later note overwrites the othe
 | `runner-hold:<target> until:<clause>[,<clause>] -- <reason>` | held until every clause resolves, at most 24 h |
 | `runner-hold:<target> -- <reason>` | held for 120 minutes after the last `--update` |
 
-A clause is `lease:<id>`, `commit:<sha>`, `item:<id>` or `box:<plan>#<sig8>`. A hold is a reason that is still true, never a way to park a target, and a running land is none.
+A clause is `lease:<id>`, `commit:<sha>`, `item:<id>` or `box:<plan>#<sig8>`. A hold is a reason that is still true, never a way to park a target; a running land is none.
 
 ### 6. One heavy run at a time
 
-A full check run, a fleet `vm:check`, an end-to-end suite and `release:local` never overlap on this machine. Writers may work beside a fleet run, since a lease command runs at low CPU weight. The order is writers, landings, the gate run, then the heavy part of the VM list. Remote targets never wait.
+A full check run, a fleet `vm:check`, an end-to-end suite and `release:local` never overlap on this machine. Writers may work beside a fleet run. The order is writers, landings, the gate run, then the heavy part of the VM list. Remote targets never wait.
 
-A spawn refused by `block_plan_concurrency` is queued: its item is leased to `worker:queue`, `--update` records the refusal and the holding item, and the brief is kept word for word. The queue is retried in order when an agent reports, before anything new starts. A live runner holds its real id, never `worker:queue`.
+A spawn refused by `block_plan_concurrency` is queued: its item is leased to `worker:queue`, `--update` records the refusal and the holding item, and the brief is kept word for word. The queue is retried in order at each agent's report, before anything new. A live runner holds its real id.
 
 ### 7. Land each report
 
 1. Spot-check the report against the files (CLAUDE.md rule 3). Each `FOLLOW-UP` line is staffed into the same lease before it lands, never after.
 2. `./run.sh worktree land <id> --all --me <me>` picks, regenerates, runs the accepts, judges and ticks each served box (`step judge`) and collects the tree. Read every `step` rc. Several leases go through `land --queue <id>... --me <me>`, `--keep` keeps the tree for the next link of a chain, `land <id>` alone is the dry reading, and `./run.sh worktree refresh <id>` moves a lease whose gitlink moved.
-3. A clean pick is not verified again. After a conflicted one the file is re-read whole and the accepts run again.
+3. After a conflicted pick the file is re-read whole and the accepts run again; a clean one is not verified again.
 4. A box ticks with the landed sha, never the lease's own, after the lead has run one of its accept commands (measured: a quarter of "done" answers did not hold). `worklist.py --apply-ticks <me>` lists the ticks finished writers reported, and `--write` applies the ready ones.
 
 A writer killed by an API error is resumed by the hook's `RESUME:` line, never respawned.
@@ -136,7 +136,7 @@ The order is fixed: a tick voids the `ci:quick` receipt.
 4. The push of exactly the tested commit.
 5. GitHub at its first red: every red job gets a cause and a mark (`docs/agent-reference/landing-rounds.md`).
 
-Each red goes to its author (the lease of the `-x` line) with the gate's output while the run goes on; one with no author left goes to the review writer.
+Each red goes at once to its author (the lease of the `-x` line) with the gate's output, or to the review writer when no author is left.
 
 ### 9. What only GitHub, time or the operator settles
 
