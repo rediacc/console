@@ -37,6 +37,26 @@ const unbacked = (text: string) => BANNED.filter((pattern) => pattern.test(text)
 /** "Guaranteed" in the site's languages, by stem. */
 const GUARANTEED = /garant|guarant|保証|보장|гарант|مضمون|保证/i;
 
+/** The one sentence that may name a guarantee: it says that the recovery target is none. */
+const NOT_GUARANTEED: Record<string, string> = {
+  da: 'Det er efter bedste evne, ikke en garanti.',
+  de: 'Das geschieht nach bestem Bemühen und ist keine Garantie.',
+  en: 'This is best effort, not a guarantee.',
+  es: 'Es con el máximo esfuerzo, sin garantía.',
+  et: 'See on parim võimalik pingutus, mitte garantii.',
+  fr: "Nous faisons de notre mieux, ce n'est pas une garantie.",
+  ja: 'これはベストエフォートであり、保証ではありません。',
+  ko: '이는 최선의 노력이며 보장은 아니에요.',
+  lt: 'Dedame visas pastangas, bet tai nėra garantija.',
+  lv: 'Mēs darām, cik labi iespējams, taču tā nav garantija.',
+  nl: 'Dit is op basis van best effort, geen garantie.',
+  pt: 'É prestado com o melhor esforço possível, não é uma garantia.',
+  ru: 'Это принцип максимальных усилий, а не гарантия.',
+  sv: 'Det sker efter bästa förmåga och är ingen garanti.',
+  tr: 'Bu en iyi çaba esasıyla yapılır, garanti değildir.',
+  zh: '这是尽力而为，并非保证。',
+};
+
 describe('claims the product does not back', () => {
   it('control: the old sentences are caught', () => {
     for (const old of [
@@ -72,8 +92,13 @@ describe('claims the product does not back', () => {
   it.each([...localesOn('docs')])('%s: the recovery, company and services texts follow', (lang) => {
     const pages = catalog(lang);
     const { disasterRecovery: recovery, pricing } = pages;
+    const disclaimer = NOT_GUARANTEED[lang];
+    if (disclaimer) {
+      expect(recovery.strategy.distribution[0]).toContain(disclaimer);
+      expect(recovery.faq.items[2].answer).toContain(disclaimer);
+    }
     for (const { where, text } of stringsOf(recovery, 'disasterRecovery')) {
-      expect(text, where).not.toMatch(GUARANTEED);
+      expect(disclaimer ? text.replace(disclaimer, '') : text, where).not.toMatch(GUARANTEED);
       expect(text, where).not.toMatch(/15.{1,6}60/);
     }
     expect(pages.company.mission.description).not.toContain('60');
