@@ -20,13 +20,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
     }
   },
   "job dismiss": {
-    "purpose": "Gives up on job tickets locally without calling the machine.",
+    "purpose": "Gives up on job tickets locally without calling the machine. Follow-up steps still owed never run, and the job itself is not touched.",
     "for": ["dismiss a job ticket", "forget a job locally"],
     "notFor": [],
     "questions": [
@@ -37,7 +37,7 @@
       "clear job tickets from the local side"
     ],
     "heldOut": [4],
-    "aiDescription": "Gives up on job tickets locally without calling the machine.",
+    "aiDescription": "Gives up on job tickets locally without calling the machine. Steps still owed never run; the job itself is not touched.",
     "cliOnly": null,
     "sources": [
       {
@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
     }
   },
   "job gc": {
@@ -72,13 +72,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
     }
   },
   "job list": {
-    "purpose": "Lists the detached jobs on a machine, newest first.",
+    "purpose": "Lists the detached jobs on a machine, newest first. Without a machine, lists the pending job tickets of this config.",
     "for": ["what jobs are running", "list jobs"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "latest jobs on a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Lists the detached jobs on a machine, newest first.",
+    "aiDescription": "Lists the detached jobs on a machine, newest first. Without machine, lists the pending job tickets of this config.",
     "cliOnly": null,
     "sources": [
       {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
     }
   },
   "job logs": {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
     }
   },
   "job status": {
@@ -150,13 +150,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
     }
   },
   "job wait": {
-    "purpose": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
+    "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with 1 when the job succeeded but a step is still left.",
     "for": ["wait for a job", "resume following a job"],
     "notFor": [],
     "questions": [
@@ -167,7 +167,7 @@
       "reattach to a detached job"
     ],
     "heldOut": [4],
-    "aiDescription": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
+    "aiDescription": "Follows a job to its end, runs the steps owed after it and exits with the job's exit code, or 1 if a step is still left. timeout stops only the wait.",
     "cliOnly": null,
     "sources": [
       {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
     }
   }
 }

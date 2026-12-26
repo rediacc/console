@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
     }
   },
   "config field list": {
@@ -72,9 +72,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
     }
   },
   "config field set": {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
     }
   },
   "config field unset": {
@@ -124,13 +124,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
     }
   },
   "config prune": {
-    "purpose": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
+    "purpose": "Sweeps stale leftovers out of the config; --dry-run previews. --orphan-repos moves entries placed on no machine into the archive, which keeps their keys; an AI agent needs a person's approval for that. --purge-archived deletes the keys of every archived repository for good, so their backups can no longer be opened; only a person can run it.",
     "for": ["clean up the config", "remove stale config entries"],
     "notFor": [],
     "questions": [
@@ -141,7 +141,7 @@
       "the config has junk in it"
     ],
     "heldOut": [4],
-    "aiDescription": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
+    "aiDescription": "Sweeps stale config leftovers; dry_run previews. orphan_repos archives unplaced entries, keys kept. purge_archived, for a person only, deletes archived keys for good: backups no longer open.",
     "cliOnly": null,
     "sources": [
       {
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "0d55a9eef13809915d694011da1ff99f99fcc3c1bfcc1e2453c65f0d2480ba20"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "c42990382c90a245e224412b19fdeaa5cd6a993ba8506bd157e04274c39c0c0f"
     }
   },
   "config reconcile": {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
     }
   },
   "config set": {
@@ -202,9 +202,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
     }
   },
   "config show": {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
     }
   }
 }

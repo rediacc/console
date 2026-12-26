@@ -528,7 +528,7 @@
     }
   },
   "machine restart-services": {
-    "purpose": "Restarts the Rediacc services onto the installed version.",
+    "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
     "for": ["restart machine services", "restart the Rediacc services"],
     "notFor": [
       {
@@ -544,7 +544,7 @@
       "pick up the new agent version"
     ],
     "heldOut": [4],
-    "aiDescription": "Restarts the Rediacc services onto the installed version.",
+    "aiDescription": "Restarts Rediacc services still on a replaced version. include_docker restarts repository containers too; repo narrows that. Exits 1 if a unit fails or an app stays down.",
     "cliOnly": null,
     "sources": [
       {
@@ -553,9 +553,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "044c3cc1d8a0e9c10db1697b7cfbf47d84668b0152f4b4d97cf7f74bc111987e"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "847b56e33db978dcca3811b97da9560d193e2339822ac49336dd3e155f5fcb53"
     }
   },
   "machine scan-keys": {

@@ -1,6 +1,6 @@
 {
   "datastore attach": {
-    "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
+    "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine. A datastore fork also needs writes: local or ceph.",
     "for": ["attach a datastore", "connect a datastore to a machine"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "plug a datastore into a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
+    "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd one can move. A datastore fork also needs writes: local or ceph.",
     "cliOnly": null,
     "sources": [
       {
@@ -20,13 +20,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore create": {
-    "purpose": "Creates a named datastore on a machine.",
+    "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
     "for": ["create a datastore", "make a new datastore"],
     "notFor": [],
     "questions": [
@@ -37,7 +37,7 @@
       "provision a datastore"
     ],
     "heldOut": [4],
-    "aiDescription": "Creates a named datastore on a machine.",
+    "aiDescription": "Creates a named datastore on a machine. It starts detached: attach it next.",
     "cliOnly": null,
     "sources": [
       {
@@ -46,13 +46,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore delete": {
-    "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
+    "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
     "for": ["delete a datastore", "destroy a datastore and its data"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "this datastore is no longer needed"
     ],
     "heldOut": [4],
-    "aiDescription": "Destroys an attached datastore. Refused if detached (attach it first), and, even with force, if its images are unlisted or not all in this config. forget_record keeps the data; only a person may.",
+    "aiDescription": "Destroys an attached datastore. Refused if detached or forked, and, even with force, if its images are unlisted or not all in this config. forget_record keeps the data; only a person may.",
     "cliOnly": null,
     "sources": [
       {
@@ -72,9 +72,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore detach": {
@@ -98,13 +98,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore fork": {
-    "purpose": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
+    "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
     "for": ["fork a datastore", "copy a datastore quickly"],
     "notFor": [],
     "questions": [
@@ -115,7 +115,7 @@
       "snapshot copy of a datastore"
     ],
     "heldOut": [4],
-    "aiDescription": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
+    "aiDescription": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
     "cliOnly": null,
     "sources": [
       {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore list": {
@@ -150,13 +150,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore resize": {
-    "purpose": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
+    "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
     "for": ["resize a datastore", "make a datastore bigger"],
     "notFor": [],
     "questions": [
@@ -167,7 +167,7 @@
       "change datastore size"
     ],
     "heldOut": [4],
-    "aiDescription": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
+    "aiDescription": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
     "cliOnly": null,
     "sources": [
       {
@@ -176,13 +176,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore snapshot create": {
-    "purpose": "Takes a snapshot of a datastore.",
+    "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
     "for": ["snapshot a datastore", "take a datastore snapshot"],
     "notFor": [],
     "questions": [
@@ -193,7 +193,7 @@
       "back up a datastore point in time"
     ],
     "heldOut": [4],
-    "aiDescription": "Takes a snapshot of a datastore.",
+    "aiDescription": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
     "cliOnly": null,
     "sources": [
       {
@@ -202,13 +202,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore snapshot list": {
-    "purpose": "Lists the snapshots of a datastore.",
+    "purpose": "Lists the snapshots of an attached datastore.",
     "for": ["list datastore snapshots", "what snapshots does the datastore have"],
     "notFor": [],
     "questions": [
@@ -219,7 +219,7 @@
       "datastore snapshots"
     ],
     "heldOut": [4],
-    "aiDescription": "Lists the snapshots of a datastore.",
+    "aiDescription": "Lists the snapshots of an attached datastore.",
     "cliOnly": null,
     "sources": [
       {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   },
   "datastore status": {
@@ -254,9 +254,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
     }
   }
 }

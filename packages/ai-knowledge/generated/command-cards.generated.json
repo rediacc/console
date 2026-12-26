@@ -194,7 +194,12 @@
     "backup list": {
       "purpose": "Lists the backup artifacts that exist on a machine.",
       "for": ["what backups exist", "list backups on a machine"],
-      "notFor": [],
+      "notFor": [
+        {
+          "use": "backup manifests",
+          "when": "the snapshots in the cloud backup store are wanted, not the files that lie on one machine"
+        }
+      ],
       "questions": [
         "what backups exist",
         "list backups on a machine",
@@ -212,9 +217,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
       },
       "sourcesHash": "ad7f8aab23a5b3d1c67f30c30748d2450325661f4dc8f9e6740c9f6d4ef2f4af"
     },
@@ -300,18 +305,23 @@
       "sourcesHash": "3bd0cc7083f780de79f4602491e6b2c2e610dd3349be2826a23539d960ede2bd"
     },
     "backup restore": {
-      "purpose": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
-      "for": ["restore the backup", "bring a backup back as a repository"],
+      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+      "for": [
+        "restore the backup",
+        "bring a backup back as a repository",
+        "restore a single file from a backup"
+      ],
       "notFor": [],
       "questions": [
         "restore the backup",
         "bring a backup back as a repository",
         "recover a repo from a snapshot",
         "restore a backup onto another machine",
-        "rebuild a repo from its backup"
+        "rebuild a repo from its backup",
+        "get one deleted file back from a backup"
       ],
       "heldOut": [4],
-      "aiDescription": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+      "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at). A bare name means the app, refused if only a fork is left; a fork is name:tag.",
       "cliOnly": null,
       "sources": [
         {
@@ -320,9 +330,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
       },
       "sourcesHash": "3571486d4890659eb649729a814a3dd71117b1a8c7ee9409df589489be997462"
     },
@@ -347,9 +357,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "88b3caed4e891060cbae8b3f94254196d24a5f9c05347ecde37357946b3c84c7"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "56e9d62785a84ecdab8ed16fa193962255d8a4bc7d95155e832a9e83f9f4fba6"
       },
       "sourcesHash": "eea79aaa04f3e4a83846c923affb21d8ee124feca26923903aeafb1a5cbe18be"
     },
@@ -732,7 +742,7 @@
       "sourcesHash": "a259d3e1cac798f79e78d2284cbe61fc5997e223dca3a63447652e1477349162"
     },
     "cluster create": {
-      "purpose": "Provisions a cluster from its configuration.",
+      "purpose": "Provisions a cluster: machines, Ceph pools and Kubernetes. With provider and pool it declares and provisions in one step; without them it provisions a declared one. A run that would replace an existing server is refused.",
       "for": ["create a cluster", "provision the cluster"],
       "notFor": [],
       "questions": [
@@ -743,7 +753,7 @@
         "set up a cluster"
       ],
       "heldOut": [4],
-      "aiDescription": "Provisions a cluster from its configuration.",
+      "aiDescription": "Provisions a cluster. provider with pool declares and provisions in one step; declare_only only records it. Never replaces an existing server.",
       "cliOnly": null,
       "sources": [
         {
@@ -752,14 +762,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "a75acec4aba15ede7312b3f9dd50635f1c372ea2433a75c0ee787234de0be9dc"
     },
     "cluster destroy": {
-      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
+      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed.",
       "for": ["delete a cluster", "destroy the cluster"],
       "notFor": [],
       "questions": [
@@ -770,7 +780,7 @@
         "this cluster is no longer needed"
       ],
       "heldOut": [4],
-      "aiDescription": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
+      "aiDescription": "Destroys a cluster and its provisioned machines; joined ones stay, cleaned. Refused, even with force, if repository images are unlisted or not all in this config.",
       "cliOnly": null,
       "sources": [
         {
@@ -779,14 +789,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "aa7a5301e7813fe57f50fcffdbb4bc9ea031b09f4ff38a434e66fccf0b1e5cb5"
     },
     "cluster evict": {
-      "purpose": "Removes one node from its cluster.",
+      "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; force overrides that for a dead node.",
       "for": ["remove a node from the cluster", "evict a node"],
       "notFor": [],
       "questions": [
@@ -797,7 +807,7 @@
         "drop a cluster member"
       ],
       "heldOut": [4],
-      "aiDescription": "Removes one node from its cluster.",
+      "aiDescription": "Removes one node from its cluster and keeps the machine. Refused while it mounts a datastore; force is for a dead node.",
       "cliOnly": null,
       "sources": [
         {
@@ -806,14 +816,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "db01cfc0ebaed9ed890401227f540418b3f49fb5fe4cdee7cdd1439a8489916a"
     },
     "cluster fork": {
-      "purpose": "Clones a whole cluster together with its data.",
+      "purpose": "Clones a whole cluster with its data onto the machines of another cluster; the parent keeps running. Needs Ceph-backed datastores.",
       "for": ["clone a cluster", "fork the cluster"],
       "notFor": [],
       "questions": [
@@ -824,7 +834,7 @@
         "duplicate the whole cluster"
       ],
       "heldOut": [4],
-      "aiDescription": "Clones a whole cluster together with its data.",
+      "aiDescription": "Clones a whole cluster with its data onto another cluster (to); the parent keeps running. Needs Ceph-backed datastores.",
       "cliOnly": null,
       "sources": [
         {
@@ -833,14 +843,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "7f651abb322c14577b5ccb27050ac1a89ccaefaa035e94211c7e33c822b49958"
     },
     "cluster join": {
-      "purpose": "Adds a machine to a cluster as an agent.",
+      "purpose": "Adds an already registered machine to a cluster as an agent. The cluster needs a k8s-agent pool.",
       "for": ["add a machine to the cluster", "join a node to a cluster"],
       "notFor": [],
       "questions": [
@@ -851,7 +861,7 @@
         "enroll a server in the cluster"
       ],
       "heldOut": [4],
-      "aiDescription": "Adds a machine to a cluster as an agent.",
+      "aiDescription": "Adds an already registered machine to a cluster as an agent. The cluster needs a k8s-agent pool.",
       "cliOnly": null,
       "sources": [
         {
@@ -860,14 +870,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "131d190d13298f676387e94c483164cb4203730dbaac2ea469d4ce9ba0a8f295"
     },
     "cluster migrate": {
-      "purpose": "Moves a whole cluster to another machine on the same Ceph storage.",
+      "purpose": "Moves a whole cluster to another machine on the same Ceph storage. The cluster stops during the move.",
       "for": ["move the cluster", "migrate the cluster elsewhere"],
       "notFor": [],
       "questions": [
@@ -878,7 +888,7 @@
         "transfer a cluster"
       ],
       "heldOut": [4],
-      "aiDescription": "Moves a whole cluster to another machine on the same Ceph storage.",
+      "aiDescription": "Moves a whole cluster to another machine on the same Ceph storage. The cluster stops during the move.",
       "cliOnly": null,
       "sources": [
         {
@@ -887,14 +897,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "57e0f76abd46933158d9848f4daa08f37c66a2024ca05ab0b7f0dd698fe1a64e"
     },
     "cluster rehearse": {
-      "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
+      "purpose": "Boots an ephemeral throwaway fork of a cluster on another cluster, health gates it, then discards it. The parent keeps running.",
       "for": ["rehearse a cluster change", "test a cluster in a throwaway copy"],
       "notFor": [],
       "questions": [
@@ -905,7 +915,7 @@
         "try the cluster and discard it"
       ],
       "heldOut": [4],
-      "aiDescription": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
+      "aiDescription": "Boots a throwaway fork of a cluster on another cluster (on), health gates it, then discards it. The parent keeps running.",
       "cliOnly": null,
       "sources": [
         {
@@ -914,14 +924,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "6240e7258ed16d50f8c82f381e0449611a388123f2d48883123f1a820eb6a0fa"
     },
     "cluster scale": {
-      "purpose": "Scales a cluster pool up or down.",
+      "purpose": "Changes the node count of a k8s-agent pool; other pools are refused. Growing works on KVM only, not on a cloud provider. Removed machines leave the cluster but are not deleted.",
       "for": ["scale the cluster", "add more nodes to a pool"],
       "notFor": [],
       "questions": [
@@ -932,7 +942,7 @@
         "resize the cluster"
       ],
       "heldOut": [4],
-      "aiDescription": "Scales a cluster pool up or down.",
+      "aiDescription": "Changes the node count of a k8s-agent pool only. Growing works on KVM only. Removed machines leave the cluster but are not deleted.",
       "cliOnly": null,
       "sources": [
         {
@@ -941,14 +951,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "edf20dd670157aa627ad27de8dc5c0611379a187b0f97895dd75a4503e39e97f"
     },
     "cluster snapshot create": {
-      "purpose": "Takes a snapshot of a whole cluster.",
+      "purpose": "Takes one crash-consistent snapshot across the Ceph-backed datastores of a cluster. Nothing stops. Local datastores are not included.",
       "for": ["snapshot the cluster", "take a cluster snapshot"],
       "notFor": [],
       "questions": [
@@ -959,7 +969,7 @@
         "back up cluster state"
       ],
       "heldOut": [4],
-      "aiDescription": "Takes a snapshot of a whole cluster.",
+      "aiDescription": "Takes one crash-consistent snapshot across the Ceph-backed datastores of a cluster. Nothing stops. Local datastores are not included.",
       "cliOnly": null,
       "sources": [
         {
@@ -968,9 +978,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "95d03d0dd2aeb6c60ad03a4bd11e571911f47959af5797df420b4d67afa8d592"
     },
@@ -995,14 +1005,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "73cfcd6922c3028942660621cd236b5b5206d443381252e0dbb2113aa8f2e5df"
     },
     "cluster status": {
-      "purpose": "Shows the clusters and their pools.",
+      "purpose": "Shows the clusters and their pools as the config records them. With a cluster name, shows its full config.",
       "for": ["show the clusters", "cluster status"],
       "notFor": [],
       "questions": [
@@ -1013,7 +1023,7 @@
         "list clusters and pools"
       ],
       "heldOut": [4],
-      "aiDescription": "Shows the clusters and their pools.",
+      "aiDescription": "Shows the clusters and their pools from the config. With a cluster name, shows its full config.",
       "cliOnly": null,
       "sources": [
         {
@@ -1022,9 +1032,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-24",
-        "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
       },
       "sourcesHash": "d995fa2f84dfd13b5281e46926d0991cda5a69f1c2a135ace9e166adfe9634ae"
     },
@@ -1076,9 +1086,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
       "sourcesHash": "95b4da03bf5902558da38ac336dedc7fa76bca3e34c1725d576776005aed6b2d"
     },
@@ -1103,9 +1113,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
       },
       "sourcesHash": "1e9a466d8a02dd71e9d8be98e44276fcdce9f3fdb04429f2bf14d2b569f5cf79"
     },
@@ -1130,9 +1140,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
       },
       "sourcesHash": "9f27f6e74d8983eb4c489a776aeae6075c42c1c6fa657ad401e200121a8e8abd"
     },
@@ -1157,14 +1167,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "5d72a089c7f3c9a798d9ab7b3e827a74a053eb371359035e77d1f48081dc2ccc"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
       },
       "sourcesHash": "30759e14225fff6334af4f42a08a5e054118c0219d5f36bf92a9066c57d22552"
     },
     "config prune": {
-      "purpose": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
+      "purpose": "Sweeps stale leftovers out of the config; --dry-run previews. --orphan-repos moves entries placed on no machine into the archive, which keeps their keys; an AI agent needs a person's approval for that. --purge-archived deletes the keys of every archived repository for good, so their backups can no longer be opened; only a person can run it.",
       "for": ["clean up the config", "remove stale config entries"],
       "notFor": [],
       "questions": [
@@ -1175,7 +1185,7 @@
         "the config has junk in it"
       ],
       "heldOut": [4],
-      "aiDescription": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
+      "aiDescription": "Sweeps stale config leftovers; dry_run previews. orphan_repos archives unplaced entries, keys kept. purge_archived, for a person only, deletes archived keys for good: backups no longer open.",
       "cliOnly": null,
       "sources": [
         {
@@ -1184,9 +1194,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "0d55a9eef13809915d694011da1ff99f99fcc3c1bfcc1e2453c65f0d2480ba20"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "c42990382c90a245e224412b19fdeaa5cd6a993ba8506bd157e04274c39c0c0f"
       },
       "sourcesHash": "3230cc91a9dfb7087e46d51593a89c726e3ca0f899bd4fcd35140612f07e61dd"
     },
@@ -1211,9 +1221,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
       "sourcesHash": "12aea0d34509d1199991a30bbd3d639f98ccb55b58bb3ddbaebf40c818315d19"
     },
@@ -1238,9 +1248,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
       "sourcesHash": "6f8a7fc4aa3d9bc67f147c3bd72268971db654a7664974f39509d0cdf1a70988"
     },
@@ -1265,14 +1275,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
       "sourcesHash": "9cfbbd60745501eebb9594b65c01364c3876791aa621db794fab1b6ac9607478"
     },
     "datastore attach": {
-      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
+      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine. A datastore fork also needs writes: local or ceph.",
       "for": ["attach a datastore", "connect a datastore to a machine"],
       "notFor": [],
       "questions": [
@@ -1283,7 +1293,7 @@
         "plug a datastore into a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
+      "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd one can move. A datastore fork also needs writes: local or ceph.",
       "cliOnly": null,
       "sources": [
         {
@@ -1292,14 +1302,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "a5c67f85b5b6a307c483adc7eeae93645a0f42db716d9852b5254c991a35c761"
     },
     "datastore create": {
-      "purpose": "Creates a named datastore on a machine.",
+      "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
       "for": ["create a datastore", "make a new datastore"],
       "notFor": [],
       "questions": [
@@ -1310,7 +1320,7 @@
         "provision a datastore"
       ],
       "heldOut": [4],
-      "aiDescription": "Creates a named datastore on a machine.",
+      "aiDescription": "Creates a named datastore on a machine. It starts detached: attach it next.",
       "cliOnly": null,
       "sources": [
         {
@@ -1319,14 +1329,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "4c274d0331e790a32b1c082962ad8aa138fe6795e8645186f034040f0cc27369"
     },
     "datastore delete": {
-      "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
+      "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
       "for": ["delete a datastore", "destroy a datastore and its data"],
       "notFor": [],
       "questions": [
@@ -1337,7 +1347,7 @@
         "this datastore is no longer needed"
       ],
       "heldOut": [4],
-      "aiDescription": "Destroys an attached datastore. Refused if detached (attach it first), and, even with force, if its images are unlisted or not all in this config. forget_record keeps the data; only a person may.",
+      "aiDescription": "Destroys an attached datastore. Refused if detached or forked, and, even with force, if its images are unlisted or not all in this config. forget_record keeps the data; only a person may.",
       "cliOnly": null,
       "sources": [
         {
@@ -1346,9 +1356,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "6b742cbb619b98762b92595a0bbc676dc3ae824ac7881d9a815a95783298d470"
     },
@@ -1373,14 +1383,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "28be3a6b2263efb2d770a09dec6ca7f140232d74863cf8dab8066edbfd16b282"
     },
     "datastore fork": {
-      "purpose": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
+      "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
       "for": ["fork a datastore", "copy a datastore quickly"],
       "notFor": [],
       "questions": [
@@ -1391,7 +1401,7 @@
         "snapshot copy of a datastore"
       ],
       "heldOut": [4],
-      "aiDescription": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
+      "aiDescription": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
       "cliOnly": null,
       "sources": [
         {
@@ -1400,9 +1410,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "7e045d6964cc94fb0421f168e222ba160a91dd53ed41d9f6503c6b93ddae4ab0"
     },
@@ -1427,14 +1437,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "2d91085258c9004ed9098fbfe1c35e0e25f3b013e4a5aade3880ca1d81c4b057"
     },
     "datastore resize": {
-      "purpose": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
+      "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
       "for": ["resize a datastore", "make a datastore bigger"],
       "notFor": [],
       "questions": [
@@ -1445,7 +1455,7 @@
         "change datastore size"
       ],
       "heldOut": [4],
-      "aiDescription": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
+      "aiDescription": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
       "cliOnly": null,
       "sources": [
         {
@@ -1454,14 +1464,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "a5a25ba235739dfa4d1d6873e77728ac037b2fa8d279fa4213263cdb2d7233ca"
     },
     "datastore snapshot create": {
-      "purpose": "Takes a snapshot of a datastore.",
+      "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
       "for": ["snapshot a datastore", "take a datastore snapshot"],
       "notFor": [],
       "questions": [
@@ -1472,7 +1482,7 @@
         "back up a datastore point in time"
       ],
       "heldOut": [4],
-      "aiDescription": "Takes a snapshot of a datastore.",
+      "aiDescription": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
       "cliOnly": null,
       "sources": [
         {
@@ -1481,14 +1491,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "bad37c03a2482f9dbb5fd2a3975992d3bebcbf2f50bd7f7a097cbd1dec535544"
     },
     "datastore snapshot list": {
-      "purpose": "Lists the snapshots of a datastore.",
+      "purpose": "Lists the snapshots of an attached datastore.",
       "for": ["list datastore snapshots", "what snapshots does the datastore have"],
       "notFor": [],
       "questions": [
@@ -1499,7 +1509,7 @@
         "datastore snapshots"
       ],
       "heldOut": [4],
-      "aiDescription": "Lists the snapshots of a datastore.",
+      "aiDescription": "Lists the snapshots of an attached datastore.",
       "cliOnly": null,
       "sources": [
         {
@@ -1508,9 +1518,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "c541b297de09238f62c736a7fe7fdc378d2fa75ac2f8e3daad1399ffc46be831"
     },
@@ -1535,9 +1545,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
       "sourcesHash": "8b11fdc70059346cb6ec0892ff6f8b0eb1dbf703e9a129d4bf8b196c5463f14c"
     },
@@ -1670,9 +1680,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "fc1eea33ac24a43c55cc407bc985ada6f10701a4df2ed192eccb4da3926bb34d"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "c921d7da2cb518db11a1aa9684d49c9cb9d852b27b0a262e4a6d503ef39ce41b"
       },
       "sourcesHash": "09483d0a2496e6e8e9bc7141725c75c06bd8639a9411763fc74e12dd9a4b4030"
     },
@@ -1697,14 +1707,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
       },
       "sourcesHash": "4532b42bc8338ae3ecc1f5216f21043481dd5509fad8cdcd3ad3ee59a6cc3496"
     },
     "job dismiss": {
-      "purpose": "Gives up on job tickets locally without calling the machine.",
+      "purpose": "Gives up on job tickets locally without calling the machine. Follow-up steps still owed never run, and the job itself is not touched.",
       "for": ["dismiss a job ticket", "forget a job locally"],
       "notFor": [],
       "questions": [
@@ -1715,7 +1725,7 @@
         "clear job tickets from the local side"
       ],
       "heldOut": [4],
-      "aiDescription": "Gives up on job tickets locally without calling the machine.",
+      "aiDescription": "Gives up on job tickets locally without calling the machine. Steps still owed never run; the job itself is not touched.",
       "cliOnly": null,
       "sources": [
         {
@@ -1724,9 +1734,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
       },
       "sourcesHash": "79cc773f878f8c5d7ca38c823caf877006f30c39acaac1a694d7ccc92c371c9a"
     },
@@ -1751,14 +1761,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
       },
       "sourcesHash": "edc9626710622f392b794da111c367a5fbc1bddfce82f4759d1a842921d69a3c"
     },
     "job list": {
-      "purpose": "Lists the detached jobs on a machine, newest first.",
+      "purpose": "Lists the detached jobs on a machine, newest first. Without a machine, lists the pending job tickets of this config.",
       "for": ["what jobs are running", "list jobs"],
       "notFor": [],
       "questions": [
@@ -1769,7 +1779,7 @@
         "latest jobs on a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Lists the detached jobs on a machine, newest first.",
+      "aiDescription": "Lists the detached jobs on a machine, newest first. Without machine, lists the pending job tickets of this config.",
       "cliOnly": null,
       "sources": [
         {
@@ -1778,9 +1788,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
       },
       "sourcesHash": "555ead9e4e1c464a3386b9631475c2538c8d0bc0880830c9a1b57bf5c6777d8c"
     },
@@ -1805,9 +1815,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
       },
       "sourcesHash": "fd80d57575181d615a97d16e11b68bffde1a992797a310334eaaa862db3e4f3a"
     },
@@ -1832,14 +1842,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
       },
       "sourcesHash": "55e639421ace5573064084cc313dbf0e64c647e4df9d58666d0691fcb68d8f4e"
     },
     "job wait": {
-      "purpose": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
+      "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with 1 when the job succeeded but a step is still left.",
       "for": ["wait for a job", "resume following a job"],
       "notFor": [],
       "questions": [
@@ -1850,7 +1860,7 @@
         "reattach to a detached job"
       ],
       "heldOut": [4],
-      "aiDescription": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
+      "aiDescription": "Follows a job to its end, runs the steps owed after it and exits with the job's exit code, or 1 if a step is still left. timeout stops only the wait.",
       "cliOnly": null,
       "sources": [
         {
@@ -1859,9 +1869,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
       },
       "sourcesHash": "4af5697ee7ec1189a815f8e3315bb297614343138d1dd67c1cd4f1d6930c66e4"
     },
@@ -2468,7 +2478,7 @@
       "sourcesHash": "fda6db8360761163fdd92bbe7aa28029ad1c59afd35cc85987d2d9b12df77c05"
     },
     "machine restart-services": {
-      "purpose": "Restarts the Rediacc services onto the installed version.",
+      "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
       "for": ["restart machine services", "restart the Rediacc services"],
       "notFor": [
         {
@@ -2484,7 +2494,7 @@
         "pick up the new agent version"
       ],
       "heldOut": [4],
-      "aiDescription": "Restarts the Rediacc services onto the installed version.",
+      "aiDescription": "Restarts Rediacc services still on a replaced version. include_docker restarts repository containers too; repo narrows that. Exits 1 if a unit fails or an app stays down.",
       "cliOnly": null,
       "sources": [
         {
@@ -2493,9 +2503,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "044c3cc1d8a0e9c10db1697b7cfbf47d84668b0152f4b4d97cf7f74bc111987e"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "847b56e33db978dcca3811b97da9560d193e2339822ac49336dd3e155f5fcb53"
       },
       "sourcesHash": "9e84b4a8ce932c45ed562e75cd6bb689afe2a88f938c08331e8ba0a77a60f2c0"
     },
@@ -3114,14 +3124,14 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
       },
       "sourcesHash": "366310d82b2512552c1ca6baaa45f7851783e2008f51fb85c37c15675c6a0373"
     },
     "repo delete": {
-      "purpose": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+      "purpose": "Deletes a repository and its data. --purge-backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
       "for": ["delete a repository", "remove a repo and its data"],
       "notFor": [],
       "questions": [
@@ -3132,7 +3142,7 @@
         "wipe a repo"
       ],
       "heldOut": [4],
-      "aiDescription": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+      "aiDescription": "Deletes a repository and its data. purge_backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
       "cliOnly": null,
       "sources": [
         {
@@ -3141,9 +3151,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
       },
       "sourcesHash": "94404ade53687b1bbd4feb5a671a4e11fe52e02cc357824adf077689848ff190"
     },
@@ -3175,7 +3185,7 @@
       "sourcesHash": "90c2621bfc881f137f2836506909952096c9f3ea105b79e62692ee1c2874a671"
     },
     "repo down": {
-      "purpose": "Stops the Docker containers of a repository.",
+      "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. --all with --machine stops every repository there.",
       "for": ["stop a repository", "bring a repo down"],
       "notFor": [],
       "questions": [
@@ -3183,10 +3193,11 @@
         "bring a repo down",
         "shut down the app",
         "stop the containers",
-        "turn the repo off"
+        "turn the repo off",
+        "unmount and lock a repository"
       ],
       "heldOut": [4],
-      "aiDescription": "Stops the Docker containers of a repository.",
+      "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given.",
       "cliOnly": null,
       "sources": [
         {
@@ -3195,9 +3206,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-22",
-        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
       "sourcesHash": "9be0639fddcfa872f85255f36f0320dc962bb86c1fc1476d302a6d6b4bb0a324"
     },
@@ -3389,9 +3400,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "11ecd536e7a6426896a613975972de5ccda177c4628cbb4a38f056ced8b5f420"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "fd39c7ae63582b3173dca9eb4793079b431912fcbb4bba2b66dd5cdd086658ce"
       },
       "sourcesHash": "47cc3a91d4bcb54410e70c7aae80b827a3d80b71f3d55d2051d1ecf2ea860992"
     },
@@ -3531,7 +3542,7 @@
       "sourcesHash": "b99aa2998a14a951709c35992261207efe87b15885c0e928956453b05a51b0cb"
     },
     "repo list": {
-      "purpose": "Lists the repositories on a machine.",
+      "purpose": "Lists the repositories on a machine (--machine) or in a datastore (--datastore).",
       "for": ["list repositories", "what repos exist"],
       "notFor": [],
       "questions": [
@@ -3542,7 +3553,7 @@
         "list apps"
       ],
       "heldOut": [4],
-      "aiDescription": "Lists the repositories on a machine.",
+      "aiDescription": "Lists the repositories on a machine or in a datastore.",
       "cliOnly": null,
       "sources": [
         {
@@ -3551,9 +3562,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-22",
-        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
       "sourcesHash": "9af8d2ac02bed3efc9cdbfc6652824faac1f69c84a05a1947cc608b9959d21a3"
     },
@@ -3639,7 +3650,7 @@
       "sourcesHash": "0e9effaf9b48e92eef7fa275c749dbc98dc63dba9c504e12e3258feae79dad86"
     },
     "repo migrate": {
-      "purpose": "Moves a repository to another machine with a short stop.",
+      "purpose": "Moves a repository and its forks to another machine with a short stop, then deletes the source copy unless --keep-source is given. A fork cannot be moved alone.",
       "for": ["migrate a repo", "move a repository to another machine"],
       "notFor": [],
       "questions": [
@@ -3650,7 +3661,7 @@
         "transfer a repo with a short stop"
       ],
       "heldOut": [4],
-      "aiDescription": "Moves a repository to another machine with a short stop.",
+      "aiDescription": "Moves a repository and its forks to another machine with a short stop, then deletes the source unless keep_source is given. A fork cannot be moved alone.",
       "cliOnly": null,
       "sources": [
         {
@@ -3659,9 +3670,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-23",
-        "sourceHash": "2ad12ce7e2464bfe5d3b7b7717d887e757713515db9e9ba22cfcbcbb212b9a46"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7245dfbd050e8d4271ceb5800bdb377c2946f02264c21043fffb1b9bd893a13f"
       },
       "sourcesHash": "2aeeee0d4563f1c360dad5d6aa68a1209387d831798418defc8796c671230ff1"
     },
@@ -3882,9 +3893,14 @@
       "sourcesHash": "af691003aff4e00252d69ca7f375e51e397c5b633950d5e959a5e7958906153a"
     },
     "repo pull": {
-      "purpose": "Pulls a repository from another machine.",
+      "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull.",
       "for": ["pull a repo", "fetch a repository from another machine"],
-      "notFor": [],
+      "notFor": [
+        {
+          "use": "backup restore",
+          "when": "a point in time should be restored from a backup"
+        }
+      ],
       "questions": [
         "pull a repo",
         "fetch a repository from another machine",
@@ -3893,7 +3909,7 @@
         "download a repository"
       ],
       "heldOut": [4],
-      "aiDescription": "Pulls a repository from another machine.",
+      "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull.",
       "cliOnly": null,
       "sources": [
         {
@@ -3902,16 +3918,25 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "930585f512c439a2a9a3cd6b994bf17134e7ad30bdb1f109ef85383f1a6716db"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
       },
       "sourcesHash": "3979d2de135d0726355b0baac49921089eb7ff1bd1de5425532f062e038c82b9"
     },
     "repo push": {
-      "purpose": "Pushes a repository to another machine.",
+      "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
       "for": ["push a repo", "send a repository to another machine"],
-      "notFor": [],
+      "notFor": [
+        {
+          "use": "repo migrate",
+          "when": "the repository should move to the other machine"
+        },
+        {
+          "use": "repo fork",
+          "when": "an independent copy with a new identity is needed"
+        }
+      ],
       "questions": [
         "push a repo",
         "send a repository to another machine",
@@ -3920,7 +3945,7 @@
         "replicate a repo elsewhere"
       ],
       "heldOut": [4],
-      "aiDescription": "Pushes a repository to another machine.",
+      "aiDescription": "Sends a repository to another machine under the same identity, so it is not a fork. backup restore starts it there.",
       "cliOnly": null,
       "sources": [
         {
@@ -3929,9 +3954,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "930585f512c439a2a9a3cd6b994bf17134e7ad30bdb1f109ef85383f1a6716db"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
       },
       "sourcesHash": "b4f8f8ee4d3f2f0268bce5bdefb02b4898c9f7a56b4f089a88a9c57565039ba2"
     },
@@ -4145,9 +4170,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-22",
-        "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "c3626f3210722cb89ac1c585219562eb96eebcddf09965feada5a900d5942dce"
       },
       "sourcesHash": "cc65b4ff99af8c601150f4b762fa30e8477b1f3b3b81548227983d0cdeee3800"
     },
@@ -4172,9 +4197,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-22",
-        "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "c3626f3210722cb89ac1c585219562eb96eebcddf09965feada5a900d5942dce"
       },
       "sourcesHash": "e4627397b8c4f1f2ba09bdd2fd911fc0945fd5b71d181647bcb3923d053a9819"
     },
@@ -4199,9 +4224,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-22",
-        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
       "sourcesHash": "5a6e933a0c6c607ba4c18e055fbdeb9ecc83c20d2061df9add5c50f48666f997"
     },
@@ -4260,7 +4285,7 @@
       "sourcesHash": "4c0d191af889013b44b1ad454350e711653de6898c1e479c64cac365b0db746d"
     },
     "repo up": {
-      "purpose": "Deploys or updates a repository and starts its services.",
+      "purpose": "Deploys or updates a repository and starts its services. --no-start only mounts it. --all with --machine does every repository there, forks only with --include-forks.",
       "for": ["start a repository", "deploy the app"],
       "notFor": [],
       "questions": [
@@ -4268,10 +4293,11 @@
         "deploy the app",
         "bring a repo up",
         "update and restart the repo",
-        "run the application"
+        "run the application",
+        "mount a repository without starting it"
       ],
       "heldOut": [4],
-      "aiDescription": "Deploys or updates a repository and starts its services.",
+      "aiDescription": "Deploys or updates a repository and starts its services. no_start only mounts it.",
       "cliOnly": null,
       "sources": [
         {
@@ -4280,9 +4306,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-22",
-        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+        "by": "re-review-1226",
+        "at": "2026-12-26",
+        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
       "sourcesHash": "7146fc8bdffe93ac98a70529a404da6ae26a207a39f90333293a2bc7c2288a69"
     },

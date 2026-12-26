@@ -384,13 +384,13 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
     }
   },
   "repo delete": {
-    "purpose": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+    "purpose": "Deletes a repository and its data. --purge-backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
     "for": ["delete a repository", "remove a repo and its data"],
     "notFor": [],
     "questions": [
@@ -401,7 +401,7 @@
       "wipe a repo"
     ],
     "heldOut": [4],
-    "aiDescription": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+    "aiDescription": "Deletes a repository and its data. purge_backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
     "cliOnly": null,
     "sources": [
       {
@@ -410,9 +410,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
     }
   },
   "repo diff": {
@@ -442,7 +442,7 @@
     }
   },
   "repo down": {
-    "purpose": "Stops the Docker containers of a repository.",
+    "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. --all with --machine stops every repository there.",
     "for": ["stop a repository", "bring a repo down"],
     "notFor": [],
     "questions": [
@@ -450,10 +450,11 @@
       "bring a repo down",
       "shut down the app",
       "stop the containers",
-      "turn the repo off"
+      "turn the repo off",
+      "unmount and lock a repository"
     ],
     "heldOut": [4],
-    "aiDescription": "Stops the Docker containers of a repository.",
+    "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given.",
     "cliOnly": null,
     "sources": [
       {
@@ -462,9 +463,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-22",
-      "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
     }
   },
   "repo exact-browse disable": {
@@ -649,9 +650,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "11ecd536e7a6426896a613975972de5ccda177c4628cbb4a38f056ced8b5f420"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "fd39c7ae63582b3173dca9eb4793079b431912fcbb4bba2b66dd5cdd086658ce"
     }
   },
   "repo freeze": {
@@ -785,7 +786,7 @@
     }
   },
   "repo list": {
-    "purpose": "Lists the repositories on a machine.",
+    "purpose": "Lists the repositories on a machine (--machine) or in a datastore (--datastore).",
     "for": ["list repositories", "what repos exist"],
     "notFor": [],
     "questions": [
@@ -796,7 +797,7 @@
       "list apps"
     ],
     "heldOut": [4],
-    "aiDescription": "Lists the repositories on a machine.",
+    "aiDescription": "Lists the repositories on a machine or in a datastore.",
     "cliOnly": null,
     "sources": [
       {
@@ -805,9 +806,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-22",
-      "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
     }
   },
   "repo log": {
@@ -889,7 +890,7 @@
     }
   },
   "repo migrate": {
-    "purpose": "Moves a repository to another machine with a short stop.",
+    "purpose": "Moves a repository and its forks to another machine with a short stop, then deletes the source copy unless --keep-source is given. A fork cannot be moved alone.",
     "for": ["migrate a repo", "move a repository to another machine"],
     "notFor": [],
     "questions": [
@@ -900,7 +901,7 @@
       "transfer a repo with a short stop"
     ],
     "heldOut": [4],
-    "aiDescription": "Moves a repository to another machine with a short stop.",
+    "aiDescription": "Moves a repository and its forks to another machine with a short stop, then deletes the source unless keep_source is given. A fork cannot be moved alone.",
     "cliOnly": null,
     "sources": [
       {
@@ -909,9 +910,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-23",
-      "sourceHash": "2ad12ce7e2464bfe5d3b7b7717d887e757713515db9e9ba22cfcbcbb212b9a46"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7245dfbd050e8d4271ceb5800bdb377c2946f02264c21043fffb1b9bd893a13f"
     }
   },
   "repo opens": {
@@ -1123,9 +1124,11 @@
     }
   },
   "repo pull": {
-    "purpose": "Pulls a repository from another machine.",
+    "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull.",
     "for": ["pull a repo", "fetch a repository from another machine"],
-    "notFor": [],
+    "notFor": [
+      { "use": "backup restore", "when": "a point in time should be restored from a backup" }
+    ],
     "questions": [
       "pull a repo",
       "fetch a repository from another machine",
@@ -1134,7 +1137,7 @@
       "download a repository"
     ],
     "heldOut": [4],
-    "aiDescription": "Pulls a repository from another machine.",
+    "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull.",
     "cliOnly": null,
     "sources": [
       {
@@ -1143,15 +1146,18 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "930585f512c439a2a9a3cd6b994bf17134e7ad30bdb1f109ef85383f1a6716db"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
     }
   },
   "repo push": {
-    "purpose": "Pushes a repository to another machine.",
+    "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
     "for": ["push a repo", "send a repository to another machine"],
-    "notFor": [],
+    "notFor": [
+      { "use": "repo migrate", "when": "the repository should move to the other machine" },
+      { "use": "repo fork", "when": "an independent copy with a new identity is needed" }
+    ],
     "questions": [
       "push a repo",
       "send a repository to another machine",
@@ -1160,7 +1166,7 @@
       "replicate a repo elsewhere"
     ],
     "heldOut": [4],
-    "aiDescription": "Pushes a repository to another machine.",
+    "aiDescription": "Sends a repository to another machine under the same identity, so it is not a fork. backup restore starts it there.",
     "cliOnly": null,
     "sources": [
       {
@@ -1169,9 +1175,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "930585f512c439a2a9a3cd6b994bf17134e7ad30bdb1f109ef85383f1a6716db"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
     }
   },
   "repo repair": {
@@ -1377,9 +1383,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-22",
-      "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "c3626f3210722cb89ac1c585219562eb96eebcddf09965feada5a900d5942dce"
     }
   },
   "repo secret list": {
@@ -1403,9 +1409,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-22",
-      "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "c3626f3210722cb89ac1c585219562eb96eebcddf09965feada5a900d5942dce"
     }
   },
   "repo status": {
@@ -1429,9 +1435,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-22",
-      "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
     }
   },
   "repo thaw": {
@@ -1487,7 +1493,7 @@
     }
   },
   "repo up": {
-    "purpose": "Deploys or updates a repository and starts its services.",
+    "purpose": "Deploys or updates a repository and starts its services. --no-start only mounts it. --all with --machine does every repository there, forks only with --include-forks.",
     "for": ["start a repository", "deploy the app"],
     "notFor": [],
     "questions": [
@@ -1495,10 +1501,11 @@
       "deploy the app",
       "bring a repo up",
       "update and restart the repo",
-      "run the application"
+      "run the application",
+      "mount a repository without starting it"
     ],
     "heldOut": [4],
-    "aiDescription": "Deploys or updates a repository and starts its services.",
+    "aiDescription": "Deploys or updates a repository and starts its services. no_start only mounts it.",
     "cliOnly": null,
     "sources": [
       {
@@ -1507,9 +1514,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-22",
-      "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
     }
   }
 }

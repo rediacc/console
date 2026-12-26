@@ -1,6 +1,6 @@
 {
   "cluster create": {
-    "purpose": "Provisions a cluster from its configuration.",
+    "purpose": "Provisions a cluster: machines, Ceph pools and Kubernetes. With provider and pool it declares and provisions in one step; without them it provisions a declared one. A run that would replace an existing server is refused.",
     "for": ["create a cluster", "provision the cluster"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "set up a cluster"
     ],
     "heldOut": [4],
-    "aiDescription": "Provisions a cluster from its configuration.",
+    "aiDescription": "Provisions a cluster. provider with pool declares and provisions in one step; declare_only only records it. Never replaces an existing server.",
     "cliOnly": null,
     "sources": [
       {
@@ -20,13 +20,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster destroy": {
-    "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
+    "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed.",
     "for": ["delete a cluster", "destroy the cluster"],
     "notFor": [],
     "questions": [
@@ -37,7 +37,7 @@
       "this cluster is no longer needed"
     ],
     "heldOut": [4],
-    "aiDescription": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
+    "aiDescription": "Destroys a cluster and its provisioned machines; joined ones stay, cleaned. Refused, even with force, if repository images are unlisted or not all in this config.",
     "cliOnly": null,
     "sources": [
       {
@@ -46,13 +46,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster evict": {
-    "purpose": "Removes one node from its cluster.",
+    "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; force overrides that for a dead node.",
     "for": ["remove a node from the cluster", "evict a node"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "drop a cluster member"
     ],
     "heldOut": [4],
-    "aiDescription": "Removes one node from its cluster.",
+    "aiDescription": "Removes one node from its cluster and keeps the machine. Refused while it mounts a datastore; force is for a dead node.",
     "cliOnly": null,
     "sources": [
       {
@@ -72,13 +72,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster fork": {
-    "purpose": "Clones a whole cluster together with its data.",
+    "purpose": "Clones a whole cluster with its data onto the machines of another cluster; the parent keeps running. Needs Ceph-backed datastores.",
     "for": ["clone a cluster", "fork the cluster"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "duplicate the whole cluster"
     ],
     "heldOut": [4],
-    "aiDescription": "Clones a whole cluster together with its data.",
+    "aiDescription": "Clones a whole cluster with its data onto another cluster (to); the parent keeps running. Needs Ceph-backed datastores.",
     "cliOnly": null,
     "sources": [
       {
@@ -98,13 +98,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster join": {
-    "purpose": "Adds a machine to a cluster as an agent.",
+    "purpose": "Adds an already registered machine to a cluster as an agent. The cluster needs a k8s-agent pool.",
     "for": ["add a machine to the cluster", "join a node to a cluster"],
     "notFor": [],
     "questions": [
@@ -115,7 +115,7 @@
       "enroll a server in the cluster"
     ],
     "heldOut": [4],
-    "aiDescription": "Adds a machine to a cluster as an agent.",
+    "aiDescription": "Adds an already registered machine to a cluster as an agent. The cluster needs a k8s-agent pool.",
     "cliOnly": null,
     "sources": [
       {
@@ -124,13 +124,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster migrate": {
-    "purpose": "Moves a whole cluster to another machine on the same Ceph storage.",
+    "purpose": "Moves a whole cluster to another machine on the same Ceph storage. The cluster stops during the move.",
     "for": ["move the cluster", "migrate the cluster elsewhere"],
     "notFor": [],
     "questions": [
@@ -141,7 +141,7 @@
       "transfer a cluster"
     ],
     "heldOut": [4],
-    "aiDescription": "Moves a whole cluster to another machine on the same Ceph storage.",
+    "aiDescription": "Moves a whole cluster to another machine on the same Ceph storage. The cluster stops during the move.",
     "cliOnly": null,
     "sources": [
       {
@@ -150,13 +150,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster rehearse": {
-    "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
+    "purpose": "Boots an ephemeral throwaway fork of a cluster on another cluster, health gates it, then discards it. The parent keeps running.",
     "for": ["rehearse a cluster change", "test a cluster in a throwaway copy"],
     "notFor": [],
     "questions": [
@@ -167,7 +167,7 @@
       "try the cluster and discard it"
     ],
     "heldOut": [4],
-    "aiDescription": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
+    "aiDescription": "Boots a throwaway fork of a cluster on another cluster (on), health gates it, then discards it. The parent keeps running.",
     "cliOnly": null,
     "sources": [
       {
@@ -176,13 +176,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster scale": {
-    "purpose": "Scales a cluster pool up or down.",
+    "purpose": "Changes the node count of a k8s-agent pool; other pools are refused. Growing works on KVM only, not on a cloud provider. Removed machines leave the cluster but are not deleted.",
     "for": ["scale the cluster", "add more nodes to a pool"],
     "notFor": [],
     "questions": [
@@ -193,7 +193,7 @@
       "resize the cluster"
     ],
     "heldOut": [4],
-    "aiDescription": "Scales a cluster pool up or down.",
+    "aiDescription": "Changes the node count of a k8s-agent pool only. Growing works on KVM only. Removed machines leave the cluster but are not deleted.",
     "cliOnly": null,
     "sources": [
       {
@@ -202,13 +202,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster snapshot create": {
-    "purpose": "Takes a snapshot of a whole cluster.",
+    "purpose": "Takes one crash-consistent snapshot across the Ceph-backed datastores of a cluster. Nothing stops. Local datastores are not included.",
     "for": ["snapshot the cluster", "take a cluster snapshot"],
     "notFor": [],
     "questions": [
@@ -219,7 +219,7 @@
       "back up cluster state"
     ],
     "heldOut": [4],
-    "aiDescription": "Takes a snapshot of a whole cluster.",
+    "aiDescription": "Takes one crash-consistent snapshot across the Ceph-backed datastores of a cluster. Nothing stops. Local datastores are not included.",
     "cliOnly": null,
     "sources": [
       {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster snapshot list": {
@@ -254,13 +254,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   },
   "cluster status": {
-    "purpose": "Shows the clusters and their pools.",
+    "purpose": "Shows the clusters and their pools as the config records them. With a cluster name, shows its full config.",
     "for": ["show the clusters", "cluster status"],
     "notFor": [],
     "questions": [
@@ -271,7 +271,7 @@
       "list clusters and pools"
     ],
     "heldOut": [4],
-    "aiDescription": "Shows the clusters and their pools.",
+    "aiDescription": "Shows the clusters and their pools from the config. With a cluster name, shows its full config.",
     "cliOnly": null,
     "sources": [
       {
@@ -280,9 +280,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
     }
   }
 }

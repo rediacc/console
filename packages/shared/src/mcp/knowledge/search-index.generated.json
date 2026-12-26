@@ -301,7 +301,12 @@
     {
       "path": "backup list",
       "purpose": "Lists the backup artifacts that exist on a machine.",
-      "notFor": [],
+      "notFor": [
+        {
+          "use": "backup manifests",
+          "when": "the snapshots in the cloud backup store are wanted, not the files that lie on one machine"
+        }
+      ],
       "signature": "[artifact-ref] [--machine <name>]",
       "example": "rdc backup list -m prod-1",
       "run": {
@@ -397,7 +402,7 @@
     },
     {
       "path": "backup restore",
-      "purpose": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
       "notFor": [],
       "signature": "<artifact-ref> [--machine <name>] [--datastore <name>]",
       "example": "rdc backup restore shop@backup-1 -m prod-1",
@@ -409,10 +414,12 @@
         "Turn a backup artifact into a live repository. Placement is stated here.",
         "restore the backup",
         "bring a backup back as a repository",
+        "restore a single file from a backup",
         "restore the backup",
         "bring a backup back as a repository",
         "recover a repo from a snapshot",
-        "restore a backup onto another machine"
+        "restore a backup onto another machine",
+        "get one deleted file back from a backup"
       ]
     },
     {
@@ -791,7 +798,7 @@
     },
     {
       "path": "cluster create",
-      "purpose": "Provisions a cluster from its configuration.",
+      "purpose": "Provisions a cluster: machines, Ceph pools and Kubernetes. With provider and pool it declares and provisions in one step; without them it provisions a declared one. A run that would replace an existing server is refused.",
       "notFor": [],
       "signature": "<cluster> [--provider <provider>] [--control-node <machine>] [--control-ds-backend <backend>]",
       "example": "rdc cluster create k8s-main --provider hetzner --pool k8s:k8s-server:3",
@@ -811,7 +818,7 @@
     },
     {
       "path": "cluster destroy",
-      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
+      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed.",
       "notFor": [],
       "signature": "<cluster>",
       "example": "rdc cluster destroy <cluster>",
@@ -831,7 +838,7 @@
     },
     {
       "path": "cluster evict",
-      "purpose": "Removes one node from its cluster.",
+      "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; force overrides that for a dead node.",
       "notFor": [],
       "signature": "<machine>",
       "example": "rdc cluster evict <machine>",
@@ -851,7 +858,7 @@
     },
     {
       "path": "cluster fork",
-      "purpose": "Clones a whole cluster together with its data.",
+      "purpose": "Clones a whole cluster with its data onto the machines of another cluster; the parent keeps running. Needs Ceph-backed datastores.",
       "notFor": [],
       "signature": "<cluster> --tag <tag> --to <dest-cluster> [--writes <disposition>]",
       "example": "rdc cluster fork k8s-main --tag test --to k8s-copy",
@@ -871,7 +878,7 @@
     },
     {
       "path": "cluster join",
-      "purpose": "Adds a machine to a cluster as an agent.",
+      "purpose": "Adds an already registered machine to a cluster as an agent. The cluster needs a k8s-agent pool.",
       "notFor": [],
       "signature": "<machine> --cluster <name>",
       "example": "rdc cluster join server-2 --cluster k8s-main",
@@ -908,7 +915,7 @@
     },
     {
       "path": "cluster migrate",
-      "purpose": "Moves a whole cluster to another machine on the same Ceph storage.",
+      "purpose": "Moves a whole cluster to another machine on the same Ceph storage. The cluster stops during the move.",
       "notFor": [],
       "signature": "<cluster> --to <machine>",
       "example": "rdc cluster migrate <cluster> --to <machine>",
@@ -928,7 +935,7 @@
     },
     {
       "path": "cluster rehearse",
-      "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
+      "purpose": "Boots an ephemeral throwaway fork of a cluster on another cluster, health gates it, then discards it. The parent keeps running.",
       "notFor": [],
       "signature": "<cluster> --on <dest-cluster> [--tag <tag>]",
       "example": "rdc cluster rehearse <cluster> --on <dest-cluster> [--tag <tag>]",
@@ -949,7 +956,7 @@
     },
     {
       "path": "cluster scale",
-      "purpose": "Scales a cluster pool up or down.",
+      "purpose": "Changes the node count of a k8s-agent pool; other pools are refused. Growing works on KVM only, not on a cloud provider. Removed machines leave the cluster but are not deleted.",
       "notFor": [],
       "signature": "<cluster> --pool <pool> --count <n>",
       "example": "rdc cluster scale <cluster> --pool <pool> --count <n>",
@@ -969,7 +976,7 @@
     },
     {
       "path": "cluster snapshot create",
-      "purpose": "Takes a snapshot of a whole cluster.",
+      "purpose": "Takes one crash-consistent snapshot across the Ceph-backed datastores of a cluster. Nothing stops. Local datastores are not included.",
       "notFor": [],
       "signature": "<cluster> [--snapshot <label>]",
       "example": "rdc cluster snapshot create <cluster> [--snapshot <label>]",
@@ -1009,7 +1016,7 @@
     },
     {
       "path": "cluster status",
-      "purpose": "Shows the clusters and their pools.",
+      "purpose": "Shows the clusters and their pools as the config records them. With a cluster name, shows its full config.",
       "notFor": [],
       "signature": "[cluster]",
       "example": "rdc cluster status [cluster]",
@@ -1415,7 +1422,7 @@
     },
     {
       "path": "config prune",
-      "purpose": "Sweeps stale leftovers out of the config; dry_run previews. orphan_repos and purge_archived delete repository keys for good, so their data or backups can no longer be opened.",
+      "purpose": "Sweeps stale leftovers out of the config; --dry-run previews. --orphan-repos moves entries placed on no machine into the archive, which keeps their keys; an AI agent needs a person's approval for that. --purge-archived deletes the keys of every archived repository for good, so their backups can no longer be opened; only a person can run it.",
       "notFor": [],
       "signature": "",
       "example": "rdc config prune",
@@ -1601,7 +1608,7 @@
     },
     {
       "path": "datastore attach",
-      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
+      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine. A datastore fork also needs writes: local or ceph.",
       "notFor": [],
       "signature": "<datastore> --to <machine> [--writes <disposition>]",
       "example": "rdc datastore attach data-1 --to prod-1",
@@ -1621,7 +1628,7 @@
     },
     {
       "path": "datastore create",
-      "purpose": "Creates a named datastore on a machine.",
+      "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
       "notFor": [],
       "signature": "<datastore> --machine <name> --size <size> [--backend <type>] [--cluster <name>]",
       "example": "rdc datastore create <datastore> --machine <name> --size <size> [--backend <type>] [--cluster <name>]",
@@ -1641,7 +1648,7 @@
     },
     {
       "path": "datastore delete",
-      "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
+      "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
       "notFor": [],
       "signature": "<datastore>",
       "example": "rdc datastore delete <datastore>",
@@ -1681,7 +1688,7 @@
     },
     {
       "path": "datastore fork",
-      "purpose": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
+      "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
       "notFor": [],
       "signature": "<datastore> --tag <tag> [--attach-to <machine>] [--writes <disposition>]",
       "example": "rdc datastore fork data-1 --tag test",
@@ -1721,7 +1728,7 @@
     },
     {
       "path": "datastore resize",
-      "purpose": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
+      "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
       "notFor": [],
       "signature": "<datastore> --size <size>",
       "example": "rdc datastore resize <datastore> --size <size>",
@@ -1741,7 +1748,7 @@
     },
     {
       "path": "datastore snapshot create",
-      "purpose": "Takes a snapshot of a datastore.",
+      "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
       "notFor": [],
       "signature": "<datastore> [--snapshot <label>]",
       "example": "rdc datastore snapshot create <datastore> [--snapshot <label>]",
@@ -1761,7 +1768,7 @@
     },
     {
       "path": "datastore snapshot list",
-      "purpose": "Lists the snapshots of a datastore.",
+      "purpose": "Lists the snapshots of an attached datastore.",
       "notFor": [],
       "signature": "<datastore>",
       "example": "rdc datastore snapshot list <datastore>",
@@ -2010,7 +2017,7 @@
     },
     {
       "path": "job dismiss",
-      "purpose": "Gives up on job tickets locally without calling the machine.",
+      "purpose": "Gives up on job tickets locally without calling the machine. Follow-up steps still owed never run, and the job itself is not touched.",
       "notFor": [],
       "signature": "[job-id...] [--older-than <duration>]",
       "example": "rdc job dismiss [job-id...] [--older-than <duration>]",
@@ -2050,7 +2057,7 @@
     },
     {
       "path": "job list",
-      "purpose": "Lists the detached jobs on a machine, newest first.",
+      "purpose": "Lists the detached jobs on a machine, newest first. Without a machine, lists the pending job tickets of this config.",
       "notFor": [],
       "signature": "[--machine <name>]",
       "example": "rdc job list -m prod-1",
@@ -2110,7 +2117,7 @@
     },
     {
       "path": "job wait",
-      "purpose": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
+      "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with 1 when the job succeeded but a step is still left.",
       "notFor": [],
       "signature": "<job-id> [--machine <name>]",
       "example": "rdc job wait 12345",
@@ -2635,7 +2642,7 @@
     },
     {
       "path": "machine restart-services",
-      "purpose": "Restarts the Rediacc services onto the installed version.",
+      "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
       "notFor": [
         {
           "use": "repo up",
@@ -3533,7 +3540,7 @@
     },
     {
       "path": "repo delete",
-      "purpose": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+      "purpose": "Deletes a repository and its data. --purge-backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc repo delete shop",
@@ -3573,7 +3580,7 @@
     },
     {
       "path": "repo down",
-      "purpose": "Stops the Docker containers of a repository.",
+      "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. --all with --machine stops every repository there.",
       "notFor": [],
       "signature": "[ref] [--all] [--machine <name>]",
       "example": "rdc repo down shop",
@@ -3588,7 +3595,8 @@
         "stop a repository",
         "bring a repo down",
         "shut down the app",
-        "stop the containers"
+        "stop the containers",
+        "unmount and lock a repository"
       ]
     },
     {
@@ -3860,7 +3868,7 @@
     },
     {
       "path": "repo list",
-      "purpose": "Lists the repositories on a machine.",
+      "purpose": "Lists the repositories on a machine (--machine) or in a datastore (--datastore).",
       "notFor": [],
       "signature": "[--machine <name>] [--datastore <name>]",
       "example": "rdc repo list -m prod-1",
@@ -3940,7 +3948,7 @@
     },
     {
       "path": "repo migrate",
-      "purpose": "Moves a repository to another machine with a short stop.",
+      "purpose": "Moves a repository and its forks to another machine with a short stop, then deletes the source copy unless --keep-source is given. A fork cannot be moved alone.",
       "notFor": [],
       "signature": "<ref> --to <place> [--provision <provider>] [--strategy <strategy>]",
       "example": "rdc repo migrate shop --to server-1",
@@ -4127,8 +4135,13 @@
     },
     {
       "path": "repo pull",
-      "purpose": "Pulls a repository from another machine.",
-      "notFor": [],
+      "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull.",
+      "notFor": [
+        {
+          "use": "backup restore",
+          "when": "a point in time should be restored from a backup"
+        }
+      ],
       "signature": "<ref> [--from <remote>] [--from-machine <machine>] [--strategy <strategy>]",
       "example": "rdc repo pull shop --from-machine server-1",
       "run": {
@@ -4147,8 +4160,17 @@
     },
     {
       "path": "repo push",
-      "purpose": "Pushes a repository to another machine.",
-      "notFor": [],
+      "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
+      "notFor": [
+        {
+          "use": "repo migrate",
+          "when": "the repository should move to the other machine"
+        },
+        {
+          "use": "repo fork",
+          "when": "an independent copy with a new identity is needed"
+        }
+      ],
       "signature": "<ref> [--to <remote>] [--to-machine <machine>] [--provision <provider>] [--strategy <strategy>]",
       "example": "rdc repo push shop --to-machine server-1",
       "run": {
@@ -4518,7 +4540,7 @@
     },
     {
       "path": "repo up",
-      "purpose": "Deploys or updates a repository and starts its services.",
+      "purpose": "Deploys or updates a repository and starts its services. --no-start only mounts it. --all with --machine does every repository there, forks only with --include-forks.",
       "notFor": [],
       "signature": "[ref] [--all] [--machine <name>]",
       "example": "rdc repo up shop",
@@ -4533,7 +4555,8 @@
         "start a repository",
         "deploy the app",
         "bring a repo up",
-        "update and restart the repo"
+        "update and restart the repo",
+        "mount a repository without starting it"
       ]
     },
     {

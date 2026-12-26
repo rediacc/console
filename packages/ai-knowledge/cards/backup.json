@@ -106,7 +106,12 @@
   "backup list": {
     "purpose": "Lists the backup artifacts that exist on a machine.",
     "for": ["what backups exist", "list backups on a machine"],
-    "notFor": [],
+    "notFor": [
+      {
+        "use": "backup manifests",
+        "when": "the snapshots in the cloud backup store are wanted, not the files that lie on one machine"
+      }
+    ],
     "questions": [
       "what backups exist",
       "list backups on a machine",
@@ -124,9 +129,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
     }
   },
   "backup manifests": {
@@ -208,18 +213,23 @@
     }
   },
   "backup restore": {
-    "purpose": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
-    "for": ["restore the backup", "bring a backup back as a repository"],
+    "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+    "for": [
+      "restore the backup",
+      "bring a backup back as a repository",
+      "restore a single file from a backup"
+    ],
     "notFor": [],
     "questions": [
       "restore the backup",
       "bring a backup back as a repository",
       "recover a repo from a snapshot",
       "restore a backup onto another machine",
-      "rebuild a repo from its backup"
+      "rebuild a repo from its backup",
+      "get one deleted file back from a backup"
     ],
     "heldOut": [4],
-    "aiDescription": "Turns a backup into a live repository, also renamed or on another machine; at picks a point in time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+    "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at). A bare name means the app, refused if only a fork is left; a fork is name:tag.",
     "cliOnly": null,
     "sources": [
       {
@@ -228,9 +238,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
     }
   },
   "backup retention preview": {
@@ -254,9 +264,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "88b3caed4e891060cbae8b3f94254196d24a5f9c05347ecde37357946b3c84c7"
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "56e9d62785a84ecdab8ed16fa193962255d8a4bc7d95155e832a9e83f9f4fba6"
     }
   },
   "backup run": {
