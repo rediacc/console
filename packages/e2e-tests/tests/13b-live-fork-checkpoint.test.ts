@@ -105,6 +105,7 @@ test.describe
 
     test('2. write counter compose + Rediaccfile', async () => {
       await parent.write();
+      expect(await parent.onDisk()).toBe(0);
     });
 
     test('3. start parent counter: its label gives it no privileges', async () => {
@@ -123,7 +124,7 @@ test.describe
 
     test('4. wait for parent counter to accumulate state', async () => {
       // 15 ticks give a margin: a fork whose disk lacks the last writes, or that counts from nothing, cannot be taken for one that has them.
-      await parent.waitFor(15);
+      expect(await parent.waitFor(15)).toBeGreaterThanOrEqual(15);
       parentState = await parent.state();
     });
 
