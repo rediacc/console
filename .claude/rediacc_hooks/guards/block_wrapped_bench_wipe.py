@@ -25,7 +25,7 @@ __getattr__ = tables("block_wrapped_bench_wipe", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
-ORDER = 80
+ORDER = 81
 
 # The incident's first half: with the deadline check gone, `timeout 100 ... reset_bench --yes` passes again.
 DEFECT = ('        if "timeout" in run_.via:\n', "        if False:\n")
