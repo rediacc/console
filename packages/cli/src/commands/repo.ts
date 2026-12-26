@@ -10,6 +10,7 @@ import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { jobsOfStatusRecord, runningJobLines } from './machine/status.js';
@@ -293,10 +294,7 @@ export function registerRepoCommands(program: Command): void {
         }
       ) => {
         try {
-          // Before a machine is asked: the app would lose what it writes after its memory was saved.
-          if (options.checkpoint) {
-            throw new ValidationError(t('commands.repo.down.checkpointRefused'));
-          }
+          assertNoCheckpoint(options.checkpoint);
           if (ref) {
             if (options.all || options.machine) {
               throw new ValidationError(t('commands.repo.batchRefConflict', { verb: 'down' }));

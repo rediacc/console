@@ -51,10 +51,6 @@
     "unmount": {
       "from": "args",
       "path": "--unmount"
-    },
-    "checkpoint": {
-      "from": "args",
-      "path": "--checkpoint"
     }
   },
   "endStates": {
@@ -79,7 +75,6 @@
     "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
     "`sessions_end` is a Record emitted only when --unmount ends at least one session; `docker_stop` and `luks_unmount` only with --unmount: a bare down runs `compose_down` alone, known only from the args",
     "`compose_down` is always step_done without detail even when down() failed (downErr is returned later), so a failed down() does not mark its step failed",
-    "--checkpoint runs checkpointContainers before compose_down with no step of its own",
     "the kube runtime arm has no step emitter; a kube down draws one indeterminate machine step (renet_run)"
   ],
   "source": {
@@ -99,7 +94,7 @@
       "private/renet/pkg/orchestration/workflows.go:540",
       "private/renet/pkg/orchestration/workflows.go:519",
       "private/renet/pkg/orchestration/up_down_workflows.go:333",
-      "packages/cli/src/commands/repo.ts:307"
+      "packages/cli/src/commands/repo.ts:305"
     ]
   }
 }

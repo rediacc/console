@@ -134,7 +134,7 @@
   },
   "backendGaps": [
     "The bulk and delta pushes emit the same step keys: backup_push.go starts `snapshot` and `transfer` in both (backup_push.go:259, :297) and nothing tags the phase, so the reducer cannot tell bulk from delta except by order; needs a phase or parent field on step events.",
-    "repository_migrate does not emit run_planned, and `--checkpoint` replaces the stop step with a freeze inside the delta push (repository_migrate.go:261), so the planned step list differs per flag and only the CLI fallback plan can know it.",
+    "repository_migrate does not emit run_planned, so only the CLI fallback plan can know the planned step list.",
     "The `cutover_complete` marker is a step_done with no step_start (StepTimer.Record, repository_migrate.go:275), carrying the downtime as duration_ms and the destination host as detail; the downtime window can be drawn only after it has ended.",
     "Byte totals of the two pushes exist as step_progress on each push's transfer step, but the migrate_result line (repository_migrate.go:108) with the per-phase bytes and downtime is output text printed after the marker, not a run_data event.",
     "The start and cleanup steps run in a second CLI job (migrateComplete successor, steps.ts:324, repo-migrate.ts:441): their step events come from separate repository_up and repository_delete calls and are not in the migrate job run; the dns, cert_sync and service_urls legs are CLI timeline steps (repo-batch-utils.ts:126), not renet events.",
@@ -159,7 +159,7 @@
       "private/renet/pkg/orchestration/workflows.go:80",
       "private/renet/pkg/orchestration/workflows.go:176",
       "private/renet/pkg/orchestration/workflows.go:949",
-      "packages/cli/src/commands/repo-migrate.ts:441",
+      "packages/cli/src/commands/repo-migrate.ts:437",
       "packages/cli/src/services/jobs/steps.ts:125",
       "packages/cli/src/services/jobs/steps.ts:328",
       "packages/cli/src/commands/repo-batch-utils.ts:116",

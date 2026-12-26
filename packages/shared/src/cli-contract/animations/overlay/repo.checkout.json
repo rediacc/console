@@ -105,7 +105,7 @@
     }
   },
   "backendGaps": [
-    "renet fork emits step_start/step_done only for cow_sync and cow_reflink (plus checkpoint and luks_mount and the up steps under --checkpoint / --up); the flag-dependent steps cannot be planned without run_planned, which no emitter sends yet",
+    "renet fork emits step_start/step_done only for cow_sync and cow_reflink (plus luks_mount and the up steps under --up); the flag-dependent steps cannot be planned without run_planned, which no emitter sends yet",
     "the CLI-side keys (network_floor, machine_connect, key_deploy, step_claim, identity_refresh) and the executor legs (config, ssh_connect, renet_provision, machine_verify, license, renet_run) are recorded into the result timeline after the fact (cliSteps, recordTimelineStep), never streamed as step_start/step_done; the reducer sees them only post hoc",
     "a failing cow_reflink returns before timer.Done, so no step_done with detail failed (StepFailedDetail) is emitted for it; the failure frame cannot name the failing step",
     "printForkResult prints repository, repositoryGuid, machine and parent only under a machine-readable -o; the exact envelope key (data.* or top level) of the served result was not verified here",
@@ -123,8 +123,8 @@
       "private/renet/cmd/renet/repository_fork.go:543",
       "private/renet/pkg/output/steps.go:55",
       "packages/cli/src/commands/repo-fork-registration.ts:108",
-      "packages/cli/src/commands/repo-fork.ts:353",
-      "packages/cli/src/commands/repo-fork.ts:484",
+      "packages/cli/src/commands/repo-fork.ts:354",
+      "packages/cli/src/commands/repo-fork.ts:485",
       "packages/cli/src/commands/repo-fork-timeline.ts:73",
       "packages/cli/src/commands/repo-fork-timeline.ts:149",
       "packages/cli/src/commands/repo-fork-timeline.ts:166",
@@ -141,8 +141,8 @@
       "packages/cli/src/services/jobs/plans-repo.ts:205",
       "private/renet/cmd/renet/repository_fork.go:453",
       "private/renet/cmd/renet/repository_fork.go:463",
-      "packages/cli/src/commands/repo-fork.ts:354",
-      "packages/cli/src/commands/repo-fork.ts:485",
+      "packages/cli/src/commands/repo-fork.ts:355",
+      "packages/cli/src/commands/repo-fork.ts:486",
       "packages/cli/src/commands/repo-fork-timeline.ts:165",
       "packages/cli/src/services/jobs/run-job.ts:196"
     ]

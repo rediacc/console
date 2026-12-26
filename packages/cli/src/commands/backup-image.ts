@@ -16,6 +16,7 @@ import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode, writeStdout } from '../services/core/request-context.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import {
   kibps,
@@ -32,7 +33,6 @@ export { runDownload, runUpload };
 
 function assertStoreSelection(refs: string[], options: DownloadCliOptions): void {
   if (options.machine) throw new ValidationError(t('errors.backupImage.storeRefusesMachine'));
-  if (options.checkpoint) throw new ValidationError(t('errors.backupImage.storeRefusesCheckpoint'));
   if (options.includeForks || options.all) {
     throw new ValidationError(t('errors.backupImage.storeRefusesForks'));
   }
@@ -160,6 +160,7 @@ function registerDownload(backup: Command): void {
     .option('--update [file]', t('commands.backup.download.optionUpdate'))
     .action(async (refs: string[], options: DownloadCliOptions) => {
       try {
+        assertNoCheckpoint(options.checkpoint);
         if (options.store) {
           await runStoreDownloadCommand(refs, options);
           return;

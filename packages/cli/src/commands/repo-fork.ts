@@ -53,6 +53,7 @@ import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slu
 import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { ensureRecordedNetworkId, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
@@ -562,6 +563,7 @@ export function registerRepoForkCommand(repo: Command): void {
         }
       ) => {
         try {
+          assertNoCheckpoint(options.checkpoint);
           // Mutating verb: derive the execution machine from the parent ref's
           // placement (spec/03 §2.3). No resolve options => step-5 mount
           // verification is skipped, matching the pre-reshape fork behavior.

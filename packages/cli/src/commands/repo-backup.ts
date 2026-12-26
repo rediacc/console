@@ -14,6 +14,7 @@ import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
 import { anyOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { type ResolvedRemote, resolveRemoteName } from '../utils/remote-resolve.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -281,6 +282,7 @@ async function preparePush(
  * `backup restore --up` is the verb that boots one.
  */
 async function pushRepo(ref: string, options: Record<string, unknown>): Promise<void> {
+  assertNoCheckpoint(options.checkpoint);
   const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
   const repoConfig = await configService.getRepository(repoKey);
   if (!repoConfig) {

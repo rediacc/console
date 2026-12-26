@@ -45,7 +45,6 @@ export const STRATEGY_STEP_FLAGS: Readonly<Record<string, readonly string[]>> = 
   'repo freeze': ['maintenance-page', 'max'],
   'repo route switch': ['to'],
   'repo policy set': ['egress'],
-  'repo down': ['checkpoint'],
   'repo canary create': ['image', 'weight'],
   'backup restore': ['at'],
 };
@@ -164,7 +163,7 @@ export const FIX_STRATEGIES: readonly FixStrategy[] = [
     preconditions: ['no-fixed-image'],
     dataLoss: {
       level: 'none',
-      reason: 'Costs availability, not data: a config change or a checkpointed stop.',
+      reason: 'Costs availability, not data: a config change or a stop.',
     },
     rollback: 'Revert the config change or bring the repo up again.',
     recommended: false,

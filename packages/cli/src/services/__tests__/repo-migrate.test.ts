@@ -285,7 +285,7 @@ describe('repo migrate --checkpoint', () => {
   it('is refused before a server is created or anything is sent', async () => {
     const run = migrateRepo('shop', { to: 'm2', checkpoint: true, provision: 'hetzner' });
     await expect(run).rejects.toBeInstanceOf(ValidationError);
-    await expect(run).rejects.toThrow('does not take --checkpoint for now');
+    await expect(run).rejects.toThrow('--checkpoint is not accepted in this version');
     expect(h.order).toEqual([]);
   });
 });

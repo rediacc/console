@@ -15,6 +15,9 @@ vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
   isAgentEnvironment: () => false,
 }));
 
+// The refusal is off here: a fork with --checkpoint is the command that makes two calls, and the audit rule holds for each such one.
+vi.mock('../../../utils/no-checkpoint.js', () => ({ assertNoCheckpoint: () => undefined }));
+
 vi.mock('../../machine/machine-connection.js', () => ({
   machineConnections: {
     acquire: vi.fn(() =>

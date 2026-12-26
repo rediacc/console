@@ -120,7 +120,7 @@ const { setCommandJobDeps } = await import('../../services/jobs/command-job.js')
 const { TicketStore } = await import('../../services/jobs/ticket-store.js');
 const executorFactory = await import('../../services/executor/executor-factory.js');
 const outputModule = await import('../../services/core/output.js');
-const { registerRepoForkCommand } = await import('../repo-fork.js');
+const { handleForkAction, registerRepoForkCommand } = await import('../repo-fork.js');
 const { registerRepoBranchingCommands } = await import('../repo-branching.js');
 
 type Executed = Record<string, unknown> & { functionName: string; jobSteps?: { name: string }[] };
@@ -258,7 +258,7 @@ describe('repo fork --up (the compound class: one repository_fork job carries th
 describe('repo fork --checkpoint --up (the successor class: forkUp is a step, not a client second leg)', () => {
   it('under --background plans forkUp on the ticket and starts no repository_up', async () => {
     answer = BACKGROUND;
-    await runFork(['--tag', 'w', '--checkpoint', '--up']);
+    await handleForkAction('app', 'w', { machine: 'm1', checkpoint: true, up: true });
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['repository_fork']);
     expect(jobCalls[0].params).toMatchObject({ checkpoint: true });
@@ -274,7 +274,7 @@ describe('repo fork --checkpoint --up (the successor class: forkUp is a step, no
   });
 
   it('control: followed, the successor starts exactly one repository_up for the fork', async () => {
-    await runFork(['--tag', 'w', '--checkpoint', '--up']);
+    await handleForkAction('app', 'w', { machine: 'm1', checkpoint: true, up: true });
 
     expect(upCalls.map((o) => o.functionName)).toEqual(['repository_up']);
     expect(upCalls[0].params).toMatchObject({ repository: 'app:w', mount: true, grand: 'g-app' });

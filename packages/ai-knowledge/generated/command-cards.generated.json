@@ -3199,7 +3199,7 @@
         "at": "2026-12-22",
         "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "1d3e47f65173a69cdd93c2f5aad850dd475898980cd9a9bc7b9bcd584e9a6382"
+      "sourcesHash": "9be0639fddcfa872f85255f36f0320dc962bb86c1fc1476d302a6d6b4bb0a324"
     },
     "repo exact-browse disable": {
       "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
@@ -3393,7 +3393,7 @@
         "at": "2026-12-25",
         "sourceHash": "11ecd536e7a6426896a613975972de5ccda177c4628cbb4a38f056ced8b5f420"
       },
-      "sourcesHash": "e2de370c0d286161b652e41c28906ad4aa1a17b6c36d2f4cb8450f064def832c"
+      "sourcesHash": "47cc3a91d4bcb54410e70c7aae80b827a3d80b71f3d55d2051d1ecf2ea860992"
     },
     "repo freeze": {
       "purpose": "Freezes the writes of a repository behind a 503 maintenance answer.",
@@ -3555,7 +3555,7 @@
         "at": "2026-12-22",
         "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "578b5a8a07d957d7e1e24a8463b7f5c0c6759175e1f49e41bf52b79063fbf3a4"
+      "sourcesHash": "9af8d2ac02bed3efc9cdbfc6652824faac1f69c84a05a1947cc608b9959d21a3"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -3663,7 +3663,7 @@
         "at": "2026-12-23",
         "sourceHash": "2ad12ce7e2464bfe5d3b7b7717d887e757713515db9e9ba22cfcbcbb212b9a46"
       },
-      "sourcesHash": "dc3d8a475354018dd490a65e18888b3d551f5910af32a6eca98a2678ef1969f1"
+      "sourcesHash": "2aeeee0d4563f1c360dad5d6aa68a1209387d831798418defc8796c671230ff1"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",
@@ -3906,7 +3906,7 @@
         "at": "2026-12-07",
         "sourceHash": "930585f512c439a2a9a3cd6b994bf17134e7ad30bdb1f109ef85383f1a6716db"
       },
-      "sourcesHash": "881cb695494dad89c4bdedb781dd27043f368167f58ef80f651b301f0f94e416"
+      "sourcesHash": "3979d2de135d0726355b0baac49921089eb7ff1bd1de5425532f062e038c82b9"
     },
     "repo push": {
       "purpose": "Pushes a repository to another machine.",
@@ -3933,7 +3933,7 @@
         "at": "2026-12-07",
         "sourceHash": "930585f512c439a2a9a3cd6b994bf17134e7ad30bdb1f109ef85383f1a6716db"
       },
-      "sourcesHash": "67ce49611e6dc8b0b8b8ae4c928fced7fc6ff064cff18a7d851ec8b51c776f4e"
+      "sourcesHash": "b4f8f8ee4d3f2f0268bce5bdefb02b4898c9f7a56b4f089a88a9c57565039ba2"
     },
     "repo repair": {
       "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",
@@ -4203,7 +4203,7 @@
         "at": "2026-12-22",
         "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "b14c39af6fc230cb36f761f9d71211c9e6898d001bf547ce6461af1e1021d179"
+      "sourcesHash": "5a6e933a0c6c607ba4c18e055fbdeb9ecc83c20d2061df9add5c50f48666f997"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4284,7 +4284,7 @@
         "at": "2026-12-22",
         "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "8b8e1533ff960a5556b1c9c8032d3492cf0bfdc589371bb1af23702f1f946a24"
+      "sourcesHash": "7146fc8bdffe93ac98a70529a404da6ae26a207a39f90333293a2bc7c2288a69"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",

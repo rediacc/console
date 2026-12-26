@@ -6,7 +6,7 @@
  *   Phase 2: Cutover (stop source, delta rsync, unmount)
  *   Phase 3: Start on target + DNS switch
  *
- * --checkpoint is refused for now (assertNoCheckpoint).
+ * --checkpoint is refused (utils/no-checkpoint.ts).
  * Optional --provision to auto-create the target machine via cloud provider.
  */
 
@@ -29,6 +29,7 @@ import {
   ensureTargetRepoLicense,
 } from '../services/repo-migrate-license.js';
 import { handleError, ValidationError } from '../utils/errors.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -340,11 +341,6 @@ export async function completeOnTarget(params: {
   // G4: the repo joined `to`, so its backup units re-render.
   await reconcileBackupSchedules(to);
   outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
-}
-
-/** A move with its running memory is not taken for now: refused before a machine is created or anything is sent. */
-function assertNoCheckpoint(checkpoint: boolean | undefined): void {
-  if (checkpoint) throw new ValidationError(t('commands.repo.migrate.checkpointRefused'));
 }
 
 export async function migrateRepo(ref: string, options: MigrateOptions): Promise<void> {
