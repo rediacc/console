@@ -120,6 +120,7 @@ CHANNEL_VARS: dict[str, dict[str, str | None]] = {
         "EMAIL_CAPTURE_D1": "true",
         "REDIACC_AI": "on",
         "AI_STOPPED_CALLS": "trust",
+        "CONFIG_OBJECT_SWEEP": "count",
         "REDIACC_MCP_APPROVALS": "on",
         "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
     },
