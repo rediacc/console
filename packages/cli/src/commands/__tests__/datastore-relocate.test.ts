@@ -318,9 +318,20 @@ describe('datastore attach --force — the machine that had the datastore is gon
     });
   });
 
-  it('control: a machine that answers gives the datastore up itself, --force or not', async () => {
+  it('hands the word about an old machine on, and only together with --force', async () => {
+    mockGetDatastore.mockResolvedValue(RBD);
+    down();
+    await runAttach('tier1', 'machine-b', ['--force', '--old-machine-is-gone']);
+    expect(dispatched().at(-1)?.params).toMatchObject({ force: true, old_machine_is_gone: true });
+    mockListDatastoreState.mockResolvedValue({});
+    await runAttach('tier1', 'machine-b', ['--old-machine-is-gone']);
+    expect(dispatched().at(-1)?.params).not.toHaveProperty('old_machine_is_gone');
+  });
+
+  it('control: a machine that answers gives the datastore up itself, and nothing is forced', async () => {
     mockGetDatastore.mockResolvedValue(RBD);
     await runAttach('tier1', 'machine-b', ['--force']);
+    expect(dispatched().at(-1)?.params).not.toHaveProperty('force');
     expect(steps().slice(1)).toEqual([
       'datastore_list@machine-a',
       'datastore_adopt@machine-b',

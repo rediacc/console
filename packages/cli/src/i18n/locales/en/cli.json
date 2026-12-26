@@ -1166,7 +1166,7 @@
         "writesOption": "Where a fork's writes go: local (instant, ephemeral, lost on detach) or ceph (durable clone in the pool). Required for a fork.",
         "cowSizeOption": "Space reserved for temporary writes with --writes local",
         "noAutoOption": "Do not re-attach this datastore automatically on boot",
-        "forceOption": "Fence a stale holder that did not give the datastore up cleanly",
+        "forceOption": "Take the datastore over from a machine that did not give it up",
         "attached": "Datastore \"{{ref}}\" is attached to {{machine}}.",
         "csiWorkerPending": "Datastore \"{{ref}}\" is still attaching to {{machine}}, so CSI was not enabled on it. rdc job wait settles the attach; dynamic PVCs on {{machine}} stay Pending until CSI is enabled.",
         "csiWorkerEnabled": "CSI is enabled for \"{{ref}}\" on {{machine}}.",

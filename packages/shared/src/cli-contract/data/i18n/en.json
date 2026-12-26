@@ -974,7 +974,7 @@
   "commands.datastore.attach.descriptionShort": "Attach a datastore to a machine",
   "commands.datastore.attach.examples.basic": "Attach a datastore to a machine.",
   "commands.datastore.attach.examples.cephWrites": "Attach a datastore with Ceph-backed writes.",
-  "commands.datastore.attach.forceOption": "Fence a stale holder that did not give the datastore up cleanly",
+  "commands.datastore.attach.forceOption": "Take the datastore over from a machine that did not give it up",
   "commands.datastore.attach.noAutoOption": "Do not re-attach this datastore automatically on boot",
   "commands.datastore.attach.noop": "Datastore \"{{ref}}\" is already attached to {{machine}} the same way. Nothing to do.",
   "commands.datastore.attach.relocating": "Moving \"{{ref}}\" from {{from}} to {{to}} (it detaches from {{from}} first)...",

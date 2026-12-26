@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'ed559614db016bb0';
+export const CLI_CONTRACT_VERSION = 'df852c89a286e06d';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "ed559614db016bb0",
+  "version": "df852c89a286e06d",
   "languages": [
     "en"
   ],
@@ -7226,7 +7226,18 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.datastore.attach.forceOption",
-          "label": "Fence a stale holder that did not give the datastore up cleanly"
+          "label": "Take the datastore over from a machine that did not give it up"
+        },
+        {
+          "flags": "--old-machine-is-gone",
+          "long": "old-machine-is-gone",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": null,
+          "label": "With --force when no machine is written down as the owner. You confirm that the machine that had the datastore stays off or never starts its old renet again"
         },
         {
           "flags": "--debug",

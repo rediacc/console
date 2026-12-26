@@ -8020,6 +8020,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--old-machine-is-gone",
+              "descriptionKey": null,
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,

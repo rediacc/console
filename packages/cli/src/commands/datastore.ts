@@ -250,7 +250,7 @@ async function adoptFromConfig(
     );
   }
   outputService.warn(
-    `Machine "${holder}" does not answer. Taking datastore "${ref}" over; "${holder}" is shut out of it and will leave it alone when it returns.`
+    `Machine "${holder}" does not answer. Taking datastore "${ref}" over from it.`
   );
   const row = {
     name: ref,
@@ -297,16 +297,19 @@ const GIVE_UP_MS = 120_000;
  * The detach on the old holder. Without `--force` a failure ends the move with the old attach intact. With it, a holder that
  * hangs (it has lost Ceph, so its unmount waits for ever) or is gone by now does not stop the takeover: renet shuts it out
  * before the target mounts. A holder that refuses, because apps still run there say, stops it all the same.
+ *
+ * Resolves whether the holder gave the datastore up. Only when it did not is the attach forced: a datastore that was given
+ * back is nobody's, and renet asks a person before it forces one of those.
  */
 async function detachHolder(
   machine: string,
   ref: string,
   force: boolean,
   debug?: boolean
-): Promise<void> {
+): Promise<boolean> {
   if (!force) {
     await dispatch('datastore_detach', machine, { name: ref }, { debug });
-    return;
+    return true;
   }
   const started = Date.now();
   let timer: NodeJS.Timeout | undefined;
@@ -321,7 +324,7 @@ async function detachHolder(
     timeout: GIVE_UP_MS,
   });
   const res = await Promise.race([detach, hung]).finally(() => clearTimeout(timer));
-  if (res?.success && res.state !== 'running') return;
+  if (res?.success && res.state !== 'running') return true;
   const gone =
     !res ||
     res.state === 'running' ||
@@ -331,8 +334,9 @@ async function detachHolder(
     throw new Error(`Datastore step "datastore_detach" failed on ${machine}: ${res.error}`);
   }
   outputService.warn(
-    `Machine "${machine}" does not give datastore "${ref}" up. Going on without it; it is shut out. Restart "${machine}" before it is used again.`
+    `Machine "${machine}" does not give datastore "${ref}" up. Going on without it. Restart "${machine}" before it is used again.`
   );
+  return false;
 }
 
 function boolParam(value: unknown): boolean {
@@ -356,6 +360,7 @@ async function attachFromStep(
   finishedAt: string | undefined
 ): Promise<void> {
   const debug = boolParam(params.debug);
+  const force = boolParam(params.force);
   const writes = writesParam(params.writes);
   const cowSize = strParam(params.cowSize);
   const { cluster } = await getDatastore(ref);
@@ -368,7 +373,8 @@ async function attachFromStep(
       ...(csiByClient && { csi_by_client: true }),
       ...(writes && { writes }),
       ...(cowSize && { cow_size: cowSize }),
-      ...(boolParam(params.force) && { force: true }),
+      ...(force && { force: true }),
+      ...(force && boolParam(params.oldMachineIsGone) && { old_machine_is_gone: true }),
       ...(boolParam(params.noAuto) && { no_auto: true }),
     },
     { debug }
@@ -397,11 +403,12 @@ bindStepHandler('relocateDatastore', async ({ params, machine, output, finishedA
   const to = String(params.to);
   const debug = boolParam(params.debug);
   await ferryDatastoreRecord(output, machine, to, ref, debug);
+  let force = boolParam(params.force);
   if (boolParam(params.detach)) {
     // Single-mounter relocation (02 §3): the old holder gives it up first, and a failed detach aborts the move with the old attach intact.
-    await detachHolder(machine, ref, boolParam(params.force), debug);
+    if (await detachHolder(machine, ref, force, debug)) force = false;
   }
-  await attachFromStep(ref, to, params, strParam(params.lastHolder), finishedAt);
+  await attachFromStep(ref, to, { ...params, force }, strParam(params.lastHolder), finishedAt);
 });
 
 /** The attach leg of `datastore fork --attach-to`: the fork is the ticket's job, the attach follows it. The job wrote the fork's registry row on its own machine only, so another machine gets the row first. */
@@ -611,6 +618,10 @@ function registerAttach(datastore: Command): void {
     .option('--cow-size <size>', t('commands.datastore.attach.cowSizeOption'))
     .option('--no-auto', t('commands.datastore.attach.noAutoOption'))
     .option('--force', t('commands.datastore.attach.forceOption'))
+    .option(
+      '--old-machine-is-gone',
+      'With --force when no machine is written down as the owner. You confirm that the machine that had the datastore stays off or never starts its old renet again'
+    )
     .option('--debug', t('options.debug'))
     .action(
       async (
@@ -621,6 +632,7 @@ function registerAttach(datastore: Command): void {
           cowSize?: string;
           auto: boolean;
           force?: boolean;
+          oldMachineIsGone?: boolean;
         } & DebugOpt
       ) => {
         try {
@@ -679,6 +691,7 @@ function registerAttach(datastore: Command): void {
                   ...(options.writes && { writes: options.writes }),
                   ...(options.cowSize && { cowSize: options.cowSize }),
                   ...(options.force && { force: true }),
+                  ...(options.oldMachineIsGone && { oldMachineIsGone: true }),
                   ...(options.auto === false && { noAuto: true }),
                   ...(entry?.lastHolder && { lastHolder: entry.lastHolder }),
                   ...(options.debug && { debug: true }),
@@ -703,6 +716,7 @@ function registerAttach(datastore: Command): void {
               ...(options.writes && { writes: options.writes }),
               ...(options.cowSize && { cow_size: options.cowSize }),
               ...(options.force && { force: true }),
+              ...(options.force && options.oldMachineIsGone && { old_machine_is_gone: true }),
               ...(options.auto === false && { no_auto: true }),
             },
             [
