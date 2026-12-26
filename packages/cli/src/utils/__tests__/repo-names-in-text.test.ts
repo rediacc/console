@@ -1,5 +1,6 @@
 /** A GUID of a repository reads as its name in prose, and stays in whatever is typed on the machine or opened there. */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { withRepoNames } from '../repo-names-in-text.js';
 
@@ -16,12 +17,12 @@ const named = (text: string) =>
 describe('a sentence of the machine', () => {
   it('about a resize that was cut off', () => {
     const text = (id: string) =>
-      `${id} does not run: its last start failed (${id} is not started and not copied: a resize that began at 2026-12-26T21:12:31Z was cut off, and its disk can be half changed. The disk from before the resize is whole at /mnt/rediacc/.snapshots/${APP}-resize. Nothing was written to the app since. To put it back, run on the machine: sudo renet repository resize --undo --name ${APP} --datastore '/mnt/rediacc')`;
+      `${id} does not run: its last start failed (${id} is not started and not copied: a resize that began at 2026-12-26T21:12:31Z was cut off, and its disk can be half changed. The disk from before the resize is whole at ${WK_DATASTORE_PATH}/.snapshots/${APP}-resize. Nothing was written to the app since. To put it back, run on the machine: sudo renet repository resize --undo --name ${APP} --datastore '${WK_DATASTORE_PATH}')`;
     expect(named(text(APP))).toBe(text('shop'));
   });
 
   it('about a merge of an app that the config does not know', () => {
-    const text = `A merge that did not finish left the image from before it at /mnt/rediacc/repositories/${STRANGER}.merge-backup. To go back to it, run on the machine: sudo renet repository merge-backup --restore --name ${STRANGER} --datastore '/mnt/rediacc'`;
+    const text = `A merge that did not finish left the image from before it at ${WK_DATASTORE_PATH}/repositories/${STRANGER}.merge-backup. To go back to it, run on the machine: sudo renet repository merge-backup --restore --name ${STRANGER} --datastore '${WK_DATASTORE_PATH}'`;
     expect(named(text)).toBe(text);
   });
 
@@ -57,15 +58,15 @@ describe('a GUID in prose has the name', () => {
 
 describe('a GUID that is typed or opened stays', () => {
   it.each([
-    `/mnt/rediacc/repositories/${APP}`,
-    `/mnt/rediacc/mounts/${APP}/Rediaccfile`,
+    `${WK_DATASTORE_PATH}/repositories/${APP}`,
+    `${WK_DATASTORE_PATH}/mounts/${APP}/Rediaccfile`,
     `${APP}.merge-backup`,
     `rediacc-app-${APP}.service`,
     `with --name ${APP}`,
     `with --name=${APP}`,
     `with --name "${APP}"`,
     `renet repository up ${APP}`,
-    `sudo renet repository up --password-stdin ${APP} --datastore /mnt/rediacc`,
+    `sudo renet repository up --password-stdin ${APP} --datastore ${WK_DATASTORE_PATH}`,
     `sudo ls ${APP}`,
     `rdc term connect m1 -c 'sudo renet repository up --name ${APP}'`,
     `rdc term connect m1 -c 'cat ${APP}'`,

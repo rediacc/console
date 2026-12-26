@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import {
   isKnownFindingCode,
   operatorCommand,
@@ -76,7 +77,7 @@ describe('machine health', () => {
   });
 
   it('gives a command that has quotes of its own as one that a shell takes', () => {
-    const command = `sudo renet repository resize --undo --name ${GUID} --datastore '/mnt/rediacc'`;
+    const command = `sudo renet repository resize --undo --name ${GUID} --datastore '${WK_DATASTORE_PATH}'`;
     const left = { guid: GUID, operation: 'resize', path: '/p', text: 'cut off', command };
     const [finding] = applyInterrupted(healthy, { interrupted: [left] }).findings;
     const typed = operatorCommand(finding, 'm1') ?? '';

@@ -4,6 +4,7 @@
  * machine listing reports, and a GUID neither knows reads "(not in the config)".
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
@@ -60,7 +61,7 @@ describe('nameRepoGuids', () => {
     'an app %s: the sentence has the name, its path and its command the GUID',
     (_name, guid, said) => {
       const text = (id: string) =>
-        `${id} is not started: its disk can be half changed. The disk from before is whole at /mnt/rediacc/.snapshots/${guid}-resize. To put it back, run on the machine: sudo renet repository resize --undo --name ${guid} --datastore '/mnt/rediacc'`;
+        `${id} is not started: its disk can be half changed. The disk from before is whole at ${WK_DATASTORE_PATH}/.snapshots/${guid}-resize. To put it back, run on the machine: sudo renet repository resize --undo --name ${guid} --datastore '${WK_DATASTORE_PATH}'`;
       const finding = { code: 'repo.interrupted', severity: 'error' as const };
       const cut = {
         ...verdict,

@@ -2,10 +2,12 @@
  * `machine health` names the backup units that `rdc backup schedule` would change. The machine here holds what this rdc writes,
  * and each test takes one thing away from it.
  */
+
 import { createHash } from 'node:crypto';
+import { WK_ETC_DIR } from '@rediacc/shared/config/well-known.generated';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const SERVER = 'https://eu.rediacc.com';
+const SERVER = 'https://account.example.com';
 const GUID = '11111111-1111-4111-8111-111111111111';
 
 const m = vi.hoisted(() => ({
@@ -101,7 +103,7 @@ function deploy(as: object): void {
     const at = `/etc/systemd/system/rediacc-backup-${strategyName}`;
     m.files.set(`${at}.service`, serviceContent);
     if (timerContent) m.files.set(`${at}.timer`, timerContent);
-    if (envFileContent) m.files.set(`/etc/rediacc/backup-${strategyName}.env`, envFileContent);
+    if (envFileContent) m.files.set(`${WK_ETC_DIR}/backup-${strategyName}.env`, envFileContent);
   }
 }
 const change = (from: string | RegExp, to: string, path = UNIT): void => {
@@ -203,7 +205,7 @@ it('the order of the commands of a unit counts, the order of their options does 
 });
 
 it('no credential leaves the machine: of an env file only a hash is read', async () => {
-  m.files.set('/etc/rediacc/backup-nightly.env', 'TOKEN="t"\n');
+  m.files.set(`${WK_ETC_DIR}/backup-nightly.env`, 'TOKEN="t"\n');
   expect(await outdatedScheduleUnits('m1')).toEqual(['nightly']);
   const about = m.commands.filter((command) => command.includes('backup-nightly.env'));
   expect(about).toEqual([expect.stringMatching(/\| sha256sum$/)]);

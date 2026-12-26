@@ -40,6 +40,56 @@ def _step(name: str) -> dict:
     return found[0]
 
 
+class _Reader:
+    """The value of a condition, read as GitHub binds it: `!`, then a comparison, then `&&`, then `||`."""
+
+    def __init__(self, words: list[tuple[str, object]]) -> None:
+        self.words = [*words, ("end", None)]
+
+    def _takes(self, *signs: str) -> str | None:
+        kind, sign = self.words[0]
+        if kind != "sign" or sign not in signs:
+            return None
+        self.words.pop(0)
+        return str(sign)
+
+    def whole(self) -> object:
+        value = self._any()
+        assert self.words[0][0] == "end", "cannot read on at %r" % (self.words[0][1],)
+        return value
+
+    def _any(self) -> object:
+        value = self._all()
+        while self._takes("||"):
+            other = self._all()
+            value = value or other
+        return value
+
+    def _all(self) -> object:
+        value = self._compared()
+        while self._takes("&&"):
+            other = self._compared()
+            value = value and other
+        return value
+
+    def _compared(self) -> object:
+        value = self._one()
+        while sign := self._takes("==", "!="):
+            value = (value == self._one()) is (sign == "==")
+        return value
+
+    def _one(self) -> object:
+        if self._takes("!"):
+            return not self._one()
+        if self._takes("("):
+            value = self._any()
+            assert self._takes(")"), "a bracket stays open"
+            return value
+        kind, value = self.words.pop(0)
+        assert kind == "value", "a value is missing before %r" % (value,)
+        return value
+
+
 def holds(
     condition: str | None, facts: dict[str, object], *, failed=False, cancelled=False
 ) -> bool:
@@ -52,23 +102,26 @@ def holds(
         "success": not failed and not cancelled,
         "always": True,
     }
-    words, at, named = [], 0, False
+    words: list[tuple[str, object]] = []
+    at, named = 0, False
     while text[at:].strip():
         match = TOKEN.match(text, at)
         assert match, "cannot read %r" % text[at:]
         sign, quoted, name, call, number = match.groups()
         at = match.end()
         if sign:
-            words.append({"&&": "and", "||": "or", "!": "not"}.get(sign, sign))
+            words.append(("sign", sign))
         elif call:
             named = True
-            words.append(repr(status[name]))
+            words.append(("value", status[name]))
         elif name and name != "true":
             assert name in facts, "no fact for %s" % name
-            words.append(repr(facts[name]))
+            words.append(("value", facts[name]))
+        elif name:
+            words.append(("value", True))
         else:
-            words.append("True" if name else number or repr(quoted))
-    result = bool(eval(" ".join(words), {"__builtins__": {}}))  # noqa: S307 -- built from the tokens above only
+            words.append(("value", int(number) if number else quoted))
+    result = bool(_Reader(words).whole())
     return result and (named or status["success"])
 
 
@@ -82,6 +135,15 @@ def test_the_evaluator_knows_the_implicit_success():
     assert not holds(None, {}, failed=True)
     assert holds("${{ always() }}", {}, failed=True, cancelled=True)
     assert not holds("${{ !cancelled() && 'a' != 'a' }}", {})
+
+
+def test_the_evaluator_binds_as_github_does():
+    assert holds("true || true && 'a' == 'b'", {})
+    assert not holds("(true || true) && 'a' == 'b'", {})
+    assert holds("!('a' == 'b') && !(1 != 1)", {})
+    for broken in ("(true", "true ==", "true true", "&& true"):
+        with pytest.raises(AssertionError):
+            holds(broken, {})
 
 
 @pytest.mark.parametrize("name", LATER_TESTS)

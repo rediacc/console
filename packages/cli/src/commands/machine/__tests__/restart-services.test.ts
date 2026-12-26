@@ -3,6 +3,7 @@
  * rolling restart to it. A renet that predates the scope answers with a refusal, and the command must exit 1
  * without ever running an unscoped restart.
  */
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installJobDeps } from '../../__tests__/job-deps.js';
@@ -279,9 +280,9 @@ describe('machine restart-services --repo', () => {
 
     it('leaves the GUID in a command of the machine and in a path', async () => {
       mocks.names = { [OPS]: 'ops:latest' };
-      const way = `sudo renet repository resize --undo --name ${OPS} --datastore '/mnt/rediacc'`;
+      const way = `sudo renet repository resize --undo --name ${OPS} --datastore '${WK_DATASTORE_PATH}'`;
       const error = (id: string) =>
-        `${id} is not started. Its disk is at /mnt/rediacc/.snapshots/${OPS}-resize. To put it back, run on the machine: ${way}`;
+        `${id} is not started. Its disk is at ${WK_DATASTORE_PATH}/.snapshots/${OPS}-resize. To put it back, run on the machine: ${way}`;
       answer = {
         ...OK,
         stdout: JSON.stringify({
