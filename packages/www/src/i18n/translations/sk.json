@@ -6189,7 +6189,7 @@
         "blurb": "Naklonujte produkciu. Útočte na kópiu.",
         "meta": {
           "title": "Pentest na kópii - útok na kópiu produkcie | Rediacc",
-          "description": "Vytvorte izolovanú kópiu produkcie bez uložených tajomstiev a so sieťovým prístupom iba k registrom. Zaútočte na kópiu a potom ju odstráňte. Údaje produkcie sa nemenia.",
+          "description": "Vytvorte izolovanú kópiu produkcie bez uložených tajomstiev, so sieťou iba k registrom. Zaútočte na ňu a potom ju odstráňte. Údaje produkcie sa nemenia.",
           "keywords": "pentesting, penetračné testovanie, bezpečnostné testovanie, skenovanie zraniteľností, útok na klon"
         },
         "hero": {

@@ -6196,7 +6196,7 @@
         "blurb": "Kloon productie. Val de kopie aan.",
         "meta": {
           "title": "Pentest op een kopie - val een productiekopie aan | Rediacc",
-          "description": "Maak een geïsoleerde kopie van productie zonder opgeslagen geheimen en met alleen toegang tot registries. Val de kopie aan en verwijder haar daarna. De productiegegevens worden niet gewijzigd.",
+          "description": "Geïsoleerde productiekopie zonder opgeslagen geheimen, netwerk alleen naar registries. Val de kopie aan en verwijder haar. Productiegegevens blijven gelijk.",
           "keywords": "pentesten, penetratietests, beveiligingstests, kwetsbaarheden scannen, aanval op een kloon"
         },
         "hero": {
@@ -6663,7 +6663,7 @@
         "blurb": "Een logboek waarin elke bewerkte regel opvalt",
         "meta": {
           "title": "Auditlogboek - alle activiteit vastgelegd | Rediacc",
-          "description": "Zie wie een configuratie heeft gewijzigd, wanneer en met welke opdracht. Auditlogboeken waarin manipulatie zichtbaar wordt: een bewerkte of verwijderde regel valt op.",
+          "description": "Zie wie een configuratie wijzigde, wanneer en met welke opdracht. Auditlogboeken tonen manipulatie: een bewerkte of verwijderde regel valt op.",
           "keywords": "audittrail, logging voor compliance, logs waarin manipulatie zichtbaar wordt, SHA-256-hashketen, auditrapport"
         },
         "hero": {

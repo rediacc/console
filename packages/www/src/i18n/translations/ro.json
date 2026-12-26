@@ -6195,7 +6195,7 @@
         "blurb": "Clonați producția. Atacați copia.",
         "meta": {
           "title": "Pentest pe o copie - Atacați o copie a producției | Rediacc",
-          "description": "Faceți o copie izolată a producției, fără secrete stocate și cu acces de rețea doar la registre. Atacați copia, apoi ștergeți-o. Datele producției nu sunt modificate.",
+          "description": "Faceți o copie izolată a producției, fără secrete stocate, cu rețea doar la registre. Atacați copia, apoi ștergeți-o. Datele producției nu se modifică.",
           "keywords": "pentesting, testare de penetrare, testare de securitate, scanare de vulnerabilități, atac pe clonă"
         },
         "hero": {

@@ -6187,7 +6187,7 @@
         "blurb": "Kloonaa tuotanto. Hyökkää kopioon.",
         "meta": {
           "title": "Tunkeutumistesti tuotannon kopiolla | Rediacc",
-          "description": "Tee tuotannosta eristetty kopio ilman tallennettuja salaisuuksia ja vain rekistereihin rajatulla verkkoyhteydellä. Hyökkää kopiota vastaan ja poista se sitten. Tuotannon tiedot eivät muutu.",
+          "description": "Eristetty kopio tuotannosta ilman tallennettuja salaisuuksia, verkko vain rekistereihin. Hyökkää kopioon ja poista se sitten. Tuotannon tiedot eivät muutu.",
           "keywords": "tunkeutumistestaus, penetraatiotestaus, tietoturvatestaus, haavoittuvuusskannaus, hyökkäys klooniin"
         },
         "hero": {

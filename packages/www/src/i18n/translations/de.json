@@ -5284,7 +5284,7 @@
           "note": "Die Testkopie teilt sich die Blöcke des Originals. Sie läuft mit eigenem Docker-Daemon und eigenem Netz, startet ohne die gespeicherten Geheimnisse des Repositorys und erreicht nur Container-Registries. Zugangsdaten in einem Image oder Volume werden mitkopiert. Sie teilt sich den Server mit der Live-App, ein schwerer Test kann diese also verlangsamen."
         },
         "meta": {
-          "description": "Isolierte Kopie der Produktion ohne gespeicherte Geheimnisse, Netzzugang nur zu Registries. Kopie angreifen, dann löschen. Die Daten der Produktion werden nicht verändert.",
+          "description": "Isolierte Produktionskopie ohne gespeicherte Geheimnisse, Netzzugang nur zu Registries. Kopie angreifen, dann löschen. Produktionsdaten bleiben unverändert.",
           "keywords": "Pentesting, Penetrationstest, Sicherheitstest, Schwachstellenscan, Klon-Angriff",
           "title": "Pentest an einer Kopie der Produktion | Rediacc"
         },

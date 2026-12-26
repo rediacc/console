@@ -6190,7 +6190,7 @@
         "blurb": "Klonirajte produkcijo. Napadite kopijo.",
         "meta": {
           "title": "Pentest na kopiji – napadite kopijo produkcije | Rediacc",
-          "description": "Naredite izolirano kopijo produkcije brez shranjenih skrivnosti in z dostopom samo do registrov. Napadite kopijo in jo izbrišite. Podatki produkcije se ne spremenijo.",
+          "description": "Izolirana kopija produkcije brez shranjenih skrivnosti, omrežni dostop le do registrov. Napadite kopijo in jo izbrišite. Podatki produkcije se ne spremenijo.",
           "keywords": "pentest, penetracijsko testiranje, varnostno preizkušanje, iskanje ranljivosti, napad na klon"
         },
         "hero": {

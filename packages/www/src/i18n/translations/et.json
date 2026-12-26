@@ -5257,7 +5257,7 @@
           "note": "Testkoopia jagab originaali plokke. See töötab oma Dockeri deemoni ja võrguga, käivitub ilma hoidla salvestatud saladusteta ning ulatub ainult konteineriregistriteni. Kujutises või andmekogus olevad mandaadid kopeeritakse kaasa. Koopia jagab serverit töötava rakendusega, nii et raske test võib töötavat rakendust aeglustada."
         },
         "meta": {
-          "description": "Tee tootmisest isoleeritud koopia ilma salvestatud saladuste ja ainult registrisse pääseva võrguühendusega. Ründa koopiat ja kustuta see. Tootmise andmeid ei muudeta.",
+          "description": "Tee tootmisest isoleeritud koopia ilma salvestatud saladusteta, võrguühendus vaid registritesse. Ründa koopiat ja kustuta see. Tootmise andmeid ei muudeta.",
           "keywords": "pentestimine, läbitungimistestimine, turvatestimine, haavatavuste skaneerimine, kloonrünnak",
           "title": "Pentest koopial: ründa tootmise koopiat | Rediacc"
         },

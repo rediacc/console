@@ -5280,7 +5280,7 @@
           "note": "La copia de prueba comparte los bloques del original. Funciona con su propio demonio de Docker y su propia red, arranca sin los secretos almacenados del repositorio y solo llega a los registros de contenedores. Las credenciales dentro de una imagen o un volumen se copian con ella. Comparte el servidor con la app en producción, así que una prueba pesada puede ralentizar a esta."
         },
         "meta": {
-          "description": "Crea una copia aislada de producción sin secretos almacenados y con acceso de red solo a registros. Ataca la copia y bórrala. Los datos de producción no se cambian.",
+          "description": "Crea una copia aislada de producción sin secretos almacenados y con red solo a registros. Ataca la copia y bórrala. Los datos de producción no se cambian.",
           "keywords": "pentesting, pruebas de penetración, pruebas de seguridad, análisis de vulnerabilidades, ataque a un clon",
           "title": "Pentest en una copia de producción | Rediacc"
         },

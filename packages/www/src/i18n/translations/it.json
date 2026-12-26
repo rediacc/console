@@ -5284,7 +5284,7 @@
           "note": "La copia di test condivide i blocchi dell'originale. Gira con un proprio daemon Docker e una propria rete, parte senza i secret salvati del repository e raggiunge solo i registry dei container. Le credenziali dentro un'immagine o un volume vengono copiate con essa. Condivide il server con l'app in produzione, quindi un test pesante può rallentare quest'ultima."
         },
         "meta": {
-          "description": "Crea una copia isolata della produzione, senza secret salvati e con rete solo verso i registry. Attacca la copia, poi eliminala. I dati di produzione non vengono modificati.",
+          "description": "Crea una copia isolata della produzione, senza secret salvati, con rete solo verso i registry. Attaccala, poi eliminala. I dati di produzione non cambiano.",
           "keywords": "pentesting, penetration test, test di sicurezza, scansione delle vulnerabilità, attacco su clone",
           "title": "Pentest su una copia della produzione | Rediacc"
         },
@@ -8256,7 +8256,7 @@
           "note": "L'aggiornamento va su una copia che condivide i blocchi dell'originale e gira con un proprio daemon Docker e una propria rete. L'app in produzione cambia solo dopo che la copia supera il suo health check e una passkey approva il passaggio. La copia condivide il kernel dell'host, quindi gli aggiornamenti del kernel sono esclusi e un test pesante può rallentare l'app in produzione."
         },
         "meta": {
-          "description": "Copia la configurazione in produzione. Applica l'aggiornamento alla copia. Guarda cosa si rompe. Elimina la copia se serve. L'app in produzione non viene modificata.",
+          "description": "Copia la configurazione in produzione. Aggiorna la copia. Guarda cosa si rompe. Elimina la copia se serve. L'app in produzione non viene modificata.",
           "keywords": "test sicuro degli aggiornamenti, test delle patch, aggiornamenti di pacchetti e immagini, copia della produzione, copy-on-write, verifica degli aggiornamenti",
           "title": "Prova gli aggiornamenti su una copia | Rediacc"
         },

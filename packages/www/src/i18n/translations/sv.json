@@ -6184,7 +6184,7 @@
         "blurb": "Klona produktionen. Attackera kopian.",
         "meta": {
           "title": "Pentest på en kopia av produktionen | Rediacc",
-          "description": "Gör en isolerad kopia av produktionen utan lagrade hemligheter och med nätverksåtkomst bara till register. Attackera kopian och ta sedan bort den. Produktionens data ändras inte.",
+          "description": "Gör en isolerad kopia av produktionen utan lagrade hemligheter, med nätverk bara till register. Attackera kopian och ta bort den. Produktionsdata ändras inte.",
           "keywords": "pentest, penetrationstest, säkerhetstestning, sårbarhetsskanning, attack mot klon"
         },
         "hero": {

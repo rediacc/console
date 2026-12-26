@@ -6193,7 +6193,7 @@
         "blurb": "Klonējiet produkcijas vidi. Uzbrūciet kopijai.",
         "meta": {
           "title": "Ielaušanās tests produkcijas vides kopijā | Rediacc",
-          "description": "Izveidojiet izolētu produkcijas vides kopiju bez saglabātajiem noslēpumiem, ar tīkla piekļuvi tikai reģistriem. Uzbrūciet kopijai un pēc tam izdzēsiet to. Produkcijas vides dati netiek mainīti.",
+          "description": "Izolēta produkcijas vides kopija bez saglabātiem noslēpumiem, tīkls tikai uz reģistriem. Uzbrūciet kopijai, tad izdzēsiet to. Produkcijas dati nemainās.",
           "keywords": "ielaušanās testēšana, penetrācijas testēšana, drošības testēšana, ievainojamību skenēšana, uzbrukums klonam"
         },
         "hero": {

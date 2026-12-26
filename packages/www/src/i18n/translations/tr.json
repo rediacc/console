@@ -5257,7 +5257,7 @@
           "note": "Test kopyası, aslının bloklarını paylaşır. Kendi Docker daemon'u ve ağıyla çalışır, deponun saklanan sırları olmadan başlar ve yalnızca konteyner kayıt defterlerine ulaşır. Bir imajın veya biriminin içindeki kimlik bilgileri onunla birlikte kopyalanır. Kopya, sunucuyu canlı uygulamayla paylaşır, bu yüzden ağır bir test canlı uygulamayı yavaşlatabilir."
         },
         "meta": {
-          "description": "Canlı ortamın, saklı sır içermeyen ve ağ erişimi yalnızca kayıt defterine açık yalıtılmış bir kopyasını alın. Kopyaya saldırın, sonra silin. Canlı ortamın verileri değiştirilmez.",
+          "description": "Canlı ortamın saklı sır içermeyen, ağ erişimi yalnızca kayıt defterlerine açık yalıtılmış kopyasını alın. Kopyaya saldırın, silin. Canlı veriler değişmez.",
           "keywords": "sızma testi, penetrasyon testi, güvenlik testi, zafiyet taraması, klon saldırı",
           "title": "Canlı Ortamın Kopyasında Sızma Testi | Rediacc"
         },

@@ -6178,7 +6178,7 @@
         "blurb": "Klon produktionen. Angrib kopien.",
         "meta": {
           "title": "Pentest på en kopi af produktionen | Rediacc",
-          "description": "Lav en isoleret kopi af produktionen uden gemte hemmeligheder og med netværksadgang kun til registre. Angrib kopien, og slet den derefter. Produktionens data ændres ikke.",
+          "description": "Lav en isoleret kopi af produktionen uden gemte hemmeligheder og med netadgang kun til registre. Angrib kopien, og slet den. Produktionens data ændres ikke.",
           "keywords": "pentest, penetrationstest, sikkerhedstest, sårbarhedsscanning, angreb på klon"
         },
         "hero": {

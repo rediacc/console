@@ -6195,7 +6195,7 @@
         "blurb": "Sklonuj produkcję. Zaatakuj kopię.",
         "meta": {
           "title": "Pentest na kopii: zaatakuj kopię produkcji | Rediacc",
-          "description": "Utwórz izolowaną kopię produkcji bez przechowywanych sekretów i z dostępem do sieci tylko do rejestrów. Zaatakuj ją, potem usuń. Dane produkcji się nie zmieniają.",
+          "description": "Utwórz izolowaną kopię produkcji bez zapisanych sekretów, z siecią tylko do rejestrów. Zaatakuj ją, potem usuń. Dane produkcji się nie zmieniają.",
           "keywords": "pentesty, testy penetracyjne, testy bezpieczeństwa, skanowanie podatności, atak na klon"
         },
         "hero": {

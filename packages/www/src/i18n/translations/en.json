@@ -6182,7 +6182,7 @@
         "blurb": "Clone production. Attack the copy.",
         "meta": {
           "title": "Pentest on a Copy - Attack a Copy of Production | Rediacc",
-          "description": "Make an isolated copy of production with no stored secrets and registry-only network access. Attack the copy, then delete it. The data of production is not changed.",
+          "description": "Make an isolated copy of production with no stored secrets and registry-only network access. Attack the copy, then delete it. Production data is not changed.",
           "keywords": "pentesting, penetration testing, security testing, vulnerability scanning, clone attack"
         },
         "hero": {

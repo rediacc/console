@@ -236,9 +236,8 @@ export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> 
   // Storage for forensic records is planned, so it has no row.
   backup: ['backupStorage', 'destinations', 'retention', 'window'],
   console: ['agents', 'console', 'ai'],
-  // Requiring the company sign-in for everyone, with directory sync, has no row: nothing turns it on yet (PLAN-identity-sso E1 to E6).
-  // Repository ownership protection sits with the other security rows: it holds on every plan with an organization.
-  // Sign-in with an own identity provider and verified domains are planned, so they have no row.
+  // Sign-in with an own identity provider, required sign-in through it and verified domains are planned, so they have no row.
+  // Repository ownership protection holds on every plan with an organization.
   access: ['auditLog', 'repoOwnership'],
   service: ['grace', 'offline', 'sla'],
 };

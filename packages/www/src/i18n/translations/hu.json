@@ -6199,7 +6199,7 @@
         "blurb": "Klónozza az éles rendszert. Támadja a másolatot.",
         "meta": {
           "title": "Pentest az éles rendszer másolatán | Rediacc",
-          "description": "Készítsen elszigetelt másolatot az éles rendszerről, tárolt titkok nélkül, csak konténer-nyilvántartói hálózati hozzáféréssel. Támadja a másolatot, majd törölje. Az éles rendszer adatai nem változnak.",
+          "description": "Elszigetelt másolat az éles rendszerről, tárolt titkok nélkül, hálózat csak a registrykhez. Támadja a másolatot, majd törölje. Az éles adatok nem változnak.",
           "keywords": "pentest, behatolástesztelés, biztonsági tesztelés, sebezhetőség-vizsgálat, klón támadása"
         },
         "hero": {

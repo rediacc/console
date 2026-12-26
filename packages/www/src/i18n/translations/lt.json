@@ -6201,7 +6201,7 @@
         "blurb": "Klonuokite gamybinę aplinką. Atakuokite kopiją.",
         "meta": {
           "title": "Saugumo testas kopijoje: atakuokite kopiją | Rediacc",
-          "description": "Padarykite izoliuotą gamybinės aplinkos kopiją be saugomų paslapčių ir su prieiga tik prie registrų. Atakuokite kopiją, paskui ją ištrinkite. Gamybinės aplinkos duomenys nepakeičiami.",
+          "description": "Izoliuota gamybinės aplinkos kopija be saugomų paslapčių, tinklas tik į registrus. Atakuokite kopiją ir ją ištrinkite. Gamybiniai duomenys nepakeičiami.",
           "keywords": "įsilaužimo testavimas, įsilaužimo testai, saugumo testavimas, pažeidžiamumų skenavimas, klono ataka"
         },
         "hero": {

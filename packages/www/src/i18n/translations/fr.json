@@ -5280,7 +5280,7 @@
           "note": "La copie de test partage les blocs de l'original. Elle tourne avec son propre démon Docker et son propre réseau, démarre sans les secrets stockés du dépôt et n'atteint que les registres de conteneurs. Les identifiants contenus dans une image ou un volume sont copiés avec elle. Elle partage le serveur avec l'application en production, un test lourd peut donc ralentir celle-ci."
         },
         "meta": {
-          "description": "Créez une copie isolée de la production, sans secrets stockés, réseau limité aux registres. Attaquez-la puis supprimez-la. Les données de la production ne sont pas modifiées.",
+          "description": "Copie isolée de la production, sans secrets stockés, réseau limité aux registres. Attaquez-la puis supprimez-la. Les données de production restent intactes.",
           "keywords": "pentest, test d'intrusion, tests de sécurité, analyse de vulnérabilités, attaque sur un clone",
           "title": "Pentest sur une copie de la production | Rediacc"
         },
@@ -8248,7 +8248,7 @@
           "note": "La mise à jour s'applique à une copie qui partage les blocs de l'original et s'exécute avec son propre démon Docker et son propre réseau. L'application en production ne change qu'une fois que la copie a passé son contrôle de santé et qu'une passkey a approuvé l'étape. La copie partage le noyau de l'hôte : les mises à jour du noyau sont donc hors périmètre, et un test lourd peut ralentir l'application en production."
         },
         "meta": {
-          "description": "Copiez l'environnement en production. Appliquez la mise à jour à la copie. Voyez ce qui casse. Supprimez la copie au besoin. L'application en production n'est pas modifiée.",
+          "description": "Copiez l'environnement réel. Appliquez la mise à jour à la copie. Voyez ce qui casse. Supprimez-la au besoin. L'application en production reste intacte.",
           "keywords": "test sûr des mises à jour, test de correctifs, mises à jour de paquets et d'images, copie de la production, copie sur écriture, vérification des mises à jour",
           "title": "Tester les mises à jour sur une copie | Rediacc"
         },

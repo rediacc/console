@@ -5265,7 +5265,7 @@
           "note": "A cópia de teste partilha os blocos do original. Corre com o seu próprio daemon Docker e rede, arranca sem os segredos guardados do repositório e só alcança registos de contentores. As credenciais dentro de uma imagem ou de um volume são copiadas com ela. A cópia partilha o servidor com a aplicação em produção, por isso um teste pesado pode tornar mais lenta a aplicação em produção."
         },
         "meta": {
-          "description": "Crie uma cópia isolada da produção sem segredos guardados e com rede apenas para registos. Ataque a cópia e depois elimine-a. Os dados de produção não são alterados.",
+          "description": "Crie uma cópia isolada da produção sem segredos guardados e com rede só para registos. Ataque a cópia e depois elimine-a. Os dados de produção não mudam.",
           "keywords": "pentesting, teste de intrusão, testes de segurança, análise de vulnerabilidades, ataque a clone",
           "title": "Pentest numa Cópia - Ataque uma Cópia da Produção | Rediacc"
         },
