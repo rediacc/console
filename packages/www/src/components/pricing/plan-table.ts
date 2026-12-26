@@ -106,7 +106,7 @@ export const MAIN_ROWS = [
  *   Container sizes: workers/proxy/src/sizing.ts and executor-issuer.service.ts HIGH_TIER_PLANS
  *   (LIGHT 0.25 vCPU and 1 GiB; HEAVY `standard-1`, 0.5 vCPU and 4 GiB, for BUSINESS and
  *   ENTERPRISE when a heavy slot is free).
- * - aiCredits: PLAN-console-ai-credits.md RD3/AC17: ENTERPRISE and BUSINESS buy prepaid credits.
+ * - aiCredits: ENTERPRISE buys prepaid credits, no other plan (PLAN_METADATA rediaccAiCredits).
  * - sla: the Service Level Agreement (pages.serviceLevelAgreement in en.json): 99.5% monthly
  *   uptime of the portal and API, with service credits, on paid subscriptions only.
  */
@@ -118,7 +118,7 @@ export const SERVICE_TERMS = {
     heavy: { vcpu: 0.5, gib: 4 },
     heavyPlans: ['BUSINESS', 'ENTERPRISE'],
   },
-  aiCreditPlans: ['BUSINESS', 'ENTERPRISE'],
+  aiCreditPlans: ['ENTERPRISE'],
   /**
    * A credit lot expires 12 months after its grant unless set shorter, and the unused part of a
    * lot can be refunded (private/account/src/services/ai-credits.service.ts DEFAULT_LOT_MONTHS,

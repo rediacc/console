@@ -366,7 +366,14 @@ describe('the fold', () => {
     expect(FOLD_SECTIONS.console).toEqual(['agents', 'console', 'ai']);
     expect(firstTier('agents')).toBe(FOLD_COLUMNS.indexOf('professionalFree'));
     expect(lines('ai', 'professional')).toEqual(['Your own AI key']);
-    expect(lines('ai', 'business')).toEqual([
+    // Only the plans that the account server entitles have the credits.
+    for (const code of ['PROFESSIONAL', 'BUSINESS', 'ENTERPRISE'] as const) {
+      expect((SERVICE_TERMS.aiCreditPlans as readonly string[]).includes(code), code).toBe(
+        PLAN_METADATA[code].rediaccAiCredits
+      );
+    }
+    expect(lines('ai', 'business')).toEqual(['Your own AI key']);
+    expect(lines('ai', 'enterprise')).toEqual([
       'Your own AI key',
       'Rediacc AI credits, prepaid by invoice',
     ]);
