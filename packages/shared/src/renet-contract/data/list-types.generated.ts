@@ -6,7 +6,7 @@
 // Machine status types from 'renet list all --json'
 // ============================================
 
-export const LIST_TYPES_VERSION = 'v4.0.1-609-g6e3643b5';
+export const LIST_TYPES_VERSION = 'v4.0.1-671-g5bcb54e0';
 
 /** Storage/memory capacity information */
 export interface DiskInfo {
@@ -390,6 +390,7 @@ export interface ListResult {
   block_devices: BlockDevice[];
   certificates?: CertificatesSection;
   containers?: ContainersResult;
+  datastore_problems?: DatastoreProblem[];
   health_drift?: HealthDriftSummary;
   interrupted?: InterruptedRepository[];
   jobs: JobInfo[];
@@ -425,6 +426,7 @@ export interface AsideCopy {
 /** BackupCoverage (referenced type) */
 export interface BackupCoverage {
   last_run?: BackupstateRun;
+  last_runs?: BackupstateKindRun[];
   repos: BackupRepoStatus[];
   updated_at?: string;
 }
@@ -446,6 +448,17 @@ export interface BackupRepoStatus {
   target_met?: boolean;
   target_seconds?: number;
   ticks_missed?: number;
+}
+
+/** BackupstateKindRun (referenced type) */
+export interface BackupstateKindRun {
+  at: string;
+  datastore: string;
+  missed?: Record<string, string>;
+  reason?: string;
+  result: string;
+  schedule?: string;
+  store?: string;
 }
 
 /** BackupstateRun (referenced type) */
@@ -476,6 +489,12 @@ export interface ChallengeInfo {
   cname?: string;
   name: string;
   unknown?: boolean;
+}
+
+/** DatastoreProblem (referenced type) */
+export interface DatastoreProblem {
+  datastore: string;
+  problem: string;
 }
 
 /** EgressAdded (referenced type) */

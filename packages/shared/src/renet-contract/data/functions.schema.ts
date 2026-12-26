@@ -727,6 +727,8 @@ export const RepositoryPromoteParamsSchema = z.object({
   fork: z.string().min(1).describe('Fork repository GUID'),
   operation: z.string().optional().describe('What the client calls this one promote. The same call with the same name is a repeat, and is answered without another swap'),
   confirm: z.string().optional().describe('later: the client calls again with now once it has the answer and has saved its config; now: that call, which changes nothing else. Both need operation'),
+  keptAs: z.string().optional().describe('With confirm=now: the name that the client has for the old data under the fork\'s GUID now'),
+  expect: z.string().optional().describe('What the client believes the fork to be, as JSON with name, lineage (fork or original) and grand; refused before anything is touched when the machine knows better'),
 });
 
 /** Remove orphaned datastore resources (empty mounts, stale locks) */
