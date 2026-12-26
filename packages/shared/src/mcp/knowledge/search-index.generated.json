@@ -5827,7 +5827,7 @@
       "title": "AI in the Web Portal",
       "heading": "AI Providers",
       "url": "/en/docs/ai-console#ai-providers",
-      "text": "Providers are scoped to a config. Organization providers apply to every team without its own, and team providers take precedence for that team. Owners and admins manage the organization's providers, and team admins manage their team's. The model policy block on the same page restricts which models members may use.\n\nWith each message, the assistant sends the model the language of the portal and the role of the person who writes. An owner or admin can turn on that the person's name, the names of their teams and the name of the organization are sent too. This is off at first. Email addresses are not added. The model can repeat these details in an answer, and answers are saved with the chat."
+      "text": "Providers are scoped to a config. Organization providers apply to every team without its own, and team providers take precedence for that team. Owners and admins manage the organization's providers, and team admins manage their team's. The model policy block on the same page restricts which models members may use.\n\nWith each message, the assistant sends the model the language of the portal and the role of the person who writes. An owner or admin can turn on that the person's name, the names of their teams and the name of the organization are sent too. This is off at first. Turning it on needs a passkey. Email addresses are not added. The model can repeat these details in an answer, and answers are saved with the chat."
     },
     {
       "title": "AI in the Web Portal",

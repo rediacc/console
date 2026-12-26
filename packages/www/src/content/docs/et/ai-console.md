@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "bb41da4bb12b0046"
-sourceCommit: "f20e279eadcdf2484528d7b37ad530b57a36d50d"
+sourceHash: "b72547ffa87bf6d7"
+sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
 ---
 
 Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).
@@ -48,7 +48,7 @@ Loend aadressil **/account/console/ai-providers** otsustab, milliseid mudeleid a
 
 Pakkujad on ulatatud konfiguratsioonile. Organisatsiooni pakkujad kehtivad igale meeskonnale, kellel oma pole, ja meeskonna pakkujad on selle meeskonna jaoks eelisjärjekorras. Organisatsiooni pakkujaid haldavad omanikud ja administraatorid ning meeskonna omi meeskonna administraatorid. Mudelipoliitika plokk samal lehel piirab, milliseid mudeleid liikmed kasutada tohivad.
 
-Iga sõnumiga saadab assistent mudelile portaali keele ja kirjutaja rolli. Omanik või administraator saab sisse lülitada selle, et saadetakse ka selle inimese nimi, tema meeskondade nimed ja organisatsiooni nimi. Alguses on see välja lülitatud. E-posti aadresse ei lisata. Mudel võib neid andmeid vastuses korrata ja vastused salvestatakse koos vestlusega.
+Iga sõnumiga saadab assistent mudelile portaali keele ja kirjutaja rolli. Omanik või administraator saab sisse lülitada selle, et saadetakse ka selle inimese nimi, tema meeskondade nimed ja organisatsiooni nimi. Alguses on see välja lülitatud. Selle sisselülitamiseks on vaja pääsuvõtit. E-posti aadresse ei lisata. Mudel võib neid andmeid vastuses korrata ja vastused salvestatakse koos vestlusega.
 
 ## Rediacc AI
 

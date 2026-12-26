@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: pt
-sourceHash: "bb41da4bb12b0046"
-sourceCommit: "f20e279eadcdf2484528d7b37ad530b57a36d50d"
+sourceHash: "b72547ffa87bf6d7"
+sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
 ---
 
 O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de modelos e o saldo de créditos da Rediacc AI. O chat lê o seu perfil de IA a partir da configuração encriptada, pelo que o envio fica desativado enquanto a configuração estiver bloqueada ([Armazenamento de Configuração](/pt/docs/config-storage)).
@@ -48,7 +48,7 @@ A lista em **/account/console/ai-providers** decide quais os modelos que o assis
 
 Os fornecedores têm o âmbito de uma configuração. Os fornecedores da organização aplicam-se a todas as equipas que não tenham o seu, e os fornecedores da equipa têm precedência nessa equipa. Os proprietários e administradores gerem os fornecedores da organização, e os administradores de equipa gerem os da sua equipa. O bloco de política de modelos na mesma página restringe os modelos que os membros podem usar.
 
-Com cada mensagem, o assistente envia ao modelo o idioma do portal e a função da pessoa que escreve. Um proprietário ou administrador pode ativar que sejam também enviados o nome da pessoa, os nomes das equipas dela e o nome da organização. No início, esta opção está desativada. Não são acrescentados endereços de e-mail. O modelo pode repetir estes dados numa resposta, e as respostas são guardadas com o chat.
+Com cada mensagem, o assistente envia ao modelo o idioma do portal e a função da pessoa que escreve. Um proprietário ou administrador pode ativar que sejam também enviados o nome da pessoa, os nomes das equipas dela e o nome da organização. No início, esta opção está desativada. Para a ativar é precisa uma chave de acesso. Não são acrescentados endereços de e-mail. O modelo pode repetir estes dados numa resposta, e as respostas são guardadas com o chat.
 
 ## Rediacc AI
 

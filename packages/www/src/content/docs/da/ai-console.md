@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: da
-sourceHash: "bb41da4bb12b0046"
+sourceHash: "b72547ffa87bf6d7"
 ---
 
 Webportalen har tre AI-sider: chatten med assistenten, listen over udbydere, som chatten bruger, og en side, der viser modelforbruget og saldoen for Rediacc AI-kreditter. Chatten henter sin AI-profil fra den krypterede konfiguration, så du kan ikke sende beskeder, mens konfigurationen er låst ([Konfigurationslager](/da/docs/config-storage)).
@@ -47,7 +47,7 @@ Listen på **/account/console/ai-providers** bestemmer, hvilke modeller assisten
 
 Udbydere gælder for en konfiguration. Organisationens udbydere gælder for alle teams, der ikke har deres egne, og et teams udbydere går forud for det pågældende team. Ejere og administratorer styrer organisationens udbydere, og teamadministratorer styrer deres teams udbydere. Blokken med modelpolitik på samme side begrænser, hvilke modeller medlemmerne må bruge.
 
-Med hver besked sender assistenten portalens sprog og rollen for den, der skriver, til modellen. En ejer eller administrator kan slå til, at personens navn, navnene på personens teams og navnet på organisationen også sendes. Dette er slået fra fra start. E-mailadresser tilføjes ikke. Modellen kan gentage disse oplysninger i et svar, og svar gemmes med chatten.
+Med hver besked sender assistenten portalens sprog og rollen for den, der skriver, til modellen. En ejer eller administrator kan slå til, at personens navn, navnene på personens teams og navnet på organisationen også sendes. Dette er slået fra fra start. Det kræver en adgangsnøgle at slå det til. E-mailadresser tilføjes ikke. Modellen kan gentage disse oplysninger i et svar, og svar gemmes med chatten.
 
 ## Rediacc AI
 

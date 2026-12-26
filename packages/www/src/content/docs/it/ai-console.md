@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "bb41da4bb12b0046"
-sourceCommit: "f20e279eadcdf2484528d7b37ad530b57a36d50d"
+sourceHash: "b72547ffa87bf6d7"
+sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
 ---
 
 Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. La chat legge il proprio profilo IA dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata ([Archivio di configurazione](/it/docs/config-storage)).
@@ -48,7 +48,7 @@ L'elenco su **/account/console/ai-providers** decide quali modelli può usare l'
 
 Ogni provider appartiene a una configurazione. Quelli dell'organizzazione valgono per ogni team che non ne ha di propri, e quelli del team hanno la precedenza per quel team. Proprietari e admin gestiscono i provider dell'organizzazione, e gli admin del team gestiscono quelli del proprio team. Il blocco della policy dei modelli nella stessa pagina limita i modelli che i membri possono usare.
 
-Con ogni messaggio, l'assistente invia al modello la lingua del portale e il ruolo della persona che scrive. Un proprietario o un amministratore può attivare l'invio anche del nome della persona, dei nomi dei suoi team e del nome dell'organizzazione. All'inizio questa opzione è disattivata. Gli indirizzi email non vengono aggiunti. Il modello può ripetere questi dati in una risposta, e le risposte vengono salvate con la chat.
+Con ogni messaggio, l'assistente invia al modello la lingua del portale e il ruolo della persona che scrive. Un proprietario o un amministratore può attivare l'invio anche del nome della persona, dei nomi dei suoi team e del nome dell'organizzazione. All'inizio questa opzione è disattivata. Per attivarla serve una chiave di accesso. Gli indirizzi email non vengono aggiunti. Il modello può ripetere questi dati in una risposta, e le risposte vengono salvate con la chat.
 
 ## Rediacc AI
 

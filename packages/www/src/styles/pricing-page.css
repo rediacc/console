@@ -2707,6 +2707,13 @@
   color: var(--color-text);
 }
 
+/* Words in the size of a price: a long one is hyphenated, or broken where the browser knows no hyphens for the language. */
+.cf-contact-us {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 12;
+}
+
 .cf-price-line {
   display: flex;
   align-items: baseline;

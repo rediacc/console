@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: fr
-sourceHash: "bb41da4bb12b0046"
-sourceCommit: "f20e279eadcdf2484528d7b37ad530b57a36d50d"
+sourceHash: "b72547ffa87bf6d7"
+sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
 ---
 
 Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de Rediacc AI. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée ([Stockage de configuration](/fr/docs/config-storage)).
@@ -48,7 +48,7 @@ La liste à l'adresse **/account/console/ai-providers** détermine quels modèle
 
 Les fournisseurs sont rattachés à une configuration. Les fournisseurs de l'organisation s'appliquent à chaque équipe qui n'a pas le sien, et les fournisseurs d'équipe sont prioritaires pour cette équipe. Les propriétaires et les administrateurs gèrent les fournisseurs de l'organisation, et les administrateurs d'équipe ceux de leur équipe. Le bloc de politique des modèles, sur la même page, restreint les modèles que les membres peuvent utiliser.
 
-Avec chaque message, l'assistant envoie au modèle la langue du portail et le rôle de la personne qui écrit. Un propriétaire ou un administrateur peut activer l'envoi aussi du nom de cette personne, des noms de ses équipes et du nom de l'organisation. C'est désactivé au départ. Les adresses e-mail ne sont pas ajoutées. Le modèle peut répéter ces informations dans une réponse, et les réponses sont enregistrées avec la conversation.
+Avec chaque message, l'assistant envoie au modèle la langue du portail et le rôle de la personne qui écrit. Un propriétaire ou un administrateur peut activer l'envoi aussi du nom de cette personne, des noms de ses équipes et du nom de l'organisation. C'est désactivé au départ. Il faut une clé d'accès pour l'activer. Les adresses e-mail ne sont pas ajoutées. Le modèle peut répéter ces informations dans une réponse, et les réponses sont enregistrées avec la conversation.
 
 ## Rediacc AI
 

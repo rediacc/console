@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: es
-sourceHash: "bb41da4bb12b0046"
-sourceCommit: "f20e279eadcdf2484528d7b37ad530b57a36d50d"
+sourceHash: "b72547ffa87bf6d7"
+sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
 ---
 
 El portal web incluye tres páginas de IA: el chat del asistente, la lista de proveedores que usa el chat y una página que informa del uso de modelos y del saldo de créditos de Rediacc AI. El chat lee su perfil de IA de la configuración cifrada, por lo que el envío queda desactivado mientras la configuración está bloqueada ([Almacenamiento de configuración](/es/docs/config-storage)).
@@ -48,7 +48,7 @@ La lista en **/account/console/ai-providers** decide qué modelos puede usar el 
 
 Los proveedores se aplican a una configuración. Los proveedores de la organización valen para todos los equipos que no tengan uno propio, y los proveedores del equipo tienen preferencia en ese equipo. Los propietarios y administradores gestionan los proveedores de la organización, y los administradores de equipo gestionan los de su equipo. El bloque de política de modelos de la misma página restringe qué modelos pueden usar los miembros.
 
-Con cada mensaje, el asistente envía al modelo el idioma del portal y el rol de la persona que escribe. Un propietario o administrador puede activar que se envíen también el nombre de esa persona, los nombres de sus equipos y el nombre de la organización. Al principio está desactivado. No se añaden direcciones de correo electrónico. El modelo puede repetir estos datos en una respuesta, y las respuestas se guardan con el chat.
+Con cada mensaje, el asistente envía al modelo el idioma del portal y el rol de la persona que escribe. Un propietario o administrador puede activar que se envíen también el nombre de esa persona, los nombres de sus equipos y el nombre de la organización. Al principio está desactivado. Para activarlo se necesita una llave de acceso. No se añaden direcciones de correo electrónico. El modelo puede repetir estos datos en una respuesta, y las respuestas se guardan con el chat.
 
 ## Rediacc AI
 

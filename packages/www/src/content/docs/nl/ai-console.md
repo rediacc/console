@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: nl
-sourceHash: "bb41da4bb12b0046"
+sourceHash: "b72547ffa87bf6d7"
 ---
 
 Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo van de Rediacc AI-credits. De chat leest zijn AI-profiel uit de versleutelde configuratie, dus verzenden is uitgeschakeld zolang de configuratie vergrendeld is ([Configuratieopslag](/nl/docs/config-storage)).
@@ -47,7 +47,7 @@ De lijst op **/account/console/ai-providers** bepaalt welke modellen de assisten
 
 Providers gelden per configuratie. Providers van de organisatie gelden voor elk team zonder eigen providers, en providers van een team gaan voor dat team voor. Eigenaren en beheerders beheren de providers van de organisatie, en teambeheerders die van hun team. Het blok met het modelbeleid op dezelfde pagina beperkt welke modellen leden mogen gebruiken.
 
-Bij elk bericht stuurt de assistent het model de taal van het portaal en de rol van de persoon die schrijft. Een eigenaar of beheerder kan inschakelen dat ook de naam van die persoon, de namen van diens teams en de naam van de organisatie worden verstuurd. In het begin staat dit uit. E-mailadressen worden niet toegevoegd. Het model kan deze gegevens in een antwoord herhalen, en antwoorden worden met de chat opgeslagen.
+Bij elk bericht stuurt de assistent het model de taal van het portaal en de rol van de persoon die schrijft. Een eigenaar of beheerder kan inschakelen dat ook de naam van die persoon, de namen van diens teams en de naam van de organisatie worden verstuurd. In het begin staat dit uit. Om dit in te schakelen is een passkey nodig. E-mailadressen worden niet toegevoegd. Het model kan deze gegevens in een antwoord herhalen, en antwoorden worden met de chat opgeslagen.
 
 ## Rediacc AI
 

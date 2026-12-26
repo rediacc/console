@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: cs
-sourceHash: "bb41da4bb12b0046"
+sourceHash: "b72547ffa87bf6d7"
 ---
 
 Webový portál má tři stránky věnované AI: chat s asistentem, seznam poskytovatelů, ze kterého chat čerpá, a stránku s přehledem využití modelů a zůstatkem kreditů Rediacc AI. Chat načítá svůj profil AI ze šifrované konfigurace, takže dokud je konfigurace zamčená, nelze nic odeslat ([Úložiště konfigurací](/cs/docs/config-storage)).
@@ -47,7 +47,7 @@ Seznam na adrese **/account/console/ai-providers** určuje, které modely může
 
 Poskytovatelé patří ke konkrétní konfiguraci. Poskytovatelé organizace platí pro každý tým, který nemá vlastní, a poskytovatelé týmu mají pro daný tým přednost. Poskytovatele organizace spravují vlastníci a správci, poskytovatele týmu jeho správci. Blok Pravidla modelů na téže stránce omezuje, které modely smějí členové používat.
 
-S každou zprávou posílá asistent modelu jazyk portálu a roli osoby, která píše. Vlastník nebo správce může zapnout, že se posílá také jméno této osoby, názvy jejích týmů a název organizace. Ve výchozím stavu je to vypnuté. E-mailové adresy se nepřidávají. Model může tyto údaje zopakovat v odpovědi a odpovědi se ukládají spolu s chatem.
+S každou zprávou posílá asistent modelu jazyk portálu a roli osoby, která píše. Vlastník nebo správce může zapnout, že se posílá také jméno této osoby, názvy jejích týmů a název organizace. Ve výchozím stavu je to vypnuté. K zapnutí je potřeba přístupový klíč. E-mailové adresy se nepřidávají. Model může tyto údaje zopakovat v odpovědi a odpovědi se ukládají spolu s chatem.
 
 ## Rediacc AI
 
