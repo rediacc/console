@@ -665,7 +665,7 @@ class Suite:
 
         Every `up()` calls `renet compose`, which reads REDIACC_NETWORK_ID, and the Rediaccfiles keep generated secrets under REDIACC_WORKING_DIR. Both come from a licensed repo's session. Checking the environment takes no time, where discovering the gap through the first failing template took 413 s and the suite then went on to the next one.
         """
-        fix = "run it from a licensed repo's shell: `rdc term <repo>` (exports REDIACC_NETWORK_ID and REDIACC_WORKING_DIR), then repeat this command"
+        fix = "run it from a licensed repo's shell: `rdc term connect <repo>` (exports REDIACC_NETWORK_ID and REDIACC_WORKING_DIR), then repeat this command"
         if shutil.which("renet") is None:
             return "`renet` is not on PATH; %s" % fix
         raw = os.environ.get("REDIACC_NETWORK_ID", "")

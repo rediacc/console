@@ -430,6 +430,54 @@ describe('the infra push', () => {
     });
   });
 
+  describe('that writes no DNS records', () => {
+    const noToken = { cfDnsApiToken: undefined };
+    const domain = (baseDomain?: string) => ({
+      machines: { m1: { infra: { ...infra, baseDomain } } },
+    });
+    const noAddress = { machines: { m1: { infra: { baseDomain: infra.baseDomain } } } };
+
+    it.each([
+      ['no token', noToken, /no Cloudflare API token.*infra set m1 --cf-dns-token/],
+      ['no address', noAddress, /m1 has no public IPv4 address.*infra set m1 --public-ipv4/],
+    ])('says so once with %s, in a push and in a setup', async (_name, change, line) => {
+      server.answer = zoneIsRead(REFUSED_RECORD);
+      state.config = { ...state.config, ...change };
+      await expect(pushInfraConfig('m1')).resolves.toBe(true);
+      expect(says.warn).toEqual([expect.stringMatching(line)]);
+      says.warn.length = 0;
+      await pushOfASetup();
+      expect(says.warn).toEqual([expect.stringMatching(line)]);
+    });
+
+    it.each([
+      ['a .local domain', domain('lan.local')],
+      ['no domain', domain()],
+      ['a .local domain and no token', { ...domain('lan.local'), ...noToken }],
+    ])('says it only with --debug for %s', async (_name, change) => {
+      state.config = { ...state.config, ...change };
+      await pushInfraConfig('m1');
+      expect([says.warn, says.info]).toEqual([[], []]);
+      await pushInfraConfig('m1', { debug: true });
+      expect(says.warn).toEqual([]);
+      expect(says.info).toEqual([expect.stringContaining('.local domain')]);
+    });
+  });
+
+  it('a DNS step planned by an rdc without this parameter is taken up, and a refused record fails it', async () => {
+    server.answer = zoneIsRead(REFUSED_RECORD);
+    const step = await resolveStepHandler('ensureMachineDns');
+    const planned = {
+      jobId: 'j',
+      machine: 'm1',
+      params: { machine: 'm1' },
+      state: 'succeeded' as const,
+    };
+    const error = await failure(Promise.resolve(step(planned)));
+    expect(server.calls.length).toBeGreaterThan(0);
+    expect((error as { exitCode?: number }).exitCode).toBe(14);
+  });
+
   it.each([
     ['no token', { cfDnsApiToken: undefined }],
     ['a .local domain', { machines: { m1: { infra: { ...infra, baseDomain: 'lan.local' } } } }],

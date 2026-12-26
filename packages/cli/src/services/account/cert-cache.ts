@@ -43,7 +43,7 @@ const MS_PER_HOUR = 60 * 60 * 1000;
 /** Minimum hours between auto-sync attempts for a given baseDomain.
  *  Keeps `rdc repo up` fast when run repeatedly and prevents redundant SSH
  *  round-trips. Operators can force a sync with `rdc config cert-cache pull`
- *  or `rdc machine query --sync-certs`. */
+ *  or `rdc machine status --sync-certs`. */
 const AUTO_SYNC_MIN_INTERVAL_HOURS = 6;
 
 /**

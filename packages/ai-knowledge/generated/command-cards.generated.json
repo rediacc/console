@@ -2588,7 +2588,7 @@
         "at": "2026-12-25",
         "sourceHash": "ee7a3640b347b3b582cd61f5d11502c20b58278b63f78545bc892e62f00400a8"
       },
-      "sourcesHash": "ff6e59ebc94f2433a62b5651fa24df99031671578297c0f04ff91319879003b9"
+      "sourcesHash": "6d8d1f6668aa8e8d960adaf654702fb59273f4461a6d448e1b0dff6ca636c95d"
     },
     "plan refresh": {
       "purpose": "Refreshes the licenses from the account server.",

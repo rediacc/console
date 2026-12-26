@@ -1191,7 +1191,7 @@ export function registerStatusCommand(machine: Command): void {
     });
 }
 
-// Opt-in cert-cache sync after `rdc machine query --sync-certs`. Opt-in because this is a read-only query command today and a network-touching side effect would surprise operators who don't expect it.
+// Opt-in cert-cache sync after `rdc machine status --sync-certs`. Opt-in because this is a read-only query command today and a network-touching side effect would surprise operators who don't expect it.
 async function runOptInCertSync(machineName: string): Promise<void> {
   try {
     const { downloadCertCache } = await import('../../services/account/cert-cache.js');

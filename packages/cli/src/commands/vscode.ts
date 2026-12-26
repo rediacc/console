@@ -284,7 +284,8 @@ async function pinClusterNamespace(
   }
 }
 
-async function setupRemoteEnvironment(
+/** The environment of the repository in the shells of VS Code. VS Code opens without it too, so a failure is a warning. */
+export async function setupRemoteEnvironment(
   connectionDetails: ConnectionDetails,
   repositoryName?: string
 ): Promise<void> {
@@ -320,12 +321,14 @@ async function setupRemoteEnvironment(
         agentSocketPath: sshConnection.agentSocketPath,
       });
 
-      if (!setupResult.success) {
-        debugLog(`Remote env setup warning: ${setupResult.error}`);
-      }
+      if (!setupResult.success) throw new Error(setupResult.error);
     });
   } catch (error) {
-    debugLog(`Remote env setup error: ${error instanceof Error ? error.message : String(error)}`);
+    outputService.warn(
+      t('commands.vscode.connect.envNotSet', {
+        error: (error instanceof Error ? error.message : String(error)).trim(),
+      })
+    );
   } finally {
     await sshConnection.cleanup();
   }

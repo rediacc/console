@@ -497,7 +497,8 @@
           "tokenRefusedWarning": "{{reason}} The machine gets it all the same, but DNS records and certificates will fail until a new one is set and pushed.",
           "dnsResolvingZone": "Resolving Cloudflare zone for {{domain}}...",
           "dnsSkipLocal": "Skipping DNS: .local domain does not use Cloudflare",
-          "dnsSkipNoToken": "Skipping DNS: no Cloudflare API token. Set with: rdc machine infra set <machine> --cf-dns-token - (it reads the token from stdin)",
+          "dnsSkipNoAddress": "Skipping DNS: {{name}} has no public IPv4 address in its infra settings. Set with: rdc machine infra set {{name}} --public-ipv4 <ip>",
+          "dnsSkipNoToken": "Skipping DNS: no Cloudflare API token. Set with: rdc machine infra set {{name}} --cf-dns-token - (it reads the token from stdin)",
           "dnsUnchanged": "{{type}} record {{name}} already up to date",
           "dnsUpdated": "Updated {{type}} record {{name}} -> {{content}}"
         }
@@ -3265,6 +3266,7 @@
         "settingsWarning": "Warning: Could not configure VS Code settings: {{error}}",
         "provisioningRenet": "Checking renet on remote...",
         "settingUpEnv": "Setting up remote environment...",
+        "envNotSet": "The shells in VS Code have no environment of the repository, because it could not be written on the machine: {{error}}",
         "opening": "Opening VS Code: {{connection}} → {{path}}",
         "success": "VS Code launched successfully.",
         "installingServer": "Ensuring {{provider}} {{version}} is installed on the machine...",

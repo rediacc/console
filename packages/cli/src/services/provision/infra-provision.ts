@@ -96,24 +96,35 @@ async function resolveZoneId(
   return zoneId;
 }
 
-/**
- * Check if DNS operations should be skipped for this infra config.
- * Returns true if DNS should be skipped.
- */
-function shouldSkipDns(
+/** Why a machine gets no public DNS records, undefined when it gets them. Without a public domain none are wanted, so that is asked first. */
+function whyNoDns(
   infra: InfraConfig,
-  cfDnsApiToken: string | undefined,
+  token: string | undefined
+): 'local' | 'noToken' | 'noAddress' | undefined {
+  if (!infra.baseDomain || infra.baseDomain.endsWith('.local')) return 'local';
+  if (!token) return 'noToken';
+  return infra.publicIPv4 ? undefined : 'noAddress';
+}
+
+/** Say before the push that it writes no DNS records. The step after the job skips them without a word, so this is said once. */
+function sayNoDns(
+  name: string,
+  infra: InfraConfig,
+  token: string | undefined,
   debug: boolean | undefined
-): boolean {
-  if (!cfDnsApiToken) {
-    if (debug) outputService.warn(t('commands.config.infra.push.dnsSkipNoToken'));
-    return true;
+): void {
+  switch (whyNoDns(infra, token)) {
+    case 'local':
+      if (debug) outputService.info(t('commands.config.infra.push.dnsSkipLocal'));
+      return;
+    case 'noToken':
+      outputService.warn(t('commands.config.infra.push.dnsSkipNoToken', { name }));
+      return;
+    case 'noAddress':
+      outputService.warn(t('commands.config.infra.push.dnsSkipNoAddress', { name }));
+      return;
+    default:
   }
-  if (!infra.baseDomain || infra.baseDomain.endsWith('.local')) {
-    if (debug) outputService.info(t('commands.config.infra.push.dnsSkipLocal'));
-    return true;
-  }
-  return !infra.publicIPv4;
 }
 
 /**
@@ -162,7 +173,7 @@ async function ensureMachineDnsRecords(
   config: { cfDnsApiToken?: string; cfDnsZoneId?: string },
   options: PushInfraOptions
 ): Promise<void> {
-  if (shouldSkipDns(infra, config.cfDnsApiToken, options.debug)) return;
+  if (whyNoDns(infra, config.cfDnsApiToken)) return;
 
   const client = new CloudflareDnsClient(config.cfDnsApiToken!);
 
@@ -536,6 +547,8 @@ export async function pushInfraConfig(
   if (reason !== undefined && (await keepsItsToken(machineName, machine, sshPrivateKey, reason))) {
     return true;
   }
+
+  sayNoDns(machineName, machine.infra, token, debug);
 
   const team = (await configService.applyDefaults({})).team ?? '';
   const infraJSON = buildInfraPayload(machineName, machine.infra, {
