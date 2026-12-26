@@ -464,11 +464,14 @@ describe('gated set and always per command (D3)', () => {
   });
 
   it('a grand target is always per command, a fork target of the same command is not', () => {
-    const up = entry('repo up');
+    const down = entry('repo down');
     const grand = { params: {}, positionals: { ref: 'app' } };
     const fork = { params: {}, positionals: { ref: 'app:t1' } };
-    expect(perCommandReasons(up, grand, cli)).toContain('grand');
-    expect(isGatedRun(up, fork)).toBe(false);
+    expect(perCommandReasons(down, grand, cli)).toContain('grand');
+    expect(isGatedRun(down, fork)).toBe(true);
+    expect(perCommandReasons(down, fork, cli)).toEqual([]);
+    // An original alone asks nothing, as in the web console.
+    expect(isGatedRun(entry('repo up'), grand)).toBe(false);
   });
 
   it('a delete of a fork is gated, always per command, and its preview is not gated', () => {

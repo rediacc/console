@@ -157,9 +157,8 @@ describe('the operator said', () => {
     expect(Object.keys(COMMAND_REVERSIBILITY).length).toBeGreaterThanOrEqual(commands.length);
   });
 
-  /** Every way to run a command that its option levels tell apart, on a grand repository and on a copy. */
-  const runsOf = (command: (typeof commands)[number]) => {
-    const options = (command.reversibility?.optionLevels ?? []).flatMap((level) => level.options);
+  /** A command alone and with each of its options, on a grand repository and on a copy. */
+  const runsOf = (command: (typeof commands)[number], options: readonly string[]) => {
     const refs = command.positionals.filter(({ kind }) => kind === 'repo-ref');
     const named = { grand: 'shop', fork: 'shop:test', none: undefined };
     const repos = refs.length > 0 ? (['grand', 'fork'] as const) : (['none'] as const);
@@ -173,14 +172,29 @@ describe('the operator said', () => {
     );
   };
 
-  it('a terminal asks for the passkey wherever the rule does, options included', () => {
-    const quiet = commands.flatMap((command) =>
-      runsOf(command)
-        .filter((run) => approvalOf(command, run).tier === 'tap')
-        .filter((run) => gateReasons(command, run).length === 0)
-        .map(({ title }) => title)
-    );
-    expect(quiet).toEqual([]);
+  it('a terminal asks for the passkey for the same runs as the web console, and for four that handle a secret in the open', () => {
+    const runs = commands.flatMap((command) => {
+      const raising = (command.reversibility?.optionLevels ?? []).flatMap((level) => level.options);
+      const given = [...new Set([...command.options.map((option) => option.long), ...raising])];
+      return runsOf(command, given).map((run) => ({
+        title: run.title,
+        console: runNeedsApproval(command, run),
+        terminal: gateReasons(command, run).length > 0,
+      }));
+    });
+    const asks = runs.filter((run) => run.console).map(({ title }) => title);
+    // Controls: an option alone raises a command, and an original alone does not.
+    expect(asks).toContain('repo push (copy) provision');
+    expect(asks).not.toContain('repo push (copy)');
+    expect(asks).not.toContain('repo up');
+    expect(runs.filter((run) => run.console && !run.terminal)).toEqual([]);
+    const more = runs.filter((run) => run.terminal && !run.console).map(({ title }) => title);
+    expect(more).toEqual([
+      'config edit reveal',
+      'config field get reveal',
+      'config show reveal',
+      'vault enable machine-secret',
+    ]);
   });
 
   it('a connected AI cannot ask for a run that an option makes irreversible', () => {

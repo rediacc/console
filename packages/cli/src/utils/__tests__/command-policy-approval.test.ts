@@ -73,6 +73,7 @@ const REMOTE = {
 
 let out = '';
 let restoreDeps: ReturnType<typeof policy.setTapDeps> | null = null;
+let restoreTerminal: (() => boolean) | null = null;
 const raised: RaiseActionRequest[] = [];
 let answer: (r: RaiseActionRequest) => Promise<ActionRequestPoll>;
 
@@ -121,6 +122,7 @@ beforeEach(() => {
   vi.spyOn(process, 'exit').mockImplementation((code?: unknown) => {
     throw new Exited(code as number | undefined);
   });
+  restoreTerminal = policy.setPersonAtTerminal(() => true);
   restoreDeps = policy.setTapDeps(() => ({
     server: {
       raise: async (body) => {
@@ -157,6 +159,7 @@ beforeEach(() => {
 
 afterEach(() => {
   if (restoreDeps) policy.setTapDeps(restoreDeps);
+  if (restoreTerminal) policy.setPersonAtTerminal(restoreTerminal);
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
@@ -221,6 +224,20 @@ describe('the needs_tap verdict', () => {
     await run(['repo', 'delete', 'mail:t']);
     expect(m.reached).not.toHaveBeenCalled();
     expect(errorDetails()[0]).toBe('APPROVAL_DIGEST_MISMATCH');
+  });
+
+  it('a script is told at once that nobody can answer, and nothing is raised or run', async () => {
+    policy.setPersonAtTerminal(() => false);
+    useRemote(true);
+    const outcome = await run(['repo', 'delete', 'mail:t']);
+    expect(raised).toHaveLength(0);
+    expect(m.reached).not.toHaveBeenCalled();
+    expect((outcome as Exited).code).not.toBe(0);
+    expect(errorDetails()[0]).toBe('APPROVAL_NO_TERMINAL');
+    // Control: where the organization does not ask, the same script runs.
+    useRemote(false);
+    await run(['repo', 'delete', 'mail:t']);
+    expect(m.reached).toHaveBeenCalled();
   });
 
   it('a non-gated command raises nothing', async () => {

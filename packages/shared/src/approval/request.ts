@@ -610,8 +610,9 @@ function given(value: unknown): boolean {
 }
 
 /**
- * Why a run is gated, empty when it is not. A preview never is, since it cannot act. A grand-repo target gates a
- * run of severity `caution` or above; a read of a grand repo (severity `none`) does not.
+ * Why a run is gated, empty when it is not. A preview never is, since it cannot act. The commands are the ones that the
+ * web console asks for a passkey (operator decision 2026-12-26), and the runs that show or enroll a secret. A grand-repo target alone gates
+ * nothing; beside another reason it is named, since such a run taps once per command (`perCommandReasons`).
  */
 export function gateReasons(entry: GatedEntry, run: GatedRun): GateReason[] {
   if (isPreviewRun(entry, run.params)) return [];
@@ -622,10 +623,10 @@ export function gateReasons(entry: GatedEntry, run: GatedRun): GateReason[] {
     reasons.push('destructive');
   }
   if (isDeleteCommand(entry.pathKey)) reasons.push('delete');
-  if (entry.severity !== 'none' && targetsGrand(entry, run)) reasons.push('grand');
   if (SECRET_REVEAL_PARAMS.some((p) => given(run.params[p]))) reasons.push('secret-reveal');
   if (KEY_CHANGE_COMMANDS.has(entry.pathKey)) reasons.push('key-change');
   if (given(run.params[MACHINE_SECRET_PARAM])) reasons.push('machine-secret');
+  if (reasons.length > 0 && targetsGrand(entry, run)) reasons.push('grand');
   return reasons;
 }
 

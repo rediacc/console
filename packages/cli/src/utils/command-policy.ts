@@ -345,7 +345,7 @@ async function enforceLocal(
 
 /**
  * The tap verdict of a run the policy already allowed: `needs_tap` when the account server asks this device for
- * approval taps and the run is gated (a destructive, delete, grand-repo, secret-reveal, key-change or
+ * approval taps and the run is gated (a destructive, delete, secret-reveal, key-change or
  * machine-secret run that is not a preview), `allow` otherwise.
  */
 export type TapVerdict = { verdict: 'allow' } | { verdict: 'needs_tap'; reasons: GateReason[] };
@@ -425,6 +425,16 @@ export function setTapDeps(
   return previous;
 }
 
+/** Whether somebody can read the link: one of the two streams a person looks at or types into is a terminal. */
+let personAtTerminal = (): boolean => process.stdin.isTTY === true || process.stderr.isTTY === true;
+
+/** Replace the look at the terminal (tests); answers the previous one. */
+export function setPersonAtTerminal(next: () => boolean): () => boolean {
+  const previous = personAtTerminal;
+  personAtTerminal = next;
+  return previous;
+}
+
 /** An unjudged recovery run passes when it is not gated or no tap is owed; otherwise it is refused (fail closed). */
 async function refuseOwedTap(
   judgement: UnjudgedRun,
@@ -457,6 +467,14 @@ export async function enforceTap(
   if (isUnjudged(judgement)) return refuseOwedTap(judgement, entry, run);
   if (!judgement?.tap || !entry) return null;
   if (tapVerdict(entry, run, true).verdict === 'allow') return null;
+  // A script has nobody to answer: it is told at once, and not after the ten minutes that a request stands open.
+  if (!personAtTerminal()) {
+    throw new CliExitError(
+      ERROR_CODES.PERMISSION_DENIED,
+      t('errors.approval.noTerminal', { command: entry.pathKey }),
+      { details: ['APPROVAL_NO_TERMINAL'] }
+    );
+  }
   const deviceLabel = hostname();
   const receipt = await requestTap(
     {
