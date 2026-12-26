@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pl
-sourceHash: "e9cda77a0d476cf7"
+sourceHash: "3fad2032cfcb3f2a"
 ---
 
 Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kredytów Rediacc AI. Czat odczytuje swój profil AI z zaszyfrowanej konfiguracji, więc wysyłanie jest wyłączone, dopóki konfiguracja jest zablokowana ([Magazyn konfiguracji](/pl/docs/config-storage)).

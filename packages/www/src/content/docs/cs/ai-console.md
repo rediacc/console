@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: cs
-sourceHash: "e9cda77a0d476cf7"
+sourceHash: "3fad2032cfcb3f2a"
 ---
 
 Webový portál má tři stránky věnované AI: chat s asistentem, seznam poskytovatelů, ze kterého chat čerpá, a stránku s přehledem využití modelů a zůstatkem kreditů Rediacc AI. Chat načítá svůj profil AI ze šifrované konfigurace, takže dokud je konfigurace zamčená, nelze nic odeslat ([Úložiště konfigurací](/cs/docs/config-storage)).

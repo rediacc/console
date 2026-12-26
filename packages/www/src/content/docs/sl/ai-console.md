@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "e9cda77a0d476cf7"
+sourceHash: "3fad2032cfcb3f2a"
 ---
 
 Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena ([Shramba konfiguracij](/sl/docs/config-storage)).

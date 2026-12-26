@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: zh
-sourceHash: "e9cda77a0d476cf7"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "3fad2032cfcb3f2a"
+sourceCommit: "ff87a593ab31d63cf0a3ac14a02b3f9e9196c6e5"
 ---
 
 Web 门户有三个 AI 页面：助手聊天、聊天所使用的提供商列表，以及报告模型用量和 Rediacc AI 额度余额的页面。聊天从加密配置中读取其 AI 配置档，因此配置处于锁定状态时无法发送消息（[配置存储](/zh/docs/config-storage)）。

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "e9cda77a0d476cf7"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "3fad2032cfcb3f2a"
+sourceCommit: "ff87a593ab31d63cf0a3ac14a02b3f9e9196c6e5"
 ---
 
 Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. La chat legge il proprio profilo IA dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata ([Archivio di configurazione](/it/docs/config-storage)).

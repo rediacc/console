@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lt
-sourceHash: "e9cda77a0d476cf7"
+sourceHash: "3fad2032cfcb3f2a"
 ---
 
 Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą bei Rediacc AI kreditų likutį. Pokalbis savo DI profilį skaito iš užšifruotos konfigūracijos, todėl, kol konfigūracija užrakinta, siųsti negalima ([Konfigūracijų duomenų saugykla](/lt/docs/config-storage)).
