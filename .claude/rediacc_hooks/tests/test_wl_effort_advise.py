@@ -274,11 +274,11 @@ def test_outq_add_sends_an_advise_key_to_the_digest_and_an_on_key_to_the_queue(s
     assert doc.get("outq", {}).get("items", []) == []
     assert doc["advise"]["rows"]["host-temp"]["origin"] == "queue"
     assert "host-temp: swept 4 trees" in K.advise_digest(wl, sid, doc)
-    # CONTROL: a key the table marks `on` is queued and stays out of the digest rows.
-    assert E.load()[0]["checks"]["agent-hint"] == {"block": "on"}
-    assert K.outq_add(wl, sid, doc, "agent-hint", "ask the specialist", 3) is True
-    assert [e["key"] for e in doc["outq"]["items"]] == ["agent-hint"]
-    assert "agent-hint" not in doc["advise"]["rows"]
+    # CONTROL: a key the table marks `on` is queued and stays out of the digest rows. It is one the tuner never demotes, so the live table keeps it.
+    assert E.load()[0]["checks"]["commit-remind"] == {"block": "on"}
+    assert K.outq_add(wl, sid, doc, "commit-remind", "commit the unit", 3) is True
+    assert [e["key"] for e in doc["outq"]["items"]] == ["commit-remind"]
+    assert "commit-remind" not in doc["advise"]["rows"]
     # With no stop in progress (a verb) an advise key goes to the queue like any other.
     E.activate(None)
     assert K.outq_add(wl, sid, doc, "host-temp", "swept 5 trees", 1) is True

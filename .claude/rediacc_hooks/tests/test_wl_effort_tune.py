@@ -817,7 +817,7 @@ def test_a_demotion_turns_an_on_row_off_and_a_promotion_turns_a_none_row_on():
 def test_an_on_row_is_never_promoted_by_its_advisory_rows(proj):
     """The advise tier is gone: an advisory that usually led to work has no stricter row to move to, so the tuner proposes nothing for it."""
     table = table_of(proj)
-    key = "agent-hint"
+    key = "commit-remind"  # one the tuner never demotes, so the live table keeps it `on`
     assert table["checks"][key] == {"block": "on"}
     rows = [row(n, key, "advise", "on", "work") for n in range(1, 9)]
     assert T.candidates(table, T.stats(rows, NOW, table=table), NOW) == []

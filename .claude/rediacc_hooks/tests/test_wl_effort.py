@@ -152,10 +152,11 @@ def test_an_unreadable_table_an_unlisted_key_a_malformed_row_or_an_unknown_level
 
 
 def test_advisory_keys_are_shown_at_on_and_hidden_at_off():
-    assert [E.advises("agent-hint", lv) for lv in LEVELS] == [False, False, True]
+    # A key the tuner never demotes, so the live table keeps it `on`.
+    assert [E.advises("commit-remind", lv) for lv in LEVELS] == [False, False, True]
     assert [E.advises("ci-report:pr-review", lv) for lv in LEVELS] == [False, False, True]
     assert E.advises("unread-reports", "off") is True  # a FLOOR key is shown at every level too
-    assert E.advises("agent-hint", None) is True  # no stop in progress: everything passes
+    assert E.advises("commit-remind", None) is True  # no stop in progress: everything passes
 
 
 def test_the_table_rule_takes_the_four_row_values_and_refuses_the_rest():
@@ -231,13 +232,13 @@ def test_level_keys_sorts_blocking_checks_and_advisories():
     assert rows["advise"] == []
     assert "open-items" in rows["off"]
     assert "completion" in rows["off"]
-    assert "agent-hint" in rows["hidden"]
+    assert "commit-remind" in rows["hidden"]
     at_on = E.level_keys(E.load()[0], "on")
     none_rows = {k for k, row in E.load()[0]["checks"].items() if row == {"block": "none"}}
     assert set(at_on["off"]) | set(at_on["hidden"]) == none_rows
     assert "completion" in at_on["block"]
     assert "open-items" in at_on["advise"]
-    assert "agent-hint" in at_on["shown"]
+    assert "commit-remind" in at_on["shown"]
 
 
 # ---- the staffing floor's own reading ------------------------------------------------------------
