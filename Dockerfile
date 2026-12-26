@@ -106,7 +106,21 @@ RUN set -e; \
     cd dist/runtime && node -e "new (require('better-sqlite3'))(':memory:').prepare('select 1').get()"
 
 # =============================================================================
-# Stage 2: runtime-base
+# Stage 2: report-fonts
+# The fonts of the PDFs with their licenses, 22 MB, so that a server without
+# internet draws every paper. The stage holds only what the program reads, so
+# the layer stays as it is until a font changes. Every file is checked against
+# its pin, and a missing or different one ends the build.
+# =============================================================================
+FROM ${NODE_IMAGE} AS report-fonts
+WORKDIR /app/private/account
+COPY private/account/src/services/pdf/report-font-pins.ts ./src/services/pdf/
+COPY private/account/scripts/fetch-report-fonts.ts ./scripts/
+COPY private/account/scripts/fonts/ ./scripts/fonts/
+RUN node scripts/fetch-report-fonts.ts /report-fonts
+
+# =============================================================================
+# Stage 3: runtime-base
 # Shared between both final targets. Assembles nginx + the account server
 # bundle + all pre-built static assets + renet binaries into the runtime
 # image. No source compilation here -- purely a stitching layer.
@@ -127,6 +141,8 @@ COPY ./account-web-assets/ /usr/share/nginx/html/account/
 # <cwd>/drizzle (private/account/src/db/migrate.ts), so the working directory
 # is /app/account, which the entrypoint's `node /app/account/bundle.js`
 # inherits.
+COPY --from=report-fonts /report-fonts /app/account/report-fonts
+ENV REPORT_FONT_DIR=/app/account/report-fonts
 COPY --from=account-builder /app/private/account/dist/runtime/ /app/account/
 COPY --from=account-builder /app/private/account/dist/bundle.js /app/account/bundle.js
 WORKDIR /app/account

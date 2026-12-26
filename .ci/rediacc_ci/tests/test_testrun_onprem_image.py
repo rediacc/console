@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.client
 import ipaddress
+import re
 import socket
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.testrun import onprem_image as mod
 from rediacc_ci.testrun import onprem_stack
 
@@ -23,6 +25,21 @@ def done(argv: list[str], rc: int = 0, out: str = "", err: str = "") -> subproce
     return subprocess.CompletedProcess(argv, rc, out, err)
 
 
+FONT_SHA = "a" * 64
+FONT_LISTING = "%s  One.ttf\n%s  OFL-One.txt\n" % (FONT_SHA, "b" * 64)
+
+
+@pytest.fixture(autouse=True)
+def _pinned_fonts(tmp_path: pathlib.Path) -> None:
+    pins = tmp_path / mod.FONT_PINS_FILE
+    pins.parent.mkdir(parents=True)
+    pins.write_text(
+        "  one: {\n    file: 'One.ttf',\n    sha256: '%s',\n  },\n"
+        "  later: { file: 'Later.ttf', sha256: null },\n" % FONT_SHA,
+        encoding="utf-8",
+    )
+
+
 class FakeDocker(onprem_stack.Runtime):
     def __init__(self) -> None:
         super().__init__()
@@ -31,6 +48,7 @@ class FakeDocker(onprem_stack.Runtime):
         self.proxy_log = ""
         self.account_log = "listening on 4910\n"
         self.probe_logged = True
+        self.fonts = FONT_LISTING
         self.fail_on = ""
         self.health = 200
         self.slept = 0.0
@@ -46,6 +64,8 @@ class FakeDocker(onprem_stack.Runtime):
             return done(
                 argv, 0, "", self.proxy_log if argv[2] == mod.PROXY_NAME else self.account_log
             )
+        if argv[:2] == ["docker", "exec"]:
+            return done(argv, 0, self.fonts)
         if "--rm" in argv and mod.PROBE_URL in joined and self.probe_logged:
             self.proxy_log += "EGRESS GET %s\n" % mod.PROBE_URL
         return done(argv)
@@ -226,3 +246,46 @@ def test_the_proxy_logs_a_method_it_has_no_handler_for() -> None:
         proc.wait()
         if proc.stdout:
             proc.stdout.close()
+
+
+@pytest.mark.parametrize(
+    ("listing", "finding"),
+    [
+        ("%s  OFL-One.txt\n" % ("b" * 64), "font One.ttf: missing"),
+        (FONT_LISTING.replace(FONT_SHA, "c" * 64), "font One.ttf: not the pinned file"),
+        ("%s  One.ttf\n" % FONT_SHA, "the fonts carry no license"),
+    ],
+)
+def test_an_image_without_its_fonts_fails_the_run(
+    tmp_path: pathlib.Path, listing: str, finding: str
+) -> None:
+    rt = FakeDocker()
+    rt.fonts = listing
+    pins = (tmp_path / mod.FONT_PINS_FILE).read_text(encoding="utf-8")
+    assert mod.font_findings(pins, FONT_LISTING) == []
+    assert mod.font_findings(pins, listing) == [finding]
+    assert _go(rt, tmp_path) == 1
+    assert mod.ACCOUNT_NAME in _removed(rt)
+
+
+def test_a_pins_file_that_names_no_font_is_no_pass() -> None:
+    with pytest.raises(mod.ImageTestError, match="names no pinned font"):
+        mod.font_findings("", FONT_LISTING)
+
+
+def test_the_real_pins_file_is_read() -> None:
+    source = (paths.repo_root() / mod.FONT_PINS_FILE).read_text(encoding="utf-8")
+    assert len(mod.FONT_PIN.findall(source)) == source.count(".ttf'")
+
+
+@pytest.mark.parametrize("recipe", ["Dockerfile", "private/account/Dockerfile"])
+def test_both_images_carry_the_fonts_and_name_their_folder(recipe: str) -> None:
+    """The airgapped run needs Docker; this one says in a second that a recipe lost the fonts."""
+    text = (paths.repo_root() / recipe).read_text(encoding="utf-8")
+    assert "\nRUN node scripts/fetch-report-fonts.ts /report-fonts\n" in text
+    copied = re.search(r"^COPY --from=report-fonts /report-fonts (\S+)$", text, re.MULTILINE)
+    named = re.search(r"^ENV REPORT_FONT_DIR=(/\S+)$", text, re.MULTILINE)
+    assert copied
+    assert named
+    # One recipe names the folder from its working directory.
+    assert named[1].endswith(copied[1].removeprefix("."))

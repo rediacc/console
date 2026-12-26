@@ -10,6 +10,8 @@ Builds the shipped image (`rediacc_ci.ops.build_server onprem`, tag `rediacc-ser
   4. A DETECTOR SELF-CHECK before the observation window: a probe container dials a name that cannot exist through the proxy, and the run FAILS unless the proxy log shows that dial. A detector that cannot see a dial would turn every later "no egress" into a claim about nothing.
   5. The observation window (`--window`, default 30 s) with the server's health read through the forwarder, then the verdict: the run fails, listing them, on any `EGRESS` line other than the probe's and on any resolution error in the audited containers' logs.
 
+  6. The fonts of the PDFs: the folder `REPORT_FONT_DIR` of the running container holds every pinned file with its hash, and their licenses. A server on this network has no other way to them, so a missing one would refuse a paper.
+
 Everything started here is removed on every exit path, including a failed build step or a failed self-check.
 
 WHAT THIS RUN DOES NOT YET COVER, and why (PLAN-rmcp-executor-hardening.md Design 18 asks for more): the daemon, the container machine and the `smoke`, `daemon` and `remote-mcp` suites do not run inside the network. The daemon must bind a non-loopback host to be reached from another container, which Design 9 allows only with a TLS pair, and the account server reaches a daemon over the pinned CA of Design 19 (box EHOP5); the config blob store the daemon enrols against (RustFS) has to live on the internal network as well. Until those land, the run covers the image's own egress, which is the property the shipped artifact must hold.
@@ -50,6 +52,10 @@ PROBE_LINE = "%s%s %s" % (EGRESS_MARK, "GET", PROBE_URL)
 RESOLUTION_ERROR = re.compile(
     r"ENOTFOUND|EAI_AGAIN|Could not resolve host|Name or service not known"
 )
+FONT_PINS_FILE = "private/account/src/services/pdf/report-font-pins.ts"
+FONT_PIN = re.compile(r"file: '([^']+)',\s*sha256: '([0-9a-f]{64})'")
+# An unset REPORT_FONT_DIR stops the listing, so it never reads the working directory instead.
+FONT_LISTING = 'cd "${REPORT_FONT_DIR:?}" && sha256sum *.ttf OFL-*.txt'
 BUILD_TIMEOUT_S = 3600
 HEALTH_TRIES = 30
 USAGE = "usage: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_image --airgapped [--no-build] [--window <seconds>]"
@@ -106,6 +112,22 @@ def find_resolution_errors(container: str, logs: str) -> list[str]:
         for line in logs.splitlines()
         if RESOLUTION_ERROR.search(line)
     ]
+
+
+def font_findings(pins_source: str, listing: str) -> list[str]:
+    """What the image's font folder lacks; `listing` is `sha256sum` of its files."""
+    pins = FONT_PIN.findall(pins_source)
+    if not pins:
+        raise ImageTestError("%s names no pinned font" % FONT_PINS_FILE)
+    held = {name: digest for digest, name in (line.split() for line in listing.splitlines())}
+    findings = [
+        "font %s: %s" % (name, "missing" if name not in held else "not the pinned file")
+        for name, digest in pins
+        if held.get(name) != digest
+    ]
+    if not any(name.startswith("OFL-") for name in held):
+        findings.append("the fonts carry no license")
+    return findings
 
 
 class AirgapRun:
@@ -223,6 +245,12 @@ class AirgapRun:
             "the image's account server never answered /health through the forwarder"
         )
 
+    def check_fonts(self) -> list[str]:
+        log.step("Reading the fonts of the PDFs in the image...")
+        pins_source = (self.root / FONT_PINS_FILE).read_text(encoding="utf-8")
+        listing = self.docker("exec", ACCOUNT_NAME, "sh", "-c", FONT_LISTING)
+        return font_findings(pins_source, listing)
+
     def verdict(self) -> list[str]:
         findings = [
             ("egress attempt through the proxy: " + line)
@@ -253,6 +281,7 @@ class AirgapRun:
             self.start_account(stack)
             self.start_forwarder()
             self.wait_healthy()
+            fonts = self.check_fonts()
             log.step("Observing for %d s..." % opts.window_s)
             waited = 0
             while waited < opts.window_s:
@@ -268,12 +297,17 @@ class AirgapRun:
                 "%d piece(s) survived the teardown, so the run does not pass" % len(leftovers)
             )
             return 1
+        for line in fonts:
+            log.error(line)
+        if fonts:
+            log.error("a paper in another script would be refused without internet")
         if findings:
             for line in findings:
                 log.error(line)
             log.error(
                 "the image tried to reach outside its network (%d finding(s))" % len(findings)
             )
+        if fonts or findings:
             return 1
         log.info("no egress attempt in %d s: the image ran air-gapped" % opts.window_s)
         return 0
