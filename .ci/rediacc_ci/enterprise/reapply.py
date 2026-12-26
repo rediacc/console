@@ -2,7 +2,7 @@
 
 THE KEY. A company is named by its opaque id (`c<hex>`) or by its masked key, `cf_inventory.company_id_key` (the first 8 hex digits of the sha256 of the id), the key a tracked file carries. Every region's control database is read through the registry; a key that matches no live company, or more than one, is refused, and a removed company is refused by name of its key.
 
-WHAT IS READ. The company's `companies` row (name, region, state, unlisted), its `scope.allow_ips` (the allowlist `enterprise update --allow-ip` keeps) and its `onboarding` ledger (the `d1` id and the `configs` digest). The owner address and the storage figures feed only the `bootstrap`, `invite`, `lookup` and `audit` steps of an add, none of which a reapply runs, so they are never asked for.
+WHAT IS READ. The company's `companies` row (name, region, state, unlisted, and its `contact_email` and `alerts_email` recipients), its `scope.allow_ips` (the allowlist `enterprise update --allow-ip` keeps) and its `onboarding` ledger (the `d1` id and the `configs` digest). The owner address and the storage figures feed only the `bootstrap`, `invite`, `lookup` and `audit` steps of an add, none of which a reapply runs, so they are never asked for. A control database not yet through `control_db.ensure` since the recipient columns arrived has no such columns; its row reapplies with both empty, which the secrets step mails as ROOT_EMAIL.
 
 WHAT RUNS. `secrets` always: the push carries the derived OPS_HEALTH_INGEST_TOKEN, and a rotated shared ingest token changes no config text, so it is never config drift. `wrangler secret bulk` puts the new values live on the Worker itself, so a secrets-only reapply needs no redeploy, except behind a rolled-back deploy (below). `configs` and `deploy` run as well (in CONVERGE_STEPS order: configs, secrets, deploy) when the configs digest differs from the one the ledger recorded (a template or config rule changed since), or when `deploy=True` (`--deploy`) asks for them. Each step that runs is recorded `done` in the ledger, so a later `enterprise add` resume sees the new digest, and one `reapply` audit row names the steps.
 
@@ -84,6 +84,13 @@ def stored_allow_ips(
     return tuple(str(i) for i in ips)
 
 
+def stored_recipients(query: registry.Query, database: str, company_id: str) -> tuple[str, str]:
+    """`(contact_email, alerts_email)` from the company's row; "" for a column the row does not carry (a database that predates them), so the secrets step falls back to ROOT_EMAIL."""
+    rows = query(database, "SELECT * FROM companies WHERE id = ?", [company_id])
+    row = rows[0] if rows else {}
+    return str(row.get("contact_email") or ""), str(row.get("alerts_email") or "")
+
+
 def run(
     key: str,
     *,
@@ -130,6 +137,7 @@ def run(
     ledger = onboarding.Ledger(query, database)
     try:
         allow_ips = stored_allow_ips(query, database, cid, label)
+        contact_email, alerts_email = stored_recipients(query, database, cid)
         recorded = ledger.steps(cid)
     except ReapplyError as exc:
         return refuse(str(exc))
@@ -162,6 +170,8 @@ def run(
         allow_ips=allow_ips,
         unlisted=bool(row.get("unlisted")),
         bench=bench,
+        contact_email=contact_email,
+        alerts_email=alerts_email,
     )
     plan = onboarding.plan_for(req, cid)
     digest = actions.get(onboarding.CONFIGS_DIGEST)

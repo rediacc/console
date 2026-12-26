@@ -23,6 +23,9 @@ from rediacc_ci.quality import enterprise_leak
 CID = "c0123456789abcdef"
 NAME = "acme"
 CF_ACCOUNT = "0" * 32
+# The separate Cloudflare account that holds the forensics evidence buckets (PLAN-forensics-shipping D4).
+EVIDENCE_ACCOUNT = "e" * 32
+FORENSICS_ENDPOINT = "https://%s.eu.r2.cloudflarestorage.com" % EVIDENCE_ACCOUNT
 
 SHARED = {
     "ACCOUNT_ED25519_PUBLIC_KEY": "shared-ed25519-public-VALUE",
@@ -33,6 +36,7 @@ SHARED = {
     "AWS_SES_CONFIGURATION_SET": "",
     "ROOT_EMAIL": "root@example.test",
     "OPS_HEALTH_INGEST_TOKEN": "shared-ingest-token-VALUE",
+    "ACCOUNT_FORENSICS_S3_ENDPOINT": FORENSICS_ENDPOINT,
 }
 
 R2_TOKEN_ID = "r2-token-id-VALUE-0001"
@@ -223,6 +227,10 @@ def test_provision_generates_stores_mints_and_pushes():
             es.audit_token_name(company()),
             "com.cloudflare.edge.r2.bucket.%s_eu_audit-acme" % CF_ACCOUNT,
         ),
+        (
+            es.forensics_token_name(company()),
+            "com.cloudflare.edge.r2.bucket.%s_eu_forensics-acme" % EVIDENCE_ACCOUNT,
+        ),
     ]
     assert minter.ses_calls == [es.ses_user_name(company())]
     assert len(push.calls) == 1
@@ -250,7 +258,11 @@ def test_provision_generates_stores_mints_and_pushes():
 
 
 def test_endpoint_without_jurisdiction():
-    _r, _s, minter, push = run(comp=company(r2_jurisdiction=None))
+    shared = dict(
+        SHARED,
+        ACCOUNT_FORENSICS_S3_ENDPOINT="https://%s.r2.cloudflarestorage.com" % EVIDENCE_ACCOUNT,
+    )
+    _r, _s, minter, push = run(comp=company(r2_jurisdiction=None), shared=shared)
     doc = json.loads(push.calls[0][1])
     assert doc["ACCOUNT_BACKUP_S3_ENDPOINT"] == "https://%s.r2.cloudflarestorage.com" % CF_ACCOUNT
     assert minter.r2_calls[0][1].endswith("_default_backups-acme")
@@ -544,6 +556,7 @@ STEP_ENV = {
     "AWS_SES_FROM": "noreply@notify.example",
     "ROOT_EMAIL": "r@example.test",
     "OPS_HEALTH_INGEST_TOKEN": "shared-ingest-VALUE",
+    "ACCOUNT_FORENSICS_S3_ENDPOINT_EU": "https://%s.eu.r2.cloudflarestorage.com" % EVIDENCE_ACCOUNT,
     "FREE_LICENSE_HMAC_KEY": "never-taken",
 }
 
@@ -1172,3 +1185,261 @@ def test_a_missing_shared_ingest_token_is_refused_before_anything_is_written():
     assert minter.r2_calls == []
     assert minter.ses_calls == []
     assert "OPS_HEALTH_INGEST_TOKEN" in es.step_env_names("EU")
+
+
+# --- the account secret set gaps: report pair, forensics key, mail addresses -----
+#
+# The account secret set sweep (rediacc_ci.deploy.account_secret_set, PATHS["enterprise"]) found a company Worker
+# missing the report signing pair, the forensics S3 connection and the four contact and alerts addresses that every
+# shared account Worker is pushed.
+
+# The payload of a company before those keys were added, in push order, and the sha256 of its values under this
+# file's fixed fixtures and `counter_bytes`. A new key is drawn after these, so none of them moves.
+PRE_GAP_PAYLOAD_KEYS = (
+    "ACCOUNT_X25519_PRIVATE_KEY",
+    "ACCOUNT_X25519_PUBLIC_KEY",
+    "ACCOUNT_JWT_SECRET",
+    "ACCOUNT_CONFIG_SERVER_KEY",
+    "ACCOUNT_SERVER_API_KEY",
+    "ACCOUNT_BACKUP_STORE_KEK",
+    "AWS_SES_ACCESS_KEY_ID",
+    "AWS_SES_SECRET_ACCESS_KEY",
+    "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID",
+    "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY",
+    "ACCOUNT_ED25519_PUBLIC_KEY",
+    "CLOUDFLARE_TURNSTILE_SECRET_KEY",
+    "OBS_OTLP_CREDENTIALS",
+    "AWS_SES_REGION",
+    "AWS_SES_FROM",
+    "AWS_SES_CONFIGURATION_SET",
+    "ROOT_EMAIL",
+    "OPS_HEALTH_INGEST_TOKEN",
+    "ACCOUNT_BACKUP_S3_ENDPOINT",
+    "ACCOUNT_BACKUP_S3_BUCKET",
+)
+PRE_GAP_PAYLOAD_SHA256 = "a3bbf1b90c4b7c7651a60fc5421cb1a4656da0a7e60d4e89a0ce27563ac63e44"
+
+REPORT_KEYS = ("REPORT_ED25519_PRIVATE_KEY", "REPORT_ED25519_PUBLIC_KEY")
+FORENSICS_KEYS = (
+    "ACCOUNT_FORENSICS_S3_ENDPOINT",
+    "ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID",
+    "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY",
+)
+MAIL_KEYS = (
+    "CONTACT_FROM_EMAIL",
+    "ALERTS_FROM_EMAIL",
+    "CONTACT_NOTIFY_EMAIL",
+    "ALERTS_NOTIFY_EMAIL",
+)
+
+
+def test_control_the_keys_a_company_already_had_keep_their_order_and_values():
+    _r, _s, _m, push = run()
+    doc = json.loads(push.calls[0][1])
+    assert es.PAYLOAD_KEYS[: len(PRE_GAP_PAYLOAD_KEYS)] == PRE_GAP_PAYLOAD_KEYS
+    old = {k: doc[k] for k in PRE_GAP_PAYLOAD_KEYS}
+    assert hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest() == (
+        PRE_GAP_PAYLOAD_SHA256
+    )
+
+
+def test_a_company_payload_carries_every_key_the_sweep_found_missing():
+    _r, _s, _m, push = run()
+    doc = json.loads(push.calls[0][1])
+    for key in (*REPORT_KEYS, *FORENSICS_KEYS, *MAIL_KEYS):
+        assert key in es.PAYLOAD_KEYS
+        assert doc[key], key
+
+
+def test_the_new_keys_are_names_the_shared_pusher_pushes():
+    shared = {k for k, _v, _s in set_account_worker_secrets.KEYS}
+    assert {*REPORT_KEYS, *FORENSICS_KEYS, *MAIL_KEYS} <= shared
+    assert set(REPORT_KEYS) == set(set_account_worker_secrets.REPORT_KEY_NAMES)
+    assert set(FORENSICS_KEYS) == set(set_account_worker_secrets.FORENSICS_PREFIXES)
+
+
+def test_a_company_signs_reports_with_its_own_ed25519_pair():
+    _r, store, _m, push = run()
+    doc = json.loads(push.calls[0][1])
+    private = base64.b64decode(doc["REPORT_ED25519_PRIVATE_KEY"])
+    public = base64.b64decode(doc["REPORT_ED25519_PUBLIC_KEY"])
+    assert private[:16] == es.ED25519_PKCS8_PREFIX
+    assert len(private) == 48
+    assert public[:12] == es.ED25519_SPKI_PREFIX
+    assert len(public) == 44
+    assert public[12:] == es.ed25519_public(private[16:])
+    # one store entry holding both halves, never the halves alone
+    held = json.loads(store.data[es.store_name(CID, es.REPORT_ENTRY)])
+    assert held == {k: doc[k] for k in REPORT_KEYS}
+    for key in REPORT_KEYS:
+        assert es.store_name(CID, key) not in store.data
+    # its own key: not the licence key handed in, not the X25519 tunnel key
+    assert doc["REPORT_ED25519_PUBLIC_KEY"] != doc["ACCOUNT_ED25519_PUBLIC_KEY"]
+    assert doc["REPORT_ED25519_PRIVATE_KEY"] != doc["ACCOUNT_X25519_PRIVATE_KEY"]
+
+
+def test_two_companies_get_different_report_pairs():
+    _r, _s, _m, push_a = run()
+    _r, _s, _m, push_b = run(
+        comp=company(id="cfedcba9876543210", name="globex"),
+        store=FakeStore(),
+    )
+    a = json.loads(push_a.calls[0][1])["REPORT_ED25519_PRIVATE_KEY"]
+    # counter_bytes restarts per run, so draw the second from a different source
+    report = es.provision(
+        company(id="cfedcba9876543210", name="globex"),
+        SHARED,
+        store=FakeStore(),
+        minter=FakeMinter(),
+        push=(push := FakePush()),
+        random_bytes=lambda n: b"\x5a" * n,
+    )
+    assert report.company_id == "cfedcba9876543210"
+    assert json.loads(push.calls[0][1])["REPORT_ED25519_PRIVATE_KEY"] != a
+    assert push_b.calls
+
+
+def test_a_company_onboarded_before_the_report_pair_gets_just_that_pair():
+    _r, first, _m, _p = run()
+    legacy = {n: v for n, v in first.data.items() if not n.endswith(es.REPORT_ENTRY)}
+    report, store, minter, push = run(store=FakeStore(legacy))
+    assert store.created == [es.store_name(CID, es.REPORT_ENTRY)]
+    assert minter.r2_calls == []
+    assert minter.ses_calls == []
+    assert report.created == [es.REPORT_ENTRY]
+    doc = json.loads(push.calls[0][1])
+    assert (
+        doc["ACCOUNT_CONFIG_SERVER_KEY"]
+        == first.data[es.store_name(CID, "ACCOUNT_CONFIG_SERVER_KEY")]
+    )
+
+
+def test_the_forensics_key_reaches_only_the_company_bucket_in_the_evidence_account():
+    _r, store, minter, push = run()
+    resources = dict(minter.r2_calls)
+    name = es.forensics_token_name(company())
+    assert name == "enterprise-%s-forensics" % CID
+    assert NAME not in name
+    assert (
+        resources[name] == "com.cloudflare.edge.r2.bucket.%s_eu_forensics-acme" % EVIDENCE_ACCOUNT
+    )
+    doc = json.loads(push.calls[0][1])
+    assert doc["ACCOUNT_FORENSICS_S3_ENDPOINT"] == FORENSICS_ENDPOINT
+    assert doc["ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID"] == R2_TOKEN_ID
+    assert (
+        doc["ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY"]
+        == hashlib.sha256(R2_TOKEN_VALUE.encode()).hexdigest()
+    )
+    held = json.loads(store.data[es.store_name(CID, es.FORENSICS_ENTRY)])
+    assert held == {k: doc[k] for k in es.FORENSICS_PAIR}
+    # control: the backups token stays in the company's own account
+    assert resources[es.r2_token_name(company())].startswith(
+        "com.cloudflare.edge.r2.bucket.%s_" % CF_ACCOUNT
+    )
+
+
+def test_a_region_without_a_forensics_endpoint_pushes_an_empty_triple_and_mints_nothing():
+    shared = dict(SHARED, ACCOUNT_FORENSICS_S3_ENDPOINT="")
+    _r, store, minter, push = run(shared=shared)
+    assert es.forensics_token_name(company()) not in dict(minter.r2_calls)
+    assert es.store_name(CID, es.FORENSICS_ENTRY) not in store.data
+    doc = json.loads(push.calls[0][1])
+    assert [doc[k] for k in FORENSICS_KEYS] == ["", "", ""]
+
+
+def test_a_stored_forensics_pair_is_not_pushed_once_the_endpoint_is_gone():
+    """The Worker refuses a half-configured forensics store, so an empty endpoint empties the whole triple."""
+    first = full_store()
+    _r, _s, _m, push = run(store=first, shared=dict(SHARED, ACCOUNT_FORENSICS_S3_ENDPOINT=""))
+    doc = json.loads(push.calls[0][1])
+    assert [doc[k] for k in FORENSICS_KEYS] == ["", "", ""]
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "https://%s.r2.cloudflarestorage.com" % EVIDENCE_ACCOUNT,  # default host for an eu company
+        "https://%s.fedramp.r2.cloudflarestorage.com" % EVIDENCE_ACCOUNT,
+        "https://s3.amazonaws.com",
+        "http://%s.eu.r2.cloudflarestorage.com" % EVIDENCE_ACCOUNT,
+        "https://%s.eu.r2.cloudflarestorage.com/forensics-eu" % EVIDENCE_ACCOUNT,
+        "https://short.eu.r2.cloudflarestorage.com",
+    ],
+)
+def test_a_forensics_endpoint_the_company_bucket_cannot_live_behind_is_refused_first(endpoint):
+    store, minter, push = FakeStore(), FakeMinter(), FakePush()
+    with pytest.raises(es.SecretsError, match="ACCOUNT_FORENSICS_S3_ENDPOINT"):
+        run(
+            store=store,
+            minter=minter,
+            push=push,
+            shared=dict(SHARED, ACCOUNT_FORENSICS_S3_ENDPOINT=endpoint),
+        )
+    assert store.created == []
+    assert minter.r2_calls == []
+    assert push.calls == []
+
+
+def test_a_company_without_jurisdiction_takes_the_default_evidence_host():
+    endpoint = "https://%s.r2.cloudflarestorage.com" % EVIDENCE_ACCOUNT
+    _r, _s, minter, push = run(
+        comp=company(r2_jurisdiction=None),
+        shared=dict(SHARED, ACCOUNT_FORENSICS_S3_ENDPOINT=endpoint),
+    )
+    assert dict(minter.r2_calls)[es.forensics_token_name(company())].endswith(
+        "%s_default_forensics-acme" % EVIDENCE_ACCOUNT
+    )
+    assert json.loads(push.calls[0][1])["ACCOUNT_FORENSICS_S3_ENDPOINT"] == endpoint
+
+
+def test_shared_from_env_takes_the_region_suffixed_forensics_endpoint():
+    shared = es.shared_from_env(STEP_ENV, "EU")
+    assert shared["ACCOUNT_FORENSICS_S3_ENDPOINT"] == STEP_ENV["ACCOUNT_FORENSICS_S3_ENDPOINT_EU"]
+    # US binds none: forensics stays off there, and the preflight does not demand it
+    assert es.shared_from_env(STEP_ENV, "US")["ACCOUNT_FORENSICS_S3_ENDPOINT"] == ""
+    assert "ACCOUNT_FORENSICS_S3_ENDPOINT_EU" not in es.step_env_names("EU")
+
+
+def test_the_mail_senders_sit_on_the_ses_sender_domain():
+    """The company's SES user may send only from `*@<AWS_SES_FROM domain>` (IamMinter.policy), so both senders are there."""
+    _r, _s, _m, push = run(shared=dict(SHARED, AWS_SES_FROM="Rediacc <noreply@notify.example>"))
+    doc = json.loads(push.calls[0][1])
+    assert doc["CONTACT_FROM_EMAIL"] == "contact@notify.example"
+    assert doc["ALERTS_FROM_EMAIL"] == "alerts@notify.example"
+
+
+def test_the_mail_recipients_come_from_the_company_config():
+    comp = company(contact_email="help@acme.test", alerts_email="ops@acme.test")
+    _r, _s, _m, push = run(comp=comp)
+    doc = json.loads(push.calls[0][1])
+    assert doc["CONTACT_NOTIFY_EMAIL"] == "help@acme.test"
+    assert doc["ALERTS_NOTIFY_EMAIL"] == "ops@acme.test"
+
+
+def test_a_company_naming_no_recipient_mails_the_root_address():
+    _r, _s, _m, push = run()
+    doc = json.loads(push.calls[0][1])
+    assert doc["CONTACT_NOTIFY_EMAIL"] == SHARED["ROOT_EMAIL"]
+    assert doc["ALERTS_NOTIFY_EMAIL"] == SHARED["ROOT_EMAIL"]
+
+
+@pytest.mark.parametrize("field", ["contact_email", "alerts_email"])
+def test_a_malformed_company_mail_address_is_refused(field):
+    with pytest.raises(es.SecretsError, match=field):
+        company(**{field: "not-an-address"})
+
+
+def test_an_ses_sender_without_a_domain_is_refused_before_anything_is_written():
+    store, minter, push = FakeStore(), FakeMinter(), FakePush()
+    with pytest.raises(es.SecretsError, match="AWS_SES_FROM"):
+        run(store=store, minter=minter, push=push, shared=dict(SHARED, AWS_SES_FROM="noreply"))
+    assert store.created == []
+    assert minter.r2_calls == []
+    assert push.calls == []
+
+
+def test_the_mail_addresses_are_required_on_a_company_worker():
+    for key in MAIL_KEYS:
+        assert key in es.COMPANY_REQUIRED
+    for key in FORENSICS_KEYS:
+        assert key not in es.COMPANY_REQUIRED

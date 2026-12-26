@@ -2,7 +2,7 @@
 
     ./run.sh enterprise add <company> --region <r> --owner <mail> --country <XX> --storage-gb <n>
         --max-machines <n> --max-storage-gb <n> [--allow-ip <ip|cidr>]... [--unlisted] [--lookup-domain <d>] [--bench]
-        [--bao-path enterprise/<company>] [--lookup-namespace-id <id>] [--version <X.Y.Z>]
+        [--contact-email <mail>] [--alerts-email <mail>] [--bao-path enterprise/<company>] [--lookup-namespace-id <id>] [--version <X.Y.Z>]
     ./run.sh enterprise reapply <key> [--bao-path enterprise/<company>] [--deploy] [--version <X.Y.Z>] [--dry-run] [--empty-allowlist] [--bench]
     ./run.sh enterprise list [--all] [--bench]
     ./run.sh enterprise update <company> [--max-machines N] [--max-storage-gb N] [--max-expiry-days N]
@@ -117,6 +117,12 @@ def _add_parser() -> argparse.ArgumentParser:
     ap.add_argument("--allow-ip", action="append", default=[], help="repeat for each IP or CIDR")
     ap.add_argument("--unlisted", action="store_true", help="no www lookup entry")
     ap.add_argument("--lookup-domain", default="", help="default: the owner's mail domain")
+    ap.add_argument(
+        "--contact-email", default="", help="where contact-form mail goes; default: ROOT_EMAIL"
+    )
+    ap.add_argument(
+        "--alerts-email", default="", help="where operational alerts go; default: ROOT_EMAIL"
+    )
     ap.add_argument("--bench", action="store_true", help="bench control, signers and ENVIRONMENT")
     ap.add_argument(
         "--bao-path",
@@ -170,6 +176,8 @@ def add_main(argv: Sequence[str], *, add: Add | None = None) -> int:
         max_machines=opts.max_machines,
         max_storage_gb=opts.max_storage_gb,
         country=opts.country,
+        contact_email=opts.contact_email,
+        alerts_email=opts.alerts_email,
     )
     outcome = (add or live_add)(req, opts)
     if outcome.rc != 0:

@@ -129,6 +129,9 @@ class Request:
     max_storage_gb: int | None = None
     # The country of the company's billing address; its server refuses Rediacc AI without one. No default either.
     country: str | None = None
+    # The company's contact and alerts recipients (`secrets.Company`); "" mails ROOT_EMAIL.
+    contact_email: str = ""
+    alerts_email: str = ""
 
     @property
     def lookup(self) -> str:
@@ -203,6 +206,13 @@ def check_request(req: Request) -> None:
         )
     if not OWNER_RE.fullmatch(req.owner or ""):
         raise OnboardingError("--owner %r is not a mail address" % (req.owner,))
+    for flag, address in (
+        ("--contact-email", req.contact_email),
+        ("--alerts-email", req.alerts_email),
+    ):
+        # The secrets step's own rule, checked here so a bad address is refused before any resource exists.
+        if address and not secrets.MAIL_ADDRESS.fullmatch(address):
+            raise OnboardingError("%s %r is not a mail address" % (flag, address))
     if (
         isinstance(req.storage_gb, bool)
         or not isinstance(req.storage_gb, int)
@@ -264,11 +274,21 @@ class Ledger:
 
 def write_control_row(ctx: Context) -> str:
     plan = ctx.plan
+    # The recipients live on the row too (`control_db` adds the columns at `ensure`, which `add` runs first), so `enterprise reapply` pushes them again rather than ROOT_EMAIL.
     ctx.query(
         plan.database,
-        "INSERT INTO companies (id, name, region, state, unlisted, created_at, updated_at) "
-        "VALUES (?, ?, ?, 'onboarding', ?, ?, ?) ON CONFLICT(id) DO NOTHING",
-        [plan.company_id, plan.name, plan.region, int(plan.request.unlisted), ctx.now, ctx.now],
+        "INSERT INTO companies (id, name, region, state, unlisted, created_at, updated_at, contact_email, alerts_email) "
+        "VALUES (?, ?, ?, 'onboarding', ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
+        [
+            plan.company_id,
+            plan.name,
+            plan.region,
+            int(plan.request.unlisted),
+            ctx.now,
+            ctx.now,
+            plan.request.contact_email,
+            plan.request.alerts_email,
+        ],
     )
     # `scope.allow_ips` carries the add's `--allow-ip` list, so the control row is the one record of it: `enterprise update` changes it there and `enterprise reapply` renders the configs from it.
     # The regional signer reads `scope` (JOIN companies) before it signs anything for the company, and the company Worker signs the subscription's blob inside the bootstrap call itself. The row is therefore written here, with the subscription id the bootstrap call is told to create under (`scope_limits`); a rerun keeps the row it finds.
@@ -1127,6 +1147,8 @@ def live_actions(
             cf_account_id=CF_ACCOUNT_ID,
             r2_jurisdiction=region_entry(plan.region).get("r2Jurisdiction"),
             bench=plan.request.bench,
+            contact_email=plan.request.contact_email,
+            alerts_email=plan.request.alerts_email,
         )
         report = provision(company)
         executor_key = getattr(report, "executor_public_key", "")

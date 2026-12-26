@@ -18,6 +18,9 @@ from rediacc_ci.core import regions as region_reader
 Query = Callable[[str, str, list], list[dict]]
 
 MIGRATION_REL = "private/account/control/migrations/0001_control.sql"
+# The follow-up to 0001: the company's contact and alerts recipients on `companies`. `control_db.ensure` applies it to a database whose companies table lacks MAIL_COLUMNS.
+MAIL_MIGRATION_REL = "private/account/control/migrations/9001_company_mail.sql"
+MAIL_COLUMNS = ("contact_email", "alerts_email")
 
 
 class RegistryUnreachableError(RuntimeError):
@@ -53,7 +56,9 @@ def databases(bench: bool = False) -> dict[str, str]:
 
 
 def migration_sql() -> str:
-    return (Path(paths.repo_root()) / MIGRATION_REL).read_text()
+    """The full current schema: 0001, then the recipient columns."""
+    root = Path(paths.repo_root())
+    return "%s\n%s" % ((root / MIGRATION_REL).read_text(), (root / MAIL_MIGRATION_REL).read_text())
 
 
 @dataclass

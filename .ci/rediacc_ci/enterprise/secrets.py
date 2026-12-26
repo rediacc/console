@@ -1,8 +1,8 @@
 """Company secrets for an Enterprise company's account Worker (agent/plans/PLAN-enterprise-isolation.md D2).
 
-WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY` and `ACCOUNT_BACKUP_STORE_KEK`. Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does); two more R2 tokens, scoped the same way to `configs-<company>` and to `audit-<company>`, are kept in the store only (`BUCKET_KEYS`), since the Worker binds those buckets and only the lifecycle verbs reach them over S3. Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials, the SES sender, `ROOT_EMAIL`, and the shared ops-health ingest token, which is never pushed: the Worker gets its own `OPS_HEALTH_INGEST_TOKEN` derived from it (`company_ingest_token`), good for its own masked heartbeat source only; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
+WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY`, `ACCOUNT_BACKUP_STORE_KEK` and the incident-report signing pair `REPORT_ED25519_{PRIVATE,PUBLIC}_KEY` (one Ed25519 key per company, base64 PKCS8 and SPKI like the shared Workers' regional pair, so one company's reports never verify under another's key). Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does); two more R2 tokens, scoped the same way to `configs-<company>` and to `audit-<company>`, are kept in the store only (`BUCKET_KEYS`), since the Worker binds those buckets and only the lifecycle verbs reach them over S3. When the region's forensics endpoint is handed in, a fourth R2 token, `enterprise-<id>-forensics`, scoped to object read and write on `forensics-<company>` in the evidence account the endpoint names (PLAN-forensics-shipping D4), is pushed as `ACCOUNT_FORENSICS_S3_{ACCESS_KEY_ID,SECRET_ACCESS_KEY}` beside that endpoint; with no endpoint all three are empty and the Worker's forensics routes answer 503, the shared Workers' own rule. Derived per company: the contact and alerts senders `contact@` and `alerts@` the SES sender's domain (the only domain the company's SES user may send from), and the two recipients from the company config (`Company.contact_email`, `Company.alerts_email`), `ROOT_EMAIL` when it names none. Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials and forensics endpoint (`ACCOUNT_FORENSICS_S3_ENDPOINT_<SUFFIX>`, optional), the SES sender, `ROOT_EMAIL`, and the shared ops-health ingest token, which is never pushed: the Worker gets its own `OPS_HEALTH_INGEST_TOKEN` derived from it (`company_ingest_token`), good for its own masked heartbeat source only; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
 
-OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in OpenBao at `enterprise/<id>/<KEY>`, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs` and `enterprise-<id>-audit`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
+OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in OpenBao at `enterprise/<id>/<KEY>`, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs`, `enterprise-<id>-audit` and `enterprise-<id>-forensics`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
 
 NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. Values reach wrangler as one JSON document on its STDIN through `set_account_worker_secrets.wrangler_argv`, and wrangler's output is captured, not echoed, since it can name the Worker. The OpenBao write goes through `bao_env.write_value`, whose request body rides the HTTPS connection, never argv. Every refusal names keys and the opaque id only. A seam that raises is re-raised as `SecretsError` carrying the step and the exception's TYPE, because an external error text may quote what it was handed. Every `SecretsError` that translates another exception is raised AFTER the except block has closed, so it carries neither `__cause__` nor `__context__`: `from None` inside the block only hides the original from the printed traceback, and the original stays reachable as `__context__`. The production adapters translate their libraries' own errors the same way.
 
@@ -73,7 +73,14 @@ AUDIT_PAIR = ("COMPANY_AUDIT_S3_ACCESS_KEY_ID", "COMPANY_AUDIT_S3_SECRET_ACCESS_
 AUDIT_ENTRY = "COMPANY_AUDIT_S3_KEYPAIR"
 BACKUP_ENTRY = "ACCOUNT_BACKUP_S3_KEYPAIR"
 MINTED: tuple[str, ...] = (*SES_PAIR, *BACKUP_PAIR)
-OWNED: tuple[str, ...] = (*GENERATED, *MINTED)
+# The incident-report signing pair, generated per company and drawn after every GENERATED value, so adding it moved none of them.
+REPORT_PAIR = ("REPORT_ED25519_PRIVATE_KEY", "REPORT_ED25519_PUBLIC_KEY")
+REPORT_ENTRY = "REPORT_ED25519_KEYPAIR"
+# The key over the company's forensics bucket in the evidence account, minted only when the region hands in its forensics endpoint.
+FORENSICS_PAIR = ("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID", "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY")
+FORENSICS_ENTRY = "ACCOUNT_FORENSICS_S3_KEYPAIR"
+FORENSICS_ENDPOINT_KEY = "ACCOUNT_FORENSICS_S3_ENDPOINT"
+OWNED: tuple[str, ...] = (*GENERATED, *REPORT_PAIR, *MINTED, *FORENSICS_PAIR)
 
 # Each pair is one store entry holding both halves as a JSON object, so it is written atomically.
 PAIRS: dict[str, tuple[str, str]] = {
@@ -82,6 +89,8 @@ PAIRS: dict[str, tuple[str, str]] = {
     "ACCOUNT_BACKUP_S3_KEYPAIR": BACKUP_PAIR,
     "COMPANY_CONFIGS_S3_KEYPAIR": CONFIGS_PAIR,
     "COMPANY_AUDIT_S3_KEYPAIR": AUDIT_PAIR,
+    REPORT_ENTRY: REPORT_PAIR,
+    FORENSICS_ENTRY: FORENSICS_PAIR,
 }
 SINGLES: tuple[str, ...] = tuple(k for k in GENERATED if k not in X25519_PAIR)
 # The store entry keys: one per unpaired generated secret, one per pair.
@@ -97,18 +106,40 @@ SHARED: tuple[str, ...] = (
     "AWS_SES_CONFIGURATION_SET",
     "ROOT_EMAIL",
     "OPS_HEALTH_INGEST_TOKEN",
+    # The evidence account's S3 host for the company's jurisdiction; optional, "" while the region has no forensics store.
+    FORENSICS_ENDPOINT_KEY,
 )
 # The shared ops-health ingest token is handed in but never pushed: the Worker gets its company's own token, derived from it (company_ingest_token).
 INGEST_KEY = "OPS_HEALTH_INGEST_TOKEN"
 INGEST_DERIVATION_LABEL = "company-ingest:"
 # Computed from the company, not secret.
 DERIVED: tuple[str, ...] = ("ACCOUNT_BACKUP_S3_ENDPOINT", "ACCOUNT_BACKUP_S3_BUCKET")
+# The contact and alerts senders and recipients (private/account email.service.ts `MailRouting`), derived per company (`mail_addresses`).
+MAIL_KEYS: tuple[str, ...] = (
+    "CONTACT_FROM_EMAIL",
+    "ALERTS_FROM_EMAIL",
+    "CONTACT_NOTIFY_EMAIL",
+    "ALERTS_NOTIFY_EMAIL",
+)
 
-PAYLOAD_KEYS: tuple[str, ...] = (*GENERATED, *MINTED, *SHARED, *DERIVED)
+# The keys a company had before the report pair, the forensics connection and the mail addresses keep their places; those follow. `rediacc_ci.deploy.account_secret_set` holds this tuple to the shared pusher's full set (path `enterprise`): a key added there must be pushed here or declared omitted there with its reason.
+PAYLOAD_KEYS: tuple[str, ...] = (
+    *GENERATED,
+    *MINTED,
+    *(k for k in SHARED if k != FORENSICS_ENDPOINT_KEY),
+    *DERIVED,
+    *REPORT_PAIR,
+    FORENSICS_ENDPOINT_KEY,
+    *FORENSICS_PAIR,
+    *MAIL_KEYS,
+)
 
-# Every payload key that must be non-empty. AWS_SES_FROM and AWS_SES_CONFIGURATION_SET stay optional, as on the shared tier.
+# Every payload key that must be non-empty. AWS_SES_FROM and AWS_SES_CONFIGURATION_SET stay optional, as on the shared tier, and the forensics triple is all set or all empty.
 COMPANY_REQUIRED: tuple[str, ...] = tuple(
-    k for k in PAYLOAD_KEYS if k not in ("AWS_SES_FROM", "AWS_SES_CONFIGURATION_SET")
+    k
+    for k in PAYLOAD_KEYS
+    if k
+    not in ("AWS_SES_FROM", "AWS_SES_CONFIGURATION_SET", FORENSICS_ENDPOINT_KEY, *FORENSICS_PAIR)
 )
 
 # Never on a company Worker.
@@ -122,6 +153,10 @@ FORBIDDEN: tuple[str, ...] = (
 
 OTLP_KEY = "OBS_OTLP_CREDENTIALS"
 R2_BUCKET_SCOPE = "com.cloudflare.edge.r2.bucket"
+# An R2 S3 host: the 32-hex account id, then the jurisdiction label when the bucket has one.
+R2_ENDPOINT = re.compile(r"https://([0-9a-f]{32})\.(?:([a-z]+)\.)?r2\.cloudflarestorage\.com")
+MAIL_ADDRESS = re.compile(r"[^@\s<>]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
+SENDER_DOMAIN = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 R2_BUCKET_PERMISSIONS = (
     "Workers R2 Storage Bucket Item Read",
     "Workers R2 Storage Bucket Item Write",
@@ -196,9 +231,18 @@ class Company:
     r2_jurisdiction: str | None = None
     # A bench company is not watched (operator ruling ASKED:2026-11-28T18:14Z), so its Worker is pushed an EMPTY ingest token instead of a derived one the ops-health Worker would accept.
     bench: bool = False
+    # The company config's contact and alerts recipients; "" mails ROOT_EMAIL, the Worker's own fallback.
+    contact_email: str = ""
+    alerts_email: str = ""
 
     def __post_init__(self) -> None:
         _check_id(self.id)
+        for label, value in (
+            ("contact_email", self.contact_email),
+            ("alerts_email", self.alerts_email),
+        ):
+            if value and not MAIL_ADDRESS.fullmatch(value):
+                raise SecretsError("company %s: %s is not a mail address" % (self.id, label))
         try:
             names.check(self.name)
             usable = True
@@ -248,6 +292,25 @@ class Company:
     def audit_resource(self) -> str:
         return self._resource(self.audit_bucket)
 
+    @property
+    def forensics_bucket(self) -> str:
+        return "forensics-%s" % self.name
+
+    def forensics_resource(self, endpoint: str) -> str:
+        """The token resource of `forensics-<company>` in the evidence account `endpoint` names. Refused unless the endpoint is an R2 host whose jurisdiction label is the company's own, since the bucket follows the company's jurisdiction and a host of another one cannot reach it."""
+        match = R2_ENDPOINT.fullmatch(endpoint)
+        if not match or match.group(2) != self.r2_jurisdiction:
+            raise SecretsError(
+                "company %s: %s is not an R2 host of the company's jurisdiction"
+                % (self.id, FORENSICS_ENDPOINT_KEY)
+            )
+        return "%s.%s_%s_%s" % (
+            R2_BUCKET_SCOPE,
+            match.group(1),
+            self.r2_jurisdiction or "default",
+            self.forensics_bucket,
+        )
+
 
 def r2_token_name(company: Company) -> str:
     return "enterprise-%s-backups" % company.id
@@ -259,6 +322,10 @@ def configs_token_name(company: Company) -> str:
 
 def audit_token_name(company: Company) -> str:
     return "enterprise-%s-audit" % company.id
+
+
+def forensics_token_name(company: Company) -> str:
+    return "enterprise-%s-forensics" % company.id
 
 
 def ses_user_name(company: Company) -> str:
@@ -380,7 +447,28 @@ def generate(random_bytes: RandomBytes = os.urandom) -> dict[str, str]:
     for key in GENERATED:
         if key not in values:
             values[key] = _token(random_bytes)
+    # Drawn after every GENERATED value, so a fixed source gives those the same values it gave before the pair existed.
+    seed = random_bytes(32)
+    values[REPORT_PAIR[0]] = base64.b64encode(ED25519_PKCS8_PREFIX + seed).decode()
+    values[REPORT_PAIR[1]] = base64.b64encode(ED25519_SPKI_PREFIX + ed25519_public(seed)).decode()
     return values
+
+
+def mail_addresses(company: Company, ses_from: str, root_email: str) -> dict[str, str]:
+    """The four MAIL_KEYS of a company: both senders on the SES sender's domain (`IamMinter.policy` lets the company's SES user send from nothing else), both recipients from the company config, `root_email` for one it leaves empty. Refuses a sender with no domain, naming the key only."""
+    local, at, domain = ses_from.rpartition("@")
+    domain = domain.strip("> ").strip().lower()
+    if not (at and local and SENDER_DOMAIN.fullmatch(domain)):
+        raise SecretsError(
+            "company %s: AWS_SES_FROM names no sender domain for the contact and alerts senders"
+            % company.id
+        )
+    return {
+        "CONTACT_FROM_EMAIL": "contact@%s" % domain,
+        "ALERTS_FROM_EMAIL": "alerts@%s" % domain,
+        "CONTACT_NOTIFY_EMAIL": company.contact_email or root_email,
+        "ALERTS_NOTIFY_EMAIL": company.alerts_email or root_email,
+    }
 
 
 # The profile that binds every environment input of the secrets step (.ci/config/secret-supply.json `consumers`).
@@ -437,10 +525,16 @@ def ses_region(suffix: str, root: pathlib.Path | None = None) -> str:
 def shared_from_env(
     env: Mapping[str, str], suffix: str, root: pathlib.Path | None = None
 ) -> dict[str, str]:
-    """The SHARED keys from an environment, after `preflight` has named every missing input of the step at once. The OTLP credential is read as `OBS_OTLP_CREDENTIALS_<SUFFIX>`, and AWS_SES_REGION is the region's `sesRegion` from regions.json, never the environment's single value: the IAM minter's policy allows only that region, so any other one would leave the company unable to send. Anything else in `env` is ignored."""
+    """The SHARED keys from an environment, after `preflight` has named every missing input of the step at once. The OTLP credential is read as `OBS_OTLP_CREDENTIALS_<SUFFIX>` and the forensics endpoint as `ACCOUNT_FORENSICS_S3_ENDPOINT_<SUFFIX>` ("" when unset), and AWS_SES_REGION is the region's `sesRegion` from regions.json, never the environment's single value: the IAM minter's policy allows only that region, so any other one would leave the company unable to send. Anything else in `env` is ignored."""
     preflight(env, suffix)
-    out = {k: env[k] for k in SHARED if k not in (OTLP_KEY, SES_REGION_KEY) and k in env}
+    out = {
+        k: env[k]
+        for k in SHARED
+        if k not in (OTLP_KEY, SES_REGION_KEY, FORENSICS_ENDPOINT_KEY) and k in env
+    }
     out[OTLP_KEY] = env["%s_%s" % (OTLP_KEY, suffix)]
+    # Optional, like the shared pusher's: a region without a forensics store hands in "".
+    out[FORENSICS_ENDPOINT_KEY] = env.get("%s_%s" % (FORENSICS_ENDPOINT_KEY, suffix), "")
     out[SES_REGION_KEY] = ses_region(suffix, root)
     return out
 
@@ -651,8 +745,11 @@ def provision(
     base["ACCOUNT_BACKUP_S3_ENDPOINT"] = company.backup_endpoint
     base["ACCOUNT_BACKUP_S3_BUCKET"] = company.backup_bucket
     # Every caller-supplied check runs before the store is read, anything is minted or anything is written.
+    base.update(mail_addresses(company, base["AWS_SES_FROM"], base["ROOT_EMAIL"]))
     _refuse_missing(base, [k for k in COMPANY_REQUIRED if k in base], cid)
     check_otlp(base[OTLP_KEY], cid)
+    endpoint = base[FORENSICS_ENDPOINT_KEY]
+    forensics_resource = company.forensics_resource(endpoint) if endpoint else None
 
     by_entry = {k: store_name(cid, k) for k in STORED}
     held = _step("reading the store", store.read, list(by_entry.values()))
@@ -685,6 +782,11 @@ def provision(
     else:
         keep("ACCOUNT_X25519_KEYPAIR", {k: fresh[k] for k in X25519_PAIR})
 
+    if REPORT_ENTRY in pairs:
+        reuse(REPORT_ENTRY)
+    else:
+        keep(REPORT_ENTRY, {k: fresh[k] for k in REPORT_PAIR})
+
     if "AWS_SES_KEYPAIR" in pairs:
         reuse("AWS_SES_KEYPAIR")
     else:
@@ -710,6 +812,22 @@ def provision(
             reuse(entry)
         else:
             _mint_bucket_key(company, entry, minter, keep)
+
+    # No endpoint, no forensics: the Worker refuses a half-configured store, so a stored pair stays off it too.
+    if forensics_resource is not None:
+        if FORENSICS_ENTRY in pairs:
+            reuse(FORENSICS_ENTRY)
+        else:
+            token_id, token_value = _step(
+                "minting the forensics token",
+                minter.r2_bucket_token,
+                forensics_token_name(company),
+                forensics_resource,
+            )
+            secret_key = hashlib.sha256(token_value.encode()).hexdigest()
+            keep(FORENSICS_ENTRY, dict(zip(FORENSICS_PAIR, (token_id, secret_key), strict=True)))
+    else:
+        values.update(dict.fromkeys(FORENSICS_PAIR, ""))
 
     merged = {**values, **base}
     payload = {k: merged[k] for k in PAYLOAD_KEYS}

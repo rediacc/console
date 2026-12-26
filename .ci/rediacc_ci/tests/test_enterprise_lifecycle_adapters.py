@@ -120,9 +120,11 @@ class FakeCloudflare:
             {"id": "t-own", "name": "enterprise-%s-backups" % ACME},
             {"id": "t-own-cfg", "name": "enterprise-%s-configs" % ACME},
             {"id": "t-own-audit", "name": "enterprise-%s-audit" % ACME},
+            {"id": "t-own-forensics", "name": "enterprise-%s-forensics" % ACME},
             {"id": "t-other", "name": "enterprise-c1123456789abcdef-backups"},
             {"id": "t-other-cfg", "name": "enterprise-c1123456789abcdef-configs"},
             {"id": "t-other-audit", "name": "enterprise-c1123456789abcdef-audit"},
+            {"id": "t-other-forensics", "name": "enterprise-c1123456789abcdef-forensics"},
             {"id": "t-mgmt", "name": "auto-rotation-management"},
         ]
         self.calls: list[tuple] = []
@@ -550,6 +552,7 @@ def test_token_name_matches_the_minter():
     assert la.backup_token_name(_company()) == secrets.r2_token_name(company)
     assert la.configs_token_name(_company()) == secrets.configs_token_name(company)
     assert la.audit_token_name(_company()) == secrets.audit_token_name(company)
+    assert la.forensics_token_name(_company()) == secrets.forensics_token_name(company)
 
 
 def test_undeploy_deletes_proxy_then_account_and_skips_an_absent_worker(monkeypatch):
@@ -730,13 +733,26 @@ def test_revoke_tokens_deletes_only_this_companys_backup_token_across_pages(monk
         "t-other",
         "t-other-audit",
         "t-other-cfg",
+        "t-other-forensics",
         "t-pad",
     ]
     assert [c[1] for c in rig.cf.calls if c[0] == "DELETE"] == [
         "/user/tokens/t-own",
         "/user/tokens/t-own-cfg",
         "/user/tokens/t-own-audit",
+        "/user/tokens/t-own-forensics",
     ]
+
+
+def test_revoke_tokens_revokes_the_forensics_token_so_it_does_not_outlive_the_company(
+    monkeypatch,
+):
+    """The forensics token writes to forensics-<company> in the evidence account; a removed company keeps no key to it."""
+    rig = Rig(monkeypatch)
+    rig.teardown.revoke_tokens(_company())
+    left = {t["name"] for t in rig.cf.tokens}
+    assert "enterprise-%s-forensics" % ACME not in left
+    assert "enterprise-c1123456789abcdef-forensics" in left
 
 
 def test_revoke_tokens_lists_with_the_user_level_credential_not_the_account_one(monkeypatch):
@@ -929,6 +945,7 @@ def test_full_remove_with_delete_data_tears_down_everything(tmp_path, monkeypatc
         "t-other",
         "t-other-audit",
         "t-other-cfg",
+        "t-other-forensics",
     ]
     assert list(rig.bao.rows) == [FOREIGN]
     assert len(rig.kv) == 1

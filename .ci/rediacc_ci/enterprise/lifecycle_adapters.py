@@ -74,6 +74,11 @@ def audit_token_name(company: Target) -> str:
     return "enterprise-%s-audit" % company.id
 
 
+def forensics_token_name(company: Target) -> str:
+    """The name `secrets.forensics_token_name` gives the forensics-bucket-only token in the evidence account."""
+    return "enterprise-%s-forensics" % company.id
+
+
 def _codes(answer: Mapping[str, Any]) -> str:
     errors = answer.get("errors")
     if not isinstance(errors, list):
@@ -496,6 +501,8 @@ class CloudflareTeardown:
             backup_token_name(company),
             configs_token_name(company),
             audit_token_name(company),
+            # Minted only when the region has a forensics store; revoked whenever it exists, so it never outlives the company.
+            forensics_token_name(company),
         }
         token_http = self._token_http
 

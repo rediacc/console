@@ -8,6 +8,8 @@ IDEMPOTENT. `ensure` lists the account's databases first and creates only a miss
 
 A REMOVED COMPANY FREES ITS NAME. 0001 now declares the partial unique index `companies_live_name ON companies(name) WHERE state <> 'removed'` directly, so a fresh database is right from the start and a removed row's name can be reused. Databases created before that change still carry the old inline `name TEXT NOT NULL UNIQUE` (a removed row kept its name forever and `enterprise add` of the same name failed at the control-row insert, 2026-11-14, proof-loss-eu), so `ensure` keeps a LEGACY REBUILD (`NAME_REBUILD_SQL`) that runs whenever the stored table definition still carries an inline UNIQUE: same columns, same rows and ids, the constraint replaced by the partial index. It is a no-op on a database that already has the index, and can be deleted once every control database (bench and production, all regions) has passed through an `ensure` since 0001 changed. The removed row keeps its name and id, so `list --all` still lists it beside a live row of the same name; `export` and `remove` resolve a name to the live row only (`registry.Registry.find`).
 
+THE RECIPIENT COLUMNS. `companies.contact_email` and `companies.alerts_email` hold the company's `--contact-email` and `--alerts-email` ("" mails ROOT_EMAIL), so `enterprise reapply` pushes them again. They come from the migration `registry.MAIL_MIGRATION_REL`, which `ensure` applies after 0001 and after the legacy rebuild whenever the stored companies definition lacks either column (`mail_columns_present`); the rebuild recreates the table from its own column list, so it runs only over the inline-UNIQUE form, which predates the columns (`apply_name_rebuild` checks that itself).
+
 THE QUERY TRANSPORT. `transport(runner)` is the `registry.Query` the registry and `enterprise add` read and write through: `wrangler d1 execute <db> --remote --json --command <sql>`. wrangler binds no parameters, so `bind` inlines each `?` as a quoted literal (single quotes doubled), counting placeholders outside string literals only and refusing a count mismatch.
 
 A FAILED CALL CARRIES WRANGLER'S STATED CAUSE (`failure_tail`): the `error` of its `--json` stdout, then its last stderr lines (`stderr_tail`: ANSI stripped, blank lines dropped, the last three lines, each cut to 200 characters). Query rows are never quoted, because they hold company labels, and a failed query masks every string value it bound (`mask_values`, applied to each line BEFORE the cut), because D1 can echo the inlined SQL in an error; a short bound value is masked only as a quoted SQL literal, so it does not rewrite ordinary words.
@@ -176,14 +178,33 @@ def name_unique_inline(database: str, *, runner: Runner) -> bool:
     return bool(rows) and bool(NAME_UNIQUE.search(str(rows[0].get("sql") or "")))
 
 
-def apply_name_rebuild(database: str, *, runner: Runner) -> None:
-    """Rebuild `companies` so the name is unique among live rows only."""
+def apply_name_rebuild(database: str, *, runner: Runner) -> bool:
+    """Rebuild `companies` so the name is unique among live rows only, when the stored definition still carries the inline UNIQUE; True when it ran. Any other table is left alone, because the rebuild's column list would drop the recipient columns."""
+    if not name_unique_inline(database, runner=runner):
+        return False
     with tempfile.TemporaryDirectory(prefix="control-db-sql-") as tmp:
         path = pathlib.Path(tmp) / "companies-live-name.sql"
         path.write_text(NAME_REBUILD_SQL, encoding="utf-8")
         done = _call(runner, execute_argv(database, file=str(path)))
     if done.rc != 0:
         raise _failure("rebuilding companies in %s" % database, done)
+    return True
+
+
+def mail_columns_present(database: str, *, runner: Runner) -> bool:
+    """True when the stored `companies` definition names every column of `registry.MAIL_COLUMNS`."""
+    rows = query(database, TABLE_SQL_PROBE, [], runner=runner)
+    sql = str(rows[0].get("sql") or "") if rows else ""
+    return all(re.search(r"\b%s\b" % column, sql) for column in registry.MAIL_COLUMNS)
+
+
+def apply_mail_migration(
+    database: str, *, runner: Runner, root: pathlib.Path | None = None
+) -> None:
+    path = (root or paths.repo_root()) / registry.MAIL_MIGRATION_REL
+    done = _call(runner, execute_argv(database, file=str(path)))
+    if done.rc != 0:
+        raise _failure("adding the company recipient columns to %s" % database, done)
 
 
 class Ensured(NamedTuple):
@@ -447,7 +468,7 @@ def apply_migration(database: str, *, runner: Runner, root: pathlib.Path | None 
 
 
 def ensure(region: str, *, bench: bool, runner: Runner = run_wrangler) -> Ensured:
-    """Create the region's control database when missing, and migrate it when it has no schema."""
+    """Create the region's control database when missing, migrate it when it has no schema, rebuild a legacy companies table, then add the recipient columns when missing (in that order: the rebuild's column list predates them)."""
     if runner is run_wrangler:
         require_token()
     database = registry.control_database(region, bench)
@@ -458,8 +479,10 @@ def ensure(region: str, *, bench: bool, runner: Runner = run_wrangler) -> Ensure
     if not migrated(database, runner=runner):
         apply_migration(database, runner=runner)
         applied = True
-    if name_unique_inline(database, runner=runner):
-        apply_name_rebuild(database, runner=runner)
+    if apply_name_rebuild(database, runner=runner):
+        applied = True
+    if not mail_columns_present(database, runner=runner):
+        apply_mail_migration(database, runner=runner)
         applied = True
     return Ensured(database, uuid, created, applied)
 
