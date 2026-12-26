@@ -171,9 +171,9 @@ function registerScale(cluster: Command): void {
     .requiredOption('--count <n>', t('commands.cluster.scale.countOption'))
     .option('--debug', t('options.debug'))
     .action(async (name: string, options: { pool: string; count: string } & DebugOpt) => {
-      // Number() (not parseInt) so "3abc" and "1.5" are rejected, not truncated.
+      // Digits only: "3abc" and "1.5" are rejected, not truncated, and an empty value (an unset variable in a script) is not 0, which empties the pool.
       const count = Number(options.count);
-      if (!Number.isInteger(count) || count < 0) {
+      if (!/^\d+$/.test(options.count) || !Number.isSafeInteger(count)) {
         throw new ValidationError(t('errors.cluster.countInvalid'));
       }
       await withClusterVerb('cluster scale', () =>

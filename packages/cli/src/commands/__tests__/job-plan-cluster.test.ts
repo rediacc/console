@@ -896,6 +896,24 @@ describe('cluster fork, migrate and rehearse (one job per phase, driven through 
       expect(provision.removeMachine).not.toHaveBeenCalled();
     });
 
+    it.each(['', ' ', '-1', '1.5', '3abc', '1e1'])(
+      'refuses --count %j before any job',
+      async (count) => {
+        await expect(cluster('scale', 'c1', '--pool', 'ag', `--count=${count}`)).rejects.toThrow(
+          /countInvalid/
+        );
+        expect(executed).toEqual([]);
+        expect(provision.updateCluster).not.toHaveBeenCalled();
+      }
+    );
+
+    it('--count 0 empties the pool', async () => {
+      await cluster('scale', 'c1', '--pool', 'ag', '--count', '0');
+      expect(provision.updateCluster).toHaveBeenCalledExactlyOnceWith('c1', {
+        pools: [expect.objectContaining({ name: 'cp' }), expect.objectContaining({ count: 0 })],
+      });
+    });
+
     it('control: a count equal to the current one starts no job', async () => {
       await cluster('scale', 'c1', '--pool', 'ag', '--count', '3');
 

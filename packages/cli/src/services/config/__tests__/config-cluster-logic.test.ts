@@ -8,8 +8,12 @@
  * renumber onto the wrong VM ids.
  */
 
-import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { describe, expect, it, vi } from 'vitest';
+import {
+  createEmptyRdcConfig,
+  type RdcConfig,
+  RdcConfigSchema,
+} from '@rediacc/shared/config-schema';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Capture the mutator so we can run it against a fixture and assert the result.
 const update = vi.fn<(name: string, fn: (cfg: RdcConfig) => RdcConfig) => Promise<void>>();
@@ -21,7 +25,12 @@ vi.mock('../../../adapters/config-file-storage.js', () => ({
   },
 }));
 
-import { removeClusterFromStore } from '../config-cluster-logic.js';
+import type { ClusterConfig } from '../../../types/index.js';
+import {
+  removeClusterFromStore,
+  updateClusterInStore,
+  writeClusterToStore,
+} from '../config-cluster-logic.js';
 
 function configWith(name: string): RdcConfig {
   return {
@@ -114,5 +123,51 @@ describe('removeClusterFromStore (#22)', () => {
       return Promise.resolve();
     });
     await expect(removeClusterFromStore('cfg', 'ghost')).rejects.toThrow(/not found/);
+  });
+});
+
+// `cluster scale --count 0` wrote a record the schema refused on the next read, and every later command on the config failed.
+describe('a cluster record the next read would refuse is refused at the write', () => {
+  const pools = (agents: number, servers = 1): ClusterConfig['pools'] => [
+    { name: 'cp', role: 'k8s-server', count: servers },
+    { name: 'w', role: 'k8s-agent', count: agents },
+  ];
+  /** The config as the storage would save it, or undefined when the edit threw. */
+  let saved: RdcConfig | undefined;
+  beforeEach(() => {
+    saved = undefined;
+    update.mockReset();
+    update.mockImplementation((_name, fn) => {
+      const old: RdcConfig = createEmptyRdcConfig();
+      old.resources = { clusters: { prod: { provider: 'kvm', pools: pools(2) } } };
+      saved = fn(old);
+      return Promise.resolve();
+    });
+  });
+
+  it('an agent pool of 0 is written, and the whole config still reads', async () => {
+    await updateClusterInStore('cfg', 'prod', { pools: pools(0) });
+    expect(saved?.resources?.clusters?.prod.pools[1].count).toBe(0);
+    expect(RdcConfigSchema.safeParse(saved).success).toBe(true);
+  });
+
+  it.each([
+    ['an empty server pool', pools(1, 0), /pools\.0\.count: only a k8s-agent pool can be empty/],
+    ['a negative count', pools(-1), /pools\.1\.count/],
+    ['no pool at all', [], /at least one pool/],
+  ])('%s is refused, and nothing is saved', async (_case, refused, reason) => {
+    // An edit that throws inside the storage rejects there, before the file is written.
+    const edit = async () => updateClusterInStore('cfg', 'prod', { pools: refused });
+    await expect(edit()).rejects.toThrow(reason);
+    expect(saved).toBeUndefined();
+    await expect(
+      writeClusterToStore('cfg', 'other', { provider: 'kvm', pools: refused })
+    ).rejects.toThrow(reason);
+    expect(saved).toBeUndefined();
+  });
+
+  it('control: a valid new cluster is written beside the old one', async () => {
+    await writeClusterToStore('cfg', 'other', { provider: 'kvm', pools: pools(1) });
+    expect(Object.keys(saved?.resources?.clusters ?? {})).toEqual(['prod', 'other']);
   });
 });
