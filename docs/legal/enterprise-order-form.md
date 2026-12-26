@@ -29,6 +29,7 @@ This Order Form is entered into under, and incorporates by reference, the follow
 | Data Processing Agreement | https://www.rediacc.com/en/data-processing-agreement | |
 | Service Level Agreement | https://www.rediacc.com/en/service-level-agreement | |
 | Acceptable Use Policy | https://www.rediacc.com/en/acceptable-use-policy | |
+| Refund Policy | https://www.rediacc.com/en/refund-policy | |
 
 Order of precedence: this Order Form, then the Enterprise Software License, then the Terms of Service. The English version of every document governs.
 
