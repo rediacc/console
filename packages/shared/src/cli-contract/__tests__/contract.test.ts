@@ -301,6 +301,7 @@ describe('CLI contract', () => {
       'repo policy set --auto-grow=true|false',
       'repo policy set --auto-trim=true|false',
       'repo policy set --egress-shells=bound|exempt',
+      'repo policy set --lineage=fork|original',
       'repo pull --strategy=auto|physical|shared',
       'repo push --strategy=auto|physical|shared',
       'repo secret set --fork=none|placeholder|test-value',

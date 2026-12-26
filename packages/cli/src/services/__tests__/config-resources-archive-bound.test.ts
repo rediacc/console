@@ -143,6 +143,7 @@ describe('archive writes keep the archive bounded', () => {
       name,
       repositoryGuid: guid(),
       grandGuid: g,
+      parentGuid: g,
       tag: `f${i}`,
       credential: 'parent',
       deletedAt: new Date(now - (100 - i) * 60_000).toISOString(),
@@ -165,6 +166,7 @@ describe('archive writes keep the archive bounded', () => {
       name: 'a',
       repositoryGuid: guid(),
       grandGuid: g,
+      parentGuid: g,
       tag: `f${i}`,
       credential: 'parent',
       deletedAt: new Date(now - (100 - i) * 60_000).toISOString(),
@@ -174,6 +176,7 @@ describe('archive writes keep the archive bounded', () => {
       tag: 'odd',
       repositoryGuid: guid(),
       grandGuid: g,
+      parentGuid: g,
       deletedAt: 'not-a-date',
     };
     const out = boundArchive([odd, ...dated], [], now);

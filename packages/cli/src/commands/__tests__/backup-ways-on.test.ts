@@ -159,6 +159,8 @@ function renet({ functionName, machineName, params }: Asked) {
   if (functionName === 'backup_verify') {
     return ok(JSON.stringify({ status: 'verified', snapshotId: w.journal || LAST.id }));
   }
+  // Whether the app is still there, for the question of a restore; no backup is read by it.
+  if (functionName === 'repository_list') return ok('[]');
   w.read.push(`${functionName} ${String(params.at)} on ${machineName}`);
   w.lineages.push(String(params.lineage));
   w.stores.push(String(params.store ?? 'home'));
@@ -399,6 +401,8 @@ function waysIn(text: string, command: Name): string[] {
   );
   return [...repeats, ...(last.match(DIRECT) ?? [])];
 }
+/** What a person was asked, without the question of every restore: a copy, or the app itself (backup-restore-lineage). */
+const asked = () => w.asked.filter((question) => !question.includes('a copy, or the app itself'));
 const idsRead = () => w.read.map((line) => line.split(' ').find((word) => /^\d{8}T/.test(word)));
 
 describe('the machine has died, and the config is from 4.0.1', () => {
@@ -438,7 +442,7 @@ describe('the machine has died, and the config is from 4.0.1', () => {
   it.each(NAMES)('%s: a person picks from the list, and that is read', async (name) => {
     as('a person');
     const said = await rdc(typed(COMMANDS[name]));
-    expect(w.asked).toEqual([expect.stringContaining('The latest of them is not always')]);
+    expect(asked()).toEqual([expect.stringContaining('The latest of them is not always')]);
     expect(said).toContain(`Snapshot ${LAST.id}: shop (the app)`);
     if (name === 'check' || name === 'browse') {
       // These read on it, which is dead: said by the machine, and nothing else was read in its place.
@@ -501,7 +505,7 @@ describe('an id that was typed is a choice', () => {
     expect(idsRead()).toEqual([OLD_COPY.id]);
     as('a person');
     await restore(OLD_COPY.id);
-    expect(w.asked).toEqual([expect.stringContaining('not a backup of "shop" from "web"')]);
+    expect(asked()).toEqual([expect.stringContaining('not a backup of "shop" from "web"')]);
     w.agrees = false;
     expect(await restore(OLD_COPY.id)).toContain('Nothing was read');
     expect(w.read).toEqual([]);
@@ -599,7 +603,7 @@ describe('a restored app, and the state from before its licence was its own', ()
         expect(said).toContain('stored with those of the app it was restored from');
       }
     }
-    expect(w.asked).toEqual([]);
+    expect(asked()).toEqual([]);
   });
 
   it('what its first backup will upload is asked where the snapshot lies', async () => {

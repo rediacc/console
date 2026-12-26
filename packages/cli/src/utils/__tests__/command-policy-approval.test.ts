@@ -111,6 +111,7 @@ beforeEach(() => {
   vi.spyOn(configService, 'getRepository').mockResolvedValue({
     repositoryGuid: 'f-1',
     grandGuid: 'g-1',
+    parentGuid: 'g-1',
   });
   vi.spyOn(process.stdout, 'write').mockImplementation((chunk: unknown) => {
     out += String(chunk);

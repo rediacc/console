@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "03cead2bdb4995a7"
+sourceHash: "b8eaeb6eec2f04cb"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -2188,6 +2188,7 @@ rdc repo up [ref] [options]
 | `--no-start` | {{t:cli.commands.repo.up.noStartOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-checkpoint` | {{t:cli.commands.repo.up.skipCheckpointOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--tls` | {{t:cli.commands.repo.up.tlsOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--take-network-back <copy>` | {{t:cli.commands.repo.up.optionTakeNetworkBack}} | {{t:cliReference.optionLabels.no}} | - |
 | `--no-wait` | {{t:cli.commands.repo.up.noWaitOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--all` | {{t:cli.commands.repo.up.allOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `-m, --machine <name>` | {{t:cli.commands.repo.batchMachineOption}} | {{t:cliReference.optionLabels.no}} | - |
@@ -3114,6 +3115,8 @@ rdc repo policy set [ref] [options]
 | `--clear-limits` | {{t:cli.commands.repo.policy.set.clearLimitsOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--egress <policy>` | {{t:cli.commands.repo.policy.set.egressOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--egress-shells <mode>` | {{t:cli.commands.repo.policy.set.egressShellsOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--lineage <kind>` | {{t:cli.commands.repo.policy.set.lineageOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--workers <state>` | {{t:cli.commands.repo.policy.set.workersOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.repo.policy.set.forceOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `-m, --machine <name>` | {{t:cli.commands.repo.machineOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |

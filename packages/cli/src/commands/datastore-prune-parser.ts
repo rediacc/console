@@ -35,6 +35,8 @@ export interface DatastorePrunableResources {
   stale_restore_staging?: string[] | null;
   // Staging a killed `backup pull` strands (repositories/.<guid>).
   stale_backup_pull_staging?: string[] | null;
+  // Working copies a killed `repo merge` strands (<guid>.merge-tmp, .merge-<role>-<guid>).
+  stale_merge_scratch?: string[] | null;
   stale_churn_probe_bases?: string[] | null;
   stale_backup_anchors?: string[] | null;
   stale_backup_journals?: string[] | null;
@@ -89,6 +91,7 @@ export function buildPrunePreviewRows(resources: DatastorePrunableResources): Pr
   add('stale-snapshot', resources.stale_snapshots);
   add('restore-staging', resources.stale_restore_staging);
   add('pull-staging', resources.stale_backup_pull_staging);
+  add('merge-working-copy', resources.stale_merge_scratch);
   add('churn-probe-base', resources.stale_churn_probe_bases);
   add('backup-anchor', resources.stale_backup_anchors);
   add('backup-journal', resources.stale_backup_journals);

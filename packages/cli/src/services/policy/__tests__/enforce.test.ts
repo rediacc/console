@@ -20,7 +20,9 @@ import { DEFAULT_REGION } from '@rediacc/shared/regions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const repoRecord = vi.hoisted(() => ({
-  current: undefined as undefined | { repositoryGuid: string; grandGuid?: string },
+  current: undefined as
+    | undefined
+    | { repositoryGuid: string; grandGuid?: string; parentGuid?: string },
   opsVm: false,
 }));
 
@@ -78,7 +80,7 @@ const parseDoc = (raw: unknown): PolicyDocument | undefined =>
 /** The config record a row's repo state stands for: a grand, a fork of one, or nothing. */
 function recordFor(state: string | undefined) {
   if (state === 'grand') return { repositoryGuid: 'g-1' };
-  if (state === 'fork') return { repositoryGuid: 'f-1', grandGuid: 'g-1' };
+  if (state === 'fork') return { repositoryGuid: 'f-1', grandGuid: 'g-1', parentGuid: 'g-1' };
   return undefined;
 }
 
@@ -152,7 +154,7 @@ describe('enforce', () => {
   });
 
   it('returns the allow decision and throws nothing for an allowed command', async () => {
-    repoRecord.current = { repositoryGuid: 'f-1', grandGuid: 'g-1' };
+    repoRecord.current = { repositoryGuid: 'f-1', grandGuid: 'g-1', parentGuid: 'g-1' };
     const decision = await enforce({
       principal: { kind: 'agent', userEmail: 'a@example.com', orgRole: 'owner' },
       command: { pathKey: 'repo up', grandGuard: true },
@@ -172,7 +174,7 @@ describe('resolveTarget', () => {
   });
 
   it('looks a forked ref up by name:tag and strips the @place into the machine', async () => {
-    repoRecord.current = { repositoryGuid: 'f-1', grandGuid: 'g-1' };
+    repoRecord.current = { repositoryGuid: 'f-1', grandGuid: 'g-1', parentGuid: 'g-1' };
     const target = await resolveTarget({ ref: 'mail:t1@m2' });
     expect(configService.getRepository).toHaveBeenCalledWith('mail:t1');
     expect(target).toEqual({

@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { type DecisionContext, decide, repoStateOfRecord } from '../decide.js';
+import { repoLineageOf } from '../repo-lineage.js';
 
 const ctx = (patch: Partial<DecisionContext> = {}): DecisionContext => ({
   principal: { kind: 'agent', userEmail: 'owner@example.com', orgRole: 'owner' },
@@ -264,11 +265,30 @@ describe('a pre-approval against the approval tier on a grand', () => {
 });
 
 describe('repoStateOfRecord', () => {
-  it('decides grand or fork by GUID, never by name', () => {
-    expect(repoStateOfRecord({ repositoryGuid: 'g2', grandGuid: 'g1' })).toBe('fork');
+  it('decides grand or fork by the record, never by name', () => {
+    const fork = { repositoryGuid: 'g2', grandGuid: 'g1', parentGuid: 'g1' };
+    expect(repoStateOfRecord(fork)).toBe('fork');
     expect(repoStateOfRecord({ repositoryGuid: 'g1', grandGuid: 'g1' })).toBe('grand');
     expect(repoStateOfRecord({ repositoryGuid: 'g1' })).toBe('grand');
     expect(repoStateOfRecord({ repositoryGuid: 'g1', grandGuid: null })).toBe('grand');
     expect(repoStateOfRecord(undefined)).toBe('unresolved');
+  });
+
+  it('protects an app that carries a lineage nobody explained as a real one', () => {
+    const restored = { repositoryGuid: 'g2', grandGuid: 'g1' };
+    expect(repoLineageOf(restored)).toBe('unproven');
+    expect(repoStateOfRecord(restored)).toBe('grand');
+    expect(repoLineageOf({ ...restored, lineage: 'original' })).toBe('original');
+    // A person's word that it is a copy makes it one.
+    expect(repoStateOfRecord({ ...restored, lineage: 'fork' })).toBe('fork');
+    // Nothing under `latest` was made by a fork, whatever lineage it carries.
+    expect(repoLineageOf({ ...restored, tag: 'latest' })).toBe('original');
+    expect(repoStateOfRecord({ ...restored, tag: 'latest' })).toBe('grand');
+    expect(repoLineageOf({ ...restored, tag: 'old' })).toBe('unproven');
+    // A person's word stands above the tag, and proof above both.
+    expect(repoLineageOf({ ...restored, tag: 'latest', lineage: 'fork' })).toBe('fork');
+    expect(repoLineageOf({ ...restored, tag: 'latest', parentGuid: 'g1' })).toBe('fork');
+    // The proof that it was forked outweighs a word in the config.
+    expect(repoLineageOf({ ...restored, parentGuid: 'g1', lineage: 'original' })).toBe('fork');
   });
 });

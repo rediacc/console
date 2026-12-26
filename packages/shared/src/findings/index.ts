@@ -54,6 +54,8 @@ export const FINDING_CODES_BY_SOURCE = {
     'backup.target.missed-latest',
     'backup.verify.failed',
     'backup.coverage.absent',
+    'backup.run.missed',
+    'repo.interrupted',
     'transfer.copy.put-aside',
     'transfer.refused',
     'transfer.unreadable',

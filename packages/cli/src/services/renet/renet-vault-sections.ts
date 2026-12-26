@@ -1,9 +1,17 @@
+import { repoLineageOf } from '@rediacc/shared/policy';
+
 export interface RepoEntryConfig {
   guid: string;
   name: string;
   networkId?: number;
   /** The family's grand GUID; absent or equal to `guid` on a grand. */
   grandGuid?: string;
+  /** The repository it was forked from; absent on every record that `repo fork` did not make. */
+  parentGuid?: string;
+  /** A person's word on what it is, although it carries a lineage. */
+  lineage?: 'original' | 'fork';
+  /** The tag it is stored under: what lies under `latest` was never made by `repo fork`. */
+  tag?: string;
   /**
    * File-mode secrets to materialize on the host at deploy time. Renet's
    * repository_up reads these from the vault payload and writes them to
@@ -15,6 +23,11 @@ export interface RepoEntryConfig {
 
 const GUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/** What the config says of a repository, for the two questions asked here. */
+const lineageIn = (config: RepoEntryConfig) =>
+  repoLineageOf({ ...config, repositoryGuid: config.guid });
+const isOriginal = (config: RepoEntryConfig) => lineageIn(config) === 'original';
+
 /**
  * A bare family name addresses the family's grand, whatever tag the grand is stored under. A family with no grand in the config whose only member is `<name>:latest` is a restored repo (registered under that key with the lineage as its grandGuid) and is addressed by it. Any other grandless family is never guessed: a lone fork under another tag is not what the bare name means, and several members are ambiguous.
  */
@@ -25,7 +38,7 @@ function findGrandByBareName(
   const family = Object.entries(repositoryConfigs).filter(
     ([key]) => key.split(':')[0] === bareName
   );
-  const grand = family.find(([, config]) => !config.grandGuid || config.grandGuid === config.guid);
+  const grand = family.find(([, config]) => isOriginal(config));
   if (grand) return grand[1];
   return family.length === 1 && family[0][0] === `${bareName}:latest` ? family[0][1] : undefined;
 }
@@ -46,6 +59,44 @@ function findRepoConfig(
   if (named) return named;
   const byName = findGrandByBareName(repoRef, repositoryConfigs);
   return byName && judgedKey !== undefined ? repositoryConfigs[judgedKey] : byName;
+}
+
+/** The functions that start a repository and write down whether it is a fork. */
+const STATES_LINEAGE: ReadonlySet<string> = new Set(['repository_up', 'repository_mount']);
+
+/**
+ * A start states the lineage the config records: the grand's GUID for a fork, the repository's own for an original.
+ * renet takes silence as "unknown" and leaves the mark as it is, so an original has to be called one in words. A
+ * lineage the caller names stands. A repository the config does not know is started without a word, and so is one that
+ * carries a lineage under a tag of its own and was not made by `repo fork`: it can be a real app or a copy.
+ */
+export function withLineage(
+  functionName: string,
+  params: Record<string, unknown>,
+  repositoryConfigs?: Record<string, RepoEntryConfig>
+): Record<string, unknown> {
+  if (!STATES_LINEAGE.has(functionName) || params.grand) return params;
+  const ref = typeof params.repository === 'string' ? params.repository : '';
+  const config = ref === '' ? undefined : findRepoConfig(ref, repositoryConfigs);
+  if (!config) return params;
+  switch (lineageIn(config)) {
+    case 'fork':
+      return {
+        ...params,
+        grand: config.grandGuid,
+        lineage_by: config.parentGuid ? 'proven' : 'person',
+      };
+    case 'unproven':
+      return params;
+    default:
+      // Without lineage_by it is a bare statement, which undoes nothing a machine knows better. A person's word in the
+      // config goes along as that, so it holds on every machine the app moves to.
+      return {
+        ...params,
+        grand: config.guid,
+        ...(config.lineage === 'original' && { lineage_by: 'person' }),
+      };
+  }
 }
 
 /** The GUID a single-repo verb addresses: config entry, else the caller's guid param, else a ref that is itself a GUID. A bare name is never promoted to a GUID. */

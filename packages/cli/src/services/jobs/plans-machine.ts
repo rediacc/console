@@ -286,7 +286,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
   },
   'datastore resize': {
     form: 'single',
-    fn: 'datastore_resize',
+    fn: 'datastore_resize_named',
     lock: 'machine-exclusive',
     timeout: '24h',
     box: 'J19',

@@ -119,6 +119,8 @@ const RepoRecordSchema = z.object({
   restoredFrom: z.string().optional(),
   // Where the repository came from when it was restored or uploaded. It stays for good: nothing about licences reads or deletes it.
   restored: RestoredSchema.optional(),
+  // A person's word on what a repository carrying another lineage is (`repo policy set --lineage`). Never an agent's: `fork` lets agents change it like any fork (policy/repo-lineage.ts).
+  lineage: z.enum(['original', 'fork']).optional(),
   // Marks a fork read-only (refuses to mount on the machine). Producer: `repo fork --immutable`. The machine-side mirror is authoritative.
   immutable: z.boolean().optional(),
   sshPrivateKey: z.string().optional(),

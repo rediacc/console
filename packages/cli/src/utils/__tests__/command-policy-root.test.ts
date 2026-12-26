@@ -108,6 +108,7 @@ describe('the root hook judges a local command before its action', () => {
     vi.mocked(configService.getRepository).mockResolvedValue({
       repositoryGuid: 'f-1',
       grandGuid: 'g-1',
+      parentGuid: 'g-1',
     });
     await run(['repo', 'up', 'shop:t']);
     expect(m.reached).toHaveBeenCalled();

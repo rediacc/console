@@ -17,6 +17,7 @@ const REPO_RECORD_KEYS = [
   'parentGuid',
   'restoredFrom',
   'restored',
+  'lineage',
   'immutable',
   'sshPrivateKey',
   'sshPublicKey',

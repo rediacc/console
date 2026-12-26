@@ -13,6 +13,7 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { askLineageBeforeStart } from './ask-lineage.js';
 import { jobsOfStatusRecord, runningJobLines } from './machine/status.js';
 import { createRepoAdminCommand } from './repo-admin.js';
 import { registerRepoAdminOrphan } from './repo-admin-orphan.js';
@@ -42,17 +43,21 @@ import { printRepoResult } from './repo-job-outcome.js';
 import { registerRepoMaintenanceCommands } from './repo-maintenance.js';
 import { registerRepoMigrateCommand } from './repo-migrate.js';
 import { registerRepoPermissionCommands } from './repo-permission.js';
+import { refOfGuid } from './repo-policy-lineage.js';
 import { registerRepoRepairCommand } from './repo-repair.js';
 import { registerRepoReplicateCommands } from './repo-replicate.js';
 import { registerRepoSecretCommands } from './repo-secret.js';
 import { registerRepoSyncCommands } from './repo-sync.js';
 import { registerRepoTunnelCommand } from './repo-tunnel.js';
+import { takeBackParams } from './repo-up-take-back.js';
 
 interface RepoUpSingleOptions {
   /** Commander sets this false when `--no-start` is passed (mount/prepare only). */
   start?: boolean;
   skipCheckpoint?: boolean;
   tls?: boolean;
+  /** The old copy that runs in the place of the app. */
+  takeNetworkBack?: string;
   /** Commander sets this false when `--no-wait` is passed. */
   wait?: boolean;
   dryRun?: boolean;
@@ -60,7 +65,9 @@ interface RepoUpSingleOptions {
   skipRouterRestart?: boolean;
 }
 
-async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Promise<void> {
+async function handleSingleRepoUp(given: string, options: RepoUpSingleOptions): Promise<void> {
+  // renet knows no names: the command its messages print carries the GUID.
+  const ref = await refOfGuid(given);
   const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
 
   // `--no-start` folds the retired `repo mount`: LUKS open / PV generation without running the Rediaccfile up() steps.
@@ -73,14 +80,6 @@ async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Pr
 
   // #39: tell renet the runtime explicitly for a cluster-placed repo. renet honors `runtime` as an assertion (values kube|docker): if the caller says kube but the on-datastore descriptor resolves docker, it errors instead of silently falling to the docker arm (the empty-manifests bug B1 caught). The runtime is derived from placement, so a k8s repo can never guess wrong.
   if (kubeCluster) params.runtime = 'kube';
-
-  // Pass grandGuid so renet can mark forks after mount
-  {
-    const repo = await configService.getRepository(repoKey);
-    if (repo?.grandGuid && repo.grandGuid !== repo.repositoryGuid) {
-      params.grand = repo.grandGuid;
-    }
-  }
 
   if (options.dryRun) {
     const repo = await configService.getRepository(repoKey);
@@ -115,6 +114,10 @@ async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Pr
   const dockerUp = !kubeCluster && !noStart;
   if (dockerUp) {
     await deployRepoKeyIfNeeded(repoKey, machineName);
+  }
+  await askLineageBeforeStart(repoKey, machineName);
+  if (!noStart) {
+    Object.assign(params, await takeBackParams(repoKey, machineName, options.takeNetworkBack));
   }
   // The DNS, certificate and URL steps ride the job's ticket and run once the containers are up (PLAN-detached-jobs J4).
   const result = await executeRepoFunction(
@@ -218,6 +221,7 @@ export function registerRepoCommands(program: Command): void {
     .option('--no-start', t('commands.repo.up.noStartOption'))
     .option('--skip-checkpoint', t('commands.repo.up.skipCheckpointOption'))
     .option('--tls', t('commands.repo.up.tlsOption'))
+    .option('--take-network-back <copy>', t('commands.repo.up.optionTakeNetworkBack'))
     .option('--no-wait', t('commands.repo.up.noWaitOption'))
     .option('--all', t('commands.repo.up.allOption'))
     .option('-m, --machine <name>', t('commands.repo.batchMachineOption'))

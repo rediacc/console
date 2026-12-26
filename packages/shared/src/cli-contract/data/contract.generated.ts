@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'b21160abbf1ce46c';
+export const CLI_CONTRACT_VERSION = '0f40841964b09963';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "b21160abbf1ce46c",
+  "version": "0f40841964b09963",
   "languages": [
     "en"
   ],
@@ -7548,7 +7548,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.detach.description",
-      "label": "Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
+      "label": "Detach a datastore from its machine. Repositories inside it must be stopped first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
       "summaryKey": "commands.datastore.detach.descriptionShort",
       "summary": "Detach a datastore from its machine",
       "severity": "destructive",
@@ -7859,7 +7859,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.resize.description",
-      "label": "Grow or shrink a datastore. This is an offline operation: the repositories inside it must be stopped.",
+      "label": "Grow or shrink a local datastore. This is an offline operation: detach the datastore first.",
       "summaryKey": "commands.datastore.resize.descriptionShort",
       "summary": "Grow or shrink a datastore",
       "severity": "destructive",
@@ -18446,6 +18446,36 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way"
         },
         {
+          "flags": "--lineage <kind>",
+          "long": "lineage",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "fork",
+            "original"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.policy.set.lineageOption",
+          "label": "State what the repository is: a fork (network limited, mailers and workers held back) or an original. Only a person at a terminal can say it. Nothing is started or stopped"
+        },
+        {
+          "flags": "--workers <state>",
+          "long": "workers",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "run",
+            "held"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.policy.set.workersOption",
+          "label": "Whether the mailers, schedules and workers of a fork run: held (default) or run. Only a person at a terminal can let them run, because they send real mail. It counts from the next start"
+        },
+        {
           "flags": "--force",
           "long": "force",
           "valueTaking": false,
@@ -18508,6 +18538,13 @@ export const CLI_CONTRACT: CliContract = {
           "needs": [
             "ref"
           ]
+        },
+        {
+          "kind": "requires",
+          "name": "workers",
+          "needs": [
+            "ref"
+          ]
         }
       ],
       "examples": [
@@ -18519,6 +18556,15 @@ export const CLI_CONTRACT: CliContract = {
           },
           "descriptionKey": "commands.repo.policy.set.examples.egress",
           "label": "Let a fork reach only the container registry."
+        },
+        {
+          "command": "rdc repo policy set shop:fix --workers held",
+          "values": {
+            "ref": "shop:fix",
+            "workers": "held"
+          },
+          "descriptionKey": "commands.repo.policy.set.examples.workers",
+          "label": "Hold back the mailers, schedules and workers of a fork."
         }
       ],
       "reversibility": {
@@ -21408,6 +21454,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.repo.up.tlsOption",
           "label": "Request dedicated TLS cert for this repo (forks use shared machine cert by default)"
+        },
+        {
+          "flags": "--take-network-back <copy>",
+          "long": "take-network-back",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.up.optionTakeNetworkBack",
+          "label": "Stop the old copy that has run in the place of this app since a promote up to version 4.0.1, and start the app with its own data. Only a person at a terminal can say it. Nothing is deleted"
         },
         {
           "flags": "--no-wait",

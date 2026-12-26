@@ -86,6 +86,14 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'refuses a limits change on a grand repository by repo identity, not by an option',
   },
+  'repo-policy-lineage.ts': {
+    sites: 1,
+    refuses: [
+      { command: 'repo policy set', option: 'lineage' },
+      { command: 'repo policy set', option: 'workers' },
+      { command: 'repo up', option: 'take-network-back' },
+    ],
+  },
   'config-remote-unlink.ts': {
     sites: 2,
     refuses: [],
@@ -167,6 +175,7 @@ describe('agent-refused options', () => {
     'config edit',
     'config field get',
     'datastore delete',
+    'repo policy set',
     'repo privilege grant',
     'repo prune',
   ] as const;
@@ -181,7 +190,9 @@ describe('agent-refused options', () => {
           unmapped.add(command);
           continue;
         }
-        expect(Object.keys(tool.schema), `${command} advertises --${option}`).not.toContain(option);
+        // The schema writes the words of an option with underscores.
+        const shown = Object.keys(tool.schema).map((name) => name.replaceAll('_', '-'));
+        expect(shown, `${command} advertises --${option}`).not.toContain(option);
       }
     }
     expect([...unmapped].sort((a, b) => a.localeCompare(b))).toEqual(NOT_MCP_TOOLS);

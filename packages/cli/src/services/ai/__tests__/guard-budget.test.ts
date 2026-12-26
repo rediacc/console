@@ -51,7 +51,10 @@ const family = (n: number, forks: string[]) => ({
   placement: { machine: 'm1' },
   tags: Object.fromEntries([
     ['latest', { repositoryGuid: guid(n) }],
-    ...forks.map((tag, i) => [tag, { repositoryGuid: guid(n + i + 1), grandGuid: guid(n) }]),
+    ...forks.map((tag, i) => [
+      tag,
+      { repositoryGuid: guid(n + i + 1), grandGuid: guid(n), parentGuid: guid(n) },
+    ]),
   ]),
 });
 

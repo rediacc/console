@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { isKnownFork } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
@@ -43,10 +44,10 @@ function lifecycleOf(stdout: string | undefined): LifecycleGrant | undefined {
   }
 }
 
-/** A grand repository has no grand of its own to differ from; a fork's grandGuid is another repository's guid. A ref that resolves to nothing is treated as grand. */
+/** Every repository that is not certainly a fork counts as a real app here, and so does a ref that resolves to nothing. */
 async function isGrandRepository(repoKey: string): Promise<boolean> {
   const repo = await configService.getRepository(repoKey);
-  return !(repo?.grandGuid && repo.grandGuid !== repo.repositoryGuid);
+  return repo === undefined || !isKnownFork(repo);
 }
 
 /**

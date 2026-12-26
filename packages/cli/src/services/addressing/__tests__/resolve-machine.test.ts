@@ -211,7 +211,8 @@ describe('resolveMachine — verify before executing (step 5)', () => {
     });
     expect(err.message).toBe(
       'config places shop on prod-1, but prod-1 does not have its image. ' +
-        'Run "rdc config reconcile", then retry.'
+        'A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health prod-1" says so. ' +
+        'Otherwise run "rdc config reconcile", then retry.'
     );
   });
 

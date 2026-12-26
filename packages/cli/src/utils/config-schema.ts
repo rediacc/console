@@ -75,6 +75,7 @@ export const RepositoryConfigSchema = z.object({
   parentGuid: z.string().optional(),
   restoredFrom: z.string().optional(),
   restored: RestoredSchema.optional(),
+  lineage: z.enum(['original', 'fork']).optional(),
   sshPrivateKey: z.string().optional(),
   sshPublicKey: z.string().optional(),
   secrets: z.record(SecretKeySchema, SecretEntrySchema).optional(),

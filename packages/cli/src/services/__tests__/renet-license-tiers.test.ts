@@ -92,6 +92,7 @@ describe('renet licence tiers (generated contract)', () => {
         'datastore_expand',
         'datastore_fork',
         'datastore_resize',
+        'datastore_resize_named',
         'datastore_snapshot_create',
         'kube_apply',
         'kube_fork_dest_prep',
@@ -105,7 +106,7 @@ describe('renet licence tiers (generated contract)', () => {
         'kube_upgrade',
         'repository_autostart_disable',
       ];
-      expect(buildOut).toHaveLength(23);
+      expect(buildOut).toHaveLength(24);
       for (const name of buildOut) {
         expect(getRenetFunctionLicenseTier(name), name).toBe('none');
         expect(isRepoProvisioningFunction(name), name).toBe(false);

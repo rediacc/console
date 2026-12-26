@@ -17,6 +17,7 @@ import {
   readRuntimeStatus,
   shouldCheckRuntimeAfterUpload,
 } from '../renet/runtime-converge.js';
+import { sealForksAfterUpload } from '../renet/seal-forks.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
 
 /** The datastore renet resolves for this run: the caller's, else the machine's, else the default. */
@@ -100,6 +101,9 @@ export async function prepareSessionVault(
   vault: string,
   upload: { renetUploaded: boolean; routerRefreshDue: boolean }
 ): Promise<string> {
+  if (upload.renetUploaded && options.functionName !== 'machine_uninstall') {
+    await sealForksAfterUpload(sftp, deps.remoteRenetPath, deps.machineName);
+  }
   if (options.functionName === CONVERGE_FUNCTION) {
     const status = await readConvergeStatus(sftp, deps, options.params?.dry_run === true);
     return prepareConvergeVault(vault, status);

@@ -25,6 +25,7 @@ import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import type { RestoreOptions } from './backup.js';
+import { markRestoredCopy } from './backup-restore-lineage.js';
 import type { BackupManifestEntry } from './backup-storage.js';
 import {
   parseRestoreStats,
@@ -277,6 +278,8 @@ export async function runChunkRestore(args: {
   allowUnopenable?: boolean;
   /** Continue past lost or corrupt chunks, leaving their cells as holes; only into a new name. */
   salvage?: boolean;
+  /** It is a copy: its mailers, schedules and workers are held back from its first start on. */
+  copy?: boolean;
   /** The backup store to read from; absent or `home` is the home store. */
   store?: string;
   /** A failed outcome this accepts is returned instead of rendered, so the caller can try another store. */
@@ -310,6 +313,7 @@ export async function runChunkRestore(args: {
         no_seed: noSeed,
         ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
         ...(args.salvage ? { salvage: true } : {}),
+        ...(args.copy ? { fork: true } : {}),
         ...storeParam(args.store ?? HOME_STORE),
       },
       debug,
@@ -435,6 +439,9 @@ bindStepHandler('reportRestoreDamage', ({ output }) => {
 // `--up`: the deploy runs as its own job once the restore job succeeded, from whichever observer sees it finish first.
 bindStepHandler('restoreDeploy', async ({ machine, params }) => {
   const datastore = typeof params.datastore === 'string' ? params.datastore : undefined;
+  if (typeof params.copyOf === 'string') {
+    await markRestoredCopy(String(params.repo), machine, params.copyOf, datastore);
+  }
   await restoreDeploy(String(params.repo), machine, datastore, {
     ...(typeof params.healthWindow === 'string' ? { healthWindow: params.healthWindow } : {}),
     ...(typeof params.healthTimeout === 'string' ? { healthTimeout: params.healthTimeout } : {}),

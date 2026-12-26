@@ -9,6 +9,7 @@
  */
 
 import { archivedRecordOf } from '@rediacc/shared/config-slices';
+import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import { RESERVED_TAG } from '@rediacc/shared/ref';
 import type { ArchivedRepository, RepositoryConfig } from '../../types/index.js';
 import { parseRepoRef, RESERVED_GRAND_TAG } from '../../utils/config-schema.js';
@@ -50,8 +51,7 @@ function collectCandidates(
   const out: RepoCandidate[] = [];
   for (const [key, cfg] of Object.entries(repos)) {
     if (parseRepoRef(key).name !== baseName) continue;
-    const isFork = !!(cfg.grandGuid && cfg.grandGuid !== cfg.repositoryGuid);
-    out.push({ key, kind: isFork ? 'fork' : 'grand', guid: cfg.repositoryGuid });
+    out.push({ key, kind: isForkConfig(cfg) ? 'fork' : 'grand', guid: cfg.repositoryGuid });
   }
   return out;
 }
@@ -210,10 +210,10 @@ export function assertNoCredentialCollision(
  * ambiguity. No-op for non-fork archives.
  */
 export function assertRestoredForkKeyIsExplicit(
-  archived: { name: string; grandGuid?: string; repositoryGuid: string },
+  archived: RepoLineageRecord & { name: string },
   restoredName: string
 ): void {
-  if (!archived.grandGuid || archived.grandGuid === archived.repositoryGuid) return;
+  if (!isForkConfig(archived)) return;
   const { name: base, tag } = parseRepoRef(restoredName);
   if (!restoredName.includes(':') || tag === RESERVED_GRAND_TAG) {
     throw new Error(
@@ -290,9 +290,9 @@ function isForkNotLive(
 }
 
 /**
- * True for a restored repository: `backup restore` registers it under
- * `<name>:latest` with a fresh GUID and the snapshot's lineage as grandGuid,
- * so it looks like a fork whose grand is not in this config. It is the
+ * True for a copy that stands alone under `<name>:latest`, as
+ * the restore test registers its throwaway one: a fork whose grand is not in this config. (A
+ * restored app under `latest` is no fork, see repoLineageOf.) It is the
  * family's only member and no record here carries the lineage GUID, so a bare
  * name has nothing else it could mean. renet-vault-sections.ts
  * findGrandByBareName addresses it by the bare name under the same rule.

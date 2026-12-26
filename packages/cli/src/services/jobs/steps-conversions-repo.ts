@@ -254,7 +254,7 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'renderPolicyResult',
     'success',
-    ['merge'],
+    ['merge', 'lineage', 'name', 'repo'],
     () => import('../../commands/repo-policy.js'),
     true
   ),

@@ -1,3 +1,4 @@
+import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import { getMachineContainers } from '@rediacc/shared/services/machine';
 import { t } from '../i18n/index.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
@@ -18,6 +19,7 @@ import { renderLocalExecutionFailure } from '../utils/local-execution-failures.j
 import { askConfirm } from '../utils/prompt.js';
 import { resolveRepoTarget } from '../utils/repo-target.js';
 import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
+import { lineageFacts, reportLineage, reportStartProblems } from './lost-fork-marks.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
 import { reportUpAll } from './repo-up-all-result.js';
 
@@ -372,8 +374,7 @@ export async function printRepoListTable(resolved: Record<string, unknown>[]): P
   });
   const configLookup = new Map<
     string,
-    {
-      grandGuid?: string;
+    RepoLineageRecord & {
       tag?: string;
       gpuDevices?: string[];
       lifecycleRoot?: boolean;
@@ -382,7 +383,10 @@ export async function printRepoListTable(resolved: Record<string, unknown>[]): P
   >();
   for (const rc of repoConfigs) {
     configLookup.set(rc.config.repositoryGuid, {
+      repositoryGuid: rc.config.repositoryGuid,
       grandGuid: rc.config.grandGuid,
+      parentGuid: rc.config.parentGuid,
+      lineage: rc.config.lineage,
       tag: rc.config.tag,
       gpuDevices: rc.config.gpuDevices,
       lifecycleRoot: rc.config.lifecycleRoot,
@@ -456,6 +460,11 @@ async function renderRepoListOutput(output: string | undefined): Promise<void> {
   } else {
     outputService.print(resolved, format);
   }
+  await reportLineage(repositories.map((r) => lineageFacts({ ...r, name: String(r.name) })));
+  reportStartProblems(
+    repositories.map((r) => ({ ...r, name: String(r.name) })),
+    (guid, serverName) => nameResolver(guid, serverName).name
+  );
   outputService.success(t('commands.repo.list.completed'));
 }
 

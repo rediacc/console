@@ -23,7 +23,12 @@ const record = (n: number, days: number, more: Partial<ArchivedRepository> = {})
   ...more,
 });
 const forkOf = (parent: number, n: number, days: number, credential?: string) =>
-  record(n, days, { tag: `f${n}`, grandGuid: guid(parent), credential });
+  record(n, days, {
+    tag: `f${n}`,
+    grandGuid: guid(parent),
+    parentGuid: guid(parent),
+    credential,
+  });
 const ids = (records: ArchivedRepository[]) => records.map((r) => r.repositoryGuid);
 const OLD = ARCHIVE_RETENTION_DAYS + 1;
 
@@ -58,6 +63,20 @@ describe('the bound of the archive', () => {
     const out = boundArchive(forks, [], NOW);
     expect(out[0]).toBe(forks[0]);
     expect(out).toEqual([forks[0], ...forks.slice(3)]);
+  });
+
+  it('counts no record whose lineage is not known, whatever its key', () => {
+    // A fork of a release before 0.6.1 names no parent, and so does an app that was restored under another tag.
+    const unknown = { ...forkOf(1, 10, 20, 'parent'), parentGuid: undefined };
+    const nothing = record(11, 20, { tag: 'f11', credential: 'parent' });
+    const forks = Array.from({ length: ARCHIVED_FORKS_PER_NAME + 1 }, (_, i) =>
+      forkOf(1, 20 + i, 10 - i / 2, 'parent')
+    );
+    expect(boundArchive([unknown, nothing, ...forks], [], NOW)).toEqual([
+      unknown,
+      nothing,
+      ...forks.slice(1),
+    ]);
   });
 
   it('keeps the key of a parent whose record is gone, in its newest forks', () => {

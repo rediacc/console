@@ -391,6 +391,12 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
     message: '--egress-shells needs <ref>.',
   },
   {
+    path: 'repo policy set',
+    rule: 2,
+    argv: ['--workers', 'held'],
+    message: '--workers needs <ref>.',
+  },
+  {
     path: 'config reconcile',
     rule: 0,
     argv: ['--accept-observed', '--machine', 'm'],

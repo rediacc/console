@@ -123,6 +123,13 @@ describe('prompt.ts through real inquirer', () => {
     await answer('Pick', DOWN, ENTER);
     await expect(p).resolves.toBe('b');
   });
+
+  it('askChoice takes the proposed value for a bare Enter', async () => {
+    const choices = ['a', 'b', 'c'].map((value) => ({ name: value, value }));
+    const p = askChoice('Pick', choices, 'c');
+    await answer('Pick', ENTER);
+    await expect(p).resolves.toBe('c');
+  });
 });
 
 describe('server-prompts.ts through real inquirer', () => {

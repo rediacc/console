@@ -107,11 +107,13 @@ export async function askInput(message: string, pattern: RegExp): Promise<string
  */
 export async function askChoice<V extends string>(
   message: string,
-  choices: { name: string; value: V }[]
+  choices: { name: string; value: V }[],
+  /** The answer that Enter gives; the first choice when absent. */
+  proposed?: V
 ): Promise<V> {
   requireInteractive('Selection');
   const { answer } = await promptWhileSeen<{ answer: V }>(
-    [{ type: 'select', name: 'answer', message, choices }],
+    [{ type: 'select', name: 'answer', message, choices, default: proposed }],
     'stderr'
   );
   return answer;

@@ -99,7 +99,11 @@ const mockIsAncestryAvailable = vi.mocked(isAncestryVerificationAvailable);
 const mockAuditLog = vi.mocked(auditLog);
 
 const GRAND: RepositoryConfig = { repositoryGuid: 'abc-123' };
-const FORK: RepositoryConfig = { repositoryGuid: 'def-456', grandGuid: 'abc-123' };
+const FORK: RepositoryConfig = {
+  repositoryGuid: 'def-456',
+  grandGuid: 'abc-123',
+  parentGuid: 'abc-123',
+};
 
 /** term connect: grand-guarded, not destructive, so an opt-in alone clears it. */
 const connect = (ref: string) => enforceResolvedTarget(CMD.TERM_CONNECT, { ref });

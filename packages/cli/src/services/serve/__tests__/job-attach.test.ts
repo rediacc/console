@@ -37,7 +37,7 @@ vi.mock('../../config/config-resources.js', () => ({
         repositoryGuid: `guid-${name}`,
         credential: 'set',
         networkId: 7,
-        ...(name.includes(':') ? { grandGuid: 'guid-grand' } : {}),
+        ...(name.includes(':') ? { grandGuid: 'guid-grand', parentGuid: 'guid-grand' } : {}),
       })
     ),
     getLanguage: vi.fn(() => Promise.resolve('en')),

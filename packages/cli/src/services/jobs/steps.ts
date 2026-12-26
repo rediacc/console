@@ -192,6 +192,10 @@ const DEFINITIONS: StepDefinition[] = [
     () => import('../../commands/backup-restore-own.js')
   ),
   boundStep(
+    { name: 'markRestoredCopy', on: 'success', params: ['repo', 'copyOf', 'datastore'] },
+    () => import('../../commands/backup-restore-lineage.js')
+  ),
+  boundStep(
     { name: 'sayFirstBackup', on: 'success', params: ['name', 'bytes', 'freeBytes'] },
     () => import('../../commands/backup-restore-own.js')
   ),
@@ -372,7 +376,17 @@ const DEFINITIONS: StepDefinition[] = [
       // `repo migrate`: the target up, DNS, the source delete and both unit re-renders, in order, once the source job succeeded.
       name: 'migrateComplete',
       on: 'success',
-      params: ['repo', 'ref', 'source', 'target', 'skipDns', 'keepSource', 'datastore', 'debug'],
+      params: [
+        'repo',
+        'ref',
+        'source',
+        'target',
+        'skipDns',
+        'keepSource',
+        'person',
+        'datastore',
+        'debug',
+      ],
     },
     () => import('../../commands/repo-migrate.js')
   ),
@@ -408,7 +422,7 @@ const DEFINITIONS: StepDefinition[] = [
       // `backup restore --up`: the deploy, as its own job once the restore succeeded.
       name: 'restoreDeploy',
       on: 'success',
-      params: ['repo', 'datastore', 'healthWindow', 'healthTimeout', 'debug'],
+      params: ['repo', 'copyOf', 'datastore', 'healthWindow', 'healthTimeout', 'debug'],
     },
     () => import('../../commands/backup.js')
   ),

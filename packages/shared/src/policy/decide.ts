@@ -43,6 +43,7 @@ import type { DecisionCode, DecisionVerdict } from './decision-codes.js';
 import type { PolicyContext } from './evaluate.js';
 import type { EffectivePolicy } from './merge.js';
 import { evaluateEffectivePolicy } from './merge.js';
+import { type RepoLineageRecord, repoLineageOf } from './repo-lineage.js';
 import type { MutationScope, PolicyOrgRole } from './schema.js';
 
 /** Who asks. An agent is any caller acting without a human at the keyboard. */
@@ -84,15 +85,13 @@ export interface DecisionCommand {
 export type RepoState = 'grand' | 'fork' | 'unresolved';
 
 /**
- * The state of a repo by its GUIDs, never by its name or `:tag`: a fork carries a `grandGuid`
- * naming another repository; a grand lacks one or names itself. No record is `unresolved`, which
- * every rule treats as a grand (fail closed).
+ * The state of a repo by its record (repoLineageOf). Its tag can only make it a grand, never a fork. Only a record `rdc repo fork` made is
+ * a fork here. One that merely carries another repository's lineage can be a real app that was restored, so it is
+ * protected as a grand, and so is one with no record (`unresolved`): fail closed.
  */
-export function repoStateOfRecord(
-  record: { grandGuid?: string | null; repositoryGuid: string } | undefined
-): RepoState {
+export function repoStateOfRecord(record: RepoLineageRecord | undefined): RepoState {
   if (record === undefined) return 'unresolved';
-  return record.grandGuid && record.grandGuid !== record.repositoryGuid ? 'fork' : 'grand';
+  return repoLineageOf(record) === 'fork' ? 'fork' : 'grand';
 }
 
 export interface DecisionTarget {

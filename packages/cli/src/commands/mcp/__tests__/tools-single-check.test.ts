@@ -25,7 +25,12 @@ vi.mock('node:child_process', async (importOriginal) => ({
 
 // Every repo the config names is a grand (no grandGuid), off the ops VM fleet.
 const child = vi.hoisted(() => {
-  const grand: { repositoryGuid: string; grandGuid?: string; placement: { machine: string } } = {
+  const grand: {
+    repositoryGuid: string;
+    grandGuid?: string;
+    parentGuid?: string;
+    placement: { machine: string };
+  } = {
     repositoryGuid: 'g-1',
     placement: { machine: 'prod-1' },
   };
@@ -271,7 +276,12 @@ describe('the child CLI the MCP server spawns', () => {
 });
 
 describe('the fork-blocked check the MCP server leaves to the child (review aa3f2a5f.2)', () => {
-  const fork = { repositoryGuid: 'f-1', grandGuid: 'g-1', placement: { machine: 'prod-1' } };
+  const fork = {
+    repositoryGuid: 'f-1',
+    grandGuid: 'g-1',
+    parentGuid: 'g-1',
+    placement: { machine: 'prod-1' },
+  };
   const forkRefusal = (out: string) => firstError(out).message ?? '';
   /** The argv the executor would hand execFile for this command (executor.ts appends the same tail). */
   async function autostartDisable(env: NodeJS.ProcessEnv) {

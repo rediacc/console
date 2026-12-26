@@ -132,4 +132,22 @@ describe('backup snapshot prints the record renet emits', () => {
     expect(setExitCode).toHaveBeenCalledWith(16);
     expect(outputService.info).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['healthy', {}, true, 'skippedHealthy'],
+    ['busy', {}, true, 'skippedBusy'],
+    ['busy', { overdue: true }, false, 'skippedOverdue'],
+    ['fault', {}, false, 'skippedFault'],
+  ])(
+    'says why nothing was backed up (%s %j), and no summary of 0 B',
+    async (skipKind, more, success, key) => {
+      const skipped = { guid: 'g1', status: 'skipped', reason: 'why', skipKind, ...more };
+      mockExecute.mockResolvedValue({ success, exitCode: 1, stdout: JSON.stringify(skipped) });
+      await snapshot(['--dry-run']);
+      expect(outputService.warn).toHaveBeenCalledWith(
+        `commands.backup.snapshot.${key} {"name":"shop","reason":"why"}`
+      );
+      expect(infoText()).not.toContain('summary');
+    }
+  );
 });

@@ -10,6 +10,7 @@ import { outputService } from '../core/output.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import {
   isRenetFlagUnsupported,
+  isRenetFunctionUnknown,
   type JobOutputCollector,
   renetOlderThanCliMessage,
 } from './job-client.js';
@@ -73,8 +74,9 @@ export function buildRenetExitError(
   stdout: string,
   machineName?: string
 ): string {
-  // A cobra flag rejection means the remote renet predates a flag this CLI passes. It refused before running anything, so the useful answer is the skew and its fix, not the cobra line.
-  if (machineName && isRenetFlagUnsupported(`${stderr}\n${stdout}`)) {
+  // A cobra flag rejection or an unknown function means the remote renet predates what this CLI asks for. It refused before running anything, so the useful answer is the skew and its fix, not the line it printed.
+  const output = `${stderr}\n${stdout}`;
+  if (machineName && (isRenetFlagUnsupported(output) || isRenetFunctionUnknown(output))) {
     return renetOlderThanCliMessage(machineName);
   }
   const base = `renet exited with code ${exitCode}`;

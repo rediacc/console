@@ -39,7 +39,7 @@ import {
   renetHold,
   renetMayUpload,
 } from './renet-upload-decision.js';
-import { buildRepositories, type RepoEntryConfig } from './renet-vault-sections.js';
+import { buildRepositories, type RepoEntryConfig, withLineage } from './renet-vault-sections.js';
 
 // The SSH key helpers moved to services/machine/ssh-key.ts so the connection pool can read a team key without importing renet. Re-exported here: this module is where the rest of the CLI has always imported them from.
 export { readOptionalSSHKey, readSSHKey } from '../machine/ssh-key.js';
@@ -505,7 +505,7 @@ export function buildLocalVault(opts: BuildLocalVaultOptions): string {
       datastore: opts.machine.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH,
       known_hosts: opts.sshKnownHosts,
     },
-    params: opts.params,
+    params: withLineage(opts.functionName, opts.params, opts.repositoryConfigs),
     extra_machines: extraMachines,
     repository_credentials: opts.repositoryCredentials ?? {},
     repositories,

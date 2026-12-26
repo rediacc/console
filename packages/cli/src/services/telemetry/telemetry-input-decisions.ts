@@ -49,6 +49,7 @@ export const SENT_OPTION_VALUES: ReadonlySet<string> = new Set([
   'uid',
   'vm-id',
   'weight',
+  'workers',
   'writes',
 ]);
 
@@ -229,6 +230,7 @@ export const MASKED_OPTION_VALUES: ReadonlySet<string> = new Set([
   'store-domain',
   'stream',
   'tag',
+  'take-network-back',
   'target',
   'tcp-ports',
   'template',

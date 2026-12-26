@@ -41,6 +41,8 @@ import { autoProvisionTarget, buildPushParams, confirmContactOfNewTarget } from 
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
 import { runMigrateJob } from './repo-migrate-job.js';
+import { carryForkSettings } from './repo-migrate-settings.js';
+import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
 export { migrateJobSteps } from './repo-migrate-job.js';
 export { extractMigrateResult, renderMigrateResult } from './repo-migrate-result.js';
@@ -320,10 +322,13 @@ export async function completeOnTarget(params: {
   skipDns: boolean;
   keepSource: boolean;
   sourceDatastore: SourceDatastore;
+  /** Somebody at a terminal ordered the migrate ({@link carryForkSettings}). */
+  person: boolean;
   debug: boolean;
 }): Promise<void> {
   const { name, repoKey, from, to } = params;
   outputService.info(`\n${t('commands.repo.migrate.phase3')}`);
+  await carryForkSettings(params);
   try {
     await startOnTarget(repoKey, to, params.skipDns, params.debug);
   } catch (err) {
@@ -471,6 +476,7 @@ async function migrateFamily(args: {
     skipDns: options.skipDns === true,
     keepSource: options.keepSource === true,
     sourceDatastore,
+    person: isPersonAtTerminal(),
     debug: options.debug === true,
   });
   outputService.info(`  Total: ${formatStepDuration(Date.now() - args.migrationStart)}`);
@@ -548,12 +554,15 @@ async function completeFamilyOnTarget(params: {
   skipDns: boolean;
   keepSource: boolean;
   sourceDatastore: SourceDatastore;
+  /** Somebody at a terminal ordered the migrate ({@link carryForkSettings}). */
+  person: boolean;
   debug: boolean;
 }): Promise<void> {
   const { name, repoKeys, from, to } = params;
   outputService.info(`\n${t('commands.repo.migrate.phase3')}`);
   try {
     for (const repoKey of repoKeys) {
+      await carryForkSettings({ ...params, repoKey });
       await startOnTarget(repoKey, to, params.skipDns, params.debug);
     }
   } catch (err) {

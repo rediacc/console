@@ -7,6 +7,7 @@
  */
 
 import { DEFAULTS } from '@rediacc/shared/config';
+import { type RepoLineageRecord, repoLineageOf } from '@rediacc/shared/policy';
 
 const RESERVED_GRAND_TAG = DEFAULTS.REPOSITORY.TAG;
 
@@ -30,9 +31,7 @@ export function prePromoteAgeDays(key: string, now = new Date()): number | undef
 }
 
 /** The fields of a stored or flat repository record the grand rule reads. */
-interface GrandRuleRecord {
-  repositoryGuid: string;
-  grandGuid?: string;
+interface GrandRuleRecord extends RepoLineageRecord {
   immutable?: boolean;
 }
 
@@ -68,7 +67,8 @@ export function grandTagFor(
 ): string | undefined {
   const keys = Object.keys(tags).sort((a, b) => Number(a > b) - Number(a < b));
   if (isCommitFamily(name, tags)) return RESERVED_GRAND_TAG;
-  const grands = keys.filter((tag) => !isForkConfig(tags[tag]));
+  // By the GUIDs alone, not by repoLineageOf: a name must not change its meaning because of what somebody says or of a tag.
+  const grands = keys.filter((tag) => !carriesOtherLineage(tags[tag]));
   if (recorded !== undefined && grands.includes(recorded)) return recorded;
   if (grands.length > 0) {
     return grands.includes(RESERVED_GRAND_TAG) ? RESERVED_GRAND_TAG : grands[0];
@@ -102,11 +102,30 @@ export function grandTagsOf(
   return out;
 }
 
+/** True iff `repo fork` made the record, which proves it. A restored or uploaded app that carries a lineage is not one. */
+export function isMadeByFork(cfg: RepoLineageRecord): boolean {
+  return isKnownFork(cfg) && !!cfg.parentGuid;
+}
+
+/** True iff it is certainly a fork, by proof or by a person's word. What protects real apps lets only these through. */
+export function isKnownFork(cfg: RepoLineageRecord): boolean {
+  return repoLineageOf(cfg) === 'fork';
+}
+
 /**
- * True iff this config entry is a fork. A fork has a `grandGuid` pointing
- * at a different repository (its production source). A grand repo either
- * lacks `grandGuid` or has it equal to its own `repositoryGuid`.
+ * True iff the entry is a fork, or may be one: it carries another repository's lineage and nobody has said that it is an
+ * app of its own. A rule that protects real apps asks {@link isKnownFork} instead.
  */
-export function isForkConfig(cfg: GrandRuleRecord): boolean {
-  return !!(cfg.grandGuid && cfg.grandGuid !== cfg.repositoryGuid);
+export function isForkConfig(cfg: RepoLineageRecord): boolean {
+  return repoLineageOf(cfg) !== 'original';
+}
+
+/** An original although it carries another repository's lineage: an app that was restored. The machine may not know it. */
+export function isRestoredOriginal(cfg: RepoLineageRecord): boolean {
+  return carriesOtherLineage(cfg) && !isForkConfig(cfg);
+}
+
+/** True iff its backups lie under another repository's lineage, whatever it is itself. */
+export function carriesOtherLineage(cfg: RepoLineageRecord): boolean {
+  return !!cfg.grandGuid && cfg.grandGuid !== cfg.repositoryGuid;
 }

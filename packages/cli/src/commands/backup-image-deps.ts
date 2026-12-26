@@ -351,10 +351,9 @@ async function registerUploaded(entry: RegisterEntry): Promise<void> {
   const networkId = await configService.allocateNetworkId({
     floor: await targetFloor({ machine: entry.machine }),
   });
-  // A fresh GUID minted before the transfer (so a resume lands in the same staging), carrying the source's lineage as grandGuid, exactly as `backup restore` registers a restored image.
+  // A fresh GUID minted before the transfer (so a resume lands in the same staging). The record is a new root, as the one `backup restore` registers: no grandGuid, which would call it a fork and leave it out of backups. Its own snapshots open their own lineage; the source's stay with the source.
   await configService.addRepository(compositeKey(entry.name, entry.tag), {
     repositoryGuid: entry.guid,
-    ...(entry.lineage ? { grandGuid: entry.lineage } : {}),
     restoredFrom: entry.restoredFrom,
     restored: { from: entry.restoredFrom, at: new Date().toISOString() },
     tag: entry.tag,

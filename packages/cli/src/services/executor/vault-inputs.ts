@@ -21,6 +21,9 @@ interface LoadedRepoEntry {
   name: string;
   networkId?: number;
   grandGuid?: string;
+  parentGuid?: string;
+  lineage?: 'original' | 'fork';
+  tag?: string;
   secretFiles?: { name: string; value: string }[];
 }
 
@@ -38,6 +41,9 @@ function buildLoadedRepoEntry(name: string, config: RepositoryConfig): LoadedRep
     name,
     networkId: config.networkId,
     ...(config.grandGuid ? { grandGuid: config.grandGuid } : {}),
+    ...(config.parentGuid ? { parentGuid: config.parentGuid } : {}),
+    ...(config.lineage ? { lineage: config.lineage } : {}),
+    ...(config.tag ? { tag: config.tag } : {}),
     ...(secretFiles.length > 0 ? { secretFiles } : {}),
   };
 }

@@ -1113,7 +1113,7 @@
       "descriptionShort": "Named, movable storage pools",
       "description": "Named storage pools that hold repositories. A datastore is mobile (attach it to a machine, move it to another) and single-mounter (exactly one machine holds it at a time). The implicit default datastore on each machine is not managed here.",
       "resize": {
-        "description": "Grow or shrink a datastore. This is an offline operation: the repositories inside it must be stopped.",
+        "description": "Grow or shrink a local datastore. This is an offline operation: detach the datastore first.",
         "sizeOption": "New size (for example 200G)",
         "descriptionShort": "Grow or shrink a datastore",
         "resized": "Datastore \"{{ref}}\" resized to {{size}}."
@@ -1182,7 +1182,7 @@
       },
       "detach": {
         "descriptionShort": "Detach a datastore from its machine",
-        "description": "Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
+        "description": "Detach a datastore from its machine. Repositories inside it must be stopped first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
         "discardOption": "Throw away a local-writes fork and its writes. The data is not recoverable.",
         "confirmDiscard": "Discard fork \"{{ref}}\" and everything written to it?",
         "aborted": "Nothing was discarded.",
@@ -1241,7 +1241,20 @@
         "examples": {
           "basic": "Deploy a repository on its machine.",
           "all": "Deploy every repository on a machine at once."
-        }
+        },
+        "checkingLineage": "Checking whether {{name}} is a fork",
+        "askLineage": "{{name}} came from an upload or a restore, and nothing proves whether it is the real app or a copy. What is it?",
+        "lineageOriginal": "The real app: open network, mailers and workers run",
+        "lineageFork": "A copy: limited network, mailers and workers are held back, and AI agents may change or delete it like any other fork",
+        "lineageLater": "Decide later: it runs like the real app, and each start says so",
+        "optionTakeNetworkBack": "Stop the old copy that has run in the place of this app since a promote up to version 4.0.1, and start the app with its own data. Only a person at a terminal can say it. Nothing is deleted",
+        "unknownTime": "an unknown time",
+        "checkingCopy": "Looking at what runs in the place of {{name}}",
+        "notItsCopy": "{{copy}} is not known as a copy of {{name}} in this config, so nothing was stopped. Run the command with the config that made it",
+        "copyDoesNotServe": "{{copy}} does not run in the place of {{name}}, so there is nothing to take back. Start the app: rdc repo up {{name}}",
+        "confirmTakeBack": "Stop {{copy}} and start {{name}} with its own data?\n{{copy}} has run in the place of {{name}} at least since {{since}}. What came in since, such as orders and mail, is only in {{copy}}, and the site will not show it.\nLast written: {{name}} {{appWritten}}, {{copy}} {{copyWritten}}.\nNothing is deleted. {{copy}} can be started beside it to bring the new entries over",
+        "takeBackDeclined": "{{copy}} runs on as it is",
+        "askLostMark": "This config has made {{name}} as a copy of {{parent}}, but the machine calls it a real app. An older version can have lost that mark, or this is not the config of that app. Is {{name}} a copy of {{parent}}?"
       },
       "mount": {
         "starting": "Mounting \"{{repository}}\" on \"{{machine}}\"...",
@@ -1367,7 +1380,23 @@
         "examples": {
           "basic": "List the repositories on a machine.",
           "byDatastore": "List the repositories that live in a datastore."
-        }
+        },
+        "lostForkMark": "{{name}} is a fork of {{parent}}, but the machine treats it as an original: its network is open and its mailers run. Mark it again, without starting it: rdc repo policy set {{name}} --lineage fork",
+        "startFailed": "{{name}} does not start by itself ({{count}} failed attempts): {{error}}. Start it with: rdc repo up {{name}}",
+        "recordUnreadable": "The record that says whether {{name}} is a fork cannot be read, so it may not start by itself: {{error}}. If it is an original: rdc repo policy set {{name}} --lineage original. If it is a fork: rdc repo policy set {{name}} --lineage fork",
+        "unclearOriginal": "{{name}} carries the lineage of {{parent}}, and the machine treats it as an original. Right if it is an app that was restored. If it is a copy to try things on: rdc repo policy set {{name}} --lineage fork",
+        "unclearFork": "{{name}} carries the lineage of {{parent}}, and the machine treats it as a fork: its network is limited, and its mailers and workers are held back. Right if it is a copy to try things on. If it is an app that was restored: rdc repo policy set {{name}} --lineage original",
+        "unprovenFork": "Nobody has said whether {{name}} is a real app or a copy of {{parent}}. It runs like a real app, with an open network and with its mailers. If it is an app that was restored: rdc repo policy set {{name}} --lineage original. If it is a copy: rdc repo policy set {{name}} --lineage fork",
+        "forksSealed": "Marked as forks, with a limited network from now on: {{names}}. Their mailers and workers stop at the next start",
+        "forkNotSealed": "{{name}} is a fork and could not be marked as one: {{error}}. Try again: rdc repo policy set {{name}} --lineage fork",
+        "forksNotChecked": "The forks on {{machine}} were not checked: {{error}}",
+        "unprovenHeld": "Nobody has said whether {{name}} is a real app or a copy of {{parent}}. Until then its mailers and workers are held back, and its network is: {{egress}}. If it is an app that was restored: rdc repo policy set {{name}} --lineage original. If it is a copy: rdc repo policy set {{name}} --lineage fork",
+        "unprovenUnchanged": "Nobody has said whether {{name}} is a real app or a copy of {{parent}}, so nothing was changed. If it is an app that was restored: rdc repo policy set {{name}} --lineage original. If it is a copy: rdc repo policy set {{name}} --lineage fork",
+        "lineageContradicted": "The config calls {{name}} a fork, but the machine says that it is an app of its own. Nothing was changed. If it is an app: rdc repo policy set {{name}} --lineage original. If it is a copy: rdc repo policy set {{name}} --lineage fork",
+        "unruledOpen": "{{name}} was in use when renet began to limit forks, so it stays open until a person rules on it. To keep it so: rdc repo policy set {{name}} --egress open --workers run. To limit it like any other fork: rdc repo policy set {{name}} --egress registry --workers held",
+        "unruledSealed": "{{name}} is limited now and was open before, and its mailers, schedules and workers are held back. If somebody works with it: rdc repo policy set {{name}} --egress open --workers run",
+        "unruledOldCopy": "{{name}} runs beside {{parent}} and looks like the old data that a promote up to version 4.0.1 leaves. Its mailers, schedules and workers were stopped, because they would send the mail of {{parent}} a second time. If somebody works with it: rdc repo policy set {{name}} --egress open --workers run",
+        "oldCopyServes": "{{name}} CANNOT START: its old copy {{copy}} runs in its place, at least since {{since}}. A promote up to version 4.0.1 did that. Nothing was stopped, because what came in since, such as orders and mail, is only in {{copy}}. To run {{name}} with its own data again: rdc repo up {{name}} --take-network-back {{copy}}"
       },
       "create": {
         "descriptionShort": "Create a new repository",
@@ -1652,8 +1681,11 @@
           "egressOption": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)",
           "egressShellsOption": "Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way",
           "examples": {
-            "egress": "Let a fork reach only the container registry."
-          }
+            "egress": "Let a fork reach only the container registry.",
+            "workers": "Hold back the mailers, schedules and workers of a fork."
+          },
+          "lineageOption": "State what the repository is: a fork (network limited, mailers and workers held back) or an original. Only a person at a terminal can say it. Nothing is started or stopped",
+          "workersOption": "Whether the mailers, schedules and workers of a fork run: held (default) or run. Only a person at a terminal can let them run, because they send real mail. It counts from the next start"
         },
         "get": {
           "description": "Show the stored machine default, the repository override (with a ref), and the effective merged policy the maintainer acts on",
@@ -1674,8 +1706,25 @@
           "effective": "Egress: {{policy}}",
           "unreadable": "Egress: unreadable ({{error}})",
           "shellsBound": "Shells: bound by the egress policy",
-          "shellsExempt": "Shells: exempt from the egress policy (the containers stay bound)"
-        }
+          "shellsExempt": "Shells: exempt from the egress policy (the containers stay bound)",
+          "isDefault": "Nobody set this policy: it is the default for a fork",
+          "addedByPerson": "{{address}}: allowed by a person ({{as}}) on {{date}}",
+          "addedByClient": "{{address}}: allowed without a person ({{as}}, {{through}}) on {{date}}",
+          "notTaken": "{{address}} is allowed, but not all of its addresses: {{reason}}",
+          "unresolved": "{{address}} has no address now. It opens as soon as it has one"
+        },
+        "heldBack": "Mailers, schedulers and workers: held back",
+        "heldBackRunning": "Still running, although a fork holds them back: {{services}}. They stop at the next start; stop them now with 'rdc repo down' and 'rdc repo up'",
+        "lineageNeedsRef": "--lineage needs a repository",
+        "lineageNoParent": "\"{{name}}\" is an original in the config, so there is no repository it could be a fork of",
+        "lineageIsFork": "\"{{name}}\" was made with 'rdc repo fork'. To make it the original, use 'rdc repo promote {{name}}'",
+        "lineageNotTaken": "{{name}} was not marked as: {{lineage}}. The renet on the machine is older than this command and ignored it. Update it with 'rdc machine setup', then try again",
+        "confirmFork": "Call {{name}} a copy? Its network is limited, and its mailers and workers stop at the next start. AI agents may then change or delete it like any other fork, without the protection of a real app",
+        "forkDeclined": "{{name}} stays as it is",
+        "workersNeedsRef": "--workers needs a repository ref: it belongs to one fork",
+        "workersGrand": "\"{{name}}\" is a grand repository, so its mailers, schedules and workers always run. --workers is for forks",
+        "workersRun": "Mailers, schedulers and workers: they run from the next start on",
+        "workersHeld": "Mailers, schedulers and workers: held back"
       },
       "push": {
         "description": "Push repository to another machine. Storage destinations are retired; use `rdc backup snapshot` for point-in-time backup. For machine-to-machine transfer, the encrypted repo image is copied with the SAME GUID, so this is a backup/migration, not a fork. To create an independent fork, use 'repo fork' first, then push. A pushed copy lands as a backup ARTIFACT: boot it on the target with 'backup restore <ref> --as <name> -m <target> --up'",
@@ -1751,7 +1800,11 @@
         "examples": {
           "basic": "Move a repository to another machine.",
           "strategy": "Move a repository using the physical copy strategy."
-        }
+        },
+        "settingsCarried": "The settings of {{name}} came along: {{settings}}",
+        "settingNetwork": "network",
+        "settingWorkers": "mailers, schedules and workers",
+        "settingsNotCarried": "The settings of {{name}} did not come along from {{machine}}: {{error}}. It reaches the container registries only, and its mailers, schedules and workers are held back. To see them: rdc repo policy get {{name}}"
       },
       "sync": {
         "description": "Sync repositories and files (bulk push/pull, file transfer)",
@@ -2468,7 +2521,13 @@
         "ownLicenceFailed": "{{name}} is restored, but its license still names the app it came from: {{reason}}. Its first backups may be stored with those of that app. Run: rdc plan refresh --repo {{name}}",
         "retentionLeftBehind": "How long backups are kept was set for the source and is not set for {{name}}. To keep them the same way, run: rdc backup retention set {{name}} {{options}}",
         "copiesLeftBehind": "The backups of the source are copied to {{stores}}, those of {{name}} are not. The backup strategy that covers {{name}} sets this: rdc backup strategy bind <strategy> -m {{machine}}",
-        "rulesUnknown": "Whether the source has rules for its backups that {{name}} does not have could not be read: {{reason}}"
+        "rulesUnknown": "Whether the source has rules for its backups that {{name}} does not have could not be read: {{reason}}",
+        "askCopy": "Is {{name}} a copy, or the app itself? {{source}} is gone, or its machine does not answer",
+        "isApp": "The app itself: it starts with all its mailers, schedules and workers",
+        "isCopy": "A copy: it starts without them, and its network reaches the container registries only",
+        "copyNotMarked": "{{name}} could not be marked as a copy, so it was not started: {{error}}. It would start like a real app, with its mailers",
+        "lookingForApp": "Looking whether {{name}} is still on its machine",
+        "askCopyBeside": "Is {{name}} a copy, or the app itself? {{source}} is still on its machine: the app itself would send its mail a second time"
       },
       "retention": {
         "clear": {
@@ -2586,7 +2645,11 @@
         "cpuLimit": "CPU limit: {{percent}}% of all cores (CPUQuota={{quota}})",
         "cpuLimitUnenforced": "CPU limit: {{percent}}% requested, not enforced on this machine",
         "identityChanged": "{{name}} is not the image this repository was backed up from. If the change is intended, run again with --accept-identity-change.",
-        "optionAcceptIdentityChange": "Take this image as the new baseline when its encryption identity changed or it shrank; uploads a full snapshot"
+        "optionAcceptIdentityChange": "Take this image as the new baseline when its encryption identity changed or it shrank; uploads a full snapshot",
+        "skippedHealthy": "{{name}}: nothing to do now ({{reason}})",
+        "skippedBusy": "{{name}}: in use, not backed up in this run ({{reason}})",
+        "skippedOverdue": "{{name}}: in use, not backed up in this run ({{reason}}), and its last backup is older than its interval",
+        "skippedFault": "{{name}}: NO BACKUP until this is settled: {{reason}}"
       },
       "status": {
         "descriptionShort": "Show backup status and timer state on a remote machine",
@@ -4457,7 +4520,7 @@
       "query": "Show full machine status",
       "containers": "Show container status only",
       "health": "Health check for CI/CD",
-      "keyConcepts": "\nKey Concepts:\n\n  Query Filters\n    • rdc machine status <name> returns all sections by default\n    • Use --system, --repositories, --containers, --services, --network, --block-devices to filter\n    • JSON output enriches containers with: repository (resolved name), domain, autoRoute\n\n  Health & Monitoring\n    • machine health exits with: 0=healthy, 1=warning, 2=error. Use for CI/CD gates\n    • machine status <name> --containers --health-check exits 2 if any container is unhealthy\n    • machine status <name> --services --stability-check exits 2 if any service is failed, restarting, or has >3 restarts\n    • machine prune removes leftovers of deleted repos\n\n  Datastore\n    • Each repository is stored encrypted at rest; it is readable on the machine only while mounted\n    • Effective free space = min(disk free, datastore free). Expand with: rdc datastore resize\n"
+      "keyConcepts": "\nKey Concepts:\n\n  Query Filters\n    • rdc machine status <name> returns all sections by default\n    • Use --system, --repositories, --containers, --services, --network, --block-devices to filter\n    • JSON output enriches containers with: repository (resolved name), domain, autoRoute\n\n  Health & Monitoring\n    • machine health exits with: 0=healthy, 1=warning, 2=error. Use for CI/CD gates\n    • machine status <name> --containers --health-check exits 2 if any container is unhealthy\n    • machine status <name> --services --stability-check exits 2 if any service is failed, restarting, or has >3 restarts\n    • machine prune removes leftovers of deleted repos\n\n  Datastore\n    • Each repository is stored encrypted at rest; it is readable on the machine only while mounted\n    • Effective free space = min(disk free, datastore free). Expand the pool on the machine with: sudo renet datastore expand --path <path> --size <size>\n"
     },
     "repo": {
       "create": "Create encrypted repo",
@@ -4519,7 +4582,7 @@
       "configRecover": "An AI agent cannot restore the backup of a config: the backup can hold an older policy and older credentials. Ask a person to run the command at a terminal",
       "vaultDisable": "Nothing was changed. Only a person may unlink config \"{{name}}\" from its store: the local copy holds its credentials without the seal of the store, and no policy governs it. Ask a person to run \"{{cmd}}\" at a terminal",
       "serverChange": "Config \"{{name}}\" is linked to a store or carries a policy, so only a person may point it at an account server that it does not name. Nothing was changed. Ask a person to run the command with --server {{server}} at a terminal",
-      "lineageField": "{{pointer}}: an AI agent cannot make a repository count as a fork in the config, because it may change and delete a fork freely. A fork is made with \"rdc repo fork\"",
+      "lineageField": "{{pointer}}: whether a repository is a fork or an original is for a person to say, because it decides what an AI agent may do with it. Ask them to run \"rdc repo policy set <repo> --lineage fork\" or \"--lineage original\" at a terminal. A fork to work on is made with \"rdc repo fork\"",
       "showReveal": "--reveal is blocked in agent environments. Use `rdc config show` (redacted) or `rdc config field get --pointer <pointer> --digest` for a safe fingerprint.",
       "revealRequiresTty": "--reveal requires an interactive TTY; refusing to print sensitive value to a pipe.",
       "showRevealRequiresTty": "--reveal requires an interactive TTY; refusing to pipe plaintext to a non-TTY sink.",
@@ -4545,7 +4608,10 @@
       "personRuns": "{{reason}}\n\nThis client cannot ask the user. Ask the user to run the command in a terminal.",
       "confirmStale": "This confirmation no longer matches the call. Call the tool again to be asked again.",
       "confirmByArgument": "To go ahead, ask the user, then call {{tool}} again with the same arguments and confirm set to \"{{value}}\".",
-      "dedicatedWrapper": "Agents cannot run \"{{program}}\" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  {{dedicated}}"
+      "dedicatedWrapper": "Agents cannot run \"{{program}}\" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  {{dedicated}}",
+      "lineageByPerson": "Nothing was changed. Whether \"{{name}}\" is a real app or a copy is for a person to say: it decides about its network, its mailers and what an AI agent may do with it. Ask them which one it is, and to run \"rdc repo policy set {{name}} --lineage {{lineage}}\" at a terminal if that is right. An AI agent, a served request, a script and --yes do not count",
+      "workersByPerson": "Nothing was changed. The mailers, schedules and workers of a fork send real mail and work on real orders, so only a person can let them run. Ask them to run \"rdc repo policy set {{name}} --workers run\" at a terminal if that is right. An AI agent, a served request, a script and --yes do not count",
+      "takeBackByPerson": "Nothing was stopped. To start \"{{name}}\" with its own data changes what its site shows, and what came in since is only in the old copy. Only a person can decide that. Ask them to run the command at a terminal. An AI agent, a served request, a script and --yes do not count"
     },
     "approval": {
       "needsTap": "This command needs an approval tap ({{reasons}}).",
@@ -4598,7 +4664,8 @@
       "forgetAttached": "Refused: datastore \"{{ref}}\" is attached to {{machine}}, so its record is still needed. Nothing was changed. Delete it without --forget-record, which looks into it first, or detach it.",
       "forgetByAgent": "Refused: whether the data of datastore \"{{ref}}\" may be left behind without a record is for a person to decide, not for an AI agent. Nothing was changed.",
       "deletePutAside": "Refused: datastore \"{{ref}}\" on {{machine}} holds {{count}} copy/copies that a transfer put aside, and they may exist nowhere else: {{copies}}. Nothing was deleted; --force does not cover this. A person decides about each one on the machine: '{{command}}' shows them with the commands that bring one back or delete it. Then run the command again.",
-      "deleteImagesUnlisted": "Refused: the repository images in datastore \"{{ref}}\" on {{machine}} could not be listed, so nothing was deleted; --force does not cover this: {{error}}. Make the machine reachable and the datastore attached, then run the command again."
+      "deleteImagesUnlisted": "Refused: the repository images in datastore \"{{ref}}\" on {{machine}} could not be listed, so nothing was deleted; --force does not cover this: {{error}}. Make the machine reachable and the datastore attached, then run the command again.",
+      "cowSizeNeedsLocalWrites": "--cow-size needs --attach-to and --writes local."
     },
     "editor": {
       "notFound": "No editor configured. Set $GIT_EDITOR, git config core.editor, $VISUAL, or $EDITOR, or pass --editor.",
@@ -5199,7 +5266,7 @@
       "said": "A copy of \"{{repo}}\" on {{machine}} was put aside and not deleted: {{why}}. Put aside: {{copy}}. In its place now: {{now}}. It stays until a person deletes it. To go back to it, run on {{machine}}: {{command}}",
       "saidWithoutDetails": "A copy of \"{{repo}}\" on {{machine}} was put aside and not deleted, because nothing proves that it is older than what was sent. It stays until a person deletes it. To see it, run on {{machine}}: {{command}}",
       "why": {
-        "noRecord": "no earlier transfer has left a record of it, so nothing proves that it is older than what was sent. The first transfer after an update of rdc can meet this once",
+        "noRecord": "no earlier transfer has left a record of it, so nothing proves that it is older than what was sent. This can happen once, at the first transfer after an update of rdc",
         "otherSender": "it was not sent from here, or this side was put back to an earlier state since, so it may be the newer one",
         "otherImage": "it was sent from another image than the one here today, for example before a restore, so it may be the newer one",
         "unknown": "nothing proves that it is older than what was sent"

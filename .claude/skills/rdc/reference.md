@@ -1098,7 +1098,7 @@ Attach a datastore to a machine. Exactly one machine holds a datastore at a time
 
 ### rdc datastore detach <datastore>
 
-Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.
+Detach a datastore from its machine. Repositories inside it must be stopped first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.
 
 **Options:**
 
@@ -1145,7 +1145,7 @@ List a datastore's snapshots.
 
 ### rdc datastore resize <datastore>
 
-Grow or shrink a datastore. This is an offline operation: the repositories inside it must be stopped.
+Grow or shrink a local datastore. This is an offline operation: detach the datastore first.
 
 **Options:**
 
@@ -1220,6 +1220,7 @@ Deploy or update a repository (mount, then run the Rediaccfile's up). The machin
 - `--no-start`: Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; unlocks the encrypted volume and, for cluster repos, prepares its persistent volumes).
 - `--skip-checkpoint`: No effect in this version: the app always starts from its disk
 - `--tls`: Request dedicated TLS cert for this repo (forks use shared machine cert by default)
+- `--take-network-back <copy>`: Stop the old copy that has run in the place of this app since a promote up to version 4.0.1, and start the app with its own data. Only a person at a terminal can say it. Nothing is deleted
 - `--no-wait`: Return once containers are started; health checks continue in the background
 - `--all`: Deploy every repository whose home is --machine (batch form)
 - `-m, --machine <name>`: With --all: the machine whose repositories to run the batch against
@@ -1710,6 +1711,8 @@ Set size policy fields. Only the flags you pass are changed; other stored fields
 - `--clear-limits`: Remove every limit and the RAM volume of the repository
 - `--egress <policy>`: Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)
 - `--egress-shells <mode>`: Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way
+- `--lineage <kind>`: State what the repository is: a fork (network limited, mailers and workers held back) or an original. Only a person at a terminal can say it. Nothing is started or stopped
+- `--workers <state>`: Whether the mailers, schedules and workers of a fork run: held (default) or run. Only a person at a terminal can let them run, because they send real mail. It counts from the next start
 - `--force`: Allow a memory cap below the repository's current memory use
 - `-m, --machine <name>`: Target machine name
 - `--debug`: Enable debug output

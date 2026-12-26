@@ -40,6 +40,7 @@ import {
   repoNamerOf,
   transfersOf,
 } from './health-folds.js';
+import { applyInterrupted } from './health-interrupted.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
 
 const exitCodeStatusHandlers: Record<number, () => void> = {
@@ -363,7 +364,9 @@ export async function composeMachineHealth(name: string, listing: unknown) {
     certificatesOf(listResult)
   );
   // Without a listing the verdict says so already.
-  const judged = listResult ? applyTransfers(verdict, transfersOf(listResult), name) : verdict;
+  const judged = listResult
+    ? applyInterrupted(applyTransfers(verdict, transfersOf(listResult), name), listResult)
+    : verdict;
   const health = nameRepoGuids(judged, repoNamerOf(guidMap, listedRepositories(listResult)));
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }

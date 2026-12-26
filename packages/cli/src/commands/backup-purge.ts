@@ -14,6 +14,7 @@ import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { configService } from '../services/config/config-resources.js';
+import { carriesOtherLineage } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
@@ -154,7 +155,7 @@ async function resolvePurgeTarget(repoRef: string): Promise<PurgeTarget> {
   }
   await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: repoKey, onAccount: true });
   // A fork's lineage is its parent's: purging it would take the parent's backups with it.
-  if (repo.grandGuid && repo.grandGuid !== repo.repositoryGuid) {
+  if (repo.grandGuid && carriesOtherLineage(repo)) {
     const app = await recordOf(repo.grandGuid);
     if (!app) throw new ValidationError(appIsGone(repoKey, repo.grandGuid));
     throw new ValidationError(t('commands.backup.purge.forkRefused', { name: repoKey }));

@@ -59,7 +59,7 @@ function config(): RdcConfig {
           placement: { machine: 'm1' },
           tags: {
             latest: { repositoryGuid: SHOP_GRAND },
-            trial: { repositoryGuid: SHOP_TRIAL, grandGuid: SHOP_GRAND },
+            trial: { repositoryGuid: SHOP_TRIAL, grandGuid: SHOP_GRAND, parentGuid: SHOP_GRAND },
           },
         },
       },

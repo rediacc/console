@@ -25,6 +25,7 @@ import { registerBackupOpsCommands } from './backup-ops.js';
 import { registerBackupPurge } from './backup-purge.js';
 import { restoreResolver, runChunkRestore, settleRestore } from './backup-restore-chunk.js';
 import { ensureRestorePullLicense } from './backup-restore-license.js';
+import { isRestoredCopy } from './backup-restore-lineage.js';
 import { announceFirstBackup } from './backup-restore-own.js';
 import { assertRestorePathFlags, isPathRoute, runRestorePath } from './backup-restore-path.js';
 import {
@@ -250,6 +251,7 @@ function registerBackupRestore(backup: Command): void {
           ? (chunk.resolve.pick ?? (await pickStores(readFrom, options.from)))
           : undefined;
         // One registration per chunk attempt, after its store resolved the snapshot: a failed attempt's rollback step removes it, and the next store registers it again.
+        const copy = await isRestoredCopy(source, targetName, sourceKey);
         const registerTarget = async (snapshot?: string): Promise<string> => {
           const identity = restoredIdentity();
           const networkId = await configService.allocateNetworkId({
@@ -296,6 +298,7 @@ function registerBackupRestore(backup: Command): void {
                 noSeed: options.seed === false,
                 allowUnopenable: options.allowUnopenable,
                 salvage: options.salvage,
+                copy,
                 store,
                 deferIf,
                 debug: options.debug,
@@ -328,7 +331,8 @@ function registerBackupRestore(backup: Command): void {
             after: restoreTailSteps(
               { name: targetName, guid: pulled, machine: targetMachine, datastore },
               lineage,
-              options
+              options,
+              { copy }
             ),
           });
         }
@@ -544,21 +548,34 @@ function restoreTailSteps(
   lineage: string,
   options: RestoreOptions,
   /** The licence of a chunk restore names the source's lineage and has to be issued again for the app itself. */
-  { ownLicence = false }: { ownLicence?: boolean } = {}
+  {
+    ownLicence = false,
+    copy = false,
+  }: {
+    ownLicence?: boolean;
+    /** A pull has brought a copy, which nothing marks yet: before a start, or alone. */
+    copy?: boolean;
+  } = {}
 ): PlannedStep[] {
   const { name: targetName, guid, machine: targetMachine, datastore } = target;
+  const at = datastore === undefined ? {} : { datastore };
+  const mark = copy ? { copyOf: lineage } : {};
   return [
     planStep('reportRestoreStats'),
     planStep('reportRestoreDamage'),
     planStep('rollbackRestoreRegistration', { repo: targetName, guid }),
     ...(ownLicence ? [planStep('ownRestoredLicence', { repo: targetName })] : []),
+    ...(copy && !options.up
+      ? [planStep('markRestoredCopy', { repo: targetName, ...mark, ...at })]
+      : []),
     planStep('reconcileBackupSchedules', { machine: targetMachine }),
     planStep('sayRulesLeftBehind', { repo: targetName, machine: targetMachine, lineage }),
     ...(options.up
       ? [
           planStep('restoreDeploy', {
             repo: targetName,
-            ...(datastore === undefined ? {} : { datastore }),
+            ...mark,
+            ...at,
             ...(options.healthWindow === undefined ? {} : { healthWindow: options.healthWindow }),
             ...(options.healthTimeout === undefined
               ? {}

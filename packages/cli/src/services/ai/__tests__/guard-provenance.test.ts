@@ -70,9 +70,9 @@ const WORLD: Families = {
     placement: { machine: 'm1' },
     tags: {
       latest: { repositoryGuid: guid(1) },
-      a: { repositoryGuid: guid(2), grandGuid: guid(1) },
-      b: { repositoryGuid: guid(3), grandGuid: guid(1) },
-      other: { repositoryGuid: guid(4), grandGuid: guid(1) },
+      a: { repositoryGuid: guid(2), grandGuid: guid(1), parentGuid: guid(1) },
+      b: { repositoryGuid: guid(3), grandGuid: guid(1), parentGuid: guid(1) },
+      other: { repositoryGuid: guid(4), grandGuid: guid(1), parentGuid: guid(1) },
     },
   },
   db: {
@@ -289,7 +289,10 @@ describe('a target this turn created (control)', () => {
           ...world,
           shop: {
             ...shop,
-            tags: { ...shop.tags, try: { repositoryGuid: guid(6), grandGuid: guid(1) } },
+            tags: {
+              ...shop.tags,
+              try: { repositoryGuid: guid(6), grandGuid: guid(1), parentGuid: guid(1) },
+            },
           },
         };
       }

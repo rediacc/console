@@ -15,6 +15,7 @@ import {
   migrateParams,
   type SourceDatastore,
 } from './repo-migrate.js';
+import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
 /** Run the source job with its steps and settle what it answers: the ticket, a pre-cutover failure, or the summary. */
 export async function runMigrateJob(
@@ -111,6 +112,8 @@ export function migrateJobSteps(
       target: to,
       skipDns: options.skipDns === true,
       keepSource: options.keepSource === true,
+      // The one who waits for the job later can be somebody else.
+      person: isPersonAtTerminal(),
       ...(sourceDatastore === undefined ? {} : { datastore: sourceDatastore }),
       debug: options.debug === true,
     }),

@@ -67,24 +67,34 @@ const showRepo = (p: Params) => `rdc repo status ${str(p, 'repo')}`;
  * Start something as the second half of a command. Whoever sees the first half end may do that, once: a start that was tried
  * and failed has been reported, and the person may have stopped it or gone another way since.
  */
-function start(command: (p: Params, machine: string) => string): StepGuard {
+function start(
+  command: (p: Params, machine: string) => string,
+  identity: (p: Params) => Promise<string> = (p) => repoIdentity(str(p, 'repo'))
+): StepGuard {
   return {
     what: (p) => `the start of repository "${str(p, 'repo')}"`,
-    identity: (p) => repoIdentity(str(p, 'repo')),
+    identity,
     repeat: command,
     repeatIsSafe: true,
     async check(ctx, meant) {
       if (ctx.own) return undefined;
       const repeat = command(ctx.params, ctx.machine);
       if (ctx.retried) return { why: 'it was tried before and did not finish', repeat };
-      return (await repoIdentity(str(ctx.params, 'repo'))) === meant
+      return (await identity(ctx.params)) === meant
         ? undefined
-        : { why: 'the name belongs to another repository now, or it has moved', repeat };
+        : {
+            why: 'the name belongs to another repository now, or it has moved or changed since',
+            repeat,
+          };
     },
   };
 }
 
-const up = start((p) => `rdc repo up ${str(p, 'repo')}`);
+const upCommand = (p: Params) => `rdc repo up ${str(p, 'repo')}`;
+const up = start(upCommand);
+
+/** What the config calls a repository. A person may have said since that it is the app itself, and that word stays. */
+const lineageOfRepo = partOfRepo((repo) => repo.lineage);
 
 /** No command plans these any more, so there is nobody who could have meant them. */
 const retired = (what: string, look: string): StepGuard => ({
@@ -264,7 +274,17 @@ export const LATER_GUARDS: Record<string, StepGuard> = {
 
   forkUp: up,
   pullDeploy: up,
-  restoreDeploy: up,
+  // With `copyOf` it calls the repository a copy before it starts it.
+  restoreDeploy: start(upCommand, async (p) => {
+    const repo = await repoIdentity(str(p, 'repo'));
+    return optStr(p, 'copyOf') === undefined ? repo : stable([repo, await lineageOfRepo(p)]);
+  }),
+
+  markRestoredCopy: record(
+    (p) => `the mark that the restored repository "${str(p, 'repo')}" is a copy`,
+    lineageOfRepo,
+    (p) => `rdc repo policy get ${str(p, 'repo')}`
+  ),
 
   attachForkedDatastore: {
     what: (p) => `attaching datastore fork "${str(p, 'datastore')}" to "${str(p, 'to')}"`,

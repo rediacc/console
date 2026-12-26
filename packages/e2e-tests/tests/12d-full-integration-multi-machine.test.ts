@@ -14,6 +14,7 @@ async function ensureDatastoreInitialized(
 ): Promise<boolean> {
   const result = await runner.testFunctionOnMachine(vm, {
     function: 'datastore_status',
+    name: 'default',
     datastorePath: DEFAULT_DATASTORE_PATH,
   });
   if (runner.isSuccess(result)) {

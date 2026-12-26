@@ -25,6 +25,7 @@ import { createHash } from 'node:crypto';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/flat-repositories.js';
+import { isKnownFork } from '../../config/grand-tag.js';
 import type { ApprovalState } from '../approvals.js';
 import { changesState } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
@@ -60,7 +61,7 @@ function repoState(call: GuardCall, name: string, running: RunState): TargetStat
     return { target: name, exists: false, guid: null, kind: 'none', machine: null, running };
   }
   const { machine } = machineOfPlacement(record.placement, call.config.resources?.datastores ?? {});
-  const fork = !!record.grandGuid && record.grandGuid !== record.repositoryGuid;
+  const fork = isKnownFork(record);
   return {
     target: name,
     exists: true,

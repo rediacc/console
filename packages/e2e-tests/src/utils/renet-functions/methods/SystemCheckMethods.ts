@@ -83,6 +83,7 @@ export class SystemCheckMethods {
   checkDatastore(datastorePath?: string): Promise<ExecResult> {
     return this.testFunction({
       function: 'datastore_status',
+      name: 'default',
       datastorePath,
     });
   }

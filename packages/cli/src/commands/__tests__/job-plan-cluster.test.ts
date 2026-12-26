@@ -48,6 +48,11 @@ vi.mock('../../services/config/config-datastores.js', () => ({
   parseDatastoreRef: (ref: string) => ({ name: ref }),
   recordDatastore: m.recordDatastore,
   requireDatastoreHost: m.requireDatastoreHost,
+  requireDatastoreHome: m.requireDatastoreHost,
+  datastoreHome: (
+    { backend }: { backend: { machine?: string } },
+    state?: { attachedTo?: string; lastHolder?: string }
+  ) => state?.attachedTo ?? state?.lastHolder ?? backend.machine,
 }));
 const cfg = vi.hoisted(() => ({
   getLocalMachine: vi.fn(),
@@ -217,14 +222,47 @@ afterEach(() => {
   process.exitCode = 0;
 });
 
+const resized = (name: string, size: string) => ({
+  ...FINISHED,
+  stdout: JSON.stringify({ name, path: `/mnt/rediacc-ds/${name}`, size }),
+});
+
 describe('datastore resize (one job; the record as a success step)', () => {
+  it('records nothing when the machine resized another datastore', async () => {
+    answer = resized('default', '2G');
+    await run('resize', 'tier1', '--size', '2G');
+    expect(m.recordDatastore).not.toHaveBeenCalled();
+    expect(m.success).not.toHaveBeenCalled();
+  });
+
+  it('records nothing when the machine does not say which datastore it resized', async () => {
+    await run('resize', 'tier1', '--size', '2G');
+    expect(m.recordDatastore).not.toHaveBeenCalled();
+    expect(m.success).not.toHaveBeenCalled();
+  });
+
+  it('records the size the machine reports, not the text that was asked for', async () => {
+    answer = resized('tier1', '1536M');
+    await run('resize', 'tier1', '--size', '1.5G');
+    expect(m.recordDatastore).toHaveBeenCalledExactlyOnceWith(
+      'tier1',
+      expect.objectContaining({ size: '1536M' })
+    );
+  });
+
+  it('records nothing when the machine reports no size', async () => {
+    answer = { ...FINISHED, stdout: JSON.stringify({ name: 'tier1' }) };
+    await run('resize', 'tier1', '--size', '2G');
+    expect(m.recordDatastore).not.toHaveBeenCalled();
+  });
+
   it('makes one job start on the holder with the record planned, not written by the command', async () => {
     answer = BACKGROUND;
     await run('resize', 'tier1', '--size', '2G');
 
     expect(executed).toHaveLength(1);
     expect(executed[0]).toMatchObject({
-      functionName: 'datastore_resize',
+      functionName: 'datastore_resize_named',
       machineName: 'm1',
       params: { name: 'tier1', size: '2G' },
     });
@@ -238,6 +276,7 @@ describe('datastore resize (one job; the record as a success step)', () => {
   });
 
   it('control: followed, the record is written once with the new size', async () => {
+    answer = resized('tier1', '2G');
     await run('resize', 'tier1', '--size', '2G');
     expect(m.recordDatastore).toHaveBeenCalledExactlyOnceWith('tier1', {
       backend: { kind: 'local', machine: 'm1', path: '/x' },
@@ -247,6 +286,7 @@ describe('datastore resize (one job; the record as a success step)', () => {
   });
 
   it('merges the size into the record as it is when the step runs, not as it was planned', async () => {
+    answer = resized('tier1', '2G');
     m.getDatastore.mockResolvedValueOnce({
       backend: { kind: 'local', machine: 'm2', path: '/moved' },
     });
@@ -261,6 +301,31 @@ describe('datastore resize (one job; the record as a success step)', () => {
     answer = FAILED;
     await expect(run('resize', 'tier1', '--size', '2G')).rejects.toThrow(/datastore_resize/);
     expect(m.recordDatastore).not.toHaveBeenCalled();
+  });
+});
+
+describe('datastore status and detach', () => {
+  it('status refuses an answer for another datastore, as an older renet gives it', async () => {
+    m.listDatastoreState.mockResolvedValue({ tier1: { attachedTo: 'm1' } });
+    answer = { ...FINISHED, stdout: JSON.stringify({ path: '/pool', size: '100 GB' }) };
+    await run('status', 'tier1');
+    expect(m.print).not.toHaveBeenCalled();
+    answer = { ...FINISHED, stdout: JSON.stringify({ name: 'tier1', size: '2 GB' }) };
+    await run('status', 'tier1');
+    expect(m.print).toHaveBeenCalledOnce();
+  });
+
+  it('detach reaches a datastore the machine attached by itself, and leaves such a fork alone', async () => {
+    await run('detach', 'tier1');
+    expect(executed.map((e) => [e.functionName, e.machineName])).toEqual([
+      ['datastore_detach', 'm1'],
+    ]);
+    m.getDatastore.mockResolvedValue({
+      backend: { kind: 'local', machine: 'm1', path: '/x' },
+      parent: { datastore: 'tier1' },
+    });
+    await run('detach', 'tier1:t');
+    expect(executed).toHaveLength(1);
   });
 });
 
@@ -305,13 +370,13 @@ describe('datastore reads (one read job, rendered by its step)', () => {
 
   it('control: followed, the render prints the record and the live payload once', async () => {
     m.listDatastoreState.mockResolvedValue({ tier1: { attachedTo: 'm1' } });
-    answer = { ...FINISHED, stdout: '{"state":"ok"}' };
+    answer = { ...FINISHED, stdout: '{"name":"tier1","state":"ok"}' };
     await run('status', 'tier1');
     expect(m.print).toHaveBeenCalledOnce();
     expect(m.print.mock.calls[0][0]).toMatchObject({
       name: 'tier1',
       attachedTo: 'm1',
-      live: { state: 'ok' },
+      live: { name: 'tier1', state: 'ok' },
     });
   });
 

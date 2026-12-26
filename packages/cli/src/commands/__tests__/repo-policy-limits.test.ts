@@ -1,6 +1,7 @@
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VERSION } from '../../version.js';
 
 const mocks = vi.hoisted(() => ({
   executeRepoFunction: vi.fn(),
@@ -51,13 +52,24 @@ vi.mock('../../utils/grand-env.js', () => ({
 vi.mock('../../utils/process-ancestry.js', () => ({
   isOverrideLegitimate: mocks.isOverrideLegitimate,
 }));
-vi.mock('../../services/core/output.js', () => ({ outputService: { print: mocks.print } }));
+vi.mock('../../services/core/output.js', () => ({
+  outputService: { print: mocks.print, warn: vi.fn() },
+}));
+vi.mock('../../utils/prompt.js', () => ({ askConfirm: async () => true }));
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { getRepository: mocks.getRepository },
+  configService: {
+    getRepository: mocks.getRepository,
+    listRepositories: async () => [
+      { name: 'back', config: { repositoryGuid: '11111111-1111-4111-8111-111111111111' } },
+    ],
+  },
 }));
 
-const { registerRepoPolicyCommand, cpuMaxCores, limitRows, limitParamsOf, egressLine } =
-  await import('../repo-policy.js');
+const { registerRepoPolicyCommand, cpuMaxCores, limitRows, limitParamsOf } = await import(
+  '../repo-policy.js'
+);
+const { egressLine } = await import('../repo-policy-egress.js');
+const { assertLineageTaken } = await import('../repo-policy-lineage.js');
 
 async function run(argv: string[]): Promise<void> {
   const program = new Command();
@@ -182,7 +194,11 @@ describe('rdc repo policy set limit flags (PLAN-repo-resource-limits R5)', () =>
 
   it('lets an agent change a fork freely', async () => {
     mocks.isAgentEnvironment.mockReturnValue(true);
-    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'g-fork', grandGuid: 'g-app' });
+    mocks.getRepository.mockResolvedValue({
+      repositoryGuid: 'g-fork',
+      grandGuid: 'g-app',
+      parentGuid: 'g-app',
+    });
     await run(['set', 'x', '--memory-max', '1G']);
     expect(limitCalls()).toHaveLength(1);
   });
@@ -219,7 +235,11 @@ describe('rdc repo policy get <ref> adds the limits table', () => {
 
 describe('rdc repo policy set --egress (PLAN-ai-security-fixes-mobile RV2)', () => {
   it('sends the egress spec to repository_policy_set for a fork, with no limits call', async () => {
-    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    mocks.getRepository.mockResolvedValue({
+      repositoryGuid: 'f-app',
+      grandGuid: 'g-app',
+      parentGuid: 'g-app',
+    });
     await run(['set', 'x', '--egress', 'registry']);
     expect(mocks.runCommandJob).toHaveBeenCalledTimes(1);
     const [verb, call] = mocks.runCommandJob.mock.calls[0] as [
@@ -228,7 +248,13 @@ describe('rdc repo policy set --egress (PLAN-ai-security-fixes-mobile RV2)', () 
     ];
     expect(verb).toBe('repo policy set');
     expect(call.functionName).toBe('repository_policy_set');
-    expect(call.params).toEqual({ name: 'f-app', egress: 'registry' });
+    expect(call.params).toEqual({
+      name: 'f-app',
+      grand: 'g-app',
+      lineage_by: 'proven',
+      egress: 'registry',
+      through: `rdc ${VERSION}`,
+    });
     expect(limitCalls()).toHaveLength(0);
   });
 
@@ -245,15 +271,32 @@ describe('rdc repo policy set --egress (PLAN-ai-security-fixes-mobile RV2)', () 
 
 describe('rdc repo policy set --egress-shells (worklist b8c5a61b)', () => {
   it('sends egress_shells to repository_policy_set for a fork, alone or beside --egress', async () => {
-    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    mocks.getRepository.mockResolvedValue({
+      repositoryGuid: 'f-app',
+      grandGuid: 'g-app',
+      parentGuid: 'g-app',
+    });
     await run(['set', 'x', '--egress-shells', 'exempt']);
     await run(['set', 'x', '--egress', 'none', '--egress-shells', 'bound']);
     const params = mocks.runCommandJob.mock.calls.map(
       (c) => (c[1] as { params: Record<string, unknown> }).params
     );
     expect(params).toEqual([
-      { name: 'f-app', egress_shells: 'exempt' },
-      { name: 'f-app', egress: 'none', egress_shells: 'bound' },
+      {
+        name: 'f-app',
+        grand: 'g-app',
+        lineage_by: 'proven',
+        egress_shells: 'exempt',
+        through: `rdc ${VERSION}`,
+      },
+      {
+        name: 'f-app',
+        grand: 'g-app',
+        lineage_by: 'proven',
+        egress: 'none',
+        egress_shells: 'bound',
+        through: `rdc ${VERSION}`,
+      },
     ]);
     expect(limitCalls()).toHaveLength(0);
   });
@@ -265,8 +308,73 @@ describe('rdc repo policy set --egress-shells (worklist b8c5a61b)', () => {
     await expect(run(['set', '-m', 'm1', '--egress-shells', 'exempt'])).rejects.toThrow(
       'commands.repo.policy.egressShellsNeedsRef'
     );
-    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    mocks.getRepository.mockResolvedValue({
+      repositoryGuid: 'f-app',
+      grandGuid: 'g-app',
+      parentGuid: 'g-app',
+    });
     await expect(run(['set', 'x', '--egress-shells', 'open'])).rejects.toThrow();
+    expect(mocks.runCommandJob).not.toHaveBeenCalled();
+  });
+});
+
+describe('rdc repo policy set --lineage', () => {
+  const tty = process.stdin.isTTY;
+  beforeEach(() => {
+    process.stdin.isTTY = true;
+  });
+  afterEach(() => {
+    process.stdin.isTTY = tty;
+  });
+  const made = { repositoryGuid: 'f-app', grandGuid: 'g-app', parentGuid: 'g-app' };
+  const restored = { repositoryGuid: 'r-app', grandGuid: 'g-app' };
+  const sent = () =>
+    mocks.runCommandJob.mock.calls.map(
+      (c) => (c[1] as { params: Record<string, unknown> }).params.grand
+    );
+  const by = () =>
+    mocks.runCommandJob.mock.calls.map(
+      (c) => (c[1] as { params: Record<string, unknown> }).params.lineage_by
+    );
+
+  it('states a fork by itself only for a record that repo fork made', async () => {
+    mocks.getRepository.mockResolvedValue(made);
+    await run(['set', 'x', '--auto-grow', 'false']);
+    mocks.getRepository.mockResolvedValue(restored);
+    await run(['set', 'x', '--auto-grow', 'false']);
+    expect(sent()).toEqual(['g-app', undefined]);
+    expect(by()).toEqual(['proven', undefined]);
+  });
+
+  it('lets a person say what a restored copy is, both ways', async () => {
+    mocks.getRepository.mockResolvedValue(restored);
+    await run(['set', 'x', '--lineage', 'fork']);
+    await run(['set', 'x', '--lineage', 'original']);
+    expect(sent()).toEqual(['g-app', 'r-app']);
+    expect(by()).toEqual(['person', 'person']);
+  });
+
+  it('runs the command as renet prints it, with the GUID for a name', async () => {
+    const repositoryGuid = '11111111-1111-4111-8111-111111111111';
+    const config = { ...restored, repositoryGuid };
+    mocks.getRepository.mockResolvedValue(config);
+    await run(['set', repositoryGuid, '--lineage', 'original']);
+    expect(sent()).toEqual([repositoryGuid]);
+    expect(mocks.getRepository).toHaveBeenLastCalledWith(expect.stringContaining('back'));
+  });
+
+  it('does not report success for a renet that ignored the statement', () => {
+    expect(() => assertLineageTaken({ lineage: 'original' }, 'original', 'x')).not.toThrow();
+    expect(() => assertLineageTaken({}, 'original', 'x')).toThrow('lineageNotTaken');
+    expect(() => assertLineageTaken({ lineage: 'fork' }, 'original', 'x')).toThrow();
+  });
+
+  it('refuses to call a fork an original, and an original a fork', async () => {
+    mocks.getRepository.mockResolvedValue(made);
+    await expect(run(['set', 'x', '--lineage', 'original'])).rejects.toThrow('lineageIsFork');
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'g-app' });
+    await expect(run(['set', 'x', '--lineage', 'fork'])).rejects.toThrow('lineageNoParent');
+    await expect(run(['set', '-m', 'm1', '--lineage', 'fork'])).rejects.toThrow('lineageNeedsRef');
     expect(mocks.runCommandJob).not.toHaveBeenCalled();
   });
 });

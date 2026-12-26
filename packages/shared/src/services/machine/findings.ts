@@ -32,7 +32,8 @@ export type FixAction =
   | 'license-refresh'
   | 'machine-setup'
   | 'redeploy-ops-health'
-  | 'decide-put-aside';
+  | 'decide-put-aside'
+  | 'finish-interrupted';
 
 export interface FindingFix {
   action: FixAction;
@@ -48,6 +49,8 @@ export interface FindingTarget {
   unit?: string;
   /** The mount of the datastore the finding is about, where a machine has several. */
   datastore?: string;
+  /** The command on the machine that settles the finding, as renet gives it. */
+  command?: string;
 }
 
 /** One coded finding. `fix` comes from the table (withFix); `target` names what the fix acts on. */
@@ -132,6 +135,14 @@ export const FINDING_TABLE = {
     description: 'repositories whose latest backup run missed its target',
   },
   'backup.verify.failed': { description: 'repositories whose last backup verify failed' },
+  'backup.run.missed': {
+    description: 'the last backup run failed for a repository',
+    fix: fix('run-backup', 'operator-only'),
+  },
+  'repo.interrupted': {
+    description: 'a merge, a promote or a push that was cut off left a repository without its name',
+    fix: fix('finish-interrupted', 'operator-only'),
+  },
   'transfer.copy.put-aside': {
     description:
       'a transfer replaced a copy of a repository that nothing proved older, and put it aside until a person decides',
@@ -307,6 +318,10 @@ const OPERATOR_COMMANDS: Readonly<
     const where = f.target?.datastore ? ` --datastore ${f.target.datastore}` : '';
     return `rdc term connect ${m} -c 'sudo renet repository put-aside --list${where}'`;
   },
+  'finish-interrupted': (f, m) =>
+    f.target?.command
+      ? `rdc term connect ${m} -c '${f.target.command}'`
+      : `rdc machine status ${m}`,
   'redeploy-ops-health': () => 'PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_ops_health',
 };
 

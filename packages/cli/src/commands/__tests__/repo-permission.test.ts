@@ -167,7 +167,11 @@ describe('rdc repo privilege grant|revoke|show', () => {
     });
 
     it('control: a fork stays free, with no override at all', async () => {
-      mocks.getRepository.mockResolvedValue({ repositoryGuid: 'g-fork', grandGuid: 'g-app' });
+      mocks.getRepository.mockResolvedValue({
+        repositoryGuid: 'g-fork',
+        grandGuid: 'g-app',
+        parentGuid: 'g-app',
+      });
       mocks.isRepoAllowedByGrandEnv.mockReturnValue(false);
       await run(['grant', 'app', '--path', '/srv/a']);
       expect(mocks.executeRepoFunction).toHaveBeenCalledTimes(1);

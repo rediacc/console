@@ -127,6 +127,7 @@ bindStepHandler('migrateComplete', async ({ params, own }) => {
     // Whoever finds this step later does not know what has happened to the source since, so it stays.
     keepSource: params.keepSource === true || own !== true,
     sourceDatastore: text('datastore'),
+    person: params.person === true,
     debug: params.debug === true,
   });
 });

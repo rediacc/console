@@ -71,7 +71,6 @@ interface UploadDeps {
     tag: string;
     guid: string;
     machine: string;
-    lineage: string | null;
     restoredFrom: string;
   }): Promise<void>;
   knowsOrigin?(machine: string, sourceGuid: string): Promise<boolean | undefined>;

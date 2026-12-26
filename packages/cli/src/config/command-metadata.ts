@@ -357,6 +357,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       excludeOptions: [
         'all',
         'machine',
+        'take-network-back',
         'no-wait',
         'include-forks',
         'parallel',

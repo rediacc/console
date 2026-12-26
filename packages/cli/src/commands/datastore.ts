@@ -20,12 +20,14 @@ import {
   assertCreatableName,
   at,
   childDatastores,
+  datastoreHome,
   forgetDatastore,
   getDatastore,
   listDatastoreState,
   listDatastores,
   parseDatastoreRef,
   reposInDatastore,
+  requireDatastoreHome,
   requireDatastoreHost,
   setDatastoreState,
 } from '../services/config/config-datastores.js';
@@ -637,16 +639,19 @@ function registerAttach(datastore: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (ref: string, options: { discard?: boolean; yes?: boolean } & DebugOpt) => {
       try {
-        await getDatastore(ref);
+        const record = await getDatastore(ref);
         const state = await listDatastoreState();
         const entry = at(state, ref);
-        const host = entry?.attachedTo;
+        // The machine attaches a datastore by itself after a restart, and the config does not hear of it. So one without a
+        // recorded holder is detached where it was last or where its pool lies. A fork is not: what its writes are is not known here.
+        const host =
+          entry?.attachedTo ?? (record.parent ? undefined : datastoreHome(record, entry));
         if (!host) {
           outputService.success(t('commands.datastore.detach.noop', { ref }));
           return;
         }
-        // A `--writes local` fork's overlay is ephemeral BY CONSTRUCTION: there is nowhere for it to be written back to. Detaching it destroys it, so say so and make the operator say --discard (spec §5.3). The `!host` return above proves `entry` is present.
-        if (entry.writes === 'local' && !options.discard) {
+        // A `--writes local` fork's overlay is ephemeral BY CONSTRUCTION: there is nowhere for it to be written back to. Detaching it destroys it, so say so and make the operator say --discard (spec §5.3).
+        if (entry?.writes === 'local' && !options.discard) {
           throw new ValidationError(t('errors.datastore.localForkNeedsDiscard', { ref }));
         }
         if (options.discard && !options.yes) {
@@ -730,6 +735,11 @@ function registerFork(datastore: Command): void {
             throw new ValidationError(t('errors.datastore.forkNeedsWrites', { ref: forkRef }));
           }
 
+          // The overlay is made by the attach, so its size has nowhere to go without one.
+          if (options.cowSize && options.writes !== 'local') {
+            throw new ValidationError(t('errors.datastore.cowSizeNeedsLocalWrites'));
+          }
+
           const host = await requireDatastoreHost(name);
           if (options.attachTo) await assertMachineExists(options.attachTo);
           // One fork job on the holder; the record is its first step, and `--attach-to` is the client-driven second phase (the attach on another machine), a step too.
@@ -740,7 +750,6 @@ function registerFork(datastore: Command): void {
             {
               parent: name,
               tag: options.tag,
-              ...(options.cowSize && { cow_size: options.cowSize }),
             },
             [
               planStep('recordDatastore', {
@@ -896,14 +905,15 @@ function registerMutators(datastore: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (ref: string, options: { size: string } & DebugOpt) => {
       try {
-        const host = await requireDatastoreHost(ref);
+        const host = await requireDatastoreHome(ref);
         const outcome = await dispatchAsJob(
           'datastore resize',
-          'datastore_resize',
+          'datastore_resize_named',
           host,
           { name: ref, size: options.size },
           [planStep('setDatastoreSize', { datastore: ref, size: options.size })],
-          options.debug
+          options.debug,
+          true
         );
         if (settledPending(outcome)) return;
         outputService.success(t('commands.datastore.resize.resized', { ref, size: options.size }));

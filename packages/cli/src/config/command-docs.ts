@@ -107,6 +107,10 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       command: 'rdc repo policy set shop:fix --egress registry',
       descriptionKey: 'commands.repo.policy.set.examples.egress',
     },
+    {
+      command: 'rdc repo policy set shop:fix --workers held',
+      descriptionKey: 'commands.repo.policy.set.examples.workers',
+    },
   ],
   'repo delete': [
     { command: 'rdc repo delete shop', descriptionKey: 'commands.repo.delete.examples.basic' },

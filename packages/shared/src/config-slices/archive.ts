@@ -5,6 +5,7 @@
  */
 
 import type { ArchivedRepository } from '../config-schema/schemas.js';
+import { repoLineageOf } from '../policy/repo-lineage.js';
 
 /**
  * How long an archived record is kept before an archive write, `rdc config prune` or `rdc machine prune` drops it: the
@@ -21,7 +22,8 @@ export const ARCHIVED_FORKS_PER_NAME = 10;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 function isForkRecord(record: ArchivedRepository): boolean {
-  return !!record.grandGuid && record.grandGuid !== record.repositoryGuid;
+  // An app that was restored holds a credential that may exist nowhere else, so only what `repo fork` made is capped.
+  return repoLineageOf(record) === 'fork';
 }
 
 /** A live entry of the config, as far as the archive asks about it: which disk key it holds. */

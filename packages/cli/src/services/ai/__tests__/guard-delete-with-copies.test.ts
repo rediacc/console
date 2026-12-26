@@ -44,8 +44,8 @@ const CONFIG = {
         placement: { machine: 'm1' },
         tags: {
           latest: { repositoryGuid: guid(1) },
-          trial: { repositoryGuid: guid(2), grandGuid: guid(1) },
-          b: { repositoryGuid: guid(3), grandGuid: guid(1) },
+          trial: { repositoryGuid: guid(2), grandGuid: guid(1), parentGuid: guid(1) },
+          b: { repositoryGuid: guid(3), grandGuid: guid(1), parentGuid: guid(1) },
         },
       },
     },

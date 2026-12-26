@@ -68,6 +68,7 @@ function configWithFork(id: string): RdcConfig {
             trial: {
               repositoryGuid: '22222222-2222-4222-8222-222222222222',
               grandGuid: DEMO_GRAND,
+              parentGuid: DEMO_GRAND,
             },
           },
         },

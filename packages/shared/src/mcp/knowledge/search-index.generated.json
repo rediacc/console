@@ -1677,7 +1677,7 @@
         "reason": "It runs only in a terminal, by a person."
       },
       "terms": [
-        "Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
+        "Detach a datastore from its machine. Repositories inside it must be stopped first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
         "detach a datastore",
         "disconnect a datastore",
         "detach a datastore",
@@ -1737,7 +1737,7 @@
         "reason": "It runs only in a terminal, by a person."
       },
       "terms": [
-        "Grow or shrink a datastore. This is an offline operation: the repositories inside it must be stopped.",
+        "Grow or shrink a local datastore. This is an offline operation: detach the datastore first.",
         "resize a datastore",
         "make a datastore bigger",
         "resize a datastore",
@@ -4011,7 +4011,7 @@
       "path": "repo policy set",
       "purpose": "Sets the size policy fields, for the machine default or for one repo.",
       "notFor": [],
-      "signature": "[ref] [--auto-grow <bool>] [--auto-trim <bool>] [--egress-shells <mode>] [--machine <name>]",
+      "signature": "[ref] [--auto-grow <bool>] [--auto-trim <bool>] [--egress-shells <mode>] [--lineage <kind>] [--workers <state>] [--machine <name>]",
       "example": "rdc repo policy set shop:fix --egress registry",
       "run": {
         "kind": "handoff",

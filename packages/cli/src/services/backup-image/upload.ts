@@ -63,7 +63,6 @@ export interface RegisterEntry {
   tag: string;
   guid: string;
   machine: string;
-  lineage: string | null;
   /** The repository the image was copied from; its first licence is a restore of that one. */
   restoredFrom: string;
   credential?: string;
@@ -331,7 +330,6 @@ async function registerUpload(
       tag: plan.state?.repo.tag ?? source.tag,
       guid,
       machine: o.to,
-      lineage: source.grandGuid ?? source.guid,
       restoredFrom: originOf(source),
       credential: source.credential,
       datastore: o.datastore,

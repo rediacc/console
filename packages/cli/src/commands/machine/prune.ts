@@ -1,3 +1,4 @@
+import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import {
@@ -265,9 +266,9 @@ async function pruneUnknownRepos(
 
   // A failed read must stop here: with no entries every image would look unknown.
   const configRepos = await configService.listRepositories();
-  const configLookup = new Map<string, { grandGuid?: string }>();
+  const configLookup = new Map<string, RepoLineageRecord>();
   for (const rc of configRepos) {
-    configLookup.set(rc.config.repositoryGuid, { grandGuid: rc.config.grandGuid });
+    configLookup.set(rc.config.repositoryGuid, rc.config);
   }
 
   const { orphans: unknownAll, analysis } = await judgeUnknown(

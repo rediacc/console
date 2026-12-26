@@ -207,7 +207,7 @@ describe('expect: the presence probe as a start precondition', () => {
     expect(commands()).toHaveLength(1);
     expect(error).toMatchObject({ exitCode: 12, code: 'STATE_MISMATCH' });
     expect((error as Error).message).toBe(
-      'config places mail on hostinger, but hostinger does not have its image. Run "rdc config reconcile", then retry.'
+      'config places mail on hostinger, but hostinger does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health hostinger" says so. Otherwise run "rdc config reconcile", then retry.'
     );
   });
 

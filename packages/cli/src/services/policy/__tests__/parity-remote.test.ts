@@ -140,7 +140,7 @@ function configFor(row: FixtureRow, configId: string): RdcConfig {
     };
     repoState[base] = { latest: { networkId: 2816 } };
     if (state === 'fork' && tag) {
-      tags[tag] = { repositoryGuid: FORK_GUID, grandGuid: GRAND_GUID };
+      tags[tag] = { repositoryGuid: FORK_GUID, grandGuid: GRAND_GUID, parentGuid: GRAND_GUID };
       repoState[base] = { ...(repoState[base] as object), [tag]: { networkId: 2832 } };
     }
     repositories[base] = { grand: 'latest', placement: { machine: 'm1' }, tags };

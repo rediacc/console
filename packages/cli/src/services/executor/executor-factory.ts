@@ -220,7 +220,7 @@ async function probePresentOutsideJob(machine: string, directive: VaultDirective
   if ((await probeRepoPresent(directive.repoGuid, machine)) !== false) return;
   throw stateMismatch(
     `config places ${directive.repoName} on ${machine}, ` +
-      `but ${machine} does not have its image. Run "rdc config reconcile", then retry.`
+      `but ${machine} does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health ${machine}" says so. Otherwise run "rdc config reconcile", then retry.`
   );
 }
 

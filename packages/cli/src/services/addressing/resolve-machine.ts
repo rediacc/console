@@ -240,7 +240,7 @@ async function verifyBeforeExecuting(
   if (options.absentOk) return { imageAbsent: true };
   throw stateMismatch(
     `config places ${name} on ${candidate}, ` +
-      `but ${candidate} does not have its image. Run "rdc config reconcile", then retry.`
+      `but ${candidate} does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health ${candidate}" says so. Otherwise run "rdc config reconcile", then retry.`
   );
 }
 

@@ -67,7 +67,7 @@ function configOf(machine: string, trialGuid = guid(2)): RdcConfig {
           placement: { machine },
           tags: {
             latest: { repositoryGuid: guid(1) },
-            trial: { repositoryGuid: trialGuid, grandGuid: guid(1) },
+            trial: { repositoryGuid: trialGuid, grandGuid: guid(1), parentGuid: guid(1) },
           },
         },
       },

@@ -247,6 +247,11 @@ export function isRenetFlagUnsupported(output: string): boolean {
   return /(?:^|[:\]]\s)\s*Error: unknown (shorthand )?flag\b/m.test(output);
 }
 
+/** Whether renet refused a function it does not have. It looks the function up before it builds or runs anything. */
+export function isRenetFunctionUnknown(output: string): boolean {
+  return /\bunknown function: \w+ \(no command builder registered\)/.test(output);
+}
+
 /** The answer to a renet that is older than the CLI talking to it. `machine` is the machine's name. */
 export function renetOlderThanCliMessage(machine: string): string {
   return `renet on ${machine} is older than this CLI; run machine setup directly, without --proxy, since an executor never uploads renet`;

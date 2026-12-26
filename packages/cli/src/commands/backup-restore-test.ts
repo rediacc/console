@@ -376,6 +376,8 @@ async function registerCopy(plan: RestoreTestPlan): Promise<{ name: string; guid
   await configService.addRepository(compositeKey(name, 'latest'), {
     repositoryGuid: guid,
     grandGuid: plan.lineage,
+    // A throwaway copy for certain, so it starts with a fork's network and sends no mail.
+    parentGuid: plan.source.repositoryGuid,
     tag: 'latest',
     credential: plan.source.credential,
     networkId: await configService.allocateNetworkId({

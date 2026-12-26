@@ -221,7 +221,7 @@
         "at": "2026-12-26",
         "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
       },
-      "sourcesHash": "ad7f8aab23a5b3d1c67f30c30748d2450325661f4dc8f9e6740c9f6d4ef2f4af"
+      "sourcesHash": "a07b7ba6667b1bc43bf31300a6bc089c599803b52e1b93634f63a6df52ac31db"
     },
     "backup manifests": {
       "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
@@ -334,7 +334,7 @@
         "at": "2026-12-26",
         "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
       },
-      "sourcesHash": "3571486d4890659eb649729a814a3dd71117b1a8c7ee9409df589489be997462"
+      "sourcesHash": "fdc8c9af11a15f360453bcd3c76ddea0cb8a0da7a9ddf4cad3c023c366dfe6b5"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -442,7 +442,7 @@
         "at": "2026-12-25",
         "sourceHash": "d59a8701799e689b3d457a6121aa55edd63f67fcbca76c3ad05632b5bf6e8a3e"
       },
-      "sourcesHash": "6b95e691b485063fea030462de43d87c51a89fa3cba17511217aba8a1cc3da09"
+      "sourcesHash": "66074bd6d29804240895dddb16e90d620d439f12e1ef7f5ed763d6930cce0136"
     },
     "backup status": {
       "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
@@ -1306,7 +1306,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "e6c9c0e1498f504f63d89842ee4b036770add7144d61be8a1e8794705f6088f8"
+      "sourcesHash": "dd193bb5809cb511e32d2b853df9293531cdda04a00d38a7fd3baa76a0aa7396"
     },
     "datastore create": {
       "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
@@ -1333,7 +1333,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "c5d5bbf7704f5719474016142704732ecebaafe2867ad96cb6e8cb8f86875b8e"
+      "sourcesHash": "d6a286631ee2e521c40b27b85d5a3f395bfbe0ad8ec605b2c77ea442641bfa6b"
     },
     "datastore delete": {
       "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
@@ -1360,7 +1360,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "2b70a6aa3ec918052ea43c5f3ffed4ad1d23b9b8eac9631a00ce34cb02bb00f1"
+      "sourcesHash": "0afc9937de7b37ed804b3cd9e7ce5df0b091ab5363df0d0992b9271c97860ab3"
     },
     "datastore detach": {
       "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
@@ -1387,7 +1387,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "3810e8a9dbfafd9c47255b477af59a2047fb44454895c5341fc52796a1165da6"
+      "sourcesHash": "2f2dbda15708837d8e60082576f0cf6f10c724ec54619c119c02e4a1ef7306d1"
     },
     "datastore fork": {
       "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
@@ -1414,7 +1414,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "eb9872527bacc0082309fb7cc1afe3ea66a91c11dbf813ecfab4c0f97a86b3db"
+      "sourcesHash": "a169a11625accb75b289f053c6f7aa2bc15dfd90f2d000154642cf00190df609"
     },
     "datastore list": {
       "purpose": "Lists the named datastores.",
@@ -1441,7 +1441,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "f34cb7d31f20866d85f13c0ec74afb5cc2e087ace6790e8ef73a93651d39de8a"
+      "sourcesHash": "85f607ff7ec22a7772002b5fcfb60c726b97db6620d14329376da2161fe58a40"
     },
     "datastore resize": {
       "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
@@ -1468,7 +1468,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "c0713057e611f590f0430d360addf7640ee49aaf9d632c406f68159c5a77efa9"
+      "sourcesHash": "9d2caf2745006fb65677f68850b2c83db3009aef16f8cc16d25f4b636ff3b2e2"
     },
     "datastore snapshot create": {
       "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
@@ -1495,7 +1495,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "602df9caa843c6964e8e9633e0ecc1bb02c9e7ce1b2b68e14469f7a012dd7c97"
+      "sourcesHash": "7bc8065ebb7d2fa8f415b42fdf3d33bdded6c0aefcd9d1d1be79b7646fdf8c06"
     },
     "datastore snapshot list": {
       "purpose": "Lists the snapshots of an attached datastore.",
@@ -1522,7 +1522,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "2be43a606c049c19016e04da870ab167b1c80dd17b78c92aeb4d64be69246ece"
+      "sourcesHash": "88e3ff504b1b75c55d0302d99500dcf10ac97cb65cab23acad8db1335f8c7d7a"
     },
     "datastore status": {
       "purpose": "Shows the state of one datastore.",
@@ -1549,7 +1549,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "09a2ab06a28b1f285e46b0b333d9d17c5be3dbe35fde16cccc71cc02c7e9fff0"
+      "sourcesHash": "a3dd2420da88d52ca0853c4c8063b8762bde529acffad04640e7976ec9b90646"
     },
     "feedback list": {
       "purpose": "Lists feedback reports and their status.",
@@ -2173,7 +2173,7 @@
         "at": "2026-12-25",
         "sourceHash": "1158001774d0d8e39c0758843ed9cf72c78b9615fd1839547745fa1381e98e4f"
       },
-      "sourcesHash": "1235d16b21041dc093da9030f473c6a1653ba048e733a55e13528601e01b4c01"
+      "sourcesHash": "89656ff6d865bf4124e66f3635073a22a1571a3052378a51f9f98152ea5bd905"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
@@ -2416,7 +2416,7 @@
         "at": "2026-12-25",
         "sourceHash": "125b45302ae90a2db7650b9e257ec6e9d0e12c7ec725f8a9e768b8fbb3fd3600"
       },
-      "sourcesHash": "2f3adf6532e128b767a2795e2c4aa24782d25bfc60cab15d1a986c3de0c4ba50"
+      "sourcesHash": "df0a7b0897b4b66dcb215ae18e328add2d64754fce5a965f1eff5c3e095f115a"
     },
     "machine remove": {
       "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
@@ -2588,7 +2588,7 @@
         "at": "2026-12-25",
         "sourceHash": "ee7a3640b347b3b582cd61f5d11502c20b58278b63f78545bc892e62f00400a8"
       },
-      "sourcesHash": "4a01ef198d15501df681adf8cb249a18fa5afcaedfa4c8943e4d6a1f7a044ad4"
+      "sourcesHash": "ff6e59ebc94f2433a62b5651fa24df99031671578297c0f04ff91319879003b9"
     },
     "plan refresh": {
       "purpose": "Refreshes the licenses from the account server.",
@@ -3210,7 +3210,7 @@
         "at": "2026-12-26",
         "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
-      "sourcesHash": "9be0639fddcfa872f85255f36f0320dc962bb86c1fc1476d302a6d6b4bb0a324"
+      "sourcesHash": "bdee4ff447c6b8a0441d96280d4a5ece55cc76301546598d7480fcd9c86d1e50"
     },
     "repo exact-browse disable": {
       "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
@@ -3566,7 +3566,7 @@
         "at": "2026-12-26",
         "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
-      "sourcesHash": "9af8d2ac02bed3efc9cdbfc6652824faac1f69c84a05a1947cc608b9959d21a3"
+      "sourcesHash": "9d4e365551a3587360f810ecfa845123fde3621321c9d93895e9dc6dc52a6f60"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -3674,7 +3674,7 @@
         "at": "2026-12-26",
         "sourceHash": "7245dfbd050e8d4271ceb5800bdb377c2946f02264c21043fffb1b9bd893a13f"
       },
-      "sourcesHash": "07300ae6597325cae1edd1867d88a88e83d956381a5f3024de9ed591b2b45530"
+      "sourcesHash": "326e03db3dbc6922e476a4de76403d49b464f05b39b2c4d586efd953a894b867"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",
@@ -3728,7 +3728,7 @@
         "at": "2026-12-07",
         "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
       },
-      "sourcesHash": "6d983ee275c0075b5333e06f2361db93aa7c75df042ad4c69cb7e4cca3f4498d"
+      "sourcesHash": "2b50a940fe65853620e8d62a9421eb022132bd17b82f5d0bb8d480135a9698a3"
     },
     "repo policy set": {
       "purpose": "Sets the size policy fields, for the machine default or for one repo.",
@@ -3755,7 +3755,7 @@
         "at": "2026-12-07",
         "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
       },
-      "sourcesHash": "476120cc9495d5956127e77e1053ba34bb97219c801ef57b14674947aba08d17"
+      "sourcesHash": "747a393f8fd5255577fbe4e6763dd6e4d1d389d86addc76af76d894ebabbc7e9"
     },
     "repo privilege grant": {
       "purpose": "Gives the up and down functions of a repository more reach.",
@@ -3782,7 +3782,7 @@
         "at": "2026-12-07",
         "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
       },
-      "sourcesHash": "2c01ad33b38751e9b67c017cca25d2b5ee4780c3f7312db300c66b9e438867ab"
+      "sourcesHash": "f7efbe48228c02da29b17919a7d80e9db5a0e08797a0f73d75b5a2961bd76b27"
     },
     "repo privilege revoke": {
       "purpose": "Withdraws a path or root grant from a repository.",
@@ -3809,7 +3809,7 @@
         "at": "2026-12-07",
         "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
       },
-      "sourcesHash": "60ffc85eb5790577e04c0b00d360d223c4837bb51f15287b69d2c532bbe39011"
+      "sourcesHash": "bfa38a813cef859e8fa8dad2a4e43322fab60881747797f31dc0f6e5551080aa"
     },
     "repo privilege show": {
       "purpose": "Shows the lifecycle grant of a repository.",
@@ -3836,7 +3836,7 @@
         "at": "2026-12-07",
         "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
       },
-      "sourcesHash": "ca465a330555fa4be3e68a732a10735dd0a32ad1515fc84f178643ccf667e036"
+      "sourcesHash": "7439ca9d4b9bf439ecda1f177a093c1126b6fb8412f8782990eb45dafd96ac85"
     },
     "repo promote": {
       "purpose": "Makes a validated fork the production repository under its parent name.",
@@ -4228,7 +4228,7 @@
         "at": "2026-12-26",
         "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
-      "sourcesHash": "5a6e933a0c6c607ba4c18e055fbdeb9ecc83c20d2061df9add5c50f48666f997"
+      "sourcesHash": "ce18256cb11bcd71bfa7f96f699770dfecb8c917309c5f5bba5542092f5c0777"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4310,7 +4310,7 @@
         "at": "2026-12-26",
         "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
       },
-      "sourcesHash": "7146fc8bdffe93ac98a70529a404da6ae26a207a39f90333293a2bc7c2288a69"
+      "sourcesHash": "93eb190856d4cda71b14cf6dbaeb8cbd68ec54c969c7a99b0965695a4cc16950"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",

@@ -2782,6 +2782,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--take-network-back <copy>",
+              "descriptionKey": "commands.repo.up.optionTakeNetworkBack",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--no-wait",
               "descriptionKey": "commands.repo.up.noWaitOption",
               "mandatory": false,
@@ -4327,6 +4333,18 @@
                 {
                   "flags": "--egress-shells <mode>",
                   "descriptionKey": "commands.repo.policy.set.egressShellsOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--lineage <kind>",
+                  "descriptionKey": "commands.repo.policy.set.lineageOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--workers <state>",
+                  "descriptionKey": "commands.repo.policy.set.workersOption",
                   "mandatory": false,
                   "defaultValue": null
                 },

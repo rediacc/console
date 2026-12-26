@@ -27,6 +27,8 @@ const GUARDED: Record<string, string> = {
   forkUp: 'starts a repository',
   pullDeploy: 'starts a repository',
   restoreDeploy: 'starts a repository',
+  markRestoredCopy:
+    'calls a repository a copy, which limits its network and holds back its mailers',
   attachForkedDatastore: 'attaches a datastore',
   postRepoUpTasks: 'points DNS at the machine the repository was on',
   recordDatastore: 'overwrites a datastore record',

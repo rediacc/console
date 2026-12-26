@@ -8,6 +8,7 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { settleDeletedRepoLicense } from '../services/account/license-retire.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
+import { carriesOtherLineage } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { purgeLineageRounds } from './backup-purge.js';
 import { sayWhatStays, sayWhoStays } from './repo-delete-backups-left.js';
@@ -18,10 +19,8 @@ export type DeletedRepoConfig = {
   pushState?: Record<string, unknown>;
 };
 
-/** A fork carries a grand lineage distinct from its own GUID. */
-export function isFork(repoConfig: DeletedRepoConfig): boolean {
-  return !!repoConfig.grandGuid && repoConfig.grandGuid !== repoConfig.repositoryGuid;
-}
+/** Its backups lie under another repository's lineage: a fork's do, and so do those of an app that was restored with one. */
+export const isFork: (repoConfig: DeletedRepoConfig) => boolean = carriesOtherLineage;
 
 /**
  * Machines other than the one just deleted from that hold a pushed copy, as

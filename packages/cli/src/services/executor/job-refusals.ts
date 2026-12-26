@@ -50,7 +50,7 @@ export class JobPreconditionRefusedError extends CliExitError {
     super(
       ERROR_CODES.STATE_MISMATCH,
       refusal.expect === 'repo_present'
-        ? `config places ${refusal.repository} on ${machine}, but ${machine} does not have its image. Run "rdc config reconcile", then retry.`
+        ? `config places ${refusal.repository} on ${machine}, but ${machine} does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health ${machine}" says so. Otherwise run "rdc config reconcile", then retry.`
         : refusal.message
     );
     this.name = 'JobPreconditionRefusedError';

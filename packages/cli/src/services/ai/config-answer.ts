@@ -12,6 +12,7 @@ import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import type { McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { grandTagsOf } from '../config/config-resources-resolve.js';
 import { flattenRepositories } from '../config/flat-repositories.js';
+import { isKnownFork } from '../config/grand-tag.js';
 import { BACKGROUND_FIELD } from './tools/request.js';
 
 const SOURCE =
@@ -81,10 +82,7 @@ export function shownRepositories(
     .map(([key, record]) => ({
       name: shownName(key, grandTags),
       machine: machineOfPlacement(record.placement, datastores).machine ?? '',
-      kind:
-        record.grandGuid && record.grandGuid !== record.repositoryGuid
-          ? ('fork' as const)
-          : ('original' as const),
+      kind: isKnownFork(record) ? ('fork' as const) : ('original' as const),
     }))
     .sort((a, b) => (a.name < b.name ? -1 : Number(a.name > b.name)));
 }

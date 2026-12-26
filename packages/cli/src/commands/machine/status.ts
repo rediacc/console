@@ -59,6 +59,7 @@ type RepoNameResolver = (
 ) => { name: string; source: RepoNameSource };
 
 import { setExitCode, writeStderr, writeStdout } from '../../services/core/request-context.js';
+import { lineageFacts, reportLineage, reportStartProblems } from '../lost-fork-marks.js';
 
 /** Parse size strings like "71.9G", "180.3G" into GB numbers. */
 function parseSizeToGb(size: string | undefined): number {
@@ -223,6 +224,9 @@ function getSections(
             docker: repo.docker_running ? 'Yes' : 'No',
             running: repo.containers_running ? 'Yes' : 'No',
             autostart: repo.autostart ? 'Yes' : 'No',
+            // A fork's network policy, and whether its mailers, schedulers and workers are held back.
+            network: repo.egress ? `${repo.egress}${repo.egress_default ? ' (default)' : ''}` : '-',
+            heldBack: repo.parked ? 'Yes' : 'No',
             containers: repo.container_count,
             disk: repo.disk_space?.use_percent ?? '-',
             ...repoResourceCells(repo.resources),
@@ -495,12 +499,19 @@ export function deriveStorageSummary(sys: SystemInfo | undefined): StorageSummar
   const diskFreeGb = parseSizeToGb(sys.disk.available);
   const dsFreeGb = parseSizeToGb(sys.datastore.available);
   const effectiveFreeGb = Math.min(diskFreeGb, dsFreeGb);
+  const limitedBy = dsFreeGb <= diskFreeGb ? 'datastore' : 'disk';
+  const datastorePath = sys.datastore.path ?? NETWORK_DEFAULTS.DATASTORE_PATH;
+  // `rdc datastore` handles additional datastores only, so the way out for the machine's own one is renet on the machine.
+  const remedy =
+    limitedBy === 'datastore'
+      ? `Expand on the machine with: sudo renet datastore expand --path ${datastorePath} --size <size>`
+      : 'The disk itself is nearly full.';
   return {
     effectiveFree: `${effectiveFreeGb.toFixed(1)}G`,
-    limitedBy: dsFreeGb <= diskFreeGb ? 'datastore' : 'disk',
+    limitedBy,
     datastorePool: sys.datastore.total,
-    datastorePath: sys.datastore.path ?? NETWORK_DEFAULTS.DATASTORE_PATH,
-    recommendation: effectiveFreeGb < 10 ? 'Low storage. Expand with: rdc datastore resize' : null,
+    datastorePath,
+    recommendation: effectiveFreeGb < 10 ? `Low storage. ${remedy}` : null,
   };
 }
 
@@ -1039,6 +1050,13 @@ async function renderStatusFromJob(
       (guid, serverName) => repoName(guid, serverName).name
     );
   }
+
+  await reportLineage(getRepositories(listResult).map((r) => lineageFacts(r)));
+
+  reportStartProblems(
+    getRepositories(listResult),
+    (guid, serverName) => repoName(guid, serverName).name
+  );
 
   // --strict: exit non-zero when any container has crossed the health-drift threshold. Lets CI scripts gate deploys on post-deploy convergence without hand-parsing the JSON.
   // Exit code 2 matches the precedent in machine/health.ts (0 = clean, 1 = warn, 2 = error). Set before the document prints, so its JSON envelope says success:false.

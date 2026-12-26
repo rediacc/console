@@ -91,7 +91,7 @@ describe('a copy that was put aside is said', () => {
   });
 
   it.each([
-    ['no-record', /first transfer after an update of rdc can meet this once/],
+    ['no-record', /can happen once, at the first transfer after an update of rdc/],
     ['other-image', /sent from another image than the one here today/],
     ['a reason of a later renet', /deleted: nothing proves that it is older/],
   ])('with the reason %s', (why, sentence) => {

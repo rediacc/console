@@ -161,6 +161,24 @@ const ROWS: [step: string, params: Params, since: () => void, says: string][] = 
   ],
   ['restoreDeploy', { repo: 'shop' }, () => void delete w.repos.shop, 'another repository'],
   [
+    'restoreDeploy',
+    { repo: 'shop', copyOf: 'g' },
+    () => void (w.repos.shop.lineage = 'original'),
+    'changed since',
+  ],
+  [
+    'markRestoredCopy',
+    { repo: 'shop', copyOf: 'g' },
+    () => void (w.repos.shop.lineage = 'original'),
+    RECORDED,
+  ],
+  [
+    'markRestoredCopy',
+    { repo: 'shop', copyOf: 'g' },
+    () => void (w.repos.shop.repositoryGuid = 'g9'),
+    RECORDED,
+  ],
+  [
     'attachForkedDatastore',
     { datastore: 'pool:t', to: 'm2', writes: 'ceph' },
     () => void (world().state.datastores['pool:t'] = { lastHolder: 'm3' }),

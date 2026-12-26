@@ -136,6 +136,27 @@ export async function requireDatastoreHost(ref: string): Promise<string> {
   return host;
 }
 
+/**
+ * The machine whose renet knows a datastore, attached or not: its holder, else the one that held it last, else the
+ * home of a local pool. Undefined for a Ceph datastore that no machine ever held.
+ */
+export function datastoreHome(
+  { backend }: DatastoreConfig,
+  state: DatastoreState | undefined
+): string | undefined {
+  return (
+    state?.attachedTo ??
+    state?.lastHolder ??
+    (backend.kind === 'local' ? backend.machine : undefined)
+  );
+}
+
+/** {@link datastoreHome} for an offline operation, which needs the datastore detached; refuses when there is none. */
+export async function requireDatastoreHome(ref: string): Promise<string> {
+  const home = datastoreHome(await getDatastore(ref), at(await listDatastoreState(), ref));
+  return home ?? requireDatastoreHost(ref);
+}
+
 export async function recordDatastore(name: string, record: DatastoreConfig): Promise<void> {
   await updateSyncedConfig(configService.getEffectiveConfigName(), (cfg) => ({
     ...cfg,

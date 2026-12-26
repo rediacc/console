@@ -110,7 +110,7 @@ function configFor(row: FixtureRow): Record<string, unknown> {
       latest: { repositoryGuid: GRAND_GUID, credential: 'set' },
     };
     if (state === 'fork' && tag) {
-      tags[tag] = { repositoryGuid: FORK_GUID, grandGuid: GRAND_GUID };
+      tags[tag] = { repositoryGuid: FORK_GUID, grandGuid: GRAND_GUID, parentGuid: GRAND_GUID };
     }
     repositories[base] = { grand: 'latest', placement: { machine: 'm1' }, tags };
   }
