@@ -119,6 +119,12 @@ def stage_of(argv: list[str]) -> str:
     return argv[0] if argv and argv[0] else DEFAULT_STAGE
 
 
+def shard_of(argv: list[str]) -> str:
+    """The `<k>/<n>` of `--shard=<k>/<n>` after the stage, or "" for the whole suite."""
+    given = [a.removeprefix(SHARD_FLAG + "=") for a in argv[1:] if a.startswith(SHARD_FLAG + "=")]
+    return given[-1] if given else ""
+
+
 def _npm(args: list[str]) -> int:
     """One `npm` invocation under `set -e`: its status, or bash's 127.
 
@@ -133,6 +139,7 @@ def _npm(args: list[str]) -> int:
 
 CARRY_SCRIPT = ("scripts", "ci-runner", "account-unit-carry.ts")
 UNIT_PREFIX = "account-server:"
+SHARD_FLAG = "--shard"
 # path-trace.ts COLD_CACHE_ENV exports this as "0" for every traced command: a warm carry store would run only the moved units, so the trace would record a fraction of the suite's read set and trace-honest would vouch for paths it never saw read.
 CARRY_OFF_ENV = "CI_UNIT_CARRY"
 # The vitest JSON report of a carried run, relative to the console root: a red run records the files it marks passed (`account-unit-carry.ts record --report`), so one red file does not send every file that passed beside it into the next run (item 37731e01).
@@ -178,11 +185,14 @@ def _carry_plan(root: pathlib.Path) -> dict | None:
     return plan
 
 
-def _run_tests(root: pathlib.Path) -> int:
+def _run_tests(root: pathlib.Path, shard: str = "") -> int:
     """`npm run test`, narrowed to the units whose hash moved since they last passed.
 
     A carried run also writes vitest's JSON report. A `--reporter` on the command line replaces vitest's own choice, so the console reporter is named too: `minimal`, the one vitest 5 picks under an agent (defaults chunk: `isAgent ? "minimal" : "default"`), failures and the summary only; `default` printed every test's stdout, 249,514 lines against 219 on the same tree. CI never carries, so its run keeps vitest's choice. Green, every planned unit is recorded; red, only the files the report marks passed (`record --report`), and no report (a killed run) records nothing. The verdict is always the suite's own exit code.
     """
+    if shard:
+        # vitest cuts its file list into `<n>` parts and runs the k-th. Such a run reads and writes no carry record: it saw a part of the suite only.
+        return _npm(["run", "test", "--", "--shard=%s" % shard])
     plan = _carry_plan(root)
     if plan is not None and plan["carried"] > 0 and not plan["run"]:
         log.step(
@@ -253,7 +263,7 @@ def main(argv: list[str]) -> int:
     if stage in TEST_STAGES:
         log.step("Running account tests...")
         # `set -e`: npm's own status, unchanged, and nothing added on success.
-        return _run_tests(console_root())
+        return _run_tests(console_root(), shard_of(argv))
 
     if stage == DEPLOY_STAGE:
         for line in DEPLOY_REFUSAL:
@@ -268,10 +278,12 @@ if __name__ == "__main__":
     from rediacc_ci.quality import gate_args
 
     # `main` reads `$1` as the stage and drops `$2` onward, which is how `test deploy` ran the tests and said nothing about `deploy`. One bare argument, first, and no flag.
-    _parsed = gate_args.parse("run_account.py", sys.argv[1:], positional="<stage>")
+    _parsed = gate_args.parse(
+        "run_account.py", sys.argv[1:], equals=(SHARD_FLAG,), positional="<stage>"
+    )
     if len(_parsed.positionals) > 1 or _parsed.argv[:1] != _parsed.positionals[:1]:
         print(
-            "run_account.py: takes one stage and nothing after it, got %r (accepted: <stage>)"
+            "run_account.py: takes one stage and after it only --shard=<k>/<n>, got %r (accepted: <stage>, --shard=<value>)"
             % sys.argv[1:],
             file=sys.stderr,
         )

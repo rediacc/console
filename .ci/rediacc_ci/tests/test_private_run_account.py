@@ -24,9 +24,11 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
 from typing import Any, cast
 
 import pytest
+import yaml
 
 from rediacc_ci import paths
 from rediacc_ci.private import run_account
@@ -611,3 +613,104 @@ def test_the_portal_vitest_gates_still_exclude_each_other():
     """CONTROL: the raw-key gate runs the portal's own vitest beside its module cache, so it keeps the portal suite's mutex; and the server suite keeps its own with the scope audit."""
     assert _lock_mutex("check:ci-account-raw-keys") & _lock_mutex("check:ci-test-account-web")
     assert _lock_mutex("check:ci-account-server") & _lock_mutex("check:ci-account-scope-audit")
+
+
+def test_a_shard_reaches_vitest_and_leaves_the_carry_record_alone(tmp_path, monkeypatch):
+    """A leg of `Quality / Account` runs a part of the suite: the part goes to vitest, and nothing is planned or recorded from it. Without the flag the whole suite runs, as before."""
+    npm_calls: list[list[str]] = []
+    monkeypatch.setattr(run_account, "_npm", lambda args: npm_calls.append(list(args)) or 7)
+
+    def planned(_root):
+        raise AssertionError("a shard asked for the carry plan")
+
+    monkeypatch.setattr(run_account, "_carry_plan", planned)
+    assert run_account._run_tests(tmp_path, run_account.shard_of(["test", "--shard=2/4"])) == 7
+    assert npm_calls == [["run", "test", "--", "--shard=2/4"]]
+    assert run_account.shard_of(["test"]) == ""
+    monkeypatch.setattr(run_account, "_carry_plan", lambda _root: None)
+    run_account._run_tests(tmp_path)
+    assert npm_calls[-1] == ["run", "test"]
+
+
+def test_the_entry_takes_a_shard_after_the_stage_and_nothing_else():
+    """The refusal comes before any work, so neither call reaches npm."""
+    for extra in (["--shrad=1/4"], ["deploy"]):
+        done = subprocess.run(
+            [sys.executable, str(PORT), "test", *extra],
+            capture_output=True,
+            text=True,
+            check=False,
+            env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ROOT / ".ci")},
+        )
+        assert done.returncode == 2, (extra, done.stdout, done.stderr)
+        assert "--shard=<value>" in done.stderr, done.stderr
+
+
+# job -> the one step its numbered legs run.
+SUITE_LEGS = {
+    "quality-account": "Run account integration tests",
+    "quality-packages": "Account portal unit tests",
+}
+
+
+def suite_leg_problems(job: dict, suite: str) -> list[str]:
+    """What is wrong with a job that runs its gates on the leg `gates` and the parts of `suite` on numbered legs: a part no leg runs, or a step no leg runs, would pass without a word."""
+    problems = []
+    parts = job["strategy"]["matrix"]["part"]
+    numbered = [p for p in parts if p != "gates"]
+    if "gates" not in parts:
+        problems.append("no leg runs the gates")
+    if numbered != list(range(1, len(numbered) + 1)) or not numbered:
+        problems.append("the numbered legs are %r" % numbered)
+    if job["strategy"].get("fail-fast") is not False:
+        problems.append("a red leg cancels the others")
+    if "matrix.part" not in job["name"]:
+        problems.append("the legs share one name")
+    seen = False
+    for step in job["steps"]:
+        name, cond = step.get("name", ""), str(step.get("if", ""))
+        if name == suite:
+            seen = True
+            if "matrix.part != 'gates'" not in cond:
+                problems.append("%s does not run on the numbered legs: %s" % (name, cond))
+            if not step["run"].endswith("--shard=${{ matrix.part }}/%d" % len(numbered)):
+                problems.append(
+                    "%s does not run part k of %d: %s" % (name, len(numbered), step["run"])
+                )
+        elif "steps.setup.outcome" in cond and "matrix.part == 'gates'" not in cond:
+            problems.append("%s runs on every leg: %s" % (name, cond))
+    if not seen:
+        problems.append("no step named %s" % suite)
+    return problems
+
+
+def _quality_jobs() -> dict:
+    return yaml.safe_load(
+        paths.from_root(".github", "workflows", "ci-quality.yml").read_text(encoding="utf-8")
+    )["jobs"]
+
+
+@pytest.mark.parametrize("name", sorted(SUITE_LEGS))
+def test_the_legs_of_an_account_suite_cover_all_of_it_once(name):
+    assert suite_leg_problems(_quality_jobs()[name], SUITE_LEGS[name]) == []
+
+
+@pytest.mark.parametrize("name", sorted(SUITE_LEGS))
+def test_a_lost_leg_a_wrong_divisor_and_a_doubled_gate_are_each_caught(name):
+    """CONTROLS over the real job, one change each."""
+    suite = SUITE_LEGS[name]
+
+    def planted(change) -> list[str]:
+        job = _quality_jobs()[name]
+        change(job, next(s for s in job["steps"] if s.get("name") == suite))
+        return suite_leg_problems(job, suite)
+
+    assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].remove("gates"))
+    assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].pop())
+    assert planted(lambda _j, step: step.update(run=step["run"][:-1] + "9"))
+    assert planted(lambda _j, step: step.update({"if": "${{ matrix.part == 'gates' }}"}))
+    assert planted(
+        lambda job, _s: job["steps"].append(
+            {"name": "x", "if": "${{ steps.setup.outcome == 'success' }}", "run": "true"}
+        )
+    )

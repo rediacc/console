@@ -1901,7 +1901,7 @@ jobs:
   # Absorbs: account-portal, config-migrations, shared-tests, cli-unit-tests.
   # ============================================================================
   quality-packages:
-    name: Packages
+    name: Packages (${{ matrix.part }})
     runs-on: ubuntu-latest
     # 20 -> 13 (T4.1, PLAN-ci-time-budget, 2026-09-30). The 20 was bought for
     # the Stop-hook worklist suite, since ported to pytest. Measured max 6.1
@@ -1914,6 +1914,11 @@ jobs:
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
+    # One leg runs the gates, the others half of the portal suite each. The suite needs 1,320 to 1,850 s of CPU time (measured 2026-12-26 on a workstation); on a runner it took 7m30 in run 51745751279 and was cut after 11m34 in run 52009317304, with every later step of the job unread.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [gates, 1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -1957,40 +1962,40 @@ jobs:
           build-packages: 'true'
 
       - name: Load gate toolchain pins
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: |
           PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain pairs >> "$GITHUB_ENV"
           PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain report
 
       # The tutorial healthcheck headroom gate imports yaml, so this lane installs it at the pin the pins step above exports.
       - name: PyYAML for the tutorial healthcheck gate
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: |
           for attempt in 1 2 3; do python3 -m pip install --user --disable-pip-version-check "PyYAML==${PYYAML_VERSION}" && break; [ "$attempt" = 3 ] && exit 1; sleep 10; done
           python3 -c "import yaml; print('PyYAML', yaml.__version__)"
 
       - name: Check account portal (typecheck + build)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.account_portal
 
       - name: Account portal unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run check:ci-test-account-web
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part != 'gates' }}
+        run: npm run check:ci-test-account-web -- --shard=${{ matrix.part }}/2
 
       - name: Check config-migration runner + fixtures
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.config_migrations
 
       - name: Shared ESM resolvable
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-shared-esm-resolvable
 
       - name: Run shared package tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run test --workspace=@rediacc/shared
 
       - name: Run www unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run test:unit --workspace=@rediacc/www
 
       # The two unit suites `rediacc_ci.testrun.unit` has always driven and
@@ -2005,11 +2010,11 @@ jobs:
       # alias. Registering them without this step would have satisfied the
       # manifest and left the hole exactly where it was.
       - name: Run provisioning unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:test-provisioning
 
       - name: Run e2e-tests unit suite
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:test-e2e-unit
 
       # This gate drives a real browser via `agent-browser`, and this job never
@@ -2024,7 +2029,7 @@ jobs:
       # `@latest` here once let CI change with no commit behind it, and a second
       # literal copy here once stayed at 0.39.2 after a bump moved the images.
       - name: Install agent-browser
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         # The version is the devcontainer's ARG, the pin registry's site, so a bump moves CI with it; `read` fails loudly on a missing or empty ARG.
         # The cutoff is computed BEFORE the cd, from the checkout: --before holds the live resolution to the release-age window.
         run: |
@@ -2041,7 +2046,7 @@ jobs:
       # cause, instead of two steps later as an unrelated-looking test error.
       # It also checks the installed version against the ARG line itself, read again by the same module (rediacc_ci.ci.agent_browser_pin), which refuses a missing ARG, an empty value or a mismatch.
       - name: Verify agent-browser is functional
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: |
           PYTHONPATH=.ci python3 -m rediacc_ci.ci.agent_browser_pin verify
 
@@ -2056,7 +2061,7 @@ jobs:
       # same reason (its "Build pages" step) -- confirmed reachable: `curl -sI
       # https://media.rediacc.com/tutorials/video/en/tutorial-production-mode.mp4` -> 200.
       - name: Tutorial player release gate
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:test:tutorial-player
         env:
           PUBLIC_VIDEO_CDN_BASE_URL: ${{ env.WK_MEDIA_ORIGIN }}
@@ -2068,7 +2073,7 @@ jobs:
       # out". At an ~8% failure rate the cause is a handful of runs away, but only if the
       # run that fails leaves something behind.
       - name: Upload tutorial player gate artifacts
-        if: ${{ failure() }}
+        if: ${{ failure() && matrix.part == 'gates' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: tutorial-player-release-gate-${{ github.run_attempt }}
@@ -2077,18 +2082,18 @@ jobs:
           if-no-files-found: ignore
 
       - name: Install the pinned OpenTofu for the provider-lock tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npx tsx packages/cli/scripts/install-pinned-tofu.ts
 
       - name: Run CLI unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run test:unit --workspace=@rediacc/cli
 
       # Each pinned provider's generated config inited and schema-walked, and validated unless it is a named
       # exception or marked untested in the registry, under the pinned tofu installed
       # above (agent/plans/PLAN-machine-access-approvals.md MA18). Network: registry.opentofu.org.
       - name: OpenTofu provider schema
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-tofu-schema
 
       # Runs the CLI tests against a deliberately broken copy of the source and
@@ -2096,41 +2101,41 @@ jobs:
       # it is blind to whether any assertion pins the behaviour it names, which
       # is how a vacuous wrapProse test and a colWidths crash shipped together.
       - name: Guard mutations
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-guard-mutations
 
       # The same file's hook arm: every hook guard that declares DEFECT or
       # MUTANTS, planted into a scratch copy, must turn its own suite red.
       - name: Guard mutations (hook guards)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-guard-mutations-hooks
 
       # A tutorial app healthcheck sized while watching a fast machine aborts the
       # whole non-resumable 18-cast recording on a slower one. Static, because no
       # CI gate can afford to record 18 casts against a VM fleet.
       - name: Tutorial healthcheck headroom
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.tutorial_healthcheck_headroom --selftest && PYTHONPATH=.ci python3 -m rediacc_ci.quality.tutorial_healthcheck_headroom
 
       # The generated CLI contract drives the web console, `rdc --proxy` and
       # the executor. It was RED at HEAD when first run here: a stale value
       # leaked into the `backup list --storage` example and merged green.
       - name: CLI contract
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-cli-contract
 
       # Every contract command carries a severity, a summary of 1 to 100
       # characters translated in all 13 bundles, a real preview flag, and every
       # error code an origin: what the web console and the executor read.
       - name: CLI contract coverage
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.cli_contract_coverage
 
       # A chat message field the scenario replay never learned about is dropped
       # from a published page with no check failing; the schema's own shape is
       # read, so a new field turns this red until www decides.
       - name: Scenario replay covers every chat message field
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npx tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && npx tsx scripts/gates/check-scenario-replay-coverage.ts
 
       # The post-quantum runner for Node's own WebCrypto needs Node 26.10, and
@@ -2139,7 +2144,7 @@ jobs:
       # on PATH for every step after it.
       - name: Node 26 for the PQ known answers
         id: node26
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         uses: ./.github/actions/setup-node-npm
         with:
           node-version: '26'
@@ -2461,7 +2466,8 @@ jobs:
     # timeout is NOT the fix: "the number is not a dial, it is an assertion that
     # this job fits on this runner." It does not fit, so it moves.
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    # 6 -> 10 (2026-12-26). The whole job took 5m36 and 5m42 in its two last full runs, 51745751279 and 51546866952, which leaves nothing for a slower runner: in run 52009317304 the build took 2m35 in place of 1m00, and the job was cut at 6m18 inside Page density with about a minute of steps unread. Such a run ends at about 7m30, and 10 keeps a third above it.
+    timeout-minutes: 10
     # Checkout plus local gates; the private submodules come in on the
     # readonly-preset App token. The github.token uses left in this job are
     # public or global endpoints (release freshness, /advisories, external
@@ -3334,12 +3340,17 @@ jobs:
   # Go checkout slow.
   # ============================================================================
   quality-account:
-    name: Account
+    name: Account (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
+    # One leg runs the gates, the others a quarter of the account suite each. The suite has outgrown one runner: it needs about 4,290 s of CPU time (measured 2026-12-26 on a workstation), which is 18 minutes on the four cores of ubuntu-latest, and it was cut after 7m32, 8m06 and 7m46 in runs 51546866952, 51745751279 and 52009317304. A leg is estimated at 6 to 8 minutes with its setup.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [gates, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -3375,94 +3386,94 @@ jobs:
           build-packages: 'true'
 
       - name: Check config token auth requires org membership
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-config-auth
 
       - name: Check no admin user role (must be root)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-no-admin-role
 
       - name: Check account provider logo assets
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npx tsx scripts/gates/check-account-provider-assets.ts --selftest && npx tsx scripts/gates/check-account-provider-assets.ts
 
       - name: Check scope registry audit
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-scope-audit
 
       - name: Account boot matrix
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-boot-matrix
 
       - name: Assert no NODE_ENV branching in account routes
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-no-node-env-routes
 
       - name: Destructive account migrations declare a prerequisite or a reason
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-destructive-migrations
 
       - name: Account pages reachable from the menu or another page
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-page-reachability
 
       - name: Every account page links its docs
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npx tsx scripts/gates/check-account-page-docs.ts --selftest && npx tsx scripts/gates/check-account-page-docs.ts
 
       - name: Account portal requests go through deadlineFetch
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-no-raw-fetch
 
       - name: Product pictures draw from the visual kit
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npx tsx scripts/gates/check-visual-kit.ts --selftest && npx tsx scripts/gates/check-visual-kit.ts
 
       - name: Account live states carry a lease and a reconciler
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-live-state-leases
 
       - name: Account pages render fetched lists through DataTable
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npx tsx scripts/gates/check-account-bounded-lists.ts --selftest && npx tsx scripts/gates/check-account-bounded-lists.ts
 
       # PLAN-settings-ui-gates.md SU8b: each biome.json exclusion from a settings-UI plugin has a BLOCKER: entry in
       # .ci/config/settings-ui-lint-exclusions.json, the list only shrinks, and an entry whose file stopped tripping
       # its plugin is refused, so the list drains as the migration batches land.
       - name: Settings-UI lint exclusions carry a reason and only shrink
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-settings-ui-lint-exclusions
 
       - name: Account portal request paths have a server route
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npx tsx scripts/gates/check-account-client-routes.ts --selftest && npx tsx scripts/gates/check-account-client-routes.ts
 
       - name: Org security levels match the account schema
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-security-levels
 
       - name: Org selection lives in the org gate only
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-org-gate-sites
 
       - name: Theme styles and default tokens keep their contrast
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-theme-contrast
 
       - name: Portal and CLI share one vocabulary
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-vocabulary-parity
 
       # J3 (PLAN-backup-program): the backup-* account test files by themselves, so a
       # red backup path names itself in this step instead of hiding inside the
       # whole-suite step below.
       - name: Run account backup tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-account-backup
 
       - name: Run account integration tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_account test
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part != 'gates' }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_account test --shard=${{ matrix.part }}/4
 
   # ============================================================================
   # L10c RENET QUALITY -- `check:ci-renet`, renet's own quality stage (gofmt,

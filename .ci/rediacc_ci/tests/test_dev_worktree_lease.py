@@ -666,10 +666,25 @@ def make_tree(repo, name, *, fresh=False):
     """A lease tree, aged by default, since most tests ask about the other rules and a fresh tree is kept whatever they say."""
     result = run_lease(repo.root, "--name", name)
     assert result.returncode == 0, result.stderr
+    # The build first: it reads the record, and one it met half rewritten left the lease out of the snapshot for good, so the wait ran its whole 300 s.
+    settle_snapshot(repo.root, name)
     if not fresh:
         age_record(repo.root, name)
-    settle_snapshot(repo.root, name)
     return pathlib.Path(result.stdout.strip())
+
+
+def test_a_record_is_aged_only_after_the_snapshot_build_has_read_it(gc_repo, monkeypatch):
+    seen = []
+    real = age_record
+
+    def aged(root, name):
+        target = lease_snapshot.snapshot_path(root)
+        seen.append(target.exists() and name in json.loads(target.read_text())["leases"])
+        real(root, name)
+
+    monkeypatch.setitem(globals(), "age_record", aged)
+    make_tree(gc_repo, "order")
+    assert seen == [True]
 
 
 def commit_file(tree, name, *, env=None):

@@ -11488,7 +11488,8 @@
       ".ci/config/well-known.env",
       ".ci/config/well-known.generated.sh",
       ".ci/rediacc_ci/private/run_account.py",
-      ".ci/rediacc_ci/tests/goldens/run-account/**"
+      ".ci/rediacc_ci/tests/goldens/run-account/**",
+      ".github/workflows/ci-quality.yml"
     ],
     ".ci/rediacc_ci/tests/test_private_run_renet.py": [
       ".ci/config/well-known.env",
