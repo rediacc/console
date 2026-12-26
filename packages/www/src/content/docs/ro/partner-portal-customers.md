@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: ro
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Clienți, oportunități și oferte pentru parteneri
@@ -59,7 +59,7 @@ Propunerea de la **/account/partner/offers/:id/proposal** este vizualizarea dest
 
 ## Servicii incluse
 
-O oportunitate mare aduce servicii suplimentare fără cost: un pachet de securitate, mai multe locuri la instruirea publică de grup și, pentru cele mai mari oportunități, asistență 24/7. Secțiunea **Servicii incluse** din editor arată ce servicii are oportunitatea și ce lipsește până la următorul.
+O oportunitate mare aduce servicii suplimentare fără cost: un pachet de securitate, mai multe locuri la instruirea publică de grup și, pentru cele mai mari oportunități, asistență 24/7. Secțiunea **Servicii incluse** din editor arată ce servicii are oportunitatea și ce lipsește până la următorul. Serviciile prestate de echipa Rediacc încep la data menționată în contractul semnat.
 
 - Se adaugă automat. Propunerea numește fiecare serviciu, cu valoarea lui de listă, și spune cine îl prestează.
 - Pragul se calculează din valoarea de listă a oportunității pe întreaga durată. Reducerea proprie a partenerului nu o modifică.

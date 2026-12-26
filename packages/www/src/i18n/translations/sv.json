@@ -783,7 +783,7 @@
       },
       "packages": {
         "heading": "Tillgängliga tjänster",
-        "subtitle": "Berätta vad du behöver, så anger offerten omfattning och pris"
+        "subtitle": "Berätta vad du behöver, så anger offerten omfattning och pris. Tjänster som utförs av Rediaccs team börjar det datum som anges i det signerade avtalet."
       },
       "cta": {
         "heading": "Prata med vårt team",
@@ -864,7 +864,7 @@
             {
               "id": "security",
               "name": "Säkerhet och regelefterlevnad",
-              "description": "Valfria paket: en säkerhetsgranskning med skriftliga rekommendationer, en handbok för regelefterlevnad med testövningar varje kvartal eller ett avtal om beredskap vid incidenter.",
+              "description": "Valfria paket: en säkerhetsgranskning med skriftliga rekommendationer, en handbok för regelefterlevnad med testövningar varje kvartal eller ett avtal om beredskap vid incidenter. Högst fem kunder har testövningar samtidigt. Utöver det antalet erbjuds testövningar på förfrågan.",
               "icon": "storage-hardening"
             }
           ]
@@ -946,7 +946,7 @@
           {
             "id": "enterprise",
             "question": "Vad ingår i Enterprise?",
-            "answer": "Enterprise börjar vid {{enterpriseFrom}} licenser, som täcker {{enterpriseMachines}} maskiner, där varje klusternod räknas som en. Du köper den av en certifierad partner i ditt land, eller direkt av Rediacc. Listpriset är {{enterprisePrice}} per licens och år, före volymrabatt. Villkoren går att förhandla och det går att köra Kubernetes-kluster (k3s) med en styrserver. Vissa funktioner, som GPU, tunnlar och molnsäkerhetskopiering, fungerar bara för Docker-appar. Ingår: Standardsupport via e-post och webb under kontorstid, med målet att svara inom 2 timmar när produktionen ligger nere, och 3 platser på öppna gruppkurser. Tillval som prissätts i din offert: 24/7-support, en kundansvarig, en säkerhetsgranskning, testövningar varje kvartal, mer utbildning, migrering och hanterad återställning."
+            "answer": "Enterprise börjar vid {{enterpriseFrom}} licenser, som täcker {{enterpriseMachines}} maskiner, där varje klusternod räknas som en. Du köper den av en certifierad partner i ditt land, eller direkt av Rediacc. Listpriset är {{enterprisePrice}} per licens och år, före volymrabatt. Villkoren går att förhandla och det går att köra Kubernetes-kluster (k3s) med en styrserver. Vissa funktioner, som GPU, tunnlar och molnsäkerhetskopiering, fungerar bara för Docker-appar. Ingår: Standardsupport via e-post och webb under kontorstid, med målet att svara inom 2 timmar när produktionen ligger nere, och 3 platser på öppna gruppkurser. Tillval som prissätts i din offert: 24/7-support, en kundansvarig, en säkerhetsgranskning, testövningar varje kvartal, mer utbildning, migrering och hanterad återställning. Tjänster som utförs av Rediaccs team börjar det datum som anges i det signerade avtalet. Högst fem kunder har testövningar samtidigt. Utöver det antalet erbjuds testövningar på förfrågan."
           },
           {
             "id": "servers",
@@ -1154,7 +1154,7 @@
             "onRequest": "I den här storleken anges priset i din offert. Listpriset börjar på {{price}} per licens och år, före volymrabatt.",
             "support": "Standardsupport under kontorstid, med målet att svara inom 2 timmar när produktionen ligger nere",
             "seats": "3 platser på öppna gruppkurser",
-            "optional": "Tillval som prissätts i din offert: support dygnet runt, en kundansvarig, en säkerhetsgranskning, testövningar varje kvartal, mer utbildning, migrering och hanterad återställning.",
+            "optional": "Tillval som prissätts i din offert: support dygnet runt, en kundansvarig, en säkerhetsgranskning, testövningar varje kvartal, mer utbildning, migrering och hanterad återställning. Tjänster som utförs av Rediaccs team börjar det datum som anges i det signerade avtalet. Högst fem kunder har testövningar samtidigt. Utöver det antalet erbjuds testövningar på förfrågan.",
             "free": {
               "valued": "Ingår utan kostnad: {{service}}, listvärde {{amount}}",
               "plain": "Ingår utan kostnad: {{service}}",
@@ -3435,7 +3435,7 @@
             "primary": "Boka demo"
           }
         },
-        "businessNote": "Bara för företag och andra organisationer. Priser i {{currency}}, utan moms."
+        "businessNote": "Bara för företag och andra organisationer. Priser i {{currency}}, utan moms. Tjänster som utförs av Rediaccs team börjar det datum som anges i det signerade avtalet."
       },
       "technicalSummary": {
         "heading": "Tekniska gränser i korthet",

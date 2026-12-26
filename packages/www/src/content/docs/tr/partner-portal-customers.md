@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.1
 language: tr
-sourceHash: "ad44d8382e1d7847"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "8923f161751aa8d1"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Partner Müşterileri, Anlaşmalar ve Teklifler
@@ -60,7 +60,7 @@ Bir anlaşmayı kaydetmek, anlaşma onaylandıktan sonra 90 gün boyunca partner
 
 ## Dahil hizmetler
 
-Büyük bir anlaşma ücretsiz ek hizmetler getirir: bir güvenlik paketi, herkese açık grup eğitiminde daha fazla kontenjan ve en büyük anlaşmalarda 7/24 destek. Oluşturucudaki **Dahil hizmetler** bölümü, anlaşmada hangilerinin bulunduğunu ve sıradaki için ne eksik olduğunu gösterir.
+Büyük bir anlaşma ücretsiz ek hizmetler getirir: bir güvenlik paketi, herkese açık grup eğitiminde daha fazla kontenjan ve en büyük anlaşmalarda 7/24 destek. Oluşturucudaki **Dahil hizmetler** bölümü, anlaşmada hangilerinin bulunduğunu ve sıradaki için ne eksik olduğunu gösterir. Rediacc ekibinin hizmetleri, imzalı sözleşmede belirtilen tarihte başlar.
 
 - Kendiliğinden eklenirler. Teklif, her birini liste değeriyle birlikte yazar ve kimin sunduğunu belirtir.
 - Eşik, anlaşmanın tüm süre için liste değerine göre hesaplanır. Partnerin kendi indirimi bunu değiştirmez.

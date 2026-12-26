@@ -79,7 +79,7 @@ The proposal at **/account/partner/offers/:id/proposal** is the customer-facing 
 ## Included services
 <!-- proof: included-rule, included-list, who-delivers, own-deliveries, delivery-days -->
 
-A large deal brings further services at no charge: a security package, more seats in public group training and, for the largest deals, 24/7 support. The **Included services** section of the builder shows which ones the deal has and what is missing for the next one.
+A large deal brings further services at no charge: a security package, more seats in public group training and, for the largest deals, 24/7 support. The **Included services** section of the builder shows which ones the deal has and what is missing for the next one. Services by the Rediacc team start on the date that the signed contract names.
 
 - They come by themselves. The proposal names each one with its list value and says who provides it.
 - The threshold counts the list value of the deal for the whole term. A partner's own discount does not change it.

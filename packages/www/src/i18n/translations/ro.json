@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Servicii disponibile",
-        "subtitle": "Spuneți-ne de ce aveți nevoie, iar oferta va preciza serviciile incluse și prețul"
+        "subtitle": "Spuneți-ne de ce aveți nevoie, iar oferta va preciza serviciile incluse și prețul. Serviciile prestate de echipa Rediacc încep la data menționată în contractul semnat."
       },
       "cta": {
         "heading": "Discutați cu echipa noastră",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Securitate și conformitate",
-              "description": "Pachete opționale: un audit de securitate cu recomandări scrise, un manual de conformitate cu exerciții de test trimestriale sau un abonament de intervenție la incidente.",
+              "description": "Pachete opționale: un audit de securitate cu recomandări scrise, un manual de conformitate cu exerciții de test trimestriale sau un abonament de intervenție la incidente. Cel mult cinci clienți au exerciții de test în același timp. Peste acest număr, exercițiile sunt disponibile la cerere.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Ce include Enterprise?",
-            "answer": "Enterprise începe de la {{enterpriseFrom}} de licențe, care acoperă {{enterpriseMachines}} de sisteme, fiecare nod de cluster numărând ca unul. Se cumpără de la un partener certificat din țara dumneavoastră sau direct de la Rediacc. Prețul de listă este de {{enterprisePrice}} pe licență pe an, înainte de reducerea de volum. Condițiile sunt negociabile, iar Enterprise poate rula clustere Kubernetes (k3s) cu un singur server de control. Unele funcții, precum GPU, tunelurile și backupul în cloud, funcționează doar pentru aplicațiile Docker. Incluse: asistență standard prin e-mail și web în timpul programului de lucru, cu timp țintă de răspuns de 2 ore când producția este oprită, și 3 locuri la instruirea publică de grup. Opțional, cu preț în ofertă: asistență 24/7, manager de cont, audit de securitate, exerciții de test trimestriale, instruire suplimentară, migrare și recuperare administrată."
+            "answer": "Enterprise începe de la {{enterpriseFrom}} de licențe, care acoperă {{enterpriseMachines}} de sisteme, fiecare nod de cluster numărând ca unul. Se cumpără de la un partener certificat din țara dumneavoastră sau direct de la Rediacc. Prețul de listă este de {{enterprisePrice}} pe licență pe an, înainte de reducerea de volum. Condițiile sunt negociabile, iar Enterprise poate rula clustere Kubernetes (k3s) cu un singur server de control. Unele funcții, precum GPU, tunelurile și backupul în cloud, funcționează doar pentru aplicațiile Docker. Incluse: asistență standard prin e-mail și web în timpul programului de lucru, cu timp țintă de răspuns de 2 ore când producția este oprită, și 3 locuri la instruirea publică de grup. Opțional, cu preț în ofertă: asistență 24/7, manager de cont, audit de securitate, exerciții de test trimestriale, instruire suplimentară, migrare și recuperare administrată. Serviciile prestate de echipa Rediacc încep la data menționată în contractul semnat. Cel mult cinci clienți au exerciții de test în același timp. Peste acest număr, exercițiile sunt disponibile la cerere."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "La această dimensiune, prețul se stabilește în ofertă. Prețul de listă începe de la {{price}} pe licență pe an, înainte de reducerea de volum.",
             "support": "Asistență standard în timpul programului de lucru, cu timp țintă de răspuns de 2 ore când producția este oprită",
             "seats": "3 locuri la instruirea publică de grup",
-            "optional": "Opțional, cu preț în ofertă: asistență 24/7, manager de cont, audit de securitate, exerciții de test trimestriale, instruire suplimentară, migrare și recuperare administrată.",
+            "optional": "Opțional, cu preț în ofertă: asistență 24/7, manager de cont, audit de securitate, exerciții de test trimestriale, instruire suplimentară, migrare și recuperare administrată. Serviciile prestate de echipa Rediacc încep la data menționată în contractul semnat. Cel mult cinci clienți au exerciții de test în același timp. Peste acest număr, exercițiile sunt disponibile la cerere.",
             "free": {
               "valued": "Inclus fără cost: {{service}}, valoare de listă {{amount}}",
               "plain": "Inclus fără cost: {{service}}",
@@ -3440,7 +3440,7 @@
             "primary": "Programați o demonstrație"
           }
         },
-        "businessNote": "Doar pentru firme și alte organizații. Prețuri în {{currency}}, fără TVA."
+        "businessNote": "Doar pentru firme și alte organizații. Prețuri în {{currency}}, fără TVA. Serviciile prestate de echipa Rediacc încep la data menționată în contractul semnat."
       },
       "technicalSummary": {
         "heading": "Limitele tehnice pe scurt",

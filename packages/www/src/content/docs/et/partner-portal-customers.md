@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.1
 language: et
-sourceHash: "ad44d8382e1d7847"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "8923f161751aa8d1"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Partneri kliendid, tehingud ja pakkumised
@@ -60,7 +60,7 @@ Ettepanek aadressil **/account/partner/offers/:id/proposal** on kliendile suunat
 
 ## Hinna sees olevad teenused
 
-Suur tehing toob tasuta kaasa lisateenuseid: turvapaketi, rohkem kohti avalikul grupikoolitusel ja kõige suuremate tehingute puhul ööpäevaringse toe. Koostaja jaotis **Hinna sees olevad teenused** näitab, millised neist tehingul on ja mis on järgmisest puudu.
+Suur tehing toob tasuta kaasa lisateenuseid: turvapaketi, rohkem kohti avalikul grupikoolitusel ja kõige suuremate tehingute puhul ööpäevaringse toe. Koostaja jaotis **Hinna sees olevad teenused** näitab, millised neist tehingul on ja mis on järgmisest puudu. Rediacci meeskonna teenused algavad allkirjastatud lepingus märgitud kuupäeval.
 
 - Need lisanduvad ise. Pakkumisdokument nimetab iga teenuse koos hinnakirjaväärtusega ja ütleb, kes seda osutab.
 - Lävi arvestab tehingu hinnakirjaväärtust kogu perioodi eest. Partneri enda allahindlus seda ei muuda.

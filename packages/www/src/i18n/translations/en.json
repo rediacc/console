@@ -783,7 +783,7 @@
       },
       "packages": {
         "heading": "Available Services",
-        "subtitle": "Tell us what you need, and your offer names the scope and the price"
+        "subtitle": "Tell us what you need, and your offer names the scope and the price. Services by the Rediacc team start on the date that the signed contract names."
       },
       "cta": {
         "heading": "Talk to Our Team",
@@ -864,7 +864,7 @@
             {
               "id": "security",
               "name": "Security & Compliance",
-              "description": "Optional packages: a security review with written recommendations, a compliance runbook with quarterly test drills, or an incident-response retainer.",
+              "description": "Optional packages: a security review with written recommendations, a compliance runbook with quarterly test drills, or an incident-response retainer. At most five customers have test drills at the same time. After that, they are on request.",
               "icon": "storage-hardening"
             }
           ]
@@ -946,7 +946,7 @@
           {
             "id": "enterprise",
             "question": "What does Enterprise include?",
-            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, which cover {{enterpriseMachines}} machines, with each cluster node counted as one. It comes from a certified partner in your country, or directly from Rediacc. The list price is {{enterprisePrice}} per license a year, before volume discount. Terms are negotiable, and it can run Kubernetes clusters (k3s) with one control server. Some functions, such as GPU, tunnels and cloud backup, work only for Docker apps. Included: Standard support by email and web in business hours, with a reply target of 2 hours when production is down, and 3 seats in public group training. Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery."
+            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, which cover {{enterpriseMachines}} machines, with each cluster node counted as one. It comes from a certified partner in your country, or directly from Rediacc. The list price is {{enterprisePrice}} per license a year, before volume discount. Terms are negotiable, and it can run Kubernetes clusters (k3s) with one control server. Some functions, such as GPU, tunnels and cloud backup, work only for Docker apps. Included: Standard support by email and web in business hours, with a reply target of 2 hours when production is down, and 3 seats in public group training. Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery. Services by the Rediacc team start on the date that the signed contract names. At most five customers have test drills at the same time. After that, they are on request."
           },
           {
             "id": "servers",
@@ -1154,7 +1154,7 @@
             "onRequest": "At this size the price is set in your offer. The list price starts at {{price}} per license a year, before volume discount.",
             "support": "Standard support in business hours, with a reply target of 2 hours when production is down",
             "seats": "3 seats in public group training",
-            "optional": "Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery.",
+            "optional": "Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery. Services by the Rediacc team start on the date that the signed contract names. At most five customers have test drills at the same time. After that, they are on request.",
             "free": {
               "valued": "Included at no charge: {{service}}, list value {{amount}}",
               "plain": "Included at no charge: {{service}}",
@@ -3433,7 +3433,7 @@
             "primary": "Book Demo"
           }
         },
-        "businessNote": "For businesses and other organizations only. Prices in {{currency}}, without VAT."
+        "businessNote": "For businesses and other organizations only. Prices in {{currency}}, without VAT. Services by the Rediacc team start on the date that the signed contract names."
       },
       "technicalSummary": {
         "heading": "Technical limits at a glance",

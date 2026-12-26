@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Dostupné služby",
-        "subtitle": "Povedzte nám, čo potrebujete, a vaša ponuka uvedie rozsah aj cenu"
+        "subtitle": "Povedzte nám, čo potrebujete, a vaša ponuka uvedie rozsah aj cenu. Služby tímu Rediacc sa začínajú v deň, ktorý je uvedený v podpísanej zmluve."
       },
       "cta": {
         "heading": "Porozprávajte sa s naším tímom",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Bezpečnosť a súlad",
-              "description": "Voliteľné balíčky: bezpečnostné posúdenie s písomnými odporúčaniami, príručka postupov pre súlad so štvrťročnými testovacími cvičeniami alebo paušál za reakciu na incidenty.",
+              "description": "Voliteľné balíčky: bezpečnostné posúdenie s písomnými odporúčaniami, príručka postupov pre súlad so štvrťročnými testovacími cvičeniami alebo paušál za reakciu na incidenty. Testovacie cvičenia má súčasne najviac päť zákazníkov. Nad tento počet sú cvičenia dostupné na požiadanie.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Čo obsahuje Enterprise?",
-            "answer": "Enterprise začína na {{enterpriseFrom}} licenciách, ktoré pokrývajú {{enterpriseMachines}} strojov, pričom každý uzol klastra sa počíta ako jeden. Dodáva ho certifikovaný partner vo vašej krajine alebo priamo Rediacc. Cenníková cena je {{enterprisePrice}} za licenciu ročne, pred množstevnou zľavou. Podmienky sa dajú dohodnúť a Enterprise môže prevádzkovať klastre Kubernetes (k3s) s jedným riadiacim serverom. Niektoré funkcie, napríklad GPU, tunely a zálohovanie do cloudu, fungujú len pre aplikácie Docker. V cene: štandardná podpora e-mailom a cez web v pracovnom čase s cieľovým časom odpovede 2 hodiny pri výpadku produkcie a 3 miesta na verejnom skupinovom školení. Voliteľne, ocenené vo vašej ponuke: podpora 24/7, account manažér, bezpečnostné posúdenie, štvrťročné testovacie cvičenia, ďalšie školenia, migrácia a spravovaná obnova."
+            "answer": "Enterprise začína na {{enterpriseFrom}} licenciách, ktoré pokrývajú {{enterpriseMachines}} strojov, pričom každý uzol klastra sa počíta ako jeden. Dodáva ho certifikovaný partner vo vašej krajine alebo priamo Rediacc. Cenníková cena je {{enterprisePrice}} za licenciu ročne, pred množstevnou zľavou. Podmienky sa dajú dohodnúť a Enterprise môže prevádzkovať klastre Kubernetes (k3s) s jedným riadiacim serverom. Niektoré funkcie, napríklad GPU, tunely a zálohovanie do cloudu, fungujú len pre aplikácie Docker. V cene: štandardná podpora e-mailom a cez web v pracovnom čase s cieľovým časom odpovede 2 hodiny pri výpadku produkcie a 3 miesta na verejnom skupinovom školení. Voliteľne, ocenené vo vašej ponuke: podpora 24/7, account manažér, bezpečnostné posúdenie, štvrťročné testovacie cvičenia, ďalšie školenia, migrácia a spravovaná obnova. Služby tímu Rediacc sa začínajú v deň, ktorý je uvedený v podpísanej zmluve. Testovacie cvičenia má súčasne najviac päť zákazníkov. Nad tento počet sú cvičenia dostupné na požiadanie."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "Pri tejto veľkosti sa cena určuje vo vašej ponuke. Cenníková cena začína na {{price}} za licenciu ročne, pred množstevnou zľavou.",
             "support": "Štandardná podpora v pracovnom čase s cieľovým časom odpovede 2 hodiny pri výpadku produkcie",
             "seats": "3 miesta na verejnom skupinovom školení",
-            "optional": "Voliteľne, ocenené vo vašej ponuke: podpora 24/7, account manažér, bezpečnostné posúdenie, štvrťročné testovacie cvičenia, ďalšie školenia, migrácia a spravovaná obnova.",
+            "optional": "Voliteľne, ocenené vo vašej ponuke: podpora 24/7, account manažér, bezpečnostné posúdenie, štvrťročné testovacie cvičenia, ďalšie školenia, migrácia a spravovaná obnova. Služby tímu Rediacc sa začínajú v deň, ktorý je uvedený v podpísanej zmluve. Testovacie cvičenia má súčasne najviac päť zákazníkov. Nad tento počet sú cvičenia dostupné na požiadanie.",
             "free": {
               "valued": "V cene bez príplatku: {{service}}, cenníková hodnota {{amount}}",
               "plain": "V cene bez príplatku: {{service}}",
@@ -3438,7 +3438,7 @@
             "primary": "Dohodnúť ukážku"
           }
         },
-        "businessNote": "Len pre firmy a iné organizácie. Ceny v mene {{currency}}, bez DPH."
+        "businessNote": "Len pre firmy a iné organizácie. Ceny v mene {{currency}}, bez DPH. Služby tímu Rediacc sa začínajú v deň, ktorý je uvedený v podpísanej zmluve."
       },
       "technicalSummary": {
         "heading": "Technické limity v skratke",

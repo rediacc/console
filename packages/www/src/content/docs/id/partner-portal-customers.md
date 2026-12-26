@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: id
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Pelanggan, Transaksi, dan Penawaran Mitra
@@ -59,7 +59,7 @@ Proposal di **/account/partner/offers/:id/proposal** adalah tampilan untuk pelan
 
 ## Layanan yang termasuk
 
-Transaksi besar mendapat layanan tambahan tanpa biaya: paket keamanan, lebih banyak kursi dalam pelatihan kelompok umum, dan, untuk transaksi terbesar, dukungan 24/7. Bagian **Layanan yang termasuk** pada penyusun menampilkan layanan mana yang dimiliki transaksi itu dan apa yang masih kurang untuk mendapatkan layanan berikutnya.
+Transaksi besar mendapat layanan tambahan tanpa biaya: paket keamanan, lebih banyak kursi dalam pelatihan kelompok umum, dan, untuk transaksi terbesar, dukungan 24/7. Bagian **Layanan yang termasuk** pada penyusun menampilkan layanan mana yang dimiliki transaksi itu dan apa yang masih kurang untuk mendapatkan layanan berikutnya. Layanan oleh tim Rediacc dimulai pada tanggal yang disebutkan dalam perjanjian yang telah ditandatangani.
 
 - Layanan ini diberikan secara otomatis. Proposal menyebut masing-masing beserta nilainya menurut harga daftar dan menyatakan siapa yang menyediakannya.
 - Ambang batas dihitung dari nilai transaksi menurut harga daftar untuk seluruh jangka waktu. Diskon milik mitra sendiri tidak mengubahnya.

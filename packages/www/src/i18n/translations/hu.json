@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Elérhető szolgáltatások",
-        "subtitle": "Mondja el, mire van szüksége; az ajánlat tartalmazza a szolgáltatás terjedelmét és az árát"
+        "subtitle": "Mondja el, mire van szüksége; az ajánlat tartalmazza a szolgáltatás terjedelmét és az árát. A Rediacc csapatának szolgáltatásai az aláírt szerződésben megjelölt napon kezdődnek."
       },
       "cta": {
         "heading": "Beszéljen csapatunkkal",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Biztonság és megfelelés",
-              "description": "Választható csomagok: biztonsági átvizsgálás írásos javaslatokkal, megfelelési kézikönyv negyedéves próbagyakorlatokkal, vagy folyamatos incidenskezelési készenlét.",
+              "description": "Választható csomagok: biztonsági átvizsgálás írásos javaslatokkal, megfelelési kézikönyv negyedéves próbagyakorlatokkal, vagy folyamatos incidenskezelési készenlét. Egyszerre legfeljebb öt ügyfélnek vannak próbagyakorlatai. Efölött a próbagyakorlatok kérésre érhetők el.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Mit tartalmaz az Enterprise?",
-            "answer": "Az Enterprise {{enterpriseFrom}} licenctől indul, ami {{enterpriseMachines}} gépre érvényes, a fürt minden csomópontja egy gépnek számít. Az Ön országában működő minősített partnertől vagy közvetlenül a Rediacctól szerezhető be. A listaár licencenként évi {{enterprisePrice}}, mennyiségi kedvezmény előtt. A feltételek egyeztethetők, és az Enterprise Kubernetes-fürtöket (k3s) is futtathat egyetlen vezérlőkiszolgálóval. Egyes funkciók, például a GPU, az alagutak és a felhőbe mentés, csak Docker-alkalmazásoknál működnek. Tartalmazza: normál támogatás e-mailben és weben munkaidőben, 2 órás válaszadási céllal, ha az éles rendszer leállt, valamint 3 hely a nyilvános csoportos képzésen. Választható, az ajánlatban megadott áron: 24/7 támogatás, ügyfélfelelős, biztonsági átvizsgálás, negyedéves próbagyakorlatok, további képzés, migráció és menedzselt helyreállítás."
+            "answer": "Az Enterprise {{enterpriseFrom}} licenctől indul, ami {{enterpriseMachines}} gépre érvényes, a fürt minden csomópontja egy gépnek számít. Az Ön országában működő minősített partnertől vagy közvetlenül a Rediacctól szerezhető be. A listaár licencenként évi {{enterprisePrice}}, mennyiségi kedvezmény előtt. A feltételek egyeztethetők, és az Enterprise Kubernetes-fürtöket (k3s) is futtathat egyetlen vezérlőkiszolgálóval. Egyes funkciók, például a GPU, az alagutak és a felhőbe mentés, csak Docker-alkalmazásoknál működnek. Tartalmazza: normál támogatás e-mailben és weben munkaidőben, 2 órás válaszadási céllal, ha az éles rendszer leállt, valamint 3 hely a nyilvános csoportos képzésen. Választható, az ajánlatban megadott áron: 24/7 támogatás, ügyfélfelelős, biztonsági átvizsgálás, negyedéves próbagyakorlatok, további képzés, migráció és menedzselt helyreállítás. A Rediacc csapatának szolgáltatásai az aláírt szerződésben megjelölt napon kezdődnek. Egyszerre legfeljebb öt ügyfélnek vannak próbagyakorlatai. Efölött a próbagyakorlatok kérésre érhetők el."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "Ennél a méretnél az árat az ajánlat tartalmazza. A listaár licencenként évi {{price}} összegtől indul, mennyiségi kedvezmény előtt.",
             "support": "Normál támogatás munkaidőben, 2 órás válaszadási céllal, ha az éles rendszer leállt",
             "seats": "3 hely a nyilvános csoportos képzésen",
-            "optional": "Választható, az ajánlatban megadott áron: 24/7 támogatás, ügyfélfelelős, biztonsági átvizsgálás, negyedéves próbagyakorlatok, további képzés, migráció és menedzselt helyreállítás.",
+            "optional": "Választható, az ajánlatban megadott áron: 24/7 támogatás, ügyfélfelelős, biztonsági átvizsgálás, negyedéves próbagyakorlatok, további képzés, migráció és menedzselt helyreállítás. A Rediacc csapatának szolgáltatásai az aláírt szerződésben megjelölt napon kezdődnek. Egyszerre legfeljebb öt ügyfélnek vannak próbagyakorlatai. Efölött a próbagyakorlatok kérésre érhetők el.",
             "free": {
               "valued": "Díjmentesen tartalmazza: {{service}}, listaár szerinti értéke {{amount}}",
               "plain": "Díjmentesen tartalmazza: {{service}}",
@@ -3440,7 +3440,7 @@
             "primary": "Bemutató foglalása"
           }
         },
-        "businessNote": "Csak vállalkozásoknak és más szervezeteknek. Az árak pénzneme: {{currency}}, áfa nélkül."
+        "businessNote": "Csak vállalkozásoknak és más szervezeteknek. Az árak pénzneme: {{currency}}, áfa nélkül. A Rediacc csapatának szolgáltatásai az aláírt szerződésben megjelölt napon kezdődnek."
       },
       "technicalSummary": {
         "heading": "A műszaki korlátok áttekintése",

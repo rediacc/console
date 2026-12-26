@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: fi
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Kumppanin asiakkaat, kaupat ja tarjoukset
@@ -59,7 +59,7 @@ Ehdotus osoitteessa **/account/partner/offers/:id/proposal** on asiakkaalle näy
 
 ## Sisältyvät palvelut
 
-Suuri kauppa tuo mukanaan lisäpalveluja veloituksetta: tietoturvapaketin, lisää paikkoja julkiseen ryhmäkoulutukseen ja suurimmissa kaupoissa 24/7-tuen. Tarjoustyökalun **Sisältyvät palvelut** -osio näyttää, mitkä niistä kauppaan kuuluvat ja mitä puuttuu seuraavaan.
+Suuri kauppa tuo mukanaan lisäpalveluja veloituksetta: tietoturvapaketin, lisää paikkoja julkiseen ryhmäkoulutukseen ja suurimmissa kaupoissa 24/7-tuen. Tarjoustyökalun **Sisältyvät palvelut** -osio näyttää, mitkä niistä kauppaan kuuluvat ja mitä puuttuu seuraavaan. Rediacc-tiimin palvelut alkavat päivänä, joka mainitaan allekirjoitetussa sopimuksessa.
 
 - Ne tulevat mukaan itsestään. Ehdotus nimeää jokaisen ja sen listahinnan sekä kertoo, kuka sen toimittaa.
 - Kynnysarvoon lasketaan kaupan listahinta koko sopimuskaudelta. Kumppanin oma alennus ei muuta sitä.

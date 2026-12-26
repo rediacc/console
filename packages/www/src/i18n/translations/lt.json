@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Teikiamos paslaugos",
-        "subtitle": "Pasakykite, ko reikia, o pasiūlyme bus nurodyta apimtis ir kaina"
+        "subtitle": "Pasakykite, ko reikia, o pasiūlyme bus nurodyta apimtis ir kaina. Rediacc komandos teikiamos paslaugos prasideda pasirašytoje sutartyje nurodytą dieną."
       },
       "cta": {
         "heading": "Pasikalbėkite su mūsų komanda",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Saugumas ir atitiktis",
-              "description": "Pasirenkami paketai: saugumo peržiūra su rašytinėmis rekomendacijomis, atitikties vadovas su kas ketvirtį atliekamomis pratybomis arba išankstinė reagavimo į incidentus sutartis.",
+              "description": "Pasirenkami paketai: saugumo peržiūra su rašytinėmis rekomendacijomis, atitikties vadovas su kas ketvirtį atliekamomis pratybomis arba išankstinė reagavimo į incidentus sutartis. Testinės pratybos vienu metu teikiamos ne daugiau kaip penkiems klientams. Viršijus šį skaičių, pratybos teikiamos pagal užklausą.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Kas įeina į Enterprise?",
-            "answer": "Enterprise prasideda nuo {{enterpriseFrom}} licencijų, apimančių {{enterpriseMachines}} įrenginių, o kiekvienas klasterio mazgas skaičiuojamas kaip vienas. Jį įsigyjate iš sertifikuoto partnerio jūsų šalyje arba tiesiogiai iš Rediacc. Kainoraščio kaina yra {{enterprisePrice}} už licenciją per metus, prieš pritaikant nuolaidą už kiekį. Sąlygos derinamos, ir jis gali vykdyti Kubernetes klasterius (k3s) su vienu valdymo serveriu. Kai kurios funkcijos, pavyzdžiui, GPU, tuneliai ir atsarginės kopijos debesijoje, veikia tik su Docker programomis. Įeina: standartinė pagalba el. paštu ir internetu darbo valandomis, sustojus gamybinei aplinkai siekiame atsakyti per 2 valandas, ir 3 vietos viešuose grupiniuose mokymuose. Pasirinktinai, su kaina jūsų pasiūlyme: pagalba 24/7, vadybininkas, saugumo peržiūra, ketvirtinės pratybos, papildomi mokymai, perkėlimas ir valdomas atkūrimas."
+            "answer": "Enterprise prasideda nuo {{enterpriseFrom}} licencijų, apimančių {{enterpriseMachines}} įrenginių, o kiekvienas klasterio mazgas skaičiuojamas kaip vienas. Jį įsigyjate iš sertifikuoto partnerio jūsų šalyje arba tiesiogiai iš Rediacc. Kainoraščio kaina yra {{enterprisePrice}} už licenciją per metus, prieš pritaikant nuolaidą už kiekį. Sąlygos derinamos, ir jis gali vykdyti Kubernetes klasterius (k3s) su vienu valdymo serveriu. Kai kurios funkcijos, pavyzdžiui, GPU, tuneliai ir atsarginės kopijos debesijoje, veikia tik su Docker programomis. Įeina: standartinė pagalba el. paštu ir internetu darbo valandomis, sustojus gamybinei aplinkai siekiame atsakyti per 2 valandas, ir 3 vietos viešuose grupiniuose mokymuose. Pasirinktinai, su kaina jūsų pasiūlyme: pagalba 24/7, vadybininkas, saugumo peržiūra, ketvirtinės pratybos, papildomi mokymai, perkėlimas ir valdomas atkūrimas. Rediacc komandos teikiamos paslaugos prasideda pasirašytoje sutartyje nurodytą dieną. Testinės pratybos vienu metu teikiamos ne daugiau kaip penkiems klientams. Viršijus šį skaičių, pratybos teikiamos pagal užklausą."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "Tokio dydžio kaina nurodoma pasiūlyme. Kainoraščio kaina prasideda nuo {{price}} už licenciją per metus, prieš pritaikant nuolaidą už kiekį.",
             "support": "Standartinė pagalba darbo valandomis, sustojus gamybinei aplinkai siekiame atsakyti per 2 valandas",
             "seats": "3 vietos viešuose grupiniuose mokymuose",
-            "optional": "Pasirinktinai, su kaina jūsų pasiūlyme: pagalba 24/7, vadybininkas, saugumo peržiūra, ketvirtinės pratybos, papildomi mokymai, perkėlimas ir valdomas atkūrimas.",
+            "optional": "Pasirinktinai, su kaina jūsų pasiūlyme: pagalba 24/7, vadybininkas, saugumo peržiūra, ketvirtinės pratybos, papildomi mokymai, perkėlimas ir valdomas atkūrimas. Rediacc komandos teikiamos paslaugos prasideda pasirašytoje sutartyje nurodytą dieną. Testinės pratybos vienu metu teikiamos ne daugiau kaip penkiems klientams. Viršijus šį skaičių, pratybos teikiamos pagal užklausą.",
             "free": {
               "valued": "Įtraukta nemokamai: {{service}}, kainoraščio vertė {{amount}}",
               "plain": "Įtraukta nemokamai: {{service}}",
@@ -3436,7 +3436,7 @@
             "primary": "Rezervuoti demonstraciją"
           }
         },
-        "businessNote": "Tik verslui ir kitoms organizacijoms. Kainos nurodytos {{currency}}, be PVM."
+        "businessNote": "Tik verslui ir kitoms organizacijoms. Kainos nurodytos {{currency}}, be PVM. Rediacc komandos teikiamos paslaugos prasideda pasirašytoje sutartyje nurodytą dieną."
       },
       "technicalSummary": {
         "heading": "Techninės ribos trumpai",

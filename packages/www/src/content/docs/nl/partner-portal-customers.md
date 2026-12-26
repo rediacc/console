@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: nl
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Partnerklanten, deals en offertes
@@ -58,7 +58,7 @@ Het voorstel op **/account/partner/offers/:id/proposal** is de weergave voor de 
 
 ## Inbegrepen diensten
 
-Bij een grote deal horen extra diensten zonder kosten: een beveiligingspakket, meer plaatsen in openbare groepstrainingen en, bij de grootste deals, 24/7-ondersteuning. Het onderdeel **Inbegrepen diensten** van de samensteller toont welke de deal heeft en wat er nog ontbreekt voor de volgende.
+Bij een grote deal horen extra diensten zonder kosten: een beveiligingspakket, meer plaatsen in openbare groepstrainingen en, bij de grootste deals, 24/7-ondersteuning. Het onderdeel **Inbegrepen diensten** van de samensteller toont welke de deal heeft en wat er nog ontbreekt voor de volgende. Diensten van het Rediacc-team beginnen op de datum die in het ondertekende contract staat.
 
 - Ze komen vanzelf. Het voorstel noemt elke dienst met de catalogusprijs en zegt wie die levert.
 - De drempel telt de catalogusprijs van de deal over de hele looptijd. De eigen korting van een partner verandert daar niets aan.

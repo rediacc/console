@@ -1072,7 +1072,7 @@
             "primary": "Agendar Demo"
           }
         },
-        "businessNote": "Apenas para empresas e outras organizações. Preços em {{currency}}, sem IVA."
+        "businessNote": "Apenas para empresas e outras organizações. Preços em {{currency}}, sem IVA. Os serviços da equipa Rediacc começam na data indicada no contrato assinado."
       }
     },
     "docs": {
@@ -2732,7 +2732,7 @@
             "onRequest": "Com esta dimensão, o preço é definido na sua oferta. O preço de tabela começa em {{price}} por licença ao ano, antes do desconto por volume.",
             "support": "Apoio padrão em horário laboral, com um objetivo de resposta de 2 horas se a produção estiver parada",
             "seats": "3 lugares na formação pública em grupo",
-            "optional": "Opcional, com preço na sua oferta: apoio 24/7, um gestor de conta, uma revisão de segurança, ensaios de teste trimestrais, mais formação, migração e recuperação gerida.",
+            "optional": "Opcional, com preço na sua oferta: apoio 24/7, um gestor de conta, uma revisão de segurança, ensaios de teste trimestrais, mais formação, migração e recuperação gerida. Os serviços da equipa Rediacc começam na data indicada no contrato assinado. No máximo, cinco clientes têm ensaios de teste em simultâneo. Acima desse número, os ensaios são a pedido.",
             "free": {
               "valued": "Incluído sem custos: {{service}}, valor de tabela {{amount}}",
               "plain": "Incluído sem custos: {{service}}",
@@ -3213,7 +3213,7 @@
           {
             "id": "enterprise",
             "question": "O que inclui o Enterprise?",
-            "answer": "O Enterprise começa nas {{enterpriseFrom}} licenças, que cobrem {{enterpriseMachines}} máquinas, contando cada nó de um cluster como uma. É fornecido por um parceiro certificado no seu país ou diretamente pela Rediacc. O preço de tabela é de {{enterprisePrice}} por licença ao ano, antes do desconto por volume. Os termos são negociáveis, e o Enterprise pode executar clusters Kubernetes (k3s) com um único servidor de controlo. Algumas funções, como GPU, túneis e backup na cloud, funcionam apenas com aplicações Docker. Incluído: apoio padrão por e-mail e web em horário laboral, com um objetivo de resposta de 2 horas se a produção estiver parada, e 3 lugares na formação pública em grupo. Opcional, com preço na sua oferta: apoio 24/7, um gestor de conta, uma revisão de segurança, ensaios de teste trimestrais, mais formação, migração e recuperação gerida."
+            "answer": "O Enterprise começa nas {{enterpriseFrom}} licenças, que cobrem {{enterpriseMachines}} máquinas, contando cada nó de um cluster como uma. É fornecido por um parceiro certificado no seu país ou diretamente pela Rediacc. O preço de tabela é de {{enterprisePrice}} por licença ao ano, antes do desconto por volume. Os termos são negociáveis, e o Enterprise pode executar clusters Kubernetes (k3s) com um único servidor de controlo. Algumas funções, como GPU, túneis e backup na cloud, funcionam apenas com aplicações Docker. Incluído: apoio padrão por e-mail e web em horário laboral, com um objetivo de resposta de 2 horas se a produção estiver parada, e 3 lugares na formação pública em grupo. Opcional, com preço na sua oferta: apoio 24/7, um gestor de conta, uma revisão de segurança, ensaios de teste trimestrais, mais formação, migração e recuperação gerida. Os serviços da equipa Rediacc começam na data indicada no contrato assinado. No máximo, cinco clientes têm ensaios de teste em simultâneo. Acima desse número, os ensaios são a pedido."
           },
           {
             "id": "servers",
@@ -3316,7 +3316,7 @@
               "name": "Recuperação"
             },
             {
-              "description": "Pacotes opcionais: uma revisão de segurança com recomendações por escrito, um manual de conformidade com ensaios de teste trimestrais ou um serviço de resposta a incidentes.",
+              "description": "Pacotes opcionais: uma revisão de segurança com recomendações por escrito, um manual de conformidade com ensaios de teste trimestrais ou um serviço de resposta a incidentes. No máximo, cinco clientes têm ensaios de teste em simultâneo. Acima desse número, os ensaios são a pedido.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Segurança e Conformidade"
@@ -3807,7 +3807,7 @@
       },
       "packages": {
         "heading": "Serviços Disponíveis",
-        "subtitle": "Diga-nos do que precisa e a sua oferta indica o âmbito e o preço"
+        "subtitle": "Diga-nos do que precisa e a sua oferta indica o âmbito e o preço. Os serviços da equipa Rediacc começam na data indicada no contrato assinado."
       },
       "value": {
         "description": "O apoio padrão vem com o Enterprise. Tudo o resto nesta página é opcional e tem o preço na sua oferta.",

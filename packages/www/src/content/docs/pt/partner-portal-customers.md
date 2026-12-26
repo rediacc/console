@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.1
 language: pt
-sourceHash: "ad44d8382e1d7847"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "8923f161751aa8d1"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Clientes, Negócios e Ofertas do Parceiro
@@ -60,7 +60,7 @@ A proposta em **/account/partner/offers/:id/proposal** é a vista destinada ao c
 
 ## Serviços incluídos
 
-Um negócio grande traz mais serviços sem custos: um pacote de segurança, mais lugares na formação pública em grupo e, nos maiores negócios, suporte 24/7. A secção **Serviços incluídos** do construtor mostra quais o negócio já tem e o que falta para o próximo.
+Um negócio grande traz mais serviços sem custos: um pacote de segurança, mais lugares na formação pública em grupo e, nos maiores negócios, suporte 24/7. A secção **Serviços incluídos** do construtor mostra quais o negócio já tem e o que falta para o próximo. Os serviços da equipa Rediacc começam na data indicada no contrato assinado.
 
 - São acrescentados automaticamente. A proposta indica cada um com o seu valor de tabela e diz quem o presta.
 - O limiar mede-se pelo valor de tabela do negócio durante toda a vigência. O desconto do próprio parceiro não o altera.

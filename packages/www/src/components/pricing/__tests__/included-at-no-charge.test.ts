@@ -8,6 +8,10 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../../../../../../private/account/src/pricing/catalog.default';
 import { resolvePlan } from '../../../../../../private/account/src/pricing/plan-resolver';
 import { toPublicCatalog } from '../../../../../../private/account/src/pricing/public-catalog';
+import {
+  DRILLS_LIMIT,
+  SERVICE_START,
+} from '../../../../../../private/account/src/pricing/service-start';
 import { visitorResolution } from '../../../../../../private/account/src/pricing/visitor-resolution';
 import { type IncludedService, includedLines } from '../included-at-no-charge';
 
@@ -80,5 +84,22 @@ describe('the services included at no charge', () => {
       expect(Object.keys(free), lang).toHaveLength(8);
       expect(JSON.stringify(free), lang).not.toMatch(/\d{4}|\d[.,]\d{3}/);
     }
+  });
+
+  it('starts on the day of the signed contract, in the words of the price list', () => {
+    const { pages } = JSON.parse(
+      readFileSync(new URL('../../../i18n/translations/en.json', import.meta.url), 'utf8')
+    );
+    const { faq, calculator, professionalServices } = pages.pricing;
+    const enterprise = faq.items.find((item: { id: string }) => item.id === 'enterprise');
+    const drills = professionalServices.categories.items.find(
+      (item: { id: string }) => item.id === 'security'
+    );
+    for (const text of [enterprise.answer, calculator.result.enterprise.optional]) {
+      expect(text).toContain(`${SERVICE_START} ${DRILLS_LIMIT}`);
+    }
+    expect(pages.professionalServices.packages.subtitle).toContain(SERVICE_START);
+    expect(pages.disasterRecovery.ui.businessNote).toContain(SERVICE_START);
+    expect(drills.description).toContain(DRILLS_LIMIT);
   });
 });

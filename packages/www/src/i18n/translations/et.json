@@ -1072,7 +1072,7 @@
             "primary": "Broneeri demo"
           }
         },
-        "businessNote": "Ainult ettevõtetele ja muudele organisatsioonidele. Hinnad valuutas {{currency}}, ilma käibemaksuta."
+        "businessNote": "Ainult ettevõtetele ja muudele organisatsioonidele. Hinnad valuutas {{currency}}, ilma käibemaksuta. Rediacci meeskonna teenused algavad allkirjastatud lepingus märgitud kuupäeval."
       }
     },
     "docs": {
@@ -2726,7 +2726,7 @@
             "onRequest": "Selle suuruse puhul määratakse hind pakkumises. Hinnakirja hind algab {{price}} litsentsi kohta aastas, enne mahusoodustust.",
             "support": "Tavatugi tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta",
             "seats": "3 kohta avalikus rühmakoolituses",
-            "optional": "Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste.",
+            "optional": "Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste. Rediacci meeskonna teenused algavad allkirjastatud lepingus märgitud kuupäeval. Korraga on testharjutused kõige rohkem viiel kliendil. Kui kliente on rohkem, on need saadaval päringu alusel.",
             "free": {
               "valued": "Sisaldub tasuta: {{service}}, hinnakirjaväärtus {{amount}}",
               "plain": "Sisaldub tasuta: {{service}}",
@@ -3207,7 +3207,7 @@
           {
             "id": "enterprise",
             "question": "Mida Enterprise sisaldab?",
-            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist, mis katavad {{enterpriseMachines}} masinat; iga klastri sõlm loetakse üheks. Selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Hinnakirja hind on {{enterprisePrice}} litsentsi kohta aastas, enne mahusoodustust. Tingimused on läbiräägitavad ning Enterprise saab käitada Kubernetese klastreid (k3s) ühe juhtserveriga. Mõned funktsioonid, näiteks GPU, tunnelid ja pilvevarundus, töötavad ainult Dockeri rakendustega. Hinnas: tavatugi e-posti ja veebi teel tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta, ning 3 kohta avalikus rühmakoolituses. Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste."
+            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist, mis katavad {{enterpriseMachines}} masinat; iga klastri sõlm loetakse üheks. Selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Hinnakirja hind on {{enterprisePrice}} litsentsi kohta aastas, enne mahusoodustust. Tingimused on läbiräägitavad ning Enterprise saab käitada Kubernetese klastreid (k3s) ühe juhtserveriga. Mõned funktsioonid, näiteks GPU, tunnelid ja pilvevarundus, töötavad ainult Dockeri rakendustega. Hinnas: tavatugi e-posti ja veebi teel tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta, ning 3 kohta avalikus rühmakoolituses. Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste. Rediacci meeskonna teenused algavad allkirjastatud lepingus märgitud kuupäeval. Korraga on testharjutused kõige rohkem viiel kliendil. Kui kliente on rohkem, on need saadaval päringu alusel."
           },
           {
             "id": "servers",
@@ -3310,7 +3310,7 @@
               "name": "Taaste"
             },
             {
-              "description": "Valikulised paketid: turvaülevaatus kirjalike soovitustega, vastavusjuhend kvartaalsete testharjutustega või intsidentidele reageerimise leping.",
+              "description": "Valikulised paketid: turvaülevaatus kirjalike soovitustega, vastavusjuhend kvartaalsete testharjutustega või intsidentidele reageerimise leping. Korraga on testharjutused kõige rohkem viiel kliendil. Kui kliente on rohkem, on need saadaval päringu alusel.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Turvalisus ja vastavus"
@@ -3801,7 +3801,7 @@
       },
       "packages": {
         "heading": "Saadaolevad teenused",
-        "subtitle": "Ütle, mida vajad, ja pakkumises on kirjas maht ja hind"
+        "subtitle": "Ütle, mida vajad, ja pakkumises on kirjas maht ja hind. Rediacci meeskonna teenused algavad allkirjastatud lepingus märgitud kuupäeval."
       },
       "value": {
         "description": "Tavatugi kuulub Enterprise'i juurde. Kõik muu sellel lehel on valikuline ja hind on pakkumises.",

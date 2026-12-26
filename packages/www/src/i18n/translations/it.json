@@ -1093,7 +1093,7 @@
             "primary": "Prenota una demo"
           }
         },
-        "businessNote": "Solo per aziende e altre organizzazioni. Prezzi in {{currency}}, IVA esclusa."
+        "businessNote": "Solo per aziende e altre organizzazioni. Prezzi in {{currency}}, IVA esclusa. I servizi del team di Rediacc iniziano nella data indicata nel contratto firmato."
       }
     },
     "docs": {
@@ -2751,7 +2751,7 @@
             "onRequest": "A questa dimensione il prezzo è fissato nella tua offerta. Il prezzo di listino parte da {{price}} per licenza all'anno, prima dello sconto volume.",
             "support": "Assistenza standard in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma",
             "seats": "3 posti nella formazione di gruppo pubblica",
-            "optional": "Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito.",
+            "optional": "Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito. I servizi del team di Rediacc iniziano nella data indicata nel contratto firmato. Al massimo cinque clienti hanno esercitazioni di test nello stesso periodo. Oltre questo numero, le esercitazioni sono su richiesta.",
             "free": {
               "valued": "Incluso senza costi: {{service}}, valore di listino {{amount}}",
               "plain": "Incluso senza costi: {{service}}",
@@ -3232,7 +3232,7 @@
           {
             "id": "enterprise",
             "question": "Cosa include Enterprise?",
-            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, che coprono {{enterpriseMachines}} macchine, con ogni nodo di un cluster contato come una. Enterprise si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. Il prezzo di listino è {{enterprisePrice}} per licenza all'anno, prima dello sconto volume. I termini sono negoziabili, ed Enterprise può eseguire cluster Kubernetes (k3s) con un solo server di controllo. Alcune funzioni, come GPU, tunnel e backup nel cloud, valgono solo per le app Docker. Inclusi: assistenza standard via email e web in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma, e 3 posti nella formazione di gruppo pubblica. Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito."
+            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, che coprono {{enterpriseMachines}} macchine, con ogni nodo di un cluster contato come una. Enterprise si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. Il prezzo di listino è {{enterprisePrice}} per licenza all'anno, prima dello sconto volume. I termini sono negoziabili, ed Enterprise può eseguire cluster Kubernetes (k3s) con un solo server di controllo. Alcune funzioni, come GPU, tunnel e backup nel cloud, valgono solo per le app Docker. Inclusi: assistenza standard via email e web in orario d'ufficio, con un obiettivo di risposta di 2 ore se la produzione è ferma, e 3 posti nella formazione di gruppo pubblica. Facoltativi, con il prezzo nella tua offerta: assistenza 24/7, un referente dedicato, una revisione di sicurezza, esercitazioni di test trimestrali, altra formazione, migrazione e ripristino gestito. I servizi del team di Rediacc iniziano nella data indicata nel contratto firmato. Al massimo cinque clienti hanno esercitazioni di test nello stesso periodo. Oltre questo numero, le esercitazioni sono su richiesta."
           },
           {
             "id": "servers",
@@ -3335,7 +3335,7 @@
               "name": "Ripristino"
             },
             {
-              "description": "Pacchetti facoltativi: una revisione di sicurezza con raccomandazioni scritte, un manuale di conformità con esercitazioni di test trimestrali o un servizio di risposta agli incidenti.",
+              "description": "Pacchetti facoltativi: una revisione di sicurezza con raccomandazioni scritte, un manuale di conformità con esercitazioni di test trimestrali o un servizio di risposta agli incidenti. Al massimo cinque clienti hanno esercitazioni di test nello stesso periodo. Oltre questo numero, le esercitazioni sono su richiesta.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Sicurezza e conformità"
@@ -3826,7 +3826,7 @@
       },
       "packages": {
         "heading": "Servizi disponibili",
-        "subtitle": "Dicci cosa ti serve: la tua offerta indica l'ambito e il prezzo"
+        "subtitle": "Dicci cosa ti serve: la tua offerta indica l'ambito e il prezzo. I servizi del team di Rediacc iniziano nella data indicata nel contratto firmato."
       },
       "value": {
         "description": "L'assistenza standard è compresa in Enterprise. Tutto il resto in questa pagina è facoltativo, con il prezzo nella tua offerta.",

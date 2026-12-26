@@ -783,7 +783,7 @@
       },
       "packages": {
         "heading": "Dostupne usluge",
-        "subtitle": "Recite nam što trebate, a vaša ponuda navodi opseg i cijenu"
+        "subtitle": "Recite nam što trebate, a vaša ponuda navodi opseg i cijenu. Usluge tima tvrtke Rediacc počinju na datum naveden u potpisanom ugovoru."
       },
       "cta": {
         "heading": "Razgovarajte s našim timom",
@@ -864,7 +864,7 @@
             {
               "id": "security",
               "name": "Sigurnost i usklađenost",
-              "description": "Neobavezni paketi: sigurnosni pregled s pisanim preporukama, priručnik za usklađenost s tromjesečnim vježbama ili ugovorena pripravnost za odgovor na incidente.",
+              "description": "Neobavezni paketi: sigurnosni pregled s pisanim preporukama, priručnik za usklađenost s tromjesečnim vježbama ili ugovorena pripravnost za odgovor na incidente. Probne vježbe istodobno ima najviše pet kupaca. Iznad tog broja vježbe su dostupne na upit.",
               "icon": "storage-hardening"
             }
           ]
@@ -946,7 +946,7 @@
           {
             "id": "enterprise",
             "question": "Što uključuje Enterprise?",
-            "answer": "Enterprise počinje od {{enterpriseFrom}} licenci, koje pokrivaju {{enterpriseMachines}} strojeva, a svaki čvor klastera broji se kao jedan stroj. Nabavlja se od certificiranog partnera u vašoj državi ili izravno od tvrtke Rediacc. Cijena iz cjenika je {{enterprisePrice}} po licenci godišnje, prije količinskog popusta. O uvjetima se može pregovarati, a Enterprise može pokretati Kubernetes klastere (k3s) s jednim upravljačkim poslužiteljem. Neke funkcije, kao što su GPU, tuneli i sigurnosno kopiranje u oblak, rade samo za Docker aplikacije. Uključeno: standardna podrška e-poštom i putem weba u radno vrijeme, s ciljanim vremenom odgovora od 2 sata kad produkcija ne radi, i 3 mjesta na javnoj grupnoj obuci. Po želji, s cijenom u vašoj ponudi: podrška 24/7, account manager, sigurnosni pregled, tromjesečne vježbe, dodatna obuka, migracija i upravljani oporavak."
+            "answer": "Enterprise počinje od {{enterpriseFrom}} licenci, koje pokrivaju {{enterpriseMachines}} strojeva, a svaki čvor klastera broji se kao jedan stroj. Nabavlja se od certificiranog partnera u vašoj državi ili izravno od tvrtke Rediacc. Cijena iz cjenika je {{enterprisePrice}} po licenci godišnje, prije količinskog popusta. O uvjetima se može pregovarati, a Enterprise može pokretati Kubernetes klastere (k3s) s jednim upravljačkim poslužiteljem. Neke funkcije, kao što su GPU, tuneli i sigurnosno kopiranje u oblak, rade samo za Docker aplikacije. Uključeno: standardna podrška e-poštom i putem weba u radno vrijeme, s ciljanim vremenom odgovora od 2 sata kad produkcija ne radi, i 3 mjesta na javnoj grupnoj obuci. Po želji, s cijenom u vašoj ponudi: podrška 24/7, account manager, sigurnosni pregled, tromjesečne vježbe, dodatna obuka, migracija i upravljani oporavak. Usluge tima tvrtke Rediacc počinju na datum naveden u potpisanom ugovoru. Probne vježbe istodobno ima najviše pet kupaca. Iznad tog broja vježbe su dostupne na upit."
           },
           {
             "id": "servers",
@@ -1154,7 +1154,7 @@
             "onRequest": "Pri ovoj veličini cijena se određuje u vašoj ponudi. Cijena iz cjenika počinje od {{price}} po licenci godišnje, prije količinskog popusta.",
             "support": "Standardna podrška u radno vrijeme, s ciljanim vremenom odgovora od 2 sata kad produkcija ne radi",
             "seats": "3 mjesta na javnoj grupnoj obuci",
-            "optional": "Po želji, s cijenom u vašoj ponudi: podrška 24/7, account manager, sigurnosni pregled, tromjesečne vježbe, dodatna obuka, migracija i upravljani oporavak.",
+            "optional": "Po želji, s cijenom u vašoj ponudi: podrška 24/7, account manager, sigurnosni pregled, tromjesečne vježbe, dodatna obuka, migracija i upravljani oporavak. Usluge tima tvrtke Rediacc počinju na datum naveden u potpisanom ugovoru. Probne vježbe istodobno ima najviše pet kupaca. Iznad tog broja vježbe su dostupne na upit.",
             "free": {
               "valued": "Uključeno bez naplate: {{service}}, vrijednost po cjeniku {{amount}}",
               "plain": "Uključeno bez naplate: {{service}}",
@@ -3435,7 +3435,7 @@
             "primary": "Rezervacija demonstracije"
           }
         },
-        "businessNote": "Samo za tvrtke i druge organizacije. Cijene u valuti {{currency}}, bez PDV-a."
+        "businessNote": "Samo za tvrtke i druge organizacije. Cijene u valuti {{currency}}, bez PDV-a. Usluge tima tvrtke Rediacc počinju na datum naveden u potpisanom ugovoru."
       },
       "technicalSummary": {
         "heading": "Tehnička ograničenja ukratko",

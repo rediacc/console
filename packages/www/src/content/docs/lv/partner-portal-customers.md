@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: lv
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Partneru klienti, darījumi un piedāvājumi
@@ -59,7 +59,7 @@ Priekšlikums adresē **/account/partner/offers/:id/proposal** ir skats, kas par
 
 ## Iekļautie pakalpojumi
 
-Liels darījums dod papildu pakalpojumus bez maksas: drošības paketi, vairāk vietu publiskajās grupu apmācībās un lielākajiem darījumiem 24/7 atbalstu. Veidotāja sadaļa **Iekļautie pakalpojumi** rāda, kuri no tiem darījumam ir un kas pietrūkst līdz nākamajam.
+Liels darījums dod papildu pakalpojumus bez maksas: drošības paketi, vairāk vietu publiskajās grupu apmācībās un lielākajiem darījumiem 24/7 atbalstu. Veidotāja sadaļa **Iekļautie pakalpojumi** rāda, kuri no tiem darījumam ir un kas pietrūkst līdz nākamajam. Rediacc komandas sniegtie pakalpojumi sākas parakstītajā līgumā norādītajā datumā.
 
 - Tie tiek iekļauti automātiski. Priekšlikumā katrs nosaukts ar tā cenrāža vērtību un norādīts, kas to sniedz.
 - Slieksni rēķina pēc darījuma cenrāža vērtības par visu termiņu. Partnera paša atlaide to nemaina.

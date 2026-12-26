@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Pieejamie pakalpojumi",
-        "subtitle": "Pastāstiet, kas jums vajadzīgs, un piedāvājumā būs norādīts apjoms un cena"
+        "subtitle": "Pastāstiet, kas jums vajadzīgs, un piedāvājumā būs norādīts apjoms un cena. Rediacc komandas sniegtie pakalpojumi sākas parakstītajā līgumā norādītajā datumā."
       },
       "cta": {
         "heading": "Runājiet ar mūsu komandu",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Drošība un atbilstība",
-              "description": "Izvēles pakotnes: drošības pārbaude ar rakstiskiem ieteikumiem, atbilstības rokasgrāmata ar ceturkšņa pārbaudes mācībām vai pastāvīga vienošanās par reaģēšanu uz incidentiem.",
+              "description": "Izvēles pakotnes: drošības pārbaude ar rakstiskiem ieteikumiem, atbilstības rokasgrāmata ar ceturkšņa pārbaudes mācībām vai pastāvīga vienošanās par reaģēšanu uz incidentiem. Pārbaudes mācības vienlaikus ir ne vairāk kā pieciem klientiem. Virs šā skaita tās ir pieejamas pēc pieprasījuma.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Kas ietilpst Enterprise?",
-            "answer": "Enterprise sākas no {{enterpriseFrom}} licencēm, kas aptver {{enterpriseMachines}} ierīces, katru klastera mezglu skaitot kā vienu. To var iegādāties no sertificēta partnera jūsu valstī vai tieši no Rediacc. Cenrāža cena ir {{enterprisePrice}} par licenci gadā pirms apjoma atlaides. Par noteikumiem var vienoties, un tas var darbināt Kubernetes klasterus (k3s) ar vienu vadības serveri. Dažas funkcijas, piemēram, GPU, tuneļi un mākoņa rezerves kopijas, darbojas tikai Docker lietotnēm. Iekļauts: standarta atbalsts pa e-pastu un tīmeklī darba laikā ar mērķa atbildes laiku 2 stundas, ja produkcijas vide nedarbojas, un 3 vietas publiskās grupas apmācībā. Pēc izvēles, ar cenu jūsu piedāvājumā: 24/7 atbalsts, klientu vadītājs, drošības pārbaude, ceturkšņa pārbaudes mācības, papildu apmācība, migrācija un pārvaldīta atkopšana."
+            "answer": "Enterprise sākas no {{enterpriseFrom}} licencēm, kas aptver {{enterpriseMachines}} ierīces, katru klastera mezglu skaitot kā vienu. To var iegādāties no sertificēta partnera jūsu valstī vai tieši no Rediacc. Cenrāža cena ir {{enterprisePrice}} par licenci gadā pirms apjoma atlaides. Par noteikumiem var vienoties, un tas var darbināt Kubernetes klasterus (k3s) ar vienu vadības serveri. Dažas funkcijas, piemēram, GPU, tuneļi un mākoņa rezerves kopijas, darbojas tikai Docker lietotnēm. Iekļauts: standarta atbalsts pa e-pastu un tīmeklī darba laikā ar mērķa atbildes laiku 2 stundas, ja produkcijas vide nedarbojas, un 3 vietas publiskās grupas apmācībā. Pēc izvēles, ar cenu jūsu piedāvājumā: 24/7 atbalsts, klientu vadītājs, drošības pārbaude, ceturkšņa pārbaudes mācības, papildu apmācība, migrācija un pārvaldīta atkopšana. Rediacc komandas sniegtie pakalpojumi sākas parakstītajā līgumā norādītajā datumā. Pārbaudes mācības vienlaikus ir ne vairāk kā pieciem klientiem. Virs šā skaita tās ir pieejamas pēc pieprasījuma."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "Šādā apjomā cenu nosaka jūsu piedāvājumā. Cenrāža cena sākas no {{price}} par licenci gadā pirms apjoma atlaides.",
             "support": "Standarta atbalsts darba laikā ar mērķa atbildes laiku 2 stundas, ja produkcijas vide nedarbojas",
             "seats": "3 vietas publiskās grupas apmācībā",
-            "optional": "Pēc izvēles, ar cenu jūsu piedāvājumā: 24/7 atbalsts, klientu vadītājs, drošības pārbaude, ceturkšņa pārbaudes mācības, papildu apmācība, migrācija un pārvaldīta atkopšana.",
+            "optional": "Pēc izvēles, ar cenu jūsu piedāvājumā: 24/7 atbalsts, klientu vadītājs, drošības pārbaude, ceturkšņa pārbaudes mācības, papildu apmācība, migrācija un pārvaldīta atkopšana. Rediacc komandas sniegtie pakalpojumi sākas parakstītajā līgumā norādītajā datumā. Pārbaudes mācības vienlaikus ir ne vairāk kā pieciem klientiem. Virs šā skaita tās ir pieejamas pēc pieprasījuma.",
             "free": {
               "valued": "Iekļauts bez maksas: {{service}}, cenrāža vērtība {{amount}}",
               "plain": "Iekļauts bez maksas: {{service}}",
@@ -3438,7 +3438,7 @@
             "primary": "Pieteikt demo"
           }
         },
-        "businessNote": "Tikai uzņēmumiem un citām organizācijām. Cenas {{currency}}, bez PVN."
+        "businessNote": "Tikai uzņēmumiem un citām organizācijām. Cenas {{currency}}, bez PVN. Rediacc komandas sniegtie pakalpojumi sākas parakstītajā līgumā norādītajā datumā."
       },
       "technicalSummary": {
         "heading": "Tehniskie ierobežojumi īsumā",

@@ -783,7 +783,7 @@
       },
       "packages": {
         "heading": "Beschikbare diensten",
-        "subtitle": "Vertel ons wat u nodig heeft, en uw offerte noemt de omvang en de prijs"
+        "subtitle": "Vertel ons wat u nodig heeft, en uw offerte noemt de omvang en de prijs. Diensten van het Rediacc-team beginnen op de datum die in het ondertekende contract staat."
       },
       "cta": {
         "heading": "Praat met ons team",
@@ -864,7 +864,7 @@
             {
               "id": "security",
               "name": "Beveiliging en compliance",
-              "description": "Optionele pakketten: een beveiligingsbeoordeling met schriftelijke aanbevelingen, een compliancedraaiboek met oefeningen per kwartaal of een retainer voor incidentrespons.",
+              "description": "Optionele pakketten: een beveiligingsbeoordeling met schriftelijke aanbevelingen, een compliancedraaiboek met oefeningen per kwartaal of een retainer voor incidentrespons. Hooguit vijf klanten hebben tegelijk testoefeningen. Boven dat aantal zijn ze op aanvraag.",
               "icon": "storage-hardening"
             }
           ]
@@ -946,7 +946,7 @@
           {
             "id": "enterprise",
             "question": "Wat zit er in Enterprise?",
-            "answer": "Enterprise begint bij {{enterpriseFrom}} licenties, die {{enterpriseMachines}} machines dekken, waarbij elke clusternode als één telt. U krijgt het van een gecertificeerde partner in uw land, of rechtstreeks van Rediacc. De catalogusprijs is {{enterprisePrice}} per licentie per jaar, vóór volumekorting. Over de voorwaarden kan worden onderhandeld, en het kan Kubernetes-clusters (k3s) met één besturingsserver draaien. Sommige functies, zoals GPU, tunnels en cloudback-up, werken alleen voor Docker-apps. Inbegrepen: standaardondersteuning per e-mail en web tijdens kantooruren, met een reactiedoel van 2 uur als productie stilligt, en 3 plaatsen in openbare groepstraining. Optioneel, met prijs in uw offerte: 24/7-ondersteuning, een accountmanager, een beveiligingsbeoordeling, oefeningen per kwartaal, extra training, migratie en beheerd herstel."
+            "answer": "Enterprise begint bij {{enterpriseFrom}} licenties, die {{enterpriseMachines}} machines dekken, waarbij elke clusternode als één telt. U krijgt het van een gecertificeerde partner in uw land, of rechtstreeks van Rediacc. De catalogusprijs is {{enterprisePrice}} per licentie per jaar, vóór volumekorting. Over de voorwaarden kan worden onderhandeld, en het kan Kubernetes-clusters (k3s) met één besturingsserver draaien. Sommige functies, zoals GPU, tunnels en cloudback-up, werken alleen voor Docker-apps. Inbegrepen: standaardondersteuning per e-mail en web tijdens kantooruren, met een reactiedoel van 2 uur als productie stilligt, en 3 plaatsen in openbare groepstraining. Optioneel, met prijs in uw offerte: 24/7-ondersteuning, een accountmanager, een beveiligingsbeoordeling, oefeningen per kwartaal, extra training, migratie en beheerd herstel. Diensten van het Rediacc-team beginnen op de datum die in het ondertekende contract staat. Hooguit vijf klanten hebben tegelijk testoefeningen. Boven dat aantal zijn ze op aanvraag."
           },
           {
             "id": "servers",
@@ -1154,7 +1154,7 @@
             "onRequest": "Bij deze omvang staat de prijs in uw offerte. De catalogusprijs begint bij {{price}} per licentie per jaar, vóór volumekorting.",
             "support": "Standaardondersteuning tijdens kantooruren, met een reactiedoel van 2 uur als productie stilligt",
             "seats": "3 plaatsen in openbare groepstraining",
-            "optional": "Optioneel, met prijs in uw offerte: 24/7-ondersteuning, een accountmanager, een beveiligingsbeoordeling, oefeningen per kwartaal, extra training, migratie en beheerd herstel.",
+            "optional": "Optioneel, met prijs in uw offerte: 24/7-ondersteuning, een accountmanager, een beveiligingsbeoordeling, oefeningen per kwartaal, extra training, migratie en beheerd herstel. Diensten van het Rediacc-team beginnen op de datum die in het ondertekende contract staat. Hooguit vijf klanten hebben tegelijk testoefeningen. Boven dat aantal zijn ze op aanvraag.",
             "free": {
               "valued": "Kosteloos inbegrepen: {{service}}, catalogusprijs {{amount}}",
               "plain": "Kosteloos inbegrepen: {{service}}",
@@ -3437,7 +3437,7 @@
             "primary": "Demo boeken"
           }
         },
-        "businessNote": "Alleen voor bedrijven en andere organisaties. Prijzen in {{currency}}, zonder btw."
+        "businessNote": "Alleen voor bedrijven en andere organisaties. Prijzen in {{currency}}, zonder btw. Diensten van het Rediacc-team beginnen op de datum die in het ondertekende contract staat."
       },
       "technicalSummary": {
         "heading": "Technische limieten in één oogopslag",

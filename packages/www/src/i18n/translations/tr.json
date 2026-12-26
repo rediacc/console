@@ -1072,7 +1072,7 @@
             "primary": "Demo Ayarla"
           }
         },
-        "businessNote": "Yalnızca işletmeler ve diğer kuruluşlar için. Fiyatlar {{currency}} cinsindendir, KDV hariçtir."
+        "businessNote": "Yalnızca işletmeler ve diğer kuruluşlar için. Fiyatlar {{currency}} cinsindendir, KDV hariçtir. Rediacc ekibinin hizmetleri, imzalı sözleşmede belirtilen tarihte başlar."
       }
     },
     "docs": {
@@ -2726,7 +2726,7 @@
             "onRequest": "Bu boyutta fiyat teklifinizde belirlenir. Liste fiyatı, hacim indirimi öncesinde lisans başına yıllık {{price}} tutarından başlar.",
             "support": "Mesai saatlerinde standart destek; üretim durduğunda yanıt hedefi 2 saat",
             "seats": "Herkese açık grup eğitiminde 3 kişilik yer",
-            "optional": "İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma.",
+            "optional": "İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma. Rediacc ekibinin hizmetleri, imzalı sözleşmede belirtilen tarihte başlar. Aynı anda en fazla beş müşterinin test tatbikatı olur. Bu sayının üzerinde tatbikatlar talep üzerinedir.",
             "free": {
               "valued": "Ücretsiz dahil: {{service}}, liste değeri {{amount}}",
               "plain": "Ücretsiz dahil: {{service}}",
@@ -3207,7 +3207,7 @@
           {
             "id": "enterprise",
             "question": "Enterprise neleri içerir?",
-            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; bunlar, her küme düğümü bir sayılarak {{enterpriseMachines}} makineyi kapsar. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Liste fiyatı, hacim indirimi öncesinde lisans başına yıllık {{enterprisePrice}} tutarındadır. Koşullar pazarlığa açıktır ve Enterprise, tek bir kontrol sunucusuyla Kubernetes (k3s) kümeleri çalıştırabilir. GPU, tüneller ve bulut yedekleme gibi bazı işlevler yalnızca Docker uygulamalarında çalışır. Dahil olanlar: mesai saatlerinde e-posta ve web üzerinden standart destek (üretim durduğunda yanıt hedefi 2 saat) ve herkese açık grup eğitiminde 3 kişilik yer. İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma."
+            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; bunlar, her küme düğümü bir sayılarak {{enterpriseMachines}} makineyi kapsar. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Liste fiyatı, hacim indirimi öncesinde lisans başına yıllık {{enterprisePrice}} tutarındadır. Koşullar pazarlığa açıktır ve Enterprise, tek bir kontrol sunucusuyla Kubernetes (k3s) kümeleri çalıştırabilir. GPU, tüneller ve bulut yedekleme gibi bazı işlevler yalnızca Docker uygulamalarında çalışır. Dahil olanlar: mesai saatlerinde e-posta ve web üzerinden standart destek (üretim durduğunda yanıt hedefi 2 saat) ve herkese açık grup eğitiminde 3 kişilik yer. İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma. Rediacc ekibinin hizmetleri, imzalı sözleşmede belirtilen tarihte başlar. Aynı anda en fazla beş müşterinin test tatbikatı olur. Bu sayının üzerinde tatbikatlar talep üzerinedir."
           },
           {
             "id": "servers",
@@ -3310,7 +3310,7 @@
               "name": "Kurtarma"
             },
             {
-              "description": "İsteğe bağlı paketler: yazılı öneriler içeren bir güvenlik incelemesi, üç ayda bir test tatbikatı içeren bir uyumluluk kılavuzu veya olay müdahale sözleşmesi.",
+              "description": "İsteğe bağlı paketler: yazılı öneriler içeren bir güvenlik incelemesi, üç ayda bir test tatbikatı içeren bir uyumluluk kılavuzu veya olay müdahale sözleşmesi. Aynı anda en fazla beş müşterinin test tatbikatı olur. Bu sayının üzerinde tatbikatlar talep üzerinedir.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Güvenlik ve Uyumluluk"
@@ -3801,7 +3801,7 @@
       },
       "packages": {
         "heading": "Sunulan Hizmetler",
-        "subtitle": "Neye ihtiyacınız olduğunu söyleyin, teklifiniz kapsamı ve fiyatı belirtsin"
+        "subtitle": "Neye ihtiyacınız olduğunu söyleyin, teklifiniz kapsamı ve fiyatı belirtsin. Rediacc ekibinin hizmetleri, imzalı sözleşmede belirtilen tarihte başlar."
       },
       "value": {
         "description": "Standart destek Enterprise ile gelir. Bu sayfadaki diğer her şey isteğe bağlıdır ve fiyatı teklifinizde yer alır.",

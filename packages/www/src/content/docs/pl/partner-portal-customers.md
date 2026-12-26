@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: pl
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Klienci, transakcje i oferty partnera
@@ -59,7 +59,7 @@ Propozycja **/account/partner/offers/:id/proposal** to widok dla klienta. **Pobi
 
 ## Usługi w cenie
 
-Duża transakcja obejmuje dodatkowe usługi bez opłat: pakiet bezpieczeństwa, więcej miejsc na otwartych szkoleniach grupowych, a przy największych transakcjach pomoc techniczną 24/7. Sekcja **Usługi w cenie** w kreatorze pokazuje, które z nich ma transakcja i czego brakuje do następnej.
+Duża transakcja obejmuje dodatkowe usługi bez opłat: pakiet bezpieczeństwa, więcej miejsc na otwartych szkoleniach grupowych, a przy największych transakcjach pomoc techniczną 24/7. Sekcja **Usługi w cenie** w kreatorze pokazuje, które z nich ma transakcja i czego brakuje do następnej. Usługi świadczone przez zespół Rediacc rozpoczynają się w dniu wskazanym w podpisanej umowie.
 
 - Są dodawane automatycznie. Propozycja wymienia każdą z jej wartością katalogową i podaje, kto ją wykonuje.
 - Próg liczy wartość katalogową transakcji za cały okres. Własny rabat partnera jej nie zmienia.

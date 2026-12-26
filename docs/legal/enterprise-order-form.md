@@ -47,6 +47,7 @@ Order of precedence: this Order Form, then the Enterprise Software License, then
 | Self-hosted account server | (included / not included) |
 | Hosted backup storage | (amount, or not included) |
 | Support level and hours | (default: email support on business days) |
+| Start of the services by the Rediacc team | (one date for support and for each other service in this order; test drills: at most five customers at the same time) |
 | Business hours and business days | as defined in Section 1 of the Terms of Service: 9:00 to 17:00, local time at the seat of the Provider, {{businessTimeZone}} |
 | Service Level Agreement | (the published SLA, or the agreed variation in section 6) |
 

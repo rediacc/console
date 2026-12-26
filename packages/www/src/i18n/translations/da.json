@@ -783,7 +783,7 @@
       },
       "packages": {
         "heading": "Tilgængelige tjenester",
-        "subtitle": "Fortæl os, hvad du har brug for, så angiver dit tilbud omfanget og prisen"
+        "subtitle": "Fortæl os, hvad du har brug for, så angiver dit tilbud omfanget og prisen. Tjenester, der udføres af Rediaccs team, starter på den dato, der står i den underskrevne kontrakt."
       },
       "cta": {
         "heading": "Tal med vores team",
@@ -864,7 +864,7 @@
             {
               "id": "security",
               "name": "Sikkerhed og compliance",
-              "description": "Valgfrie pakker: en sikkerhedsgennemgang med skriftlige anbefalinger, en compliance-drejebog med kvartalsvise testøvelser eller en fast aftale om beredskab ved hændelser.",
+              "description": "Valgfrie pakker: en sikkerhedsgennemgang med skriftlige anbefalinger, en compliance-drejebog med kvartalsvise testøvelser eller en fast aftale om beredskab ved hændelser. Højst fem kunder har testøvelser på samme tid. Ud over det antal fås testøvelser på forespørgsel.",
               "icon": "storage-hardening"
             }
           ]
@@ -946,7 +946,7 @@
           {
             "id": "enterprise",
             "question": "Hvad omfatter Enterprise?",
-            "answer": "Enterprise starter ved {{enterpriseFrom}} licenser, som dækker {{enterpriseMachines}} maskiner, hvor hver klyngenode tælles som én. Den leveres af en certificeret partner i dit land eller direkte af Rediacc. Listeprisen er {{enterprisePrice}} pr. licens om året før mængderabat. Vilkårene kan forhandles, og den kan køre Kubernetes-klynger (k3s) med én styringsserver. Nogle funktioner, såsom GPU, tunneler og cloudbackup, virker kun for Docker-apps. Inkluderet: Standardsupport via e-mail og web i kontortiden, med et svarmål på 2 timer, når produktionen er nede, og 3 pladser på åbne holdkurser. Valgfrit, prissat i dit tilbud: support 24/7, en kundeansvarlig, en sikkerhedsgennemgang, kvartalsvise testøvelser, mere uddannelse, migrering og administreret gendannelse."
+            "answer": "Enterprise starter ved {{enterpriseFrom}} licenser, som dækker {{enterpriseMachines}} maskiner, hvor hver klyngenode tælles som én. Den leveres af en certificeret partner i dit land eller direkte af Rediacc. Listeprisen er {{enterprisePrice}} pr. licens om året før mængderabat. Vilkårene kan forhandles, og den kan køre Kubernetes-klynger (k3s) med én styringsserver. Nogle funktioner, såsom GPU, tunneler og cloudbackup, virker kun for Docker-apps. Inkluderet: Standardsupport via e-mail og web i kontortiden, med et svarmål på 2 timer, når produktionen er nede, og 3 pladser på åbne holdkurser. Valgfrit, prissat i dit tilbud: support 24/7, en kundeansvarlig, en sikkerhedsgennemgang, kvartalsvise testøvelser, mere uddannelse, migrering og administreret gendannelse. Tjenester, der udføres af Rediaccs team, starter på den dato, der står i den underskrevne kontrakt. Højst fem kunder har testøvelser på samme tid. Ud over det antal fås testøvelser på forespørgsel."
           },
           {
             "id": "servers",
@@ -1154,7 +1154,7 @@
             "onRequest": "Ved denne størrelse fastsættes prisen i dit tilbud. Listeprisen starter ved {{price}} pr. licens om året før mængderabat.",
             "support": "Standardsupport i kontortiden, med et svarmål på 2 timer, når produktionen er nede",
             "seats": "3 pladser på åbne holdkurser",
-            "optional": "Valgfrit, prissat i dit tilbud: support 24/7, en kundeansvarlig, en sikkerhedsgennemgang, kvartalsvise testøvelser, mere uddannelse, migrering og administreret gendannelse.",
+            "optional": "Valgfrit, prissat i dit tilbud: support 24/7, en kundeansvarlig, en sikkerhedsgennemgang, kvartalsvise testøvelser, mere uddannelse, migrering og administreret gendannelse. Tjenester, der udføres af Rediaccs team, starter på den dato, der står i den underskrevne kontrakt. Højst fem kunder har testøvelser på samme tid. Ud over det antal fås testøvelser på forespørgsel.",
             "free": {
               "valued": "Inkluderet uden beregning: {{service}}, listeværdi {{amount}}",
               "plain": "Inkluderet uden beregning: {{service}}",
@@ -3435,7 +3435,7 @@
             "primary": "Book en demo"
           }
         },
-        "businessNote": "Kun for virksomheder og andre organisationer. Priser i {{currency}}, uden moms."
+        "businessNote": "Kun for virksomheder og andre organisationer. Priser i {{currency}}, uden moms. Tjenester, der udføres af Rediaccs team, starter på den dato, der står i den underskrevne kontrakt."
       },
       "technicalSummary": {
         "heading": "Overblik over tekniske grænser",

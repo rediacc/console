@@ -1093,7 +1093,7 @@
             "primary": "Demo buchen"
           }
         },
-        "businessNote": "Nur für Unternehmen und andere Organisationen. Preise in {{currency}}, ohne USt."
+        "businessNote": "Nur für Unternehmen und andere Organisationen. Preise in {{currency}}, ohne USt. Leistungen des Rediacc-Teams beginnen an dem Tag, den der unterschriebene Vertrag nennt."
       }
     },
     "docs": {
@@ -2751,7 +2751,7 @@
             "onRequest": "Bei dieser Größe steht der Preis in Ihrem Angebot. Der Listenpreis beginnt bei {{price}} pro Lizenz und Jahr, vor Mengenrabatt.",
             "support": "Standard-Support zu Geschäftszeiten, Zielwert für die Antwort 2 Stunden, wenn die Produktion steht",
             "seats": "3 Plätze in der öffentlichen Gruppenschulung",
-            "optional": "Optional, Preis im Angebot: Support 24/7, ein fester Ansprechpartner, eine Sicherheitsprüfung, vierteljährliche Testübungen, weitere Schulungen, Migration und betreute Wiederherstellung.",
+            "optional": "Optional, Preis im Angebot: Support 24/7, ein fester Ansprechpartner, eine Sicherheitsprüfung, vierteljährliche Testübungen, weitere Schulungen, Migration und betreute Wiederherstellung. Leistungen des Rediacc-Teams beginnen an dem Tag, den der unterschriebene Vertrag nennt. Höchstens fünf Kunden haben gleichzeitig Testübungen. Ab dem sechsten Kunden gibt es sie auf Anfrage.",
             "free": {
               "valued": "Ohne Berechnung enthalten: {{service}}, Listenwert {{amount}}",
               "plain": "Ohne Berechnung enthalten: {{service}}",
@@ -3232,7 +3232,7 @@
           {
             "id": "enterprise",
             "question": "Was ist in Enterprise enthalten?",
-            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, die {{enterpriseMachines}} Maschinen abdecken; jeder Knoten eines Clusters zählt als eine Maschine. Enterprise kommt von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Der Listenpreis beträgt {{enterprisePrice}} pro Lizenz und Jahr, vor Mengenrabatt. Die Konditionen sind verhandelbar, und Enterprise kann Kubernetes-Cluster (k3s) mit einem Control-Server betreiben. Manche Funktionen, etwa GPU, Tunnel und Cloud-Backup, funktionieren nur für Docker-Apps. Enthalten: Standard-Support per E-Mail und Web zu Geschäftszeiten, Zielwert für die Antwort 2 Stunden, wenn die Produktion steht, und 3 Plätze in der öffentlichen Gruppenschulung. Optional, Preis im Angebot: Support 24/7, ein fester Ansprechpartner, eine Sicherheitsprüfung, vierteljährliche Testübungen, weitere Schulungen, Migration und betreute Wiederherstellung."
+            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, die {{enterpriseMachines}} Maschinen abdecken; jeder Knoten eines Clusters zählt als eine Maschine. Enterprise kommt von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Der Listenpreis beträgt {{enterprisePrice}} pro Lizenz und Jahr, vor Mengenrabatt. Die Konditionen sind verhandelbar, und Enterprise kann Kubernetes-Cluster (k3s) mit einem Control-Server betreiben. Manche Funktionen, etwa GPU, Tunnel und Cloud-Backup, funktionieren nur für Docker-Apps. Enthalten: Standard-Support per E-Mail und Web zu Geschäftszeiten, Zielwert für die Antwort 2 Stunden, wenn die Produktion steht, und 3 Plätze in der öffentlichen Gruppenschulung. Optional, Preis im Angebot: Support 24/7, ein fester Ansprechpartner, eine Sicherheitsprüfung, vierteljährliche Testübungen, weitere Schulungen, Migration und betreute Wiederherstellung. Leistungen des Rediacc-Teams beginnen an dem Tag, den der unterschriebene Vertrag nennt. Höchstens fünf Kunden haben gleichzeitig Testübungen. Ab dem sechsten Kunden gibt es sie auf Anfrage."
           },
           {
             "id": "servers",
@@ -3335,7 +3335,7 @@
               "name": "Wiederherstellung"
             },
             {
-              "description": "Optionale Pakete: eine Sicherheitsprüfung mit schriftlichen Empfehlungen, ein Compliance-Runbook mit vierteljährlichen Testübungen oder eine Bereitschaft für Sicherheitsvorfälle.",
+              "description": "Optionale Pakete: eine Sicherheitsprüfung mit schriftlichen Empfehlungen, ein Compliance-Runbook mit vierteljährlichen Testübungen oder eine Bereitschaft für Sicherheitsvorfälle. Höchstens fünf Kunden haben gleichzeitig Testübungen. Ab dem sechsten Kunden gibt es sie auf Anfrage.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Sicherheit & Compliance"
@@ -3826,7 +3826,7 @@
       },
       "packages": {
         "heading": "Verfügbare Services",
-        "subtitle": "Sagen Sie uns, was Sie brauchen, und Ihr Angebot nennt Umfang und Preis"
+        "subtitle": "Sagen Sie uns, was Sie brauchen, und Ihr Angebot nennt Umfang und Preis. Leistungen des Rediacc-Teams beginnen an dem Tag, den der unterschriebene Vertrag nennt."
       },
       "value": {
         "description": "Standard-Support gehört zu Enterprise. Alles andere auf dieser Seite ist optional, der Preis steht im Angebot.",

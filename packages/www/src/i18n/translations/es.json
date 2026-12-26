@@ -1093,7 +1093,7 @@
             "primary": "Reservar demo"
           }
         },
-        "businessNote": "Solo para empresas y otras organizaciones. Precios en {{currency}}, sin IVA."
+        "businessNote": "Solo para empresas y otras organizaciones. Precios en {{currency}}, sin IVA. Los servicios del equipo de Rediacc empiezan en la fecha que indique el contrato firmado."
       }
     },
     "docs": {
@@ -2747,7 +2747,7 @@
             "onRequest": "Con este tamaño, el precio se fija en tu oferta. El precio de lista empieza en {{price}} por licencia al año, antes del descuento por volumen.",
             "support": "Soporte estándar en horario laboral, con un objetivo de respuesta de 2 horas si producción está caída",
             "seats": "3 plazas en la formación pública en grupo",
-            "optional": "Opcional, con precio en tu oferta: soporte 24/7, un gestor de cuenta, una revisión de seguridad, simulacros trimestrales, más formación, migración y recuperación gestionada.",
+            "optional": "Opcional, con precio en tu oferta: soporte 24/7, un gestor de cuenta, una revisión de seguridad, simulacros trimestrales, más formación, migración y recuperación gestionada. Los servicios del equipo de Rediacc empiezan en la fecha que indique el contrato firmado. Como máximo cinco clientes tienen simulacros de prueba al mismo tiempo. Por encima de ese número, se ofrecen bajo petición.",
             "free": {
               "valued": "Incluido sin coste: {{service}}, valor de lista {{amount}}",
               "plain": "Incluido sin coste: {{service}}",
@@ -3228,7 +3228,7 @@
           {
             "id": "enterprise",
             "question": "¿Qué incluye Enterprise?",
-            "answer": "Enterprise empieza en {{enterpriseFrom}} licencias, que cubren {{enterpriseMachines}} máquinas, contando cada nodo de un clúster como una. Se contrata a través de un partner certificado en tu país o directamente con Rediacc. El precio de lista es de {{enterprisePrice}} por licencia al año, antes del descuento por volumen. Las condiciones son negociables y Enterprise puede ejecutar clústeres de Kubernetes (k3s) con un solo servidor de control. Algunas funciones, como GPU, túneles y copia de seguridad en la nube, solo funcionan con apps de Docker. Incluido: soporte estándar por correo y web en horario laboral, con un objetivo de respuesta de 2 horas si producción está caída, y 3 plazas en la formación pública en grupo. Opcional, con precio en tu oferta: soporte 24/7, un gestor de cuenta, una revisión de seguridad, simulacros trimestrales, más formación, migración y recuperación gestionada."
+            "answer": "Enterprise empieza en {{enterpriseFrom}} licencias, que cubren {{enterpriseMachines}} máquinas, contando cada nodo de un clúster como una. Se contrata a través de un partner certificado en tu país o directamente con Rediacc. El precio de lista es de {{enterprisePrice}} por licencia al año, antes del descuento por volumen. Las condiciones son negociables y Enterprise puede ejecutar clústeres de Kubernetes (k3s) con un solo servidor de control. Algunas funciones, como GPU, túneles y copia de seguridad en la nube, solo funcionan con apps de Docker. Incluido: soporte estándar por correo y web en horario laboral, con un objetivo de respuesta de 2 horas si producción está caída, y 3 plazas en la formación pública en grupo. Opcional, con precio en tu oferta: soporte 24/7, un gestor de cuenta, una revisión de seguridad, simulacros trimestrales, más formación, migración y recuperación gestionada. Los servicios del equipo de Rediacc empiezan en la fecha que indique el contrato firmado. Como máximo cinco clientes tienen simulacros de prueba al mismo tiempo. Por encima de ese número, se ofrecen bajo petición."
           },
           {
             "id": "servers",
@@ -3331,7 +3331,7 @@
               "name": "Recuperación"
             },
             {
-              "description": "Paquetes opcionales: una revisión de seguridad con recomendaciones por escrito, un manual de cumplimiento con simulacros trimestrales o un servicio de respuesta a incidentes.",
+              "description": "Paquetes opcionales: una revisión de seguridad con recomendaciones por escrito, un manual de cumplimiento con simulacros trimestrales o un servicio de respuesta a incidentes. Como máximo cinco clientes tienen simulacros de prueba al mismo tiempo. Por encima de ese número, se ofrecen bajo petición.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Seguridad y cumplimiento"
@@ -3822,7 +3822,7 @@
       },
       "packages": {
         "heading": "Servicios disponibles",
-        "subtitle": "Dinos qué necesitas y tu oferta indicará el alcance y el precio"
+        "subtitle": "Dinos qué necesitas y tu oferta indicará el alcance y el precio. Los servicios del equipo de Rediacc empiezan en la fecha que indique el contrato firmado."
       },
       "value": {
         "description": "El soporte estándar viene con Enterprise. Todo lo demás de esta página es opcional y su precio va en tu oferta.",

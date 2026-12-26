@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: hu
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Partner: ügyfelek, ügyletek és ajánlatok
@@ -59,7 +59,7 @@ A **/account/partner/offers/:id/proposal** címen lévő javaslat az ügyfélnek
 
 ## Az árban foglalt szolgáltatások
 
-A nagy ügylet további szolgáltatásokat ad díjmentesen: biztonsági csomagot, több helyet a nyilvános csoportos képzésen, a legnagyobb ügyleteknél pedig 24/7 támogatást. A szerkesztő **Az árban foglalt szolgáltatások** szakasza megmutatja, melyek járnak az ügylethez, és mi hiányzik a következőhöz.
+A nagy ügylet további szolgáltatásokat ad díjmentesen: biztonsági csomagot, több helyet a nyilvános csoportos képzésen, a legnagyobb ügyleteknél pedig 24/7 támogatást. A szerkesztő **Az árban foglalt szolgáltatások** szakasza megmutatja, melyek járnak az ügylethez, és mi hiányzik a következőhöz. A Rediacc csapatának szolgáltatásai az aláírt szerződésben megjelölt napon kezdődnek.
 
 - Maguktól járnak. A javaslat mindegyiket megnevezi a listaértékével, és leírja, ki nyújtja.
 - A küszöb az ügylet teljes időtartamra számított listaértékét veszi alapul. A partner saját kedvezménye ezen nem változtat.

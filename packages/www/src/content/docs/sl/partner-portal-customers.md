@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: sl
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Stranke, posli in ponudbe partnerjev
@@ -59,7 +59,7 @@ Predlog na **/account/partner/offers/:id/proposal** je pogled, namenjen stranki.
 
 ## Vključene storitve
 
-Velik posel prinese dodatne storitve brez plačila: varnostni paket, več mest v javnih skupinskih usposabljanjih in pri največjih poslih podporo 24/7. Razdelek **Vključene storitve** v sestavljalniku pokaže, katere od njih posel ima in kaj manjka do naslednje.
+Velik posel prinese dodatne storitve brez plačila: varnostni paket, več mest v javnih skupinskih usposabljanjih in pri največjih poslih podporo 24/7. Razdelek **Vključene storitve** v sestavljalniku pokaže, katere od njih posel ima in kaj manjka do naslednje. Storitve ekipe Rediacc se začnejo na datum, ki je naveden v podpisani pogodbi.
 
 - Pridejo same od sebe. Predlog vsako navede z njeno vrednostjo po ceniku in pove, kdo jo izvede.
 - Prag šteje vrednost posla po ceniku za celotno obdobje. Partnerjev lastni popust je ne spremeni.

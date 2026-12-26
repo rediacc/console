@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.1
 language: es
-sourceHash: "ad44d8382e1d7847"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "8923f161751aa8d1"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Clientes, acuerdos y ofertas de los partners
@@ -60,7 +60,7 @@ La propuesta en **/account/partner/offers/:id/proposal** es la vista que ve el c
 
 ## Servicios incluidos
 
-Una operación grande trae más servicios sin coste: un paquete de seguridad, más plazas en la formación pública en grupo y, en las operaciones más grandes, soporte 24/7. La sección **Servicios incluidos** del generador muestra cuáles tiene la operación y qué falta para el siguiente.
+Una operación grande trae más servicios sin coste: un paquete de seguridad, más plazas en la formación pública en grupo y, en las operaciones más grandes, soporte 24/7. La sección **Servicios incluidos** del generador muestra cuáles tiene la operación y qué falta para el siguiente. Los servicios del equipo de Rediacc empiezan en la fecha que indique el contrato firmado.
 
 - Se añaden solos. La propuesta nombra cada uno con su valor de lista e indica quién lo presta.
 - El umbral se mide por el valor de lista de la operación durante toda la duración. El descuento propio del partner no lo cambia.

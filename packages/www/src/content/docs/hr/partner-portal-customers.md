@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: hr
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Kupci, poslovi i ponude partnera
@@ -59,7 +59,7 @@ Prijedlog na adresi **/account/partner/offers/:id/proposal** prikaz je namijenje
 
 ## Uključene usluge
 
-Veliki posao donosi dodatne usluge bez naknade: sigurnosni paket, više mjesta na javnim grupnim obukama i, za najveće poslove, podršku 24/7. Odjeljak **Uključene usluge** u alatu za izradu pokazuje koje posao ima i što nedostaje za sljedeću.
+Veliki posao donosi dodatne usluge bez naknade: sigurnosni paket, više mjesta na javnim grupnim obukama i, za najveće poslove, podršku 24/7. Odjeljak **Uključene usluge** u alatu za izradu pokazuje koje posao ima i što nedostaje za sljedeću. Usluge tima tvrtke Rediacc počinju na datum naveden u potpisanom ugovoru.
 
 - Dolaze same od sebe. Prijedlog navodi svaku s njezinom cijenom po cjeniku i kaže tko je pruža.
 - Prag se računa prema cjeničkoj vrijednosti posla za cijelo trajanje. Vlastiti popust partnera ne mijenja ga.

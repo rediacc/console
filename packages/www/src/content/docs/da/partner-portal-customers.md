@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: da
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Partnerens kunder, salg og tilbud
@@ -59,7 +59,7 @@ Forslaget på **/account/partner/offers/:id/proposal** er den visning, der er re
 
 ## Inkluderede ydelser
 
-Et stort salg giver flere ydelser uden beregning: en sikkerhedspakke, flere pladser til åbne holdkurser og, for de største salg, support døgnet rundt (24/7). Afsnittet **Inkluderede ydelser** i tilbudsbyggeren viser, hvilke ydelser salget har udløst, og hvad der mangler for at få den næste.
+Et stort salg giver flere ydelser uden beregning: en sikkerhedspakke, flere pladser til åbne holdkurser og, for de største salg, support døgnet rundt (24/7). Afsnittet **Inkluderede ydelser** i tilbudsbyggeren viser, hvilke ydelser salget har udløst, og hvad der mangler for at få den næste. Tjenester, der udføres af Rediaccs team, starter på den dato, der står i den underskrevne kontrakt.
 
 - De kommer af sig selv. Forslaget nævner hver enkelt med dens listeværdi og siger, hvem der leverer den.
 - Grænsen opgøres efter salgets listeværdi for hele perioden. Partnerens egen rabat ændrer den ikke.

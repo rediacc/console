@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Layanan yang Tersedia",
-        "subtitle": "Beri tahu kami kebutuhan Anda, dan penawaran Anda menyebutkan cakupan serta harganya"
+        "subtitle": "Beri tahu kami kebutuhan Anda, dan penawaran Anda menyebutkan cakupan serta harganya. Layanan oleh tim Rediacc dimulai pada tanggal yang disebutkan dalam perjanjian yang telah ditandatangani."
       },
       "cta": {
         "heading": "Bicara dengan Tim Kami",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Keamanan & Kepatuhan",
-              "description": "Paket opsional: tinjauan keamanan dengan rekomendasi tertulis, buku panduan kepatuhan dengan latihan uji triwulanan, atau retainer tanggap insiden.",
+              "description": "Paket opsional: tinjauan keamanan dengan rekomendasi tertulis, buku panduan kepatuhan dengan latihan uji triwulanan, atau retainer tanggap insiden. Paling banyak lima pelanggan menjalani latihan uji pada waktu yang sama. Di luar jumlah itu, latihan uji tersedia atas permintaan.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Apa saja yang termasuk dalam Enterprise?",
-            "answer": "Enterprise dimulai dari {{enterpriseFrom}} lisensi, yang mencakup {{enterpriseMachines}} mesin, dengan setiap node klaster dihitung satu. Paket ini diperoleh dari mitra bersertifikat di negara Anda, atau langsung dari Rediacc. Harga daftarnya {{enterprisePrice}} per lisensi per tahun, sebelum diskon volume. Ketentuannya dapat dinegosiasikan, dan paket ini dapat menjalankan klaster Kubernetes (k3s) dengan satu server kontrol. Sebagian fungsi, seperti GPU, tunnel, dan pencadangan cloud, hanya berfungsi untuk aplikasi Docker. Termasuk: dukungan standar lewat email dan web pada jam kerja, dengan target balasan 2 jam saat produksi mati, dan 3 kursi dalam pelatihan kelompok publik. Opsional, dengan harga dalam penawaran Anda: dukungan 24/7, manajer akun, tinjauan keamanan, latihan uji triwulanan, pelatihan lanjutan, migrasi, dan pemulihan terkelola."
+            "answer": "Enterprise dimulai dari {{enterpriseFrom}} lisensi, yang mencakup {{enterpriseMachines}} mesin, dengan setiap node klaster dihitung satu. Paket ini diperoleh dari mitra bersertifikat di negara Anda, atau langsung dari Rediacc. Harga daftarnya {{enterprisePrice}} per lisensi per tahun, sebelum diskon volume. Ketentuannya dapat dinegosiasikan, dan paket ini dapat menjalankan klaster Kubernetes (k3s) dengan satu server kontrol. Sebagian fungsi, seperti GPU, tunnel, dan pencadangan cloud, hanya berfungsi untuk aplikasi Docker. Termasuk: dukungan standar lewat email dan web pada jam kerja, dengan target balasan 2 jam saat produksi mati, dan 3 kursi dalam pelatihan kelompok publik. Opsional, dengan harga dalam penawaran Anda: dukungan 24/7, manajer akun, tinjauan keamanan, latihan uji triwulanan, pelatihan lanjutan, migrasi, dan pemulihan terkelola. Layanan oleh tim Rediacc dimulai pada tanggal yang disebutkan dalam perjanjian yang telah ditandatangani. Paling banyak lima pelanggan menjalani latihan uji pada waktu yang sama. Di luar jumlah itu, latihan uji tersedia atas permintaan."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "Pada ukuran ini harga ditetapkan dalam penawaran Anda. Harga daftar mulai dari {{price}} per lisensi per tahun, sebelum diskon volume.",
             "support": "Dukungan standar pada jam kerja, dengan target balasan 2 jam saat produksi mati",
             "seats": "3 kursi dalam pelatihan kelompok publik",
-            "optional": "Opsional, dengan harga dalam penawaran Anda: dukungan 24/7, manajer akun, tinjauan keamanan, latihan uji triwulanan, pelatihan lanjutan, migrasi, dan pemulihan terkelola.",
+            "optional": "Opsional, dengan harga dalam penawaran Anda: dukungan 24/7, manajer akun, tinjauan keamanan, latihan uji triwulanan, pelatihan lanjutan, migrasi, dan pemulihan terkelola. Layanan oleh tim Rediacc dimulai pada tanggal yang disebutkan dalam perjanjian yang telah ditandatangani. Paling banyak lima pelanggan menjalani latihan uji pada waktu yang sama. Di luar jumlah itu, latihan uji tersedia atas permintaan.",
             "free": {
               "valued": "Disertakan tanpa biaya: {{service}}, nilai daftar {{amount}}",
               "plain": "Disertakan tanpa biaya: {{service}}",
@@ -3438,7 +3438,7 @@
             "primary": "Pesan Demo"
           }
         },
-        "businessNote": "Hanya untuk bisnis dan organisasi lain. Harga dalam {{currency}}, belum termasuk PPN."
+        "businessNote": "Hanya untuk bisnis dan organisasi lain. Harga dalam {{currency}}, belum termasuk PPN. Layanan oleh tim Rediacc dimulai pada tanggal yang disebutkan dalam perjanjian yang telah ditandatangani."
       },
       "technicalSummary": {
         "heading": "Sekilas batas teknis",

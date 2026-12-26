@@ -783,7 +783,7 @@
       },
       "packages": {
         "heading": "Dostupné služby",
-        "subtitle": "Řekněte nám, co potřebujete, a v nabídce uvedeme rozsah i cenu"
+        "subtitle": "Řekněte nám, co potřebujete, a v nabídce uvedeme rozsah i cenu. Služby poskytované týmem Rediacc začínají v den, který je uveden v podepsané smlouvě."
       },
       "cta": {
         "heading": "Promluvte si s naším týmem",
@@ -864,7 +864,7 @@
             {
               "id": "security",
               "name": "Bezpečnost a soulad s předpisy",
-              "description": "Volitelné balíčky: bezpečnostní audit s písemnými doporučeními, příručka pro soulad s předpisy se čtvrtletními zkouškami obnovy, nebo předplacená reakce na incidenty.",
+              "description": "Volitelné balíčky: bezpečnostní audit s písemnými doporučeními, příručka pro soulad s předpisy se čtvrtletními zkouškami obnovy, nebo předplacená reakce na incidenty. Zkoušky obnovy má současně nejvýše pět zákazníků. Nad tento počet jsou na vyžádání.",
               "icon": "storage-hardening"
             }
           ]
@@ -946,7 +946,7 @@
           {
             "id": "enterprise",
             "question": "Co zahrnuje Enterprise?",
-            "answer": "Enterprise začíná na {{enterpriseFrom}} licencích, které pokrývají {{enterpriseMachines}} strojů, přičemž každý uzel clusteru se počítá jako jeden. Dodává ho certifikovaný partner ve vaší zemi, nebo přímo Rediacc. Ceníková cena je {{enterprisePrice}} za licenci ročně, před množstevní slevou. Podmínky lze vyjednat a lze na něm provozovat clustery Kubernetes (k3s) s jedním řídicím serverem. Některé funkce, například GPU, tunely a zálohování do cloudu, fungují jen u aplikací Dockeru. V ceně: standardní podpora e-mailem a přes web v pracovní době s cílovou dobou reakce 2 hodiny při výpadku produkce a 3 místa na veřejném skupinovém školení. Volitelně, s cenou v nabídce: podpora 24/7, správce účtu, bezpečnostní audit, čtvrtletní zkoušky obnovy, další školení, migrace a spravovaná obnova."
+            "answer": "Enterprise začíná na {{enterpriseFrom}} licencích, které pokrývají {{enterpriseMachines}} strojů, přičemž každý uzel clusteru se počítá jako jeden. Dodává ho certifikovaný partner ve vaší zemi, nebo přímo Rediacc. Ceníková cena je {{enterprisePrice}} za licenci ročně, před množstevní slevou. Podmínky lze vyjednat a lze na něm provozovat clustery Kubernetes (k3s) s jedním řídicím serverem. Některé funkce, například GPU, tunely a zálohování do cloudu, fungují jen u aplikací Dockeru. V ceně: standardní podpora e-mailem a přes web v pracovní době s cílovou dobou reakce 2 hodiny při výpadku produkce a 3 místa na veřejném skupinovém školení. Volitelně, s cenou v nabídce: podpora 24/7, správce účtu, bezpečnostní audit, čtvrtletní zkoušky obnovy, další školení, migrace a spravovaná obnova. Služby poskytované týmem Rediacc začínají v den, který je uveden v podepsané smlouvě. Zkoušky obnovy má současně nejvýše pět zákazníků. Nad tento počet jsou na vyžádání."
           },
           {
             "id": "servers",
@@ -1154,7 +1154,7 @@
             "onRequest": "Při této velikosti se cena stanoví v nabídce. Ceníková cena začíná na {{price}} za licenci ročně, před množstevní slevou.",
             "support": "Standardní podpora v pracovní době s cílovou dobou reakce 2 hodiny při výpadku produkce",
             "seats": "3 místa na veřejném skupinovém školení",
-            "optional": "Volitelně, s cenou v nabídce: podpora 24/7, správce účtu, bezpečnostní audit, čtvrtletní zkoušky obnovy, další školení, migrace a spravovaná obnova.",
+            "optional": "Volitelně, s cenou v nabídce: podpora 24/7, správce účtu, bezpečnostní audit, čtvrtletní zkoušky obnovy, další školení, migrace a spravovaná obnova. Služby poskytované týmem Rediacc začínají v den, který je uveden v podepsané smlouvě. Zkoušky obnovy má současně nejvýše pět zákazníků. Nad tento počet jsou na vyžádání.",
             "free": {
               "valued": "V ceně bez příplatku: {{service}}, ceníková hodnota {{amount}}",
               "plain": "V ceně bez příplatku: {{service}}",
@@ -3435,7 +3435,7 @@
             "primary": "Domluvit ukázku"
           }
         },
-        "businessNote": "Jen pro firmy a jiné organizace. Ceny v měně {{currency}}, bez DPH."
+        "businessNote": "Jen pro firmy a jiné organizace. Ceny v měně {{currency}}, bez DPH. Služby poskytované týmem Rediacc začínají v den, který je uveden v podepsané smlouvě."
       },
       "technicalSummary": {
         "heading": "Technické limity v kostce",

@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Dostępne usługi",
-        "subtitle": "Powiedz, czego potrzebujesz, a oferta określi zakres i cenę"
+        "subtitle": "Powiedz, czego potrzebujesz, a oferta określi zakres i cenę. Usługi świadczone przez zespół Rediacc rozpoczynają się w dniu wskazanym w podpisanej umowie."
       },
       "cta": {
         "heading": "Porozmawiaj z naszym zespołem",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Bezpieczeństwo i zgodność",
-              "description": "Opcjonalne pakiety: przegląd bezpieczeństwa z pisemnymi zaleceniami, procedury zgodności z kwartalnymi próbami testowymi lub abonament na reagowanie na incydenty.",
+              "description": "Opcjonalne pakiety: przegląd bezpieczeństwa z pisemnymi zaleceniami, procedury zgodności z kwartalnymi próbami testowymi lub abonament na reagowanie na incydenty. Z prób testowych korzysta jednocześnie najwyżej pięciu klientów. Powyżej tej liczby próby są dostępne na zapytanie.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Co obejmuje Enterprise?",
-            "answer": "Enterprise zaczyna się od {{enterpriseFrom}} licencji, które obejmują {{enterpriseMachines}} maszyn, przy czym każdy węzeł klastra liczy się jako jedna. Kupuje się go od certyfikowanego partnera w twoim kraju albo bezpośrednio od Rediacc. Cena katalogowa to {{enterprisePrice}} za licencję rocznie, przed rabatem ilościowym. Warunki można negocjować, a plan pozwala uruchamiać klastry Kubernetes (k3s) z jednym serwerem sterującym. Niektóre funkcje, takie jak GPU, tunele i kopie w chmurze, działają tylko w aplikacjach Docker. W cenie: standardowa pomoc e-mailem i przez stronę WWW w godzinach pracy, z docelowym czasem odpowiedzi 2 godziny, gdy produkcja nie działa, oraz 3 miejsca na otwartym szkoleniu grupowym. Opcjonalnie, z ceną w ofercie: pomoc 24/7, opiekun klienta, przegląd bezpieczeństwa, kwartalne próby testowe, dalsze szkolenia, migracja i zarządzane odtwarzanie."
+            "answer": "Enterprise zaczyna się od {{enterpriseFrom}} licencji, które obejmują {{enterpriseMachines}} maszyn, przy czym każdy węzeł klastra liczy się jako jedna. Kupuje się go od certyfikowanego partnera w twoim kraju albo bezpośrednio od Rediacc. Cena katalogowa to {{enterprisePrice}} za licencję rocznie, przed rabatem ilościowym. Warunki można negocjować, a plan pozwala uruchamiać klastry Kubernetes (k3s) z jednym serwerem sterującym. Niektóre funkcje, takie jak GPU, tunele i kopie w chmurze, działają tylko w aplikacjach Docker. W cenie: standardowa pomoc e-mailem i przez stronę WWW w godzinach pracy, z docelowym czasem odpowiedzi 2 godziny, gdy produkcja nie działa, oraz 3 miejsca na otwartym szkoleniu grupowym. Opcjonalnie, z ceną w ofercie: pomoc 24/7, opiekun klienta, przegląd bezpieczeństwa, kwartalne próby testowe, dalsze szkolenia, migracja i zarządzane odtwarzanie. Usługi świadczone przez zespół Rediacc rozpoczynają się w dniu wskazanym w podpisanej umowie. Z prób testowych korzysta jednocześnie najwyżej pięciu klientów. Powyżej tej liczby próby są dostępne na zapytanie."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "Przy tej wielkości cenę określa oferta. Cena katalogowa zaczyna się od {{price}} za licencję rocznie, przed rabatem ilościowym.",
             "support": "Standardowa pomoc w godzinach pracy, z docelowym czasem odpowiedzi 2 godziny, gdy produkcja nie działa",
             "seats": "3 miejsca na otwartym szkoleniu grupowym",
-            "optional": "Opcjonalnie, z ceną w ofercie: pomoc 24/7, opiekun klienta, przegląd bezpieczeństwa, kwartalne próby testowe, dalsze szkolenia, migracja i zarządzane odtwarzanie.",
+            "optional": "Opcjonalnie, z ceną w ofercie: pomoc 24/7, opiekun klienta, przegląd bezpieczeństwa, kwartalne próby testowe, dalsze szkolenia, migracja i zarządzane odtwarzanie. Usługi świadczone przez zespół Rediacc rozpoczynają się w dniu wskazanym w podpisanej umowie. Z prób testowych korzysta jednocześnie najwyżej pięciu klientów. Powyżej tej liczby próby są dostępne na zapytanie.",
             "free": {
               "valued": "Bez opłat: {{service}}, wartość katalogowa {{amount}}",
               "plain": "Bez opłat: {{service}}",
@@ -3440,7 +3440,7 @@
             "primary": "Umów prezentację"
           }
         },
-        "businessNote": "Tylko dla firm i innych organizacji. Ceny w {{currency}}, bez VAT."
+        "businessNote": "Tylko dla firm i innych organizacji. Ceny w {{currency}}, bez VAT. Usługi świadczone przez zespół Rediacc rozpoczynają się w dniu wskazanym w podpisanej umowie."
       },
       "technicalSummary": {
         "heading": "Limity techniczne w skrócie",

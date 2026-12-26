@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.1
 language: it
-sourceHash: "ad44d8382e1d7847"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "8923f161751aa8d1"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Clienti, deal e offerte dei partner
@@ -60,7 +60,7 @@ La proposta su **/account/partner/offers/:id/proposal** è la vista rivolta al c
 
 ## Servizi inclusi
 
-Una trattativa grande porta altri servizi senza costi: un pacchetto di sicurezza, più posti nella formazione di gruppo pubblica e, per le trattative più grandi, il supporto 24/7. La sezione **Servizi inclusi** del builder mostra quali ha la trattativa e che cosa manca per il prossimo.
+Una trattativa grande porta altri servizi senza costi: un pacchetto di sicurezza, più posti nella formazione di gruppo pubblica e, per le trattative più grandi, il supporto 24/7. La sezione **Servizi inclusi** del builder mostra quali ha la trattativa e che cosa manca per il prossimo. I servizi del team di Rediacc iniziano nella data indicata nel contratto firmato.
 
 - Si aggiungono da soli. La proposta riporta ognuno con il suo valore di listino e indica chi lo fornisce.
 - La soglia si misura sul valore di listino della trattativa per l'intera durata. Lo sconto del partner non la cambia.

@@ -786,7 +786,7 @@
       },
       "packages": {
         "heading": "Saatavilla olevat palvelut",
-        "subtitle": "Kerro, mitä tarvitset, niin tarjouksessasi nimetään laajuus ja hinta"
+        "subtitle": "Kerro, mitä tarvitset, niin tarjouksessasi nimetään laajuus ja hinta. Rediacc-tiimin palvelut alkavat päivänä, joka mainitaan allekirjoitetussa sopimuksessa."
       },
       "cta": {
         "heading": "Keskustele tiimimme kanssa",
@@ -867,7 +867,7 @@
             {
               "id": "security",
               "name": "Tietoturva ja vaatimustenmukaisuus",
-              "description": "Valinnaiset paketit: tietoturvakatselmus kirjallisine suosituksineen, vaatimustenmukaisuuden toimintaohje neljännesvuosittaisine testiharjoituksineen tai häiriötilanteiden päivystyssopimus.",
+              "description": "Valinnaiset paketit: tietoturvakatselmus kirjallisine suosituksineen, vaatimustenmukaisuuden toimintaohje neljännesvuosittaisine testiharjoituksineen tai häiriötilanteiden päivystyssopimus. Testiharjoituksia on samanaikaisesti enintään viidellä asiakkaalla. Tätä useammalle niitä on saatavilla pyynnöstä.",
               "icon": "storage-hardening"
             }
           ]
@@ -949,7 +949,7 @@
           {
             "id": "enterprise",
             "question": "Mitä Enterprise sisältää?",
-            "answer": "Enterprise alkaa {{enterpriseFrom}} lisenssistä, jotka kattavat {{enterpriseMachines}} konetta, kun jokainen klusterisolmu lasketaan yhdeksi. Sen saa maassasi toimivalta sertifioidulta kumppanilta tai suoraan Rediaccilta. Listahinta on {{enterprisePrice}} lisenssiä kohti vuodessa ennen määräalennusta. Ehdoista voi neuvotella, ja Enterprise voi ajaa Kubernetes-klustereita (k3s), joissa on yksi ohjauspalvelin. Jotkin toiminnot, kuten GPU, tunnelit ja pilvivarmuuskopiointi, toimivat vain Docker-sovelluksissa. Sisältyy: perustason tuki sähköpostitse ja verkossa toimistoaikana, vastaustavoite 2 tuntia, kun tuotanto on alhaalla, sekä 3 paikkaa avoimessa ryhmäkoulutuksessa. Valinnaisina, tarjouksessasi hinnoiteltuina: 24/7-tuki, asiakasvastaava, tietoturvakatselmus, neljännesvuosittaiset testiharjoitukset, lisäkoulutus, siirrot ja hallinnoitu palautus."
+            "answer": "Enterprise alkaa {{enterpriseFrom}} lisenssistä, jotka kattavat {{enterpriseMachines}} konetta, kun jokainen klusterisolmu lasketaan yhdeksi. Sen saa maassasi toimivalta sertifioidulta kumppanilta tai suoraan Rediaccilta. Listahinta on {{enterprisePrice}} lisenssiä kohti vuodessa ennen määräalennusta. Ehdoista voi neuvotella, ja Enterprise voi ajaa Kubernetes-klustereita (k3s), joissa on yksi ohjauspalvelin. Jotkin toiminnot, kuten GPU, tunnelit ja pilvivarmuuskopiointi, toimivat vain Docker-sovelluksissa. Sisältyy: perustason tuki sähköpostitse ja verkossa toimistoaikana, vastaustavoite 2 tuntia, kun tuotanto on alhaalla, sekä 3 paikkaa avoimessa ryhmäkoulutuksessa. Valinnaisina, tarjouksessasi hinnoiteltuina: 24/7-tuki, asiakasvastaava, tietoturvakatselmus, neljännesvuosittaiset testiharjoitukset, lisäkoulutus, siirrot ja hallinnoitu palautus. Rediacc-tiimin palvelut alkavat päivänä, joka mainitaan allekirjoitetussa sopimuksessa. Testiharjoituksia on samanaikaisesti enintään viidellä asiakkaalla. Tätä useammalle niitä on saatavilla pyynnöstä."
           },
           {
             "id": "servers",
@@ -1157,7 +1157,7 @@
             "onRequest": "Tässä kokoluokassa hinta määritetään tarjouksessasi. Listahinta on alkaen {{price}} lisenssiä kohti vuodessa ennen määräalennusta.",
             "support": "Perustason tuki toimistoaikana, vastaustavoite 2 tuntia, kun tuotanto on alhaalla",
             "seats": "3 paikkaa avoimessa ryhmäkoulutuksessa",
-            "optional": "Valinnaisina, tarjouksessasi hinnoiteltuina: 24/7-tuki, asiakasvastaava, tietoturvakatselmus, neljännesvuosittaiset testiharjoitukset, lisäkoulutus, siirrot ja hallinnoitu palautus.",
+            "optional": "Valinnaisina, tarjouksessasi hinnoiteltuina: 24/7-tuki, asiakasvastaava, tietoturvakatselmus, neljännesvuosittaiset testiharjoitukset, lisäkoulutus, siirrot ja hallinnoitu palautus. Rediacc-tiimin palvelut alkavat päivänä, joka mainitaan allekirjoitetussa sopimuksessa. Testiharjoituksia on samanaikaisesti enintään viidellä asiakkaalla. Tätä useammalle niitä on saatavilla pyynnöstä.",
             "free": {
               "valued": "Sisältyy veloituksetta: {{service}}, listahinta {{amount}}",
               "plain": "Sisältyy veloituksetta: {{service}}",
@@ -3436,7 +3436,7 @@
             "primary": "Varaa esittely"
           }
         },
-        "businessNote": "Vain yrityksille ja muille organisaatioille. Hinnat ilman arvonlisäveroa, valuutta {{currency}}."
+        "businessNote": "Vain yrityksille ja muille organisaatioille. Hinnat ilman arvonlisäveroa, valuutta {{currency}}. Rediacc-tiimin palvelut alkavat päivänä, joka mainitaan allekirjoitetussa sopimuksessa."
       },
       "technicalSummary": {
         "heading": "Tekniset rajat yhdellä silmäyksellä",

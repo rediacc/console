@@ -783,7 +783,7 @@
       },
       "packages": {
         "heading": "Razpoložljive storitve",
-        "subtitle": "Povejte, kaj potrebujete, v ponudbi pa bosta navedena obseg in cena"
+        "subtitle": "Povejte, kaj potrebujete, v ponudbi pa bosta navedena obseg in cena. Storitve ekipe Rediacc se začnejo na datum, ki je naveden v podpisani pogodbi."
       },
       "cta": {
         "heading": "Pogovorite se z našo ekipo",
@@ -864,7 +864,7 @@
             {
               "id": "security",
               "name": "Varnost in skladnost",
-              "description": "Izbirni paketi: varnostni pregled s pisnimi priporočili, priročnik za skladnost s četrtletnimi preizkusnimi vajami ali pavšal za odziv na incidente.",
+              "description": "Izbirni paketi: varnostni pregled s pisnimi priporočili, priročnik za skladnost s četrtletnimi preizkusnimi vajami ali pavšal za odziv na incidente. Preizkusne vaje ima hkrati največ pet strank. Nad tem številom so vaje na voljo na zahtevo.",
               "icon": "storage-hardening"
             }
           ]
@@ -946,7 +946,7 @@
           {
             "id": "enterprise",
             "question": "Kaj vključuje Enterprise?",
-            "answer": "Enterprise se začne pri {{enterpriseFrom}} licencah, ki pokrivajo {{enterpriseMachines}} strojev, pri čemer se vsako vozlišče gruče šteje kot en stroj. Na voljo je pri certificiranem partnerju v vaši državi ali neposredno pri Rediacc. Cena po ceniku je {{enterprisePrice}} na licenco na leto, pred količinskim popustom. O pogojih se je mogoče dogovoriti, Enterprise pa lahko poganja gruče Kubernetes (k3s) z enim nadzornim strežnikom. Nekatere funkcije, na primer grafične kartice, tuneli in varnostno kopiranje v oblak, delujejo samo za aplikacije Docker. Vključeno: standardna podpora po e-pošti in spletu v delovnem času s ciljnim odzivnim časom 2 uri, ko produkcija ne deluje, in 3 mesta na javnem skupinskem usposabljanju. Izbirno, cena v vaši ponudbi: podpora 24/7, skrbnik stranke, varnostni pregled, četrtletne preizkusne vaje, dodatno usposabljanje, selitev in upravljana obnovitev."
+            "answer": "Enterprise se začne pri {{enterpriseFrom}} licencah, ki pokrivajo {{enterpriseMachines}} strojev, pri čemer se vsako vozlišče gruče šteje kot en stroj. Na voljo je pri certificiranem partnerju v vaši državi ali neposredno pri Rediacc. Cena po ceniku je {{enterprisePrice}} na licenco na leto, pred količinskim popustom. O pogojih se je mogoče dogovoriti, Enterprise pa lahko poganja gruče Kubernetes (k3s) z enim nadzornim strežnikom. Nekatere funkcije, na primer grafične kartice, tuneli in varnostno kopiranje v oblak, delujejo samo za aplikacije Docker. Vključeno: standardna podpora po e-pošti in spletu v delovnem času s ciljnim odzivnim časom 2 uri, ko produkcija ne deluje, in 3 mesta na javnem skupinskem usposabljanju. Izbirno, cena v vaši ponudbi: podpora 24/7, skrbnik stranke, varnostni pregled, četrtletne preizkusne vaje, dodatno usposabljanje, selitev in upravljana obnovitev. Storitve ekipe Rediacc se začnejo na datum, ki je naveden v podpisani pogodbi. Preizkusne vaje ima hkrati največ pet strank. Nad tem številom so vaje na voljo na zahtevo."
           },
           {
             "id": "servers",
@@ -1154,7 +1154,7 @@
             "onRequest": "Pri tej velikosti je cena določena v vaši ponudbi. Cena po ceniku se začne pri {{price}} na licenco na leto, pred količinskim popustom.",
             "support": "Standardna podpora v delovnem času s ciljnim odzivnim časom 2 uri, ko produkcija ne deluje",
             "seats": "3 mesta na javnem skupinskem usposabljanju",
-            "optional": "Izbirno, cena v vaši ponudbi: podpora 24/7, skrbnik stranke, varnostni pregled, četrtletne preizkusne vaje, dodatno usposabljanje, selitev in upravljana obnovitev.",
+            "optional": "Izbirno, cena v vaši ponudbi: podpora 24/7, skrbnik stranke, varnostni pregled, četrtletne preizkusne vaje, dodatno usposabljanje, selitev in upravljana obnovitev. Storitve ekipe Rediacc se začnejo na datum, ki je naveden v podpisani pogodbi. Preizkusne vaje ima hkrati največ pet strank. Nad tem številom so vaje na voljo na zahtevo.",
             "free": {
               "valued": "Vključeno brez doplačila: {{service}}, vrednost po ceniku {{amount}}",
               "plain": "Vključeno brez doplačila: {{service}}",
@@ -3435,7 +3435,7 @@
             "primary": "Rezerviraj predstavitev"
           }
         },
-        "businessNote": "Samo za podjetja in druge organizacije. Cene v valuti {{currency}}, brez DDV."
+        "businessNote": "Samo za podjetja in druge organizacije. Cene v valuti {{currency}}, brez DDV. Storitve ekipe Rediacc se začnejo na datum, ki je naveden v podpisani pogodbi."
       },
       "technicalSummary": {
         "heading": "Tehnične omejitve na prvi pogled",

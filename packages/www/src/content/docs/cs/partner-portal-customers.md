@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: cs
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Zákazníci, obchody a nabídky partnera
@@ -59,7 +59,7 @@ Návrh na **/account/partner/offers/:id/proposal** je pohled pro zákazníka. **
 
 ## Zahrnuté služby
 
-Velký obchod přináší další služby bez příplatku: bezpečnostní balíček, více míst na veřejných skupinových školeních a u největších obchodů podporu 24/7. Oddíl **Zahrnuté služby** v editoru ukazuje, které z nich obchod má a co chybí k další.
+Velký obchod přináší další služby bez příplatku: bezpečnostní balíček, více míst na veřejných skupinových školeních a u největších obchodů podporu 24/7. Oddíl **Zahrnuté služby** v editoru ukazuje, které z nich obchod má a co chybí k další. Služby poskytované týmem Rediacc začínají v den, který je uveden v podepsané smlouvě.
 
 - Přidají se samy. Návrh každou uvádí s její ceníkovou hodnotou a uvádí, kdo ji poskytuje.
 - Do hranice se počítá ceníková hodnota obchodu za celé období. Vlastní sleva partnera ji nemění.

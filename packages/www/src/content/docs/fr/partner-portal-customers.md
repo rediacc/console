@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.1
 language: fr
-sourceHash: "ad44d8382e1d7847"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "8923f161751aa8d1"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Clients, affaires et offres des partenaires
@@ -60,7 +60,7 @@ La proposition **/account/partner/offers/:id/proposal** est la vue destinée au 
 
 ## Services inclus
 
-Une affaire importante apporte d'autres services sans frais : un pack de sécurité, davantage de places en formation de groupe publique et, pour les affaires les plus importantes, une assistance 24 h/24 et 7 j/7. La section **Services inclus** du générateur montre ceux que l'affaire comprend et ce qui manque pour le suivant.
+Une affaire importante apporte d'autres services sans frais : un pack de sécurité, davantage de places en formation de groupe publique et, pour les affaires les plus importantes, une assistance 24 h/24 et 7 j/7. La section **Services inclus** du générateur montre ceux que l'affaire comprend et ce qui manque pour le suivant. Les prestations de l'équipe Rediacc commencent à la date indiquée dans le contrat signé.
 
 - Ils s'ajoutent d'eux-mêmes. La proposition cite chacun avec sa valeur catalogue et indique qui le fournit.
 - Le seuil se mesure à la valeur catalogue de l'affaire pour toute la durée. La remise propre du partenaire n'y change rien.

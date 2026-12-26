@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: sv
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Partnerns kunder, affärer och offerter
@@ -59,7 +59,7 @@ Förslaget på **/account/partner/offers/:id/proposal** är vyn som kunden ser. 
 
 ## Inkluderade tjänster
 
-En stor affär ger ytterligare tjänster utan kostnad: ett säkerhetspaket, fler platser i öppna grupputbildningar och, för de största affärerna, support dygnet runt alla dagar. Avsnittet **Inkluderade tjänster** i offertverktyget visar vilka affären har och vad som saknas för nästa.
+En stor affär ger ytterligare tjänster utan kostnad: ett säkerhetspaket, fler platser i öppna grupputbildningar och, för de största affärerna, support dygnet runt alla dagar. Avsnittet **Inkluderade tjänster** i offertverktyget visar vilka affären har och vad som saknas för nästa. Tjänster som utförs av Rediaccs team börjar det datum som anges i det signerade avtalet.
 
 - De kommer av sig själva. Förslaget namnger var och en med dess listvärde och säger vem som tillhandahåller den.
 - Tröskeln räknar affärens listvärde för hela avtalstiden. Partnerns egen rabatt ändrar det inte.

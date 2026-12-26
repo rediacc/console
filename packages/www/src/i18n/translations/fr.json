@@ -1093,7 +1093,7 @@
             "primary": "Réserver une démo"
           }
         },
-        "businessNote": "Réservé aux entreprises et aux autres organisations. Prix en {{currency}}, hors TVA."
+        "businessNote": "Réservé aux entreprises et aux autres organisations. Prix en {{currency}}, hors TVA. Les prestations de l'équipe Rediacc commencent à la date indiquée dans le contrat signé."
       }
     },
     "docs": {
@@ -2747,7 +2747,7 @@
             "onRequest": "À cette taille, le prix est fixé dans votre offre. Le tarif catalogue commence à {{price}} par licence et par an, avant remise sur volume.",
             "support": "Assistance standard aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée",
             "seats": "3 places en formation de groupe publique",
-            "optional": "En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée.",
+            "optional": "En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée. Les prestations de l'équipe Rediacc commencent à la date indiquée dans le contrat signé. Cinq clients au maximum ont des exercices de test en même temps. Au-delà, ils sont proposés sur demande.",
             "free": {
               "valued": "Inclus sans frais : {{service}}, valeur catalogue {{amount}}",
               "plain": "Inclus sans frais : {{service}}",
@@ -3228,7 +3228,7 @@
           {
             "id": "enterprise",
             "question": "Que comprend Enterprise ?",
-            "answer": "Enterprise commence à {{enterpriseFrom}} licences, qui couvrent {{enterpriseMachines}} machines, chaque nœud de cluster comptant pour une. Enterprise s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Le tarif catalogue est de {{enterprisePrice}} par licence et par an, avant remise sur volume. Les conditions sont négociables et Enterprise peut exécuter des clusters Kubernetes (k3s) avec un seul serveur de contrôle. Certaines fonctions, comme le GPU, les tunnels et la sauvegarde cloud, ne fonctionnent que pour les applications Docker. Compris : l'assistance standard par e-mail et sur le web aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée, et 3 places en formation de groupe publique. En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée."
+            "answer": "Enterprise commence à {{enterpriseFrom}} licences, qui couvrent {{enterpriseMachines}} machines, chaque nœud de cluster comptant pour une. Enterprise s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Le tarif catalogue est de {{enterprisePrice}} par licence et par an, avant remise sur volume. Les conditions sont négociables et Enterprise peut exécuter des clusters Kubernetes (k3s) avec un seul serveur de contrôle. Certaines fonctions, comme le GPU, les tunnels et la sauvegarde cloud, ne fonctionnent que pour les applications Docker. Compris : l'assistance standard par e-mail et sur le web aux heures ouvrées, avec un objectif de réponse de 2 heures si la production est arrêtée, et 3 places en formation de groupe publique. En option, au prix indiqué dans votre offre : assistance 24/7, un responsable de compte, une revue de sécurité, des exercices de test trimestriels, d'autres formations, la migration et la reprise gérée. Les prestations de l'équipe Rediacc commencent à la date indiquée dans le contrat signé. Cinq clients au maximum ont des exercices de test en même temps. Au-delà, ils sont proposés sur demande."
           },
           {
             "id": "servers",
@@ -3331,7 +3331,7 @@
               "name": "Reprise d'activité"
             },
             {
-              "description": "Packs en option : une revue de sécurité avec des recommandations écrites, un guide de conformité avec des exercices de test trimestriels, ou un contrat de réponse aux incidents.",
+              "description": "Packs en option : une revue de sécurité avec des recommandations écrites, un guide de conformité avec des exercices de test trimestriels, ou un contrat de réponse aux incidents. Cinq clients au maximum ont des exercices de test en même temps. Au-delà, ils sont proposés sur demande.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Sécurité et conformité"
@@ -3822,7 +3822,7 @@
       },
       "packages": {
         "heading": "Services disponibles",
-        "subtitle": "Dites-nous ce qu'il vous faut : votre offre indique le périmètre et le prix"
+        "subtitle": "Dites-nous ce qu'il vous faut : votre offre indique le périmètre et le prix. Les prestations de l'équipe Rediacc commencent à la date indiquée dans le contrat signé."
       },
       "value": {
         "description": "L'assistance standard est comprise dans Enterprise. Tout le reste de cette page est en option, au prix indiqué dans votre offre.",

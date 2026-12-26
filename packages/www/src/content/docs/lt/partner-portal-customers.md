@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: lt
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Partnerių klientai, sandoriai ir pasiūlymai
@@ -59,7 +59,7 @@ Pasiūlymo dokumentas **/account/partner/offers/:id/proposal** yra klientui skir
 
 ## Įtrauktos paslaugos
 
-Didelis sandoris atneša papildomų paslaugų be mokesčio: saugumo paketą, daugiau vietų viešuose grupiniuose mokymuose ir, didžiausiems sandoriams, pagalbą 24/7. Rengyklės skiltis **Įtrauktos paslaugos** rodo, kurias sandoris turi ir ko trūksta iki kitos.
+Didelis sandoris atneša papildomų paslaugų be mokesčio: saugumo paketą, daugiau vietų viešuose grupiniuose mokymuose ir, didžiausiems sandoriams, pagalbą 24/7. Rengyklės skiltis **Įtrauktos paslaugos** rodo, kurias sandoris turi ir ko trūksta iki kitos. Rediacc komandos teikiamos paslaugos prasideda pasirašytoje sutartyje nurodytą dieną.
 
 - Jos atsiranda savaime. Pasiūlymo dokumente kiekviena nurodyta su kainoraščio verte ir tuo, kas ją teikia.
 - Slenkstis skaičiuojamas pagal sandorio kainoraščio vertę už visą laikotarpį. Partnerio nuosava nuolaida šios vertės nekeičia.

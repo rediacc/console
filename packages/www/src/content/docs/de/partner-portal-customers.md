@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.1
 language: de
-sourceHash: "ad44d8382e1d7847"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "8923f161751aa8d1"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Partner-Kunden, Deals und Angebote
@@ -60,7 +60,7 @@ Der Vorschlag unter **/account/partner/offers/:id/proposal** ist die Ansicht fü
 
 ## Enthaltene Leistungen
 
-Ein großes Geschäft bringt weitere Leistungen ohne Berechnung mit: ein Sicherheitspaket, mehr Plätze in der öffentlichen Gruppenschulung und bei den größten Geschäften Support rund um die Uhr. Der Abschnitt **Enthaltene Leistungen** im Builder zeigt, welche davon das Geschäft hat und was bis zur nächsten fehlt.
+Ein großes Geschäft bringt weitere Leistungen ohne Berechnung mit: ein Sicherheitspaket, mehr Plätze in der öffentlichen Gruppenschulung und bei den größten Geschäften Support rund um die Uhr. Der Abschnitt **Enthaltene Leistungen** im Builder zeigt, welche davon das Geschäft hat und was bis zur nächsten fehlt. Leistungen des Rediacc-Teams beginnen an dem Tag, den der unterschriebene Vertrag nennt.
 
 - Sie kommen von selbst dazu. Der Vorschlag nennt jede mit ihrem Listenwert und sagt, wer sie erbringt.
 - Die Schwelle richtet sich nach dem Listenwert des Geschäfts über die gesamte Laufzeit. Ein eigener Rabatt des Partners ändert daran nichts.

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.1
 language: sk
-sourceHash: "ad44d8382e1d7847"
+sourceHash: "8923f161751aa8d1"
 ---
 
 # Zákazníci, obchodné prípady a ponuky partnera
@@ -59,7 +59,7 @@ Návrh na **/account/partner/offers/:id/proposal** je zobrazenie pre zákazníka
 
 ## Služby v cene
 
-Veľký obchodný prípad prináša ďalšie služby bez poplatku: bezpečnostný balík, ďalšie miesta na verejnom skupinovom školení a pri najväčších prípadoch podporu 24/7. Sekcia **Služby v cene** v nástroji na zostavenie ponuky ukazuje, ktoré z nich prípad má a čo chýba do ďalšej.
+Veľký obchodný prípad prináša ďalšie služby bez poplatku: bezpečnostný balík, ďalšie miesta na verejnom skupinovom školení a pri najväčších prípadoch podporu 24/7. Sekcia **Služby v cene** v nástroji na zostavenie ponuky ukazuje, ktoré z nich prípad má a čo chýba do ďalšej. Služby tímu Rediacc sa začínajú v deň, ktorý je uvedený v podpísanej zmluve.
 
 - Pribúdajú samy. Návrh každú vymenuje s jej cenníkovou hodnotou a uvedie, kto ju poskytuje.
 - Do prahu sa počíta cenníková hodnota prípadu za celé obdobie. Vlastná zľava partnera ju nemení.
