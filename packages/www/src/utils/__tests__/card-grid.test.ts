@@ -81,4 +81,14 @@ describe('splitIntoCards', () => {
     const html = '\n  <h2>A</h2>\n\n  <h2>B</h2>\n';
     expect(splitIntoCards(html)).toEqual(['<h2>A</h2>', '<h2>B</h2>']);
   });
+
+  it('reads past a comment, also one with a heading in it', () => {
+    const html =
+      '<h1>Sheet</h1><!-- proof: x --><h2>One</h2><!-- <h2>no card</h2> --><p>a</p><h2>Two</h2>';
+    expect(splitIntoCards(html)).toEqual([
+      '<h1>Sheet</h1><!-- proof: x -->',
+      '<h2>One</h2><!-- <h2>no card</h2> --><p>a</p>',
+      '<h2>Two</h2>',
+    ]);
+  });
 });
