@@ -17115,6 +17115,9 @@
       "build:www"
     ],
     "paths": [
+      ".ci/rediacc_ci/**",
+      "packages/www/scripts/**",
+      "packages/www/src/components/**",
       ".ci/bootstrap.sh",
       ".ci/breakpoint/**/*.sh",
       ".ci/breakpoint/*.sh",
@@ -25102,6 +25105,9 @@
     "run": "npm run check:ci-texts-in-code",
     "gate": true,
     "paths": [
+      "*.mjs",
+      "*.sh",
+      "packages/locales/*.json",
       "**/*.astro",
       "**/*.cjs",
       "**/*.go",
@@ -27863,6 +27869,8 @@
       "packages/www/package.json",
       "packages/www/src/components/pricing/plan-upgrade.ts",
       "packages/www/src/config/constants.ts",
+      "packages/www/src/config/links.ts",
+      "packages/www/src/data/business-guide/**",
       "packages/www/src/data/sample-chats/check-backups.json",
       "packages/www/src/data/sample-chats/fix-a-cve.json",
       "packages/www/src/data/sample-chats/fork-a-repo.json",
@@ -28792,8 +28800,10 @@
       ".ci/config/well-known.env",
       ".ci/rediacc_ci/__init__.py",
       ".ci/rediacc_ci/controls.py",
+      ".ci/rediacc_ci/go_lease.py",
       ".ci/rediacc_ci/log.py",
       ".ci/rediacc_ci/paths.py",
+      ".ci/rediacc_ci/proc.py",
       ".ci/rediacc_ci/quality/__init__.py",
       ".ci/rediacc_ci/quality/gate_args.py",
       ".ci/rediacc_ci/quality/renet_tier_map.py",
@@ -29242,8 +29252,10 @@
     "paths": [
       ".ci/rediacc_ci/__init__.py",
       ".ci/rediacc_ci/controls.py",
+      ".ci/rediacc_ci/go_lease.py",
       ".ci/rediacc_ci/log.py",
       ".ci/rediacc_ci/paths.py",
+      ".ci/rediacc_ci/proc.py",
       ".ci/rediacc_ci/quality/__init__.py",
       ".ci/rediacc_ci/quality/gate_args.py",
       ".ci/rediacc_ci/quality/subscription_schema.py",
@@ -34279,6 +34291,7 @@
     "budgetS": 60,
     "gate": true,
     "paths": [
+      "docs/i18n/glossary/**",
       "eslint-rules/**",
       "packages/e2e-tests/**",
       "packages/provisioning/**",

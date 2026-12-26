@@ -16620,7 +16620,11 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // Its package sweep reads packages/www/.astro/types.d.ts when the site is built (trace-honest, 2026-11-29): its GENERATED pattern skips dist and kin, not .astro. The edge holds until that pattern names .astro.
     needs: ['build:www'],
+    // Three folders stand whole beside the traced set (2026-12-26): the gate follows the imports of every script a workflow runs, so a new import there is no new input to name.
     paths: [
+      '.ci/rediacc_ci/**',
+      'packages/www/scripts/**',
+      'packages/www/src/components/**',
       '.ci/bootstrap.sh',
       '.ci/breakpoint/**/*.sh',
       '.ci/breakpoint/*.sh',
@@ -24283,6 +24287,9 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // DECLARED, NOT TRACED: the gate lists the tree and opens every code file of it and of the submodules, so a trace would call it whole-tree. These globs mirror CODE in scripts/gates/check-texts-in-code.ts; a change to the one changes the other.
     paths: [
+      '*.mjs',
+      '*.sh',
+      'packages/locales/*.json',
       '**/*.astro',
       '**/*.cjs',
       '**/*.go',
@@ -26879,6 +26886,8 @@ export const GATES: readonly GateSpec[] = [
       'packages/www/package.json',
       'packages/www/src/components/pricing/plan-upgrade.ts',
       'packages/www/src/config/constants.ts',
+      'packages/www/src/config/links.ts',
+      'packages/www/src/data/business-guide/**',
       'packages/www/src/data/sample-chats/check-backups.json',
       'packages/www/src/data/sample-chats/fix-a-cve.json',
       'packages/www/src/data/sample-chats/fork-a-repo.json',
@@ -27783,8 +27792,10 @@ export const GATES: readonly GateSpec[] = [
       '.ci/config/well-known.env',
       '.ci/rediacc_ci/__init__.py',
       '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/go_lease.py',
       '.ci/rediacc_ci/log.py',
       '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/proc.py',
       '.ci/rediacc_ci/quality/__init__.py',
       '.ci/rediacc_ci/quality/gate_args.py',
       '.ci/rediacc_ci/quality/renet_tier_map.py',
@@ -28164,8 +28175,10 @@ export const GATES: readonly GateSpec[] = [
     paths: [
       '.ci/rediacc_ci/__init__.py',
       '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/go_lease.py',
       '.ci/rediacc_ci/log.py',
       '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/proc.py',
       '.ci/rediacc_ci/quality/__init__.py',
       '.ci/rediacc_ci/quality/gate_args.py',
       '.ci/rediacc_ci/quality/subscription_schema.py',
@@ -32951,6 +32964,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     paths: [
       // DECLARED (W3.2, 2026-11-29): the 2026-11-24 traced set, widened by the two reads trace-honest found outside it (.ci/rediacc_ci/runtmp.py, and the root listing in lists). A fresh trace folds to 35.4% of the tree, over the 30% line, and a whole-tree id cannot join the shrink-only contract baseline; the folded globs below reach less (19.7%) and trace-honest passes them.
+      'docs/i18n/glossary/**',
       'eslint-rules/**',
       'packages/e2e-tests/**',
       'packages/provisioning/**',
