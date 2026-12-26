@@ -171,7 +171,7 @@ describe('the update command in a closed country', () => {
   });
 });
 
-describe('rdc update with a refused release manifest', () => {
+describe('a refused release manifest in rdc update', () => {
   const REFUSED = {
     updateAvailable: false,
     currentVersion: '0.4.42',
