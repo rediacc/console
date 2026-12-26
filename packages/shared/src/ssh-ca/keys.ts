@@ -130,3 +130,72 @@ export async function ed25519Verify(
   ]);
   return crypto.subtle.verify({ name: 'Ed25519' }, key, ab(signature), ab(data));
 }
+
+const OPENSSH_MAGIC = 'openssh-key-v1\0';
+const PEM_HEAD = '-----BEGIN OPENSSH PRIVATE KEY-----';
+const PEM_TAIL = '-----END OPENSSH PRIVATE KEY-----';
+/** The block size an unencrypted private section is padded to. */
+const OPENSSH_BLOCK = 8;
+
+/**
+ * An Ed25519 private key as the unencrypted OpenSSH file `ssh-keygen` writes (PROTOCOL.key): magic, cipher and kdf
+ * `none`, one public blob, and the private section with its two equal check numbers, padded 1, 2, 3 and so on.
+ */
+export function formatOpenSshPrivateKey(
+  seed: Uint8Array,
+  raw: Uint8Array,
+  comment: string
+): string {
+  if (seed.byteLength !== 32) throw new SshKeyError('an Ed25519 seed is 32 bytes');
+  const check = crypto.getRandomValues(new Uint8Array(4));
+  const both = new Uint8Array(64);
+  both.set(seed);
+  both.set(raw, 32);
+  const section = new WireWriter()
+    .raw(check)
+    .raw(check)
+    .string(SSH_ED25519)
+    .bytes(raw)
+    .bytes(both)
+    .string(comment)
+    .finish();
+  const missing = (OPENSSH_BLOCK - (section.byteLength % OPENSSH_BLOCK)) % OPENSSH_BLOCK;
+  const padded = new Uint8Array(section.byteLength + missing);
+  padded.set(section);
+  for (let i = 0; i < missing; i++) padded[section.byteLength + i] = i + 1;
+  const file = new WireWriter()
+    .raw(new TextEncoder().encode(OPENSSH_MAGIC))
+    .string('none')
+    .string('none')
+    .string('')
+    .uint32(1)
+    .bytes(ed25519PublicBlob(raw))
+    .bytes(padded)
+    .finish();
+  const body = toBase64(file).match(/.{1,70}/g) ?? [];
+  for (const bytes of [both, section, padded, file]) bytes.fill(0);
+  return [PEM_HEAD, ...body, PEM_TAIL, ''].join('\n');
+}
+
+/**
+ * The public half an OpenSSH private key file names in its clear head, as `<type> <base64>`; undefined for a file of
+ * another form. Nothing of the private section is read.
+ */
+export function publicLineOfPrivateKey(file: string): string | undefined {
+  const text = file.trim();
+  if (!text.startsWith(PEM_HEAD) || !text.endsWith(PEM_TAIL)) return undefined;
+  try {
+    const bytes = fromBase64(text.slice(PEM_HEAD.length, -PEM_TAIL.length).replace(/\s+/g, ''));
+    const magic = new TextEncoder().encode(OPENSSH_MAGIC);
+    if (!magic.every((byte, i) => bytes[i] === byte)) return undefined;
+    const head = new WireReader(bytes.slice(magic.byteLength));
+    head.string();
+    head.string();
+    head.bytes();
+    if (head.uint32() !== 1) return undefined;
+    const blob = new Uint8Array(head.bytes());
+    return `${new WireReader(blob).string()} ${toBase64(blob)}`;
+  } catch {
+    return undefined;
+  }
+}

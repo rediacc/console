@@ -17,8 +17,9 @@
 import { keyedStepDigest, type StepKey, type StepKeyRef } from '../advisory/step-digest.js';
 import { contractSlotReadable } from '../advisory/step-display.js';
 import { type ConsoleTarget, consoleTargetOf } from '../audit/console-events.js';
-import { targetsGrand } from '../auth/approval.js';
+import { isFirstLogin, targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
+import { MASKED } from '../cli-contract/mask.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { ExecChannelError, fromBase64Url, toBase64Url } from './exec-channel.js';
 
@@ -30,13 +31,16 @@ export interface RunDescriptor {
   requestId: string;
   /**
    * The keyed step digest of `{pathKey, params, positionals}` under the config's step key (AP17), the readable slots
-   * of the contract row committed as tagged plain values: the digest the tap names.
+   * of the contract row committed as tagged plain values: the digest the tap names. A value the contract marks
+   * sensitive is masked before it is digested, so the digest says that one was given and never which.
    */
   digest: string;
   /** The config and content-key version the digest was keyed under; a rotation refuses a stale descriptor. */
   keyRef: StepKeyRef;
   preview: boolean;
   grand: boolean;
+  /** The run gives a password for a first login on a machine (`isFirstLogin`), which always asks for a tap. */
+  firstLogin: boolean;
   /** The resource names the run acts on (`consoleTargetOf`), which the run row records. */
   target: ConsoleTarget;
 }
@@ -52,7 +56,13 @@ const MAX_TARGET_CHARS = 512;
 export interface DescribedCommand
   extends Pick<
     ContractCommand,
-    'positionals' | 'options' | 'createsGrand' | 'readsGrandOnly' | 'repoArg' | 'preview'
+    | 'positionals'
+    | 'options'
+    | 'createsGrand'
+    | 'readsGrandOnly'
+    | 'repoArg'
+    | 'preview'
+    | 'reversibility'
   > {
   pathKey?: string;
 }
@@ -70,6 +80,31 @@ export interface DescribedRequest {
  */
 export { targetsGrand };
 
+/** A copy of `values` with every given value under one of `sensitive` masked. */
+function maskedSlots(
+  values: Record<string, unknown>,
+  sensitive: ReadonlySet<string>
+): Record<string, unknown> {
+  const given = (value: unknown) => value !== undefined && value !== null && value !== false;
+  return Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [
+      key,
+      sensitive.has(key) && given(value) ? MASKED : value,
+    ])
+  );
+}
+
+/** The step a descriptor digests: what the contract marks sensitive is in it as given, and not as its value. */
+function digestedStep(entry: DescribedCommand, request: DescribedRequest) {
+  const options = entry.options.filter((o) => o.sensitive === true).map((o) => o.long);
+  const positionals = entry.positionals.filter((p) => p.sensitive === true).map((p) => p.name);
+  return {
+    pathKey: request.pathKey,
+    params: maskedSlots(request.params, new Set(options)),
+    positionals: maskedSlots(request.positionals ?? {}, new Set(positionals)),
+  };
+}
+
 /** The descriptor of one run, its digest keyed under the config's step key. */
 export async function describeRun(
   entry: DescribedCommand,
@@ -80,17 +115,14 @@ export async function describeRun(
     pathKey: request.pathKey,
     requestId: request.requestId,
     digest: await keyedStepDigest(
-      {
-        pathKey: request.pathKey,
-        params: request.params,
-        positionals: request.positionals ?? {},
-      },
+      digestedStep(entry, request),
       stepKey,
       contractSlotReadable(entry)
     ),
     keyRef: { configId: stepKey.configId, configKeyVersion: stepKey.configKeyVersion },
     preview: isPreviewRun(entry, request.params),
     grand: targetsGrand(entry, request),
+    firstLogin: isFirstLogin(entry, request.params),
     target: consoleTargetOf(entry, {
       params: request.params,
       positionals: request.positionals ?? {},
@@ -176,6 +208,8 @@ export function decodeRunDescriptor(value: string | undefined | null): RunDescri
         keyRef,
         preview: d.preview,
         grand: d.grand,
+        // A client from before the field names none; the executor refuses it when the run is one.
+        firstLogin: d.firstLogin === true,
         target,
       };
     }
@@ -218,7 +252,14 @@ export async function verifyRunDescriptor(
 }
 
 function compareDescriptor(clear: RunDescriptor, actual: RunDescriptor): void {
-  for (const field of ['pathKey', 'requestId', 'digest', 'preview', 'grand'] as const) {
+  for (const field of [
+    'pathKey',
+    'requestId',
+    'digest',
+    'preview',
+    'grand',
+    'firstLogin',
+  ] as const) {
     if (clear[field] !== actual[field]) {
       throw new ExecChannelError(
         `The run descriptor's ${field} does not match the sealed request.`,

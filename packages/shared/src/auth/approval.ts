@@ -4,8 +4,9 @@
  * (PLAN-config-unlock-security Design B1, B3).
  *
  * A run needs a tap when its command is `destructive` or a delete command and the run is not a
- * preview, and when it logs in to a new machine with a password (`logsInWithPassword`). A run always asks, whatever a Dangerously allow window says, when it is a delete
- * command, acts on a grand repo, or was proposed by the AI in a user's chat.
+ * preview, or when it is a first login: a password goes to a machine to put the config's key there.
+ * A run always asks, whatever a Dangerously allow window says, when it is a delete command or a
+ * first login, acts on a grand repo, or was proposed by the AI in a user's chat.
  *
  * `runNeedsApproval` is the decision whether a run asks at all, and honours a preview run.
  * `alwaysAskReasons` only names why an asking run cannot ride a Dangerously allow window: it
@@ -52,15 +53,34 @@ export function logsInWithPassword(pathKey: string, params: Record<string, unkno
   return pathKey === 'machine add' && params.password !== undefined && params.password !== null;
 }
 
-/** Whether this run needs a passkey tap: a destructive or delete command that is not a preview, or a first login with a password. */
+/** The contract fields that tell a first login. */
+export interface FirstLoginEntry {
+  options?: ContractCommand['options'];
+  reversibility?: ContractCommand['reversibility'];
+}
+
+/**
+ * Whether the run logs in with a secret to put the config's public key on a new machine: the row of the command says
+ * that a first login is possible, and the run gives the secret. A masked value counts as given.
+ */
+export function isFirstLogin(entry: FirstLoginEntry, params: Record<string, unknown>): boolean {
+  if (entry.reversibility?.permitKind.when?.condition !== 'first-login') return false;
+  return (entry.options ?? []).some(
+    (option) => option.sensitive === true && optionGiven(params[option.long])
+  );
+}
+
+/**
+ * Whether this run needs a passkey tap: a destructive or delete command that is not a preview, or a first login.
+ */
 export function runNeedsApproval(
-  entry: Pick<ContractCommand, 'severity' | 'preview'> & { pathKey?: string },
+  entry: Pick<ContractCommand, 'severity' | 'preview'> & FirstLoginEntry & { pathKey?: string },
   request: { params: Record<string, unknown>; pathKey?: string }
 ): boolean {
   const pathKey = entry.pathKey ?? request.pathKey ?? '';
   if (logsInWithPassword(pathKey, request.params)) return true;
   const dangerous = entry.severity === 'destructive' || isDeleteCommand(pathKey);
-  return dangerous && !isPreviewRun(entry, request.params);
+  return (dangerous && !isPreviewRun(entry, request.params)) || isFirstLogin(entry, request.params);
 }
 
 /**
@@ -147,18 +167,19 @@ export function targetsGrand(
 
 /**
  * Why a run asks for a fresh tap whatever a Dangerously allow window says: a delete command, a
- * grand repo, or a command an AI proposed in a user's chat. Empty when a live window may admit it.
+ * grand repo, a first login on a machine, or a command an AI proposed in a user's chat. Empty when a live window may admit it.
  */
-export type AlwaysAskReason = 'delete' | 'grand' | 'ai-chat';
+export type AlwaysAskReason = 'delete' | 'grand' | 'first-login' | 'ai-chat';
 
 export function alwaysAskReasons(
-  entry: GrandEntry & { pathKey: string },
+  entry: GrandEntry & FirstLoginEntry & { pathKey: string },
   request: { params: Record<string, unknown>; positionals?: Record<string, unknown> },
   origin: 'console' | 'ai-chat' = 'console'
 ): AlwaysAskReason[] {
   const reasons: AlwaysAskReason[] = [];
   if (isDeleteCommand(entry.pathKey)) reasons.push('delete');
   if (targetsGrand(entry, request)) reasons.push('grand');
+  if (isFirstLogin(entry, request.params)) reasons.push('first-login');
   if (origin === 'ai-chat') reasons.push('ai-chat');
   return reasons;
 }

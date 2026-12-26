@@ -700,6 +700,64 @@ describe('run descriptor', () => {
   });
 });
 
+describe('a run that gives a password', () => {
+  const PASSWORD = 'correct horse battery 7391';
+  const entry = {
+    positionals: [{ name: 'name' }],
+    options: [
+      { long: 'ip', valueTaking: true },
+      { long: 'host-key', valueTaking: true },
+      { long: 'password', valueTaking: true, sensitive: true },
+    ],
+    reversibility: {
+      permitKind: {
+        grand: 'click',
+        fork: 'click',
+        when: { condition: 'first-login', tier: 'tap' },
+      },
+    },
+  } as unknown as Parameters<typeof describeRun>[0];
+  const request = (params: Record<string, unknown>) => ({
+    pathKey: 'machine add',
+    requestId: 'r1',
+    params: { ip: '203.0.113.7', 'host-key': 'SHA256:abc', ...params },
+    positionals: { name: 'web' },
+  });
+  const describe1 = (params: Record<string, unknown>) =>
+    describeRun(entry, request(params), STEP_KEY);
+
+  it('digests that a password was given, never which one', async () => {
+    const one = await describe1({ password: PASSWORD });
+    const other = await describe1({ password: 'another one' });
+    const none = await describe1({});
+    expect(one.digest).toBe(other.digest);
+    expect(one.digest).not.toBe(none.digest);
+    expect(JSON.stringify(one)).not.toContain(PASSWORD);
+    // Everything else stays bound: another address or fingerprint is another run.
+    expect((await describe1({ password: PASSWORD, ip: '203.0.113.8' })).digest).not.toBe(
+      one.digest
+    );
+    const otherKey = await describe1({ password: PASSWORD, 'host-key': 'SHA256:xyz' });
+    expect(otherKey.digest).not.toBe(one.digest);
+  });
+
+  it('is a first login, and the executor refuses a descriptor that hides it', async () => {
+    const honest = await describe1({ password: PASSWORD });
+    expect(honest.firstLogin).toBe(true);
+    expect((await describe1({})).firstLogin).toBe(false);
+    expect((await describe1({ password: '' })).firstLogin).toBe(false);
+    const read = decodeRunDescriptor(encodeRunDescriptor(honest));
+    expect(read).toEqual(honest);
+    const opened = request({ password: PASSWORD });
+    await expect(verifyRunDescriptor(read, entry, opened, STEP_KEY)).resolves.toEqual(honest);
+    const { firstLogin: _hidden, ...before } = honest;
+    const hidden = decodeRunDescriptor(encodeRunDescriptor(before as typeof honest));
+    await expect(verifyRunDescriptor(hidden, entry, opened, STEP_KEY)).rejects.toThrow(
+      'firstLogin'
+    );
+  });
+});
+
 describe('channel keys', () => {
   it('a key of one direction does not open the other', async () => {
     const { sealed, opened } = await grantedPair();

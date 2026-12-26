@@ -146,3 +146,35 @@ describe('alwaysAskReasons', () => {
     ).toBe(false);
   });
 });
+
+describe('a first login on a machine', () => {
+  const entry = {
+    pathKey: 'machine add',
+    severity: 'none',
+    positionals: [],
+    options: [{ long: 'password', valueTaking: true, sensitive: true }],
+    reversibility: {
+      permitKind: {
+        grand: 'click',
+        fork: 'click',
+        when: { condition: 'first-login', tier: 'tap' },
+      },
+    },
+  } as unknown as Parameters<typeof alwaysAskReasons>[0] & Parameters<typeof runNeedsApproval>[0];
+
+  it('asks for a tap with a password, in a Dangerously allow window too, and not without one', () => {
+    expect(runNeedsApproval(entry, { params: { password: 'x' } })).toBe(true);
+    expect(alwaysAskReasons(entry, { params: { password: 'x' } })).toEqual(['first-login']);
+    for (const params of [{}, { password: undefined }]) {
+      expect(runNeedsApproval(entry, { params })).toBe(false);
+      expect(alwaysAskReasons(entry, { params })).toEqual([]);
+    }
+    // An empty password is refused by the command itself; until then the stricter answer holds.
+    expect(alwaysAskReasons(entry, { params: { password: '' } })).toEqual([]);
+  });
+
+  it('a command whose row knows no first login does not ask because of a secret', () => {
+    const other = { ...entry, pathKey: 'backup target add', reversibility: undefined };
+    expect(runNeedsApproval(other, { params: { password: 'x' } })).toBe(false);
+  });
+});

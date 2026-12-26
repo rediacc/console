@@ -26,6 +26,7 @@
 import { keyedStepDigest, RawStepValueError, type StepKey } from '../advisory/step-digest.js';
 import { contractSlotReadable } from '../advisory/step-display.js';
 import { consoleTargetOf } from '../audit/console-events.js';
+import { isFirstLogin } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { canonicalize } from '../config-crypto/canonical.js';
@@ -93,15 +94,19 @@ export const AI_ACCOUNT_FIELDS: Readonly<Record<string, readonly string[]>> = {
 
 /** The contract fields an approval summary reads of its command. */
 export interface SummaryCommandEntry
-  extends Pick<ContractCommand, 'positionals' | 'options' | 'preview' | 'severity'> {
+  extends Pick<
+    ContractCommand,
+    'positionals' | 'options' | 'preview' | 'severity' | 'reversibility'
+  > {
   pathKey?: string;
 }
 
-/** The summary of an approved command: its path, digest, preview flag and resource names. */
+/** The summary of an approved command: its path, digest, preview and first-login flags and resource names. */
 export interface CommandSummary {
   pathKey: string;
   digest: string;
   preview: boolean;
+  firstLogin: boolean;
   target: Record<string, string | string[]>;
 }
 
@@ -163,6 +168,7 @@ async function approvalSummary(
         contractSlotReadable(entry)
       ),
       preview: entry ? isPreviewRun(entry, params) : false,
+      firstLogin: entry ? isFirstLogin(entry, params) : false,
       target: entry ? consoleTargetOf(entry, { params, positionals }) : {},
     } satisfies CommandSummary,
   };
@@ -204,6 +210,7 @@ async function formSummary(
           pathKey,
           digest: await formStepDigest(entry, { pathKey, ...masked }, stepKey),
           preview: entry ? isPreviewRun(entry, masked.params) : false,
+          firstLogin: entry ? isFirstLogin(entry, masked.params) : false,
           target: entry ? consoleTargetOf(entry, masked) : {},
         } satisfies CommandSummary),
         skipped: command.skipped === true,
