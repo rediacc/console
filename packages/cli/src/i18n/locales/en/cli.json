@@ -4634,8 +4634,8 @@
       "restoreAsApp": "Nothing was restored. That \"{{name}}\" is the app itself and not a copy is for a person to say: it would start with all its mailers, schedules and workers. To look into the backup, restore a copy: add --lineage fork. Or ask them to run the restore at a terminal"
     },
     "approval": {
-      "needsTap": "This command needs an approval tap ({{reasons}}).",
-      "approveAt": "Approve it on a second device: {{url}}",
+      "needsTap": "This command needs your approval with a passkey ({{reasons}}).",
+      "approveAt": "Open this link in a browser or on a phone: {{url}}",
       "matchCode": "Match code: {{code}}",
       "expired": "The approval request expired unanswered.",
       "declined": "The approver declined this command; it did not run.",
