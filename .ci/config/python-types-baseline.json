@@ -1108,60 +1108,11 @@
       "message": "Unsupported right operand type for in (\"object\")"
     },
     {
-      "id": "957ba26a33eb8b6b",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "arg-type",
-      "count": 1,
-      "message": "Argument 1 to \"len\" has incompatible type \"object\"; expected \"Sized\""
-    },
-    {
-      "id": "210ee85f24ebe0b0",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "arg-type",
-      "count": 1,
-      "message": "Argument 1 to \"tuple\" has incompatible type \"object\"; expected \"Iterable[Any]\""
-    },
-    {
-      "id": "217f56e9bf2fc629",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "arg-type",
-      "count": 1,
-      "message": "Argument 1 to \"tuple\" has incompatible type \"object\"; expected \"Iterable[Never]\""
-    },
-    {
       "id": "a599744606be2139",
       "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
       "code": "assignment",
       "count": 1,
       "message": "Incompatible types in assignment (expression has type \"str\", variable has type \"list[dict[Any, Any]]\")"
-    },
-    {
-      "id": "d810777d2313135b",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "attr-defined",
-      "count": 7,
-      "message": "\"object\" has no attribute \"__iter__\"; maybe \"__dir__\" or \"__str__\"? (not iterable)"
-    },
-    {
-      "id": "44558dc8f45ba89f",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "attr-defined",
-      "count": 2,
-      "message": "\"object\" has no attribute \"count\""
-    },
-    {
-      "id": "2d81f55851876704",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "operator",
-      "count": 18,
-      "message": "Unsupported right operand type for in (\"object\")"
-    },
-    {
-      "id": "0dd157188303618c",
-      "file": ".ci/rediacc_ci/tests/test_private_concurrent_fork_isolation_test.py",
-      "code": "var-annotated",
-      "count": 1,
-      "message": "Need type annotation for \"spines\" (hint: \"spines: set[<type>] = ...\")"
     },
     {
       "id": "09302162e87d44ef",

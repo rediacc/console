@@ -31,6 +31,7 @@ import urllib.parse
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import regions
 from rediacc_ci.ops import bench_preflight, cf_auth
 
 if TYPE_CHECKING:
@@ -39,7 +40,7 @@ if TYPE_CHECKING:
 SELF = "rediacc_ci.ops.config_blob_audit"
 PURPOSE = "mirror-config-store"
 PROFILE = "mirror-config-store"
-REGIONS = ("eu", "us", "asia")
+REGIONS = tuple(regions.region_ids())
 EXIT_OK = 0
 EXIT_DANGLING = 1
 EXIT_USAGE = 2

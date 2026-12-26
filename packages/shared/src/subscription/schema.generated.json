@@ -241,7 +241,7 @@
       },
       "ENTERPRISE": {
         "maxRepositorySizeGb": 1024,
-        "maxRepoLicenseIssuancesPerMonth": 15000,
+        "maxRepoLicenseIssuancesPerMonth": 5000,
         "storageQuotaBytes": 2199023255552,
         "forensicsQuotaBytes": 549755813888
       }

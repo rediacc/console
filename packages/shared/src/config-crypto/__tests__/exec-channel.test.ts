@@ -427,7 +427,7 @@ const DESTRUCTIVE = {
 async function approvedRun() {
   const digest = (
     await describeRun(
-      { pathKey: 'repo delete', positionals: [], options: [] },
+      { pathKey: 'repo delete', severity: 'destructive', positionals: [], options: [] },
       { ...DESTRUCTIVE, requestId: 'r-1' },
       STEP_KEY
     )
@@ -468,7 +468,7 @@ describe('approval binding (Design E3)', () => {
     const { nonce, challenge, attestation } = await approvedRun();
     const swapped = (
       await describeRun(
-        { pathKey: 'repo delete', positionals: [], options: [] },
+        { pathKey: 'repo delete', severity: 'destructive', positionals: [], options: [] },
         {
           pathKey: 'repo delete',
           params: { force: true },

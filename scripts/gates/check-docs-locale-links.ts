@@ -34,6 +34,7 @@ import {
   SITE_LOCALES,
   type SiteLocale,
 } from '@rediacc/locales';
+import { WK_SITE_ORIGIN } from '../../packages/shared/src/config/well-known.generated.js';
 import { helpStaysEnglish } from '../../packages/www/scripts/lib/english-help.js';
 import { type ControlCase, controlRecorder } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
@@ -560,7 +561,7 @@ export function controls(): ControlCase[] {
   );
   check(
     'an external URL is not judged',
-    verdicts('ko', '[x](https://www.rediacc.com/en/docs/a)').length === 0
+    verdicts('ko', `[x](${WK_SITE_ORIGIN}/en/docs/a)`).length === 0
   );
   check(
     'a path that only starts like a locale is not a locale link',

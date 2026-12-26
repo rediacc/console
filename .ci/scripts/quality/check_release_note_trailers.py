@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import os
 import pathlib
 import subprocess
@@ -46,6 +47,10 @@ if TYPE_CHECKING:
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 GATE_REL = ".ci/scripts/quality/check_release_note_trailers.py"
 EXIT_NO_COMMITS = 77
+# The full reasons of commits that say `none` with too short a one. History is not rewritten, so the reason stands here.
+REASONS_REL = ".ci/config/release-note-reasons.json"
+SHORT_REASON = "takes a reason of at least"
+FULL_SHA = 40
 MAX_SHOWN = 40
 # The variables that pin git to one repository: a gate started from a hook inherits them, and `git -C <submodule>` would then read the console's objects.
 GIT_REPO_VARS = (
@@ -125,6 +130,25 @@ def range_start(
     return found, "gate commit %s (commits before it predate the trailer)" % found[:10]
 
 
+def settle(root: pathlib.Path, offenders: list) -> list:
+    """The offenders that REASONS_REL does not settle. An entry only lengthens the reason of a commit that says `none` itself: a commit with no trailer, or with a refused text for customers, stays an offender. An entry with a short sha or a short reason refuses the whole range."""
+    path = root / REASONS_REL
+    if not path.is_file():
+        return offenders
+    need = int(rn.load_config()["min_reason_length"])
+    known = set()
+    for entry in json.loads(path.read_text(encoding="utf-8"))["reasons"]:
+        if len(entry["sha"]) != FULL_SHA or len(entry["reason"].strip()) < need:
+            msg = "%s: %s needs the full sha and a reason of %d characters" % (
+                REASONS_REL,
+                entry["sha"][:10],
+                need,
+            )
+            raise GateError(msg)
+        known.add(entry["sha"])
+    return [c for c in offenders if c.sha not in known or SHORT_REASON not in c.refusal]
+
+
 def evaluate(
     root: pathlib.Path,
     base: str,
@@ -136,6 +160,7 @@ def evaluate(
     try:
         start, why = range_start(root, base, tip, gate_rel, anchor)
         result = rn.collect(start, tip, root)
+        bad = settle(root, result.offenders)
     except (GateError, rn.ReleaseNotesError) as exc:
         return 1, ["✗ cannot read the range: %s" % exc]
     lines = ["range from %s to %s" % (start[:10], tip[:10]), "  start: %s" % why]
@@ -143,7 +168,6 @@ def evaluate(
     if not result.commits:
         lines.append("✗ zero commits read; an empty range is CANNOT RUN, never clean")
         return EXIT_NO_COMMITS, lines
-    bad = result.offenders
     if bad:
         lines.append(
             "✗ %d of %d commit(s) carry no valid Release-Note trailer"
@@ -303,6 +327,28 @@ def run_controls() -> bool:
             "a `none` with a short reason is refused in the console",
             rc == 1 and console_sha[:10] in "\n".join(lines),
         )
+
+        def reasons(*entries: tuple[str, str]) -> None:
+            path = fx.console / REASONS_REL
+            path.parent.mkdir(parents=True, exist_ok=True)
+            rows = [{"sha": sha, "reason": why} for sha, why in entries]
+            path.write_text(json.dumps({"reasons": rows}), encoding="utf-8")
+
+        reasons((console_sha, "a fixture with no effect"), (sub_sha, "a fixture with no effect"))
+        rc, lines = evaluate(fx.console, base)
+        text = "\n".join(lines)
+        check("a listed reason settles the commit that says `none`", console_sha[:10] not in text)
+        check(
+            "and never one without a trailer",
+            rc == 1 and sub_sha[:10] in text,
+        )
+        reasons((console_sha, "n/a"))
+        rc, _ = evaluate(fx.console, base)
+        check("a listed reason that is short as well is 1", rc == 1)
+        reasons((console_sha[:10], "a fixture with no effect"))
+        rc, _ = evaluate(fx.console, base)
+        check("a listed short sha is 1", rc == 1)
+        (fx.console / REASONS_REL).unlink()
 
         rc, _ = evaluate(fx.console, "does-not-exist")
         check("an unreadable base is 1, never 0", rc == 1)

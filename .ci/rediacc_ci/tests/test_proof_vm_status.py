@@ -1,4 +1,4 @@
-"""`vm:status`: the `VM Receipt` commit status of a PR head. A fake `gh`, a real throwaway git repo and real receipts.
+"""`vm_status`: the `VM Receipt` commit status of a PR head. A fake `gh`, a real throwaway git repo and real receipts.
 
 Each refusal case has a silent control beside it: the same repo with the one input changed that makes the verdict flip.
 """
@@ -133,9 +133,7 @@ def test_untouched_head_posts_success_in_both_modes(repo: pathlib.Path) -> None:
         assert fields["state"] == "success"
         assert fields["context"] == "VM Receipt"
         assert tree_of(repo, head)[:12] in fields["description"]
-        assert "repos/rediacc/console/statuses/%s" % head in " ".join(
-            gh.posts[0]
-        ) or "statuses/%s" % head in " ".join(gh.posts[0])
+        assert "statuses/%s" % head in " ".join(gh.posts[0])
 
 
 def test_touched_head_without_receipt_is_pending_under_auto_never_success(
@@ -148,7 +146,8 @@ def test_touched_head_without_receipt_is_pending_under_auto_never_success(
     assert fields["state"] == "pending"
     assert (
         fields["description"]
-        == "npm run vm:check -- --changed && npm run vm:status -- --pr %s" % PR
+        == "npm run vm:check -- --changed && PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status -- --pr %s"
+        % PR
     )
 
 
@@ -214,7 +213,7 @@ def test_the_auto_mode_ignores_a_local_receipt_on_a_touched_head(repo: pathlib.P
 
 
 def test_the_auto_mode_leaves_a_success_already_on_the_head(repo: pathlib.Path) -> None:
-    """`npm run vm:status` posts success on a draft's head, then the ready flip starts the workflow on the same sha: its `pending` would take the success back and hold the merge. Any other standing state is replaced."""
+    """`PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status` posts success on a draft's head, then the ready flip starts the workflow on the same sha: its `pending` would take the success back and hold the merge. Any other standing state is replaced."""
     head = commit(repo, VM_PATH)
     gh = FakeGh(head, standing="success")
     assert run_main(repo, gh, "--auto") == 0

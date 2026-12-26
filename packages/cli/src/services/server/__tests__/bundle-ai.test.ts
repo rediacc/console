@@ -5,7 +5,10 @@
  * copies only the GGUF the box's GPU can serve. The catalog is signed here with the public, worthless test key.
  */
 
-import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
+import {
+  WK_DATASTORE_PATH,
+  WK_LLAMA_CPP_IMAGE_REPO,
+} from '@rediacc/shared/config/well-known.generated';
 import { compareCodeUnits } from '@rediacc/shared/mcp/schema';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -72,7 +75,7 @@ describe('the all-tier AI bundle', () => {
     const { fake, manifest } = await built();
     expect(manifest.images.map((i) => i.file)).toContain('images/llama.tar');
     expect(fake.files[`${OUT}/images/manifest.txt`]).toContain(
-      'llama.tar ghcr.io/ggml-org/llama.cpp:server-cuda-b'
+      `llama.tar ${WK_LLAMA_CPP_IMAGE_REPO}:server-cuda-b`
     );
   });
 

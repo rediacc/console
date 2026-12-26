@@ -1,10 +1,10 @@
-"""`npm run vm:status -- --pr <n> [--auto]`: the `VM Receipt` commit status of a console PR head (merge-groups design D4, MG6).
+"""`PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status -- --pr <n> [--auto]`: the `VM Receipt` commit status of a console PR head (merge-groups design D4, MG6).
 
 WHY A STATUS. The merge needs a VERIFIED vm:check receipt for the head, but a receipt lives on the machine that ran the VMs, so GitHub cannot read it. This verb carries the verdict across: it judges the PR head with `judge_commit`, the one receipt reader the push guard and `_vm_receipt.pr_vm_refusal` use, and posts the commit status `VM Receipt` on that head.
 
 TWO MODES.
 - `--pr <n>`: success only when `pr_vm_refusal` accepts the head (no VM side touched, or a VERIFIED receipt covers the head tree on every touched side). A refusal posts NOTHING, prints why and exits 1, so a stale or foreign receipt can never light the check.
-- `--pr <n> --auto` (the workflow `ops-vm-receipt.yml`, which has no receipts): success only when the head touches no VM side; otherwise `pending` whose description is the next step, `npm run vm:check -- --changed && npm run vm:status -- --pr <n>`. It never posts success on a touched head, whatever a local receipt says, and it leaves a success that `--pr` already posted on the same sha: the ready flip starts the workflow again on an unchanged head.
+- `--pr <n> --auto` (the workflow `ops-vm-receipt.yml`, which has no receipts): success only when the head touches no VM side; otherwise `pending` whose description is the next step, `npm run vm:check -- --changed && PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status -- --pr <n>`. It never posts success on a touched head, whatever a local receipt says, and it leaves a success that `--pr` already posted on the same sha: the ready flip starts the workflow again on an unchanged head.
 
 EVERY FAILURE NAMES ITSELF. A `gh` read or write that fails, a head sha that is no full sha, a head absent from the checkout and a status POST that is refused each exit 1 with a line saying which; none is folded into a pending or a success. `--dry-run` reads and judges and prints the status it would post, posting nothing.
 """
@@ -31,7 +31,7 @@ CONTEXT = "VM Receipt"
 BASE_REF = "origin/main"
 DESCRIPTION_MAX = 140
 GH_TIMEOUT_S = 30.0
-NEXT_STEP = "npm run vm:check -- --changed && npm run vm:status -- --pr %s"
+NEXT_STEP = "npm run vm:check -- --changed && PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status -- --pr %s"
 
 Runner = Callable[..., Any]
 
@@ -203,7 +203,7 @@ def main(
     root: pathlib.Path | None = None,
     judge_fn: Callable[[pathlib.Path, str], Judged] | None = None,
 ) -> int:
-    parser = argparse.ArgumentParser(prog="vm:status", description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(prog="vm_status", description=__doc__.splitlines()[0])
     parser.add_argument("--pr", required=True, help="the console PR number")
     parser.add_argument(
         "--auto",
@@ -240,7 +240,7 @@ def main(
             return 0
         post(sha, posting, run)
     except StatusError as exc:
-        log.error("vm:status: %s" % exc)
+        log.error("vm_status: %s" % exc)
         return 1
     log.info(
         "posted %s on %s (PR #%s): %s" % (posting.state, sha[:12], number, posting.description)

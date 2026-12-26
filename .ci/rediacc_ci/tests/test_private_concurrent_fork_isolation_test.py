@@ -48,6 +48,7 @@ import re
 import shutil
 import subprocess
 import sys
+import typing
 
 import pytest
 
@@ -326,11 +327,11 @@ def _run(
     binder: str,
     argv: tuple[str, ...] = (),
     env_extra: dict[str, str] | None = None,
-) -> dict[str, object]:
+) -> dict[str, typing.Any]:
     """One subject's five observables. The TWIN's come from its frozen golden (PLAN-retire-bash-oracles B3); the port is driven live."""
     if subject != TWIN_REL:
         return _live(subject, root, tmp_path, binder, argv, env_extra)
-    cell: dict[str, dict[str, object]] = {}
+    cell: dict[str, dict[str, typing.Any]] = {}
 
     def side(which: pathlib.PurePosixPath):
         def run():
@@ -373,7 +374,7 @@ def _live(
     binder: str,
     argv: tuple[str, ...] = (),
     env_extra: dict[str, str] | None = None,
-) -> dict[str, object]:
+) -> dict[str, typing.Any]:
     """Drive one subject from a NEUTRAL cwd and collect all five observables.
 
     The fakes' state file and call log are removed FIRST, so the second subject sees the same canned sequence as the first rather than continuing it.

@@ -1,0 +1,20 @@
+{
+  "$comment": [
+    "The full reasons of commits that say `Release-Note: none` with too short a one. Read by .ci/scripts/quality/check_release_note_trailers.py.",
+    "An entry never excuses a commit without the trailer, and needs the full sha. An entry of a merged commit has no effect and may go."
+  ],
+  "reasons": [
+    {
+      "sha": "17bfe7c8cdb5a6ee544b137bdca7b97d645999c0",
+      "reason": "a check of translations, nothing a customer sees"
+    },
+    {
+      "sha": "721407ce87f07a90147676a4cc9e47d1cdfc3753",
+      "reason": "wording of some texts in translated catalogs, no new behaviour"
+    },
+    {
+      "sha": "d3f8e9c3138429f1376af301c2d1b0df0e7cf15c",
+      "reason": "wording of one Russian column header for the operators"
+    }
+  ]
+}

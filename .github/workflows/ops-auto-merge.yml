@@ -32,7 +32,7 @@ on:
   workflow_run:
     workflows: ["Console CI", "Review Status"]
     types: [completed]
-  # The VM Receipt commit status (posted by `npm run vm:status`). Only that context
+  # The VM Receipt commit status (posted by `PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status`). Only that context
   # re-runs the judge: every other status event is noise, and filtering by context keeps
   # a future poster of `Submodules Landed` with an App token from looping back here.
   status:
