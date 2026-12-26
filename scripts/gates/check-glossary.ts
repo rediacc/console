@@ -42,6 +42,7 @@ import {
   withoutRight,
 } from '../lib/glossary.js';
 import { flatten } from '../lib/language-detect.js';
+import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -264,6 +265,11 @@ function main(): number {
     );
     return 1;
   }
+  // Without the submodule the order button and the texts of the portal and the mails are not judged. Under CI that is no pass.
+  if (root === REPO_ROOT)
+    requireSubmodule('the texts of the portal and the mails', [
+      submodulePath('private/account/.git'),
+    ]);
   const names = fs
     .readdirSync(path.join(root, GLOSSARY_DIR))
     .filter((file) => file.endsWith('.json'))

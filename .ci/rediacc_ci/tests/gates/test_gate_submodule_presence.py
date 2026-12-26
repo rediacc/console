@@ -21,6 +21,7 @@ LOCK = paths.from_root("scripts/ci-runner/gates.lock.json")
 # npm script -> the gate file it runs. Read against package.json below, so a renamed script fails here loudly instead of `npm run` exiting 1 with nothing on either stream.
 GATES = {
     "check:ci-i18n-completeness": "scripts/gates/check-translation-completeness.ts",
+    "check:ci-glossary": "scripts/gates/check-glossary.ts",
     "check:ci-locale-values": "scripts/gates/check-locale-values.ts",
     "check:ci-embed-asset-versions": "scripts/gates/check-embed-asset-versions.ts",
     "check:ci-recovery-context": "scripts/gates/check-recovery-context.ts",
