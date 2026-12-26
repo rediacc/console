@@ -155,6 +155,14 @@ describe('the docs chunks', () => {
   });
 });
 
+it('a docs chunk leaves out the proof comment of a page, and keeps other braces', () => {
+  const page = (comment: string) => `---\ntitle: T\n---\n\n## A\n${comment}\n\nText.\n`;
+  const text = (comment: string) => chunksOf('t.mdx', page(comment)).map((c) => c.text);
+  expect(text('{/* proof: a, b */}')).toEqual(['Text.']);
+  expect(text('<!-- proof: a, b -->')).toEqual(['Text.']);
+  expect(text('{/* a sample */}')).toEqual(['{/* a sample */}\n\nText.']);
+});
+
 it('the real index knows the commands the chat has no tool for', () => {
   const { commands, docs } = JSON.parse(buildIndex());
   const by = new Map(commands.map((c: { path: string }) => [c.path, c]));

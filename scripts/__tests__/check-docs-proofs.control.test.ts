@@ -16,6 +16,7 @@
  *   missing symbol with an approval (red)    vs the clean tree (green)
  *   unproven H2 on a portal page (red)       vs the same H2 proven (green)
  *   zero parsed docs (77)                    vs the clean tree (green)
+ *   the comment of the other page kind (red) vs each kind's own comment (green), in .mdx and in .md
  * plus the coverage baseline in both directions, an unresolvable base, and a refused baseline growth.
  */
 import { spawnSync } from 'node:child_process';
@@ -339,6 +340,53 @@ expect(
   0,
   []
 );
+
+// ---- the proof comment of an .mdx page ----------------------------------------------------------------------------
+
+{
+  const asMdx = (text: string) => text.replace('<!-- proof: p -->', '{/* proof: p */}');
+  const withMdx = (hash: string, adds?: string): Files => ({
+    [`${DOCS}/guide.md`]: null,
+    [`${DOCS}/guide.mdx`]: asMdx(guide(hash, adds)),
+    [COVERAGE]: `${JSON.stringify({ note: 'control', unproven: ['guide.mdx:Other'] }, null, 2)}\n`,
+  });
+  const mdxBase = { ...BASE, ...withMdx(HF1) };
+  delete mdxBase[`${DOCS}/guide.md`];
+  expect('mdx: a section bound by {/* proof: p */} is proven', gate(repo({}, mdxBase).dir), 0, []);
+  expect(
+    'CONTROL: a changed hash under that binding fails',
+    gate(repo({ 'src/a.ts': CODE_F2 }, mdxBase).dir),
+    1,
+    ['guide.mdx:changed']
+  );
+  expect(
+    'CONTROL: a moved stamp over unchanged prose fails there too, so the base page is read as .mdx',
+    gate(repo({ 'src/a.ts': CODE_F2, ...withMdx(HF2) }, mdxBase).dir),
+    1,
+    ['guide.mdx:restamped']
+  );
+  expect(
+    'twin: the same with edited prose passes',
+    gate(
+      repo({ 'src/a.ts': CODE_F2, ...withMdx(HF2, 'Each call adds two to its argument.') }, mdxBase)
+        .dir
+    ),
+    0,
+    []
+  );
+  expect(
+    'CONTROL: the HTML comment in an .mdx page fails, and its section is unproven',
+    gate(repo({ [`${DOCS}/guide.mdx`]: guide(HF1) }, mdxBase).dir),
+    1,
+    ['guide.mdx:malformed', 'guide.mdx:unbound', 'guide.mdx:unproven']
+  );
+  expect(
+    'CONTROL: the MDX comment in a .md page fails, and its section is unproven',
+    gate(repo({ [`${DOCS}/guide.md`]: asMdx(guide(HF1)) }).dir),
+    1,
+    ['guide.md:malformed', 'guide.md:unbound', 'guide.md:unproven']
+  );
+}
 
 // ---- zero docs ----------------------------------------------------------------------------------------------------
 

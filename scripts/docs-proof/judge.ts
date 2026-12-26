@@ -15,7 +15,7 @@
  * Coverage (unproven H2 sections) is computed here and judged by the gate, which owns the shrink-only baseline.
  */
 import type { ProofFinding } from './check.ts';
-import { PROOF_HASH, type ProofDoc, type Section } from './doc.ts';
+import { isProofComment, PROOF_HASH, type ProofDoc, type Section } from './doc.ts';
 
 /** The shortest reason an APPROVE row may carry (R3: "a written reason recorded beside the new hash"). */
 export const MIN_REASON = 40;
@@ -104,13 +104,11 @@ export function findApproval(
   return best ? { kind: 'short', row: best, length: reasonLength(best.reason) } : { kind: 'none' };
 }
 
-const BIND_LINE = /^[ \t]*<!--[ \t]*proof:.*-->[ \t]*$/;
-
 /** A section's prose for the EDIT path: the binding comment dropped and whitespace runs collapsed, so neither a new id in the comment nor a re-wrap counts as an edit. */
 export const prose = (text: string): string =>
   text
     .split('\n')
-    .filter((l) => !BIND_LINE.test(l))
+    .filter((l) => !isProofComment(l))
     .join('\n')
     .replace(/\s+/g, ' ')
     .trim();

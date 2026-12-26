@@ -211,6 +211,7 @@ function plain(body: string): string {
   return body
     .replace(/^(import|export) .*$/gm, '')
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/^[ \t]*\{\/\*[ \t]*proof:.*?\*\/\}[ \t]*$/gm, '')
     .replace(/<\/?[A-Z][A-Za-z]*[^>]*>/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

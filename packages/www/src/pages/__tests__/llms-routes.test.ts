@@ -35,6 +35,14 @@ describe('raw docs routes serve resolved text (ruling R60: one command reference
     expect(resolveDocBody('plain `code`', 'en', 'x')).toBe('plain `code`');
   });
 
+  it('leaves out the comments that bind a section to code, and no other line', () => {
+    const page = (comment: string) => `## A\n${comment}\nText.\n`;
+    for (const comment of ['{/* proof: a, b */}', '<!-- proof: a, b -->'])
+      expect(resolveDocBody(page(comment), 'en', 'x')).toBe('## A\nText.\n');
+    for (const other of ['{/* a sample */}', '<!-- a sample -->', 'Say {/* proof: a */} here.'])
+      expect(resolveDocBody(page(other), 'en', 'x')).toBe(page(other));
+  });
+
   it.each([
     '../[lang]/docs/[slug].md.ts',
     '../[lang]/docs/[slug].txt.ts',

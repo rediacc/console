@@ -235,7 +235,8 @@ MD_LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 MD_AUTOLINK = re.compile(r"<[a-zA-Z][a-zA-Z0-9+.-]*:[^>\s]*>")
 BARE_URL = re.compile(r"\b[a-zA-Z][a-zA-Z0-9+.-]*://\S+")
 HTML_TAG = re.compile(r"</?[a-zA-Z][^>]*>")
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# A comment, which no reader sees: the HTML form, and the proof comment of an `.mdx` page (`{/* proof: a */}`, scripts/docs-proof/doc.ts).
+HTML_COMMENT = re.compile(r"<!--.*?-->|\{/\*[ \t]*proof:.*?\*/\}", re.DOTALL)
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 # A `bad:` exemplar. This document, the rules file and every style doc written against them CARRY their violations on purpose, and a gate that flagged them could not describe itself. The marker has to be at the START of the content.
 BAD_EXAMPLE = re.compile(
@@ -258,7 +259,7 @@ MACHINE_LIST_KEYS = ("Touched:",)
 # by name -- the next marker convention this repo invents gets the same protection for free instead of needing its own REFLOW_STOP entry. `.*` FIRST, DELIBERATELY: every other REFLOW_STOP pattern is anchored at column 0 and used with `.match()`, which only tests the START of the
 # string. A `style-ok` marker is a TRAILING comment on an otherwise-ordinary
 # prose line, so a bare `r"<!--"` would only catch a comment that opens the line and silently miss the far more common trailing shape -- caught by the synthetic test below before this pattern was ever wired in.
-HTML_COMMENT_LINE = re.compile(r".*<!--")
+HTML_COMMENT_LINE = re.compile(r".*(?:<!--|\{/\*[ \t]*proof:)")
 # A short Title-Case "Key: value" line at column zero -- `Status:`, `Owner:`, `Updated:`, `Related:`, `Full-Text-Blob:`, and every other header field this repo's plan/handoff-document convention uses (`wl_checks.py`'s own header parsers, PLAN_STATUS_RE/PLAN_OWNER_RE, read exactly this shape). Found live 2026-09-17, third instance of the same class this session: joining "Status:
 # done" into the very next line "Owner: e580532b" (no blank line separates them, which is how this repo writes every one of these headers) merged two independently-parsed fields into one line neither the plan-owner reader nor the handoff-checklist grammar can read anymore -- 89 files hit before this was caught. Matched GENERALLY (any Title-Case key, not an enumerated name list) on
 # purpose: enumerating specific keys is exactly how the first two REFLOW_STOP gaps (tables, HTML comments) were found -- one
@@ -2576,6 +2577,8 @@ def selftest():
     ctl.check("indent: a 4-space indented block is code", md("    Did you run it?"), [])
     ctl.check("frontmatter: metadata is skipped", md("---\ntitle: did you\n---\nclean"), [])
     ctl.check("html comment: stripped", md("<!-- Did you run it? --> fine"), [])
+    ctl.check("mdx proof comment: stripped", md("{/* proof: did-you-run */}\nfine"), [])
+    ctl.check("mdx: other braces are text", md("{/* Did you run it? */}"), ["X1"])
     ctl.check("identifier: `your_var` does not match `your`", md("The value of you_id is set."), [])
 
     # ---- exceptions -----------------------------------------------------
@@ -2879,6 +2882,12 @@ def selftest():
         "reflow: a gen-docs region marker does not absorb its neighbours",
         reflow_markdown(_gendocs, 40),
         _gendocs,
+    )
+    _mdxproof = "lead-in sentence.\n{/* proof: a, b */}\ntrailing sentence.\n"
+    ctl.check(
+        "reflow: an mdx proof comment does not absorb its neighbours",
+        reflow_markdown(_mdxproof, 40),
+        _mdxproof,
     )
     # A TRAILING marker, not a line that OPENS with one -- the shape `DEFAULT_MARKERS`/`is_marked` actually use. Caught live: the first fix (anchored at column 0) missed this and still let the marked line merge
     # with its neighbours, moving which physical line the exemption covers.

@@ -120,6 +120,7 @@ const SKIP_PATTERNS = [
   /^\s*$/, // Empty lines
   /^\|/, // Table rows
   /^<!--/, // HTML comments
+  /^\{\/\*/, // MDX comments
 ];
 
 /**
@@ -500,7 +501,7 @@ function extractTextParts(content: string): {
 
     // Skip non-prose lines
     if (/^\s*$/.test(line)) continue;
-    if (/^<!--/.test(line)) continue;
+    if (/^<!--/.test(line) || /^\{\/\*/.test(line)) continue;
     if (/^!\[/.test(line)) continue;
     if (/^\|/.test(line)) continue;
 
@@ -664,7 +665,12 @@ function extractProseBlocks(content: string): ProseBlock[] {
       continue;
     }
     if (inCodeBlock) continue;
-    if (/^\s*$/.test(line) || /^<!--/.test(line) || /^!\[/.test(line) || /^\|/.test(line)) {
+    if (
+      /^\s*$/.test(line) ||
+      /^(?:<!--|\{\/\*)/.test(line) ||
+      /^!\[/.test(line) ||
+      /^\|/.test(line)
+    ) {
       flush();
       continue;
     }
@@ -858,6 +864,21 @@ function controlLayer3(): void {
     ).length,
     'none'
   );
+
+  // A comment is one line of English to every layer. The twin is the same words as text.
+  const words = ENGLISH_PARAGRAPH.replaceAll('\n', ' ');
+  for (const [form, line, wanted] of [
+    ['an MDX comment', `{/* ${words} */}`, 'none'],
+    ['an HTML comment', `<!-- ${words} -->`, 'none'],
+    ['the same words as text', words, 'some'],
+  ] as const) {
+    const doc = `${GERMAN_DOC}\n${line}\n`;
+    const name = `${form} in a German document, by`;
+    expect(`${name} blocks`, analyzeProseBlocks(write('comment.mdx', doc), 'de').length, wanted);
+    const counted = extractTextParts(doc).bodyText.includes('instant recovery points') ? 1 : 0;
+    expect(`${name} characters`, counted, wanted);
+    expect(`${name} lines`, SKIP_PATTERNS.some((p) => p.test(line)) ? 0 : 1, wanted);
+  }
 
   fs.rmSync(tmp, { recursive: true, force: true });
   if (failures.length > 0) {

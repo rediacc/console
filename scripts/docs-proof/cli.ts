@@ -17,7 +17,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { loadParser } from '../gates/check-docs-frontmatter.ts';
 import { DOCS_DIR, REPORT_DIR, scan } from '../gates/check-docs-proofs.ts';
-import { parseProofDoc } from './doc.ts';
+import { pageKind, parseProofDoc } from './doc.ts';
 import {
   type Model,
   runTriage,
@@ -105,7 +105,11 @@ async function triage(root: string): Promise<number> {
     if (f.kind !== 'changed' || !f.fail || !f.section || !f.proofId || !f.ref) continue;
     let doc = texts.get(f.doc);
     if (!doc) {
-      doc = parseProofDoc(fs.readFileSync(path.join(root, DOCS_DIR, f.doc), 'utf8'), parse);
+      doc = parseProofDoc(
+        fs.readFileSync(path.join(root, DOCS_DIR, f.doc), 'utf8'),
+        parse,
+        pageKind(f.doc)
+      );
       texts.set(f.doc, doc);
     }
     const sec = doc.sections.find((x) => x.heading === f.section);

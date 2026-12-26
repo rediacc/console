@@ -53,7 +53,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofDoc, type ProofFinding } from '../docs-proof/check.ts';
-import { type ProofDoc, parseProofDoc } from '../docs-proof/doc.ts';
+import { type ProofDoc, pageKind, parseProofDoc, proofCommentForm } from '../docs-proof/doc.ts';
 import { judgeGenerated } from '../docs-proof/generated.ts';
 import {
   type Approval,
@@ -319,7 +319,7 @@ export async function scan(root: string, baseArg?: string, partial = false): Pro
   for (const name of names) {
     const text = fs.readFileSync(path.join(docsDir, name), 'utf8');
     try {
-      parsedDocs.push({ name, doc: parseProofDoc(text, parse), text });
+      parsedDocs.push({ name, doc: parseProofDoc(text, parse, pageKind(name)), text });
     } catch (e) {
       result.findings.push({
         doc: name,
@@ -364,7 +364,7 @@ export async function scan(root: string, baseArg?: string, partial = false): Pro
     let baseDoc: ProofDoc | null = null;
     if (before && doc.proofs.length > 0) {
       const old = before(`${DOCS_DIR}/${name}`);
-      if (old !== undefined) baseDoc = parseProofDoc(old, parse);
+      if (old !== undefined) baseDoc = parseProofDoc(old, parse, pageKind(name));
     }
     const split = splitUnjudged(name, checkProofDoc(doc, now), absent);
     result.unjudged.push(...split.unjudged);
@@ -418,7 +418,7 @@ export async function scan(root: string, baseArg?: string, partial = false): Pro
             anchor: anchors.get(s.heading),
             line: s.line,
             detail: `the portal page's H2 "${s.heading}" binds no proof; a portal-* page proves every H2 (D3)`,
-            fix: 'bind it: declare the proof in the front matter and put <!-- proof: <id> --> right under the heading. Portal pages never enter the baseline.',
+            fix: `bind it: declare the proof in the front matter and put ${proofCommentForm(name)} right under the heading. Portal pages never enter the baseline.`,
           });
     } else result.unprovenIds.push(...coverageIds(name, unproven));
   }
@@ -527,6 +527,12 @@ async function selftest(): Promise<void> {
   const hex12 = (c: string) => c.repeat(12);
   const docText = (hash: string, body: string, id = 'p') =>
     `---\ntitle: T\nproofs:\n  - id: ${id}\n    ref: src/a.ts#f\n    hash: '${hash}'\n---\n\n## A\n<!-- proof: ${id} -->\n${body}\n\n## B\nUnbound prose.\n`;
+  const asMdx = (text: string) => text.replace(/<!-- (proof: .*?) -->/g, '{/* $1 */}');
+  /** `<ids bound by section A>|<number of problems>` */
+  const bound = (text: string, kind: 'md' | 'mdx') => {
+    const d = parseProofDoc(text, parse, kind);
+    return `${d.sections[0]?.proofIds.join() ?? ''}|${d.problems.length}`;
+  };
   const changed = (oldHash: string, newHash: string) => [
     {
       kind: 'changed' as const,
@@ -684,6 +690,28 @@ async function selftest(): Promise<void> {
     {
       name: 'prose: the binding comment is not prose',
       ok: prose('## A\n<!-- proof: p -->\nx') === prose('## A\n<!-- proof: p, q -->\nx'),
+    },
+    {
+      name: 'prose: the binding comment of an .mdx page is not prose either',
+      ok: prose('## A\n{/* proof: p */}\nx') === prose('## A\n{/* proof: p, q */}\nx'),
+    },
+    {
+      name: 'prose CONTROL: another comment beside the text counts',
+      ok: prose('## A\n{/* note: p */}\nx') !== prose('## A\n{/* note: q */}\nx'),
+    },
+    {
+      name: 'binding: each page kind has its own comment, and the unproven fix names it',
+      ok:
+        bound(docText(hex12('a'), 'x'), 'md') === 'p|0' &&
+        bound(asMdx(docText(hex12('a'), 'x')), 'mdx') === 'p|0' &&
+        proofCommentForm('t.mdx').startsWith('{/*') &&
+        proofCommentForm('t.md').startsWith('<!--'),
+    },
+    {
+      name: 'binding CONTROL: the comment of the other page kind binds nothing and is one problem',
+      ok:
+        bound(docText(hex12('a'), 'x'), 'mdx') === '|1' &&
+        bound(asMdx(docText(hex12('a'), 'x')), 'md') === '|1',
     },
     {
       name: 'ledger: one good row is read and every bad line is a problem',
@@ -851,7 +879,7 @@ async function main(): Promise<number> {
       fail: true,
       section: id.slice(id.indexOf(':') + 1),
       detail: `the H2 "${id.slice(id.indexOf(':') + 1)}" binds no proof and is not in the coverage baseline`,
-      fix: 'bind it to the code it describes. Do not add it to the baseline.',
+      fix: `bind it to the code it describes: declare the proof in the front matter and put ${proofCommentForm(id.slice(0, id.indexOf(':')))} right under the heading. Do not add it to the baseline.`,
     });
   for (const id of cov.drained)
     s.findings.push({

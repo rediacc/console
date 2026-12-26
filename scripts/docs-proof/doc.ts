@@ -1,6 +1,8 @@
 /**
  * A docs page's proof annotations (PLAN-ui-findings-docs-proof.md D2): the `proofs:` list in its front matter and the
- * `<!-- proof: a, b -->` comment that binds a section to some of them.
+ * comment that binds a section to some of them: `<!-- proof: a, b -->` in a `.md` page, `{/* proof: a, b *\/}` in an `.mdx`
+ * page. Each page kind has one form, because the other one is no comment there: MDX refuses `<!--`, and Markdown prints
+ * the braces. The form of the other kind is a `malformed` problem wherever it stands.
  *
  * The front matter is parsed by the same parser the Astro content loader uses (`loadParser` of
  * scripts/gates/check-docs-frontmatter.ts), so a page this reads is a page the site builds. The body is scanned line by
@@ -49,8 +51,31 @@ export interface ProofDoc {
 export const PROOF_ID = /^[a-z0-9][a-z0-9-]*$/;
 export const PROOF_HASH = /^[0-9a-f]{12}$/;
 const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
-const BIND = /^[ \t]*<!--[ \t]*proof:(.*?)-->[ \t]*$/;
-const ANY_PROOF_COMMENT = /<!--[ \t]*proof:/;
+
+export type PageKind = 'md' | 'mdx';
+export const pageKind = (name: string): PageKind => (name.endsWith('.mdx') ? 'mdx' : 'md');
+
+/** The proof comment of each page kind: the whole line that binds, its start anywhere in a line, and how to write it. */
+const COMMENT: Record<PageKind, { bind: RegExp; any: RegExp; form: string }> = {
+  md: {
+    bind: /^[ \t]*<!--[ \t]*proof:(.*?)-->[ \t]*$/,
+    any: /<!--[ \t]*proof:/,
+    form: '<!-- proof: <id> -->',
+  },
+  mdx: {
+    bind: /^[ \t]*\{\/\*[ \t]*proof:(.*?)\*\/\}[ \t]*$/,
+    any: /\{[ \t]*\/\*[ \t]*proof:/,
+    form: '{/* proof: <id> */}',
+  },
+};
+
+/** The proof comment to write into a page of this name. */
+export const proofCommentForm = (name: string): string => COMMENT[pageKind(name)].form;
+
+/** Whether a line is a proof comment of either form and nothing else. */
+export const isProofComment = (line: string): boolean =>
+  COMMENT.md.bind.test(line) || COMMENT.mdx.bind.test(line);
+
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
 function declarations(fm: Record<string, unknown>, problems: DocProblem[]): ProofDecl[] {
@@ -99,7 +124,13 @@ function bodyStart(lines: string[]): number {
   return lines.length;
 }
 
-export function parseProofDoc(source: string, parse: ParseFrontmatter): ProofDoc {
+export function parseProofDoc(
+  source: string,
+  parse: ParseFrontmatter,
+  kind: PageKind = 'md'
+): ProofDoc {
+  const own = COMMENT[kind];
+  const other = COMMENT[kind === 'md' ? 'mdx' : 'md'];
   const problems: DocProblem[] = [];
   const proofs = declarations(parse(source).frontmatter, problems);
   const lines = source.replace(/\r\n/g, '\n').split('\n');
@@ -140,7 +171,7 @@ export function parseProofDoc(source: string, parse: ParseFrontmatter): ProofDoc
       continue;
     }
     if (line.trim() === '' && open) continue;
-    const b = BIND.exec(line);
+    const b = own.bind.exec(line);
     if (b && open) {
       const ids = (b[1] as string)
         .split(',')
@@ -157,12 +188,18 @@ export function parseProofDoc(source: string, parse: ParseFrontmatter): ProofDoc
       open = undefined;
       continue;
     }
-    if (ANY_PROOF_COMMENT.test(line))
+    if (own.any.test(line))
       problems.push({
         kind: 'stray',
         line: k + 1,
         detail:
           'a proof comment binds only when it sits right under a heading (blank lines allowed); this one binds nothing',
+      });
+    if (other.any.test(line))
+      problems.push({
+        kind: 'malformed',
+        line: k + 1,
+        detail: `${other.form} is no comment in a .${kind} page and binds nothing; write ${own.form}`,
       });
     open = undefined;
   }

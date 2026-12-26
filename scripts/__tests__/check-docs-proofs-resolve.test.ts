@@ -728,6 +728,51 @@ check(
   );
 }
 
+// ---- the proof comment of an .mdx page ----------------------------------------------------------------------------
+{
+  const MDX = DOC.replace(/<!-- (proof: .*?) -->/g, '{/* $1 */}');
+  const mdx = parseProofDoc(MDX, parse, 'mdx');
+  check(
+    'mdx: the page reads as its .md twin, section by section',
+    MDX !== DOC &&
+      JSON.stringify(mdx.sections.map((s) => [s.heading, s.proofIds, s.bindLine])) ===
+        JSON.stringify(doc.sections.map((s) => [s.heading, s.proofIds, s.bindLine])),
+    JSON.stringify(mdx.sections)
+  );
+  check(
+    'mdx: a proof comment not right under a heading is a stray, on its line',
+    mdx.problems.length === 1 &&
+      mdx.problems[0]?.kind === 'stray' &&
+      mdx.problems[0].line === strayLine,
+    JSON.stringify(mdx.problems)
+  );
+  const page = (comment: string) => `---\ntitle: T\n---\n## A\n${comment}\nText.\n`;
+  const read = (comment: string, kind: 'md' | 'mdx') => {
+    const d = parseProofDoc(page(comment), parse, kind);
+    return `${d.sections[0]?.proofIds.join() ?? ''}|${d.problems.map((p) => `${p.kind}:${p.line}`).join()}`;
+  };
+  const html = '<!-- proof: a, b -->';
+  const jsx = '{/* proof: a, b */}';
+  const cases: [string, string, 'md' | 'mdx', string][] = [
+    ['mdx: {/* proof */} binds', jsx, 'mdx', 'a,b|'],
+    ['control: the HTML form binds in .md', html, 'md', 'a,b|'],
+    ['mdx: the HTML form is malformed and binds nothing', html, 'mdx', '|malformed:5'],
+    ['md: the MDX form is malformed and binds nothing', jsx, 'md', '|malformed:5'],
+    ['mdx: a comment that shares its line is a stray', `Text ${jsx}`, 'mdx', '|stray:5'],
+    [
+      'mdx: a space inside the braces is a stray, not silence',
+      '{ /* proof: a */ }',
+      'mdx',
+      '|stray:5',
+    ],
+    ['mdx: a comment naming no id is malformed', '{/* proof: */}', 'mdx', '|malformed:5'],
+    ['control: another comment is no proof comment', '{/* a note */}', 'mdx', '|'],
+    ['mdx: the HTML form inside a fence is ignored', `\`\`\`md\n${html}\n\`\`\``, 'mdx', '|'],
+  ];
+  for (const [name, comment, kind, want] of cases)
+    check(name, read(comment, kind) === want, read(comment, kind));
+}
+
 const total = passed + failed;
 if (total === 0) {
   console.error('FAIL no case ran, so this harness proved nothing');

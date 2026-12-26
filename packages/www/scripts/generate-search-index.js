@@ -7,6 +7,7 @@ import { englishAnchorsFor, scanHeadings } from '../src/plugins/heading-anchors.
 import { resolvePlanLimits } from '../src/plugins/plan-limit-values.mjs';
 import { hasTranslationKeys, replaceTranslationKeys } from '../src/plugins/translation-keys.mjs';
 import { indexFiles, indexSources } from './lib/index-sources.js';
+import { stripProofComments } from './lib/proof-comment.js';
 import { sameDirectory } from './lib/same-directory.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -379,7 +380,7 @@ function splitIntoSections(markdown, fallbackHeading, boundaries) {
 function stripMarkdown(text) {
   if (!text) return '';
   return (
-    text
+    stripProofComments(text)
       .replaceAll(/<!--[\s\S]*?-->/g, ' ')
       // MDX: strip top-of-file ESM imports/exports so they do not pollute the search index with module paths and identifiers.
       .replaceAll(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, ' ')
