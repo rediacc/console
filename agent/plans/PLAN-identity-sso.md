@@ -313,9 +313,10 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
 - [ ] H1 [writer] SAML per D13 in private/account/src/services/identity/saml.service.ts over `@node-saml/node-saml` (declared in private/account/package.json, lockfile through `npm run pins -- lockfiles private/account`), mounted only from routes/on-premise-index.ts; tests first: an unsigned assertion, a wrong audience, a replayed assertion id and a mismatched `InResponseTo` are each refused, and a test asserts the Cloudflare entry's import graph contains neither `@node-saml/node-saml` nor `ldapts`. Accept: `cd private/account && npx vitest run tests/integration/identity-saml.test.ts tests/unit/identity-bundle-scope.test.ts` rc 0 and `npm run check:ci-lockfile` rc 0.
   Depends on: E1.
   Needs: none
-- [ ] H2 [writer] LDAP per D13 in services/identity/ldap.service.ts over `ldapts`, on-premise only; tests first against a stub server: plain ldap without StartTLS is refused, a filter injection in the username is escaped, a wrong password is refused, and a user found binds and is bound to the org. Accept: `cd private/account && npx vitest run tests/integration/identity-ldap.test.ts` rc 0.
+- [x] H2 [writer] LDAP per D13 in services/identity/ldap.service.ts over `ldapts`, on-premise only; tests first against a stub server: plain ldap without StartTLS is refused, a filter injection in the username is escaped, a wrong password is refused, and a user found binds and is bound to the org. Accept: `cd private/account && npx vitest run tests/integration/identity-ldap.test.ts` rc 0.
   Depends on: H1.
   Needs: none
+    (ticked) 2026-12-26T08:11:40Z by d778be9d: landed commit:5acda5a9dc; (private/account) npx vitest run tests/integration/identity-ldap.test.ts rc=0 (run within one call)
 - [ ] H3 [writer] Deployment scope per D13: identities on an on-premise instance carry the deployment id and never link to a shared-region identity; tests first: a shared-region identity key presented on a dedicated instance creates no link. Accept: `cd private/account && npx vitest run tests/integration/identity-deployment-scope.test.ts` rc 0.
   Depends on: H1.
   Needs: none

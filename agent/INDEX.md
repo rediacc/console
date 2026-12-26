@@ -470,7 +470,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 444 | 0 | 15 | 66085 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
 | `agent/plans/PLAN-add-js-extensions-shared.md` | compacted | 50 | 0 | 0 | 4285 |
-| `agent/plans/PLAN-advisory-watch.md` | approved | 173 | 6 | 3 | 17400 |
+| `agent/plans/PLAN-advisory-watch.md` | approved | 175 | 4 | 5 | 17887 |
 | `agent/plans/PLAN-agent-hints-implementation.md` | compacted | 60 | 0 | 0 | 4623 |
 | `agent/plans/PLAN-agent-hints-in-stop-hook.md` | compacted | 51 | 0 | 0 | 3640 |
 | `agent/plans/PLAN-agent-tree-lifecycle.md` | mostly-done | 77 | 0 | 7 | 13197 |
@@ -546,7 +546,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1084 | 6 | 35 | 198089 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
-| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 393 | 19 | 13 | 85393 |
+| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 396 | 16 | 16 | 86381 |
 | `agent/plans/PLAN-drain-throughput.md` | approved | 71 | 4 | 11 | 13263 |
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
@@ -600,7 +600,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 723 | 9 | 72 | 136691 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 119 | 3 | 19 | 26468 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 369 | 15 | 35 | 69106 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 370 | 14 | 36 | 69279 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 56 | 0 | 11 | 13058 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
@@ -618,7 +618,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
 | `agent/plans/PLAN-local-load-github-feed.md` | approved | 76 | 4 | 8 | 26753 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4488 |
-| `agent/plans/PLAN-machine-access-approvals.md` | approved | 215 | 21 | 10 | 30623 |
+| `agent/plans/PLAN-machine-access-approvals.md` | approved | 216 | 20 | 11 | 30993 |
 | `agent/plans/PLAN-mcp-outside-ai.md` | approved | 73 | 7 | 0 | 7769 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 350 | 2 | 21 | 61010 |
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 67 | 1 | 5 | 13023 |

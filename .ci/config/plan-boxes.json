@@ -121,19 +121,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 3,
+      "open": 4,
+      "done": 5,
       "open_sigs": [
         "00eb26e1",
         "70735f6e",
         "71a36f15",
-        "b7546c98",
-        "b85ca19a",
         "cc6fac55"
       ],
       "done_sigs": [
         "1f033d9f",
         "4dfd525c",
+        "b7546c98",
+        "b85ca19a",
         "d0bb8198"
       ]
     },
@@ -2157,18 +2157,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 19,
-      "done": 13,
+      "open": 16,
+      "done": 16,
       "open_sigs": [
         "08302dcd",
         "0e505fa6",
         "0eb55f74",
-        "17a31166",
-        "18b3ea07",
         "1ee2d059",
         "23bf6acd",
         "34d7c08f",
-        "4637b9fc",
         "47324419",
         "4a639263",
         "5ff3f7ad",
@@ -2181,7 +2178,10 @@
         "d7b6f453"
       ],
       "done_sigs": [
+        "17a31166",
+        "18b3ea07",
         "252164d2",
+        "4637b9fc",
         "4fc4d9ec",
         "56d4f7e8",
         "830b38b1",
@@ -3495,8 +3495,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 35,
+      "open": 14,
+      "done": 36,
       "open_sigs": [
         "08e91b2d",
         "13c6bcc9",
@@ -3511,7 +3511,6 @@
         "b2859cf2",
         "cba9a8e8",
         "d1018810",
-        "e9718679",
         "f5419894"
       ],
       "done_sigs": [
@@ -3543,6 +3542,7 @@
         "c58e5872",
         "e3058649",
         "e8e69de6",
+        "e9718679",
         "eb29af03",
         "f327c5a6",
         "f4b4cc61",
@@ -3893,8 +3893,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 21,
-      "done": 10,
+      "open": 20,
+      "done": 11,
       "open_sigs": [
         "0002d633",
         "052dc855",
@@ -3902,7 +3902,6 @@
         "1a7b20bd",
         "1fd7b20c",
         "2a2334a1",
-        "2e537492",
         "35daeb09",
         "3fcbdb26",
         "4796c0c8",
@@ -3920,6 +3919,7 @@
       ],
       "done_sigs": [
         "1aecba8f",
+        "2e537492",
         "30d68ed2",
         "519140e4",
         "58efbeb1",

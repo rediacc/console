@@ -147,7 +147,7 @@ Wire: none -- AW1 deploys with the account Worker; AW2 and AW3 are live once lan
 
 Wire: none -- AW7 is the switch-on step of the authoring in production
 
-- [ ] AW4 [writer] Read only what is watched, and KEV every hour. Owns: private/account/src/services/advisory/sources/{osv,kev,components,store}.ts, private/account/src/services/advisory/tick.ts. After AW1.
+- [x] AW4 [writer] Read only what is watched, and KEV every hour. Owns: private/account/src/services/advisory/sources/{osv,kev,components,store}.ts, private/account/src/services/advisory/tick.ts. After AW1.
   1. Each tick sends one `POST https://api.osv.dev/v1/querybatch` with `{"queries": [{"package": {"ecosystem", "name"}}, ...]}`, one query per watched package (34 today), the ecosystem without a release (`Debian`). The answers come in query order as `{"results": [{"vulns": [{"id", "modified"}], "next_page_token"}]}`. A result with a token is asked again with `page_token`; measured today, none had one.
   2. Fetch `GET /v1/vulns/<id>` for each id that is not stored, whose `modified` differs, or whose `published_at` is null. Compare times after `new Date(...).toISOString()`: OSV sends microseconds, the table holds milliseconds. Newest `modified` first, so new holes arrive before the backlog.
   3. Within the budget of 200 the first full read takes about 17 hourly ticks (3,319 records), then about 26 records a day at last week's rate.
@@ -156,10 +156,12 @@ Wire: none -- AW7 is the switch-on step of the authoring in production
   6. KEV: read hourly, and store each entry whose id is not stored or whose `dateAdded` differs, instead of comparing with the cursor (Context 4). The document is 2.0 MB.
   7. Privacy rule: the package names in the query come only from `advisory_components`, Rediacc's own list. Never a customer's label, repository, image or version, because the query goes to an outside service.
   Tests: an unchanged record is not fetched; a changed one, a new one and one without `published_at` are; a budget stop leaves the list "not read yet" and the next tick ends it; a page token is followed; a failed page moves nothing; an entry CISA adds later the same day with a lower number is stored; with customer stack labels and cases in the database, the sent body equals the component list exactly. Accept: `(cd private/account && npx vitest run tests/integration/advisory-sources.test.ts tests/integration/advisory-watch.test.ts)` rc 0.
+    (ticked) 2026-12-26T08:11:56Z by d778be9d: landed commit:5acda5a9dc; (private/account) npx vitest run tests/integration/advisory-sources.test.ts tests/integration/advisory-watch.test.ts rc=0 (run within one call)
 - [ ] AW5 [live] On bench after AW1 and AW4: `./run.sh advisory look --region bench` shows every list read, a tick and a draft go through, and the check run against a look older than 12 and older than 48 hours answers as designed. Depends on: AW1, AW2, AW4. Accept: the bench look does not say NOT COMPLETE, and the LP-bench box below.
 - [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after AW1 and AW4 land.
   Accept: live-proof bench account-smoke
-- [ ] AW6 [writer] (main session) The mail for an urgent item that has waited 24 hours, on `urgentWaiting(24)`. Owns: the cron step and its template. Tests: one mail per item, none after a decision. Accept: its own test file rc 0.
+- [x] AW6 [writer] (main session) The mail for an urgent item that has waited 24 hours, on `urgentWaiting(24)`. Owns: the cron step and its template. Tests: one mail per item, none after a decision. Accept: its own test file rc 0.
+    (ticked) 2026-12-26T08:12:04Z by d778be9d: landed commit:5acda5a9dc; (private/account) npx vitest run tests/integration/advisory-watch-mail.test.ts rc=0 (7 passed); (private/account) npx vitest run tests/integration/advisory-watch.test.ts rc=0 (run within one call)
 - [ ] AW7 [live] (main session) Switch on ADVISORY_AUTHORING in eu production, record the rollback, do the first look. Depends on: AW5. Accept: `./run.sh advisory status` names a look younger than 12 hours.
 - [ ] AW8 [live] (main session) The first entry: a test container for both sides, the second AI, the approval and the publish. Candidates in advisory-watch-kev-2026.md. Depends on: AW4, AW7. Accept: the public feed holds the entry and `rdc advisory check` answers "exposed" for the old image and "unaffected" for the fixed one.
 

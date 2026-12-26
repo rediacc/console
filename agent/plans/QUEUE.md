@@ -372,8 +372,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 63 of 215.
-- Boxes done: 2929 of 3590 (81%).
-- Boxes open: 661.
+- Boxes done: 2936 of 3590 (81%).
+- Boxes open: 654.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -531,7 +531,7 @@ Promoted, from the plan files:
 | 152 | PLAN-config-modes.md | 29/34 | 5 open |
 | 153 | PLAN-org-security-levels.md | 48/55 | 7 open |
 | 154 | PLAN-config-change-awareness.md | 19/20 | 1 open |
-| 155 | PLAN-identity-sso.md | 35/50 | 15 open |
+| 155 | PLAN-identity-sso.md | 36/50 | 14 open |
 | 156 | PLAN-ui-findings-docs-proof.md | 38/44 | 6 open |
 | 157 | PLAN-landing-all.md | 14/15 | 1 open |
 | 158 | PLAN-proof-tree.md | 11/12 | 1 open |
@@ -572,10 +572,10 @@ Promoted, from the plan files:
 | 193 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 194 | PLAN-openbao-migration.md | 4/12 | 8 open |
 | 195 | PLAN-local-load-github-feed.md | 8/12 | 4 open |
-| 196 | PLAN-machine-access-approvals.md | 10/31 | 21 open |
+| 196 | PLAN-machine-access-approvals.md | 11/31 | 20 open |
 | 197 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 198 | PLAN-route-selftests-through-controls-lib.md | 5/5 | done |
-| 199 | PLAN-dora-incident-reporting.md | 13/32 | 19 open |
+| 199 | PLAN-dora-incident-reporting.md | 16/32 | 16 open |
 | 200 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 201 | PLAN-cli-approval-tap.md | 13/19 | 6 open |
 | 202 | PLAN-free-tier-org-binding.md | 8/16 | 8 open |
@@ -591,7 +591,7 @@ Promoted, from the plan files:
 | 212 | PLAN-proof-auto.md | 4/17 | 13 open |
 | 213 | PLAN-comparison-import.md | 6/8 | 2 open |
 | 214 | PLAN-license-machines.md | 15/23 | 8 open |
-| 215 | PLAN-advisory-watch.md | 3/9 | 6 open |
+| 215 | PLAN-advisory-watch.md | 5/9 | 4 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
