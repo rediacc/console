@@ -8,6 +8,8 @@ import {
   PRICE_TABLE_VERSION,
   worstCaseCredits,
 } from '../../../packages/shared/src/ai-credits/index.js';
+import { LAPSED, NOBODY, REFUNDED } from './credit-ledger-people.js';
+import { ADJUSTED, LedgerRetention } from './credit-ledger-retention.js';
 import {
   type AccessFacts,
   type CommitAnswer,
@@ -36,11 +38,14 @@ function stoppedOf(usage: TokenCounts | undefined): Pick<HistoryRow, 'stopped'> 
 
 /** The ledger's decision core over a SQL seam: reserve, commit and release, serialized by the caller. */
 export class CreditLedgerCore {
+  private readonly retention: LedgerRetention;
+
   constructor(
     private readonly sql: LedgerSql,
     private readonly limits: LedgerLimits = DEFAULT_LIMITS
   ) {
     for (const statement of SCHEMA) this.sql.exec(statement);
+    this.retention = new LedgerRetention(sql);
     // Lots written before grant() normalised expiry may hold a raw '...:00Z'; rewrite them to the toISOString form the string comparison needs.
     this.sql.exec(
       "UPDATE lots SET expires_at = strftime('%Y-%m-%dT%H:%M:%fZ', expires_at) WHERE expires_at NOT GLOB '*.[0-9][0-9][0-9]Z' AND strftime('%Y-%m-%dT%H:%M:%fZ', expires_at) IS NOT NULL"
@@ -138,7 +143,7 @@ export class CreditLedgerCore {
    * A lot with nothing left is not remembered: a correction can still give it something to refund.
    */
   refundLot(lotId: string, nowIso: string): number | null {
-    const key = `refunded:${lotId}`;
+    const key = REFUNDED + lotId;
     const before = this.meta(key);
     if (before !== undefined) return num(before);
     const lot = this.one(
@@ -159,13 +164,13 @@ export class CreditLedgerCore {
    * cost) and returns the credits applied: 0 for an unknown or expired lot or a non-positive or
    * fractional amount, which the reconcile reads as definitive. A reservation is adjusted once: a
    * repeated call for it changes nothing and returns what the first one applied, so a caller that
-   * never saw the answer can ask again. That memory is one small row per corrected reservation and
-   * is kept, since the reconcile may ask again at any later time.
+   * never saw the answer can ask again. That memory is one small row per corrected reservation,
+   * kept far longer than the reconcile asks again (credit-ledger-retention.ts).
    * A call that names no reservation throws: it would share its stored answer with every other.
    */
   adjustLot(lotId: string, credits: number, nowIso: string, reservationId: string): number {
     if (!reservationId) throw new Error('adjustLot needs the id of the reservation it adjusts');
-    const key = `adjusted:${reservationId}`;
+    const key = ADJUSTED + reservationId;
     const before = this.one('SELECT value FROM meta WHERE key = ?', key);
     if (before) return num(before.value);
     if (!Number.isInteger(credits) || credits < 1) return 0;
@@ -177,22 +182,29 @@ export class CreditLedgerCore {
       lotId
     );
     this.sql.exec('INSERT INTO meta (key, value) VALUES (?, ?)', key, String(credits));
+    this.retention.corrected(key, Date.parse(nowIso));
     return credits;
   }
 
   /**
-   * Zeroes the unused credits of a lapsed (expired) lot and returns what it held. Idempotent: a
-   * second call finds nothing and returns 0, and an unknown lot or one still unexpired returns 0
-   * and changes nothing.
+   * Zeroes the unused credits of a lapsed (expired) lot and returns what it held. A repeated call
+   * returns the same, as `refundLot` does, so a caller that died before it wrote it down can ask
+   * again. An unknown lot, one still unexpired and one that was used up return 0.
    */
   lapseLot(lotId: string, nowIso: string): number {
+    const key = LAPSED + lotId;
+    const before = this.meta(key);
+    if (before !== undefined) return num(before);
     const lot = this.one(
       'SELECT credits_remaining AS r, expires_at AS e FROM lots WHERE id = ?',
       lotId
     );
     if (!lot || String(lot.e) > nowIso) return 0;
     const held = num(lot.r);
-    if (held > 0) this.sql.exec('UPDATE lots SET credits_remaining = 0 WHERE id = ?', lotId);
+    if (held > 0) {
+      this.sql.exec('UPDATE lots SET credits_remaining = 0 WHERE id = ?', lotId);
+      this.setMeta(key, String(held));
+    }
     return held;
   }
 
@@ -276,6 +288,7 @@ export class CreditLedgerCore {
       'INSERT INTO conversations (id, tokens, calls) VALUES (?, 0, 1) ON CONFLICT(id) DO UPDATE SET calls = calls + 1',
       req.conversationId
     );
+    this.retention.called(req.conversationId, nowMs);
     return {
       ok: true,
       reservationId: req.reservationId,
@@ -360,6 +373,7 @@ export class CreditLedgerCore {
       want
     );
     this.countDecline(String(res.conversation_id), reported);
+    this.retention.called(String(res.conversation_id), nowMs);
     return {
       ok: true,
       charged,
@@ -369,8 +383,9 @@ export class CreditLedgerCore {
         credits: -charged,
         lotId: firstLot,
         reservationId,
-        userId: String(res.user_id),
-        conversationId: String(res.conversation_id),
+        ...(res.user_id === ''
+          ? NOBODY
+          : { userId: String(res.user_id), conversationId: String(res.conversation_id) }),
         model,
         tier: String(res.tier) as AiPriceTier,
         inputTokens,
@@ -423,6 +438,20 @@ export class CreditLedgerCore {
 
   dropHistory(id: string): void {
     this.sql.exec('DELETE FROM history_outbox WHERE id = ?', id);
+  }
+
+  /** The time of the oldest charge that D1 has not taken, or null. */
+  oldestWaiting(): string | null {
+    const [row] = this.sql
+      .exec("SELECT min(json_extract(row_json, '$.createdAt')) AS at FROM history_outbox")
+      .toArray();
+    return typeof row?.at === 'string' ? row.at : null;
+  }
+
+  /** Forgets conversations and corrections whose time is over; when to do it next, or null (credit-ledger-retention.ts). */
+  forget(nowMs: number): number | null {
+    this.retention.forget(nowMs);
+    return this.retention.nextMs(nowMs);
   }
 
   /** When the alarm should next fire: the oldest open reservation's expiry, or null with none open. */

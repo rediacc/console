@@ -381,10 +381,10 @@ describe('reconcile adjustments', () => {
     expect(core.balance(nowIso)).toBe(1_000);
   });
 
-  it('lapseLot zeroes an expired lot, returns what it held, and finds nothing the second time', () => {
+  it('lapseLot zeroes an expired lot and returns what it held, however often it is asked', () => {
     const core = funded(1_000);
     expect(core.lapseLot('lot1', AFTER_EXPIRY)).toBe(1_000);
-    expect(core.lapseLot('lot1', AFTER_EXPIRY)).toBe(0);
+    expect(core.lapseLot('lot1', AFTER_EXPIRY)).toBe(1_000);
     expect(core.balance(nowIso)).toBe(0);
   });
 

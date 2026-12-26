@@ -14,8 +14,8 @@ export const NOW = Date.parse('2026-11-25T10:00:00.000Z');
 /** An org that has accepted the text in force, in a country of the list. */
 export const ACCESS = { consentVersion: AI_CONSENT_VERSION, country: 'DE', asOf: 1 };
 
-export function opened(limits = DEFAULT_LIMITS) {
-  const db = new DatabaseSync(':memory:');
+/** `db`: an object that already ran, opened again. */
+export function opened(limits = DEFAULT_LIMITS, db = new DatabaseSync(':memory:')) {
   const core = new CreditLedgerCore(
     {
       // Eager, like the Durable Object's cursor: a statement runs when exec is called, not when its rows are read.

@@ -8,6 +8,13 @@ import {
 import type { HeartbeatEnv } from '../../../private/account/src/services/cron-heartbeat.js';
 import { CreditLedgerCore } from './credit-ledger-core.js';
 import {
+  creditsLeft,
+  eraseLedger,
+  forgetPerson,
+  type LotEnd,
+  NOBODY,
+} from './credit-ledger-people.js';
+import {
   type AccessFacts,
   type CommitAnswer,
   type GrantLot,
@@ -59,13 +66,20 @@ export interface CreditLedgerEnv extends HeartbeatEnv {
 
 /** The Durable Object of one org (`idFromName(orgId)`), SQLite-backed. */
 export class CreditLedger extends DurableObject<CreditLedgerEnv> {
+  private readonly sql: LedgerSql;
   private readonly core: CreditLedgerCore;
   private pauseCache: { at: number; paused: boolean } | undefined;
   private providerHealth: ProviderHealth | undefined;
+  /** The people deleted while this object is awake: a pass over the waiting rows can still hold one that names them. */
+  private readonly gone = new Set<string>();
+  /** When the org was deleted, if it was while this object is awake. */
+  private erasedMs: number | undefined;
+  private readonly writes = new Set<Promise<boolean>>();
 
   constructor(ctx: DurableObjectState, env: CreditLedgerEnv) {
     super(ctx, env);
-    this.core = new CreditLedgerCore(ctx.storage.sql as unknown as LedgerSql);
+    this.sql = ctx.storage.sql as unknown as LedgerSql;
+    this.core = new CreditLedgerCore(this.sql);
   }
 
   /** The global pause (D10), read from D1 with a 30 second cache. A failed read refuses: the ledger is the hard stop. */
@@ -87,11 +101,32 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
     return paused;
   }
 
-  /** One history row into D1; false when the write failed. The id is the row's own, and an id already there is left alone, so a retry after an unseen success never doubles. */
+  /** Writes one history row, unless the ledger was erased meanwhile, and without a person who was deleted meanwhile. */
   private async insertHistory(id: string, orgId: string, row: HistoryRow): Promise<boolean> {
+    if (this.erasedMs !== undefined) return true;
+    const write = this.writeHistory(id, orgId, this.withoutGone(row));
+    this.writes.add(write);
+    try {
+      return await write;
+    } finally {
+      this.writes.delete(write);
+    }
+  }
+
+  private withoutGone(row: HistoryRow): HistoryRow {
+    return row.userId !== null && this.gone.has(row.userId) ? { ...row, ...NOBODY } : row;
+  }
+
+  /** Keeps a row for the next try. */
+  private keepHistory(id: string, orgId: string, row: HistoryRow): void {
+    if (this.erasedMs === undefined) this.core.queueHistory(id, orgId, this.withoutGone(row));
+  }
+
+  /** One history row into D1; false when the write failed. It names its person only while they are a user: a charge can wait here longer than they exist, and a deletion is told only to the ledgers whose rows show the person (ai-ledger-end.ts of the account server). The id is the row's own, and an id already there is left alone, so a retry after an unseen success never doubles. */
+  private async writeHistory(id: string, orgId: string, row: HistoryRow): Promise<boolean> {
     try {
       await this.env.DB.prepare(
-        'INSERT OR IGNORE INTO ai_credit_ledger (id, org_id, kind, credits, lot_id, reservation_id, user_id, conversation_id, model, tier, input_tokens, output_tokens, price_version, created_at, stopped) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT OR IGNORE INTO ai_credit_ledger (id, org_id, kind, credits, lot_id, reservation_id, user_id, conversation_id, model, tier, input_tokens, output_tokens, price_version, created_at, stopped) VALUES (?, ?, ?, ?, ?, ?, (SELECT id FROM users WHERE id = ?), (SELECT ? FROM users WHERE id = ?), ?, ?, ?, ?, ?, ?, ?)'
       )
         .bind(
           id,
@@ -102,6 +137,7 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
           row.reservationId,
           row.userId,
           row.conversationId,
+          row.userId,
           row.model,
           row.tier,
           row.inputTokens,
@@ -131,7 +167,7 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
         this.core.dropHistory(id);
         continue;
       }
-      this.core.queueHistory(id, orgId, row);
+      this.keepHistory(id, orgId, row);
       if (++misses >= HISTORY_FLUSH_MAX_MISSES) return;
     }
   }
@@ -141,13 +177,15 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
     await this.flushHistory();
     for (const row of rows) {
       const id = crypto.randomUUID();
-      if (!(await this.insertHistory(id, orgId, row))) this.core.queueHistory(id, orgId, row);
+      if (!(await this.insertHistory(id, orgId, row))) this.keepHistory(id, orgId, row);
     }
-    if (this.core.hasPendingHistory()) {
-      const at = Date.now() + HISTORY_RETRY_MS;
-      const armed = await this.ctx.storage.getAlarm();
-      if (armed === null || armed > at) await this.ctx.storage.setAlarm(at);
-    }
+    if (this.core.hasPendingHistory()) await this.wakeBy(Date.now() + HISTORY_RETRY_MS);
+  }
+
+  /** Has the alarm fire at `at` or before it. */
+  private async wakeBy(at: number): Promise<void> {
+    const armed = await this.ctx.storage.getAlarm();
+    if (armed === null || armed > at) await this.ctx.storage.setAlarm(at);
   }
 
   async reserve(req: ReserveRequest): Promise<ReserveAnswer> {
@@ -155,9 +193,8 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
     const paused = await this.paused(Date.now());
     // Synchronous from here: no other call interleaves between the checks and the insert.
     const answer = this.core.reserve(req, Date.now(), paused);
-    if (answer.ok && (await this.ctx.storage.getAlarm()) === null) {
-      await this.ctx.storage.setAlarm(Date.now() + RESERVATION_TTL_MS);
-    }
+    // An alarm that only waits to forget something can stand a day ahead.
+    if (answer.ok) await this.wakeBy(Date.now() + RESERVATION_TTL_MS);
     return answer;
   }
 
@@ -191,9 +228,20 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
     this.core.setEntitled(on);
   }
 
-  /** Pushed by the account server when the org accepts or withdraws, and again every night. */
-  setAccess(facts: AccessFacts): boolean {
-    return this.core.setAccess(facts);
+  /**
+   * Pushed by the account server when the org accepts or withdraws, and again every night. That nightly call is also
+   * what starts the forgetting in an object from before it, which has no alarm; from then on the alarm keeps it going.
+   */
+  async setAccess(facts: AccessFacts): Promise<boolean> {
+    const taken = this.core.setAccess(facts);
+    try {
+      const next = this.core.forget(Date.now());
+      if (next !== null) await this.wakeBy(next);
+    } catch (error) {
+      // A withdrawal stands whatever becomes of old rows.
+      console.error(`[credit-ledger] old rows were not looked through: ${String(error)}`);
+    }
+    return taken;
   }
 
   /** Pushed at once by the account routes when the org switch changes (D10). */
@@ -203,6 +251,37 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
 
   balance(): number {
     return this.core.balance(new Date().toISOString());
+  }
+
+  /** A person was deleted. When this has answered, no row that names them is on its way to D1 any more. */
+  async forgetPerson(userId: string): Promise<void> {
+    this.gone.add(userId);
+    forgetPerson(this.sql, userId);
+    await Promise.allSettled([...this.writes]);
+  }
+
+  /**
+   * What became of each lot, for the account server to write down before `erase`. A charge that still waits for D1 is used
+   * here already, so nothing has to be written first.
+   */
+  creditsLeft(): LotEnd[] {
+    return creditsLeft(this.sql);
+  }
+
+  /**
+   * The time of the oldest charge that is still to be written, or null. A charge stays in the outbox until D1 said that it has
+   * it, so after a null none comes that is older than this moment (private/account/src/services/ai-ledger-history.ts).
+   */
+  oldestWaiting(): string | null {
+    return this.core.oldestWaiting();
+  }
+
+  /** The org was deleted. Asked again it does nothing more. */
+  async erase(): Promise<void> {
+    this.erasedMs = Date.now();
+    eraseLedger(this.sql);
+    await this.ctx.storage.deleteAlarm();
+    await Promise.allSettled([...this.writes]);
   }
 
   /** The state of the provider this object is for instead of an org's credits (provider-health.ts), or null. */
@@ -233,10 +312,12 @@ export class CreditLedger extends DurableObject<CreditLedgerEnv> {
     const rows = this.core.expireReservations(Date.now());
     if (orgId) await this.record(orgId, rows);
     else await this.flushHistory();
-    const expiry = this.core.nextExpiryMs();
-    const retry = this.core.hasPendingHistory() ? Date.now() + HISTORY_RETRY_MS : null;
-    const next = expiry !== null && retry !== null ? Math.min(expiry, retry) : (expiry ?? retry);
-    if (next !== null) await this.ctx.storage.setAlarm(next);
+    const times = [
+      this.core.nextExpiryMs(),
+      this.core.hasPendingHistory() ? Date.now() + HISTORY_RETRY_MS : null,
+      this.core.forget(Date.now()),
+    ].filter((at) => at !== null);
+    if (times.length > 0) await this.ctx.storage.setAlarm(Math.min(...times));
   }
 }
 

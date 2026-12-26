@@ -116,8 +116,9 @@ export interface HistoryRow {
   credits: number;
   lotId: string | null;
   reservationId: string;
-  userId: string;
-  conversationId: string;
+  /** Null, as the conversation, once the person was deleted (credit-ledger-people.ts) and in a row D1 has not taken for 400 days (credit-ledger-retention.ts). */
+  userId: string | null;
+  conversationId: string | null;
   model: string;
   tier: AiPriceTier;
   inputTokens: number;
