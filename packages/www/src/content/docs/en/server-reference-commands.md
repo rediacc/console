@@ -1,6 +1,6 @@
 ---
 title: "Server Reference: Commands"
-description: "The rdc commands for repositories, compose, daemons, proxy, status, checkpoints and maintenance on a server, and the few commands run on the server itself."
+description: "The rdc commands for repositories, compose, daemons, proxy, status and maintenance on a server, and the few commands run on the server itself."
 category: "Concepts"
 tags:
   - operations
@@ -71,16 +71,6 @@ rdc machine infra push server-1    # apply it to the machine
 ```
 
 On the server, `sudo renet proxy status`, `sudo renet proxy routes` and `sudo renet proxy health` report the proxy, its routes and their health. Routes come from container labels. See [Networking](/en/docs/networking).
-
-## Checkpoints
-
-A checkpoint saves the state of running containers, so a fork or restore can resume them where they were. Capture one while forking:
-
-```bash
-rdc repo fork my-app --tag {tag} --checkpoint
-```
-
-The fork resumes the saved processes on its first `rdc repo up`. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. See [Live Migration Rules](/en/docs/rules-of-rediacc-criu).
 
 ## Backups
 

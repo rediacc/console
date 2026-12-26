@@ -1,1 +1,1 @@
-{ "description": "App + PostgreSQL with CRIU checkpoint/restore and IP rebind" }
+{ "description": "App + PostgreSQL that reconnects after its connections are cut" }

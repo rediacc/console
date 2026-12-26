@@ -7,7 +7,7 @@ order: 2
 language: es
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "c4042d2e764baf8d"
+sourceHash: "3cbd57d51c855488"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -2700,7 +2700,7 @@ rdc repo fork <ref> [options]
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--tag <name>` | {{t:cli.commands.repo.fork.tagOption}} | {{t:cliReference.optionLabels.yes}} | - |
-| `--checkpoint` | {{t:cli.commands.repo.fork.checkpointOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--checkpoint` | {{t:cli.commands.repo.down.checkpointOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--immutable` | {{t:cli.commands.repo.fork.immutableOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--read-only` | {{t:cli.commands.repo.fork.readOnlyOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--writable <path>` | {{t:cli.commands.repo.fork.writableOption}} | {{t:cliReference.optionLabels.no}} | - |
@@ -3176,7 +3176,7 @@ rdc repo push <ref> [options]
 | `--to <remote>` | {{t:cli.commands.repo.push.optionTo}} | {{t:cliReference.optionLabels.no}} | - |
 | `--to-machine <machine>` | — | {{t:cliReference.optionLabels.no}} | - |
 | `--provision <provider>` | {{t:cli.commands.repo.push.optionProvision}} | {{t:cliReference.optionLabels.no}} | - |
-| `--checkpoint` | {{t:cli.commands.repo.push.optionCheckpoint}} | {{t:cliReference.optionLabels.no}} | - |
+| `--checkpoint` | {{t:cli.commands.repo.down.checkpointOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.repo.push.optionForce}} | {{t:cliReference.optionLabels.no}} | - |
 | `--bwlimit <limit>` | {{t:cli.commands.repo.push.optionBwlimit}} | {{t:cliReference.optionLabels.no}} | - |
 | `--delta-base <guid>` | {{t:cli.commands.repo.push.optionDeltaBase}} | {{t:cliReference.optionLabels.no}} | - |
@@ -3251,7 +3251,7 @@ rdc repo migrate <ref> [options]
 | `--to <place>` | {{t:cli.commands.repo.migrate.optionTo}} | {{t:cliReference.optionLabels.yes}} | - |
 | `--provision <provider>` | {{t:cli.commands.repo.migrate.optionProvision}} | {{t:cliReference.optionLabels.no}} | - |
 | `--bwlimit <limit>` | {{t:cli.commands.repo.push.optionBwlimit}} | {{t:cliReference.optionLabels.no}} | - |
-| `--checkpoint` | {{t:cli.commands.repo.migrate.optionCheckpoint}} | {{t:cliReference.optionLabels.no}} | - |
+| `--checkpoint` | {{t:cli.commands.repo.down.checkpointOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--delta-base <guid>` | {{t:cli.commands.repo.migrate.optionDeltaBase}} | {{t:cliReference.optionLabels.no}} | - |
 | `--strategy <strategy>` | {{t:cli.commands.repo.migrate.optionStrategy}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-dns` | {{t:cli.commands.repo.migrate.optionSkipDns}} | {{t:cliReference.optionLabels.no}} | - |
@@ -5371,7 +5371,7 @@ rdc backup download [refs...] [options]
 | `-m, --machine <name>` | {{t:cli.options.machine}} | {{t:cliReference.optionLabels.no}} | - |
 | `--include-forks` | {{t:cli.commands.backup.download.optionIncludeForks}} | {{t:cliReference.optionLabels.no}} | - |
 | `--bwlimit <rate>` | {{t:cli.commands.backup.download.optionBwlimit}} | {{t:cliReference.optionLabels.no}} | - |
-| `--checkpoint` | {{t:cli.commands.backup.download.optionCheckpoint}} | {{t:cliReference.optionLabels.no}} | - |
+| `--checkpoint` | {{t:cli.commands.repo.down.checkpointOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--retries <n>` | {{t:cli.commands.backup.download.optionRetries}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-verify` | {{t:cli.commands.backup.download.optionSkipVerify}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-space-check` | {{t:cli.commands.backup.download.optionSkipSpaceCheck}} | {{t:cliReference.optionLabels.no}} | - |

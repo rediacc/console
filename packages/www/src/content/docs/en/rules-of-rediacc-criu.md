@@ -12,6 +12,8 @@ language: en
 
 # Live Migration Rules
 
+> `--checkpoint` is not accepted in this version. The app starts from its disk. This page describes what may come back in a later version.
+
 Checkpoint and restore (CRIU) saves the memory state of running containers so they continue where they stopped, on the same machine or on another. It is opt-in per container, and applications must tolerate the connection resets that a restore causes.
 
 ## Opt in with a label

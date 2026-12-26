@@ -2,16 +2,17 @@
 
 A minimal PostgreSQL + Node.js heartbeat app designed as a reference for writing CRIU-compatible Rediacc templates.
 
+> `--checkpoint` is not accepted in this version. The app starts from its disk. The rules about checkpoint and restore below describe what may come back in a later version.
+
 ## What it does
 
 - PostgreSQL stores heartbeat records (DB counter persists across restarts)
 - Node.js app writes a beat every 5 seconds with an in-memory counter
-- In-memory counter resets on container restart but survives CRIU checkpoint/restore
-- After CRIU restore, the counter continues from where it was checkpointed
+- In-memory counter starts at 1 again when the container restarts
 
 ## CRIU compatibility rules
 
-Any Rediacc template that should survive `rdc repo push --checkpoint` must follow these rules:
+Any Rediacc template that should survive a checkpoint and restore must follow these rules:
 
 ### Networking
 
@@ -82,7 +83,7 @@ CRIU restores process memory including TCP socket file descriptors, but the unde
 | `app/heartbeat.mjs` | Heartbeat app with CRIU-safe reconnection logic |
 | `app/package.json` | Node.js dependencies |
 
-## Testing CRIU migration
+## Testing a copy on another machine
 
 ```bash
 # Deploy on source
@@ -90,14 +91,14 @@ rdc repo create heartbeat-app -m source --size 2G
 rdc repo admin template apply heartbeat-app --template heartbeat --file <template.json>
 rdc repo up heartbeat-app@source
 
-# Wait for beats, note the counter value
+# Wait for beats, note the counter in the database
 
-# Checkpoint + push to target. The copy lands as a backup ARTIFACT.
-rdc repo push heartbeat-app@source --to target --checkpoint
+# Push to target. The copy lands as a backup ARTIFACT.
+rdc repo push heartbeat-app@source --to target
 
 # Boot it on the target (this is where --up lives; `repo push` has no --up).
 rdc backup restore heartbeat-app@target --as heartbeat-app -m target --up
 
-# Verify counter continues (not restart from 1)
+# Verify that the beats from before are in the database (the counter in memory starts at 1)
 rdc repo logs heartbeat-app@target -c heartbeat_app --lines 10
 ```

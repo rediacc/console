@@ -2347,7 +2347,7 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.backup.download.optionCheckpoint",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -3246,7 +3246,7 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.repo.fork.checkpointOption",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -4412,7 +4412,7 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.repo.push.optionCheckpoint",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -4556,7 +4556,7 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.repo.migrate.optionCheckpoint",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },

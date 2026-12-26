@@ -34,7 +34,7 @@ By default the source images are deleted once the move succeeds. Pass `--keep-so
 |---|---|
 | `--to <place>` | Destination machine or cluster |
 | `--provision <provider>` | Provision the target through a cloud provider first, for example `hetzner` or `linode` |
-| `--checkpoint` | Not accepted for now. The app starts fresh from its disk on the target |
+| `--checkpoint` | Not accepted in this version. The app starts from its disk |
 | `--bwlimit <limit>` | Transfer cap, for example `12.5M`, `12Mi` or `100Mbps` |
 | `--skip-dns` | Leave DNS records unchanged |
 | `--keep-source` | Keep the source images after a successful move |

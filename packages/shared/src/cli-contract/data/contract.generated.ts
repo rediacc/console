@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '92d09342a50b1d04';
+export const CLI_CONTRACT_VERSION = '4bf41f6296aab998';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "92d09342a50b1d04",
+  "version": "4bf41f6296aab998",
   "languages": [
     "en"
   ],
@@ -922,8 +922,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.backup.download.optionCheckpoint",
-          "label": "Checkpoint and freeze the repository before the snapshot (hot backup). The memory image is put back only when nothing has run on the disk since"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--retries <n>",
@@ -15914,7 +15914,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.down.description",
-      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted for now. Use --all --machine <m> to stop every repository on a machine.",
+      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
       "summaryKey": "commands.repo.down.descriptionShort",
       "summary": "Stop repository Docker containers",
       "severity": "destructive",
@@ -15943,7 +15943,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.down.checkpointOption",
-          "label": "Not accepted for now: the app starts from its disk again"
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--all",
@@ -16691,7 +16691,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.fork.description",
-      "label": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved), unless something has run on its disk before. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
+      "label": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
       "summaryKey": "commands.repo.fork.descriptionShort",
       "summary": "Near-instant fork of a repository (new GUID, own network and domain)",
       "severity": "caution",
@@ -16715,8 +16715,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.fork.checkpointOption",
-          "label": "Create CRIU checkpoint on source before forking (capture process memory state). The memory image is put back on the fork only when nothing has run on its disk since"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--immutable",
@@ -17833,7 +17833,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.migrate.description",
-      "label": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted for now",
+      "label": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version",
       "summaryKey": "commands.repo.migrate.descriptionShort",
       "summary": "Move a repository to another machine with a short stop",
       "severity": "caution",
@@ -17887,8 +17887,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.migrate.optionCheckpoint",
-          "label": "Not accepted for now: the app starts fresh from its disk on the target"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--delta-base <guid>",
@@ -19202,8 +19202,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.push.optionCheckpoint",
-          "label": "Create CRIU checkpoint before the copy (captures process memory state). The memory image is put back only when nothing has run on the disk since"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--force",
@@ -21235,7 +21235,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.up.description",
-      "label": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.",
+      "label": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.",
       "summaryKey": "commands.repo.up.descriptionShort",
       "summary": "Deploy or update a repository",
       "severity": "caution",
@@ -21264,7 +21264,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.up.skipCheckpointOption",
-          "label": "Skip CRIU checkpoint restore even if checkpoint data exists (force fresh start)"
+          "label": "No effect in this version: the app always starts from its disk"
         },
         {
           "flags": "--tls",

@@ -1413,6 +1413,7 @@
       "CEPH_MODE",
       "CEPH_OSD_MEMORY_TARGET",
       "CEPH_POOL_PG_NUM",
+      "CHECKPOINT_FORK",
       "CLAUDE_AGENT_TYPE",
       "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
       "CLAUDE_CODE_SESSION_ID",
@@ -2987,6 +2988,7 @@
         "VM_WORKERS"
       ],
       ".ci/rediacc_ci/private/concurrent_fork_isolation_test.py": [
+        "CHECKPOINT_FORK",
         "HOME",
         "MACHINE_NAME",
         "SSH_KEY",

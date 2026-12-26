@@ -393,6 +393,8 @@ def _live(
         "PYTHONDONTWRITEBYTECODE": "1",
         # The port imports `rediacc_ci.log`; the COPY under the fixture is what runs, so the package has to come from the real checkout. This is the only thing the fixture borrows from outside itself.
         "PYTHONPATH": str(ROOT / ".ci"),
+        # The frozen answers are those of a run with the checkpoint fork.
+        "CHECKPOINT_FORK": "1",
     }
     for name, value in (env_extra or {}).items():
         if value is None:
@@ -821,6 +823,15 @@ def test_a_healthy_run_is_not_refused(tmp_path):
             "PASS: parent + fork running, distinct binds, no foreign containers,"
             " checkpoint fork restored" in out["stderr"]
         )
+
+
+def test_without_being_asked_for_no_fork_is_made_with_a_checkpoint(tmp_path):
+    """rdc refuses `--checkpoint` in this version, so a run that would use it could never pass."""
+    root = _fixture(tmp_path)
+    out = _run(PORT_REL, root, tmp_path, _binder(tmp_path), env_extra={"CHECKPOINT_FORK": ""})
+    assert out["exit"] == 0, out["stderr"]
+    assert "PASS: parent + fork running, distinct binds, no foreign containers\n" in out["stderr"]
+    assert not [line for line in out["calls"] if "--checkpoint" in line], out["calls"]
 
 
 def test_the_wildcard_bind_is_the_reason_the_script_exists(tmp_path):

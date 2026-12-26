@@ -781,7 +781,7 @@ Copy repository images from a machine to a local directory or an external drive.
 - `-m, --machine <name>`: Machine name
 - `--include-forks`: With --all, also copy forks
 - `--bwlimit <rate>`: Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited)
-- `--checkpoint`: Checkpoint and freeze the repository before the snapshot (hot backup). The memory image is put back only when nothing has run on the disk since
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--retries <n>`: In-run retries after a network failure (default: 3)
 - `--skip-verify`: Skip the sha256 comparison after rsync; rsync's own checksum still runs
 - `--skip-space-check`: Warn instead of refusing when the target may not have enough free space
@@ -1213,12 +1213,12 @@ Delete a repository and its data: its containers, volumes and image on the machi
 
 ### rdc repo up [ref]
 
-Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.
+Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.
 
 **Options:**
 
 - `--no-start`: Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; unlocks the encrypted volume and, for cluster repos, prepares its persistent volumes).
-- `--skip-checkpoint`: Skip CRIU checkpoint restore even if checkpoint data exists (force fresh start)
+- `--skip-checkpoint`: No effect in this version: the app always starts from its disk
 - `--tls`: Request dedicated TLS cert for this repo (forks use shared machine cert by default)
 - `--no-wait`: Return once containers are started; health checks continue in the background
 - `--all`: Deploy every repository whose home is --machine (batch form)
@@ -1235,12 +1235,12 @@ Deploy or update a repository (mount, then run the Rediaccfile's up). The machin
 
 ### rdc repo down [ref]
 
-Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted for now. Use --all --machine <m> to stop every repository on a machine.
+Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.
 
 **Options:**
 
 - `--unmount`: Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume
-- `--checkpoint`: Not accepted for now: the app starts from its disk again
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--all`: Stop every repository whose home is --machine (batch form)
 - `-m, --machine <name>`: With --all: the machine whose repositories to run the batch against
 - `--parallel`: Start repositories concurrently
@@ -1355,12 +1355,12 @@ Read a bounded window of a file in a repository to stdout (diagnostics go to std
 
 ### rdc repo fork <ref>
 
-Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved), unless something has run on its disk before. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use "repo push" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.
+Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use "repo push" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.
 
 **Options:**
 
 - `--tag <name>`: Tag for the fork (creates name:tag)
-- `--checkpoint`: Create CRIU checkpoint on source before forking (capture process memory state). The memory image is put back on the fork only when nothing has run on its disk since
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--immutable`: Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push)
 - `--read-only`: Run the fork's containers on a read-only view of its data
 - `--writable <path>`: With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable)
@@ -1732,7 +1732,7 @@ Push repository to another machine. Storage destinations are retired; use `rdc b
 - `--to <remote>`: Destination machine name (auto-detected from config)
 - `--to-machine <machine>`: 
 - `--provision <provider>`: Auto-provision target machine via cloud provider if it doesn't exist
-- `--checkpoint`: Create CRIU checkpoint before the copy (captures process memory state). The memory image is put back only when nothing has run on the disk since
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--force`: Force overwrite existing backup
 - `--bwlimit <limit>`: Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited
 - `--delta-base <guid>`: Immutable base GUID present byte-identical on both machines; transfer only changed blocks (machine target). Omit for hands-free auto-base
@@ -1762,14 +1762,14 @@ Pull repository from another machine. Storage sources are retired; use `rdc back
 
 ### rdc repo migrate <ref>
 
-Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted for now
+Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version
 
 **Options:**
 
 - `--to <place>`: Destination machine or cluster
 - `--provision <provider>`: Auto-provision target via cloud provider (e.g., hetzner, linode)
 - `--bwlimit <limit>`: Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited
-- `--checkpoint`: Not accepted for now: the app starts fresh from its disk on the target
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--delta-base <guid>`: Immutable base GUID for the cutover delta (advanced; defaults to the Phase-1 base)
 - `--strategy <strategy>`: Block-delta strategy for the cutover: auto, physical, or shared
 - `--skip-dns`: Skip DNS record switching after migration

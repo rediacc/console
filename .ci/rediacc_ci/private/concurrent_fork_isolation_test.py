@@ -84,7 +84,7 @@ TWO DEFECTS IN THE TWIN, REPRODUCED RATHER THAN REPAIRED
 -----------------------------------------------------------------------------
 ENVIRONMENT
 -----------------------------------------------------------------------------
-Six variables, each read with `os.environ.get` AT ITS CALL SITE and never
+Seven variables, each read with `os.environ.get` AT ITS CALL SITE and never
 through an `env = dict(os.environ)` alias, so the env-registry AST scanner sees
 every name:
 
@@ -95,6 +95,8 @@ every name:
     MACHINE_NAME  default worker-1
     HOME          consulted only to build the SSH_KEY default, and UNSET IS
                   FATAL there because `set -u` makes `$HOME` unbound
+    CHECKPOINT_FORK  "1" also runs the fork with `--checkpoint`; rdc refuses
+                  that option in this version, so it is off by default
 
 `${VAR:-default}` means UNSET OR EMPTY both take the default. `VM_WORKERS="  "`
 is NOT empty, so it takes no default: `read -ra` yields an empty array and
@@ -947,6 +949,10 @@ def _body(state: _State) -> None:
     _phase_2(state)
     _phase_3(state)
     _phase_4(state)
+    # No command of rdc takes `--checkpoint` in this version, so the fork with it runs only when it is asked for.
+    if os.environ.get("CHECKPOINT_FORK", "") != "1":
+        log.info("PASS: parent + fork running, distinct binds, no foreign containers")
+        return
     _phase_5(state)
     log.info(
         "PASS: parent + fork running, distinct binds, no foreign containers,"

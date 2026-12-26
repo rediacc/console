@@ -3582,7 +3582,7 @@
         "tool": "repo_down"
       },
       "terms": [
-        "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted for now. Use --all --machine <m> to stop every repository on a machine.",
+        "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
         "stop a repository",
         "bring a repo down",
         "stop a repository",
@@ -3731,7 +3731,7 @@
         "tool": "repo_fork"
       },
       "terms": [
-        "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved), unless something has run on its disk before. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
+        "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
         "fork a repository",
         "make a copy of the repo to test",
         "fork a repository",
@@ -3949,7 +3949,7 @@
         "tool": "repo_migrate"
       },
       "terms": [
-        "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted for now",
+        "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version",
         "migrate a repo",
         "move a repository to another machine",
         "migrate a repo",
@@ -4527,7 +4527,7 @@
         "tool": "repo_up"
       },
       "terms": [
-        "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.",
+        "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.",
         "start a repository",
         "deploy the app",
         "start a repository",
@@ -6026,13 +6026,7 @@
       "title": "Backup Download",
       "heading": "Download from a machine",
       "url": "/en/docs/backup-download#download-from-a-machine",
-      "text": "```bash\nrdc backup download mail@prod --to /mnt/usb\n```\n\n1. Mount the drive. `--to` must be an existing, writable directory and is never created.\n2. Run the command. Each run snapshots the repository temporarily, sends differences with rsync and compares a sha256 with the machine's snapshot.\n3. Find the image at `<machine>/<name>.<tag>.<time>.img`, with a `.state.json` file beside it.\n\nEvery run writes a file of its own, so earlier copies stay. To save transfer and space, add `--update`: the run then turns the newest earlier copy into the new snapshot by rsync delta, and the target needs room for one copy, not two. The older copy no longer exists afterwards, and the output names both snapshots. `--update <file>` picks another copy. Free space is checked first."
-    },
-    {
-      "title": "Backup Download",
-      "heading": "Download from a machine",
-      "url": "/en/docs/backup-download#download-from-a-machine",
-      "text": "Useful flags: `--all -m <machine>` copies every grand repository on the machine (`--include-forks` adds forks), `--bwlimit <rate>` caps bandwidth (`100Mbps`, `12.5M`), `--checkpoint` freezes the repository first (the memory image is put back only when nothing has run on the disk since), `--retries <n>` sets retries after a network failure (default 3), `--skip-verify` skips the sha256 comparison and `--skip-space-check` warns instead of refusing when free space may be short."
+      "text": "```bash\nrdc backup download mail@prod --to /mnt/usb\n```\n\n1. Mount the drive. `--to` must be an existing, writable directory and is never created.\n2. Run the command. Each run snapshots the repository temporarily, sends differences with rsync and compares a sha256 with the machine's snapshot.\n3. Find the image at `<machine>/<name>.<tag>.<time>.img`, with a `.state.json` file beside it.\n\nEvery run writes a file of its own, so earlier copies stay. To save transfer and space, add `--update`: the run then turns the newest earlier copy into the new snapshot by rsync delta, and the target needs room for one copy, not two. The older copy no longer exists afterwards, and the output names both snapshots. `--update <file>` picks another copy. Free space is checked first.\n\nUseful flags: `--all -m <machine>` copies every grand repository on the machine (`--include-forks` adds forks), `--bwlimit <rate>` caps bandwidth (`100Mbps`, `12.5M`), `--retries <n>` sets retries after a network failure (default 3), `--skip-verify` skips the sha256 comparison and `--skip-space-check` warns instead of refusing when free space may be short."
     },
     {
       "title": "Backup Download",
@@ -6147,7 +6141,7 @@
       "title": "Machine-to-Machine Copies",
       "heading": "Push",
       "url": "/en/docs/backup-restore-machine-copy#push",
-      "text": "```bash\nrdc repo push my-app --to server-1\n```\n\nThe image is copied with the same GUID, so this is a backup or migration, not a fork. For an independent copy, run `rdc repo fork` first and push the fork. The first push carries the whole image. Later pushes send only changed blocks against a retained base image, with no flags. The copy lands as a backup artifact, not a running repository. Turn it into one with:\n\n```bash\nrdc backup restore my-app@server-1 --as my-app --machine server-1 --up\n```\n\n| Option | Effect |\n|--------|--------|\n| `--to <remote>`, `--to-machine <machine>` | Destination. A storage name is refused |\n| `--provision <provider>` | Create the target through a cloud provider if missing |\n| `--checkpoint` | Create a CRIU checkpoint first, for containers labelled `rediacc.checkpoint=true`. The memory image is put back only when nothing has run on the disk since; otherwise the app starts from its disk, and rdc says so |\n| `--force` | Override an existing backup |\n| `--bwlimit <limit>` | Transfer cap, such as `10M` |\n| `--delta-base <guid>`, `--strategy <auto\\|physical\\|shared>` | Choose the base image or block-delta strategy explicitly |"
+      "text": "```bash\nrdc repo push my-app --to server-1\n```\n\nThe image is copied with the same GUID, so this is a backup or migration, not a fork. For an independent copy, run `rdc repo fork` first and push the fork. The first push carries the whole image. Later pushes send only changed blocks against a retained base image, with no flags. The copy lands as a backup artifact, not a running repository. Turn it into one with:\n\n```bash\nrdc backup restore my-app@server-1 --as my-app --machine server-1 --up\n```\n\n| Option | Effect |\n|--------|--------|\n| `--to <remote>`, `--to-machine <machine>` | Destination. A storage name is refused |\n| `--provision <provider>` | Create the target through a cloud provider if missing |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--force` | Override an existing backup |\n| `--bwlimit <limit>` | Transfer cap, such as `10M` |\n| `--delta-base <guid>`, `--strategy <auto\\|physical\\|shared>` | Choose the base image or block-delta strategy explicitly |"
     },
     {
       "title": "Machine-to-Machine Copies",
@@ -6159,7 +6153,7 @@
       "title": "Machine-to-Machine Copies",
       "heading": "Migrate",
       "url": "/en/docs/backup-restore-machine-copy#migrate",
-      "text": "```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nMigration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass `--keep-source` to retain them. Push leaves the source untouched.\n\n| Option | Effect |\n|--------|--------|\n| `--provision <provider>` | Create the target through a provider such as `hetzner` or `linode` |\n| `--checkpoint` | Not accepted for now. The app starts fresh from its disk on the target |\n| `--skip-dns` | Skip updating DNS records |\n| `--bwlimit`, `--delta-base`, `--strategy` | As for push |"
+      "text": "```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nMigration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass `--keep-source` to retain them. Push leaves the source untouched.\n\n| Option | Effect |\n|--------|--------|\n| `--provision <provider>` | Create the target through a provider such as `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--skip-dns` | Skip updating DNS records |\n| `--bwlimit`, `--delta-base`, `--strategy` | As for push |"
     },
     {
       "title": "Machine-to-Machine Copies",
@@ -7880,7 +7874,7 @@
       "title": "Supported Systems and Checkpoint Limits",
       "heading": "Checkpoint and restore limits",
       "url": "/en/docs/limits-platform#checkpoint-and-restore-limits",
-      "text": "`rdc repo migrate` does not take `--checkpoint` for now. Checkpoints of the other commands have these constraints:\n\n- **Opt-in.** Only containers labeled `rediacc.checkpoint=true` are checkpointed. Databases and stateless services start fresh on restore.\n- **Kernel.** Linux 6.1 or later on both machines.\n- **Host networking.** Containers on custom network configurations cannot be checkpointed.\n- **Memory.** The checkpoint is as large as the resident memory of the process. A process caching 4 GB produces a 4 GB checkpoint.\n- **TCP connections.** Active connections are not preserved. The restored process sees closed sockets and must reconnect.\n- **Unchanged disk.** The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so.\n- **Same-machine live fork.** `rdc repo fork <name> --tag <tag> --checkpoint` followed by `rdc repo up` works while the parent runs. Restored processes are redirected from the parent's addresses to the fork's own, and the first reuse of a restored TCP connection still fails."
+      "text": "> `--checkpoint` is not accepted in this version. The app starts from its disk. This section describes what may come back in a later version.\n\nCheckpoints have these constraints:\n\n- **Opt-in.** Only containers labeled `rediacc.checkpoint=true` are checkpointed. Databases and stateless services start fresh on restore.\n- **Kernel.** Linux 6.1 or later on both machines.\n- **Host networking.** Containers on custom network configurations cannot be checkpointed.\n- **Memory.** The checkpoint is as large as the resident memory of the process. A process caching 4 GB produces a 4 GB checkpoint.\n- **TCP connections.** Active connections are not preserved. The restored process sees closed sockets and must reconnect.\n- **Unchanged disk.** The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so.\n- **Same-machine live fork.** `rdc repo fork <name> --tag <tag> --checkpoint` followed by `rdc repo up` works while the parent runs. Restored processes are redirected from the parent's addresses to the fork's own, and the first reuse of a restored TCP connection still fails."
     },
     {
       "title": "Supported Systems and Checkpoint Limits",
@@ -8901,7 +8895,7 @@
       "title": "Backup Cheat Sheet",
       "heading": "Move repositories between machines",
       "url": "/en/docs/rdc-cheat-sheet-backup#move-repositories-between-machines",
-      "text": "| Command | Description |\n|---------|-------------|\n| `rdc repo push <repo> --to <machine>` | Copy to another machine as a backup artifact |\n| `rdc repo pull <repo>@<machine> --from <machine>` | Pull from another machine; `--up` starts it |\n| `rdc repo migrate <repo> --to <machine>` | Move a repository and update DNS |\n| `--checkpoint` | On push: keep process memory state. Migrate does not take it for now |\n| `--provision <provider>` | Create the destination at a cloud provider |\n| `--bwlimit <limit>` | Limit transfer bandwidth, such as `10M` |\n| `--skip-dns` | On migrate: leave DNS unchanged |\n\nA pushed copy is a backup artifact. Boot it with `rdc backup restore`."
+      "text": "| Command | Description |\n|---------|-------------|\n| `rdc repo push <repo> --to <machine>` | Copy to another machine as a backup artifact |\n| `rdc repo pull <repo>@<machine> --from <machine>` | Pull from another machine; `--up` starts it |\n| `rdc repo migrate <repo> --to <machine>` | Move a repository and update DNS |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--provision <provider>` | Create the destination at a cloud provider |\n| `--bwlimit <limit>` | Limit transfer bandwidth, such as `10M` |\n| `--skip-dns` | On migrate: leave DNS unchanged |\n\nA pushed copy is a backup artifact. Boot it with `rdc backup restore`."
     },
     {
       "title": "Backup Cheat Sheet",
@@ -9117,7 +9111,7 @@
       "title": "Migrate a repository",
       "heading": "Options",
       "url": "/en/docs/repositories-migrate#options",
-      "text": "| Option | Description |\n|---|---|\n| `--to <place>` | Destination machine or cluster |\n| `--provision <provider>` | Provision the target through a cloud provider first, for example `hetzner` or `linode` |\n| `--checkpoint` | Not accepted for now. The app starts fresh from its disk on the target |\n| `--bwlimit <limit>` | Transfer cap, for example `12.5M`, `12Mi` or `100Mbps` |\n| `--skip-dns` | Leave DNS records unchanged |\n| `--keep-source` | Keep the source images after a successful move |\n| `--delta-base <guid>`, `--strategy <strategy>` | Advanced control of the cutover delta. See [delta transfer](/en/docs/repo-branching-delta) |"
+      "text": "| Option | Description |\n|---|---|\n| `--to <place>` | Destination machine or cluster |\n| `--provision <provider>` | Provision the target through a cloud provider first, for example `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--bwlimit <limit>` | Transfer cap, for example `12.5M`, `12Mi` or `100Mbps` |\n| `--skip-dns` | Leave DNS records unchanged |\n| `--keep-source` | Keep the source images after a successful move |\n| `--delta-base <guid>`, `--strategy <strategy>` | Advanced control of the cutover delta. See [delta transfer](/en/docs/repo-branching-delta) |"
     },
     {
       "title": "Migrate a repository",
@@ -9201,7 +9195,7 @@
       "title": "Repositories",
       "heading": "Mount and unmount",
       "url": "/en/docs/repositories#mount-and-unmount",
-      "text": "Mounting is part of deploy: `rdc repo up` decrypts and mounts the repository, then runs its Rediaccfile. There is no separate mount command.\n\n```bash\nrdc repo up my-app --no-start     # mount only, run no up() steps\nrdc repo down my-app --unmount    # stop services, unmount, re-encrypt\n```\n\n`rdc repo down --checkpoint` saves the running state of containers labelled `rediacc.checkpoint=true` before unmounting. See [Services](/en/docs/services) for starting and stopping.\n\nCheck status and list: ```bash\nrdc repo status my-app\nrdc repo list -m server-1\n```\n\nThe list shows a `Type` column:\n\n| Type | Meaning |\n|---|---|\n| `grand` | A top-level repository |\n| `fork` | A fork of another repository |\n| `unknown` | The CLI cannot classify the repository, usually a leftover of an interrupted operation |\n\nClean up unknown entries with [`rdc machine prune --prune-unknown`](/en/docs/pruning#delete-unknown-images-with---prune-unknown)."
+      "text": "Mounting is part of deploy: `rdc repo up` decrypts and mounts the repository, then runs its Rediaccfile. There is no separate mount command.\n\n```bash\nrdc repo up my-app --no-start     # mount only, run no up() steps\nrdc repo down my-app --unmount    # stop services, unmount, re-encrypt\n```\n\n`--checkpoint` is not accepted in this version. The app starts from its disk. See [Services](/en/docs/services) for starting and stopping.\n\nCheck status and list: ```bash\nrdc repo status my-app\nrdc repo list -m server-1\n```\n\nThe list shows a `Type` column:\n\n| Type | Meaning |\n|---|---|\n| `grand` | A top-level repository |\n| `fork` | A fork of another repository |\n| `unknown` | The CLI cannot classify the repository, usually a leftover of an interrupted operation |\n\nClean up unknown entries with [`rdc machine prune --prune-unknown`](/en/docs/pruning#delete-unknown-images-with---prune-unknown)."
     },
     {
       "title": "Repositories",
@@ -9303,7 +9297,7 @@
       "title": "Live Migration Rules",
       "heading": "Live Migration Rules",
       "url": "/en/docs/rules-of-rediacc-criu",
-      "text": "Checkpoint and restore (CRIU) saves the memory state of running containers so they continue where they stopped, on the same machine or on another. It is opt-in per container, and applications must tolerate the connection resets that a restore causes.\n\nOpt in with a label: Add `rediacc.checkpoint=true` to each container whose process state should be kept. Containers without the label, such as databases and caches, start fresh and recover through their own mechanisms (a write-ahead log or an append-only file). CRIU is installed by `rdc machine setup`.\n\n```yaml\nlabels:\n  - \"rediacc.checkpoint=true\"\n```\n\nDo not set CRIU capabilities by hand. `renet compose` adds the minimum a labelled container needs: a small set of extra capabilities, no AppArmor confinement, and the host user namespace. Containers without the label keep the stricter default posture. Docker's default seccomp profile stays in place."
+      "text": "> `--checkpoint` is not accepted in this version. The app starts from its disk. This page describes what may come back in a later version.\n\nCheckpoint and restore (CRIU) saves the memory state of running containers so they continue where they stopped, on the same machine or on another. It is opt-in per container, and applications must tolerate the connection resets that a restore causes.\n\nOpt in with a label: Add `rediacc.checkpoint=true` to each container whose process state should be kept. Containers without the label, such as databases and caches, start fresh and recover through their own mechanisms (a write-ahead log or an append-only file). CRIU is installed by `rdc machine setup`.\n\n```yaml\nlabels:\n  - \"rediacc.checkpoint=true\"\n```\n\nDo not set CRIU capabilities by hand. `renet compose` adds the minimum a labelled container needs: a small set of extra capabilities, no AppArmor confinement, and the host user namespace. Containers without the label keep the stricter default posture. Docker's default seccomp profile stays in place."
     },
     {
       "title": "Live Migration Rules",
@@ -9699,21 +9693,15 @@
     },
     {
       "title": "Server Reference: Commands",
-      "heading": "Checkpoints",
-      "url": "/en/docs/server-reference-commands#checkpoints",
-      "text": "A checkpoint saves the state of running containers, so a fork or restore can resume them where they were. Capture one while forking:\n\n```bash\nrdc repo fork my-app --tag {tag} --checkpoint\n```\n\nThe fork resumes the saved processes on its first `rdc repo up`. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. See [Live Migration Rules](/en/docs/rules-of-rediacc-criu).\n\nBackups: Use `rdc backup snapshot` and `rdc repo push` or `rdc repo pull`. They manage credentials and machine resolution. See [Backup & Restore](/en/docs/backup-restore)."
+      "heading": "Backups",
+      "url": "/en/docs/server-reference-commands#backups",
+      "text": "Use `rdc backup snapshot` and `rdc repo push` or `rdc repo pull`. They manage credentials and machine resolution. See [Backup & Restore](/en/docs/backup-restore).\n\nMaintenance: ```bash\nrdc machine prune server-1 --dry-run   # preview leftover resources\nrdc machine prune server-1             # remove them\nrdc datastore list server-1            # datastores on the machine\nrdc datastore status <datastore>       # one datastore: usage, repositories, snapshots\nrdc repo trim -m server-1              # return freed space to the datastore\nrdc machine repair server-1            # run the safe fixes for health findings\n```"
     },
     {
       "title": "Server Reference: Commands",
-      "heading": "Maintenance",
-      "url": "/en/docs/server-reference-commands#maintenance",
-      "text": "```bash\nrdc machine prune server-1 --dry-run   # preview leftover resources\nrdc machine prune server-1             # remove them\nrdc datastore list server-1            # datastores on the machine\nrdc datastore status <datastore>       # one datastore: usage, repositories, snapshots\nrdc repo trim -m server-1              # return freed space to the datastore\nrdc machine repair server-1            # run the safe fixes for health findings\n```\n\nFilesystem sandbox: Shell sessions opened into a repository, with `rdc term connect my-app` or `rdc vscode connect my-app`, are confined to that repository's files. The confinement is applied by the server, with nothing to configure."
-    },
-    {
-      "title": "Server Reference: Commands",
-      "heading": "Hub",
-      "url": "/en/docs/server-reference-commands#hub",
-      "text": "`renet hub` installs and manages per-user environments on the server. See [Hub](/en/docs/hub).\n\nRelated: - [Server Reference](/en/docs/server-reference)\n- [Server Reference: storage](/en/docs/server-reference-storage)\n- [The CLI and the server agent](/en/docs/cli-and-server-agent)"
+      "heading": "Filesystem sandbox",
+      "url": "/en/docs/server-reference-commands#filesystem-sandbox",
+      "text": "Shell sessions opened into a repository, with `rdc term connect my-app` or `rdc vscode connect my-app`, are confined to that repository's files. The confinement is applied by the server, with nothing to configure.\n\nHub: `renet hub` installs and manages per-user environments on the server. See [Hub](/en/docs/hub).\n\nRelated: - [Server Reference](/en/docs/server-reference)\n- [Server Reference: storage](/en/docs/server-reference-storage)\n- [The CLI and the server agent](/en/docs/cli-and-server-agent)"
     },
     {
       "title": "Server Reference: Storage",
@@ -10606,19 +10594,25 @@
       "title": "Live Migration",
       "heading": "Live Migration",
       "url": "/en/docs/tutorial-live-migration",
-      "text": "![Tutorial: Live migration](/assets/tutorials/tutorial-live-migration.cast)\n\nLive Migration: > `rdc repo migrate` does not take `--checkpoint` for now, so an app restarts on the new machine and its memory does not move. The recording shows an earlier version.\n\nServers get replaced: hardware ages, providers change, regions move. `rdc repo migrate` moves a repository to another machine with one command. The demo app, `pulse`, keeps a counter in RAM and writes its beats to a database.\n\nHow it moves: ![Two phases, minimal downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)\n\nThe first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. The first copy is not part of it."
+      "text": "![Tutorial: Live migration](/assets/tutorials/tutorial-live-migration.cast)\n\nLive Migration: > `--checkpoint` is not accepted in this version. The app starts from its disk. The video shows an earlier version and says that the memory moves along: now the app restarts on the new machine, and its memory does not move.\n\nServers get replaced: hardware ages, providers change, regions move. `rdc repo migrate` moves a repository to another machine with one command. The demo app, `pulse`, keeps a counter in RAM and writes its beats to a database."
     },
     {
       "title": "Live Migration",
-      "heading": "Step 1: A counter in RAM",
-      "url": "/en/docs/tutorial-live-migration#step-1-a-counter-in-ram",
-      "text": "In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one.\n\nStep 2: Migrate it: The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running."
+      "heading": "How it moves",
+      "url": "/en/docs/tutorial-live-migration#how-it-moves",
+      "text": "![Two phases, minimal downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)\n\nThe first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. The first copy is not part of it.\n\nStep 1: A counter in RAM: In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one."
     },
     {
       "title": "Live Migration",
-      "heading": "Step 4: The source is stopped",
-      "url": "/en/docs/tutorial-live-migration#step-4-the-source-is-stopped",
-      "text": "Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next [delta transfer](/en/docs/tutorial-delta-transfer), so a later push back is cheap.\n\nStep 5: The app on the new machine: In the recording the counter goes on at 17, because that version moved the memory as well. Now the app starts from its disk: the counter begins at one again, and the database has every beat from before the move.\n\n---\n\nNext: [Delta Transfer](/en/docs/tutorial-delta-transfer)."
+      "heading": "Step 2: Migrate it",
+      "url": "/en/docs/tutorial-live-migration#step-2-migrate-it",
+      "text": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running.\n\nStep 4: The source is stopped: Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next [delta transfer](/en/docs/tutorial-delta-transfer), so a later push back is cheap."
+    },
+    {
+      "title": "Live Migration",
+      "heading": "Step 5: The app on the new machine",
+      "url": "/en/docs/tutorial-live-migration#step-5-the-app-on-the-new-machine",
+      "text": "In the recording the counter goes on at 17, because that version moved the memory as well. Now the app starts from its disk: the counter begins at one again, and the database has every beat from before the move.\n\n---\n\nNext: [Delta Transfer](/en/docs/tutorial-delta-transfer)."
     },
     {
       "title": "Managing Secrets",

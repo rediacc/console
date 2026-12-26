@@ -3754,7 +3754,7 @@
           },
           "skip_checkpoint": {
             "type": "boolean",
-            "description": "Skip CRIU checkpoint restore even if checkpoint data exists (force fresh start)"
+            "description": "No effect in this version: the app always starts from its disk"
           },
           "tls": {
             "type": "boolean",

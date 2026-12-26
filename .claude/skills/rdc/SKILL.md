@@ -115,35 +115,22 @@ rdc backup restore <repo>:<tag>@<target> --as <repo> -m <target> --up
 ## Quick-start: Copy or move to another machine
 
 ```bash
-# Checkpoint + push (captures process memory + disk state, source keeps running).
-# The checkpoint rides along with the artifact; `backup restore --up` boots from it.
-rdc repo push <repo> --to <target> --checkpoint
+# Push a copy; the source keeps running, and the copy starts from its disk.
+rdc repo push <repo> --to <target>
 rdc backup restore <repo>@<target> --as <repo> -m <target> --up
 
 # Or move the repo outright (two-phase, minimal downtime, placement follows).
-# migrate does not take --checkpoint for now: the app starts fresh from its disk.
 rdc repo migrate <repo> --to <target>
 ```
 
-The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so.
-
-## Quick-start: Same-machine fork with CRIU
-
-```bash
-# Fork with live state: app continues from checkpoint, DB starts fresh.
-# Forks are mounted automatically on first `repo up`; there is no separate `repo mount`.
-rdc repo fork <repo> --tag <tag> --checkpoint
-rdc repo up <repo>:<tag>
-```
+`--checkpoint` is not accepted in this version. The app starts from its disk.
 
 ## Quick-start: Stop and start again
 
 ```bash
-rdc repo down <repo>    # Stops; --checkpoint is not accepted for now
+rdc repo down <repo>    # Stops the app
 rdc repo up <repo>      # Starts from the disk
 ```
-
-Requires `rediacc.checkpoint=true` label on containers to checkpoint. See [backup.md](backup.md) for full CRIU details, label setup, and troubleshooting.
 
 ## Quick-start: Instant fork with Ceph (zero data transfer)
 

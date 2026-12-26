@@ -102,7 +102,7 @@ info() {
   },
   'app-postgres-criu': {
     name: 'app-postgres-criu',
-    description: `App + PostgreSQL with CRIU checkpoint/restore and IP rebind`,
+    description: `App + PostgreSQL that reconnects after its connections are cut`,
     files: {
       'app/server.mjs': `import http from 'node:http';
 
@@ -154,7 +154,7 @@ server.listen(PORT, HOST, () => {
       # Auto-route URL: https://{serviceName}.{repoName}.{machineName}.{baseDomain}
       # Example: rdc repo create myrepo -m server-1 → https://app.myrepo.server-1.example.com
       - "rediacc.service_port=3000"
-      # CRIU: keeps the memory of this container with --checkpoint (repo push, repo fork, repo down).
+      # For CRIU. --checkpoint is not accepted in this version, and the app starts from its disk.
       # eBPF handles bind rewriting, so apps do not need to track IP changes.
       - "rediacc.checkpoint=true"
 

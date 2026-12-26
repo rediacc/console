@@ -30,7 +30,9 @@ All five systems provide the kernel features Rediacc needs, including cgroups v2
 
 ## Checkpoint and restore limits
 
-`rdc repo migrate` does not take `--checkpoint` for now. Checkpoints of the other commands have these constraints:
+> `--checkpoint` is not accepted in this version. The app starts from its disk. This section describes what may come back in a later version.
+
+Checkpoints have these constraints:
 
 - **Opt-in.** Only containers labeled `rediacc.checkpoint=true` are checkpointed. Databases and stateless services start fresh on restore.
 - **Kernel.** Linux 6.1 or later on both machines.

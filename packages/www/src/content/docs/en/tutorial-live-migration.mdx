@@ -32,7 +32,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Live Migration
 
-> `rdc repo migrate` does not take `--checkpoint` for now, so an app restarts on the new machine and its memory does not move. The recording shows an earlier version.
+> `--checkpoint` is not accepted in this version. The app starts from its disk. The video shows an earlier version and says that the memory moves along: now the app restarts on the new machine, and its memory does not move.
 
 Servers get replaced: hardware ages, providers change, regions move. `rdc repo migrate` moves a repository to another machine with one command. The demo app, `pulse`, keeps a counter in RAM and writes its beats to a database.
 

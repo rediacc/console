@@ -36,7 +36,7 @@ rdc repo up my-app --no-start     # mount only, run no up() steps
 rdc repo down my-app --unmount    # stop services, unmount, re-encrypt
 ```
 
-`rdc repo down --checkpoint` saves the running state of containers labelled `rediacc.checkpoint=true` before unmounting. See [Services](/en/docs/services) for starting and stopping.
+`--checkpoint` is not accepted in this version. The app starts from its disk. See [Services](/en/docs/services) for starting and stopping.
 
 ## Check status and list
 
