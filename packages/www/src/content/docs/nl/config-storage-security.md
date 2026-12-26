@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: nl
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Beveiliging van de configuratieopslag
@@ -33,6 +33,7 @@ Ontwikkelaarstools in iemands eigen ontgrendelde browser, een script dat in de p
 | Het aantal verzegelde delen van een configuratie zien (elke machine, repository en AI-provider is een eigen deel, en dat geldt ook voor instellingen en sleutels), en zo zien dat een deel is toegevoegd of verwijderd | De naam van een deel zien |
 | Configuraties en hun geschiedenis weigeren, vertragen of verwijderen | De inhoud van de ene configuratie als die van een andere leveren, of die bewerken, zonder dat het apparaat dit merkt |
 | Een oude versie leveren aan een apparaat dat nooit een nieuwere heeft gezien | De CLI een versie leveren die ouder is dan een die ze al heeft gezien |
+| Een versie voor u verbergen, of een kopie bewaren van een versie die u heeft gewist | De ene versie voor de andere laten doorgaan |
 
 ## In de browser
 

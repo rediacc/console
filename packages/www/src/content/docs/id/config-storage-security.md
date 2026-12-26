@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: id
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Keamanan penyimpanan konfigurasi
@@ -33,6 +33,7 @@ Alat developer di browser milik seseorang yang sedang terbuka kuncinya, skrip ya
 | Melihat jumlah bagian tersegel dari sebuah konfigurasi (setiap mesin, repositori, dan penyedia AI adalah bagian tersendiri, begitu juga pengaturan dan kunci), sehingga melihat bahwa sebuah bagian ditambahkan atau dihapus | Melihat nama sebuah bagian |
 | Menolak, menunda, atau menghapus konfigurasi dan riwayatnya | Menyajikan isi satu konfigurasi sebagai konfigurasi lain, atau mengeditnya, tanpa terdeteksi perangkat |
 | Menyajikan versi lama kepada perangkat yang belum pernah melihat versi lebih baru | Menyajikan kepada CLI versi yang lebih lama daripada yang sudah pernah dilihatnya |
+| Menyembunyikan sebuah versi dari Anda, atau menyimpan salinan versi yang telah Anda hapus | Menyajikan satu versi seolah-olah versi lain |
 
 ## Di browser
 

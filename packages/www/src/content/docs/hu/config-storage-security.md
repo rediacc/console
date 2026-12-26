@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: hu
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # A konfigurációtár biztonsága
@@ -33,6 +33,7 @@ Fejlesztői eszközök egy személy saját, feloldott böngészőjében, a felol
 | Látni egy konfiguráció titkosított részeinek számát (minden gép, adattár és AI-szolgáltató külön rész, ahogy a beállítások és a kulcsok is), és így látni, hogy egy rész bekerült vagy törlődött | Látni egy rész nevét |
 | Elutasítani, késleltetni vagy törölni a konfigurációkat és az előzményeiket | Egy konfiguráció tartalmát egy másikként kiszolgálni vagy szerkeszteni úgy, hogy az eszköz ne észlelje |
 | Régi verziót kiszolgálni egy olyan eszköznek, amely még nem látott újabbat | A CLI-nek régebbi verziót kiszolgálni, mint amelyet már látott |
+| Elrejteni Ön elől egy verziót, vagy megtartani egy Ön által törölt verzió másolatát | Egy verziót egy másikként feltüntetni |
 
 ## A böngészőben
 

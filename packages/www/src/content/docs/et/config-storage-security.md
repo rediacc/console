@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: et
-sourceHash: "d8dc7947390ae38a"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "bad31ff484d9a90e"
+sourceCommit: "429bac36f3b90020cb173cc57ba6d4b618fcf02a"
 ---
 
 # Konfiguratsioonisalve turvalisus
@@ -34,7 +34,7 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 | Näha konfiguratsiooni pitseeritud osade arvu (iga masin, hoidla ja AI-pakkuja on omaette osa, samuti seaded ja võtmed) ning seega näha, et mõni osa lisati või eemaldati | Näha osa nime |
 | Keelduda konfiguratsioonidest ja nende ajaloost, neid viivitada või kustutada | Serveerida ühe konfiguratsiooni sisu teise omana ega seda muuta, ilma et seade seda märkaks |
 | Serveerida vana versiooni seadmele, mis pole uuemat kunagi näinud | Serveerida CLI-le versiooni, mis on vanem kui see, mille see juba nägi |
-| Peita versiooni teie eest või hoida alles koopiat kustutatud versioonist | Esitada üht versiooni teise pähe |
+| Peita versiooni teie eest või hoida alles koopiat versioonist, mille te kustutasite | Esitada üht versiooni teise pähe |
 
 ## Brauseris
 

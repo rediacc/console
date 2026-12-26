@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: sk
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Zabezpečenie úložiska konfigurácií
@@ -33,6 +33,7 @@ Vývojárske nástroje vo vlastnom odomknutom prehliadači používateľa, skrip
 | Vidieť počet zašifrovaných častí konfigurácie (každý stroj, repozitár a poskytovateľ AI je samostatná časť, rovnako aj nastavenia a kľúče), a teda vidieť, že časť pribudla alebo bola odstránená | Vidieť názov časti |
 | Odmietnuť, zdržať alebo odstrániť konfigurácie a ich históriu | Podsunúť obsah jednej konfigurácie ako obsah inej alebo ho upraviť bez toho, aby to zariadenie zistilo |
 | Poslať staršiu verziu zariadeniu, ktoré novšiu nikdy nevidelo | Poslať CLI verziu staršiu, než akú už videlo |
+| Skryť pred vami verziu alebo si nechať kópiu vami vymazanej verzie | Vydávať jednu verziu za inú |
 
 ## V prehliadači
 

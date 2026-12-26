@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: ro
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Securitatea stocării configurațiilor
@@ -33,6 +33,7 @@ Instrumentele pentru dezvoltatori din browserul propriu deblocat al unei persoan
 | Să vadă numărul de părți sigilate ale unei configurații (fiecare sistem, depozit și furnizor de AI este o parte separată, la fel și setările și cheile) și astfel să vadă că o parte a fost adăugată sau eliminată | Să vadă numele unei părți |
 | Să refuze, să întârzie sau să șteargă configurații și istoricul lor | Să servească conținutul unei configurații drept al alteia sau să îl editeze fără ca dispozitivul să detecteze |
 | Să servească o versiune veche unui dispozitiv care nu a văzut niciodată una mai nouă | Să servească CLI-ului o versiune mai veche decât una pe care acesta a văzut-o deja |
+| Să vă ascundă o versiune sau să păstreze o copie a unei versiuni pe care ați șters-o | Să prezinte o versiune drept alta |
 
 ## În browser
 

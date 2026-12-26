@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: hr
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Sigurnost pohrane konfiguracija
@@ -33,6 +33,7 @@ Razvojne alate u otključanom pregledniku same osobe, skriptu koja se izvršava 
 | Vidjeti broj šifriranih dijelova konfiguracije (svaki stroj, repozitorij i pružatelj AI usluga zaseban je dio, kao i postavke i ključevi), pa tako vidjeti da je dio dodan ili uklonjen | Vidjeti naziv dijela |
 | Odbiti, odgoditi ili izbrisati konfiguracije i njihovu povijest | Poslužiti sadržaj jedne konfiguracije kao drugu ili je urediti, a da to uređaj ne otkrije |
 | Poslužiti staru verziju uređaju koji nikad nije vidio noviju | Poslužiti CLI-ju verziju stariju od one koju je već vidio |
+| Sakriti verziju od vas ili zadržati kopiju verzije koju ste izbrisali | Prikazati jednu verziju kao drugu |
 
 ## U pregledniku
 

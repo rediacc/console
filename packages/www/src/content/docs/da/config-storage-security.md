@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: da
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Sikkerheden i konfigurationslageret
@@ -33,6 +33,7 @@ Udviklerværktøjer i en persons egen oplåste browser, et script, der kører p�
 | Se antallet af forseglede dele i en konfiguration (hver maskine, hvert repository og hver AI-udbyder er en del for sig, og det samme gælder indstillinger og nøgler) og dermed se, at en del er tilføjet eller fjernet | Se navnet på en del |
 | Afvise, forsinke eller slette konfigurationer og deres historik | Levere én konfigurations indhold som en andens eller redigere det, uden at enheden opdager det |
 | Levere en gammel version til en enhed, der aldrig har set en nyere | Levere CLI'en en ældre version end en, den allerede har set |
+| Skjule en version for dig eller beholde en kopi af en, du har slettet | Udgive én version for en anden |
 
 ## I browseren
 

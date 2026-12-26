@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: pl
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Bezpieczeństwo magazynu konfiguracji
@@ -33,6 +33,7 @@ Domyślnie zespoły są rozdzielone przez **kontrolę dostępu po stronie serwer
 | Widzieć liczbę zapieczętowanych części konfiguracji (każda maszyna, każde repozytorium i każdy dostawca AI to osobna część, tak samo ustawienia i klucze), a więc widzieć, że część dodano lub usunięto | Widzieć nazwy części |
 | Odmówić podania konfiguracji, opóźnić je albo usunąć wraz z historią | Podać treści jednej konfiguracji jako innej ani jej edytować tak, by urządzenie tego nie wykryło |
 | Podać starą wersję urządzeniu, które nigdy nie widziało nowszej | Podać CLI wersji starszej niż ta, którą już widziało |
+| Ukryć przed tobą wersję albo zachować kopię wersji usuniętej przez ciebie | Podać jednej wersji za inną |
 
 ## W przeglądarce
 

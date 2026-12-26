@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: lv
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Konfigurāciju krātuves drošība
@@ -33,6 +33,7 @@ Izstrādātāja rīkus paša cilvēka atbloķētā pārlūkā, skriptu, kas darb
 | Redzēt konfigurācijas aizzīmogoto daļu skaitu (katra ierīce, repozitorijs un MI pakalpojumu sniedzējs ir sava daļa, tāpat arī iestatījumi un atslēgas) un tādējādi redzēt, ka daļa ir pievienota vai noņemta | Redzēt daļas nosaukumu |
 | Atteikt, aizkavēt vai dzēst konfigurācijas un to vēsturi | Pasniegt vienas konfigurācijas saturu kā citas vai to rediģēt tā, lai ierīce to nepamanītu |
 | Pasniegt vecu versiju ierīcei, kas jaunāku nekad nav redzējusi | Pasniegt CLI versiju, kas vecāka par jau redzēto |
+| Paslēpt no jums versiju vai paturēt jūsu izdzēstas versijas kopiju | Uzdot vienu versiju par citu |
 
 ## Pārlūkā
 

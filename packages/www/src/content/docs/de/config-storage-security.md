@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: de
-sourceHash: "d8dc7947390ae38a"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "bad31ff484d9a90e"
+sourceCommit: "429bac36f3b90020cb173cc57ba6d4b618fcf02a"
 ---
 
 # Sicherheit des Config Storage
@@ -34,7 +34,7 @@ Entwicklerwerkzeuge im eigenen entsperrten Browser einer Person, ein Skript, das
 | Die Anzahl der versiegelten Teile einer Config sehen (jede Maschine, jedes Repository und jeder KI-Anbieter ist ein eigener Teil, ebenso Einstellungen und Schlüssel), und so sehen, dass ein Teil hinzugefügt oder entfernt wurde | Den Namen eines Teils sehen |
 | Configs und ihren Verlauf ablehnen, verzögern oder löschen | Den Inhalt einer Config als den einer anderen ausliefern oder ihn bearbeiten, ohne dass das Gerät es bemerkt |
 | Einem Gerät, das nie eine neuere gesehen hat, eine alte Version ausliefern | Der CLI eine Version ausliefern, die älter ist als eine, die sie schon gesehen hat |
-| Eine Version vor Ihnen verbergen oder eine Kopie einer gelöschten behalten | Eine Version als eine andere ausgeben |
+| Eine Version vor Ihnen verbergen oder eine Kopie einer Version behalten, die Sie gelöscht haben | Eine Version als eine andere ausgeben |
 
 ## Im Browser
 

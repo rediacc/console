@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: sl
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Varnost shrambe konfiguracij
@@ -33,6 +33,7 @@ Razvijalska orodja v uporabnikovem lastnem odklenjenem brskalniku, skript, ki te
 | Videti število zapečatenih delov konfiguracije (vsak stroj, repozitorij in ponudnik UI je svoj del, prav tako nastavitve in ključi) in tako videti, da je bil del dodan ali odstranjen | Videti imena dela |
 | Zavrne, zakasni ali izbriše konfiguracije in njihovo zgodovino | Podati vsebine ene konfiguracije kot druge ali je spremeniti, ne da bi naprava to zaznala |
 | Poda staro različico napravi, ki ni nikoli videla novejše | Podati CLI različice, starejše od tiste, ki jo je že videl |
+| Skrije različico pred vami ali obdrži kopijo različice, ki ste jo izbrisali | Prikazati ene različice kot druge |
 
 ## V brskalniku
 

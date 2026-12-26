@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: sv
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Säkerhet för konfigurationslagringen
@@ -33,6 +33,7 @@ Utvecklarverktyg i en persons egen upplåsta webbläsare, ett skript som körs p
 | Se antalet förseglade delar i en konfiguration (varje maskin, repository och AI-leverantör är en egen del, och det gäller även inställningar och nycklar), och därmed se att en del har lagts till eller tagits bort | Se namnet på en del |
 | Vägra, fördröja eller ta bort konfigurationer och deras historik | Leverera innehållet i en konfiguration som en annan, eller redigera den, utan att enheten upptäcker det |
 | Leverera en gammal version till en enhet som aldrig har sett en nyare | Leverera en version till CLI:t som är äldre än en det redan har sett |
+| Dölja en version för dig eller behålla en kopia av en som du har raderat | Utge en version för att vara en annan |
 
 ## I webbläsaren
 

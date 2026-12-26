@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: cs
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Zabezpečení úložiště konfigurací
@@ -33,6 +33,7 @@ Vývojářským nástrojům ve vlastním odemčeném prohlížeči, skriptu bě�
 | Vidět počet zapečetěných částí konfigurace (každý stroj, repozitář a poskytovatel AI je samostatná část, stejně jako nastavení a klíče), a tedy vidět, že nějaká část přibyla nebo byla odstraněna | Vidět název části |
 | Odmítnout, zdržet nebo odstranit konfigurace a jejich historii | Vydat obsah jedné konfigurace za jinou nebo ho upravit, aniž to zařízení zjistí |
 | Vydat starou verzi zařízení, které novější nikdy nevidělo | Vydat CLI starší verzi, než jakou už vidělo |
+| Skrýt před vámi verzi nebo si nechat kopii vámi vymazané verze | Vydat jednu verzi za jinou |
 
 ## V prohlížeči
 

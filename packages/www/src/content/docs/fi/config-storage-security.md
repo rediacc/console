@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: fi
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Konfiguraatiovaraston turvallisuus
@@ -33,6 +33,7 @@ Kehittäjätyökalut ihmisen omassa avatussa selaimessa, skripti, joka toimii si
 | Nähdä konfiguraation sinetöityjen osien määrän (jokainen kone, säilö ja tekoälypalveluntarjoaja on oma osansa, samoin asetukset ja avaimet) ja siten nähdä, että osa on lisätty tai poistettu | Nähdä osan nimeä |
 | Evätä, viivästää tai poistaa konfiguraatioita ja niiden historiaa | Tarjota yhden konfiguraation sisältöä toisen nimissä tai muokata sitä niin, ettei laite huomaisi |
 | Tarjota vanhan version laitteelle, joka ei ole nähnyt uudempaa | Tarjota CLI:lle versiota, joka on vanhempi kuin sen jo näkemä |
+| Piilottaa sinulta version tai säilyttää kopion versiosta, jonka olet poistanut | Esittää yhtä versiota toisena |
 
 ## Selaimessa
 

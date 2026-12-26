@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: lt
-sourceHash: "d8dc7947390ae38a"
+sourceHash: "bad31ff484d9a90e"
 ---
 
 # Konfigūracijų duomenų saugyklos saugumas
@@ -33,6 +33,7 @@ Programuotojo įrankiai paties žmogaus atrakintoje naršyklėje, scenarijus, ve
 | Matyti konfigūracijos šifruotų dalių skaičių (kiekvienas įrenginys, saugykla ir DI tiekėjas yra atskira dalis, kaip ir nustatymai bei raktai), taigi matyti, kad dalis buvo pridėta ar pašalinta | Matyti dalies pavadinimą |
 | Atmesti, uždelsti ar ištrinti konfigūracijas ir jų istoriją | Pateikti vienos konfigūracijos turinį kaip kitos ar jį redaguoti taip, kad įrenginys to nepastebėtų |
 | Pateikti seną versiją įrenginiui, niekada nemačiusiam naujesnės | Pateikti CLI senesnę versiją nei ta, kurią ji jau matė |
+| Nuslėpti nuo jūsų versiją arba pasilikti jūsų ištrintos versijos kopiją | Pateikti vieną versiją kaip kitą |
 
 ## Naršyklėje
 

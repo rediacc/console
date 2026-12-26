@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: tr
-sourceHash: "d8dc7947390ae38a"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "bad31ff484d9a90e"
+sourceCommit: "429bac36f3b90020cb173cc57ba6d4b618fcf02a"
 ---
 
 # Yapılandırma depolama güvenliği
