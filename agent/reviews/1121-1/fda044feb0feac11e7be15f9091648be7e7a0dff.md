@@ -22,10 +22,10 @@ Body-Sig: c256cd53dff82ebb
 Anchor: in-diff
 Claim: The README says the programs 'need nothing else but Python', but cut_cjk.py and cut_thai.py import fontTools (and the README itself names fonttools 4.61.1 as the tool that made the hashes), so a reader following the sentence would not install it.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 5e5428a54ab2c553d32c83c8ebfc459f50ab2733 | d778be9d 2026-12-26T05:14:18Z
 
 ### fda044fe.2 [low] src/email/templates/contract-notice.ts:124
 Anchor: in-diff
 Claim: If notice.handledAt is null while outcome.endsOn is set, Date.parse('') is NaN, so the comparison is false and 'over' becomes false; the cancelled mail then says the plan runs 'until' a date that may already be in the past.
 Class: other
-Resolution: open
+Resolution: not-a-bug | handledAt is always set before this mail: src/services/contract-notice.service.ts:538 sets it with the outcome and :543 mails after it; the second try selects only rows with handledAt >= a day (:345), which leaves out null | d778be9d 2026-12-26T05:14:19Z

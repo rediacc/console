@@ -22,7 +22,7 @@ Body-Sig: 1379764f3b7b3aff
 Anchor: in-diff
 Claim: The closed-place message says the machine calls from Russia, Belarus or North Korea, but renew.go:355 applies it to every HTTP 451 without checking the country, so a 451 for another legal reason shows the wrong reason.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed dd29b55eddca086a026a1649c5e0730a10040fc7 | d778be9d 2026-12-26T05:15:00Z
 
 ### e261bd31.2 [medium] pkg/telemetry/attributes.go:11
 Anchor: in-diff
@@ -34,4 +34,4 @@ Resolution: open
 Anchor: in-diff
 Claim: The control case calls New(..., debug=false), which sets the process-global OTel error handler to a no-op (telemetry.go:159) and never restores it, so later tests in the package run with OTel errors silenced.
 Class: seam-not-restored
-Resolution: open
+Resolution: fixed 99f96ee1da9a95266db060668c40553cef9380c9 | d778be9d 2026-12-26T05:15:02Z
