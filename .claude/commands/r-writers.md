@@ -113,7 +113,7 @@ A clause is `lease:<id>`, `commit:<sha>`, `item:<id>` or `box:<plan>#<sig8>`. A 
 
 A full check run, a fleet `vm:check`, an end-to-end suite and `release:local` never overlap on this machine. Writers may work beside a fleet run. The order is writers, landings, the gate run, then the heavy part of the VM list. Remote targets never wait.
 
-A spawn refused by `block_plan_concurrency` is queued: its item is leased to `worker:queue`, `--update` records the refusal and the holding item, and the brief is kept word for word. The queue is retried in order at each agent's report, before anything new. A live runner holds its real id.
+A spawn refused by `block_plan_concurrency` is queued: its item is leased to `worker:queue`, `--update` records the refusal and the holding item, and the brief is kept word for word. The queue is retried in order at each agent's report, before anything new. A live runner holds its real id, never `worker:queue`.
 
 ### 7. Land each report
 
@@ -128,7 +128,7 @@ A writer killed by an API error is resumed by the hook's `RESUME:` line, never r
 
 ### 8. Tick once, gate once, push
 
-The order is fixed: a tick voids the `ci:quick` receipt.
+Order is fixed: a tick voids the `ci:quick` receipt.
 
 1. The last landing, and any freshness bump (`npm run pins -- bump <id>`).
 2. The tick batch: every writer's report and every evidence file, each line checked against its commit or log, one `--plan-tick` at a time. One commit by path takes the ticks (paths in `live-runs.md`, *Ticks*) with the survey's ledger rows, plan, review and STATE changes of this session.
