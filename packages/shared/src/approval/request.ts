@@ -451,6 +451,62 @@ export async function actionMatchCode(digest: string, requestId: string): Promis
   return code;
 }
 
+// ─── Decline capability token (R6, AP16) ─────────────────────────────────────
+
+const DECLINE_DOMAIN = 'rediacc-action-decline-v1';
+const DECLINE_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+const REQUEST_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The push capability token of one request: base64url HMAC-SHA256 of the server key over the domain label and the
+ * request id. The push carries it to the approver's own devices (in the notification's URL fragment) and nothing
+ * else prints it, so a request id leaked through CLI output or logs cannot decline on its own.
+ */
+export async function actionDeclineToken(serverKey: string, requestId: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(serverKey) as Uint8Array<ArrayBuffer>,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    encoder.encode(`${DECLINE_DOMAIN}\0${requestId}`) as Uint8Array<ArrayBuffer>
+  );
+  return toBase64Url(new Uint8Array(mac));
+}
+
+/** Whether `token` is the decline token of `requestId` under `serverKey`, compared without an early exit. */
+export async function declineTokenMatches(
+  serverKey: string,
+  requestId: string,
+  token: string
+): Promise<boolean> {
+  if (!DECLINE_TOKEN.test(token)) return false;
+  const expected = await actionDeclineToken(serverKey, requestId);
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ token.charCodeAt(i);
+  return diff === 0;
+}
+
+/** The push payload's id field of an approval that carries a decline token: `<requestId>.<token>`. */
+export function joinPushApprovalId(requestId: string, token: string): string {
+  return `${requestId}.${token}`;
+}
+
+/** Splits a push approval id into the request id and, when it carries one, the decline token. */
+export function splitPushApprovalId(pushId: string): { id: string; token?: string } {
+  const dot = pushId.indexOf('.');
+  if (dot > 0) {
+    const id = pushId.slice(0, dot);
+    const token = pushId.slice(dot + 1);
+    if (REQUEST_ID.test(id) && DECLINE_TOKEN.test(token)) return { id, token };
+  }
+  return { id: pushId };
+}
+
 // ─── Receipts ────────────────────────────────────────────────────────────────
 
 /** Why a receipt does not admit the run in hand. */

@@ -167,6 +167,20 @@ describe('requestTap', () => {
     expect(refused.details?.[0]).toBe('APPROVAL_DECLINED');
   });
 
+  it('a decline from the notification is reported as such, and the command never dispatches', async () => {
+    const { server } = stubServer([async () => ({ status: 'declined', declinedVia: 'link' })]);
+    const outcome = await requestTap(
+      { entry: DELETE, run: RUN, requester: REQUESTER },
+      deps(server).d
+    ).catch((error: unknown) => error);
+    expect(outcome).toBeInstanceOf(TapRefusedError);
+    const refused = outcome as TapRefusedError;
+    expect(refused.reason).toBe('declined');
+    expect(refused.message).toMatch(/declined this command from the notification/);
+    expect(refused.exitCode).not.toBe(0);
+    expect(refused.details?.[0]).toBe('APPROVAL_DECLINED');
+  });
+
   it('a receipt for another digest is refused before dispatch', async () => {
     const other = await runStepDigest(
       { pathKey: 'repo delete', positionals: { ref: 'other' } },

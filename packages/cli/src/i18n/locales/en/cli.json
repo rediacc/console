@@ -4527,6 +4527,7 @@
       "matchCode": "Match code: {{code}}",
       "expired": "The approval request expired unanswered.",
       "declined": "The approver declined this command; it did not run.",
+      "declinedFromNotification": "The approver declined this command from the notification; it did not run.",
       "receiptRefused": "The approval receipt does not admit this command ({{reason}}); it did not run.",
       "tapUnavailable": "\"rdc {{command}}\" needs an approval tap, and the session that would raise it could not be opened, so nothing ran: {{error}}\n\nRestore access (`rdc auth login`, or rdc vault status), then run it again."
     },

@@ -207,7 +207,14 @@ async function receiptOf(
   }
 ): Promise<TapReceipt> {
   if (answer.status === 'declined') {
-    throw new TapRefusedError('declined', t('errors.approval.declined'), expected.requestId);
+    // The server names a decline made from the push notification (R6, AP16), which the approver did on a device
+    // that never opened the printed link.
+    const fromNotification = (answer as { declinedVia?: string }).declinedVia === 'link';
+    throw new TapRefusedError(
+      'declined',
+      t(fromNotification ? 'errors.approval.declinedFromNotification' : 'errors.approval.declined'),
+      expected.requestId
+    );
   }
   if (answer.status === 'expired') {
     throw new TapRefusedError('expired', t('errors.approval.expired'), expected.requestId);
