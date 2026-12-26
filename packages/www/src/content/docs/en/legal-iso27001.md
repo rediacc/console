@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: settings-controls
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: ab6463fb653e
+    hash: 76066bfd64d0
 ---
 
 ISO/IEC 27001:2022 is the international standard for information security management systems (ISMS). Reference: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).

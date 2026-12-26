@@ -14,7 +14,7 @@ proofs:
     hash: 3907d3c6b833
   - id: require-route
     ref: private/account/src/routes/org-security.ts#orgSecurityRoute
-    hash: 2de845a6ea82
+    hash: d42d016732ba
   - id: grace-state
     ref: private/account/src/middleware/require-org-2fa.ts#orgTwoFactorState
     hash: aae523f5fa47
@@ -50,7 +50,7 @@ proofs:
     hash: 2bcd90dba23e
   - id: levels-registry
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: ab6463fb653e
+    hash: 76066bfd64d0
   - id: posture
     ref: packages/shared/src/policy/security-levels.ts#computePosture
     hash: 0e144ed8bdb7

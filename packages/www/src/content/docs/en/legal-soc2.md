@@ -10,7 +10,7 @@ language: en
 proofs:
   - id: settings-controls
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: ab6463fb653e
+    hash: 76066bfd64d0
 ---
 
 SOC 2 is an attestation framework from the AICPA. An auditor tests whether an organization's controls work against five Trust Services Criteria: security, availability, processing integrity, confidentiality and privacy. Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
