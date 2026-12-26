@@ -292,6 +292,12 @@ function readPasswordLoginInput(options: {
   if ((options.token !== undefined || options.tokenEnv !== undefined) && stdin) {
     return Promise.reject(new ValidationError(t('commands.auth.login.tokenAndPassword')));
   }
+  if (
+    (options.token !== undefined || options.tokenEnv !== undefined) &&
+    options.org !== undefined
+  ) {
+    return Promise.reject(new ValidationError(t('commands.auth.login.tokenAndOrg')));
+  }
   if (options.token !== undefined || options.tokenEnv !== undefined || !wantsPasswordLogin(stdin))
     return Promise.resolve(undefined);
   return resolvePasswordLoginInput(stdin, options.org);

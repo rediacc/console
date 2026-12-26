@@ -984,6 +984,13 @@ describe('subscription command helpers', () => {
       ['a whitespace-only --token', ['--token', '   '], undefined, 'tokenOnArgv'],
       ['an empty --token', ['--token', ''], undefined, 'tokenOnArgv'],
       ['a literal --token', ['--token', 'rdt_literal'], undefined, 'tokenOnArgv'],
+      ['--org with --token -', ['--token', '-', '--org', 'org-1'], 'rdt_x', 'tokenAndOrg'],
+      [
+        '--org with --token-env',
+        ['--token-env', 'LOGIN_TEST_TOKEN', '--org', 'org-1'],
+        undefined,
+        'tokenAndOrg',
+      ],
     ] as const) {
       it(`login refuses ${label} before the region prompt or the server sync`, async () => {
         mockReadAccountPointer.mockReturnValue({} as { accountServer: string });
