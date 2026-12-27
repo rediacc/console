@@ -5023,7 +5023,7 @@
         "description": "Show what an app needs, which questions it asks, and the command that installs it.",
         "needs": "Needs: {{memory}} GB of memory, {{disk}} GB of space",
         "domain": {
-          "useful": "A domain is useful.",
+          "useful": "The app runs without a domain, but it needs one to be made public.",
           "required": "A domain of your own is required."
         },
         "asks": "Questions:",
@@ -5145,7 +5145,8 @@
         "license": "See whether the account has a free license."
       },
       "done": {
-        "ready": "{{app}} runs in the repository \"{{repo}}\" and is private.",
+        "ready": "{{app}} runs in the repository \"{{repo}}\". Nobody can reach it yet.",
+        "noBackup": "The app has no backup yet.",
         "admin": "The first admin is \"{{user}}\". The password is in the file {{file}} of the repository, in the line {{line}}.",
         "password": "Show it in a terminal: {{command}}",
         "publish": "Make the app public: {{command}}",

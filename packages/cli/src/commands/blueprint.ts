@@ -147,7 +147,10 @@ function printInstalled(result: InstallResult): void {
   if (running) {
     outputService.report(say('done.running', { app, repo: repository }));
     outputService.report(say('done.follow', { command: running.command }));
-  } else outputService.success(say('done.ready', { app, repo: repository }));
+  } else {
+    outputService.success(say('done.ready', { app, repo: repository }));
+    outputService.report(say('done.noBackup'));
+  }
   if (firstAdmin) {
     const { user, file, line, command } = firstAdmin;
     outputService.report(say('done.admin', { user, file, line }));

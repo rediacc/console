@@ -208,6 +208,13 @@ describe('install', () => {
     expect(printed()).toContain('stays closed');
   });
 
+  it('says of a finished install that nobody can reach the app yet and that it has no backup', async () => {
+    mocks.format.value = 'table';
+    await install('--answer', 'admin_email=a@example.com');
+    expect(printed()).toContain('Nobody can reach it yet.');
+    expect(printed()).toContain('The app has no backup yet.');
+  });
+
   it('says that an install goes on by itself, and how to wait for it', async () => {
     mocks.format.value = 'table';
     const running = { job: 'j1-2', command: 'rdc job wait j1-2' };
@@ -216,6 +223,7 @@ describe('install', () => {
     expect(printed()).toContain('The machine goes on by itself');
     expect(printed()).toContain('rdc job wait j1-2');
     expect(mocks.success).not.toHaveBeenCalled();
+    expect(printed()).not.toContain('no backup');
   });
 
   it('mentions services of the machine that belong to no app, only when there are any', async () => {
