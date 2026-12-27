@@ -22,7 +22,8 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         sub-line, an Accept naming another target, a check that does not run on the
         target, arguments the registry refuses, or a check that covers none of the
         plan's surfaces the target admits. An `LP-<target>` box on a `none` plan or
-        for an undeclared target is LP3 too.
+        for an undeclared target is LP3 too, unless the box is ticked and its block
+        retires it (`superseded_reason`, as in LP4): a retired step runs nowhere.
     LP4 an `LP-<target>` box this branch moved open -> done, in a commit authored
         strictly after `baseline_at` (the author date, which a rebase keeps), with no ledger row matching plan, box sig,
         target, VERIFIED, rc 0, clean tree and the Accept line's check and arguments.
@@ -533,6 +534,8 @@ def box_findings(
         if proof.none:
             out.append(Finding("LP3", plan.rel, "%s on a plan that declares `none`" % where))
         elif target not in proof.targets:
+            if box.done and superseded_reason(plan, box):
+                continue
             out.append(
                 Finding("LP3", plan.rel, "%s names a target the header does not declare" % where)
             )

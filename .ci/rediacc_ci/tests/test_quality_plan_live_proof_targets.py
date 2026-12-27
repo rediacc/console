@@ -2,7 +2,7 @@
 
 The shape is agent/plans/PLAN-settings-ui-migration.md's `LP-benchm` (sig dd264104): the `m` suffix keeps the label unique after a move between plans, the ledgers cite its sig, so the label stays, and its `Accept: live-proof bench account-smoke` line names the target. The cases go through the gate's own `_fixture` and `box_findings` with the committed proof map.
 
-THE CONTROLS: a label that IS a live target and disagrees with its Accept line stays LP3, and an unknown suffix whose Accept names a target the header does not declare stays LP3.
+THE CONTROLS: a label that IS a live target and disagrees with its Accept line stays LP3, and an unknown suffix whose Accept names a target the header does not declare stays LP3. A ticked box its own block retires runs nowhere, so its label is not judged, while the same box open, or ticked with plain evidence, stays LP3.
 """
 
 from __future__ import annotations
@@ -74,3 +74,26 @@ def test_a_suffixed_label_with_no_accept_line_keeps_its_label(gate: Any) -> None
     assert [t for t, _b in gate.lp_boxes(plan)] == ["benchm"]
     found = _findings(gate, "- [ ] LP-benchm [live] the bench smoke\n")
     assert any("does not declare" in f for f in found), found
+
+
+RETIRED = "  (ticked) 2026-12-27 by cafe0000: Superseded: renamed to BV1, not done\n"
+PLAIN = "  (ticked) 2026-12-27 by cafe0000: the smoke passed\n"
+
+
+def test_a_ticked_and_retired_box_with_an_unknown_label_is_not_judged(gate: Any) -> None:
+    boxes = _box("LP-bench", "bench") + "- [x] LP-vm-simple [live] two apps\n" + RETIRED
+    assert _findings(gate, boxes) == []
+
+
+@pytest.mark.parametrize(("mark", "under"), [(" ", RETIRED), ("x", PLAIN), ("x", "")])
+def test_control_an_unknown_label_that_is_open_or_not_retired_stays_red(
+    gate: Any, mark: str, under: str
+) -> None:
+    boxes = _box("LP-bench", "bench") + "- [%s] LP-vm-simple [live] two apps\n" % mark + under
+    found = _findings(gate, boxes)
+    assert any("does not declare" in f for f in found), found
+
+
+def test_control_a_retired_box_does_not_stand_in_for_a_declared_target(gate: Any) -> None:
+    found = _findings(gate, "- [x] LP-vm-simple [live] two apps\n" + RETIRED)
+    assert any("declares bench but has no" in f for f in found), found

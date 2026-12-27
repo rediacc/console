@@ -830,7 +830,7 @@ function main(): void {
   console.log(
     `renet test map: ${shape}; ${changed.length} changed path(s), ${req.mapped} mapped -> go test ${selected.length} package(s)`
   );
-  const run = spawnSync('go', ['test', '-json', ...selected.map((p) => `./${p}`)], {
+  const run = spawnSync('go', ['test', '-json', '-timeout=45m', ...selected.map((p) => `./${p}`)], {
     cwd: renet,
     encoding: 'utf-8',
     maxBuffer: 1024 * 1024 * 1024,

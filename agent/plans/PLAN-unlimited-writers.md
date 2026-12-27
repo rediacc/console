@@ -43,5 +43,6 @@ The writer cap (`wl_roster.WRITER_CAP = 25`, earlier `writer_cap: 4` in QUEUE.md
 - [x] U4 [writer] Rewrite the CLAUDE.md, `.claude/commands/writers-now.md`, `.claude/commands/wisdom.md`, `.claude/skills/**` and docs/agent-reference lines that state a writer cap or slot budget. Accept: `grep -rniE "writer.?cap|writer slots|max 4 at a time" CLAUDE.md .claude/commands .claude/skills docs/agent-reference` prints nothing; `npm run -s check:ci-prose-style` shows no new finding.
     (ticked) 2026-11-23T18:24:29Z by ace763dd: commit:d1b39b5a07 landed; guard differential 9139 passed rc=0, test-block_plan_concurrency rc=0, hook-integrity rc=0
 - [ ] U5 [lead] One wave of more than 25 writers runs with no cap refusal from any guard or the Stop hook. Accept: the wave's spawn log quoted here with the writer count.
+  Looked at on 2026-12-27: still open. No wave of that size has been needed since the caps went; the largest ones ran with up to ten writers and met no refusal.
 
 ## Outcome
