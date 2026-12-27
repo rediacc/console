@@ -82,7 +82,7 @@ export function buildRemoteRenetCommand(
   );
 }
 
-/** The ceiling for a function whose run time grows with the data it moves or waits on a health gate. */
+/** The ceiling for a function that moves data, waits on a health gate or stops an app. */
 export const DATA_TRANSFER_TIMEOUT_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -90,11 +90,12 @@ export const DATA_TRANSFER_TIMEOUT_MS = 24 * 60 * 60 * 1000;
  * the J0b additions (machine_converge_runtime, repository_trim,
  * repository_docker_prune, and the renet daemons upgrade behind
  * `daemons-restart`). A function gets 24 hours when its run time grows with the
- * data it moves, or when it waits on a health gate; every other one keeps
- * renet's 10-minute default. There is no middle class.
+ * data it moves, when it waits on a health gate, or when it stops an app; every
+ * other one keeps renet's 10-minute default. There is no middle class.
  *
  * The two sets together name EVERY function in
- * packages/shared/src/renet-contract/data/license-tiers.generated.ts, and
+ * packages/shared/src/renet-contract/data/license-tiers.generated.ts and in
+ * DELETED_FUNCTIONS (../repo/deleted-contract.ts), and
  * renet-timeout-classes.test.ts fails on a function in neither (or both), so a
  * new renet function forces a decision instead of inheriting one silently.
  */
@@ -121,6 +122,28 @@ export const LONG_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_docker_prune',
   // Each Rediaccfile's repair() may take up to its 30-minute cap, plus two health() runs per file.
   'repository_repair',
+  // They stop an app. The engine gives each down() 10 minutes, 15 where its Rediaccfile asks for them, and the unit of a
+  // daemon 17 (renet pkg/rediaccfile/rediaccfile.go, pkg/daemon/unit_sides.go). The engine bounds each step itself.
+  'repository_down',
+  'repository_down_all',
+  'repository_unmount',
+  'repository_delete',
+  'repository_delete_keep',
+  'repository_promote',
+  'repository_merge',
+  'repository_mount',
+  'daemon_start',
+  'daemon_stop',
+  'daemon_restart',
+  'daemon_setup',
+  'daemon_teardown',
+  'machine_uninstall',
+  // They remove a disk or finish a delete that was cut off (renet cmd/renet/repository_delete_end.go, repository_move_abandon.go,
+  // repository_move.go). The way back opens the disk and waits for another one on the machine (repository_undelete.go).
+  'repository_delete_end',
+  'repository_move_abandon',
+  'repository_arriving_drop',
+  'repository_undelete',
   // Two backup pushes to the destination machine, sized by the image.
   'repository_migrate',
   // Before it gives the copy its name, both machines can have to read the whole disk.
@@ -219,12 +242,7 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'container_unpause',
   'daemon_logs',
   'daemon_nop',
-  'daemon_restart',
-  'daemon_setup',
-  'daemon_start',
   'daemon_status',
-  'daemon_stop',
-  'daemon_teardown',
   'daemon_wait_docker',
   'datastore_forget',
   'datastore_list',
@@ -264,7 +282,6 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'machine_ping',
   'machine_prune',
   'machine_ssh_test',
-  'machine_uninstall',
   'machine_version',
   'network_cleanup_ips',
   'network_ensure_ips',
@@ -280,10 +297,9 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_cat',
   'repository_commit',
   'repository_commit_meta',
-  'repository_delete',
+  'repository_delete_check',
+  'repository_deleted_list',
   'repository_diff',
-  'repository_down',
-  'repository_down_all',
   'repository_exact_browse_disable',
   'repository_exact_browse_disable_all',
   'repository_exact_browse_enable',
@@ -304,22 +320,20 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_put_aside_list',
   'repository_log',
   'repository_logs',
-  'repository_merge',
-  'repository_mount',
+  'repository_move_confirm',
+  'repository_own_port',
   'repository_ownership',
   'repository_permission_grant',
   'repository_permission_revoke',
   'repository_permission_show',
   'repository_policy_get',
   'repository_policy_set',
-  'repository_promote',
   'repository_prune',
   'repository_route_reset',
   'repository_route_switch',
   'repository_status',
   'repository_template_apply',
   'repository_thaw',
-  'repository_unmount',
   'repository_validate',
   'repository_vscode_unexpose',
 ]);

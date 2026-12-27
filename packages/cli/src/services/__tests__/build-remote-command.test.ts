@@ -200,7 +200,7 @@ describe('renet run timeout', () => {
   });
 
   it('leaves other verbs on renet default and lets an explicit value win', () => {
-    expect(resolveRenetTimeoutMs('repository_down', undefined)).toBeUndefined();
+    expect(resolveRenetTimeoutMs('repository_list', undefined)).toBeUndefined();
     expect(resolveRenetTimeoutMs('backup_snapshot', 5000)).toBe(5000);
   });
 });

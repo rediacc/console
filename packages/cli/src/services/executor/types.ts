@@ -142,7 +142,7 @@ export interface ExecuteOptions {
    * this, because it holds no config.
    */
   extraMachines?: Record<string, ExtraMachine>;
-  /** Timeout in milliseconds; unset, renet cancels at 10 minutes except for the data-moving verbs resolveRenetTimeoutMs names */
+  /** Timeout in milliseconds; unset, renet cancels at 10 minutes except for the functions that resolveRenetTimeoutMs names */
   timeout?: number;
   /** Enable debug output */
   debug?: boolean;

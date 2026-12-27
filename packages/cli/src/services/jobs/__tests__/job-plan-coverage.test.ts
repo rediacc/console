@@ -14,6 +14,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CLI_CONTRACT } from '@rediacc/shared/cli-contract';
 import { describe, expect, it } from 'vitest';
+import type { DeleteCall } from '../../../commands/repo-delete-week.js';
+import { LONG_TIMEOUT_FUNCTIONS } from '../../executor/renet-command.js';
 import {
   JOB_EXCEPTIONS,
   JOB_PLANS,
@@ -35,6 +37,18 @@ interface OverlapModel {
   classFor(fn: string): string;
   classForJob(fn: string, repoGuid: string): string;
 }
+
+/** What a delete sends, from the type of the call: a new function does not compile here until it is named. */
+const DELETE_FUNCTIONS: Record<DeleteCall['functionName'], true> = {
+  repository_delete: true,
+  repository_delete_keep: true,
+  repository_delete_end: true,
+};
+
+const functionsOf = (plan: JobPlan): string[] => [
+  ...(plan.fn ? [plan.fn] : []),
+  ...(plan.orFn ?? []),
+];
 
 function quoted(list: string): string[] {
   return [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
@@ -216,6 +230,20 @@ describe('JOB_PLANS coverage', () => {
       }
       expect(TIMEOUT_CLASSES, `${cmd} timeout`).toContain(plan.timeout);
     }
+  });
+
+  it('the plan of repo delete names every function a delete sends, each with its lock', () => {
+    const plan = JOB_PLANS['repo delete'];
+    expect(functionsOf(plan).sort(byText)).toEqual(Object.keys(DELETE_FUNCTIONS).sort(byText));
+    for (const fn of functionsOf(plan)) expect(overlap.classFor(fn), fn).toBe(plan.lock);
+  });
+
+  it('a plan never names the short class for a renet function of the long one', () => {
+    const short = Object.entries(JOB_PLANS)
+      .filter(([, p]) => p.timeout !== '24h')
+      .filter(([, p]) => functionsOf(p).some((fn) => LONG_TIMEOUT_FUNCTIONS.has(fn)))
+      .map(([cmd]) => cmd);
+    expect(short).toEqual([]);
   });
 
   it('a plan that names its renet function carries the class overlap.go gives it', () => {
