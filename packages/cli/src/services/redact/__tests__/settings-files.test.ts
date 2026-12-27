@@ -14,6 +14,9 @@ describe('a file of passwords and keys', () => {
       '.docker/config.json',
       '.vault_pass',
       '.env.old',
+      '.env_prod',
+      'api_token.txt',
+      'secrets',
       '.swp/.env.swp',
     ],
   ])('is %s', (path) => {

@@ -23,6 +23,7 @@ import {
 } from './rules.js';
 import { secretSpellings } from './spellings.js';
 import { writtenFormCandidates } from './written-forms.js';
+import { blockCandidates } from './yaml-blocks.js';
 
 /** A known secret value and the label its placeholder carries (a config pointer, a runtime name). */
 export interface KnownSecret {
@@ -233,6 +234,7 @@ export class SecretRedactor {
         ...flagCandidates(scan, this.#secretNames),
         ...keyValueCandidates(scan, this.#secretNames, this.#shortValues),
         ...writtenFormCandidates(scan, this.#secretNames),
+        ...blockCandidates(scan, this.#secretNames),
       ].flatMap((c) => clip(c, holes));
       if (found.length === 0) break;
       spans = merge([...spans, ...found]);

@@ -2,7 +2,7 @@
  * The files of a repository that hold passwords and keys and little else. An assistant is not handed their text: a value
  * that stands alone, or under a name nobody knows, cannot be told from any other text.
  *
- * renet has a list of its own for a diff (`IsSecretPath`, private/renet/pkg/repodiff), which holds the same names.
+ * renet withholds the same files from a diff by a list of its own (private/renet/pkg/repodiff); a new name goes into both.
  */
 
 /** Patterns of file names, in lower case; `*` stands for any text. */
@@ -14,6 +14,7 @@ const FILES = [
   ...['.envrc', '.pgpass', '.my.cnf', 'acme.json', '*.kdbx', '*[._-]password'],
   ...['*[._-]password.txt', '.env-*', '*.env-*', 'password', 'passwords', 'password.txt'],
   ...['passwords.*', 'token', 'tokens', 'secret', '.vault_pass*', '.vault-pass*'],
+  ...['.env_*', '*.env_*', 'secrets', '*[._-]token', '*[._-]token.txt'],
 ].map((name) => new RegExp(`^${name.replaceAll('.', '\\.').replaceAll('*', '.*')}$`));
 
 /** Folders whose whole content is secret. */

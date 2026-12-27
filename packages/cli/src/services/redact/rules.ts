@@ -60,7 +60,10 @@ const SHAPES: readonly Shape[] = [
   },
   {
     label: 'encoded-data',
-    pattern: /(?<![A-Za-z0-9+/=])(?:[A-Za-z0-9+/]{64}\r?\n){3,}(?:[A-Za-z0-9+/]{1,64}={0,2})?/g,
+    pattern:
+      /(?:-----BEGIN [A-Z ]{0,40}(?:CERTIFICATE|PUBLIC KEY)-----\r?\n)?(?<![A-Za-z0-9+/=])(?:[A-Za-z0-9+/]{64}\r?\n){3,}(?:[A-Za-z0-9+/]{1,64}={0,2})?/g,
+    // A certificate and a public key are for everybody, and lines of hex are checksums.
+    accept: (value) => !value.startsWith('-----') && !/^[0-9a-f\s]+$/i.test(value),
   },
   // A file as `repo cat` leaves it in the record of its job, and any other text that long without a break.
   { label: 'file-content', pattern: /\bRDC_CAT_B64:([A-Za-z0-9+/=]+)/g, group: 1 },
@@ -146,6 +149,12 @@ const DESCRIBING_WORDS = new Set([
   'host',
   'user',
   'username',
+  'state',
+  'status',
+  'created',
+  'updated',
+  'enabled',
+  'port',
 ]);
 
 function keyWords(key: string): string[] {
@@ -224,6 +233,20 @@ export const NON_VALUES = new Set([
   '<redacted>',
 ]);
 
+/** The name of a variable that holds the value elsewhere; one with a default in it (`${A:-x}`) shows that default. */
+const REFERENCE = /^\$\{\{[^{}]*\}\}$|^\$\{[A-Za-z_]\w*\}$|^\$[A-Z_][A-Z0-9_]*$/;
+
+/** What anybody may read: ids, digests, fingerprints, the words of a public key, the name of a variable. */
+const OPEN_FORMS = [GUID, PREFIXED_DIGEST, SSH_FINGERPRINT, PUBLIC_KEY_WORD, REFERENCE];
+
+/** Where files of secrets and settings stand on a server. */
+const KNOWN_ROOT = /^(?:~|\.\.?|\/(?:run\/secrets|etc|var|home|root|mnt|opt|usr|srv))\//;
+
+/** Whether `value` is a path: under the plain name of a secret only one at a known place, since a password may begin with a slash. */
+const isPath = (value: string, key?: string): boolean =>
+  KNOWN_ROOT.test(value) ||
+  (/^\/[\w.@-]+\/[\w.@/-]*$/.test(value) && (key === undefined || !holdsSecrets(key)));
+
 /**
  * The never-redact list as it applies to a value under a secret-sounding key: GUIDs, digests,
  * fingerprints, public key words, paths, the placeholders and markers of other redactors, and
@@ -237,10 +260,8 @@ export function isKeptValue(
 ): boolean {
   if (NON_VALUES.has(value.toLowerCase())) return true;
   if (value.startsWith('<redacted') || value.startsWith('⟦secret:')) return true;
-  if (GUID.test(value) || PREFIXED_DIGEST.test(value) || SSH_FINGERPRINT.test(value)) return true;
-  if (PUBLIC_KEY_WORD.test(value)) return true;
-  // A path has a second part: a password may begin with a slash.
-  if (/^(?:~|\.\.?)?\/[\w.@-]+\/[\w.@/-]*$|^(?:~|\.\.?)\//.test(value)) return true;
+  if (OPEN_FORMS.some((one) => one.test(value))) return true;
+  if (isPath(value, key)) return true;
   if (secretNames.has(value.toLowerCase())) return true;
   if (key !== undefined && BARE_NAME_KEY.test(key) && ENV_NAME.test(value)) return true;
   return false;
@@ -303,12 +324,14 @@ export function flagCandidates(text: string, secretNames: ReadonlySet<string>): 
 // The key may sit in matching quotes (JSON, Python dicts). A name longer than this is none, and the bound keeps a
 // text without any pair from being read once for each of its words.
 const KEY_HEAD =
-  /(["']?)\b([A-Za-z_][A-Za-z0-9_.-]{0,127})\1[ \t\u00a0]*(?:={1,3}|:)(?!>)[ \t\u00a0]*/g;
+  /(["']?)\b([A-Za-z_][A-Za-z0-9_.-]{0,127})\1[ \t\u00a0]*(?:={1,3}|:(?!=))(?!>)[ \t\u00a0]*/g;
 // An auth scheme word ahead of a credential stays readable, only the credential is masked.
 const VALUE =
   /"(?:\\.|[^"\\\n])*"|"[^"\n]*"|'(?:\\.|[^'\\\n])*'|'[^'\n]*'|(?:(?:Bearer|Basic|Digest|Token|Negotiate)[ \t]+)?[^\s,;&"'}\]]+/iy;
 const SCHEME = /^(?:Bearer|Basic|Digest|Token|Negotiate)[ \t]+/i;
 const SCHEME_WORD = /^(?:Bearer|Basic|Digest|Token|Negotiate)$/i;
+/** A variable in the place of a value: `${A}`, `${{ secrets.A }}`. */
+const REFERENCE_AHEAD = /\$\{(?:\{[^{}\n]*\}\}|[A-Za-z_]\w*\})(?=[\s,;"']|$)/y;
 /** A list or an object, whose brackets are no part of a value. */
 const CONTAINER = /[[{]\s*(?:["'[\]{}\d-]|$)/y;
 
@@ -321,6 +344,8 @@ interface PairValue {
 
 /** The value of a pair at `at`; undefined where there is none, or a scheme word whose credential is masked already. */
 function pairValueAt(text: string, at: number): PairValue | undefined {
+  REFERENCE_AHEAD.lastIndex = at;
+  if (REFERENCE_AHEAD.test(text)) return undefined;
   VALUE.lastIndex = at;
   const raw = VALUE.exec(text)?.[0];
   if (raw === undefined) return undefined;
@@ -381,7 +406,10 @@ function secretsAt(
   shortValues: ReadonlySet<string>
 ): { masked: { start: number; end: number }[]; next: number } {
   if (isContainer(text, at)) {
-    return { masked: holdsSecrets(key) ? innerSecrets(text, at, secretNames) : [], next: at };
+    if (!holdsSecrets(key)) return { masked: [], next: at };
+    // Read once: a container inside it does not start a reading of its own.
+    const { found: masked, end: next } = innerSecrets(text, at, key, secretNames);
+    return { masked, next };
   }
   const found = pairValueAt(text, at);
   if (!found || found.value === '') return { masked: [], next: at };

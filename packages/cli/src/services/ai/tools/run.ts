@@ -5,7 +5,7 @@ import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { DecisionTarget } from '@rediacc/shared/policy';
-import { pieceFor } from '../../redact/window.js';
+import { pieceOf } from '../../redact/window.js';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import {
   type AgentGrantOverrides,
@@ -314,17 +314,18 @@ export async function runAiTool(
     settleStored = resolve;
   });
   try {
-    const outcome = await ctx.run({
+    const ran = await ctx.run({
       prepared: substituted,
       background: request.background,
       onEvent: (event) => ctx.onEvent?.(call.toolCallId, event),
       ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
       stored,
     });
+    const { entry, command } = decided.call;
+    const outcome = pieceOf(entry.pathKey, command.params, ran);
     const { result } = outcome;
     const status = runStatusOf(outcome);
-    const { entry, command } = decided.call;
-    const printed = pieceFor(entry.pathKey, command.params, printedOutput(outcome, status));
+    const printed = printedOutput(outcome, status);
     const shaped = shapeOutput(printed, {
       tool: spec.name,
       input,

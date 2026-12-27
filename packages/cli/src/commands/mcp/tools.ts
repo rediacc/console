@@ -183,7 +183,7 @@ async function executeTool(
     result = outcome.result;
   }
   const page = tool.pageable && typeof args.page === 'number' ? args.page : 1;
-  if (typeof result.data === 'string') {
+  if (result.success && typeof result.data === 'string') {
     result = { ...result, data: pieceFor(tool.commandPath, args, result.data) };
   }
   const text = JSON.stringify(createSessionRedactor().scrub(result), null, 2);

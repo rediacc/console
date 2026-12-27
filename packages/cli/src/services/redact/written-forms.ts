@@ -22,6 +22,8 @@ interface WrittenForm {
   pattern: RegExp;
   /** A further test for the value of a form that names a secret by a word of a sentence. */
   accept?: (value: string) => boolean;
+  /** Only for a name that says plainly that it is a secret, such as a password. */
+  plain?: true;
 }
 
 const form = (source: string, flags = 'dg'): WrittenForm => ({
@@ -52,6 +54,31 @@ const FORMS: readonly WrittenForm[] = [
   form(
     `(?<!\\\\)\\\\{1,7}["'](?<name>${NAME})\\\\{1,7}["'][ \\t]*[:=][ \\t]*(?<esc>\\\\{1,7})"(?<value>(?:(?!(?<!\\\\)\\k<esc>")[^\\n])*)`
   ),
+  // {\\"tokens\\":[\\"x\\"]}: a list or an object inside a JSON text goes as a whole
+  {
+    ...form(
+      `(?<!\\\\)(?<esc>\\\\{1,7})"(?<name>${NAME})\\k<esc>"[ \\t]*:[ \\t]*[[{](?<value>\\\\[^\\n\\]}]{1,4000})`
+    ),
+    plain: true,
+  },
+  // DB_PASSWORD | x, a line of a table
+  {
+    ...form(
+      `^[ \\t]*[|\u2502]?[ \\t]*(?<name>${NAME})[ \\t]*[|\u2502][ \\t]*(?<value>[^\\s|\u2502]+)`,
+      'dgm'
+    ),
+    accept: (value) => /[^A-Za-z_-]/.test(value),
+    plain: true,
+  },
+  // password: several words
+  {
+    ...form(
+      `^[ \\t]*(?:- )?["']?(?<name>${NAME})["']?:[ \\t]+(?<value>[^\\s"'|>[{&*!][^\\n]*[^\\s])[ \\t\\r]*$`,
+      'dgm'
+    ),
+    accept: (value) => /\s/.test(value),
+    plain: true,
+  },
   // <password>x</password>
   form(
     `<(?:[\\w-]{1,64}:)?(?!key>)(?<name>${NAME})(?:\\s[^<>]{0,300})?>(?<value>[^<>\\n]+)</`,
@@ -124,19 +151,24 @@ function isSecret(
   return keyNamesSecret(name, value, secretNames);
 }
 
+/** A quoted text without its quotes, and how many characters stand before it. */
+function unquoted(raw: string): { value: string; skip: number } {
+  const isQuoted = raw.length > 1 && /^(["']).*\1$/s.test(raw);
+  return isQuoted ? { value: raw.slice(1, -1), skip: 1 } : { value: raw, skip: 0 };
+}
+
 function candidateOf(
-  { accept }: WrittenForm,
+  { accept, plain }: WrittenForm,
   match: RegExpExecArray,
   secretNames: ReadonlySet<string>
 ): Candidate | null {
-  const raw = match.groups?.value;
+  const { value: raw, name } = match.groups ?? {};
   const at = match.indices?.groups?.value;
   if (!raw || !at) return null;
-  const quoted = /^(["']).*\1$/s.test(raw) && raw.length > 1;
-  const value = quoted ? raw.slice(1, -1) : raw;
-  if (!isSecret(value, match.groups?.name, secretNames)) return null;
-  if (accept && !accept(raw)) return null;
-  const start = at[0] + (quoted ? 1 : 0);
+  const { value, skip } = unquoted(raw);
+  const fits = (!plain || holdsSecrets(name ?? '')) && (accept?.(raw) ?? true);
+  if (!fits || !isSecret(value, name, secretNames)) return null;
+  const start = at[0] + skip;
   return { start, end: start + value.length, label: 'key-value', priority: PRIORITY_CONTEXT };
 }
 

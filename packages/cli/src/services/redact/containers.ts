@@ -5,7 +5,11 @@
 import { describesSecret, isKeptValue, keyNamesSecret } from './rules.js';
 
 /** The keys that hold the secret itself in an entry that also has a name. */
-const HOLDS_VALUE = /^(?:value|data|content|plain(?:text)?|raw)$/i;
+export const HOLDS_VALUE = /^(?:value|data|content|plain(?:text)?|raw)$/i;
+
+/** A number under a password is one; under `tokens` it is a count. */
+export const isInnerNumber = (text: string, key: string | undefined, below: string): boolean =>
+  /^\d{4,}$/.test(text) && !/token/i.test(below) && (key === undefined || HOLDS_VALUE.test(key));
 
 /** Whether the text under `key`, somewhere below the name of a secret, is a secret; `named`: its object has a name. */
 export function isInnerSecret(
@@ -23,6 +27,8 @@ export function isInnerSecret(
 interface Text {
   start: number;
   end: number;
+  /** It stands without quotes. */
+  bare?: true;
 }
 
 interface Frame {
@@ -31,7 +37,7 @@ interface Frame {
   last?: Text;
 }
 
-const TOKEN = /"(?:\\.|[^"\\\n])*"|[[\]{}:,]|[^\s"[\]{}:,]+|\s+/y;
+const TOKEN = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[[\]{}:,]|[^\s"'[\]{}:,]+|\s+|["']/y;
 /** A container larger than this is no list of secrets. */
 const TOKENS_MAX = 4000;
 
@@ -43,41 +49,56 @@ function settle(frame: Frame): void {
 }
 
 /** The quoted texts of a closed frame that are secrets. */
-function secretsOf(text: string, { entries }: Frame, secretNames: ReadonlySet<string>): Text[] {
+function secretsOf(
+  text: string,
+  { entries }: Frame,
+  below: string,
+  secretNames: ReadonlySet<string>
+): Text[] {
   const named = entries.some(({ key }) => key?.toLowerCase() === 'name');
   return entries
-    .filter(({ key, at }) => isInnerSecret(text.slice(at.start, at.end), key, named, secretNames))
+    .filter(({ key, at }) => {
+      const value = text.slice(at.start, at.end);
+      return at.bare
+        ? isInnerNumber(value, key, below)
+        : isInnerSecret(value, key, named, secretNames);
+    })
     .map(({ at }) => at);
 }
 
-/** The secret texts in the container that opens at `start` of `text`. */
+/** The secret texts in the container that opens at `start` of `text` under the name `below`, and where it ends. */
 export function innerSecrets(
   text: string,
   start: number,
+  below: string,
   secretNames: ReadonlySet<string>
-): Text[] {
+): { found: Text[]; end: number } {
   const found: Text[] = [];
   const open: Frame[] = [];
   const close = () => {
     const frame = open.pop();
     if (!frame) return;
     settle(frame);
-    found.push(...secretsOf(text, frame, secretNames));
+    found.push(...secretsOf(text, frame, below, secretNames));
   };
-  const reader = new RegExp(TOKEN.source, TOKEN.flags);
-  reader.lastIndex = start;
-  for (let read = 0; read < TOKENS_MAX; read++) {
-    const at = reader.lastIndex;
-    const token = reader.exec(text)?.[0];
-    if (token === undefined) break;
+  const take = (token: string, at: number) => {
     if (/^[[{]$/.test(token)) open.push({ entries: [] });
     else if (/^[\]}]$/.test(token)) close();
     else readInto(open.at(-1), token, at, text);
-    if (open.length === 0) return found;
+  };
+  const reader = new RegExp(TOKEN.source, TOKEN.flags);
+  reader.lastIndex = start;
+  let end = start;
+  for (let read = 0; read < TOKENS_MAX; read++) {
+    const token = reader.exec(text)?.[0];
+    if (token === undefined) break;
+    take(token, end);
+    end = reader.lastIndex;
+    if (open.length === 0) break;
   }
   // It was cut off: what is open is judged as it stands.
   while (open.length > 0) close();
-  return found;
+  return { found, end: Math.max(end, start + 1) };
 }
 
 function readInto(frame: Frame | undefined, token: string, at: number, text: string): void {
@@ -86,7 +107,9 @@ function readInto(frame: Frame | undefined, token: string, at: number, text: str
   else if (token === ':') {
     frame.key = frame.last ? text.slice(frame.last.start, frame.last.end) : undefined;
     frame.last = undefined;
-  } else if (token.startsWith('"')) {
+  } else if (/^["']./.test(token)) {
     frame.last = { start: at + 1, end: at + token.length - 1 };
+  } else if (/^\d+$/.test(token)) {
+    frame.last = { start: at, end: at + token.length, bare: true };
   }
 }

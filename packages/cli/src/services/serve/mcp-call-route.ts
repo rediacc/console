@@ -47,7 +47,7 @@ import { argvHashOf } from '../ai/approvals.js';
 import { unknownRefProblem } from '../ai/config-refs.js';
 import { type AiToolGate, MCP_GATE } from '../ai/guards/pipeline.js';
 import { callTargetRef, requestOf, runAiTool } from '../ai/tools.js';
-import { pieceFor } from '../redact/window.js';
+import { pieceOf } from '../redact/window.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
 import {
@@ -196,8 +196,7 @@ async function guarded(
         placeholders: redactor.placeholders,
         run: async (run) => {
           const outcome = await dispatch(run);
-          const stdout = pieceFor(command.pathKey, request.params, outcome.stdout);
-          captured = { ...outcome, stdout };
+          captured = pieceOf(command.pathKey, request.params, outcome);
           return outcome;
         },
       },
