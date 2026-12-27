@@ -479,7 +479,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 81 | 0 | 13 | 23340 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 380 | 4 | 57 | 91060 |
 | `agent/plans/PLAN-app-chrome.md` | approved | 105 | 0 | 10 | 27439 |
-| `agent/plans/PLAN-apps-on-the-internet.md` | approved | 181 | 33 | 0 | 30478 |
+| `agent/plans/PLAN-apps-on-the-internet.md` | approved | 182 | 33 | 0 | 30715 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 802 | 2 | 49 | 116600 |
 | `agent/plans/PLAN-backup-integrity.md` | approved | 517 | 0 | 56 | 84447 |
@@ -632,7 +632,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 81 | 1 | 12 | 14170 |
 | `agent/plans/PLAN-openbao-migration.md` | approved | 75 | 8 | 4 | 13868 |
 | `agent/plans/PLAN-org-security-levels.md` | approved | 460 | 7 | 48 | 77717 |
-| `agent/plans/PLAN-own-storage-cleanup.md` | approved | 172 | 20 | 0 | 30183 |
+| `agent/plans/PLAN-own-storage-cleanup.md` | approved | 174 | 21 | 0 | 30354 |
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21597 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 39 | 0 | 3 | 4544 |

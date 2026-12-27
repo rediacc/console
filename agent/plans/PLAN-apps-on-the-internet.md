@@ -51,7 +51,7 @@ Live-Proof: vm, bench -- the engine, rdc and the portal change; the steps AV1 to
    - `source` (`app`, `default`, `limit`, `person`, `automatic`, `install`), with `by`, `since` and `until` where they apply;
    - `stillPublic` (paths that a tested blueprint declares, absent otherwise);
    - `advisories` (the count of open ones and the worst verdict).
-   A reader that meets a value it does not know shows the address as closed and says so.
+   A list that meets a state it does not know says "unknown, it may be open", never "closed"; an unknown source or kind leaves a known state as it is. The engine itself treats a record it cannot read as closed (Design 3).
 
 3. The record. The engine keeps one exposure record per repository beside the route hold, outside the app's data and written by root only. It holds the state of the web part, a state per port, and three keys of the app: its own state, how its copies start, and automatic closing. The hold stays what BP5 builds and gains the reasons `emergency` and `automatic`. While a hold stands the app is closed, whatever the record says. A record or hold that cannot be read counts as closed.
 
@@ -95,9 +95,9 @@ Live-Proof: vm, bench -- the engine, rdc and the portal change; the steps AV1 to
 
 ### Phase A: the shape and the list
 
-- [ ] AN1 [lead] packages/shared/src/exposure/state.ts (new), packages/shared/src/exposure/__tests__/state.test.ts (new): the row of Design 2, the order of states, and a parser that reads an unknown state, source or reason as closed and refuses `login` on a port, since a login exists for web addresses only. Owner: lead, with the session ai. Control: a row with a planted unknown state reads as closed, and a port with `login` is refused, never read as public. Accept: `cd packages/shared && npx vitest run src/exposure/__tests__/state.test.ts` (1 day)
+- [ ] AN1 [lead] packages/shared/src/exposure/state.ts (new), packages/shared/src/exposure/__tests__/state.test.ts (new): the row of Design 2, the order of states, and a parser that names what it cannot read and refuses `login` on a port, since a login exists for web addresses only. Owner: lead, with the session ai. Control: a row with a planted unknown state reads as unknown and possibly open, and a port with `login` reads the same way. Accept: `cd packages/shared && npx vitest run src/exposure/__tests__/state.test.ts` (1 day)
 - [ ] AN2 [writer] packages/cli/src/services/ai/tools/reach-list.ts (new), packages/cli/src/services/ai/__tests__/reach-list.test.ts (new): the read-only list as a chat tool and for connected AI programs, cut to the caller's limit, built on rows of AN1 until AN3 lands. Owner: ai. Control: a caller limited to one machine gets no row of another. Accept: `cd packages/cli && npx vitest run src/services/ai/__tests__/reach-list.test.ts` (2 days)
-- [ ] AN3 [writer, wire] packages/cli/src/commands/repo-access.ts (new), packages/cli/src/services/exposure/list.ts (new), rows in packages/cli/src/config/command-metadata.ts: `rdc repo access list|show`, with the open advisories joined in. Owner: lead. Control: an address whose state the engine cannot read is listed as closed with that note. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/repo-access-list.test.ts` (3 days)
+- [ ] AN3 [writer, wire] packages/cli/src/commands/repo-access.ts (new), packages/cli/src/services/exposure/list.ts (new), rows in packages/cli/src/config/command-metadata.ts: `rdc repo access list|show`, with the open advisories joined in. Owner: lead. Control: an address whose state is not known is listed first, as possibly open. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/repo-access-list.test.ts` (3 days)
 
 ### Phase B: the record and the off switch in the engine
 
@@ -142,6 +142,7 @@ Wire: none -- help pages, live with the website
 - [ ] AN22 [partners] packages/www/src/content/docs/en/app-login-own-service.md (new), packages/www/src/content/docs/en/hub-oauth.md: the own sign-in service for apps; it takes over the provider settings, and the Hub page links to it. Accept: `npm run check:ci-i18n-www-content-accuracy` (2 days)
 - [ ] AN23 [partners] The pages of AN21 and AN22 and the portal keys of AN18 and AN20 in the other locales. Accept: `npm run check:ci-i18n-www-translation-freshness && npm run check:ci-i18n-completeness` (1.5 days)
 - [ ] AN24 [partners] A solution page, written only after AV1 to AV5 are ticked, with claims for released things alone. Accept: `npm run check:ci-i18n-completeness` (1 day)
+  Local-route: www-local -- the page is written and checked in this tree after the live steps AV1 to AV5, and no release is waited for
 
 ### Phase H: live proofs
 

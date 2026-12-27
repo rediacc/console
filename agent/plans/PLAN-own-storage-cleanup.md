@@ -8,7 +8,7 @@ Priority: P1 -- ruled into 5.0.0 (R4); the chat offers an own store from 5.0.0 o
 Depends-On: PLAN-chat-app-installs.md, PLAN-cli-approval-tap.md
 Concurrency: parallel -- five file-disjoint groups. A (account server): CU1, then CU3, then CU2; CU4 and CU12 beside them; CU13 by the engine session. B (CLI): CU5, then CU6 after CU3. C (portal): CU7 after CU6. D (own server): CU8. E (texts): CU9, CU10 (partners), CU11. CU1, CU5, CU8 and CU9 start together. packages/cli/src/config/command-metadata.ts is edited after BP16 of PLAN-chat-app-installs.md. CV1 and CV2 run as soon as CU1 has landed, since CU6 waits for what CV2 shows.
 Owns: agent/plans/PLAN-own-storage-cleanup.md, private/account/src/services/backup-store-conformance.ts, private/account/src/services/backup-store-registry.ts, private/account/src/services/backup-cleanup-plan.service.ts, private/account/src/services/backup-gc.service.ts, private/account/src/services/backup-refset.ts, private/account/src/services/backup-replicate.service.ts, private/renet/pkg/chunkstore/grants.go, private/account/src/routes/backup-stores.ts, private/account/src/routes/backups.ts, private/account/src/middleware/delete-receipt.ts, private/account/web/src/pages/BackupStorage.tsx, packages/cli/src/commands/backup-store-clean.ts, packages/cli/src/commands/backup-store-key.ts, packages/cli/src/services/backup/store-clean-check.ts, packages/cli/src/services/backup/store-lock-r2.ts, packages/cli/src/services/server/box-scripts.ts, private/elite/docker-compose.yml, private/elite/docker-compose.standalone.yml, private/elite/BACKUP.md, packages/www/src/content/docs/en/backup-destinations.md
-Live-Proof: bench -- the account server and the command service change; the steps CV1 to CV6 beside them are run by hand on real buckets and a test machine
+Live-Proof: vm, bench -- the engine takes the answer of a locked bucket, and the account server and the command service change; the steps CV1 to CV6 beside them are run by hand on real buckets and a test machine
 
 ## Rulings
 
@@ -141,6 +141,8 @@ Wire: none -- pages and plan words, live with the website
 
 Wire: none -- runs that show the phases above on real targets
 
+- [ ] LP-vm [live] The VM checks over the engine and rdc with CU13 and phase B.
+  Accept: live-proof vm renet-live
 - [ ] LP-bench [live] The eu bench runs the account server and the command service with phases A to C.
   Accept: live-proof bench account-smoke
 - [ ] CV1 [live] A real S3 bucket with versioning: a key with the rights of Design 4 registers; a key that can delete is refused; a key that can delete under another prefix only is caught by the canary; an overwrite leaves two versions.
