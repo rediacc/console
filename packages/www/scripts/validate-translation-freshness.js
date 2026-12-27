@@ -67,6 +67,27 @@ export function computeSourceHash(frontmatter, body) {
   return digest.slice(0, 16);
 }
 
+/** What `computeSourceHash` covers, and what only one of the two pages has or says for itself. */
+const NOT_COMPARED = new Set([
+  ...['title', 'description', 'category', 'author', 'tags'],
+  ...['language', 'proofs', 'sourceHash', 'sourceCommit', 'translatedFrom'],
+]);
+
+/**
+ * Whether a translation is up to date without a change: it names the hash of this English text, and every field that the
+ * hash leaves out is the same in both pages. A field that is translated, such as the benefit of a post, never is, so a page
+ * that has one always needs its translation to be looked at.
+ */
+function isUpToDate(english, translated, expectedHash) {
+  if (String(translated.sourceHash ?? '').trim() !== expectedHash) return false;
+  const fields = new Set([...Object.keys(english), ...Object.keys(translated)]);
+  return [...fields].every(
+    (field) =>
+      NOT_COMPARED.has(field) ||
+      JSON.stringify(english[field]) === JSON.stringify(translated[field])
+  );
+}
+
 function parseMarkdown(filePath) {
   const raw = fs.readFileSync(filePath, 'utf-8');
   const parsed = matter(raw);
@@ -373,7 +394,10 @@ export function validateTranslationFreshness({
         continue;
       }
 
-      if (!langChanged && !strictAll) {
+      const langParsed = parseMarkdown(langAbs);
+
+      // What changed can be no text at all, such as the stamp of a proof.
+      if (!langChanged && !strictAll && !isUpToDate(enParsed.data, langParsed.data, expectedHash)) {
         errors.push({
           rule: 'translation-not-updated',
           file: langRel,
@@ -382,7 +406,6 @@ export function validateTranslationFreshness({
         });
       }
 
-      const langParsed = parseMarkdown(langAbs);
       const localeLineCount = countBodyLines(langParsed.content);
       const localePaddingCount = countPaddingCommentLines(langParsed.content);
       const minimumLineCount = Math.max(10, Math.floor(enLineCount * 0.4));
