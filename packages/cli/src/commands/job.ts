@@ -26,10 +26,8 @@ import {
 } from '../services/executor/job-client.js';
 import {
   cancelJob,
-  connectForJobs,
   followJobLogs,
   gcJobs,
-  type JobConnection,
   listJobs,
   readJobStatus,
   renderJobEvent,
@@ -38,14 +36,11 @@ import {
 import type { RenetEvent } from '../services/executor/types.js';
 import {
   isJobCovered,
-  isJobWithinLimits,
   isStartedHere,
   isTextWithinLimits,
-  jobNotCovered,
   jobsWithinLimits,
   jobWithinLimits,
   machineJobsNotCovered,
-  textNotCovered,
 } from '../services/jobs/covered-jobs.js';
 import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
 import { type WaitOutcome, waitForJob } from '../services/jobs/job-wait.js';
@@ -53,11 +48,11 @@ import { openTicketStore, sshWaitDeps } from '../services/jobs/remote-deps.js';
 import { outstandingSteps, type StepRunReport } from '../services/jobs/run-job.js';
 import { pendingStepNames } from '../services/jobs/steps.js';
 import type { Ticket } from '../services/jobs/ticket-store.js';
-import type { RenetAccess } from '../services/renet/renet-execution.js';
 import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
 import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
+import { assertTextWithinLimits, readWithinLimits, withJobConnection } from './job-reading.js';
 
 /** Default GC horizon: one week, matching renet's own default. */
 const DEFAULT_GC_HOURS = 168;
@@ -81,20 +76,6 @@ const DEFAULT_STALE_MS = 24 * 3_600_000;
 /** Options once the target machine is known: required for gc, resolved from `-m` or the ticket elsewhere. */
 type MachineJobOptions = JobCommandOptions & { machine: string };
 
-/** Run a job command against a machine, always releasing the connection. */
-async function withJobConnection<T>(
-  machineName: string,
-  access: RenetAccess,
-  fn: (conn: JobConnection) => Promise<T>
-): Promise<T> {
-  const conn = await connectForJobs(machineName, access);
-  try {
-    return await fn(conn);
-  } finally {
-    conn.lease.release();
-  }
-}
-
 /**
  * The machine and job id a command acts on: `-m` wins, otherwise the local ticket
  * for that id supplies the machine. With neither the command cannot know whose
@@ -112,33 +93,6 @@ function resolveJobTarget(
   const machine = machineOption ?? ticket?.machine;
   if (!machine) throw new Error(t('commands.job.machineRequired', { jobId }));
   return { machine, jobId };
-}
-
-/**
- * The job that a connection with limits asks for, or undefined without limits. Whatever is not there for this connection is refused in one
- * way: a job of another app, of no app or of an unknown one, no job at all, and an id that is none. The tickets of this machine are
- * not asked, since they belong to whoever started them.
- */
-async function readWithinLimits(
-  jobId: string,
-  machine: string | undefined,
-  may = isJobWithinLimits
-): Promise<JobStatus | undefined> {
-  if (!areNamesHidden()) return undefined;
-  if (!machine || !isJobId(jobId)) throw jobNotCovered(jobId);
-  const status = await withJobConnection(machine, 'read-only', (conn) =>
-    readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine).catch((error: unknown) => {
-      throw may({ job_id: jobId }) ? error : jobNotCovered(jobId);
-    })
-  );
-  if (!may(status)) throw jobNotCovered(jobId);
-  return status;
-}
-
-/** Refuse what a job wrote, unless this request may read it. */
-async function assertTextWithinLimits(jobId: string, machine: string | undefined): Promise<void> {
-  const status = await readWithinLimits(jobId, machine);
-  if (status && !isTextWithinLimits(status)) throw textNotCovered(jobId);
 }
 
 function ticketStateLabel(ticket: Ticket): string {

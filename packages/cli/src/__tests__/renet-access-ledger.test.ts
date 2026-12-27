@@ -32,11 +32,11 @@ const ACCESS_CALLEES: Record<string, number | { arg: number; property: string }>
 /** `file::enclosingFunction::callee` -> the declared access of each call, in source order. */
 const LEDGER: Record<string, string[]> = {
   'commands/backup-ops.ts::runBackupNow::acquireRemoteRenet': ['provision'],
-  'commands/job.ts::withJobConnection::connectForJobs': ['<forwarded>'],
+  'commands/job-reading.ts::withJobConnection::connectForJobs': ['<forwarded>'],
   // `job list`, `job status`.
   'commands/job.ts::registerJobCommands::withJobConnection': ['read-only', 'read-only'],
   // `job status` for a connection with limits.
-  'commands/job.ts::readWithinLimits::withJobConnection': ['read-only'],
+  'commands/job-reading.ts::readWithinLimits::withJobConnection': ['read-only'],
   'commands/job.ts::runJobLogs::withJobConnection': ['read-only'],
   'commands/job.ts::runJobCancel::withJobConnection': ['provision'],
   'commands/job.ts::runJobGc::withJobConnection': ['provision'],
