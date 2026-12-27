@@ -4,19 +4,28 @@
  * right of a grant. On 2026-12-25 claude.ai wrote `rdc repo create name@machine`, a line the CLI refuses.
  */
 import { WK_SITE_ORIGIN } from '../config/well-known.generated.js';
-import { docName, type Found, type KnowledgeSearch, type SearchKind } from './knowledge/search.js';
+import {
+  docName,
+  type Found,
+  type KnowledgeSearch,
+  type PageText,
+  type SearchKind,
+} from './knowledge/search.js';
 
 export const HELP_TOOL = 'help';
 
 const QUERY_MAX = 200;
 const EXCERPT_MAX = 700;
 
+/** What `help` looks in; `page` reads one docs page. Both servers take these and no other. */
+export const HELP_KINDS = ['any', 'commands', 'docs', 'page'] as const;
+
 /** The tool as both servers list it. The description states what it does and asks nothing of the model. */
 export const HELP_TOOL_WIRE = {
   name: HELP_TOOL,
   title: 'Rediacc help',
   description:
-    'Looks up rdc commands and the Rediacc documentation by a few English words. Answers with the exact command line and its options, the tool that runs it, and excerpts of the docs with links. Reads public documentation only and changes nothing.',
+    'Looks up rdc commands and the Rediacc documentation by a few English words. Answers with the exact command line and its options, the tool that runs it, and excerpts of the docs with links; reads a found page on with kind page. Reads public documentation only and changes nothing.',
   inputSchema: {
     type: 'object' as const,
     properties: {
@@ -24,12 +33,14 @@ export const HELP_TOOL_WIRE = {
         type: 'string',
         minLength: 1,
         maxLength: QUERY_MAX,
-        description: 'A few English words, for example "create repository" or "restore one file"',
+        description:
+          'A few English words, for example "create repository" or "restore one file"; with kind page, the link of a docs page',
       },
       kind: {
         type: 'string',
-        enum: ['any', 'commands', 'docs'],
-        description: 'What to look in (default: any)',
+        enum: [...HELP_KINDS],
+        description:
+          'What to look in (default: any); docs explains how something works, page reads one docs page',
       },
     },
     required: ['query'],
@@ -106,9 +117,17 @@ export function helpText(found: Found, context: HelpContext): string {
 }
 
 /** Said to a call whose arguments are not usable. */
-export const HELP_USAGE = 'help takes a query of a few words, and kind: any, commands or docs.';
+export const HELP_USAGE =
+  'help takes a query of a few words, and kind: any, commands, docs, or page with a docs link as query.';
 
-const KINDS: ReadonlySet<unknown> = new Set(['any', 'commands', 'docs']);
+function pageText(page: PageText | undefined): string {
+  if (page === undefined) return 'No such docs page. Search first, then read the link of a hit.';
+  const { title, url, text, next } = page;
+  const more = next ? [`The page goes on: kind page, query ${next}`] : [];
+  return [`${title}\n  ${WK_SITE_ORIGIN}${url}`, text, ...more].join('\n\n');
+}
+
+const KINDS: ReadonlySet<unknown> = new Set(HELP_KINDS);
 
 /** The answer to one `help` call, or undefined when its arguments are not usable. */
 export async function answerHelp(
@@ -118,5 +137,6 @@ export async function answerHelp(
 ): Promise<string | undefined> {
   const { query, kind = 'any' } = args;
   if (typeof query !== 'string' || query.trim() === '' || !KINDS.has(kind)) return undefined;
+  if (kind === 'page') return pageText(await knowledge.read(query.slice(0, QUERY_MAX)));
   return helpText(await knowledge.search(query.slice(0, QUERY_MAX), kind as SearchKind), context);
 }

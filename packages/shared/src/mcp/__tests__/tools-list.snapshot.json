@@ -1018,7 +1018,7 @@
   {
     "name": "help",
     "title": "Rediacc help",
-    "description": "Looks up rdc commands and the Rediacc documentation by a few English words. Answers with the exact command line and its options, the tool that runs it, and excerpts of the docs with links. Reads public documentation only and changes nothing.",
+    "description": "Looks up rdc commands and the Rediacc documentation by a few English words. Answers with the exact command line and its options, the tool that runs it, and excerpts of the docs with links; reads a found page on with kind page. Reads public documentation only and changes nothing.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1027,12 +1027,12 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "description": "A few English words, for example \"create repository\" or \"restore one file\""
+          "description": "A few English words, for example \"create repository\" or \"restore one file\"; with kind page, the link of a docs page"
         },
         "kind": {
-          "description": "What to look in (default: any)",
+          "description": "What to look in (default: any); docs explains how something works, page reads one docs page",
           "type": "string",
-          "enum": ["any", "commands", "docs"]
+          "enum": ["any", "commands", "docs", "page"]
         }
       },
       "required": ["query"]

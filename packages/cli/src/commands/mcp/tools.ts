@@ -5,7 +5,7 @@ import type {
   ServerContext,
 } from '@modelcontextprotocol/server';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import { answerHelp, HELP_TOOL_WIRE, HELP_USAGE } from '@rediacc/shared/mcp/help';
+import { answerHelp, HELP_KINDS, HELP_TOOL_WIRE, HELP_USAGE } from '@rediacc/shared/mcp/help';
 import { publicKnowledge } from '@rediacc/shared/mcp/knowledge/source';
 import { wireDescription, wireFieldDescription, wireTitle } from '@rediacc/shared/mcp/wire';
 import { z } from 'zod';
@@ -182,7 +182,7 @@ function registerHelp(server: McpServer, offered: ReadonlySet<string>): void {
       _meta,
       inputSchema: z.object({
         query: z.string().min(query.minLength).max(query.maxLength).describe(query.description),
-        kind: z.enum(['any', 'commands', 'docs']).optional().describe(kind.description),
+        kind: z.enum(HELP_KINDS).optional().describe(kind.description),
       }),
     },
     async (args: Record<string, unknown>): Promise<CallToolResult> => {

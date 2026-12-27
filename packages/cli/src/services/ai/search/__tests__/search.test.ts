@@ -3,10 +3,11 @@ import type { SearchIndex } from '@rediacc/shared/mcp/knowledge/index-schema';
 import {
   createKnowledgeSearch,
   type Found,
+  READ_MAX_CHARS,
   SEARCH_MAX_HITS,
 } from '@rediacc/shared/mcp/knowledge/search';
 import { describe, expect, it, vi } from 'vitest';
-import { ANSWER_MAX_CHARS, NO_MATCH, searchAnswer } from '../answer.js';
+import { ANSWER_MAX_CHARS, NO_MATCH, NO_PAGE, pageAnswer, searchAnswer } from '../answer.js';
 
 const command = (path: string, purpose: string, terms: string[]) => ({
   path,
@@ -195,5 +196,61 @@ describe('tokens', () => {
     expect(tokens('upgrading')).toEqual(tokens('upgrades'));
     expect(tokens('policies')).toEqual(tokens('policy'));
     expect(tokens('deleted')).toEqual(tokens('delete'));
+  });
+});
+
+describe('a question that wants an explanation', () => {
+  const part = (page: string, heading: string, text: string, about?: string) => ({
+    ...{ title: page, heading, text, about },
+    url: `/en/docs/${page.toLowerCase()}${heading === page ? '' : `#${heading.toLowerCase()}`}`,
+  });
+  const deep = 'A schedule and a backup, a schedule and a backup.';
+  const docs = [
+    part('Limits', 'Quota', deep),
+    part('Schedules', 'Schedules', 'Backups run on a timer.', 'How scheduled backups work.'),
+    part('Schedules', 'Bind', `${deep} Bind it to a machine.`),
+    part('Forks', 'Forks', 'A fork has the same data.', 'What a fork is.'),
+  ];
+  const search = searchOf({ ...INDEX, docs });
+
+  it('leads with the page about it, once, before a deep part that only has the words', async () => {
+    const found = await search.search('how do scheduled backups work', 'docs');
+    const pages = found.docs.map(({ title }) => title);
+    expect(pages[0]).toBe('Schedules');
+    expect(new Set(pages).size).toBe(pages.length);
+  });
+
+  it('meets the words people use for a thing the docs call otherwise', async () => {
+    const found = await search.search('can I clone it', 'docs');
+    expect(found.docs[0]?.title).toBe('Forks');
+  });
+
+  it('reads a page from the part a link names, and from its start without one', async () => {
+    const link = 'https://www.example.com/en/docs/schedules#bind';
+    expect((await search.read(link))?.text).toMatch(/^## Bind\n/);
+    expect((await search.read('schedules'))?.text).toMatch(/^## Schedules\n[\s\S]*## Bind\n/);
+    expect((await search.read('schedules#gone'))?.text).toMatch(/^## Schedules\n/);
+  });
+
+  it('reads a long page to its end in bounded steps, each part once', async () => {
+    const parts = Array.from({ length: 9 }, (_, n) =>
+      part('Long', `Part${n}`, 'word '.repeat(230))
+    );
+    const long = searchOf({ ...INDEX, docs: parts });
+    const seen: string[] = [];
+    let ref: string | undefined = 'long';
+    while (ref !== undefined && seen.length < 20) {
+      const page = await long.read(ref);
+      expect(page?.text.length).toBeLessThanOrEqual(READ_MAX_CHARS);
+      seen.push(...(page?.text.match(/Part\d/g) ?? []));
+      ref = page?.next;
+    }
+    expect(seen).toEqual(parts.map(({ heading }) => heading));
+  });
+
+  it('says that a page it does not hold is not there', async () => {
+    for (const ref of ['admin-portal', '', '#bind', 'schedules@99', '../../etc/passwd'])
+      expect(await search.read(ref), ref).toBeUndefined();
+    expect(JSON.parse(pageAnswer(undefined))).toEqual({ note: NO_PAGE });
   });
 });

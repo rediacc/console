@@ -50,6 +50,12 @@ export class Bm25 {
     this.averageLength = total / Math.max(1, texts.length) || 1;
   }
 
+  /** The score of every text for a query, in the order of the list. */
+  scores(query: string): number[] {
+    const words = [...new Set(tokens(query))];
+    return this.counts.map((count, at) => this.score(words, count, this.lengths[at] ?? 0));
+  }
+
   /** The positions of the texts that share a word with the query, best first; a tie keeps the list order. */
   rank(query: string): number[] {
     const words = [...new Set(tokens(query))];

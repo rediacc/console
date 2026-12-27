@@ -183,6 +183,18 @@ describe.skipIf(SKIP_WIN32)('the mcp serve stdio server, driven by the SDK v2 cl
     expect(first?.text).toContain('Runs here with the tool repo_create.');
   });
 
+  it('reads a docs page a search has found', async () => {
+    const result = await client.callTool({
+      name: 'help',
+      arguments: { query: 'backup-restore-schedules', kind: 'page' },
+    });
+    const [first] = result.content as { text: string }[];
+    expect(first?.text).toMatch(
+      /^Scheduled Backups\n {2}https:\/\/\S+\/en\/docs\/backup-restore-schedules/
+    );
+    expect(first?.text).toContain('\n## ');
+  });
+
   it('a read tool (machine_list) answers from the config through the child rdc', async () => {
     const { isError, envelope } = await callTool('machine_list', {});
     expect(isError, JSON.stringify(envelope)).toBe(false);

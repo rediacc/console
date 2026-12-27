@@ -199,3 +199,13 @@ it('the real index knows the commands the chat has no tool for', () => {
   }
   expect(docs.length).toBeGreaterThan(500);
 });
+
+it('leaves out a section that only leads elsewhere, and says once what the page is about', () => {
+  const said = 'A section with something to say about the matter. '.repeat(14);
+  const chunks = chunksOf(
+    't.md',
+    `---\ntitle: T\ndescription: "What T is."\n---\n\n## In this section\n\n- [One](/en/docs/one)\n- [Two](/en/docs/two)\n\n## A\n\n${said}\n\n## B\n\n${said}\n\n## Related\n\n- [One](/en/docs/one)\n`
+  );
+  expect(chunks.map(({ heading }) => heading)).toEqual(['A', 'B']);
+  expect(chunks.map(({ about }) => about)).toEqual(['What T is.', undefined]);
+});

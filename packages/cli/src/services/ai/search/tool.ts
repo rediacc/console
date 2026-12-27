@@ -4,7 +4,7 @@ import { type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import type { FenceRedactor } from '../untrusted.js';
 import { fenceUntrusted } from '../untrusted.js';
-import { searchAnswer } from './answer.js';
+import { pageAnswer, searchAnswer } from './answer.js';
 import { NO_PORTAL, portalHits } from './places.js';
 
 /** The tool that looks up CLI commands and docs by words; it runs no command. */
@@ -14,11 +14,11 @@ export const SEARCH_TOOL = AI_SEARCH_TOOL;
 const QUERY_MAX = 200;
 
 const SEARCH_DESCRIPTION =
-  'Finds CLI commands and docs pages by a few English words. A command hit says how to use it: run (with its tool), form (with ask_form), handoff (give the person its line) or terminal. Runs nothing.';
+  'Finds CLI commands and docs pages by a few English words. A command hit says how to use it: run (with its tool), form (with ask_form), handoff (give the person its line) or terminal. kind docs: to explain what something is or how it works. kind page: reads a docs page on, query is the url of a hit or its next. Runs nothing.';
 
 const SearchInputSchema = z.strictObject({
   query: z.string().trim().min(1).max(QUERY_MAX),
-  kind: z.enum(['any', 'commands', 'docs']).optional(),
+  kind: z.enum(['any', 'commands', 'docs', 'page']).optional(),
 });
 
 const knowledge = publicKnowledge;
@@ -26,6 +26,14 @@ const knowledge = publicKnowledge;
 /** The names of all docs pages, or undefined when the index cannot be read: then no link is judged. */
 export const docsPages = (): Promise<ReadonlySet<string> | undefined> =>
   knowledge.pages().catch(() => undefined);
+
+type Kind = NonNullable<z.infer<typeof SearchInputSchema>['kind']>;
+
+async function answerOf(query: string, kind: Kind): Promise<string> {
+  if (kind === 'page') return pageAnswer(await knowledge.read(query));
+  const hits = kind === 'commands' ? NO_PORTAL : portalHits(query);
+  return searchAnswer(await knowledge.search(query, kind), kind, hits);
+}
 
 /**
  * The `search` tool. Its hits come from the index built into the CLI, public text with no value of a user in
@@ -44,8 +52,7 @@ export function searchTool(redactor: FenceRedactor): ToolSet {
       description: SEARCH_DESCRIPTION,
       inputSchema: SearchInputSchema,
       execute: async ({ query, kind = 'any' }) => {
-        const hits = kind === 'commands' ? NO_PORTAL : portalHits(query);
-        const text = searchAnswer(await knowledge.search(query, kind), kind, hits);
+        const text = await answerOf(query, kind);
         return { status: 'ok', exitCode: 0, output: fenceUntrusted(text, asIs).text };
       },
     }),

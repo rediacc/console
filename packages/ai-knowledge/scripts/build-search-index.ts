@@ -88,6 +88,8 @@ interface IndexedDoc {
   title: string;
   heading: string;
   above?: string;
+  /** What the page is about, in its own words; on its first chunk alone. */
+  about?: string;
   url: string;
   text: string;
 }
@@ -245,6 +247,17 @@ function pieces(text: string): string[] {
   return out;
 }
 
+/** What a text says beside its links: a list of links has next to nothing. */
+const saidOf = (text: string): string =>
+  text.replace(/!?\[[^\]]*\]\([^)]*\)/g, '').replace(/[\s*|:.,-]+/g, '');
+
+/** Below this many characters beside its links, a section of links explains nothing. */
+const SAID_MIN_CHARS = 60;
+
+/** Whether a section only leads elsewhere ("Related", "In this section"): it answers no question. */
+const onlyLinks = (text: string): boolean =>
+  /\]\(/.test(text) && saidOf(text).length < SAID_MIN_CHARS;
+
 /** Between the headings of a path. */
 const UNDER = ' > ';
 
@@ -256,7 +269,10 @@ const UNDER = ' > ';
 export function chunksOf(file: string, source: string): IndexedDoc[] {
   const front = /^---\n([\s\S]*?)\n---\n?/.exec(source);
   const slug = file.replace(/\.mdx?$/, '');
-  const title = /^title:\s*"?(.*?)"?\s*$/m.exec(front?.[1] ?? '')?.[1] ?? slug;
+  const inFront = (name: string) =>
+    new RegExp(`^${name}:\\s*["']?(.*?)["']?\\s*$`, 'm').exec(front?.[1] ?? '')?.[1];
+  const title = inFront('title') ?? slug;
+  const about = inFront('description');
   const sections: { heading: string; above: string; text: string }[] = [];
   const above: string[] = [];
   for (const part of plain(front ? source.slice(front[0].length) : source).split(/\n(?=#{1,3} )/)) {
@@ -269,7 +285,7 @@ export function chunksOf(file: string, source: string): IndexedDoc[] {
     const path = above.filter(Boolean).join(UNDER);
     if (level >= 0) above[level] = own;
     const text = part.replace(/^#{1,3} .*\n?/, '').trim();
-    if (!text) continue;
+    if (!text || onlyLinks(text)) continue;
     const previous = sections.at(-1);
     const joined = previous ? previous.text.length + text.length : 0;
     if (previous && previous.text.length < CHUNK_MIN_CHARS && joined <= CHUNK_MAX_CHARS) {
@@ -278,11 +294,13 @@ export function chunksOf(file: string, source: string): IndexedDoc[] {
       sections.push({ heading: own, above: path, text });
     }
   }
-  return sections.flatMap(({ heading, above: path, text }) =>
-    pieces(text).map((piece) => ({
+  return sections.flatMap(({ heading, above: path, text }, section) =>
+    pieces(text).map((piece, part) => ({
       title,
       heading,
       ...(path ? { above: path } : {}),
+      // Once for a page, on the part that opens it.
+      ...(about && section === 0 && part === 0 ? { about } : {}),
       url: `/en/docs/${slug}${heading === title ? '' : `#${anchorOf(heading)}`}`,
       text: piece,
     }))

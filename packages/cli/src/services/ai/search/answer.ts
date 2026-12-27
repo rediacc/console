@@ -1,6 +1,11 @@
 import { AI_ASK_FORM_TOOL } from '@rediacc/shared/ai/form';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
-import { docName, type Found, type SearchKind } from '@rediacc/shared/mcp/knowledge/search';
+import {
+  docName,
+  type Found,
+  type PageText,
+  type SearchKind,
+} from '@rediacc/shared/mcp/knowledge/search';
 import { permitRows } from '../../../config/command-reversibility.js';
 import { NO_PORTAL, type PortalHits } from './places.js';
 
@@ -109,4 +114,13 @@ export function searchAnswer(found: Found, kind: SearchKind, hits: PortalHits = 
   };
   while (written(parts).length > ANSWER_MAX_CHARS[kind] && dropLast(parts));
   return written(parts);
+}
+
+export const NO_PAGE = 'No such docs page. Search first, then read the url of a hit.';
+
+/** What `search` answers for a page to read; `next` is the query that reads on. */
+export function pageAnswer(page: PageText | undefined): string {
+  if (page === undefined) return JSON.stringify({ note: NO_PAGE });
+  const { title, url, text, next } = page;
+  return JSON.stringify({ title, url: `${WK_SITE_ORIGIN}${url}`, text, ...(next ? { next } : {}) });
 }

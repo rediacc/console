@@ -21,7 +21,7 @@ export const QUESTION_RULE =
 
 /** The rule that sends a term, a how-to or a possibility to `search`, and an unanswered one to the user. */
 export const SEARCH_RULE =
-  "For what a term means, how to do something or whether it is possible, call search with a few English words and answer only from its hits, in the user's language, with the docs link; if none fits, try once with other words, then say you found nothing. Explain your own earlier words from the conversation.";
+  "To explain something call search with kind docs, for how to do it or if it is possible without kind; use a few English words, answer only from hits, in the user's language, with the docs link; if none fits, try once with other words, then say you found nothing. Explain your own words from the conversation.";
 
 /** The rule for a command the chat has no tool for (R19): say so first, give its line, run nothing else. */
 export const HANDOFF_RULE =

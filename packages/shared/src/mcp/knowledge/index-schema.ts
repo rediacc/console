@@ -30,6 +30,8 @@ export const docEntrySchema = z.strictObject({
   heading: z.string(),
   /** The headings above it on its page: shown before the heading, never ranked. */
   above: z.string().min(1).optional(),
+  /** What the page is about, as it says itself: on the chunk that opens the page, ranked and never shown. */
+  about: z.string().min(1).optional(),
   url: z.string().regex(/^\/en\/docs\/[^\s#]+(#\S+)?$/),
   text: z.string().min(1),
 });
