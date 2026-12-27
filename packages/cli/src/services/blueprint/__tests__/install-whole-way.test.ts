@@ -422,10 +422,10 @@ describe('a good install', () => {
 });
 
 describe('an install that fails', () => {
-  const STEPS = ['create', 'files', 'settings', 'hold', 'up', 'health', 'writes', 'copy'];
+  const STEPS = ['create', 'files', 'settings', 'hold', 'up', 'health', 'writes', 'copy'] as const;
   const CODES = [...STEPS, 'restart', 'data', 'end'].map((step) => `install_${step}_failed`);
   CODES.push('install_plan_refused', 'install_exists', 'install_cluster', 'install_cancelled');
-  const DISKS = ['gone', 'there', 'unknown'];
+  const DISKS = ['gone', 'there', 'unknown'] as const;
 
   it.each(CODES.flatMap((code) => DISKS.map((disk) => [code, disk] as const)))(
     'with %s and a disk that is %s gives back only what is certainly gone',
@@ -500,7 +500,7 @@ describe('a license that the machine misses', () => {
     world.places = 0;
     const error = await failed();
     expect(error.code).toBe('BLUEPRINT_BEGIN_FAILED');
-    expect(JSON.stringify(error)).toContain('rdc subscription status');
+    expect(JSON.stringify(error)).toContain('rdc auth status');
     expect(installs()).toHaveLength(0);
     expect(entry()).toBeUndefined();
   });

@@ -46,7 +46,7 @@ const IMAGE_PLACES = [
   /\bdocker(?:\s+image)?\s+pull\s+(?:-\S+\s+)*([^\s`"']+)/g,
   /\bhub\.docker\.com\/r\/([\w.-]+\/[\w.-]+)/g,
   /(?<![\w./-])((?:docker\.io|ghcr\.io)\/[\w./-]+)/g,
-];
+] as const;
 const RUN = /\bdocker\s+(?:container\s+)?(?:run|create)\s([^`]*?)(?:`|$|\n(?!\s))/g;
 
 /** The command after the image can hold more names, so only the first word that is an image counts. */

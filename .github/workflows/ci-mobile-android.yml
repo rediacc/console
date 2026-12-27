@@ -12,11 +12,15 @@ on:
     branches: [main]
     paths:
       - packages/mobile/**
+      - packages/shared/src/config/well-known.generated.ts
+      - packages/shared/src/i18n/types.ts
       - .github/workflows/ci-mobile-android.yml
       - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
   pull_request:
     paths:
       - packages/mobile/**
+      - packages/shared/src/config/well-known.generated.ts
+      - packages/shared/src/i18n/types.ts
       - .github/workflows/ci-mobile-android.yml
       - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
 

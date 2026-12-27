@@ -44,7 +44,7 @@ import {
   installedIn,
   installParams,
 } from './install-engine.js';
-import { giveBack, SETTLE_STEP, settleFailedInstall } from './install-settle.js';
+import { giveBack, settleFailedInstall } from './install-settle.js';
 import { causeCode } from './install-texts.js';
 import {
   type BlueprintEngine,
@@ -197,7 +197,7 @@ async function planSizeGb(): Promise<number | undefined> {
 
 /** What the end of the job owes, on its ticket, so that it is done also when this command is gone by then. */
 const stepsOf = (repo: string, guid: string, machineName: string, size: string): PlannedStep[] => [
-  planStep(SETTLE_STEP, { repo, guid }),
+  planStep('settleInstall', { repo, guid }),
   planStep('identityRefresh', { function: INSTALL, repository: repo, size }),
   planStep('reconcileBackupSchedules', { machine: machineName }),
 ];

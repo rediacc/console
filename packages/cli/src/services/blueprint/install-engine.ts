@@ -118,5 +118,7 @@ export function failureIn(...texts: (string | undefined)[]): InstallFailure | un
   return { code, ...(output ? { output } : {}), disk: app_disk };
 }
 
+const NOT_KNOWN: AppDisk = 'unknown';
+
 export const diskIn = (stdout: string | undefined): AppDisk =>
-  lastAnswer(statusAnswer, [stdout])?.app_disk ?? 'unknown';
+  lastAnswer(statusAnswer, [stdout])?.app_disk ?? NOT_KNOWN;

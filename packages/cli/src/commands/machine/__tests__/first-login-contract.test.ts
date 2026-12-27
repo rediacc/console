@@ -52,8 +52,8 @@ describe('machine add in the contract', () => {
   it('a terminal-only mark that names no option is reported', () => {
     const without = contract.filter((option) => option.long !== 'ask-password');
     const problems = (options: typeof contract) =>
-      collectClassificationProblems([{ pathKey: 'machine add', options }]).filter((problem) =>
-        problem.includes('TERMINAL_ONLY_OPTIONS')
+      collectClassificationProblems([{ pathKey: 'machine add', options }]).filter(
+        (problem) => problem.includes('TERMINAL_ONLY_OPTIONS') && problem.includes('machine add')
       );
     expect(problems(without)).toHaveLength(1);
     expect(problems(contract)).toEqual([]);

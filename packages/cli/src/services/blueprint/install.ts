@@ -189,7 +189,7 @@ function failureOf(
       left: disk === 'gone' ? [] : [{ repository: repo, command: leftCommands(repo).remove }],
     },
     ...(step === 'begin' || step === 'license'
-      ? { next: { key: 'next.license', run: 'rdc subscription status' } }
+      ? { next: { key: 'next.license', run: 'rdc auth status' } }
       : {}),
   });
 }

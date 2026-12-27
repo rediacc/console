@@ -1817,27 +1817,6 @@
       "reason": "the Durable Object that remembers which approvals of an organization were used; the first production release of the asia proxy Worker from branch 1121-1 brings it",
       "added_at": "2026-12-27T19:50:16Z",
       "expires_at": "2027-02-07T18:44:06Z"
-    },
-    {
-      "kind": "do",
-      "name": "proxy-bench_SpentApprovals",
-      "reason": "the Durable Object that remembers which approvals of an organization were used; the first deploy of the eu bench proxy Worker from branch 1121-1 brings it",
-      "added_at": "2026-12-27T19:50:16Z",
-      "expires_at": "2027-02-07T18:44:06Z"
-    },
-    {
-      "kind": "do",
-      "name": "proxy-bench-us_SpentApprovals",
-      "reason": "the Durable Object that remembers which approvals of an organization were used; the first deploy of the us bench proxy Worker from branch 1121-1 brings it",
-      "added_at": "2026-12-27T19:50:16Z",
-      "expires_at": "2027-02-07T18:44:06Z"
-    },
-    {
-      "kind": "do",
-      "name": "proxy-bench-asia_SpentApprovals",
-      "reason": "the Durable Object that remembers which approvals of an organization were used; the first deploy of the asia bench proxy Worker from branch 1121-1 brings it",
-      "added_at": "2026-12-27T19:50:16Z",
-      "expires_at": "2027-02-07T18:44:06Z"
     }
   ]
 }

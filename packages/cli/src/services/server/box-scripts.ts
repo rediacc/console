@@ -27,14 +27,14 @@ export const BUNDLE_KEYS = [
  * Bundle keys a box may lack without being broken: a server installed before the key existed runs,
  * and refuses only a store of the customer's own. `rdc server upgrade` makes the key.
  */
-const LATER_KEYS = ['ACCOUNT_BACKUP_STORE_KEK'] as const;
+const LATER_KEYS: ReadonlySet<string> = new Set(['ACCOUNT_BACKUP_STORE_KEK']);
 
 /** The keys that must be on the box and are not there. */
 export function missingKeys(
   keys: readonly string[],
   values: Partial<Record<string, string>>
 ): string[] {
-  return keys.filter((k) => !values[k] && !LATER_KEYS.some((later) => later === k));
+  return keys.filter((k) => !values[k] && !LATER_KEYS.has(k));
 }
 
 /** The public facts `status` and `upgrade` read back from the box. */

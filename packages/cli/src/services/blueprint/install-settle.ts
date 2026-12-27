@@ -14,9 +14,6 @@ import { type AppDisk, diskIn, INSTALL_STATUS } from './install-engine.js';
 import { say } from './install-texts.js';
 import { call } from './machine-call.js';
 
-/** The name of the step, as its plan and the registry have it. */
-export const SETTLE_STEP = 'settleInstall';
-
 /** For what stays: the command that shows it, and the one that removes it. */
 export const leftCommands = (repo: string): { look: string; remove: string } => ({
   look: `rdc repo status ${repo}`,
@@ -57,7 +54,7 @@ export async function settleFailedInstall(
   return disk;
 }
 
-bindStepHandler(SETTLE_STEP, async ({ params, own, jobId }) => {
+bindStepHandler('settleInstall', async ({ params, own, jobId }) => {
   const repo = str(params, 'repo');
   // Without a job there was nothing that could make a disk.
   const disk = await settleFailedInstall(
