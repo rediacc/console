@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: tr
-sourceHash: "ab04de7fc37e300f"
-sourceCommit: "3239d9767982bcb1014df861bd393c436978091f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Güvenlik modeli: konsol, makineler ve tarayıcı
@@ -36,7 +36,7 @@ Bir yapılandırma, ayrı bölümler halinde şifreli olarak saklanır. Tarayıc
 | Bir makine veya depo üzerinde komut | O makine veya depo ve bağlı olduğu şeyler; bunların arasındaki depoların kimlik bilgileri ve gizli değerleriyle birlikte. Ayrıca her zaman temel bölümler: hesap girdisi, varsayılanlar, yapılandırmanın SSH anahtarı, altyapı ayarları ve durum bölümü (ağ kimlikleri; sertifika verisi de içerebilir) | Komut sona erdi ve ilerlemesini izlediği her iş de sona erdi |
 | `repo list` komutunun tüm makinelerde çalışması gibi, hiçbir makine veya depo belirtmeyen komut | Tüm makineler, gizli değerleriyle birlikte tüm depolar, datastore'lar, kümeler, yedekleme planları, bulut sağlayıcı token'ları ve temel bölümler. Cloudflare DNS token'ı ve yapay zekâ sağlayıcılarının anahtarları açılmaz | Yukarıdakiyle aynı |
 | `config show` veya `config set` gibi, yapılandırmanın kendisi üzerinde komut | Tüm yapay zekâ sağlayıcılarının anahtarları dahil yapılandırmanın tamamı. Bu komutlardan birkaçı daha azını açar | Yukarıdakiyle aynı |
-| Yapay zekâ sohbeti | Sohbetin birlikte çalıştığı yapılandırmanın tamamı: SSH anahtarları, tüm depoların kimlik bilgileri ve gizli değerleri, bulut sağlayıcı token'ları, Cloudflare DNS token'ı ve hâlâ saklanan silinmiş depolar. Yapay zekâ sağlayıcılarının anahtarlarından yalnızca kullanılan; Rediacc'ın sağladığı bir modelde ise hiçbiri | Yanıt sona erdi ve başlattığı her iş ve arka plan görevi sona erdi |
+| Yapay zekâ sohbeti | Sohbetin birlikte çalıştığı yapılandırmanın tamamı: SSH anahtarları, tüm depoların kimlik bilgileri ve gizli değerleri, bulut sağlayıcı token'ları ve Cloudflare DNS token'ı. Silinmiş depoların kaydı tarayıcıda kalır. Yapay zekâ sağlayıcılarının anahtarlarından yalnızca kullanılan; Rediacc'ın sağladığı bir modelde ise hiçbiri | Yanıt sona erdi ve başlattığı her iş ve arka plan görevi sona erdi |
 | Bir yapay zekâ sağlayıcısının testi, model listesi ve sesle girişi | Yalnızca bu sağlayıcı: anahtarı, adresi ve ayarları | Yanıt sona erdi |
 | Zamanlanmış çalıştırma, gözetimsiz pencere veya makine anahtarı | Onaylanan makineler ve depolar ve temel bölümler. Bulut sağlayıcı token'ları ve yapay zekâ sağlayıcılarının anahtarları açılmaz | Çalıştırma sona erdi. Çalışan bir görev, pencereyi açan kişi bunu seçerse pencereden sonra devam edebilir, ancak onayın süresi dolduktan sonra asla |
 | Uzak MCP üzerinden bağlanan yapay zekâ | Grant'in makineleri ve depoları, gizli değerleriyle birlikte (grant sınır koymuyorsa hepsi) ve temel bölümler. Bulut sağlayıcı token'ları ve yapay zekâ sağlayıcılarının anahtarları açılmaz | Grant sona erdi, daha yeni bir sürüm onun yerini aldı veya hizmet uykuya geçti. Bölümler çağrılar arasında açık kalır |

@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: hr
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Sigurnosni model: konzola, strojevi i preglednik
@@ -35,7 +36,7 @@ Konfiguracija se pohranjuje šifrirana, u zasebnim dijelovima. Preglednik ili `r
 | Naredba na stroju ili repozitoriju | Taj stroj ili repozitorij i ono o čemu ovisi, s vjerodajnicama i tajnama repozitorija među njima. Uvijek i osnovni dijelovi: unos računa, zadane vrijednosti, SSH ključ konfiguracije, postavke infrastrukture i dio stanja (ID-ovi mreža, a može sadržavati i podatke o certifikatima) | Dok naredba ne završi, kao i svaki posao čiji napredak prati |
 | Naredba koja ne imenuje nijedan stroj ni repozitorij, na primjer `repo list` nad svim strojevima | Svi strojevi, svi repozitoriji sa svojim tajnama, spremišta podataka, klasteri, planovi sigurnosnog kopiranja, tokeni pružatelja usluga u oblaku i osnovni dijelovi. Bez tokena za Cloudflare DNS i bez ključeva pružatelja AI usluga | Do istog trenutka |
 | Naredba nad samom konfiguracijom, na primjer `config show` ili `config set` | Cijela konfiguracija, uključujući ključeve svih pružatelja AI usluga. Nekoliko tih naredbi otvara manje | Do istog trenutka |
-| AI razgovor | Cijela konfiguracija s kojom razgovor radi: SSH ključevi, vjerodajnice i tajne svih repozitorija, tokeni pružatelja usluga u oblaku, token za Cloudflare DNS i izbrisani repozitoriji koji se još čuvaju. Od ključeva pružatelja AI usluga samo onaj koji se koristi, a uz model koji pruža Rediacc nijedan | Dok ne završe odgovor i svaki posao i pozadinski zadatak koji je pokrenuo |
+| AI razgovor | Cijela konfiguracija s kojom razgovor radi: SSH ključevi, vjerodajnice i tajne svih repozitorija, tokeni pružatelja usluga u oblaku i token za Cloudflare DNS. Zapis o izbrisanim repozitorijima ostaje u pregledniku. Od ključeva pružatelja AI usluga samo onaj koji se koristi, a uz model koji pruža Rediacc nijedan | Dok ne završe odgovor i svaki posao i pozadinski zadatak koji je pokrenuo |
 | Test, popis modela i govorni unos pružatelja AI usluga | Samo taj pružatelj: njegov ključ, adresa i postavke | Dok odgovor ne završi |
 | Zakazano pokretanje, razdoblje rada bez nadzora ili ključ stroja | Odobreni strojevi i repozitoriji te osnovni dijelovi. Bez tokena pružatelja usluga u oblaku i bez ključeva pružatelja AI usluga | Dok pokretanje ne završi. Zadatak u tijeku može se nastaviti i nakon razdoblja ako to odabere osoba koja je otvorila razdoblje, ali nikada nakon isteka odobrenja |
 | AI povezan preko udaljenog MCP-a | Strojevi i repozitoriji iz ovlaštenja sa svojim tajnama (svi, ako ovlaštenje ne postavlja ograničenje) i osnovni dijelovi. Bez tokena pružatelja usluga u oblaku i bez ključeva pružatelja AI usluga | Dok ovlaštenje ne završi, dok ga ne zamijeni novija verzija ili dok usluga ne prijeđe u stanje mirovanja. Dijelovi ostaju otvoreni između poziva |

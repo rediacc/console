@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: sv
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Säkerhetsmodell: konsol, maskiner och webbläsare
@@ -35,7 +36,7 @@ En konfiguration lagras krypterad, i separata delar. Webbläsaren eller `rdc` ge
 | Kommando på en maskin eller ett repository | Den maskinen eller det repositoryt och det som det är beroende av, med inloggningsuppgifterna och hemligheterna för de repositoryn som finns bland dem. Alltid även grunddelarna: kontoposten, standardvärdena, konfigurationens SSH-nyckel, infrastrukturinställningarna och tillståndsdelen (nätverks-id, och den kan innehålla certifikatdata) | Kommandot har avslutats, och det har även varje jobb vars förlopp det följer |
 | Kommando som inte anger någon maskin eller något repository, till exempel `repo list` över alla maskiner | Alla maskiner, alla repositoryn med deras hemligheter, datalager, kluster, säkerhetskopieringsplaner, tokens till molnleverantörer och grunddelarna. Inte Cloudflare DNS-token och inte AI-leverantörernas nycklar | Samma |
 | Kommando på själva konfigurationen, till exempel `config show` eller `config set` | Hela konfigurationen, även nycklarna till alla AI-leverantörer. Några av dessa kommandon öppnar mindre | Samma |
-| AI-chatt | Hela den konfiguration som chatten arbetar med: SSH-nycklar, inloggningsuppgifter och hemligheter för alla repositoryn, tokens till molnleverantörer, Cloudflare DNS-token och borttagna repositoryn som fortfarande sparas. Av nycklarna till AI-leverantörer bara den som används, och ingen med en modell som Rediacc tillhandahåller | Svaret har avslutats, och varje jobb och bakgrundsuppgift som det har startat har avslutats |
+| AI-chatt | Hela den konfiguration som chatten arbetar med: SSH-nycklar, inloggningsuppgifter och hemligheter för alla repositoryn, tokens till molnleverantörer och Cloudflare DNS-token. Förteckningen över borttagna repositoryn stannar i webbläsaren. Av nycklarna till AI-leverantörer bara den som används, och ingen med en modell som Rediacc tillhandahåller | Svaret har avslutats, och varje jobb och bakgrundsuppgift som det har startat har avslutats |
 | Test, modellista och röstinmatning för en AI-leverantör | Bara den här leverantören: dess nyckel, adress och inställningar | Svaret har avslutats |
 | Schemalagd körning, obevakat fönster eller maskinnyckel | De godkända maskinerna och repositoryna och grunddelarna. Inga tokens till molnleverantörer och inga nycklar till AI-leverantörer | Körningen har avslutats. En pågående uppgift kan fortsätta efter ett fönster om den som öppnade fönstret väljer det, men aldrig efter att godkännandet har upphört att gälla |
 | AI ansluten via fjärr-MCP | Behörighetens maskiner och repositoryn med deras hemligheter (alla, om behörigheten inte sätter någon gräns) och grunddelarna. Inga tokens till molnleverantörer och inga nycklar till AI-leverantörer | Behörigheten har upphört, en nyare version har ersatt den eller tjänsten har gått i viloläge. Delarna förblir öppna mellan anropen |

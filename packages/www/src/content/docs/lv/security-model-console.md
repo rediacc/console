@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: lv
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Drošības modelis: konsole, ierīces un pārlūks
@@ -35,7 +36,7 @@ Konfigurācija tiek glabāta šifrēta, atsevišķās daļās. Pārlūks vai `rd
 | Komanda ierīcē vai repozitorijā | Šī ierīce vai repozitorijs un tas, no kā tas ir atkarīgs, ar to starpā esošo repozitoriju piekļuves datiem un noslēpumiem. Vienmēr arī pamata daļas: konta ieraksts, noklusējuma vērtības, konfigurācijas SSH atslēga, infrastruktūras iestatījumi un stāvokļa daļa (tīklu id, un tajā var būt arī sertifikātu dati) | Līdz ir beigusies komanda un arī katrs darbs, kura gaitai tā seko |
 | Komanda, kas nenorāda ne ierīci, ne repozitoriju, piemēram, `repo list` visām ierīcēm | Visas ierīces, visi repozitoriji ar to noslēpumiem, datu krātuves, klasteri, rezerves kopēšanas plāni, mākoņa pakalpojumu sniedzēju pilnvaras un pamata daļas. Ne Cloudflare DNS pilnvara un ne MI pakalpojumu sniedzēju atslēgas | Līdz tam pašam brīdim |
 | Komanda pašā konfigurācijā, piemēram, `config show` vai `config set` | Visa konfigurācija, ieskaitot visu MI pakalpojumu sniedzēju atslēgas. Dažas no šīm komandām atver mazāk | Līdz tam pašam brīdim |
-| MI tērzēšana | Visa konfigurācija, ar kuru strādā tērzēšana: SSH atslēgas, visu repozitoriju piekļuves dati un noslēpumi, mākoņa pakalpojumu sniedzēju pilnvaras, Cloudflare DNS pilnvara un izdzēstie repozitoriji, kas vēl tiek glabāti. No MI pakalpojumu sniedzēju atslēgām tikai izmantotā, bet ar Rediacc nodrošinātu modeli neviena | Līdz ir beigusies atbilde un visi darbi un fona uzdevumi, ko tā sākusi |
+| MI tērzēšana | Visa konfigurācija, ar kuru strādā tērzēšana: SSH atslēgas, visu repozitoriju piekļuves dati un noslēpumi, mākoņa pakalpojumu sniedzēju pilnvaras un Cloudflare DNS pilnvara. Ieraksts par izdzēstajiem repozitorijiem paliek pārlūkā. No MI pakalpojumu sniedzēju atslēgām tikai izmantotā, bet ar Rediacc nodrošinātu modeli neviena | Līdz ir beigusies atbilde un visi darbi un fona uzdevumi, ko tā sākusi |
 | MI pakalpojumu sniedzēja pārbaude, modeļu saraksts un runas ievade | Tikai šis pakalpojumu sniedzējs: tā atslēga, adrese un iestatījumi | Līdz atbilde ir beigusies |
 | Ieplānota izpilde, logs darbam bez uzraudzības vai ierīces atslēga | Apstiprinātās ierīces un repozitoriji un pamata daļas. Bez mākoņa pakalpojumu sniedzēju pilnvarām un bez MI pakalpojumu sniedzēju atslēgām | Līdz izpilde ir beigusies. Notiekošs uzdevums var turpināties pēc loga, ja tā izvēlas cilvēks, kurš logu atvēra, bet nekad pēc tam, kad apstiprinājuma termiņš ir beidzies |
 | Ar attālo MCP savienots MI | Atļaujas ierīces un repozitoriji ar to noslēpumiem (visi, ja atļauja nenosaka ierobežojumu) un pamata daļas. Bez mākoņa pakalpojumu sniedzēju pilnvarām un bez MI pakalpojumu sniedzēju atslēgām | Līdz atļauja ir beigusies, to ir aizstājusi jaunāka versija vai pakalpojums ir iemidzis. Daļas paliek atvērtas starp izsaukumiem |

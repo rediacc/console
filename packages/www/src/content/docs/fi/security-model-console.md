@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: fi
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Turvallisuusmalli: konsoli, koneet ja selain
@@ -35,7 +36,7 @@ Konfiguraatio tallennetaan salattuna, erillisinä osina. Selain tai `rdc` antaa 
 | Koneeseen tai säilöön kohdistuva komento | Kyseinen kone tai säilö ja se, mistä se riippuu, niihin kuuluvien säilöjen tunnistetietoineen ja salaisuuksineen. Aina myös perusosat: tilimerkintä, oletusasetukset, konfiguraation SSH-avain, infrastruktuuriasetukset ja tilaosa (verkkojen tunnisteet, ja siinä voi olla varmennetietoja) | Komento on päättynyt, ja samoin jokainen työ, jonka etenemistä se seuraa |
 | Komento, joka ei nimeä yhtään konetta tai säilöä, kuten `repo list` kaikista koneista | Kaikki koneet, kaikki säilöt salaisuuksineen, tietovarastot, klusterit, varmuuskopiointisuunnitelmat, pilvipalveluntarjoajien tunnukset ja perusosat. Ei Cloudflaren DNS-tunnusta eikä tekoälypalveluntarjoajien avaimia | Sama |
 | Itse konfiguraatioon kohdistuva komento, kuten `config show` tai `config set` | Koko konfiguraatio, kaikkien tekoälypalveluntarjoajien avaimet mukaan lukien. Muutama näistä komennoista avaa vähemmän | Sama |
-| Tekoälychat | Koko konfiguraatio, jonka varassa chat toimii: SSH-avaimet, kaikkien säilöjen tunnistetiedot ja salaisuudet, pilvipalveluntarjoajien tunnukset, Cloudflaren DNS-tunnus sekä poistetut säilöt, joita säilytetään yhä. Tekoälypalveluntarjoajien avaimista vain käytössä oleva, eikä yhtään, kun malli on Rediaccin tarjoama | Vastaus on päättynyt, ja jokainen sen käynnistämä työ ja taustatehtävä on päättynyt |
+| Tekoälychat | Koko konfiguraatio, jonka varassa chat toimii: SSH-avaimet, kaikkien säilöjen tunnistetiedot ja salaisuudet, pilvipalveluntarjoajien tunnukset sekä Cloudflaren DNS-tunnus. Tieto poistetuista säilöistä pysyy selaimessa. Tekoälypalveluntarjoajien avaimista vain käytössä oleva, eikä yhtään, kun malli on Rediaccin tarjoama | Vastaus on päättynyt, ja jokainen sen käynnistämä työ ja taustatehtävä on päättynyt |
 | Tekoälypalveluntarjoajan testi, malliluettelo ja puhesyöte | Vain tämä palveluntarjoaja: sen avain, osoite ja asetukset | Vastaus on päättynyt |
 | Ajastettu ajo, valvomaton aikaikkuna tai koneavain | Hyväksytyt koneet ja säilöt sekä perusosat. Ei pilvipalveluntarjoajien tunnuksia eikä tekoälypalveluntarjoajien avaimia | Ajo on päättynyt. Käynnissä oleva tehtävä voi jatkua ikkunan jälkeen, jos ikkunan avannut henkilö valitsee niin, mutta ei koskaan sen jälkeen, kun hyväksyntä on vanhentunut |
 | Etä-MCP:n kautta yhdistetty tekoäly | Valtuutuksen koneet ja säilöt salaisuuksineen (kaikki, jos valtuutus ei aseta rajoitusta) sekä perusosat. Ei pilvipalveluntarjoajien tunnuksia eikä tekoälypalveluntarjoajien avaimia | Valtuutus on päättynyt, uudempi versio on korvannut sen tai palvelu on siirtynyt lepotilaan. Osat pysyvät auki kutsujen välillä |

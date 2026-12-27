@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: cs
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Model zabezpečení: konzole, stroje a prohlížeč
@@ -35,7 +36,7 @@ Konfigurace je uložená zašifrovaná, v oddělených částech. Prohlížeč n
 | Příkaz nad strojem nebo repozitářem | Daný stroj nebo repozitář a to, na čem závisí, včetně přihlašovacích a tajných údajů repozitářů, které k nim patří. Vždy také základní části: záznam účtu, výchozí nastavení, klíč SSH konfigurace, nastavení infrastruktury a stavovou část (ID sítí a může obsahovat data certifikátů) | Příkaz skončil a skončila i každá úloha, jejíž průběh sleduje |
 | Příkaz, který nejmenuje žádný stroj ani repozitář, například `repo list` přes všechny stroje | Všechny stroje, všechny repozitáře s jejich tajnými údaji, datová úložiště, clustery, plány zálohování, tokeny poskytovatelů cloudu a základní části. Ne token DNS Cloudflare a ne klíče poskytovatelů AI | Totéž |
 | Příkaz nad samotnou konfigurací, například `config show` nebo `config set` | Celou konfiguraci včetně klíčů všech poskytovatelů AI. Několik z těchto příkazů otevírá méně | Totéž |
-| AI chat | Celou konfiguraci, nad kterou chat běží: klíče SSH, přihlašovací a tajné údaje všech repozitářů, tokeny poskytovatelů cloudu, token DNS Cloudflare a smazané repozitáře, které se ještě uchovávají. Z klíčů poskytovatelů AI jen ten, který se právě používá, a žádný u modelu, který poskytuje Rediacc | Skončila odpověď a skončila i každá úloha a každý úkol na pozadí, které spustila |
+| AI chat | Celou konfiguraci, nad kterou chat běží: klíče SSH, přihlašovací a tajné údaje všech repozitářů, tokeny poskytovatelů cloudu a token DNS Cloudflare. Záznam o smazaných repozitářích zůstává v prohlížeči. Z klíčů poskytovatelů AI jen ten, který se právě používá, a žádný u modelu, který poskytuje Rediacc | Skončila odpověď a skončila i každá úloha a každý úkol na pozadí, které spustila |
 | Test, seznam modelů a hlasový vstup poskytovatele AI | Jen tohoto poskytovatele: jeho klíč, adresu a nastavení | Skončila odpověď |
 | Naplánovaný běh, časové okno bez dohledu nebo klíč stroje | Schválené stroje a repozitáře a základní části. Žádné tokeny poskytovatelů cloudu ani klíče poskytovatelů AI | Běh skončil. Běžící úkol může po skončení okna pokračovat, pokud to zvolí osoba, která okno otevřela, nikdy však po vypršení schválení |
 | AI připojená přes vzdálené MCP | Stroje a repozitáře z oprávnění s jejich tajnými údaji (všechny, pokud oprávnění nestanoví žádné omezení) a základní části. Žádné tokeny poskytovatelů cloudu ani klíče poskytovatelů AI | Oprávnění skončilo, nahradila ho novější verze, nebo se služba uspala. Mezi voláními zůstávají části otevřené |

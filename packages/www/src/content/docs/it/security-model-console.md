@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: it
-sourceHash: "ab04de7fc37e300f"
-sourceCommit: "3239d9767982bcb1014df861bd393c436978091f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Modello di sicurezza: console, macchine e browser
@@ -36,7 +36,7 @@ Una configurazione è conservata cifrata, in parti separate. Il browser o `rdc` 
 | Comando su una macchina o un repository | Quella macchina o quel repository e ciò da cui dipende, con le credenziali e i segreti dei repository che ne fanno parte. Sempre anche le parti di base: la voce dell'account, i valori predefiniti, la chiave SSH della configurazione, le impostazioni dell'infrastruttura e la parte di stato (id di rete, e può contenere dati dei certificati) | Il comando è terminato, e così ogni job di cui segue l'avanzamento |
 | Comando che non nomina alcuna macchina o repository, come `repo list` su tutte le macchine | Tutte le macchine, tutti i repository con i loro segreti, i datastore, i cluster, le strategie di backup, i token dei provider cloud e le parti di base. Non il token DNS di Cloudflare e non le chiavi dei fornitori di IA | Come sopra |
 | Comando sulla configurazione stessa, come `config show` o `config set` | L'intera configurazione, comprese le chiavi di tutti i fornitori di IA. Pochi di questi comandi aprono meno | Come sopra |
-| Chat IA | L'intera configurazione su cui funziona la chat: chiavi SSH, credenziali e segreti di tutti i repository, token dei provider cloud, il token DNS di Cloudflare e i repository eliminati che sono ancora conservati. Delle chiavi dei fornitori di IA, solo quella in uso, e nessuna con un modello fornito da Rediacc | La risposta è terminata, e ogni job e attività in background che ha avviato è terminato |
+| Chat IA | L'intera configurazione su cui funziona la chat: chiavi SSH, credenziali e segreti di tutti i repository, token dei provider cloud e il token DNS di Cloudflare. Il registro dei repository eliminati resta nel browser. Delle chiavi dei fornitori di IA, solo quella in uso, e nessuna con un modello fornito da Rediacc | La risposta è terminata, e ogni job e attività in background che ha avviato è terminato |
 | Test, elenco dei modelli e input vocale di un fornitore di IA | Solo quel fornitore: la sua chiave, il suo indirizzo e le sue impostazioni | La risposta è terminata |
 | Esecuzione pianificata, finestra senza presidio o chiave della macchina | Le macchine e i repository approvati e le parti di base. Nessun token dei provider cloud e nessuna chiave dei fornitori di IA | L'esecuzione è terminata. Un'attività in corso può proseguire dopo una finestra se la persona che ha aperto la finestra lo sceglie, ma mai dopo la scadenza dell'approvazione |
 | IA collegata tramite MCP remoto | Le macchine e i repository del grant con i loro segreti (tutti, se il grant non pone alcun limite) e le parti di base. Nessun token dei provider cloud e nessuna chiave dei fornitori di IA | Il grant è terminato, una versione più recente lo ha sostituito oppure il servizio è andato in sospensione. Le parti restano aperte tra una chiamata e l'altra |

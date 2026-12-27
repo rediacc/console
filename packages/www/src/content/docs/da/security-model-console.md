@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: da
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Sikkerhedsmodel: konsol, maskiner og browser
@@ -35,7 +36,7 @@ En konfiguration opbevares krypteret, i særskilte dele. Browseren eller `rdc` g
 | Kommando på en maskine eller et repository | Den pågældende maskine eller det pågældende repository og det, som den eller det afhænger af, med adgangsoplysningerne og hemmelighederne for de repositories, der er iblandt. Altid også basisdelene: kontoposten, standardindstillingerne, konfigurationens SSH-nøgle, infrastrukturindstillingerne og tilstandsdelen (netværks-id'er, og den kan indeholde certifikatdata) | Kommandoen er afsluttet, og det samme er ethvert job, hvis forløb den følger |
 | Kommando, der ikke nævner nogen maskine eller noget repository, for eksempel `repo list` over alle maskiner | Alle maskiner, alle repositories med deres hemmeligheder, datastores, klynger, sikkerhedskopieringsplaner, tokens til cloududbydere og basisdelene. Ikke Cloudflare DNS-tokenet og ikke nøglerne til AI-udbydere | Det samme |
 | Kommando på selve konfigurationen, for eksempel `config show` eller `config set` | Hele konfigurationen, inklusive nøglerne til alle AI-udbydere. Nogle få af disse kommandoer åbner mindre | Det samme |
-| AI-chat | Hele den konfiguration, som chatten kører på: SSH-nøgler, adgangsoplysninger og hemmeligheder for alle repositories, tokens til cloududbydere, Cloudflare DNS-tokenet og slettede repositories, der stadig opbevares. Af nøglerne til AI-udbydere kun den, der er i brug, og ingen ved en model, som Rediacc stiller til rådighed | Svaret er afsluttet, og alle job og baggrundsopgaver, som det har startet, er afsluttet |
+| AI-chat | Hele den konfiguration, som chatten kører på: SSH-nøgler, adgangsoplysninger og hemmeligheder for alle repositories, tokens til cloududbydere og Cloudflare DNS-tokenet. Fortegnelsen over slettede repositories bliver i browseren. Af nøglerne til AI-udbydere kun den, der er i brug, og ingen ved en model, som Rediacc stiller til rådighed | Svaret er afsluttet, og alle job og baggrundsopgaver, som det har startet, er afsluttet |
 | Test, modelliste og taleinput for en AI-udbyder | Kun denne udbyder: dens nøgle, adresse og indstillinger | Svaret er afsluttet |
 | Planlagt kørsel, uovervåget tidsrum eller maskinnøgle | De godkendte maskiner og repositories og basisdelene. Ingen tokens til cloududbydere og ingen nøgler til AI-udbydere | Kørslen er afsluttet. En igangværende opgave kan fortsætte efter et tidsrum, hvis den person, der åbnede tidsrummet, vælger det, men aldrig efter at godkendelsen er udløbet |
 | AI, der er forbundet via ekstern MCP | Tilladelsens maskiner og repositories med deres hemmeligheder (dem alle, hvis tilladelsen ikke sætter nogen grænse) og basisdelene. Ingen tokens til cloududbydere og ingen nøgler til AI-udbydere | Tilladelsen er ophørt, en nyere version har erstattet den, eller tjenesten er gået i dvale. Delene forbliver åbne mellem kald |

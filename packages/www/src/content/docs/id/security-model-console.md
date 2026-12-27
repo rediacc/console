@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: id
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Model keamanan: konsol, mesin, dan browser
@@ -35,7 +36,7 @@ Konfigurasi disimpan dalam keadaan terenkripsi, dalam bagian-bagian terpisah. Br
 | Perintah pada mesin atau repositori | Mesin atau repositori itu beserta yang menjadi dependensinya, dengan kredensial dan rahasia repositori yang ada di antaranya. Selalu juga bagian dasar: entri akun, nilai default, kunci SSH konfigurasi, pengaturan infrastruktur, dan bagian status (id jaringan, dan dapat berisi data sertifikat) | Sampai perintah berakhir, begitu juga setiap pekerjaan yang kemajuannya diikuti perintah itu |
 | Perintah yang tidak menyebut mesin atau repositori, seperti `repo list` atas semua mesin | Semua mesin, semua repositori beserta rahasianya, datastore, klaster, rencana pencadangan, token penyedia cloud, dan bagian dasar. Tidak termasuk token DNS Cloudflare dan tidak termasuk kunci penyedia AI | Sampai saat yang sama |
 | Perintah pada konfigurasi itu sendiri, seperti `config show` atau `config set` | Seluruh konfigurasi, termasuk kunci semua penyedia AI. Beberapa dari perintah ini membuka lebih sedikit | Sampai saat yang sama |
-| Obrolan AI | Seluruh konfigurasi yang dipakai obrolan: kunci SSH, kredensial dan rahasia semua repositori, token penyedia cloud, token DNS Cloudflare, dan repositori terhapus yang masih disimpan. Dari kunci penyedia AI hanya yang sedang dipakai, dan tidak satu pun untuk model yang disediakan Rediacc | Sampai jawaban berakhir, begitu juga setiap pekerjaan dan tugas latar belakang yang dimulainya |
+| Obrolan AI | Seluruh konfigurasi yang dipakai obrolan: kunci SSH, kredensial dan rahasia semua repositori, token penyedia cloud, dan token DNS Cloudflare. Catatan repositori terhapus tetap berada di browser. Dari kunci penyedia AI hanya yang sedang dipakai, dan tidak satu pun untuk model yang disediakan Rediacc | Sampai jawaban berakhir, begitu juga setiap pekerjaan dan tugas latar belakang yang dimulainya |
 | Pengujian, daftar model, dan input suara dari sebuah penyedia AI | Hanya penyedia ini: kunci, alamat, dan pengaturannya | Sampai jawaban berakhir |
 | Proses terjadwal, jendela waktu tanpa pengawasan, atau kunci mesin | Mesin dan repositori yang disetujui serta bagian dasar. Tanpa token penyedia cloud dan tanpa kunci penyedia AI | Sampai proses berakhir. Tugas yang sedang berjalan dapat berlanjut setelah jendela waktu jika orang yang membuka jendela memilih demikian, tetapi tidak pernah setelah persetujuan kedaluwarsa |
 | AI yang terhubung melalui MCP jarak jauh | Mesin dan repositori dari izin akses beserta rahasianya (semuanya, jika izin akses tidak menetapkan batas) serta bagian dasar. Tanpa token penyedia cloud dan tanpa kunci penyedia AI | Sampai izin akses berakhir, versi yang lebih baru menggantikannya, atau layanan tertidur. Bagian-bagian itu tetap terbuka di antara panggilan |

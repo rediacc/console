@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: sk
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Bezpečnostný model: konzola, stroje a prehliadač
@@ -35,7 +36,7 @@ Konfigurácia sa ukladá zašifrovaná, v samostatných častiach. Prehliadač a
 | Príkaz na stroji alebo repozitári | Daný stroj alebo repozitár a to, od čoho závisí, s prístupovými údajmi a tajomstvami repozitárov, ktoré k tomu patria. Vždy aj základné časti: položka účtu, predvolené hodnoty, kľúč SSH konfigurácie, nastavenia infraštruktúry a stavová časť (ID sietí, a môže obsahovať údaje certifikátov) | Kým sa neskončí príkaz a tiež každá úloha, ktorej priebeh sleduje |
 | Príkaz, ktorý nemenuje žiadny stroj ani repozitár, napríklad `repo list` nad všetkými strojmi | Všetky stroje, všetky repozitáre s ich tajomstvami, dátové úložiská, klastre, plány zálohovania, tokeny poskytovateľov cloudu a základné časti. Token Cloudflare DNS a kľúče poskytovateľov AI nie | Do toho istého času |
 | Príkaz nad samotnou konfiguráciou, napríklad `config show` alebo `config set` | Celá konfigurácia vrátane kľúčov všetkých poskytovateľov AI. Niekoľko z týchto príkazov otvára menej | Do toho istého času |
-| AI chat | Celá konfigurácia, s ktorou chat pracuje: kľúče SSH, prístupové údaje a tajomstvá všetkých repozitárov, tokeny poskytovateľov cloudu, token Cloudflare DNS a odstránené repozitáre, ktoré sa ešte uchovávajú. Z kľúčov poskytovateľov AI iba ten, ktorý sa práve používa, a pri modeli, ktorý poskytuje Rediacc, žiadny | Kým sa neskončí odpoveď a tiež každá úloha a úloha na pozadí, ktorú spustila |
+| AI chat | Celá konfigurácia, s ktorou chat pracuje: kľúče SSH, prístupové údaje a tajomstvá všetkých repozitárov, tokeny poskytovateľov cloudu a token Cloudflare DNS. Záznam o odstránených repozitároch zostáva v prehliadači. Z kľúčov poskytovateľov AI iba ten, ktorý sa práve používa, a pri modeli, ktorý poskytuje Rediacc, žiadny | Kým sa neskončí odpoveď a tiež každá úloha a úloha na pozadí, ktorú spustila |
 | Test, zoznam modelov a hlasový vstup poskytovateľa AI | Iba tento poskytovateľ: jeho kľúč, adresa a nastavenia | Kým sa neskončí odpoveď |
 | Plánované spustenie, okno bez dozoru alebo kľúč stroja | Schválené stroje a repozitáre a základné časti. Žiadne tokeny poskytovateľov cloudu ani kľúče poskytovateľov AI | Kým sa neskončí spustenie. Bežiaca úloha môže pokračovať aj po okne, ak si to zvolí osoba, ktorá okno otvorila, ale nikdy nie po vypršaní schválenia |
 | AI pripojená cez vzdialené MCP | Stroje a repozitáre povolenia s ich tajomstvami (všetky, ak povolenie neurčuje obmedzenie) a základné časti. Žiadne tokeny poskytovateľov cloudu ani kľúče poskytovateľov AI | Kým sa povolenie neskončí, kým ho nenahradí novšia verzia alebo kým služba neprejde do režimu spánku. Časti zostávajú otvorené aj medzi volaniami |

@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: pl
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Model bezpieczeństwa: konsola, maszyny i przeglądarka
@@ -35,7 +36,7 @@ Konfiguracja jest przechowywana w postaci zaszyfrowanej, w oddzielnych częścia
 | Polecenie na maszynie lub repozytorium | Ta maszyna lub to repozytorium i to, od czego zależy, wraz z poświadczeniami i sekretami repozytoriów, które się wśród tego znajdują. Zawsze także części podstawowe: wpis konta, wartości domyślne, klucz SSH konfiguracji, ustawienia infrastruktury i część stanu (identyfikatory sieci, może też zawierać dane certyfikatów) | Polecenie się zakończyło, a także każde zadanie, którego postęp śledzi |
 | Polecenie, które nie wskazuje maszyny ani repozytorium, na przykład `repo list` dla wszystkich maszyn | Wszystkie maszyny, wszystkie repozytoria z ich sekretami, magazyny danych, klastry, plany kopii zapasowych, tokeny dostawców chmury i części podstawowe. Nie token DNS Cloudflare i nie klucze dostawców AI | Jak wyżej |
 | Polecenie dotyczące samej konfiguracji, na przykład `config show` lub `config set` | Cała konfiguracja, w tym klucze wszystkich dostawców AI. Nieliczne z tych poleceń otwierają mniej | Jak wyżej |
-| Czat AI | Cała konfiguracja, z którą pracuje czat: klucze SSH, poświadczenia i sekrety wszystkich repozytoriów, tokeny dostawców chmury, token DNS Cloudflare i usunięte repozytoria, które są jeszcze przechowywane. Z kluczy dostawców AI tylko ten używany, a przy modelu udostępnianym przez Rediacc żaden | Odpowiedź się zakończyła i zakończyły się wszystkie uruchomione przez nią zadania, także zadania w tle |
+| Czat AI | Cała konfiguracja, z którą pracuje czat: klucze SSH, poświadczenia i sekrety wszystkich repozytoriów, tokeny dostawców chmury i token DNS Cloudflare. Rejestr usuniętych repozytoriów pozostaje w przeglądarce. Z kluczy dostawców AI tylko ten używany, a przy modelu udostępnianym przez Rediacc żaden | Odpowiedź się zakończyła i zakończyły się wszystkie uruchomione przez nią zadania, także zadania w tle |
 | Test, lista modeli i wprowadzanie głosowe dostawcy AI | Tylko ten dostawca: jego klucz, adres i ustawienia | Odpowiedź się zakończyła |
 | Uruchomienie zaplanowane, okno pracy bez nadzoru lub klucz maszyny | Zatwierdzone maszyny i repozytoria oraz części podstawowe. Bez tokenów dostawców chmury i bez kluczy dostawców AI | Uruchomienie się zakończyło. Trwające zadanie może być kontynuowane po zakończeniu okna, jeśli tak wybierze osoba, która otworzyła okno, ale nigdy po wygaśnięciu zatwierdzenia |
 | AI połączona przez zdalne MCP | Maszyny i repozytoria z dostępu agenta wraz z ich sekretami (wszystkie, jeśli dostęp agenta nie ustala ograniczenia) i części podstawowe. Bez tokenów dostawców chmury i bez kluczy dostawców AI | Dostęp agenta się zakończył, zastąpiła go nowsza wersja lub usługa została uśpiona. Części pozostają otwarte między wywołaniami |

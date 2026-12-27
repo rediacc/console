@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: sl
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Varnostni model: konzola, stroji in brskalnik
@@ -35,7 +36,7 @@ Konfiguracija je shranjena šifrirana, v ločenih delih. Brskalnik ali `rdc` da 
 | Ukaz na stroju ali repozitoriju | Ta stroj ali repozitorij in to, od česar je odvisen, s poverilnicami in skrivnostmi repozitorijev med njimi. Vedno tudi osnovni deli: vnos uporabniškega računa, privzete nastavitve, ključ SSH konfiguracije, nastavitve infrastrukture in del s stanjem (ID-ji omrežij, lahko pa hrani tudi podatke potrdil) | Dokler se ne konča ukaz in tudi vsako opravilo, katerega potek spremlja |
 | Ukaz, ki ne navaja stroja ali repozitorija, na primer `repo list` po vseh strojih | Vsi stroji, vsi repozitoriji s svojimi skrivnostmi, shrambe podatkov, gruče, načrti varnostnega kopiranja, žetoni ponudnikov oblaka in osnovni deli. Ne pa žeton DNS Cloudflare in ne ključi ponudnikov UI | Do istega trenutka |
 | Ukaz na sami konfiguraciji, na primer `config show` ali `config set` | Celotna konfiguracija, vključno s ključi vseh ponudnikov UI. Nekaj teh ukazov odpre manj | Do istega trenutka |
-| Klepet z UI | Celotna konfiguracija, s katero dela klepet: ključi SSH, poverilnice in skrivnosti vseh repozitorijev, žetoni ponudnikov oblaka, žeton DNS Cloudflare in izbrisani repozitoriji, ki se še hranijo. Od ključev ponudnikov UI samo tisti, ki je v uporabi, pri modelu, ki ga zagotovi Rediacc, pa nobenega | Dokler se ne končajo odgovor ter vsa opravila in naloge v ozadju, ki jih je sprožil |
+| Klepet z UI | Celotna konfiguracija, s katero dela klepet: ključi SSH, poverilnice in skrivnosti vseh repozitorijev, žetoni ponudnikov oblaka in žeton DNS Cloudflare. Zapis o izbrisanih repozitorijih ostane v brskalniku. Od ključev ponudnikov UI samo tisti, ki je v uporabi, pri modelu, ki ga zagotovi Rediacc, pa nobenega | Dokler se ne končajo odgovor ter vsa opravila in naloge v ozadju, ki jih je sprožil |
 | Preizkus, seznam modelov in govorni vnos ponudnika UI | Samo ta ponudnik: njegov ključ, naslov in nastavitve | Dokler se odgovor ne konča |
 | Načrtovan zagon, okno brez nadzora ali ključ stroja | Odobreni stroji in repozitoriji ter osnovni deli. Brez žetonov ponudnikov oblaka in brez ključev ponudnikov UI | Dokler se zagon ne konča. Tekoča naloga se lahko po oknu nadaljuje, če se tako odloči oseba, ki je okno odprla, vendar nikoli potem, ko je odobritev potekla |
 | UI, povezana prek oddaljenega MCP | Stroji in repozitoriji dovoljenja s svojimi skrivnostmi (vsi, če dovoljenje ne določa omejitve) in osnovni deli. Brez žetonov ponudnikov oblaka in brez ključev ponudnikov UI | Dokler se dovoljenje ne konča, ga ne nadomesti novejša različica ali storitev ne preide v spanje. Deli ostanejo odprti med klici |

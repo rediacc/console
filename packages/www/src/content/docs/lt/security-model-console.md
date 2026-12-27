@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: lt
-sourceHash: "ab04de7fc37e300f"
+sourceHash: "59e07f7a77ef1bc0"
+sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 ---
 
 # Saugumo modelis: konsolė, įrenginiai ir naršyklė
@@ -35,7 +36,7 @@ Konfigūracija saugoma užšifruota, atskiromis dalimis. Naršyklė arba `rdc` p
 | Komanda įrenginyje ar saugykloje | Tas įrenginys ar saugykla ir tai, nuo ko ji priklauso, kartu su tarp jų esančių saugyklų prisijungimo duomenimis ir paslaptimis. Visada taip pat pagrindinės dalys: paskyros įrašas, numatytosios reikšmės, konfigūracijos SSH raktas, infrastruktūros nustatymai ir būsenos dalis (tinklų ID, joje gali būti ir sertifikatų duomenų) | Iki komandos ir kiekvieno darbo, kurio eigą ji stebi, pabaigos |
 | Komanda, kurioje nenurodytas joks įrenginys ar saugykla, pavyzdžiui, `repo list` visuose įrenginiuose | Visi įrenginiai, visos saugyklos su jų paslaptimis, duomenų talpyklos, klasteriai, atsarginio kopijavimo planai, debesijos teikėjų prieigos raktai (tokens) ir pagrindinės dalys. Ne Cloudflare DNS prieigos raktas ir ne DI tiekėjų raktai | Iki to paties momento |
 | Komanda pačiai konfigūracijai, pavyzdžiui, `config show` ar `config set` | Visa konfigūracija, įskaitant visų DI tiekėjų raktus. Kelios iš šių komandų atveria mažiau | Iki to paties momento |
-| DI pokalbis | Visa konfigūracija, su kuria dirba pokalbis: SSH raktai, visų saugyklų prisijungimo duomenys ir paslaptys, debesijos teikėjų prieigos raktai (tokens), Cloudflare DNS prieigos raktas ir dar laikomos ištrintos saugyklos. Iš DI tiekėjų raktų tik naudojamas, o su Rediacc teikiamu modeliu nė vienas | Iki atsakymo ir kiekvieno jo pradėto darbo bei foninės užduoties pabaigos |
+| DI pokalbis | Visa konfigūracija, su kuria dirba pokalbis: SSH raktai, visų saugyklų prisijungimo duomenys ir paslaptys, debesijos teikėjų prieigos raktai (tokens) ir Cloudflare DNS prieigos raktas. Ištrintų saugyklų įrašas lieka naršyklėje. Iš DI tiekėjų raktų tik naudojamas, o su Rediacc teikiamu modeliu nė vienas | Iki atsakymo ir kiekvieno jo pradėto darbo bei foninės užduoties pabaigos |
 | DI tiekėjo patikra, modelių sąrašas ir įvestis balsu | Tik šis tiekėjas: jo raktas, adresas ir nustatymai | Iki atsakymo pabaigos |
 | Suplanuotas vykdymas, darbo be priežiūros laikotarpis arba įrenginio raktas | Patvirtinti įrenginiai ir saugyklos bei pagrindinės dalys. Jokių debesijos teikėjų prieigos raktų (tokens) ir jokių DI tiekėjų raktų | Iki vykdymo pabaigos. Vykdoma užduotis po laikotarpio gali būti tęsiama, jei taip pasirenka laikotarpį pradėjęs asmuo, bet niekada pasibaigus patvirtinimo galiojimui |
 | Per nuotolinį MCP prisijungęs DI | Leidime nurodyti įrenginiai ir saugyklos su jų paslaptimis (visi, jei leidimas nenustato ribos) ir pagrindinės dalys. Jokių debesijos teikėjų prieigos raktų (tokens) ir jokių DI tiekėjų raktų | Iki leidimo pabaigos arba kol jį pakeis naujesnė versija ar paslauga pereis į miego būseną. Dalys lieka atvertos tarp iškvietimų |
