@@ -136,6 +136,13 @@ const modelFields = {
   /** Only what the person has to decide. */
   asks: z.array(askSchema).max(5, 'At most 5 questions are allowed.'),
   answers: answersSchema,
+  /** Who the app is made for, and what a login in front of it breaks. Without it a login is proposed. */
+  reach: z
+    .strictObject({
+      proposes: z.enum(['login', 'public', 'private', 'closed']),
+      breaks: unique(z.enum(['phone apps', 'git', 'webhooks']), 3).optional(),
+    })
+    .optional(),
   notOffered: sentence.optional(),
 };
 

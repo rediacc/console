@@ -47,6 +47,12 @@ const namesAreUnique: Check = (b) => {
   return lists.flatMap((names) => repeated(names).map((id) => `The name "${id}" is used twice.`));
 };
 
+/** Every install form ends with the question who will use the app, and its id is `reach`. */
+const reachIsKept: Check = (b) =>
+  b.asks.some((ask) => ask.id === 'reach')
+    ? ['The name "reach" is kept for the question who will use the app.']
+    : [];
+
 /** Databases and Redis keep `data/<id>`, so a program cannot take a folder of that name. */
 const foldersAreUnique: Check = (b) => {
   const own = [...databasesOf(b), ...blocksOf(b, 'redis')].map((block) => block.id);
@@ -260,6 +266,7 @@ const CHECKS: Check[] = [
   publicPortHasHealth,
   keepsAFolder,
   namesAreUnique,
+  reachIsKept,
   foldersAreUnique,
   programsExist,
   orderIsClear,

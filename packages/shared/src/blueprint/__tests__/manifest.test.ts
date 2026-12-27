@@ -229,12 +229,35 @@ describe('values that could break out are refused', () => {
   });
 });
 
+describe('who the app is made for', () => {
+  const reach = (value: unknown) => refusedFor((s) => Object.assign(s, { reach: value }));
+
+  it('takes a proposal and what a login breaks, and needs neither', () => {
+    expect(reach(undefined)).toBe('');
+    expect(reach({ proposes: 'public' })).toBe('');
+    expect(reach({ proposes: 'login', breaks: ['git', 'phone apps'] })).toBe('');
+  });
+
+  it.each([
+    [{}],
+    [{ proposes: 'open' }],
+    [{ proposes: 'login', breaks: ['printers'] }],
+    [{ proposes: 'login', breaks: ['git', 'git'] }],
+    [{ proposes: 'login', by: 'us' }],
+  ])('refuses %j', (value) => expect(reach(value)).not.toBe(''));
+});
+
 describe('the parts fit together', () => {
   it.each<[string, (s: BlueprintSource) => void, string]>([
     [
       'two programs with one name',
       (s) => Object.assign(s.blocks[2], { id: 'app' }),
       'The name "app" is used twice.',
+    ],
+    [
+      'a question with the id of the question on every form',
+      (s) => (s.asks[0].id = 'reach'),
+      'The name "reach" is kept for the question who will use the app.',
     ],
     [
       'a health check for a program that is missing',
