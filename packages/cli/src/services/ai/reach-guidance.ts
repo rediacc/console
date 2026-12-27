@@ -36,7 +36,7 @@ const DEFAULT_REACH: AppReach = { proposes: 'login' };
 const BREAKS: Readonly<Record<Breakable, string>> = {
   'phone apps': 'Phone apps do not work with a sign-in.',
   git: 'Git does not work with a sign-in.',
-  webhooks: 'Webhooks do not work with a sign-in.',
+  webhooks: 'Messages from other services do not arrive with a sign-in.',
 };
 
 /** The question for one app. */
