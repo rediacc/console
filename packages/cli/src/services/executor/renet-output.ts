@@ -14,6 +14,7 @@ import {
   type JobOutputCollector,
   renetOlderThanCliMessage,
 } from './job-client.js';
+import { boundLine, PROBLEM_LINE_MAX_CHARS } from './job-output-collector.js';
 import { cleanRelayLine, isLogrusLine, stripRelayPrefix } from './output-lines.js';
 import { createLineSplitter } from './stream-lines.js';
 import type { ExecuteOptions, RenetEvent } from './types.js';
@@ -51,8 +52,6 @@ export function extractStepsFromOutput(output: string): StepEntry[] | undefined 
 
   return steps.length > 0 ? steps : undefined;
 }
-
-const MAX_FAILURE_REASON_CHARS = 300;
 
 // Parser patterns for renet output lines, not user-facing strings.
 const COBRA_ERROR_PREFIX = 'Error: ';
@@ -220,9 +219,7 @@ export function renetFailureReason(stderr: string, ignore?: RegExp): string | un
 }
 
 export function capReason(reason: string): string {
-  return reason.length > MAX_FAILURE_REASON_CHARS
-    ? `${reason.slice(0, MAX_FAILURE_REASON_CHARS)}…`
-    : reason;
+  return boundLine(reason, PROBLEM_LINE_MAX_CHARS);
 }
 
 /**

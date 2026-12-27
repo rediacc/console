@@ -275,7 +275,7 @@
         "at": "2026-12-07",
         "sourceHash": "426328cff7dbe1a4cc84352a393d49dd038042a977cdb9f3d680c97da32933f3"
       },
-      "sourcesHash": "370430bbb5201706ab0b667408f19218510a20b6b56df17aae8eb54009a69cd9"
+      "sourcesHash": "4e130732dc4fe2f57e6e43c61ccf41799b06906cbe1e55ccd29d2a5b9e193eb6"
     },
     "backup repair": {
       "purpose": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
@@ -1306,7 +1306,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "1bbe977210631f423e4370eaee34b830aa8ebdcec5a8fafd73b3a34f123004ac"
+      "sourcesHash": "afcae3a059b80341142400cb30bd99f76ec1539613f49b645850d6bd52f0d02f"
     },
     "datastore create": {
       "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
@@ -1333,7 +1333,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "7d5d6de0c0957a75a36914567d3ad2a1e1e81f03aa26ae52bf4b19dd76640470"
+      "sourcesHash": "307f891fe5481c91da37e80668e48407fb6552bd8c6af2cfd58b7d00ea56e074"
     },
     "datastore delete": {
       "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
@@ -1360,7 +1360,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "5e2d9026be3f196a53746f8c81fd7e2e2c369784023d416a3a11c6acc1df5d61"
+      "sourcesHash": "198e0720a91e1b4d986bfd5c4819007ba0eb9606652060c2efc117ca3d988f8d"
     },
     "datastore detach": {
       "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
@@ -1387,7 +1387,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "626325c599054ef94d916855595598452dca35123527cc2bd90e178d8e9bda31"
+      "sourcesHash": "20b621ae0f4d431da0ff69b109f8875765e5dd9cc6f6a76bebcc7b5b20218c36"
     },
     "datastore fork": {
       "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
@@ -1414,7 +1414,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "2e2b986a8a4476a13cfc3001b7602f0f4274e7e61c6d0855e805f9b17c4cd7d8"
+      "sourcesHash": "084e8f94e64b852ce0cfac252d777a036896674895309497e21bf92fafec9f42"
     },
     "datastore list": {
       "purpose": "Lists the named datastores.",
@@ -1441,7 +1441,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "bef50df3a5d3075db23afb33af8870474e24d120407768f922813b4f727f4702"
+      "sourcesHash": "ba264b38c7935f9f2bc9d3865054aa07a1090c22e36779ea2bb2049af6bda3c9"
     },
     "datastore resize": {
       "purpose": "Grows or shrinks a local datastore offline: detach it first, then attach it again.",
@@ -1468,7 +1468,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "106255b4d0e55a3563a30a89593061af21a0d0735934dce8862d61cb8e2ced87"
+      "sourcesHash": "de640cceca3715939d8a34edee9f85b905030a67e95b0e5c037233fb25151059"
     },
     "datastore snapshot create": {
       "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
@@ -1495,7 +1495,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "85a1e4207e9535a80578f7bc3b75292970c45983616872517e0600a5a3cb2a60"
+      "sourcesHash": "7c2738b7cadf3f038e1b22e0b5fdd3ae969c01a2e28c921d2c474080cc513807"
     },
     "datastore snapshot list": {
       "purpose": "Lists the snapshots of an attached datastore.",
@@ -1522,7 +1522,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "c783484f728851987422b61c85f4010bb837a2648dce404320f9baccf05f9777"
+      "sourcesHash": "cc9e7cd3c65c451fda253204c14cc8dce096184ee8d6633291d433f6ae74dc90"
     },
     "datastore status": {
       "purpose": "Shows the state of one datastore.",
@@ -1549,7 +1549,7 @@
         "at": "2026-12-26",
         "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
       },
-      "sourcesHash": "ed8b06ea2f4aa75db2fb8546e41836c149f4cf25e1da19e36029c10f1799d010"
+      "sourcesHash": "efeffd98fc09c057fcd0caf64ccf83996aee6b6178f0212cf0b4cdb6d5389da3"
     },
     "feedback list": {
       "purpose": "Lists feedback reports and their status.",
@@ -1711,7 +1711,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "cc4da0a4c42e2c8c065e6022280810fd5972701d2737fba281ba0acfe52f6d0a"
+      "sourcesHash": "f2e85e21198fca8ef663b20e3f041ad26263d517ed7bd3a957cd2ba9471e59f1"
     },
     "job dismiss": {
       "purpose": "Gives up on job tickets locally without calling the machine. Follow-up steps still owed never run, and the job itself is not touched.",
@@ -1738,7 +1738,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "a6b66f3a493077c3043522475c483026a66bf77cfdeae759c366f7c21710f077"
+      "sourcesHash": "acd03a4094b94a2a03b9e479cb1cb7c4919655fdd3f4c57e7e3ccd311a819ed3"
     },
     "job gc": {
       "purpose": "Removes finished jobs and their logs, of every app on the machine. A connection with a limit does not run it.",
@@ -1765,7 +1765,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "49397e32289e2c386b8058666a26dcbb26f3a42babcb2be400207ddabed5c14c"
+      "sourcesHash": "3cf7a66ff062035da84607c0b82a6d1b8c7b72a0934e501af16c5129405afb1c"
     },
     "job list": {
       "purpose": "Lists the detached jobs on a machine, newest first. A connection with a limit gets those of its apps and those it started. Without a machine, lists the pending job tickets of this config.",
@@ -1792,7 +1792,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "1c730b182687c6d0406e0fcf6a6a77f729575801d569480022c0d982893b7190"
+      "sourcesHash": "5ab466391d6cc86747e873cfe0c65ad4b39b2fa2643b1b57c617eb3653ab993d"
     },
     "job logs": {
       "purpose": "Replays or follows the event log of a detached job. For a job of the whole machine, a connection with a limit reads job status instead.",
@@ -1819,7 +1819,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "c1d74eb811ae976139969e5cb6ffc6dc8a831f6d18f6f667c83c04ff7a14600c"
+      "sourcesHash": "9211951be8312407d6524df7d9aeba505cd1985ecf90af5055d0a8bf9c3f14f9"
     },
     "job status": {
       "purpose": "Shows the status of a detached job.",
@@ -1846,7 +1846,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "7d4c98b26ba1242a78bc52e8bf79eefc197e3f01814706b1a559f10fd950a31a"
+      "sourcesHash": "5401d38df966f954cf2287174b13161d16e1478032674e5d2fa3e9351a4f678b"
     },
     "job wait": {
       "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with an error code when the job succeeded but a step is still left.",
@@ -1873,7 +1873,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "fabfdb9fa856b035d4a21f90a356f6768930d9a2c103be9a40413c65974a1027"
+      "sourcesHash": "855923098b9247aa9917980ea191c1a363af278735cb14c563ce28dde37c2408"
     },
     "legal credits": {
       "purpose": "Shows the third party attributions and license compliance information.",
@@ -2475,7 +2475,7 @@
         "at": "2026-12-07",
         "sourceHash": "a45ca821562ff6bcd068b626e31ea0a75301f53cdb58d3311f79e9969f86d2c3"
       },
-      "sourcesHash": "fda6db8360761163fdd92bbe7aa28029ad1c59afd35cc85987d2d9b12df77c05"
+      "sourcesHash": "959f83440a6b6c0b5520d3bfb3376dd0f0a04e255ae1fa99330e16cfc2c1bfdf"
     },
     "machine restart-services": {
       "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
@@ -2507,7 +2507,7 @@
         "at": "2026-12-26",
         "sourceHash": "87e1712a1a43fc2f7240988c08a44a4c3c41b1af3992f0b0ada8a7b50bb7f17c"
       },
-      "sourcesHash": "b5d1b10e90ac2604a9998229e15d36f0e3de78cffbb5eca1fe112b4313bb54cb"
+      "sourcesHash": "9f1639d5c5182377113b4a39ab62b58bd6b733f468bd166e8bc6d74c6c24cd87"
     },
     "machine scan-keys": {
       "purpose": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",
@@ -2588,7 +2588,7 @@
         "at": "2026-12-27",
         "sourceHash": "ec8a4e08ea5b7980f75243c63897f19f5617b47fb7d143387de3d48be445f79f"
       },
-      "sourcesHash": "823da2a82bd3e9c96395477bd6c47282e0752643584112098424027fd4c4b890"
+      "sourcesHash": "b6ed89d366300072fba835d7bd1b3786420c2cbfcc0bd11cd0427bf810c29838"
     },
     "plan refresh": {
       "purpose": "Refreshes the licenses from the account server.",
@@ -2750,7 +2750,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "5c12ccd3348828188322d690cf201d64f19f2b91788a77bb2ac2028ef412edd0"
+      "sourcesHash": "d5a0d68e1b974d80f0d7edbab630e112180d024675c930479acd077ce16a03f2"
     },
     "repo admin autostart enable": {
       "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
@@ -2777,7 +2777,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "e293b90625dcaa3ceb05eca5fd78bba54193569fa9915531eca4a434f3b66277"
+      "sourcesHash": "1d484f91052453a4319a28fd833b683584d2023e67b55582e61230838f61112e"
     },
     "repo admin autostart list": {
       "purpose": "Lists the repositories that have autostart enabled.",
@@ -2804,7 +2804,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "b6f3cfdfc0569f03534ef8d38a9e78dceac762fbbbfc35e33e26a9f5b4318491"
+      "sourcesHash": "3b95e67c95ee865ee70afa1487c2207d12ae5f6fa466e61ef7f3cc45d5317f7f"
     },
     "repo admin fsck": {
       "purpose": "Checks the config references against the objects on the machine.",
@@ -2858,7 +2858,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "150d71e8701160471646735503b570667a105fc2a4b8e25ad9e7b2d0dbe15a8a"
+      "sourcesHash": "162a203d26a4e15ffb175c1752c9c7db1d4350dc96066e0bf02a0bf3e0e46b00"
     },
     "repo admin template apply": {
       "purpose": "Applies a template to a repository.",
@@ -2885,7 +2885,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "f0218fb2ac608f9c4fb5d902064e97eb8ba2067425c46fe98d549711dbc476f4"
+      "sourcesHash": "63b4ee51a375a0798e4ec39f4f53dc0058ca75e4997664ba551d1b653134ddd5"
     },
     "repo admin validate": {
       "purpose": "Validates the integrity of a repository.",
@@ -2912,7 +2912,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "d7e4691046673cef898f81e9203da810396fabf13ab359c498faf4409a5720ff"
+      "sourcesHash": "7a4d494125469e1f6f3186f0870bd044b02c52bf89d8f2b51455a31b6a6410a8"
     },
     "repo canary create": {
       "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
@@ -3210,7 +3210,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "8c2c8f04c6954115bc542f75c281613c43f91fb25314b99d7fcb3f3bf4de39ae"
+      "sourcesHash": "12c02d3ed22dfb02a6a86319c8664453d0b622481f75c6013f0b99d188d1a50c"
     },
     "repo exact-browse disable": {
       "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
@@ -3350,7 +3350,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "f98d72cc47be6b5f2cee2ac8272d255ad804142901cef3cc51e449086727ef79"
+      "sourcesHash": "ade8215a7b489c8c965c1282e3106a88adfe007598a500a922d0dbec07512b96"
     },
     "repo flows": {
       "purpose": "Lists the network flows recorded for a repository.",
@@ -3431,7 +3431,7 @@
         "at": "2026-12-07",
         "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "fd911fc0a9ec58a1d51fc52ea031c4eb2da78b3d9c758cf4d736587069d11a09"
+      "sourcesHash": "aa604e5a8ba78fc6d3d21b118b7e015e75921735457b1c81b7f15559f35af6a1"
     },
     "repo gc": {
       "purpose": "Garbage collects the unreachable immutable commits on a machine.",
@@ -3566,7 +3566,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "5ee117a01c4f6fb35f3600945917c01d1eda5a5f0747e02e172af1adb2c832a6"
+      "sourcesHash": "f1fd9233266ede5fe28783a4e7d280f6af461ee901986f4bb6db811ee78ae5ee"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -3728,7 +3728,7 @@
         "at": "2026-12-26",
         "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
       },
-      "sourcesHash": "144beec47f0a63fc297d93d1f01a1af8c0651a0c9a74e2a2a0ff5f36dcedacd8"
+      "sourcesHash": "bd0fd2084783842a82a5ed53689dbdd0b619aa0dff5f477a81a54ae51fe41359"
     },
     "repo policy set": {
       "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
@@ -3755,7 +3755,7 @@
         "at": "2026-12-26",
         "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
       },
-      "sourcesHash": "9ec5e27b0eec1b5b1f0f44ad80a941057d8af832be1082a9ffdc958fc7262adf"
+      "sourcesHash": "2a035ac3ad22daff375a908be05ef2f3faa8a8013bbbd84dceabbacc16bd6e8b"
     },
     "repo privilege grant": {
       "purpose": "Gives the up and down functions of a repository more reach.",
@@ -4093,7 +4093,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "6bff6254676cc8f52bd16696e6515d629503d5a0d7c7d75f65486da58e436935"
+      "sourcesHash": "d4593572ac574198620d43fd484b09b34b9f46e6944896a33c028b72a7bd9067"
     },
     "repo route reset": {
       "purpose": "Points the routes of a grand repository back at its own containers.",
@@ -4120,7 +4120,7 @@
         "at": "2026-12-07",
         "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "c377cb19cac10418a1bd5cf67cdca2e35c319992db99d016fcda45b167777238"
+      "sourcesHash": "6b639c3d41333826e545db1d4d09109b5334d23d04b28a174f085d558f5d926e"
     },
     "repo route switch": {
       "purpose": "Points the routes of a grand repository at one of its forks.",
@@ -4147,7 +4147,7 @@
         "at": "2026-12-07",
         "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "f152208588ad0b992e753b9bcbb17ddf4f0e836ad526bb92ada4b0b460e9b34a"
+      "sourcesHash": "d7229cb8147d6b1c9d40cbfcfd3fc1be8f34250d17ca37a2f89e38eec3bb702f"
     },
     "repo secret get": {
       "purpose": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
@@ -4228,7 +4228,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "10ff6d36dec0998003b735a0688ea80cd1c6d92cbcbb21722005a7052cc181c5"
+      "sourcesHash": "823ef2654dd509312b3f601e050b505c90bef83917e33df70d75a70206bea8ad"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4255,7 +4255,7 @@
         "at": "2026-12-07",
         "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
       },
-      "sourcesHash": "6b2722705dc217797336e9f5a68280772b698ffe9b659d58c87be656742940a7"
+      "sourcesHash": "ac98d6bccf52dda4fa2332cf458e9a7b6e87909ceb4319af6b69f13e0c4325b9"
     },
     "repo trim": {
       "purpose": "Reclaims free space from repositories back to the pool.",
@@ -4310,7 +4310,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "7723aca01d5338c39c35df54a981f8acd23e8b98d685213fddf731caa1b6ee3a"
+      "sourcesHash": "cd0d2697b7bd432217981867c9c06503daa1cefc3999f495a5f5a0072d09b01d"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",

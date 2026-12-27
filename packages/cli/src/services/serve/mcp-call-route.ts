@@ -42,6 +42,7 @@ import { FOREIGN_TEXT_NOTE, handsOnForeignText } from '@rediacc/shared/mcp/wire'
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
+import { nameIdsOfInput } from '../../utils/ids-as-names.js';
 import { argvHashOf } from '../ai/approvals.js';
 import { unknownRefProblem } from '../ai/config-refs.js';
 import { type AiToolGate, MCP_GATE } from '../ai/guards/pipeline.js';
@@ -328,7 +329,9 @@ async function checkedRun(
   if (refusal) {
     return { result: toolError('POLICY_DENIED', refusal.reason, { missing: refusal.missing }) };
   }
-  return await guarded(call, command, request, toolArgs, gate);
+  // After the limits: a refusal by them says the id that was given, and no name that the connection may not know.
+  const named = nameIdsOfInput(command, toolArgs, handle.config);
+  return await guarded(call, command, requestOf(entry, command, named), named, gate);
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));

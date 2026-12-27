@@ -147,6 +147,13 @@ const ROWS: [step: string, params: Params, since: () => void, says: string][] = 
     'has moved since',
   ],
   [
+    // The record has the name, whether the name or the id was typed. A promote can give it to another app.
+    'postRepoUpTasks',
+    { repo: 'shop', machine: 'm1' },
+    () => void (w.repos.shop.repositoryGuid = 'g9'),
+    'belongs to another one',
+  ],
+  [
     'postRepoUpTasks',
     { repo: 'inpool', machine: 'm1' },
     () => void (world().state.datastores.pool.attachedTo = 'm2'),

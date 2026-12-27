@@ -296,6 +296,56 @@ afterAll(() => {
   expect(printed).toBeGreaterThan(5);
 });
 
+describe('the id of an app in the place of its name', () => {
+  /** What a delete says and does, with the answer of the person. */
+  const deleted = async (ref: string, says: boolean, ...options: string[]) => {
+    Object.assign(person, { says });
+    const from = said.length;
+    const error = await failureOf('delete', ref, ...options);
+    return {
+      error: (error as Error | undefined)?.message,
+      said: said.slice(from),
+      home: [h.disks.get(`${NEW}/${SHOP}`), h.disks.get(`${NEW}/${TEST}`)],
+    };
+  };
+
+  it.each([
+    ['the original', SHOP, 'shop:latest'],
+    ['the original on its machine', `${SHOP}@${NEW}`, `shop:latest@${NEW}`],
+    ['the fork', TEST, 'shop:test'],
+  ])('a delete of %s asks the question of the name, and a no keeps it', async (_what, id, name) => {
+    const byName = await deleted(name, false);
+    expect(byName.said.join()).toContain('commands.repo.delete.confirm');
+    expect(byName.home).toEqual(['lives', 'lives']);
+    expect(await deleted(id, false)).toEqual(byName);
+  });
+
+  it.each([
+    ['a person', false],
+    ['an AI', true],
+  ])(
+    '%s deletes a fork by its id as by its name, and the original stays',
+    async (_who, isAgent) => {
+      Object.assign(person, { isAgent });
+      const byId = await deleted(TEST, true, '-y');
+      expect(byId.error).toBeUndefined();
+      expect(byId.home).toEqual(['lives', undefined]);
+      // The question of an original is none of a fork.
+      const original = await deleted('shop:latest', false);
+      expect(byId.said).not.toEqual(original.said);
+      expect(original.home[0]).toBe('lives');
+    }
+  );
+
+  it('a delete at once is refused to an AI, as with the name', async () => {
+    Object.assign(person, { isAgent: true });
+    const byName = await deleted('shop:latest', true, '--now', '-y');
+    expect(byName.error).toBeDefined();
+    expect(await deleted(SHOP, true, '--now', '-y')).toEqual(byName);
+    expect(byName.home).toEqual(['lives', 'lives']);
+  });
+});
+
 describe('a bare name that could mean the app or its fork', () => {
   it('is refused with the whole command for each, and each of them is taken', async () => {
     const error = await failureOf('delete', `shop@${NEW}`, '-y');

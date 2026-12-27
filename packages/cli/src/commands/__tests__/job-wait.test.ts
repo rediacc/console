@@ -123,10 +123,7 @@ describe('rdc job wait', () => {
 
   it('names the app and its old copy as the config does when that one kept the app from starting', async () => {
     const [app, copy] = [1, 2].map((n) => `a1111111-1111-4111-8111-11111111111${n}`);
-    const config = { repositoryGuid: app };
-    vi.spyOn(configService, 'listRepositories').mockResolvedValue([
-      { name: 'shop:latest', config },
-    ]);
+    vi.spyOn(configService, 'getRepositoryGuidMap').mockResolvedValue({ [app]: 'shop:latest' });
     const line = JSON.stringify({
       code: 'old_copy_serves',
       message: `rdc repo up ${app} --take-network-back ${copy}`,
@@ -135,7 +132,7 @@ describe('rdc job wait', () => {
     readStatus.mockResolvedValue(jobStatus({ state: 'failed', exit_code: 1, error }));
     await run('wait', JOB_ID);
     const said = out.warn.mock.calls.map((c) => String(c[0])).join('\n');
-    expect(said).toContain(`rdc repo up shop:latest --take-network-back ${copy}`);
+    expect(said).toContain(`rdc repo up shop --take-network-back ${copy}`);
     expect(said).not.toContain('old_copy_serves');
     expect(process.exitCode).toBe(1);
   });

@@ -12,6 +12,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { repoHomeOf, sliceRuleFor } from '@rediacc/shared/config-slices';
 import type { McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { type DecisionTarget, matchesGlob } from '@rediacc/shared/policy';
+import { isIdRef, refOfIdIn } from '../addressing/ref-of-id.js';
 import type { requestOf } from '../ai/tools.js';
 import { configService } from '../config/config-resources.js';
 import {
@@ -92,6 +93,12 @@ export const isLimited = ({ machines, repos }: AgentGrantScopeAnswer): boolean =
  */
 const outside = (missing: 'machine' | 'repository', name: string): LimitRefusal =>
   limited(missing, `This connection does not cover ${name}, or there is nothing of that name.`);
+
+/** The same refusal with the id that the call has. The name behind it is a part of the config that this connection may not see. */
+const saidAs = (said: string, { missing }: LimitRefusal): LimitRefusal => ({
+  ...outside('repository', said),
+  missing,
+});
 
 const covers = (globs: readonly string[], name: string): boolean =>
   globs.some((glob) => matchesGlob(glob, name));
@@ -187,11 +194,14 @@ async function otherRepo(
   value: unknown,
   config: RdcConfig
 ): Promise<LimitRefusal | undefined> {
-  const [name = '', place] = String(value).split('@');
-  if (repos && !covers(repos, name)) return outside('repository', name);
+  const [name = '', place] = refOfIdIn(String(value), config).split('@');
+  const [said = ''] = String(value).split('@');
+  if (repos && !covers(repos, name)) return outside('repository', said);
   if (machines && place !== undefined && !covers(machines, place)) return outside('machine', place);
-  if (machines) return await homeRefusal(machines, name, config);
-  return (await machineOfRepo(config, name)) ? undefined : outside('repository', name);
+  const home = machines && (await homeRefusal(machines, name, config));
+  if (home) return saidAs(said, home);
+  if (machines) return undefined;
+  return (await machineOfRepo(config, name)) ? undefined : outside('repository', said);
 }
 
 /** Another machine of the call, or the one a datastore is attached to; a provider makes a machine no glob names yet. */
@@ -294,7 +304,8 @@ async function ownRefusal(
   }
   const subject = clusterSubjectOf(entry, positionals);
   const target = await resolveExecutorTarget(entry, { ref, machine, subject }, config);
-  return repoRefusal(scope, target) ?? (await machineRefusal(scope, target, config));
+  const refusal = repoRefusal(scope, target) ?? (await machineRefusal(scope, target, config));
+  return refusal && ref !== undefined && isIdRef(ref) ? saidAs(ref, refusal) : refusal;
 }
 
 /** The refusal of a call that leaves its other machine to the config, where no limit on machines can judge it. */

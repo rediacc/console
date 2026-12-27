@@ -7,7 +7,7 @@
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { warnOnce } from '../core/notices.js';
-import { reportDaemonUpgrade, upgradeDaemons } from './renet-daemons.js';
+import { reportDaemonUpgrade, upgradeDaemons, withRepoNamesOf } from './renet-daemons.js';
 import type { RenetSlotPaths } from './renet-inspect.js';
 import type { InstallResult, NamedMachine, ProvisionOptions } from './renet-provisioner-types.js';
 
@@ -156,7 +156,7 @@ async function refreshHub(
   machine: NamedMachine
 ): Promise<{ hubStaysOlder: boolean; hasHelpedRouter: boolean }> {
   const report = await upgradeDaemons(sftp, paths.slot, paths.current);
-  reportDaemonUpgrade(report);
+  reportDaemonUpgrade(await withRepoNamesOf(report));
   const isHub = isUnitOf(HUB_SERVICE);
   if (report.failed.some(isHub)) {
     await sftp.exec(markRestarted(HUB_SERVICE, paths.current)).catch(() => undefined);

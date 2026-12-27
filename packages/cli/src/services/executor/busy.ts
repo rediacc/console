@@ -7,6 +7,7 @@ import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import { t } from '../../i18n/index.js';
 import type { NextAction } from '../../types/errors.js';
 import { busy, type CliExitError, type CliExitErrorOptions } from '../../utils/cli-exit-error.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
 import { utcTime } from '../../utils/utc-time.js';
 import { codedAnswerIn } from './coded-answer.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
@@ -202,6 +203,6 @@ export function busyInAnswer(
   };
 }
 
-/** The error of a call that failed: the refusal while something else has the app, or `words`. */
+/** The error of a call that failed: the refusal while something else has the app, or `words` with the names of this config. */
 export const callFailed = (result: Pick<ExecuteResult, 'busyWith'>, words: string): Error =>
-  result.busyWith ? busyError(result.busyWith) : new Error(words);
+  result.busyWith ? busyError(result.busyWith) : new Error(namesAtHand(words));

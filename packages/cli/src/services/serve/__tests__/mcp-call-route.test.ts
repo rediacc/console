@@ -7,6 +7,7 @@
 import { MAX_RUN_ID_CHARS } from '@rediacc/shared/cli-contract/wire';
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { currentRequestContext } from '../../core/request-context.js';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { AgentGrantSessions } from '../agent-grant-session.js';
 import { AuditUnavailableError } from '../audit.js';
@@ -411,6 +412,47 @@ describe('POST /v1/mcp/call', () => {
     expect(outside.result?.structuredContent?.message).toContain('demo');
     expect(codeOf(unnamed)).toBe('POLICY_DENIED');
     expect(world.executed).toEqual([]);
+  });
+
+  it('tells a run whether its connection sees all of the config', async () => {
+    const world = await boot([
+      { grantId: 'g_all', configId: 'cfg-a', machine: 'machine-a' },
+      {
+        grantId: 'g_part',
+        configId: 'cfg-b',
+        machine: 'machine-a',
+        scope: { readOnly: false, repos: ['demo'] },
+      },
+    ]);
+    const hidden: unknown[] = [];
+    world.setExecutor(() => {
+      hidden.push(currentRequestContext()?.limits);
+      return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'ok' });
+    });
+    for (const id of ['g_all', 'g_part']) {
+      await call(world, world.grants[id] as Grant, { tool: 'repo_status', args: GRAND });
+    }
+    expect(hidden).toEqual([undefined, { repos: ['demo'] }]);
+  });
+
+  it('answers and runs a call with the id as the one with the name', async () => {
+    const world = await boot([{ grantId: 'g_id', configId: 'cfg-a', machine: 'machine-a' }]);
+    const grant = world.grants.g_id as Grant;
+    const answer = async (tool: string, ref: string) =>
+      await answerOf(await call(world, grant, { tool, args: { ref } }));
+    const answers = async (tool: string) => [
+      await answer(tool, 'demo@machine-a'),
+      await answer(tool, '11111111-1111-4111-8111-111111111111@machine-a'),
+    ];
+    const [refused, refusedId] = await answers('repo_down');
+    expect(refused?.result?.content[0]?.text).toContain('`rdc repo fork demo --tag <tag>`');
+    expect(refusedId).toEqual(refused);
+    expect(world.executed).toEqual([]);
+
+    const [read, readId] = await answers('repo_status');
+    expect([read?.result?.isError, readId?.result?.isError]).toEqual([false, false]);
+    const [byName, byId] = world.executed;
+    expect(byId?.params).toEqual(byName?.params);
   });
 
   it('refuses a grand-repo change for an agent with no opt-in, before any host call', async () => {

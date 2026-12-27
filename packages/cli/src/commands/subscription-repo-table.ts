@@ -7,7 +7,8 @@ import { formatRuntimeRepoLicenseStatus } from './subscription-output.js';
 /** The per-repo license table, from the `license-status` job's output (renet's runtime state on the machine). */
 export function renderRepoLicenseTable(
   machineName: string,
-  entries: RuntimeRepoLicenseStatus[]
+  entries: RuntimeRepoLicenseStatus[],
+  nameOf: (guid: string) => string
 ): void {
   outputService.report(t('commands.subscription.repo.status.header', { machineName }));
   if (entries.length === 0) {
@@ -19,7 +20,7 @@ export function renderRepoLicenseTable(
     const effectiveHardExpiry = entry.hardExpiresAt ?? entry.expiresAt;
     outputService.report(
       t('commands.subscription.repo.status.entry', {
-        repositoryGuid: entry.repositoryGuid,
+        repositoryGuid: nameOf(entry.repositoryGuid),
         freshness: formatRuntimeRepoLicenseStatus(entry),
         hardExpirySuffix: effectiveHardExpiry
           ? t('commands.subscription.repo.status.hardExpirySuffix', {
@@ -36,7 +37,7 @@ export function renderRepoLicenseTable(
     renderLastRenewal(entry);
   }
 
-  renderBlockedBackups(machineName, entries);
+  renderBlockedBackups(machineName, entries, nameOf);
 }
 
 /**
@@ -96,7 +97,11 @@ function renderLastRenewal(entry: RuntimeRepoLicenseStatus): void {
  * copied. It gets its own block at the bottom, styled as an error, so it cannot
  * be lost in a long list of healthy repos.
  */
-function renderBlockedBackups(machineName: string, entries: RuntimeRepoLicenseStatus[]): void {
+function renderBlockedBackups(
+  machineName: string,
+  entries: RuntimeRepoLicenseStatus[],
+  nameOf: (guid: string) => string
+): void {
   const blocked = entries.filter((entry) => entry.blockedBackup);
   if (blocked.length === 0) return;
 
@@ -105,7 +110,7 @@ function renderBlockedBackups(machineName: string, entries: RuntimeRepoLicenseSt
     if (!marker) continue;
     outputService.error(
       t('commands.subscription.repo.status.blockedBackup', {
-        repositoryGuid: entry.repositoryGuid,
+        repositoryGuid: nameOf(entry.repositoryGuid),
         at: marker.at,
         reason: marker.reason,
         message: marker.message,

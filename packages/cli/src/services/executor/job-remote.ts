@@ -20,6 +20,7 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { z } from 'zod';
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
 import {
   formatStepDoneLine,
   formatStepProgressLine,
@@ -485,9 +486,11 @@ export async function replayJobLogs(
  * watched it from the start: the same step lines, the same durations, drawn
  * from the same events the synchronous path renders. That is the whole payoff
  * of the line-based offsets.
+ *
+ * What renet says has the names of this config where they have been read (names-at-hand.ts). `--debug` shows it as it came.
  */
 export function renderJobEvent(event: RenetEvent): void {
-  const line = jobEventLine(event);
+  const line = jobEventLine(withNames(event));
   if (!line) return;
 
   // Route through the request context so a served follow writes into the request's buffer, not the container's terminal. On a laptop this is stdout.
@@ -498,6 +501,15 @@ export function renderJobEvent(event: RenetEvent): void {
   }
 
   writeStdout(line.text);
+}
+
+/** The event with names in the words of renet. Each event is a whole line, so none waits for another. */
+function withNames(event: RenetEvent): RenetEvent {
+  if (event.type === 'log' && event.msg) return { ...event, msg: namesAtHand(event.msg) };
+  if (event.type === 'step_done' && event.detail) {
+    return { ...event, detail: namesAtHand(event.detail) };
+  }
+  return event;
 }
 
 function isStepEvent(event: RenetEvent): boolean {
@@ -578,6 +590,7 @@ function jobEventLine(event: RenetEvent): EventLine | null {
       };
     case 'log':
       return logLine(event);
+    // What an app has written itself, which can be data: no word of it changes.
     case 'output':
       return outputLine(event);
     default:

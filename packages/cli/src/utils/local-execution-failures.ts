@@ -11,6 +11,7 @@ import type { ExecuteResult } from '../services/executor/local-executor.js';
 import { isAgentEnvironment } from './agent-guard.js';
 import type { CliExitError } from './cli-exit-error.js';
 import { getOutputFormat, showError } from './errors.js';
+import { namesAtHand } from './names-at-hand.js';
 
 const LOCAL_EXECUTION_FAILED_CODE = 'LOCAL_EXECUTION_FAILED';
 
@@ -33,8 +34,9 @@ function pickFailureStream(stderr?: string, stdout?: string): string | undefined
 }
 
 function failureOutputTail(message: string, stderr?: string, stdout?: string): string | undefined {
-  const output = pickFailureStream(stderr, stdout)?.trim();
-  if (!output) return undefined;
+  const said = pickFailureStream(stderr, stdout)?.trim();
+  if (!said) return undefined;
+  const output = namesAtHand(said);
 
   const tail =
     output.length > MAX_OUTPUT_TAIL_CHARS ? `…${output.slice(-MAX_OUTPUT_TAIL_CHARS)}` : output;
@@ -66,6 +68,9 @@ function renderBusy(error: CliExitError): void {
   setExitCode(error.exitCode);
 }
 
+const guidanceOf = ({ errorGuidance }: Pick<ExecuteResult, 'errorGuidance'>): string | undefined =>
+  errorGuidance === undefined ? undefined : namesAtHand(errorGuidance);
+
 export function renderLocalExecutionFailure(
   result: Pick<
     ExecuteResult,
@@ -78,7 +83,7 @@ export function renderLocalExecutionFailure(
   fallbackMessage: string
 ): void {
   if (result.busyWith) return renderBusy(busyError(result.busyWith));
-  const message = result.error ?? fallbackMessage;
+  const message = namesAtHand(result.error ?? fallbackMessage);
   const code = result.errorCode ?? LOCAL_EXECUTION_FAILED_CODE;
   const exitCode = failureExitCode(result.exitCode);
   const outputTail = tailOf(result, message);
@@ -92,7 +97,7 @@ export function renderLocalExecutionFailure(
         {
           code,
           message,
-          guidance: result.errorGuidance,
+          guidance: guidanceOf(result),
           details: outputTail,
           retryable: false,
         },

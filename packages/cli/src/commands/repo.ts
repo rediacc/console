@@ -14,7 +14,7 @@ import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { askLineageBeforeStart } from './ask-lineage.js';
-import { jobsOfStatusRecord, runningJobLines } from './machine/status.js';
+import { enrichJobs, jobsOfStatusRecord, runningJobLines } from './machine/status.js';
 import { createRepoAdminCommand } from './repo-admin.js';
 import { registerRepoAdminOrphan } from './repo-admin-orphan.js';
 import { registerRepoBackupCommands } from './repo-backup.js';
@@ -46,7 +46,6 @@ import { registerRepoMaintenanceCommands } from './repo-maintenance.js';
 import { registerRepoMigrateCommand } from './repo-migrate.js';
 import { registerRepoOwnPortCommand } from './repo-own-port.js';
 import { registerRepoPermissionCommands } from './repo-permission.js';
-import { refOfGuid } from './repo-policy-lineage.js';
 import { registerRepoRepairCommand } from './repo-repair.js';
 import { registerRepoReplicateCommands } from './repo-replicate.js';
 import { registerRepoSecretCommands } from './repo-secret.js';
@@ -69,9 +68,7 @@ interface RepoUpSingleOptions {
   skipRouterRestart?: boolean;
 }
 
-async function handleSingleRepoUp(given: string, options: RepoUpSingleOptions): Promise<void> {
-  // renet knows no names: the command its messages print carries the GUID.
-  const ref = await refOfGuid(given);
+async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Promise<void> {
   const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
 
   // `--no-start` folds the retired `repo mount`: LUKS open / PV generation without running the Rediaccfile up() steps.
@@ -154,6 +151,17 @@ async function handleSingleRepoUp(given: string, options: RepoUpSingleOptions): 
 
 // executeRepoFunction imported from ../utils/repo-executor.js
 
+/** The record with the name of the app beside its id, there and at its jobs. The machine knows the id only. */
+function withAppName(record: unknown, repository: string): unknown {
+  if (!record || typeof record !== 'object' || Array.isArray(record) || !repository) return record;
+  const jobs = jobsOfStatusRecord(record);
+  return {
+    ...record,
+    repository,
+    ...(jobs.length > 0 && { jobs: enrichJobs(jobs, () => repository) }),
+  };
+}
+
 /**
  * Print what `repository_status` reported, as data on stdout in every output format (the record is structured, so a table would only say less). Renet's text is passed through untouched when it is not JSON.
  */
@@ -167,7 +175,7 @@ export function printRepoStatusRecord(stdout: string | undefined, repoName: stri
     return;
   }
   const format = getOutputFormat();
-  outputService.print(record, format === 'table' ? 'json' : format);
+  outputService.print(withAppName(record, repoName), format === 'table' ? 'json' : format);
   // The jobs on this repo's GUID ride in the record (JSON output carries them as is); the text view adds the attach rows.
   if (format !== 'table') return;
   // A write freeze and a route switch ride in the record too (renet `freeze`, `route_switch`); the text view names each in one line.

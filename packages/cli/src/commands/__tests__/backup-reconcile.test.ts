@@ -26,7 +26,10 @@ vi.mock('../../services/core/output.js', () => ({
     format: mockFormat,
   },
 }));
-vi.mock('../../services/core/request-context.js', () => ({ setExitCode: mockSetExitCode }));
+vi.mock('../../services/core/request-context.js', async (original) => ({
+  ...(await original<object>()),
+  setExitCode: mockSetExitCode,
+}));
 vi.mock('../../utils/errors.js', () => ({
   getOutputFormat: () => outputFormat.value,
   handleError: (error: unknown) => {

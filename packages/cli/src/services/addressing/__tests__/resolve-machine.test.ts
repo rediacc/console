@@ -7,6 +7,7 @@
 import type { MachineConfig, RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import { describe, expect, it, vi } from 'vitest';
 import { CliExitError } from '../../../utils/cli-exit-error.js';
+import { createOutputState, runInRequestContext } from '../../core/request-context.js';
 import { type PlacementView, placementViewFromConfig, resolveMachine } from '../resolve-machine.js';
 
 const GUID = '11111111-1111-4111-8111-111111111111';
@@ -61,6 +62,61 @@ describe('resolveMachine — the {machine} placement arm', () => {
       machines: { 'prod-1': machine() },
     });
     expect(await resolveMachine('shop:test', v)).toEqual({ machine: 'prod-1', tag: 'test' });
+  });
+});
+
+describe('resolveMachine: the id of an app', () => {
+  const OTHER = '22222222-2222-4222-8222-222222222222';
+  const families = {
+    shop: family({ machine: 'm1' }),
+    mail: { ...family({ machine: 'm1' }), tags: { main: { repositoryGuid: OTHER } } },
+  };
+
+  it('finds the app, and refuses another machine than its own', async () => {
+    const v = view({ families, machines: { m1: machine(), m2: machine() } });
+    expect(await resolveMachine(OTHER, v)).toEqual({ machine: 'm1', tag: 'main' });
+    expect(await resolveMachine(`${OTHER}@m1`, v)).toMatchObject({ machine: 'm1', place: 'm1' });
+    const err = await expectExit(() => resolveMachine(`${OTHER}@m2`, v), 12);
+    expect(err.message).toContain('mail');
+  });
+
+  it('says that the config does not know an id, and what lists the apps', async () => {
+    const stranger = OTHER.replaceAll('2', '9');
+    const err = await expectExit(() => resolveMachine(stranger, view({ families })), 5);
+    expect(err.message).toBe(`This config does not know the id ${stranger}.`);
+    expect(err.details?.join()).toContain('rdc repo list -m <machine>');
+    expect(err.details?.join()).toContain('rdc repo admin archive list');
+  });
+
+  it('lists nothing of the config to a connection that sees only a part of it', async () => {
+    const hidden = {
+      output: createOutputState(),
+      stdout: [],
+      stderr: [],
+      limits: { machines: ['m1'] },
+    };
+    const said = async (ref: string, exit: number, more: PlacementView['families'] = families) => {
+      const run = () =>
+        runInRequestContext(hidden, () => resolveMachine(ref, view({ families: more })));
+      const { message, details } = await expectExit(run, exit);
+      return [message, ...(details ?? [])].join();
+    };
+    const stranger = OTHER.replaceAll('2', '9');
+    const all = [
+      await said(stranger, 5),
+      await said('nothing', 5),
+      await said(GUID, 5, { ...families, mail: families.shop }),
+    ].join();
+    expect(all).not.toMatch(/shop|mail/);
+    // Any other caller is helped with the names.
+    const err = await expectExit(() => resolveMachine('nothing', view({ families })), 5);
+    expect(err.details).toEqual(['known repositories: mail, shop']);
+  });
+
+  it('takes no id that two entries have', async () => {
+    const twice = { ...families, mail: families.shop };
+    const err = await expectExit(() => resolveMachine(GUID, view({ families: twice })), 5);
+    expect(err.message).toContain('shop:main, mail:main');
   });
 });
 

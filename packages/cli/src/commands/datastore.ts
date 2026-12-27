@@ -57,6 +57,7 @@ import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
 import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { personOnly } from '../utils/person-only.js';
 import { askConfirm, askInPerson } from '../utils/prompt.js';
 import { assertMachineExists } from './_validate.js';
@@ -111,7 +112,9 @@ async function dispatchAsJob(
   );
   if (outcome.kind === 'finished' && !outcome.result.success) {
     throw new DatastoreStepError(
-      `Datastore step "${functionName}" failed on ${machineName}: ${outcome.result.error}`,
+      namesAtHand(
+        `Datastore step "${functionName}" failed on ${machineName}: ${outcome.result.error}`
+      ),
       outcome.result
     );
   }

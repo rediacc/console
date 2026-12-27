@@ -21,6 +21,7 @@ import {
 import type { NextAction } from '../types/errors.js';
 import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { formatBytes } from '../utils/format.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { findUnfinished } from './repo-migrate-before.js';
 import { busyBy, type MoveOf } from './repo-migrate-said.js';
 
@@ -85,7 +86,7 @@ function notAbandoned(
     });
   }
   const { name, to } = member;
-  const reason = wordsOf(result);
+  const reason = namesAtHand(wordsOf(result));
   return stateMismatch(t('commands.repo.migrate.abandon.failed', { name, to, reason }), {
     next: {
       summary: t('commands.repo.migrate.abandon.failedNext'),

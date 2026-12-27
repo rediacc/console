@@ -27,6 +27,7 @@ import {
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { awayOf, sawTheCopyEnd, sayAway } from './repo-migrate-away.js';
 import { applyLimits, hadOnlyLimits, limitsFirst } from './repo-migrate-limits.js';
@@ -182,7 +183,7 @@ async function confirm({ move, member }: Arrival): Promise<void> {
       await saySourceKept(member, call.moved.kept);
       return;
     }
-    reason = wordsOf(call.failed);
+    reason = namesAtHand(wordsOf(call.failed));
   } catch (error) {
     reason = error instanceof Error ? error.message : String(error);
   }

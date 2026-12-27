@@ -6,6 +6,7 @@ import { t } from '../i18n/index.js';
 import { renewInstalledLicenses } from '../services/account/free-license.js';
 import { outputService } from '../services/core/output.js';
 import { ValidationError } from '../utils/errors.js';
+import { appNamer } from '../utils/names-at-hand.js';
 import { withSpinner } from '../utils/spinner.js';
 import type { SubscriptionCommandContext } from './subscription-actions.js';
 
@@ -28,7 +29,8 @@ export async function executeTokenFreeMachineRefresh(
     return;
   }
   const tally = { handled: 0, needsLogin: 0, failed: 0 };
-  for (const r of results) reportTokenFreeRenewal(r, tally);
+  const nameOf = await appNamer();
+  for (const r of results) reportTokenFreeRenewal(r, nameOf, tally);
   // Not beside a failure: the failed error says a login does not change it, and the refused repos' own lines already name the login.
   if (tally.needsLogin > 0 && tally.failed === 0) {
     outputService.info(t('commands.plan.refresh.noLogin.paidNote'));
@@ -42,9 +44,10 @@ export async function executeTokenFreeMachineRefresh(
 /** One repo's line of the token-free refresh, counted into `tally`. */
 function reportTokenFreeRenewal(
   r: { repositoryGuid: string; outcome: string; code?: string; message?: string },
+  nameOf: (guid: string) => string,
   tally: { handled: number; needsLogin: number; failed: number }
 ): void {
-  const repositoryGuid = r.repositoryGuid;
+  const repositoryGuid = nameOf(r.repositoryGuid);
   const detail = [r.code, r.message].filter(Boolean).join(': ') || r.outcome;
   if (r.outcome === 'renewed') {
     tally.handled++;

@@ -9,6 +9,7 @@ import { t } from '../../i18n/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { debugEnabled } from '../../utils/debug.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
 import { currentRequestContext, writeStderr } from '../core/request-context.js';
 import type { ExecuteResult } from '../executor/types.js';
 
@@ -72,9 +73,9 @@ const KINDS: Record<Fault['kind'], (code: string) => string> = {
 const isDebugAsked = (): boolean =>
   debugEnabled() || (currentRequestContext() === undefined && process.argv.includes('--debug'));
 
-/** Words of a machine for a sentence of rdc: an AI gets the kind of the fault, or hears that there are some. */
+/** Words of a machine for a sentence of rdc, with the names of this config: an AI gets the kind of the fault, or hears that there are some. */
 export function machineWords(words: string, fault?: Fault): string {
-  if (!isAiAsking()) return words;
+  if (!isAiAsking()) return namesAtHand(words);
   if (isDebugAsked()) writeStderr(`[DEBUG] ${words}\n`);
   if (!fault) return t('commands.repo.delete.wordsForPerson');
   return KINDS[fault.kind]('code' in fault ? fault.code : '');

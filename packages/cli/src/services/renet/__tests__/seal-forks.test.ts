@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createOutputState, runInRequestContext } from '../../core/request-context.js';
 
 const m = vi.hoisted(() => ({ warn: vi.fn(), info: vi.fn(), listRepositories: vi.fn() }));
 vi.mock('../../../i18n/index.js', () => ({
@@ -47,6 +48,22 @@ describe('after a new renet is on the machine', () => {
       ['forkNotSealed shop:latest boom'],
       ['unprovenUnchanged shop:old shop:latest'],
     ]);
+  });
+
+  it('names the apps in an error, except to a connection that sees only a part of the config', async () => {
+    const other = '33333333-3333-4333-8333-333333333333';
+    m.listRepositories.mockResolvedValue([{ name: 'shop:qa', config: { repositoryGuid: other } }]);
+    const answer = { sealed: [], failed: { g: `${other} is busy` }, unproven: [] };
+    await run(answer);
+    expect(m.warn).toHaveBeenLastCalledWith('forkNotSealed g shop:qa is busy');
+    const hidden = {
+      output: createOutputState(),
+      stdout: [],
+      stderr: [],
+      limits: { machines: ['m1'] },
+    };
+    await runInRequestContext(hidden, () => run(answer));
+    expect(m.warn).toHaveBeenLastCalledWith(`forkNotSealed g ${other} is busy`);
   });
 
   it('names a fork that nobody ruled on, once, and one that the machine knows for an app', async () => {

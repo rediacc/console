@@ -3,7 +3,6 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
-import { namedWarnings } from '../services/executor/named-events.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { probeRepoMounted } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
@@ -64,7 +63,6 @@ async function executeMachineFunction(
       params: {},
       debug: options.debug,
       skipRouterRestart: options.skipRouterRestart,
-      ...(await namedWarnings(options)),
     },
     []
   );
@@ -293,7 +291,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
               {},
               {
                 ...options,
-                ...(await namedWarnings(options)),
                 job: { verb: 'repo admin autostart enable', steps: [] },
               },
               {

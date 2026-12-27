@@ -26,6 +26,7 @@ import { notRunningYet, shortName } from '../services/repo/never-started.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import type { RestoreOptions } from './backup.js';
 import { forkParam, markRestoredCopy } from './backup-restore-lineage.js';
@@ -217,9 +218,9 @@ export async function readSourceAnchor(
 
 /** What a probe that printed no record has to say: its error, else its stderr. */
 function probeFailureText(result: { error?: string; stderr?: string }): string {
-  if (result.error) return result.error;
+  if (result.error) return namesAtHand(result.error);
   const stderr = result.stderr?.trim();
-  return stderr ? stderr : '-';
+  return stderr ? namesAtHand(stderr) : '-';
 }
 
 /** The named repository, whose machine is asked once which backups are its own where the config does not know its code. */

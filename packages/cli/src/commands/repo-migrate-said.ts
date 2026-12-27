@@ -28,6 +28,7 @@ import { olderDiskNext, saysOlderDisk } from '../services/repo/two-disks.js';
 import type { NextAction } from '../types/errors.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { utcTime } from '../utils/utc-time.js';
 
 /** The whole move, as far as a sentence about it needs it. */
@@ -254,7 +255,7 @@ export async function moveFailed(
   const isAside = line?.source === 'aside' || placeIn(family, member) === 'between';
   sayPlaces(move, family);
   const became = line ?? (isAside ? { source: 'aside' as const, family: [] } : undefined);
-  const message = joined(wordsOf(result), stateAfter(member, refusal, became));
+  const message = joined(namesAtHand(wordsOf(result)), stateAfter(member, refusal, became));
   return stateMismatch(message, {
     next: await nextOf(move, member, refusal, isAside),
     data: {

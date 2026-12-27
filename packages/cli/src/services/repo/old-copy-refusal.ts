@@ -4,11 +4,10 @@
  * without an entry keeps its GUID: `--take-network-back` takes either.
  */
 
-import { configService } from '../config/config-resources.js';
+import { repoNamesInText } from '../../utils/names-at-hand.js';
 import type { ExecuteResult } from '../executor/executor-factory.js';
 
 const CODE = 'old_copy_serves';
-const GUIDS = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g;
 
 /** What the machine says in a line that is this refusal, undefined for any other line. */
 function refusalIn(line: string): string | undefined {
@@ -32,11 +31,5 @@ export async function oldCopyRefusal(
     .split('\n')
     .map(refusalIn)
     .find((found) => found !== undefined);
-  if (refusal === undefined) return undefined;
-  // Without a readable config the refusal is still said, with the GUIDs.
-  const repos = await configService.listRepositories().catch(() => []);
-  return refusal.replaceAll(
-    GUIDS,
-    (guid) => repos.find(({ config }) => config.repositoryGuid === guid)?.name ?? guid
-  );
+  return refusal === undefined ? undefined : (await repoNamesInText())(refusal);
 }

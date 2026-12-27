@@ -234,6 +234,10 @@ export const FINDING_TABLE = {
     description:
       'a named datastore is not mounted although it should be, or belongs to another machine by now; the text says what to do',
   },
+  'docker.start-waits': {
+    description:
+      'the Docker of the machine, where the proxy runs, waits for its start behind other units, so the addresses of the apps are not reachable; `systemctl list-jobs` on the machine shows them',
+  },
   'cert.store.unreadable': { description: 'the proxy certificate store could not be read' },
   'acme.challenge.cname-shared': {
     description: 'ACME challenge names share a CNAME end, so their renewals collide',

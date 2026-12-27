@@ -34,6 +34,8 @@ import {
   PolicyDocumentSchema,
   staleDenyRefusal,
 } from '@rediacc/shared/policy';
+import { isIdRef, refOfIdIn } from '../addressing/ref-of-id.js';
+import { configService } from '../config/config-resources.js';
 import { boundEffectivePolicy } from '../config/policy-record.js';
 import {
   createOutputState,
@@ -317,7 +319,12 @@ export async function resolveExecutorTarget(
   input: TargetRef,
   config: RdcConfig | undefined
 ): Promise<DecisionTarget> {
-  const resolve = () => resolveTarget(input);
+  const resolve = async () => {
+    const { ref } = input;
+    if (ref === undefined || !isIdRef(ref)) return await resolveTarget(input);
+    const named = refOfIdIn(ref, await configService.getCurrent(), entry.pathKey);
+    return await resolveTarget({ ...input, ref: named });
+  };
   const target = config
     ? await runInRequestContext(
         {

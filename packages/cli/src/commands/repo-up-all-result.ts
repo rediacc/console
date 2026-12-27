@@ -10,6 +10,7 @@ import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { startWayOf } from '../services/repo/never-started.js';
 import { getOutputFormat } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 
 interface UpAllResult {
   name: string;
@@ -79,7 +80,9 @@ async function sayOne(
     outputService.info(t('commands.repo.upAll.skipped', { name, reason }));
   }
   if (outcome === 'failed') {
-    outputService.warn(t('commands.repo.upAll.notStarted', { name, reason: error ?? status }));
+    outputService.warn(
+      t('commands.repo.upAll.notStarted', { name, reason: namesAtHand(error ?? status) })
+    );
   }
 }
 
@@ -144,7 +147,7 @@ export async function reportDownAll(stdout: string | undefined, machine: string)
   const stopped = results.filter(({ status }) => status === 'stopped');
   const failed = results.filter(({ status, error }) => status === 'failed' || error);
   for (const { name, error, status } of failed) {
-    const about = { name: nameOf(name), reason: error ?? status };
+    const about = { name: nameOf(name), reason: namesAtHand(error ?? status) };
     outputService.warn(t('commands.repo.down.notStopped', about));
   }
   const forks = await forksAmong(stopped.map(({ name }) => name));

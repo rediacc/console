@@ -16,7 +16,7 @@ type Listed = Partial<
 >;
 
 /** One finding for each repository. The names are GUIDs until `nameRepoGuids`, and `text` is the whole sentence of renet. */
-function interruptedFindings(listed: Listed): HealthFinding[] {
+export function interruptedFindings(listed: Listed): HealthFinding[] {
   return (listed.interrupted ?? []).map((left) => {
     const skipped = left.backups_skipped ?? [];
     const because =

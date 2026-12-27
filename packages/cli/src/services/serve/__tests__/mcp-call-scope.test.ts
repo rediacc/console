@@ -93,6 +93,28 @@ describe('a limit on machines', () => {
     expect(said?.reason).not.toContain('far');
   });
 
+  it('judges an id as the name, and does not tell the name of what it hides', async () => {
+    const OTHER = '33333333-3333-4333-8333-333333333333';
+    const STRANGER = '99999999-9999-4999-8999-999999999999';
+    const only = (name: string) => ({ repos: [name] });
+    for (const ref of [OTHER, `${OTHER}@far`]) {
+      expect(await refusal(only('other'), 'repo status', { ref })).toBeUndefined();
+    }
+    expect(
+      await refusal({ repos: ['*'] }, 'repo merge', { ref: 'demo' }, { from: OTHER })
+    ).toBeUndefined();
+    const reasons = async (scope: Partial<AgentGrantScopeAnswer>, id: string) => {
+      const own = await refusal(scope, 'repo status', { ref: id });
+      const second = await refusal(scope, 'repo merge', { ref: 'demo' }, { from: id });
+      return [own, second].map((one) => [one?.missing, one?.reason.replaceAll(id, 'X')]);
+    };
+    for (const scope of [near, only('demo')]) {
+      const hidden = await reasons(scope, OTHER);
+      expect(hidden).toEqual(await reasons(scope, STRANGER));
+      expect(hidden[0][1]).toContain('does not cover X');
+    }
+  });
+
   it('judges the machine a second repository is on, and a machine beside a repository with its own', async () => {
     for (const [pathKey, params] of [
       ['repo merge', { from: 'other' }],

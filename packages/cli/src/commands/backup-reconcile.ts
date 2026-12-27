@@ -13,6 +13,7 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
+import { appNamer } from '../utils/names-at-hand.js';
 import { resolveLineage } from './backup-storage-browse.js';
 
 interface ReconcileLineage {
@@ -76,10 +77,11 @@ function statusOf(l: ReconcileLineage, dryRun: boolean): string {
 }
 
 async function printTable(res: ReconcileResponse, dryRun: boolean): Promise<void> {
+  const nameOf = await appNamer();
   const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
   const pair = (bytes: number, chunks: number) => `${formatSizeBytes(bytes)} / ${chunks}`;
   const rows = res.lineages.map((l) => ({
-    lineage: l.lineageGuid,
+    lineage: nameOf(l.lineageGuid),
     ledger: pair(l.ledgerBytesBefore, l.ledgerChunksBefore),
     observed: pair(l.observedBytes, l.observedChunks),
     referenced: pair(l.referencedBytes, l.referencedChunks),
@@ -133,7 +135,8 @@ function reportResult(res: ReconcileResponse, dryRun: boolean): Promise<void> | 
   return printTable(res, dryRun);
 }
 
-function reportCheck(res: ReconcileResponse): void {
+async function reportCheck(res: ReconcileResponse): Promise<void> {
+  const nameOf = await appNamer();
   const table = getOutputFormat() === 'table';
   const skipped = res.lineages.filter((l) => l.skipped);
   // A skipped lineage (`leased`: an upload holds it; `unreadable`) was never compared, so it is no verdict and the check fails on it; a green that compared nothing is the vacuous pass this gate exists to refuse (bench 2026-11-05: a dead run's lease kept a drifting lineage skipped while --check exited 0).
@@ -141,7 +144,7 @@ function reportCheck(res: ReconcileResponse): void {
   if (skipped.length > 0) {
     outputService.warn(
       t('commands.backup.reconcile.checkSkipped', {
-        lineages: skipped.map((l) => `${l.lineageGuid} (${l.skipped})`).join(', '),
+        lineages: skipped.map((l) => `${nameOf(l.lineageGuid)} (${l.skipped})`).join(', '),
       })
     );
   }
@@ -166,7 +169,7 @@ async function runReconcile(repoRef: string | undefined, options: ReconcileOptio
   if (options.check && checkFails(res)) setExitCode(1);
   await reportResult(res, dryRun);
 
-  if (options.check) reportCheck(res);
+  if (options.check) await reportCheck(res);
 }
 
 export function registerBackupReconcile(backup: Command): void {

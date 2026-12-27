@@ -9,7 +9,9 @@
  * repo verb resolves through here and passes { machineName, kubeCluster } down
  * to executeRepoFunction / localExecutorService.execute.
  */
+import type { RepoFamily } from '@rediacc/shared/config-schema';
 import { termConnectCollisionError } from '../services/addressing/place-rules.js';
+import { refOfIdIn, unknownIdRefusal } from '../services/addressing/ref-of-id.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
 import {
   placementViewFromConfig,
@@ -18,6 +20,7 @@ import {
 } from '../services/addressing/resolve-machine.js';
 import { namedDatastoreMount, resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
+import { areNamesHidden } from '../services/core/request-context.js';
 import { expectRepoState } from '../services/executor/executor-factory.js';
 import { probeRepoPresent } from '../services/repo/repo-mount-check.js';
 import { ambiguous, notFound } from './cli-exit-error.js';
@@ -129,11 +132,12 @@ export interface ResolvedRepoRef {
  * the spec's exit code at the first failing step.
  */
 export async function resolveRepoRef(
-  ref: string,
+  given: string,
   options: ResolveMachineOptions = {}
 ): Promise<ResolvedRepoRef> {
-  const parsed = parseRef(ref);
   const config = await configService.getCurrent();
+  const ref = refOfIdIn(given, config);
+  const parsed = parseRef(ref);
   if (!config) {
     throw notFound(`repository "${parsed.name}" is not in this config.`);
   }
@@ -239,9 +243,10 @@ export type ConnectTarget =
  * for a mutating caller that injects one, the step-5 mount check).
  */
 export async function resolveConnectTarget(
-  target: string,
+  given: string,
   options: ResolveMachineOptions = {}
 ): Promise<ConnectTarget> {
+  const target = refOfIdIn(given, await configService.getCurrent());
   const parsed = parseRef(target);
 
   // Step 1: `:tag` or `@place` makes the intent unambiguous, it is a repo ref, even when the name also happens to be a place. `resolveRepoRef` raises the exit-5 "no such repository" (or the exit-12 @place conflict) if it is not one.
@@ -275,8 +280,14 @@ export async function resolveConnectTarget(
 interface ConnectNamespaces {
   machines: Record<string, unknown>;
   clusters: Record<string, unknown>;
-  families: Record<string, unknown>;
+  families: Record<string, RepoFamily>;
 }
+
+const neitherError = (name: string, ns: ConnectNamespaces): Error =>
+  unknownIdRefusal(name, ns.families) ??
+  notFound(`"${name}" is neither a repository nor a machine in this config.`, {
+    details: candidateLines(ns),
+  });
 
 /**
  * Steps 2-4 of the §3.3 rule for a BARE name: the place target when it names a
@@ -294,9 +305,7 @@ async function resolveBarePlace(
   if (!isMachine && !isCluster) {
     if (isRepo) return undefined;
     // Step 4: neither namespace knows the name.
-    throw notFound(`"${name}" is neither a repository nor a machine in this config.`, {
-      details: candidateLines(ns),
-    });
+    throw neitherError(name, ns);
   }
 
   // Step 3: both namespaces claim the bare name, refuse, never guess.
@@ -334,6 +343,7 @@ function clusterCollisionError(name: string) {
 /** The exit-5 candidate listing for an unknown connect target (§3.3 step 3). */
 function candidateLines(ns: ConnectNamespaces): string[] {
   const lines: string[] = [];
+  if (areNamesHidden()) return lines;
   const repos = Object.keys(ns.families).sort((a, b) => Number(a > b) - Number(a < b));
   const places = [...Object.keys(ns.machines), ...Object.keys(ns.clusters)].sort(
     (a, b) => Number(a > b) - Number(a < b)

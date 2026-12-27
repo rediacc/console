@@ -354,15 +354,6 @@ describe('rdc repo policy set --lineage', () => {
     expect(by()).toEqual(['person', 'person']);
   });
 
-  it('runs the command as renet prints it, with the GUID for a name', async () => {
-    const repositoryGuid = '11111111-1111-4111-8111-111111111111';
-    const config = { ...restored, repositoryGuid };
-    mocks.getRepository.mockResolvedValue(config);
-    await run(['set', repositoryGuid, '--lineage', 'original']);
-    expect(sent()).toEqual([repositoryGuid]);
-    expect(mocks.getRepository).toHaveBeenLastCalledWith(expect.stringContaining('back'));
-  });
-
   it('does not report success for a renet that ignored the statement', () => {
     expect(() => assertLineageTaken({ lineage: 'original' }, 'original', 'x')).not.toThrow();
     expect(() => assertLineageTaken({}, 'original', 'x')).toThrow('lineageNotTaken');

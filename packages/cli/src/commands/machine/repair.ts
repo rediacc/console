@@ -33,6 +33,7 @@ import { fetchMachineStatus } from '../../services/machine/machine-status.js';
 import type { OutputFormat } from '../../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { loadGuidMap } from '../../utils/guid-resolver.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
 import { recordedDatastoreMount } from '../../utils/repo-executor.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { assertMachineExists } from '../_validate.js';
@@ -322,7 +323,8 @@ interface RenetRepairReport {
 /** One renet call's result as a fix outcome. */
 function callOutcome(result: ExecuteResult): { ok: boolean; detail?: string } {
   if (result.success) return { ok: true };
-  return { ok: false, detail: result.error ?? result.stderr?.trim() ?? `exit ${result.exitCode}` };
+  const said = result.error ?? result.stderr?.trim() ?? `exit ${result.exitCode}`;
+  return { ok: false, detail: namesAtHand(said) };
 }
 
 /** The distinct network ids of the `rediacc-docker-N` units a renet.binary.replaced finding names, so a unit named twice is restarted once. */

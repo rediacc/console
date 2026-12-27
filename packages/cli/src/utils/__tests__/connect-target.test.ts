@@ -9,6 +9,7 @@ import type { RepoFamily } from '@rediacc/shared/config-schema';
 import { createEmptyRdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configService } from '../../services/config/config-resources.js';
+import { createOutputState, runInRequestContext } from '../../services/core/request-context.js';
 import type { ClusterConfig, RdcConfig } from '../../types/index.js';
 import { CliExitError } from '../cli-exit-error.js';
 import { resolveConnectTarget } from '../repo-target.js';
@@ -189,6 +190,18 @@ describe('resolveConnectTarget — the §3.3 collision rule', () => {
     expect(err.message).toContain('neither a repository nor a machine');
     expect(err.details?.join('\n')).toContain('known repositories: mail, prod, shop, web');
     expect(err.details?.join('\n')).toContain('known machines and clusters:');
+  });
+
+  it('names no candidates to a connection that sees only a part of the config', async () => {
+    mockConfig();
+    const hidden = {
+      output: createOutputState(),
+      stdout: [],
+      stderr: [],
+      limits: { machines: ['m1'] },
+    };
+    const run = () => runInRequestContext(hidden, () => resolveConnectTarget('nope'));
+    expect((await expectExit(run, 5)).details ?? []).toEqual([]);
   });
 
   it('exits 2 on a grammar violation, before any namespace lookup', async () => {

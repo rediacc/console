@@ -6,6 +6,7 @@ import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
@@ -77,11 +78,11 @@ export function freezeLine(status: FreezeStatus): string {
     : t('commands.repo.freeze.status', vars);
 }
 
-/** A repository's label in a route line: its name when renet knows one, else its GUID. */
+/** A repository's label in a route line: its name when renet or the config knows one, else its GUID. */
 function routeLabel(name: string | undefined, guid: string | undefined): string {
   // An empty name is renet's "none known" (omitempty), so it falls through like an absent one.
   if (name) return name;
-  if (guid) return guid;
+  if (guid) return namesAtHand(guid);
   return '-';
 }
 

@@ -20,6 +20,7 @@
  */
 
 import { stateMismatch } from '../../utils/cli-exit-error.js';
+import { prepareNames } from '../../utils/names-at-hand.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { attachWindowMs, clientKindFromEnv, invocationMinter } from '../jobs/attach.js';
 import { imageMissingText, saysImageMissing } from '../repo/image-missing.js';
@@ -288,6 +289,8 @@ export function attachDecorator(inner: Executor): Executor {
         attachWindowMs: window,
         requestId: options.requestId ?? invocationMinter().next(options.machineName),
       };
+      // What the machine says is shown while it runs, by code that cannot wait for the config.
+      await prepareNames();
       const result = await inner.execute(call).catch(async (error: unknown) => {
         throw await whyMissing(error, directive);
       });

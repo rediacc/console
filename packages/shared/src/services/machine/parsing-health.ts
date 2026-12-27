@@ -492,6 +492,24 @@ function checkDatastoreProblems(listResult: ListResult, ctx: HealthCheckContext)
   }
 }
 
+/** What the machine says while its own Docker waits for its start. The generated types get it with the next contract. */
+interface DockerWait {
+  unit: string;
+  waits_for: string[];
+  since: string;
+  text: string;
+}
+
+/** The Docker of the machine that waits for its start. Absent while nothing waits, and from an older renet. */
+export const dockerWaitOf = (listResult: ListResult): DockerWait | undefined =>
+  (listResult as ListResult & { docker_wait?: DockerWait }).docker_wait;
+
+/** The apps run, their addresses do not answer. It has no fix: a start by hand could come before the firewall or a disk. */
+function checkDockerWait(listResult: ListResult, ctx: HealthCheckContext): void {
+  const wait = dockerWaitOf(listResult);
+  if (wait) issue(ctx, 2, wait.text, { code: 'docker.start-waits', subject: wait.unit });
+}
+
 /**
  * Perform comprehensive health check on a machine.
  * Returns structured health data with CI-friendly exit codes.
@@ -541,6 +559,7 @@ export function getMachineHealth(
   const repositoryDetails = checkRepositories(listResult, healthSummary, ctx);
   checkBackupCoverage(listResult, ctx);
   checkDatastoreProblems(listResult, ctx);
+  checkDockerWait(listResult, ctx);
   const licenseDetails = checkLicenses(listResult, ctx, options);
 
   return {

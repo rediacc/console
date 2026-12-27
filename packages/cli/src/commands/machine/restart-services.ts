@@ -20,15 +20,13 @@ import {
   parseDaemonUpgradeJson,
   reportDaemonUpgrade,
   reposDown,
+  withRepoNamesOf,
 } from '../../services/renet/renet-daemons.js';
 import type { OutputFormat } from '../../types/index.js';
 import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
-import { loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
-import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { assertMachineExists } from '../_validate.js';
-import { repoNamerOf } from './health-folds.js';
 
 interface RestartServicesOptions {
   includeDocker?: boolean;
@@ -139,25 +137,6 @@ async function resolveRepoNetworkId(
 type RestartReport = ReturnType<typeof parseDaemonUpgradeJson>;
 
 /**
- * The report with the names of the apps in its texts. renet knows them by GUID only, and its texts hold commands like
- * `rdc repo up <guid>`, so a GUID that this config has no name for stays exactly as it is.
- */
-async function withNames(report: RestartReport): Promise<RestartReport> {
-  const nameOf = repoNamerOf(await loadGuidMap(), undefined);
-  const named = (text: string): string => withRepoNames(text, nameOf, (guid) => guid);
-  const inError = <T extends { error?: string }>(entry: T): T =>
-    entry.error === undefined ? entry : { ...entry, error: named(entry.error) };
-  return {
-    ...report,
-    repos: report.repos.map(inError),
-    failed: report.failed.map(inError),
-    stale: report.stale.map((entry) =>
-      entry.reason === undefined ? entry : { ...entry, reason: named(entry.reason) }
-    ),
-  };
-}
-
-/**
  * Print the report of the `daemons-restart` job, as tables or as data, and settle the exit code:
  * `jobExitCode` (a failed job's), else 1 when a unit failed or an app that should run does not. Set before the print, so the JSON
  * envelope of a failed restart says success:false.
@@ -168,7 +147,7 @@ async function renderRestartReport(
   format: OutputFormat,
   jobExitCode?: number
 ): Promise<void> {
-  const report = await withNames(raw);
+  const report = await withRepoNamesOf(raw);
   const table = format === 'table';
   const isWell = report.failed.length === 0 && reposDown(report.repos).length === 0;
   if (jobExitCode !== undefined) setExitCode(jobExitCode);

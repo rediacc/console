@@ -9,6 +9,7 @@ import { optStr } from '../services/jobs/steps-support.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { assertMachineExists } from './_validate.js';
 import { coerceCliParams, validateFunctionParams } from './function-params.js';
 
@@ -109,7 +110,7 @@ function throwListFailure(result: ExecuteResult): never {
     t('commands.shortcuts.run.failedLocal', { error: result.error })
   );
   const tail = (result.stderr ?? result.error ?? '').toString().trim().slice(-400);
-  throw new Error(tail ? `backup list failed: ${tail}` : 'backup list failed');
+  throw new Error(tail ? `backup list failed: ${namesAtHand(tail)}` : 'backup list failed');
 }
 
 /**

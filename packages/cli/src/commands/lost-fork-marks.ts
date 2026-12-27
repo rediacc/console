@@ -3,6 +3,7 @@ import { configService } from '../services/config/config-resources.js';
 import { isForkConfig, isMadeByFork, isRestoredOriginal } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import type { RepositoryConfig } from '../types/index.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { addedLines } from './repo-policy-egress.js';
 
 /** What the machine says a repository is. A renet that is older reports no `lineage`, only the mark. */
@@ -142,11 +143,11 @@ export function reportStartProblems(
   for (const repo of repositories) {
     const name = nameOf(repo.name, repo.repo_name);
     if (repo.start_error) {
-      const vars = { name, count: repo.start_failures ?? 1, error: repo.start_error };
+      const vars = { name, count: repo.start_failures ?? 1, error: namesAtHand(repo.start_error) };
       outputService.warn(t('commands.repo.list.startFailed', vars));
     } else if (repo.record_error) {
       outputService.warn(
-        t('commands.repo.list.recordUnreadable', { name, error: repo.record_error })
+        t('commands.repo.list.recordUnreadable', { name, error: namesAtHand(repo.record_error) })
       );
     }
   }

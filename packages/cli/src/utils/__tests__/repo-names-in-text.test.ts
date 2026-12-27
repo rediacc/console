@@ -58,6 +58,11 @@ describe('a GUID in prose has the name', () => {
 
 describe('a GUID that is typed or opened stays', () => {
   it.each([
+    `rdc repo undelete ${APP}@m1`,
+    `Run: rdc repo delete ${APP}@m1`,
+    `rdc repo promote ${APP}`,
+    `rdc repo admin orphan adopt ${APP}@m1`,
+    `{"guid": "${APP}"}`,
     `${WK_DATASTORE_PATH}/repositories/${APP}`,
     `${WK_DATASTORE_PATH}/mounts/${APP}/Rediaccfile`,
     `${APP}.merge-backup`,

@@ -33,7 +33,6 @@ import {
   type PolicyRepo,
   type PolicyTarget,
   recordLineage,
-  refOfGuid,
   whoSays,
 } from './repo-policy-lineage.js';
 
@@ -456,12 +455,7 @@ function statedLineage(
   return lineage ? { lineage, name: repo?.name, repo: repo?.repoKey } : {};
 }
 
-async function handlePolicySet(
-  given: string | undefined,
-  options: PolicySetOptions
-): Promise<void> {
-  // renet knows no names: the command its messages print carries the GUID.
-  const ref = given && (await refOfGuid(given));
+async function handlePolicySet(ref: string | undefined, options: PolicySetOptions): Promise<void> {
   const limitParams = limitParamsOf(options);
   const wantsLimits = Object.keys(limitParams).length > 0;
   // Limits are a per-repository operator grant (Decision 2): the machine-wide form has none to set.

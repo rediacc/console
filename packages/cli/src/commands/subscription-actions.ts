@@ -35,6 +35,7 @@ import {
   readSSHKey,
 } from '../services/renet/renet-execution.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
+import { appNamer } from '../utils/names-at-hand.js';
 import { withSpinner } from '../utils/spinner.js';
 import { renderPlanMachines } from './plan-machines.js';
 import {
@@ -360,7 +361,8 @@ bindStepHandler('renderSubscriptionStatus', async ({ machine, output }) => {
   await renderActivationSection(machine, context);
   renderRepoLicenseTable(
     machine,
-    parseJsonArray<RuntimeRepoLicenseStatus>('license-status', output)
+    parseJsonArray<RuntimeRepoLicenseStatus>('license-status', output),
+    await appNamer()
   );
 });
 

@@ -1024,6 +1024,7 @@
           "basic": "Show a machine's full status.",
           "containers": "Show only the running containers on a machine."
         },
+        "attentionSection": "Needs attention",
         "licenseBackupBlocked": "\nBACKUPS BLOCKED: {{repositoryGuid}} has been refused by licensing since {{at}} ({{reason}}). {{message}}\nScheduled backups for this repository are not running. Reissue with: rdc plan refresh",
         "staleBinarySection": "Stale Binaries",
         "staleBinaryWarning": "{{count}} renet process(es) still run a replaced binary and keep the old code until their units restart.",

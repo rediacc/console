@@ -7,6 +7,7 @@
  */
 
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { repoNamesInText } from '../../utils/names-at-hand.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { notify, warnOnce } from '../core/notices.js';
 
@@ -223,6 +224,24 @@ function notePausedRepos(repos: readonly RepoHealth[]): void {
     const detail = error ? `: ${error}` : '';
     notify({ level: 'info', text: `Did not run before the restart either: ${unit}${detail}` });
   }
+}
+
+type SaidByRenet = Pick<DaemonUpgradeReport, 'repos' | 'failed' | 'stale'>;
+
+/** The report with the names of this config in what renet says about an app. */
+export async function withRepoNamesOf<T extends SaidByRenet>(report: T): Promise<T> {
+  const named = await repoNamesInText();
+  const inWords = <E extends { error?: string; reason?: string }>(entry: E): E => ({
+    ...entry,
+    ...(entry.error !== undefined && { error: named(entry.error) }),
+    ...(entry.reason !== undefined && { reason: named(entry.reason) }),
+  });
+  return {
+    ...report,
+    repos: report.repos.map(inWords),
+    failed: report.failed.map(inWords),
+    stale: report.stale.map(inWords),
+  };
 }
 
 /** Say what a daemon upgrade restarted and what is still stale. */

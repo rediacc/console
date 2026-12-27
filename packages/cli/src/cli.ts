@@ -100,6 +100,7 @@ import {
 } from './utils/command-policy.js';
 import { checkCommandRules } from './utils/command-rules.js';
 import { getOutputFormat, handleError, setOutputFormat, ValidationError } from './utils/errors.js';
+import { nameIdsOfCommand } from './utils/ids-as-names.js';
 import { applyRegistry } from './utils/mode-guard.js';
 import { isDevBuild } from './utils/platform.js';
 import { VERSION } from './version.js';
@@ -394,6 +395,7 @@ export function createCli(): Command {
       // The CLI's one enforcement point (PLAN-rmcp-decide.md Design 3): every local command is judged once here, before its action runs. A command whose action resolves its own target is named on ACTION_RESOLVED_TARGETS and judged there instead.
       {
         const commandPath = commandPathOf(actionCommand);
+        await nameIdsOfCommand(getCommand(commandPath), actionCommand);
         await enforceRootCommand(commandPath, getCommand(commandPath), actionCommand).catch(
           handleError
         );

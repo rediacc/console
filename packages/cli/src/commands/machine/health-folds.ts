@@ -317,7 +317,10 @@ function toDecide(
 }
 
 /** One line for each copy aside and each refused transfer; the names are GUIDs until `nameRepoGuids`. */
-function transferFindings(state: TransferState | undefined, machineName: string): HealthFinding[] {
+export function transferFindings(
+  state: TransferState | undefined,
+  machineName: string
+): HealthFinding[] {
   if (state === undefined) {
     return [
       withFix({

@@ -62,6 +62,7 @@ type RepoNameResolver = (
 import { setExitCode, writeStderr, writeStdout } from '../../services/core/request-context.js';
 import { lineageFacts, reportLineage, reportStartProblems } from '../lost-fork-marks.js';
 import { reportRunsElsewhere } from '../runs-elsewhere.js';
+import { renderAttention, renderBlockedBackupAlerts } from './status-attention.js';
 
 /** Parse size strings like "71.9G", "180.3G" into GB numbers. */
 function parseSizeToGb(size: string | undefined): number {
@@ -369,30 +370,6 @@ function formatRenewalOutcome(renewal: RuntimeRepoLicenseStatus['lastRenewal']):
   return `${renewal.outcome}: ${renewal.code}`;
 }
 
-/**
- * Blocked-backup markers, printed under the table as errors.
- *
- * A column alone is not enough for this one. The marker is the only signal that
- * a machine's scheduled backups have silently stopped copying data, and a
- * single cell in a wide table on a machine with thirty repos is exactly where
- * that gets missed.
- */
-function renderBlockedBackupAlerts(licenseDetail: LicenseDetail): void {
-  if (!licenseDetail) return;
-  for (const entry of licenseDetail.values()) {
-    const marker = entry.blockedBackup;
-    if (!marker) continue;
-    outputService.error(
-      t('commands.machine.status.licenseBackupBlocked', {
-        repositoryGuid: entry.repositoryGuid,
-        at: marker.at,
-        reason: marker.reason,
-        message: marker.message,
-      })
-    );
-  }
-}
-
 function getMachineMatch(
   currentMachineId: string | undefined,
   licenseMachineId: string | undefined
@@ -615,6 +592,12 @@ function renderTableMode(
   printStorageSummary(listResult.system);
 }
 
+/** Every service of an app, as the routes have it (extractAutoRoute): the one of a fork is `*-fork-<tag>.<app>`. */
+function wildcardHost(name: string, isFork: boolean): string {
+  const [app, tag] = name.split(':');
+  return isFork && tag ? `*-fork-${tag}.${app}` : `*.${app}`;
+}
+
 export function buildEnrichedJson(
   listResult: ListResult,
   machineConfig: MachineConfig | undefined,
@@ -637,7 +620,7 @@ export function buildEnrichedJson(
         name_source: source,
         url:
           baseDomain && machineName
-            ? `https://*.${name}.${machineName}.${baseDomain}`
+            ? `https://${wildcardHost(name, repo.is_fork === true)}.${machineName}.${baseDomain}`
             : DEFAULTS.CLOUD.DISPLAY_PLACEHOLDER,
       };
     }),
@@ -1011,6 +994,12 @@ function statusStepParams(
   };
 }
 
+/** The names that the machine has for its repositories, by GUID. They stand where the config has none. */
+const namesOnMachine = (listResult: ListResult): Record<string, string> =>
+  Object.fromEntries(
+    getRepositories(listResult).flatMap(({ name, repo_name: said }) => (said ? [[name, said]] : []))
+  );
+
 /** The `renderMachineStatus` step: render the listing the `list-all` job produced, as tables or as data. */
 async function renderStatusFromJob(
   machineName: string,
@@ -1033,7 +1022,7 @@ async function renderStatusFromJob(
 
   const infra = machineConfig?.infra;
   const format = getOutputFormat();
-  const resolve = createGuidResolver(guidMap);
+  const resolve = createGuidResolver({ ...namesOnMachine(listResult), ...guidMap });
   const repoName = createRepoNameResolver(guidMap);
 
   // Folded-in section refinements (06 §6.1): --health-check / --stability-check
@@ -1077,7 +1066,8 @@ async function renderStatusFromJob(
       licenseDetail,
       machineName
     );
-    renderBlockedBackupAlerts(licenseDetail);
+    renderBlockedBackupAlerts(licenseDetail, resolve);
+    renderAttention(listResult, guidMap, machineName);
     renderStaleness(staleBinary, staleBackups, resolve, failedVerifies, missedTargets);
     renderRunningJobs(jobs, resolve);
   } else {

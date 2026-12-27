@@ -18,7 +18,6 @@ import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
 import { areNamesHidden, currentExitCode, setExitCode } from '../services/core/request-context.js';
 import {
-  formatJobDuration,
   isJobId,
   isTerminalState,
   JobLogCursor,
@@ -53,7 +52,9 @@ import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
 import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
+import { appNamer, prepareNames, repoNamesInText } from '../utils/names-at-hand.js';
 import { assertTextWithinLimits, readWithinLimits, withJobConnection } from './job-reading.js';
+import { toListRow, withAppName } from './job-rows.js';
 
 /** Default GC horizon: one week, matching renet's own default. */
 const DEFAULT_GC_HOURS = 168;
@@ -138,18 +139,6 @@ function listTickets(format: OutputFormat, all = false): void {
   outputService.print(tickets.map(toTicketRow), format);
 }
 
-/** The rows `rdc job list -m` prints. */
-function toListRow(status: JobStatus) {
-  return {
-    id: status.job_id,
-    state: status.state,
-    function: status.function,
-    repo: status.repo_guid ?? '-',
-    started: status.started_at,
-    duration: formatJobDuration(status),
-  };
-}
-
 /**
  * Parse `--older-than`. Accepts a Go-ish duration in hours ("168h") or a bare
  * number of hours, because an operator who types `--older-than 24` means 24
@@ -208,7 +197,9 @@ export function registerJobCommands(program: Command): void {
           return;
         }
 
-        outputService.print(jobs.map(toListRow), format);
+        const nameOf = await appNamer();
+        const rows = jobs.map((status) => toListRow(status, nameOf));
+        outputService.print(rows, format);
       } catch (error) {
         handleError(error);
       }
@@ -239,11 +230,11 @@ export function registerJobCommands(program: Command): void {
         const status = await withJobConnection(machine, 'read-only', (conn) =>
           readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine)
         );
-
+        const nameOf = await appNamer();
         // Before the print: the JSON answer carries the warnings said until then.
         const open = openEndOf(status, ticket);
         if (open) outputService.warn(open);
-        outputService.print(status, getOutputFormat());
+        outputService.print(withAppName(status, nameOf), getOutputFormat());
       } catch (error) {
         handleError(error);
       }
@@ -346,6 +337,7 @@ export function registerJobCommands(program: Command): void {
  */
 async function runJobLogs(jobId: string, options: MachineJobOptions): Promise<void> {
   const cursor = new JobLogCursor(parseSinceLine(options.sinceLine));
+  await prepareNames();
 
   await withJobConnection(options.machine, 'read-only', async (conn) => {
     const followOptions = { onEvent: renderJobEvent, debug: options.debug };
@@ -430,6 +422,7 @@ async function runJobWait(requested: string, options: JobCommandOptions): Promis
   const store = openTicketStore();
   const ticket = findOrAdoptTicket(store, requested, options.machine);
   const target = ticket.jobId ?? ticket.requestId;
+  await prepareNames();
   const outcome = await waitForJob(store, ticket, sshWaitDeps(renderJobEvent), {
     timeoutMs,
     onEvent: renderJobEvent,
@@ -459,7 +452,7 @@ async function sayUnsuccessful(
   jobId: string,
   { state, error, ...more }: Pick<JobStatus, 'state' | 'error'> & Partial<JobStatus>
 ): Promise<void> {
-  const reason = (await oldCopyRefusal({ error })) ?? error ?? '';
+  const reason = (await oldCopyRefusal({ error })) ?? (await repoNamesInText())(error ?? '');
   outputService.warn(t('commands.job.finished.other', { jobId, state, error: reason }));
   const open = openEndOf({ ...more, state }, openTicketStore().find(jobId));
   if (open) outputService.warn(open);

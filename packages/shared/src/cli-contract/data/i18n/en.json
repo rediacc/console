@@ -1626,6 +1626,7 @@
   "commands.machine.setup.offlineOption": "Air-gapped setup: no package-manager call; the machine must already hold docker, its compose plugin and the essential tools",
   "commands.machine.setup.starting": "Setting up machine '{{machine}}'...",
   "commands.machine.status.ambiguous": "More than one machine is registered ({{machines}}); name the one to show.",
+  "commands.machine.status.attentionSection": "Needs attention",
   "commands.machine.status.connection": "Connection",
   "commands.machine.status.containersAllHealthy": "All containers are healthy",
   "commands.machine.status.containersUnhealthyFound": "{{count}} unhealthy container(s) found",

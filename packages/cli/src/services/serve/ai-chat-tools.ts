@@ -14,6 +14,7 @@ import {
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
+import { nameIdsOfInput } from '../../utils/ids-as-names.js';
 import { chatDescriptionOf, chatSchemaOf } from '../ai/config-answer.js';
 import { buildFormTool } from '../ai/form-tool.js';
 import type { AiConversationFacts } from '../ai/guards/pipeline.js';
@@ -400,24 +401,23 @@ function dispatchOptionsOf(
 async function runChatTool(
   host: ChatToolHost,
   entry: AiToolSpec,
-  input: Record<string, unknown>,
+  given: Record<string, unknown>,
   call: { toolCallId: string; abortSignal?: AbortSignal }
 ): Promise<AiToolResult> {
   const { proof } = host;
   const { handle } = host.session;
   const command = getCommand(entry.command);
-  if (!command) return await runAiTool(unrunnable(host), entry, input, call);
-  const request = requestOf(entry, command, input);
+  if (!command) return await runAiTool(unrunnable(host), entry, given, call);
   // The session's newest config: an earlier call of this turn may have registered the repo this one names.
-  const outside = await globRefusal(
-    handle.scope,
-    command,
-    request,
-    currentRunConfig(handle.config)
-  );
+  const config = currentRunConfig(handle.config);
+  const asked = requestOf(entry, command, given);
+  const outside = await globRefusal(handle.scope, command, asked, config);
   if (outside) return { status: 'refused', code: 'POLICY_DENIED', reason: outside.reason };
-  const unseen = archiveRefusal(handle.config, command.pathKey, request.params);
+  const unseen = archiveRefusal(handle.config, command.pathKey, asked.params);
   if (unseen) return { status: 'refused', code: 'POLICY_DENIED', reason: unseen };
+  // After the limits: a refusal by them says the id that was given, and no name that the connection may not know.
+  const input = nameIdsOfInput(command, given, config);
+  const request = requestOf(entry, command, input);
   const jobs = new ToolCallJobs(call.abortSignal, host.cancelJob);
   const dispatch = dispatcher(
     {

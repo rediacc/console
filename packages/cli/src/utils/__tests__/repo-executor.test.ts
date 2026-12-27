@@ -253,6 +253,7 @@ describe('executeRepoFunction on an app whose old copy runs in its place', () =>
     };
     vi.spyOn(configService, 'getRepository').mockResolvedValue(config);
     vi.spyOn(configService, 'listRepositories').mockResolvedValue([{ name: 'shop', config }]);
+    vi.spyOn(configService, 'getRepositoryGuidMap').mockResolvedValue({ [app]: 'shop' });
     vi.spyOn(localExecutorService, 'execute').mockResolvedValue({
       success: false,
       exitCode: 1,

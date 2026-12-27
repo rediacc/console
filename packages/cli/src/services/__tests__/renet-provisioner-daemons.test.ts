@@ -20,6 +20,7 @@ const {
   reposDown,
   upgradeDaemons,
 } = await import('../renet/renet-daemons.js');
+const { configService } = await import('../config/config-resources.js');
 const { REMOTE_RENET_PATH, renetProvisioner } = await import('../renet/renet-provisioner.js');
 
 const CUR = '/usr/lib/rediacc/renet/0.9.2/renet';
@@ -145,6 +146,20 @@ describe('renet daemons upgrade (C2)', () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('rediacc-docker-64.service (pid 202)')
     );
+  });
+
+  it('refreshRouter names the app that does not run after the restart', async () => {
+    const guid = '0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+    vi.spyOn(configService, 'getRepositoryGuidMap').mockResolvedValue({ [guid]: 'shop:latest' });
+    const unit = 'rediacc-docker-3000.service';
+    const error = `start it with rdc repo up ${guid}`;
+    const repos = [{ unit, network_id: 3000, healthy: false, error, containers: [] }];
+    const sftp = fakeSftp({
+      'systemctl is-active --quiet rediacc-router': 'RESTARTED\n',
+      'daemons upgrade --json': JSON.stringify({ processes: [], repos }),
+    });
+    await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('start it with rdc repo up shop '));
   });
 
   it('an older renet without the verb still reports what is stale, from /proc', async () => {

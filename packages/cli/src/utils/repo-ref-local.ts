@@ -4,6 +4,7 @@
  * as machine-touching to check:ci-command-planes. This module reaches the config service and the
  * pure addressing rules only.
  */
+import { refOfIdIn } from '../services/addressing/ref-of-id.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
 import {
   placementViewFromConfig,
@@ -37,9 +38,10 @@ export interface ResolvedRepoRefLocal {
  * (spec/03 §2.3 tail). Throws a `CliExitError` (exit 2 grammar / exit 5 unknown
  * family or tag) but never exit 12 for a missing placement or detached datastore.
  */
-export async function resolveRepoRefLocal(ref: string): Promise<ResolvedRepoRefLocal> {
-  const parsed = parseRef(ref);
+export async function resolveRepoRefLocal(given: string): Promise<ResolvedRepoRefLocal> {
   const config = await configService.getCurrent();
+  const ref = refOfIdIn(given, config);
+  const parsed = parseRef(ref);
   if (!config) {
     throw notFound(`repository "${parsed.name}" is not in this config.`);
   }

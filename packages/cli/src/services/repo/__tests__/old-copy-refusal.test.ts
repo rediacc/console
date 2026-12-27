@@ -4,15 +4,10 @@ const m = vi.hoisted(() => ({ repos: {} as Record<string, string>, unreadable: f
 
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
-    listRepositories: () =>
+    getRepositoryGuidMap: () =>
       m.unreadable
         ? Promise.reject(new Error('no config'))
-        : Promise.resolve(
-            Object.entries(m.repos).map(([name, repositoryGuid]) => ({
-              name,
-              config: { repositoryGuid },
-            }))
-          ),
+        : Promise.resolve(Object.fromEntries(Object.entries(m.repos).map(([n, id]) => [id, n]))),
   },
 }));
 
@@ -40,12 +35,12 @@ beforeEach(() => {
 describe('the refusal of a start while the old copy runs in the place of the app', () => {
   it.each(['stderr', 'stdout', 'error'])('has the names of this config (%s)', async (where) => {
     const refusal = await oldCopyRefusal({ [where]: `first\nrenet: ${line()}\nlast` });
-    expect(refusal).toBe(said('shop:latest', 'shop:old'));
+    expect(refusal).toBe(said('shop', 'shop:old'));
   });
 
   it('keeps the GUID of a copy that this config has no entry for', async () => {
     m.repos = { 'shop:latest': APP };
-    expect(await oldCopyRefusal({ stderr: line() })).toBe(said('shop:latest', OLD));
+    expect(await oldCopyRefusal({ stderr: line() })).toBe(said('shop', OLD));
   });
 
   it('keeps every GUID when no config can be read', async () => {

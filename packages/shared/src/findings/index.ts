@@ -81,6 +81,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'cert.expiry.near',
     'cert.store.unreadable',
     'datastore.problem',
+    'docker.start-waits',
     'acme.challenge.cname-shared',
     'acme.challenge.unknown',
     'ops.targets.drift',

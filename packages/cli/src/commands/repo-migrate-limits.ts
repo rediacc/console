@@ -8,6 +8,7 @@
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { callFailed } from '../services/executor/busy.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import type { Moving } from '../services/repo/move.js';
@@ -143,6 +144,6 @@ async function ask(
     quietSpinners: true,
     probe: true,
   });
-  if (!result.success || !result.stdout) throw new Error(result.error ?? functionName);
+  if (!result.success || !result.stdout) throw callFailed(result, result.error ?? functionName);
   return parseCapturedJson<Grant>(result.stdout);
 }

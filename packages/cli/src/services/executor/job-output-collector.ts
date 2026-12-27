@@ -50,21 +50,25 @@ function outputEventText(event: RenetEvent): string {
 
 /** The text an error/warning `log` event contributes to reconstructed stderr, or ''. */
 function logEventText(event: RenetEvent): string {
-  const isProblem = event.level === 'error' || event.level === 'warning';
-  return event.type === 'log' && isProblem && event.msg != null ? `${event.msg}\n` : '';
+  return event.type === 'log' && isProblem(event) && event.msg != null ? `${event.msg}\n` : '';
 }
 
 /** How many log lines, and how many characters of each, the failure tail keeps. */
 const TAIL_MAX_LINES = 20;
 const TAIL_MAX_LINE_CHARS = 300;
+/** An error or a warning may be longer: what the machine waits for, and what to do about it, stand at its end. */
+export const PROBLEM_LINE_MAX_CHARS = 1000;
 
 /** Cut at the width, one unit earlier when the cut would split a surrogate pair into a lone high surrogate. */
-const boundLogLine = (msg: string): string => {
-  if (msg.length <= TAIL_MAX_LINE_CHARS) return msg;
-  const last = msg.charCodeAt(TAIL_MAX_LINE_CHARS - 1);
-  const cut = last >= 0xd800 && last <= 0xdbff ? TAIL_MAX_LINE_CHARS - 1 : TAIL_MAX_LINE_CHARS;
+export const boundLine = (msg: string, width: number): string => {
+  if (msg.length <= width) return msg;
+  const last = msg.charCodeAt(width - 1);
+  const cut = last >= 0xd800 && last <= 0xdbff ? width - 1 : width;
   return `${msg.slice(0, cut)}…`;
 };
+const boundProblemLine = (msg: string): string => boundLine(msg, PROBLEM_LINE_MAX_CHARS);
+
+const isProblem = ({ level }: RenetEvent): boolean => level === 'error' || level === 'warning';
 
 /**
  * A failed job's stderr: the tail of log lines of any level, led by the error and warning lines the tail no longer
@@ -75,8 +79,8 @@ export function failedJobStderr(stderr: string, tail: string): string {
   const inTail = new Set(tail.split('\n'));
   const older = stderr
     .split('\n')
-    .filter((line) => line !== '' && !inTail.has(boundLogLine(line)))
-    .map(boundLogLine)
+    .filter((line) => line !== '' && !inTail.has(boundProblemLine(line)))
+    .map(boundProblemLine)
     // The newest of the older problem lines, so the failure stays bounded however much a job logged.
     .slice(-TAIL_MAX_LINES);
   return older.length === 0 ? tail : `${older.join('\n')}\n${tail}`;
@@ -85,7 +89,9 @@ export function failedJobStderr(stderr: string, tail: string): string {
 /** Keep the newest log lines of any level, bounded in count and width. */
 function rememberLogLine(tailLines: string[], event: RenetEvent): void {
   if (event.type !== 'log' || !event.msg) return;
-  tailLines.push(boundLogLine(event.msg));
+  tailLines.push(
+    isProblem(event) ? boundProblemLine(event.msg) : boundLine(event.msg, TAIL_MAX_LINE_CHARS)
+  );
   if (tailLines.length > TAIL_MAX_LINES) tailLines.shift();
 }
 

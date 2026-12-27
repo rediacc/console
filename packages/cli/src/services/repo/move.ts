@@ -8,6 +8,7 @@
 
 import { t } from '../../i18n/index.js';
 import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import type { ExecuteResult } from '../executor/types.js';
 import type {
@@ -249,7 +250,7 @@ export async function dropArriving(
   ) as ArrivingDropAnswer | undefined;
   if (!result.success || !said) {
     const fault = faultOf(result, readRefusal(result)?.code);
-    return { is: 'silent', reason: wordsOf(result), fault };
+    return { is: 'silent', reason: namesAtHand(wordsOf(result)), fault };
   }
   return { is: said.lives ? 'lives' : 'nothing' };
 }

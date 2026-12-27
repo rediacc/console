@@ -9,10 +9,12 @@
 
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
 import { isMadeByFork, isRestoredOriginal } from '../config/grand-tag.js';
 import { outputService } from '../core/output.js';
+import { areNamesHidden } from '../core/request-context.js';
 import { parseCapturedJson } from '../executor/renet-output.js';
 
 interface MarkedFork {
@@ -66,7 +68,12 @@ function sayAnswer(answer: SealAnswer, nameOf: (guid: string) => string): void {
     outputService.info(t('commands.repo.list.forksSealed', { names: list }));
   }
   for (const [guid, error] of Object.entries(answer.failed)) {
-    outputService.warn(t('commands.repo.list.forkNotSealed', { name: nameOf(guid), error }));
+    outputService.warn(
+      t('commands.repo.list.forkNotSealed', {
+        name: nameOf(guid),
+        error: areNamesHidden() ? error : withRepoNames(error, nameOf, nameOf),
+      })
+    );
   }
   for (const { guid, grand } of answer.unproven) {
     const vars = { name: nameOf(guid), parent: nameOf(grand) };
