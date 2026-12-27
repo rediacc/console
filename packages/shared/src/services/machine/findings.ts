@@ -245,6 +245,10 @@ export const FINDING_TABLE = {
     description:
       'the Docker of the machine, where the proxy runs, waits for its start behind other units, so the addresses of the apps are not reachable; `systemctl list-jobs` on the machine shows them',
   },
+  'docker.bridge-missing': {
+    description:
+      "the interface of the default network of the machine's own Docker is missing, so containers there have no connection; the text names the command and what it stops",
+  },
   'cert.store.unreadable': { description: 'the proxy certificate store could not be read' },
   'acme.challenge.cname-shared': {
     description: 'ACME challenge names share a CNAME end, so their renewals collide',

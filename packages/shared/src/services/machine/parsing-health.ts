@@ -510,6 +510,21 @@ function checkDockerWait(listResult: ListResult, ctx: HealthCheckContext): void 
   if (wait) issue(ctx, 2, wait.text, { code: 'docker.start-waits', subject: wait.unit });
 }
 
+/** What the machine says when the interface of its own Docker's default network is missing. The generated types get it with the next contract. */
+interface DockerBridge {
+  interface: string;
+  live_restore: boolean;
+  running: number;
+  text: string;
+}
+
+/** Only information, and without a fix: the new start of that Docker can stop containers, so a person decides when. */
+function noteDockerBridge(listResult: ListResult, ctx: HealthCheckContext): void {
+  const bridge = (listResult as ListResult & { docker_bridge?: DockerBridge }).docker_bridge;
+  if (bridge)
+    issue(ctx, 0, bridge.text, { code: 'docker.bridge-missing', subject: bridge.interface });
+}
+
 /**
  * Perform comprehensive health check on a machine.
  * Returns structured health data with CI-friendly exit codes.
@@ -560,6 +575,7 @@ export function getMachineHealth(
   checkBackupCoverage(listResult, ctx);
   checkDatastoreProblems(listResult, ctx);
   checkDockerWait(listResult, ctx);
+  noteDockerBridge(listResult, ctx);
   const licenseDetails = checkLicenses(listResult, ctx, options);
 
   return {
