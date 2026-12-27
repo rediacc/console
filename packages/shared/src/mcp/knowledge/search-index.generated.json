@@ -5640,12 +5640,6 @@
       "text": "| Flag | Purpose |\n|------|---------|\n| `--output json` / `-o json` | Machine-readable JSON output |\n| `--yes` / `-y` | Skip interactive confirmations |\n| `--quiet` / `-q` | Suppress informational stderr output |\n| `--fields name,status` | Limit output to specific fields |\n| `--dry-run` | Preview destructive operations without executing |\n\nSafety & Guardrails: Look, the CLI doesn't treat agents the same as a human at the terminal. Sensitive operations need proof of the current state (the `--current` flag), whole-config edits are refused with no override, and every refusal is audit-logged. The [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety) reference covers the full firewall table, the knowledge-gate model, the opt-in AND policy ceiling rule, and the hash-chained audit log."
     },
     {
-      "title": "AI Agent Integration Overview",
-      "heading": "Next Steps",
-      "url": "/en/docs/ai-agents-overview#next-steps",
-      "text": "- [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety): what agents can and can't do, knowledge-gate, audit log\n- [Claude Code Setup Guide](/en/docs/ai-agents-claude-code): step-by-step Claude Code configuration\n- [Cursor Setup Guide](/en/docs/ai-agents-cursor): Cursor IDE integration\n- [JSON Output Reference](/en/docs/ai-agents-json-output): complete JSON output documentation\n- [AGENTS.md Template](/en/docs/agents-md-template): copy-paste agent configuration template"
-    },
-    {
       "title": "Audit Log for AI Agent Actions",
       "heading": "Audit Log for AI Agent Actions",
       "about": "Read and verify the tamper-evident local audit log that records every config mutation, refusal and reveal made through rdc.",
@@ -5885,7 +5879,7 @@
       "title": "Architecture",
       "heading": "Configuration structure",
       "url": "/en/docs/architecture#configuration-structure",
-      "text": "All CLI state is one JSON file under `~/.config/rediacc/`, such as `rediacc.json`. The default config is created on first use, and `rdc config init <name>` creates a named one. Direct SSH needs no external service. Optional [encrypted config sync](/en/docs/config-storage) stores the same file per team. Its sections and safe editing are on [Configuration structure](/en/docs/architecture-config).\n\nMore detail: - [Storage and encryption](/en/docs/architecture-storage), encrypted repositories, storage backends and Kubernetes repositories\n- [Configuration structure](/en/docs/architecture-config), the config file and how to edit it"
+      "text": "All CLI state is one JSON file under `~/.config/rediacc/`, such as `rediacc.json`. The default config is created on first use, and `rdc config init <name>` creates a named one. Direct SSH needs no external service. Optional [encrypted config sync](/en/docs/config-storage) stores the same file per team. Its sections and safe editing are on [Configuration structure](/en/docs/architecture-config)."
     },
     {
       "title": "Autostart & Recovery",
@@ -6302,12 +6296,6 @@
       "text": "The server prunes snapshots under a retention policy per repository lineage. Declare one with `rdc backup retention set my-app --keep-daily 7 --keep-weekly 4`. Rules, previews and delayed deletion are on [Retention and storage](/en/docs/backup-restore-retention).\n\nHosted backup storage: The portal Storage page at `/account/backup-storage` shows hosted backup usage against the plan allowance and the repositories that use it. A machine on a Free license has no hosted backup. Over the allowance, existing backups are kept and new uploads are blocked until usage drops or the plan grows."
     },
     {
-      "title": "Backup & Restore",
-      "heading": "In this section",
-      "url": "/en/docs/backup-restore#in-this-section",
-      "text": "- [Snapshots](/en/docs/backup-restore-snapshots): how they work, cost and limits.\n- [Cold snapshots](/en/docs/backup-restore-cold): application-consistent runs.\n- [Machine-to-machine copies](/en/docs/backup-restore-machine-copy): push, pull and migrate.\n- [Retention and storage](/en/docs/backup-restore-retention): policy, delayed deletion, usage.\n- [Verify and repair](/en/docs/backup-restore-verify): ladder, disk key check, salvage.\n- [Critical-tier backups](/en/docs/backup-restore-critical): targets, hooks, cell size.\n- [Scheduled backups](/en/docs/backup-restore-schedules): strategies and timers."
-    },
-    {
       "title": "Banking Continuity During Blackout",
       "heading": "Banking Continuity During Blackout",
       "about": "Maintain banking operations during power outages with intercontinental data mirroring.",
@@ -6324,14 +6312,14 @@
       "title": "Banking Continuity During Blackout",
       "heading": "Crisis Impact",
       "url": "/en/docs/blackout#crisis-impact",
-      "text": "The IT service disruption led to:\n* **Financial transactions were delayed** across the country\n* Critical business data was out of reach for hours\n* Major e-commerce platforms were completely down\n* Customer service systems failed across multiple industries\n\nRediacc Solution > 1. **Intercontinental Data Mirroring**: * Copies of the core banking databases go to data centers in the United States **on a schedule**\n* Each copy is as old as its last run. Later changes are not in it\n\nRediacc Solution > 2. **Seamless Operational Transition**: * When the Spanish servers lose power, the team **starts the copies** on the U.S. servers and points the domain to them\n* Customers see an interruption until the copies run and the domain has switched"
+      "text": "The IT service disruption led to:\n* **Financial transactions were delayed** across the country\n* Critical business data was out of reach for hours\n* Major e-commerce platforms were completely down\n* Customer service systems failed across multiple industries\n\nRediacc Solution: This is how a bank could prepare with a second site on another continent:\n\n![Banking Continuity During Blackout](/img/blackout-continuity.svg)\n\nRediacc Solution > 1. **Intercontinental Data Mirroring**: * Copies of the core banking databases go to data centers in the United States **on a schedule**\n* Each copy is as old as its last run. Later changes are not in it"
     },
     {
       "title": "Banking Continuity During Blackout",
-      "heading": "3. **Remote Service Continuation**",
+      "heading": "2. **Seamless Operational Transition**",
       "above": "Rediacc Solution",
-      "url": "/en/docs/blackout#3-remote-service-continuation",
-      "text": "* Call centers in unaffected countries could reach the replicated systems and keep supporting customers\n* Mobile banking apps would stay functional by connecting to the alternative data centers\n\nPotential Outcome: **Business Continuity:**\n* A bank with a copy in another region can serve customers again while the local power is still out\n\n**Continuity of Service:**\n* It could keep processing transactions while institutions without a second region could not\n\n**Financial Protection:**\n* It would avoid the transaction-failure losses that accrue for every hour a payment system is down\n* Changes made after the last copy stay on the Spanish servers until the power returns"
+      "url": "/en/docs/blackout#2-seamless-operational-transition",
+      "text": "* When the Spanish servers lose power, the team **starts the copies** on the U.S. servers and points the domain to them\n* Customers see an interruption until the copies run and the domain has switched\n\nRediacc Solution > 3. **Remote Service Continuation**: * Call centers in unaffected countries could reach the replicated systems and keep supporting customers\n* Mobile banking apps would stay functional by connecting to the alternative data centers\n\nPotential Outcome: **Business Continuity:**\n* A bank with a copy in another region can serve customers again while the local power is still out\n\n**Continuity of Service:**\n* It could keep processing transactions while institutions without a second region could not\n\n**Financial Protection:**\n* It would avoid the transaction-failure losses that accrue for every hour a payment system is down\n* Changes made after the last copy stay on the Spanish servers until the power returns"
     },
     {
       "title": "Checkpoints and history",
@@ -6567,7 +6555,7 @@
       "title": "Config Storage",
       "heading": "Not yet available",
       "url": "/en/docs/config-storage#not-yet-available",
-      "text": "- Choosing a different default config from the portal.\n- Moving an organization to one config store per team.\n\nRelated: - [Keys and recovery](/en/docs/config-storage-keys), passkeys, recovery kit, members and key change\n- [Enrollment and sync](/en/docs/config-storage-sync), headless enrollment, offline reads, versions\n- [Security](/en/docs/config-storage-security), protection, limits and troubleshooting\n- [Security Model](/en/docs/security-model), who can see what\n- [Web Console](/en/docs/web-console), unlocking in the browser"
+      "text": "- Choosing a different default config from the portal.\n- Moving an organization to one config store per team."
     },
     {
       "title": "Cross Backup Strategy",
@@ -6580,7 +6568,7 @@
       "title": "Cross Backup Strategy",
       "heading": "Crisis Impact",
       "url": "/en/docs/cross-backup#crisis-impact",
-      "text": "After a customer call:\n* It is noticed that **services are not working**\n* A **disk failure** is detected\n* When checking the remote backup server, it is understood that **the last backup was taken 3 weeks ago**\n\n**Results:**\n* Manual disk recovery attempts **fail**\n* Due to 3 weeks of data loss, **customer contracts are canceled**\n* The organization's **reputation is seriously damaged**\n\nRediacc Solution > 1. **First Backup**: * The first time 20 TB of data is transferred to a remote server, it takes 2 weeks"
+      "text": "After a customer call:\n* It is noticed that **services are not working**\n* A **disk failure** is detected\n* When checking the remote backup server, it is understood that **the last backup was taken 3 weeks ago**\n\n**Results:**\n* Manual disk recovery attempts **fail**\n* Due to 3 weeks of data loss, **customer contracts are canceled**\n* The organization's **reputation is seriously damaged**\n\nRediacc Solution: ![Cross Backup Strategy](/img/cross-backup.svg)\n\nRediacc Solution > 1. **First Backup**: * The first time 20 TB of data is transferred to a remote server, it takes 2 weeks"
     },
     {
       "title": "Cross Backup Strategy",
@@ -6750,14 +6738,14 @@
       "title": "Dynamic Resource Scaling",
       "heading": "Crisis Impact",
       "url": "/en/docs/dynamic-resource-scaling#crisis-impact",
-      "text": "* AI training times **extend 2-3 times**, projects are delayed\n* Engineers experience **productivity loss** while waiting for resources\n* The organization faces the risk of **gradually losing its competitive advantage**\n\nRediacc Solution > 1. **Instant Cloud Migration**: * During office hours, on-premise services are cloned to the cloud **with all data and configurations**\n\nRediacc Solution > 2. **Dynamic Scaling**: * Servers in the cloud environment are rented **as much as needed for AI training**\n* Processing power grows with the number of servers rented"
+      "text": "* AI training times **extend 2-3 times**, projects are delayed\n* Engineers experience **productivity loss** while waiting for resources\n* The organization faces the risk of **gradually losing its competitive advantage**\n\nRediacc Solution: System engineer Yüksel develops **a hybrid model** with Rediacc:\n\n![Hybrid Cloud Scaling](/img/hybrid-cloud-scaling.svg)\n\nRediacc Solution > 1. **Instant Cloud Migration**: * During office hours, on-premise services are cloned to the cloud **with all data and configurations**"
     },
     {
       "title": "Dynamic Resource Scaling",
-      "heading": "3. **Night Synchronization**",
+      "heading": "2. **Dynamic Scaling**",
       "above": "Rediacc Solution",
-      "url": "/en/docs/dynamic-resource-scaling#3-night-synchronization",
-      "text": "* At the end of the workday, the team **pulls the cloud copy back** to the on-premise environment\n* Engineers working at night continue their operations with **up-to-date data**\n\nResult: **Cost Advantage:**\n* Cloud servers are rented **by the hour**, only while they are needed\n* The need to upgrade on-premise servers **was eliminated**\n\n**Performance Increase:**\n* Training runs on rented servers and no longer waits for the on-premise ones\n* Engineers no longer wait for a free server during office hours\n\n**Flexible Working:**\n* The pulled copy replaces the on-premise one, so work happens on **one side at a time**\n* The night shift works with **the state of the last pull**"
+      "url": "/en/docs/dynamic-resource-scaling#2-dynamic-scaling",
+      "text": "* Servers in the cloud environment are rented **as much as needed for AI training**\n* Processing power grows with the number of servers rented\n\nRediacc Solution > 3. **Night Synchronization**: * At the end of the workday, the team **pulls the cloud copy back** to the on-premise environment\n* Engineers working at night continue their operations with **up-to-date data**\n\nResult: **Cost Advantage:**\n* Cloud servers are rented **by the hour**, only while they are needed\n* The need to upgrade on-premise servers **was eliminated**\n\n**Performance Increase:**\n* Training runs on rented servers and no longer waits for the on-premise ones\n* Engineers no longer wait for a free server during office hours\n\n**Flexible Working:**\n* The pulled copy replaces the on-premise one, so work happens on **one side at a time**\n* The night shift works with **the state of the last pull**"
     },
     {
       "title": "Experimental VMs",
@@ -6987,7 +6975,7 @@
       "title": "Hub",
       "heading": "Start flags",
       "url": "/en/docs/hub#start-flags",
-      "text": "| Flag | Default | Meaning |\n|---|---|---|\n| `--idle-timeout` | `30m` | Remove containers idle longer than this. Their workspace and home folder stay. |\n| `--max-containers` | `30` | Maximum concurrent containers |\n| `--checkpoint` | off | No effect in this version: an idle container is removed, and its workspace stays |\n| `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image used when no label sets one |\n| `--port` | `7112` | Hub listen port |\n\nRelated: - [Hub configuration](/en/docs/hub-configuration): templates, limits, hooks and modes\n- [Hub OAuth](/en/docs/hub-oauth): provider setup\n- [Hub operations](/en/docs/hub-operations): dashboard, audit log and cleanup\n- [Networking](/en/docs/networking)\n- [Development Environments](/en/docs/development-environments)"
+      "text": "| Flag | Default | Meaning |\n|---|---|---|\n| `--idle-timeout` | `30m` | Remove containers idle longer than this. Their workspace and home folder stay. |\n| `--max-containers` | `30` | Maximum concurrent containers |\n| `--checkpoint` | off | No effect in this version: an idle container is removed, and its workspace stays |\n| `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image used when no label sets one |\n| `--port` | `7112` | Hub listen port |"
     },
     {
       "title": "Incident Reports: Staged, Signed and Verifiable",
@@ -7176,12 +7164,6 @@
       "text": "Whole-cluster operations act on the entire place with all its repositories:\n\n```bash\nrdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running\nrdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again\nrdc cluster rehearse prod --on spare             # fork, bring up, check health, discard\n```\n\nThe copy is crash-consistent, the same as a power cycle. By default a cluster fork keeps writes in a temporary overlay (`--writes local`). Pass `--writes ceph` for a durable clone. The destination of a fork must be a different cluster, since two clusters cannot share one host."
     },
     {
-      "title": "Kubernetes",
-      "heading": "Related",
-      "url": "/en/docs/kubernetes#related",
-      "text": "- [Kubernetes clusters](/en/docs/kubernetes-clusters): declare, provision, scale and snapshot\n- [Kubernetes platform](/en/docs/kubernetes-platform): storage, distribution, registry and URLs\n- [Networking](/en/docs/networking)\n- [Architecture](/en/docs/architecture)"
-    },
-    {
       "title": "Leaving Rediacc",
       "heading": "Leaving Rediacc",
       "about": "Take each application, its data, its keys and its configuration out, and run it with ordinary Docker.",
@@ -7229,14 +7211,14 @@
       "title": "Legacy Database Scaling",
       "heading": "Crisis Impact",
       "url": "/en/docs/legacy-database-scaling#crisis-impact",
-      "text": "* Customers are complaining due to **slow query times**\n* Server costs are increasing, but **performance is not satisfactory**\n* Risk of **reputation loss** increases in a competitive market\n\nRediacc Solution > 1. **Regular Data Copies**: * Changes in the legacy database were transferred to other servers **at 10-15 minute intervals**\n* **Only changed data** is transferred, not the whole database\n\nRediacc Solution > 2. **Query Distribution**: * Read queries were **distributed to multiple machines**. In a cluster, Rediacc spreads them. On single servers, the app must send them there\n* Write operations were kept **in the main database** to ensure consistency"
+      "text": "* Customers are complaining due to **slow query times**\n* Server costs are increasing, but **performance is not satisfactory**\n* Risk of **reputation loss** increases in a competitive market\n\nRediacc Solution: System engineer Yüksel uses the cross-backup feature of Rediacc:\n\n![Legacy DB Scaling](/img/legacy-scaling.svg)\n\nRediacc Solution > 1. **Regular Data Copies**: * Changes in the legacy database were transferred to other servers **at 10-15 minute intervals**\n* **Only changed data** is transferred, not the whole database"
     },
     {
       "title": "Legacy Database Scaling",
-      "heading": "3. **Low-Cost Scaling**",
+      "heading": "2. **Query Distribution**",
       "above": "Rediacc Solution",
-      "url": "/en/docs/legacy-database-scaling#3-low-cost-scaling",
-      "text": "* The legacy database was supported with additional servers **without being changed**\n* No need for new hardware acquisition → **Cloud servers were rented hourly** for cost optimization\n\nResult: **Performance Increase:**\n* Read queries are spread over several servers, so the main database has fewer to answer\n* More servers for read queries can be added when needed\n\n**Cost Control:**\n* The legacy system did not have to be rewritten → **Financial resources were preserved**\n\n**Time Gain:**\n* Neither a rewrite nor a move to another database is needed\n* The copies are up to 15 minutes old. That fits reports and searches, not queries that need the newest data"
+      "url": "/en/docs/legacy-database-scaling#2-query-distribution",
+      "text": "* Read queries were **distributed to multiple machines**. In a cluster, Rediacc spreads them. On single servers, the app must send them there\n* Write operations were kept **in the main database** to ensure consistency\n\nRediacc Solution > 3. **Low-Cost Scaling**: * The legacy database was supported with additional servers **without being changed**\n* No need for new hardware acquisition → **Cloud servers were rented hourly** for cost optimization\n\nResult: **Performance Increase:**\n* Read queries are spread over several servers, so the main database has fewer to answer\n* More servers for read queries can be added when needed\n\n**Cost Control:**\n* The legacy system did not have to be rewritten → **Financial resources were preserved**\n\n**Time Gain:**\n* Neither a rewrite nor a move to another database is needed\n* The copies are up to 15 minutes old. That fits reports and searches, not queries that need the newest data"
     },
     {
       "title": "CCPA Compliance",
@@ -8118,12 +8100,6 @@
       "text": "- No Cloudflare sits in the path. The secrets the cloud keeps as Worker secrets are environment variables or config on the server host, so access to that host replaces the Worker-secret boundary.\n- The two request-signing keys are random per process. A sign-in or confirmation in flight during a restart is asked for again.\n- OAuth clients that register through a metadata document need the server to fetch it, so a host without internet access cannot register them. The agent bearer token still works."
     },
     {
-      "title": "On-Premise Installation",
-      "heading": "Related",
-      "url": "/en/docs/on-premise#related",
-      "text": "- [On-premise licensing](/en/docs/on-premise-licensing): delegation certificates and renewal\n- [On-premise offline and CLI](/en/docs/on-premise-offline): air-gapped installs and the CLI from the server\n- [License Chain & Delegation](/en/docs/license-chain)\n- [Release Channels](/en/docs/release-channels)"
-    },
-    {
       "title": "Organization Security",
       "heading": "Organization Security",
       "about": "See which members have two-factor authentication, require it for the whole organization, and restore a suspended member.",
@@ -8672,7 +8648,7 @@
       "title": "Quick Start",
       "heading": "Back up and move",
       "url": "/en/docs/quick-start#back-up-and-move",
-      "text": "```bash\nrdc backup snapshot my-app\nrdc repo push my-app --to backup-server\n```\n\nSnapshots go to the chunk store and need an account server and a licensed repository. `repo push` copies a repository to another machine. See [Backup & Restore](/en/docs/backup-restore) for schedules, retention and restores.\n\nRelated: - [Repositories](/en/docs/repositories) for resize, fork and promote\n- [Services](/en/docs/services) for the Rediaccfile\n- [Networking](/en/docs/networking) for domains and TLS\n- [Architecture](/en/docs/architecture) for the isolation model\n- [Migration Guide](/en/docs/migration) to bring an existing project\n- [Rules of Rediacc](/en/docs/rules-of-rediacc) before the first production deploy\n- [Troubleshooting](/en/docs/troubleshooting)"
+      "text": "```bash\nrdc backup snapshot my-app\nrdc repo push my-app --to backup-server\n```\n\nSnapshots go to the chunk store and need an account server and a licensed repository. `repo push` copies a repository to another machine. See [Backup & Restore](/en/docs/backup-restore) for schedules, retention and restores."
     },
     {
       "title": "Backup Cheat Sheet",
@@ -9020,7 +8996,7 @@
       "title": "Repositories",
       "heading": "Delete",
       "url": "/en/docs/repositories#delete",
-      "text": "```bash\nrdc repo delete my-app\n```\n\nDeleting destroys the repository and its data and cannot be undone. A fork's config entry is archived and can be restored with `rdc repo admin archive restore`. For a grand repository, `--archive-config` archives the entry too. Add `--dry-run` to preview, or `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire.\n\nRelated: - [Storage and sizing](/en/docs/repositories-storage): resize, trim and automatic growth\n- [Resource limits](/en/docs/repositories-limits): memory, CPU, I/O and RAM volume\n- [Secrets](/en/docs/repositories-secrets): deploy-time credentials\n- [Move a repository](/en/docs/repositories-migrate): how a move runs, and cleanup\n- [Services](/en/docs/services)"
+      "text": "```bash\nrdc repo delete my-app\n```\n\nDeleting destroys the repository and its data and cannot be undone. A fork's config entry is archived and can be restored with `rdc repo admin archive restore`. For a grand repository, `--archive-config` archives the entry too. Add `--dry-run` to preview, or `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire."
     },
     {
       "title": "Requirements",
@@ -9091,16 +9067,16 @@
     },
     {
       "title": "Risk-Free Upgrades",
-      "heading": "1. **Instant Cloning**",
-      "above": "Rediacc Solution",
-      "url": "/en/docs/risk-free-upgrades#1-instant-cloning",
-      "text": "* A **clone of the 100 TB database is created within seconds**\n* Upgrade tests are performed **without affecting the live system**\n\nRediacc Solution > 2. **Scheduled Backups**: * An hourly [backup strategy](/en/docs/backup-restore-schedules) keeps a restore point for every hour, and each run uploads only the cells that changed\n* A failed step in the rehearsal is repeated from a fresh fork; the backups are the restore points for the live system, not a record of which step failed\n\nRediacc Solution > 3. **Promote**: * If the upgrade fails on the fork, **the live environment is not affected**\n* If it succeeds, `rdc repo promote` swaps the fork's data in under the live repository's identity and keeps the old data as a backup fork, so a promote of that fork reverts\n* The promote stops both repositories for the swap, and writes the live system took after the fork are not in the promoted data unless the upgrade is repeated on the live repository or writes are frozen first (`rdc repo freeze`)"
+      "heading": "Rediacc Solution",
+      "url": "/en/docs/risk-free-upgrades#rediacc-solution",
+      "text": "Here is what changes with Rediacc:\n\n![Risk-Free Upgrades](/img/risk-free-upgrades.svg)\n\nRediacc Solution > 1. **Instant Cloning**: * A **clone of the 100 TB database is created within seconds**\n* Upgrade tests are performed **without affecting the live system**\n\nRediacc Solution > 2. **Scheduled Backups**: * An hourly [backup strategy](/en/docs/backup-restore-schedules) keeps a restore point for every hour, and each run uploads only the cells that changed\n* A failed step in the rehearsal is repeated from a fresh fork; the backups are the restore points for the live system, not a record of which step failed"
     },
     {
       "title": "Risk-Free Upgrades",
-      "heading": "Result",
-      "url": "/en/docs/risk-free-upgrades#result",
-      "text": "**Time and Cost Savings:**\n* A full copy to rehearse on took **seconds instead of a multi-day backup**; the first backup of 100 TB still takes as long as the upload\n\n**Risk-Free Upgrade:**\n* Errors were found on the fork first, **before the live system was touched**\n\n**Short, Planned Downtime:**\n* The only outage is the stop and swap of the promote, instead of a weekend window"
+      "heading": "3. **Promote**",
+      "above": "Rediacc Solution",
+      "url": "/en/docs/risk-free-upgrades#3-promote",
+      "text": "* If the upgrade fails on the fork, **the live environment is not affected**\n* If it succeeds, `rdc repo promote` swaps the fork's data in under the live repository's identity and keeps the old data as a backup fork, so a promote of that fork reverts\n* The promote stops both repositories for the swap, and writes the live system took after the fork are not in the promoted data unless the upgrade is repeated on the live repository or writes are frozen first (`rdc repo freeze`)\n\nResult: **Time and Cost Savings:**\n* A full copy to rehearse on took **seconds instead of a multi-day backup**; the first backup of 100 TB still takes as long as the upload\n\n**Risk-Free Upgrade:**\n* Errors were found on the fork first, **before the live system was touched**\n\n**Short, Planned Downtime:**\n* The only outage is the stop and swap of the promote, instead of a weekend window"
     },
     {
       "title": "Live Migration Rules",
@@ -9189,12 +9165,6 @@
       "heading": "Common mistakes",
       "url": "/en/docs/rules-of-rediacc#common-mistakes",
       "text": "| Mistake | Instead |\n|---------|---------|\n| `docker compose` in the Rediaccfile | `renet compose` |\n| `privileged: true` | Not needed. A service asks for single capabilities with a [label or `cap_add`](/en/docs/services-privileges#capability-labels) |\n| Raw IPs in stored configuration | Service names, which resolve correctly in every fork |\n| `rdc term connect -c` to work around a failing command | Report the failure with `rdc feedback report` |\n| Leftovers after a legacy delete | `rdc machine prune <machine>` |"
-    },
-    {
-      "title": "Rules of Rediacc",
-      "heading": "Related",
-      "url": "/en/docs/rules-of-rediacc#related",
-      "text": "- [Networking Rules](/en/docs/rules-of-rediacc-networking) for addresses, routes and storage\n- [Live Migration Rules](/en/docs/rules-of-rediacc-criu) for checkpoint and restore\n- [Security Rules](/en/docs/rules-of-rediacc-security) for encryption, sandbox and host policies\n- [Services](/en/docs/services)\n- [Migration Guide](/en/docs/migration)"
     },
     {
       "title": "Security Advisories: Checks and Fixes",
@@ -9731,12 +9701,6 @@
       "text": "```bash\nrdc machine deprovision prod-2\n```\n\nThe command destroys the virtual machine and removes it from the config. It asks for confirmation unless `--force` is given, and works only for machines created with `machine provision`. `--archive-repos` archives the config entries of repositories placed on the machine, with credentials kept and restorable.\n\nThe command first lists the repositories on the machine. It is refused, with `--force` too, when one of them is not named by the current config or when the list cannot be read, because the repository of another config would be lost. A machine that is gone or no longer answers leaves the config with `rdc machine remove prod-2`, which destroys nothing. A server that still exists is then deleted at the provider."
     },
     {
-      "title": "Cloud Provisioning",
-      "heading": "Related",
-      "url": "/en/docs/setup-cloud-provisioning#related",
-      "text": "- [Machine Setup](/en/docs/setup) for servers created by hand\n- [Public Traffic Setup](/en/docs/setup-infrastructure) for the proxy and DNS step\n- [Backup & Restore](/en/docs/backup-restore) to protect repositories before deprovisioning"
-    },
-    {
       "title": "Datastores",
       "heading": "Datastores",
       "about": "Size, grow and choose a backend for the storage pool that holds encrypted repositories.",
@@ -9774,12 +9738,6 @@
       "text": "When no machine is written down as the owner, an older version may have used the datastore last, and `--force` alone is refused. Add `--old-machine-is-gone` only when that machine stays off or never starts its old version again. A fork cannot be taken over from a machine that is gone: make a new fork of its parent.\n\nThe Ceph key of each machine needs the caps `mon 'profile rbd'` and `osd 'profile rbd pool=<pool>'`. With a narrower key a datastore stays detached after a restart, and `--force` is refused."
     },
     {
-      "title": "Datastores",
-      "heading": "Related",
-      "url": "/en/docs/setup-datastore#related",
-      "text": "- [Machine Setup](/en/docs/setup) for the three-command start\n- [Architecture](/en/docs/architecture) for how the two backends compare\n- [Kubernetes](/en/docs/kubernetes) for clusters and persistent volumes\n- [Repositories](/en/docs/repositories) for creating and resizing repositories"
-    },
-    {
       "title": "Public Traffic Setup",
       "heading": "Public Traffic Setup",
       "about": "Set the base domain, public addresses and TLS contact for a machine, then push the proxy configuration.",
@@ -9802,7 +9760,7 @@
       "title": "Public Traffic Setup",
       "heading": "Share certificates between machines",
       "url": "/en/docs/setup-infrastructure#share-certificates-between-machines",
-      "text": "Certificates are cached in the config. `rdc machine infra tls push <machine>` copies the cache to a machine, `tls pull` downloads from it and `tls status` lists the cached inventory. See [Networking](/en/docs/networking) for the certificate flow.\n\nRelated: - [Networking](/en/docs/networking) for labels, routing and DNS records\n- [Machine Setup](/en/docs/setup) for the base setup\n- [Cloud Provisioning](/en/docs/setup-cloud-provisioning), which can configure infrastructure automatically"
+      "text": "Certificates are cached in the config. `rdc machine infra tls push <machine>` copies the cache to a machine, `tls pull` downloads from it and `tls status` lists the cached inventory. See [Networking](/en/docs/networking) for the certificate flow."
     },
     {
       "title": "Machine Setup",
@@ -9833,7 +9791,7 @@
       "title": "Machine Setup",
       "heading": "Multiple configs",
       "url": "/en/docs/setup#multiple-configs",
-      "text": "Keep one config per environment and select it on any command with `--config`:\n\n```bash\nrdc config init production --ssh-key ~/.ssh/id_prod\nrdc config init staging --ssh-key ~/.ssh/id_staging\nrdc repo list -m server-1 --config production\nrdc config list\nrdc config show\n```\n\n`rdc config current` prints the active config. The `REDIACC_CONFIG` environment variable selects one for a whole shell.\n\nRelated: - [Datastores](/en/docs/setup-datastore) for local and Ceph storage\n- [Public Traffic Setup](/en/docs/setup-infrastructure) for domains, TLS and DNS\n- [Cloud Provisioning](/en/docs/setup-cloud-provisioning) to create servers from a provider\n- [Requirements](/en/docs/requirements) for supported server operating systems\n- [Repositories](/en/docs/repositories) for the next step"
+      "text": "Keep one config per environment and select it on any command with `--config`:\n\n```bash\nrdc config init production --ssh-key ~/.ssh/id_prod\nrdc config init staging --ssh-key ~/.ssh/id_staging\nrdc repo list -m server-1 --config production\nrdc config list\nrdc config show\n```\n\n`rdc config current` prints the active config. The `REDIACC_CONFIG` environment variable selects one for a whole shell."
     },
     {
       "title": "SIEM Integration",
@@ -10126,16 +10084,16 @@
     },
     {
       "title": "Time Travel Recovery",
-      "heading": "1. **Snapshots**",
-      "above": "Rediacc Solution",
-      "url": "/en/docs/time-travel-recovery#1-snapshots",
-      "text": "* A backup strategy takes a snapshot of the repository every hour, and a retention policy keeps the snapshots for longer than 3 weeks\n* These snapshots also cover the moments just before the data was deleted\n\nRediacc Solution > 2. **Going Back in Time**: * Mehmet picks a time just before the deletion with `rdc backup restore --at`\n* The snapshot from 3 weeks ago is restored under a new name, beside the live database. How long that takes depends on its size\n\nRediacc Solution > 3. **Complete Recovery**: * The restored copy still holds the deleted rows. Mehmet copies them back into the live database\n* A restore does not bring back the secrets stored in Rediacc. Mehmet sets the ones the copy needs again with `rdc repo secret set`"
+      "heading": "Rediacc Solution",
+      "url": "/en/docs/time-travel-recovery#rediacc-solution",
+      "text": "Here's the time-machine setup Mehmet builds with Rediacc:\n\n![Time Travel Recovery](/img/time-travel-recovery.svg)\n\nRediacc Solution > 1. **Snapshots**: * A backup strategy takes a snapshot of the repository every hour, and a retention policy keeps the snapshots for longer than 3 weeks\n* These snapshots also cover the moments just before the data was deleted\n\nRediacc Solution > 2. **Going Back in Time**: * Mehmet picks a time just before the deletion with `rdc backup restore --at`\n* The snapshot from 3 weeks ago is restored under a new name, beside the live database. How long that takes depends on its size"
     },
     {
       "title": "Time Travel Recovery",
-      "heading": "Result",
-      "url": "/en/docs/time-travel-recovery#result",
-      "text": "* The deleted rows are **back in the live database**\n* The live database **kept running** during the restore\n* Each hourly snapshot stored **only the data that had changed**"
+      "heading": "3. **Complete Recovery**",
+      "above": "Rediacc Solution",
+      "url": "/en/docs/time-travel-recovery#3-complete-recovery",
+      "text": "* The restored copy still holds the deleted rows. Mehmet copies them back into the live database\n* A restore does not bring back the secrets stored in Rediacc. Mehmet sets the ones the copy needs again with `rdc repo secret set`\n\nResult: * The deleted rows are **back in the live database**\n* The live database **kept running** during the restore\n* Each hourly snapshot stored **only the data that had changed**"
     },
     {
       "title": "Tools",
@@ -10237,7 +10195,7 @@
       "heading": "Adding Your First Server",
       "about": "Register your first server with rdc, provision it, and understand how rdc works with the Rediacc agent on the server.",
       "url": "/en/docs/tutorial-add-server",
-      "text": "Two tools: `rdc` on your laptop, the Rediacc agent on the server. That is the whole Rediacc architecture. So here is how they connect before you add a server.\n\nWhy two tools?: ![rdc on laptop, the Rediacc agent on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)\n\n- **`rdc`** is the CLI on your laptop. You type commands here.\n- **The Rediacc agent** runs on the server. It handles encryption, Docker, and isolation.\n\nWhen you run a command locally, `rdc` connects over SSH and runs the matching operation on the server. You never SSH into your servers manually. `rdc` does it for you."
+      "text": "![Tutorial: Adding your first server](/assets/tutorials/tutorial-add-server.cast)\n\nAdding Your First Server: Two tools: `rdc` on your laptop, the Rediacc agent on the server. That is the whole Rediacc architecture. So here is how they connect before you add a server.\n\nWhy two tools?: ![rdc on laptop, the Rediacc agent on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)\n\n- **`rdc`** is the CLI on your laptop. You type commands here.\n- **The Rediacc agent** runs on the server. It handles encryption, Docker, and isolation.\n\nWhen you run a command locally, `rdc` connects over SSH and runs the matching operation on the server. You never SSH into your servers manually. `rdc` does it for you."
     },
     {
       "title": "Adding Your First Server",
@@ -10256,7 +10214,7 @@
       "heading": "Backup & Restore",
       "about": "Copy a live repository to a second machine, take the first one offline, and bring the data back.",
       "url": "/en/docs/tutorial-backup-restore",
-      "text": "Your app is live in production. Back it up. `rdc` copies an entire repository, the app, its database, its files and its configuration, to a second machine, and brings it back when the first one is gone.\n\nThis tutorial does not describe that. It does it, on two real machines, and reads the data back out at the end.\n\nThree steps: ![Copy, restore, prove](/img/tutorials/tutorial-backup-restore/slide-1.svg)\n\n1. **Copy** the repository to a machine you control.\n2. **Restore** that copy into a repository of its own.\n3. **Prove** it by reading your data back out."
+      "text": "![Tutorial: Backup and restore](/assets/tutorials/tutorial-backup-restore.cast)\n\nBackup & Restore: Your app is live in production. Back it up. `rdc` copies an entire repository, the app, its database, its files and its configuration, to a second machine, and brings it back when the first one is gone.\n\nThis tutorial does not describe that. It does it, on two real machines, and reads the data back out at the end.\n\nThree steps: ![Copy, restore, prove](/img/tutorials/tutorial-backup-restore/slide-1.svg)\n\n1. **Copy** the repository to a machine you control.\n2. **Restore** that copy into a repository of its own.\n3. **Prove** it by reading your data back out."
     },
     {
       "title": "Backup & Restore",
@@ -10275,7 +10233,7 @@
       "heading": "Branching: Commit & Rollback",
       "about": "Freeze repository states into immutable commits, name them with branches, and check any commit back out as a writable fork.",
       "url": "/en/docs/tutorial-branching",
-      "text": "Version your repositories like code. A **commit** freezes a fork into an immutable image; a **branch** names it; **checkout** turns any commit back into a fresh writable fork. In this tutorial we commit a known-good state, drop a real PostgreSQL table, and get every row back in seconds.\n\nThe model: ![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)\n\nCommits never change: they refuse to even mount. Forks never wait: checkout is near-instant, because a new fork shares unchanged data with its source. The full mental model lives in the [branching guide](/en/docs/repo-branching)."
+      "text": "![Tutorial: Branching, commit and rollback](/assets/tutorials/tutorial-branching.cast)\n\nBranching: Commit & Rollback: Version your repositories like code. A **commit** freezes a fork into an immutable image; a **branch** names it; **checkout** turns any commit back into a fresh writable fork. In this tutorial we commit a known-good state, drop a real PostgreSQL table, and get every row back in seconds.\n\nThe model: ![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)\n\nCommits never change: they refuse to even mount. Forks never wait: checkout is near-instant, because a new fork shares unchanged data with its source. The full mental model lives in the [branching guide](/en/docs/repo-branching)."
     },
     {
       "title": "Branching: Commit & Rollback",
@@ -10294,7 +10252,7 @@
       "heading": "Creating Your First Repository",
       "about": "Create an encrypted repository on your server and open it in VS Code.",
       "url": "/en/docs/tutorial-create-repo",
-      "text": "So, a Rediacc repository is one encrypted file on your server. Mount it and you get a folder with its own Docker daemon and its own application data, sealed off from everything else on the box.\n\nThink of it like a USB drive for production: a file at rest, a server at run.\n\nFile on disk, environment when mounted: ![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)\n\nOn disk it's encrypted with its own key. When it mounts, you get:\n\n- A dedicated Docker daemon (separate from the host's)\n- Application data inside the encrypted volume\n- Its own IP addresses that don't collide with anything else on the box\n\nRepositories move. Copy one between machines, back it up, or fork it (forks are near-instant and constant-time, a 100 GB repo forks as fast as a 1 GB one). Each repo is sealed off from every other repo on the same server. That isolation is the whole point."
+      "text": "![Tutorial: Creating your first repository](/assets/tutorials/tutorial-create-repo.cast)\n\nCreating Your First Repository: So, a Rediacc repository is one encrypted file on your server. Mount it and you get a folder with its own Docker daemon and its own application data, sealed off from everything else on the box.\n\nThink of it like a USB drive for production: a file at rest, a server at run.\n\nFile on disk, environment when mounted: ![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)\n\nOn disk it's encrypted with its own key. When it mounts, you get:\n\n- A dedicated Docker daemon (separate from the host's)\n- Application data inside the encrypted volume\n- Its own IP addresses that don't collide with anything else on the box\n\nRepositories move. Copy one between machines, back it up, or fork it (forks are near-instant and constant-time, a 100 GB repo forks as fast as a 1 GB one). Each repo is sealed off from every other repo on the same server. That isolation is the whole point."
     },
     {
       "title": "Creating Your First Repository",
@@ -10307,7 +10265,7 @@
       "heading": "Delta Transfer",
       "about": "The first push to another machine copies everything; every push after that transfers only the changed blocks, automatically.",
       "url": "/en/docs/tutorial-delta-transfer",
-      "text": "Push a repository to another machine twice. The first push carries everything. The second carries only what changed: same command, no flags, no bookkeeping. And you don't have to take it on faith, because the push output prints exactly how much it moved.\n\nBlocks, not bytes: ![Blocks, not bytes](/img/tutorials/tutorial-delta-transfer/slide-1.svg)\n\nAfter the first push, the CLI keeps an identical immutable base image on both machines. The next push compares blocks against that base and sends only the difference."
+      "text": "![Tutorial: Delta transfer](/assets/tutorials/tutorial-delta-transfer.cast)\n\nDelta Transfer: Push a repository to another machine twice. The first push carries everything. The second carries only what changed: same command, no flags, no bookkeeping. And you don't have to take it on faith, because the push output prints exactly how much it moved.\n\nBlocks, not bytes: ![Blocks, not bytes](/img/tutorials/tutorial-delta-transfer/slide-1.svg)\n\nAfter the first push, the CLI keeps an identical immutable base image on both machines. The next push compares blocks against that base and sends only the difference."
     },
     {
       "title": "Delta Transfer",
@@ -10317,42 +10275,42 @@
     },
     {
       "title": "Deploy Your First App",
-      "heading": "Deploying Your First App",
+      "heading": "Deploy Your First App",
       "about": "Get a containerized app running from a built-in template using `rdc repo up`.",
-      "url": "/en/docs/tutorial-deploy-app#deploying-your-first-app",
-      "text": "You have an empty repository. `rdc` ships built-in templates so you can spin up real apps without writing a `docker-compose` from scratch. Pick a template, apply it, run it.\n\nStep 1: Pick: You'll find ready-made setups for common apps: Postgres, Redis, web servers, and more.\n\nStep 2: Apply: Done. This copies the template's files into the repo.\n\nStep 3: See what landed: Two files: `docker-compose.yml` describing the containers, and `Rediaccfile` defining what happens when the app starts and stops (its `up` and `down` lifecycle hooks). The `2>/dev/null` hides the connection logs so only the file listing shows."
+      "url": "/en/docs/tutorial-deploy-app",
+      "text": "![Tutorial: Deploying your first app](/assets/tutorials/tutorial-deploy-app.cast)\n\nDeploying Your First App: You have an empty repository. `rdc` ships built-in templates so you can spin up real apps without writing a `docker-compose` from scratch. Pick a template, apply it, run it.\n\nPick, apply, run: ![Pick a template, apply it, run it](/img/tutorials/tutorial-deploy-app/slide-1.svg)\n\nStep 1: Pick: You'll find ready-made setups for common apps: Postgres, Redis, web servers, and more.\n\nStep 2: Apply: Done. This copies the template's files into the repo."
     },
     {
       "title": "Deploy Your First App",
-      "heading": "Step 4: Run",
-      "url": "/en/docs/tutorial-deploy-app#step-4-run",
-      "text": "The CLI starts the containers, mounts the encrypted volume, and wires up an isolated Docker daemon for this repo. (Already inside the repo sandbox via VS Code? `renet dev up` is an equivalent in-sandbox alternative.)\n\nStep 5: Verify: `docker ps` here lists only this repo's containers. Other repos on the same server run separate Docker daemons: their containers are completely invisible from this one. That isolation is the point: test freely without touching adjacent services.\n\n---\n\nNext: [Working with Your Repo](/en/docs/tutorial-work-with-repo)."
+      "heading": "Step 3: See what landed",
+      "url": "/en/docs/tutorial-deploy-app#step-3-see-what-landed",
+      "text": "Two files: `docker-compose.yml` describing the containers, and `Rediaccfile` defining what happens when the app starts and stops (its `up` and `down` lifecycle hooks). The `2>/dev/null` hides the connection logs so only the file listing shows.\n\nStep 4: Run: The CLI starts the containers, mounts the encrypted volume, and wires up an isolated Docker daemon for this repo. (Already inside the repo sandbox via VS Code? `renet dev up` is an equivalent in-sandbox alternative.)\n\nStep 5: Verify: `docker ps` here lists only this repo's containers. Other repos on the same server run separate Docker daemons: their containers are completely invisible from this one. That isolation is the point: test freely without touching adjacent services.\n\n---\n\nNext: [Working with Your Repo](/en/docs/tutorial-work-with-repo)."
     },
     {
       "title": "Fork Isolation in Action",
       "heading": "Fork Isolation in Action",
       "about": "Fork a live PostgreSQL + pgAdmin app and edit it side by side with the original: the visual proof that forks are independent.",
       "url": "/en/docs/tutorial-fork-isolation",
-      "text": "The [forking tutorial](/en/docs/tutorial-forking) showed the commands. This one shows what they mean: a live database app, copied in seconds, edited freely in the browser, while the original never notices.\n\nThe setup: ![A live database and its twin](/img/tutorials/tutorial-fork-isolation/slide-1.svg)\n\nA real PostgreSQL with a pgAdmin interface, live on the server. A fork is an instant twin of all of it: same data at birth, completely separate lives after.\n\nStep 2: Fork it: The video opens both pgAdmins in the browser. The original asks for a login, because production stays guarded. The fork opens straight into the workbench: forks are disposable sandboxes, so the gate steps aside (the repo decides this itself, based on whether it is a fork)."
+      "text": "![Tutorial: Fork isolation in action](/assets/tutorials/tutorial-fork-isolation.cast)\n\nFork Isolation in Action: The [forking tutorial](/en/docs/tutorial-forking) showed the commands. This one shows what they mean: a live database app, copied in seconds, edited freely in the browser, while the original never notices.\n\nThe setup: ![A live database and its twin](/img/tutorials/tutorial-fork-isolation/slide-1.svg)\n\nA real PostgreSQL with a pgAdmin interface, live on the server. A fork is an instant twin of all of it: same data at birth, completely separate lives after."
     },
     {
       "title": "Fork Isolation in Action",
-      "heading": "Step 3: Two worlds, one server",
-      "url": "/en/docs/tutorial-fork-isolation#step-3-two-worlds-one-server",
-      "text": "Edit, delete, break anything in the fork. The original keeps serving. Same tables at the moment of forking, independent ever after.\n\nStep 4: Throw it away: Seconds to create, seconds to discard. That is what makes \"clone production, break nothing\" a daily habit instead of a special event.\n\n---\n\nNext: [Managing Secrets](/en/docs/tutorial-managing-secrets)."
+      "heading": "Step 2: Fork it",
+      "url": "/en/docs/tutorial-fork-isolation#step-2-fork-it",
+      "text": "The video opens both pgAdmins in the browser. The original asks for a login, because production stays guarded. The fork opens straight into the workbench: forks are disposable sandboxes, so the gate steps aside (the repo decides this itself, based on whether it is a fork).\n\nStep 3: Two worlds, one server: Edit, delete, break anything in the fork. The original keeps serving. Same tables at the moment of forking, independent ever after.\n\nStep 4: Throw it away: Seconds to create, seconds to discard. That is what makes \"clone production, break nothing\" a daily habit instead of a special event.\n\n---\n\nNext: [Managing Secrets](/en/docs/tutorial-managing-secrets)."
     },
     {
       "title": "Forking a Repository",
       "heading": "Forking a Repository",
       "about": "Clone an entire repository (app, database, files) in seconds. Any size. Zero extra disk.",
       "url": "/en/docs/tutorial-forking",
-      "text": "Fork an entire production environment (the app, the database, the config files) in seconds. Any size. Zero extra disk. Fork as many times as you want.\n\nThe tagline: **clone production, break nothing.**\n\nSet up something to lose: First, give the running app a file so you can prove the fork's isolation. Open the repo in VS Code, then inside the repo create a marker file:\n\n```bash\nrdc vscode connect my-app\n```\n\n```bash\necho \"Hello from production\" > index.html\n```\n\nNow fork it.\n\nFork: ![Parent fans out into independent clones](/img/tutorials/tutorial-forking/slide-1.svg)\n\nOne command. It cloned everything (the app, the database, the config files) and it happened in seconds. Run it again and you get another independent clone."
+      "text": "![Tutorial: Forking a repository](/assets/tutorials/tutorial-forking.cast)\n\nForking a Repository: Fork an entire production environment (the app, the database, the config files) in seconds. Any size. Zero extra disk. Fork as many times as you want.\n\nThe tagline: **clone production, break nothing.**\n\nSet up something to lose: First, give the running app a file so you can prove the fork's isolation. Open the repo in VS Code, then inside the repo create a marker file:\n\n```bash\nrdc vscode connect my-app\n```\n\n```bash\necho \"Hello from production\" > index.html\n```\n\nNow fork it."
     },
     {
       "title": "Forking a Repository",
-      "heading": "Why is it so fast?",
-      "url": "/en/docs/tutorial-forking#why-is-it-so-fast",
-      "text": "![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)\n\nA fork shares unchanged data with its parent instead of copying it, so the parent's size never factors into how long the fork takes. The fork takes extra disk only as it changes.\n\n![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)\n\nIt is like sharing a link to a folder: the size does not matter. 1 GB, 100 GB, 1 TB. Same time, every time."
+      "heading": "Fork",
+      "url": "/en/docs/tutorial-forking#fork",
+      "text": "![Parent fans out into independent clones](/img/tutorials/tutorial-forking/slide-1.svg)\n\nOne command. It cloned everything (the app, the database, the config files) and it happened in seconds. Run it again and you get another independent clone.\n\nWhy is it so fast?: ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)\n\nA fork shares unchanged data with its parent instead of copying it, so the parent's size never factors into how long the fork takes. The fork takes extra disk only as it changes.\n\n![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)\n\nIt is like sharing a link to a folder: the size does not matter. 1 GB, 100 GB, 1 TB. Same time, every time."
     },
     {
       "title": "Forking a Repository",
@@ -10377,7 +10335,7 @@
       "heading": "Installation",
       "about": "Install the rdc CLI on your laptop with a single command and verify it with rdc doctor.",
       "url": "/en/docs/tutorial-installation",
-      "text": "Installing `rdc` is three steps: open the install page, pick your operating system, paste the command into your terminal. The whole thing usually finishes in a minute or two.\n\nThe three steps: ![Three steps overview](/img/tutorials/tutorial-installation/slide-1.svg)\n\n1. Open the [installation page](/en/install).\n2. Pick your operating system.\n3. Copy the install command and paste it into your terminal.\n\nStep 1: Install the CLI: The installation page generates the right command for you. On Windows (PowerShell), the equivalent one-liner is:\n\n```powershell\niwr -useb https://www.rediacc.com/install.ps1 | iex\n```"
+      "text": "![Tutorial: Installation](/assets/tutorials/tutorial-installation.cast)\n\nInstallation: Installing `rdc` is three steps: open the install page, pick your operating system, paste the command into your terminal. The whole thing usually finishes in a minute or two.\n\nThe three steps: ![Three steps overview](/img/tutorials/tutorial-installation/slide-1.svg)\n\n1. Open the [installation page](/en/install).\n2. Pick your operating system.\n3. Copy the install command and paste it into your terminal.\n\nStep 1: Install the CLI: The installation page generates the right command for you. On Windows (PowerShell), the equivalent one-liner is:\n\n```powershell\niwr -useb https://www.rediacc.com/install.ps1 | iex\n```"
     },
     {
       "title": "Installation",
@@ -10390,26 +10348,32 @@
       "heading": "Live Migration",
       "about": "Move a running repository, containers and database included, to another machine with one command and a short stop.",
       "url": "/en/docs/tutorial-live-migration",
-      "text": "> `--checkpoint` is not accepted in this version. The app starts from its disk. The video shows an earlier version and says that the memory moves along: now the app restarts on the new machine, and its memory does not move.\n\nServers get replaced: hardware ages, providers change, regions move. `rdc repo migrate` moves a repository to another machine with one command. The demo app, `pulse`, keeps a counter in RAM and writes its beats to a database.\n\nHow it moves: ![Two phases, minimal downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)\n\nThe first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. The first copy is not part of it."
+      "text": "![Tutorial: Live migration](/assets/tutorials/tutorial-live-migration.cast)\n\nLive Migration: > `--checkpoint` is not accepted in this version. The app starts from its disk. The video shows an earlier version and says that the memory moves along: now the app restarts on the new machine, and its memory does not move.\n\nServers get replaced: hardware ages, providers change, regions move. `rdc repo migrate` moves a repository to another machine with one command. The demo app, `pulse`, keeps a counter in RAM and writes its beats to a database."
     },
     {
       "title": "Live Migration",
-      "heading": "Step 1: A counter in RAM",
-      "url": "/en/docs/tutorial-live-migration#step-1-a-counter-in-ram",
-      "text": "In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one.\n\nStep 2: Migrate it: The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running."
+      "heading": "How it moves",
+      "url": "/en/docs/tutorial-live-migration#how-it-moves",
+      "text": "![Two phases, minimal downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)\n\nThe first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. The first copy is not part of it.\n\nStep 1: A counter in RAM: In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one."
     },
     {
       "title": "Live Migration",
-      "heading": "Step 4: The source is stopped",
-      "url": "/en/docs/tutorial-live-migration#step-4-the-source-is-stopped",
-      "text": "Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next [delta transfer](/en/docs/tutorial-delta-transfer), so a later push back is cheap.\n\nStep 5: The app on the new machine: In the recording the counter goes on at 17, because that version moved the memory as well. Now the app starts from its disk: the counter begins at one again, and the database has every beat from before the move.\n\n---\n\nNext: [Delta Transfer](/en/docs/tutorial-delta-transfer)."
+      "heading": "Step 2: Migrate it",
+      "url": "/en/docs/tutorial-live-migration#step-2-migrate-it",
+      "text": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running.\n\nStep 4: The source is stopped: Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next [delta transfer](/en/docs/tutorial-delta-transfer), so a later push back is cheap."
+    },
+    {
+      "title": "Live Migration",
+      "heading": "Step 5: The app on the new machine",
+      "url": "/en/docs/tutorial-live-migration#step-5-the-app-on-the-new-machine",
+      "text": "In the recording the counter goes on at 17, because that version moved the memory as well. Now the app starts from its disk: the counter begins at one again, and the database has every beat from before the move.\n\n---\n\nNext: [Delta Transfer](/en/docs/tutorial-delta-transfer)."
     },
     {
       "title": "Managing Secrets",
       "heading": "Managing Secrets",
       "about": "Put deploy-time credentials in a place forks can't reach. Write-only by design.",
       "url": "/en/docs/tutorial-managing-secrets",
-      "text": "Here's the thing about forks: they're byte-for-byte copies of the encrypted image, credentials and all. A Stripe live key, a database password, an API token sitting in the repo? The fork inherits them. Your sandbox ends up charging real customer cards.\n\nThe right place is `rdc repo secret`. Two delivery modes, write-only by design, and the fork starts with nothing. In this tutorial we set both kinds, deploy an app that consumes them, prove the values really arrive in the container, and then watch a fork fail to start because the secrets refused to follow it."
+      "text": "![Tutorial: Managing secrets](/assets/tutorials/tutorial-managing-secrets.cast)\n\nManaging Secrets: Here's the thing about forks: they're byte-for-byte copies of the encrypted image, credentials and all. A Stripe live key, a database password, an API token sitting in the repo? The fork inherits them. Your sandbox ends up charging real customer cards.\n\nThe right place is `rdc repo secret`. Two delivery modes, write-only by design, and the fork starts with nothing. In this tutorial we set both kinds, deploy an app that consumes them, prove the values really arrive in the container, and then watch a fork fail to start because the secrets refused to follow it."
     },
     {
       "title": "Managing Secrets",
@@ -10431,21 +10395,27 @@
     },
     {
       "title": "Managing Secrets",
-      "heading": "Step 4: Get returns a digest",
-      "url": "/en/docs/tutorial-managing-secrets#step-4-get-returns-a-digest",
-      "text": "You get a digest. **Not the value.** There's no flag that makes it return the value. There's no command anywhere that will give you the plaintext back.\n\nThat's the GitHub Actions model: write-only. You can prove you know what a secret is by sending its value through stdin to `--current -` and watching the precondition pass. You can't ask Rediacc to tell you what it is.\n\nStep 5: Rotate when you forget: Lost the value? **Don't peek. Rotate.**\n\n`--rotate-secret` skips the precondition. The audit log marks it as a rotation: loud, deliberate.\n\nIf you do remember the old value, prove it instead. One call reads one value from stdin, so it takes two commands: `rdc repo secret unset my-app --key STRIPE_KEY --current -` checks the old value and takes the secret out, then `rdc repo secret set my-app --key STRIPE_KEY --value - --mode file --current \"\"` sets the new one. That's the safer path. It's caught me more than once when I'm in the wrong terminal or on the wrong machine."
+      "heading": "You can never read it back",
+      "url": "/en/docs/tutorial-managing-secrets#you-can-never-read-it-back",
+      "text": "![Write-only model: get returns a digest, never the value](/img/tutorials/tutorial-managing-secrets/slide-2.svg)\n\nHere's the part that trips people up the first time, myself included.\n\nStep 4: Get returns a digest: You get a digest. **Not the value.** There's no flag that makes it return the value. There's no command anywhere that will give you the plaintext back.\n\nThat's the GitHub Actions model: write-only. You can prove you know what a secret is by sending its value through stdin to `--current -` and watching the precondition pass. You can't ask Rediacc to tell you what it is."
+    },
+    {
+      "title": "Managing Secrets",
+      "heading": "Step 5: Rotate when you forget",
+      "url": "/en/docs/tutorial-managing-secrets#step-5-rotate-when-you-forget",
+      "text": "Lost the value? **Don't peek. Rotate.**\n\n`--rotate-secret` skips the precondition. The audit log marks it as a rotation: loud, deliberate.\n\nIf you do remember the old value, prove it instead. One call reads one value from stdin, so it takes two commands: `rdc repo secret unset my-app --key STRIPE_KEY --current -` checks the old value and takes the secret out, then `rdc repo secret set my-app --key STRIPE_KEY --value - --mode file --current \"\"` sets the new one. That's the safer path. It's caught me more than once when I'm in the wrong terminal or on the wrong machine."
     },
     {
       "title": "Managing Secrets",
       "heading": "Deploy and prove delivery",
       "url": "/en/docs/tutorial-managing-secrets#deploy-and-prove-delivery",
-      "text": "Secrets that never reach the app are just a fancy database. Deploy and check both delivery paths.\n\nStep 7: The env secret arrives: The container prints `postgres.internal`. The app really got the value, expanded into its environment at deploy time.\n\nStep 8: The file secret arrives: And there's the rotated value, read from `/run/secrets/stripe_key` inside the container. Write-only applies to humans and the CLI; your app gets the real plaintext where Docker promises it.\n\nStep 10: The fork lists empty: **Empty.**\n\nThe fork has no Stripe key. No database password. No API token. Compose in the fork has no value for `${REDIACC_SECRET_DB_HOST}`. The file at `/var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY` doesn't exist.\n\nThe fork can't pretend to be you."
+      "text": "Secrets that never reach the app are just a fancy database. Deploy and check both delivery paths.\n\nStep 7: The env secret arrives: The container prints `postgres.internal`. The app really got the value, expanded into its environment at deploy time.\n\nStep 8: The file secret arrives: And there's the rotated value, read from `/run/secrets/stripe_key` inside the container. Write-only applies to humans and the CLI; your app gets the real plaintext where Docker promises it.\n\nThe fork punchline: ![After fork, the secrets list is empty](/img/tutorials/tutorial-managing-secrets/slide-3.svg)\n\nRemember the trap? Fork the repo and look."
     },
     {
       "title": "Managing Secrets",
-      "heading": "Step 11: The fork can't even start",
-      "url": "/en/docs/tutorial-managing-secrets#step-11-the-fork-cant-even-start",
-      "text": "The deploy fails on purpose: `bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY`. The secret file lives under the parent's path, not the fork's, so Docker refuses the mount. The failure *is* the demo: production credentials never follow a fork, not even by accident.\n\nIf you want secrets in the fork for testing, set them on the fork explicitly with sandbox values, for example `rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file`. Now the fork talks to the Stripe sandbox and starts cleanly. Production credentials never left production."
+      "heading": "Step 10: The fork lists empty",
+      "url": "/en/docs/tutorial-managing-secrets#step-10-the-fork-lists-empty",
+      "text": "**Empty.**\n\nThe fork has no Stripe key. No database password. No API token. Compose in the fork has no value for `${REDIACC_SECRET_DB_HOST}`. The file at `/var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY` doesn't exist.\n\nThe fork can't pretend to be you.\n\nStep 11: The fork can't even start: The deploy fails on purpose: `bind source path does not exist: /var/run/rediacc/net-<fork-id>/secrets/STRIPE_KEY`. The secret file lives under the parent's path, not the fork's, so Docker refuses the mount. The failure *is* the demo: production credentials never follow a fork, not even by accident.\n\nIf you want secrets in the fork for testing, set them on the fork explicitly with sandbox values, for example `rdc repo secret set my-app:test --key STRIPE_KEY --value - --mode file`. Now the fork talks to the Stripe sandbox and starts cleanly. Production credentials never left production."
     },
     {
       "title": "Managing Secrets",
@@ -10458,72 +10428,78 @@
       "heading": "Monitoring",
       "about": "See your servers' health and repo status live from your laptop with rdc machine commands.",
       "url": "/en/docs/tutorial-monitoring",
-      "text": "So your app is deployed and backed up. Now keep it healthy. That's what `rdc` does. `rdc` gives you the full picture of any server (health, containers, repos) from your laptop.\n\nHealth: system info: You'll see system uptime, disk usage, and storage status. Anything wrong and you'll spot it.\n\nContainers: You get name, status, health, CPU, and memory for each container, plus which repo owns it.\n\nRepos: You see every repo: its size, mount status, Docker status, and disk usage.\n\nEverything in one shot: `rdc machine status` with no flags gives you the full picture: system info, repos, and containers. Add `--system`, `--containers`, `--repositories`, `--services`, `--network`, or `--block-devices` to narrow it to just that section."
+      "text": "![Tutorial: Monitoring](/assets/tutorials/tutorial-monitoring.cast)\n\nMonitoring: So your app is deployed and backed up. Now keep it healthy. That's what `rdc` does. `rdc` gives you the full picture of any server (health, containers, repos) from your laptop.\n\nThree things you can check: ![Health, containers, repos](/img/tutorials/tutorial-monitoring/slide-1.svg)\n\nHealth: system info: You'll see system uptime, disk usage, and storage status. Anything wrong and you'll spot it.\n\nContainers: You get name, status, health, CPU, and memory for each container, plus which repo owns it."
     },
     {
       "title": "Monitoring",
-      "heading": "Local sanity check",
-      "url": "/en/docs/tutorial-monitoring#local-sanity-check",
-      "text": "`rdc doctor` checks your local setup (Node, SSH key, the Rediacc agent, Docker), independent of any specific server:\n\nThe essentials are done: You can now install, configure, deploy, fork, go live, autostart, back up, and monitor: all from your terminal, all on your own servers.\n\nThe advanced track starts next: version your repositories like code.\n\n---\n\nNext: [Branching: Commit & Rollback](/en/docs/tutorial-branching)."
+      "heading": "Repos",
+      "url": "/en/docs/tutorial-monitoring#repos",
+      "text": "You see every repo: its size, mount status, Docker status, and disk usage.\n\nEverything in one shot: `rdc machine status` with no flags gives you the full picture: system info, repos, and containers. Add `--system`, `--containers`, `--repositories`, `--services`, `--network`, or `--block-devices` to narrow it to just that section.\n\nLocal sanity check: `rdc doctor` checks your local setup (Node, SSH key, the Rediacc agent, Docker), independent of any specific server:\n\nThe essentials are done: You can now install, configure, deploy, fork, go live, autostart, back up, and monitor: all from your terminal, all on your own servers.\n\nThe advanced track starts next: version your repositories like code.\n\n---\n\nNext: [Branching: Commit & Rollback](/en/docs/tutorial-branching)."
     },
     {
       "title": "Networking & Domains",
       "heading": "Networking & Domains",
       "about": "Make your app accessible on the internet with a domain, automatic TLS, and a Traefik reverse proxy.",
       "url": "/en/docs/tutorial-networking",
-      "text": "Your app is running, but nobody can reach it yet. This tutorial gets you a real domain, automatic TLS via Let's Encrypt, and a Traefik proxy that auto-discovers your containers. You need a domain on Cloudflare and an API token.\n\nFour steps: ![Token, configure, push, deploy](/img/tutorials/tutorial-networking/slide-1.svg)\n\n1. **Get** your Cloudflare API token.\n2. **Configure** infrastructure on `rdc`.\n3. **Push** it to your server.\n4. **Deploy** the proxy.\n\nStep 1: Cloudflare API token: In your Cloudflare dashboard, go to **My Profile → API Tokens** and create a token with **Zone DNS Edit** permission. Copy the token value. You'll only see it once."
+      "text": "![Tutorial: Networking and domains](/assets/tutorials/tutorial-networking.cast)\n\nNetworking & Domains: Your app is running, but nobody can reach it yet. This tutorial gets you a real domain, automatic TLS via Let's Encrypt, and a Traefik proxy that auto-discovers your containers. You need a domain on Cloudflare and an API token.\n\nFour steps: ![Token, configure, push, deploy](/img/tutorials/tutorial-networking/slide-1.svg)\n\n1. **Get** your Cloudflare API token.\n2. **Configure** infrastructure on `rdc`.\n3. **Push** it to your server.\n4. **Deploy** the proxy."
     },
     {
       "title": "Networking & Domains",
-      "heading": "Step 2: Configure infrastructure",
-      "url": "/en/docs/tutorial-networking#step-2-configure-infrastructure",
-      "text": "Tell `rdc` your public IP, base domain, certificate email, and the token. The `--cert-email` and `--cf-dns-token` are shared across all your machines, so you only set them once.\n\nStep 3: Push to the server: This creates the DNS records on Cloudflare automatically and prepares the proxy configuration on your server.\n\nStep 4: Deploy the proxy: The proxy itself doesn't run yet. Deploy it from the built-in `proxy` template, inside a small repo named `infra`:\n\nThat's it. Traefik is now running. Your app is accessible at:\n\n```\nmyapp.my-app.my-server.yourdomain.com\n```\n\nTraefik discovers your containers every 5 seconds. TLS certificates come from Let's Encrypt automatically. No manual proxy configuration needed.\n\n---\n\nNext: [Production Mode](/en/docs/tutorial-production-mode)."
+      "heading": "Step 1: Cloudflare API token",
+      "url": "/en/docs/tutorial-networking#step-1-cloudflare-api-token",
+      "text": "In your Cloudflare dashboard, go to **My Profile → API Tokens** and create a token with **Zone DNS Edit** permission. Copy the token value. You'll only see it once.\n\nStep 2: Configure infrastructure: Tell `rdc` your public IP, base domain, certificate email, and the token. The `--cert-email` and `--cf-dns-token` are shared across all your machines, so you only set them once.\n\nStep 3: Push to the server: This creates the DNS records on Cloudflare automatically and prepares the proxy configuration on your server."
+    },
+    {
+      "title": "Networking & Domains",
+      "heading": "Step 4: Deploy the proxy",
+      "url": "/en/docs/tutorial-networking#step-4-deploy-the-proxy",
+      "text": "The proxy itself doesn't run yet. Deploy it from the built-in `proxy` template, inside a small repo named `infra`:\n\nThat's it. Traefik is now running. Your app is accessible at:\n\n```\nmyapp.my-app.my-server.yourdomain.com\n```\n\nTraefik discovers your containers every 5 seconds. TLS certificates come from Let's Encrypt automatically. No manual proxy configuration needed.\n\n---\n\nNext: [Production Mode](/en/docs/tutorial-production-mode)."
     },
     {
       "title": "Production Mode",
       "heading": "Production Mode",
       "about": "Run your app detached from your laptop and survive server reboots with autostart.",
       "url": "/en/docs/tutorial-production-mode",
-      "text": "So far you've been running the app from inside the repo with `renet dev up`, a command of the Rediacc agent on the server. That's great for development. For production, you manage everything from your laptop with `rdc`. Close your laptop and the app keeps running.\n\nDev vs prod: The difference is simple:\n\n- `renet dev up` runs **inside the repo**. You need to be connected.\n- `rdc repo up` runs **from your laptop**. No connection needed after that.\n\nThree actions take you from dev to prod:\n\n![Stop, start, autostart](/img/tutorials/tutorial-production-mode/slide-1.svg)\n\nIf you have a `renet dev up` session still running inside the repo, bring it down first with `rdc vscode connect my-app` followed by `renet dev down`. From there, the rest is driven entirely from your laptop."
+      "text": "![Tutorial: Production mode](/assets/tutorials/tutorial-production-mode.cast)\n\nProduction Mode: So far you've been running the app from inside the repo with `renet dev up`, a command of the Rediacc agent on the server. That's great for development. For production, you manage everything from your laptop with `rdc`. Close your laptop and the app keeps running.\n\nDev vs prod: The difference is simple:\n\n- `renet dev up` runs **inside the repo**. You need to be connected.\n- `rdc repo up` runs **from your laptop**. No connection needed after that.\n\nThree actions take you from dev to prod:\n\n![Stop, start, autostart](/img/tutorials/tutorial-production-mode/slide-1.svg)\n\nIf you have a `renet dev up` session still running inside the repo, bring it down first with `rdc vscode connect my-app` followed by `renet dev down`. From there, the rest is driven entirely from your laptop."
     },
     {
       "title": "Production Mode",
       "heading": "Step 1: Start in production mode",
       "url": "/en/docs/tutorial-production-mode#step-1-start-in-production-mode",
-      "text": "`rdc repo up` calls the same `up` function `renet dev up` did. Same `Rediaccfile`, different way to invoke it, except now the app keeps running after you disconnect.\n\nStep 2: Enable autostart: If the server reboots, this repo comes back automatically.\n\nStep 3: List autostart-enabled repos: A quick check that your app is in the boot list."
+      "text": "`rdc repo up` calls the same `up` function `renet dev up` did. Same `Rediaccfile`, different way to invoke it, except now the app keeps running after you disconnect.\n\nStep 2: Enable autostart: If the server reboots, this repo comes back automatically.\n\nStep 3: List autostart-enabled repos: A quick check that your app is in the boot list.\n\nStep 4: Stop from your laptop: One command up, one command down. All from your laptop.\n\n---\n\nNext: [Monitoring](/en/docs/tutorial-monitoring)."
     },
     {
       "title": "SSH Key Configuration",
       "heading": "SSH Key Configuration",
       "about": "Configure your SSH key so rdc can connect to your servers without passwords.",
       "url": "/en/docs/tutorial-ssh-keys",
-      "text": "SSH keys let you reach your servers without passwords. This is plain SSH, independent of `rdc`: you generate one key on your laptop, then authorize it on each server.\n\nHow it works: ![Generate a key, then authorize it on each server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)\n\n1. **Generate** an SSH key on your laptop. Once, ever.\n2. **Authorize** it on each server with `ssh-copy-id`. Repeat for every server.\n\nStep 1: Generate a key: If you already have a key you want to use, skip ahead. Otherwise:\n\n`ed25519` is the modern default: small, fast, and well-supported."
+      "text": "![Tutorial: SSH key configuration](/assets/tutorials/tutorial-ssh-keys.cast)\n\nSSH Key Configuration: SSH keys let you reach your servers without passwords. This is plain SSH, independent of `rdc`: you generate one key on your laptop, then authorize it on each server.\n\nHow it works: ![Generate a key, then authorize it on each server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)\n\n1. **Generate** an SSH key on your laptop. Once, ever.\n2. **Authorize** it on each server with `ssh-copy-id`. Repeat for every server."
     },
     {
       "title": "SSH Key Configuration",
-      "heading": "Step 2: Authorize your first server",
-      "url": "/en/docs/tutorial-ssh-keys#step-2-authorize-your-first-server",
-      "text": "Replace `<user>` and `<server-ip>` with the SSH user and IP of your server. You'll be prompted for your server password one last time. After this, password authentication is no longer required.\n\nStep 3: Authorize any other servers: Repeat `ssh-copy-id` for every machine you manage. That's all SSH needs. In the next tutorial, `rdc` uses this key automatically.\n\n---\n\nNext: [Adding Your First Server](/en/docs/tutorial-add-server)."
+      "heading": "Step 1: Generate a key",
+      "url": "/en/docs/tutorial-ssh-keys#step-1-generate-a-key",
+      "text": "If you already have a key you want to use, skip ahead. Otherwise:\n\n`ed25519` is the modern default: small, fast, and well-supported.\n\nStep 2: Authorize your first server: Replace `<user>` and `<server-ip>` with the SSH user and IP of your server. You'll be prompted for your server password one last time. After this, password authentication is no longer required.\n\nStep 3: Authorize any other servers: Repeat `ssh-copy-id` for every machine you manage. That's all SSH needs. In the next tutorial, `rdc` uses this key automatically.\n\n---\n\nNext: [Adding Your First Server](/en/docs/tutorial-add-server)."
     },
     {
       "title": "Storage Management",
       "heading": "Storage Management",
       "about": "Grow repositories online with zero downtime, reclaim deleted space with trim, and hand both jobs to an automatic policy.",
       "url": "/en/docs/tutorial-storage-management",
-      "text": "Never run out of disk again. Grow a full repository while its containers keep running, give deleted blocks back to the pool, then teach the machine to do both automatically.\n\nOne pool, growing repos: ![One pool, growing repos](/img/tutorials/tutorial-storage-management/slide-1.svg)\n\nEvery repository is a file in one shared datastore pool. Repos grow online; deleting data inside a repo frees nothing by itself. **Trim** is what hands blocks back to the pool.\n\nPut it on autopilot: The machine now grows the repo when it passes the threshold (up to your explicit ceiling) and trims on schedule, applied by the storage-maintain timer. No cron of your own."
+      "text": "![Tutorial: Storage management](/assets/tutorials/tutorial-storage-management.cast)\n\nStorage Management: Never run out of disk again. Grow a full repository while its containers keep running, give deleted blocks back to the pool, then teach the machine to do both automatically.\n\nOne pool, growing repos: ![One pool, growing repos](/img/tutorials/tutorial-storage-management/slide-1.svg)\n\nEvery repository is a file in one shared datastore pool. Repos grow online; deleting data inside a repo frees nothing by itself. **Trim** is what hands blocks back to the pool."
     },
     {
       "title": "Storage Management",
-      "heading": "The health view",
-      "url": "/en/docs/tutorial-storage-management#the-health-view",
-      "text": "Per-repo usage, pool state, and how much the data shared between forks saves you, in one command.\n\nYou're done: Eighteen tutorials: install, connect, deploy, edit anywhere, fork fearlessly, keep secrets safe, back up for real, go live, watch it, version it, move it, sync it, and never run dry. Your servers are yours again."
+      "heading": "Put it on autopilot",
+      "url": "/en/docs/tutorial-storage-management#put-it-on-autopilot",
+      "text": "The machine now grows the repo when it passes the threshold (up to your explicit ceiling) and trims on schedule, applied by the storage-maintain timer. No cron of your own.\n\nThe health view: Per-repo usage, pool state, and how much the data shared between forks saves you, in one command.\n\nYou're done: Eighteen tutorials: install, connect, deploy, edit anywhere, fork fearlessly, keep secrets safe, back up for real, go live, watch it, version it, move it, sync it, and never run dry. Your servers are yours again."
     },
     {
       "title": "VS Code in Your Browser",
       "heading": "VS Code in Your Browser",
       "about": "Open a full VS Code on any repository from any browser, with no local install, and see the kernel sandbox keep it inside the repo.",
       "url": "/en/docs/tutorial-vscode-browser",
-      "text": "Prefer an editor over a terminal? One command serves a full VS Code from inside your repository's sandbox, reachable from any browser: Linux, macOS, Windows, even a tablet. Nothing to install locally.\n\nHow it works: ![The editor lives in the sandbox](/img/tutorials/tutorial-vscode-browser/slide-1.svg)\n\nThe editor does not run on your laptop. It runs **inside the repo's sandbox** on the server, and your browser reaches it through an SSH tunnel. The file tree, the integrated terminal, and anything you launch from it see exactly what the repo sees, and nothing else."
+      "text": "![Tutorial: VS Code in your browser](/assets/tutorials/tutorial-vscode-browser.cast)\n\nVS Code in Your Browser: Prefer an editor over a terminal? One command serves a full VS Code from inside your repository's sandbox, reachable from any browser: Linux, macOS, Windows, even a tablet. Nothing to install locally.\n\nHow it works: ![The editor lives in the sandbox](/img/tutorials/tutorial-vscode-browser/slide-1.svg)\n\nThe editor does not run on your laptop. It runs **inside the repo's sandbox** on the server, and your browser reaches it through an SSH tunnel. The file tree, the integrated terminal, and anything you launch from it see exactly what the repo sees, and nothing else."
     },
     {
       "title": "VS Code in Your Browser",
@@ -10536,13 +10512,13 @@
       "heading": "Working with Your Repo",
       "about": "Tunnel a port to your browser, run commands inside the sandbox, and sync files between your laptop and the repo.",
       "url": "/en/docs/tutorial-work-with-repo",
-      "text": "Your app is running, but so far you've only seen it through `docker ps`. Three commands cover the daily workflow: **tunnel** to see the app in a browser, **term** to run commands inside the sandbox, **sync** to move files between your laptop and the repo.\n\nThe daily three: ![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)\n\n1. **Tunnel**: open your app in a browser.\n2. **Term**: run a command inside the sandbox.\n3. **Sync**: move files in and out.\n\nTunnel: see your app in a browser: The app runs on the server, not your laptop. Forward a container's port over SSH:\n\nOpen the address that the command prints, such as `localhost:3000`, in your browser. Your app is right there. Press `Ctrl+C` when you're done."
+      "text": "![Tutorial: Working with your repo](/assets/tutorials/tutorial-work-with-repo.cast)\n\nWorking with Your Repo: Your app is running, but so far you've only seen it through `docker ps`. Three commands cover the daily workflow: **tunnel** to see the app in a browser, **term** to run commands inside the sandbox, **sync** to move files between your laptop and the repo.\n\nThe daily three: ![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)\n\n1. **Tunnel**: open your app in a browser.\n2. **Term**: run a command inside the sandbox.\n3. **Sync**: move files in and out."
     },
     {
       "title": "Working with Your Repo",
-      "heading": "Term: run commands inside the repo",
-      "url": "/en/docs/tutorial-work-with-repo#term-run-commands-inside-the-repo",
-      "text": "Skip VS Code when you just need a shell. Drop into the repo sandbox and run anything against its Docker daemon:\n\nYou see only `my-app`'s containers, the same view you'd see in VS Code.\n\nSync: move files between laptop and repo: Preview first if you're unsure. `--dry-run` shows what would change without actually copying:\n\nOnce the preview looks right, run the upload for real:\n\nTunnel, term, sync. Three commands cover the daily loop.\n\n---\n\nNext: [VS Code in Your Browser](/en/docs/tutorial-vscode-browser)."
+      "heading": "Tunnel: see your app in a browser",
+      "url": "/en/docs/tutorial-work-with-repo#tunnel-see-your-app-in-a-browser",
+      "text": "The app runs on the server, not your laptop. Forward a container's port over SSH:\n\nOpen the address that the command prints, such as `localhost:3000`, in your browser. Your app is right there. Press `Ctrl+C` when you're done.\n\nTerm: run commands inside the repo: Skip VS Code when you just need a shell. Drop into the repo sandbox and run anything against its Docker daemon:\n\nYou see only `my-app`'s containers, the same view you'd see in VS Code.\n\nSync: move files between laptop and repo: Preview first if you're unsure. `--dry-run` shows what would change without actually copying:\n\nOnce the preview looks right, run the upload for real:\n\nTunnel, term, sync. Three commands cover the daily loop.\n\n---\n\nNext: [VS Code in Your Browser](/en/docs/tutorial-vscode-browser)."
     },
     {
       "title": "Web Console",
@@ -10592,7 +10568,7 @@
       "title": "Backups That Copy Only What Changed",
       "heading": "Crisis Impact",
       "url": "/en/docs/zero-cost-backup#crisis-impact",
-      "text": "* Storage costs became **unsustainable** for the IT budget\n* Backup windows exceeded available maintenance time\n* System performance degraded during backup operations\n* Risk of data loss increased due to incomplete backups\n\nRediacc Solution > Smart Backup Technology: * Every backup can be restored like a **full backup**, but only **changed data** is physically stored\n* For example, if there are **average daily changes of 100 GB** in a 10 TB database, the system **records only those 100 GB**\n* Every snapshot **restores directly**, without a chain of increments. Secrets stored in Rediacc do not come back with it and are set again with `rdc repo secret set`"
+      "text": "* Storage costs became **unsustainable** for the IT budget\n* Backup windows exceeded available maintenance time\n* System performance degraded during backup operations\n* Risk of data loss increased due to incomplete backups\n\nRediacc Solution: Mehmet found Rediacc. With it:\n\n![Backup Diagram](/img/backup-optimization.svg)\n\nRediacc Solution > Smart Backup Technology: * Every backup can be restored like a **full backup**, but only **changed data** is physically stored\n* For example, if there are **average daily changes of 100 GB** in a 10 TB database, the system **records only those 100 GB**\n* Every snapshot **restores directly**, without a chain of increments. Secrets stored in Rediacc do not come back with it and are set again with `rdc repo secret set`"
     },
     {
       "title": "Backups That Copy Only What Changed",

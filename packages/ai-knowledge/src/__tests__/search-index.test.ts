@@ -209,3 +209,16 @@ it('leaves out a section that only leads elsewhere, and says once what the page 
   expect(chunks.map(({ heading }) => heading)).toEqual(['A', 'B']);
   expect(chunks.map(({ about }) => about)).toEqual(['What T is.', undefined]);
 });
+
+it('keeps a short section that explains, also when all it has besides is a link or a picture', () => {
+  const short = [
+    'Only the owner pays. See [Plans](/en/docs/plans).',
+    '![Two disks](/img/a.svg)\n\nIt is one disk.',
+  ];
+  for (const text of short) {
+    const chunks = chunksOf('t.md', `---\ntitle: T\n---\n\n## A\n\n${text}\n`);
+    expect(chunks.map((chunk) => chunk.text)).toEqual([text]);
+  }
+  const described = '- [One](/en/docs/one): what one is, in many words that still only lead there.';
+  expect(chunksOf('t.md', `---\ntitle: T\n---\n\n## A\n\n${described}\n`)).toEqual([]);
+});

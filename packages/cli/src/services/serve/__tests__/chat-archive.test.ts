@@ -69,13 +69,15 @@ it('leaves a delete that keeps the backups, and a config that is no slice, alone
 });
 
 it.each([
-  { purge_backups: 'true' },
-  { purge_backups: 1 },
-  { purgeBackups: true },
-  { 'purge-backups': true },
-])('lets no other spelling past: %o', async (spelled) => {
+  { spelled: { purge_backups: 'true' }, why: /takes true or false/ },
+  { spelled: { purge_backups: 1 }, why: /takes true or false/ },
+  { spelled: { purgeBackups: true }, why: /has no purgeBackups field/ },
+  // Only this rule stops the option under its own name: without it the case goes red.
+  { spelled: { 'purge-backups': true }, why: REFUSED },
+])('lets no other spelling past: $spelled', async ({ spelled, why }) => {
   const { answer, hold, authorize } = await call('repo_delete', { ref: 'shop', ...spelled }, LIVE);
   expect(answer.status).toBe('refused');
+  expect(answer.reason).toMatch(why);
   expect(hold).not.toHaveBeenCalled();
   expect(authorize).not.toHaveBeenCalled();
 });

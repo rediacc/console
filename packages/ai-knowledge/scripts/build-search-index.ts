@@ -247,16 +247,15 @@ function pieces(text: string): string[] {
   return out;
 }
 
-/** What a text says beside its links: a list of links has next to nothing. */
-const saidOf = (text: string): string =>
-  text.replace(/!?\[[^\]]*\]\([^)]*\)/g, '').replace(/[\s*|:.,-]+/g, '');
+/** A line of a list that begins with a link: it leads elsewhere, whatever it says of the target. */
+const LINK_ITEM = /^\s*(?:[-*]|\d+\.)\s+\[[^\]]*\]\([^)]*\)/;
 
-/** Below this many characters beside its links, a section of links explains nothing. */
-const SAID_MIN_CHARS = 60;
-
-/** Whether a section only leads elsewhere ("Related", "In this section"): it answers no question. */
+/** Whether a section only leads elsewhere ("Related", "In this section"): every line of it is a link of a list. */
 const onlyLinks = (text: string): boolean =>
-  /\]\(/.test(text) && saidOf(text).length < SAID_MIN_CHARS;
+  text
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .every((line) => LINK_ITEM.test(line));
 
 /** Between the headings of a path. */
 const UNDER = ' > ';
