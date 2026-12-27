@@ -81,7 +81,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'backup immutability set': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Set the delayed-deletion window in days (0 to 30). Changes or removes local state in place.'
   ),
   'backup immutability show': row(

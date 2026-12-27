@@ -38,6 +38,7 @@ import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
 import type { SealedApproval } from '../config-crypto/exec-transport.js';
 import { handoffPollVerifier } from '../config-crypto/handoff.js';
 import { parseRef } from '../ref/index.js';
+import { backupDeleteSlotReadable, isBackupDeletePath } from './backup-delete.js';
 import { isKeyChangePath, keyChangeSlotReadable } from './key-change.js';
 
 const encoder = new TextEncoder();
@@ -199,13 +200,13 @@ export function hashedRaiseStep(step: DigestStep, stepKey: StepKey): Promise<Dig
 }
 
 /**
- * The readable slots of a step path: the targets of one of the account's own key changes (`KEY_CHANGE_TARGETS`),
- * otherwise the readable display class of its contract row. An unknown path reads nothing (fail closed).
+ * The readable slots of a step path: the targets of one of the account's own key changes (`KEY_CHANGE_TARGETS`), the
+ * fields of a delete of hosted backups (backup-delete.ts), otherwise the readable display class of its contract row. An unknown path reads nothing (fail closed).
  */
 export function stepSlotReadable(pathKey: string): SlotReadable {
-  return isKeyChangePath(pathKey)
-    ? keyChangeSlotReadable(pathKey)
-    : contractSlotReadable(getCommand(pathKey));
+  if (isKeyChangePath(pathKey)) return keyChangeSlotReadable(pathKey);
+  if (isBackupDeletePath(pathKey)) return backupDeleteSlotReadable(pathKey);
+  return contractSlotReadable(getCommand(pathKey));
 }
 
 /**

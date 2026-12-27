@@ -36,7 +36,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'backup check': 'none',
   'backup churn': 'none',
   'backup download': 'caution',
-  'backup immutability set': 'caution',
+  'backup immutability set': 'destructive',
   'backup immutability show': 'none',
   'backup list': 'none',
   'backup manifests': 'none',

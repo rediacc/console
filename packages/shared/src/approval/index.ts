@@ -1,4 +1,5 @@
 export * from './approver-list.js';
+export * from './backup-delete.js';
 export * from './delete-approval.js';
 export * from './delete-receipt.js';
 export * from './delete-wire.js';
