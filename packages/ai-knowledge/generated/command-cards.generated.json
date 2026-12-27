@@ -189,7 +189,7 @@
         "at": "2026-12-25",
         "sourceHash": "aca4cb668901b9f2b6689a10988f5566e7c592aea3a0ff3ff1036bcd21885572"
       },
-      "sourcesHash": "8ac739a936c889d3d2124800fea4392fe867b3bd02a99ff84eb4fd8cc8d861b8"
+      "sourcesHash": "a319dc219349c193805ec41c5bfb50c32e56d922e1f7063f35ff334af515255d"
     },
     "backup list": {
       "purpose": "Lists the backup artifacts that exist on a machine.",
@@ -361,7 +361,7 @@
         "at": "2026-12-27",
         "sourceHash": "e3a7d3695273e47f27c2f2d14ecc80b994493eee5c45bdbfffbf3cf6ee544347"
       },
-      "sourcesHash": "75c654472cd0045273bdd9a6a14b22497dd4e4fc22dcc4c7ec67713b0a23b7c8"
+      "sourcesHash": "d49b97c875d6a5aea61afc952d0e3729db4a15c0923a1ad14ab7ac69e963eb48"
     },
     "backup run": {
       "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
@@ -761,7 +761,7 @@
         "at": "2026-12-25",
         "sourceHash": "aca4cb668901b9f2b6689a10988f5566e7c592aea3a0ff3ff1036bcd21885572"
       },
-      "sourcesHash": "358ef0a29c942a5ea84476bddeb4adbaf665e1919d23abbfdd6c32498a31e055"
+      "sourcesHash": "35859516b0841d635b1a43af8a0da4a0dcf6ba2cbe4423898788fa91f9cab462"
     },
     "backup usage": {
       "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
