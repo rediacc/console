@@ -35,6 +35,10 @@
       "types": "./dist/app-lookup/index.d.ts",
       "import": "./dist/app-lookup/index.js"
     },
+    "./app-summary": {
+      "types": "./dist/app-summary/index.d.ts",
+      "import": "./dist/app-summary/index.js"
+    },
     "./blueprint": {
       "types": "./dist/blueprint/index.d.ts",
       "default": "./dist/blueprint/index.js"
