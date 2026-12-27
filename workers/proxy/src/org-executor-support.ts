@@ -331,11 +331,14 @@ export function isBusyPath(pathname: string): boolean {
   return normal === BUSY_PATH;
 }
 
-/** The longest the alarm holds a container awake on a dispatch count alone, so a dispatch that never ends cannot pin an instance forever. A literal, like `sleepAfter`. */
+/** The longest the alarm holds a container awake on this count alone, so a dispatch that never ends cannot pin an instance forever. A literal, like `sleepAfter`. */
 export const MAX_DISPATCH_HOLD_MS = 60 * 60_000;
 
-/** How many dispatches the executor is running, asked of the container, or undefined when the count could not be had (an error, a non-2xx answer or a stall). The caller decides what an unknown count means (review 1cf0bd86.2). */
-export async function dispatchesRunning(container: Container): Promise<number | undefined> {
+/** A count of an answer: a whole number above none, or none. */
+const countOf = (value: unknown): number => (typeof value === 'number' && value > 0 ? value : 0);
+
+/** How much of the executor's work waits for its end, asked of the container: the dispatches it is running, and the approval and form cards that a person still has to answer, which it keeps in memory alone. Undefined when the count could not be had (an error, a non-2xx answer or a stall). The caller decides what an unknown count means (review 1cf0bd86.2). */
+export async function workWaiting(container: Container): Promise<number | undefined> {
   const abort = new AbortController();
   const ask = async (): Promise<number | undefined> => {
     const response = await container
@@ -345,8 +348,8 @@ export async function dispatchesRunning(container: Container): Promise<number | 
       await response.body?.cancel();
       return undefined;
     }
-    const body = (await response.json()) as { busy?: unknown };
-    return typeof body.busy === 'number' && body.busy > 0 ? body.busy : 0;
+    const body = (await response.json()) as { busy?: unknown; cardsPending?: unknown };
+    return countOf(body.busy) + countOf(body.cardsPending);
   };
   try {
     return await within(ask(), CONTAINER_CALL_TIMEOUT_MS, () => new StallError('busy'));

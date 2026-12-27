@@ -33,13 +33,13 @@ afterEach(() => {
 });
 
 /** A pinned executor whose only request was cancelled by the client, with `dispatches` still running in the container. */
-async function clientGone(dispatches: { running: number }) {
+async function clientGone(dispatches: { running: number; cards?: number }) {
   const h = harness();
   await h.ready;
   const stream = openStream();
   h.container.app = (request) =>
     new URL(request.url).pathname === BUSY_PATH
-      ? Response.json({ busy: dispatches.running })
+      ? Response.json({ busy: dispatches.running, cardsPending: dispatches.cards ?? 0 })
       : stream.response;
   await h.executor.pin(ORG, 0, 'light');
   const response = await h.executor.fetch(new Request('https://proxy/v1/command'));
@@ -71,6 +71,34 @@ describe('keep-awake until the dispatch ends', () => {
     vi.setSystemTime(T0 + IDLE_MS);
     await h.executor.alarm();
 
+    expect(h.container.destroys).toEqual(['idle']);
+  });
+
+  it('a form or an approval that waits for its answer holds the container, and no longer than it waits', async () => {
+    const work = { running: 0, cards: 1 };
+    const h = await clientGone(work);
+
+    // A person looks up an address and a password: nothing is asked of the container for many minutes.
+    for (let turn = 1; turn <= 6; turn++) {
+      vi.setSystemTime(T0 + turn * IDLE_MS);
+      await h.executor.alarm();
+    }
+    expect(h.container.destroys).toEqual([]);
+
+    // Answered or expired: the executor counts it no more.
+    work.cards = 0;
+    vi.setSystemTime(T0 + 7 * IDLE_MS);
+    await h.executor.alarm();
+    expect(h.container.destroys).toEqual(['idle']);
+  });
+
+  it('a card is held no longer than the longest hold, also when it never ends', async () => {
+    const h = await clientGone({ running: 0, cards: 1 });
+    vi.setSystemTime(T0 + IDLE_MS);
+    await h.executor.alarm();
+    expect(h.container.destroys).toEqual([]);
+    vi.setSystemTime(T0 + IDLE_MS + MAX_DISPATCH_HOLD_MS);
+    await h.executor.alarm();
     expect(h.container.destroys).toEqual(['idle']);
   });
 

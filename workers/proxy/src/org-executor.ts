@@ -37,7 +37,6 @@ import {
   busyRefusal,
   containerRequest,
   destroyQuietly,
-  dispatchesRunning,
   durationMs,
   type EgressReportAnswer,
   EXECUTOR_IMAGE_KEY,
@@ -74,6 +73,7 @@ import {
   UNREACHABLE_AT_KEY,
   UNREACHABLE_KEY,
   warnIfThrows,
+  workWaiting,
 } from './org-executor-support';
 import { executorName, placementOf, UNREACHABLE_THRESHOLD, unreachableRecent } from './placement';
 import { type ProbeResult, type ProbeTarget, probeSshBanner } from './reachability';
@@ -366,8 +366,8 @@ export class OrgExecutor extends DurableObject<OrgExecutorEnv> {
       return;
     }
     if (now - this.lastActivity >= idleMs) {
-      // A dispatch outlives a client that left: the body closed, but the executor still runs the command.
-      if (await this.dispatchHolds(container, now)) {
+      // A dispatch outlives a client that left: the body closed, but the executor still runs the command. A card outlives the turn that showed it: the person is still filling it in.
+      if (await this.workHolds(container, now)) {
         await this.holdLease(true);
         await this.ctx.storage.setAlarm(now + idleMs);
         return;
@@ -381,9 +381,9 @@ export class OrgExecutor extends DurableObject<OrgExecutorEnv> {
     await this.ctx.storage.setAlarm(this.lastActivity + idleMs);
   }
 
-  /** Whether a running dispatch holds the container awake: the executor counts one and the hold has not passed MAX_DISPATCH_HOLD_MS. */
-  private async dispatchHolds(container: Container, now: number): Promise<boolean> {
-    const running = await dispatchesRunning(container);
+  /** Whether a running dispatch or a card that waits for its answer holds the container awake: the executor counts one and the hold has not passed MAX_DISPATCH_HOLD_MS. */
+  private async workHolds(container: Container, now: number): Promise<boolean> {
+    const running = await workWaiting(container);
     // A count that could not be had keeps an earlier hold alive (a dispatch last seen running may still be), within the same MAX_DISPATCH_HOLD_MS; with no earlier hold it never starts one, so an unreachable container is not pinned awake.
     if (running === undefined && this.busyHoldSince === undefined) return false;
     if (running === 0) {
