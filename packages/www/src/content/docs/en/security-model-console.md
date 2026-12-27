@@ -20,7 +20,7 @@ proofs:
     hash: '5781c76465b7'
   - id: chat-parts
     ref: private/account/web/src/lib/config-session/run-slicer.ts#createRunSlicer
-    hash: '737256954636'
+    hash: 'd3167945a008'
 ---
 
 # Security model: console, machines and browser
@@ -51,7 +51,7 @@ A config is stored encrypted, in separate parts. The browser or `rdc` gives the 
 | Command on a machine or repository | That machine or repository and what it depends on, with the credentials and secrets of the repositories among them. Always also the base parts: the account entry, the defaults, the SSH key of the config, the infrastructure settings and the state part (network ids, and it can hold certificate data) | The command has ended, and so has any job whose progress it follows |
 | Command that names no machine or repository, such as `repo list` over all machines | All machines, all repositories with their secrets, datastores, clusters, backup plans, cloud provider tokens and the base parts. Not the Cloudflare DNS token and not the keys of AI providers | The same |
 | Command on the config itself, such as `config show` or `config set` | The whole config, the keys of all AI providers included. A few of these commands open less | The same |
-| AI chat | The whole config that the chat runs on: SSH keys, credentials and secrets of all repositories, cloud provider tokens, the Cloudflare DNS token, and deleted repositories that are still kept. Of the keys of AI providers, only the one in use, and none with a model that Rediacc provides | The answer has ended, and every job and background task that it started has ended |
+| AI chat | The whole config that the chat runs on: SSH keys, credentials and secrets of all repositories, cloud provider tokens and the Cloudflare DNS token. The record of deleted repositories stays in the browser. Of the keys of AI providers, only the one in use, and none with a model that Rediacc provides | The answer has ended, and every job and background task that it started has ended |
 | Test, model list and speech input of an AI provider | Only this provider: its key, address and settings | The answer has ended |
 | Scheduled run, unattended window or machine key | The approved machines and repositories and the base parts. No cloud provider tokens and no keys of AI providers | The run has ended. A running task can go on after a window if the person who opened the window chooses this, but never after the approval has expired |
 | AI connected over remote MCP | The machines and repositories of the grant with their secrets (all of them, if the grant sets no limit) and the base parts. No cloud provider tokens and no keys of AI providers | The grant has ended, a newer version has replaced it, or the service has gone to sleep. The parts stay open between calls |
