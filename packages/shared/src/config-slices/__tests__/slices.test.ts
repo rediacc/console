@@ -785,6 +785,34 @@ describe('a command that creates an entry carries it in its slice', () => {
   });
 });
 
+describe('the delete key of an own backup store', () => {
+  const key = { accessKeyId: 'ID', secretAccessKey: 'SECRET' };
+  const sections = wireSections({
+    ...doc,
+    credentials: { ...doc.credentials, backupStores: { office: key, prod: key } },
+  });
+
+  it.each(['backup store key set', 'backup store key remove'])(
+    '%s opens the key of the store it names and nothing else',
+    (pathKey) => {
+      const entry = {
+        ...{ pathKey, plane: 'config' as const, options: [] },
+        positionals: [{ name: 'store', kind: 'plain' }],
+      };
+      const slice = (store?: string) => {
+        const request = { pathKey, params: {}, positionals: store ? { store } : {} };
+        const { pointers } = resolveSlice(entry, request, sections);
+        return { pointers, missing: missingSlicePointers(entry, request, []) };
+      };
+      // `prod` is a machine of the document too, and is not reached through the name.
+      expect(slice('prod').pointers).toEqual(['/backupStores/prod']);
+      expect(slice('new').pointers).toEqual(['/backupStores/new']);
+      expect(slice('new').missing).toEqual(['/backupStores/new']);
+      expect(slice().pointers).toEqual([]);
+    }
+  );
+});
+
 describe('a config field set on the whole document', () => {
   const sections = wireSections(doc);
   const present = leafPointersOf(sections);

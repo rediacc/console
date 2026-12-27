@@ -85,6 +85,10 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/credentials/ssh/publicKey': { kind: 'public' },
   '/credentials/ssh/knownHosts': { kind: 'pii' },
   '/credentials/cfDnsApiToken': { kind: 'secret' },
+  // The delete key of a backup store of the customer's own: it can delete backups, so the whole entry is secret, the key id too. The account server never gets it (services/backup-store-registry.ts there seals another key, one that cannot delete).
+  '/credentials/backupStores/*/accessKeyId': { kind: 'secret' },
+  '/credentials/backupStores/*/secretAccessKey': { kind: 'secret' },
+  '/credentials/backupStores/*/apiToken': { kind: 'secret' },
 
   // ── Access (SSH keys rdc installs on machines, with their source ranges) ── One committed value for the whole subtree: the threat is a push that quietly rewrites who may log in from where (adds a key, widens a range), so ANY edit changes the commitment and a push made without knowing the current value is rejected.
   '/access': { kind: 'identifier' },
@@ -508,6 +512,8 @@ export const DEVICE_LOCAL_POINTERS = [
  *   the machines.
  * - `/access`: who may log in to the machines. An agent uses `config access` and `machine access`, which
  *   know the development machines.
+ * - `/credentials/backupStores`: the keys that can delete the backups in a customer's own store. A person
+ *   gives and removes one with `backup store key`.
  * - `/encryption`, `/schemaVersion`, `/version`: the document's own plumbing.
  *
  * Every pointer that coverage.ts leaves out of the registry has to stand here, because nothing else
@@ -523,6 +529,7 @@ export const PERSON_ONLY_POINTERS = [
   '/account/releasesUrl',
   '/renetPath',
   '/access',
+  '/credentials/backupStores',
   '/encryption',
   '/schemaVersion',
   '/version',

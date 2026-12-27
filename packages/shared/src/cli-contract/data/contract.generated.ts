@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '0bc1caace7d2ba02';
+export const CLI_CONTRACT_VERSION = '0d2a94713e3e7bff';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "0bc1caace7d2ba02",
+  "version": "0d2a94713e3e7bff",
   "languages": [
     "en"
   ],
@@ -2733,6 +2733,198 @@ export const CLI_CONTRACT: CliContract = {
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "backup",
+        "store",
+        "key",
+        "remove"
+      ],
+      "pathKey": "backup store key remove",
+      "domain": "backup",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.backup.store.key.remove.description",
+      "label": "Takes the delete key of one store out of this config. Backups go on, since they use another key. A clean-up of the store needs the key again. The key itself stays valid at the storage provider until it is deleted there.",
+      "summaryKey": "commands.backup.store.key.remove.descriptionShort",
+      "summary": "Remove the delete key of an own backup store from this config",
+      "severity": "destructive",
+      "options": [],
+      "positionals": [
+        {
+          "name": "store",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.backup.store.key.storeArgument",
+          "label": "Name of the backup store, as the account server lists it",
+          "display": "readable"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc backup store key remove office",
+          "values": {
+            "store": "office"
+          },
+          "descriptionKey": "commands.backup.store.key.remove.examples.basic",
+          "label": "Remove the delete key of the store \"office\""
+        }
+      ],
+      "keywords": [
+        "s3",
+        "r2",
+        "bucket",
+        "credential",
+        "forget",
+        "delete-key"
+      ],
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "mcpExcludeReason": "Takes away the key a person has saved for their own backup store; not an agent's to decide.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "backup",
+        "store",
+        "key",
+        "set"
+      ],
+      "pathKey": "backup store key set",
+      "domain": "backup",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.backup.store.key.set.description",
+      "label": "Asks for the access key id and the secret access key of a key that can delete objects in the store, and saves both in this config as secrets. For a Cloudflare R2 bucket it also asks for an API token of the level Admin Read & Write, since only that can change the lock of the bucket. Nothing of it is sent to the account server. An earlier key of the store is replaced. Without a terminal, --stdin reads the values as JSON.",
+      "summaryKey": "commands.backup.store.key.set.descriptionShort",
+      "summary": "Save the delete key of an own backup store in this config",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--stdin",
+          "long": "stdin",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "proxyCapable": false,
+          "descriptionKey": "commands.backup.store.key.set.optionStdin",
+          "label": "Read the values from standard input as JSON: {\"accessKeyId\": \"...\", \"secretAccessKey\": \"...\"}, for Cloudflare R2 also \"apiToken\""
+        },
+        {
+          "flags": "--key-id <value>",
+          "long": "key-id",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "common",
+          "sensitive": true,
+          "descriptionKey": "commands.backup.store.key.set.optionKeyId",
+          "label": "Access key id that can delete in the store. Only a sealed request of the web console carries it"
+        },
+        {
+          "flags": "--secret <value>",
+          "long": "secret",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "common",
+          "sensitive": true,
+          "descriptionKey": "commands.backup.store.key.set.optionSecret",
+          "label": "Secret access key that belongs to the id. Only a sealed request of the web console carries it"
+        },
+        {
+          "flags": "--api-token <value>",
+          "long": "api-token",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "common",
+          "sensitive": true,
+          "descriptionKey": "commands.backup.store.key.set.optionApiToken",
+          "label": "Cloudflare API token that can change the lock of an R2 bucket. Only a sealed request of the web console carries it"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "store",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.backup.store.key.storeArgument",
+          "label": "Name of the backup store, as the account server lists it",
+          "display": "readable"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc backup store key set office",
+          "values": {
+            "store": "office"
+          },
+          "descriptionKey": "commands.backup.store.key.set.examples.basic",
+          "label": "Type the delete key of the store \"office\" at hidden questions"
+        },
+        {
+          "command": "rdc backup store key set office --stdin",
+          "values": {
+            "store": "office",
+            "stdin": "true"
+          },
+          "descriptionKey": "commands.backup.store.key.set.examples.stdin",
+          "label": "Read the delete key as JSON from the output of another program, such as a password manager"
+        }
+      ],
+      "keywords": [
+        "s3",
+        "r2",
+        "bucket",
+        "credential",
+        "cleanup",
+        "delete-key"
+      ],
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "mcpExcludeReason": "Saves a key that can delete backups; a person types it, and it must not land in an agent transcript.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": null

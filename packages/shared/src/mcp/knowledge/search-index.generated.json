@@ -576,6 +576,58 @@
       ]
     },
     {
+      "path": "backup store key remove",
+      "purpose": "Removes the delete key of one own backup store from the config. Backups go on. The key stays valid at the storage provider until it is deleted there. Only a person does it.",
+      "notFor": [
+        {
+          "use": "provider remove",
+          "when": "the token of a cloud provider goes"
+        }
+      ],
+      "signature": "<store>",
+      "example": "rdc backup store key remove office",
+      "run": {
+        "kind": "handoff",
+        "reason": "A person has saved the key, and a person takes it away.",
+        "line": "rdc backup store key remove <store>"
+      },
+      "terms": [
+        "Takes the delete key of one store out of this config. Backups go on, since they use another key. A clean-up of the store needs the key again. The key itself stays valid at the storage provider until it is deleted there.",
+        "remove the delete key of an own bucket",
+        "forget the clean-up key of a backup store",
+        "remove the delete key of my own bucket",
+        "forget the key of my backup store",
+        "take the clean-up key out of my config",
+        "delete the storage key from this config"
+      ]
+    },
+    {
+      "path": "backup store key set",
+      "purpose": "Saves the key that can delete in a backup store of the customer's own, in the config only. The account server never gets it. A person types it in a terminal, or gives it in the web console with the passkey; an AI is refused.",
+      "notFor": [
+        {
+          "use": "provider add",
+          "when": "the token is for making machines at a cloud provider"
+        }
+      ],
+      "signature": "<store> [--key-id <value>] [--secret <value>] [--api-token <value>]",
+      "example": "rdc backup store key set <store> [--key-id <value>] [--secret <value>] [--api-token <value>]",
+      "run": {
+        "kind": "handoff",
+        "reason": "The key can delete backups, so a person gives it, and it never passes through a chat.",
+        "line": "rdc backup store key set <store>"
+      },
+      "terms": [
+        "Asks for the access key id and the secret access key of a key that can delete objects in the store, and saves both in this config as secrets. For a Cloudflare R2 bucket it also asks for an API token of the level Admin Read & Write, since only that can change the lock of the bucket. Nothing of it is sent to the account server. An earlier key of the store is replaced. Without a terminal, --stdin reads the values as JSON.",
+        "save the delete key of an own bucket",
+        "let a clean-up delete in an own backup store",
+        "save the delete key of my own bucket",
+        "give the key that can delete old backups in my own storage",
+        "change the delete key of a backup store",
+        "add the Cloudflare token for the lock of my R2 bucket"
+      ]
+    },
+    {
       "path": "backup strategy bind",
       "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
       "notFor": [],
@@ -9545,13 +9597,13 @@
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Which commands ask for a passkey",
       "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
-      "text": "| Area | Commands |\n|---|---|\n| Repositories | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |\n| Backups | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |\n| Machines | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |\n| Clusters and datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |\n| Config and vault | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config p"
+      "text": "| Area | Commands |\n|---|---|\n| Repositories | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |\n| Backups | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup store key remove`, `backup store key set`, `backup strategy remove`, `backup toc-key sync` |\n| Machines | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |\n| Clusters and datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |\n| Config and vault | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-passwo"
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Which commands ask for a passkey",
       "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
-      "text": "rune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |\n| Other | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |"
+      "text": "rd remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |\n| Other | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |"
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",
@@ -9602,13 +9654,19 @@
       "title": "Security Model: Console, Machines and Browser",
       "heading": "What the hosted command service opens, and for how long",
       "url": "/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long",
-      "text": "| Work | What the service opens | Until when |\n|---|---|---|\n| Command on a machine or repository | That machine or repository and what it depends on, with the credentials and secrets of the repositories among them. Always also the base parts: the account entry, the defaults, the SSH key of the config, the infrastructure settings and the state part (network ids, and it can hold certificate data) | The command has ended, and so has any job whose progress it follows |\n| Command that names no machine or repository, such as `repo list` over all machines | All machines, all repositories with their secrets, datastores, clusters, backup plans, cloud provider tokens and the base parts. Not the Cloudflare DNS token and not the keys of AI providers | The same |\n| Command on the config itself, such as `config show` or `config set` | The whole config, the keys of all AI providers included. A few of these commands open less | The same |\n| AI chat | The whole config that the chat runs on: SSH keys, credentials and secrets of all repositories, cloud provider tokens and the Cloudflare DNS token. The record of deleted repositories stays in the browser. Of the keys of AI providers, only the one in u"
+      "text": "| Work | What the service opens | Until when |\n|---|---|---|\n| Command on a machine or repository | That machine or repository and what it depends on, with the credentials and secrets of the repositories among them. Always also the base parts: the account entry, the defaults, the SSH key of the config, the infrastructure settings and the state part (network ids, and it can hold certificate data) | The command has ended, and so has any job whose progress it follows |\n| Command that names no machine or repository, such as `repo list` over all machines | All machines, all repositories with their secrets, datastores, clusters, backup plans, cloud provider tokens and the base parts. Not the Cloudflare DNS token and not the keys of AI providers | The same |\n| Command on the config itself, such as `config show` or `config set` | The whole config, the keys of all AI providers included. A few of these commands open less. `backup store key set` and `backup store key remove` open only the key of the store that they name | The same |\n| AI chat | The whole config that the chat runs on: SSH keys, credentials and secrets of all repositories, cloud provider tokens and the Cloudflare DNS token. The"
     },
     {
       "title": "Security Model: Console, Machines and Browser",
       "heading": "What the hosted command service opens, and for how long",
       "url": "/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long",
-      "text": "se, and none with a model that Rediacc provides | The answer has ended, and every job and background task that it started has ended |\n| Test, model list and speech input of an AI provider | Only this provider: its key, address and settings | The answer has ended |\n| Scheduled run, unattended window or machine key | The approved machines and repositories and the base parts. No cloud provider tokens and no keys of AI providers | The run has ended. A running task can go on after a window if the person who opened the window chooses this, but never after the approval has expired |\n| AI connected over remote MCP | The machines and repositories of the grant with their secrets (all of them, if the grant sets no limit) and the base parts. No cloud provider tokens and no keys of AI providers | The grant has ended, a newer version has replaced it, or the service has gone to sleep. The parts stay open between calls |\n| Self-hosted command service, or `rdc` without `--proxy` | The hosted command service is not used and opens nothing. Rediacc receives no readable keys or secrets of the config | Does not apply |"
+      "text": " record of deleted repositories stays in the browser. So do the keys that can delete in the customer's own backup stores. Of the keys of AI providers, only the one in use, and none with a model that Rediacc provides | The answer has ended, and every job and background task that it started has ended |\n| Test, model list and speech input of an AI provider | Only this provider: its key, address and settings | The answer has ended |\n| Scheduled run, unattended window or machine key | The approved machines and repositories and the base parts. No cloud provider tokens and no keys of AI providers | The run has ended. A running task can go on after a window if the person who opened the window chooses this, but never after the approval has expired |\n| AI connected over remote MCP | The machines and repositories of the grant with their secrets (all of them, if the grant sets no limit) and the base parts. No cloud provider tokens and no keys of AI providers | The grant has ended, a newer version has replaced it, or the service has gone to sleep. The parts stay open between calls |\n| Self-hosted command service, or `rdc` without `--proxy` | The hosted command service is not used and opens noth"
+    },
+    {
+      "title": "Security Model: Console, Machines and Browser",
+      "heading": "What the hosted command service opens, and for how long",
+      "url": "/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long",
+      "text": "ing. Rediacc receives no readable keys or secrets of the config | Does not apply |"
     },
     {
       "title": "Security Model: Console, Machines and Browser",

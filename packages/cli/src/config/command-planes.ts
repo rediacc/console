@@ -107,6 +107,8 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
 
   // ── backup: named strategy records are config-only; the rest reach a machine ─ `backup strategy set/remove/list/show` edit strategy records in the config (backup-strategy.ts imports no executor or SSH).
   'backup strategy': { plane: 'config' },
+  // `backup store key set|remove` writes one secret of the config; `set` reads the list of the stores from the account server and reaches no machine.
+  'backup store': { plane: 'config' },
   // `backup usage`/`backup manifests` are account-tunnel READS (accountServerFetch), not machine executor commands, control-plane, so `other` (like `subscription`). `backup verify` DOES reach a machine (backup_verify verb), so it keeps the backup-domain machine default.
   'backup usage': { plane: 'other' },
   'backup reconcile': { plane: 'other' },

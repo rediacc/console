@@ -53,6 +53,8 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'backup snapshot': 'caution',
   'backup snapshots delete': 'destructive',
   'backup status': 'none',
+  'backup store key remove': 'destructive',
+  'backup store key set': 'caution',
   'backup strategy bind': 'caution',
   'backup strategy list': 'none',
   'backup strategy remove': 'destructive',

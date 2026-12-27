@@ -20,6 +20,10 @@ export const EXECUTOR_SERVED: Readonly<Record<string, string>> = {
     'Reads the account advisory feed for the session account and the advisories imported on the executor, verifying each signature.',
   'advisory show':
     'Reads one advisory from the account feed for the session account and the advisories imported on the executor, verifying each signature.',
+  'backup store key remove':
+    'Writes the session config through the request-scoped remote state, which pushes the change back to the store. Only for a request a person has approved with the passkey.',
+  'backup store key set':
+    'Writes the session config through the request-scoped remote state, which pushes the change back to the store. The values come from a sealed request a person has approved; --stdin is refused: the executor has no stdin of the caller.',
   'backup strategy bind':
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
   'backup strategy list':

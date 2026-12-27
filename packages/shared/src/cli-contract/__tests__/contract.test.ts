@@ -127,7 +127,7 @@ describe('CLI contract', () => {
     }
     // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 46: the config-plane commands the console runs through the executor (`config set|clear`, `config field set|unset|list`, `backup strategy set|bind|unbind|remove`, `machine access set|remove`, `machine infra set`, `machine infra tls clear|status`), each pushed back through the config writeback. 46 -> 48: `advisory list` and `advisory show` (CL1), served read-only. 48 -> 49: `repo canary status` (PLAN-canary-on-clusters C7), served read-only like `repo replicate status`. 49 -> 50: `machine fingerprint`, which reads the host keys of the address in the request and nothing of the config. 50 -> 52: `blueprint list` and `blueprint show`, which print the app packages built into the CLI.
     const offMachine = CLI_CONTRACT.commands.filter((c) => c.proxyCapable && c.plane !== 'machine');
-    expect(offMachine).toHaveLength(52);
+    expect(offMachine).toHaveLength(54);
     expect(offMachine.map((c) => c.pathKey).sort(byCodePoint)).toEqual(
       [...EXECUTOR_SERVED_COMMANDS].sort(byCodePoint)
     );
@@ -184,7 +184,8 @@ describe('CLI contract', () => {
     // 166 -> 167: `repo undelete` brings one of them back.
     // 167 -> 168: `repo own-port` gives an app a port of the machine under its own number, or takes it back.
     // 168 -> 172: `blueprint list|show|install|publish`, the tested app packages.
-    expect(proxyCapableCommands().length).toBe(172);
+    // 172 -> 174: `backup store key set|remove`, for a person with the passkey.
+    expect(proxyCapableCommands().length).toBe(174);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {

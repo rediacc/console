@@ -131,7 +131,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "7b6b477a2529073a741b93312fb861957a07e3765b1f987da381972271819910"
+      "sourceHash": "f9e820af8776e5d2c5692f45b0ab01f774fc4655fd91339df14d022567073b36"
     }
   },
   "backup manifests": {
@@ -240,7 +240,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "7b6b477a2529073a741b93312fb861957a07e3765b1f987da381972271819910"
+      "sourceHash": "f9e820af8776e5d2c5692f45b0ab01f774fc4655fd91339df14d022567073b36"
     }
   },
   "backup retention preview": {
@@ -371,6 +371,74 @@
       "by": "re-review-1227",
       "at": "2026-12-27",
       "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
+    }
+  },
+  "backup store key remove": {
+    "purpose": "Removes the delete key of one own backup store from the config. Backups go on. The key stays valid at the storage provider until it is deleted there. Only a person does it.",
+    "for": ["remove the delete key of an own bucket", "forget the clean-up key of a backup store"],
+    "notFor": [
+      {
+        "use": "provider remove",
+        "when": "the token of a cloud provider goes"
+      }
+    ],
+    "questions": [
+      "remove the delete key of my own bucket",
+      "forget the key of my backup store",
+      "take the clean-up key out of my config",
+      "delete the storage key from this config",
+      "drop the saved R2 token of a store"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes the delete key of an own backup store from the config. Only a person does it, in a terminal or in the web console with the passkey.",
+    "cliOnly": {
+      "reason": "A person has saved the key, and a person takes it away.",
+      "line": "rdc backup store key remove <store>"
+    },
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-store-key.ts",
+        "symbol": "commands.backup.store.key.remove.description"
+      }
+    ],
+    "review": {
+      "by": "cu5-writer",
+      "at": "2026-12-27",
+      "sourceHash": "7e9a08ba6991bf45613cf1cafb7d9ef63f5e4c7856d217c9c687598fa225f54f"
+    }
+  },
+  "backup store key set": {
+    "purpose": "Saves the key that can delete in a backup store of the customer's own, in the config only. The account server never gets it. A person types it in a terminal, or gives it in the web console with the passkey; an AI is refused.",
+    "for": ["save the delete key of an own bucket", "let a clean-up delete in an own backup store"],
+    "notFor": [
+      {
+        "use": "provider add",
+        "when": "the token is for making machines at a cloud provider"
+      }
+    ],
+    "questions": [
+      "save the delete key of my own bucket",
+      "give the key that can delete old backups in my own storage",
+      "change the delete key of a backup store",
+      "add the Cloudflare token for the lock of my R2 bucket",
+      "where does the key for cleaning up my own storage go"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Saves the key that can delete in an own backup store. Only a person does it, in a terminal or in the web console with the passkey. Never ask for the key.",
+    "cliOnly": {
+      "reason": "The key can delete backups, so a person gives it, and it never passes through a chat.",
+      "line": "rdc backup store key set <store>"
+    },
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-store-key.ts",
+        "symbol": "commands.backup.store.key.set.description"
+      }
+    ],
+    "review": {
+      "by": "cu5-writer",
+      "at": "2026-12-27",
+      "sourceHash": "7e9a08ba6991bf45613cf1cafb7d9ef63f5e4c7856d217c9c687598fa225f54f"
     }
   },
   "backup strategy bind": {

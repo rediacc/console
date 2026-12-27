@@ -108,6 +108,8 @@ describe('matchExecutorRoute controls: calls outside the table match nothing', (
     ['the feedback settings', 'GET', '/account/api/v1/feedback/settings'],
     ['the free machine list of feedback', 'POST', '/account/api/v1/feedback/query'],
     ['the rule about old backups', 'PUT', '/account/api/v1/backups/retention'],
+    ['a store registered or rotated', 'POST', '/account/api/v1/backups/stores'],
+    ['a store retired', 'DELETE', '/account/api/v1/backups/stores/office'],
     ['a trailing slash', 'GET', '/account/api/v1/backups/usage/'],
     ['the wrong method on a listed path', 'POST', '/account/api/v1/backups/usage'],
   ])('%s', (_label, method, cliPath) => {
@@ -294,6 +296,12 @@ const SERVED: [string, string, string, string][] = [
     'POST',
     '/account/api/v1/configs/ssh/cli/identities/trusted',
     'configs/ssh/cli/identities/trusted',
+  ],
+  [
+    'backup store key set, which stores there are',
+    'GET',
+    '/account/api/v1/backups/stores',
+    'backups/stores',
   ],
   [
     'backup restore, which copy rules the source has',

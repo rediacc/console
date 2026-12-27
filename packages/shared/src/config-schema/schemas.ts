@@ -20,7 +20,11 @@ import { AiConfigSchema } from '../ai/profile.js';
 import { ValidationError } from '../errors/index.js';
 import { PolicyDocumentSchema } from '../policy/schema.js';
 import { AccessSchema } from './access.js';
-import { BackupDestinationSchema, BackupStrategyConfigSchema } from './backup-schema.js';
+import {
+  BACKUP_STORE_ID_PATTERN,
+  BackupDestinationSchema,
+  BackupStrategyConfigSchema,
+} from './backup-schema.js';
 import { ClusterConfigSchema, ClusterKvmSchema, ClusterPoolSchema } from './cluster-schema.js';
 import { PreviewOverlaySchema } from './preview-schema.js';
 import {
@@ -264,10 +268,30 @@ const SSHCredentialsSchema = z.object({
   knownHosts: z.string().optional(),
 });
 
+/**
+ * The delete key of one backup store of the customer's own (PLAN-own-storage-cleanup Design 1). The
+ * account server holds a key that adds backups and can neither delete nor replace one; this pair can
+ * delete, so it lies in the config only and is never sent to the account server.
+ */
+const BackupStoreDeleteKeySchema = z.object({
+  accessKeyId: z.string(),
+  secretAccessKey: z.string(),
+  /**
+   * Cloudflare R2 only: a token of the level Admin Read & Write. The S3 interface cannot change a
+   * bucket's lock, only Cloudflare's own API can, and it takes this token. The account id that API asks
+   * for stands in the store's endpoint.
+   */
+  apiToken: z.string().optional(),
+});
+
 const CredentialsSchema = z.object({
   ssh: SSHCredentialsSchema.optional(),
   cfDnsApiToken: z.string().optional(),
   masterPasswordVerifier: z.string().optional(),
+  /** By store id, as the account server lists the stores. */
+  backupStores: z
+    .record(z.string().regex(BACKUP_STORE_ID_PATTERN), BackupStoreDeleteKeySchema)
+    .optional(),
 });
 
 const ResourcesSchema = z.object({
@@ -498,10 +522,12 @@ type PreviewOverlay = z.infer<typeof PreviewOverlaySchema>;
 type EncryptedBlob = z.infer<typeof EncryptedBlobSchema>;
 type EncryptionState = z.infer<typeof EncryptionSchema>;
 type ConsoleRecipe = z.infer<typeof ConsoleRecipeSchema>;
+type BackupStoreDeleteKey = z.infer<typeof BackupStoreDeleteKeySchema>;
 
 export type {
   AcmeCertCache,
   BackupDestination,
+  BackupStoreDeleteKey,
   BackupStrategyConfig,
   CloudProviderConfig,
   ClusterConfig,

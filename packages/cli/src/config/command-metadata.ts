@@ -261,6 +261,15 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'Changes how long a delete waits before it takes effect, which is the ' +
       "operator's safety window and not an agent's to move.",
   },
+  // The key that can delete the backups in a store of the customer's own. A person gives it and takes it away (commands/backup-store-key.ts refuses an AI and a request without a passkey).
+  'backup store key set': {
+    mcpExcludeReason:
+      'Saves a key that can delete backups; a person types it, and it must not land in an agent transcript.',
+  },
+  'backup store key remove': {
+    mcpExcludeReason:
+      "Takes away the key a person has saved for their own backup store; not an agent's to decide.",
+  },
   // Cancels a delayed delete: it only keeps data, and repeating it is harmless.
   'backup undelete': {
     mcpSurface: PROXY,

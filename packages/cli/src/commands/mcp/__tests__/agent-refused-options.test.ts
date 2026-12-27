@@ -150,6 +150,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'refuses a shorter wait before a delete by its value, not by an option',
   },
+  'backup-store-key.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'the whole command is for a person, and it is no tool',
+  },
   'repo-policy.ts': {
     sites: 1,
     refuses: [],

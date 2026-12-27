@@ -580,6 +580,8 @@ export const KEY_CHANGE_COMMANDS: ReadonlySet<string> = new Set([
   'config ssh remove',
   'machine access push',
   'backup toc-key sync',
+  'backup store key set',
+  'backup store key remove',
   'repo policy set',
   'repo privilege grant',
 ]);

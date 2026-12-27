@@ -3096,6 +3096,56 @@
         "journalNotGiven": "The log lines of the schedule are not given to this connection, because they name every app that it backs up. A person reads them with the same command in a terminal",
         "exclusionsNotChecked": "Not checked: what the timers on {{machine}} leave out. This command ran on the hosted executor, which holds only a part of the config. To compare the timers with the config, run this on a computer with rdc, without --proxy: rdc backup status -m {{machine}}"
       },
+      "store": {
+        "descriptionShort": "Manage the backup stores of the customer's own",
+        "description": "Backup stores beside the one of Rediacc: buckets of the customer's own that the account server lists for the subscription.",
+        "key": {
+          "descriptionShort": "Save or remove the delete key of an own backup store",
+          "description": "The account server holds a key that adds backups to an own store and can neither delete nor replace one. The key that can delete lies in this config only, and a clean-up of the store uses it.",
+          "storeArgument": "Name of the backup store, as the account server lists it",
+          "set": {
+            "descriptionShort": "Save the delete key of an own backup store in this config",
+            "description": "Asks for the access key id and the secret access key of a key that can delete objects in the store, and saves both in this config as secrets. For a Cloudflare R2 bucket it also asks for an API token of the level Admin Read & Write, since only that can change the lock of the bucket. Nothing of it is sent to the account server. An earlier key of the store is replaced. Without a terminal, --stdin reads the values as JSON.",
+            "optionStdin": "Read the values from standard input as JSON: {\"accessKeyId\": \"...\", \"secretAccessKey\": \"...\"}, for Cloudflare R2 also \"apiToken\"",
+            "optionKeyId": "Access key id that can delete in the store. Only a sealed request of the web console carries it",
+            "optionSecret": "Secret access key that belongs to the id. Only a sealed request of the web console carries it",
+            "optionApiToken": "Cloudflare API token that can change the lock of an R2 bucket. Only a sealed request of the web console carries it",
+            "askKeyId": "Access key id that can delete (hidden; stored in the config)",
+            "askSecret": "Secret access key (hidden; stored in the config)",
+            "askApiToken": "Cloudflare API token, level Admin Read & Write (hidden; stored in the config)",
+            "saved": "The delete key of \"{{store}}\" is saved in this config. The account server does not get it.",
+            "replaced": "The delete key of \"{{store}}\" is replaced in this config. The account server does not get it.",
+            "examples": {
+              "basic": "Type the delete key of the store \"office\" at hidden questions",
+              "stdin": "Read the delete key as JSON from the output of another program, such as a password manager"
+            }
+          },
+          "remove": {
+            "descriptionShort": "Remove the delete key of an own backup store from this config",
+            "description": "Takes the delete key of one store out of this config. Backups go on, since they use another key. A clean-up of the store needs the key again. The key itself stays valid at the storage provider until it is deleted there.",
+            "confirm": "Remove the delete key of \"{{store}}\" from this config?",
+            "removed": "The delete key of \"{{store}}\" is removed from this config. It stays valid at the storage provider until it is deleted there.",
+            "kept": "Nothing was changed. The delete key of \"{{store}}\" stays in this config.",
+            "examples": {
+              "basic": "Remove the delete key of the store \"office\""
+            }
+          },
+          "refused": {
+            "person": "The delete key of a backup store is given and removed by a person only: in a terminal, or in the web console with the passkey. Nothing was changed.",
+            "onCommandLine": "A key is not accepted on a command line, because other programs on this computer can read it there. Leave the option out to be asked for it, or use --stdin.",
+            "stdinServed": "--stdin works only in a terminal on this computer, not in a request to an executor. Run the command without --proxy.",
+            "noTerminal": "There is no terminal to ask for the key. Pass it on standard input with --stdin.",
+            "stdinForm": "Standard input has to hold one JSON object with \"accessKeyId\" and \"secretAccessKey\", for Cloudflare R2 also \"apiToken\", and nothing else. Nothing was saved.",
+            "value": "The value for {{field}} is missing, or it holds a blank or a line break. Nothing was saved.",
+            "r2Token": "\"apiToken\" is missing. This store is a Cloudflare R2 bucket, and only a Cloudflare API token of the level Admin Read & Write can change its lock. Nothing was saved.",
+            "tokenNotR2": "\"{{store}}\" is not a Cloudflare R2 bucket, so it takes no \"apiToken\". Nothing was saved.",
+            "unknown": "There is no own backup store \"{{store}}\". Own stores of this subscription: {{names}}.",
+            "noStores": "There is no own backup store \"{{store}}\". This subscription has none.",
+            "hosted": "\"{{store}}\" is storage of Rediacc and takes no delete key. A delete key is for a store of the customer's own.",
+            "none": "This config holds no delete key for \"{{store}}\"."
+          }
+        }
+      },
       "strategy": {
         "guard": {
           "retentionPersonOnly": "A rule about how long backups are kept deletes the others, so a person sets it at a terminal: rdc backup strategy set <strategy> --retention <rule>. The rule was not set",

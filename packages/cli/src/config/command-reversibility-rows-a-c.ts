@@ -160,6 +160,16 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     'Show backup status and timer state on a remote machine. Reads only.'
   ),
+  'backup store key remove': row(
+    'U local never',
+    TAP,
+    "Remove the delete key of a customer's own backup store from the config. Changes or removes local state in place."
+  ),
+  'backup store key set': row(
+    'U local never',
+    TAP,
+    "Save the delete key of a customer's own backup store in the config. Changes or removes local state in place."
+  ),
   'backup strategy bind': row(
     'R local permit',
     CLICK,

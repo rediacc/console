@@ -177,13 +177,18 @@ function createdSeeds(rule: SliceRule, request: SliceRequest): [string, string][
   );
 }
 
+/** The leaves of the entries a rule says the request creates (`creates`), present or not. */
+function createdPointers(rule: SliceRule, request: SliceRequest): string[] {
+  return createdSeeds(rule, request).map(([section, name]) => leafPointer(section, name));
+}
+
 /**
  * The leaf pointers a request seeds its slice with: the resources it names (`requestSeeds`) and the
  * entries the rule says it creates (`creates`, by positional or option name).
  */
 function seedPointers(rule: SliceRule, entry: SlicedCommand, request: SliceRequest): string[] {
-  const seeds = [...requestSeeds(entry, request), ...createdSeeds(rule, request)];
-  return seeds.map(([section, name]) => leafPointer(section, name));
+  const named = requestSeeds(entry, request).map(([section, name]) => leafPointer(section, name));
+  return [...named, ...createdPointers(rule, request)];
 }
 
 /** Every string inside a JSON value. */
@@ -265,7 +270,10 @@ export function resolveRule(
     [...rule.leaves, ...required].flatMap((pointer) => leavesUnder(pointer, all))
   );
   for (const pointer of uncovered(required, all)) fixed.add(pointer);
-  if (!rule.resources) return { whole: false, pointers: [...fixed].sort(byCodeUnit) };
+  if (!rule.resources) {
+    for (const pointer of createdPointers(rule, request)) fixed.add(pointer);
+    return { whole: false, pointers: [...fixed].sort(byCodeUnit) };
+  }
 
   const seeds = seedPointers(rule, entry, request);
   const start =
@@ -297,7 +305,9 @@ export function missingSlicePointers(
   const rule = sliceRuleFor(entry);
   if (rule.kind === 'whole') return [];
   const carried = new Set(slicePointers);
-  const seeds = rule.resources ? seedPointers(rule, entry, request) : [];
+  const seeds = rule.resources
+    ? seedPointers(rule, entry, request)
+    : createdPointers(rule, request);
   const missing = [
     ...seeds.filter((pointer) => !carried.has(pointer)),
     ...uncovered(requiredBy(rule, request), [...carried]),

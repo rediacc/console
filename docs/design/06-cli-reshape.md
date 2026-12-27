@@ -48,7 +48,7 @@ rdc repo:       create up down status list delete undelete deleted {list} own-po
                 freeze thaw    route {switch reset}
 rdc cluster:    create scale join evict destroy status kubeconfig snapshot {create list}
                 fork migrate rehearse
-rdc backup:     strategy {set remove list show bind unbind}  retention {set clear preview}  snapshots {delete}  schedule  run  status  cancel  list  snapshot  restore  verify  manifests  usage  browse  download  upload  purge  reconcile  check  repair  toc-key {sync}  immutability {show set}  undelete  churn
+rdc backup:     strategy {set remove list show bind unbind}  retention {set clear preview}  snapshots {delete}  schedule  run  status  cancel  list  snapshot  restore  verify  manifests  usage  browse  download  upload  purge  reconcile  check  repair  toc-key {sync}  immutability {show set}  undelete  churn  store {key {set remove}}
 rdc server:     install status upgrade backup cert {apply mint} bundle
 rdc term:       connect
 rdc vscode:     connect list cleanup check expose unexpose serve {status stop}
@@ -72,7 +72,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Sixty-three differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Sixty-four differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
@@ -139,6 +139,7 @@ Sixty-three differences. The first thirteen are deliberate and each is traceable
 | `repo delete` with no way back | `repo undelete` + `repo deleted list` | A deleted original stays on its machine for at least seven days. `deleted list` shows what the machines keep and until when, and `undelete` brings one back by its name or its GUID. |
 | `repo` with no `own-port` | `repo own-port` | Gives a port of an app its own number on the machine, for an app that shares a machine with another copy of itself. |
 | no `blueprint` noun | `blueprint {list show install publish}` | Ready-made apps: `list` and `show` answer from the packages that rdc carries, `install` puts one into a repository of its own and tests it, and `publish` opens it. An app of the user's own keeps its way through `repo create` and `repo up`, so the noun stands beside `repo`. |
+| `backup` with no `store` | `backup store {key {set remove}}` | A backup store of the customer's own has two keys. The account server holds the one that cannot delete, and these two commands save and remove the one that can, in the config only. A person alone runs them. |
 | no `telemetry` noun | `telemetry {on off status}` | Usage data leaves a device only after a yes, so the answer needs a command that gives it, takes it back and shows it. |
 
 Four families were built by operator commits AFTER this tree was drawn. They exist in the live CLI today, so P4 recontracts them; it does not invent them. **All four were ruled on 2026-07-13** (spec/03 §9) and are folded into the §1 tree above:

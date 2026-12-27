@@ -850,6 +850,25 @@ Delete every stored backup snapshot of a repository from the backup store, after
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Deletes every stored snapshot of a repository at once; a wrong call discards all of its backups.
 
+### rdc backup store key set <store>
+
+Asks for the access key id and the secret access key of a key that can delete objects in the store, and saves both in this config as secrets. For a Cloudflare R2 bucket it also asks for an API token of the level Admin Read & Write, since only that can change the lock of the bucket. Nothing of it is sent to the account server. An earlier key of the store is replaced. Without a terminal, --stdin reads the values as JSON.
+
+**Options:**
+
+- `--stdin`: Read the values from standard input as JSON: {"accessKeyId": "...", "secretAccessKey": "..."}, for Cloudflare R2 also "apiToken"
+- `--key-id <value>`: Access key id that can delete in the store. Only a sealed request of the web console carries it
+- `--secret <value>`: Secret access key that belongs to the id. Only a sealed request of the web console carries it
+- `--api-token <value>`: Cloudflare API token that can change the lock of an R2 bucket. Only a sealed request of the web console carries it
+
+> MCP excluded: Saves a key that can delete backups; a person types it, and it must not land in an agent transcript.
+
+### rdc backup store key remove <store>
+
+Takes the delete key of one store out of this config. Backups go on, since they use another key. A clean-up of the store needs the key again. The key itself stays valid at the storage provider until it is deleted there.
+
+> MCP excluded: Takes away the key a person has saved for their own backup store; not an agent's to decide.
+
 ### rdc cluster create <cluster>
 
 Declare and provision a cluster: machines, Ceph pools, and Kubernetes. Pass --provider and --pool to declare in one step; a bare create provisions a cluster already declared.

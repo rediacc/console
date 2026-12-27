@@ -182,8 +182,9 @@ describe('command plane coverage', () => {
     // 274 -> 275, machine 140 -> 141: `repo undelete` brings one of them back.
     // 275 -> 276, machine 141 -> 142: `repo own-port` gives an app its own number for a port.
     // 276 -> 280, machine 142 -> 144, other 70 -> 72: `blueprint install|publish` work on a machine; `blueprint list|show` print the app packages built into the CLI.
-    expect(COMMANDS.length).toBe(280);
-    expect(counts).toEqual({ config: 64, machine: 144, other: 72 });
+    // 280 -> 282, config 64 -> 66: `backup store key set|remove` write one secret of the config.
+    expect(COMMANDS.length).toBe(282);
+    expect(counts).toEqual({ config: 66, machine: 144, other: 72 });
   });
 
   it('records the interactive commands', () => {

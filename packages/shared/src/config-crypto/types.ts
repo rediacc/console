@@ -83,6 +83,8 @@ export interface ConfigSensitiveData {
   ssh?: Record<string, unknown>;
   cloudProviders?: Record<string, unknown>;
   cfDnsApiToken?: unknown;
+  /** The delete keys of the customer's own backup stores, one leaf per store. */
+  backupStores?: Record<string, unknown>;
   /**
    * The authorization rules the executor enforces. Typed `unknown` on purpose: config-crypto is a
    * generic crypto library and must not learn the shape of a Rediacc policy document.

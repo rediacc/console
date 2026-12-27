@@ -190,6 +190,8 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
     scope: 'config:enroll',
   },
   // The copies to another store that a backup strategy declares. Its rule about old backups is not here: a served request never sets one (packages/cli/src/commands/backup-strategy-guard.ts).
+  // The list of the stores: `backup store key set` names one of them.
+  { method: 'GET', inner: 'backups/stores', query: NONE, scope: 'backup:read' },
   { method: 'GET', inner: 'backups/stores/replication', query: NONE, scope: 'backup:read' },
   {
     method: 'PUT',

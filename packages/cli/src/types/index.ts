@@ -13,6 +13,7 @@ export type {
   ArchivedRepository,
   BackupDestination,
   BackupDestination as BackupStrategyDestination,
+  BackupStoreDeleteKey,
   BackupStrategyConfig,
   CloudProviderConfig,
   ClusterConfig,

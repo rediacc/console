@@ -57,6 +57,22 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       descriptionKey: 'commands.repo.down.examples.unmount',
     },
   ],
+  'backup store key set': [
+    {
+      command: 'rdc backup store key set office',
+      descriptionKey: 'commands.backup.store.key.set.examples.basic',
+    },
+    {
+      command: 'rdc backup store key set office --stdin',
+      descriptionKey: 'commands.backup.store.key.set.examples.stdin',
+    },
+  ],
+  'backup store key remove': [
+    {
+      command: 'rdc backup store key remove office',
+      descriptionKey: 'commands.backup.store.key.remove.examples.basic',
+    },
+  ],
   'blueprint install': [
     {
       command:

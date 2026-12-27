@@ -177,6 +177,11 @@ export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
   },
   {
     method: 'GET',
+    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/stores$/,
+    query: NO_QUERY,
+  },
+  {
+    method: 'GET',
     pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/stores\/replication$/,
     query: NO_QUERY,
   },

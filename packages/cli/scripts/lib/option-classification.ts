@@ -173,12 +173,16 @@ export const SENSITIVE_OVERRIDES: Readonly<Record<string, boolean>> = {
   // The secret plaintext itself; `--key` beside it is just the secret's name.
   'repo secret set --value': true,
   'machine add --password': true,
+  'backup store key set --key-id': true,
+  'backup store key set --secret': true,
+  'backup store key set --api-token': true,
 };
 
 /** Options that work only in the caller's own terminal, on a command an executor serves (ContractOption.proxyCapable). */
 export const TERMINAL_ONLY_OPTIONS: ReadonlySet<string> = new Set([
   'machine add --ask-password',
   'machine add --password-env',
+  'backup store key set --stdin',
 ]);
 
 // ---------- Format hints (console picks a control, validates client-side) --
@@ -269,6 +273,9 @@ export const FORMAT_OVERRIDES: Readonly<Record<string, FormatHint | null>> = {
  * {@link collectClassificationProblems}.
  */
 export const TIER_OVERRIDES: Readonly<Record<string, OptionTier>> = {
+  'backup store key set --key-id': 'common',
+  'backup store key set --secret': 'common',
+  'backup store key set --api-token': 'common',
   'machine add --password': 'common',
   'machine add --host-key': 'common',
   'repo fork --tag': 'common',
@@ -328,6 +335,8 @@ const READABLE_SLOTS: ReadonlySet<string> = new Set([
   'machine add --port',
   'machine add --user',
   'machine add --host-key',
+  'backup store key set <store>',
+  'backup store key remove <store>',
 ]);
 
 /** Whether an approval shows the value of a slot in plain; `slot` is `--<long>` or `<name>`. */

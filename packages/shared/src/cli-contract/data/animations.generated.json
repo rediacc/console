@@ -276,6 +276,46 @@
       "sensitive": []
     },
     {
+      "command": "backup store key remove",
+      "path": [
+        "backup",
+        "store",
+        "key",
+        "remove"
+      ],
+      "severity": "destructive",
+      "destructive": true,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": null
+      },
+      "sensitive": []
+    },
+    {
+      "command": "backup store key set",
+      "path": [
+        "backup",
+        "store",
+        "key",
+        "set"
+      ],
+      "severity": "caution",
+      "destructive": false,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": null
+      },
+      "sensitive": [
+        "api-token",
+        "key-id",
+        "secret"
+      ]
+    },
+    {
       "command": "backup strategy bind",
       "path": [
         "backup",

@@ -80,7 +80,7 @@ export type SliceRule =
        * the entry lands in. They carry no resource kind (the name is new, so nothing resolves it),
        * yet the entry is written: the slice carries it like a named resource, present or not, so a
        * later cut of the same run (a poll that rolls a failed create back) still reaches it, and a
-       * new tag of a family the document holds may be added.
+       * new tag of a family the document holds may be added. Without `resources` the slice is `leaves` and these entries, and no other.
        */
       creates?: Readonly<Record<string, string>>;
       /**
@@ -137,6 +137,21 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     leaves: sections('machines'),
     resources: false,
     reason: 'Prints name, address, user, port and datastore path of the machine entries only.',
+  },
+  'backup store key set': {
+    kind: 'leaves',
+    leaves: [],
+    resources: false,
+    creates: { store: 'backupStores' },
+    reason:
+      'Writes the delete key of the one store it names; the list of the stores comes from the account server.',
+  },
+  'backup store key remove': {
+    kind: 'leaves',
+    leaves: [],
+    resources: false,
+    creates: { store: 'backupStores' },
+    reason: 'Removes the delete key of the one store it names.',
   },
   'backup strategy list': {
     kind: 'leaves',

@@ -38,6 +38,8 @@ export const COMMAND_KEYWORDS: Record<string, readonly string[]> = {
   'repo import-check': ['import', 'onboard', 'existing', 'migrate', 'move', 'inspect', 'scan'],
   'repo secret get': ['env', 'credential', 'read', 'reveal'],
   // ── apps ─────────────────────────────────────────────────────────────────
+  'backup store key set': ['s3', 'r2', 'bucket', 'credential', 'cleanup', 'delete-key'],
+  'backup store key remove': ['s3', 'r2', 'bucket', 'credential', 'forget', 'delete-key'],
   'blueprint list': ['apps', 'catalog', 'templates', 'store'],
   'blueprint show': ['app', 'questions', 'requirements', 'info'],
   'blueprint install': ['app', 'wordpress', 'deploy', 'setup'],

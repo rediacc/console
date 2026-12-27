@@ -37,6 +37,7 @@ import {
 } from './backup-restore-route.js';
 import { restoreTailSteps } from './backup-restore-steps.js';
 import { registerBackupStorageCommands } from './backup-storage.js';
+import { registerBackupStoreKey } from './backup-store-key.js';
 import { registerBackupStrategyCommands } from './backup-strategy.js';
 import { dropRegistrationAfterFailure, startOrDrop } from './registration-cleanup.js';
 import { listBackups } from './repo-backup-list.js';
@@ -628,4 +629,5 @@ export function registerBackupCommands(program: Command): void {
   registerBackupImageCommands(backup);
   registerBackupRestore(backup);
   registerBackupPurge(backup);
+  registerBackupStoreKey(backup);
 }
