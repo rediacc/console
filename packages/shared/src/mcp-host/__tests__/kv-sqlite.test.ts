@@ -9,8 +9,11 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { SqliteKvNamespace } from '../sqlite-kv.js';
+
+// Miniflare is a process of its own, and a call to it takes seconds on a machine that is busy with other suites.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 interface KvLike {
   get(key: string, options?: unknown): Promise<unknown>;
