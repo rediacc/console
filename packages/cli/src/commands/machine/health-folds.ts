@@ -515,21 +515,26 @@ export function applyUnreadConfig(
 /** What a GUID with no known name reads as. */
 const NOT_IN_CONFIG = 'not in the config';
 
-/** An id without a name. A connection with limits hears no more than that, since the config may have the app. */
-export const unnamed = (guid: string): string =>
-  areNamesHidden() ? guid : `${guid} (${NOT_IN_CONFIG})`;
+/**
+ * An id without a name. It stands alone where the config may have the app all the same: for a connection with limits, and when
+ * the config could not be read.
+ */
+export const unnamed = (guid: string, isConfigRead: boolean): string =>
+  areNamesHidden() || !isConfigRead ? guid : `${guid} (${NOT_IN_CONFIG})`;
 
 /**
  * Name every repository GUID the verdict's findings and issues carry (worklist 3b7bc3fd): a finding
  * that named a repo only by its GUID read as noise to the operator and to the assistant. `nameOf`
  * answers the config's name, else the machine listing's; a GUID neither knows reads
- * `<guid> (not in the config)`. In a path and in a command of the machine every GUID stays (withRepoNames).
+ * `<guid> (not in the config)`, or the bare id when the config could not be read. In a path and in a command of the machine every GUID stays (withRepoNames).
  */
 export function nameRepoGuids(
   health: MachineHealthResult,
-  nameOf: (guid: string) => string | undefined
+  nameOf: (guid: string) => string | undefined,
+  isConfigRead = true
 ): MachineHealthResult {
-  const named = (text: string): string => withRepoNames(text, nameOf, (guid) => unnamed(guid));
+  const named = (text: string): string =>
+    withRepoNames(text, nameOf, (guid) => unnamed(guid, isConfigRead));
   return {
     ...health,
     issues: health.issues.map(named),

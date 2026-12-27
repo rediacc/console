@@ -13,6 +13,7 @@ const seen = vi.hoisted(() => ({
   printed: [] as Record<string, unknown>[],
   format: 'table',
   level: 'error',
+  isConfigRead: true,
 }));
 
 vi.mock('../../../services/jobs/steps.js', () => ({
@@ -20,9 +21,6 @@ vi.mock('../../../services/jobs/steps.js', () => ({
     seen.handlers[name] = run;
   },
   planStep: vi.fn(),
-}));
-vi.mock('../../../utils/guid-resolver.js', () => ({
-  loadGuidMap: () => Promise.resolve({ [NAMELESS]: 'shop:latest', [NAMED]: 'other:latest' }),
 }));
 vi.mock('../../../services/core/output.js', () => {
   const line = (text: string) => seen.lines.push(text);
@@ -42,7 +40,9 @@ vi.mock('../../../services/config/config-resources.js', () => ({
     getLocalConfig: () => Promise.resolve({ machines: {} }),
     listArchivedRepositories: () => Promise.resolve([]),
     getRepositoryGuidMap: () =>
-      Promise.resolve({ [NAMELESS]: 'shop:latest', [NAMED]: 'other:latest' }),
+      seen.isConfigRead
+        ? Promise.resolve({ [NAMELESS]: 'shop:latest', [NAMED]: 'other:latest' })
+        : Promise.reject(new Error('locked')),
   },
 }));
 vi.mock('../../../services/executor/executor-factory.js', () => ({
@@ -83,6 +83,7 @@ const run = () => seen.handlers.renderMachineHealth({ machine: 'm1', output: lis
 
 beforeEach(() => {
   Object.assign(seen, { lines: [], printed: [], format: 'table', level: 'error' });
+  seen.isConfigRead = true;
 });
 
 describe('the block of the repositories in machine health', () => {
@@ -104,6 +105,18 @@ describe('the block of the repositories in machine health', () => {
       `  No check (no health() defined): shop, wiki, ${UNKNOWN} (not in the config), mail:latest`
     );
   });
+
+  it.each(['error', 'none'])(
+    'says no more than the id when the config could not be read (%s)',
+    async (level) => {
+      Object.assign(seen, { isConfigRead: false, level });
+      await run();
+      const said = seen.lines.join('\n');
+      expect(said).toContain(UNKNOWN);
+      expect(said).toContain(NAMELESS);
+      expect(said).not.toContain('not in the config');
+    }
+  );
 
   it('gives a name beside the GUID in JSON, and none where nothing knows it', async () => {
     seen.format = 'json';

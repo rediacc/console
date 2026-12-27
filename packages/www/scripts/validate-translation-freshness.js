@@ -73,19 +73,40 @@ const NOT_COMPARED = new Set([
   ...['language', 'proofs', 'sourceHash', 'sourceCommit', 'translatedFrom'],
 ]);
 
+/** The fields outside the hash that a person translates (the reader contract of a post, content.config.ts). */
+const TRANSLATED = new Set(['audience', 'readerProblem', 'benefit']);
+
+/** The front matter of the English page that a translation was made from, or null when it is not at hand. */
+function englishBefore(repoRoot, enRel, translated) {
+  const commit = String(translated.sourceCommit ?? '').trim();
+  const raw = /^[0-9a-f]{7,40}$/.test(commit) ? getFileAtCommit(repoRoot, commit, enRel) : null;
+  if (!raw) return null;
+  try {
+    return matter(raw).data;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Whether a translation is up to date without a change: it names the hash of this English text, and every field that the
- * hash leaves out is the same in both pages. A field that is translated, such as the benefit of a post, never is, so a page
- * that has one always needs its translation to be looked at.
+ * Whether a translation is up to date without a change. It names the hash of this English text, and no field that the hash
+ * leaves out has changed. A translated field is compared with the English one that it was made from: what the translation says
+ * proves nothing, since a word can be the same in both languages. Without that English page it has to be looked at. Every other
+ * field, such as the order, is the same in both pages.
  */
-function isUpToDate(english, translated, expectedHash) {
+function isUpToDate(english, translated, expectedHash, before) {
   if (String(translated.sourceHash ?? '').trim() !== expectedHash) return false;
-  const fields = new Set([...Object.keys(english), ...Object.keys(translated)]);
-  return [...fields].every(
-    (field) =>
-      NOT_COMPARED.has(field) ||
-      JSON.stringify(english[field]) === JSON.stringify(translated[field])
+  const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+  const fields = [...new Set([...Object.keys(english), ...Object.keys(translated)])].filter(
+    (field) => !NOT_COMPARED.has(field)
   );
+  if (!fields.every((field) => TRANSLATED.has(field) || isSame(english[field], translated[field])))
+    return false;
+  const own = fields.filter((field) => TRANSLATED.has(field));
+  if (own.length === 0) return true;
+  if (!own.every((field) => field in english && field in translated)) return false;
+  const old = before();
+  return old !== null && own.every((field) => isSame(english[field], old[field]));
 }
 
 function parseMarkdown(filePath) {
@@ -400,7 +421,12 @@ export function validateTranslationFreshness({
       const langParsed = parseMarkdown(langAbs);
 
       // What changed can be no text at all, such as the stamp of a proof.
-      if (!langChanged && !strictAll && !isUpToDate(enParsed.data, langParsed.data, expectedHash)) {
+      const before = () => englishBefore(gitRepoRoot, enRel, langParsed.data);
+      if (
+        !langChanged &&
+        !strictAll &&
+        !isUpToDate(enParsed.data, langParsed.data, expectedHash, before)
+      ) {
         errors.push({
           rule: 'translation-not-updated',
           file: langRel,

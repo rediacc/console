@@ -176,7 +176,8 @@ function displayIssuesSection(issues: string[]): void {
 function displayHealthReport(
   health: MachineHealthResult,
   name: string,
-  repoHealth?: RepoHealthFold
+  repoHealth: RepoHealthFold,
+  isConfigRead: boolean
 ): void {
   outputService.info(t('commands.machine.health.header', { name }));
   displayStatusByExitCode(health.exitCode);
@@ -185,7 +186,7 @@ function displayHealthReport(
   displayServicesSection(health.details.services);
   displayStorageSection(health.details.storage);
   displayRepositoriesSection(health.details.repositories);
-  if (repoHealth) displayRepoHealthSection(repoHealth);
+  displayRepoHealthSection(repoHealth, isConfigRead);
   displayLicensesSection(health.details.licenses);
   displayIssuesSection(health.issues);
   outputService.info(t('commands.machine.health.exitCode', { code: health.exitCode }));
@@ -325,12 +326,12 @@ async function sayNeverStarted(fold: RepoHealthFold, machine: string): Promise<v
   }
 }
 
-function displayRepoHealthSection(fold: RepoHealthFold): void {
+function displayRepoHealthSection(fold: RepoHealthFold, isConfigRead: boolean): void {
   if (fold.status !== 'ok' || fold.repositories.length === 0) return;
   outputService.info(t('commands.machine.health.repoHealthSection'));
   const unchecked: string[] = [];
   for (const r of fold.repositories) {
-    const label = r.name ?? unnamed(r.guid);
+    const label = r.name ?? unnamed(r.guid, isConfigRead);
     if (r.level === 'none') {
       unchecked.push(label);
       continue;
@@ -440,8 +441,10 @@ export async function composeMachineHealth(name: string, listing: unknown) {
     await outdatedOn(name),
     name
   );
-  const health = nameRepoGuids(judged, nameOf);
-  return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
+  const isConfigRead = 'guids' in tracked;
+  const health = nameRepoGuids(judged, nameOf, isConfigRead);
+  const backups = { staleBackups, missedTargets, failedVerifies };
+  return { health, staleBinary, ...backups, repoHealth, isConfigRead };
 }
 
 /** What the machine names beside the apps that run there. */
@@ -463,8 +466,10 @@ async function renderHealthFromJob(
   output: string | undefined,
   format: OutputFormat
 ): Promise<void> {
-  const { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth } =
-    await composeMachineHealth(name, parseMachineStatus(output));
+  const { health, staleBinary, repoHealth, isConfigRead, ...backups } = await composeMachineHealth(
+    name,
+    parseMachineStatus(output)
+  );
 
   // Set before the print, so the JSON envelope of an unhealthy machine says success:false.
   if (health.exitCode !== 0) {
@@ -475,9 +480,9 @@ async function renderHealthFromJob(
       {
         ...health,
         stale_binary: staleBinary,
-        backup_staleness: staleBackups,
-        target_misses: missedTargets,
-        verify_failures: failedVerifies,
+        backup_staleness: backups.staleBackups,
+        target_misses: backups.missedTargets,
+        verify_failures: backups.failedVerifies,
         repo_health: repoHealth.repositories,
         repo_health_status: repoHealth.status,
         ...besideApps(repoHealth),
@@ -485,7 +490,7 @@ async function renderHealthFromJob(
       format
     );
   } else {
-    displayHealthReport(health, name, repoHealth);
+    displayHealthReport(health, name, repoHealth, isConfigRead);
     await sayNeverStarted(repoHealth, name);
     sayLeftDisks(repoHealth);
   }
