@@ -14,6 +14,7 @@
  * other value, such as a password typed into a free-text command. The rest of that text stays.
  */
 import { isSensitiveKey } from '../telemetry/utils.js';
+import { ANSWER_PREFIX, SECRET_PREFIX } from './ask-names.js';
 import type { ContractCommand } from './types.js';
 
 /** The placeholder a masked value is stored as. */
@@ -21,6 +22,9 @@ export const MASKED = '__redacted__';
 
 /** Whether the value under `key` must not be stored or shown. */
 export function isSensitiveParam(entry: ContractCommand | undefined, key: string): boolean {
+  // A question of a blueprint is judged by its name alone, so that a reader who knows the blueprint and one who does not agree.
+  if (key.startsWith(SECRET_PREFIX)) return true;
+  if (key.startsWith(ANSWER_PREFIX)) return isSensitiveKey(key);
   const option = entry?.options.find((o) => o.long === key);
   if (option) return option.sensitive === true;
   if (entry?.positionals.find((p) => p.name === key)?.sensitive === true) return true;
