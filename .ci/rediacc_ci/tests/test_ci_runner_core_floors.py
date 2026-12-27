@@ -117,7 +117,7 @@ def test_a_wide_gate_declares_its_share(gate_id: str, floor: int) -> None:
 
 
 def _guard_jobs(**given: str) -> int:
-    """The number of suites check-guard-mutations.ts runs side by side under these variables, as its own report line states it. `--plan-only` reads every declaration and starts no suite."""
+    """The number of suites check-guard-mutations.ts runs side by side under these variables, as its own report line states it. `--plan-only` reads every declaration and starts no suite. With a base that does not exist it takes the full set at once: against a real one each call works out for half a minute which guards the change touches, and the width does not depend on it."""
     root = paths.repo_root()
     env = {
         k: v for k, v in os.environ.items() if k not in {"CI_RUNNER_CORES", "GUARD_MUTATIONS_JOBS"}
@@ -130,7 +130,7 @@ def _guard_jobs(**given: str) -> int:
             "--plan-only",
         ],
         cwd=root,
-        env={**env, **given},
+        env={**env, "CI_RUNNER_BASE": "no-such-base", **given},
         capture_output=True,
         text=True,
         timeout=300,

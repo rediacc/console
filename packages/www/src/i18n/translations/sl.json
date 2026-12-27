@@ -1618,7 +1618,7 @@
         "paid": {
           "heading": "Plačate",
           "machines": "Stroje, na katerih tečejo vaše aplikacije.",
-          "rule": "Stroj je strežnik ali navidezni stroj. Ena licenca pokriva do {{perLicense}} strojev hkrati."
+          "rule": "Stroj je strežnik ali virtualni stroj. Ena licenca pokriva do {{perLicense}} strojev hkrati."
         },
         "not": {
           "heading": "Ne plačate",
