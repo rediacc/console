@@ -17,6 +17,7 @@ import {
   withFix,
 } from '@rediacc/shared/services/machine/findings';
 import { t } from '../../i18n/index.js';
+import { shortName } from '../../services/config/short-name.js';
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
@@ -485,17 +486,17 @@ export function nameRepoGuids(
 
 /**
  * The repository namer of one machine: the config's name of a GUID first, then the name the
- * machine listing reports (`repo_name`), each without its `:latest` tag.
+ * machine listing reports (`repo_name`), each as {@link shortName} says it.
  */
 export function repoNamerOf(
   guidMap: Readonly<Record<string, string>>,
   listed: readonly { name?: string; repo_name?: string }[] | undefined
 ): (guid: string) => string | undefined {
-  const strip = (name: string): string => (name.endsWith(':latest') ? name.slice(0, -7) : name);
   const byGuid = new Map<string, string>();
   for (const repo of listed ?? []) {
-    if (repo.name && repo.repo_name) byGuid.set(repo.name.toLowerCase(), strip(repo.repo_name));
+    if (repo.name && repo.repo_name) byGuid.set(repo.name.toLowerCase(), shortName(repo.repo_name));
   }
-  for (const [guid, name] of Object.entries(guidMap)) byGuid.set(guid.toLowerCase(), strip(name));
+  for (const [guid, name] of Object.entries(guidMap))
+    byGuid.set(guid.toLowerCase(), shortName(name));
   return (guid) => byGuid.get(guid.toLowerCase());
 }

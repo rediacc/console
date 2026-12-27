@@ -6,6 +6,7 @@
 
 import { t } from '../../i18n/index.js';
 import { namedDatastoreMount } from '../cluster/cluster-target.js';
+import { shortName } from '../config/short-name.js';
 import { assertImagesNamed } from './orphan-repos.js';
 
 /** What a datastore holds, as far as a question names it. */
@@ -65,6 +66,6 @@ export async function assertDatastoreDeletable(
     },
     { mount: namedDatastoreMount(ref), debug }
   );
-  const names = holds.map((name) => name.replace(/:latest$/, ''));
+  const names = holds.map(shortName);
   return { names: names.slice(0, NAMED), more: Math.max(0, names.length - NAMED) };
 }

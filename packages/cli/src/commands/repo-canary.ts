@@ -19,8 +19,8 @@ import { t } from '../i18n/index.js';
 import { controlDatastoreMount } from '../services/cluster/cluster-kube.js';
 import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import {
+  canariesOf,
   canarySetNameFor,
-  getCanaryForRepo,
   listCanaries,
   renderCanaryOverlay,
 } from '../services/cluster/repo-release.js';
@@ -129,7 +129,7 @@ async function createCanary(options: {
 }): Promise<void> {
   assertWeight(options.weight);
   const setName = canarySetNameFor(options.repo);
-  if (await getCanaryForRepo(options.repo)) {
+  if ((await canariesOf(options.repo)).length > 0) {
     throw new Error(
       `Repository "${options.repo}" already has a canary. Change its split with ` +
         `"rdc repo canary weight ${options.repo} --weight <n>", or remove it first.`
@@ -157,13 +157,14 @@ async function setCanaryWeight(
   debug: boolean | undefined
 ): Promise<void> {
   assertWeight(weight);
-  const setName = canarySetNameFor(repoKey);
-  const set = await getCanaryForRepo(repoKey);
-  if (!set) {
+  // With two, the one under the name that was typed.
+  const [own] = await canariesOf(repoKey);
+  if (!own) {
     throw new Error(
       `Repository "${repoKey}" has no canary. See "rdc repo canary status ${repoKey}".`
     );
   }
+  const [setName, set] = own;
   const { machineName: control } = await resolveExecutionTarget({ cluster: set.cluster });
   const now = Date.now();
   const updated: CanarySet = {
@@ -175,14 +176,34 @@ async function setCanaryWeight(
   await runCanaryRelease('repo canary weight', updated, setName, control, debug);
 }
 
-/** Remove a canary: delete its label-scoped overlay on the control node, then forget the state (the step). */
-async function removeCanary(repoKey: string, debug: boolean | undefined): Promise<void> {
-  const setName = canarySetNameFor(repoKey);
-  const set = await getCanaryForRepo(repoKey);
-  if (!set) {
+/** Every canary of the repository, one after the other. */
+async function removeCanaries(repoKey: string, debug: boolean | undefined): Promise<void> {
+  const own = await canariesOf(repoKey);
+  if (own.length === 0) {
     outputService.success(`Repository "${repoKey}" has no canary; nothing to remove.`);
+  }
+  for (const [at, [name, set]] of own.entries()) {
+    if (await removeCanary(name, set, debug)) continue;
+    const left = own.slice(at + 1).map(([other]) => other);
+    if (left.length > 0) {
+      outputService.warn(
+        t('commands.repo.canary.remove.left', { sets: left.join(', '), repository: repoKey })
+      );
+    }
     return;
   }
+}
+
+/**
+ * Remove a canary: delete its label-scoped overlay on the control node, then forget the state (the step).
+ *
+ * @returns whether it is gone. It is not while the job goes on, or when it failed.
+ */
+async function removeCanary(
+  setName: string,
+  set: CanarySet,
+  debug: boolean | undefined
+): Promise<boolean> {
   const { machineName: control } = await resolveExecutionTarget({ cluster: set.cluster });
   const outcome = await runCommandJob(
     'repo canary remove',
@@ -201,7 +222,7 @@ async function removeCanary(repoKey: string, debug: boolean | undefined): Promis
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);
     if (code !== undefined) setExitCode(code);
-    return;
+    return false;
   }
   if (!outcome.result.success) {
     renderLocalExecutionFailure(
@@ -209,6 +230,7 @@ async function removeCanary(repoKey: string, debug: boolean | undefined): Promis
       `remove: kube_delete on ${control} failed: ${outcome.result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`
     );
   }
+  return outcome.result.success;
 }
 
 /**
@@ -282,15 +304,15 @@ export function registerRepoCanaryCommands(repo: Command): void {
     .action(async (ref: string) => {
       try {
         const { repoKey } = await resolveRepoRef(ref, { readOnly: true });
-        const set = await getCanaryForRepo(repoKey);
-        if (!set) {
+        const own = await canariesOf(repoKey);
+        if (own.length === 0) {
           throw notFound(`repository "${repoKey}" has no canary.`, {
             details: [
               `create one with "rdc repo canary create ${repoKey} --image <i> --port <p> --weight <n>"`,
             ],
           });
         }
-        outputService.print({ [canarySetNameFor(repoKey)]: set }, getOutputFormat());
+        outputService.print(Object.fromEntries(own), getOutputFormat());
       } catch (error) {
         handleError(error);
       }
@@ -321,7 +343,7 @@ export function registerRepoCanaryCommands(repo: Command): void {
     .action(async (ref: string, options: { debug?: boolean }) => {
       try {
         const { repoKey } = await resolveRepoRef(ref);
-        await removeCanary(repoKey, options.debug);
+        await removeCanaries(repoKey, options.debug);
       } catch (error) {
         handleError(error);
       }

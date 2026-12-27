@@ -22,8 +22,15 @@ const cfg = vi.hoisted(() => ({
   kept: [] as { name: string; config: { repositoryGuid: string } }[],
 }));
 vi.mock('../../utils/repo-target.js', () => ({
+  // As in the real one, a name that no entry has is refused: the save has moved the fork's entry.
   resolveRepoRef: () =>
-    Promise.resolve({ machineName: 'hostinger', repoKey: cfg.fork.key, kubeCluster: undefined }),
+    !(cfg.fork.key in cfg.records) && Object.keys(cfg.records).length > 0
+      ? Promise.reject(new Error(`no tag of ${cfg.fork.key}`))
+      : Promise.resolve({
+          machineName: 'hostinger',
+          repoKey: cfg.fork.key,
+          kubeCluster: undefined,
+        }),
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
@@ -43,6 +50,23 @@ vi.mock('../../services/config/pre-promote-entry.js', () => ({
 }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({ execute: cfg.exec }),
+}));
+// The log of the finished job, which has the first answer.
+const log = vi.hoisted(() => ({
+  text: '',
+  steps: undefined as unknown,
+  status: {} as object,
+  store: undefined as unknown,
+}));
+vi.mock('../../services/jobs/remote-deps.js', () => ({
+  sshWaitDeps: () => ({
+    withConnection: (_machine: string, fn: (conn: unknown) => unknown) => Promise.resolve(fn({})),
+    follow: () => Promise.resolve(false),
+    readStatus: () => Promise.resolve(log.status),
+    replay: (_conn: unknown, _job: string, onEvent: (event: object) => void) =>
+      Promise.resolve(onEvent({ type: 'output', msg: log.text })),
+    steps: log.steps,
+  }),
 }));
 vi.mock('../../services/backup/repo-change-hook.js', () => ({
   reconcileBackupSchedules: cfg.reconcile,
@@ -79,8 +103,10 @@ import { Command } from 'commander';
 import { afterEach } from 'vitest';
 import { RemoteWriteFailedClosedError } from '../../adapters/remote-config-errors.js';
 import { setCommandJobDeps } from '../../services/jobs/command-job.js';
+import { JobGoneError, type StepRunnerDeps } from '../../services/jobs/run-job.js';
 import { getStepDefinition, resolveStepHandler } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 import { registerRepoPromoteCommand } from '../repo-promote.js';
 
 // The promote is one job: the config swap is its success step, so a failed swap is the step's warning, not a throw.
@@ -89,16 +115,26 @@ let ticketDir: string;
 function installJob(): void {
   ticketDir = mkdtempSync(join(tmpdir(), 'repo-promote-converge-'));
   const store = new TicketStore('test', ticketDir);
+  const claimed = new Set<string>();
+  const stepDeps: StepRunnerDeps = {
+    observer: { configName: 'test' },
+    warn: (text: string) => void warnings.push(text),
+    // A step that was claimed before and did not finish is given out again, and that is said.
+    claim: ({ jobId, steps }) =>
+      Promise.resolve(
+        steps.map((name) => {
+          const again = claimed.has(`${jobId} ${name}`);
+          claimed.add(`${jobId} ${name}`);
+          return { name, result: again ? ('reclaimed' as const) : ('claimed' as const) };
+        })
+      ),
+  };
+  log.steps = stepDeps;
+  log.store = store;
   setCommandJobDeps({
     executor: () => ({ execute: cfg.exec }),
     store: () => store,
-    stepDeps: () =>
-      Promise.resolve({
-        observer: { configName: 'test' },
-        warn: (text: string) => void warnings.push(text),
-        claim: ({ steps }) =>
-          Promise.resolve(steps.map((name) => ({ name, result: 'claimed' as const }))),
-      }),
+    stepDeps: () => Promise.resolve(stepDeps),
   });
 }
 afterEach(() => {
@@ -285,8 +321,16 @@ describe('production runs again after a promote', () => {
     warnings.length = 0;
     installJob();
     cfg.kept = [];
+    cfg.records = {
+      mautic: { repositoryGuid: 'grand-guid' },
+      'mautic:test': { repositoryGuid: 'fork-guid' },
+    };
     cfg.keep.mockReset().mockImplementation(() => {
       cfg.kept = [{ name: `${PLANNED}-2`, config: { repositoryGuid: 'fork-guid' } }];
+      cfg.records = {
+        mautic: { repositoryGuid: 'grand-guid' },
+        [`${PLANNED}-2`]: { repositoryGuid: 'fork-guid' },
+      };
       return Promise.resolve(`${PLANNED}-2`);
     });
     for (const fn of [cfg.info, cfg.warn, cfg.success, cfg.afterUp, cfg.exec]) fn.mockReset();
@@ -301,7 +345,7 @@ describe('production runs again after a promote', () => {
         if (functionName !== 'repository_promote') return Promise.resolve(DONE);
         if (params.confirm === 'now') return Promise.resolve(told);
         const stdout = JSON.stringify({ success: true, app_down: 'it is down', ...more });
-        return Promise.resolve({ ...DONE, stdout });
+        return Promise.resolve({ ...DONE, stdout, jobId: 'job-1' });
       }
     );
   /** What was asked for, in its order: the swap, the word that it is known, the start. */
@@ -407,10 +451,309 @@ describe('production runs again after a promote', () => {
     expect(ups()).toHaveLength(1);
   });
 
+  describe('the machine could not be told, so the config has the promote and the fork has another name', () => {
+    const GONE = { success: false, error: 'gone' };
+    const first = async (ran: object) => {
+      machine({ ran_before: ran }, { told: GONE });
+      await run();
+      expect(asked()).toEqual(['later', 'now']);
+      expect(warnings.join('\n')).toContain('notConfirmed');
+      log.text = JSON.stringify({ success: true, app_down: 'it is down', ran_before: ran });
+      cfg.exec.mockClear();
+      cfg.warn.mockClear();
+      warnings.length = 0;
+      process.exitCode = 0;
+    };
+
+    it('the same command again tells it and starts production, and swaps nothing', async () => {
+      await first({ app: true, fork: false });
+      expect(warnings).toEqual([]);
+      machine({});
+      await run();
+      expect(asked()).toEqual(['now', 'repository_up']);
+      expect(cfg.exec.mock.calls[0][0].params.kept_as).toBe(`${PLANNED}-2`);
+      expect(ups()).toMatchObject([{ params: { repository: 'mautic' } }]);
+      expect(warnings).toEqual([]);
+      expect(process.exitCode ?? 0).toBe(0);
+    });
+
+    it('a production that was off stays off then as well', async () => {
+      await first({ app: false, fork: true });
+      machine({});
+      await run();
+      expect(asked()).toEqual(['now']);
+      expect(process.exitCode ?? 0).toBe(0);
+    });
+
+    it('while the machine still cannot be told, nothing is started and the command fails', async () => {
+      await first({ app: true });
+      machine({}, { told: GONE });
+      await run();
+      expect(asked()).toEqual(['now']);
+      expect(warnings.join('\n')).toMatch(/startWaits:.*"command":"rdc repo up mautic"/);
+      expect(process.exitCode).toBe(1);
+      machine({});
+      await run();
+      expect(ups()).toHaveLength(1);
+    });
+
+    it('once it is finished, the name is an unknown one', async () => {
+      await first({ app: true });
+      machine({});
+      await run();
+      await expect(run()).rejects.toThrow('no tag of mautic:test');
+    });
+
+    it('a new fork of that name is promoted as itself', async () => {
+      await first({ app: true });
+      const fork = { repositoryGuid: 'new-guid' };
+      cfg.records['mautic:test'] = fork;
+      cfg.kept.push({ name: 'mautic:test', config: fork });
+      cfg.fork.guid = 'new-guid';
+      machine({});
+      await run().finally(() => void (cfg.fork.guid = 'fork-guid'));
+      expect(asked()[0]).toBe('later');
+      expect(promotes()[0][0].params.fork).toBe('new-guid');
+    });
+  });
+
+  describe('a promote that swapped nothing, and a person has renamed the fork since', () => {
+    const SAYS = 'commands.repo.promote.renamed:{"name":"mautic:test","now":"mautic:mine"}';
+    const rename = () => {
+      cfg.kept = [{ name: 'mautic:mine', config: { repositoryGuid: 'fork-guid' } }];
+      cfg.records = {
+        mautic: { repositoryGuid: 'grand-guid' },
+        'mautic:mine': { repositoryGuid: 'fork-guid' },
+      };
+      cfg.exec.mockClear();
+      warnings.length = 0;
+      process.exitCode = 0;
+    };
+    const ends = async (answer: object) => {
+      cfg.exec.mockImplementation(({ functionName }: { functionName: string }) =>
+        Promise.resolve(
+          functionName === 'repository_promote' ? { ...answer, jobId: 'job-1' } : DONE
+        )
+      );
+      await run().catch(() => undefined);
+      rename();
+    };
+    const tickets = () => (log.store as TicketStore).tickets();
+    const FAILED = { success: false, error: 'no room', exitCode: 1, state: 'failed' };
+
+    it('its job failed: the new name is said, and it is no success', async () => {
+      await ends(FAILED);
+      expect(tickets()).toMatchObject([{ state: 'failed', stepsDone: [] }]);
+      await expect(run()).rejects.toMatchObject({ message: SAYS, exitCode: 5 });
+      expect(cfg.exec).not.toHaveBeenCalled();
+    });
+
+    const RUNNING = { success: true, exitCode: 0, state: 'running' };
+    it.each([
+      ['failed', SAYS],
+      ['cancelled', SAYS],
+      [
+        'running',
+        'commands.repo.promote.endUnseen:{"fork":"mautic:test","command":"rdc job wait job-1"}',
+      ],
+    ])('its end was not known, and it is %s: that is said', async (state, says) => {
+      await ends(RUNNING);
+      expect(tickets()).toMatchObject([{ state: 'running' }]);
+      log.status = { state, exit_code: 1 };
+      await expect(run()).rejects.toThrow(says);
+      expect(cfg.exec).not.toHaveBeenCalled();
+    });
+
+    it('its end was not known, and it was good: it is finished', async () => {
+      await ends(RUNNING);
+      log.status = { state: 'succeeded', exit_code: 0 };
+      log.text = JSON.stringify({ success: true, ran_before: { app: true } });
+      machine({});
+      cfg.keep.mockReset().mockResolvedValue('mautic:mine');
+      await run();
+      expect(asked()).toEqual(['now', 'repository_up']);
+    });
+
+    it('a failed one does not hide a good one of the same fork, nor one that is finished', async () => {
+      await ends(FAILED);
+      cfg.kept = [];
+      cfg.records = {};
+      machine({ ran_before: { app: true } }, { told: { success: false, error: 'gone' } });
+      await run();
+      cfg.exec.mockClear();
+      machine({});
+      log.text = JSON.stringify({ success: true, ran_before: { app: true } });
+      await run();
+      expect(asked()).toEqual(['now', 'repository_up']);
+      await expect(run()).rejects.toThrow('no tag of mautic:test');
+    });
+  });
+
+  describe('the name of the fork was used before', () => {
+    const GONE = { success: false, error: 'gone' };
+    const TODAY = Date.parse('2026-12-27T10:00:00Z');
+    beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: TODAY }));
+    afterEach(() => {
+      vi.useRealTimers();
+      cfg.fork.guid = 'fork-guid';
+    });
+
+    /** One promote of `mautic:test` with this GUID, after which its entry has the name `keptAs`. */
+    const promote = async (
+      guid: string,
+      keptAs: string,
+      told: object,
+      ran: object = { app: true }
+    ) => {
+      vi.setSystemTime(Date.now() + 60_000);
+      cfg.fork.guid = guid;
+      cfg.records['mautic:test'] = { repositoryGuid: guid };
+      cfg.kept.push({ name: 'mautic:test', config: { repositoryGuid: guid } });
+      cfg.keep.mockImplementation(() => {
+        delete cfg.records['mautic:test'];
+        cfg.records[keptAs] = { repositoryGuid: guid };
+        cfg.kept = [
+          ...cfg.kept.filter(({ config }) => config.repositoryGuid !== guid),
+          { name: keptAs, config: { repositoryGuid: guid } },
+        ];
+        return Promise.resolve(keptAs);
+      });
+      machine({ ran_before: ran }, { told });
+      await run();
+      clear();
+    };
+    const clear = () => {
+      cfg.exec.mockClear();
+      cfg.warn.mockClear();
+      warnings.length = 0;
+      process.exitCode = 0;
+    };
+    /** The same command again, now that the machine answers. The keep finds the entry by its GUID. */
+    const again = async (ran: object = { app: true }) => {
+      vi.setSystemTime(Date.now() + 60_000);
+      cfg.keep.mockImplementation((_fork: string, guid: string) =>
+        Promise.resolve(cfg.kept.find(({ config }) => config.repositoryGuid === guid)?.name)
+      );
+      log.text = JSON.stringify({ success: true, ran_before: ran });
+      machine({});
+      await run();
+    };
+    const told = () => promotes().map(([call]) => call.params.fork);
+
+    it('an earlier fork of it is finished, and the one of today is not: that one is finished', async () => {
+      await promote('g1', 'mautic:old-1', DONE);
+      await promote('g2', 'mautic:old-2', GONE);
+      await again();
+      expect(told()).toEqual(['g2']);
+      expect(asked()).toEqual(['now', 'repository_up']);
+      expect(process.exitCode ?? 0).toBe(0);
+    });
+
+    it('two are open: the newest is first', async () => {
+      await promote('g1', 'mautic:old-1', GONE);
+      await promote('g2', 'mautic:old-2', GONE);
+      await again();
+      expect(told()).toEqual(['g2']);
+      expect(ups()).toHaveLength(1);
+    });
+
+    it('an old one is open, and a later one is finished: the machine is told, and nothing is started', async () => {
+      await promote('g1', 'mautic:old-1', GONE);
+      await promote('g2', 'mautic:old-2', DONE, { app: false });
+      await again();
+      // What ran before the first is no word on what is to run after the second.
+      expect(asked()).toEqual(['now']);
+      expect(told()).toEqual(['g1']);
+      expect(warnings.join('\n')).toContain('rdc repo up mautic');
+      expect(process.exitCode ?? 0).toBe(0);
+      await expect(again()).rejects.toThrow('no tag of mautic:test');
+    });
+
+    it('the same fork was promoted twice under that name: the last time counts', async () => {
+      await promote('g1', 'mautic:old-1', DONE);
+      cfg.kept = [];
+      await promote('g1', 'mautic:old-2', GONE);
+      await again();
+      expect(asked()).toEqual(['now', 'repository_up']);
+    });
+
+    it('an open one of a GUID that was promoted since, under any name, is over', async () => {
+      await promote('g1', 'mautic:old-1', GONE);
+      cfg.fork.key = 'mautic:old-1';
+      cfg.keep.mockImplementation(() => Promise.resolve('mautic:back'));
+      vi.setSystemTime(Date.now() + 60_000);
+      machine({ ran_before: { app: true } });
+      await run().finally(() => void (cfg.fork.key = 'mautic:test'));
+      clear();
+      await expect(again()).rejects.toThrow('no tag of mautic:test');
+      expect(cfg.exec).not.toHaveBeenCalled();
+    });
+
+    /** A promote of a new fork of the name fails, and a person calls that fork `mautic:mine` then. */
+    const fails = async (guid: string) => {
+      vi.setSystemTime(Date.now() + 60_000);
+      cfg.fork.guid = guid;
+      const fork = { name: 'mautic:test', config: { repositoryGuid: guid } };
+      cfg.records['mautic:test'] = fork.config;
+      cfg.kept.push(fork);
+      const answer = { success: false, error: 'no', exitCode: 1, state: 'failed', jobId: 'job-2' };
+      cfg.exec.mockImplementation(({ functionName }: { functionName: string }) =>
+        Promise.resolve(functionName === 'repository_promote' ? answer : DONE)
+      );
+      await run().catch(() => undefined);
+      delete cfg.records['mautic:test'];
+      fork.name = 'mautic:mine';
+      cfg.records['mautic:mine'] = fork.config;
+      clear();
+    };
+
+    it('a failed one is named when the promotes before it are finished', async () => {
+      await promote('g1', 'mautic:old-1', DONE);
+      await fails('g2');
+      await expect(run()).rejects.toThrow('"now":"mautic:mine"');
+    });
+
+    it('a failed one that is newer does not hide an open one', async () => {
+      await promote('g1', 'mautic:old-1', GONE);
+      await fails('g2');
+      await again();
+      expect(told()).toEqual(['g1']);
+      // The failed one has swapped nothing, so what ran before the first still counts.
+      expect(ups()).toHaveLength(1);
+      await expect(run()).rejects.toThrow('"now":"mautic:mine"');
+    });
+  });
+
+  it('a step that fails with the code 0 is no success', async () => {
+    machine({ ran_before: { app: true } }, { told: { success: false, error: 'gone' } });
+    await run();
+    process.exitCode = 0;
+    const none = Object.assign(new CliExitError('GENERAL_ERROR', 'odd'), { exitCode: 0 });
+    cfg.reconcile.mockRejectedValue(none);
+    await run();
+    expect(process.exitCode).toBe(1);
+  });
+
+  it('a job that its machine does not know any more is no silent end', async () => {
+    machine({ ran_before: { app: true } }, { told: { success: false, error: 'gone' } });
+    await run();
+    process.exitCode = 0;
+    cfg.warn.mockClear();
+    log.steps = {
+      ...(log.steps as StepRunnerDeps),
+      claim: () => Promise.reject(new JobGoneError('job-1')),
+    };
+    await run();
+    expect(lines(cfg.warn)).toEqual([expect.stringContaining('settlePromote')]);
+    expect(process.exitCode).toBe(1);
+  });
+
   it('--skip-router-restart holds for the start as well', async () => {
     machine({ ran_before: { app: true } });
     await run('--skip-router-restart');
     expect(ups()[0].skipRouterRestart).toBe(true);
+    cfg.kept = [];
+    cfg.records = {};
     await run();
     expect(ups()[1].skipRouterRestart).toBeUndefined();
   });

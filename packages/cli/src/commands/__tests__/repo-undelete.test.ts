@@ -403,6 +403,16 @@ describe('a name or a number that is taken', () => {
     expect(h.live['shop:latest']).toMatchObject({ repositoryGuid: 'new', credential: 'other' });
   });
 
+  it('a fork under `latest` is offered a name with a tag of its own', async () => {
+    h.archive = [{ ...RECORD, grandGuid: 'app', parentGuid: 'app' }];
+    h.live = { 'shop:latest': { repositoryGuid: 'new', tag: 'latest', credential: 'other' } };
+    await expect(run('shop:latest')).rejects.toMatchObject({
+      next: { options: [{ run: 'rdc repo undelete shop:latest --as shop-restored:copy' }] },
+    });
+    await run('shop:latest', '--as', 'shop-restored:copy');
+    expect(undeletes()).toMatchObject([{ params: { repository: SHOP, as: 'shop-restored:copy' } }]);
+  });
+
   it('a fork that lives on is no other repository of that name', async () => {
     h.live = {
       'shop:test': { repositoryGuid: 'fork', grandGuid: SHOP, tag: 'test', credential: 'key' },

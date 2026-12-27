@@ -40,6 +40,7 @@ import { outputService } from '../core/output.js';
 import { controlDatastoreMount } from './cluster-kube.js';
 import { resolveExecutionTarget } from './cluster-target.js';
 import { dispatch, repoKeySlug } from './repo-replicate.js';
+import { setsOfApp } from './sets-of-app.js';
 
 /** Overlay-set label (shared with replicate; kube_delete scopes to it). */
 const REPLICA_LABEL = `${WK_INFRA_DOMAIN}/replica-set`;
@@ -85,9 +86,9 @@ export interface CanaryOptions {
 }
 
 /**
- * The canary set name (and Deployment/Service name) for a repo. There is exactly
- * ONE canary per repo (spec §4.4), so the name is DERIVED from the ref, not
- * passed in: `--service` chooses which stable Service the canary splits traffic
+ * The name of a new canary set (and its Deployment and Service). A repo gets ONE
+ * canary (spec §4.4), so the name is DERIVED from the ref, not passed in, and a
+ * recorded one is looked up with {@link canariesOf}: `--service` chooses which stable Service the canary splits traffic
  * with, it does not name the canary. For an untagged repo splitting its own
  * Service this is the same `<repo>-canary` key the old default produced.
  */
@@ -95,9 +96,9 @@ export function canarySetNameFor(repoKey: string): string {
   return `${repoKeySlug(repoKey)}-canary`;
 }
 
-/** The repo's managed canary set, or undefined when it has none. */
-export function getCanaryForRepo(repoKey: string): Promise<CanarySet | undefined> {
-  return getCanary(canarySetNameFor(repoKey));
+/** The canaries of a repo with their names, the one under the typed name first: a repo can be typed in two ways. */
+export async function canariesOf(repoKey: string): Promise<[name: string, set: CanarySet][]> {
+  return setsOfApp(await listCanaries(), repoKey, canarySetNameFor);
 }
 
 /**

@@ -12,6 +12,7 @@ import { parseRef } from '../services/addressing/ref-parser.js';
 import { configService } from '../services/config/config-resources.js';
 import { meantArchived } from '../services/config/config-resources-archive.js';
 import { liveNamed } from '../services/config/live-by-name.js';
+import { shortArchived, shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import type { DeleteEndAnswer, DeleteKeepAnswer } from '../services/repo/deleted-contract.js';
@@ -68,12 +69,8 @@ export interface AsideRecord {
   datastore?: string;
 }
 
-/** `shop`, or `shop:test` for another tag than the first one. */
-const nameOf = ({ name, tag }: ArchivedRepository): string =>
-  tag === 'latest' ? name : `${name}:${tag}`;
-
 const meantBy = ({ record, machine, datastore }: AsideRecord): Meant => ({
-  name: nameOf(record),
+  name: shortArchived(record),
   record,
   machine,
   datastore,
@@ -83,7 +80,7 @@ const meantBy = ({ record, machine, datastore }: AsideRecord): Meant => ({
 export async function assertOnePlace(name: string, machine: string, guid: string): Promise<void> {
   const kept = (await otherPlaces(guid, machine)).kept.map((one) => one.machine);
   if (kept.length === 0) return;
-  const family = name.replace(/:latest$/, '');
+  const family = shortName(name);
   const refOf = await exactRefs();
   throw stateMismatch(
     t('commands.repo.delete.twoPlaces', { repository: family, machine, others: kept.join(', ') }),
@@ -159,7 +156,7 @@ async function runsThere(aside: AsideRecord, debug: boolean | undefined): Promis
 /** What is lost, said before anything is deleted. One that can be a copy is asked about as a copy, which gets no week. */
 async function questionFor(aside: AsideRecord, now: boolean, debug?: boolean): Promise<string> {
   const { record, machine } = aside;
-  const about = { repository: nameOf(record), machine };
+  const about = { repository: shortArchived(record), machine };
   const confirm = t('commands.repo.delete.confirm', about);
   if (!isInPlace(aside)) return confirm;
   const isOriginal = (await kindOf(record)) === 'original';
@@ -183,7 +180,7 @@ async function mayGoOn(aside: AsideRecord, options: AsideDeleteOptions): Promise
 /** What `--dry-run` says. `now`: null when only the machine can tell whether this one gets the week. */
 async function previewOf(aside: AsideRecord, options: AsideDeleteOptions): Promise<object> {
   const { record, machine } = aside;
-  const about = { repository: nameOf(record), machine, guid: record.repositoryGuid };
+  const about = { repository: shortArchived(record), machine, guid: record.repositoryGuid };
   const now = options.now === true;
   if (!isInPlace(aside)) {
     return { dryRun: true, ...about, alreadyAside: true, asideUntil: record.asideUntil, now };
@@ -201,13 +198,13 @@ async function settleEnded(aside: AsideRecord, purgeBackups: boolean): Promise<v
   const { record, machine } = aside;
   const guid = record.repositoryGuid;
   await configService.setArchivedAside([{ guid, machine }]);
-  const repository = nameOf(record);
+  const repository = shortArchived(record);
   await settleBackupsOf({ repository, record, machine, purgeBackups, isInUse: false });
 }
 
 /** Backups go only with the last disk that they are of, and never by a fork: its snapshots are in the line of its app. */
 async function assertMayPurge({ record, machine }: AsideRecord, now: boolean): Promise<void> {
-  const repository = nameOf(record);
+  const repository = shortArchived(record);
   const guid = record.repositoryGuid;
   if (isFork(record)) {
     throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository }));
@@ -224,7 +221,7 @@ async function assertMayPurge({ record, machine }: AsideRecord, now: boolean): P
 /** What has to be right before the machine is asked. False when a person says no, or for a preview, which is printed. */
 async function mayAsk(aside: AsideRecord, options: AsideDeleteOptions): Promise<boolean> {
   const { record, machine } = aside;
-  const name = nameOf(record);
+  const name = shortArchived(record);
   const now = options.now === true;
   if (now) await assertPersonDeletesNow(name, machine, options.dryRun);
   if (options.purgeBackups) await assertMayPurge(aside, now);
@@ -245,7 +242,7 @@ async function isKept(aside: AsideRecord, debug: boolean | undefined): Promise<b
   const { record, machine, datastore } = aside;
   const list = await listDeleted(machine, { debug, datastore, repository: record.repositoryGuid });
   const state = await diskStateOf(record, { machine, datastore }, list);
-  const about = { repository: nameOf(record), machine };
+  const about = { repository: shortArchived(record), machine };
   if (list.lives === true || state.is === 'lives') {
     // Neither its key nor its backups are those of a deleted one.
     const command = `rdc repo undelete ${record.repositoryGuid}@${machine}`;
@@ -269,7 +266,7 @@ async function tryLeftAgain(
   debug: boolean | undefined
 ): Promise<void> {
   const { record, machine, datastore } = aside;
-  const repository = nameOf(record);
+  const repository = shortArchived(record);
   const guid = record.repositoryGuid;
   const { live: to } = await otherPlaces(guid, machine);
   outputService.info(t('commands.repo.delete.starting', { repository, machine }));
@@ -298,7 +295,7 @@ async function deleteLeft(aside: AsideRecord, debug: boolean | undefined): Promi
     })
   );
   if (!result.success) {
-    if (!renderDeleteRefusal(nameOf(record), machine, result)) {
+    if (!renderDeleteRefusal(shortArchived(record), machine, result)) {
       renderLocalExecutionFailure(result, t('commands.repo.delete.failed'));
     }
     return false;
@@ -337,7 +334,7 @@ export async function deleteArchivedAside(
 ): Promise<void> {
   if (!(await mayAsk(aside, options))) return;
   const { machine, record } = aside;
-  const repository = nameOf(record);
+  const repository = shortArchived(record);
   const now = options.now === true;
   if (isInPlace(aside)) {
     await tryLeftAgain(aside, now, options.debug);
@@ -378,7 +375,7 @@ export async function deleteArchivedAside(
 
 /** The first mark stays, so sending it again only makes up for one that the server did not get. */
 async function settleKept(aside: AsideRecord, answer: DeleteKeepAnswer): Promise<void> {
-  const name = nameOf(aside.record);
+  const name = shortArchived(aside.record);
   const { record, machine } = aside;
   const until = utcTime(earliestEnd(answer));
   sayKeptAside(name, machine, answer);
@@ -399,7 +396,7 @@ async function callMachine(
   debug: boolean | undefined
 ): Promise<DeleteKeepAnswer | DeleteEndAnswer | object | undefined> {
   const { record, machine, datastore } = aside;
-  const name = nameOf(record);
+  const name = shortArchived(record);
   const guid = record.repositoryGuid;
   const functionName = now ? 'repository_delete_end' : 'repository_delete_keep';
   const result = await deleteAsMeant(meantBy(aside), functionName, (expect) =>

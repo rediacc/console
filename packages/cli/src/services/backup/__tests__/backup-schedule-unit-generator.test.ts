@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WK_BENCH_ORIGIN, WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../../../types/index.js';
 import { computeDesiredUnits } from '../backup-schedule-reconcile.js';
 import type { ScheduleUnitSpec } from '../backup-schedule-targets.js';
@@ -231,15 +231,28 @@ describe('one snapshot command per enabled destination', () => {
     );
     const lines = execLines(serviceContent);
     const [isolated, ...rest] = lines;
-    expect(isolated.startsWith("/bin/sh -c 'rc=0; ")).toBe(true);
+    expect(isolated.startsWith("/bin/sh -c '")).toBe(true);
     const first = isolated.indexOf('--store eu-west');
     const second = isolated.indexOf('--store office-rustfs');
     expect(first).toBeGreaterThan(0);
     expect(second).toBeGreaterThan(first);
-    expect(isolated.match(/ \|\| rc=1;/g)).toHaveLength(2);
+    expect(isolated.match(/; run \S*renet /g)).toHaveLength(2);
     expect(isolated.endsWith(" exit $$rc'")).toBe(true);
     // The spot verify stays its own line after the group, so a failed snapshot is still never verified.
     for (const line of rest) expect(line).not.toContain('--store');
+  });
+
+  it('writes each command as `run <command> ;`, the form from which renet reads the destinations', () => {
+    // As renet reads the unit: each `backup snapshot` up to a `|` or a `;` is one destination, and one without `--store` is home.
+    const storesOf = (line: string) =>
+      [...line.matchAll(/ backup snapshot ([^|;]*)/g)].map(
+        ([, args]) => / --store (\S+)/.exec(` ${args}`)?.[1] ?? 'home'
+      );
+    const commands = build([home, west, office]);
+    const [line] = isolateCommands(commands);
+    for (const command of commands) expect(line).toContain(` run ${command} ; `);
+    expect(storesOf(line)).toEqual(['home', 'eu-west', 'office-rustfs']);
+    expect(storesOf(isolateCommands(build([office]))[0])).toEqual(['office-rustfs']);
   });
 
   it('executes the isolation as written: first fails, second still runs, exit is non-zero', () => {
@@ -252,34 +265,96 @@ describe('one snapshot command per enabled destination', () => {
     expect(run(['true', 'echo b']).status).toBe(0);
   });
 
-  it('hands a stop on to the cold command that runs, waits for it and begins no other one', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'cold-unit-'));
-    const command = join(dir, 'one.sh');
-    // It takes its time to end, as renet does while it starts the apps again.
-    writeFileSync(
-      command,
-      `trap 'sleep 0.3; echo "$1 brought back"; exit 1' TERM\necho "$1 began"\ni=0\nwhile [ $i -lt $2 ]; do sleep 0.1; i=$((i+1)); done\necho "$1 done"\n`
-    );
-    const line = (tenths: number) =>
-      isolateCommands([`sh ${command} A ${tenths}`, `sh ${command} B 1`], true)[0]
-        .replace(/^\/bin\/sh -c '(.*)'$/, '$1')
-        .replaceAll('$$', '$');
-    const run = (tenths: number, stop: boolean): Promise<{ out: string; code: number | null }> =>
+  describe('that is told to stop', () => {
+    let dir: string;
+    beforeAll(() => {
+      dir = mkdtempSync(join(tmpdir(), 'told-unit-'));
+      // Its name, how long it works, its own end, and its end when it is told to stop. It takes its time to end, as renet does while it starts the apps again.
+      writeFileSync(
+        join(dir, 'one.sh'),
+        `trap 'sleep 0.3; echo "$1 brought back"; exit $4' TERM\necho "$1 began"\ni=0\nwhile [ $i -lt $2 ]; do sleep 0.1; i=$((i+1)); done\necho "$1 done"\nexit $3\n`
+      );
+    });
+    afterAll(() => rmSync(dir, { recursive: true }));
+
+    /** Runs the line of the unit, and tells its shell to stop once `stopAt` is printed. */
+    const run = (
+      commands: string[],
+      stopAt?: string
+    ): Promise<{ out: string[]; code: number | null }> =>
       new Promise((resolve) => {
-        const shell = spawn('/bin/sh', ['-c', line(tenths)]);
+        const line = isolateCommands(commands.map((c) => `sh ${join(dir, 'one.sh')} ${c}`))[0]
+          .replace(/^\/bin\/sh -c '(.*)'$/, '$1')
+          .replaceAll('$$', '$');
+        const shell = spawn('/bin/sh', ['-c', line]);
         let out = '';
         shell.stdout.on('data', (data) => {
           out += data;
-          if (stop && out === 'A began\n') shell.kill('SIGTERM');
+          if (stopAt && out.endsWith(`${stopAt}\n`)) shell.kill('SIGTERM');
         });
-        shell.on('close', (code) => resolve({ out, code }));
+        shell.on('close', (code) => resolve({ out: out.trim().split('\n'), code }));
       });
-    try {
-      expect(await run(1, false)).toEqual({ out: 'A began\nA done\nB began\nB done\n', code: 0 });
-      expect(await run(300, true)).toEqual({ out: 'A began\nA brought back\n', code: 1 });
-    } finally {
-      rmSync(dir, { recursive: true });
-    }
+
+    it.each([
+      [
+        'runs all without a stop',
+        ['A 1 0 22', 'B 1 0 22'],
+        '',
+        0,
+        ['A began', 'A done', 'B began', 'B done'],
+      ],
+      [
+        'a 122 without a stop is a failure',
+        ['A 1 122 22', 'B 1 0 22'],
+        '',
+        1,
+        ['A began', 'A done', 'B began', 'B done'],
+      ],
+      [
+        'a 22 without a stop is a failure',
+        ['A 1 22 22', 'B 1 0 22'],
+        '',
+        1,
+        ['A began', 'A done', 'B began', 'B done'],
+      ],
+      [
+        'ends with 22, waits and begins no other one',
+        ['A 300 0 22', 'B 1 0 22'],
+        'A began',
+        22,
+        ['A began', 'A brought back'],
+      ],
+      [
+        'a stop of the last one',
+        ['A 1 0 22', 'B 300 0 22'],
+        'B began',
+        22,
+        ['A began', 'A done', 'B began', 'B brought back'],
+      ],
+      [
+        'a failure before stays one',
+        ['A 1 5 22', 'B 300 0 22'],
+        'B began',
+        1,
+        ['A began', 'A done', 'B began', 'B brought back'],
+      ],
+      [
+        'an app that stays down stays a failure',
+        ['A 300 0 1', 'B 1 0 22'],
+        'A began',
+        1,
+        ['A began', 'A brought back'],
+      ],
+      [
+        'one that is not begun after a good one',
+        ['A 300 0 0', 'B 1 0 22'],
+        'A began',
+        1,
+        ['A began', 'A brought back'],
+      ],
+    ])('%s', async (_what, commands, stopAt, code, out) => {
+      expect(await run(commands, stopAt)).toEqual({ out, code });
+    });
   });
 
   it('keeps a single command bare', () => {

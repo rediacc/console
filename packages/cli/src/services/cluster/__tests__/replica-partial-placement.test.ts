@@ -24,6 +24,7 @@ vi.mock('../../config/config-resources.js', () => ({
     getCurrent: vi.fn(() => Promise.resolve({ state: {} })),
     setStateBucket: mockRecord,
     getLocalMachine: vi.fn((name: string) => Promise.resolve({ ip: `10.0.0.${name.slice(-1)}` })),
+    getRepositoryKey: (ref: string) => Promise.resolve(ref),
     getRepository: vi.fn(() => Promise.resolve({ repositoryGuid: 'guid-sqldb' })),
   },
 }));

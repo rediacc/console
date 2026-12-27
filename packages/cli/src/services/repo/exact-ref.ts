@@ -9,6 +9,7 @@
 import { isValidGuid } from '@rediacc/shared/validation';
 import { configService } from '../config/config-resources.js';
 import { grandTagsOf, printableRef } from '../config/config-resources-resolve.js';
+import { fullName } from '../config/short-name.js';
 
 declare const exact: unique symbol;
 export type ExactRef = string & { readonly [exact]: true };
@@ -29,12 +30,11 @@ export async function exactRefs(): Promise<(name: string) => ExactRef> {
 export const exactRef = async (name: string): Promise<ExactRef> => (await exactRefs())(name);
 
 /**
- * A GUID, or the key of an entry, for a place that cannot wait for the config. Every key has a tag, also in a config of
- * an older rdc (`flattenRepositories`), and where rdc says a name it leaves out `latest` alone. So a bare one is `latest`, and an
- * original under another tag comes with that tag.
+ * A GUID, or a name, for a place that cannot wait for the config. A bare name gets the tag of the repository that it means
+ * (short-name.ts), since a strict command may not take it bare.
  */
 export const keyRef = (key: string): ExactRef =>
-  (key.includes(':') || isValidGuid(key) ? key : `${key}:latest`) as ExactRef;
+  (isValidGuid(key) ? key : fullName(key)) as ExactRef;
 
 /** A ref that rdc has just taken for the same command. */
 export const typedRef = (ref: string): ExactRef => ref as ExactRef;

@@ -32,11 +32,13 @@ vi.mock('../../utils/errors.js', async (importOriginal) => ({
 const { assertRepoUnmountedForResize, registerExtendedRepoCommands } = await import(
   '../repo-extended.js'
 );
+const { outputService } = await import('../../services/core/output.js');
 const { Command } = await import('commander');
 const { PreconditionValidationError } = await import('../../utils/errors.js');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockExecute.mockResolvedValue({ success: true });
   mockGetRepository.mockResolvedValue({ repositoryGuid: 'guid-1' });
 });
 
@@ -84,5 +86,19 @@ describe('repo resize action', () => {
     await program().parseAsync(['repo', 'resize', 'shop', '--size', '20G'], { from: 'user' });
     expect(mockExecute).toHaveBeenCalledTimes(1);
     expect(mockExecute.mock.calls[0][0]).toBe('repository_resize');
+  });
+
+  it.each([
+    ['done', { success: true }, ['services.neverStarted.notRunning:{"name":"shop"}']],
+    ['failed', { success: false }, []],
+    ['still at work', { success: true, state: 'running' }, []],
+  ])('%s: says that the app does not run only when that is so', async (_how, result, said) => {
+    const info = vi.spyOn(outputService, 'info').mockReturnValue(undefined);
+    mockProbe.mockResolvedValue(false);
+    mockExecute.mockResolvedValue(result);
+    await program().parseAsync(['repo', 'resize', 'shop', '--size', '20G'], { from: 'user' });
+    expect(info.mock.calls.flat()).toEqual(said);
+    expect(mockHandleError).not.toHaveBeenCalled();
+    info.mockRestore();
   });
 });

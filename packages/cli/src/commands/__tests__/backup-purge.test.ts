@@ -46,7 +46,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
       get: (_target, prop: string | symbol) => {
         if (typeof prop !== 'string' || prop === 'then') return undefined;
         if (prop === 'getRepository') {
-          return async (key: string) => repos.get(key);
+          // A bare "desk" means the original that its family points at.
+          return async (key: string) => repos.get(key === 'desk' ? 'desk:live' : key);
         }
         if (prop === 'getRepositoryGuidMap') {
           return async () =>
@@ -407,6 +408,65 @@ describe('backup purge', () => {
   it("a fork is refused before any account call: its lineage is the parent's", async () => {
     await expect(run(['shop:fork', '-y'])).rejects.toThrow('commands.backup.purge.forkRefused');
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  describe('a family of two originals', () => {
+    beforeEach(() => {
+      repos.clear();
+      repos.set('desk:live', { repositoryGuid: LINEAGE });
+      repos.set('desk:latest', { repositoryGuid: 'other-guid-2' });
+      mockResolveRef.mockImplementation((ref: string) =>
+        Promise.resolve({ repoKey: ref, name: 'desk', tag: ref.split(':')[1] ?? 'live' })
+      );
+    });
+
+    it.each([
+      [['-y'], ''],
+      [['--dry-run'], ' --dry-run'],
+      [['--cancel'], ' --cancel'],
+    ])(
+      'the bare name with %s is refused with both, before any account call',
+      async (flags, said) => {
+        const failure = await run(['desk', ...flags]).catch((error: unknown) => error);
+
+        expect(failure).toMatchObject({
+          next: {
+            options: [
+              { run: `rdc backup purge desk:live${said}` },
+              { run: `rdc backup purge desk:latest${said}` },
+            ],
+          },
+        });
+        expect(mockFetch).not.toHaveBeenCalled();
+        expect(mockAskInput).not.toHaveBeenCalled();
+      }
+    );
+
+    it('the bare name purges as before while the other one is a fork, whatever else is in the config', async () => {
+      repos.set('desk:latest', { repositoryGuid: 'other-guid-2', grandGuid: LINEAGE });
+      repos.set('shop:latest', { repositoryGuid: 'shop-guid-3' });
+      await run(['desk', '-y']);
+
+      expect(deleteCalls().map(([path]) => path)).toEqual([
+        `/account/api/v1/backups/lineages/${LINEAGE}`,
+      ]);
+    });
+
+    it('an agent that may not purge hears that, and no command', async () => {
+      mockPolicy.mockRejectedValue(new Error('refused by the policy'));
+      await expect(run(['desk', '-y'])).rejects.toThrow('refused by the policy');
+    });
+
+    it.each([
+      ['desk:live', LINEAGE],
+      ['desk:latest', 'other-guid-2'],
+    ])('%s purges its own backups', async (ref, lineage) => {
+      await run([ref, '-y']);
+
+      expect(deleteCalls().map(([path]) => path)).toEqual([
+        `/account/api/v1/backups/lineages/${lineage}`,
+      ]);
+    });
   });
 
   it('the agent policy refusal stops the purge before any account call', async () => {

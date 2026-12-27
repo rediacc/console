@@ -22,6 +22,7 @@ import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { utcTime } from '../../utils/utc-time.js';
 import { settleDeletedRepoLicense } from '../account/license-retire.js';
 import { configService } from '../config/config-resources.js';
+import { isOriginalKey, shortName } from '../config/short-name.js';
 import { outputService } from '../core/output.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { callFailed } from '../executor/busy.js';
@@ -459,9 +460,9 @@ async function refuseStrangers(machine: string, guids: readonly string[]): Promi
   const strangers = await strangersAmong(new Set(guids.map((guid) => guid.toLowerCase())), machine);
   if (strangers.length === 0) return;
   const lines = strangers.map(({ name, home }) => {
-    const [app, tag] = name.split(':');
-    return tag === undefined || tag === 'latest'
-      ? t('services.destroyGuard.strangerApp', { name: app, home })
+    const app = name.split(':')[0];
+    return isOriginalKey(name)
+      ? t('services.destroyGuard.strangerApp', { name: shortName(name), home })
       : t('services.destroyGuard.strangerFork', { name, app, home });
   });
   const look = {

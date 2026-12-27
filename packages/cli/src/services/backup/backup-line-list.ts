@@ -7,13 +7,12 @@ import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
 import { personIsHere } from '../../utils/person-here.js';
 import { shortCode } from '../account/machine-view.js';
+import { shortName } from '../config/short-name.js';
 import type { BackupLine, Choice, NamedRepository } from './backup-lines.js';
 import { HOME_STORE } from './backup-store-pick.js';
 
-export const withoutLatest = (key: string): string => key.replace(/:latest$/, '');
-
 export const whyInDoubt = ({ key, machine }: NamedRepository): string =>
-  `"${withoutLatest(key)}" has newer backups from a machine that this config does not know. ${machine ? `"${machine}"` : 'Its machine'} may have been installed anew since, or it is a copy somewhere else`;
+  `"${shortName(key)}" has newer backups from a machine that this config does not know. ${machine ? `"${machine}"` : 'Its machine'} may have been installed anew since, or it is a copy somewhere else`;
 
 export function why(
   { key, machine }: NamedRepository,
@@ -83,10 +82,10 @@ const nightly = (
   `rdc backup download ${repo}@${certain.has(machineName) ? machineName : shortCode(String(machineId))} --store --to <directory>`;
 const browse = (repo: string): string => `rdc backup browse ${repo} --at <id>`;
 const restore = ({ key, machine = '<machine>' }: NamedRepository): string =>
-  `rdc backup restore ${withoutLatest(key)}@${machine} -m <machine> --as <name> --at <id>`;
+  `rdc backup restore ${shortName(key)}@${machine} -m <machine> --as <name> --at <id>`;
 
 function waysOfRestore({ named, own, others, certain }: Offer): string[] {
-  const name = withoutLatest(named.key);
+  const name = shortName(named.key);
   const elsewhere = [...certain].filter((place) => place !== named.machine);
   return [
     ...(own.length > 0 ? [`One of "${name}": repeat the command with --at <id>`] : []),
@@ -101,11 +100,11 @@ function waysOfRestore({ named, own, others, certain }: Offer): string[] {
 
 /** Neither needs the licence of the app on its machine: a restore gets one for the lineage it reads. */
 export const waysToEarlier = (named: NamedRepository, id: string): string =>
-  `${restore(named)}, or ${download(withoutLatest(named.key))}`.replaceAll('<id>', id);
+  `${restore(named)}, or ${download(shortName(named.key))}`.replaceAll('<id>', id);
 
 /** `browse`, `check` and `download` name the repository itself. The first two read on its machine, which may be the one that has died. */
 function waysOfReading({ named, own, others, forks, certain }: Offer): string[] {
-  const name = withoutLatest(named.key);
+  const name = shortName(named.key);
   const command = named.command === 'download' ? download : browse;
   const repositories = [...(own.length > 0 ? [name] : []), ...forks];
   const onMachine = named.command !== 'download' && repositories.length > 0;
@@ -136,7 +135,7 @@ function waysOn(named: NamedRepository, choices: Choice[]): string {
   const others = lines.filter((line) => line.repositoryGuid !== named.guid);
   const offer: Offer = {
     ...{ named, others, own: lines.filter((line) => line.repositoryGuid === named.guid) },
-    forks: [...new Set(others.flatMap(({ key }) => (key ? [withoutLatest(key)] : [])))],
+    forks: [...new Set(others.flatMap(({ key }) => (key ? [shortName(key)] : [])))],
     certain: certainMachines(choices.filter(({ line }) => line.repositoryGuid === named.guid)),
   };
   if (!isAgentEnvironment()) {
@@ -161,7 +160,7 @@ export const FOR_THE_PERSON =
 function restoresOf({ named, own, others }: Offer): string[] {
   const line = named.withItsLicence ? 'the same command with --at <id>' : restore(named);
   return [
-    ...(own.length > 0 ? [`One of "${withoutLatest(named.key)}": ${line}`] : []),
+    ...(own.length > 0 ? [`One of "${shortName(named.key)}": ${line}`] : []),
     ...(others.length > 0 ? [`One of another repository: ${line} --any-stream`] : []),
   ];
 }
@@ -179,7 +178,7 @@ export function runByThePerson(
   const way =
     named.command === 'restore' || key === undefined
       ? `${whole}${isOwn ? '' : ' --any-stream'}`
-      : read(withoutLatest(key));
+      : read(shortName(key));
   return `Which one is meant is a question for the person: ask them. ${FOR_THE_PERSON}: ${way}`.replaceAll(
     '<id>',
     id

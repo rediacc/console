@@ -56,6 +56,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'backup.coverage.absent',
     'backup.run.missed',
     'backup.run.refused',
+    'backup.run.app-down',
     'backup.schedule.outdated',
     'backup.schedule.not-compared',
     'repo.interrupted',

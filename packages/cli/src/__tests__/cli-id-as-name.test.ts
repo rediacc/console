@@ -149,6 +149,27 @@ describe('a command that takes the name of an app takes its id', () => {
   });
 });
 
+describe('a family of two originals', () => {
+  const OTHER = '66666666-6666-4666-8666-666666666666';
+  it.each([
+    ['of its own', { repositoryGuid: OTHER }],
+    ['restored from another app', { repositoryGuid: OTHER, grandGuid: STRANGER }],
+  ])('an id is never the bare name, with one under `latest` %s', async (_what, latest) => {
+    const desk = {
+      grand: 'live',
+      placement: { machine: 'm1' },
+      tags: { live: { repositoryGuid: SHOP }, latest },
+    };
+    vi.spyOn(configService, 'getCurrent').mockResolvedValue({
+      ...CONFIG,
+      resources: { ...CONFIG.resources, repositories: { desk } },
+    } as unknown as RdcConfig);
+
+    expect((await run('backup purge', SHOP)).processed[0]).toBe('desk:live');
+    expect((await run('backup purge', OTHER)).processed[0]).toBe('desk:latest');
+  });
+});
+
 describe('what is no id of an app of this config stays as it was typed', () => {
   it.each([
     ['another id', STRANGER],

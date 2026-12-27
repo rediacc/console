@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import { t } from '../i18n/index.js';
-import { listCanaries } from '../services/cluster/repo-release.js';
-import { listReplicaSets } from '../services/cluster/repo-replicate.js';
+import { canariesOf } from '../services/cluster/repo-release.js';
+import { replicaSetsOf } from '../services/cluster/repo-replicate.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
@@ -420,10 +420,7 @@ export function registerRepoCommands(program: Command): void {
           );
           if (!result.success || result.state === 'running') return;
           // Managed replica sets are CRUD-from-birth state (R2-F17): surface any set built on this repo alongside its status.
-          const replicaSets = Object.entries(await listReplicaSets()).filter(
-            ([, set]) => set.repo === name
-          );
-          for (const [setName, set] of replicaSets) {
+          for (const [setName, set] of await replicaSetsOf(repoKey)) {
             const freshness = set.refreshedAt
               ? `refreshed ${set.refreshedAt}`
               : `created ${set.createdAt}`;
@@ -432,10 +429,7 @@ export function registerRepoCommands(program: Command): void {
                 `${set.replicas.map((r) => r.node).join(', ')} (${freshness})`
             );
           }
-          const canaries = Object.entries(await listCanaries()).filter(
-            ([, set]) => set.repo === name
-          );
-          for (const [setName, set] of canaries) {
+          for (const [setName, set] of await canariesOf(repoKey)) {
             outputService.info(
               `Canary "${setName}": ${set.weight}% -> ${set.image} ` +
                 `(stable service ${set.service}, undo snapshot ${set.undoSnapshot})`

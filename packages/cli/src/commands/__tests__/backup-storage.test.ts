@@ -51,7 +51,11 @@ vi.mock('../../services/backup/backup-runs-state.js', () => ({
 const mockGetRepository = vi.hoisted(() => vi.fn());
 const mockGetCurrent = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { getRepository: mockGetRepository, getCurrent: mockGetCurrent },
+  configService: {
+    getRepository: mockGetRepository,
+    getCurrent: mockGetCurrent,
+    listRepositories: () => Promise.resolve([]),
+  },
 }));
 
 const mockPrint = vi.hoisted(() => vi.fn());

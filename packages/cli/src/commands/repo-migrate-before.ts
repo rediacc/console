@@ -4,6 +4,7 @@
  */
 
 import { t } from '../i18n/index.js';
+import { shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import type { DeletedEntry } from '../services/repo/deleted-contract.js';
 import { nowCommand } from '../services/repo/deleted-refusal.js';
@@ -17,9 +18,6 @@ import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { utcTime } from '../utils/utc-time.js';
 import { movedElsewhere, oldDiskHere, writtenAfterwards } from './repo-migrate-said.js';
 
-/** The name of an app as a person types it. */
-const bare = (repoKey: string): string => repoKey.replace(/:latest$/, '');
-
 /** Two ways on from an old disk at the target: take that one back, or give it up and move again. */
 async function oldDiskThere(
   repoKey: string,
@@ -27,7 +25,7 @@ async function oldDiskThere(
   to: string,
   until: string | null
 ): Promise<CliExitError> {
-  const name = bare(repoKey);
+  const name = shortName(repoKey);
   const ref = await exactRef(repoKey);
   const when = until ?? t('commands.repo.admin.archive.purge.noEnd');
   const takeBack = [
@@ -63,7 +61,7 @@ const leftByMoveTo = (from: string, { move, movedTo, livesHere }: DeletedEntry):
 async function assertRoomThere({ guid, name, from, to, debug }: Moving): Promise<void> {
   const list = await listForMove(to, { guid, debug });
   if (olderDiskOf(list, guid)) {
-    throw stateMismatch(t('commands.repo.migrate.bothThere', { name: bare(name), to }), {
+    throw stateMismatch(t('commands.repo.migrate.bothThere', { name: shortName(name), to }), {
       next: {
         summary: t('commands.repo.undelete.notFoundNext'),
         options: [
@@ -87,7 +85,7 @@ async function assertRoomThere({ guid, name, from, to, debug }: Moving): Promise
     );
   }
   if (list.error !== null) {
-    outputService.warn(t('commands.repo.migrate.oldThereUnknown', { name: bare(name), to }));
+    outputService.warn(t('commands.repo.migrate.oldThereUnknown', { name: shortName(name), to }));
   }
 }
 

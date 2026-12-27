@@ -6,6 +6,7 @@
 import { t } from '../../i18n/index.js';
 import { newestBackups } from '../../services/backup/backup-lines.js';
 import { configService } from '../../services/config/config-resources.js';
+import { shortName } from '../../services/config/short-name.js';
 import { outputService } from '../../services/core/output.js';
 import { currentRequestContext } from '../../services/core/request-context.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
@@ -44,7 +45,7 @@ export async function mayDestroy(
 
 async function sayApps(holds: readonly string[]): Promise<string> {
   if (holds.length === 0) return t('commands.machine.deprovision.holdsNothing');
-  const names = holds.map((name) => name.replace(/:latest$/, ''));
+  const names = holds.map(shortName);
   const count = holds.length;
   let backups: ReadonlyMap<string, string>;
   try {

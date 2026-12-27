@@ -8,11 +8,9 @@
 
 import { t } from '../../i18n/index.js';
 import { configService } from '../config/config-resources.js';
+import { shortName } from '../config/short-name.js';
 import { sameGuid } from './deleted-week.js';
 import { machineOf } from './machine-of.js';
-
-/** The name without the tag that everything has. */
-export const shortName = (name: string): string => name.replace(/:latest$/, '');
 
 /** How the copy of `name` on `machine` is started, when the config has the app on `home`. */
 export function startWay(name: string, machine: string, home: string | undefined): string {

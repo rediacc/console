@@ -39,8 +39,10 @@ interface EndedRun {
   at: string;
   result: string;
   missed?: Record<string, string>;
-  /** The run backed up nothing at all, and why. */
+  /** The run did not come to its end, and why. One that was cut off may have stored an app before. */
   reason?: string;
+  /** By GUID, the apps that were stopped for their copy and did not run at the end of the run. The value is a whole sentence. */
+  not_running?: Record<string, string>;
 }
 
 /** The runs to judge: the last of each kind. An older renet knows only the one that ended last of all; an empty list accuses nobody. */
@@ -53,7 +55,7 @@ function endedRuns({ backup_coverage: coverage }: Listed): EndedRun[] {
 const NO_SCHEDULE = 'backup';
 
 /** What one failed run left out, each finding under what makes it another one than those of the other runs. */
-function findingsOf(run: EndedRun): [string, HealthFinding][] {
+function leftOut(run: EndedRun): [string, HealthFinding][] {
   const { schedule, store, at, reason } = run;
   const which = `The last run${schedule ? ` of the backup schedule ${schedule}` : ''}`;
   if (reason) {
@@ -61,7 +63,7 @@ function findingsOf(run: EndedRun): [string, HealthFinding][] {
       code: 'backup.run.refused',
       severity: 'error',
       subject: schedule ?? NO_SCHEDULE,
-      detail: `${which} (${at}) backed up nothing: ${reason}`,
+      detail: `${which} (${at}) did not come to its end: ${reason}`,
     });
     return [[JSON.stringify([schedule, reason]), finding]];
   }
@@ -77,6 +79,25 @@ function findingsOf(run: EndedRun): [string, HealthFinding][] {
     }),
   ]);
 }
+
+/** The apps that a run has stopped and that were down at its end. Whether one runs by now is said by its own finding. */
+function notRunning({ schedule, at, not_running: down }: EndedRun): [string, HealthFinding][] {
+  return Object.entries(down ?? {}).map(([guid, text]) => [
+    JSON.stringify(['down', guid, text]),
+    withFix({
+      code: 'backup.run.app-down',
+      severity: 'error',
+      subject: guid,
+      detail: `The last run${schedule ? ` of the backup schedule ${schedule}` : ''} (${at}): ${text}`,
+      target: { repository: guid },
+    }),
+  ]);
+}
+
+const findingsOf = (run: EndedRun): [string, HealthFinding][] => [
+  ...leftOut(run),
+  ...notRunning(run),
+];
 
 /**
  * What the last backup runs left out. A repository that was only busy is no finding: the next run takes it. The same said

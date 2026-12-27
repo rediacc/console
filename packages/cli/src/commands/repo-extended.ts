@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
+import { notRunningYet } from '../services/repo/never-started.js';
 import { probeRepoMounted } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { handleError, PreconditionValidationError, ValidationError } from '../utils/errors.js';
@@ -132,7 +133,7 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
           await assertRepoUnmountedForResize(ref, repoKey, machineName);
-          await executeRepoFunction(
+          const result = await executeRepoFunction(
             'repository_resize',
             repoKey,
             machineName,
@@ -152,6 +153,9 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
               failed: t('commands.repo.resize.failed'),
             }
           );
+          // The resize needs it down, and nothing starts it again.
+          if (result.success && result.state !== 'running')
+            outputService.info(notRunningYet(repoKey));
         } catch (error) {
           handleError(error);
         }

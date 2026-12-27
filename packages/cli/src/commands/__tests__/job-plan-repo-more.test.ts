@@ -588,7 +588,7 @@ describe('repo log, repo merge and repo status', () => {
     expect(mockPrint).not.toHaveBeenCalled();
   });
 
-  it('merge: one repository_merge job; advancing the tip is the step, and nothing else touches the config', async () => {
+  it('merge: one repository_merge job; advancing the tip is the only step that touches the config', async () => {
     answer = finished();
     await run(registerRepoBranchingCommands, 'merge', 'shop', '--from', 'other');
 
@@ -602,6 +602,7 @@ describe('repo log, repo merge and repo status', () => {
         'success',
         { repo: 'shop', commit: 'guid-other', meant: expect.any(String) },
       ],
+      ['renewOutdatedLicence', 'success', { guid: 'guid-shop' }],
     ]);
     expect(mockAddRepository).toHaveBeenCalledExactlyOnceWith(
       'shop',

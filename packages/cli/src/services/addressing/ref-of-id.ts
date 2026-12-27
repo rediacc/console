@@ -44,7 +44,8 @@ function entriesOf(families: Families, id: string): { name: string; tag: string 
 
 /**
  * The ref with the name of the app whose id it is; any other ref as it is. A commit has its GUID for a name, and stays.
- * An original gets its bare name where that can mean nothing else: a family of one, or a `commandPath` that takes it so.
+ * An original gets its bare name where that can mean nothing else: a family of one, or a `commandPath` that takes it so while the
+ * family has no other original.
  */
 export function refOfId(ref: string, families: Families | undefined, commandPath?: string): string {
   const given = idOf(ref);
@@ -55,7 +56,12 @@ export function refOfId(ref: string, families: Families | undefined, commandPath
   const family = families[name];
   const isOriginal = tag === storedGrandTag(name, family) && !isForkConfig(family.tags[tag]);
   const isAlone = Object.keys(family.tags).length === 1;
-  const takesBare = commandPath !== undefined && !TAKES_EXACT_NAME.has(commandPath);
+  // A stored record does not carry its tag, and what is under `latest` can be an original by that alone.
+  const originals = Object.entries(family.tags).filter(
+    ([t, one]) => !isForkConfig({ ...one, tag: t })
+  );
+  const takesBare =
+    commandPath !== undefined && !TAKES_EXACT_NAME.has(commandPath) && originals.length < 2;
   const isBare = isOriginal && (isAlone || takesBare);
   return `${isBare ? name : `${name}:${tag}`}${given.place}`;
 }

@@ -1725,6 +1725,8 @@
         },
         "remove": {
           "descriptionShort": "Tear down a replica set",
+          "confirmSets": "\"{{repository}}\" has more than one replica set in cluster \"{{cluster}}\": {{sets}}. Remove them all, {{count}} read replicas on {{machines}}? Their disks and the snapshots they were made from are deleted. \"{{repository}}\" itself stays, with its data.",
+          "left": "Not removed yet: {{sets}}. Next: rdc repo replicate remove {{repository}}, once this one is done.",
           "confirm": "Remove the {{count}} read replicas of \"{{repository}}\" in cluster \"{{cluster}}\", on {{machines}}? Their disks and the snapshot they were made from are deleted. \"{{repository}}\" itself stays, with its data.",
           "description": "Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster."
         },
@@ -1750,6 +1752,7 @@
           "description": "Change the percent of traffic routed to a canary. Takes a fresh release-undo group snapshot first, then re-applies the overlay; the proxy picks up the new split on its refresh tick. Weight 100 sends all traffic to the new version (the blue/green flip)."
         },
         "remove": {
+          "left": "Not removed yet: {{sets}}. Next: rdc repo canary remove {{repository}}, once this one is done.",
           "descriptionShort": "Tear down a canary",
           "description": "Remove a canary's Deployment and Service (label-scoped); the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands."
         },
@@ -2374,7 +2377,9 @@
         "startFailed": "The promote is done, and \"{{name}}\" did not start. To start it: {{command}}",
         "startFailedBack": "The old production data are kept. To go back to them: {{command}}",
         "startWaits": "\"{{name}}\" ran before the promote and was not started, because the promote is not finished on this side. To start it after that: {{command}}",
-        "notConfirmed": "The promote is done and the config is saved, but \"{{machine}}\" could not be told so: {{error}}. Until it is, it keeps the old production data from being deleted, replaced or started"
+        "notConfirmed": "The promote is done and the config is saved, but \"{{machine}}\" could not be told so: {{error}}. Until it is, it keeps the old production data from being deleted, replaced or started. To finish it, run the same command again: the data is not swapped a second time",
+        "renamed": "\"{{name}}\" is not in this config. The repository that had this name is called \"{{now}}\" now. Nothing was changed.",
+        "endUnseen": "\"{{fork}}\" has another name now, and whether its promote is done cannot be seen from here. To follow it: {{command}}"
       },
       "refMachineConflict": "A repository ref derives its own machine. Use -m/--machine only for the machine-wide form: repo {{verb}} --all -m <machine>.",
       "logs": {
@@ -5239,6 +5244,8 @@
       "networkIdSomeJob": "a running job",
       "networkIdGrant": "limits or rights that belong to {{name}}",
       "networkIdSomeGrant": "limits or rights of another repository",
+      "networkIdHubUser": "the environment of a hub user",
+      "networkIdOfHubUser": "\"{{repository}}\" was not started: the environment of a hub user runs on its network {{networkId}} on machine \"{{machine}}\". Nothing was changed, and no data is affected. It can start once that environment is stopped, in the dashboard of the hub or by itself after its idle time.",
       "networkIdSomebody": "something else on the machine",
       "networkIdsUnknown": "Machine \"{{machine}}\" did not say which network IDs it uses, so nothing new gets one there.",
       "networkIdsUnknownNext": "Look at the machine, and give the command again when it answers.",

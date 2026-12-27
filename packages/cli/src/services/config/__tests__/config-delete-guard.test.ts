@@ -58,7 +58,8 @@ describe('config delete', () => {
 
   it('names the keys of the archive and of a fork too, each once', async () => {
     const { resources, ...rest } = withKeys('shop');
-    const tags = { latest: { credential: 'k' }, test: { credential: 'k' }, bare: {} };
+    const fork = { grandGuid: 'app', parentGuid: 'app' };
+    const tags = { latest: { credential: 'k' }, test: { ...fork, credential: 'k' }, bare: fork };
     h.config = {
       ...rest,
       resources: {
@@ -73,6 +74,19 @@ describe('config delete', () => {
     };
     await mayDeleteConfig('old');
     expect(h.asked[0]).toContain('"count":3,"apps":"shop, shop:test, blog"');
+  });
+
+  it('says a fork under `latest` by its tag', async () => {
+    const app = { repositoryGuid: 'app', credential: 'k' };
+    const copy = { repositoryGuid: 'copy', grandGuid: 'app', parentGuid: 'app', credential: 'k' };
+    h.config = {
+      resources: {
+        repositories: { desk: { grand: 'live', tags: { live: app, latest: copy } } },
+        deletedRepositories: [{ ...copy, name: 'gone', tag: 'latest' }],
+      },
+    };
+    await mayDeleteConfig('old');
+    expect(h.asked[0]).toContain('"count":3,"apps":"desk:live, desk:latest, gone:latest"');
   });
 
   it('counts those after the fifth', async () => {

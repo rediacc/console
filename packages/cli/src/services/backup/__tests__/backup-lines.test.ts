@@ -2,6 +2,7 @@
 
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { rememberFamilies } from '../../config/short-name.js';
 
 interface Stream {
   repositoryGuid: string;
@@ -538,6 +539,22 @@ describe('an app that was restored from another one', () => {
 });
 
 describe('a listing of the family', () => {
+  it('tells a fork under `latest` from the app under another tag', async () => {
+    const app = { repositoryGuid: 'app' };
+    const copy = { repositoryGuid: FORK_ON_B.repositoryGuid, grandGuid: 'app', parentGuid: 'app' };
+    rememberFamilies({ desk: { grand: 'live', tags: { live: app, latest: copy } } });
+    w.names = { app: 'desk:live', [FORK_ON_B.repositoryGuid]: 'desk:latest' };
+    const owners = await ownersByStream();
+    expect(owners?.get(streamId(APP_ON_B))).toMatchObject({
+      repository: 'desk:live',
+      isFork: false,
+    });
+    expect(owners?.get(streamId(FORK_ON_B))).toMatchObject({
+      ...{ repository: 'desk:latest', isFork: true },
+    });
+    rememberFamilies(undefined);
+  });
+
   it('says whose each snapshot is: the fork, and the old image, are told from the app', async () => {
     const owners = await ownersByStream();
     const of = (s: Stream) => owners?.get(streamId(s));

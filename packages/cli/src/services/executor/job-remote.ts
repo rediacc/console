@@ -20,6 +20,7 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { z } from 'zod';
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { withoutHubUser } from '../../utils/hub-user-in-text.js';
 import { namesAtHand } from '../../utils/names-at-hand.js';
 import {
   formatStepDoneLine,
@@ -506,6 +507,7 @@ export function renderJobEvent(event: RenetEvent): void {
 /** The event with names in the words of renet. Each event is a whole line, so none waits for another. */
 function withNames(event: RenetEvent): RenetEvent {
   if (event.type === 'log' && event.msg) return { ...event, msg: namesAtHand(event.msg) };
+  if (event.type === 'output' && event.msg) return { ...event, msg: withoutHubUser(event.msg) };
   if (event.type === 'step_done' && event.detail) {
     return { ...event, detail: namesAtHand(event.detail) };
   }
@@ -526,10 +528,12 @@ function isStepEvent(event: RenetEvent): boolean {
  */
 export function renderJobEventDebug(event: RenetEvent): void {
   if (event.type === 'log') {
-    if (event.msg) writeStderr(`${event.msg}\n`);
+    if (event.msg) writeStderr(`${withoutHubUser(event.msg)}\n`);
     return;
   }
-  const line = jobEventLine(event);
+  const line = jobEventLine(
+    event.type === 'output' && event.msg ? { ...event, msg: withoutHubUser(event.msg) } : event
+  );
   if (!line) return;
   if (line.stream === 'err' || isMachineReadable()) {
     writeStderr(line.text);

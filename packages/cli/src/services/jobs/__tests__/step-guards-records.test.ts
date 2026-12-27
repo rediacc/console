@@ -29,6 +29,8 @@ vi.mock('../../config/config-resources.js', () => ({
   configService: {
     getCurrent: () => Promise.resolve(w.config),
     getRepository: (ref: string) => Promise.resolve(w.repos[ref]),
+    listRepositories: () =>
+      Promise.resolve(Object.entries(w.repos).map(([name, config]) => ({ name, config }))),
     getRepositoryKey: (ref: string) => Promise.resolve(ref),
     removeRepository: (ref: string) => Promise.resolve(void w.removed.push(ref)),
   },
@@ -347,6 +349,8 @@ it('a promotion whose names are moved already is finished without a word', async
     backup: 'old',
   });
   w.repos = { old: w.repos.shop };
+  expect(await run('settlePromote', planned)).toBeUndefined();
+  w.repos = { 'old-2': w.repos.old, old: { repositoryGuid: 'g8' } }; // the planned name was taken
   expect(await run('settlePromote', planned)).toBeUndefined();
   w.repos.shop = { repositoryGuid: 'g9' }; // a new fork of the same name
   expect(await run('settlePromote', planned)).toContain('another repository');

@@ -12,6 +12,7 @@ import { formatDuration } from '@rediacc/shared/backup/duration';
 import { t } from '../../i18n/index.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { accountServerFetch } from '../account/account-client.js';
+import { shortName } from '../config/short-name.js';
 import { outputService } from '../core/output.js';
 import type { ExecuteResult } from '../executor/types.js';
 
@@ -410,7 +411,7 @@ export function summarizeStatus(
   const cleanup = new Map(
     (response.stores ?? []).map((s) => [s.storeId, s.cleanup ?? CLEANUP_ENABLED])
   );
-  const names = new Map(repositories.map(({ guid, name }) => [guid, name.replace(/:latest$/, '')]));
+  const names = new Map(repositories.map(({ guid, name }) => [guid, shortName(name)]));
   const isOwn = ({ repositoryGuid, machineId }: StatusStream) =>
     names.has(repositoryGuid ?? '') && (codes.length === 0 || codes.includes(machineId ?? ''));
   // After a reinstall the machine has a new code. What it stored under the earlier one goes on no more, and says nothing once

@@ -6,8 +6,10 @@ import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js
 import { configService } from '../services/config/config-resources.js';
 import { choosePrePromoteKey, keepReplacedData } from '../services/config/pre-promote-entry.js';
 import { outputService } from '../services/core/output.js';
+import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { commandJobTickets, runCommandJob } from '../services/jobs/command-job.js';
+import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { stepNameOf } from '../services/jobs/steps-support.js';
 import { keyRef, promoteCommand } from '../services/repo/exact-ref.js';
@@ -22,6 +24,7 @@ import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { expectedOf, isSameDataByOtherName } from './repo-expected.js';
 import { settleRepoJob } from './repo-job-outcome.js';
+import { finishPromote, type UnfinishedPromote, unfinishedPromote } from './repo-promote-again.js';
 import { readPromoteAnswer, SETTLE, whyDown } from './repo-promote-start.js';
 
 /**
@@ -191,8 +194,25 @@ async function assertTogether(
   throw stateMismatch(t('commands.repo.promote.notTogether', { ...about, missing: names }));
 }
 
+/** The machine has swapped already, so nothing is asked and nothing is swapped: it is told, and production starts. */
+async function finishAgain(unfinished: UnfinishedPromote): Promise<void> {
+  await enforceResolvedTarget(CMD.REPO_PROMOTE, { ref: unfinished.grand });
+  const steps = await finishPromote(unfinished);
+  const left = outstandingSteps(steps);
+  if (left.length === 0 && [...steps.ran, ...steps.doneElsewhere].includes(SETTLE)) return;
+  outputService.warn(
+    t('commands.job.stepsUnfinished', {
+      verb: 'repo promote',
+      steps: left.length > 0 ? left.join(', ') : SETTLE,
+    })
+  );
+  setExitCode(Math.max(1, steps.exitCode ?? 1));
+}
+
 async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<void> {
   try {
+    const unfinished = await unfinishedPromote(ref);
+    if (unfinished) return await finishAgain(unfinished);
     const { machineName, repoKey, kubeCluster } = await resolveRepoRef(ref);
 
     // Promote swaps two LUKS images inside one docker datastore; there is no
@@ -277,6 +297,7 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
             machine: machineName,
             backup: backupName,
           }),
+          planStep('renewOutdatedLicence', {}),
           planStep('promoteStart', {
             repo: grandEntry.name,
             fork: forkRef,

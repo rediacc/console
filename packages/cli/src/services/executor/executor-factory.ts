@@ -20,6 +20,7 @@
  */
 
 import { stateMismatch } from '../../utils/cli-exit-error.js';
+import { withoutHubUser } from '../../utils/hub-user-in-text.js';
 import { prepareNames } from '../../utils/names-at-hand.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { attachWindowMs, clientKindFromEnv, invocationMinter } from '../jobs/attach.js';
@@ -291,13 +292,25 @@ export function attachDecorator(inner: Executor): Executor {
       };
       // What the machine says is shown while it runs, by code that cannot wait for the config.
       await prepareNames();
-      const result = await inner.execute(call).catch(async (error: unknown) => {
+      const answer = await inner.execute(call).catch(async (error: unknown) => {
         throw await whyMissing(error, directive);
       });
+      const result = answer.success ? answer : failedWithoutHubUser(answer);
       await recordAllocatedNetworkId(options, directive, result);
       const busyWith = busyInAnswer(result, options);
       return busyWith ? { ...result, busyWith } : result;
     },
+  };
+}
+
+/** Whoever reads a failure can show it or hand it on. */
+function failedWithoutHubUser(result: ExecuteResult): ExecuteResult {
+  const { error, stderr, stdout } = result;
+  return {
+    ...result,
+    ...(error && { error: withoutHubUser(error) }),
+    ...(stderr && { stderr: withoutHubUser(stderr) }),
+    ...(stdout && { stdout: withoutHubUser(stdout) }),
   };
 }
 

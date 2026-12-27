@@ -40,7 +40,13 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-shared',
     timeout: '24h',
     box: 'J4',
-    steps: ['reportPushStats', 'reportTransfer', 'recordPushBase', 'syncCommitMeta'],
+    steps: [
+      'reportPushStats',
+      'reportTransfer',
+      'renewOutdatedLicence',
+      'recordPushBase',
+      'syncCommitMeta',
+    ],
     note: 'repository_commit_meta on the target after an immutable push is the syncCommitMeta successor step (J0 Surprise 7)',
   },
   'repo pull': {
@@ -49,7 +55,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '24h',
     box: 'J4',
-    steps: ['reportTransfer', 'pullDeploy'],
+    steps: ['renewOutdatedLicence', 'reportTransfer', 'pullDeploy'],
     note: '--up runs repository_up {mount:true} as the pullDeploy successor step',
   },
   'repo migrate': {
@@ -401,7 +407,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
-    steps: ['advanceHeadCommit'],
+    steps: ['advanceHeadCommit', 'renewOutdatedLicence'],
   },
   'forensics level': {
     form: 'single',
@@ -435,7 +441,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
-    steps: ['settlePromote', 'promoteStart'],
+    steps: ['settlePromote', 'renewOutdatedLicence', 'promoteStart'],
   },
   'repo prune': {
     form: 'compound',
@@ -497,21 +503,5 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '24h',
     box: 'J16',
     steps: ['renderRepoTrim'],
-  },
-  // PLAN-vscode-browser-exposure V3: one job each; expose prints the editor's URL as its step. Its first run on a machine pulls the code-server image, so it takes the long class.
-  'vscode expose': {
-    form: 'single',
-    fn: 'repository_vscode_expose',
-    lock: 'repo-exclusive',
-    timeout: '24h',
-    box: 'J16',
-    steps: ['printVscodeExpose'],
-  },
-  'vscode unexpose': {
-    form: 'single',
-    fn: 'repository_vscode_unexpose',
-    lock: 'repo-exclusive',
-    timeout: '10m',
-    box: 'J16',
   },
 };

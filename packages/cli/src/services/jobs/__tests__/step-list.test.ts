@@ -122,6 +122,7 @@ const HARMLESS: Record<string, string> = {
   sayRulesLeftBehind: 'prints only',
   reportBackupExpectations: 'prints only',
   identityRefresh: 'renews a license for what the machine has now',
+  renewOutdatedLicence: 'renews a license for what the machine has now',
   renderSubscriptionRefresh: 'renews licenses for what the machine has now',
   syncCommitMeta: 'writes the text of a commit, which never changes, under its GUID',
   purgeExpiredArchives: 'judges by the age of each record as it is now',

@@ -26,6 +26,7 @@ import { machineCodesOf, machineNamesByCode } from '../account/machine-codes.js'
 import { shortCode } from '../account/machine-view.js';
 import { at, listDatastoreState } from '../config/config-datastores.js';
 import { configService } from '../config/config-resources.js';
+import { isOriginalKey, shortName } from '../config/short-name.js';
 import { outputService } from '../core/output.js';
 import {
   ask,
@@ -35,7 +36,6 @@ import {
   waysToEarlier,
   why,
   whyInDoubt,
-  withoutLatest,
 } from './backup-line-list.js';
 import { HOME_STORE, pickStores, type StorePick } from './backup-store-pick.js';
 
@@ -181,12 +181,12 @@ async function describe(
   const { key, machineName } = place;
   const isReplaced = row.replaced === true;
   // A restored app that has stored nothing in its own lineage yet is no fork either: the config has it under a name of its own.
-  const isApp = isReplaced || roots.has(repositoryGuid) || key?.endsWith(':latest') === true;
+  const isApp =
+    isReplaced || roots.has(repositoryGuid) || (key !== undefined && isOriginalKey(key));
   return {
     ...{ repositoryGuid, machineId, ...place, anchors: {}, streamIds: [] },
     ...{ lineage: lineageGuid, isReplaced },
-    repository:
-      (key && withoutLatest(key)) ?? `a repository ${notInConfig(String(repositoryGuid))}`,
+    repository: (key && shortName(key)) ?? `a repository ${notInConfig(String(repositoryGuid))}`,
     machine: machineName ?? `a machine ${notInConfig(shortCode(String(machineId)))}`,
     isFork: repositoryGuid !== lineageGuid && !isApp,
   };
@@ -495,7 +495,7 @@ function assertItsLicenceReads(
   const own = lines.filter((line) => line.repositoryGuid === guid);
   const earlier = own.some((line) => line.isReplaced && line.lineage === lineage);
   if (!earlier) return;
-  throw new ValidationError(notOpened(named, withoutLatest(key), snapshotId));
+  throw new ValidationError(notOpened(named, shortName(key), snapshotId));
 }
 
 const notOpened = (named: NamedRepository, name: string, snapshotId: string): string =>
@@ -532,7 +532,7 @@ const isElsewhere = async (line: BackupLine, machine: string | undefined): Promi
 /** How a script says that it means another repository's snapshot. */
 function consentOf({ command }: NamedRepository, line: BackupLine | undefined): string {
   if (command === 'restore') return ' If it is meant: add --any-stream';
-  return line?.key ? ` If it is meant, name that repository: ${withoutLatest(line.key)}` : '';
+  return line?.key ? ` If it is meant, name that repository: ${shortName(line.key)}` : '';
 }
 
 /** Finds the snapshot in one store, and says in which lineage: every read after it, and the licence for it, must name that one. */
@@ -631,7 +631,7 @@ export async function ownerOfSnapshot(
   const line = lines.find((l) => l.streamIds.includes(row.streamId ?? ''));
   if (!line) return {};
   if (line.repositoryGuid === named.guid) return 'own';
-  return { text: ownerText(line), key: line.key && withoutLatest(line.key) };
+  return { text: ownerText(line), key: line.key && shortName(line.key) };
 }
 
 /** The stores that have this snapshot, in the order to try them. Empty when nobody can tell. */

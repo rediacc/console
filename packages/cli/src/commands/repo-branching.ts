@@ -346,7 +346,10 @@ async function handleMerge(
         },
         debug: options.debug,
       },
-      [planStep('advanceHeadCommit', { repo: repoKey, commit: sourceCfg.repositoryGuid })]
+      [
+        planStep('advanceHeadCommit', { repo: repoKey, commit: sourceCfg.repositoryGuid }),
+        planStep('renewOutdatedLicence', { guid: targetCfg.repositoryGuid }),
+      ]
     );
     if (outcome.kind === 'pending') {
       const code = pendingExitCode(outcome);

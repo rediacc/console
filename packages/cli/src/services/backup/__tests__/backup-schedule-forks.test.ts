@@ -349,7 +349,7 @@ describe('backup run --repo on a fork the schedule leaves out', () => {
     mockBuildCommands.mockResolvedValue(['/r/renet backup snapshot --cold']);
     await stageAdhocUnit(machine, 'm1', 's', { ...strategy, mode: 'cold' }, '/r/renet', false);
     expect(written).toHaveLength(1);
-    expect(written[0]).toContain('\nKillMode=mixed\nTimeoutStopSec=1860\n');
+    expect(written[0]).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
   });
 
   it('a run without --repo never widens to the forks', async () => {

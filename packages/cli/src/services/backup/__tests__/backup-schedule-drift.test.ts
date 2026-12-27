@@ -218,7 +218,7 @@ it('no credential leaves the machine: of an env file only a hash is read', async
   expect(about).toEqual([expect.stringMatching(/\| sha256sum$/)]);
 });
 
-describe('a cold unit of an older rdc', () => {
+describe('a unit of an older rdc', () => {
   it('is named until it is written again, also one with a shell for several destinations', async () => {
     const second = { name: 'second', kind: 'hosted-service', target: 'offsite', enabled: true };
     const two = strategy({ destinations: [...strategy().destinations, second] });
@@ -231,11 +231,17 @@ describe('a cold unit of an older rdc', () => {
     }
   });
 
-  it('a hot one has no such setting, so an older one is not named', async () => {
-    m.strategies = { nightly: strategy({ mode: 'hot' }) };
+  it.each([
+    ['cold', 'SuccessExitStatus=22\n', ''],
+    ['cold', 'TimeoutStopSec=1890', 'TimeoutStopSec=1860'],
+    ['hot', 'KillMode=mixed\n', ''],
+    ['hot', 'SuccessExitStatus=22\n', ''],
+  ])('a %s one is named without %j', async (mode, now, before) => {
+    m.strategies = { nightly: strategy({ mode }) };
     deploy(m.strategies.nightly);
-    expect(m.files.get(UNIT)).not.toContain('KillMode');
     expect(await outdatedScheduleUnits('m1')).toEqual([]);
+    change(now, before);
+    expect(await outdatedScheduleUnits('m1')).toEqual(['nightly']);
   });
 });
 

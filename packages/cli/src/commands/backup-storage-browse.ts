@@ -9,6 +9,7 @@ import {
   storeParam,
 } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
+import { shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
@@ -45,7 +46,7 @@ export async function sayWhatIsElsewhere(repoRef: string): Promise<void> {
   const { repoKey } = await resolveRepoRefLocal(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) return;
-  const name = repoKey.replace(/:latest$/, '');
+  const name = shortName(repoKey);
   for (const line of await backupsElsewhere(lineageOf(repo), repo.repositoryGuid)) {
     // A machine without a name in the config is for the person to fill in.
     const machine = line.machineName ?? CLOUD_DEFAULTS.MACHINE_PLACEHOLDER;

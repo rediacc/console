@@ -9,6 +9,7 @@ import type { NextAction } from '../../types/errors.js';
 import { busy, type CliExitError, type CliExitErrorOptions } from '../../utils/cli-exit-error.js';
 import { namesAtHand } from '../../utils/names-at-hand.js';
 import { utcTime } from '../../utils/utc-time.js';
+import { shortName } from '../config/short-name.js';
 import { codedAnswerIn } from './coded-answer.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
 
@@ -109,7 +110,7 @@ export function busyMessage({ work, app, machine, since, jobId, said }: BusyWith
   const kind = kindOf(work);
   const what = kind === undefined ? (work ?? t('errors.jobs.work.other')) : WORDS[kind]();
   return t('errors.jobs.refused', {
-    what: app ? t('errors.jobs.work.of', { what, app: app.replace(/:latest$/, '') }) : what,
+    what: app ? t('errors.jobs.work.of', { what, app: shortName(app) }) : what,
     machine,
     since: since ? t('errors.jobs.since', { when: utcTime(since) }) : '',
     job: jobId ? t('errors.jobs.holderJob', { id: jobId }) : '',

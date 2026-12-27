@@ -102,6 +102,65 @@ export function grandTagsOf(
   return out;
 }
 
+/** What the names of one family mean, for {@link namesOf}. */
+interface FamilyNames {
+  /** The tag of the one that the bare name means. */
+  grand: string;
+  /** Whether a short name leaves out `latest`: that tag is the original, and the only one. */
+  isShort: boolean;
+  /** The tags of its originals. */
+  originals: ReadonlySet<string>;
+}
+
+/** What rdc has to know of each family to say a name of it (short-name.ts). */
+export interface Names {
+  readonly [family: string]: FamilyNames | undefined;
+}
+
+export function namesOf(
+  families:
+    | Readonly<Record<string, { grand?: string; tags?: Readonly<Record<string, GrandRuleRecord>> }>>
+    | undefined
+): Names {
+  // Without a prototype: an app can be called `constructor`.
+  const out = Object.create(null) as Record<string, FamilyNames>;
+  for (const [name, family] of Object.entries(families ?? {})) {
+    const tags = Object.entries(family.tags ?? {});
+    const originals = new Set(
+      tags.flatMap(([tag, record]) => (isForkConfig({ ...record, tag }) ? [] : [tag]))
+    );
+    // A config that was not through the schema can lack the pointer, as one that is only looked at before it is deleted.
+    const pointer = family.grand ?? grandTagFor(name, family.tags ?? {}) ?? RESERVED_GRAND_TAG;
+    const grand = storedGrandTag(name, { ...family, grand: pointer });
+    const isShort =
+      grand === RESERVED_GRAND_TAG && [...originals].every((tag) => tag === RESERVED_GRAND_TAG);
+    out[name] = { grand, isShort, originals };
+  }
+  return out;
+}
+
+/**
+ * A key as rdc says it. `latest` is left out where the bare name means that very repository and no other one; every other key is
+ * said whole. A family that is not in the config has its name for itself.
+ */
+export function shortIn(names: Names, key: string): string {
+  const [family, tag] = key.split(':');
+  if (tag !== RESERVED_GRAND_TAG || !(names[family]?.isShort ?? true)) return key;
+  return family;
+}
+
+/** The same for an archived record. A fork under `latest` keeps the tag also when nothing of its family is left. */
+export function shortArchivedIn(
+  names: Names,
+  record: RepoLineageRecord & { name: string }
+): string {
+  const tag = record.tag ? record.tag : RESERVED_GRAND_TAG;
+  const key = `${record.name}:${tag}`;
+  // A commit has the name of its own id, and there is no app that the name could mean.
+  const isCommit = record.name === record.repositoryGuid;
+  return !isCommit && isKnownFork({ ...record, tag }) ? key : shortIn(names, key);
+}
+
 /** True iff `repo fork` made the record, which proves it. A restored or uploaded app that carries a lineage is not one. */
 export function isMadeByFork(cfg: RepoLineageRecord): boolean {
   return isKnownFork(cfg) && !!cfg.parentGuid;

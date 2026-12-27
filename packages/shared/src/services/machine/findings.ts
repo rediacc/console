@@ -141,7 +141,10 @@ export const FINDING_TABLE = {
     fix: fix('run-backup', 'operator-only'),
   },
   'backup.run.refused': {
-    description: 'the last run of a backup schedule backed up nothing at all',
+    description: 'the last run of a backup schedule did not come to its end',
+  },
+  'backup.run.app-down': {
+    description: 'an app did not run again at the end of the backup run that had stopped it',
   },
   'backup.schedule.outdated': {
     description: 'a backup unit on the machine differs from what this config would write now',

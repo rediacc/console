@@ -49,6 +49,7 @@ import {
 import { isCommitFamily } from './grand-tag.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
 import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
+import { rememberFamilies } from './short-name.js';
 import { assertStoredKeyConsent } from './stored-key-consent.js';
 
 function sshContentFrom(config: RdcConfig): SSHContent | null {
@@ -149,6 +150,7 @@ function persistPatch(state: LocalState, cfg: RdcConfig, keepEmpty = false): Rdc
     state.repositories,
     cfg.resources?.repositories ?? {}
   );
+  rememberFamilies(families);
   const sshContent = state.sshContent;
   const section = <T extends object>(rec: T): T | undefined => (keepEmpty ? rec : nonEmpty(rec));
   return {

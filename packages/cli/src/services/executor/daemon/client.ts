@@ -16,6 +16,7 @@
 import { randomUUID } from 'node:crypto';
 import * as net from 'node:net';
 import { debugEnabled } from '../../../utils/debug.js';
+import { withoutHubUser } from '../../../utils/hub-user-in-text.js';
 import { namesAtHand } from '../../../utils/names-at-hand.js';
 import { formatStepDuration, getDoneLine } from '../../../utils/timeline.js';
 import { hearNotice } from '../../core/notices.js';
@@ -94,7 +95,7 @@ export function routeLogEvent(
   // `echoAll`, not `debugEnabled()` alone. THE SECOND HALF OF THE SAME BUG: the direct path was fixed to honour `--debug` and this one was not, and `repo up` routes HERE, through the daemon. So `rdc repo up --debug` still withheld renet's info-level lines and the concurrent-fork-isolation suite still could not find "restored from checkpoint" in its own --debug log. Fixing the
   // instance in front of us instead of sweeping the class cost a second CI run. `shouldEchoRelayLive` is shared with the direct path deliberately: a third copy of this decision is what the extraction existed to prevent.
   if (event.level === 'error' || event.level === 'warning' || echoAll) {
-    writeStderr(`${echoAll ? event.msg : namesAtHand(event.msg)}\n`);
+    writeStderr(`${echoAll ? withoutHubUser(event.msg) : namesAtHand(event.msg)}\n`);
     return;
   }
   remember(namesAtHand(event.msg));

@@ -15,6 +15,7 @@ import type { ArchivedRepository, RdcConfig } from '../../types/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
+import { shortArchived } from '../config/short-name.js';
 import { outputService } from '../core/output.js';
 import { currentRequestConfig, currentRequestContext } from '../core/request-context.js';
 import { purgeExpiredRecords } from './kept-disks.js';
@@ -367,7 +368,7 @@ export function sayLastKeys(records: readonly ArchivedRepository[]): void {
   outputService.info(t('services.prune.lastKeysKept', { count: records.length }));
   if (!isAi) outputService.info(t('services.prune.lastKeysPurge'));
   for (const record of records) {
-    const name = record.tag === 'latest' ? record.name : `${record.name}:${record.tag}`;
+    const name = shortArchived(record);
     const guid = record.repositoryGuid;
     const last = isAi ? guid : `rdc repo admin archive purge ${guid}`;
     outputService.info(`  ${name} (${record.deletedAt.slice(0, 10)}): ${last}`);

@@ -26,7 +26,7 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { computeDesiredUnits } from '../backup/backup-schedule-reconcile.js';
 import { machineUnitSpecs, type ScheduledStrategy } from '../backup/backup-schedule-targets.js';
-import { HAND_ON_THE_TERM } from '../backup/backup-schedule-unit-generator.js';
+import { HAND_ON_THE_TERM, isolateCommands } from '../backup/backup-schedule-unit-generator.js';
 import { bandwidthToBytesPerSecond } from '../backup/backup-strategy-validate.js';
 
 const RENET_CMD_DIR = path.resolve(
@@ -270,7 +270,7 @@ const RENET_PATH = '/usr/lib/rediacc/renet/current/renet';
 
 /**
  * The renet commands of one ExecStart. A unit with several destinations runs them in one isolating `sh -c`
- * (isolateCommands: `rc=0; <cmd> || rc=1; ... exit $$rc`, behind HAND_ON_THE_TERM and with `run <cmd>` in a cold unit), and each command inside must parse like a bare one. Any
+ * (isolateCommands: `rc=0; run <cmd> ; ... exit $$rc`, behind HAND_ON_THE_TERM), and each command inside must parse like a bare one. Any
  * other ExecStart must be a bare renet command, so a wrapper of another shape (double quotes, bash, env) throws
  * rather than hiding its commands from this contract.
  */
@@ -282,20 +282,18 @@ function renetCommandsOf(execStart: string): string[] {
     assertBareRenetCommand(execStart);
     return [execStart];
   }
-  const [handsOn, run] = wrapper[1].startsWith(`${HAND_ON_THE_TERM} `)
-    ? [true, 'run ']
-    : [false, ''];
-  const parts = (handsOn ? wrapper[1].slice(HAND_ON_THE_TERM.length + 1) : wrapper[1]).split('; ');
+  const parts = wrapper[1].slice(HAND_ON_THE_TERM.length + 1).split('; ');
   const commands = parts.slice(1, -1);
   if (
+    !wrapper[1].startsWith(`${HAND_ON_THE_TERM} `) ||
     parts[0] !== 'rc=0' ||
     parts.at(-1) !== 'exit $$rc' ||
     commands.length < 2 ||
-    !commands.every((c) => c.startsWith(run) && c.endsWith(' || rc=1'))
+    !commands.every((c) => c.startsWith('run ') && c.endsWith(' '))
   ) {
     throw new Error(`unrecognized isolating wrapper: ${execStart}`);
   }
-  const bare = commands.map((c) => c.slice(run.length, -' || rc=1'.length));
+  const bare = commands.map((c) => c.slice('run '.length, -1));
   // A command inside the wrapper is held to the same shape as a bare one: a redirection or substitution there would change a stream or hide a command from the flag check just the same.
   for (const c of bare) assertBareRenetCommand(c);
   return bare;
@@ -444,7 +442,7 @@ describe('scheduled ExecStart lines parse against renet backup snapshot (G9)', (
 
   it('a redirection or substitution inside the isolating wrapper is refused (control)', () => {
     const ok = `${RENET_PATH} backup snapshot --datastore /d`;
-    const wrap = (a: string) => `/bin/sh -c 'rc=0; ${a} || rc=1; ${ok} || rc=1; exit $$rc'`;
+    const wrap = (a: string) => isolateCommands([a, ok])[0];
     expect(renetCommandsOf(wrap(ok))).toHaveLength(2);
     for (const bad of ['> /tmp/x', '< /tmp/x', '$(id)', '`id`', '&& evil']) {
       expect(() => renetCommandsOf(wrap(`${ok} ${bad}`))).toThrow(/unrecognized ExecStart/);

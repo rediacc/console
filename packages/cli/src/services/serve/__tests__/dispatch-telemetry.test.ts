@@ -23,6 +23,7 @@ vi.mock('../../config/config-resources.js', () => ({
     getRepository: vi.fn((name: string) =>
       Promise.resolve({ repositoryGuid: `guid-${name}`, credential: 'set', networkId: 7 })
     ),
+    getRepositoryKey: vi.fn((name: string) => Promise.resolve(name)),
     getLanguage: vi.fn(() => Promise.resolve('en')),
     applyDefaults: vi.fn((options: Record<string, unknown>) => Promise.resolve(options)),
     setRuntimeConfig: vi.fn(),

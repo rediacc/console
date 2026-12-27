@@ -19,8 +19,10 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { personIsHere } from '../utils/person-here.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { shellQuote } from '../utils/shell-quote.js';
 import { assertNamesTheApp } from './backup-named.js';
 import { lineageOf, resolveLineage } from './backup-storage-browse.js';
+import { assertOneOriginal } from './one-original.js';
 
 interface BackupRetentionPolicy {
   lineageGuid: string;
@@ -406,6 +408,18 @@ function retentionSetBody(
   return { body, declared };
 }
 
+/** The options of a `retention set` or `clear` as they were typed, for the same command with another name. */
+function typedOptions(options: Record<string, string | undefined>): string {
+  return [...RETENTION_KNOBS, ['keepWithin', '--keep-within'], ['stream', '--stream']]
+    .flatMap(([field, flag]) => {
+      const value = options[field];
+      return value === undefined
+        ? []
+        : [` ${flag} ${/^[\w:.-]+$/.test(value) ? value : shellQuote(value)}`];
+    })
+    .join('');
+}
+
 /**
  * `backup retention [repo-ref]`, show the policy the SERVER is enforcing.
  *
@@ -447,6 +461,10 @@ export function registerBackupRetention(backup: Command): void {
       try {
         const { body, declared } = retentionSetBody(await resolveLineage(repoRef), options);
         await assertAgentMayTakeBackups(String(body.lineageGuid));
+        await assertOneOriginal(
+          repoRef,
+          (key) => `rdc backup retention set ${key}${typedOptions(options)}`
+        );
         const result = await accountServerFetch<BackupRetentionResponse>(
           '/account/api/v1/backups/retention',
           { method: 'PUT', body }
@@ -480,6 +498,8 @@ export function registerBackupRetention(backup: Command): void {
       try {
         const lineage = await resolveLineage(repoRef);
         await assertAgentMayTakeBackups(lineage);
+        const typed = typedOptions({ stream: options.stream });
+        await assertOneOriginal(repoRef, (key) => `rdc backup retention clear ${key}${typed}`);
         const streamQuery = options.stream ? `&stream=${encodeURIComponent(options.stream)}` : '';
         const result = await accountServerFetch<BackupRetentionResponse>(
           `/account/api/v1/backups/retention?lineage=${encodeURIComponent(lineage)}${streamQuery}`,

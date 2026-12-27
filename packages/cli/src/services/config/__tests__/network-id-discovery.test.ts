@@ -373,6 +373,67 @@ describe('network-ID conflicts', () => {
   });
 });
 
+describe('the text of a refused start', () => {
+  const said = async (holder: object | undefined, message: string) => {
+    const { networkIdConflictMessage, parseNetworkIdConflict } = await import(
+      '../network-id-discovery.js'
+    );
+    const stderr = JSON.stringify({ code: 'network_id_in_use', message, network_id: 2816, holder });
+    const conflict = parseNetworkIdConflict({ stderr });
+    if (!conflict) throw new Error('no conflict');
+    return networkIdConflictMessage(conflict, 'shop', 'm1');
+  };
+  const HUB = 'shop was not started: the environment of a hub user runs on its network 2816.';
+  const OLD = 'network ID 2816 is in use (holder: hub-user alice, datastore /mnt/x/hub/alice)';
+
+  it('for a hub user it is that of the machine', async () => {
+    expect(await said({ kind: 'hub-user', name: '', datastore: '' }, HUB)).toBe(HUB);
+  });
+
+  it.each([
+    ['names the user', { kind: 'hub-user', name: 'alice', datastore: '/mnt/x/hub/alice' }, OLD],
+    ['names the user in one place', { kind: 'hub-user', name: 'alice' }, HUB],
+    ['was read without the name', { kind: 'hub-user', name: '' }, OLD.replace(' alice', '')],
+    ['has no sentence', { kind: 'hub-user', name: '' }, ''],
+  ])('an older renet that %s: rdc has a sentence of its own', async (_what, holder, message) => {
+    const text = await said(holder, message);
+    expect(text).toMatch(/"shop" was not started: the environment of a hub user .* network 2816/);
+    expect(text).toContain('dashboard of the hub');
+    expect(text).not.toMatch(/alice|reconcile/);
+  });
+
+  it.each([
+    [{ kind: 'repo', name: 'mail' }, 'repo mail'],
+    [{ kind: 'job', name: 'j1' }, 'a running job (j1)'],
+    [{ kind: 'grant', name: '/mnt/x' }, 'limits or rights that belong to /mnt/x'],
+    [{ kind: 'unit', name: 'u' }, 'unit u'],
+    [undefined, 'something else on the machine'],
+  ])('the holder %j keeps its text', async (holder, words) => {
+    expect(await said(holder, HUB)).toBe(
+      `Network ID 2816 for repository "shop" is already held by ${words} on machine "m1". Run \`rdc config reconcile\` to adopt the IDs the machine records.`
+    );
+  });
+
+  it('something new is told of a hub user without the name', async () => {
+    const { sayNetworkIdTaken } = await import('../network-id-discovery.js');
+    const holder = { kind: 'hub-user', name: 'alice', datastore: '' };
+    const stderr = JSON.stringify({
+      code: 'network_id_in_use',
+      message: OLD,
+      network_id: 2816,
+      holder,
+    });
+    const failed = { success: false, exitCode: 17, durationMs: 1, stderr };
+    const { error } = sayNetworkIdTaken(failed, {
+      repoKey: 'shop:new',
+      guid: 'g',
+      target: { machine: 'm1' },
+    });
+    expect(error).toContain('by the environment of a hub user');
+    expect(error).not.toContain('alice');
+  });
+});
+
 describe('parseNetworkUsed', () => {
   it('reads the claims line and tolerates log noise', async () => {
     const { parseNetworkUsed } = await import('../network-id-discovery.js');

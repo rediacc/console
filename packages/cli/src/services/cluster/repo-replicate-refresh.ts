@@ -11,7 +11,7 @@ import { resolveExecutionTarget } from './cluster-target.js';
 import {
   getReplicaSet,
   recordReplicaSet,
-  replicaSetNameFor,
+  replicaSetsOf,
   replicaSnapshotName,
 } from './repo-replicate.js';
 import {
@@ -63,13 +63,31 @@ interface RefreshPlan {
  * closed on the one that failed until the rerun re-opens it.
  */
 export async function refreshReplicaSet(repoKey: string, debug?: boolean): Promise<void> {
-  const setName = replicaSetNameFor(repoKey);
-  const set = await getReplicaSet(setName);
-  if (!set) {
+  const own = await replicaSetsOf(repoKey);
+  if (own.length === 0) {
     throw new Error(
       `Repository "${repoKey}" has no replica set. See "rdc repo replicate status ${repoKey}".`
     );
   }
+  for (const [at, [setName, set]] of own.entries()) {
+    const isPending = await refreshOne(repoKey, setName, set, debug);
+    const rest = own.slice(at + 1).map(([name]) => name);
+    if (isPending && rest.length > 0) {
+      outputService.warn(
+        `Not refreshed yet: ${rest.join(', ')}. Next: rdc repo replicate refresh ${repoKey}, once this one is done.`
+      );
+    }
+    if (isPending) return;
+  }
+}
+
+/** @returns whether the refresh goes on in the background. */
+async function refreshOne(
+  repoKey: string,
+  setName: string,
+  set: ReplicaSet,
+  debug: boolean | undefined
+): Promise<boolean> {
   if (set.phase === 'placing') {
     throw new Error(
       `Replica set "${setName}" is still being placed. Finish it by re-running ` +
@@ -96,10 +114,11 @@ export async function refreshReplicaSet(repoKey: string, debug?: boolean): Promi
     { parent: set.datastore, snapshot },
     { debug, steps: [planStep('refreshTail', { plan: JSON.stringify(plan) })] }
   );
-  if (taken.pending) return;
+  if (taken.pending) return true;
   if (taken.unfinished.length > 0) {
     throw notFinished(setName, repoKey, 'the refresh stopped part-way');
   }
+  return false;
 }
 
 /** The fork's record on its node, when the node holds one. */

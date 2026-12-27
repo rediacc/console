@@ -5,6 +5,7 @@
 
 import { areNamesHidden, currentRequestContext } from '../services/core/request-context.js';
 import { createGuidResolver, createRepoNameResolver, loadGuidMap } from './guid-resolver.js';
+import { withoutHubUser } from './hub-user-in-text.js';
 import { withRepoNames } from './repo-names-in-text.js';
 
 type InText = (text: string) => string;
@@ -49,5 +50,6 @@ export async function prepareNames(): Promise<void> {
 /** `text` with the names that {@link prepareNames} has read, or as it came when nothing has been read. */
 export function namesAtHand(text: string): string {
   const context = currentRequestContext();
-  return (context ? (ofRequest.get(context) ?? asItCame) : ofProcess)(text);
+  const names = context ? (ofRequest.get(context) ?? asItCame) : ofProcess;
+  return names(withoutHubUser(text));
 }

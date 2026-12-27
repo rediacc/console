@@ -16,6 +16,7 @@
  * Keyed on `plane`, not on `detachable`: J2 changes `detachable`.
  */
 
+import { EDITOR_JOB_PLANS } from './plans-editor.js';
 import { MACHINE_JOB_PLANS } from './plans-machine.js';
 import { REPO_JOB_PLANS } from './plans-repo.js';
 import type { JobPlan } from './plans-types.js';
@@ -28,6 +29,7 @@ export {
 
 export const JOB_PLANS: Readonly<Record<string, JobPlan>> = {
   ...REPO_JOB_PLANS,
+  ...EDITOR_JOB_PLANS,
   ...MACHINE_JOB_PLANS,
 };
 

@@ -373,13 +373,13 @@ describe('generateServiceUnit', () => {
       return Number(m[1]);
     };
 
-    // Both are bounded at 15 minutes in renet, one after the other, and a minute is left over.
-    expect(stopSec('cold')).toBe((15 + 15 + 1) * 60);
+    // Both are bounded at 15 minutes in renet, one after the other. Then it has 30 s to end, and a minute is left over.
+    expect(stopSec('cold')).toBe((15 + 15 + 1) * 60 + 30);
     // And the hot unit must NOT inherit it: a shutdown wait of half an hour on every reboot, for a path whose cleanup is bounded at 60s, is its own defect.
     expect(stopSec('hot')).toBe(90);
   });
 
-  it('ends a cold unit through renet alone, and a hot one as a whole', async () => {
+  it('ends a unit through renet alone', async () => {
     const generator = await import('../backup/backup-schedule-unit-generator.js');
     const scheduled = (mode: 'hot' | 'cold', destinations: (typeof HOSTED_DEST)[]) =>
       generator.generateServiceUnit(
@@ -397,18 +397,17 @@ describe('generateServiceUnit', () => {
 
     const two = [HOSTED_DEST, { ...HOSTED_DEST, name: 'second', target: 'second' }];
     for (const unit of [scheduled('cold', [HOSTED_DEST]), once('cold', ['renet a'])]) {
-      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1860\n');
+      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
       expect(unit).not.toContain('/bin/sh');
     }
     // The shell that runs several commands has to hand the signal on: `mixed` kills renet as soon as the shell has ended.
     for (const unit of [scheduled('cold', two), once('cold', ['renet a', 'renet b'])]) {
-      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1860\n');
+      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
       expect(unit).toContain('trap hand_on TERM');
     }
-    expect(scheduled('hot', two)).not.toContain('trap');
+    expect(scheduled('hot', two)).toContain('trap hand_on TERM');
     for (const unit of [scheduled('hot', [HOSTED_DEST]), once('hot', ['renet a'])]) {
-      expect(unit).not.toContain('KillMode');
-      expect(unit).toContain('\nTimeoutStopSec=90\n');
+      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=90\nSuccessExitStatus=22\n');
     }
   });
 

@@ -375,7 +375,11 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(promote, 'promote', 'shop:latest', '-y');
 
       expect(executed.map((o) => o.functionName)).toEqual(['repository_promote']);
-      expect(stepNames(executed[0])).toEqual(['settlePromote-guarded', 'promoteStart-guarded']);
+      expect(stepNames(executed[0])).toEqual([
+        'settlePromote-guarded',
+        'renewOutdatedLicence',
+        'promoteStart-guarded',
+      ]);
       const planned = 'shop:pre-promote-20261225';
       expect(mockKeepReplaced).toHaveBeenCalledExactlyOnceWith('shop:latest', 'g-shop', planned);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
@@ -387,6 +391,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(mockKeepReplaced).not.toHaveBeenCalled();
       expect(store.tickets()[0].steps.map((s) => s.name)).toEqual([
         'settlePromote-guarded',
+        'renewOutdatedLicence',
         'promoteStart-guarded',
       ]);
 
@@ -446,6 +451,22 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       mockRefreshIdentity.mockClear();
       await runVerb(checkout, 'checkout', 'main', '--from', 'shop', '--tag', 'w2');
       expect(mockRefreshIdentity).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('repo merge', () => {
+    it('makes one job that sets the tip and then renews the license of the app that was merged into', async () => {
+      vi.mocked(configService.getRepository).mockImplementation((key: string) =>
+        Promise.resolve({ repositoryGuid: `g-${key}`, networkId: 7, credential: 'c' } as never)
+      );
+      const merge = (repo: CommandT) => registerRepoBranchingCommands(repo);
+      await runVerb(merge, 'merge', 'shop', '--from', 'work');
+
+      expect(executed.map((o) => o.functionName)).toEqual(['repository_merge']);
+      expect(stepNames(executed[0])).toEqual(['advanceHeadCommit-guarded', 'renewOutdatedLicence']);
+      const [ticket] = store.tickets();
+      const licence = ticket.steps.find((s) => s.name === 'renewOutdatedLicence');
+      expect(licence?.params).toEqual({ guid: `g-${String(executed[0].params?.repository)}` });
     });
   });
 

@@ -16,9 +16,9 @@
  * retried issuance before it spends a slot. A refresh records the snapshot it is
  * rolling to, so a rerun resumes on that snapshot instead of minting another.
  *
- * ALL of it keys off the REPO REF: one managed replica set per repo (spec §4.4),
- * so the set name, its snapshot and its fork tags are all DERIVED from the repo
- * rather than named independently.
+ * A new set takes its name, its snapshot and its fork tags from the REPO REF (spec
+ * §4.4). A recorded set keeps the name it has and is found by the id of its repo
+ * (sets-of-app.ts), since one repo can be typed in two ways.
  */
 
 import type { ReplicaSet } from '@rediacc/shared/config-schema';
@@ -40,6 +40,7 @@ import {
   renderReplicaSet,
   replicaPlacement,
   replicaSetNameFor,
+  replicaSetsOf,
   replicaSnapshotName,
 } from './repo-replicate.js';
 import {
@@ -137,9 +138,12 @@ function placementFailure(error: unknown, set: ReplicaSet, placed: string[]): un
  * Re-running a set still `placing` resumes it.
  */
 export async function replicateRepo(options: ReplicateOptions): Promise<void> {
-  const setName = replicaSetNameFor(options.repo);
-  const existing = await getReplicaSet(setName);
+  const own = await replicaSetsOf(options.repo);
+  // A set that is ready says no, also beside another one that is still being placed.
+  const [setName, existing] = own.find(([, set]) => set.phase !== 'placing') ??
+    own.find(() => true) ?? [replicaSetNameFor(options.repo), undefined];
   assertCreatable(options, setName, existing);
+  if (!existing) await assertNameIsFree(options.repo, setName);
   const { machineName: control } = await resolveExecutionTarget({ cluster: options.cluster });
   const nodes = await resolveReplicaNodes(options.cluster);
   if (nodes.length === 0) {
@@ -158,7 +162,7 @@ export async function replicateRepo(options: ReplicateOptions): Promise<void> {
     image: options.image,
     port: options.port,
     pvc: options.pvc ?? DEFAULT_PVC_NAME,
-    primaryApp: options.primaryApp ?? options.repo,
+    primaryApp: options.primaryApp ?? set.repo,
     headless: options.headless ?? false,
     control,
     controlMount: controlDatastoreMount(options.cluster),
@@ -202,6 +206,16 @@ function assertCreatable(
   }
 }
 
+/** The set of another app can have this name, since a bare name can come to mean another app. It is never written over. */
+async function assertNameIsFree(repoKey: string, setName: string): Promise<void> {
+  const other = await getReplicaSet(setName);
+  if (!other) return;
+  throw new Error(
+    `The replica set "${setName}" belongs to another repository (${other.repoGuid ?? other.repo}). Nothing was changed. ` +
+      `Name "${repoKey}" with its tag, as "rdc repo list" shows it.`
+  );
+}
+
 /** The record written before the first job. A rerun keeps the plan it finds. */
 async function placingRecord(
   options: ReplicateOptions,
@@ -219,7 +233,8 @@ async function placingRecord(
   }
   const datastore = options.datastore;
   return {
-    repo: options.repo,
+    // The namespace of what was placed already.
+    repo: existing?.repo ?? options.repo,
     repoGuid,
     datastore,
     cluster: options.cluster,
@@ -341,7 +356,7 @@ interface RemovePlan {
 }
 
 /**
- * Remove a repo's replica set (spec §5.4: converge-to-absent). The teardown is
+ * Remove one replica set of a repo by its recorded name (spec §5.4: converge-to-absent). The teardown is
  * ORDERED and its holder-releasing steps are HARD (bug #95, found live by the B1
  * window):
  *
@@ -357,13 +372,12 @@ interface RemovePlan {
  * survivor remains. Removing a repo that has no set stays a no-op, and a set still
  * `placing` is removable: it also discards the control copies its forks left.
  */
-export async function removeReplicaSet(repoKey: string, debug?: boolean): Promise<void> {
-  const setName = replicaSetNameFor(repoKey);
-  const set = await getReplicaSet(setName);
-  if (!set) {
-    outputService.success(`Repository "${repoKey}" has no replica set; nothing to remove.`);
-    return;
-  }
+async function removeOne(
+  repoKey: string,
+  setName: string,
+  set: ReplicaSet,
+  debug: boolean | undefined
+): Promise<'removed' | 'pending'> {
   const { machineName: control } = await resolveExecutionTarget({ cluster: set.cluster });
   const controlMount = controlDatastoreMount(set.cluster);
   const plan: RemovePlan = { setName, repoKey, ...(debug ? { debug: true } : {}) };
@@ -380,12 +394,32 @@ export async function removeReplicaSet(repoKey: string, debug?: boolean): Promis
       steps: [planStep('removeTail', { plan: JSON.stringify(plan) })],
     }
   );
-  if (deleted.pending) return;
+  if (deleted.pending) return 'pending';
   if (deleted.unfinished.length > 0) {
     throw new Error(
       `Replica set "${setName}" NOT removed: the teardown did not finish. State was PRESERVED. ` +
         `Re-run "rdc repo replicate remove ${repoKey}".`
     );
+  }
+  return 'removed';
+}
+
+/** Remove every replica set of a repo, one after the other: one that goes on in the background comes before the next. */
+export async function removeReplicaSet(repoKey: string, debug?: boolean): Promise<void> {
+  const own = await replicaSetsOf(repoKey);
+  if (own.length === 0) {
+    outputService.success(`Repository "${repoKey}" has no replica set; nothing to remove.`);
+    return;
+  }
+  for (const [at, [name, set]] of own.entries()) {
+    if ((await removeOne(repoKey, name, set, debug)) === 'removed') continue;
+    const left = own.slice(at + 1).map(([other]) => other);
+    if (left.length > 0) {
+      outputService.warn(
+        t('commands.repo.replicate.remove.left', { sets: left.join(', '), repository: repoKey })
+      );
+    }
+    return;
   }
 }
 

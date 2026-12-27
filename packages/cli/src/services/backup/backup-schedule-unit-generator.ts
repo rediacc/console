@@ -329,24 +329,34 @@ export function buildBackupCommands(
  * systemd stops a oneshot at its first failing ExecStart=, which would skip every later destination, and `ExecStart=-`
  * would run them all but report success. With more than one command they run in ONE `sh -c`: each is followed by
  * `|| rc=1`, so the next still runs, and the shell exits non-zero when any failed, which is what OnFailure= and the
- * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. A single command stays bare. `handOn` is for a
- * cold unit, whose stop signal reaches the shell alone (stopDirectives).
+ * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. A single command stays bare. The stop
+ * signal reaches the shell alone (stopDirectives), which hands it on.
+ *
+ * The form `run <command> ;`, with one space before the `;`, is a contract: renet reads the destinations of a schedule from it, each
+ * `backup snapshot` up to the `;` being one, with the store that its `--store <id>` names and the home store without one.
  */
-export function isolateCommands(commands: string[], handOn = false): string[] {
+export function isolateCommands(commands: string[]): string[] {
   if (commands.length <= 1) return commands;
-  const [before, run] = handOn ? [`${HAND_ON_THE_TERM} `, 'run '] : ['', ''];
-  const script = `${before}rc=0; ${commands.map((c) => `${run}${c} || rc=1;`).join(' ')} exit $$rc`;
+  // The space before the `;` ends the last value for whoever reads the unit as text (readRecordedScheduleOrigins).
+  const script = `${HAND_ON_THE_TERM} rc=0; ${commands.map((c) => `run ${c} ;`).join(' ')} exit $$rc`;
   return [`/bin/sh -c ${shellQuote(script)}`];
 }
 
+/** The exit code of `renet backup snapshot` for a run that was told to stop, with every app running again and nothing failed. */
+export const TOLD_TO_STOP = 22;
+
 /**
- * For the shell of a cold unit: it hands a SIGTERM on to the command that runs, waits until that has ended, and begins no
- * other one. `wait` returns early when the signal comes, so it is asked again for as long as the command is there.
+ * For the shell of a unit with several commands: it hands a SIGTERM on to the command that runs, waits until that has ended,
+ * and begins no other one. `wait` returns early when the signal comes, so it is asked again for as long as the command is
+ * there. `rc` becomes {@link TOLD_TO_STOP} only when the shell itself was told to stop, the command ended with it, and none
+ * before had failed. Every other end that is not 0 makes it 1, and so does a command that is not begun after a good one.
  */
 export const HAND_ON_THE_TERM =
   't=; p=; hand_on() { t=1; [ -z "$$p" ] || kill $$p; }; trap hand_on TERM; ' +
-  'run() { [ -z "$$t" ] || return 1; "$$@" & p=$$!; [ -z "$$t" ] || kill $$p; wait $$p; r=$$?; ' +
-  'while kill -0 $$p 2>/dev/null; do wait $$p; r=$$?; done; p=; return $$r; };';
+  'run() { if [ -n "$$t" ]; then [ $$rc != 0 ] || rc=1; return; fi; ' +
+  '"$$@" & p=$$!; [ -z "$$t" ] || kill $$p; wait $$p; r=$$?; ' +
+  'while kill -0 $$p 2>/dev/null; do wait $$p; r=$$?; done; p=; ' +
+  `if [ "$$t/$$r/$$rc" = 1/${TOLD_TO_STOP}/0 ]; then rc=${TOLD_TO_STOP}; elif [ $$r != 0 ]; then rc=1; fi; };`;
 
 /**
  * Jitter for the pre-backup renewal. A fleet of machines whose timers all fire
@@ -407,12 +417,14 @@ function cpuQuotaDirective(strategy: BackupStrategyConfig, cpuCount: number | un
  *
  * hot (90s): renet aborts the transfer. The snapshot that it may leave behind is removed by the next prune.
  *
- * cold (1860s): renet lets the stops under way finish (at most 15 minutes) and only then starts every stopped app again (at most 15 minutes more, both coldRestartTimeout). The window is the sum of the two and a minute of slack: one that ends earlier would SIGKILL renet in the middle of the start and leave the apps down.
+ * cold (1890s): renet lets the stops under way finish (at most 15 minutes) and only then starts every stopped app again (at most 15 minutes more, both coldRestartTimeout). After that it has 30 s to end. The window is the sum of the three and a minute of slack: one that ends earlier would SIGKILL renet in the middle of the start and leave the apps down.
  *
- * A cold unit gets KillMode=mixed as well: the signal goes to renet alone, and not to the docker client with which it is just stopping or starting an app. With several commands it goes to their shell, which hands it on ({@link HAND_ON_THE_TERM}): a shell that ends at the signal would make systemd SIGKILL renet at once.
+ * KillMode=mixed: the signal goes to renet alone, and not to the docker client with which it is just stopping or starting an app. With several commands it goes to their shell, which hands it on ({@link HAND_ON_THE_TERM}): a shell that ends at the signal would make systemd SIGKILL renet at once, and its exit code would be lost.
+ *
+ * SuccessExitStatus: a run that was told to stop has not failed ({@link TOLD_TO_STOP}), so OnFailure= starts no alert. systemd begins no further ExecStart= of a unit that it stops, so the spot verify does not follow. A unit that runs into one of its timeouts stays failed.
  */
 function stopDirectives(mode: BackupStrategyConfig['mode']): string {
-  return isCold(mode) ? 'KillMode=mixed\nTimeoutStopSec=1860' : 'TimeoutStopSec=90';
+  return `KillMode=mixed\nTimeoutStopSec=${isCold(mode) ? 1890 : 90}\nSuccessExitStatus=${TOLD_TO_STOP}`;
 }
 
 const isCold = (mode: BackupStrategyConfig['mode']): boolean =>
@@ -443,7 +455,7 @@ Type=oneshot
 ${LOW_PRIORITY_DIRECTIVES}
 ${quotaLine}TimeoutStartSec=infinity
 ${stopDirectives(mode)}
-${isolateCommands(commands, isCold(mode))
+${isolateCommands(commands)
   .map((cmd) => `ExecStart=${cmd}`)
   .join('\n')}
 `;
@@ -493,7 +505,7 @@ export function generateServiceUnit(
     verifyLines.push(spotVerifyCommand(remoteRenetPath, datastore, scope ?? { exclude: [] }));
   }
   const execLines = [
-    ...isolateCommands(commands, isCold(strategy.mode)).map((cmd) => `ExecStart=${cmd}`),
+    ...isolateCommands(commands).map((cmd) => `ExecStart=${cmd}`),
     ...verifyLines.map((cmd) => `ExecStart=${cmd}`),
   ];
   const envFileLine =

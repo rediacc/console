@@ -11,12 +11,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ReplicaSet } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { issueFreeRepoLicense } from '../../account/free-license.js';
 import { configService } from '../../config/config-resources.js';
 import { outputService } from '../../core/output.js';
 import { setCommandJobDeps } from '../../jobs/command-job.js';
 import { runTicketSteps, type StepRunnerDeps } from '../../jobs/run-job.js';
 import { resolveStepHandler } from '../../jobs/steps.js';
 import { TicketStore } from '../../jobs/ticket-store.js';
+import { ensureForkLicense } from '../repo-replicate.js';
 import { removeReplicaSet, replicateRepo } from '../repo-replicate-ops.js';
 import { __setReplicateClock } from '../repo-replicate-phase.js';
 import { refreshReplicaSet } from '../repo-replicate-refresh.js';
@@ -875,5 +877,17 @@ describe('refreshReplicaSet (rolling one-at-a-time)', () => {
         });
       }
     }
+  });
+});
+
+it('a license is of the app whose id the set has, whatever its name means by now', async () => {
+  const config = { repositoryGuid: 'guid-app', grandGuid: 'guid-grand' };
+  vi.spyOn(configService, 'listRepositories').mockResolvedValue([
+    { name: 'desk:old', config },
+  ] as never);
+  await ensureForkLicense({ repo: 'desk', repoGuid: 'guid-app' }, 'ds:r1', 'w-1', 'id-9');
+  expect(vi.mocked(issueFreeRepoLicense).mock.lastCall?.[3]).toMatchObject({
+    repositoryGuid: 'guid-app',
+    grandGuid: 'guid-grand',
   });
 });

@@ -38,7 +38,7 @@ vi.mock('../../utils/repo-target.js', () => ({
 }));
 vi.mock('../../services/cluster/repo-replicate.js', async (original) => ({
   ...(await original<typeof import('../../services/cluster/repo-replicate.js')>()),
-  getReplicaSetForRepo: () => Promise.resolve(mocks.set),
+  replicaSetsOf: () => Promise.resolve(mocks.set ? [['shop-replicas', mocks.set]] : []),
 }));
 vi.mock('../../services/cluster/repo-replicate-ops.js', () => ({
   replicateRepo: () => Promise.resolve(),

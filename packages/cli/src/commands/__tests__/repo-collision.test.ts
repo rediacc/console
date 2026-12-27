@@ -30,12 +30,13 @@ vi.mock('../../services/cluster/repo-replicate-refresh.js', () => ({
   refreshReplicaSet: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../../services/cluster/repo-replicate.js', () => ({
-  getReplicaSetForRepo: vi.fn(() => Promise.resolve({ repo: 'shop' })),
-  replicaSetNameFor: (r: string) => `${r}-replicas`,
+  replicaSetsOf: vi.fn((r: string) => Promise.resolve([[`${r}-replicas`, { repo: 'shop' }]])),
 }));
 vi.mock('../../services/cluster/repo-release.js', () => ({
   canarySetNameFor: (r: string) => `${r}-canary`,
-  getCanaryForRepo: vi.fn(() => Promise.resolve({ repo: 'shop', cluster: 'prod' })),
+  canariesOf: vi.fn((r: string) =>
+    Promise.resolve([[`${r}-canary`, { repo: 'shop', cluster: 'prod' }]])
+  ),
   listCanaries: vi.fn(() => Promise.resolve({})),
   renderCanaryOverlay: vi.fn(() => ''),
 }));

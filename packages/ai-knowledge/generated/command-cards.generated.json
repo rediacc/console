@@ -361,7 +361,7 @@
         "at": "2026-12-26",
         "sourceHash": "56e9d62785a84ecdab8ed16fa193962255d8a4bc7d95155e832a9e83f9f4fba6"
       },
-      "sourcesHash": "eea79aaa04f3e4a83846c923affb21d8ee124feca26923903aeafb1a5cbe18be"
+      "sourcesHash": "75c654472cd0045273bdd9a6a14b22497dd4e4fc22dcc4c7ec67713b0a23b7c8"
     },
     "backup run": {
       "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
@@ -2750,7 +2750,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "d5a0d68e1b974d80f0d7edbab630e112180d024675c930479acd077ce16a03f2"
+      "sourcesHash": "02efcce8b22204aa2ad2c5fc0ae81e71f8537eae4df76ea6a7ffc649202fe147"
     },
     "repo admin autostart enable": {
       "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
@@ -2777,7 +2777,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "1d484f91052453a4319a28fd833b683584d2023e67b55582e61230838f61112e"
+      "sourcesHash": "553dd8ac0e3d194144a32add03dfa67811636290ace25618104bd28bf2b6ea4c"
     },
     "repo admin autostart list": {
       "purpose": "Lists the repositories that have autostart enabled.",
@@ -2804,7 +2804,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "3b95e67c95ee865ee70afa1487c2207d12ae5f6fa466e61ef7f3cc45d5317f7f"
+      "sourcesHash": "cdb964850a4ebe70653ac4b5554296dc65043b5806f068ad5da8d4de1c3a3ec0"
     },
     "repo admin fsck": {
       "purpose": "Checks the config references against the objects on the machine.",
@@ -2858,7 +2858,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "162a203d26a4e15ffb175c1752c9c7db1d4350dc96066e0bf02a0bf3e0e46b00"
+      "sourcesHash": "88b0e5676f3cbae49d0db5583e935a59664397ee7b7763e6b54d185dc93581a3"
     },
     "repo admin template apply": {
       "purpose": "Applies a template to a repository.",
@@ -2885,7 +2885,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "63b4ee51a375a0798e4ec39f4f53dc0058ca75e4997664ba551d1b653134ddd5"
+      "sourcesHash": "2ab15a7fa683a12ce5e0f117858894f7e581016e79b76d06ed1891406736ba47"
     },
     "repo admin validate": {
       "purpose": "Validates the integrity of a repository.",
@@ -2912,7 +2912,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "7a4d494125469e1f6f3186f0870bd044b02c52bf89d8f2b51455a31b6a6410a8"
+      "sourcesHash": "30a32e0999d30a497f28f685ed4f01af2a7799357e9b123edb2fa19802647439"
     },
     "repo canary create": {
       "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
@@ -2939,7 +2939,7 @@
         "at": "2026-12-07",
         "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "0fdb84a4055810c3c2a0b9625088c30ea7b4b37f6d5768ca24ecac2ba8449d15"
+      "sourcesHash": "59787e894ef2cc36c3663dbe4f5a826d53580e071f719cf4e5f62840db36c75a"
     },
     "repo canary remove": {
       "purpose": "Tears down a canary.",
@@ -2966,7 +2966,7 @@
         "at": "2026-12-07",
         "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "6fad19cf369e9e9808adbf650c444e42ca96129b538161b644139c3aeca35858"
+      "sourcesHash": "981d5d583acf74fe1091b62ba40204d731c3f1b8545920c3c7b00840fc5a8d26"
     },
     "repo canary status": {
       "purpose": "Shows the managed canary sets.",
@@ -2993,7 +2993,7 @@
         "at": "2026-12-07",
         "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "7f916b235ac81443e564425e367c4dc1c1dfb46c235a43d31655d24fa0886fcf"
+      "sourcesHash": "ce6cc2239732dd10d281c49c2b19ffa5e65476135557495f1b11675a1d7867d8"
     },
     "repo canary weight": {
       "purpose": "Changes the traffic percentage of a canary.",
@@ -3020,7 +3020,7 @@
         "at": "2026-12-07",
         "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
       },
-      "sourcesHash": "24cd7113553638d8e42029c146253e3e56425ca3a1e69bdc52dd672a2029cd71"
+      "sourcesHash": "34a080580a24864129615eb1e9c1a5e998cb5250a431bc124af2dbbbaee12aea"
     },
     "repo cat": {
       "purpose": "Reads a bounded window of a file in a repository and prints it.",
@@ -3074,7 +3074,7 @@
         "at": "2026-12-23",
         "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
       },
-      "sourcesHash": "b7d65ff4174b8ff5c14ca74ce36408fce291ec3a2e3f38fc142a63a721bfe53f"
+      "sourcesHash": "6c3102513d1f6232125d18cacc8099c149d28ac5c325d14f1c170eea9ddbc521"
     },
     "repo commit": {
       "purpose": "Freezes a working fork into a new immutable commit.",
@@ -3101,7 +3101,7 @@
         "at": "2026-12-23",
         "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
       },
-      "sourcesHash": "555d3818ac206b7aabdc1e84dc32609f7d2b06a91be5722c43e3cb78df1997a6"
+      "sourcesHash": "cb38554a88b3e996feb7374510a1daa9d7a75357e0e9483d4a31e8029d1e70b5"
     },
     "repo create": {
       "purpose": "Creates a new repository.",
@@ -3210,7 +3210,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "12c02d3ed22dfb02a6a86319c8664453d0b622481f75c6013f0b99d188d1a50c"
+      "sourcesHash": "0ab9790159b4f1f211ad5eabf8cb5b8ff66f0c965d3be755883f0943e7598197"
     },
     "repo exact-browse disable": {
       "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
@@ -3350,7 +3350,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "ade8215a7b489c8c965c1282e3106a88adfe007598a500a922d0dbec07512b96"
+      "sourcesHash": "e807a88e01d5f88167764163816c41222ceb0218374cea63cb6a5cb9e3cb68d5"
     },
     "repo flows": {
       "purpose": "Lists the network flows recorded for a repository.",
@@ -3566,7 +3566,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "f1fd9233266ede5fe28783a4e7d280f6af461ee901986f4bb6db811ee78ae5ee"
+      "sourcesHash": "851c1ec810da20697137c5f403d92cbf14b254fd867678b49f398e770ef7f3ac"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -3593,7 +3593,7 @@
         "at": "2026-12-23",
         "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
       },
-      "sourcesHash": "ad46a7d4ef03750286e6929b99844aa9560e62ce2e18e6727fb5825da4705658"
+      "sourcesHash": "cecee334f842bc495e6238683da164e6c022c9c53093f9930dcbc86ee0c5fdc1"
     },
     "repo logs": {
       "purpose": "Shows the container logs of a repository.",
@@ -3647,7 +3647,7 @@
         "at": "2026-12-23",
         "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
       },
-      "sourcesHash": "0e9effaf9b48e92eef7fa275c749dbc98dc63dba9c504e12e3258feae79dad86"
+      "sourcesHash": "e971ad8369325d7b6b61b13513e8b11d2273ef64b2c4bd361c5237584cc7de64"
     },
     "repo migrate": {
       "purpose": "Moves a repository and its forks to another machine with a short stop, then deletes the source copy unless --keep-source is given. A fork cannot be moved alone.",
@@ -3863,7 +3863,7 @@
         "at": "2026-12-07",
         "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
       },
-      "sourcesHash": "7122ef6d7a4284131c92be67aa3620dc81725298a8cfae8a9ecd02851168820d"
+      "sourcesHash": "eeaf981d4340fb1863e7363e150952a79e08dbacf7db15ec28ae0439d3059083"
     },
     "repo prune": {
       "purpose": "Reports and reclaims the Docker storage of a repository.",
@@ -3922,7 +3922,7 @@
         "at": "2026-12-26",
         "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
       },
-      "sourcesHash": "b1b25480b7d14f0a6b6e49170efe677241cfc0e53f9590b975565d09ca27dabf"
+      "sourcesHash": "4b3a6ee67eed6983a4236c5b09888e8e306a5d15ab695efd17ace9f28837ac9d"
     },
     "repo push": {
       "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
@@ -3958,7 +3958,7 @@
         "at": "2026-12-26",
         "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
       },
-      "sourcesHash": "e88cd7b360fdb7b5d144693f67658446b8d690f154635b3cf670720c4d35b8fa"
+      "sourcesHash": "13963bdb77fa99b64d398a332e114bb27959154c4926c1d37b1c2a81e09143fd"
     },
     "repo repair": {
       "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",
@@ -4012,7 +4012,7 @@
         "at": "2026-12-07",
         "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
       },
-      "sourcesHash": "579876f2dc5b4fd2437c24b5fd4f7c8840f90b86350f000978217bd5d1513b5d"
+      "sourcesHash": "0a2a97bd202ddb31f4b9dcb9bb7c5f6c155c9cc387db3cf3c31009c52e0307a5"
     },
     "repo replicate remove": {
       "purpose": "Tears down a replica set.",
@@ -4039,7 +4039,7 @@
         "at": "2026-12-07",
         "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
       },
-      "sourcesHash": "436f433c26648b9588924733501beb8e4122f7133fb3fbacb2eaff362f311e6e"
+      "sourcesHash": "821656c2a1445b05e4b12447403bfdddf5eafb915aac84794d73931bf8683581"
     },
     "repo replicate status": {
       "purpose": "Shows the managed replica sets.",
@@ -4066,7 +4066,7 @@
         "at": "2026-12-07",
         "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
       },
-      "sourcesHash": "2c1bcd9ea0081b03cbfc7d05bc6fd650616670220ca4535af4d7765aefbd520e"
+      "sourcesHash": "f98b6306a88a32fae8f398a3336df2d142fea0c4ecf4ee4ad1df575bb362c36d"
     },
     "repo resize": {
       "purpose": "Resizes a repository offline, growing or shrinking it.",
@@ -4093,7 +4093,7 @@
         "at": "2026-12-07",
         "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
       },
-      "sourcesHash": "d4593572ac574198620d43fd484b09b34b9f46e6944896a33c028b72a7bd9067"
+      "sourcesHash": "2aa93d1d3f97a5321e651530488a76d8f9179854cbbc668583dac3625e57db77"
     },
     "repo route reset": {
       "purpose": "Points the routes of a grand repository back at its own containers.",
@@ -4228,7 +4228,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "823ef2654dd509312b3f601e050b505c90bef83917e33df70d75a70206bea8ad"
+      "sourcesHash": "09fe4ddf50e6b01cd5b2b601cdcd13eee464ca6bb9f640cfceaac83c503bf0f6"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4310,7 +4310,7 @@
         "at": "2026-12-26",
         "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
-      "sourcesHash": "cd0d2697b7bd432217981867c9c06503daa1cefc3999f495a5f5a0072d09b01d"
+      "sourcesHash": "6c02c2a794aa2882e8e0be3f4d789a055334f435039a8ac211545f26bf2084fb"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",

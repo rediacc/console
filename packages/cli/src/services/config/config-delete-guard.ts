@@ -9,6 +9,7 @@ import type { RdcConfig } from '../../types/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { isOpsVmAddress, isTestServer } from '../../utils/ops-vm.js';
 import { personOnly } from '../../utils/person-only.js';
+import { namesOf, shortArchivedIn, shortIn } from './grand-tag.js';
 
 /** So many names stand in the question; the others are counted. */
 const NAMED = 5;
@@ -16,13 +17,16 @@ const NAMED = 5;
 /** The repositories whose disk key is in the config, those of its archive included. */
 function keysIn(config: RdcConfig): string[] {
   const { repositories = {}, deletedRepositories = [] } = config.resources ?? {};
+  const names = namesOf(repositories);
   const live = Object.entries(repositories).flatMap(([name, { tags }]) =>
-    Object.entries(tags).flatMap(([tag, { credential }]) => (credential ? [`${name}:${tag}`] : []))
+    Object.entries(tags).flatMap(([tag, { credential }]) =>
+      credential ? [shortIn(names, `${name}:${tag}`)] : []
+    )
   );
-  const archived = deletedRepositories.flatMap(({ name, tag, credential }) =>
-    credential ? [`${name}:${tag}`] : []
+  const archived = deletedRepositories.flatMap((record) =>
+    record.credential ? [shortArchivedIn(names, record)] : []
   );
-  return [...new Set([...live, ...archived])].map((ref) => ref.replace(/:latest$/, ''));
+  return [...new Set([...live, ...archived])];
 }
 
 /** A test account server, and no machine that is not a VM of the ops fleet. */

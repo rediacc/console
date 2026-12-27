@@ -8,6 +8,7 @@ import type { Placement, RdcConfig } from '@rediacc/shared/config-schema';
 import { t } from '../../i18n/index.js';
 import type { RepositoryConfig } from '../../types/index.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
+import { shortName } from './short-name.js';
 
 const familyOf = (key: string): string => key.split(':')[0];
 
@@ -16,8 +17,6 @@ export function otherFamily(key: string): string {
   const [family, tag] = key.split(':');
   return tag === undefined || tag === 'latest' ? `${family}-new` : `${family}-new:${tag}`;
 }
-
-const bareName = (key: string): string => key.replace(/:latest$/, '');
 
 const wordsOf = (place: Placement): string =>
   'machine' in place ? place.machine : place.datastore;
@@ -51,8 +50,8 @@ export function assertFamilyPlace(
   ];
   throw stateMismatch(
     t('services.familyPlace.other', {
-      name: bareName(key),
-      relative: bareName(relative[0]),
+      name: shortName(key),
+      relative: shortName(relative[0]),
       place: wordsOf(has),
       wanted: wordsOf(place),
     }),

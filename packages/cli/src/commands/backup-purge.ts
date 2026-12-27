@@ -24,6 +24,7 @@ import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import { earlierOf, guestsOf, sayEarlier, warnOfGuests } from './backup-purge-others.js';
 import type { BackupManifestsResponse } from './backup-storage.js';
 import { lineageOf } from './backup-storage-browse.js';
+import { assertOneOriginal } from './one-original.js';
 
 /** The slice of GET /backups/usage this command reads: one lineage's stored bytes and chunks. */
 interface LineageUsageRow {
@@ -147,13 +148,15 @@ const appIsGone = (name: string, lineage: string): string =>
   `To delete all of them, those of "${name}" too, a person runs this at a terminal, and types the id once more: rdc backup purge --lineage ${lineage}`;
 
 /** The config record behind the ref, read only. Unknown repos and forks are refused here, before any account call. */
-async function resolvePurgeTarget(repoRef: string): Promise<PurgeTarget> {
+async function resolvePurgeTarget(repoRef: string, options: PurgeOptions): Promise<PurgeTarget> {
   const { repoKey } = await resolveRepoRefLocal(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) {
     throw new ValidationError(t('commands.backup.purge.notFound', { name: repoKey }));
   }
   await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: repoKey, onAccount: true });
+  const flags = `${options.cancel ? ' --cancel' : ''}${options.dryRun ? ' --dry-run' : ''}`;
+  await assertOneOriginal(repoKey, (key) => `rdc backup purge ${key}${flags}`);
   // A fork's lineage is its parent's: purging it would take the parent's backups with it.
   if (repo.grandGuid && carriesOtherLineage(repo)) {
     const app = await recordOf(repo.grandGuid);
@@ -191,7 +194,7 @@ function purgeTarget(repoRef: string | undefined, options: PurgeOptions): Promis
   }
   return options.lineage
     ? resolveLineageTarget(options.lineage, Boolean(options.cancel))
-    : resolvePurgeTarget(repoRef ?? '');
+    : resolvePurgeTarget(repoRef ?? '', options);
 }
 
 /** Typed-name confirmation: anything but the exact repository name (or lineage id) cancels. */

@@ -134,6 +134,29 @@ describe('machine health', () => {
       ]);
     });
 
+    it('an app that is down after its copy is a finding of its own, beside what was missed', () => {
+      const text = `the copy of ${GUID} is there, and ${GUID} did not start again`;
+      const down = run({ schedule: 'nightly', not_running: { [GUID]: text } });
+      const health = all([down, down, { ...down, missed: { other: 'no space' } }]);
+      expect(health.issues).toEqual([
+        `The last run of the backup schedule nightly (T): ${text}`,
+        'The last run of the backup schedule nightly (T) made no backup of other: no space',
+      ]);
+      expect(health.findings[0]).toMatchObject({
+        ...{ code: 'backup.run.app-down', severity: 'error', subject: GUID },
+        target: { repository: GUID },
+      });
+      expect(isKnownFindingCode(health.findings[0].code)).toBe(true);
+      expect(health.exitCode).toBe(2);
+      // A run that was cut off can have both.
+      const cut = all([{ ...down, reason: 'it was told to stop' }]);
+      expect(cut.findings.map(({ code }) => code)).toEqual([
+        'backup.run.refused',
+        'backup.run.app-down',
+      ]);
+      expect(all([{ ...down, result: 'success' }])).toBe(healthy);
+    });
+
     it('a later good run of another app does not hide what an earlier one left out', () => {
       const missed = { [GUID]: 'its job runs' };
       const health = applyInterrupted(healthy, {
@@ -156,7 +179,7 @@ describe('machine health', () => {
         severity: 'error',
         subject: 'nightly-cold',
         detail:
-          'The last run of the backup schedule nightly-cold (T) backed up nothing: another one is running',
+          'The last run of the backup schedule nightly-cold (T) did not come to its end: another one is running',
       });
       expect(isKnownFindingCode(finding.code)).toBe(true);
     });

@@ -15,6 +15,7 @@ import { utcTime } from '../../utils/utc-time.js';
 import { namedDatastoreMount } from '../cluster/cluster-target.js';
 import { configService } from '../config/config-resources.js';
 import { type AsideNews, archiveKeyOf } from '../config/config-resources-archive.js';
+import { shortArchived } from '../config/short-name.js';
 import type { DeletedEntry, DeletedListAnswer } from './deleted-contract.js';
 import { entryOf, listDeleted } from './deleted-week.js';
 import { listRepoGuids } from './repo-mount-check.js';
@@ -299,7 +300,7 @@ export async function leftOn(machine: string): Promise<DeletedEntry[]> {
     .filter((r) => r.asideOn === machine && r.asideLeft !== undefined)
     .map((r) => ({
       guid: r.repositoryGuid,
-      name: r.tag === 'latest' ? r.name : `${r.name}:${r.tag}`,
+      name: shortArchived(r),
       datastore: r.asideIn ?? '',
       size: null,
       deletedAt: null,

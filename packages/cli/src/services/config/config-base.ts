@@ -7,6 +7,7 @@ import { hasRemoteConfig } from '../../types/index.js';
 import { newPasswordRecord, rememberMasterPassword } from '../core/master-password.js';
 import { getEffectiveConfigName, rdcCommand, setConfigNameOverride } from './config-name.js';
 import type { ResourceState } from './resource-state.js';
+import { rememberFamilies } from './short-name.js';
 
 /**
  * `config` with its master password set to `record` (a kdf and a v2 verifier) or removed
@@ -169,6 +170,12 @@ export class ConfigServiceBase {
    * When a remote pointer is present, transparently fetches from the server.
    */
   async getCurrent(): Promise<RdcConfig | null> {
+    const config = await this.readCurrent();
+    rememberFamilies(config?.resources?.repositories);
+    return config;
+  }
+
+  private async readCurrent(): Promise<RdcConfig | null> {
     // Return cached remote config if already loaded this session
     if (this._remoteConfig) return this._remoteConfig;
 

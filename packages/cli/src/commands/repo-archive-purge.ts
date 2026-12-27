@@ -15,6 +15,7 @@ import {
   archiveKeyOf,
   findArchivedRepositories,
 } from '../services/config/config-resources-archive.js';
+import { shortArchived } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
@@ -33,11 +34,6 @@ export interface ArchivePurgeOptions {
   /** A person gives up the disks that machines still keep, or that nobody could be asked about. */
   keptDisks?: boolean;
   yes?: boolean;
-}
-
-/** `name` for an original, `name:tag` for a fork. */
-function archivedRef(record: ArchivedRepository): string {
-  return record.tag && record.tag !== 'latest' ? `${record.name}:${record.tag}` : record.name;
 }
 
 /** The refusal of a purge no person has confirmed, naming the command a person runs instead. */
@@ -100,7 +96,7 @@ export async function confirmPurgeAll(
   const last = await lastKeyHolders(going);
   for (const record of going) {
     const about = {
-      name: archivedRef(record),
+      name: shortArchived(record),
       guid: record.repositoryGuid,
       deletedAt: record.deletedAt.slice(0, 10),
     };
@@ -131,7 +127,7 @@ const withKeptDisks = (question: string, keptDisks: boolean): string =>
 
 /** Why the key of one record has to stay. */
 function whyKept({ record, machine, until, reason, lives, isUnasked }: KeptDisk): string {
-  const about = { name: archivedRef(record), guid: record.repositoryGuid, machine };
+  const about = { name: shortArchived(record), guid: record.repositoryGuid, machine };
   if (isUnasked && reason !== undefined) {
     return t('commands.repo.admin.archive.purge.keptUnasked', { ...about, reason });
   }
@@ -205,7 +201,7 @@ async function otherKeyHolder(
   const archived = archive.find(
     (r) => r.repositoryGuid !== record.repositoryGuid && r.credential === record.credential
   );
-  return archived ? archivedRef(archived) : undefined;
+  return archived ? shortArchived(archived) : undefined;
 }
 
 /** The recorded outcomes that mean a backup of the repository exists; a restore names the copy it made, not a backup of it. */
@@ -223,7 +219,7 @@ async function recordedBackupAt(record: ArchivedRepository): Promise<string | un
   const runs = (await configService.getCurrent())?.state?.backupRuns as
     | Record<string, BackupRunRecord>
     | undefined;
-  const run = runs?.[archivedRef(record)] ?? runs?.[`${record.name}:${record.tag}`];
+  const run = runs?.[shortArchived(record)] ?? runs?.[`${record.name}:${record.tag}`];
   if (!run || !BACKUP_PROOFS.has(`${run.kind} ${run.status}`)) return undefined;
   if (run.lastRunAt > record.deletedAt) return undefined;
   return run.lastRunAt.slice(0, 10);
@@ -235,7 +231,7 @@ async function purgeOneQuestion(
   archive: readonly ArchivedRepository[]
 ): Promise<string> {
   const about = {
-    name: archivedRef(record),
+    name: shortArchived(record),
     guid: record.repositoryGuid,
     deletedAt: record.deletedAt.slice(0, 10),
   };
@@ -267,7 +263,7 @@ function selectOne(
   }
   if (guids.size > 1) {
     const list = matches
-      .map((r) => `  ${r.repositoryGuid}  ${archivedRef(r)}  ${r.deletedAt}`)
+      .map((r) => `  ${r.repositoryGuid}  ${shortArchived(r)}  ${r.deletedAt}`)
       .join('\n');
     throw ambiguous(
       t('commands.repo.admin.archive.purge.ambiguous', { ref, count: guids.size, list })
@@ -290,7 +286,7 @@ async function purgeOne(ref: string, options: ArchivePurgeOptions): Promise<void
   await configService.purgeArchivedRepositories(records);
   outputService.success(
     t('commands.repo.admin.archive.purge.success', {
-      name: archivedRef(record),
+      name: shortArchived(record),
       guid: record.repositoryGuid,
     })
   );

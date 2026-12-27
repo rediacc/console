@@ -14,7 +14,9 @@ import { type CancelOutcome, cancelMark } from '../services/backup/open-mark-can
 import { assertAgentMayBringBack } from '../services/backup/strategy-cover-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { meantArchived } from '../services/config/config-resources-archive.js';
+import { isKnownFork } from '../services/config/grand-tag.js';
 import { liveNamed } from '../services/config/live-by-name.js';
+import { shortArchived } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import type { DeletedListAnswer, MoveState } from '../services/repo/deleted-contract.js';
@@ -47,9 +49,6 @@ interface UndeleteOptions {
   yes?: boolean;
   debug?: boolean;
 }
-
-const nameOf = ({ name, tag }: ArchivedRepository): string =>
-  tag === 'latest' ? name : `${name}:${tag}`;
 
 /** A disk that a machine keeps, with its archived record. */
 interface Found {
@@ -182,7 +181,7 @@ async function find(ref: string, options: UndeleteOptions): Promise<Returning> {
     });
   }
   const { record, machine, datastore } = one;
-  const old = nameOf(record);
+  const old = shortArchived(record);
   const as = options.as ?? old;
   return {
     guid: record.repositoryGuid,
@@ -196,10 +195,15 @@ async function find(ref: string, options: UndeleteOptions): Promise<Returning> {
 }
 
 /** The refusal of a name that is taken, with the way to take another one. */
-function nameTaken(ref: string, name: string, where: string): CliExitError {
+function nameTaken(
+  ref: string,
+  { name, record }: Pick<Returning, 'name' | 'record'>,
+  where: string
+): CliExitError {
   const [family, tag = 'latest'] = name.split(':');
-  // A fork has to keep a tag of its own.
-  const other = tag === 'latest' ? `${family}-restored` : `${family}-restored:${tag}`;
+  // A fork has to have a tag of its own, and `latest` is none.
+  const own = tag === 'latest' && record && isKnownFork(record) ? 'copy' : tag;
+  const other = own === 'latest' ? `${family}-restored` : `${family}-restored:${own}`;
   return stateMismatch(t('commands.repo.undelete.nameTaken', { name, where }), {
     next: {
       summary: t('commands.repo.undelete.nameTakenNext'),
@@ -312,7 +316,7 @@ async function toReturn(ref: string, returning: Returning): Promise<Returning | 
   if (!record && (!live || (await machineOf(live.config.placement)) === machine)) return returning;
   if (live) return await toMoveBack(returning, live);
   if (await liveNamed(name)) {
-    throw nameTaken(ref, name, t('commands.repo.undelete.thisConfig'));
+    throw nameTaken(ref, returning, t('commands.repo.undelete.thisConfig'));
   }
   await assertAgentMayBringBack(guid, name);
   return returning;
@@ -415,7 +419,7 @@ async function returnIt(ref: string, returning: Returning): Promise<UndeleteOutc
   const outcome = await bringBack(returning, returning.movesBack === true);
   if (outcome.is !== 'refused') return outcome;
   if (outcome.refusal.code === 'name_in_use') {
-    throw nameTaken(ref, returning.name, returning.machine);
+    throw nameTaken(ref, returning, returning.machine);
   }
   const { code, movedTo } = outcome.refusal;
   if (code !== 'moved' || !movedTo) return outcome;

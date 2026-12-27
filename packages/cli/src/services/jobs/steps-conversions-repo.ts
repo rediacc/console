@@ -285,6 +285,14 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     () => import('../../commands/repo-promote.js'),
     true
   ),
+  // After a merge, a promote, a pull or a push: `guid` is the app of an answer about one app, `target` the machine of a push.
+  privateStep(
+    'renewOutdatedLicence',
+    'success',
+    ['guid', 'target'],
+    () => import('../../commands/repo-licence-outdated.js'),
+    true
+  ),
   privateStep(
     'promoteStart',
     'success',

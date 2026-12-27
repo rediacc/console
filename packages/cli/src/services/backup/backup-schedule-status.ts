@@ -11,6 +11,7 @@
 import { TELEMETRY_DEFAULTS } from '@rediacc/shared/config';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { cronIntervalMs } from './backup-schedule-coverage.js';
+import { TOLD_TO_STOP } from './backup-schedule-unit-generator.js';
 
 /** A unit the config expects on the machine. */
 export interface ExpectedScheduleUnit {
@@ -89,6 +90,7 @@ const PROPERTIES = [
   'NextElapseUSecRealtime',
   'LastTriggerUSec',
   'ExecMainExitTimestamp',
+  'ExecMainStatus',
 ].join(',');
 
 /** systemd timestamps under TZ=UTC: `Sun 2026-10-25 03:00:00 UTC`. Undefined when empty or n/a. */
@@ -169,10 +171,17 @@ export function buildScheduleStatusRows(
 
 type SystemdProps = Partial<Record<string, string>>;
 
-/** `running` while the service is up, `-` before the first trigger, else systemd's Result. */
+const STOPPED = 'stopped';
+
+/**
+ * `running` while the service is up, `-` before the first trigger, else systemd's Result. A run that was told to stop is a
+ * `success` to systemd (SuccessExitStatus=), and it has not stored everything, so it is `stopped` here.
+ */
 function runResult(service: SystemdProps, lastTrigger: number | undefined): string {
   if (service.ActiveState === 'active' || service.ActiveState === 'activating') return 'running';
   if (lastTrigger === undefined) return '-';
+  if (service.Result === 'success' && service.ExecMainStatus === String(TOLD_TO_STOP))
+    return STOPPED;
   return service.Result ?? '-';
 }
 
@@ -187,6 +196,7 @@ function missedReason(
   if (timer.ActiveState !== 'active') {
     return `timer is ${timer.ActiveState ?? TELEMETRY_DEFAULTS.UNKNOWN}, so no run is queued`;
   }
+  if (result === STOPPED) return 'last run was told to stop before its end';
   if (result !== 'success' && result !== '-' && result !== 'running') {
     return `last run ended with ${result}`;
   }

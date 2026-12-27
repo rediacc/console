@@ -36,6 +36,7 @@ import { configService } from '../config/config-resources.js';
 import { callFailed } from '../executor/busy.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import { machineConnections } from '../machine/machine-connection.js';
+import { setsOfApp } from './sets-of-app.js';
 
 /** Labels every replicate-generated object carries, for enumerate + teardown. */
 const REPLICA_LABEL = `${WK_INFRA_DOMAIN}/replica-set`;
@@ -72,19 +73,18 @@ export function repoKeySlug(repoKey: string): string {
 }
 
 /**
- * The managed replica set's name for a repo (spec §4.4): there is exactly ONE
- * set per repo, so the set is a property OF the repo rather than an
- * independently named object, and its name is DERIVED from the ref instead of
- * being passed in. For an untagged repo this is the same `<repo>-replicas` the
- * old `--set` flag defaulted to, so recorded state keys are unchanged.
+ * The name of a new replica set (spec §4.4). A repo gets ONE set, so the set is
+ * a property OF the repo and its name is DERIVED from the ref instead of being
+ * passed in. A recorded set is looked up with {@link replicaSetsOf}, never by
+ * this name alone: the same repo can be typed in two ways.
  */
 export function replicaSetNameFor(repoKey: string): string {
   return `${repoKeySlug(repoKey)}-replicas`;
 }
 
-/** The repo's managed replica set, or undefined when it has none. */
-export function getReplicaSetForRepo(repoKey: string): Promise<ReplicaSet | undefined> {
-  return getReplicaSet(replicaSetNameFor(repoKey));
+/** The replica sets of a repo with their names: one, or more when it was replicated under two of its names. */
+export async function replicaSetsOf(repoKey: string): Promise<[name: string, set: ReplicaSet][]> {
+  return setsOfApp(await listReplicaSets(), repoKey, replicaSetNameFor);
 }
 
 /**
@@ -140,7 +140,10 @@ export async function ensureForkLicense(
   machine: string,
   datastoreId: string
 ): Promise<void> {
-  const repo = await configService.getRepository(input.repo);
+  // By the id: the name of the set can mean another app by now.
+  const repo =
+    (await configService.listRepositories()).find((r) => r.config.repositoryGuid === input.repoGuid)
+      ?.config ?? (await configService.getRepository(input.repo));
   // A grand repo carries no grandGuid (unset or self-referential, see config/resource-state.ts), so it is its own grand and the repo guid is the right value.
   const grandGuid = repo?.grandGuid ?? input.repoGuid;
   const lease = await machineConnections.acquire(machine);

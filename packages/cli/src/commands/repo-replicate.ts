@@ -21,7 +21,7 @@
 
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
-import { getReplicaSetForRepo, replicaSetNameFor } from '../services/cluster/repo-replicate.js';
+import { replicaSetsOf } from '../services/cluster/repo-replicate.js';
 import { removeReplicaSet, replicateRepo } from '../services/cluster/repo-replicate-ops.js';
 import { refreshReplicaSet } from '../services/cluster/repo-replicate-refresh.js';
 import { outputService } from '../services/core/output.js';
@@ -61,11 +61,21 @@ async function resolveClusterRepo(
 
 /** Say what goes and what stays, and ask. A repository without replicas has nothing to ask about. */
 async function mayRemove(repository: string, isSure: boolean | undefined): Promise<boolean> {
-  const set = isSure ? undefined : await getReplicaSetForRepo(repository);
-  if (!set) return true;
-  const machines = [...new Set(set.replicas.map(({ node }) => node))].join(', ');
-  const about = { repository, count: set.replicas.length, machines, cluster: set.cluster };
-  if (await askConfirm(t('commands.repo.replicate.remove.confirm', about))) return true;
+  const sets = isSure ? [] : await replicaSetsOf(repository);
+  if (sets.length === 0) return true;
+  const replicas = sets.flatMap(([, set]) => set.replicas);
+  const about = {
+    repository,
+    count: replicas.length,
+    machines: [...new Set(replicas.map(({ node }) => node))].join(', '),
+    cluster: [...new Set(sets.map(([, set]) => set.cluster))].join(', '),
+    sets: sets.map(([name, set]) => `${name} (${set.replicas.length})`).join(', '),
+  };
+  const question =
+    sets.length > 1
+      ? t('commands.repo.replicate.remove.confirmSets', about)
+      : t('commands.repo.replicate.remove.confirm', about);
+  if (await askConfirm(question)) return true;
   outputService.info(t('status.cancelled'));
   return false;
 }
@@ -122,13 +132,13 @@ export function registerRepoReplicateCommands(repo: Command): void {
     .action(async (ref: string) => {
       try {
         const { repoKey } = await resolveRepoRef(ref, { readOnly: true });
-        const set = await getReplicaSetForRepo(repoKey);
-        if (!set) {
+        const sets = await replicaSetsOf(repoKey);
+        if (sets.length === 0) {
           throw notFound(`repository "${repoKey}" has no replica set.`, {
             details: [`create one with "rdc repo replicate ${repoKey} --replicas <n>"`],
           });
         }
-        outputService.print({ [replicaSetNameFor(repoKey)]: set }, getOutputFormat());
+        outputService.print(Object.fromEntries(sets), getOutputFormat());
       } catch (error) {
         handleError(error);
       }

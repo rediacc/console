@@ -5,8 +5,9 @@
  */
 
 import { t } from '../i18n/index.js';
+import { shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
-import { notRunningYet, shortName } from '../services/repo/never-started.js';
+import { notRunningYet } from '../services/repo/never-started.js';
 import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
 /** `notStarted` of a pull's result. Missing with an older renet. */

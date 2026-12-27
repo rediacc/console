@@ -295,6 +295,22 @@ describe('the question of a purge', () => {
     expect(mocks.questions[0]).toContain('does not know');
   });
 
+  it('does not take a backup of the app for one of its fork under `latest`', async () => {
+    const run = { kind: 'snapshot', status: 'stored', lastRunAt: '2026-11-30T03:00:00.000Z' };
+    mocks.archive = [
+      { ...row(SHOP, 'desk', 'latest', 'k'), grandGuid: BLOG, parentGuid: BLOG } as Row,
+    ];
+    mocks.state = { backupRuns: { desk: run } };
+    await purge(SHOP);
+    expect(mocks.questions[0]).toContain('does not know');
+    mocks.archive = [
+      { ...row(SHOP, 'desk', 'latest', 'k'), grandGuid: BLOG, parentGuid: BLOG } as Row,
+    ];
+    mocks.state = { backupRuns: { 'desk:latest': run } };
+    await purge(SHOP);
+    expect(mocks.questions[1]).toContain('2026-11-30');
+  });
+
   it('does not claim a lost key when another repository holds the same one', async () => {
     mocks.live = { 'shop:latest': { repositoryGuid: BLOG, tag: 'latest', credential: 'shared' } };
     mocks.archive = [row(SHOP, 'shop', 'dev', 'shared')];

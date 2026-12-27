@@ -12,6 +12,7 @@ import {
   HOME_STORE,
   storeParam,
 } from '../services/backup/backup-store-pick.js';
+import { shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
@@ -22,7 +23,7 @@ import {
 } from '../services/jobs/command-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { sayArrived } from '../services/repo/arrived.js';
-import { notRunningYet, shortName } from '../services/repo/never-started.js';
+import { notRunningYet } from '../services/repo/never-started.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';

@@ -13,6 +13,7 @@ import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
 import { outputService } from '../core/output.js';
 import { getExecutor, requestNetworkIdAuto } from '../executor/executor-factory.js';
 import type { ExecuteResult } from '../executor/types.js';
@@ -212,9 +213,14 @@ async function resolveNetworkIdTarget(repoKey: string): Promise<NetworkIdTarget>
   };
 }
 
+/** The holder of a network on which the environment of a hub user runs. */
+const HUB_USER = 'hub-user';
+
 /** renet's refusal of a network ID (`private/renet/pkg/repository/netid_guard.go`). */
 export interface NetworkIdConflict {
   code: 'network_id_in_use' | 'network_id_mismatch';
+  /** What renet says to it, only where rdc shows it: for the environment of a hub user. */
+  message?: string;
   networkId: number;
   persistedNetworkId?: number;
   holder?: { kind: string; name: string; datastore: string };
@@ -250,11 +256,25 @@ function conflictFromLine(line: string): NetworkIdConflict | undefined {
   }
 }
 
+/** Who it is stays out. An older renet names the user, beside its message or in it, and then the message is not taken either. */
+function ofHubUser(
+  message: unknown,
+  { name }: Record<string, unknown>
+): Pick<NetworkIdConflict, 'holder' | 'message'> {
+  const isSaid = typeof message === 'string' && !message.includes(HUB_USER);
+  return {
+    ...(isSaid && !name && { message }),
+    holder: { kind: HUB_USER, name: '', datastore: '' },
+  };
+}
+
 function toConflict(raw: Record<string, unknown>): NetworkIdConflict | undefined {
   const code = raw.code;
   if (code !== 'network_id_in_use' && code !== 'network_id_mismatch') return undefined;
   if (typeof raw.network_id !== 'number') return undefined;
   const holder = raw.holder as Record<string, unknown> | undefined;
+  if (holder?.kind === HUB_USER)
+    return { code, networkId: raw.network_id, ...ofHubUser(raw.message, holder) };
   return {
     code,
     networkId: raw.network_id,
@@ -302,6 +322,8 @@ export function holderWords({ holder }: Pick<NetworkIdConflict, 'holder'>): stri
       return name ? t('errors.repo.networkIdJob', { name }) : t('errors.repo.networkIdSomeJob');
     case 'grant':
       return name ? t('errors.repo.networkIdGrant', { name }) : t('errors.repo.networkIdSomeGrant');
+    case HUB_USER:
+      return t('errors.repo.networkIdHubUser');
     default:
       return name ? `${kind} ${name}`.trim() : t('errors.repo.networkIdSomebody');
   }
@@ -310,13 +332,18 @@ export function holderWords({ holder }: Pick<NetworkIdConflict, 'holder'>): stri
 /**
  * The operator-facing text for a refusal on a verb that must not re-allocate
  * (`up`/`mount` of an existing repo): names the holder and points to
- * `rdc config reconcile`.
+ * `rdc config reconcile`. That changes nothing where a hub user has the network: what helps there is said by renet.
  */
 export function networkIdConflictMessage(
   conflict: NetworkIdConflict,
   repository: string,
   machine: string
 ): string {
+  if (conflict.holder?.kind === HUB_USER) {
+    return conflict.message
+      ? namesAtHand(conflict.message)
+      : t('errors.repo.networkIdOfHubUser', { repository, machine, networkId: conflict.networkId });
+  }
   return t('errors.repo.networkIdInUse', {
     networkId: conflict.networkId,
     repository,

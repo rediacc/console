@@ -80,6 +80,8 @@ export interface WaitOptions {
   onEvent: (event: RenetEvent, line?: number) => void;
   /** Aborts the wait without touching the job (Ctrl-C). */
   signal?: AbortSignal;
+  /** The command that planned the steps was given again: they run as they do for it, and not as for a passer-by. */
+  own?: boolean;
 }
 
 /** The job's exit code: renet's own, else mirrored from the terminal state. */
@@ -144,7 +146,7 @@ export async function waitForJob(
   // Already known finished: nothing to follow; run what it owes and acknowledge.
   if (isTerminalTicketState(current.state)) {
     const status = { state: current.state as JobStatus['state'], exit_code: current.exitCode };
-    const steps = await settleSteps(store, current, { state: current.state }, deps);
+    const steps = await settleSteps(store, current, { state: current.state }, deps, options.own);
     return { kind: 'finished', status, exitCode: exitCodeFor(status), steps };
   }
   if (followedByProxy(current) && !deps.followProxy) return { kind: 'proxy-unsupported' };
@@ -164,7 +166,7 @@ export async function waitForJob(
     return timedOut ? { kind: 'timeout' } : { kind: 'interrupted' };
   }
 
-  return finishWait(store, current, status, seen, deps);
+  return finishWait(store, current, status, seen, deps, options.own);
 }
 
 /** Record the terminal state, run the steps it makes due, and build the outcome. */
@@ -173,7 +175,8 @@ async function finishWait(
   current: Ticket,
   status: JobStatus,
   seen: ReturnType<typeof createStepObservationCollector>,
-  deps: JobWaitDeps
+  deps: JobWaitDeps,
+  own?: boolean
 ): Promise<WaitOutcome> {
   const exitCode = exitCodeFor(status);
   store.append('finished', current.requestId, {
@@ -193,7 +196,8 @@ async function finishWait(
       ...(sawWholeStream ? { markers: seen.markers } : {}),
       output: seen.output || undefined,
     },
-    deps
+    deps,
+    own
   );
   return { kind: 'finished', status, exitCode, steps };
 }
@@ -203,7 +207,8 @@ async function settleSteps(
   store: TicketStore,
   ticket: Ticket,
   job: ObservedJob,
-  deps: JobWaitDeps
+  deps: JobWaitDeps,
+  own?: boolean
 ): Promise<StepRunReport> {
   let report = emptyStepReport();
   const latest = store.find(ticket.requestId) ?? ticket;
@@ -211,7 +216,13 @@ async function settleSteps(
   const due = dueSteps(owed, job.state, job.markers);
   if (due.length > 0) {
     const stepDeps = deps.steps ?? (await liveStepRunnerDeps(store));
-    report = await runTicketSteps(store, owed, await withReplayedOutput(owed, job, deps), stepDeps);
+    report = await runTicketSteps(
+      store,
+      owed,
+      await withReplayedOutput(owed, job, deps),
+      stepDeps,
+      { own }
+    );
   }
   if (outstandingSteps(report).length === 0) store.append('acknowledged', ticket.requestId);
   return report;

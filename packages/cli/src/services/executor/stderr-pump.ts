@@ -1,9 +1,10 @@
+import { withoutHubUser } from '../../utils/hub-user-in-text.js';
 import { writeStderr } from '../core/request-context.js';
 import { createAnswerFilter } from './coded-answer.js';
 import { isQuietLogrusLine, writeWrappedToStderr } from './output-lines.js';
 
 /** A chunk starting with one of these may be a logrus line or a refusal split across two reads. */
-const PARTIAL_LINES = ['time="', '{"code"'] as const;
+const PARTIAL_LINES = ['time="', '{"code"', '{"holder"'] as const;
 /** Cap on withheld lines: a failing command's tail is what explains it. */
 const WITHHELD_LIMIT = 200;
 /**
@@ -28,7 +29,8 @@ export function createQuietStderrPump(options: { echoAll?: boolean } = {}) {
   let pending = '';
 
   /** The command says a refusal itself, and a quiet line is kept back until the outcome is known. */
-  const showOrKeep = (line: string): void => {
+  const showOrKeep = (said: string): void => {
+    const line = withoutHubUser(said);
     if (echoAll) writeStderr(`${line}\n`);
     else if (answers.hides(line)) return;
     else if (isQuietLogrusLine(line)) {
@@ -46,13 +48,13 @@ export function createQuietStderrPump(options: { echoAll?: boolean } = {}) {
       pending = lines.pop() ?? '';
       for (const line of lines) showOrKeep(line);
       if (pending && !PARTIAL_LINES.some((start) => pending.trimStart().startsWith(start))) {
-        writeStderr(pending);
+        writeStderr(withoutHubUser(pending));
         pending = '';
       }
     },
     /** Call once the outcome is known. On failure the withheld lines are replayed. */
     flush(failed: boolean): void {
-      if (pending && !isHeld(pending)) writeStderr(pending);
+      if (pending && !isHeld(pending)) writeStderr(withoutHubUser(pending));
       pending = '';
       // WRAPPED on replay: a line of 115-358 columns that the terminal wraps itself shreds the layout, and here a person reads it.
       if (failed && !answers.found) for (const line of withheld) writeWrappedToStderr(line);

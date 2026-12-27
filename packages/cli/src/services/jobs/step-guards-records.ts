@@ -264,6 +264,12 @@ export const LATER_GUARDS: Record<string, StepGuard> = {
       const guid = async (key: string) =>
         stable((await repoRecord(str(ctx.params, key)))?.repositoryGuid ?? null);
       const [fork, backup] = [await guid('fork'), await guid('backup')];
+      if (fork === 'null' && backup !== meant) {
+        // The planned name was taken when the entry moved, so it has the next free one.
+        const { configService } = await import('../config/config-resources.js');
+        const repos = await configService.listRepositories();
+        if (repos.some(({ config }) => stable(config.repositoryGuid) === meant)) return undefined;
+      }
       // The step moves the fork's entry to the backup's name: not done yet, or done already.
       const pending = fork === meant && (backup === 'null' || backup === meant);
       return pending || (fork === 'null' && backup === meant)

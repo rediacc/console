@@ -320,7 +320,13 @@ async function pushRepo(ref: string, options: Record<string, unknown>): Promise<
       }),
       // retainBase is set only for machine targets; the commit-meta successor syncs an immutable commit's mirror to the target.
       ...(resolvedType === 'machine'
-        ? pushFinalizeSteps(repoKey, repoConfig, targetName, params, retainBase)
+        ? [
+            planStep('renewOutdatedLicence', {
+              guid: repoConfig.repositoryGuid,
+              target: targetName,
+            }),
+            ...pushFinalizeSteps(repoKey, repoConfig, targetName, params, retainBase),
+          ]
         : []),
     ],
   });
@@ -451,6 +457,8 @@ async function pullRepo(ref: string, options: Record<string, unknown>): Promise<
   await executeFunction('backup_pull', params, execOptions, {
     verb: 'repo pull',
     steps: [
+      // Before anything here can start what arrived.
+      planStep('renewOutdatedLicence', { guid: repoConfig?.repositoryGuid }),
       planStep('reportTransfer', {
         repo: ref,
         format: getOutputFormat(),
