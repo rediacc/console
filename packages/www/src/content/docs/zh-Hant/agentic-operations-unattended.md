@@ -1,6 +1,6 @@
 ---
 title: 無人值守時段與機器金鑰
-description: 讓 Rediacc 代理程式在無人在場時繼續工作，可採固定時段或機器金鑰，並瞭解兩者的風險。
+description: "讓代理程式在無人在場時整夜繼續工作：8、12 或 24 小時的時段，或機器金鑰，以及兩者的風險。"
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: zh-Hant
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 預設情況下，無人在場時，團隊的機器上不會執行任何動作。團隊管理員可以允許代理程式在固定時段內無人值守地繼續工作，組織擁有者也可以改為啟用機器金鑰，其效期最長 30 天。兩者都只適用於可安全自動套用的修正（[代理式維運](/zh-Hant/docs/agentic-operations#findings)）。

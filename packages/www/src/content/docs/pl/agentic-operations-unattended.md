@@ -1,6 +1,6 @@
 ---
 title: Okno pracy bez nadzoru i klucz maszyny
-description: Pozwól agentowi Rediacc pracować, gdy nikogo nie ma, w oknie o ustalonej długości lub z kluczem maszyny, i poznaj ryzyko każdej z tych opcji.
+description: "Niech agent pracuje w nocy, gdy nikogo nie ma: okno na 8, 12 lub 24 godziny albo klucz maszyny, oraz ryzyko każdej z tych opcji."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: pl
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Domyślnie na maszynach zespołu nic się nie dzieje, gdy nikogo nie ma. Administrator zespołu może pozwolić agentowi pracować bez nadzoru w oknie o ustalonej długości, a właściciel organizacji może zamiast tego włączyć klucz maszyny, który działa najwyżej 30 dni. Obie opcje dotyczą tylko napraw oznaczonych jako auto-safe ([Operacje agentowe](/pl/docs/agentic-operations#findings)).

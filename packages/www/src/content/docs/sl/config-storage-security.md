@@ -1,6 +1,6 @@
 ---
 title: Varnost shrambe konfiguracij
-description: Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake
+description: "Ali lahko Rediacc bere shranjena gesla in ključe? Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: sl
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Varnost shrambe konfiguracij
+
+Rediacc ne more brati gesel, ključev ali drugih vrednosti iz shranjene konfiguracije, ker njegov strežnik nima ključa, ki bi katero odprl. Ukaz ali klepet, ki teče na gostovani ukazni storitvi, je drugačen primer: ta storitev dele, ki jih potrebuje, za omejen čas odpre v svojem delovnem pomnilniku ([kaj odpre in za koliko časa](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Shramba konfiguracij je zasnovana tako, da vdor v shranjene podatke strežnika ne razkrije konfiguracije. Strežnik, ki postreže spremenjeno spletno aplikacijo, je drugačen primer. Ta stran navaja, kaj je zaščiteno, česa ne more preprečiti nobena zasnova in kako odpraviti pogoste napake.
 

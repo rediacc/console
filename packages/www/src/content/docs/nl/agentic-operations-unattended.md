@@ -1,6 +1,6 @@
 ---
 title: Tijdvenster zonder toezicht en machinesleutel
-description: Laat de Rediacc-agent doorwerken terwijl niemand aanwezig is, binnen een vast tijdvenster of met een machinesleutel, en de risico's van beide.
+description: "Laat de agent 's nachts doorwerken als er niemand is: een tijdvenster van 8, 12 of 24 uur of een machinesleutel, en de risico's van beide."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: nl
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Standaard gebeurt er niets op de machines van een team zolang niemand aanwezig is. Een teambeheerder kan de agent toestaan om binnen een vast tijdvenster zonder toezicht door te werken, en een eigenaar van de organisatie kan in plaats daarvan kiezen voor een machinesleutel, die hoogstens 30 dagen werkt. Beide gelden alleen voor veilige oplossingen (auto-safe) ([Agentische werking](/nl/docs/agentic-operations#findings)).

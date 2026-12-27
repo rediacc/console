@@ -1,13 +1,14 @@
 ---
 title: Portāla inventārs
-description: Inventāra sākumlapa ar lietojuma joslu rezerves kopiju krātuvei, ierīcēm un MI kredītiem un vienu statusa kartīti katrai ierīcei.
+description: "Uzreiz redziet, vai ar katru serveri viss kārtībā: statusa kartīte katrai ierīcei un cik tiek izmantots rezerves kopiju krātuves, ierīču un MI kredītu."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: lv
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portāla inventārs

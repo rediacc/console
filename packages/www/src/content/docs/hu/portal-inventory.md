@@ -1,13 +1,14 @@
 ---
 title: Portálleltár
-description: A Leltár kezdőoldal a mentési tárhely, a gépek és az AI-kreditek felhasználási sávjával és gépenként egy állapotkártyával.
+description: "Egy pillantással látható, egészséges-e minden kiszolgáló: gépenként egy állapotkártya, és a felhasznált mentési tárhely, gépek és AI-kreditek."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: hu
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portálleltár

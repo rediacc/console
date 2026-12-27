@@ -1,13 +1,14 @@
 ---
 title: Futások a portálon
-description: A Futások előzményoldal a szervezet gépein futtatott összes paranccsal, a szűrőgombokkal, a lépéssávval és az egyes futások részleteire mutató linkkel.
+description: "Az utolsó 30 nap előzményei: minden, a gépeken lefutott parancs, szűrőkkel, eredménnyel, lépésekkel és a részletekre mutató linkkel."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: hu
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Futások a portálon

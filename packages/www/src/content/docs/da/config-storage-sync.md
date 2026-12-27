@@ -1,6 +1,6 @@
 ---
 title: Tilmelding til og synkronisering med konfigurationslageret
-description: Forbind CLI'en til konfigurationslageret, tilmeld maskiner uden skærm, læs offline og gendan versioner
+description: "Forbind CLI'en til konfigurationslageret, også på en server uden browser (med en maskinhemmelighed), læs offline og gendan versioner."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: da
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Tilmelding og synkronisering

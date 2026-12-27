@@ -1,6 +1,6 @@
 ---
 title: Konfigūracijų duomenų saugyklos saugumas
-description: Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti dažnas klaidas
+description: "Ar Rediacc gali perskaityti išsaugotus slaptažodžius ir raktus? Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti dažnas klaidas."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: lt
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Konfigūracijų duomenų saugyklos saugumas
+
+Rediacc negali perskaityti slaptažodžių, raktų ar kitų reikšmių iš išsaugotos konfigūracijos, nes jos serveryje nėra rakto, kuris ją atvertų. Kitaip yra su komanda ar pokalbiu, kurie vykdomi debesijos komandų paslaugoje: ši paslauga reikalingas dalis ribotam laikui atveria savo darbinėje atmintyje ([ką ji atveria ir kiek laikui](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Konfigūracijų duomenų saugykla sukurta taip, kad serveryje saugomų duomenų pažeidimas neatskleistų konfigūracijos. Pakeistą žiniatinklio programą teikiantis serveris yra kitas atvejis. Šiame puslapyje nurodyta, kas apsaugota, ko negali sustabdyti joks sprendimas ir kaip išspręsti dažnas klaidas.
 

@@ -1,6 +1,6 @@
 ---
 title: 配置存储注册与同步
-description: 把 CLI 连接到配置存储，注册无界面机器，读取离线数据并恢复版本
+description: "把 CLI 连接到配置存储，没有浏览器的服务器也可以（使用机器机密），还能离线读取和恢复版本。"
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: zh
-sourceHash: "4fbfb4fe4b99e11f"
-sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 注册与同步
@@ -30,9 +30,9 @@ sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
 
 ## 无界面机器
 
-没有浏览器的服务器或 CI 运行器使用机器密钥注册。
+没有浏览器的服务器或 CI 运行器使用机器机密注册。
 
-1. 在存储处于解锁状态时，在 **机器密钥** 页面生成密钥。`RM1-` 密钥连同其 ID 只显示一次，范围限于门户中选定的团队。
+1. 在存储处于解锁状态时，在 **机器机密** 页面生成机密。`RM1-` 机密连同其 ID 只显示一次，范围限于门户中选定的团队。
 2. 为同一团队创建带有 `config:enroll` 范围的 API 令牌。其他团队的令牌无法注册该密钥。
 3. 注册：
 
@@ -41,7 +41,7 @@ export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
 rdc vault enable --machine-secret <id>
 ```
 
-密钥来自 `REDIACC_MACHINE_SECRET`，否则来自标准输入，再否则来自隐藏的提示输入，绝不作为命令行参数。机器密钥以生成它的成员的身份行事。吊销它会停止新的注册及其令牌。
+机密来自 `REDIACC_MACHINE_SECRET`，否则来自标准输入，再否则来自隐藏的提示输入，绝不作为命令行参数。机器机密以生成它的成员的身份行事。吊销它会停止新的注册及其令牌。
 
 ## 离线读写
 

@@ -1,6 +1,6 @@
 ---
 title: 遠端 MCP 伺服器
-description: Rediacc 遠端 MCP 伺服器的存取授權、認證資訊、OAuth 登入、權杖效期、區域與速率限制。
+description: "電腦上不必安裝任何東西即可連接 claude.ai：遠端 MCP 伺服器、登入方式、存取授權允許的操作、權杖效期、區域與各項限制。"
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: zh-Hant
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-透過遠端 MCP 伺服器，代理程式的機器上不必安裝 `rdc`，就能存取一個設定檔。每個代理程式連接到某項存取授權的 URL：`https://mcp.<region>.rediacc.cloud/g/<grantId>`。該存取授權指定一個設定檔、到期時間與範圍：唯讀旗標、工具允許清單，以及機器與儲存庫的名稱樣式。工具呼叫在組織的執行器上執行。由 Rediacc 代管的執行器在其工作記憶體中開啟存取授權中的機器與儲存庫及其機密，以及設定檔的 SSH 金鑰與設定。它可以在兩次呼叫之間讓它們保持開啟，直到存取授權結束（[詳情](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
+若要連接 claude.ai 或類似的 AI 應用程式，請在入口網站建立存取授權，將其 URL 提供給應用程式，然後登入。電腦上不需要安裝任何東西。透過遠端 MCP 伺服器，代理程式的機器上不必安裝 `rdc`，就能存取一個設定檔。每個代理程式連接到某項存取授權的 URL：`https://mcp.<region>.rediacc.cloud/g/<grantId>`。該存取授權指定一個設定檔、到期時間與範圍：唯讀旗標、工具允許清單，以及機器與儲存庫的名稱樣式。工具呼叫在組織的執行器上執行。由 Rediacc 代管的執行器在其工作記憶體中開啟存取授權中的機器與儲存庫及其機密，以及設定檔的 SSH 金鑰與設定。它可以在兩次呼叫之間讓它們保持開啟，直到存取授權結束（[詳情](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
 
 ## 連接代理程式
 

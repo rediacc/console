@@ -1,6 +1,6 @@
 ---
 title: Oddaljeni strežnik MCP
-description: Dovoljenja, poverilnice, prijava z OAuth, veljavnost žetonov, regije in omejitve pogostosti za oddaljeni strežnik MCP podjetja Rediacc.
+description: "Povežite claude.ai, ne da bi v računalnik kaj namestili: oddaljeni strežnik MCP, prijava, kaj dovoljuje dovoljenje, veljavnost žetonov, regije in omejitve."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: sl
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Oddaljeni strežnik MCP agentu omogoča dostop do ene konfiguracije, ne da bi bil `rdc` nameščen na agentovem stroju. Vsak agent se poveže z naslovom URL dovoljenja, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Dovoljenje določa eno konfiguracijo, datum poteka in obseg: zastavico samo za branje, seznam dovoljenih orodij ter vzorce imen strojev in repozitorijev. Klici orodij tečejo na izvajalniku organizacije. Izvajalnik, ki ga gosti Rediacc, v svojem delovnem pomnilniku odpre stroje in repozitorije dovoljenja z njihovimi skrivnostmi ter ključ SSH in nastavitve konfiguracije. Lahko jih drži odprte med klici, dokler se dovoljenje ne konča ([podrobnosti](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Če želite povezati claude.ai ali podobno aplikacijo z umetno inteligenco, v portalu ustvarite dovoljenje, aplikaciji podajte njegov naslov URL in se prijavite. V računalnik ni treba ničesar namestiti. Oddaljeni strežnik MCP agentu omogoča dostop do ene konfiguracije, ne da bi bil `rdc` nameščen na agentovem stroju. Vsak agent se poveže z naslovom URL dovoljenja, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Dovoljenje določa eno konfiguracijo, datum poteka in obseg: zastavico samo za branje, seznam dovoljenih orodij ter vzorce imen strojev in repozitorijev. Klici orodij tečejo na izvajalniku organizacije. Izvajalnik, ki ga gosti Rediacc, v svojem delovnem pomnilniku odpre stroje in repozitorije dovoljenja z njihovimi skrivnostmi ter ključ SSH in nastavitve konfiguracije. Lahko jih drži odprte med klici, dokler se dovoljenje ne konča ([podrobnosti](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Povežite agenta
 

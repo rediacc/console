@@ -1,6 +1,6 @@
 ---
 title: Fenster ohne Aufsicht und Maschinenschlüssel
-description: Den Rediacc-Agenten weiterarbeiten lassen, während niemand anwesend ist, für ein festes Fenster oder mit einem Maschinenschlüssel, und die Risiken beider Wege.
+description: "Den Agenten über Nacht weiterarbeiten lassen, wenn niemand da ist: ein Fenster von 8, 12 oder 24 Stunden oder ein Maschinenschlüssel, und die Risiken beider."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Standardmäßig passiert auf den Maschinen eines Teams nichts, solange niemand anwesend ist. Ein Team-Admin kann dem Agenten erlauben, für ein festes Fenster ohne Aufsicht weiterzuarbeiten, und ein Owner der Organisation kann sich stattdessen für einen Maschinenschlüssel entscheiden, der höchstens 30 Tage gilt. Beides gilt nur für Auto-safe-Fixes ([Agentische Operationen](/de/docs/agentic-operations#findings)).

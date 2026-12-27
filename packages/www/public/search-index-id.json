@@ -2192,7 +2192,7 @@
   {
     "id": "search-32867",
     "content": "Jendela Waktu Tanpa Pengawasan dan Kunci Mesin",
-    "excerpt": "Biarkan agen Rediacc tetap bekerja saat tidak ada orang, selama jendela waktu tetap atau dengan kunci mesin, beserta risiko masing-masing.",
+    "excerpt": "Biarkan agen bekerja semalaman saat tidak ada orang: jendela waktu 8, 12, atau 24 jam atau kunci mesin, beserta risiko masing-masing.",
     "category": "Documentation",
     "page": "/id/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-32868",
-    "content": "Biarkan agen Rediacc tetap bekerja saat tidak ada orang, selama jendela waktu tetap atau dengan kunci mesin, beserta risiko masing-masing.",
-    "excerpt": "Biarkan agen Rediacc tetap bekerja saat tidak ada orang, selama jendela waktu tetap atau dengan kunci mesin, beserta risiko masing-masing.",
+    "content": "Biarkan agen bekerja semalaman saat tidak ada orang: jendela waktu 8, 12, atau 24 jam atau kunci mesin, beserta risiko masing-masing.",
+    "excerpt": "Biarkan agen bekerja semalaman saat tidak ada orang: jendela waktu 8, 12, atau 24 jam atau kunci mesin, beserta risiko masing-masing.",
     "category": "Documentation",
     "page": "/id/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-32933",
     "content": "Server MCP Jarak Jauh",
-    "excerpt": "Izin akses, kredensial, masuk dengan OAuth, masa berlaku token, wilayah, dan batas laju server MCP jarak jauh Rediacc.",
+    "excerpt": "Hubungkan claude.ai tanpa memasang apa pun di komputer: server MCP jarak jauh, cara masuk, apa yang dibolehkan izin akses, masa berlaku token, wilayah, dan batas.",
     "category": "Documentation",
     "page": "/id/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-32934",
-    "content": "Izin akses, kredensial, masuk dengan OAuth, masa berlaku token, wilayah, dan batas laju server MCP jarak jauh Rediacc.",
-    "excerpt": "Izin akses, kredensial, masuk dengan OAuth, masa berlaku token, wilayah, dan batas laju server MCP jarak jauh Rediacc.",
+    "content": "Hubungkan claude.ai tanpa memasang apa pun di komputer: server MCP jarak jauh, cara masuk, apa yang dibolehkan izin akses, masa berlaku token, wilayah, dan batas.",
+    "excerpt": "Hubungkan claude.ai tanpa memasang apa pun di komputer: server MCP jarak jauh, cara masuk, apa yang dibolehkan izin akses, masa berlaku token, wilayah...",
     "category": "Documentation",
     "page": "/id/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-32937",
     "content": "Server MCP Jarak Jauh",
-    "body": "Server MCP jarak jauh memungkinkan agen menjangkau satu konfigurasi tanpa rdc terpasang di mesin agen. Setiap agen terhubung ke URL sebuah izin akses, https://mcp.<region>.rediacc.cloud/g/<grantId>. Izin akses menyebutkan satu konfigurasi, waktu kedaluwarsa, dan cakupan: tanda hanya baca, daftar alat yang diizinkan, serta pola nama mesin dan repositori. Panggilan alat berjalan di eksekutor organisasi. Eksekutor yang di-hosting Rediacc membuka di memori kerjanya mesin dan repositori dari izin akses beserta rahasianya, serta kunci SSH dan pengaturan konfigurasi. Eksekutor dapat membiarkannya terbuka di antara panggilan sampai izin akses berakhir (detail).",
-    "excerpt": "Server MCP jarak jauh memungkinkan agen menjangkau satu konfigurasi tanpa rdc terpasang di mesin agen. Setiap agen terhubung ke URL sebuah izin akses,...",
+    "body": "Untuk menghubungkan claude.ai atau aplikasi AI serupa, buat izin akses di portal, berikan URL-nya kepada aplikasi, lalu masuk. Tidak ada yang perlu dipasang di komputer. Server MCP jarak jauh memungkinkan agen menjangkau satu konfigurasi tanpa rdc terpasang di mesin agen. Setiap agen terhubung ke URL sebuah izin akses, https://mcp.<region>.rediacc.cloud/g/<grantId>. Izin akses menyebutkan satu konfigurasi, waktu kedaluwarsa, dan cakupan: tanda hanya baca, daftar alat yang diizinkan, serta pola nama mesin dan repositori. Panggilan alat berjalan di eksekutor organisasi. Eksekutor yang di-hosting Rediacc membuka di memori kerjanya mesin dan repositori dari izin akses beserta rahasianya, serta kunci SSH dan pengaturan konfigurasi. Eksekutor dapat membiarkannya terbuka di antara panggilan sampai izin akses berakhir (detail).",
+    "excerpt": "Untuk menghubungkan claude.ai atau aplikasi AI serupa, buat izin akses di portal, berikan URL-nya kepada aplikasi, lalu masuk. Tidak ada yang perlu di...",
     "category": "Documentation",
     "page": "/id/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-33000",
     "content": "AI di Portal Web",
-    "excerpt": "Obrolan asisten di konsol, daftar penyedia AI, serta halaman pemakaian dan kredit AI di portal web Rediacc.",
+    "excerpt": "Obrolan AI di portal: apa yang bisa dilakukan, kapan bertanya sebelum mengubah sesuatu dan kapan tidak, penyedia AI, serta pemakaian dan kredit.",
     "category": "Documentation",
     "page": "/id/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-33001",
-    "content": "Obrolan asisten di konsol, daftar penyedia AI, serta halaman pemakaian dan kredit AI di portal web Rediacc.",
-    "excerpt": "Obrolan asisten di konsol, daftar penyedia AI, serta halaman pemakaian dan kredit AI di portal web Rediacc.",
+    "content": "Obrolan AI di portal: apa yang bisa dilakukan, kapan bertanya sebelum mengubah sesuatu dan kapan tidak, penyedia AI, serta pemakaian dan kredit.",
+    "excerpt": "Obrolan AI di portal: apa yang bisa dilakukan, kapan bertanya sebelum mengubah sesuatu dan kapan tidak, penyedia AI, serta pemakaian dan kredit.",
     "category": "Documentation",
     "page": "/id/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-33004",
     "content": "AI di Portal Web",
-    "body": "Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci (Penyimpanan Konfigurasi).",
+    "body": "Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci (Penyimpanan Konfigurasi). Apakah obrolan mengubah sesuatu tanpa bertanya? Untuk beberapa hal, ya. Obrolan bertanya sebelum beberapa langkah dan membuat perubahan lain tanpa bertanya, seperti snapshot cadangan, fork, dan perubahan di dalam fork. Aturannya ada di Obrolan Asisten.",
     "excerpt": "Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kr...",
     "category": "Documentation",
     "page": "/id/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-33207",
     "content": "Keamanan Penyimpanan Konfigurasi",
-    "excerpt": "Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak dapat dilindunginya, dan cara mengatasi kesalahan umum",
+    "excerpt": "Bisakah Rediacc membaca kata sandi dan kunci yang tersimpan? Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak, dan cara mengatasi kesalahan umum.",
     "category": "Documentation",
     "page": "/id/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-33208",
-    "content": "Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak dapat dilindunginya, dan cara mengatasi kesalahan umum",
-    "excerpt": "Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak dapat dilindunginya, dan cara mengatasi kesalahan umum",
+    "content": "Bisakah Rediacc membaca kata sandi dan kunci yang tersimpan? Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak, dan cara mengatasi kesalahan umum.",
+    "excerpt": "Bisakah Rediacc membaca kata sandi dan kunci yang tersimpan? Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak, dan cara mengatasi kesalahan...",
     "category": "Documentation",
     "page": "/id/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-33211",
     "content": "Keamanan Penyimpanan Konfigurasi",
-    "body": "# Keamanan penyimpanan konfigurasi Penyimpanan konfigurasi dibangun agar penyusupan pada data yang tersimpan di server tidak membuka isi konfigurasi. Server yang menyajikan aplikasi web yang sudah diubah adalah kasus lain. Halaman ini menyatakan apa yang dilindungi, apa yang tidak dapat dicegah oleh desain apa pun, dan cara mengatasi kesalahan umum.",
-    "excerpt": "# Keamanan penyimpanan konfigurasi Penyimpanan konfigurasi dibangun agar penyusupan pada data yang tersimpan di server tidak membuka isi konfigurasi....",
+    "body": "# Keamanan penyimpanan konfigurasi Rediacc tidak dapat membaca kata sandi, kunci, atau nilai lain dari konfigurasi yang tersimpan, karena servernya tidak memegang kunci yang dapat membukanya. Perintah atau obrolan yang berjalan di layanan perintah yang di-hosting adalah hal yang berbeda: layanan itu membuka bagian yang dibutuhkannya di memori kerjanya untuk waktu terbatas (apa yang dibuka, dan berapa lama). Penyimpanan konfigurasi dibangun agar penyusupan pada data yang tersimpan di server tidak membuka isi konfigurasi. Server yang menyajikan aplikasi web yang sudah diubah adalah kasus lain. Halaman ini menyatakan apa yang dilindungi, apa yang tidak dapat dicegah oleh desain apa pun, dan cara mengatasi kesalahan umum.",
+    "excerpt": "# Keamanan penyimpanan konfigurasi Rediacc tidak dapat membaca kata sandi, kunci, atau nilai lain dari konfigurasi yang tersimpan, karena servernya ti...",
     "category": "Documentation",
     "page": "/id/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-33219",
     "content": "Pendaftaran dan Sinkronisasi Penyimpanan Konfigurasi",
-    "excerpt": "Hubungkan CLI ke penyimpanan konfigurasi, daftarkan mesin headless, baca secara offline, dan pulihkan versi",
+    "excerpt": "Hubungkan CLI ke penyimpanan konfigurasi, juga di server tanpa browser (dengan rahasia mesin), baca secara offline, dan pulihkan versi.",
     "category": "Documentation",
     "page": "/id/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-33220",
-    "content": "Hubungkan CLI ke penyimpanan konfigurasi, daftarkan mesin headless, baca secara offline, dan pulihkan versi",
-    "excerpt": "Hubungkan CLI ke penyimpanan konfigurasi, daftarkan mesin headless, baca secara offline, dan pulihkan versi",
+    "content": "Hubungkan CLI ke penyimpanan konfigurasi, juga di server tanpa browser (dengan rahasia mesin), baca secara offline, dan pulihkan versi.",
+    "excerpt": "Hubungkan CLI ke penyimpanan konfigurasi, juga di server tanpa browser (dengan rahasia mesin), baca secara offline, dan pulihkan versi.",
     "category": "Documentation",
     "page": "/id/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-33832",
     "content": "Inventaris Portal",
-    "excerpt": "Beranda Inventaris, dengan baris penggunaan untuk penyimpanan cadangan, mesin, dan kredit AI serta satu kartu status per mesin.",
+    "excerpt": "Lihat sekilas apakah setiap server sehat: satu kartu status per mesin, serta pemakaian penyimpanan cadangan, mesin, dan kredit AI.",
     "category": "Documentation",
     "page": "/id/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-33833",
-    "content": "Beranda Inventaris, dengan baris penggunaan untuk penyimpanan cadangan, mesin, dan kredit AI serta satu kartu status per mesin.",
-    "excerpt": "Beranda Inventaris, dengan baris penggunaan untuk penyimpanan cadangan, mesin, dan kredit AI serta satu kartu status per mesin.",
+    "content": "Lihat sekilas apakah setiap server sehat: satu kartu status per mesin, serta pemakaian penyimpanan cadangan, mesin, dan kredit AI.",
+    "excerpt": "Lihat sekilas apakah setiap server sehat: satu kartu status per mesin, serta pemakaian penyimpanan cadangan, mesin, dan kredit AI.",
     "category": "Documentation",
     "page": "/id/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-33856",
     "content": "Proses di Portal",
-    "excerpt": "Halaman riwayat Proses, berisi setiap perintah yang dijalankan di mesin organisasi, chip filter, bilah langkah, dan tautan ke detail setiap proses.",
+    "excerpt": "Riwayat 30 hari terakhir: setiap perintah yang dijalankan di mesin, dengan filter, hasil, langkah-langkahnya, dan tautan ke detail.",
     "category": "Documentation",
     "page": "/id/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-33857",
-    "content": "Halaman riwayat Proses, berisi setiap perintah yang dijalankan di mesin organisasi, chip filter, bilah langkah, dan tautan ke detail setiap proses.",
-    "excerpt": "Halaman riwayat Proses, berisi setiap perintah yang dijalankan di mesin organisasi, chip filter, bilah langkah, dan tautan ke detail setiap proses.",
+    "content": "Riwayat 30 hari terakhir: setiap perintah yang dijalankan di mesin, dengan filter, hasil, langkah-langkahnya, dan tautan ke detail.",
+    "excerpt": "Riwayat 30 hari terakhir: setiap perintah yang dijalankan di mesin, dengan filter, hasil, langkah-langkahnya, dan tautan ke detail.",
     "category": "Documentation",
     "page": "/id/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-34156",
     "content": "Model Keamanan: Persetujuan, Pergantian Kunci, dan Pemulihan",
-    "excerpt": "Peran passkey, cara perintah berbahaya disetujui, apa yang terjadi saat kunci organisasi berganti, dan apa yang dapat dipulihkan.",
+    "excerpt": "Mengapa sebagian perintah meminta ketukan passkey, cara mengizinkannya hingga 8 jam, apa akibat pergantian kunci, dan apa yang dapat dipulihkan.",
     "category": "Documentation",
     "page": "/id/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-34157",
-    "content": "Peran passkey, cara perintah berbahaya disetujui, apa yang terjadi saat kunci organisasi berganti, dan apa yang dapat dipulihkan.",
-    "excerpt": "Peran passkey, cara perintah berbahaya disetujui, apa yang terjadi saat kunci organisasi berganti, dan apa yang dapat dipulihkan.",
+    "content": "Mengapa sebagian perintah meminta ketukan passkey, cara mengizinkannya hingga 8 jam, apa akibat pergantian kunci, dan apa yang dapat dipulihkan.",
+    "excerpt": "Mengapa sebagian perintah meminta ketukan passkey, cara mengizinkannya hingga 8 jam, apa akibat pergantian kunci, dan apa yang dapat dipulihkan.",
     "category": "Documentation",
     "page": "/id/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-34162",
     "content": "Persetujuan",
-    "body": "Mode aman (default). Satu ketukan per perintah berbahaya. Setiap persetujuan menandatangani tepat perintah itu dan berlaku satu kali. Izin Berbahaya. Organisasi mengaktifkannya (nonaktif secara default). Anggota menyalakannya selama 15 menit sampai 8 jam, banner tampil selama aktif, dan mode ini berakhir saat konfigurasi dikunci. Tidak tercakup. Repositori grand dan penghapusan seluruh repositori tetap meminta persetujuan meskipun Izin Berbahaya sedang aktif, dan Izin Berbahaya tidak mencakup perintah yang diusulkan AI. AI bertanya kepada anggota sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan. Rutinitas terjadwal. Pemeriksaan keamanan, pencadangan, dan pemeriksaan kesehatan hanya menerapkan jenis perbaikan yang sudah disetujui admin sebelumnya, pada mesin dan repositori yang disetujui. Tindakan lain menunggu keputusan orang.",
+    "body": "Mode aman (default). Satu ketukan per perintah berbahaya. Setiap persetujuan menandatangani tepat perintah itu dan berlaku satu kali. Izin Berbahaya. Organisasi mengaktifkannya (nonaktif secara default). Anggota menyalakannya selama 15 menit sampai 8 jam. Selama waktu itu perintah berbahaya berjalan tanpa ketukan, kecuali pengecualian di bawah ini. Banner tampil selama aktif, dan mode ini berakhir saat konfigurasi dikunci. Tidak tercakup. Repositori grand dan penghapusan seluruh repositori tetap meminta persetujuan meskipun Izin Berbahaya sedang aktif, dan Izin Berbahaya tidak mencakup perintah yang diusulkan AI. AI bertanya kepada anggota sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan. Rutinitas terjadwal. Pemeriksaan keamanan, pencadangan, dan pemeriksaan kesehatan hanya menerapkan jenis perbaikan yang sudah disetujui admin sebelumnya, pada mesin dan repositori yang disetujui. Tindakan lain menunggu keputusan orang.",
     "excerpt": "Mode aman (default). Satu ketukan per perintah berbahaya. Setiap persetujuan menandatangani tepat perintah itu dan berlaku satu kali. Izin Berbahaya....",
     "category": "Documentation",
     "page": "/id/docs/security-model-approvals",

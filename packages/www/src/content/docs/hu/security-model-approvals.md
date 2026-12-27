@@ -1,6 +1,6 @@
 ---
 title: "Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás"
-description: "A passkey-szerepek, a veszélyes parancsok jóváhagyása, mi történik a szervezeti kulcs cseréjekor, és mi állítható helyre."
+description: "Miért kérnek egyes parancsok passkey-érintést, hogyan engedélyezhetők legfeljebb 8 órára, mit okoz a kulcscsere, és mi állítható helyre."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: hu
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás
@@ -28,7 +28,7 @@ Alapértelmezés szerint egy passkey mindkettőt ellátja, ha képes feloldani. 
 ## Jóváhagyások
 
 - **Biztonságos mód (alapértelmezett).** Veszélyes parancsonként egy érintés. Minden jóváhagyás pontosan azt a parancsot írja alá, és egyszer érvényes.
-- **Veszélyes engedélyezés.** A szervezet engedélyezi (alapértelmezés szerint ki van kapcsolva). Egy tag 15 perctől 8 óráig bekapcsolhatja, amíg be van kapcsolva, egy sáv jelzi, és a konfiguráció zárolásakor véget ér.
+- **Veszélyes engedélyezés.** A szervezet engedélyezi (alapértelmezés szerint ki van kapcsolva). Egy tag 15 perctől 8 óráig bekapcsolhatja. Ez idő alatt a veszélyes parancsok érintés nélkül futnak, az alább felsorolt kivételektől eltekintve. Amíg be van kapcsolva, egy sáv jelzi, és a konfiguráció zárolásakor véget ér.
 - **Nem terjed ki rá.** A grand adattárak és a teljes adattárak törlése a Veszélyes engedélyezés bekapcsolt állapotában is kérdez, és a Veszélyes engedélyezés nem terjed ki az AI által javasolt parancsokra. Az AI egyes lépések előtt megkérdezi a tagot, más lépések pedig kérdés nélkül is futhatnak.
 - **Ütemezett rutinok.** A biztonsági ellenőrzések, biztonsági mentések és állapotellenőrzések csak az adminisztrátor által előre jóváhagyott javítástípusokat alkalmazzák, a jóváhagyott gépeken és adattárakon. Minden más emberre vár.
 

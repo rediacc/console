@@ -1,6 +1,6 @@
 ---
 title: Darbs bez uzraudzības un ierīces atslēga
-description: Ļaujiet Rediacc aģentam turpināt darbu, kamēr neviena nav klāt, noteiktā laika logā vai ar ierīces atslēgu, un uzziniet abu veidu riskus.
+description: "Ļaujiet aģentam strādāt pa nakti, kad neviena nav klāt: 8, 12 vai 24 stundu logs vai ierīces atslēga, un katra veida riski."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: lv
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Pēc noklusējuma komandas ierīcēs nekas nenotiek, kamēr neviena nav klāt. Komandas administrators var ļaut aģentam strādāt bez uzraudzības noteiktā laika logā, un organizācijas īpašnieks tā vietā var izvēlēties ierīces atslēgu, kas darbojas ne ilgāk kā 30 dienas. Abas iespējas attiecas tikai uz automātiski drošiem labojumiem ([Aģentu darbības](/lv/docs/agentic-operations#findings)).

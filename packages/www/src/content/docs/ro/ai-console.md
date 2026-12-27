@@ -1,6 +1,6 @@
 ---
 title: AI în portalul web
-description: Chatul asistentului din consolă, lista furnizorilor AI și pagina de utilizare și credite AI din portalul web Rediacc.
+description: "Chatul AI din portal: ce poate face, când întreabă înainte de a schimba ceva și când nu, furnizorii AI, utilizarea și creditele."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată ([Stocarea configurațiilor](/ro/docs/config-storage)).
+
+**Chatul schimbă lucruri fără să întrebe?** Unele lucruri, da. Întreabă înaintea unor pași și face alte modificări fără întrebare, cum ar fi instantanee de backup, forkuri și modificări într-un fork. Regulile sunt la [Chatul asistentului](#assistant-chat).
 
 ## Chatul asistentului
 

@@ -1,6 +1,6 @@
 ---
 title: 設定檔儲存空間的註冊與同步
-description: 將 CLI 連接到設定檔儲存空間、註冊無頭主機、離線讀取及還原版本
+description: "將 CLI 連接到設定檔儲存空間，沒有瀏覽器的伺服器也可以（使用機器密鑰），還能離線讀取及還原版本。"
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: zh-Hant
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 註冊與同步

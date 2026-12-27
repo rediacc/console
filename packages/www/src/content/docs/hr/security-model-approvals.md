@@ -1,6 +1,6 @@
 ---
 title: "Sigurnosni model: odobrenja, promjena ključa i oporavak"
-description: "Uloge pristupnih ključeva, kako se odobravaju opasne naredbe, što se događa kada se promijeni ključ organizacije i što se može oporaviti."
+description: "Zašto neke naredbe traže dodir pristupnog ključa, kako ih dopustiti do 8 sati, što se događa pri promjeni ključa i što se može oporaviti."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: hr
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sigurnosni model: odobrenja, promjena ključa i oporavak
@@ -28,7 +28,7 @@ Prema zadanim postavkama jedan pristupni ključ radi oboje kada može otključav
 ## Odobrenja
 
 - **Sigurni način (zadano).** Jedan dodir po opasnoj naredbi. Svako odobrenje potpisuje točno tu naredbu i vrijedi jednom.
-- **Opasno dopusti.** Organizacija ga omogućuje (prema zadanim postavkama isključeno). Član ga uključuje na 15 minuta do 8 sati, dok je uključen prikazuje se traka s obavijesti, a završava kada se konfiguracija zaključa.
+- **Opasno dopusti.** Organizacija ga omogućuje (prema zadanim postavkama isključeno). Član ga uključuje na 15 minuta do 8 sati. U tom se razdoblju opasne naredbe izvršavaju bez dodira pristupnog ključa, osim u niže navedenim iznimkama. Dok je uključen prikazuje se traka s obavijesti, a završava kada se konfiguracija zaključa.
 - **Nije obuhvaćeno.** Grand repozitoriji i brisanja cijelih repozitorija traže odobrenje i kada je „Opasno dopusti” uključeno, a „Opasno dopusti” ne obuhvaća naredbe koje predloži AI. AI prije nekih koraka pita člana, a drugi se koraci mogu izvršiti bez pitanja.
 - **Zakazane rutine.** Sigurnosne provjere, sigurnosne kopije i provjere ispravnosti primjenjuju samo vrste popravaka koje je administrator unaprijed odobrio, na odobrenim strojevima i repozitorijima. Sve ostalo čeka osobu.
 

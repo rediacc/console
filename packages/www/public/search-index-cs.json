@@ -2192,7 +2192,7 @@
   {
     "id": "search-9437",
     "content": "Časové okno bez dohledu a klíč stroje",
-    "excerpt": "Nechte agenta Rediacc pracovat, i když není nikdo přítomen, buď po pevně danou dobu, nebo s klíčem stroje. Včetně rizik obou možností.",
+    "excerpt": "Nechte agenta pracovat přes noc, když u toho nikdo není: časové okno na 8, 12 nebo 24 hodin, nebo klíč stroje, a rizika obou možností.",
     "category": "Documentation",
     "page": "/cs/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-9438",
-    "content": "Nechte agenta Rediacc pracovat, i když není nikdo přítomen, buď po pevně danou dobu, nebo s klíčem stroje. Včetně rizik obou možností.",
-    "excerpt": "Nechte agenta Rediacc pracovat, i když není nikdo přítomen, buď po pevně danou dobu, nebo s klíčem stroje. Včetně rizik obou možností.",
+    "content": "Nechte agenta pracovat přes noc, když u toho nikdo není: časové okno na 8, 12 nebo 24 hodin, nebo klíč stroje, a rizika obou možností.",
+    "excerpt": "Nechte agenta pracovat přes noc, když u toho nikdo není: časové okno na 8, 12 nebo 24 hodin, nebo klíč stroje, a rizika obou možností.",
     "category": "Documentation",
     "page": "/cs/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-9503",
     "content": "Vzdálený server MCP",
-    "excerpt": "Oprávnění, přihlašovací údaje, přihlášení přes OAuth, platnost tokenů, regiony a limity četnosti volání vzdáleného serveru Rediacc MCP.",
+    "excerpt": "Připojte claude.ai bez instalace čehokoli v počítači: vzdálený server MCP, přihlášení, co povoluje oprávnění, platnost tokenů, regiony a limity.",
     "category": "Documentation",
     "page": "/cs/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-9504",
-    "content": "Oprávnění, přihlašovací údaje, přihlášení přes OAuth, platnost tokenů, regiony a limity četnosti volání vzdáleného serveru Rediacc MCP.",
-    "excerpt": "Oprávnění, přihlašovací údaje, přihlášení přes OAuth, platnost tokenů, regiony a limity četnosti volání vzdáleného serveru Rediacc MCP.",
+    "content": "Připojte claude.ai bez instalace čehokoli v počítači: vzdálený server MCP, přihlášení, co povoluje oprávnění, platnost tokenů, regiony a limity.",
+    "excerpt": "Připojte claude.ai bez instalace čehokoli v počítači: vzdálený server MCP, přihlášení, co povoluje oprávnění, platnost tokenů, regiony a limity.",
     "category": "Documentation",
     "page": "/cs/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-9507",
     "content": "Vzdálený server MCP",
-    "body": "Vzdálený server MCP umožňuje agentovi pracovat s jednou konfigurací, aniž by na stroji agenta bylo nainstalované rdc. Každý agent se připojuje k URL oprávnění, https://mcp.<region>.rediacc.cloud/g/<grantId>. Oprávnění určuje jednu konfiguraci, dobu platnosti a rozsah: příznak jen pro čtení, seznam povolených nástrojů a vzory názvů strojů a repozitářů. Volání nástrojů běží na vykonavateli organizace. Vykonavatel, který hostuje Rediacc, otevírá ve své operační paměti stroje a repozitáře z oprávnění s jejich tajnými údaji a klíč SSH a nastavení konfigurace. Může je mít otevřené mezi voláními, dokud oprávnění neskončí (podrobnosti).",
-    "excerpt": "Vzdálený server MCP umožňuje agentovi pracovat s jednou konfigurací, aniž by na stroji agenta bylo nainstalované rdc. Každý agent se připojuje k URL o...",
+    "body": "Chcete-li připojit claude.ai nebo podobnou AI aplikaci, vytvořte v portálu oprávnění, zadejte aplikaci jeho URL a přihlaste se. V počítači není potřeba nic instalovat. Vzdálený server MCP umožňuje agentovi pracovat s jednou konfigurací, aniž by na stroji agenta bylo nainstalované rdc. Každý agent se připojuje k URL oprávnění, https://mcp.<region>.rediacc.cloud/g/<grantId>. Oprávnění určuje jednu konfiguraci, dobu platnosti a rozsah: příznak jen pro čtení, seznam povolených nástrojů a vzory názvů strojů a repozitářů. Volání nástrojů běží na vykonavateli organizace. Vykonavatel, který hostuje Rediacc, otevírá ve své operační paměti stroje a repozitáře z oprávnění s jejich tajnými údaji a klíč SSH a nastavení konfigurace. Může je mít otevřené mezi voláními, dokud oprávnění neskončí (podrobnosti).",
+    "excerpt": "Chcete-li připojit claude.ai nebo podobnou AI aplikaci, vytvořte v portálu oprávnění, zadejte aplikaci jeho URL a přihlaste se. V počítači není potřeb...",
     "category": "Documentation",
     "page": "/cs/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-9570",
     "content": "AI ve webovém portálu",
-    "excerpt": "Chat s asistentem v konzoli, seznam poskytovatelů AI a stránka o využití AI a kreditech ve webovém portálu Rediacc.",
+    "excerpt": "AI chat v portálu: co umí, kdy se před změnou zeptá a kdy ne, poskytovatelé AI, využití a kredity.",
     "category": "Documentation",
     "page": "/cs/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-9571",
-    "content": "Chat s asistentem v konzoli, seznam poskytovatelů AI a stránka o využití AI a kreditech ve webovém portálu Rediacc.",
-    "excerpt": "Chat s asistentem v konzoli, seznam poskytovatelů AI a stránka o využití AI a kreditech ve webovém portálu Rediacc.",
+    "content": "AI chat v portálu: co umí, kdy se před změnou zeptá a kdy ne, poskytovatelé AI, využití a kredity.",
+    "excerpt": "AI chat v portálu: co umí, kdy se před změnou zeptá a kdy ne, poskytovatelé AI, využití a kredity.",
     "category": "Documentation",
     "page": "/cs/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-9574",
     "content": "AI ve webovém portálu",
-    "body": "Webový portál má tři stránky věnované AI: chat s asistentem, seznam poskytovatelů, ze kterého chat čerpá, a stránku s přehledem využití modelů a zůstatkem kreditů Rediacc AI. Chat načítá svůj profil AI ze šifrované konfigurace, takže dokud je konfigurace zamčená, nelze nic odeslat (Úložiště konfigurací).",
+    "body": "Webový portál má tři stránky věnované AI: chat s asistentem, seznam poskytovatelů, ze kterého chat čerpá, a stránku s přehledem využití modelů a zůstatkem kreditů Rediacc AI. Chat načítá svůj profil AI ze šifrované konfigurace, takže dokud je konfigurace zamčená, nelze nic odeslat (Úložiště konfigurací). Mění chat něco bez zeptání? Některé věci ano. Před některými kroky se ptá a jiné změny dělá bez dotazu, například snímky záloh, forky a změny uvnitř forku. Pravidla najdete v části Chat s asistentem.",
     "excerpt": "Webový portál má tři stránky věnované AI: chat s asistentem, seznam poskytovatelů, ze kterého chat čerpá, a stránku s přehledem využití modelů a zůsta...",
     "category": "Documentation",
     "page": "/cs/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-9777",
     "content": "Zabezpečení úložiště konfigurací",
-    "excerpt": "Co úložiště konfigurací chrání, co chránit nemůže a jak opravit běžné chyby",
+    "excerpt": "Může Rediacc číst uložená hesla a klíče? Co úložiště konfigurací chrání, co chránit nemůže a jak opravit běžné chyby.",
     "category": "Documentation",
     "page": "/cs/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-9778",
-    "content": "Co úložiště konfigurací chrání, co chránit nemůže a jak opravit běžné chyby",
-    "excerpt": "Co úložiště konfigurací chrání, co chránit nemůže a jak opravit běžné chyby",
+    "content": "Může Rediacc číst uložená hesla a klíče? Co úložiště konfigurací chrání, co chránit nemůže a jak opravit běžné chyby.",
+    "excerpt": "Může Rediacc číst uložená hesla a klíče? Co úložiště konfigurací chrání, co chránit nemůže a jak opravit běžné chyby.",
     "category": "Documentation",
     "page": "/cs/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-9781",
     "content": "Zabezpečení úložiště konfigurací",
-    "body": "# Zabezpečení úložiště konfigurací Úložiště konfigurací je postavené tak, aby kompromitace dat uložených na serveru neodhalila konfiguraci. Server, který podává změněnou webovou aplikaci, je jiný případ. Tato stránka uvádí, co je chráněno, čemu žádný návrh nezabrání a jak řešit běžné chyby.",
-    "excerpt": "# Zabezpečení úložiště konfigurací Úložiště konfigurací je postavené tak, aby kompromitace dat uložených na serveru neodhalila konfiguraci. Server, kt...",
+    "body": "# Zabezpečení úložiště konfigurací Rediacc nemůže z uložené konfigurace přečíst hesla, klíče ani jiné hodnoty, protože jeho server nemá žádný klíč, který by ji otevřel. U příkazu nebo chatu, který běží v hostované příkazové službě, je to jinak: tato služba si potřebné části otevře ve své operační paměti na omezenou dobu (co otevírá a na jak dlouho). Úložiště konfigurací je postavené tak, aby kompromitace dat uložených na serveru neodhalila konfiguraci. Server, který podává změněnou webovou aplikaci, je jiný případ. Tato stránka uvádí, co je chráněno, čemu žádný návrh nezabrání a jak řešit běžné chyby.",
+    "excerpt": "# Zabezpečení úložiště konfigurací Rediacc nemůže z uložené konfigurace přečíst hesla, klíče ani jiné hodnoty, protože jeho server nemá žádný klíč, kt...",
     "category": "Documentation",
     "page": "/cs/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-9789",
     "content": "Připojení a synchronizace úložiště konfigurací",
-    "excerpt": "Připojte CLI k úložišti konfigurací, zaregistrujte stroje bez obsluhy, čtěte offline a obnovujte verze",
+    "excerpt": "Připojte CLI k úložišti konfigurací, i na serveru bez prohlížeče (s tajným klíčem stroje), čtěte offline a obnovujte verze.",
     "category": "Documentation",
     "page": "/cs/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-9790",
-    "content": "Připojte CLI k úložišti konfigurací, zaregistrujte stroje bez obsluhy, čtěte offline a obnovujte verze",
-    "excerpt": "Připojte CLI k úložišti konfigurací, zaregistrujte stroje bez obsluhy, čtěte offline a obnovujte verze",
+    "content": "Připojte CLI k úložišti konfigurací, i na serveru bez prohlížeče (s tajným klíčem stroje), čtěte offline a obnovujte verze.",
+    "excerpt": "Připojte CLI k úložišti konfigurací, i na serveru bez prohlížeče (s tajným klíčem stroje), čtěte offline a obnovujte verze.",
     "category": "Documentation",
     "page": "/cs/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-10402",
     "content": "Inventář v portálu",
-    "excerpt": "Domovská stránka Inventář s přehledem využití úložiště záloh, strojů a AI kreditů a jednou stavovou kartou pro každý stroj.",
+    "excerpt": "Na první pohled vidíte, zda je každý server v pořádku: stavová karta pro každý stroj a využití úložiště záloh, strojů a AI kreditů.",
     "category": "Documentation",
     "page": "/cs/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-10403",
-    "content": "Domovská stránka Inventář s přehledem využití úložiště záloh, strojů a AI kreditů a jednou stavovou kartou pro každý stroj.",
-    "excerpt": "Domovská stránka Inventář s přehledem využití úložiště záloh, strojů a AI kreditů a jednou stavovou kartou pro každý stroj.",
+    "content": "Na první pohled vidíte, zda je každý server v pořádku: stavová karta pro každý stroj a využití úložiště záloh, strojů a AI kreditů.",
+    "excerpt": "Na první pohled vidíte, zda je každý server v pořádku: stavová karta pro každý stroj a využití úložiště záloh, strojů a AI kreditů.",
     "category": "Documentation",
     "page": "/cs/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-10426",
     "content": "Běhy v portálu",
-    "excerpt": "Stránka s historií Běhy se všemi příkazy spuštěnými na strojích organizace, s filtry, pruhem kroků a odkazem na podrobnosti každého běhu.",
+    "excerpt": "Historie za posledních 30 dní: každý příkaz spuštěný na strojích, s filtry, výsledkem, kroky a odkazem na podrobnosti.",
     "category": "Documentation",
     "page": "/cs/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-10427",
-    "content": "Stránka s historií Běhy se všemi příkazy spuštěnými na strojích organizace, s filtry, pruhem kroků a odkazem na podrobnosti každého běhu.",
-    "excerpt": "Stránka s historií Běhy se všemi příkazy spuštěnými na strojích organizace, s filtry, pruhem kroků a odkazem na podrobnosti každého běhu.",
+    "content": "Historie za posledních 30 dní: každý příkaz spuštěný na strojích, s filtry, výsledkem, kroky a odkazem na podrobnosti.",
+    "excerpt": "Historie za posledních 30 dní: každý příkaz spuštěný na strojích, s filtry, výsledkem, kroky a odkazem na podrobnosti.",
     "category": "Documentation",
     "page": "/cs/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-10726",
     "content": "Model zabezpečení: schvalování, změna klíče a obnova",
-    "excerpt": "Role přístupových klíčů, jak se schvalují nebezpečné příkazy, co se stane při změně klíče organizace a co lze obnovit.",
+    "excerpt": "Proč některé příkazy chtějí potvrzení přístupovým klíčem, jak je povolit až na 8 hodin, co udělá změna klíče a co lze obnovit.",
     "category": "Documentation",
     "page": "/cs/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-10727",
-    "content": "Role přístupových klíčů, jak se schvalují nebezpečné příkazy, co se stane při změně klíče organizace a co lze obnovit.",
-    "excerpt": "Role přístupových klíčů, jak se schvalují nebezpečné příkazy, co se stane při změně klíče organizace a co lze obnovit.",
+    "content": "Proč některé příkazy chtějí potvrzení přístupovým klíčem, jak je povolit až na 8 hodin, co udělá změna klíče a co lze obnovit.",
+    "excerpt": "Proč některé příkazy chtějí potvrzení přístupovým klíčem, jak je povolit až na 8 hodin, co udělá změna klíče a co lze obnovit.",
     "category": "Documentation",
     "page": "/cs/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-10732",
     "content": "Schvalování",
-    "body": "Bezpečný režim (výchozí). Jedno potvrzení na každý nebezpečný příkaz. Každé schválení podepisuje právě tento příkaz a platí jednou. Nebezpečně povolit. Povoluje ho organizace (ve výchozím stavu je vypnuto). Člen si ho zapne na 15 minut až 8 hodin, po dobu zapnutí se zobrazuje banner a skončí, když se konfigurace zamkne. Čeho se to netýká. Grand repozitáře a odstraňování celých repozitářů vyžadují potvrzení i při zapnutém režimu Nebezpečně povolit a tento režim se nevztahuje na příkazy, které navrhne AI. AI se před některými kroky člena zeptá a jiné kroky mohou proběhnout bez dotazu. Plánované rutiny. Bezpečnostní kontroly, zálohy a kontroly stavu provádějí jen typy oprav, které správce předem schválil, a to na schválených strojích a repozitářích. Všechno ostatní čeká na člověka.",
+    "body": "Bezpečný režim (výchozí). Jedno potvrzení na každý nebezpečný příkaz. Každé schválení podepisuje právě tento příkaz a platí jednou. Nebezpečně povolit. Povoluje ho organizace (ve výchozím stavu je vypnuto). Člen si ho zapne na 15 minut až 8 hodin. V té době se nebezpečné příkazy spouštějí bez potvrzení, kromě výjimek uvedených níže. Po dobu zapnutí se zobrazuje banner a skončí, když se konfigurace zamkne. Čeho se to netýká. Grand repozitáře a odstraňování celých repozitářů vyžadují potvrzení i při zapnutém režimu Nebezpečně povolit a tento režim se nevztahuje na příkazy, které navrhne AI. AI se před některými kroky člena zeptá a jiné kroky mohou proběhnout bez dotazu. Plánované rutiny. Bezpečnostní kontroly, zálohy a kontroly stavu provádějí jen typy oprav, které správce předem schválil, a to na schválených strojích a repozitářích. Všechno ostatní čeká na člověka.",
     "excerpt": "Bezpečný režim (výchozí). Jedno potvrzení na každý nebezpečný příkaz. Každé schválení podepisuje právě tento příkaz a platí jednou. Nebezpečně povolit...",
     "category": "Documentation",
     "page": "/cs/docs/security-model-approvals",

@@ -1,6 +1,6 @@
 ---
 title: Jendela Waktu Tanpa Pengawasan dan Kunci Mesin
-description: Biarkan agen Rediacc tetap bekerja saat tidak ada orang, selama jendela waktu tetap atau dengan kunci mesin, beserta risiko masing-masing.
+description: "Biarkan agen bekerja semalaman saat tidak ada orang: jendela waktu 8, 12, atau 24 jam atau kunci mesin, beserta risiko masing-masing."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: id
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Secara default tidak ada yang terjadi pada mesin sebuah tim saat tidak ada orang. Admin tim dapat mengizinkan agen terus bekerja tanpa pengawasan selama jendela waktu tetap, dan pemilik organisasi sebagai gantinya dapat memilih kunci mesin, yang berlaku paling lama 30 hari. Keduanya hanya berlaku untuk perbaikan yang aman dijalankan otomatis ([Operasi Agentik](/id/docs/agentic-operations#findings)).

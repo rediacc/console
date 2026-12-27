@@ -1,6 +1,6 @@
 ---
 title: UI v spletnem portalu
-description: Klepet s pomočnikom v konzoli, seznam ponudnikov UI ter stran o porabi UI in kreditih v spletnem portalu Rediacc.
+description: "Klepet z UI v portalu: kaj zmore, kdaj vpraša, preden kaj spremeni, in kdaj ne, ponudniki UI ter poraba in krediti."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena ([Shramba konfiguracij](/sl/docs/config-storage)).
+
+**Ali klepet kaj spremeni brez vprašanja?** Nekatere stvari da. Pred nekaterimi koraki vpraša, druge spremembe pa naredi brez vprašanja, na primer posnetke stanja za varnostne kopije, forke in spremembe znotraj forka. Pravila so v razdelku [Klepet s pomočnikom](#assistant-chat).
 
 ## Klepet s pomočnikom
 

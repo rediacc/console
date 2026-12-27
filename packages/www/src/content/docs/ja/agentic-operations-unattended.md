@@ -1,6 +1,6 @@
 ---
 title: "無人運転ウィンドウとマシンキー"
-description: "誰もいない間もRediaccのエージェントを稼働させる方法。時間を区切ったウィンドウとマシンキーの使い方と、それぞれのリスク。"
+description: "誰もいない夜間もエージェントに作業を続けさせる方法。8・12・24時間のウィンドウまたはマシンキーの使い方と、それぞれのリスク。"
 category: "Guides"
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: ja
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 既定では、誰もいない間、チームのマシンでは何も起こりません。チーム管理者は、決まった時間だけエージェントを無人で稼働させることを許可でき、組織の所有者は、代わりに、最長30日間有効なマシンキーを有効にできます。どちらも対象は自動で安全に実行できる修正（auto-safe）だけです（[エージェント運用](/ja/docs/agentic-operations#findings)）。

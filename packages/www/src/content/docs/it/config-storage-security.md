@@ -1,6 +1,6 @@
 ---
 title: Sicurezza dell'archivio di configurazione
-description: Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori più comuni
+description: "Rediacc può leggere le password e le chiavi salvate? Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori comuni."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: it
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sicurezza dell'archivio di configurazione
+
+Rediacc non può leggere password, chiavi o altri valori di una configurazione archiviata, perché il suo server non ha nessuna chiave che ne apra una. Un comando o una chat che gira sul servizio di comandi ospitato è un'altra cosa: quel servizio apre le parti che gli servono nella sua memoria di lavoro per un tempo limitato ([che cosa apre, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 L'archivio di configurazione è costruito in modo che la compromissione dei dati conservati sul server non esponga una configurazione. Un server che serve un'app web modificata è un caso diverso. Questa pagina dichiara cosa è protetto, cosa nessun progetto può impedire e come risolvere gli errori più comuni.
 

@@ -2615,7 +2615,7 @@
   {
     "id": "search-22254",
     "content": "Järelevalveta aken ja masinavõti",
-    "excerpt": "Lase Rediacci agendil töötada edasi, kui kedagi pole kohal, kindla akna või masinavõtmega, ning kummagi riskid.",
+    "excerpt": "Lase agendil öö läbi edasi töötada, kui kedagi pole kohal: 8-, 12- või 24-tunnine aken või masinavõti ning kummagi riskid.",
     "category": "Documentation",
     "page": "/et/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2624,8 +2624,8 @@
   },
   {
     "id": "search-22255",
-    "content": "Lase Rediacci agendil töötada edasi, kui kedagi pole kohal, kindla akna või masinavõtmega, ning kummagi riskid.",
-    "excerpt": "Lase Rediacci agendil töötada edasi, kui kedagi pole kohal, kindla akna või masinavõtmega, ning kummagi riskid.",
+    "content": "Lase agendil öö läbi edasi töötada, kui kedagi pole kohal: 8-, 12- või 24-tunnine aken või masinavõti ning kummagi riskid.",
+    "excerpt": "Lase agendil öö läbi edasi töötada, kui kedagi pole kohal: 8-, 12- või 24-tunnine aken või masinavõti ning kummagi riskid.",
     "category": "Documentation",
     "page": "/et/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -3353,7 +3353,7 @@
   {
     "id": "search-22320",
     "content": "Kaug-MCP server",
-    "excerpt": "Rediacci kaug-MCP serveri load, mandaadid, OAuth-sisselogimine, tokenite eluiga, regioonid ja kiiruspiirangud.",
+    "excerpt": "Ühenda claude.ai ilma arvutisse midagi paigaldamata: kaug-MCP server, sisselogimine, mida luba võimaldab, tokenite eluiga, regioonid ja piirangud.",
     "category": "Documentation",
     "page": "/et/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -3362,8 +3362,8 @@
   },
   {
     "id": "search-22321",
-    "content": "Rediacci kaug-MCP serveri load, mandaadid, OAuth-sisselogimine, tokenite eluiga, regioonid ja kiiruspiirangud.",
-    "excerpt": "Rediacci kaug-MCP serveri load, mandaadid, OAuth-sisselogimine, tokenite eluiga, regioonid ja kiiruspiirangud.",
+    "content": "Ühenda claude.ai ilma arvutisse midagi paigaldamata: kaug-MCP server, sisselogimine, mida luba võimaldab, tokenite eluiga, regioonid ja piirangud.",
+    "excerpt": "Ühenda claude.ai ilma arvutisse midagi paigaldamata: kaug-MCP server, sisselogimine, mida luba võimaldab, tokenite eluiga, regioonid ja piirangud.",
     "category": "Documentation",
     "page": "/et/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -3393,8 +3393,8 @@
   {
     "id": "search-22324",
     "content": "Kaug-MCP server",
-    "body": "Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks rdc paigaldatud. Iga agent ühendub loa URL-iga https://mcp.<region>.rediacc.cloud/g/<grantId>. Luba nimetab ühe seadistuse, aegumise ja ulatuse: kirjutuskaitse lipp, tööriistade lubatud loend ning masina- ja hoidlanimede mustrid. Tööriistakutsed töötavad organisatsiooni käitajal. Rediacci majutatud käitaja avab oma töömälus loa masinad ja hoidlad koos nende saladustega ning seadistuse SSH-võtme ja seaded. See võib hoida neid kutsete vahel avatuna, kuni luba lõpeb (üksikasjad).",
-    "excerpt": "Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks rdc paigaldatud. Iga agent ühendub loa URL-iga https://mcp.<region>...",
+    "body": "claude.ai või sarnase tehisaru rakenduse ühendamiseks loo portaalis luba, anna rakendusele loa URL ja logi sisse. Arvutisse ei pea midagi paigaldama. Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks rdc paigaldatud. Iga agent ühendub loa URL-iga https://mcp.<region>.rediacc.cloud/g/<grantId>. Luba nimetab ühe seadistuse, aegumise ja ulatuse: kirjutuskaitse lipp, tööriistade lubatud loend ning masina- ja hoidlanimede mustrid. Tööriistakutsed töötavad organisatsiooni käitajal. Rediacci majutatud käitaja avab oma töömälus loa masinad ja hoidlad koos nende saladustega ning seadistuse SSH-võtme ja seaded. See võib hoida neid kutsete vahel avatuna, kuni luba lõpeb (üksikasjad).",
+    "excerpt": "claude.ai või sarnase tehisaru rakenduse ühendamiseks loo portaalis luba, anna rakendusele loa URL ja logi sisse. Arvutisse ei pea midagi paigaldama....",
     "category": "Documentation",
     "page": "/et/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -4202,7 +4202,7 @@
   {
     "id": "search-22396",
     "content": "Tehisintellekt veebiportaalis",
-    "excerpt": "Konsooli assistendi vestlus, AI pakkujate loend ning AI kasutuse ja krediitide leht Rediacci veebiportaalis.",
+    "excerpt": "AI-vestlus portaalis: mida see oskab, millal küsib enne muutmist ja millal mitte, AI-pakkujad ning kasutus ja krediit.",
     "category": "Documentation",
     "page": "/et/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -4211,8 +4211,8 @@
   },
   {
     "id": "search-22397",
-    "content": "Konsooli assistendi vestlus, AI pakkujate loend ning AI kasutuse ja krediitide leht Rediacci veebiportaalis.",
-    "excerpt": "Konsooli assistendi vestlus, AI pakkujate loend ning AI kasutuse ja krediitide leht Rediacci veebiportaalis.",
+    "content": "AI-vestlus portaalis: mida see oskab, millal küsib enne muutmist ja millal mitte, AI-pakkujad ning kasutus ja krediit.",
+    "excerpt": "AI-vestlus portaalis: mida see oskab, millal küsib enne muutmist ja millal mitte, AI-pakkujad ning kasutus ja krediit.",
     "category": "Documentation",
     "page": "/et/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-22400",
     "content": "Tehisintellekt veebiportaalis",
-    "body": "Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud (Konfiguratsioonisalv).",
+    "body": "Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud (Konfiguratsioonisalv). Kas vestlus muudab asju ilma küsimata? Mõnda küll, jah. Mõne sammu eel ta küsib ja teeb teisi muudatusi küsimata, näiteks varukoopia hetktõmmised, forgid ja muudatused forkis. Reeglid on jaotises Assistendi vestlus.",
     "excerpt": "Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI kr...",
     "category": "Documentation",
     "page": "/et/docs/ai-console",
@@ -9392,7 +9392,7 @@
   {
     "id": "search-22843",
     "content": "Konfiguratsioonisalve turvalisus",
-    "excerpt": "Mida konfiguratsioonisalv kaitseb, mida see kaitsta ei suuda ja kuidas levinud vigu parandada",
+    "excerpt": "Kas Rediacc saab salvestatud paroole ja võtmeid lugeda? Mida konfiguratsioonisalv kaitseb, mida mitte ja kuidas levinud vigu lahendada.",
     "category": "Documentation",
     "page": "/et/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -9401,8 +9401,8 @@
   },
   {
     "id": "search-22844",
-    "content": "Mida konfiguratsioonisalv kaitseb, mida see kaitsta ei suuda ja kuidas levinud vigu parandada",
-    "excerpt": "Mida konfiguratsioonisalv kaitseb, mida see kaitsta ei suuda ja kuidas levinud vigu parandada",
+    "content": "Kas Rediacc saab salvestatud paroole ja võtmeid lugeda? Mida konfiguratsioonisalv kaitseb, mida mitte ja kuidas levinud vigu lahendada.",
+    "excerpt": "Kas Rediacc saab salvestatud paroole ja võtmeid lugeda? Mida konfiguratsioonisalv kaitseb, mida mitte ja kuidas levinud vigu lahendada.",
     "category": "Documentation",
     "page": "/et/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -9432,8 +9432,8 @@
   {
     "id": "search-22847",
     "content": "Konfiguratsioonisalve turvalisus",
-    "body": "# Konfiguratsioonisalve turvalisus Konfiguratsioonisalv on ehitatud nii, et serverisse salvestatud andmete kompromiteerimine ei paljasta konfiguratsiooni. Muudetud veebirakendust serveeriv server on teine juhtum. See leht kirjeldab, mis on kaitstud, mida ükski lahendus peatada ei suuda ja kuidas levinud vigu lahendada.",
-    "excerpt": "# Konfiguratsioonisalve turvalisus Konfiguratsioonisalv on ehitatud nii, et serverisse salvestatud andmete kompromiteerimine ei paljasta konfiguratsio...",
+    "body": "# Konfiguratsioonisalve turvalisus Rediacc ei saa salvestatud konfiguratsioonist paroole, võtmeid ega muid väärtusi lugeda, sest tema serveris pole ühtegi võtit, mis selle avaks. Majutatud käsuteenuses töötava käsu või vestlusega on teisiti: see teenus avab vajalikud osad piiratud ajaks oma töömälus (mida see avab ja kui kauaks). Konfiguratsioonisalv on ehitatud nii, et serverisse salvestatud andmete kompromiteerimine ei paljasta konfiguratsiooni. Muudetud veebirakendust serveeriv server on teine juhtum. See leht kirjeldab, mis on kaitstud, mida ükski lahendus peatada ei suuda ja kuidas levinud vigu lahendada.",
+    "excerpt": "# Konfiguratsioonisalve turvalisus Rediacc ei saa salvestatud konfiguratsioonist paroole, võtmeid ega muid väärtusi lugeda, sest tema serveris pole üh...",
     "category": "Documentation",
     "page": "/et/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -9527,7 +9527,7 @@
   {
     "id": "search-22855",
     "content": "Konfiguratsioonisalve registreerimine ja sünkroonimine",
-    "excerpt": "Ühenda CLI konfiguratsioonisalvega, registreeri peata masinad, loe võrguühenduseta ja taasta versioone",
+    "excerpt": "Ühenda CLI konfiguratsioonisalvega, ka brauserita serveris (masinasaladusega), loe võrguühenduseta ja taasta versioone.",
     "category": "Documentation",
     "page": "/et/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -9536,8 +9536,8 @@
   },
   {
     "id": "search-22856",
-    "content": "Ühenda CLI konfiguratsioonisalvega, registreeri peata masinad, loe võrguühenduseta ja taasta versioone",
-    "excerpt": "Ühenda CLI konfiguratsioonisalvega, registreeri peata masinad, loe võrguühenduseta ja taasta versioone",
+    "content": "Ühenda CLI konfiguratsioonisalvega, ka brauserita serveris (masinasaladusega), loe võrguühenduseta ja taasta versioone.",
+    "excerpt": "Ühenda CLI konfiguratsioonisalvega, ka brauserita serveris (masinasaladusega), loe võrguühenduseta ja taasta versioone.",
     "category": "Documentation",
     "page": "/et/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -16412,7 +16412,7 @@
   {
     "id": "search-23468",
     "content": "Portaali inventar",
-    "excerpt": "Inventari avaleht koos varunduse salvestusruumi, masinate ja tehisintellekti krediidi kasutusribaga ning ühe olekukaardiga iga masina kohta.",
+    "excerpt": "Näe ühe pilguga, kas iga server on korras: üks olekukaart masina kohta ning kui palju on kasutusel varunduse salvestusruumi, masinaid ja AI-krediiti.",
     "category": "Documentation",
     "page": "/et/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -16421,8 +16421,8 @@
   },
   {
     "id": "search-23469",
-    "content": "Inventari avaleht koos varunduse salvestusruumi, masinate ja tehisintellekti krediidi kasutusribaga ning ühe olekukaardiga iga masina kohta.",
-    "excerpt": "Inventari avaleht koos varunduse salvestusruumi, masinate ja tehisintellekti krediidi kasutusribaga ning ühe olekukaardiga iga masina kohta.",
+    "content": "Näe ühe pilguga, kas iga server on korras: üks olekukaart masina kohta ning kui palju on kasutusel varunduse salvestusruumi, masinaid ja AI-krediiti.",
+    "excerpt": "Näe ühe pilguga, kas iga server on korras: üks olekukaart masina kohta ning kui palju on kasutusel varunduse salvestusruumi, masinaid ja AI-krediiti.",
     "category": "Documentation",
     "page": "/et/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -16679,7 +16679,7 @@
   {
     "id": "search-23492",
     "content": "Portaali käivitused",
-    "excerpt": "Käivituste leht, kus on kõik organisatsiooni masinatel käivitatud käsud, filtrikiibid, sammude riba ja link iga käivituse üksikasjadele.",
+    "excerpt": "Viimase 30 päeva ajalugu: iga masinates käivitatud käsk koos filtrite, tulemuse, sammude ja lingiga üksikasjadele.",
     "category": "Documentation",
     "page": "/et/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -16688,8 +16688,8 @@
   },
   {
     "id": "search-23493",
-    "content": "Käivituste leht, kus on kõik organisatsiooni masinatel käivitatud käsud, filtrikiibid, sammude riba ja link iga käivituse üksikasjadele.",
-    "excerpt": "Käivituste leht, kus on kõik organisatsiooni masinatel käivitatud käsud, filtrikiibid, sammude riba ja link iga käivituse üksikasjadele.",
+    "content": "Viimase 30 päeva ajalugu: iga masinates käivitatud käsk koos filtrite, tulemuse, sammude ja lingiga üksikasjadele.",
+    "excerpt": "Viimase 30 päeva ajalugu: iga masinates käivitatud käsk koos filtrite, tulemuse, sammude ja lingiga üksikasjadele.",
     "category": "Documentation",
     "page": "/et/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -20168,7 +20168,7 @@
   {
     "id": "search-23804",
     "content": "Turvamudel: kinnitused, võtmevahetus ja taaste",
-    "excerpt": "Pääsuvõtmete rollid, kuidas ohtlikke käske kinnitatakse, mis juhtub organisatsiooni võtme muutumisel ja mis on taastatav.",
+    "excerpt": "Miks mõni käsk küsib pääsuvõtme puudutust, kuidas selliseid käske kuni 8 tunniks lubada, mida teeb võtmevahetus ja mida saab taastada.",
     "category": "Documentation",
     "page": "/et/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -20177,8 +20177,8 @@
   },
   {
     "id": "search-23805",
-    "content": "Pääsuvõtmete rollid, kuidas ohtlikke käske kinnitatakse, mis juhtub organisatsiooni võtme muutumisel ja mis on taastatav.",
-    "excerpt": "Pääsuvõtmete rollid, kuidas ohtlikke käske kinnitatakse, mis juhtub organisatsiooni võtme muutumisel ja mis on taastatav.",
+    "content": "Miks mõni käsk küsib pääsuvõtme puudutust, kuidas selliseid käske kuni 8 tunniks lubada, mida teeb võtmevahetus ja mida saab taastada.",
+    "excerpt": "Miks mõni käsk küsib pääsuvõtme puudutust, kuidas selliseid käske kuni 8 tunniks lubada, mida teeb võtmevahetus ja mida saab taastada.",
     "category": "Documentation",
     "page": "/et/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -20231,7 +20231,7 @@
   {
     "id": "search-23810",
     "content": "Kinnitused",
-    "body": "Ohutu režiim (vaikimisi). Üks puudutus ohtliku käsu kohta. Iga kinnitus allkirjastab täpselt selle käsu ja kehtib üks kord. Ohtlik lubamine. Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks, sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub. Ei ole hõlmatud. Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Ohtlik lubamine on sisse lülitatud, ning Ohtlik lubamine ei hõlma käske, mida AI pakub. Tehisintellekt küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata. Ajastatud rutiinid. Turvakontrollid, varukoopiad ja tervisekontrollid rakendavad ainult parandusliike, mille administraator on eelnevalt heaks kiitnud, heakskiidetud masinatel ja hoidlatel. Kõik muu ootab inimest.",
+    "body": "Ohutu režiim (vaikimisi). Üks puudutus ohtliku käsu kohta. Iga kinnitus allkirjastab täpselt selle käsu ja kehtib üks kord. Ohtlik lubamine. Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks. Selle aja jooksul käivituvad ohtlikud käsud ilma puudutuseta, välja arvatud allpool toodud erandid. Sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub. Ei ole hõlmatud. Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Ohtlik lubamine on sisse lülitatud, ning Ohtlik lubamine ei hõlma käske, mida AI pakub. Tehisintellekt küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata. Ajastatud rutiinid. Turvakontrollid, varukoopiad ja tervisekontrollid rakendavad ainult parandusliike, mille administraator on eelnevalt heaks kiitnud, heakskiidetud masinatel ja hoidlatel. Kõik muu ootab inimest.",
     "excerpt": "Ohutu režiim (vaikimisi). Üks puudutus ohtliku käsu kohta. Iga kinnitus allkirjastab täpselt selle käsu ja kehtib üks kord. Ohtlik lubamine. Organisat...",
     "category": "Documentation",
     "page": "/et/docs/security-model-approvals",

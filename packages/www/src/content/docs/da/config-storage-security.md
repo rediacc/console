@@ -1,6 +1,6 @@
 ---
 title: "Sikkerheden i konfigurationslageret"
-description: "Hvad konfigurationslageret beskytter, hvad det ikke kan beskytte, og hvordan du retter almindelige fejl"
+description: "Kan Rediacc læse gemte adgangskoder og nøgler? Hvad konfigurationslageret beskytter, hvad det ikke kan, og hvordan du retter almindelige fejl."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: da
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sikkerheden i konfigurationslageret
+
+Rediacc kan ikke læse adgangskoder, nøgler eller andre værdier i en gemt konfiguration, fordi Rediaccs server ikke har nogen nøgle, der kan åbne den. En kommando eller en chat, der kører på den hostede kommandotjeneste, er noget andet: Tjenesten åbner de dele, den har brug for, i sin arbejdshukommelse i et begrænset tidsrum ([hvad den åbner, og hvor længe](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Konfigurationslageret er bygget sådan, at et brud på de data, der er gemt på serveren, ikke afslører en konfiguration. En server, der leverer en ændret webapp, er en anden sag. Denne side beskriver, hvad der er beskyttet, hvad intet design kan forhindre, og hvordan du løser almindelige fejl.
 

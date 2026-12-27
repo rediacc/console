@@ -1,14 +1,14 @@
 ---
 title: 门户库存
-description: 库存首页，包含备份存储、机器和 AI 额度的用量条，以及每台机器一张的状态卡片。
+description: "一眼看出每台服务器是否正常：每台机器一张状态卡片，以及备份存储、机器和 AI 额度的使用量。"
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: zh
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 门户库存

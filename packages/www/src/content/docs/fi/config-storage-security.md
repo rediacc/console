@@ -1,6 +1,6 @@
 ---
 title: Konfiguraatiovaraston turvallisuus
-description: Mitä konfiguraatiovarasto suojaa, mitä se ei voi suojata ja miten yleiset virheet korjataan
+description: "Voiko Rediacc lukea tallennettuja salasanoja ja avaimia? Mitä konfiguraatiovarasto suojaa, mitä se ei voi suojata ja miten yleiset virheet korjataan."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: fi
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Konfiguraatiovaraston turvallisuus
+
+Rediacc ei voi lukea tallennetusta konfiguraatiosta salasanoja, avaimia eikä muita arvoja, koska sen palvelimella ei ole avainta, joka avaisi konfiguraation. Rediaccin ylläpitämässä komentopalvelussa suoritettava komento tai keskustelu on eri asia: palvelu avaa tarvitsemansa osat työmuistiinsa rajoitetuksi ajaksi ([mitä se avaa ja kuinka pitkäksi aikaa](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Konfiguraatiovarasto on rakennettu niin, että palvelimelle tallennettujen tietojen murtaminen ei paljasta konfiguraatiota. Muutettua verkkosovellusta tarjoava palvelin on eri tapaus. Tällä sivulla kerrotaan, mitä suojataan, mitä mikään rakenne ei voi estää ja miten yleiset virheet ratkaistaan.
 

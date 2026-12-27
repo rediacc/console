@@ -1,6 +1,6 @@
 ---
 title: AI i webbportalen
-description: Konsolassistentens chatt, listan över AI-leverantörer och sidan för AI-användning och krediter i Rediaccs webbportal.
+description: "AI-chatten i portalen: vad den kan, när den frågar innan den ändrar något och när inte, AI-leverantörerna samt användning och krediter."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: sv
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Rediacc AI-krediter. Chatten läser sin AI-profil från den krypterade konfigurationen, så det går inte att skicka meddelanden när konfigurationen är låst ([Konfigurationslagring](/sv/docs/config-storage)).
+
+**Ändrar chatten saker utan att fråga?** Vissa saker, ja. Den frågar före vissa steg och gör andra ändringar utan att fråga, till exempel ögonblicksbilder för säkerhetskopior, forkar och ändringar i en fork. Reglerna finns under [Assistentchatten](#assistant-chat).
 
 ## Assistentchatten
 

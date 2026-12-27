@@ -1,6 +1,6 @@
 ---
 title: "Zabezpečenie úložiska konfigurácií"
-description: "Čo úložisko konfigurácií chráni, čo chrániť nemôže a ako opraviť časté chyby"
+description: "Môže Rediacc čítať uložené heslá a kľúče? Čo úložisko konfigurácií chráni, čo chrániť nemôže a ako opraviť časté chyby."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: sk
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Zabezpečenie úložiska konfigurácií
+
+Rediacc nedokáže z uloženej konfigurácie prečítať heslá, kľúče ani iné hodnoty, pretože jeho server nemá žiadny kľúč, ktorý by ju otvoril. Pri príkaze alebo chate, ktorý beží v hosťovanej službe príkazov, je to inak: táto služba si potrebné časti otvorí vo svojej operačnej pamäti na obmedzený čas ([čo otvára a na ako dlho](/sk/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Úložisko konfigurácií je postavené tak, aby narušenie údajov uložených na serveri neodhalilo konfiguráciu. Server, ktorý podáva zmenenú webovú aplikáciu, je iný prípad. Táto stránka uvádza, čo je chránené, čomu nezabráni žiadny návrh a ako vyriešiť časté chyby.
 

@@ -1,13 +1,14 @@
 ---
 title: Běhy v portálu
-description: Stránka s historií Běhy se všemi příkazy spuštěnými na strojích organizace, s filtry, pruhem kroků a odkazem na podrobnosti každého běhu.
+description: "Historie za posledních 30 dní: každý příkaz spuštěný na strojích, s filtry, výsledkem, kroky a odkazem na podrobnosti."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: cs
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Běhy v portálu

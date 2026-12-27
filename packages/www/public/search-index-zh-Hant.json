@@ -2192,7 +2192,7 @@
   {
     "id": "search-69077",
     "content": "無人值守時段與機器金鑰",
-    "excerpt": "讓 Rediacc 代理程式在無人在場時繼續工作，可採固定時段或機器金鑰，並瞭解兩者的風險。",
+    "excerpt": "讓代理程式在無人在場時整夜繼續工作：8、12 或 24 小時的時段，或機器金鑰，以及兩者的風險。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-69078",
-    "content": "讓 Rediacc 代理程式在無人在場時繼續工作，可採固定時段或機器金鑰，並瞭解兩者的風險。",
-    "excerpt": "讓 Rediacc 代理程式在無人在場時繼續工作，可採固定時段或機器金鑰，並瞭解兩者的風險。",
+    "content": "讓代理程式在無人在場時整夜繼續工作：8、12 或 24 小時的時段，或機器金鑰，以及兩者的風險。",
+    "excerpt": "讓代理程式在無人在場時整夜繼續工作：8、12 或 24 小時的時段，或機器金鑰，以及兩者的風險。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-69143",
     "content": "遠端 MCP 伺服器",
-    "excerpt": "Rediacc 遠端 MCP 伺服器的存取授權、認證資訊、OAuth 登入、權杖效期、區域與速率限制。",
+    "excerpt": "電腦上不必安裝任何東西即可連接 claude.ai：遠端 MCP 伺服器、登入方式、存取授權允許的操作、權杖效期、區域與各項限制。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-69144",
-    "content": "Rediacc 遠端 MCP 伺服器的存取授權、認證資訊、OAuth 登入、權杖效期、區域與速率限制。",
-    "excerpt": "Rediacc 遠端 MCP 伺服器的存取授權、認證資訊、OAuth 登入、權杖效期、區域與速率限制。",
+    "content": "電腦上不必安裝任何東西即可連接 claude.ai：遠端 MCP 伺服器、登入方式、存取授權允許的操作、權杖效期、區域與各項限制。",
+    "excerpt": "電腦上不必安裝任何東西即可連接 claude.ai：遠端 MCP 伺服器、登入方式、存取授權允許的操作、權杖效期、區域與各項限制。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-69147",
     "content": "遠端 MCP 伺服器",
-    "body": "透過遠端 MCP 伺服器，代理程式的機器上不必安裝 rdc，就能存取一個設定檔。每個代理程式連接到某項存取授權的 URL：https://mcp.<region>.rediacc.cloud/g/<grantId>。該存取授權指定一個設定檔、到期時間與範圍：唯讀旗標、工具允許清單，以及機器與儲存庫的名稱樣式。工具呼叫在組織的執行器上執行。由 Rediacc 代管的執行器在其工作記憶體中開啟存取授權中的機器與儲存庫及其機密，以及設定檔的 SSH 金鑰與設定。它可以在兩次呼叫之間讓它們保持開啟，直到存取授權結束（詳情）。",
-    "excerpt": "透過遠端 MCP 伺服器，代理程式的機器上不必安裝 rdc，就能存取一個設定檔。每個代理程式連接到某項存取授權的 URL：https://mcp.<region>.rediacc.cloud/g/<grantId>。該存取授權指定一個設定檔、到期時間與範圍：唯讀旗標、工具允許清單，以及機器與儲存庫的...",
+    "body": "若要連接 claude.ai 或類似的 AI 應用程式，請在入口網站建立存取授權，將其 URL 提供給應用程式，然後登入。電腦上不需要安裝任何東西。透過遠端 MCP 伺服器，代理程式的機器上不必安裝 rdc，就能存取一個設定檔。每個代理程式連接到某項存取授權的 URL：https://mcp.<region>.rediacc.cloud/g/<grantId>。該存取授權指定一個設定檔、到期時間與範圍：唯讀旗標、工具允許清單，以及機器與儲存庫的名稱樣式。工具呼叫在組織的執行器上執行。由 Rediacc 代管的執行器在其工作記憶體中開啟存取授權中的機器與儲存庫及其機密，以及設定檔的 SSH 金鑰與設定。它可以在兩次呼叫之間讓它們保持開啟，直到存取授權結束（詳情）。",
+    "excerpt": "若要連接 claude.ai 或類似的 AI 應用程式，請在入口網站建立存取授權，將其 URL 提供給應用程式，然後登入。電腦上不需要安裝任何東西。透過遠端 MCP 伺服器，代理程式的機器上不必安裝 rdc，就能存取一個設定檔。每個代理程式連接到某項存取授權的 URL：https://mcp.<re...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-69210",
     "content": "入口網站中的 AI",
-    "excerpt": "Rediacc 入口網站中的主控台助理聊天、AI 供應商清單，以及 AI 用量與點數頁面。",
+    "excerpt": "入口網站中的 AI 聊天：能做什麼、何時在變更前先詢問、何時不詢問、AI 供應商，以及用量與點數。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-69211",
-    "content": "Rediacc 入口網站中的主控台助理聊天、AI 供應商清單，以及 AI 用量與點數頁面。",
-    "excerpt": "Rediacc 入口網站中的主控台助理聊天、AI 供應商清單，以及 AI 用量與點數頁面。",
+    "content": "入口網站中的 AI 聊天：能做什麼、何時在變更前先詢問、何時不詢問、AI 供應商，以及用量與點數。",
+    "excerpt": "入口網站中的 AI 聊天：能做什麼、何時在變更前先詢問、何時不詢問、AI 供應商，以及用量與點數。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,8 +3720,8 @@
   {
     "id": "search-69214",
     "content": "入口網站中的 AI",
-    "body": "入口網站有三個 AI 頁面：助理聊天、聊天所使用的供應商清單，以及回報模型用量與 Rediacc AI 點數餘額的頁面。聊天會從加密的設定檔讀取 AI 設定，因此設定檔鎖定時無法傳送訊息（設定檔儲存空間）。",
-    "excerpt": "入口網站有三個 AI 頁面：助理聊天、聊天所使用的供應商清單，以及回報模型用量與 Rediacc AI 點數餘額的頁面。聊天會從加密的設定檔讀取 AI 設定，因此設定檔鎖定時無法傳送訊息（設定檔儲存空間）。",
+    "body": "入口網站有三個 AI 頁面：助理聊天、聊天所使用的供應商清單，以及回報模型用量與 Rediacc AI 點數餘額的頁面。聊天會從加密的設定檔讀取 AI 設定，因此設定檔鎖定時無法傳送訊息（設定檔儲存空間）。 聊天會不經詢問就變更東西嗎？ 有些會。它在某些步驟前會詢問，其他變更則不經詢問就執行，例如建立備份快照、建立分叉，以及在分叉中進行變更。規則請見助理聊天。",
+    "excerpt": "入口網站有三個 AI 頁面：助理聊天、聊天所使用的供應商清單，以及回報模型用量與 Rediacc AI 點數餘額的頁面。聊天會從加密的設定檔讀取 AI 設定，因此設定檔鎖定時無法傳送訊息（設定檔儲存空間）。 聊天會不經詢問就變更東西嗎？ 有些會。它在某些步驟前會詢問，其他變更則不經詢問就執行，例如建...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/ai-console",
     "path": "docs.ai-console.content",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-69417",
     "content": "設定檔儲存空間的安全性",
-    "excerpt": "設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤",
+    "excerpt": "Rediacc 能讀取已儲存的密碼和金鑰嗎？設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-69418",
-    "content": "設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤",
-    "excerpt": "設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤",
+    "content": "Rediacc 能讀取已儲存的密碼和金鑰嗎？設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤。",
+    "excerpt": "Rediacc 能讀取已儲存的密碼和金鑰嗎？設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-69421",
     "content": "設定檔儲存空間的安全性",
-    "body": "# 設定檔儲存空間的安全性 設定檔儲存空間在設計上，即使伺服器上儲存的資料遭入侵，也不會洩露設定檔。提供遭竄改網頁應用程式的伺服器則是另一種情況。本頁說明受保護的內容、任何設計都無法阻擋的情況，以及常見錯誤的解決方法。",
-    "excerpt": "# 設定檔儲存空間的安全性 設定檔儲存空間在設計上，即使伺服器上儲存的資料遭入侵，也不會洩露設定檔。提供遭竄改網頁應用程式的伺服器則是另一種情況。本頁說明受保護的內容、任何設計都無法阻擋的情況，以及常見錯誤的解決方法。",
+    "body": "# 設定檔儲存空間的安全性 Rediacc 無法從已儲存的設定檔讀取密碼、金鑰或其他值，因為它的伺服器沒有能開啟設定檔的金鑰。在代管指令服務上執行的指令或聊天則不同：該服務會在限定時間內，於其工作記憶體中開啟所需的部分（開啟什麼，開啟多久）。 設定檔儲存空間在設計上，即使伺服器上儲存的資料遭入侵，也不會洩露設定檔。提供遭竄改網頁應用程式的伺服器則是另一種情況。本頁說明受保護的內容、任何設計都無法阻擋的情況，以及常見錯誤的解決方法。",
+    "excerpt": "# 設定檔儲存空間的安全性 Rediacc 無法從已儲存的設定檔讀取密碼、金鑰或其他值，因為它的伺服器沒有能開啟設定檔的金鑰。在代管指令服務上執行的指令或聊天則不同：該服務會在限定時間內，於其工作記憶體中開啟所需的部分（開啟什麼，開啟多久）。 設定檔儲存空間在設計上，即使伺服器上儲存的資料遭入侵，也...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-69429",
     "content": "設定檔儲存空間的註冊與同步",
-    "excerpt": "將 CLI 連接到設定檔儲存空間、註冊無頭主機、離線讀取及還原版本",
+    "excerpt": "將 CLI 連接到設定檔儲存空間，沒有瀏覽器的伺服器也可以（使用機器密鑰），還能離線讀取及還原版本。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-69430",
-    "content": "將 CLI 連接到設定檔儲存空間、註冊無頭主機、離線讀取及還原版本",
-    "excerpt": "將 CLI 連接到設定檔儲存空間、註冊無頭主機、離線讀取及還原版本",
+    "content": "將 CLI 連接到設定檔儲存空間，沒有瀏覽器的伺服器也可以（使用機器密鑰），還能離線讀取及還原版本。",
+    "excerpt": "將 CLI 連接到設定檔儲存空間，沒有瀏覽器的伺服器也可以（使用機器密鑰），還能離線讀取及還原版本。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-70042",
     "content": "入口網站清冊",
-    "excerpt": "清冊首頁，包含備份儲存空間、機器與 AI 點數的用量列，以及每台機器一張狀態卡。",
+    "excerpt": "一眼看出每台伺服器是否正常：每台機器一張狀態卡，以及備份儲存空間、機器與 AI 點數的使用量。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-70043",
-    "content": "清冊首頁，包含備份儲存空間、機器與 AI 點數的用量列，以及每台機器一張狀態卡。",
-    "excerpt": "清冊首頁，包含備份儲存空間、機器與 AI 點數的用量列，以及每台機器一張狀態卡。",
+    "content": "一眼看出每台伺服器是否正常：每台機器一張狀態卡，以及備份儲存空間、機器與 AI 點數的使用量。",
+    "excerpt": "一眼看出每台伺服器是否正常：每台機器一張狀態卡，以及備份儲存空間、機器與 AI 點數的使用量。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-70066",
     "content": "入口網站執行紀錄",
-    "excerpt": "執行紀錄頁面：在組織機器上執行過的每個指令、篩選標籤、步驟長條，以及每次執行的詳情連結。",
+    "excerpt": "最近 30 天的紀錄：在機器上執行過的每個指令，可篩選，查看結果、步驟與詳情連結。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-70067",
-    "content": "執行紀錄頁面：在組織機器上執行過的每個指令、篩選標籤、步驟長條，以及每次執行的詳情連結。",
-    "excerpt": "執行紀錄頁面：在組織機器上執行過的每個指令、篩選標籤、步驟長條，以及每次執行的詳情連結。",
+    "content": "最近 30 天的紀錄：在機器上執行過的每個指令，可篩選，查看結果、步驟與詳情連結。",
+    "excerpt": "最近 30 天的紀錄：在機器上執行過的每個指令，可篩選，查看結果、步驟與詳情連結。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-70366",
     "content": "安全模型：核准、金鑰變更與復原",
-    "excerpt": "通行密鑰的角色、危險指令如何核准、組織金鑰變更時會發生什麼，以及哪些可以復原。",
+    "excerpt": "為什麼有些指令要求觸碰通行密鑰、如何放行最長 8 小時、變更金鑰會怎樣，以及哪些可以復原。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-70367",
-    "content": "通行密鑰的角色、危險指令如何核准、組織金鑰變更時會發生什麼，以及哪些可以復原。",
-    "excerpt": "通行密鑰的角色、危險指令如何核准、組織金鑰變更時會發生什麼，以及哪些可以復原。",
+    "content": "為什麼有些指令要求觸碰通行密鑰、如何放行最長 8 小時、變更金鑰會怎樣，以及哪些可以復原。",
+    "excerpt": "為什麼有些指令要求觸碰通行密鑰、如何放行最長 8 小時、變更金鑰會怎樣，以及哪些可以復原。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,8 +16697,8 @@
   {
     "id": "search-70372",
     "content": "核准",
-    "body": "安全模式（預設）。 每個危險指令觸碰一次。每次核准只簽署該指令，且只有效一次。 危險允許。 由組織啟用（預設關閉）。成員可開啟 15 分鐘到 8 小時，開啟期間顯示橫幅，設定檔鎖定時即結束。 不涵蓋的項目。 即使開啟「危險允許」，主儲存庫（Grand repo）與刪除整個儲存庫仍會詢問，且「危險允許」不涵蓋 AI 提議的指令。AI 在某些步驟前會詢問成員，其他步驟可能不經詢問就執行。 排程例行工作。 安全檢查、備份與健康檢查只會在已核准的機器與儲存庫上套用管理員預先核准的修復類型。其他任何操作都要等待人員處理。",
-    "excerpt": "安全模式（預設）。 每個危險指令觸碰一次。每次核准只簽署該指令，且只有效一次。 危險允許。 由組織啟用（預設關閉）。成員可開啟 15 分鐘到 8 小時，開啟期間顯示橫幅，設定檔鎖定時即結束。 不涵蓋的項目。 即使開啟「危險允許」，主儲存庫（Grand repo）與刪除整個儲存庫仍會詢問，且「危險允許...",
+    "body": "安全模式（預設）。 每個危險指令觸碰一次。每次核准只簽署該指令，且只有效一次。 危險允許。 由組織啟用（預設關閉）。成員可開啟 15 分鐘到 8 小時。在這段時間內，危險指令不需觸碰確認即可執行，下列例外情況除外。開啟期間顯示橫幅，設定檔鎖定時即結束。 不涵蓋的項目。 即使開啟「危險允許」，主儲存庫（Grand repo）與刪除整個儲存庫仍會詢問，且「危險允許」不涵蓋 AI 提議的指令。AI 在某些步驟前會詢問成員，其他步驟可能不經詢問就執行。 排程例行工作。 安全檢查、備份與健康檢查只會在已核准的機器與儲存庫上套用管理員預先核准的修復類型。其他任何操作都要等待人員處理。",
+    "excerpt": "安全模式（預設）。 每個危險指令觸碰一次。每次核准只簽署該指令，且只有效一次。 危險允許。 由組織啟用（預設關閉）。成員可開啟 15 分鐘到 8 小時。在這段時間內，危險指令不需觸碰確認即可執行，下列例外情況除外。開啟期間顯示橫幅，設定檔鎖定時即結束。 不涵蓋的項目。 即使開啟「危險允許」，主儲存庫...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/security-model-approvals",
     "fragment": "approvals",

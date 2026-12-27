@@ -1,13 +1,14 @@
 ---
 title: "Inventar na portalu"
-description: "Početna stranica Inventar s trakom potrošnje za pohranu sigurnosnih kopija, strojeve i AI kredite te po jednom karticom stanja za svaki stroj."
+description: "Na prvi pogled vidite je li svaki poslužitelj zdrav: kartica stanja za svaki stroj i koliko se koristi pohrane sigurnosnih kopija, strojeva i AI kredita."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: hr
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventar na portalu

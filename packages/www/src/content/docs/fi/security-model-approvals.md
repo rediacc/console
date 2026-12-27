@@ -1,6 +1,6 @@
 ---
 title: "Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus"
-description: "Pääsyavainten roolit, vaarallisten komentojen hyväksyminen, mitä organisaation avaimen vaihtuessa tapahtuu ja mitä voidaan palauttaa."
+description: "Miksi jotkin komennot vaativat pääsyavaimen kosketuksen, miten ne sallitaan enintään 8 tunniksi, mitä avaimen vaihto tekee ja mitä voi palauttaa."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fi
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus
@@ -28,7 +28,7 @@ Oletuksena yksi pääsyavain hoitaa molemmat, kun sillä voi avata lukituksen. J
 ## Hyväksynnät
 
 - **Turvallinen tila (oletus).** Yksi kosketus vaarallista komentoa kohti. Jokainen hyväksyntä allekirjoittaa täsmälleen kyseisen komennon ja on voimassa kerran.
-- **Dangerously allow.** Organisaatio ottaa sen käyttöön (oletuksena pois päältä). Jäsen kytkee sen päälle vähintään 15 minuutiksi ja enintään 8 tunniksi, ilmoituspalkki näkyy sen ollessa päällä, ja se päättyy, kun konfiguraatio lukittuu.
+- **Dangerously allow.** Organisaatio ottaa sen käyttöön (oletuksena pois päältä). Jäsen kytkee sen päälle vähintään 15 minuutiksi ja enintään 8 tunniksi. Sinä aikana vaaralliset komennot suoritetaan ilman kosketusta, lukuun ottamatta alla olevia poikkeuksia. Ilmoituspalkki näkyy sen ollessa päällä, ja se päättyy, kun konfiguraatio lukittuu.
 - **Ei kuulu tilan piiriin.** Alkuperäisiin säilöihin kohdistuvat toimet ja kokonaisen säilön poistot kysytään myös silloin, kun Dangerously allow on päällä, eikä Dangerously allow kata tekoälyn ehdottamia komentoja. Tekoäly kysyy jäseneltä ennen joitakin vaiheita, ja muut vaiheet voidaan suorittaa kysymättä.
 - **Ajastetut rutiinit.** Turvallisuustarkistukset, varmuuskopiot ja kuntotarkistukset tekevät vain ylläpitäjän ennalta hyväksymät korjaustyypit hyväksytyillä koneilla ja säilöissä. Kaikki muu odottaa ihmistä.
 

@@ -1,14 +1,14 @@
 ---
 title: ポータルの実行一覧
-description: 組織のマシンで実行されたすべてのコマンド、フィルターチップ、ステップバー、各実行の詳細へのリンクを備えた「実行」ページ。
+description: "過去30日間の履歴。マシンで実行されたすべてのコマンドを絞り込んで、結果、ステップ、詳細へのリンクを確認できます。"
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: ja
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # ポータルの実行一覧

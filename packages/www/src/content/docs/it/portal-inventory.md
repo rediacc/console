@@ -1,14 +1,14 @@
 ---
 title: Inventario del portale
-description: La home page Inventario, con la barra di utilizzo di archiviazione backup, macchine e crediti IA e una scheda di stato per ogni macchina.
+description: "Vedi a colpo d'occhio se ogni server è in salute: una scheda di stato per macchina, e l’uso di archiviazione backup, macchine e crediti IA."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: it
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventario del portale

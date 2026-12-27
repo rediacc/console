@@ -1,6 +1,6 @@
 ---
 title: Ventana desatendida y clave de máquina
-description: Deja que el agente de Rediacc siga trabajando sin que haya nadie presente, durante una ventana fija o con una clave de máquina, y los riesgos de cada opción.
+description: "Deja que el agente trabaje de noche cuando no hay nadie: una ventana de 8, 12 o 24 horas o una clave de máquina, y los riesgos de cada opción."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Por defecto no ocurre nada en las máquinas de un equipo mientras no hay nadie presente. Un administrador del equipo puede permitir que el agente siga trabajando sin supervisión durante una ventana fija, y el propietario de la organización puede optar en su lugar por una clave de máquina, que funciona como máximo 30 días. Ambas opciones se aplican solo a las correcciones auto-safe ([Operaciones con agentes](/es/docs/agentic-operations#findings)).

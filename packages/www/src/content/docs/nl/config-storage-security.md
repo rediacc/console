@@ -1,6 +1,6 @@
 ---
 title: Beveiliging van de configuratieopslag
-description: Wat de configuratieopslag beschermt, wat ze niet kan beschermen en hoe u veelvoorkomende fouten oplost
+description: "Kan Rediacc opgeslagen wachtwoorden en sleutels lezen? Wat de configuratieopslag beschermt, wat niet en hoe u veelvoorkomende fouten oplost."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: nl
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Beveiliging van de configuratieopslag
+
+Rediacc kan geen wachtwoorden, sleutels of andere waarden uit een opgeslagen configuratie lezen, omdat zijn server geen sleutel heeft die een configuratie opent. Voor een opdracht of chat die op de gehoste opdrachtdienst draait, ligt dat anders: die dienst opent de delen die hij nodig heeft voor beperkte tijd in zijn werkgeheugen ([wat hij opent, en hoe lang](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 De configuratieopslag is zo gebouwd dat een inbraak in de opgeslagen gegevens van de server geen configuratie blootlegt. Een server die een gewijzigde webapp aanbiedt, is een ander geval. Deze pagina beschrijft wat wordt beschermd, wat geen enkel ontwerp kan tegenhouden en hoe u veelvoorkomende fouten oplost.
 

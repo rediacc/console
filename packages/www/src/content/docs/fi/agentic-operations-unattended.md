@@ -1,6 +1,6 @@
 ---
 title: Valvomaton aikaikkuna ja koneavain
-description: Anna Rediacc-agentin jatkaa työskentelyä, kun kukaan ei ole paikalla, joko määräajan tai koneavaimella, ja tunne kummankin riskit.
+description: "Anna agentin jatkaa työtä yön yli, kun kukaan ei ole paikalla: 8, 12 tai 24 tunnin aikaikkuna tai koneavain, ja kummankin riskit."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: fi
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Oletuksena tiimin koneilla ei tapahdu mitään, kun kukaan ei ole paikalla. Tiimin ylläpitäjä voi antaa agentin jatkaa työskentelyä ilman valvontaa määräajan, ja organisaation omistaja voi sen sijaan ottaa käyttöön koneavaimen, joka toimii enintään 30 päivää. Kumpikin koskee vain automaattisesti turvallisia korjauksia ([Agenttitoiminnot](/fi/docs/agentic-operations#findings)).

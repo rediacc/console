@@ -1,6 +1,6 @@
 ---
 title: Upis i sinkronizacija pohrane konfiguracija
-description: Povežite CLI s pohranom konfiguracija, upišite strojeve bez sučelja, čitajte izvanmrežno i obnavljajte verzije
+description: "Povežite CLI s pohranom konfiguracija, i na poslužitelju bez preglednika (tajnom stroja), čitajte izvanmrežno i obnavljajte verzije."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: hr
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Upis i sinkronizacija

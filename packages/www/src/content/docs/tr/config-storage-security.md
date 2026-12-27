@@ -1,6 +1,6 @@
 ---
 title: Yapılandırma Depolama Güvenliği
-description: Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderileceği
+description: "Rediacc saklanan parolaları ve anahtarları okuyabilir mi? Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderileceği."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: tr
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Yapılandırma depolama güvenliği
+
+Rediacc, saklanan bir yapılandırmadaki parolaları, anahtarları veya diğer değerleri okuyamaz, çünkü sunucusunda bunu açacak bir anahtar yoktur. Barındırılan komut hizmetinde çalışan bir komut veya sohbet ise farklıdır: o hizmet, ihtiyaç duyduğu bölümleri sınırlı bir süre için çalışma belleğinde açar ([neyi açtığı ve ne kadar süreyle](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Yapılandırma depolama, sunucuda saklanan verilerin ele geçirilmesinin bir yapılandırmayı açığa çıkarmayacağı şekilde tasarlanmıştır. Değiştirilmiş bir web uygulaması sunan bir sunucu ise farklı bir durumdur. Bu sayfa nelerin korunduğunu, hiçbir tasarımın neleri durduramadığını ve yaygın hataların nasıl çözüleceğini belirtir.
 

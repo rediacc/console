@@ -1,6 +1,6 @@
 ---
 title: Konfigurāciju krātuves drošība
-description: Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas
+description: "Vai Rediacc var nolasīt saglabātās paroles un atslēgas? Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: lv
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Konfigurāciju krātuves drošība
+
+Rediacc nevar nolasīt paroles, atslēgas vai citas vērtības no saglabātas konfigurācijas, jo tā serverī nav atslēgas, kas to atvērtu. Citādi ir ar komandu vai tērzēšanu, kas darbojas mitinātajā komandu pakalpojumā: šis pakalpojums vajadzīgās daļas uz ierobežotu laiku atver savā darba atmiņā ([ko tas atver un uz cik ilgu laiku](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Konfigurāciju krātuve ir veidota tā, lai servera glabāto datu kompromitēšana neatklātu konfigurāciju. Serveris, kas pasniedz izmainītu tīmekļa lietotni, ir cits gadījums. Šajā lapā ir aprakstīts, kas ir aizsargāts, ko nevar novērst neviens risinājums un kā novērst biežākās kļūdas.
 

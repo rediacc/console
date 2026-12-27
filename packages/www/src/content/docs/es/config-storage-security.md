@@ -1,6 +1,6 @@
 ---
 title: Seguridad del almacenamiento de configuración
-description: Qué protege el almacenamiento de configuración, qué no puede proteger y cómo resolver los errores habituales
+description: "¿Puede Rediacc leer contraseñas y claves guardadas? Qué protege el almacenamiento de configuración, qué no puede proteger y cómo resolver errores habituales."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: es
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Seguridad de Config Storage
+
+Rediacc no puede leer contraseñas, claves ni otros valores de una configuración almacenada, porque su servidor no tiene ninguna clave que la abra. Un comando o un chat que se ejecuta en el servicio de comandos alojado es distinto: ese servicio abre las partes que necesita en su memoria de trabajo durante un tiempo limitado ([qué abre, y durante cuánto tiempo](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 El almacenamiento de configuración está diseñado para que un compromiso de los datos almacenados en el servidor no exponga ninguna configuración. Un servidor que sirve una aplicación web modificada es un caso distinto. Esta página explica qué está protegido, qué no puede impedir ningún diseño y cómo resolver los errores habituales.
 

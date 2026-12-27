@@ -1,6 +1,6 @@
 ---
 title: MI tīmekļa portālā
-description: Konsoles asistenta tērzēšana, MI sniedzēju saraksts un MI izmantošanas un kredītu lapa Rediacc tīmekļa portālā.
+description: "MI tērzēšana portālā: ko tā var, kad pirms izmaiņām tā jautā un kad ne, MI sniedzēji, izmantošana un kredīti."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: lv
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc AI kredītu atlikums. Tērzēšana savu MI profilu lasa no šifrētās konfigurācijas, tāpēc, kamēr konfigurācija ir bloķēta, sūtīšana nav pieejama ([Konfigurāciju krātuve](/lv/docs/config-storage)).
+
+**Vai tērzēšana kaut ko maina, nejautājot?** Dažas lietas, jā. Pirms dažiem soļiem tā jautā, bet citas izmaiņas veic bez jautājuma, piemēram, rezerves momentuzņēmumus, atzarojumus un izmaiņas atzarojumā. Noteikumi ir sadaļā [Asistenta tērzēšana](#assistant-chat).
 
 ## Asistenta tērzēšana
 

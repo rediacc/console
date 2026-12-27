@@ -1,6 +1,6 @@
 ---
 title: A konfigurációtár biztonsága
-description: Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák
+description: "Elolvashatja a Rediacc a tárolt jelszavakat és kulcsokat? Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: hu
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # A konfigurációtár biztonsága
+
+A Rediacc nem tudja kiolvasni a jelszavakat, kulcsokat vagy más értékeket egy tárolt konfigurációból, mert a kiszolgálója nem rendelkezik olyan kulccsal, amely megnyitná. Az üzemeltetett parancsszolgáltatáson futó parancs vagy csevegés más eset: ez a szolgáltatás a szükséges részeket korlátozott időre megnyitja a munkamemóriájában ([mit nyit meg, és mennyi időre](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 A konfigurációtár úgy épül fel, hogy a kiszolgálón tárolt adatok feltörése ne fedjen fel egyetlen konfigurációt sem. A módosított webalkalmazást kiszolgáló kiszolgáló más eset. Ez az oldal leírja, mi védett, mit nem állíthat meg semmilyen megoldás, és hogyan oldhatók meg a gyakori hibák.
 

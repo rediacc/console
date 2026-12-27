@@ -1,6 +1,6 @@
 ---
 title: "Vpis in sinhronizacija shrambe konfiguracij"
-description: "Povežite CLI s shrambo konfiguracij, vpišite stroje brez zaslona, berite brez povezave in obnavljajte različice"
+description: "Povežite CLI s shrambo konfiguracij, tudi na strežniku brez brskalnika (s skrivnostjo stroja), berite brez povezave in obnavljajte različice."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: sl
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Vpis in sinhronizacija

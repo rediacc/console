@@ -1,6 +1,6 @@
 ---
 title: "Registrácia a synchronizácia úložiska konfigurácií"
-description: "Pripojte CLI k úložisku konfigurácií, zaregistrujte stroje bez obrazovky, čítajte offline a obnovujte verzie"
+description: "Pripojte CLI k úložisku konfigurácií, aj na serveri bez prehliadača (s tajomstvom stroja), čítajte offline a obnovujte verzie."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: sk
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Registrácia a synchronizácia úložiska konfigurácií

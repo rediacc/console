@@ -1,6 +1,6 @@
 ---
 title: "Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel"
-description: "De rollen van passkeys, hoe gevaarlijke opdrachten worden goedgekeurd, wat er gebeurt als de organisatiesleutel wijzigt en wat te herstellen is."
+description: "Waarom sommige opdrachten een tik op de passkey vragen, hoe u ze tot 8 uur toestaat, wat een sleutelwissel doet en wat te herstellen is."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: nl
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel
@@ -28,7 +28,7 @@ Standaard doet één passkey beide als die kan ontgrendelen. Een lid of de organ
 ## Goedkeuringen
 
 - **Veilige modus (standaard).** Eén bevestiging per gevaarlijke opdracht. Elke goedkeuring ondertekent precies die opdracht en is eenmaal geldig.
-- **Gevaarlijk toestaan.** De organisatie schakelt het in (standaard uit). Een lid zet het aan voor 15 minuten tot 8 uur, er staat een banner zolang het aan is, en het eindigt wanneer de configuratie wordt vergrendeld.
+- **Gevaarlijk toestaan.** De organisatie schakelt het in (standaard uit). Een lid zet het aan voor 15 minuten tot 8 uur. In die tijd worden gevaarlijke opdrachten zonder tik uitgevoerd, behalve de uitzonderingen hieronder. Er staat een banner zolang het aan is, en het eindigt wanneer de configuratie wordt vergrendeld.
 - **Valt er niet onder.** Ook als Gevaarlijk toestaan aanstaat, wordt voor grand-repository's en het verwijderen van een hele repository om bevestiging gevraagd, en Gevaarlijk toestaan geldt niet voor opdrachten die een AI voorstelt. De AI vraagt het lid om goedkeuring vóór sommige stappen, en andere stappen kunnen zonder vraag worden uitgevoerd.
 - **Geplande routines.** Beveiligingscontroles, back-ups en gezondheidscontroles passen alleen de soorten oplossingen toe die een beheerder vooraf heeft goedgekeurd, op de goedgekeurde machines en repository's. Al het andere wacht op een persoon.
 

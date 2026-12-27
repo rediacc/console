@@ -2192,7 +2192,7 @@
   {
     "id": "search-41387",
     "content": "Darbo be priežiūros laikotarpis ir įrenginio raktas",
-    "excerpt": "Leiskite Rediacc agentui dirbti, kai nieko nėra, nustatytą laikotarpį arba su įrenginio raktu. Kokia kiekvieno būdo rizika.",
+    "excerpt": "Leiskite agentui dirbti per naktį, kai nieko nėra: 8, 12 arba 24 valandų laikotarpis arba įrenginio raktas, ir kiekvieno būdo rizika.",
     "category": "Documentation",
     "page": "/lt/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-41388",
-    "content": "Leiskite Rediacc agentui dirbti, kai nieko nėra, nustatytą laikotarpį arba su įrenginio raktu. Kokia kiekvieno būdo rizika.",
-    "excerpt": "Leiskite Rediacc agentui dirbti, kai nieko nėra, nustatytą laikotarpį arba su įrenginio raktu. Kokia kiekvieno būdo rizika.",
+    "content": "Leiskite agentui dirbti per naktį, kai nieko nėra: 8, 12 arba 24 valandų laikotarpis arba įrenginio raktas, ir kiekvieno būdo rizika.",
+    "excerpt": "Leiskite agentui dirbti per naktį, kai nieko nėra: 8, 12 arba 24 valandų laikotarpis arba įrenginio raktas, ir kiekvieno būdo rizika.",
     "category": "Documentation",
     "page": "/lt/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-41453",
     "content": "Nuotolinis MCP serveris",
-    "excerpt": "Rediacc nuotolinio MCP serverio leidimai, prisijungimo duomenys, OAuth prisijungimas, žetonų galiojimo trukmė, regionai ir užklausų dažnio ribos.",
+    "excerpt": "Prijunkite claude.ai nieko neįdiegdami kompiuteryje: nuotolinis MCP serveris, prisijungimas, ką leidžia leidimas, žetonų galiojimas, regionai ir ribos.",
     "category": "Documentation",
     "page": "/lt/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-41454",
-    "content": "Rediacc nuotolinio MCP serverio leidimai, prisijungimo duomenys, OAuth prisijungimas, žetonų galiojimo trukmė, regionai ir užklausų dažnio ribos.",
-    "excerpt": "Rediacc nuotolinio MCP serverio leidimai, prisijungimo duomenys, OAuth prisijungimas, žetonų galiojimo trukmė, regionai ir užklausų dažnio ribos.",
+    "content": "Prijunkite claude.ai nieko neįdiegdami kompiuteryje: nuotolinis MCP serveris, prisijungimas, ką leidžia leidimas, žetonų galiojimas, regionai ir ribos.",
+    "excerpt": "Prijunkite claude.ai nieko neįdiegdami kompiuteryje: nuotolinis MCP serveris, prisijungimas, ką leidžia leidimas, žetonų galiojimas, regionai ir ribos...",
     "category": "Documentation",
     "page": "/lt/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-41457",
     "content": "Nuotolinis MCP serveris",
-    "body": "Nuotolinis MCP serveris leidžia agentui pasiekti vieną konfigūraciją, kai agento įrenginyje rdc neįdiegta. Kiekvienas agentas jungiasi prie leidimo (grant) URL https://mcp.<region>.rediacc.cloud/g/<grantId>. Leidime nurodoma viena konfigūracija, galiojimo pabaiga ir apimtis: tik skaitymo požymis, leidžiamų įrankių sąrašas, įrenginių ir saugyklų pavadinimų šablonai. Įrankių iškvietimai vykdomi organizacijos vykdytojuje. Rediacc debesijoje veikiantis vykdytojas savo darbinėje atmintyje atveria leidime nurodytus įrenginius ir saugyklas su jų paslaptimis, taip pat konfigūracijos SSH raktą ir nustatymus. Jis gali juos laikyti atvertus ir tarp iškvietimų, iki leidimo pabaigos (išsamiau).",
-    "excerpt": "Nuotolinis MCP serveris leidžia agentui pasiekti vieną konfigūraciją, kai agento įrenginyje rdc neįdiegta. Kiekvienas agentas jungiasi prie leidimo (g...",
+    "body": "Norėdami prijungti claude.ai ar panašią DI programėlę, portale sukurkite leidimą, nurodykite programėlei jo URL ir prisijunkite. Kompiuteryje nieko diegti nereikia. Nuotolinis MCP serveris leidžia agentui pasiekti vieną konfigūraciją, kai agento įrenginyje rdc neįdiegta. Kiekvienas agentas jungiasi prie leidimo (grant) URL https://mcp.<region>.rediacc.cloud/g/<grantId>. Leidime nurodoma viena konfigūracija, galiojimo pabaiga ir apimtis: tik skaitymo požymis, leidžiamų įrankių sąrašas, įrenginių ir saugyklų pavadinimų šablonai. Įrankių iškvietimai vykdomi organizacijos vykdytojuje. Rediacc debesijoje veikiantis vykdytojas savo darbinėje atmintyje atveria leidime nurodytus įrenginius ir saugyklas su jų paslaptimis, taip pat konfigūracijos SSH raktą ir nustatymus. Jis gali juos laikyti atvertus ir tarp iškvietimų, iki leidimo pabaigos (išsamiau).",
+    "excerpt": "Norėdami prijungti claude.ai ar panašią DI programėlę, portale sukurkite leidimą, nurodykite programėlei jo URL ir prisijunkite. Kompiuteryje nieko di...",
     "category": "Documentation",
     "page": "/lt/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-41520",
     "content": "DI žiniatinklio portale",
-    "excerpt": "Konsolės asistento pokalbis, DI tiekėjų sąrašas ir DI naudojimo bei kreditų puslapis Rediacc žiniatinklio portale.",
+    "excerpt": "DI pokalbis portale: ką jis gali, kada prieš ką nors keisdamas paklausia ir kada ne, DI tiekėjai, naudojimas ir kreditai.",
     "category": "Documentation",
     "page": "/lt/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-41521",
-    "content": "Konsolės asistento pokalbis, DI tiekėjų sąrašas ir DI naudojimo bei kreditų puslapis Rediacc žiniatinklio portale.",
-    "excerpt": "Konsolės asistento pokalbis, DI tiekėjų sąrašas ir DI naudojimo bei kreditų puslapis Rediacc žiniatinklio portale.",
+    "content": "DI pokalbis portale: ką jis gali, kada prieš ką nors keisdamas paklausia ir kada ne, DI tiekėjai, naudojimas ir kreditai.",
+    "excerpt": "DI pokalbis portale: ką jis gali, kada prieš ką nors keisdamas paklausia ir kada ne, DI tiekėjai, naudojimas ir kreditai.",
     "category": "Documentation",
     "page": "/lt/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-41524",
     "content": "DI žiniatinklio portale",
-    "body": "Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą bei Rediacc AI kreditų likutį. Pokalbis savo DI profilį skaito iš užšifruotos konfigūracijos, todėl, kol konfigūracija užrakinta, siųsti negalima (Konfigūracijų duomenų saugykla).",
+    "body": "Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą bei Rediacc AI kreditų likutį. Pokalbis savo DI profilį skaito iš užšifruotos konfigūracijos, todėl, kol konfigūracija užrakinta, siųsti negalima (Konfigūracijų duomenų saugykla). Ar pokalbis ką nors keičia neklausdamas? Kai ką, taip. Prieš kai kuriuos veiksmus jis paklausia, o kitus pakeitimus atlieka neklausdamas, pavyzdžiui, atsargines momentines kopijas, atšakas ir pakeitimus atšakoje. Taisyklės pateiktos skyriuje Asistento pokalbis.",
     "excerpt": "Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą be...",
     "category": "Documentation",
     "page": "/lt/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-41727",
     "content": "Konfigūracijų duomenų saugyklos saugumas",
-    "excerpt": "Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti dažnas klaidas",
+    "excerpt": "Ar Rediacc gali perskaityti išsaugotus slaptažodžius ir raktus? Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti dažnas klaidas.",
     "category": "Documentation",
     "page": "/lt/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-41728",
-    "content": "Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti dažnas klaidas",
-    "excerpt": "Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti dažnas klaidas",
+    "content": "Ar Rediacc gali perskaityti išsaugotus slaptažodžius ir raktus? Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti dažnas klaidas.",
+    "excerpt": "Ar Rediacc gali perskaityti išsaugotus slaptažodžius ir raktus? Ką apsaugo konfigūracijų duomenų saugykla, ko ji apsaugoti negali ir kaip ištaisyti da...",
     "category": "Documentation",
     "page": "/lt/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-41731",
     "content": "Konfigūracijų duomenų saugyklos saugumas",
-    "body": "# Konfigūracijų duomenų saugyklos saugumas Konfigūracijų duomenų saugykla sukurta taip, kad serveryje saugomų duomenų pažeidimas neatskleistų konfigūracijos. Pakeistą žiniatinklio programą teikiantis serveris yra kitas atvejis. Šiame puslapyje nurodyta, kas apsaugota, ko negali sustabdyti joks sprendimas ir kaip išspręsti dažnas klaidas.",
-    "excerpt": "# Konfigūracijų duomenų saugyklos saugumas Konfigūracijų duomenų saugykla sukurta taip, kad serveryje saugomų duomenų pažeidimas neatskleistų konfigūr...",
+    "body": "# Konfigūracijų duomenų saugyklos saugumas Rediacc negali perskaityti slaptažodžių, raktų ar kitų reikšmių iš išsaugotos konfigūracijos, nes jos serveryje nėra rakto, kuris ją atvertų. Kitaip yra su komanda ar pokalbiu, kurie vykdomi debesijos komandų paslaugoje: ši paslauga reikalingas dalis ribotam laikui atveria savo darbinėje atmintyje (ką ji atveria ir kiek laikui). Konfigūracijų duomenų saugykla sukurta taip, kad serveryje saugomų duomenų pažeidimas neatskleistų konfigūracijos. Pakeistą žiniatinklio programą teikiantis serveris yra kitas atvejis. Šiame puslapyje nurodyta, kas apsaugota, ko negali sustabdyti joks sprendimas ir kaip išspręsti dažnas klaidas.",
+    "excerpt": "# Konfigūracijų duomenų saugyklos saugumas Rediacc negali perskaityti slaptažodžių, raktų ar kitų reikšmių iš išsaugotos konfigūracijos, nes jos serve...",
     "category": "Documentation",
     "page": "/lt/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-41739",
     "content": "Konfigūracijų duomenų saugyklos registravimas ir sinchronizavimas",
-    "excerpt": "Prijunkite CLI prie konfigūracijų duomenų saugyklos, registruokite įrenginius be grafinės aplinkos, skaitykite be ryšio ir atkurkite versijas",
+    "excerpt": "Prijunkite CLI prie konfigūracijų duomenų saugyklos (taip pat serveryje be naršyklės, su įrenginio paslaptimi), skaitykite be ryšio, atkurkite versijas.",
     "category": "Documentation",
     "page": "/lt/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-41740",
-    "content": "Prijunkite CLI prie konfigūracijų duomenų saugyklos, registruokite įrenginius be grafinės aplinkos, skaitykite be ryšio ir atkurkite versijas",
-    "excerpt": "Prijunkite CLI prie konfigūracijų duomenų saugyklos, registruokite įrenginius be grafinės aplinkos, skaitykite be ryšio ir atkurkite versijas",
+    "content": "Prijunkite CLI prie konfigūracijų duomenų saugyklos (taip pat serveryje be naršyklės, su įrenginio paslaptimi), skaitykite be ryšio, atkurkite versijas.",
+    "excerpt": "Prijunkite CLI prie konfigūracijų duomenų saugyklos (taip pat serveryje be naršyklės, su įrenginio paslaptimi), skaitykite be ryšio, atkurkite versija...",
     "category": "Documentation",
     "page": "/lt/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-42352",
     "content": "Portalo inventorius",
-    "excerpt": "Pradinis puslapis „Inventorius“ su atsarginių kopijų duomenų saugyklos, įrenginių ir DI kreditų naudojimo juosta ir po vieną būsenos kortelę kiekvienam įrenginiui.",
+    "excerpt": "Ar kiekvienas serveris sveikas, matyti iš karto: kortelė kiekvienam įrenginiui ir kiek naudojama atsarginių kopijų duomenų saugyklos, įrenginių, DI kreditų.",
     "category": "Documentation",
     "page": "/lt/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-42353",
-    "content": "Pradinis puslapis „Inventorius“ su atsarginių kopijų duomenų saugyklos, įrenginių ir DI kreditų naudojimo juosta ir po vieną būsenos kortelę kiekvienam įrenginiui.",
-    "excerpt": "Pradinis puslapis „Inventorius“ su atsarginių kopijų duomenų saugyklos, įrenginių ir DI kreditų naudojimo juosta ir po vieną būsenos kortelę kiekviena...",
+    "content": "Ar kiekvienas serveris sveikas, matyti iš karto: kortelė kiekvienam įrenginiui ir kiek naudojama atsarginių kopijų duomenų saugyklos, įrenginių, DI kreditų.",
+    "excerpt": "Ar kiekvienas serveris sveikas, matyti iš karto: kortelė kiekvienam įrenginiui ir kiek naudojama atsarginių kopijų duomenų saugyklos, įrenginių, DI kr...",
     "category": "Documentation",
     "page": "/lt/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-42376",
     "content": "Portalo vykdymai",
-    "excerpt": "Vykdymų istorijos puslapis su visomis organizacijos įrenginiuose vykdytomis komandomis, filtro mygtukais, žingsnių juosta ir nuoroda į kiekvieno vykdymo informaciją.",
+    "excerpt": "Paskutinių 30 dienų istorija: kiekviena įrenginiuose vykdyta komanda su filtrais, rezultatu, žingsniais ir nuoroda į išsamią informaciją.",
     "category": "Documentation",
     "page": "/lt/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-42377",
-    "content": "Vykdymų istorijos puslapis su visomis organizacijos įrenginiuose vykdytomis komandomis, filtro mygtukais, žingsnių juosta ir nuoroda į kiekvieno vykdymo informaciją.",
-    "excerpt": "Vykdymų istorijos puslapis su visomis organizacijos įrenginiuose vykdytomis komandomis, filtro mygtukais, žingsnių juosta ir nuoroda į kiekvieno vykdy...",
+    "content": "Paskutinių 30 dienų istorija: kiekviena įrenginiuose vykdyta komanda su filtrais, rezultatu, žingsniais ir nuoroda į išsamią informaciją.",
+    "excerpt": "Paskutinių 30 dienų istorija: kiekviena įrenginiuose vykdyta komanda su filtrais, rezultatu, žingsniais ir nuoroda į išsamią informaciją.",
     "category": "Documentation",
     "page": "/lt/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-42676",
     "content": "Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas",
-    "excerpt": "Prieigos raktų vaidmenys, kaip patvirtinamos pavojingos komandos, kas nutinka pakeitus organizacijos raktą ir ką galima atkurti.",
+    "excerpt": "Kodėl kai kurios komandos prašo prieigos rakto palietimo, kaip jas leisti iki 8 valandų, ką padaro rakto keitimas ir ką galima atkurti.",
     "category": "Documentation",
     "page": "/lt/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-42677",
-    "content": "Prieigos raktų vaidmenys, kaip patvirtinamos pavojingos komandos, kas nutinka pakeitus organizacijos raktą ir ką galima atkurti.",
-    "excerpt": "Prieigos raktų vaidmenys, kaip patvirtinamos pavojingos komandos, kas nutinka pakeitus organizacijos raktą ir ką galima atkurti.",
+    "content": "Kodėl kai kurios komandos prašo prieigos rakto palietimo, kaip jas leisti iki 8 valandų, ką padaro rakto keitimas ir ką galima atkurti.",
+    "excerpt": "Kodėl kai kurios komandos prašo prieigos rakto palietimo, kaip jas leisti iki 8 valandų, ką padaro rakto keitimas ir ką galima atkurti.",
     "category": "Documentation",
     "page": "/lt/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-42682",
     "content": "Patvirtinimai",
-    "body": "Saugus režimas (numatytasis). Vienas palietimas kiekvienai pavojingai komandai. Kiekvienas patvirtinimas pasirašo lygiai tą komandą ir galioja vieną kartą. Leisti rizikingai. Šį režimą leidžia organizacija (pagal numatytuosius nustatymus išjungtas). Narys įjungia jį laikotarpiui nuo 15 minučių iki 8 valandų, kol jis įjungtas, rodoma juosta, o užsirakinus konfigūracijai jis baigiasi. Netaikoma. Pagrindinėms (grand) saugykloms ir visos saugyklos ištrynimui patvirtinimo prašoma ir tada, kai įjungta „Leisti rizikingai“, o DI siūlomoms komandoms „Leisti rizikingai“ netaikoma. Prieš kai kuriuos veiksmus DI paklausia nario, o kiti veiksmai gali būti atliekami neklausiant. Suplanuotos reguliarios užduotys. Saugumo patikros, atsarginės kopijos ir būklės patikros taiko tik tų tipų pataisymus, kurias administratorius patvirtino iš anksto, ir tik patvirtintuose įrenginiuose bei saugyklose. Visa kita laukia žmogaus.",
+    "body": "Saugus režimas (numatytasis). Vienas palietimas kiekvienai pavojingai komandai. Kiekvienas patvirtinimas pasirašo lygiai tą komandą ir galioja vieną kartą. Leisti rizikingai. Šį režimą leidžia organizacija (pagal numatytuosius nustatymus išjungtas). Narys įjungia jį laikotarpiui nuo 15 minučių iki 8 valandų. Per tą laiką pavojingos komandos vykdomos be palietimo, išskyrus toliau nurodytas išimtis. Kol režimas įjungtas, rodoma juosta, o užsirakinus konfigūracijai jis baigiasi. Netaikoma. Pagrindinėms (grand) saugykloms ir visos saugyklos ištrynimui patvirtinimo prašoma ir tada, kai įjungta „Leisti rizikingai“, o DI siūlomoms komandoms „Leisti rizikingai“ netaikoma. Prieš kai kuriuos veiksmus DI paklausia nario, o kiti veiksmai gali būti atliekami neklausiant. Suplanuotos reguliarios užduotys. Saugumo patikros, atsarginės kopijos ir būklės patikros taiko tik tų tipų pataisymus, kurias administratorius patvirtino iš anksto, ir tik patvirtintuose įrenginiuose bei saugyklose. Visa kita laukia žmogaus.",
     "excerpt": "Saugus režimas (numatytasis). Vienas palietimas kiekvienai pavojingai komandai. Kiekvienas patvirtinimas pasirašo lygiai tą komandą ir galioja vieną k...",
     "category": "Documentation",
     "page": "/lt/docs/security-model-approvals",

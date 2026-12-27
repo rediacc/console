@@ -1,14 +1,14 @@
 ---
 title: Portal-Ausführungen
-description: Die Seite Ausführungen mit allen Befehlen, die auf den Maschinen der Organisation gelaufen sind, den Filter-Chips, dem Schrittbalken und dem Link zu den Details jeder Ausführung.
+description: "Der Verlauf der letzten 30 Tage: jeder Befehl, der auf den Maschinen lief, mit Filtern, Ergebnis, Schritten und einem Link zu den Details."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: de
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portal-Ausführungen

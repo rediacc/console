@@ -1,6 +1,6 @@
 ---
 title: Okno bez dozoru a kľúč stroja
-description: "Nechajte agenta Rediacc pracovať, aj keď pri tom nikto nie je: počas pevne určeného okna alebo s kľúčom stroja. Stránka opisuje aj riziká oboch možností."
+description: "Nechajte agenta pracovať cez noc, keď pri tom nikto nie je: okno na 8, 12 alebo 24 hodín, alebo kľúč stroja, a riziká oboch možností."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: sk
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 V predvolenom nastavení sa na strojoch tímu nič nedeje, kým pri tom nikto nie je. Správca tímu môže agentovi povoliť prácu bez dozoru počas pevne určeného okna. Vlastník organizácie si môže namiesto toho zvoliť kľúč stroja, ktorý funguje najviac 30 dní. Obe možnosti sa týkajú iba opráv typu auto-safe ([Agentic Operations](/sk/docs/agentic-operations#findings)).

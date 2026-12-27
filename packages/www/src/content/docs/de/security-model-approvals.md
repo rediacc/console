@@ -1,6 +1,6 @@
 ---
 title: "Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung"
-description: "Die Passkey-Rollen, wie gefährliche Befehle freigegeben werden, was beim Wechsel des Organisationsschlüssels geschieht und was sich wiederherstellen lässt."
+description: "Warum manche Befehle einen Tipp auf den Passkey verlangen, wie man sie bis zu 8 Stunden erlaubt, was ein Schlüsselwechsel bewirkt und was wiederherstellbar ist."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung
@@ -28,7 +28,7 @@ Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitgli
 ## Freigaben
 
 - **Safe mode (Standard).** Ein Tipp pro gefährlichem Befehl. Jede Freigabe signiert genau diesen Befehl und gilt einmal.
-- **Auf eigenes Risiko erlauben.** Die Organisation aktiviert es (standardmäßig aus). Ein Mitglied schaltet es für 15 Minuten bis 8 Stunden ein, ein Banner zeigt es an, solange es an ist, und es endet, wenn die Config sperrt.
+- **Auf eigenes Risiko erlauben.** Die Organisation aktiviert es (standardmäßig aus). Ein Mitglied schaltet es für 15 Minuten bis 8 Stunden ein. In dieser Zeit laufen gefährliche Befehle ohne Tipp, abgesehen von den Ausnahmen unten. Ein Banner zeigt es an, solange es an ist, und es endet, wenn die Config sperrt.
 - **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während „Auf eigenes Risiko erlauben“ eingeschaltet ist, und „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die eine KI vorschlägt. Die KI fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen.
 - **Geplante Routinen.** Sicherheitsprüfungen, Backups und Zustandsprüfungen wenden nur die Lösungstypen an, die ein Admin vorab freigegeben hat, auf den freigegebenen Maschinen und Repositories. Alles andere wartet auf eine Person.
 

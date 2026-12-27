@@ -1,6 +1,6 @@
 ---
 title: Konfiguraatiovaraston rekisteröinti ja synkronointi
-description: Yhdistä CLI konfiguraatiovarastoon, rekisteröi näytöttömät koneet, lue ilman verkkoyhteyttä ja palauta versioita
+description: "Yhdistä CLI konfiguraatiovarastoon, myös palvelimella ilman selainta (konesalaisuudella), lue ilman verkkoyhteyttä ja palauta versioita."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: fi
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Konfiguraatiovaraston rekisteröinti ja synkronointi

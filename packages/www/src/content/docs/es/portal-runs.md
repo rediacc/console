@@ -1,14 +1,14 @@
 ---
 title: Ejecuciones del portal
-description: La página Ejecuciones, con todos los comandos que se han lanzado en las máquinas de la organización, los chips de filtro, la barra de pasos y el enlace a los detalles de cada ejecución.
+description: "El historial de los últimos 30 días: cada comando que se ejecutó en las máquinas, con filtros, su resultado, sus pasos y un enlace a los detalles."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: es
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Ejecuciones del portal

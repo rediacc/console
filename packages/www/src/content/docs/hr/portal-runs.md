@@ -1,13 +1,14 @@
 ---
 title: "Pokretanja na portalu"
-description: "Stranica s poviješću pokretanja: sve naredbe pokrenute na strojevima organizacije, filtri, traka koraka i poveznica na pojedinosti svakog pokretanja."
+description: "Povijest zadnjih 30 dana: svaka naredba pokrenuta na strojevima, s filtrima, rezultatom, koracima i poveznicom na pojedinosti."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: hr
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Pokretanja na portalu

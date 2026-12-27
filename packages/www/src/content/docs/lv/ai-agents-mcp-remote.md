@@ -1,6 +1,6 @@
 ---
 title: "Attālais MCP serveris"
-description: "Rediacc attālā MCP servera atļaujas, piekļuves dati, OAuth pierakstīšanās, pilnvaru derīguma ilgums, reģioni un pieprasījumu ierobežojumi."
+description: "Savienojiet claude.ai, datorā neko neinstalējot: attālais MCP serveris, pierakstīšanās, ko ļauj atļauja, pilnvaru derīguma ilgums, reģioni un ierobežojumi."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: lv
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Attālais MCP serveris ļauj aģentam piekļūt vienai konfigurācijai, neinstalējot `rdc` aģenta ierīcē. Katrs aģents savienojas ar atļaujas URL `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Atļaujā norādīta viena konfigurācija, derīguma termiņš un tvērums: tikai lasīšanas karodziņš, atļauto rīku saraksts un ierīču un repozitoriju nosaukumu šabloni. Rīku izsaukumi izpildās organizācijas izpildītājā. Rediacc mitinātais izpildītājs savā darba atmiņā atver atļaujas ierīces un repozitorijus ar to noslēpumiem, kā arī konfigurācijas SSH atslēgu un iestatījumus. Tas var tos turēt atvērtus starp izsaukumiem, līdz beidzas atļauja ([sīkāk](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Lai savienotu claude.ai vai līdzīgu MI lietotni, portālā izveidojiet atļauju, norādiet lietotnei tās URL un pierakstieties. Datorā nekas nav jāinstalē. Attālais MCP serveris ļauj aģentam piekļūt vienai konfigurācijai, neinstalējot `rdc` aģenta ierīcē. Katrs aģents savienojas ar atļaujas URL `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Atļaujā norādīta viena konfigurācija, derīguma termiņš un tvērums: tikai lasīšanas karodziņš, atļauto rīku saraksts un ierīču un repozitoriju nosaukumu šabloni. Rīku izsaukumi izpildās organizācijas izpildītājā. Rediacc mitinātais izpildītājs savā darba atmiņā atver atļaujas ierīces un repozitorijus ar to noslēpumiem, kā arī konfigurācijas SSH atslēgu un iestatījumus. Tas var tos turēt atvērtus starp izsaukumiem, līdz beidzas atļauja ([sīkāk](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Aģenta savienošana
 

@@ -1,6 +1,6 @@
 ---
 title: Keamanan Penyimpanan Konfigurasi
-description: Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak dapat dilindunginya, dan cara mengatasi kesalahan umum
+description: "Bisakah Rediacc membaca kata sandi dan kunci yang tersimpan? Apa yang dilindungi penyimpanan konfigurasi, apa yang tidak, dan cara mengatasi kesalahan umum."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: id
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Keamanan penyimpanan konfigurasi
+
+Rediacc tidak dapat membaca kata sandi, kunci, atau nilai lain dari konfigurasi yang tersimpan, karena servernya tidak memegang kunci yang dapat membukanya. Perintah atau obrolan yang berjalan di layanan perintah yang di-hosting adalah hal yang berbeda: layanan itu membuka bagian yang dibutuhkannya di memori kerjanya untuk waktu terbatas ([apa yang dibuka, dan berapa lama](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Penyimpanan konfigurasi dibangun agar penyusupan pada data yang tersimpan di server tidak membuka isi konfigurasi. Server yang menyajikan aplikasi web yang sudah diubah adalah kasus lain. Halaman ini menyatakan apa yang dilindungi, apa yang tidak dapat dicegah oleh desain apa pun, dan cara mengatasi kesalahan umum.
 

@@ -1,6 +1,6 @@
 ---
 title: Enrôlement et synchronisation du stockage de configuration
-description: "Connectez la CLI au stockage de configuration, enrôlez des machines sans interface, lisez hors ligne et restaurez des versions"
+description: "Connecter la CLI au stockage de configuration, même sur un serveur sans navigateur (avec un secret de machine), lire hors ligne et restaurer des versions."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: fr
-sourceHash: "4fbfb4fe4b99e11f"
-sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Enrôlement et synchronisation

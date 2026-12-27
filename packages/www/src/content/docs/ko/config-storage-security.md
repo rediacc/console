@@ -1,6 +1,6 @@
 ---
 title: 구성 스토리지 보안
-description: 구성 스토리지가 보호하는 것, 보호할 수 없는 것, 흔한 오류를 해결하는 방법
+description: "Rediacc가 저장된 비밀번호와 키를 읽을 수 있을까요? 구성 스토리지가 보호하는 것과 보호할 수 없는 것, 흔한 오류 해결 방법."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: ko
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 구성 스토리지 보안
+
+Rediacc는 저장된 구성에서 비밀번호, 키, 그 밖의 값을 읽을 수 없습니다. 서버에 구성을 여는 키가 없기 때문입니다. 호스팅 명령 서비스에서 실행되는 명령이나 채팅은 다릅니다. 이 서비스는 필요한 부분을 제한된 시간 동안 작업 메모리에서 엽니다([무엇을 얼마 동안 여는지](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 구성 스토리지는 서버에 저장된 데이터가 침해되어도 구성이 노출되지 않도록 만들어졌습니다. 변조된 웹 앱을 제공하는 서버는 다른 경우입니다. 이 페이지는 무엇이 보호되는지, 어떤 설계로도 막을 수 없는 것이 무엇인지, 흔한 오류를 어떻게 해결하는지 설명합니다.
 

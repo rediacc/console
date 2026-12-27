@@ -1,13 +1,14 @@
 ---
 title: Portaalin inventaario
-description: Inventaarion etusivu, jossa on käyttöpalkki varmuuskopiotilalle, koneille ja tekoälykrediiteille sekä yksi tilakortti konetta kohden.
+description: "Näe yhdellä silmäyksellä, onko jokainen palvelin kunnossa: tilakortti konetta kohden sekä käytössä oleva varmuuskopiotila, koneet ja tekoälykrediitit."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: fi
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portaalin inventaario

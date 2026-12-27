@@ -1,13 +1,14 @@
 ---
 title: Zagoni v portalu
-description: Stran z zgodovino zagonov, z vsemi ukazi, izvedenimi na strojih organizacije, filtri, trakom korakov in povezavo do podrobnosti vsakega zagona.
+description: "Zgodovina zadnjih 30 dni: vsak ukaz, izveden na strojih, s filtri, rezultatom, koraki in povezavo do podrobnosti."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: sl
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Zagoni v portalu

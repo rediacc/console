@@ -1,6 +1,6 @@
 ---
 title: L'IA nel portale web
-description: La chat dell'assistente della console, l'elenco dei provider IA e la pagina di utilizzo e crediti IA nel portale web di Rediacc.
+description: "La chat IA del portale: cosa può fare, quando chiede prima di modificare qualcosa e quando no, i provider IA, l'utilizzo e i crediti."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. La chat legge il proprio profilo IA dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata ([Archivio di configurazione](/it/docs/config-storage)).
+
+**La chat modifica qualcosa senza chiedere?** Alcune cose sì. Chiede prima di alcuni passaggi e fa altre modifiche senza chiedere, come snapshot di backup, fork e modifiche dentro un fork. Le regole sono in [Chat dell'assistente](#assistant-chat).
 
 ## Chat dell'assistente
 

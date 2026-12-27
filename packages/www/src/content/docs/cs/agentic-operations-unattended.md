@@ -1,6 +1,6 @@
 ---
 title: Časové okno bez dohledu a klíč stroje
-description: Nechte agenta Rediacc pracovat, i když není nikdo přítomen, buď po pevně danou dobu, nebo s klíčem stroje. Včetně rizik obou možností.
+description: "Nechte agenta pracovat přes noc, když u toho nikdo není: časové okno na 8, 12 nebo 24 hodin, nebo klíč stroje, a rizika obou možností."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: cs
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Ve výchozím nastavení se na strojích týmu nic neděje, když není nikdo přítomen. Správce týmu může agentovi povolit, aby po pevně danou dobu pracoval bez dohledu, a vlastník organizace může místo toho zapnout klíč stroje, který funguje nejvýše 30 dní. Obě možnosti platí jen pro opravy, které lze bezpečně provést automaticky ([Agentní provoz](/cs/docs/agentic-operations#findings)).

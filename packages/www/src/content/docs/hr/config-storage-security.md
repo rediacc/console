@@ -1,6 +1,6 @@
 ---
 title: "Sigurnost pohrane konfiguracija"
-description: "Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške"
+description: "Može li Rediacc čitati pohranjene lozinke i ključeve? Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: hr
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sigurnost pohrane konfiguracija
+
+Rediacc ne može čitati lozinke, ključeve ni druge vrijednosti iz pohranjene konfiguracije, jer njegov poslužitelj nema ključ koji bi ijednu otvorio. Naredba ili razgovor koji se izvršava na hostiranoj usluzi naredbi drugačiji je slučaj: ta usluga na ograničeno vrijeme u svojoj radnoj memoriji otvara dijelove koji su joj potrebni ([što otvara i na koliko dugo](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Pohrana konfiguracija izgrađena je tako da kompromitiranje podataka pohranjenih na poslužitelju ne otkrije konfiguraciju. Poslužitelj koji poslužuje izmijenjenu web-aplikaciju drugi je slučaj. Ova stranica navodi što je zaštićeno, što nikakav dizajn ne može spriječiti i kako riješiti česte pogreške.
 

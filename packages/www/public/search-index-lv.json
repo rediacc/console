@@ -2192,7 +2192,7 @@
   {
     "id": "search-43517",
     "content": "Darbs bez uzraudzības un ierīces atslēga",
-    "excerpt": "Ļaujiet Rediacc aģentam turpināt darbu, kamēr neviena nav klāt, noteiktā laika logā vai ar ierīces atslēgu, un uzziniet abu veidu riskus.",
+    "excerpt": "Ļaujiet aģentam strādāt pa nakti, kad neviena nav klāt: 8, 12 vai 24 stundu logs vai ierīces atslēga, un katra veida riski.",
     "category": "Documentation",
     "page": "/lv/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-43518",
-    "content": "Ļaujiet Rediacc aģentam turpināt darbu, kamēr neviena nav klāt, noteiktā laika logā vai ar ierīces atslēgu, un uzziniet abu veidu riskus.",
-    "excerpt": "Ļaujiet Rediacc aģentam turpināt darbu, kamēr neviena nav klāt, noteiktā laika logā vai ar ierīces atslēgu, un uzziniet abu veidu riskus.",
+    "content": "Ļaujiet aģentam strādāt pa nakti, kad neviena nav klāt: 8, 12 vai 24 stundu logs vai ierīces atslēga, un katra veida riski.",
+    "excerpt": "Ļaujiet aģentam strādāt pa nakti, kad neviena nav klāt: 8, 12 vai 24 stundu logs vai ierīces atslēga, un katra veida riski.",
     "category": "Documentation",
     "page": "/lv/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-43583",
     "content": "Attālais MCP serveris",
-    "excerpt": "Rediacc attālā MCP servera atļaujas, piekļuves dati, OAuth pierakstīšanās, pilnvaru derīguma ilgums, reģioni un pieprasījumu ierobežojumi.",
+    "excerpt": "Savienojiet claude.ai, datorā neko neinstalējot: attālais MCP serveris, pierakstīšanās, ko ļauj atļauja, pilnvaru derīguma ilgums, reģioni un ierobežojumi.",
     "category": "Documentation",
     "page": "/lv/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-43584",
-    "content": "Rediacc attālā MCP servera atļaujas, piekļuves dati, OAuth pierakstīšanās, pilnvaru derīguma ilgums, reģioni un pieprasījumu ierobežojumi.",
-    "excerpt": "Rediacc attālā MCP servera atļaujas, piekļuves dati, OAuth pierakstīšanās, pilnvaru derīguma ilgums, reģioni un pieprasījumu ierobežojumi.",
+    "content": "Savienojiet claude.ai, datorā neko neinstalējot: attālais MCP serveris, pierakstīšanās, ko ļauj atļauja, pilnvaru derīguma ilgums, reģioni un ierobežojumi.",
+    "excerpt": "Savienojiet claude.ai, datorā neko neinstalējot: attālais MCP serveris, pierakstīšanās, ko ļauj atļauja, pilnvaru derīguma ilgums, reģioni un ierobežo...",
     "category": "Documentation",
     "page": "/lv/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-43587",
     "content": "Attālais MCP serveris",
-    "body": "Attālais MCP serveris ļauj aģentam piekļūt vienai konfigurācijai, neinstalējot rdc aģenta ierīcē. Katrs aģents savienojas ar atļaujas URL https://mcp.<region>.rediacc.cloud/g/<grantId>. Atļaujā norādīta viena konfigurācija, derīguma termiņš un tvērums: tikai lasīšanas karodziņš, atļauto rīku saraksts un ierīču un repozitoriju nosaukumu šabloni. Rīku izsaukumi izpildās organizācijas izpildītājā. Rediacc mitinātais izpildītājs savā darba atmiņā atver atļaujas ierīces un repozitorijus ar to noslēpumiem, kā arī konfigurācijas SSH atslēgu un iestatījumus. Tas var tos turēt atvērtus starp izsaukumiem, līdz beidzas atļauja (sīkāk).",
-    "excerpt": "Attālais MCP serveris ļauj aģentam piekļūt vienai konfigurācijai, neinstalējot rdc aģenta ierīcē. Katrs aģents savienojas ar atļaujas URL https://mcp....",
+    "body": "Lai savienotu claude.ai vai līdzīgu MI lietotni, portālā izveidojiet atļauju, norādiet lietotnei tās URL un pierakstieties. Datorā nekas nav jāinstalē. Attālais MCP serveris ļauj aģentam piekļūt vienai konfigurācijai, neinstalējot rdc aģenta ierīcē. Katrs aģents savienojas ar atļaujas URL https://mcp.<region>.rediacc.cloud/g/<grantId>. Atļaujā norādīta viena konfigurācija, derīguma termiņš un tvērums: tikai lasīšanas karodziņš, atļauto rīku saraksts un ierīču un repozitoriju nosaukumu šabloni. Rīku izsaukumi izpildās organizācijas izpildītājā. Rediacc mitinātais izpildītājs savā darba atmiņā atver atļaujas ierīces un repozitorijus ar to noslēpumiem, kā arī konfigurācijas SSH atslēgu un iestatījumus. Tas var tos turēt atvērtus starp izsaukumiem, līdz beidzas atļauja (sīkāk).",
+    "excerpt": "Lai savienotu claude.ai vai līdzīgu MI lietotni, portālā izveidojiet atļauju, norādiet lietotnei tās URL un pierakstieties. Datorā nekas nav jāinstalē...",
     "category": "Documentation",
     "page": "/lv/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-43650",
     "content": "MI tīmekļa portālā",
-    "excerpt": "Konsoles asistenta tērzēšana, MI sniedzēju saraksts un MI izmantošanas un kredītu lapa Rediacc tīmekļa portālā.",
+    "excerpt": "MI tērzēšana portālā: ko tā var, kad pirms izmaiņām tā jautā un kad ne, MI sniedzēji, izmantošana un kredīti.",
     "category": "Documentation",
     "page": "/lv/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-43651",
-    "content": "Konsoles asistenta tērzēšana, MI sniedzēju saraksts un MI izmantošanas un kredītu lapa Rediacc tīmekļa portālā.",
-    "excerpt": "Konsoles asistenta tērzēšana, MI sniedzēju saraksts un MI izmantošanas un kredītu lapa Rediacc tīmekļa portālā.",
+    "content": "MI tērzēšana portālā: ko tā var, kad pirms izmaiņām tā jautā un kad ne, MI sniedzēji, izmantošana un kredīti.",
+    "excerpt": "MI tērzēšana portālā: ko tā var, kad pirms izmaiņām tā jautā un kad ne, MI sniedzēji, izmantošana un kredīti.",
     "category": "Documentation",
     "page": "/lv/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-43654",
     "content": "MI tīmekļa portālā",
-    "body": "Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc AI kredītu atlikums. Tērzēšana savu MI profilu lasa no šifrētās konfigurācijas, tāpēc, kamēr konfigurācija ir bloķēta, sūtīšana nav pieejama (Konfigurāciju krātuve).",
+    "body": "Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc AI kredītu atlikums. Tērzēšana savu MI profilu lasa no šifrētās konfigurācijas, tāpēc, kamēr konfigurācija ir bloķēta, sūtīšana nav pieejama (Konfigurāciju krātuve). Vai tērzēšana kaut ko maina, nejautājot? Dažas lietas, jā. Pirms dažiem soļiem tā jautā, bet citas izmaiņas veic bez jautājuma, piemēram, rezerves momentuzņēmumus, atzarojumus un izmaiņas atzarojumā. Noteikumi ir sadaļā Asistenta tērzēšana.",
     "excerpt": "Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc A...",
     "category": "Documentation",
     "page": "/lv/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-43857",
     "content": "Konfigurāciju krātuves drošība",
-    "excerpt": "Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas",
+    "excerpt": "Vai Rediacc var nolasīt saglabātās paroles un atslēgas? Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas.",
     "category": "Documentation",
     "page": "/lv/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-43858",
-    "content": "Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas",
-    "excerpt": "Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas",
+    "content": "Vai Rediacc var nolasīt saglabātās paroles un atslēgas? Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas.",
+    "excerpt": "Vai Rediacc var nolasīt saglabātās paroles un atslēgas? Ko konfigurāciju krātuve aizsargā, ko tā nevar aizsargāt un kā novērst biežākās kļūdas.",
     "category": "Documentation",
     "page": "/lv/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-43861",
     "content": "Konfigurāciju krātuves drošība",
-    "body": "# Konfigurāciju krātuves drošība Konfigurāciju krātuve ir veidota tā, lai servera glabāto datu kompromitēšana neatklātu konfigurāciju. Serveris, kas pasniedz izmainītu tīmekļa lietotni, ir cits gadījums. Šajā lapā ir aprakstīts, kas ir aizsargāts, ko nevar novērst neviens risinājums un kā novērst biežākās kļūdas.",
-    "excerpt": "# Konfigurāciju krātuves drošība Konfigurāciju krātuve ir veidota tā, lai servera glabāto datu kompromitēšana neatklātu konfigurāciju. Serveris, kas p...",
+    "body": "# Konfigurāciju krātuves drošība Rediacc nevar nolasīt paroles, atslēgas vai citas vērtības no saglabātas konfigurācijas, jo tā serverī nav atslēgas, kas to atvērtu. Citādi ir ar komandu vai tērzēšanu, kas darbojas mitinātajā komandu pakalpojumā: šis pakalpojums vajadzīgās daļas uz ierobežotu laiku atver savā darba atmiņā (ko tas atver un uz cik ilgu laiku). Konfigurāciju krātuve ir veidota tā, lai servera glabāto datu kompromitēšana neatklātu konfigurāciju. Serveris, kas pasniedz izmainītu tīmekļa lietotni, ir cits gadījums. Šajā lapā ir aprakstīts, kas ir aizsargāts, ko nevar novērst neviens risinājums un kā novērst biežākās kļūdas.",
+    "excerpt": "# Konfigurāciju krātuves drošība Rediacc nevar nolasīt paroles, atslēgas vai citas vērtības no saglabātas konfigurācijas, jo tā serverī nav atslēgas,...",
     "category": "Documentation",
     "page": "/lv/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-43869",
     "content": "Konfigurāciju krātuves reģistrēšana un sinhronizēšana",
-    "excerpt": "Savienojiet CLI ar konfigurāciju krātuvi, reģistrējiet ierīces bez pārlūka, lasiet bezsaistē un atjaunojiet versijas",
+    "excerpt": "Savienojiet CLI ar konfigurāciju krātuvi, arī serverī bez pārlūka (ar ierīces noslēpumu), lasiet bezsaistē un atjaunojiet versijas.",
     "category": "Documentation",
     "page": "/lv/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-43870",
-    "content": "Savienojiet CLI ar konfigurāciju krātuvi, reģistrējiet ierīces bez pārlūka, lasiet bezsaistē un atjaunojiet versijas",
-    "excerpt": "Savienojiet CLI ar konfigurāciju krātuvi, reģistrējiet ierīces bez pārlūka, lasiet bezsaistē un atjaunojiet versijas",
+    "content": "Savienojiet CLI ar konfigurāciju krātuvi, arī serverī bez pārlūka (ar ierīces noslēpumu), lasiet bezsaistē un atjaunojiet versijas.",
+    "excerpt": "Savienojiet CLI ar konfigurāciju krātuvi, arī serverī bez pārlūka (ar ierīces noslēpumu), lasiet bezsaistē un atjaunojiet versijas.",
     "category": "Documentation",
     "page": "/lv/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-44482",
     "content": "Portāla inventārs",
-    "excerpt": "Inventāra sākumlapa ar lietojuma joslu rezerves kopiju krātuvei, ierīcēm un MI kredītiem un vienu statusa kartīti katrai ierīcei.",
+    "excerpt": "Uzreiz redziet, vai ar katru serveri viss kārtībā: statusa kartīte katrai ierīcei un cik tiek izmantots rezerves kopiju krātuves, ierīču un MI kredītu.",
     "category": "Documentation",
     "page": "/lv/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-44483",
-    "content": "Inventāra sākumlapa ar lietojuma joslu rezerves kopiju krātuvei, ierīcēm un MI kredītiem un vienu statusa kartīti katrai ierīcei.",
-    "excerpt": "Inventāra sākumlapa ar lietojuma joslu rezerves kopiju krātuvei, ierīcēm un MI kredītiem un vienu statusa kartīti katrai ierīcei.",
+    "content": "Uzreiz redziet, vai ar katru serveri viss kārtībā: statusa kartīte katrai ierīcei un cik tiek izmantots rezerves kopiju krātuves, ierīču un MI kredītu.",
+    "excerpt": "Uzreiz redziet, vai ar katru serveri viss kārtībā: statusa kartīte katrai ierīcei un cik tiek izmantots rezerves kopiju krātuves, ierīču un MI kredītu...",
     "category": "Documentation",
     "page": "/lv/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-44506",
     "content": "Izpildes portālā",
-    "excerpt": "Izpilžu vēstures lapa ar visām organizācijas ierīcēs izpildītajām komandām, filtru pogām, soļu joslu un saiti uz katras izpildes datiem.",
+    "excerpt": "Pēdējo 30 dienu vēsture: katra ierīcēs izpildītā komanda ar filtriem, rezultātu, soļiem un saiti uz sīkāku informāciju.",
     "category": "Documentation",
     "page": "/lv/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-44507",
-    "content": "Izpilžu vēstures lapa ar visām organizācijas ierīcēs izpildītajām komandām, filtru pogām, soļu joslu un saiti uz katras izpildes datiem.",
-    "excerpt": "Izpilžu vēstures lapa ar visām organizācijas ierīcēs izpildītajām komandām, filtru pogām, soļu joslu un saiti uz katras izpildes datiem.",
+    "content": "Pēdējo 30 dienu vēsture: katra ierīcēs izpildītā komanda ar filtriem, rezultātu, soļiem un saiti uz sīkāku informāciju.",
+    "excerpt": "Pēdējo 30 dienu vēsture: katra ierīcēs izpildītā komanda ar filtriem, rezultātu, soļiem un saiti uz sīkāku informāciju.",
     "category": "Documentation",
     "page": "/lv/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-44806",
     "content": "Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana",
-    "excerpt": "Piekļuves atslēgu lomas, bīstamu komandu apstiprināšana, kas notiek, mainoties organizācijas atslēgai, un ko iespējams atkopt.",
+    "excerpt": "Kāpēc dažas komandas prasa pieskārienu piekļuves atslēgai, kā tās atļaut līdz 8 stundām, ko dara atslēgas maiņa un ko iespējams atkopt.",
     "category": "Documentation",
     "page": "/lv/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-44807",
-    "content": "Piekļuves atslēgu lomas, bīstamu komandu apstiprināšana, kas notiek, mainoties organizācijas atslēgai, un ko iespējams atkopt.",
-    "excerpt": "Piekļuves atslēgu lomas, bīstamu komandu apstiprināšana, kas notiek, mainoties organizācijas atslēgai, un ko iespējams atkopt.",
+    "content": "Kāpēc dažas komandas prasa pieskārienu piekļuves atslēgai, kā tās atļaut līdz 8 stundām, ko dara atslēgas maiņa un ko iespējams atkopt.",
+    "excerpt": "Kāpēc dažas komandas prasa pieskārienu piekļuves atslēgai, kā tās atļaut līdz 8 stundām, ko dara atslēgas maiņa un ko iespējams atkopt.",
     "category": "Documentation",
     "page": "/lv/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-44812",
     "content": "Apstiprinājumi",
-    "body": "Drošais režīms (noklusējums). Viens pieskāriens katrai bīstamai komandai. Katrs apstiprinājums paraksta tieši šo komandu un der vienu reizi. Atļaut ar risku. To atļauj organizācija (pēc noklusējuma izslēgts). Dalībnieks to ieslēdz uz laiku no 15 minūtēm līdz 8 stundām. Kamēr režīms ir ieslēgts, redzama josla; tas beidzas, kad konfigurācija bloķējas. Neattiecas. Pamatrepozitoriji un visa repozitorija dzēšana prasa apstiprinājumu arī tad, kad ir ieslēgts režīms „Atļaut ar risku”, un šis režīms neattiecas uz komandām, ko piedāvā MI. Pirms dažiem soļiem MI jautā dalībniekam, bet citi soļi var notikt bez jautājuma. Plānotās rutīnas. Drošības pārbaudes, rezerves kopijas un darbspējas pārbaudes veic tikai tos labojumu veidus, ko administrators iepriekš apstiprinājis, apstiprinātajās ierīcēs un repozitorijos. Viss pārējais gaida cilvēka lēmumu.",
+    "body": "Drošais režīms (noklusējums). Viens pieskāriens katrai bīstamai komandai. Katrs apstiprinājums paraksta tieši šo komandu un der vienu reizi. Atļaut ar risku. To atļauj organizācija (pēc noklusējuma izslēgts). Dalībnieks to ieslēdz uz laiku no 15 minūtēm līdz 8 stundām. Šajā laikā bīstamas komandas izpildās bez pieskāriena, izņemot tālāk minētos izņēmumus. Kamēr režīms ir ieslēgts, redzama josla; tas beidzas, kad konfigurācija bloķējas. Neattiecas. Pamatrepozitoriji un visa repozitorija dzēšana prasa apstiprinājumu arī tad, kad ir ieslēgts režīms „Atļaut ar risku”, un šis režīms neattiecas uz komandām, ko piedāvā MI. Pirms dažiem soļiem MI jautā dalībniekam, bet citi soļi var notikt bez jautājuma. Plānotās rutīnas. Drošības pārbaudes, rezerves kopijas un darbspējas pārbaudes veic tikai tos labojumu veidus, ko administrators iepriekš apstiprinājis, apstiprinātajās ierīcēs un repozitorijos. Viss pārējais gaida cilvēka lēmumu.",
     "excerpt": "Drošais režīms (noklusējums). Viens pieskāriens katrai bīstamai komandai. Katrs apstiprinājums paraksta tieši šo komandu un der vienu reizi. Atļaut ar...",
     "category": "Documentation",
     "page": "/lv/docs/security-model-approvals",

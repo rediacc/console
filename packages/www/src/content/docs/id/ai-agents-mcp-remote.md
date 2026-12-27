@@ -1,6 +1,6 @@
 ---
 title: Server MCP Jarak Jauh
-description: Izin akses, kredensial, masuk dengan OAuth, masa berlaku token, wilayah, dan batas laju server MCP jarak jauh Rediacc.
+description: "Hubungkan claude.ai tanpa memasang apa pun di komputer: server MCP jarak jauh, cara masuk, apa yang dibolehkan izin akses, masa berlaku token, wilayah, dan batas."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: id
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Server MCP jarak jauh memungkinkan agen menjangkau satu konfigurasi tanpa `rdc` terpasang di mesin agen. Setiap agen terhubung ke URL sebuah izin akses, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Izin akses menyebutkan satu konfigurasi, waktu kedaluwarsa, dan cakupan: tanda hanya baca, daftar alat yang diizinkan, serta pola nama mesin dan repositori. Panggilan alat berjalan di eksekutor organisasi. Eksekutor yang di-hosting Rediacc membuka di memori kerjanya mesin dan repositori dari izin akses beserta rahasianya, serta kunci SSH dan pengaturan konfigurasi. Eksekutor dapat membiarkannya terbuka di antara panggilan sampai izin akses berakhir ([detail](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Untuk menghubungkan claude.ai atau aplikasi AI serupa, buat izin akses di portal, berikan URL-nya kepada aplikasi, lalu masuk. Tidak ada yang perlu dipasang di komputer. Server MCP jarak jauh memungkinkan agen menjangkau satu konfigurasi tanpa `rdc` terpasang di mesin agen. Setiap agen terhubung ke URL sebuah izin akses, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Izin akses menyebutkan satu konfigurasi, waktu kedaluwarsa, dan cakupan: tanda hanya baca, daftar alat yang diizinkan, serta pola nama mesin dan repositori. Panggilan alat berjalan di eksekutor organisasi. Eksekutor yang di-hosting Rediacc membuka di memori kerjanya mesin dan repositori dari izin akses beserta rahasianya, serta kunci SSH dan pengaturan konfigurasi. Eksekutor dapat membiarkannya terbuka di antara panggilan sampai izin akses berakhir ([detail](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Menghubungkan agen
 

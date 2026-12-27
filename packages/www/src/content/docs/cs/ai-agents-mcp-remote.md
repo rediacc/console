@@ -1,6 +1,6 @@
 ---
 title: Vzdálený server MCP
-description: Oprávnění, přihlašovací údaje, přihlášení přes OAuth, platnost tokenů, regiony a limity četnosti volání vzdáleného serveru Rediacc MCP.
+description: "Připojte claude.ai bez instalace čehokoli v počítači: vzdálený server MCP, přihlášení, co povoluje oprávnění, platnost tokenů, regiony a limity."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: cs
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Vzdálený server MCP umožňuje agentovi pracovat s jednou konfigurací, aniž by na stroji agenta bylo nainstalované `rdc`. Každý agent se připojuje k URL oprávnění, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Oprávnění určuje jednu konfiguraci, dobu platnosti a rozsah: příznak jen pro čtení, seznam povolených nástrojů a vzory názvů strojů a repozitářů. Volání nástrojů běží na vykonavateli organizace. Vykonavatel, který hostuje Rediacc, otevírá ve své operační paměti stroje a repozitáře z oprávnění s jejich tajnými údaji a klíč SSH a nastavení konfigurace. Může je mít otevřené mezi voláními, dokud oprávnění neskončí ([podrobnosti](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Chcete-li připojit claude.ai nebo podobnou AI aplikaci, vytvořte v portálu oprávnění, zadejte aplikaci jeho URL a přihlaste se. V počítači není potřeba nic instalovat. Vzdálený server MCP umožňuje agentovi pracovat s jednou konfigurací, aniž by na stroji agenta bylo nainstalované `rdc`. Každý agent se připojuje k URL oprávnění, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Oprávnění určuje jednu konfiguraci, dobu platnosti a rozsah: příznak jen pro čtení, seznam povolených nástrojů a vzory názvů strojů a repozitářů. Volání nástrojů běží na vykonavateli organizace. Vykonavatel, který hostuje Rediacc, otevírá ve své operační paměti stroje a repozitáře z oprávnění s jejich tajnými údaji a klíč SSH a nastavení konfigurace. Může je mít otevřené mezi voláními, dokud oprávnění neskončí ([podrobnosti](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Připojení agenta
 

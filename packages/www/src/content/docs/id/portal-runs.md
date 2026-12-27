@@ -1,13 +1,14 @@
 ---
 title: Proses di Portal
-description: Halaman riwayat Proses, berisi setiap perintah yang dijalankan di mesin organisasi, chip filter, bilah langkah, dan tautan ke detail setiap proses.
+description: "Riwayat 30 hari terakhir: setiap perintah yang dijalankan di mesin, dengan filter, hasil, langkah-langkahnya, dan tautan ke detail."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: id
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Proses di Portal

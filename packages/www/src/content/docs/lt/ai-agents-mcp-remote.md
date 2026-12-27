@@ -1,6 +1,6 @@
 ---
 title: Nuotolinis MCP serveris
-description: Rediacc nuotolinio MCP serverio leidimai, prisijungimo duomenys, OAuth prisijungimas, žetonų galiojimo trukmė, regionai ir užklausų dažnio ribos.
+description: "Prijunkite claude.ai nieko neįdiegdami kompiuteryje: nuotolinis MCP serveris, prisijungimas, ką leidžia leidimas, žetonų galiojimas, regionai ir ribos."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: lt
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Nuotolinis MCP serveris leidžia agentui pasiekti vieną konfigūraciją, kai agento įrenginyje `rdc` neįdiegta. Kiekvienas agentas jungiasi prie leidimo (grant) URL `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Leidime nurodoma viena konfigūracija, galiojimo pabaiga ir apimtis: tik skaitymo požymis, leidžiamų įrankių sąrašas, įrenginių ir saugyklų pavadinimų šablonai. Įrankių iškvietimai vykdomi organizacijos vykdytojuje. Rediacc debesijoje veikiantis vykdytojas savo darbinėje atmintyje atveria leidime nurodytus įrenginius ir saugyklas su jų paslaptimis, taip pat konfigūracijos SSH raktą ir nustatymus. Jis gali juos laikyti atvertus ir tarp iškvietimų, iki leidimo pabaigos ([išsamiau](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Norėdami prijungti claude.ai ar panašią DI programėlę, portale sukurkite leidimą, nurodykite programėlei jo URL ir prisijunkite. Kompiuteryje nieko diegti nereikia. Nuotolinis MCP serveris leidžia agentui pasiekti vieną konfigūraciją, kai agento įrenginyje `rdc` neįdiegta. Kiekvienas agentas jungiasi prie leidimo (grant) URL `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Leidime nurodoma viena konfigūracija, galiojimo pabaiga ir apimtis: tik skaitymo požymis, leidžiamų įrankių sąrašas, įrenginių ir saugyklų pavadinimų šablonai. Įrankių iškvietimai vykdomi organizacijos vykdytojuje. Rediacc debesijoje veikiantis vykdytojas savo darbinėje atmintyje atveria leidime nurodytus įrenginius ir saugyklas su jų paslaptimis, taip pat konfigūracijos SSH raktą ir nustatymus. Jis gali juos laikyti atvertus ir tarp iškvietimų, iki leidimo pabaigos ([išsamiau](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Agento prijungimas
 

@@ -1,13 +1,14 @@
 ---
 title: Popis v portalu
-description: Začetna stran Popis s pasom porabe za shrambo varnostnih kopij, stroje in kredite za UI ter s po eno kartico stanja za vsak stroj.
+description: "Na prvi pogled preverite, ali je vsak strežnik zdrav: kartica stanja za vsak stroj ter poraba shrambe varnostnih kopij, strojev in kreditov za UI."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: sl
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Popis v portalu

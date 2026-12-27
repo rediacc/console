@@ -1,6 +1,6 @@
 ---
 title: Obevakat fönster och maskinnyckel
-description: Låt Rediacc-agenten fortsätta arbeta när ingen är på plats, under ett bestämt fönster eller med en maskinnyckel, och riskerna med båda.
+description: "Låt agenten fortsätta arbeta över natten när ingen är där: ett fönster på 8, 12 eller 24 timmar eller en maskinnyckel, och riskerna med båda."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: sv
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Som standard händer ingenting på ett teams maskiner när ingen är på plats. En teamadministratör kan låta agenten fortsätta arbeta obevakad under ett bestämt fönster, och en ägare i organisationen kan i stället välja en maskinnyckel, som fungerar i högst 30 dagar. Båda gäller bara säkra åtgärder som får köras automatiskt ([Agentiska arbetsflöden](/sv/docs/agentic-operations#findings)).

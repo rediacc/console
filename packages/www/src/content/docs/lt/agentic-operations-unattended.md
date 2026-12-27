@@ -1,6 +1,6 @@
 ---
 title: Darbo be priežiūros laikotarpis ir įrenginio raktas
-description: Leiskite Rediacc agentui dirbti, kai nieko nėra, nustatytą laikotarpį arba su įrenginio raktu. Kokia kiekvieno būdo rizika.
+description: "Leiskite agentui dirbti per naktį, kai nieko nėra: 8, 12 arba 24 valandų laikotarpis arba įrenginio raktas, ir kiekvieno būdo rizika."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: lt
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Pagal numatytuosius nustatymus, kai nieko nėra, komandos įrenginiuose nieko nevyksta. Komandos administratorius gali leisti agentui nustatytą laikotarpį dirbti be priežiūros, o organizacijos savininkas vietoj to gali įjungti įrenginio raktą, kuris veikia ne ilgiau kaip 30 dienų. Abu būdai taikomi tik pataisoms, kurias saugu pritaikyti automatiškai ([Agentinės operacijos](/lt/docs/agentic-operations#findings)).

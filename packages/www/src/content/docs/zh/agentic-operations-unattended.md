@@ -1,6 +1,6 @@
 ---
 title: 无人值守时段与机器密钥
-description: 让 Rediacc 代理在无人在场时继续工作，可使用固定时段或机器密钥，并说明各自的风险。
+description: "让代理在无人在场时通宵继续工作：8、12 或 24 小时的时段，或机器密钥，以及各自的风险。"
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: zh
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 默认情况下，无人在场时，团队的机器上不会发生任何操作。团队管理员可以允许代理在固定时段内无人值守地继续工作，组织所有者则可以改为选择启用机器密钥，其有效期最长 30 天。两者都只适用于自动安全修复（[代理式运维](/zh/docs/agentic-operations#findings)）。

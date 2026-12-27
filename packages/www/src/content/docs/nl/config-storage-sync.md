@@ -1,6 +1,6 @@
 ---
 title: Aanmelden en synchroniseren met de configuratieopslag
-description: Verbind de CLI met de configuratieopslag, meld servers zonder scherm aan, lees offline en herstel versies
+description: "Verbind de CLI met de configuratieopslag, ook op een server zonder browser (met een machinegeheim), lees offline en herstel versies."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: nl
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Aanmelden en synchroniseren

@@ -1,6 +1,6 @@
 ---
 title: "Säkerhetsmodell: godkännanden, nyckelbyte och återställning"
-description: Rollerna för passkeys, hur farliga kommandon godkänns, vad som händer när organisationsnyckeln byts och vad som går att återställa.
+description: "Varför vissa kommandon kräver ett tryck på passkeyn, hur du tillåter dem i upp till 8 timmar, vad ett nyckelbyte gör och vad som går att återställa."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sv
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Säkerhetsmodell: godkännanden, nyckelbyte och återställning
@@ -28,7 +28,7 @@ Som standard gör en passkey båda om den kan låsa upp. En medlem eller organis
 ## Godkännanden
 
 - **Säkert läge (standard).** Ett tryck per farligt kommando. Varje godkännande signerar exakt det kommandot och är giltigt en gång.
-- **Tillåt farliga åtgärder.** Organisationen aktiverar det (avstängt som standard). En medlem slår på det i 15 minuter till 8 timmar, en banner visas medan det är på, och det upphör när konfigurationen låses.
+- **Tillåt farliga åtgärder.** Organisationen aktiverar det (avstängt som standard). En medlem slår på det i 15 minuter till 8 timmar. Under den tiden körs farliga kommandon utan ett tryck, bortsett från undantagen nedan. En banner visas medan det är på, och det upphör när konfigurationen låses.
 - **Omfattas inte.** Grand-repositoryn och borttagningar av hela repositoryn frågar även när Tillåt farliga åtgärder är på, och Tillåt farliga åtgärder omfattar inte kommandon som en AI föreslår. AI:n frågar medlemmen före vissa steg, och andra steg kan köras utan fråga.
 - **Schemalagda rutiner.** Säkerhetskontroller, säkerhetskopieringar och hälsokontroller tillämpar bara de typer av åtgärder som en administratör har förhandsgodkänt, på de godkända maskinerna och repositoryna. Allt annat väntar på en person.
 

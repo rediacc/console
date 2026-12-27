@@ -1,13 +1,14 @@
 ---
 title: Spustenia v portáli
-description: Stránka s históriou spustení so všetkými príkazmi spustenými na strojoch organizácie, filtrami, pruhom krokov a odkazom na podrobnosti každého spustenia.
+description: "História za posledných 30 dní: každý príkaz spustený na strojoch, s filtrami, výsledkom, krokmi a odkazom na podrobnosti."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: sk
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Spustenia v portáli

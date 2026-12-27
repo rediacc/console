@@ -1,13 +1,14 @@
 ---
 title: Izpildes portālā
-description: Izpilžu vēstures lapa ar visām organizācijas ierīcēs izpildītajām komandām, filtru pogām, soļu joslu un saiti uz katras izpildes datiem.
+description: "Pēdējo 30 dienu vēsture: katra ierīcēs izpildītā komanda ar filtriem, rezultātu, soļiem un saiti uz sīkāku informāciju."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: lv
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Izpildes portālā

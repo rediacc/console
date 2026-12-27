@@ -1,6 +1,6 @@
 ---
 title: Rejestracja i synchronizacja magazynu konfiguracji
-description: Połącz CLI z magazynem konfiguracji, rejestruj maszyny bez interfejsu, czytaj offline i przywracaj wersje
+description: "Połącz CLI z magazynem konfiguracji, także na serwerze bez przeglądarki (z sekretem maszyny), czytaj offline i przywracaj wersje."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: pl
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Rejestracja i synchronizacja

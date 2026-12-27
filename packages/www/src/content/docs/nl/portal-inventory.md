@@ -1,13 +1,14 @@
 ---
 title: Inventaris in het portaal
-description: De startpagina Inventaris, met de gebruiksstrook voor back-upopslag, machines en AI-credits en per machine een statuskaart.
+description: "Zie in één oogopslag of elke server gezond is: per machine een statuskaart, en hoeveel back-upopslag, machines en AI-credits in gebruik zijn."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: nl
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventaris in het portaal

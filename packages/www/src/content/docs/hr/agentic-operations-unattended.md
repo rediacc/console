@@ -1,6 +1,6 @@
 ---
 title: Razdoblje rada bez nadzora i ključ stroja
-description: Neka Rediacc agent nastavi raditi dok nitko nije prisutan, tijekom određenog razdoblja ili uz ključ stroja, te rizici svake mogućnosti.
+description: "Neka agent radi preko noći dok nikoga nema: razdoblje od 8, 12 ili 24 sata ili ključ stroja, te rizici svake mogućnosti."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: hr
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Prema zadanim postavkama na strojevima tima ništa se ne događa dok nitko nije prisutan. Administrator tima može dopustiti da agent nastavi raditi bez nadzora tijekom određenog razdoblja, a vlasnik organizacije umjesto toga može izričito uključiti ključ stroja, koji radi najviše 30 dana. Oboje vrijedi samo za popravke koji se sigurno primjenjuju automatski ([Agentske operacije](/hr/docs/agentic-operations#findings)).

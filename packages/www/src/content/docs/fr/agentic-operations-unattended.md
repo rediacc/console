@@ -1,6 +1,6 @@
 ---
 title: Fenêtre sans surveillance et clé de machine
-description: Laissez l'agent Rediacc continuer à travailler en l'absence de toute personne, pendant une fenêtre fixe ou avec une clé de machine, et les risques de chaque option.
+description: "Laisser l'agent travailler la nuit quand personne n'est là : une fenêtre de 8, 12 ou 24 heures ou une clé de machine, et les risques de chaque option."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Par défaut, rien ne se passe sur les machines d'une équipe en l'absence de toute personne. Un administrateur d'équipe peut autoriser l'agent à continuer à travailler sans surveillance pendant une fenêtre fixe, et un propriétaire d'organisation peut à la place activer une clé de machine, valable 30 jours au plus. Les deux ne s'appliquent qu'aux corrections sûres en automatique ([Opérations agentiques](/fr/docs/agentic-operations#findings)).

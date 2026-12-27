@@ -1,6 +1,6 @@
 ---
 title: AI na web-portalu
-description: Razgovor s asistentom u konzoli, popis AI pružatelja te stranica s upotrebom AI-ja i kreditima na web-portalu Rediacc.
+description: "AI razgovor na portalu: što može, kada pita prije nego nešto promijeni, a kada ne, AI pružatelji te upotreba i krediti."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana ([Pohrana konfiguracija](/hr/docs/config-storage)).
+
+**Mijenja li razgovor nešto bez pitanja?** Neke stvari da. Prije nekih koraka pita, a druge promjene radi bez pitanja, primjerice sigurnosne snimke stanja, forkove i promjene unutar forka. Pravila su u odjeljku [Razgovor s asistentom](#assistant-chat).
 
 ## Razgovor s asistentom
 

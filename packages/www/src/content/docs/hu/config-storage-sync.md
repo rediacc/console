@@ -1,6 +1,6 @@
 ---
 title: "Konfigurációtár: regisztrálás és szinkronizálás"
-description: "Kösse össze a CLI-t a konfigurációtárral, regisztráljon képernyő nélküli gépeket, olvasson offline, és állítson vissza korábbi verziókat"
+description: "Kösse össze a CLI-t a konfigurációtárral böngésző nélküli kiszolgálón is (gépi titokkal), olvasson offline, és állítson vissza korábbi verziókat."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: hu
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Regisztrálás és szinkronizálás

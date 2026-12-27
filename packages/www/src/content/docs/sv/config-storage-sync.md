@@ -1,6 +1,6 @@
 ---
 title: Registrering och synkronisering i konfigurationslagringen
-description: Anslut CLI:t till konfigurationslagringen, registrera maskiner utan skärm, läs offline och återställ versioner
+description: "Anslut CLI:t till konfigurationslagringen, även på en server utan webbläsare (med en maskinhemlighet), läs offline och återställ versioner."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: sv
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Registrering och synkronisering

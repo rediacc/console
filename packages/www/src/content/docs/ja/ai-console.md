@@ -1,6 +1,6 @@
 ---
 title: "ウェブポータルのAI"
-description: "Rediaccのウェブポータルにある、コンソールのアシスタントチャット、AIプロバイダーの一覧、AIの使用量とクレジットのページ。"
+description: "ポータルのAIチャット。何ができるか、変更の前に確認するときとしないとき、AIプロバイダー、使用量とクレジット。"
 category: "Guides"
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: ja
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 ウェブポータルには、AI関連の3つのページがあります。アシスタントチャット、チャットが利用するプロバイダーの一覧、そしてモデルの使用量とRediacc AIのクレジット残高を示すページです。チャットは暗号化されたconfigからAIプロファイルを読み取るため、configがロックされている間は送信できません（[Config Storage](/ja/docs/config-storage)）。
+
+**チャットは確認なしで何かを変更しますか？** はい、一部は変更します。一部の手順の前には確認が入りますが、バックアップのスナップショット、フォーク、フォーク内の変更など、そのほかの変更は確認なしで行います。ルールは[アシスタントチャット](#assistant-chat)にあります。
 
 ## アシスタントチャット
 

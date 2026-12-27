@@ -1,6 +1,6 @@
 ---
 title: Registrazione e sincronizzazione dell'archivio di configurazione
-description: Collega la CLI all'archivio di configurazione, registra le macchine headless, leggi offline e ripristina le versioni
+description: "Collega la CLI all'archivio di configurazione, anche su un server senza browser (con un segreto di macchina), leggi offline e ripristina le versioni."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: it
-sourceHash: "4fbfb4fe4b99e11f"
-sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Registrazione e sincronizzazione

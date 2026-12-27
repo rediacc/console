@@ -1,14 +1,14 @@
 ---
 title: Inventário do portal
-description: A página inicial Inventário, com a faixa de uso do armazenamento de backup, das máquinas e dos créditos de IA, e um cartão de estado por máquina.
+description: "Veja de relance se cada servidor está saudável: um cartão de estado por máquina, e quanto se usa de armazenamento de backup, máquinas e créditos de IA."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: pt
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventário do portal

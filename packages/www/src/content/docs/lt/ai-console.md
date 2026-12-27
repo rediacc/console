@@ -1,6 +1,6 @@
 ---
 title: DI žiniatinklio portale
-description: Konsolės asistento pokalbis, DI tiekėjų sąrašas ir DI naudojimo bei kreditų puslapis Rediacc žiniatinklio portale.
+description: "DI pokalbis portale: ką jis gali, kada prieš ką nors keisdamas paklausia ir kada ne, DI tiekėjai, naudojimas ir kreditai."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: lt
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą bei Rediacc AI kreditų likutį. Pokalbis savo DI profilį skaito iš užšifruotos konfigūracijos, todėl, kol konfigūracija užrakinta, siųsti negalima ([Konfigūracijų duomenų saugykla](/lt/docs/config-storage)).
+
+**Ar pokalbis ką nors keičia neklausdamas?** Kai ką, taip. Prieš kai kuriuos veiksmus jis paklausia, o kitus pakeitimus atlieka neklausdamas, pavyzdžiui, atsargines momentines kopijas, atšakas ir pakeitimus atšakoje. Taisyklės pateiktos skyriuje [Asistento pokalbis](#assistant-chat).
 
 ## Asistento pokalbis
 

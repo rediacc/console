@@ -2615,7 +2615,7 @@
   {
     "id": "search-26514",
     "content": "Fenêtre sans surveillance et clé de machine",
-    "excerpt": "Laissez l'agent Rediacc continuer à travailler en l'absence de toute personne, pendant une fenêtre fixe ou avec une clé de machine, et les risques de chaque option.",
+    "excerpt": "Laisser l'agent travailler la nuit quand personne n'est là : une fenêtre de 8, 12 ou 24 heures ou une clé de machine, et les risques de chaque option.",
     "category": "Documentation",
     "page": "/fr/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2624,8 +2624,8 @@
   },
   {
     "id": "search-26515",
-    "content": "Laissez l'agent Rediacc continuer à travailler en l'absence de toute personne, pendant une fenêtre fixe ou avec une clé de machine, et les risques de chaque option.",
-    "excerpt": "Laissez l'agent Rediacc continuer à travailler en l'absence de toute personne, pendant une fenêtre fixe ou avec une clé de machine, et les risques de...",
+    "content": "Laisser l'agent travailler la nuit quand personne n'est là : une fenêtre de 8, 12 ou 24 heures ou une clé de machine, et les risques de chaque option.",
+    "excerpt": "Laisser l'agent travailler la nuit quand personne n'est là : une fenêtre de 8, 12 ou 24 heures ou une clé de machine, et les risques de chaque option.",
     "category": "Documentation",
     "page": "/fr/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -3353,7 +3353,7 @@
   {
     "id": "search-26580",
     "content": "Serveur MCP distant",
-    "excerpt": "Autorisations, identifiants, connexion OAuth, durées de vie des tokens, régions et limites de débit du serveur MCP distant de Rediacc.",
+    "excerpt": "Connectez claude.ai sans rien installer sur l'ordinateur : serveur MCP distant, connexion, droits d'une autorisation, durée des tokens, régions et limites.",
     "category": "Documentation",
     "page": "/fr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -3362,8 +3362,8 @@
   },
   {
     "id": "search-26581",
-    "content": "Autorisations, identifiants, connexion OAuth, durées de vie des tokens, régions et limites de débit du serveur MCP distant de Rediacc.",
-    "excerpt": "Autorisations, identifiants, connexion OAuth, durées de vie des tokens, régions et limites de débit du serveur MCP distant de Rediacc.",
+    "content": "Connectez claude.ai sans rien installer sur l'ordinateur : serveur MCP distant, connexion, droits d'une autorisation, durée des tokens, régions et limites.",
+    "excerpt": "Connectez claude.ai sans rien installer sur l'ordinateur : serveur MCP distant, connexion, droits d'une autorisation, durée des tokens, régions et lim...",
     "category": "Documentation",
     "page": "/fr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -3393,8 +3393,8 @@
   {
     "id": "search-26584",
     "content": "Serveur MCP distant",
-    "body": "Le serveur MCP distant permet à un agent d'atteindre une configuration sans que rdc soit installé sur la machine de l'agent. Chaque agent se connecte à l'URL d'une autorisation, https://mcp.<region>.rediacc.cloud/g/<grantId>. L'autorisation désigne une configuration, une expiration et une portée : un indicateur de lecture seule, une liste d'outils autorisés, et des motifs de noms de machines et de dépôts. Les appels d'outils s'exécutent sur l'exécuteur de l'organisation. L'exécuteur que Rediacc héberge ouvre dans sa mémoire vive les machines et les dépôts de l'autorisation avec leurs secrets, ainsi que la clé SSH et les paramètres de la configuration. Il peut les garder ouverts entre les appels jusqu'à la fin de l'autorisation (détails).",
-    "excerpt": "Le serveur MCP distant permet à un agent d'atteindre une configuration sans que rdc soit installé sur la machine de l'agent. Chaque agent se connecte...",
+    "body": "Pour connecter claude.ai ou une application d'IA similaire, créez une autorisation dans le portail, donnez son URL à l'application et connectez-vous. Il n'y a rien à installer sur l'ordinateur. Le serveur MCP distant permet à un agent d'atteindre une configuration sans que rdc soit installé sur la machine de l'agent. Chaque agent se connecte à l'URL d'une autorisation, https://mcp.<region>.rediacc.cloud/g/<grantId>. L'autorisation désigne une configuration, une expiration et une portée : un indicateur de lecture seule, une liste d'outils autorisés, et des motifs de noms de machines et de dépôts. Les appels d'outils s'exécutent sur l'exécuteur de l'organisation. L'exécuteur que Rediacc héberge ouvre dans sa mémoire vive les machines et les dépôts de l'autorisation avec leurs secrets, ainsi que la clé SSH et les paramètres de la configuration. Il peut les garder ouverts entre les appels jusqu'à la fin de l'autorisation (détails).",
+    "excerpt": "Pour connecter claude.ai ou une application d'IA similaire, créez une autorisation dans le portail, donnez son URL à l'application et connectez-vous....",
     "category": "Documentation",
     "page": "/fr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -4202,7 +4202,7 @@
   {
     "id": "search-26656",
     "content": "L'IA dans le portail web",
-    "excerpt": "Le chat de l'assistant de la console, la liste des fournisseurs d'IA et la page d'utilisation de l'IA et de crédits dans le portail web Rediacc.",
+    "excerpt": "Le chat IA du portail : ce qu'il peut faire, quand il demande avant de modifier ou non, les fournisseurs d'IA, l'utilisation et les crédits.",
     "category": "Documentation",
     "page": "/fr/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -4211,8 +4211,8 @@
   },
   {
     "id": "search-26657",
-    "content": "Le chat de l'assistant de la console, la liste des fournisseurs d'IA et la page d'utilisation de l'IA et de crédits dans le portail web Rediacc.",
-    "excerpt": "Le chat de l'assistant de la console, la liste des fournisseurs d'IA et la page d'utilisation de l'IA et de crédits dans le portail web Rediacc.",
+    "content": "Le chat IA du portail : ce qu'il peut faire, quand il demande avant de modifier ou non, les fournisseurs d'IA, l'utilisation et les crédits.",
+    "excerpt": "Le chat IA du portail : ce qu'il peut faire, quand il demande avant de modifier ou non, les fournisseurs d'IA, l'utilisation et les crédits.",
     "category": "Documentation",
     "page": "/fr/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-26660",
     "content": "L'IA dans le portail web",
-    "body": "Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de Rediacc AI. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée (Stockage de configuration).",
+    "body": "Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de Rediacc AI. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée (Stockage de configuration). Le chat modifie-t-il des choses sans demander ? Certaines choses, oui. Il demande avant certaines étapes et effectue d'autres modifications sans question, comme des instantanés de sauvegarde, des forks et des modifications dans un fork. Les règles figurent sous Chat de l'assistant.",
     "excerpt": "Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'ut...",
     "category": "Documentation",
     "page": "/fr/docs/ai-console",
@@ -9392,7 +9392,7 @@
   {
     "id": "search-27103",
     "content": "Sécurité du stockage de configuration",
-    "excerpt": "Ce que le stockage de configuration protège, ce qu'il ne peut pas protéger et comment corriger les erreurs courantes",
+    "excerpt": "Rediacc peut-il lire les mots de passe et clés enregistrés ? Ce que le stockage de configuration protège ou non, et comment corriger les erreurs.",
     "category": "Documentation",
     "page": "/fr/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -9401,8 +9401,8 @@
   },
   {
     "id": "search-27104",
-    "content": "Ce que le stockage de configuration protège, ce qu'il ne peut pas protéger et comment corriger les erreurs courantes",
-    "excerpt": "Ce que le stockage de configuration protège, ce qu'il ne peut pas protéger et comment corriger les erreurs courantes",
+    "content": "Rediacc peut-il lire les mots de passe et clés enregistrés ? Ce que le stockage de configuration protège ou non, et comment corriger les erreurs.",
+    "excerpt": "Rediacc peut-il lire les mots de passe et clés enregistrés ? Ce que le stockage de configuration protège ou non, et comment corriger les erreurs.",
     "category": "Documentation",
     "page": "/fr/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -9432,8 +9432,8 @@
   {
     "id": "search-27107",
     "content": "Sécurité du stockage de configuration",
-    "body": "# Sécurité du stockage de configuration Le stockage de configuration est conçu pour qu'une compromission des données stockées sur le serveur n'expose aucune configuration. Un serveur qui sert une application web modifiée est un cas différent. Cette page indique ce qui est protégé, ce qu'aucune conception ne peut empêcher et comment résoudre les erreurs courantes.",
-    "excerpt": "# Sécurité du stockage de configuration Le stockage de configuration est conçu pour qu'une compromission des données stockées sur le serveur n'expose...",
+    "body": "# Sécurité du stockage de configuration Rediacc ne peut lire ni les mots de passe, ni les clés, ni les autres valeurs d'une configuration stockée, car son serveur ne détient aucune clé qui en ouvre une. Une commande ou un chat qui s'exécute sur le service de commandes hébergé, c'est différent : ce service ouvre les parties dont il a besoin dans sa mémoire vive pendant une durée limitée (ce qu'il ouvre, et pendant combien de temps). Le stockage de configuration est conçu pour qu'une compromission des données stockées sur le serveur n'expose aucune configuration. Un serveur qui sert une application web modifiée est un cas différent. Cette page indique ce qui est protégé, ce qu'aucune conception ne peut empêcher et comment résoudre les erreurs courantes.",
+    "excerpt": "# Sécurité du stockage de configuration Rediacc ne peut lire ni les mots de passe, ni les clés, ni les autres valeurs d'une configuration stockée, car...",
     "category": "Documentation",
     "page": "/fr/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -9527,7 +9527,7 @@
   {
     "id": "search-27115",
     "content": "Enrôlement et synchronisation du stockage de configuration",
-    "excerpt": "Connectez la CLI au stockage de configuration, enrôlez des machines sans interface, lisez hors ligne et restaurez des versions",
+    "excerpt": "Connecter la CLI au stockage de configuration, même sur un serveur sans navigateur (avec un secret de machine), lire hors ligne et restaurer des versions.",
     "category": "Documentation",
     "page": "/fr/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -9536,8 +9536,8 @@
   },
   {
     "id": "search-27116",
-    "content": "Connectez la CLI au stockage de configuration, enrôlez des machines sans interface, lisez hors ligne et restaurez des versions",
-    "excerpt": "Connectez la CLI au stockage de configuration, enrôlez des machines sans interface, lisez hors ligne et restaurez des versions",
+    "content": "Connecter la CLI au stockage de configuration, même sur un serveur sans navigateur (avec un secret de machine), lire hors ligne et restaurer des versions.",
+    "excerpt": "Connecter la CLI au stockage de configuration, même sur un serveur sans navigateur (avec un secret de machine), lire hors ligne et restaurer des versi...",
     "category": "Documentation",
     "page": "/fr/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -16412,7 +16412,7 @@
   {
     "id": "search-27728",
     "content": "Inventaire du portail",
-    "excerpt": "La page d'accueil Inventaire, avec la bande d'utilisation du stockage de sauvegarde, des machines et des crédits IA, et une carte d'état par machine.",
+    "excerpt": "Voir d'un coup d'œil si chaque serveur va bien : une carte d'état par machine, et l'usage du stockage de sauvegarde, des machines et des crédits IA.",
     "category": "Documentation",
     "page": "/fr/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -16421,8 +16421,8 @@
   },
   {
     "id": "search-27729",
-    "content": "La page d'accueil Inventaire, avec la bande d'utilisation du stockage de sauvegarde, des machines et des crédits IA, et une carte d'état par machine.",
-    "excerpt": "La page d'accueil Inventaire, avec la bande d'utilisation du stockage de sauvegarde, des machines et des crédits IA, et une carte d'état par machine.",
+    "content": "Voir d'un coup d'œil si chaque serveur va bien : une carte d'état par machine, et l'usage du stockage de sauvegarde, des machines et des crédits IA.",
+    "excerpt": "Voir d'un coup d'œil si chaque serveur va bien : une carte d'état par machine, et l'usage du stockage de sauvegarde, des machines et des crédits IA.",
     "category": "Documentation",
     "page": "/fr/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -16679,7 +16679,7 @@
   {
     "id": "search-27752",
     "content": "Exécutions du portail",
-    "excerpt": "La page Exécutions, avec toutes les commandes lancées sur les machines de l'organisation, les puces de filtre, la barre des étapes et le lien vers le détail de chaque exécution.",
+    "excerpt": "L'historique des 30 derniers jours : chaque commande lancée sur les machines, avec des filtres, son résultat, ses étapes et un lien vers le détail.",
     "category": "Documentation",
     "page": "/fr/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -16688,8 +16688,8 @@
   },
   {
     "id": "search-27753",
-    "content": "La page Exécutions, avec toutes les commandes lancées sur les machines de l'organisation, les puces de filtre, la barre des étapes et le lien vers le détail de chaque exécution.",
-    "excerpt": "La page Exécutions, avec toutes les commandes lancées sur les machines de l'organisation, les puces de filtre, la barre des étapes et le lien vers le...",
+    "content": "L'historique des 30 derniers jours : chaque commande lancée sur les machines, avec des filtres, son résultat, ses étapes et un lien vers le détail.",
+    "excerpt": "L'historique des 30 derniers jours : chaque commande lancée sur les machines, avec des filtres, son résultat, ses étapes et un lien vers le détail.",
     "category": "Documentation",
     "page": "/fr/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -20168,7 +20168,7 @@
   {
     "id": "search-28064",
     "content": "Modèle de sécurité : approbations, changement de clé et récupération",
-    "excerpt": "Les rôles des passkeys, comment les commandes dangereuses sont approuvées, ce qui se passe lorsque la clé de l'organisation change, et ce qui est récupérable.",
+    "excerpt": "Pourquoi certaines commandes demandent un toucher sur la passkey, comment les autoriser jusqu'à 8 heures, l'effet d'un changement de clé et ce qui est récupérable.",
     "category": "Documentation",
     "page": "/fr/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -20177,8 +20177,8 @@
   },
   {
     "id": "search-28065",
-    "content": "Les rôles des passkeys, comment les commandes dangereuses sont approuvées, ce qui se passe lorsque la clé de l'organisation change, et ce qui est récupérable.",
-    "excerpt": "Les rôles des passkeys, comment les commandes dangereuses sont approuvées, ce qui se passe lorsque la clé de l'organisation change, et ce qui est récu...",
+    "content": "Pourquoi certaines commandes demandent un toucher sur la passkey, comment les autoriser jusqu'à 8 heures, l'effet d'un changement de clé et ce qui est récupérable.",
+    "excerpt": "Pourquoi certaines commandes demandent un toucher sur la passkey, comment les autoriser jusqu'à 8 heures, l'effet d'un changement de clé et ce qui est...",
     "category": "Documentation",
     "page": "/fr/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -20231,7 +20231,7 @@
   {
     "id": "search-28070",
     "content": "Approbations",
-    "body": "Mode sûr (par défaut). Un toucher par commande dangereuse. Chaque approbation signe exactement cette commande et n'est valable qu'une fois. Autorisation à risque. L'organisation l'active (désactivée par défaut). Un membre l'active pour 15 minutes à 8 heures, une bannière s'affiche tant qu'elle est active, et elle prend fin lorsque la configuration se verrouille. Non couvert. Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que l'Autorisation à risque est activée, et l'Autorisation à risque ne couvre pas les commandes qu'une IA propose. L'IA vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question. Routines planifiées. Les contrôles de sécurité, les sauvegardes et les contrôles de santé n'appliquent que les types de correction pré-approuvés par un administrateur, sur les machines et dépôts approuvés. Tout le reste attend une personne.",
+    "body": "Mode sûr (par défaut). Un toucher par commande dangereuse. Chaque approbation signe exactement cette commande et n'est valable qu'une fois. Autorisation à risque. L'organisation l'active (désactivée par défaut). Un membre l'active pour 15 minutes à 8 heures. Pendant ce temps, les commandes dangereuses s'exécutent sans qu'un toucher soit demandé, sauf les exceptions ci-dessous. Une bannière s'affiche tant qu'elle est active, et elle prend fin lorsque la configuration se verrouille. Non couvert. Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que l'Autorisation à risque est activée, et l'Autorisation à risque ne couvre pas les commandes qu'une IA propose. L'IA vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question. Routines planifiées. Les contrôles de sécurité, les sauvegardes et les contrôles de santé n'appliquent que les types de correction pré-approuvés par un administrateur, sur les machines et dépôts approuvés. Tout le reste attend une personne.",
     "excerpt": "Mode sûr (par défaut). Un toucher par commande dangereuse. Chaque approbation signe exactement cette commande et n'est valable qu'une fois. Autorisati...",
     "category": "Documentation",
     "page": "/fr/docs/security-model-approvals",

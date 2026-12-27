@@ -1,6 +1,6 @@
 ---
 title: 웹 포털의 AI
-description: Rediacc 웹 포털의 콘솔 어시스턴트 채팅, AI 공급자 목록, AI 사용량과 크레딧 페이지.
+description: "포털의 AI 채팅: 할 수 있는 일, 변경 전에 묻는 경우와 묻지 않는 경우, AI 공급자, 사용량과 크레딧."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: ko
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 웹 포털에는 세 개의 AI 페이지가 있습니다. 어시스턴트 채팅, 채팅이 사용하는 공급자 목록, 모델 사용량과 Rediacc AI 크레딧 잔액을 보여 주는 페이지입니다. 채팅은 암호화된 구성에서 AI 프로필을 읽으므로, 구성이 잠겨 있는 동안에는 전송이 비활성화됩니다([구성 스토리지](/ko/docs/config-storage)).
+
+**채팅이 묻지 않고 무언가를 바꾸기도 하나요?** 네, 일부는 그렇습니다. 일부 단계 전에는 묻지만, 백업 스냅샷, 포크, 포크 안의 변경 같은 다른 변경은 묻지 않고 합니다. 규칙은 [어시스턴트 채팅](#assistant-chat)에 있습니다.
 
 ## 어시스턴트 채팅
 

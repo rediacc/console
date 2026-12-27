@@ -1,6 +1,6 @@
 ---
 title: "Güvenlik Modeli: Onaylar, Anahtar Değişikliği ve Kurtarma"
-description: "Passkey rolleri, tehlikeli komutların nasıl onaylandığı, kuruluş anahtarı değiştiğinde ne olduğu ve nelerin kurtarılabilir olduğu."
+description: "Bazı komutlar neden passkey dokunuşu ister, bunlara 8 saate kadar nasıl izin verilir, anahtar değişikliği ne yapar ve neler kurtarılabilir."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma
@@ -28,7 +28,7 @@ Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir �
 ## Onaylar
 
 - **Güvenli mod (varsayılan).** Tehlikeli komut başına bir dokunuş. Her onay tam olarak o komutu imzalar ve bir kez geçerlidir.
-- **Riskli izin.** Kuruluş etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar, açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer.
+- **Riskli izin.** Kuruluş etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar. Bu süre içinde tehlikeli komutlar, aşağıdaki istisnalar dışında, dokunuş olmadan çalışır. Açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer.
 - **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir.
 - **Zamanlanmış rutinler.** Güvenlik denetimleri, yedekler ve sağlık denetimleri yalnızca bir yöneticinin önceden onayladığı düzeltme türlerini, onaylanan makinelerde ve depolarda uygular. Diğer her şey bir kişiyi bekler.
 

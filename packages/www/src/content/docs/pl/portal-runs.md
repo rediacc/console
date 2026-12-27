@@ -1,13 +1,14 @@
 ---
 title: Uruchomienia w portalu
-description: Strona historii Uruchomienia ze wszystkimi poleceniami wykonanymi na maszynach organizacji, przyciskami filtrów, paskiem kroków i linkiem do szczegółów każdego uruchomienia.
+description: "Historia z ostatnich 30 dni: każde polecenie wykonane na maszynach, z filtrami, wynikiem, krokami i linkiem do szczegółów."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: pl
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Uruchomienia w portalu

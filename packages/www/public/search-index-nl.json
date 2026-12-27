@@ -2192,7 +2192,7 @@
   {
     "id": "search-45647",
     "content": "Tijdvenster zonder toezicht en machinesleutel",
-    "excerpt": "Laat de Rediacc-agent doorwerken terwijl niemand aanwezig is, binnen een vast tijdvenster of met een machinesleutel, en de risico's van beide.",
+    "excerpt": "Laat de agent 's nachts doorwerken als er niemand is: een tijdvenster van 8, 12 of 24 uur of een machinesleutel, en de risico's van beide.",
     "category": "Documentation",
     "page": "/nl/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-45648",
-    "content": "Laat de Rediacc-agent doorwerken terwijl niemand aanwezig is, binnen een vast tijdvenster of met een machinesleutel, en de risico's van beide.",
-    "excerpt": "Laat de Rediacc-agent doorwerken terwijl niemand aanwezig is, binnen een vast tijdvenster of met een machinesleutel, en de risico's van beide.",
+    "content": "Laat de agent 's nachts doorwerken als er niemand is: een tijdvenster van 8, 12 of 24 uur of een machinesleutel, en de risico's van beide.",
+    "excerpt": "Laat de agent 's nachts doorwerken als er niemand is: een tijdvenster van 8, 12 of 24 uur of een machinesleutel, en de risico's van beide.",
     "category": "Documentation",
     "page": "/nl/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-45713",
     "content": "Externe MCP-server",
-    "excerpt": "Machtigingen, inloggegevens, inloggen via OAuth, levensduur van tokens, regio's en frequentielimieten van de externe MCP-server van Rediacc.",
+    "excerpt": "Verbind claude.ai zonder iets op de computer te installeren: de externe MCP-server, inloggen, wat een machtiging toestaat, levensduur van tokens, regio's en limieten.",
     "category": "Documentation",
     "page": "/nl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-45714",
-    "content": "Machtigingen, inloggegevens, inloggen via OAuth, levensduur van tokens, regio's en frequentielimieten van de externe MCP-server van Rediacc.",
-    "excerpt": "Machtigingen, inloggegevens, inloggen via OAuth, levensduur van tokens, regio's en frequentielimieten van de externe MCP-server van Rediacc.",
+    "content": "Verbind claude.ai zonder iets op de computer te installeren: de externe MCP-server, inloggen, wat een machtiging toestaat, levensduur van tokens, regio's en limieten.",
+    "excerpt": "Verbind claude.ai zonder iets op de computer te installeren: de externe MCP-server, inloggen, wat een machtiging toestaat, levensduur van tokens, regi...",
     "category": "Documentation",
     "page": "/nl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-45717",
     "content": "Externe MCP-server",
-    "body": "Met de externe MCP-server bereikt een agent één configuratie zonder dat rdc op de machine van de agent is geïnstalleerd. Elke agent maakt verbinding met de URL van een machtiging, https://mcp.<region>.rediacc.cloud/g/<grantId>. De machtiging noemt één configuratie, een vervaldatum en een bereik: een alleen-lezenvlag, een lijst met toegestane tools en naampatronen voor machines en repository's. Tool-aanroepen worden uitgevoerd op de executor van de organisatie. De executor die Rediacc host, opent in zijn werkgeheugen de machines en repository's van de machtiging met hun geheimen, en de SSH-sleutel en de instellingen van de configuratie. Hij kan ze tussen aanroepen geopend houden totdat de machtiging eindigt (details).",
-    "excerpt": "Met de externe MCP-server bereikt een agent één configuratie zonder dat rdc op de machine van de agent is geïnstalleerd. Elke agent maakt verbinding m...",
+    "body": "Om claude.ai of een vergelijkbare AI-app te verbinden, maakt u in het portal een machtiging, geeft u de app de URL ervan en logt u in. Op de computer hoeft u niets te installeren. Met de externe MCP-server bereikt een agent één configuratie zonder dat rdc op de machine van de agent is geïnstalleerd. Elke agent maakt verbinding met de URL van een machtiging, https://mcp.<region>.rediacc.cloud/g/<grantId>. De machtiging noemt één configuratie, een vervaldatum en een bereik: een alleen-lezenvlag, een lijst met toegestane tools en naampatronen voor machines en repository's. Tool-aanroepen worden uitgevoerd op de executor van de organisatie. De executor die Rediacc host, opent in zijn werkgeheugen de machines en repository's van de machtiging met hun geheimen, en de SSH-sleutel en de instellingen van de configuratie. Hij kan ze tussen aanroepen geopend houden totdat de machtiging eindigt (details).",
+    "excerpt": "Om claude.ai of een vergelijkbare AI-app te verbinden, maakt u in het portal een machtiging, geeft u de app de URL ervan en logt u in. Op de computer...",
     "category": "Documentation",
     "page": "/nl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-45780",
     "content": "AI in het webportaal",
-    "excerpt": "De chat met de console-assistent, de lijst met AI-providers en de pagina met AI-verbruik en credits in het webportaal van Rediacc.",
+    "excerpt": "De AI-chat in het portaal: wat hij kan, wanneer hij vraagt voordat hij iets wijzigt en wanneer niet, de AI-providers, en verbruik en credits.",
     "category": "Documentation",
     "page": "/nl/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-45781",
-    "content": "De chat met de console-assistent, de lijst met AI-providers en de pagina met AI-verbruik en credits in het webportaal van Rediacc.",
-    "excerpt": "De chat met de console-assistent, de lijst met AI-providers en de pagina met AI-verbruik en credits in het webportaal van Rediacc.",
+    "content": "De AI-chat in het portaal: wat hij kan, wanneer hij vraagt voordat hij iets wijzigt en wanneer niet, de AI-providers, en verbruik en credits.",
+    "excerpt": "De AI-chat in het portaal: wat hij kan, wanneer hij vraagt voordat hij iets wijzigt en wanneer niet, de AI-providers, en verbruik en credits.",
     "category": "Documentation",
     "page": "/nl/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-45784",
     "content": "AI in het webportaal",
-    "body": "Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo van de Rediacc AI-credits. De chat leest zijn AI-profiel uit de versleutelde configuratie, dus verzenden is uitgeschakeld zolang de configuratie vergrendeld is (Configuratieopslag).",
+    "body": "Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo van de Rediacc AI-credits. De chat leest zijn AI-profiel uit de versleutelde configuratie, dus verzenden is uitgeschakeld zolang de configuratie vergrendeld is (Configuratieopslag). Wijzigt de chat dingen zonder te vragen? Sommige dingen wel. Vóór sommige stappen vraagt hij goedkeuring en andere wijzigingen voert hij uit zonder vraag, zoals back-upsnapshots, forks en wijzigingen in een fork. De regels staan onder Chat met de assistent.",
     "excerpt": "Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo...",
     "category": "Documentation",
     "page": "/nl/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-45987",
     "content": "Beveiliging van de configuratieopslag",
-    "excerpt": "Wat de configuratieopslag beschermt, wat ze niet kan beschermen en hoe u veelvoorkomende fouten oplost",
+    "excerpt": "Kan Rediacc opgeslagen wachtwoorden en sleutels lezen? Wat de configuratieopslag beschermt, wat niet en hoe u veelvoorkomende fouten oplost.",
     "category": "Documentation",
     "page": "/nl/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-45988",
-    "content": "Wat de configuratieopslag beschermt, wat ze niet kan beschermen en hoe u veelvoorkomende fouten oplost",
-    "excerpt": "Wat de configuratieopslag beschermt, wat ze niet kan beschermen en hoe u veelvoorkomende fouten oplost",
+    "content": "Kan Rediacc opgeslagen wachtwoorden en sleutels lezen? Wat de configuratieopslag beschermt, wat niet en hoe u veelvoorkomende fouten oplost.",
+    "excerpt": "Kan Rediacc opgeslagen wachtwoorden en sleutels lezen? Wat de configuratieopslag beschermt, wat niet en hoe u veelvoorkomende fouten oplost.",
     "category": "Documentation",
     "page": "/nl/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-45991",
     "content": "Beveiliging van de configuratieopslag",
-    "body": "# Beveiliging van de configuratieopslag De configuratieopslag is zo gebouwd dat een inbraak in de opgeslagen gegevens van de server geen configuratie blootlegt. Een server die een gewijzigde webapp aanbiedt, is een ander geval. Deze pagina beschrijft wat wordt beschermd, wat geen enkel ontwerp kan tegenhouden en hoe u veelvoorkomende fouten oplost.",
-    "excerpt": "# Beveiliging van de configuratieopslag De configuratieopslag is zo gebouwd dat een inbraak in de opgeslagen gegevens van de server geen configuratie...",
+    "body": "# Beveiliging van de configuratieopslag Rediacc kan geen wachtwoorden, sleutels of andere waarden uit een opgeslagen configuratie lezen, omdat zijn server geen sleutel heeft die een configuratie opent. Voor een opdracht of chat die op de gehoste opdrachtdienst draait, ligt dat anders: die dienst opent de delen die hij nodig heeft voor beperkte tijd in zijn werkgeheugen (wat hij opent, en hoe lang). De configuratieopslag is zo gebouwd dat een inbraak in de opgeslagen gegevens van de server geen configuratie blootlegt. Een server die een gewijzigde webapp aanbiedt, is een ander geval. Deze pagina beschrijft wat wordt beschermd, wat geen enkel ontwerp kan tegenhouden en hoe u veelvoorkomende fouten oplost.",
+    "excerpt": "# Beveiliging van de configuratieopslag Rediacc kan geen wachtwoorden, sleutels of andere waarden uit een opgeslagen configuratie lezen, omdat zijn se...",
     "category": "Documentation",
     "page": "/nl/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-45999",
     "content": "Aanmelden en synchroniseren met de configuratieopslag",
-    "excerpt": "Verbind de CLI met de configuratieopslag, meld servers zonder scherm aan, lees offline en herstel versies",
+    "excerpt": "Verbind de CLI met de configuratieopslag, ook op een server zonder browser (met een machinegeheim), lees offline en herstel versies.",
     "category": "Documentation",
     "page": "/nl/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-46000",
-    "content": "Verbind de CLI met de configuratieopslag, meld servers zonder scherm aan, lees offline en herstel versies",
-    "excerpt": "Verbind de CLI met de configuratieopslag, meld servers zonder scherm aan, lees offline en herstel versies",
+    "content": "Verbind de CLI met de configuratieopslag, ook op een server zonder browser (met een machinegeheim), lees offline en herstel versies.",
+    "excerpt": "Verbind de CLI met de configuratieopslag, ook op een server zonder browser (met een machinegeheim), lees offline en herstel versies.",
     "category": "Documentation",
     "page": "/nl/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-46612",
     "content": "Inventaris in het portaal",
-    "excerpt": "De startpagina Inventaris, met de gebruiksstrook voor back-upopslag, machines en AI-credits en per machine een statuskaart.",
+    "excerpt": "Zie in één oogopslag of elke server gezond is: per machine een statuskaart, en hoeveel back-upopslag, machines en AI-credits in gebruik zijn.",
     "category": "Documentation",
     "page": "/nl/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-46613",
-    "content": "De startpagina Inventaris, met de gebruiksstrook voor back-upopslag, machines en AI-credits en per machine een statuskaart.",
-    "excerpt": "De startpagina Inventaris, met de gebruiksstrook voor back-upopslag, machines en AI-credits en per machine een statuskaart.",
+    "content": "Zie in één oogopslag of elke server gezond is: per machine een statuskaart, en hoeveel back-upopslag, machines en AI-credits in gebruik zijn.",
+    "excerpt": "Zie in één oogopslag of elke server gezond is: per machine een statuskaart, en hoeveel back-upopslag, machines en AI-credits in gebruik zijn.",
     "category": "Documentation",
     "page": "/nl/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-46636",
     "content": "Uitvoeringen in het portaal",
-    "excerpt": "De geschiedenispagina Uitvoeringen, met elke opdracht die op de machines van de organisatie is uitgevoerd, de filterknoppen, de stappenbalk en de link naar de details van elke uitvoering.",
+    "excerpt": "De geschiedenis van de laatste 30 dagen: elke opdracht die op de machines is uitgevoerd, met filters, resultaat, stappen en een link naar de details.",
     "category": "Documentation",
     "page": "/nl/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-46637",
-    "content": "De geschiedenispagina Uitvoeringen, met elke opdracht die op de machines van de organisatie is uitgevoerd, de filterknoppen, de stappenbalk en de link naar de details van elke uitvoering.",
-    "excerpt": "De geschiedenispagina Uitvoeringen, met elke opdracht die op de machines van de organisatie is uitgevoerd, de filterknoppen, de stappenbalk en de link...",
+    "content": "De geschiedenis van de laatste 30 dagen: elke opdracht die op de machines is uitgevoerd, met filters, resultaat, stappen en een link naar de details.",
+    "excerpt": "De geschiedenis van de laatste 30 dagen: elke opdracht die op de machines is uitgevoerd, met filters, resultaat, stappen en een link naar de details.",
     "category": "Documentation",
     "page": "/nl/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-46936",
     "content": "Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel",
-    "excerpt": "De rollen van passkeys, hoe gevaarlijke opdrachten worden goedgekeurd, wat er gebeurt als de organisatiesleutel wijzigt en wat te herstellen is.",
+    "excerpt": "Waarom sommige opdrachten een tik op de passkey vragen, hoe u ze tot 8 uur toestaat, wat een sleutelwissel doet en wat te herstellen is.",
     "category": "Documentation",
     "page": "/nl/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-46937",
-    "content": "De rollen van passkeys, hoe gevaarlijke opdrachten worden goedgekeurd, wat er gebeurt als de organisatiesleutel wijzigt en wat te herstellen is.",
-    "excerpt": "De rollen van passkeys, hoe gevaarlijke opdrachten worden goedgekeurd, wat er gebeurt als de organisatiesleutel wijzigt en wat te herstellen is.",
+    "content": "Waarom sommige opdrachten een tik op de passkey vragen, hoe u ze tot 8 uur toestaat, wat een sleutelwissel doet en wat te herstellen is.",
+    "excerpt": "Waarom sommige opdrachten een tik op de passkey vragen, hoe u ze tot 8 uur toestaat, wat een sleutelwissel doet en wat te herstellen is.",
     "category": "Documentation",
     "page": "/nl/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-46942",
     "content": "Goedkeuringen",
-    "body": "Veilige modus (standaard). Eén bevestiging per gevaarlijke opdracht. Elke goedkeuring ondertekent precies die opdracht en is eenmaal geldig. Gevaarlijk toestaan. De organisatie schakelt het in (standaard uit). Een lid zet het aan voor 15 minuten tot 8 uur, er staat een banner zolang het aan is, en het eindigt wanneer de configuratie wordt vergrendeld. Valt er niet onder. Ook als Gevaarlijk toestaan aanstaat, wordt voor grand-repository's en het verwijderen van een hele repository om bevestiging gevraagd, en Gevaarlijk toestaan geldt niet voor opdrachten die een AI voorstelt. De AI vraagt het lid om goedkeuring vóór sommige stappen, en andere stappen kunnen zonder vraag worden uitgevoerd. Geplande routines. Beveiligingscontroles, back-ups en gezondheidscontroles passen alleen de soorten oplossingen toe die een beheerder vooraf heeft goedgekeurd, op de goedgekeurde machines en repository's. Al het andere wacht op een persoon.",
+    "body": "Veilige modus (standaard). Eén bevestiging per gevaarlijke opdracht. Elke goedkeuring ondertekent precies die opdracht en is eenmaal geldig. Gevaarlijk toestaan. De organisatie schakelt het in (standaard uit). Een lid zet het aan voor 15 minuten tot 8 uur. In die tijd worden gevaarlijke opdrachten zonder tik uitgevoerd, behalve de uitzonderingen hieronder. Er staat een banner zolang het aan is, en het eindigt wanneer de configuratie wordt vergrendeld. Valt er niet onder. Ook als Gevaarlijk toestaan aanstaat, wordt voor grand-repository's en het verwijderen van een hele repository om bevestiging gevraagd, en Gevaarlijk toestaan geldt niet voor opdrachten die een AI voorstelt. De AI vraagt het lid om goedkeuring vóór sommige stappen, en andere stappen kunnen zonder vraag worden uitgevoerd. Geplande routines. Beveiligingscontroles, back-ups en gezondheidscontroles passen alleen de soorten oplossingen toe die een beheerder vooraf heeft goedgekeurd, op de goedgekeurde machines en repository's. Al het andere wacht op een persoon.",
     "excerpt": "Veilige modus (standaard). Eén bevestiging per gevaarlijke opdracht. Elke goedkeuring ondertekent precies die opdracht en is eenmaal geldig. Gevaarlij...",
     "category": "Documentation",
     "page": "/nl/docs/security-model-approvals",

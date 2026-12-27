@@ -1,6 +1,6 @@
 ---
 title: Tehisintellekt veebiportaalis
-description: Konsooli assistendi vestlus, AI pakkujate loend ning AI kasutuse ja krediitide leht Rediacci veebiportaalis.
+description: "AI-vestlus portaalis: mida see oskab, millal küsib enne muutmist ja millal mitte, AI-pakkujad ning kasutus ja krediit."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).
+
+**Kas vestlus muudab asju ilma küsimata?** Mõnda küll, jah. Mõne sammu eel ta küsib ja teeb teisi muudatusi küsimata, näiteks varukoopia hetktõmmised, forgid ja muudatused forkis. Reeglid on jaotises [Assistendi vestlus](#assistant-chat).
 
 ## Assistendi vestlus
 

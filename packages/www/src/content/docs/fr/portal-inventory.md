@@ -1,14 +1,14 @@
 ---
 title: Inventaire du portail
-description: La page d'accueil Inventaire, avec la bande d'utilisation du stockage de sauvegarde, des machines et des crédits IA, et une carte d'état par machine.
+description: "Voir d'un coup d'œil si chaque serveur va bien : une carte d'état par machine, et l'usage du stockage de sauvegarde, des machines et des crédits IA."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: fr
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventaire du portail

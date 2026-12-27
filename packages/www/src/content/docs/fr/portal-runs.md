@@ -1,14 +1,14 @@
 ---
 title: Exécutions du portail
-description: La page Exécutions, avec toutes les commandes lancées sur les machines de l'organisation, les puces de filtre, la barre des étapes et le lien vers le détail de chaque exécution.
+description: "L'historique des 30 derniers jours : chaque commande lancée sur les machines, avec des filtres, son résultat, ses étapes et un lien vers le détail."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: fr
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Exécutions du portail

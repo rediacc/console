@@ -1,6 +1,6 @@
 ---
 title: Připojení a synchronizace úložiště konfigurací
-description: Připojte CLI k úložišti konfigurací, zaregistrujte stroje bez obsluhy, čtěte offline a obnovujte verze
+description: "Připojte CLI k úložišti konfigurací, i na serveru bez prohlížeče (s tajným klíčem stroje), čtěte offline a obnovujte verze."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: cs
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Připojení a synchronizace

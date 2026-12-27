@@ -1,6 +1,6 @@
 ---
 title: Finestra senza presidio e chiave della macchina
-description: Lascia che l'agente Rediacc continui a lavorare quando nessuno è presente, per una finestra fissa o con una chiave della macchina, e i rischi di ciascuna soluzione.
+description: "Lascia lavorare l'agente di notte quando non c'è nessuno: una finestra di 8, 12 o 24 ore oppure una chiave della macchina, e i rischi di ciascuna."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Per impostazione predefinita, sulle macchine di un team non succede nulla quando nessuno è presente. Un admin del team può consentire all'agente di continuare a lavorare senza presidio per una finestra fissa, mentre il proprietario dell'organizzazione può invece scegliere una chiave della macchina, che funziona per 30 giorni al massimo. Entrambe valgono solo per le correzioni auto-safe ([Operazioni agentiche](/it/docs/agentic-operations#findings)).

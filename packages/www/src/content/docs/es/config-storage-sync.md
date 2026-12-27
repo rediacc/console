@@ -1,6 +1,6 @@
 ---
 title: Registro y sincronización del almacenamiento de configuración
-description: Conecta la CLI al almacenamiento de configuración, registra máquinas sin interfaz, lee sin conexión y restaura versiones
+description: "Conecta la CLI al almacenamiento de configuración, también en un servidor sin navegador (con un secreto de máquina), lee sin conexión y restaura versiones."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: es
-sourceHash: "4fbfb4fe4b99e11f"
-sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Registro y sincronización

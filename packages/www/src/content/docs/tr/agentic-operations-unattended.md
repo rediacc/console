@@ -1,6 +1,6 @@
 ---
 title: Gözetimsiz Pencere ve Makine Anahtarı
-description: Rediacc ajanının kimse başında değilken sabit bir pencerede ya da bir makine anahtarıyla çalışmaya devam etmesini sağlayın; her birinin riskleri.
+description: "Kimse başında değilken ajan gece boyunca çalışmaya devam etsin: 8, 12 veya 24 saatlik bir pencere ya da bir makine anahtarı ve her birinin riskleri."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Varsayılan olarak kimse başında değilken bir ekibin makinelerinde hiçbir şey olmaz. Bir ekip yöneticisi ajanın sabit bir pencere boyunca gözetimsiz çalışmasına izin verebilir; bir kuruluş sahibi ise bunun yerine en fazla 30 gün çalışan bir makine anahtarını seçebilir. Her ikisi de yalnızca auto-safe düzeltmeler için geçerlidir ([Ajan Operasyonları](/tr/docs/agentic-operations#findings)).

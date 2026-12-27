@@ -2615,7 +2615,7 @@
   {
     "id": "search-64854",
     "content": "Gözetimsiz Pencere ve Makine Anahtarı",
-    "excerpt": "Rediacc ajanının kimse başında değilken sabit bir pencerede ya da bir makine anahtarıyla çalışmaya devam etmesini sağlayın; her birinin riskleri.",
+    "excerpt": "Kimse başında değilken ajan gece boyunca çalışmaya devam etsin: 8, 12 veya 24 saatlik bir pencere ya da bir makine anahtarı ve her birinin riskleri.",
     "category": "Documentation",
     "page": "/tr/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2624,8 +2624,8 @@
   },
   {
     "id": "search-64855",
-    "content": "Rediacc ajanının kimse başında değilken sabit bir pencerede ya da bir makine anahtarıyla çalışmaya devam etmesini sağlayın; her birinin riskleri.",
-    "excerpt": "Rediacc ajanının kimse başında değilken sabit bir pencerede ya da bir makine anahtarıyla çalışmaya devam etmesini sağlayın; her birinin riskleri.",
+    "content": "Kimse başında değilken ajan gece boyunca çalışmaya devam etsin: 8, 12 veya 24 saatlik bir pencere ya da bir makine anahtarı ve her birinin riskleri.",
+    "excerpt": "Kimse başında değilken ajan gece boyunca çalışmaya devam etsin: 8, 12 veya 24 saatlik bir pencere ya da bir makine anahtarı ve her birinin riskleri.",
     "category": "Documentation",
     "page": "/tr/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -3353,7 +3353,7 @@
   {
     "id": "search-64920",
     "content": "Uzak MCP Sunucusu",
-    "excerpt": "Rediacc uzak MCP sunucusunun grant'leri, kimlik bilgileri, OAuth ile oturum açma, token ömürleri, bölgeleri ve hız limitleri.",
+    "excerpt": "claude.ai'yi bilgisayara hiçbir şey kurmadan bağlayın: uzak MCP sunucusu, oturum açma, bir grant'in neye izin verdiği, token ömürleri, bölgeler ve limitler.",
     "category": "Documentation",
     "page": "/tr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -3362,8 +3362,8 @@
   },
   {
     "id": "search-64921",
-    "content": "Rediacc uzak MCP sunucusunun grant'leri, kimlik bilgileri, OAuth ile oturum açma, token ömürleri, bölgeleri ve hız limitleri.",
-    "excerpt": "Rediacc uzak MCP sunucusunun grant'leri, kimlik bilgileri, OAuth ile oturum açma, token ömürleri, bölgeleri ve hız limitleri.",
+    "content": "claude.ai'yi bilgisayara hiçbir şey kurmadan bağlayın: uzak MCP sunucusu, oturum açma, bir grant'in neye izin verdiği, token ömürleri, bölgeler ve limitler.",
+    "excerpt": "claude.ai'yi bilgisayara hiçbir şey kurmadan bağlayın: uzak MCP sunucusu, oturum açma, bir grant'in neye izin verdiği, token ömürleri, bölgeler ve lim...",
     "category": "Documentation",
     "page": "/tr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -3393,8 +3393,8 @@
   {
     "id": "search-64924",
     "content": "Uzak MCP Sunucusu",
-    "body": "Uzak MCP sunucusu, bir ajanın makinesine rdc kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: https://mcp.<region>.rediacc.cloud/g/<grantId>. Grant bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi ile makine ve depo adı desenleri. Araç çağrıları kuruluşun yürütücüsünde çalışır. Rediacc'ın barındırdığı yürütücü, grant'in makinelerini ve depolarını gizli değerleriyle birlikte, ayrıca yapılandırmanın SSH anahtarını ve ayarlarını çalışma belleğinde açar. Grant sona erene kadar bunları çağrılar arasında açık tutabilir (ayrıntılar).",
-    "excerpt": "Uzak MCP sunucusu, bir ajanın makinesine rdc kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: https://mcp.<regi...",
+    "body": "claude.ai'yi veya benzer bir yapay zeka uygulamasını bağlamak için portalda bir grant oluşturun, URL'sini uygulamaya verin ve oturum açın. Bilgisayara hiçbir şey kurmanız gerekmez. Uzak MCP sunucusu, bir ajanın makinesine rdc kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: https://mcp.<region>.rediacc.cloud/g/<grantId>. Grant bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi ile makine ve depo adı desenleri. Araç çağrıları kuruluşun yürütücüsünde çalışır. Rediacc'ın barındırdığı yürütücü, grant'in makinelerini ve depolarını gizli değerleriyle birlikte, ayrıca yapılandırmanın SSH anahtarını ve ayarlarını çalışma belleğinde açar. Grant sona erene kadar bunları çağrılar arasında açık tutabilir (ayrıntılar).",
+    "excerpt": "claude.ai'yi veya benzer bir yapay zeka uygulamasını bağlamak için portalda bir grant oluşturun, URL'sini uygulamaya verin ve oturum açın. Bilgisayara...",
     "category": "Documentation",
     "page": "/tr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -4202,7 +4202,7 @@
   {
     "id": "search-64996",
     "content": "Web Portalında Yapay Zekâ",
-    "excerpt": "Rediacc web portalındaki konsol asistanı sohbeti, yapay zekâ sağlayıcı listesi ve yapay zekâ kullanımı ile kredi sayfası.",
+    "excerpt": "Portaldaki yapay zekâ sohbeti: neler yapabilir, bir şeyi değiştirmeden önce ne zaman sorar ve ne zaman sormaz, sağlayıcılar, kullanım ve krediler.",
     "category": "Documentation",
     "page": "/tr/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -4211,8 +4211,8 @@
   },
   {
     "id": "search-64997",
-    "content": "Rediacc web portalındaki konsol asistanı sohbeti, yapay zekâ sağlayıcı listesi ve yapay zekâ kullanımı ile kredi sayfası.",
-    "excerpt": "Rediacc web portalındaki konsol asistanı sohbeti, yapay zekâ sağlayıcı listesi ve yapay zekâ kullanımı ile kredi sayfası.",
+    "content": "Portaldaki yapay zekâ sohbeti: neler yapabilir, bir şeyi değiştirmeden önce ne zaman sorar ve ne zaman sormaz, sağlayıcılar, kullanım ve krediler.",
+    "excerpt": "Portaldaki yapay zekâ sohbeti: neler yapabilir, bir şeyi değiştirmeden önce ne zaman sorar ve ne zaman sormaz, sağlayıcılar, kullanım ve krediler.",
     "category": "Documentation",
     "page": "/tr/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-65000",
     "content": "Web Portalında Yapay Zekâ",
-    "body": "Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır (Yapılandırma Depolama).",
+    "body": "Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır (Yapılandırma Depolama). Sohbet sormadan bir şeyleri değiştirir mi? Bazı şeyleri, evet. Bazı adımlardan önce sorar; yedek anlık görüntüleri, fork'lar ve bir fork içindeki değişiklikler gibi diğer değişiklikleri ise soru sormadan yapar. Kurallar Asistan Sohbeti bölümündedir.",
     "excerpt": "Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiy...",
     "category": "Documentation",
     "page": "/tr/docs/ai-console",
@@ -9392,7 +9392,7 @@
   {
     "id": "search-65443",
     "content": "Yapılandırma Depolama Güvenliği",
-    "excerpt": "Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderileceği",
+    "excerpt": "Rediacc saklanan parolaları ve anahtarları okuyabilir mi? Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderileceği.",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -9401,8 +9401,8 @@
   },
   {
     "id": "search-65444",
-    "content": "Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderileceği",
-    "excerpt": "Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderileceği",
+    "content": "Rediacc saklanan parolaları ve anahtarları okuyabilir mi? Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderileceği.",
+    "excerpt": "Rediacc saklanan parolaları ve anahtarları okuyabilir mi? Yapılandırma depolamanın neyi koruduğu, neyi koruyamadığı ve yaygın hataların nasıl giderile...",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -9432,8 +9432,8 @@
   {
     "id": "search-65447",
     "content": "Yapılandırma Depolama Güvenliği",
-    "body": "# Yapılandırma depolama güvenliği Yapılandırma depolama, sunucuda saklanan verilerin ele geçirilmesinin bir yapılandırmayı açığa çıkarmayacağı şekilde tasarlanmıştır. Değiştirilmiş bir web uygulaması sunan bir sunucu ise farklı bir durumdur. Bu sayfa nelerin korunduğunu, hiçbir tasarımın neleri durduramadığını ve yaygın hataların nasıl çözüleceğini belirtir.",
-    "excerpt": "# Yapılandırma depolama güvenliği Yapılandırma depolama, sunucuda saklanan verilerin ele geçirilmesinin bir yapılandırmayı açığa çıkarmayacağı şekilde...",
+    "body": "# Yapılandırma depolama güvenliği Rediacc, saklanan bir yapılandırmadaki parolaları, anahtarları veya diğer değerleri okuyamaz, çünkü sunucusunda bunu açacak bir anahtar yoktur. Barındırılan komut hizmetinde çalışan bir komut veya sohbet ise farklıdır: o hizmet, ihtiyaç duyduğu bölümleri sınırlı bir süre için çalışma belleğinde açar (neyi açtığı ve ne kadar süreyle). Yapılandırma depolama, sunucuda saklanan verilerin ele geçirilmesinin bir yapılandırmayı açığa çıkarmayacağı şekilde tasarlanmıştır. Değiştirilmiş bir web uygulaması sunan bir sunucu ise farklı bir durumdur. Bu sayfa nelerin korunduğunu, hiçbir tasarımın neleri durduramadığını ve yaygın hataların nasıl çözüleceğini belirtir.",
+    "excerpt": "# Yapılandırma depolama güvenliği Rediacc, saklanan bir yapılandırmadaki parolaları, anahtarları veya diğer değerleri okuyamaz, çünkü sunucusunda bunu...",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -9527,7 +9527,7 @@
   {
     "id": "search-65455",
     "content": "Yapılandırma Depolama Kaydı ve Eşitleme",
-    "excerpt": "CLI'ı yapılandırma depolamaya bağlayın, başsız makineleri kaydedin, çevrimdışı okuyun ve sürümleri geri yükleyin",
+    "excerpt": "CLI'ı yapılandırma depolamaya bağlayın (tarayıcısı olmayan sunucuda da, makine gizli değeriyle), çevrimdışı okuyun ve sürümleri geri yükleyin.",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -9536,8 +9536,8 @@
   },
   {
     "id": "search-65456",
-    "content": "CLI'ı yapılandırma depolamaya bağlayın, başsız makineleri kaydedin, çevrimdışı okuyun ve sürümleri geri yükleyin",
-    "excerpt": "CLI'ı yapılandırma depolamaya bağlayın, başsız makineleri kaydedin, çevrimdışı okuyun ve sürümleri geri yükleyin",
+    "content": "CLI'ı yapılandırma depolamaya bağlayın (tarayıcısı olmayan sunucuda da, makine gizli değeriyle), çevrimdışı okuyun ve sürümleri geri yükleyin.",
+    "excerpt": "CLI'ı yapılandırma depolamaya bağlayın (tarayıcısı olmayan sunucuda da, makine gizli değeriyle), çevrimdışı okuyun ve sürümleri geri yükleyin.",
     "category": "Documentation",
     "page": "/tr/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -16412,7 +16412,7 @@
   {
     "id": "search-66068",
     "content": "Portal Envanteri",
-    "excerpt": "Yedek depolama, makineler ve yapay zekâ kredisi için kullanım şeridini ve her makine için bir durum kartını içeren Envanter ana sayfası.",
+    "excerpt": "Her sunucunun sağlıklı olup olmadığını tek bakışta görün: makine başına bir durum kartı ve yedek depolama, makine ve yapay zekâ kredisi kullanımı.",
     "category": "Documentation",
     "page": "/tr/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -16421,8 +16421,8 @@
   },
   {
     "id": "search-66069",
-    "content": "Yedek depolama, makineler ve yapay zekâ kredisi için kullanım şeridini ve her makine için bir durum kartını içeren Envanter ana sayfası.",
-    "excerpt": "Yedek depolama, makineler ve yapay zekâ kredisi için kullanım şeridini ve her makine için bir durum kartını içeren Envanter ana sayfası.",
+    "content": "Her sunucunun sağlıklı olup olmadığını tek bakışta görün: makine başına bir durum kartı ve yedek depolama, makine ve yapay zekâ kredisi kullanımı.",
+    "excerpt": "Her sunucunun sağlıklı olup olmadığını tek bakışta görün: makine başına bir durum kartı ve yedek depolama, makine ve yapay zekâ kredisi kullanımı.",
     "category": "Documentation",
     "page": "/tr/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -16679,7 +16679,7 @@
   {
     "id": "search-66092",
     "content": "Portal Çalıştırmaları",
-    "excerpt": "Kuruluşun makinelerinde çalıştırılan tüm komutları, filtre çiplerini, adım çubuğunu ve her çalıştırmanın ayrıntılarına giden bağlantıyı içeren Çalıştırmalar sayfası.",
+    "excerpt": "Son 30 günün geçmişi: makinelerde çalışan her komut; filtreler, komutun sonucu, adımları ve ayrıntılara giden bağlantıyla birlikte.",
     "category": "Documentation",
     "page": "/tr/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -16688,8 +16688,8 @@
   },
   {
     "id": "search-66093",
-    "content": "Kuruluşun makinelerinde çalıştırılan tüm komutları, filtre çiplerini, adım çubuğunu ve her çalıştırmanın ayrıntılarına giden bağlantıyı içeren Çalıştırmalar sayfası.",
-    "excerpt": "Kuruluşun makinelerinde çalıştırılan tüm komutları, filtre çiplerini, adım çubuğunu ve her çalıştırmanın ayrıntılarına giden bağlantıyı içeren Çalıştı...",
+    "content": "Son 30 günün geçmişi: makinelerde çalışan her komut; filtreler, komutun sonucu, adımları ve ayrıntılara giden bağlantıyla birlikte.",
+    "excerpt": "Son 30 günün geçmişi: makinelerde çalışan her komut; filtreler, komutun sonucu, adımları ve ayrıntılara giden bağlantıyla birlikte.",
     "category": "Documentation",
     "page": "/tr/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -20168,7 +20168,7 @@
   {
     "id": "search-66404",
     "content": "Güvenlik Modeli: Onaylar, Anahtar Değişikliği ve Kurtarma",
-    "excerpt": "Passkey rolleri, tehlikeli komutların nasıl onaylandığı, kuruluş anahtarı değiştiğinde ne olduğu ve nelerin kurtarılabilir olduğu.",
+    "excerpt": "Bazı komutlar neden passkey dokunuşu ister, bunlara 8 saate kadar nasıl izin verilir, anahtar değişikliği ne yapar ve neler kurtarılabilir.",
     "category": "Documentation",
     "page": "/tr/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -20177,8 +20177,8 @@
   },
   {
     "id": "search-66405",
-    "content": "Passkey rolleri, tehlikeli komutların nasıl onaylandığı, kuruluş anahtarı değiştiğinde ne olduğu ve nelerin kurtarılabilir olduğu.",
-    "excerpt": "Passkey rolleri, tehlikeli komutların nasıl onaylandığı, kuruluş anahtarı değiştiğinde ne olduğu ve nelerin kurtarılabilir olduğu.",
+    "content": "Bazı komutlar neden passkey dokunuşu ister, bunlara 8 saate kadar nasıl izin verilir, anahtar değişikliği ne yapar ve neler kurtarılabilir.",
+    "excerpt": "Bazı komutlar neden passkey dokunuşu ister, bunlara 8 saate kadar nasıl izin verilir, anahtar değişikliği ne yapar ve neler kurtarılabilir.",
     "category": "Documentation",
     "page": "/tr/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -20231,7 +20231,7 @@
   {
     "id": "search-66410",
     "content": "Onaylar",
-    "body": "Güvenli mod (varsayılan). Tehlikeli komut başına bir dokunuş. Her onay tam olarak o komutu imzalar ve bir kez geçerlidir. Riskli izin. Kuruluş etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar, açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer. Kapsam dışı. Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir. Zamanlanmış rutinler. Güvenlik denetimleri, yedekler ve sağlık denetimleri yalnızca bir yöneticinin önceden onayladığı düzeltme türlerini, onaylanan makinelerde ve depolarda uygular. Diğer her şey bir kişiyi bekler.",
+    "body": "Güvenli mod (varsayılan). Tehlikeli komut başına bir dokunuş. Her onay tam olarak o komutu imzalar ve bir kez geçerlidir. Riskli izin. Kuruluş etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar. Bu süre içinde tehlikeli komutlar, aşağıdaki istisnalar dışında, dokunuş olmadan çalışır. Açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer. Kapsam dışı. Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir. Zamanlanmış rutinler. Güvenlik denetimleri, yedekler ve sağlık denetimleri yalnızca bir yöneticinin önceden onayladığı düzeltme türlerini, onaylanan makinelerde ve depolarda uygular. Diğer her şey bir kişiyi bekler.",
     "excerpt": "Güvenli mod (varsayılan). Tehlikeli komut başına bir dokunuş. Her onay tam olarak o komutu imzalar ve bir kez geçerlidir. Riskli izin. Kuruluş etkinle...",
     "category": "Documentation",
     "page": "/tr/docs/security-model-approvals",

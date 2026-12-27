@@ -1,6 +1,6 @@
 ---
 title: Felügyelet nélküli időablak és gépkulcs
-description: Hagyja, hogy a Rediacc ügynöke akkor is dolgozzon, amikor senki nincs jelen, meghatározott időablakban vagy gépkulccsal, és ismerje meg mindkét megoldás kockázatait.
+description: "Az ügynök éjszaka is dolgozhat, amikor senki sincs jelen: 8, 12 vagy 24 órás időablakban vagy gépkulccsal, és mindkettő kockázatai."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: hu
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Alapértelmezés szerint semmi nem történik egy csapat gépein, amíg senki nincs jelen. Egy csapatadminisztrátor engedélyezheti, hogy az ügynök meghatározott időablakban felügyelet nélkül tovább dolgozzon, a szervezet tulajdonosa pedig ehelyett gépkulcsot is bekapcsolhat, amely legfeljebb 30 napig működik. Mindkettő csak az automatikusan biztonságosnak minősített javításokra vonatkozik ([Ügynöki műveletek](/hu/docs/agentic-operations#findings)).

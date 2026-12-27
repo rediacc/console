@@ -1,13 +1,14 @@
 ---
 title: Kørsler i portalen
-description: Siden Kørsler med alle kommandoer, der er kørt på organisationens maskiner, filterchips, bjælken med trin og linket til detaljerne om hver kørsel.
+description: "Historikken for de sidste 30 dage: hver kommando, der er kørt på maskinerne, med filtre, resultat, trin og et link til detaljerne."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: da
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Kørsler i portalen

@@ -2192,7 +2192,7 @@
   {
     "id": "search-58427",
     "content": "Okno brez nadzora in ključ stroja",
-    "excerpt": "Kako agent Rediacc dela naprej, ko ni nikogar, v določenem časovnem oknu ali s ključem stroja, in kakšna tveganja imata obe možnosti.",
+    "excerpt": "Naj agent dela čez noč, ko ni nikogar: časovno okno 8, 12 ali 24 ur ali ključ stroja ter tveganja obeh možnosti.",
     "category": "Documentation",
     "page": "/sl/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-58428",
-    "content": "Kako agent Rediacc dela naprej, ko ni nikogar, v določenem časovnem oknu ali s ključem stroja, in kakšna tveganja imata obe možnosti.",
-    "excerpt": "Kako agent Rediacc dela naprej, ko ni nikogar, v določenem časovnem oknu ali s ključem stroja, in kakšna tveganja imata obe možnosti.",
+    "content": "Naj agent dela čez noč, ko ni nikogar: časovno okno 8, 12 ali 24 ur ali ključ stroja ter tveganja obeh možnosti.",
+    "excerpt": "Naj agent dela čez noč, ko ni nikogar: časovno okno 8, 12 ali 24 ur ali ključ stroja ter tveganja obeh možnosti.",
     "category": "Documentation",
     "page": "/sl/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-58493",
     "content": "Oddaljeni strežnik MCP",
-    "excerpt": "Dovoljenja, poverilnice, prijava z OAuth, veljavnost žetonov, regije in omejitve pogostosti za oddaljeni strežnik MCP podjetja Rediacc.",
+    "excerpt": "Povežite claude.ai, ne da bi v računalnik kaj namestili: oddaljeni strežnik MCP, prijava, kaj dovoljuje dovoljenje, veljavnost žetonov, regije in omejitve.",
     "category": "Documentation",
     "page": "/sl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-58494",
-    "content": "Dovoljenja, poverilnice, prijava z OAuth, veljavnost žetonov, regije in omejitve pogostosti za oddaljeni strežnik MCP podjetja Rediacc.",
-    "excerpt": "Dovoljenja, poverilnice, prijava z OAuth, veljavnost žetonov, regije in omejitve pogostosti za oddaljeni strežnik MCP podjetja Rediacc.",
+    "content": "Povežite claude.ai, ne da bi v računalnik kaj namestili: oddaljeni strežnik MCP, prijava, kaj dovoljuje dovoljenje, veljavnost žetonov, regije in omejitve.",
+    "excerpt": "Povežite claude.ai, ne da bi v računalnik kaj namestili: oddaljeni strežnik MCP, prijava, kaj dovoljuje dovoljenje, veljavnost žetonov, regije in omej...",
     "category": "Documentation",
     "page": "/sl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-58497",
     "content": "Oddaljeni strežnik MCP",
-    "body": "Oddaljeni strežnik MCP agentu omogoča dostop do ene konfiguracije, ne da bi bil rdc nameščen na agentovem stroju. Vsak agent se poveže z naslovom URL dovoljenja, https://mcp.<region>.rediacc.cloud/g/<grantId>. Dovoljenje določa eno konfiguracijo, datum poteka in obseg: zastavico samo za branje, seznam dovoljenih orodij ter vzorce imen strojev in repozitorijev. Klici orodij tečejo na izvajalniku organizacije. Izvajalnik, ki ga gosti Rediacc, v svojem delovnem pomnilniku odpre stroje in repozitorije dovoljenja z njihovimi skrivnostmi ter ključ SSH in nastavitve konfiguracije. Lahko jih drži odprte med klici, dokler se dovoljenje ne konča (podrobnosti).",
-    "excerpt": "Oddaljeni strežnik MCP agentu omogoča dostop do ene konfiguracije, ne da bi bil rdc nameščen na agentovem stroju. Vsak agent se poveže z naslovom URL...",
+    "body": "Če želite povezati claude.ai ali podobno aplikacijo z umetno inteligenco, v portalu ustvarite dovoljenje, aplikaciji podajte njegov naslov URL in se prijavite. V računalnik ni treba ničesar namestiti. Oddaljeni strežnik MCP agentu omogoča dostop do ene konfiguracije, ne da bi bil rdc nameščen na agentovem stroju. Vsak agent se poveže z naslovom URL dovoljenja, https://mcp.<region>.rediacc.cloud/g/<grantId>. Dovoljenje določa eno konfiguracijo, datum poteka in obseg: zastavico samo za branje, seznam dovoljenih orodij ter vzorce imen strojev in repozitorijev. Klici orodij tečejo na izvajalniku organizacije. Izvajalnik, ki ga gosti Rediacc, v svojem delovnem pomnilniku odpre stroje in repozitorije dovoljenja z njihovimi skrivnostmi ter ključ SSH in nastavitve konfiguracije. Lahko jih drži odprte med klici, dokler se dovoljenje ne konča (podrobnosti).",
+    "excerpt": "Če želite povezati claude.ai ali podobno aplikacijo z umetno inteligenco, v portalu ustvarite dovoljenje, aplikaciji podajte njegov naslov URL in se p...",
     "category": "Documentation",
     "page": "/sl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-58560",
     "content": "UI v spletnem portalu",
-    "excerpt": "Klepet s pomočnikom v konzoli, seznam ponudnikov UI ter stran o porabi UI in kreditih v spletnem portalu Rediacc.",
+    "excerpt": "Klepet z UI v portalu: kaj zmore, kdaj vpraša, preden kaj spremeni, in kdaj ne, ponudniki UI ter poraba in krediti.",
     "category": "Documentation",
     "page": "/sl/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-58561",
-    "content": "Klepet s pomočnikom v konzoli, seznam ponudnikov UI ter stran o porabi UI in kreditih v spletnem portalu Rediacc.",
-    "excerpt": "Klepet s pomočnikom v konzoli, seznam ponudnikov UI ter stran o porabi UI in kreditih v spletnem portalu Rediacc.",
+    "content": "Klepet z UI v portalu: kaj zmore, kdaj vpraša, preden kaj spremeni, in kdaj ne, ponudniki UI ter poraba in krediti.",
+    "excerpt": "Klepet z UI v portalu: kaj zmore, kdaj vpraša, preden kaj spremeni, in kdaj ne, ponudniki UI ter poraba in krediti.",
     "category": "Documentation",
     "page": "/sl/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-58564",
     "content": "UI v spletnem portalu",
-    "body": "Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena (Shramba konfiguracij).",
+    "body": "Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena (Shramba konfiguracij). Ali klepet kaj spremeni brez vprašanja? Nekatere stvari da. Pred nekaterimi koraki vpraša, druge spremembe pa naredi brez vprašanja, na primer posnetke stanja za varnostne kopije, forke in spremembe znotraj forka. Pravila so v razdelku Klepet s pomočnikom.",
     "excerpt": "Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kr...",
     "category": "Documentation",
     "page": "/sl/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-58767",
     "content": "Varnost shrambe konfiguracij",
-    "excerpt": "Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake",
+    "excerpt": "Ali lahko Rediacc bere shranjena gesla in ključe? Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake.",
     "category": "Documentation",
     "page": "/sl/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-58768",
-    "content": "Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake",
-    "excerpt": "Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake",
+    "content": "Ali lahko Rediacc bere shranjena gesla in ključe? Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake.",
+    "excerpt": "Ali lahko Rediacc bere shranjena gesla in ključe? Kaj shramba konfiguracij ščiti, česa ne more zaščititi in kako odpraviti pogoste napake.",
     "category": "Documentation",
     "page": "/sl/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-58771",
     "content": "Varnost shrambe konfiguracij",
-    "body": "# Varnost shrambe konfiguracij Shramba konfiguracij je zasnovana tako, da vdor v shranjene podatke strežnika ne razkrije konfiguracije. Strežnik, ki postreže spremenjeno spletno aplikacijo, je drugačen primer. Ta stran navaja, kaj je zaščiteno, česa ne more preprečiti nobena zasnova in kako odpraviti pogoste napake.",
-    "excerpt": "# Varnost shrambe konfiguracij Shramba konfiguracij je zasnovana tako, da vdor v shranjene podatke strežnika ne razkrije konfiguracije. Strežnik, ki p...",
+    "body": "# Varnost shrambe konfiguracij Rediacc ne more brati gesel, ključev ali drugih vrednosti iz shranjene konfiguracije, ker njegov strežnik nima ključa, ki bi katero odprl. Ukaz ali klepet, ki teče na gostovani ukazni storitvi, je drugačen primer: ta storitev dele, ki jih potrebuje, za omejen čas odpre v svojem delovnem pomnilniku (kaj odpre in za koliko časa). Shramba konfiguracij je zasnovana tako, da vdor v shranjene podatke strežnika ne razkrije konfiguracije. Strežnik, ki postreže spremenjeno spletno aplikacijo, je drugačen primer. Ta stran navaja, kaj je zaščiteno, česa ne more preprečiti nobena zasnova in kako odpraviti pogoste napake.",
+    "excerpt": "# Varnost shrambe konfiguracij Rediacc ne more brati gesel, ključev ali drugih vrednosti iz shranjene konfiguracije, ker njegov strežnik nima ključa,...",
     "category": "Documentation",
     "page": "/sl/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-58779",
     "content": "Vpis in sinhronizacija shrambe konfiguracij",
-    "excerpt": "Povežite CLI s shrambo konfiguracij, vpišite stroje brez zaslona, berite brez povezave in obnavljajte različice",
+    "excerpt": "Povežite CLI s shrambo konfiguracij, tudi na strežniku brez brskalnika (s skrivnostjo stroja), berite brez povezave in obnavljajte različice.",
     "category": "Documentation",
     "page": "/sl/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-58780",
-    "content": "Povežite CLI s shrambo konfiguracij, vpišite stroje brez zaslona, berite brez povezave in obnavljajte različice",
-    "excerpt": "Povežite CLI s shrambo konfiguracij, vpišite stroje brez zaslona, berite brez povezave in obnavljajte različice",
+    "content": "Povežite CLI s shrambo konfiguracij, tudi na strežniku brez brskalnika (s skrivnostjo stroja), berite brez povezave in obnavljajte različice.",
+    "excerpt": "Povežite CLI s shrambo konfiguracij, tudi na strežniku brez brskalnika (s skrivnostjo stroja), berite brez povezave in obnavljajte različice.",
     "category": "Documentation",
     "page": "/sl/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-59392",
     "content": "Popis v portalu",
-    "excerpt": "Začetna stran Popis s pasom porabe za shrambo varnostnih kopij, stroje in kredite za UI ter s po eno kartico stanja za vsak stroj.",
+    "excerpt": "Na prvi pogled preverite, ali je vsak strežnik zdrav: kartica stanja za vsak stroj ter poraba shrambe varnostnih kopij, strojev in kreditov za UI.",
     "category": "Documentation",
     "page": "/sl/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-59393",
-    "content": "Začetna stran Popis s pasom porabe za shrambo varnostnih kopij, stroje in kredite za UI ter s po eno kartico stanja za vsak stroj.",
-    "excerpt": "Začetna stran Popis s pasom porabe za shrambo varnostnih kopij, stroje in kredite za UI ter s po eno kartico stanja za vsak stroj.",
+    "content": "Na prvi pogled preverite, ali je vsak strežnik zdrav: kartica stanja za vsak stroj ter poraba shrambe varnostnih kopij, strojev in kreditov za UI.",
+    "excerpt": "Na prvi pogled preverite, ali je vsak strežnik zdrav: kartica stanja za vsak stroj ter poraba shrambe varnostnih kopij, strojev in kreditov za UI.",
     "category": "Documentation",
     "page": "/sl/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-59416",
     "content": "Zagoni v portalu",
-    "excerpt": "Stran z zgodovino zagonov, z vsemi ukazi, izvedenimi na strojih organizacije, filtri, trakom korakov in povezavo do podrobnosti vsakega zagona.",
+    "excerpt": "Zgodovina zadnjih 30 dni: vsak ukaz, izveden na strojih, s filtri, rezultatom, koraki in povezavo do podrobnosti.",
     "category": "Documentation",
     "page": "/sl/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-59417",
-    "content": "Stran z zgodovino zagonov, z vsemi ukazi, izvedenimi na strojih organizacije, filtri, trakom korakov in povezavo do podrobnosti vsakega zagona.",
-    "excerpt": "Stran z zgodovino zagonov, z vsemi ukazi, izvedenimi na strojih organizacije, filtri, trakom korakov in povezavo do podrobnosti vsakega zagona.",
+    "content": "Zgodovina zadnjih 30 dni: vsak ukaz, izveden na strojih, s filtri, rezultatom, koraki in povezavo do podrobnosti.",
+    "excerpt": "Zgodovina zadnjih 30 dni: vsak ukaz, izveden na strojih, s filtri, rezultatom, koraki in povezavo do podrobnosti.",
     "category": "Documentation",
     "page": "/sl/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-59716",
     "content": "Varnostni model: odobritve, menjava ključa in obnovitev",
-    "excerpt": "Vloge ključev za dostop, kako se odobrijo nevarni ukazi, kaj se zgodi, ko se zamenja ključ organizacije, in kaj je mogoče obnoviti.",
+    "excerpt": "Zakaj nekateri ukazi zahtevajo dotik ključa za dostop, kako jih dovoliti do 8 ur, kaj naredi menjava ključa in kaj je mogoče obnoviti.",
     "category": "Documentation",
     "page": "/sl/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-59717",
-    "content": "Vloge ključev za dostop, kako se odobrijo nevarni ukazi, kaj se zgodi, ko se zamenja ključ organizacije, in kaj je mogoče obnoviti.",
-    "excerpt": "Vloge ključev za dostop, kako se odobrijo nevarni ukazi, kaj se zgodi, ko se zamenja ključ organizacije, in kaj je mogoče obnoviti.",
+    "content": "Zakaj nekateri ukazi zahtevajo dotik ključa za dostop, kako jih dovoliti do 8 ur, kaj naredi menjava ključa in kaj je mogoče obnoviti.",
+    "excerpt": "Zakaj nekateri ukazi zahtevajo dotik ključa za dostop, kako jih dovoliti do 8 ur, kaj naredi menjava ključa in kaj je mogoče obnoviti.",
     "category": "Documentation",
     "page": "/sl/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-59722",
     "content": "Odobritve",
-    "body": "Varni način (privzeto). En dotik za vsak nevaren ukaz. Vsaka odobritev podpiše natanko ta ukaz in velja enkrat. Nevarno dovoli. Omogoči ga organizacija (privzeto izklopljeno). Član ga vklopi za čas od 15 minut do 8 ur. Dokler je vklopljen, je prikazana pasica, konča pa se, ko se konfiguracija zaklene. Ni zajeto. Glavni repozitoriji in brisanja celotnih repozitorijev zahtevajo odobritev tudi takrat, ko je vklopljen način Nevarno dovoli, ta način pa ne zajema ukazov, ki jih predlaga UI. UI pred nekaterimi koraki vpraša člana, drugi koraki pa se lahko izvedejo brez vprašanja. Načrtovane rutine. Varnostni pregledi, varnostne kopije in preverjanja stanja izvedejo samo vrste popravkov, ki jih je skrbnik vnaprej odobril, na odobrenih strojih in repozitorijih. Vse drugo počaka na človeka.",
+    "body": "Varni način (privzeto). En dotik za vsak nevaren ukaz. Vsaka odobritev podpiše natanko ta ukaz in velja enkrat. Nevarno dovoli. Omogoči ga organizacija (privzeto izklopljeno). Član ga vklopi za čas od 15 minut do 8 ur. V tem času se nevarni ukazi izvajajo brez dotika, razen pri spodnjih izjemah. Dokler je vklopljen, je prikazana pasica, konča pa se, ko se konfiguracija zaklene. Ni zajeto. Glavni repozitoriji in brisanja celotnih repozitorijev zahtevajo odobritev tudi takrat, ko je vklopljen način Nevarno dovoli, ta način pa ne zajema ukazov, ki jih predlaga UI. UI pred nekaterimi koraki vpraša člana, drugi koraki pa se lahko izvedejo brez vprašanja. Načrtovane rutine. Varnostni pregledi, varnostne kopije in preverjanja stanja izvedejo samo vrste popravkov, ki jih je skrbnik vnaprej odobril, na odobrenih strojih in repozitorijih. Vse drugo počaka na človeka.",
     "excerpt": "Varni način (privzeto). En dotik za vsak nevaren ukaz. Vsaka odobritev podpiše natanko ta ukaz in velja enkrat. Nevarno dovoli. Omogoči ga organizacij...",
     "category": "Documentation",
     "page": "/sl/docs/security-model-approvals",

@@ -1,6 +1,6 @@
 ---
 title: Pendaftaran dan Sinkronisasi Penyimpanan Konfigurasi
-description: Hubungkan CLI ke penyimpanan konfigurasi, daftarkan mesin headless, baca secara offline, dan pulihkan versi
+description: "Hubungkan CLI ke penyimpanan konfigurasi, juga di server tanpa browser (dengan rahasia mesin), baca secara offline, dan pulihkan versi."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: id
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Pendaftaran dan sinkronisasi

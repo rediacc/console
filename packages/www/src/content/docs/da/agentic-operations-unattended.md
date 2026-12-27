@@ -1,6 +1,6 @@
 ---
 title: Uovervåget tidsrum og maskinnøgle
-description: Lad Rediacc-agenten arbejde videre, mens ingen er til stede, i et fast tidsrum eller med en maskinnøgle, og kend risikoen ved begge dele.
+description: "Lad agenten arbejde videre natten over, når ingen er der: et tidsrum på 8, 12 eller 24 timer eller en maskinnøgle, og risikoen ved begge dele."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: da
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Som udgangspunkt sker der ikke noget på et teams maskiner, mens ingen er til stede. En teamadministrator kan tillade, at agenten arbejder videre uovervåget i et fast tidsrum, og en ejer af organisationen kan i stedet vælge en maskinnøgle til, som virker i højst 30 dage. Begge dele gælder kun rettelser, der sikkert kan udføres automatisk ([Agentisk drift](/da/docs/agentic-operations#findings)).

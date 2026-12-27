@@ -1,14 +1,14 @@
 ---
 title: Portaali käivitused
-description: Käivituste leht, kus on kõik organisatsiooni masinatel käivitatud käsud, filtrikiibid, sammude riba ja link iga käivituse üksikasjadele.
+description: "Viimase 30 päeva ajalugu: iga masinates käivitatud käsk koos filtrite, tulemuse, sammude ja lingiga üksikasjadele."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: et
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portaali käivitused

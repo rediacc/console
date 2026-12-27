@@ -1,6 +1,6 @@
 ---
 title: Okno brez nadzora in ključ stroja
-description: Kako agent Rediacc dela naprej, ko ni nikogar, v določenem časovnem oknu ali s ključem stroja, in kakšna tveganja imata obe možnosti.
+description: "Naj agent dela čez noč, ko ni nikogar: časovno okno 8, 12 ali 24 ur ali ključ stroja ter tveganja obeh možnosti."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: sl
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Privzeto se na strojih ekipe ne zgodi nič, kadar ni nikogar. Skrbnik ekipe lahko agentu dovoli, da v določenem časovnem oknu dela naprej brez nadzora, lastnik organizacije pa se lahko namesto tega odloči za ključ stroja, ki deluje največ 30 dni. Oboje velja samo za varne samodejne popravke ([Agentske operacije](/sl/docs/agentic-operations#findings)).

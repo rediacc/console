@@ -1,6 +1,6 @@
 ---
 title: 구성 스토리지 등록과 동기화
-description: CLI를 구성 스토리지에 연결하고, 헤드리스 머신을 등록하고, 오프라인 읽기와 버전 복원을 사용합니다
+description: "CLI를 구성 스토리지에 연결하세요. 브라우저가 없는 서버에서도 (머신 시크릿으로) 연결할 수 있고, 오프라인 읽기와 버전 복원이 가능합니다."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ko
-sourceHash: "4fbfb4fe4b99e11f"
-sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 등록과 동기화

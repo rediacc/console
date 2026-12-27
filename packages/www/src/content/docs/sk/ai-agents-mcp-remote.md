@@ -1,6 +1,6 @@
 ---
 title: Vzdialený server MCP
-description: Povolenia, prihlasovacie údaje, prihlásenie cez OAuth, životnosť tokenov, regióny a limity požiadaviek vzdialeného servera MCP Rediacc.
+description: "Pripojte claude.ai bez inštalácie čohokoľvek v počítači: vzdialený server MCP, prihlásenie, čo dovoľuje povolenie, životnosť tokenov, regióny a limity."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: sk
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Vzdialený server MCP umožňuje agentovi pristupovať k jednej konfigurácii bez toho, aby bolo na stroji agenta nainštalované `rdc`. Každý agent sa pripája na URL povolenia, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Povolenie určuje jednu konfiguráciu, čas vypršania a rozsah: príznak iba na čítanie, zoznam povolených nástrojov a vzory názvov strojov a repozitárov. Volania nástrojov bežia na vykonávači organizácie. Vykonávač, ktorý hosťuje Rediacc, otvorí vo svojej operačnej pamäti stroje a repozitáre povolenia s ich tajomstvami a tiež kľúč SSH a nastavenia konfigurácie. Môže ich nechať otvorené aj medzi volaniami, kým sa povolenie neskončí ([podrobnosti](/sk/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Ak chcete pripojiť claude.ai alebo podobnú AI aplikáciu, vytvorte na portáli povolenie, zadajte aplikácii jeho URL a prihláste sa. V počítači netreba nič inštalovať. Vzdialený server MCP umožňuje agentovi pristupovať k jednej konfigurácii bez toho, aby bolo na stroji agenta nainštalované `rdc`. Každý agent sa pripája na URL povolenia, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Povolenie určuje jednu konfiguráciu, čas vypršania a rozsah: príznak iba na čítanie, zoznam povolených nástrojov a vzory názvov strojov a repozitárov. Volania nástrojov bežia na vykonávači organizácie. Vykonávač, ktorý hosťuje Rediacc, otvorí vo svojej operačnej pamäti stroje a repozitáre povolenia s ich tajomstvami a tiež kľúč SSH a nastavenia konfigurácie. Môže ich nechať otvorené aj medzi volaniami, kým sa povolenie neskončí ([podrobnosti](/sk/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Pripojenie agenta
 

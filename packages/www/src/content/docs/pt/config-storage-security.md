@@ -1,6 +1,6 @@
 ---
 title: Segurança do Armazenamento de Configuração
-description: O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros comuns
+description: "A Rediacc consegue ler palavras-passe e chaves guardadas? O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros comuns."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: pt
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Segurança do armazenamento de configuração
+
+A Rediacc não consegue ler palavras-passe, chaves ou outros valores de uma configuração armazenada, porque o seu servidor não tem nenhuma chave que abra uma. Um comando ou um chat que corre no serviço de comandos alojado é diferente: esse serviço abre as partes de que precisa na própria memória de trabalho durante um tempo limitado ([o que abre e durante quanto tempo](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 O armazenamento de configuração foi concebido para que o comprometimento dos dados armazenados no servidor não exponha uma configuração. Um servidor que sirva uma aplicação web alterada é um caso diferente. Esta página indica o que está protegido, o que nenhuma conceção consegue impedir e como resolver erros comuns.
 

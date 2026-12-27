@@ -1,6 +1,6 @@
 ---
 title: Securitatea stocării configurațiilor
-description: Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente
+description: "Poate Rediacc să citească parolele și cheile salvate? Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: ro
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Securitatea stocării configurațiilor
+
+Rediacc nu poate citi parolele, cheile sau alte valori dintr-o configurație stocată, pentru că serverul său nu deține nicio cheie care să deschidă vreuna. O comandă sau un chat care rulează pe serviciul de comenzi găzduit este altceva: acel serviciu deschide părțile de care are nevoie în memoria sa de lucru, pentru un timp limitat ([ce deschide și pentru cât timp](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Stocarea configurațiilor este construită astfel încât compromiterea datelor stocate pe server să nu expună o configurație. Un server care servește o aplicație web modificată este un caz diferit. Această pagină arată ce este protejat, ce nu poate opri nicio arhitectură și cum se rezolvă erorile frecvente.
 

@@ -1,6 +1,6 @@
 ---
 title: Udaljeni MCP poslužitelj
-description: Ovlaštenja, vjerodajnice, OAuth prijava, trajanje tokena, regije i ograničenja učestalosti udaljenog MCP poslužitelja sustava Rediacc.
+description: "Povežite claude.ai bez instalacije na računalu: udaljeni MCP poslužitelj, prijava, što dopušta ovlaštenje, trajanje tokena, regije i ograničenja."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: hr
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Udaljeni MCP poslužitelj omogućuje agentu pristup jednoj konfiguraciji bez instaliranog `rdc` na stroju agenta. Svaki se agent povezuje na URL ovlaštenja, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Ovlaštenje određuje jednu konfiguraciju, rok isteka i opseg: oznaku samo za čitanje, popis dopuštenih alata i uzorke naziva strojeva i repozitorija. Pozivi alata izvode se na izvršitelju organizacije. Izvršitelj koji hostira Rediacc u svojoj radnoj memoriji otvara strojeve i repozitorije iz ovlaštenja s njihovim tajnama te SSH ključ i postavke konfiguracije. Može ih držati otvorenima između poziva dok ovlaštenje ne završi ([pojedinosti](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Za povezivanje usluge claude.ai ili slične AI aplikacije stvorite ovlaštenje na portalu, aplikaciji dajte njegov URL i prijavite se. Na računalo ne treba ništa instalirati. Udaljeni MCP poslužitelj omogućuje agentu pristup jednoj konfiguraciji bez instaliranog `rdc` na stroju agenta. Svaki se agent povezuje na URL ovlaštenja, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Ovlaštenje određuje jednu konfiguraciju, rok isteka i opseg: oznaku samo za čitanje, popis dopuštenih alata i uzorke naziva strojeva i repozitorija. Pozivi alata izvode se na izvršitelju organizacije. Izvršitelj koji hostira Rediacc u svojoj radnoj memoriji otvara strojeve i repozitorije iz ovlaštenja s njihovim tajnama te SSH ključ i postavke konfiguracije. Može ih držati otvorenima između poziva dok ovlaštenje ne završi ([pojedinosti](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Povežite agenta
 

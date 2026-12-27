@@ -1,6 +1,6 @@
 ---
 title: AI in het webportaal
-description: De chat met de console-assistent, de lijst met AI-providers en de pagina met AI-verbruik en credits in het webportaal van Rediacc.
+description: "De AI-chat in het portaal: wat hij kan, wanneer hij vraagt voordat hij iets wijzigt en wanneer niet, de AI-providers, en verbruik en credits."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: nl
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo van de Rediacc AI-credits. De chat leest zijn AI-profiel uit de versleutelde configuratie, dus verzenden is uitgeschakeld zolang de configuratie vergrendeld is ([Configuratieopslag](/nl/docs/config-storage)).
+
+**Wijzigt de chat dingen zonder te vragen?** Sommige dingen wel. Vóór sommige stappen vraagt hij goedkeuring en andere wijzigingen voert hij uit zonder vraag, zoals back-upsnapshots, forks en wijzigingen in een fork. De regels staan onder [Chat met de assistent](#assistant-chat).
 
 ## Chat met de assistent
 

@@ -2192,7 +2192,7 @@
   {
     "id": "search-47777",
     "content": "Okno pracy bez nadzoru i klucz maszyny",
-    "excerpt": "Pozwól agentowi Rediacc pracować, gdy nikogo nie ma, w oknie o ustalonej długości lub z kluczem maszyny, i poznaj ryzyko każdej z tych opcji.",
+    "excerpt": "Niech agent pracuje w nocy, gdy nikogo nie ma: okno na 8, 12 lub 24 godziny albo klucz maszyny, oraz ryzyko każdej z tych opcji.",
     "category": "Documentation",
     "page": "/pl/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-47778",
-    "content": "Pozwól agentowi Rediacc pracować, gdy nikogo nie ma, w oknie o ustalonej długości lub z kluczem maszyny, i poznaj ryzyko każdej z tych opcji.",
-    "excerpt": "Pozwól agentowi Rediacc pracować, gdy nikogo nie ma, w oknie o ustalonej długości lub z kluczem maszyny, i poznaj ryzyko każdej z tych opcji.",
+    "content": "Niech agent pracuje w nocy, gdy nikogo nie ma: okno na 8, 12 lub 24 godziny albo klucz maszyny, oraz ryzyko każdej z tych opcji.",
+    "excerpt": "Niech agent pracuje w nocy, gdy nikogo nie ma: okno na 8, 12 lub 24 godziny albo klucz maszyny, oraz ryzyko każdej z tych opcji.",
     "category": "Documentation",
     "page": "/pl/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-47843",
     "content": "Zdalny serwer MCP",
-    "excerpt": "Dostępy agentów, dane uwierzytelniające, logowanie OAuth, czas życia tokenów, regiony i limity wywołań zdalnego serwera MCP Rediacc.",
+    "excerpt": "Połącz claude.ai bez instalowania czegokolwiek na komputerze: zdalny serwer MCP, logowanie, na co pozwala dostęp agenta, czas życia tokenów, regiony i limity.",
     "category": "Documentation",
     "page": "/pl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-47844",
-    "content": "Dostępy agentów, dane uwierzytelniające, logowanie OAuth, czas życia tokenów, regiony i limity wywołań zdalnego serwera MCP Rediacc.",
-    "excerpt": "Dostępy agentów, dane uwierzytelniające, logowanie OAuth, czas życia tokenów, regiony i limity wywołań zdalnego serwera MCP Rediacc.",
+    "content": "Połącz claude.ai bez instalowania czegokolwiek na komputerze: zdalny serwer MCP, logowanie, na co pozwala dostęp agenta, czas życia tokenów, regiony i limity.",
+    "excerpt": "Połącz claude.ai bez instalowania czegokolwiek na komputerze: zdalny serwer MCP, logowanie, na co pozwala dostęp agenta, czas życia tokenów, regiony i...",
     "category": "Documentation",
     "page": "/pl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-47847",
     "content": "Zdalny serwer MCP",
-    "body": "Zdalny serwer MCP pozwala agentowi korzystać z jednej konfiguracji bez rdc zainstalowanego na maszynie agenta. Każdy agent łączy się z adresem URL dostępu agenta, https://mcp.<region>.rediacc.cloud/g/<grantId>. Dostęp agenta wskazuje jedną konfigurację, termin ważności i zakres: ustawienie „tylko do odczytu”, listę dozwolonych narzędzi oraz wzorce nazw maszyn i repozytoriów. Wywołania narzędzi działają na module wykonawczym organizacji. Moduł wykonawczy hostowany przez Rediacc otwiera w swojej pamięci operacyjnej maszyny i repozytoria z dostępu agenta wraz z ich sekretami oraz klucz SSH i ustawienia konfiguracji. Może trzymać je otwarte między wywołaniami, dopóki dostęp agenta się nie zakończy (szczegóły).",
-    "excerpt": "Zdalny serwer MCP pozwala agentowi korzystać z jednej konfiguracji bez rdc zainstalowanego na maszynie agenta. Każdy agent łączy się z adresem URL dos...",
+    "body": "Aby połączyć claude.ai lub podobną aplikację AI, utwórz w portalu dostęp agenta, podaj aplikacji jego URL i zaloguj się. Na komputerze nie trzeba niczego instalować. Zdalny serwer MCP pozwala agentowi korzystać z jednej konfiguracji bez rdc zainstalowanego na maszynie agenta. Każdy agent łączy się z adresem URL dostępu agenta, https://mcp.<region>.rediacc.cloud/g/<grantId>. Dostęp agenta wskazuje jedną konfigurację, termin ważności i zakres: ustawienie „tylko do odczytu”, listę dozwolonych narzędzi oraz wzorce nazw maszyn i repozytoriów. Wywołania narzędzi działają na module wykonawczym organizacji. Moduł wykonawczy hostowany przez Rediacc otwiera w swojej pamięci operacyjnej maszyny i repozytoria z dostępu agenta wraz z ich sekretami oraz klucz SSH i ustawienia konfiguracji. Może trzymać je otwarte między wywołaniami, dopóki dostęp agenta się nie zakończy (szczegóły).",
+    "excerpt": "Aby połączyć claude.ai lub podobną aplikację AI, utwórz w portalu dostęp agenta, podaj aplikacji jego URL i zaloguj się. Na komputerze nie trzeba nicz...",
     "category": "Documentation",
     "page": "/pl/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-47910",
     "content": "AI w portalu",
-    "excerpt": "Czat z asystentem w konsoli, lista dostawców AI oraz strona użycia AI i kredytów w portalu Rediacc.",
+    "excerpt": "Czat AI w portalu: co potrafi, kiedy pyta przed wprowadzeniem zmiany, a kiedy nie, dostawcy AI oraz użycie i kredyty.",
     "category": "Documentation",
     "page": "/pl/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-47911",
-    "content": "Czat z asystentem w konsoli, lista dostawców AI oraz strona użycia AI i kredytów w portalu Rediacc.",
-    "excerpt": "Czat z asystentem w konsoli, lista dostawców AI oraz strona użycia AI i kredytów w portalu Rediacc.",
+    "content": "Czat AI w portalu: co potrafi, kiedy pyta przed wprowadzeniem zmiany, a kiedy nie, dostawcy AI oraz użycie i kredyty.",
+    "excerpt": "Czat AI w portalu: co potrafi, kiedy pyta przed wprowadzeniem zmiany, a kiedy nie, dostawcy AI oraz użycie i kredyty.",
     "category": "Documentation",
     "page": "/pl/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-47914",
     "content": "AI w portalu",
-    "body": "Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kredytów Rediacc AI. Czat odczytuje swój profil AI z zaszyfrowanej konfiguracji, więc wysyłanie jest wyłączone, dopóki konfiguracja jest zablokowana (Magazyn konfiguracji).",
+    "body": "Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kredytów Rediacc AI. Czat odczytuje swój profil AI z zaszyfrowanej konfiguracji, więc wysyłanie jest wyłączone, dopóki konfiguracja jest zablokowana (Magazyn konfiguracji). Czy czat zmienia coś bez pytania? Niektóre rzeczy tak. Przed niektórymi krokami pyta, a inne zmiany wprowadza bez pytania, na przykład migawki kopii zapasowych, forki i zmiany wewnątrz forka. Zasady opisuje sekcja Czat z asystentem.",
     "excerpt": "Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kre...",
     "category": "Documentation",
     "page": "/pl/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-48117",
     "content": "Bezpieczeństwo magazynu konfiguracji",
-    "excerpt": "Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy",
+    "excerpt": "Czy Rediacc może odczytać zapisane hasła i klucze? Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy.",
     "category": "Documentation",
     "page": "/pl/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-48118",
-    "content": "Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy",
-    "excerpt": "Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy",
+    "content": "Czy Rediacc może odczytać zapisane hasła i klucze? Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy.",
+    "excerpt": "Czy Rediacc może odczytać zapisane hasła i klucze? Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy.",
     "category": "Documentation",
     "page": "/pl/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-48121",
     "content": "Bezpieczeństwo magazynu konfiguracji",
-    "body": "# Bezpieczeństwo magazynu konfiguracji Magazyn konfiguracji jest zbudowany tak, aby przejęcie danych przechowywanych na serwerze nie ujawniło konfiguracji. Serwer, który podaje zmienioną aplikację internetową, to inny przypadek. Ta strona opisuje, co jest chronione, czego nie powstrzyma żaden projekt i jak rozwiązać częste błędy.",
-    "excerpt": "# Bezpieczeństwo magazynu konfiguracji Magazyn konfiguracji jest zbudowany tak, aby przejęcie danych przechowywanych na serwerze nie ujawniło konfigur...",
+    "body": "# Bezpieczeństwo magazynu konfiguracji Rediacc nie może odczytać haseł, kluczy ani innych wartości z zapisanej konfiguracji, ponieważ jego serwer nie ma klucza, który ją otwiera. Inaczej jest z poleceniem lub czatem działającym w hostowanej usłudze poleceń: ta usługa otwiera potrzebne jej części w swojej pamięci operacyjnej na ograniczony czas (co otwiera i na jak długo). Magazyn konfiguracji jest zbudowany tak, aby przejęcie danych przechowywanych na serwerze nie ujawniło konfiguracji. Serwer, który podaje zmienioną aplikację internetową, to inny przypadek. Ta strona opisuje, co jest chronione, czego nie powstrzyma żaden projekt i jak rozwiązać częste błędy.",
+    "excerpt": "# Bezpieczeństwo magazynu konfiguracji Rediacc nie może odczytać haseł, kluczy ani innych wartości z zapisanej konfiguracji, ponieważ jego serwer nie...",
     "category": "Documentation",
     "page": "/pl/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-48129",
     "content": "Rejestracja i synchronizacja magazynu konfiguracji",
-    "excerpt": "Połącz CLI z magazynem konfiguracji, rejestruj maszyny bez interfejsu, czytaj offline i przywracaj wersje",
+    "excerpt": "Połącz CLI z magazynem konfiguracji, także na serwerze bez przeglądarki (z sekretem maszyny), czytaj offline i przywracaj wersje.",
     "category": "Documentation",
     "page": "/pl/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-48130",
-    "content": "Połącz CLI z magazynem konfiguracji, rejestruj maszyny bez interfejsu, czytaj offline i przywracaj wersje",
-    "excerpt": "Połącz CLI z magazynem konfiguracji, rejestruj maszyny bez interfejsu, czytaj offline i przywracaj wersje",
+    "content": "Połącz CLI z magazynem konfiguracji, także na serwerze bez przeglądarki (z sekretem maszyny), czytaj offline i przywracaj wersje.",
+    "excerpt": "Połącz CLI z magazynem konfiguracji, także na serwerze bez przeglądarki (z sekretem maszyny), czytaj offline i przywracaj wersje.",
     "category": "Documentation",
     "page": "/pl/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-48742",
     "content": "Zasoby w portalu",
-    "excerpt": "Strona główna Zasoby z paskiem zużycia magazynu kopii, maszyn i kredytów AI oraz jedną kartą stanu na każdą maszynę.",
+    "excerpt": "Sprawdź jednym rzutem oka, czy każdy serwer działa dobrze: karta stanu na każdą maszynę oraz zużycie magazynu kopii, maszyn i kredytów AI.",
     "category": "Documentation",
     "page": "/pl/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-48743",
-    "content": "Strona główna Zasoby z paskiem zużycia magazynu kopii, maszyn i kredytów AI oraz jedną kartą stanu na każdą maszynę.",
-    "excerpt": "Strona główna Zasoby z paskiem zużycia magazynu kopii, maszyn i kredytów AI oraz jedną kartą stanu na każdą maszynę.",
+    "content": "Sprawdź jednym rzutem oka, czy każdy serwer działa dobrze: karta stanu na każdą maszynę oraz zużycie magazynu kopii, maszyn i kredytów AI.",
+    "excerpt": "Sprawdź jednym rzutem oka, czy każdy serwer działa dobrze: karta stanu na każdą maszynę oraz zużycie magazynu kopii, maszyn i kredytów AI.",
     "category": "Documentation",
     "page": "/pl/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-48766",
     "content": "Uruchomienia w portalu",
-    "excerpt": "Strona historii Uruchomienia ze wszystkimi poleceniami wykonanymi na maszynach organizacji, przyciskami filtrów, paskiem kroków i linkiem do szczegółów każdego uruchomienia.",
+    "excerpt": "Historia z ostatnich 30 dni: każde polecenie wykonane na maszynach, z filtrami, wynikiem, krokami i linkiem do szczegółów.",
     "category": "Documentation",
     "page": "/pl/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-48767",
-    "content": "Strona historii Uruchomienia ze wszystkimi poleceniami wykonanymi na maszynach organizacji, przyciskami filtrów, paskiem kroków i linkiem do szczegółów każdego uruchomienia.",
-    "excerpt": "Strona historii Uruchomienia ze wszystkimi poleceniami wykonanymi na maszynach organizacji, przyciskami filtrów, paskiem kroków i linkiem do szczegółó...",
+    "content": "Historia z ostatnich 30 dni: każde polecenie wykonane na maszynach, z filtrami, wynikiem, krokami i linkiem do szczegółów.",
+    "excerpt": "Historia z ostatnich 30 dni: każde polecenie wykonane na maszynach, z filtrami, wynikiem, krokami i linkiem do szczegółów.",
     "category": "Documentation",
     "page": "/pl/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-49066",
     "content": "Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie",
-    "excerpt": "Role kluczy dostępu, sposób zatwierdzania niebezpiecznych poleceń, skutki zmiany klucza organizacji i to, co da się odzyskać.",
+    "excerpt": "Dlaczego niektóre polecenia proszą o potwierdzenie kluczem dostępu, jak zezwolić na nie maksymalnie na 8 godzin, co powoduje zmiana klucza i co da się odzyskać.",
     "category": "Documentation",
     "page": "/pl/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-49067",
-    "content": "Role kluczy dostępu, sposób zatwierdzania niebezpiecznych poleceń, skutki zmiany klucza organizacji i to, co da się odzyskać.",
-    "excerpt": "Role kluczy dostępu, sposób zatwierdzania niebezpiecznych poleceń, skutki zmiany klucza organizacji i to, co da się odzyskać.",
+    "content": "Dlaczego niektóre polecenia proszą o potwierdzenie kluczem dostępu, jak zezwolić na nie maksymalnie na 8 godzin, co powoduje zmiana klucza i co da się odzyskać.",
+    "excerpt": "Dlaczego niektóre polecenia proszą o potwierdzenie kluczem dostępu, jak zezwolić na nie maksymalnie na 8 godzin, co powoduje zmiana klucza i co da się...",
     "category": "Documentation",
     "page": "/pl/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-49072",
     "content": "Zatwierdzenia",
-    "body": "Tryb bezpieczny (domyślny). Jedno potwierdzenie na każde niebezpieczne polecenie. Każde zatwierdzenie podpisuje dokładnie to polecenie i jest ważne tylko raz. Niebezpieczne zezwolenie. Włącza je organizacja (domyślnie wyłączone). Członek uruchamia je na okres od 15 minut do 8 godzin, w tym czasie widoczny jest baner, a kończy się po zablokowaniu konfiguracji. Poza zakresem. Repozytoria nadrzędne i usuwanie całych repozytoriów wymagają zatwierdzenia także przy włączonym Niebezpiecznym zezwoleniu, a Niebezpieczne zezwolenie nie obejmuje poleceń proponowanych przez AI. Przed niektórymi krokami AI pyta członka, a inne kroki mogą się wykonać bez pytania. Zadania cykliczne. Kontrole bezpieczeństwa, kopie zapasowe i kontrole stanu stosują tylko te rodzaje napraw, które administrator zatwierdził z góry, na zatwierdzonych maszynach i repozytoriach. Wszystko inne czeka na człowieka.",
+    "body": "Tryb bezpieczny (domyślny). Jedno potwierdzenie na każde niebezpieczne polecenie. Każde zatwierdzenie podpisuje dokładnie to polecenie i jest ważne tylko raz. Niebezpieczne zezwolenie. Włącza je organizacja (domyślnie wyłączone). Członek uruchamia je na okres od 15 minut do 8 godzin. W tym czasie niebezpieczne polecenia wykonują się bez potwierdzenia, poza wyjątkami opisanymi niżej. Gdy jest włączone, widoczny jest baner, a kończy się po zablokowaniu konfiguracji. Poza zakresem. Repozytoria nadrzędne i usuwanie całych repozytoriów wymagają zatwierdzenia także przy włączonym Niebezpiecznym zezwoleniu, a Niebezpieczne zezwolenie nie obejmuje poleceń proponowanych przez AI. Przed niektórymi krokami AI pyta członka, a inne kroki mogą się wykonać bez pytania. Zadania cykliczne. Kontrole bezpieczeństwa, kopie zapasowe i kontrole stanu stosują tylko te rodzaje napraw, które administrator zatwierdził z góry, na zatwierdzonych maszynach i repozytoriach. Wszystko inne czeka na człowieka.",
     "excerpt": "Tryb bezpieczny (domyślny). Jedno potwierdzenie na każde niebezpieczne polecenie. Każde zatwierdzenie podpisuje dokładnie to polecenie i jest ważne ty...",
     "category": "Documentation",
     "page": "/pl/docs/security-model-approvals",

@@ -1,13 +1,14 @@
 ---
 title: Portalo vykdymai
-description: Vykdymų istorijos puslapis su visomis organizacijos įrenginiuose vykdytomis komandomis, filtro mygtukais, žingsnių juosta ir nuoroda į kiekvieno vykdymo informaciją.
+description: "Paskutinių 30 dienų istorija: kiekviena įrenginiuose vykdyta komanda su filtrais, rezultatu, žingsniais ir nuoroda į išsamią informaciją."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: lt
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portalo vykdymai

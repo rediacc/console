@@ -1,6 +1,6 @@
 ---
 title: Uzak MCP Sunucusu
-description: Rediacc uzak MCP sunucusunun grant'leri, kimlik bilgileri, OAuth ile oturum açma, token ömürleri, bölgeleri ve hız limitleri.
+description: "claude.ai'yi bilgisayara hiçbir şey kurmadan bağlayın: uzak MCP sunucusu, oturum açma, bir grant'in neye izin verdiği, token ömürleri, bölgeler ve limitler."
 category: Guides
 tags:
   - ai-agents
@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: tr
-sourceHash: "75974b2e79e5b2be"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Uzak MCP sunucusu, bir ajanın makinesine `rdc` kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Grant bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi ile makine ve depo adı desenleri. Araç çağrıları kuruluşun yürütücüsünde çalışır. Rediacc'ın barındırdığı yürütücü, grant'in makinelerini ve depolarını gizli değerleriyle birlikte, ayrıca yapılandırmanın SSH anahtarını ve ayarlarını çalışma belleğinde açar. Grant sona erene kadar bunları çağrılar arasında açık tutabilir ([ayrıntılar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+claude.ai'yi veya benzer bir yapay zeka uygulamasını bağlamak için portalda bir grant oluşturun, URL'sini uygulamaya verin ve oturum açın. Bilgisayara hiçbir şey kurmanız gerekmez. Uzak MCP sunucusu, bir ajanın makinesine `rdc` kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Grant bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi ile makine ve depo adı desenleri. Araç çağrıları kuruluşun yürütücüsünde çalışır. Rediacc'ın barındırdığı yürütücü, grant'in makinelerini ve depolarını gizli değerleriyle birlikte, ayrıca yapılandırmanın SSH anahtarını ve ayarlarını çalışma belleğinde açar. Grant sona erene kadar bunları çağrılar arasında açık tutabilir ([ayrıntılar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Bir ajanı bağlama
 

@@ -1,13 +1,14 @@
 ---
 title: "Maskinoversigten i portalen"
-description: "Forsiden Maskinoversigt med forbrugsstriben for backuplager, maskiner og AI-kreditter og ét statuskort pr. maskine."
+description: "Se med ét blik, om hver server har det godt: ét statuskort pr. maskine, og hvor meget backuplager, maskiner og AI-kreditter der er i brug."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: da
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Maskinoversigten i portalen

@@ -1,13 +1,14 @@
 ---
 title: "Portaalin ajot"
-description: "Ajot-historiasivu, jolla näkyvät kaikki organisaation koneilla ajetut komennot, sekä suodatinpainikkeet, vaihepalkki ja linkki kunkin ajon tietoihin."
+description: "Viimeisten 30 päivän historia: jokainen koneilla ajettu komento sekä suodattimet, tulos, vaiheet ja linkki tietoihin."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: fi
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portaalin ajot

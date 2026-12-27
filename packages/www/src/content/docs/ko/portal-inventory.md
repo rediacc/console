@@ -1,14 +1,14 @@
 ---
 title: 포털 인벤토리
-description: 백업 스토리지, 머신, AI 크레딧의 사용량 막대와 머신별 상태 카드를 보여 주는 인벤토리 홈 페이지.
+description: "각 서버가 정상인지 한눈에 확인하세요. 머신마다 상태 카드 하나, 그리고 백업 스토리지, 머신, AI 크레딧의 사용량을 보여 줍니다."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: ko
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 포털 인벤토리

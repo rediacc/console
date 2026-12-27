@@ -2192,7 +2192,7 @@
   {
     "id": "search-52037",
     "content": "Fereastra nesupravegheată și cheia de sistem",
-    "excerpt": "Lăsați agentul Rediacc să lucreze când nu este nimeni de față, într-o fereastră fixă sau cu o cheie de sistem, și cunoașteți riscurile fiecărei variante.",
+    "excerpt": "Lăsați agentul să lucreze peste noapte când nu este nimeni: o fereastră de 8, 12 sau 24 de ore sau o cheie de sistem, și riscurile fiecăreia.",
     "category": "Documentation",
     "page": "/ro/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-52038",
-    "content": "Lăsați agentul Rediacc să lucreze când nu este nimeni de față, într-o fereastră fixă sau cu o cheie de sistem, și cunoașteți riscurile fiecărei variante.",
-    "excerpt": "Lăsați agentul Rediacc să lucreze când nu este nimeni de față, într-o fereastră fixă sau cu o cheie de sistem, și cunoașteți riscurile fiecărei varian...",
+    "content": "Lăsați agentul să lucreze peste noapte când nu este nimeni: o fereastră de 8, 12 sau 24 de ore sau o cheie de sistem, și riscurile fiecăreia.",
+    "excerpt": "Lăsați agentul să lucreze peste noapte când nu este nimeni: o fereastră de 8, 12 sau 24 de ore sau o cheie de sistem, și riscurile fiecăreia.",
     "category": "Documentation",
     "page": "/ro/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-52103",
     "content": "Server MCP la distanță",
-    "excerpt": "Autorizații, date de autentificare, conectare prin OAuth, durata de viață a tokenurilor, regiuni și limite de rată ale serverului MCP la distanță Rediacc.",
+    "excerpt": "Conectați claude.ai fără să instalați nimic pe calculator: serverul MCP la distanță, conectarea, ce permite o autorizație, durata tokenurilor, regiuni și limite.",
     "category": "Documentation",
     "page": "/ro/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-52104",
-    "content": "Autorizații, date de autentificare, conectare prin OAuth, durata de viață a tokenurilor, regiuni și limite de rată ale serverului MCP la distanță Rediacc.",
-    "excerpt": "Autorizații, date de autentificare, conectare prin OAuth, durata de viață a tokenurilor, regiuni și limite de rată ale serverului MCP la distanță Redi...",
+    "content": "Conectați claude.ai fără să instalați nimic pe calculator: serverul MCP la distanță, conectarea, ce permite o autorizație, durata tokenurilor, regiuni și limite.",
+    "excerpt": "Conectați claude.ai fără să instalați nimic pe calculator: serverul MCP la distanță, conectarea, ce permite o autorizație, durata tokenurilor, regiuni...",
     "category": "Documentation",
     "page": "/ro/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-52107",
     "content": "Server MCP la distanță",
-    "body": "Serverul MCP la distanță permite unui agent să ajungă la o singură configurație fără ca rdc să fie instalat pe sistemul agentului. Fiecare agent se conectează la URL-ul unei autorizații, https://mcp.<region>.rediacc.cloud/g/<grantId>. Autorizația indică o singură configurație, o dată de expirare și un domeniu de aplicare: un indicator de acces numai pentru citire, o listă de instrumente permise și modele de nume pentru sisteme și depozite. Apelurile de instrumente rulează pe executantul organizației. Executantul găzduit de Rediacc deschide în memoria sa de lucru sistemele și depozitele din autorizație, cu secretele lor, precum și cheia SSH și setările configurației. Le poate păstra deschise între apeluri până când autorizația se încheie (detalii).",
-    "excerpt": "Serverul MCP la distanță permite unui agent să ajungă la o singură configurație fără ca rdc să fie instalat pe sistemul agentului. Fiecare agent se co...",
+    "body": "Pentru a conecta claude.ai sau o aplicație AI similară, creați o autorizație în portal, dați aplicației URL-ul acesteia și conectați-vă. Pe calculator nu trebuie instalat nimic. Serverul MCP la distanță permite unui agent să ajungă la o singură configurație fără ca rdc să fie instalat pe sistemul agentului. Fiecare agent se conectează la URL-ul unei autorizații, https://mcp.<region>.rediacc.cloud/g/<grantId>. Autorizația indică o singură configurație, o dată de expirare și un domeniu de aplicare: un indicator de acces numai pentru citire, o listă de instrumente permise și modele de nume pentru sisteme și depozite. Apelurile de instrumente rulează pe executantul organizației. Executantul găzduit de Rediacc deschide în memoria sa de lucru sistemele și depozitele din autorizație, cu secretele lor, precum și cheia SSH și setările configurației. Le poate păstra deschise între apeluri până când autorizația se încheie (detalii).",
+    "excerpt": "Pentru a conecta claude.ai sau o aplicație AI similară, creați o autorizație în portal, dați aplicației URL-ul acesteia și conectați-vă. Pe calculator...",
     "category": "Documentation",
     "page": "/ro/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-52170",
     "content": "AI în portalul web",
-    "excerpt": "Chatul asistentului din consolă, lista furnizorilor AI și pagina de utilizare și credite AI din portalul web Rediacc.",
+    "excerpt": "Chatul AI din portal: ce poate face, când întreabă înainte de a schimba ceva și când nu, furnizorii AI, utilizarea și creditele.",
     "category": "Documentation",
     "page": "/ro/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-52171",
-    "content": "Chatul asistentului din consolă, lista furnizorilor AI și pagina de utilizare și credite AI din portalul web Rediacc.",
-    "excerpt": "Chatul asistentului din consolă, lista furnizorilor AI și pagina de utilizare și credite AI din portalul web Rediacc.",
+    "content": "Chatul AI din portal: ce poate face, când întreabă înainte de a schimba ceva și când nu, furnizorii AI, utilizarea și creditele.",
+    "excerpt": "Chatul AI din portal: ce poate face, când întreabă înainte de a schimba ceva și când nu, furnizorii AI, utilizarea și creditele.",
     "category": "Documentation",
     "page": "/ro/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-52174",
     "content": "AI în portalul web",
-    "body": "Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată (Stocarea configurațiilor).",
+    "body": "Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată (Stocarea configurațiilor). Chatul schimbă lucruri fără să întrebe? Unele lucruri, da. Întreabă înaintea unor pași și face alte modificări fără întrebare, cum ar fi instantanee de backup, forkuri și modificări într-un fork. Regulile sunt la Chatul asistentului.",
     "excerpt": "Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și...",
     "category": "Documentation",
     "page": "/ro/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-52377",
     "content": "Securitatea stocării configurațiilor",
-    "excerpt": "Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente",
+    "excerpt": "Poate Rediacc să citească parolele și cheile salvate? Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente.",
     "category": "Documentation",
     "page": "/ro/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-52378",
-    "content": "Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente",
-    "excerpt": "Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente",
+    "content": "Poate Rediacc să citească parolele și cheile salvate? Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente.",
+    "excerpt": "Poate Rediacc să citească parolele și cheile salvate? Ce protejează stocarea configurațiilor, ce nu poate proteja și cum se rezolvă erorile frecvente.",
     "category": "Documentation",
     "page": "/ro/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-52381",
     "content": "Securitatea stocării configurațiilor",
-    "body": "# Securitatea stocării configurațiilor Stocarea configurațiilor este construită astfel încât compromiterea datelor stocate pe server să nu expună o configurație. Un server care servește o aplicație web modificată este un caz diferit. Această pagină arată ce este protejat, ce nu poate opri nicio arhitectură și cum se rezolvă erorile frecvente.",
-    "excerpt": "# Securitatea stocării configurațiilor Stocarea configurațiilor este construită astfel încât compromiterea datelor stocate pe server să nu expună o co...",
+    "body": "# Securitatea stocării configurațiilor Rediacc nu poate citi parolele, cheile sau alte valori dintr-o configurație stocată, pentru că serverul său nu deține nicio cheie care să deschidă vreuna. O comandă sau un chat care rulează pe serviciul de comenzi găzduit este altceva: acel serviciu deschide părțile de care are nevoie în memoria sa de lucru, pentru un timp limitat (ce deschide și pentru cât timp). Stocarea configurațiilor este construită astfel încât compromiterea datelor stocate pe server să nu expună o configurație. Un server care servește o aplicație web modificată este un caz diferit. Această pagină arată ce este protejat, ce nu poate opri nicio arhitectură și cum se rezolvă erorile frecvente.",
+    "excerpt": "# Securitatea stocării configurațiilor Rediacc nu poate citi parolele, cheile sau alte valori dintr-o configurație stocată, pentru că serverul său nu...",
     "category": "Documentation",
     "page": "/ro/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-52389",
     "content": "Stocarea configurațiilor: înregistrare și sincronizare",
-    "excerpt": "Conectați CLI-ul la stocarea configurațiilor, înregistrați sisteme fără interfață, citiți offline și restaurați versiuni",
+    "excerpt": "Conectați CLI-ul la stocarea configurațiilor, inclusiv pe un server fără browser (cu un secret de sistem), citiți offline și restaurați versiuni.",
     "category": "Documentation",
     "page": "/ro/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-52390",
-    "content": "Conectați CLI-ul la stocarea configurațiilor, înregistrați sisteme fără interfață, citiți offline și restaurați versiuni",
-    "excerpt": "Conectați CLI-ul la stocarea configurațiilor, înregistrați sisteme fără interfață, citiți offline și restaurați versiuni",
+    "content": "Conectați CLI-ul la stocarea configurațiilor, inclusiv pe un server fără browser (cu un secret de sistem), citiți offline și restaurați versiuni.",
+    "excerpt": "Conectați CLI-ul la stocarea configurațiilor, inclusiv pe un server fără browser (cu un secret de sistem), citiți offline și restaurați versiuni.",
     "category": "Documentation",
     "page": "/ro/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-53002",
     "content": "Inventarul portalului",
-    "excerpt": "Pagina principală Inventar, cu banda de utilizare pentru stocarea de backup, sisteme și credite AI și câte un card de stare pentru fiecare sistem.",
+    "excerpt": "Vedeți dintr-o privire dacă fiecare server este în stare bună: un card de stare pe sistem și cât se folosește din stocarea de backup, sisteme și credite AI.",
     "category": "Documentation",
     "page": "/ro/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-53003",
-    "content": "Pagina principală Inventar, cu banda de utilizare pentru stocarea de backup, sisteme și credite AI și câte un card de stare pentru fiecare sistem.",
-    "excerpt": "Pagina principală Inventar, cu banda de utilizare pentru stocarea de backup, sisteme și credite AI și câte un card de stare pentru fiecare sistem.",
+    "content": "Vedeți dintr-o privire dacă fiecare server este în stare bună: un card de stare pe sistem și cât se folosește din stocarea de backup, sisteme și credite AI.",
+    "excerpt": "Vedeți dintr-o privire dacă fiecare server este în stare bună: un card de stare pe sistem și cât se folosește din stocarea de backup, sisteme și credi...",
     "category": "Documentation",
     "page": "/ro/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-53026",
     "content": "Execuțiile din portal",
-    "excerpt": "Pagina cu istoricul execuțiilor, cu toate comenzile rulate pe sistemele organizației, butoanele de filtrare, bara pașilor și linkul către detaliile fiecărei execuții.",
+    "excerpt": "Istoricul ultimelor 30 de zile: fiecare comandă rulată pe sisteme, cu filtre, rezultatul, pașii și un link către detalii.",
     "category": "Documentation",
     "page": "/ro/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-53027",
-    "content": "Pagina cu istoricul execuțiilor, cu toate comenzile rulate pe sistemele organizației, butoanele de filtrare, bara pașilor și linkul către detaliile fiecărei execuții.",
-    "excerpt": "Pagina cu istoricul execuțiilor, cu toate comenzile rulate pe sistemele organizației, butoanele de filtrare, bara pașilor și linkul către detaliile fi...",
+    "content": "Istoricul ultimelor 30 de zile: fiecare comandă rulată pe sisteme, cu filtre, rezultatul, pașii și un link către detalii.",
+    "excerpt": "Istoricul ultimelor 30 de zile: fiecare comandă rulată pe sisteme, cu filtre, rezultatul, pașii și un link către detalii.",
     "category": "Documentation",
     "page": "/ro/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-53326",
     "content": "Modelul de securitate: aprobări, schimbarea cheii și recuperare",
-    "excerpt": "Rolurile cheilor de acces, cum se aprobă comenzile periculoase, ce se întâmplă când se schimbă cheia organizației și ce se poate recupera.",
+    "excerpt": "De ce unele comenzi cer o confirmare cu cheia de acces, cum le permiteți până la 8 ore, ce face o schimbare de cheie și ce se poate recupera.",
     "category": "Documentation",
     "page": "/ro/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-53327",
-    "content": "Rolurile cheilor de acces, cum se aprobă comenzile periculoase, ce se întâmplă când se schimbă cheia organizației și ce se poate recupera.",
-    "excerpt": "Rolurile cheilor de acces, cum se aprobă comenzile periculoase, ce se întâmplă când se schimbă cheia organizației și ce se poate recupera.",
+    "content": "De ce unele comenzi cer o confirmare cu cheia de acces, cum le permiteți până la 8 ore, ce face o schimbare de cheie și ce se poate recupera.",
+    "excerpt": "De ce unele comenzi cer o confirmare cu cheia de acces, cum le permiteți până la 8 ore, ce face o schimbare de cheie și ce se poate recupera.",
     "category": "Documentation",
     "page": "/ro/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-53332",
     "content": "Aprobări",
-    "body": "Modul sigur (implicit). O confirmare cu cheia de acces pentru fiecare comandă periculoasă. Fiecare aprobare semnează exact acea comandă și este valabilă o singură dată. Permitere riscantă. Organizația o permite (dezactivată implicit). Un membru o activează pentru un interval de la 15 minute la 8 ore, un banner este afișat cât timp este activă, iar perioada se încheie când configurația se blochează. Nu sunt acoperite. Depozitele grand și ștergerile de depozite întregi cer aprobare și când Permitere riscantă este activă, iar Permitere riscantă nu se aplică comenzilor propuse de un AI. AI-ul întreabă membrul înaintea unor pași, iar alți pași pot rula fără întrebare. Rutine programate. Verificările de securitate, backupurile și verificările de stare aplică numai tipurile de remedieri pe care un administrator le-a aprobat în prealabil, pe sistemele și depozitele aprobate. Orice altceva așteaptă decizia unei persoane.",
+    "body": "Modul sigur (implicit). O confirmare cu cheia de acces pentru fiecare comandă periculoasă. Fiecare aprobare semnează exact acea comandă și este valabilă o singură dată. Permitere riscantă. Organizația o permite (dezactivată implicit). Un membru o activează pentru un interval de la 15 minute la 8 ore. În acest timp, comenzile periculoase rulează fără confirmare cu cheia de acces, în afară de excepțiile de mai jos. Un banner este afișat cât timp este activă, iar perioada se încheie când configurația se blochează. Nu sunt acoperite. Depozitele grand și ștergerile de depozite întregi cer aprobare și când Permitere riscantă este activă, iar Permitere riscantă nu se aplică comenzilor propuse de un AI. AI-ul întreabă membrul înaintea unor pași, iar alți pași pot rula fără întrebare. Rutine programate. Verificările de securitate, backupurile și verificările de stare aplică numai tipurile de remedieri pe care un administrator le-a aprobat în prealabil, pe sistemele și depozitele aprobate. Orice altceva așteaptă decizia unei persoane.",
     "excerpt": "Modul sigur (implicit). O confirmare cu cheia de acces pentru fiecare comandă periculoasă. Fiecare aprobare semnează exact acea comandă și este valabi...",
     "category": "Documentation",
     "page": "/ro/docs/security-model-approvals",

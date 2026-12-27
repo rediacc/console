@@ -2192,7 +2192,7 @@
   {
     "id": "search-60557",
     "content": "Obevakat fönster och maskinnyckel",
-    "excerpt": "Låt Rediacc-agenten fortsätta arbeta när ingen är på plats, under ett bestämt fönster eller med en maskinnyckel, och riskerna med båda.",
+    "excerpt": "Låt agenten fortsätta arbeta över natten när ingen är där: ett fönster på 8, 12 eller 24 timmar eller en maskinnyckel, och riskerna med båda.",
     "category": "Documentation",
     "page": "/sv/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-60558",
-    "content": "Låt Rediacc-agenten fortsätta arbeta när ingen är på plats, under ett bestämt fönster eller med en maskinnyckel, och riskerna med båda.",
-    "excerpt": "Låt Rediacc-agenten fortsätta arbeta när ingen är på plats, under ett bestämt fönster eller med en maskinnyckel, och riskerna med båda.",
+    "content": "Låt agenten fortsätta arbeta över natten när ingen är där: ett fönster på 8, 12 eller 24 timmar eller en maskinnyckel, och riskerna med båda.",
+    "excerpt": "Låt agenten fortsätta arbeta över natten när ingen är där: ett fönster på 8, 12 eller 24 timmar eller en maskinnyckel, och riskerna med båda.",
     "category": "Documentation",
     "page": "/sv/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-60623",
     "content": "Fjärr-MCP-server",
-    "excerpt": "Behörigheter, inloggningsuppgifter, OAuth-inloggning, tokens giltighetstid, regioner och anropsgränser för Rediaccs fjärr-MCP-server.",
+    "excerpt": "Anslut claude.ai utan att installera något på datorn: fjärr-MCP-servern, inloggningen, vad en behörighet tillåter, tokens giltighetstid, regioner och gränser.",
     "category": "Documentation",
     "page": "/sv/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-60624",
-    "content": "Behörigheter, inloggningsuppgifter, OAuth-inloggning, tokens giltighetstid, regioner och anropsgränser för Rediaccs fjärr-MCP-server.",
-    "excerpt": "Behörigheter, inloggningsuppgifter, OAuth-inloggning, tokens giltighetstid, regioner och anropsgränser för Rediaccs fjärr-MCP-server.",
+    "content": "Anslut claude.ai utan att installera något på datorn: fjärr-MCP-servern, inloggningen, vad en behörighet tillåter, tokens giltighetstid, regioner och gränser.",
+    "excerpt": "Anslut claude.ai utan att installera något på datorn: fjärr-MCP-servern, inloggningen, vad en behörighet tillåter, tokens giltighetstid, regioner och...",
     "category": "Documentation",
     "page": "/sv/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-60627",
     "content": "Fjärr-MCP-server",
-    "body": "Med fjärr-MCP-servern kan en agent nå en konfiguration utan att rdc är installerat på agentens maskin. Varje agent ansluter till URL:en för en behörighet, https://mcp.<region>.rediacc.cloud/g/<grantId>. Behörigheten anger en konfiguration, en utgångstid och en omfattning: en skrivskyddsflagga, en lista över tillåtna verktyg och namnmönster för maskiner och repositoryn. Verktygsanrop körs på organisationens exekverare. Den exekverare som Rediacc hostar öppnar behörighetens maskiner och repositoryn med deras hemligheter, och konfigurationens SSH-nyckel och inställningar, i sitt arbetsminne. Den kan hålla dem öppna mellan anropen tills behörigheten upphör (detaljer).",
-    "excerpt": "Med fjärr-MCP-servern kan en agent nå en konfiguration utan att rdc är installerat på agentens maskin. Varje agent ansluter till URL:en för en behörig...",
+    "body": "Anslut claude.ai eller en liknande AI-app så här: skapa en behörighet i portalen, ge appen dess URL och logga in. Du behöver inte installera något på datorn. Med fjärr-MCP-servern kan en agent nå en konfiguration utan att rdc är installerat på agentens maskin. Varje agent ansluter till URL:en för en behörighet, https://mcp.<region>.rediacc.cloud/g/<grantId>. Behörigheten anger en konfiguration, en utgångstid och en omfattning: en skrivskyddsflagga, en lista över tillåtna verktyg och namnmönster för maskiner och repositoryn. Verktygsanrop körs på organisationens exekverare. Den exekverare som Rediacc hostar öppnar behörighetens maskiner och repositoryn med deras hemligheter, och konfigurationens SSH-nyckel och inställningar, i sitt arbetsminne. Den kan hålla dem öppna mellan anropen tills behörigheten upphör (detaljer).",
+    "excerpt": "Anslut claude.ai eller en liknande AI-app så här: skapa en behörighet i portalen, ge appen dess URL och logga in. Du behöver inte installera något på...",
     "category": "Documentation",
     "page": "/sv/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-60690",
     "content": "AI i webbportalen",
-    "excerpt": "Konsolassistentens chatt, listan över AI-leverantörer och sidan för AI-användning och krediter i Rediaccs webbportal.",
+    "excerpt": "AI-chatten i portalen: vad den kan, när den frågar innan den ändrar något och när inte, AI-leverantörerna samt användning och krediter.",
     "category": "Documentation",
     "page": "/sv/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-60691",
-    "content": "Konsolassistentens chatt, listan över AI-leverantörer och sidan för AI-användning och krediter i Rediaccs webbportal.",
-    "excerpt": "Konsolassistentens chatt, listan över AI-leverantörer och sidan för AI-användning och krediter i Rediaccs webbportal.",
+    "content": "AI-chatten i portalen: vad den kan, när den frågar innan den ändrar något och när inte, AI-leverantörerna samt användning och krediter.",
+    "excerpt": "AI-chatten i portalen: vad den kan, när den frågar innan den ändrar något och när inte, AI-leverantörerna samt användning och krediter.",
     "category": "Documentation",
     "page": "/sv/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-60694",
     "content": "AI i webbportalen",
-    "body": "Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Rediacc AI-krediter. Chatten läser sin AI-profil från den krypterade konfigurationen, så det går inte att skicka meddelanden när konfigurationen är låst (Konfigurationslagring).",
+    "body": "Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Rediacc AI-krediter. Chatten läser sin AI-profil från den krypterade konfigurationen, så det går inte att skicka meddelanden när konfigurationen är låst (Konfigurationslagring). Ändrar chatten saker utan att fråga? Vissa saker, ja. Den frågar före vissa steg och gör andra ändringar utan att fråga, till exempel ögonblicksbilder för säkerhetskopior, forkar och ändringar i en fork. Reglerna finns under Assistentchatten.",
     "excerpt": "Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Red...",
     "category": "Documentation",
     "page": "/sv/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-60897",
     "content": "Säkerhet för konfigurationslagringen",
-    "excerpt": "Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel",
+    "excerpt": "Kan Rediacc läsa sparade lösenord och nycklar? Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel.",
     "category": "Documentation",
     "page": "/sv/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-60898",
-    "content": "Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel",
-    "excerpt": "Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel",
+    "content": "Kan Rediacc läsa sparade lösenord och nycklar? Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel.",
+    "excerpt": "Kan Rediacc läsa sparade lösenord och nycklar? Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel.",
     "category": "Documentation",
     "page": "/sv/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-60901",
     "content": "Säkerhet för konfigurationslagringen",
-    "body": "# Säkerhet för konfigurationslagringen Konfigurationslagringen är byggd så att ett intrång i serverns lagrade data inte avslöjar en konfiguration. En server som levererar en ändrad webbapp är ett annat fall. Den här sidan anger vad som skyddas, vad ingen lösning kan stoppa och hur du löser vanliga fel.",
-    "excerpt": "# Säkerhet för konfigurationslagringen Konfigurationslagringen är byggd så att ett intrång i serverns lagrade data inte avslöjar en konfiguration. En...",
+    "body": "# Säkerhet för konfigurationslagringen Rediacc kan inte läsa lösenord, nycklar eller andra värden i en lagrad konfiguration, eftersom Rediaccs server inte har någon nyckel som öppnar den. Ett kommando eller en chatt som körs på den hostade kommandotjänsten är något annat: den tjänsten öppnar de delar den behöver i sitt arbetsminne under en begränsad tid (vad den öppnar, och hur länge). Konfigurationslagringen är byggd så att ett intrång i serverns lagrade data inte avslöjar en konfiguration. En server som levererar en ändrad webbapp är ett annat fall. Den här sidan anger vad som skyddas, vad ingen lösning kan stoppa och hur du löser vanliga fel.",
+    "excerpt": "# Säkerhet för konfigurationslagringen Rediacc kan inte läsa lösenord, nycklar eller andra värden i en lagrad konfiguration, eftersom Rediaccs server...",
     "category": "Documentation",
     "page": "/sv/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-60909",
     "content": "Registrering och synkronisering i konfigurationslagringen",
-    "excerpt": "Anslut CLI:t till konfigurationslagringen, registrera maskiner utan skärm, läs offline och återställ versioner",
+    "excerpt": "Anslut CLI:t till konfigurationslagringen, även på en server utan webbläsare (med en maskinhemlighet), läs offline och återställ versioner.",
     "category": "Documentation",
     "page": "/sv/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-60910",
-    "content": "Anslut CLI:t till konfigurationslagringen, registrera maskiner utan skärm, läs offline och återställ versioner",
-    "excerpt": "Anslut CLI:t till konfigurationslagringen, registrera maskiner utan skärm, läs offline och återställ versioner",
+    "content": "Anslut CLI:t till konfigurationslagringen, även på en server utan webbläsare (med en maskinhemlighet), läs offline och återställ versioner.",
+    "excerpt": "Anslut CLI:t till konfigurationslagringen, även på en server utan webbläsare (med en maskinhemlighet), läs offline och återställ versioner.",
     "category": "Documentation",
     "page": "/sv/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-61522",
     "content": "Portalens inventarium",
-    "excerpt": "Startsidan Inventarium, med användningsraden för lagring för säkerhetskopior, maskiner och AI-krediter och ett statuskort per maskin.",
+    "excerpt": "Se med en blick om varje server är frisk: ett statuskort per maskin, och hur mycket lagring för säkerhetskopior, maskiner och AI-krediter som används.",
     "category": "Documentation",
     "page": "/sv/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-61523",
-    "content": "Startsidan Inventarium, med användningsraden för lagring för säkerhetskopior, maskiner och AI-krediter och ett statuskort per maskin.",
-    "excerpt": "Startsidan Inventarium, med användningsraden för lagring för säkerhetskopior, maskiner och AI-krediter och ett statuskort per maskin.",
+    "content": "Se med en blick om varje server är frisk: ett statuskort per maskin, och hur mycket lagring för säkerhetskopior, maskiner och AI-krediter som används.",
+    "excerpt": "Se med en blick om varje server är frisk: ett statuskort per maskin, och hur mycket lagring för säkerhetskopior, maskiner och AI-krediter som används.",
     "category": "Documentation",
     "page": "/sv/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-61546",
     "content": "Körningar i portalen",
-    "excerpt": "Historiksidan Körningar med alla kommandon som körts på organisationens maskiner, filterknapparna, stegstapeln och länken till detaljerna för varje körning.",
+    "excerpt": "Historiken för de senaste 30 dagarna: varje kommando som körts på maskinerna, med filter, resultat, steg och en länk till detaljerna.",
     "category": "Documentation",
     "page": "/sv/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-61547",
-    "content": "Historiksidan Körningar med alla kommandon som körts på organisationens maskiner, filterknapparna, stegstapeln och länken till detaljerna för varje körning.",
-    "excerpt": "Historiksidan Körningar med alla kommandon som körts på organisationens maskiner, filterknapparna, stegstapeln och länken till detaljerna för varje kö...",
+    "content": "Historiken för de senaste 30 dagarna: varje kommando som körts på maskinerna, med filter, resultat, steg och en länk till detaljerna.",
+    "excerpt": "Historiken för de senaste 30 dagarna: varje kommando som körts på maskinerna, med filter, resultat, steg och en länk till detaljerna.",
     "category": "Documentation",
     "page": "/sv/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-61846",
     "content": "Säkerhetsmodell: godkännanden, nyckelbyte och återställning",
-    "excerpt": "Rollerna för passkeys, hur farliga kommandon godkänns, vad som händer när organisationsnyckeln byts och vad som går att återställa.",
+    "excerpt": "Varför vissa kommandon kräver ett tryck på passkeyn, hur du tillåter dem i upp till 8 timmar, vad ett nyckelbyte gör och vad som går att återställa.",
     "category": "Documentation",
     "page": "/sv/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-61847",
-    "content": "Rollerna för passkeys, hur farliga kommandon godkänns, vad som händer när organisationsnyckeln byts och vad som går att återställa.",
-    "excerpt": "Rollerna för passkeys, hur farliga kommandon godkänns, vad som händer när organisationsnyckeln byts och vad som går att återställa.",
+    "content": "Varför vissa kommandon kräver ett tryck på passkeyn, hur du tillåter dem i upp till 8 timmar, vad ett nyckelbyte gör och vad som går att återställa.",
+    "excerpt": "Varför vissa kommandon kräver ett tryck på passkeyn, hur du tillåter dem i upp till 8 timmar, vad ett nyckelbyte gör och vad som går att återställa.",
     "category": "Documentation",
     "page": "/sv/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-61852",
     "content": "Godkännanden",
-    "body": "Säkert läge (standard). Ett tryck per farligt kommando. Varje godkännande signerar exakt det kommandot och är giltigt en gång. Tillåt farliga åtgärder. Organisationen aktiverar det (avstängt som standard). En medlem slår på det i 15 minuter till 8 timmar, en banner visas medan det är på, och det upphör när konfigurationen låses. Omfattas inte. Grand-repositoryn och borttagningar av hela repositoryn frågar även när Tillåt farliga åtgärder är på, och Tillåt farliga åtgärder omfattar inte kommandon som en AI föreslår. AI:n frågar medlemmen före vissa steg, och andra steg kan köras utan fråga. Schemalagda rutiner. Säkerhetskontroller, säkerhetskopieringar och hälsokontroller tillämpar bara de typer av åtgärder som en administratör har förhandsgodkänt, på de godkända maskinerna och repositoryna. Allt annat väntar på en person.",
+    "body": "Säkert läge (standard). Ett tryck per farligt kommando. Varje godkännande signerar exakt det kommandot och är giltigt en gång. Tillåt farliga åtgärder. Organisationen aktiverar det (avstängt som standard). En medlem slår på det i 15 minuter till 8 timmar. Under den tiden körs farliga kommandon utan ett tryck, bortsett från undantagen nedan. En banner visas medan det är på, och det upphör när konfigurationen låses. Omfattas inte. Grand-repositoryn och borttagningar av hela repositoryn frågar även när Tillåt farliga åtgärder är på, och Tillåt farliga åtgärder omfattar inte kommandon som en AI föreslår. AI:n frågar medlemmen före vissa steg, och andra steg kan köras utan fråga. Schemalagda rutiner. Säkerhetskontroller, säkerhetskopieringar och hälsokontroller tillämpar bara de typer av åtgärder som en administratör har förhandsgodkänt, på de godkända maskinerna och repositoryna. Allt annat väntar på en person.",
     "excerpt": "Säkert läge (standard). Ett tryck per farligt kommando. Varje godkännande signerar exakt det kommandot och är giltigt en gång. Tillåt farliga åtgärder...",
     "category": "Documentation",
     "page": "/sv/docs/security-model-approvals",

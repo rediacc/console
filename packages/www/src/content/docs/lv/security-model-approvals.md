@@ -1,6 +1,6 @@
 ---
 title: "Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana"
-description: "Piekļuves atslēgu lomas, bīstamu komandu apstiprināšana, kas notiek, mainoties organizācijas atslēgai, un ko iespējams atkopt."
+description: "Kāpēc dažas komandas prasa pieskārienu piekļuves atslēgai, kā tās atļaut līdz 8 stundām, ko dara atslēgas maiņa un ko iespējams atkopt."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: lv
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana
@@ -28,7 +28,7 @@ Pēc noklusējuma viena piekļuves atslēga veic abus uzdevumus, ja tā spēj at
 ## Apstiprinājumi
 
 - **Drošais režīms (noklusējums).** Viens pieskāriens katrai bīstamai komandai. Katrs apstiprinājums paraksta tieši šo komandu un der vienu reizi.
-- **Atļaut ar risku.** To atļauj organizācija (pēc noklusējuma izslēgts). Dalībnieks to ieslēdz uz laiku no 15 minūtēm līdz 8 stundām. Kamēr režīms ir ieslēgts, redzama josla; tas beidzas, kad konfigurācija bloķējas.
+- **Atļaut ar risku.** To atļauj organizācija (pēc noklusējuma izslēgts). Dalībnieks to ieslēdz uz laiku no 15 minūtēm līdz 8 stundām. Šajā laikā bīstamas komandas izpildās bez pieskāriena, izņemot tālāk minētos izņēmumus. Kamēr režīms ir ieslēgts, redzama josla; tas beidzas, kad konfigurācija bloķējas.
 - **Neattiecas.** Pamatrepozitoriji un visa repozitorija dzēšana prasa apstiprinājumu arī tad, kad ir ieslēgts režīms „Atļaut ar risku”, un šis režīms neattiecas uz komandām, ko piedāvā MI. Pirms dažiem soļiem MI jautā dalībniekam, bet citi soļi var notikt bez jautājuma.
 - **Plānotās rutīnas.** Drošības pārbaudes, rezerves kopijas un darbspējas pārbaudes veic tikai tos labojumu veidus, ko administrators iepriekš apstiprinājis, apstiprinātajās ierīcēs un repozitorijos. Viss pārējais gaida cilvēka lēmumu.
 

@@ -1,6 +1,6 @@
 ---
 title: L'IA dans le portail web
-description: "Le chat de l'assistant de la console, la liste des fournisseurs d'IA et la page d'utilisation de l'IA et de crédits dans le portail web Rediacc."
+description: "Le chat IA du portail : ce qu'il peut faire, quand il demande avant de modifier ou non, les fournisseurs d'IA, l'utilisation et les crédits."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: fr
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de Rediacc AI. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée ([Stockage de configuration](/fr/docs/config-storage)).
+
+**Le chat modifie-t-il des choses sans demander ?** Certaines choses, oui. Il demande avant certaines étapes et effectue d'autres modifications sans question, comme des instantanés de sauvegarde, des forks et des modifications dans un fork. Les règles figurent sous [Chat de l'assistant](#assistant-chat).
 
 ## Chat de l'assistant
 

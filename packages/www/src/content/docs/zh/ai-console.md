@@ -1,6 +1,6 @@
 ---
 title: Web 门户中的 AI
-description: Rediacc Web 门户中的控制台助手聊天、AI 提供商列表以及 AI 用量与额度页面。
+description: "门户中的 AI 聊天：能做什么、何时在改动前先询问、何时不询问、AI 提供商，以及用量与额度。"
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: zh
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Web 门户有三个 AI 页面：助手聊天、聊天所使用的提供商列表，以及报告模型用量和 Rediacc AI 额度余额的页面。聊天从加密配置中读取其 AI 配置档，因此配置处于锁定状态时无法发送消息（[配置存储](/zh/docs/config-storage)）。
+
+**聊天会不经询问就做改动吗？** 有些会。它在某些步骤前会先询问，另一些改动则不经询问就执行，例如创建备份快照、创建分叉以及在分叉中做更改。规则见[助手聊天](#assistant-chat)。
 
 ## 助手聊天
 

@@ -1,6 +1,6 @@
 ---
 title: Fereastra nesupravegheată și cheia de sistem
-description: Lăsați agentul Rediacc să lucreze când nu este nimeni de față, într-o fereastră fixă sau cu o cheie de sistem, și cunoașteți riscurile fiecărei variante.
+description: "Lăsați agentul să lucreze peste noapte când nu este nimeni: o fereastră de 8, 12 sau 24 de ore sau o cheie de sistem, și riscurile fiecăreia."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: ro
-sourceHash: "a90549edbe4dcd1a"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 În mod implicit, pe sistemele unei echipe nu se întâmplă nimic când nu este nimeni de față. Un administrator de echipă îi poate permite agentului să lucreze nesupravegheat într-o fereastră de durată fixă, iar proprietarul organizației poate activa, în schimb, o cheie de sistem, care funcționează cel mult 30 de zile. Ambele se aplică numai remedierilor sigure pentru aplicare automată ([Operațiuni agentice](/ro/docs/agentic-operations#findings)).

@@ -1,6 +1,6 @@
 ---
 title: Zdalny serwer MCP
-description: Dostępy agentów, dane uwierzytelniające, logowanie OAuth, czas życia tokenów, regiony i limity wywołań zdalnego serwera MCP Rediacc.
+description: "Połącz claude.ai bez instalowania czegokolwiek na komputerze: zdalny serwer MCP, logowanie, na co pozwala dostęp agenta, czas życia tokenów, regiony i limity."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: pl
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Zdalny serwer MCP pozwala agentowi korzystać z jednej konfiguracji bez `rdc` zainstalowanego na maszynie agenta. Każdy agent łączy się z adresem URL dostępu agenta, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Dostęp agenta wskazuje jedną konfigurację, termin ważności i zakres: ustawienie „tylko do odczytu”, listę dozwolonych narzędzi oraz wzorce nazw maszyn i repozytoriów. Wywołania narzędzi działają na module wykonawczym organizacji. Moduł wykonawczy hostowany przez Rediacc otwiera w swojej pamięci operacyjnej maszyny i repozytoria z dostępu agenta wraz z ich sekretami oraz klucz SSH i ustawienia konfiguracji. Może trzymać je otwarte między wywołaniami, dopóki dostęp agenta się nie zakończy ([szczegóły](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Aby połączyć claude.ai lub podobną aplikację AI, utwórz w portalu dostęp agenta, podaj aplikacji jego URL i zaloguj się. Na komputerze nie trzeba niczego instalować. Zdalny serwer MCP pozwala agentowi korzystać z jednej konfiguracji bez `rdc` zainstalowanego na maszynie agenta. Każdy agent łączy się z adresem URL dostępu agenta, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Dostęp agenta wskazuje jedną konfigurację, termin ważności i zakres: ustawienie „tylko do odczytu”, listę dozwolonych narzędzi oraz wzorce nazw maszyn i repozytoriów. Wywołania narzędzi działają na module wykonawczym organizacji. Moduł wykonawczy hostowany przez Rediacc otwiera w swojej pamięci operacyjnej maszyny i repozytoria z dostępu agenta wraz z ich sekretami oraz klucz SSH i ustawienia konfiguracji. Może trzymać je otwarte między wywołaniami, dopóki dostęp agenta się nie zakończy ([szczegóły](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Połącz agenta
 

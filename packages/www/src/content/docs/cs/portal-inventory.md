@@ -1,13 +1,14 @@
 ---
 title: "Inventář v portálu"
-description: "Domovská stránka Inventář s přehledem využití úložiště záloh, strojů a AI kreditů a jednou stavovou kartou pro každý stroj."
+description: "Na první pohled vidíte, zda je každý server v pořádku: stavová karta pro každý stroj a využití úložiště záloh, strojů a AI kreditů."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: cs
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventář v portálu

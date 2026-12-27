@@ -1,14 +1,14 @@
 ---
 title: Portal Çalıştırmaları
-description: Kuruluşun makinelerinde çalıştırılan tüm komutları, filtre çiplerini, adım çubuğunu ve her çalıştırmanın ayrıntılarına giden bağlantıyı içeren Çalıştırmalar sayfası.
+description: "Son 30 günün geçmişi: makinelerde çalışan her komut; filtreler, komutun sonucu, adımları ve ayrıntılara giden bağlantıyla birlikte."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: tr
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portal Çalıştırmaları

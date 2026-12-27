@@ -1,6 +1,6 @@
 ---
 title: AI i webportalen
-description: Chatten med assistenten, listen over AI-udbydere og siden med AI-forbrug og kreditter i Rediaccs webportal.
+description: "AI-chatten i portalen: hvad den kan, hvornår den spørger, før den ændrer noget, og hvornår ikke, AI-udbyderne samt forbrug og kreditter."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: da
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Webportalen har tre AI-sider: chatten med assistenten, listen over udbydere, som chatten bruger, og en side, der viser modelforbruget og saldoen for Rediacc AI-kreditter. Chatten henter sin AI-profil fra den krypterede konfiguration, så du kan ikke sende beskeder, mens konfigurationen er låst ([Konfigurationslager](/da/docs/config-storage)).
+
+**Ændrer chatten noget uden at spørge?** Ja, noget. Den spørger før nogle trin og foretager andre ændringer uden et spørgsmål, for eksempel backup-snapshots, forks og ændringer i en fork. Reglerne står under [Assistentchat](#assistant-chat).
 
 ## Assistentchat
 

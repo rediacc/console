@@ -1,6 +1,6 @@
 ---
 title: Janela Autónoma e Chave da Máquina
-description: Deixe o agente do Rediacc continuar a trabalhar sem ninguém presente, durante uma janela fixa ou com uma chave de máquina, e os riscos de cada opção.
+description: "Deixe o agente trabalhar durante a noite sem ninguém presente: uma janela de 8, 12 ou 24 horas ou uma chave de máquina, e os riscos de cada opção."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Por omissão, nada acontece nas máquinas de uma equipa enquanto não estiver ninguém presente. Um administrador da equipa pode permitir que o agente continue a trabalhar sem supervisão durante uma janela fixa, e um proprietário da organização pode, em alternativa, optar por uma chave de máquina, que funciona no máximo durante 30 dias. Ambas se aplicam apenas a correções automáticas seguras ([Operações Agênticas](/pt/docs/agentic-operations#findings)).

@@ -1,13 +1,14 @@
 ---
 title: Inventarul portalului
-description: Pagina principală Inventar, cu banda de utilizare pentru stocarea de backup, sisteme și credite AI și câte un card de stare pentru fiecare sistem.
+description: "Vedeți dintr-o privire dacă fiecare server este în stare bună: un card de stare pe sistem și cât se folosește din stocarea de backup, sisteme și credite AI."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: ro
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventarul portalului

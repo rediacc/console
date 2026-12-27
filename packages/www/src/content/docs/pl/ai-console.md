@@ -1,6 +1,6 @@
 ---
 title: AI w portalu
-description: Czat z asystentem w konsoli, lista dostawców AI oraz strona użycia AI i kredytów w portalu Rediacc.
+description: "Czat AI w portalu: co potrafi, kiedy pyta przed wprowadzeniem zmiany, a kiedy nie, dostawcy AI oraz użycie i kredyty."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: pl
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców, z której korzysta czat, oraz stronę pokazującą użycie modeli i saldo kredytów Rediacc AI. Czat odczytuje swój profil AI z zaszyfrowanej konfiguracji, więc wysyłanie jest wyłączone, dopóki konfiguracja jest zablokowana ([Magazyn konfiguracji](/pl/docs/config-storage)).
+
+**Czy czat zmienia coś bez pytania?** Niektóre rzeczy tak. Przed niektórymi krokami pyta, a inne zmiany wprowadza bez pytania, na przykład migawki kopii zapasowych, forki i zmiany wewnątrz forka. Zasady opisuje sekcja [Czat z asystentem](#assistant-chat).
 
 ## Czat z asystentem
 

@@ -1,14 +1,14 @@
 ---
 title: 门户运行记录
-description: 运行页面，列出在组织机器上执行过的所有命令，并提供筛选标签、步骤条和每次运行的详情链接。
+description: "最近 30 天的历史记录：在机器上执行过的每条命令，可按条件筛选，查看结果、步骤和详情链接。"
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: zh
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 门户运行记录

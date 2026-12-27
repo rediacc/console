@@ -1,6 +1,6 @@
 ---
 title: AI a webportálon
-description: A konzol asszisztenscsevegése, az AI-szolgáltatók listája, valamint az AI-használat és -kreditek oldala a Rediacc webportálon.
+description: "AI-csevegés a portálon: mire képes, mikor kérdez, mielőtt módosít valamit, és mikor nem, az AI-szolgáltatók, a használat és a kreditek."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: hu
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasználatot és a Rediacc AI kreditegyenlegét mutatja. A csevegés a titkosított konfigurációból olvassa be az AI-profilját, ezért zárolt konfiguráció esetén a küldés le van tiltva ([Konfigurációtár](/hu/docs/config-storage)).
+
+**Módosít a csevegés bármit kérdés nélkül?** Néhány dolgot igen. Egyes lépések előtt kérdez, más módosításokat pedig kérdés nélkül végez el, például mentési pillanatképeket, forkokat és forkon belüli módosításokat. A szabályok az [Asszisztenscsevegés](#assistant-chat) résznél olvashatók.
 
 ## Asszisztenscsevegés
 

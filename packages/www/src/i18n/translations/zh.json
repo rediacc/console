@@ -1991,7 +1991,7 @@
             },
             {
               "title": "用令牌，而不是浏览器登录",
-              "body": "API 令牌和机器密钥让智能体无需登录页面即可登录。"
+              "body": "API 令牌和机器机密让智能体无需登录页面即可登录。"
             },
             {
               "title": "统一的 JSON 格式",
@@ -7173,7 +7173,7 @@
           "steps": [
             {
               "command": "rdc vault enable --machine-secret <id>",
-              "description": "任务用机器密钥和 API 令牌注册，无需浏览器。令牌与其首次使用的 IP 地址绑定，因此请使用自托管的 runner 或固定 IP。",
+              "description": "任务用机器机密和 API 令牌注册，无需浏览器。令牌与其首次使用的 IP 地址绑定，因此请使用自托管的 runner 或固定 IP。",
               "icon": "git-branch",
               "title": "连接"
             },

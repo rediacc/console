@@ -1,6 +1,6 @@
 ---
 title: "Config Storageのセキュリティ"
-description: "Config Storageが守るもの、守れないもの、よくあるエラーの対処法"
+description: "Rediaccは保存されたパスワードやキーを読める？ Config Storageが守るもの、守れないもの、よくあるエラーの対処法。"
 category: "Guides"
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: ja
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Config Storageのセキュリティ
+
+Rediaccは、保存されたconfigからパスワードやキーなどの値を読み取ることはできません。サーバーが、configを開くキーを持っていないためです。ホスト型コマンドサービスで実行されるコマンドやチャットは別です。このサービスは、必要な部分を限られた時間だけ作業メモリ内で開きます（[何を、いつまで開くか](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
 
 Config Storageは、サーバーに保存されたデータが侵害されても、configが漏れないように作られています。改変されたウェブアプリを配信するサーバーは、別の場合です。このページでは、何が保護されるか、どんな設計でも防げないこと、よくあるエラーの解決方法を説明します。
 

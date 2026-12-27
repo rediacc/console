@@ -1,6 +1,6 @@
 ---
 title: Konfigurāciju krātuves reģistrēšana un sinhronizēšana
-description: Savienojiet CLI ar konfigurāciju krātuvi, reģistrējiet ierīces bez pārlūka, lasiet bezsaistē un atjaunojiet versijas
+description: "Savienojiet CLI ar konfigurāciju krātuvi, arī serverī bez pārlūka (ar ierīces noslēpumu), lasiet bezsaistē un atjaunojiet versijas."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: lv
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Reģistrēšana un sinhronizēšana

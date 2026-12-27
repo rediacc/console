@@ -1,6 +1,6 @@
 ---
 title: Config-Storage-Sicherheit
-description: Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt
+description: "Kann Rediacc gespeicherte Passwörter und Schlüssel lesen? Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: de
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sicherheit des Config Storage
+
+Rediacc kann aus einer gespeicherten Config weder Passwörter noch Schlüssel oder andere Werte lesen, weil sein Server keinen Schlüssel besitzt, der eine Config öffnet. Bei einem Befehl oder Chat, der auf dem gehosteten Befehlsdienst läuft, ist das anders: Dieser Dienst öffnet die benötigten Teile für eine begrenzte Zeit in seinem Arbeitsspeicher ([was er öffnet, und für wie lange](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Config Storage ist so gebaut, dass eine Kompromittierung der auf dem Server gespeicherten Daten keine Config preisgibt. Ein Server, der eine veränderte Web-App ausliefert, ist ein anderer Fall. Diese Seite legt dar, was geschützt ist, was kein Entwurf verhindern kann und wie man häufige Fehler behebt.
 

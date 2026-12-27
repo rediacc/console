@@ -2615,7 +2615,7 @@
   {
     "id": "search-13734",
     "content": "Fenster ohne Aufsicht und Maschinenschlüssel",
-    "excerpt": "Den Rediacc-Agenten weiterarbeiten lassen, während niemand anwesend ist, für ein festes Fenster oder mit einem Maschinenschlüssel, und die Risiken beider Wege.",
+    "excerpt": "Den Agenten über Nacht weiterarbeiten lassen, wenn niemand da ist: ein Fenster von 8, 12 oder 24 Stunden oder ein Maschinenschlüssel, und die Risiken beider.",
     "category": "Documentation",
     "page": "/de/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2624,8 +2624,8 @@
   },
   {
     "id": "search-13735",
-    "content": "Den Rediacc-Agenten weiterarbeiten lassen, während niemand anwesend ist, für ein festes Fenster oder mit einem Maschinenschlüssel, und die Risiken beider Wege.",
-    "excerpt": "Den Rediacc-Agenten weiterarbeiten lassen, während niemand anwesend ist, für ein festes Fenster oder mit einem Maschinenschlüssel, und die Risiken bei...",
+    "content": "Den Agenten über Nacht weiterarbeiten lassen, wenn niemand da ist: ein Fenster von 8, 12 oder 24 Stunden oder ein Maschinenschlüssel, und die Risiken beider.",
+    "excerpt": "Den Agenten über Nacht weiterarbeiten lassen, wenn niemand da ist: ein Fenster von 8, 12 oder 24 Stunden oder ein Maschinenschlüssel, und die Risiken...",
     "category": "Documentation",
     "page": "/de/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -3353,7 +3353,7 @@
   {
     "id": "search-13800",
     "content": "Remote-MCP-Server",
-    "excerpt": "Grants, Zugangsdaten, OAuth-Anmeldung, Token-Laufzeiten, Regionen und Rate-Limits des Rediacc-Remote-MCP-Servers.",
+    "excerpt": "claude.ai verbinden, ohne etwas auf dem Computer zu installieren: Remote-MCP-Server, Anmeldung, was ein Grant erlaubt, Token-Laufzeiten, Regionen und Limits.",
     "category": "Documentation",
     "page": "/de/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -3362,8 +3362,8 @@
   },
   {
     "id": "search-13801",
-    "content": "Grants, Zugangsdaten, OAuth-Anmeldung, Token-Laufzeiten, Regionen und Rate-Limits des Rediacc-Remote-MCP-Servers.",
-    "excerpt": "Grants, Zugangsdaten, OAuth-Anmeldung, Token-Laufzeiten, Regionen und Rate-Limits des Rediacc-Remote-MCP-Servers.",
+    "content": "claude.ai verbinden, ohne etwas auf dem Computer zu installieren: Remote-MCP-Server, Anmeldung, was ein Grant erlaubt, Token-Laufzeiten, Regionen und Limits.",
+    "excerpt": "claude.ai verbinden, ohne etwas auf dem Computer zu installieren: Remote-MCP-Server, Anmeldung, was ein Grant erlaubt, Token-Laufzeiten, Regionen und...",
     "category": "Documentation",
     "page": "/de/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -3393,8 +3393,8 @@
   {
     "id": "search-13804",
     "content": "Remote-MCP-Server",
-    "body": "Der Remote-MCP-Server lässt einen Agenten eine Config erreichen, ohne dass rdc auf dem Rechner des Agenten installiert ist. Jeder Agent verbindet sich mit der URL eines Grants, https://mcp.<region>.rediacc.cloud/g/<grantId>. Der Grant legt eine Config, ein Ablaufdatum und einen Scope fest: ein Nur-Lesen-Flag, eine Tool-Allowlist sowie Namensmuster für Maschinen und Repositories. Tool-Aufrufe laufen auf dem Executor der Organisation. Der von Rediacc gehostete Executor öffnet in seinem Arbeitsspeicher die Maschinen und Repositories des Grants mit ihren Secrets sowie den SSH-Schlüssel und die Einstellungen der Config. Er kann sie zwischen Aufrufen geöffnet halten, bis der Grant endet (Einzelheiten).",
-    "excerpt": "Der Remote-MCP-Server lässt einen Agenten eine Config erreichen, ohne dass rdc auf dem Rechner des Agenten installiert ist. Jeder Agent verbindet sich...",
+    "body": "Um claude.ai oder eine ähnliche KI-App zu verbinden, erstellen Sie im Portal einen Grant, geben der App dessen URL und melden sich an. Auf dem Computer muss nichts installiert werden. Der Remote-MCP-Server lässt einen Agenten eine Config erreichen, ohne dass rdc auf dem Rechner des Agenten installiert ist. Jeder Agent verbindet sich mit der URL eines Grants, https://mcp.<region>.rediacc.cloud/g/<grantId>. Der Grant legt eine Config, ein Ablaufdatum und einen Scope fest: ein Nur-Lesen-Flag, eine Tool-Allowlist sowie Namensmuster für Maschinen und Repositories. Tool-Aufrufe laufen auf dem Executor der Organisation. Der von Rediacc gehostete Executor öffnet in seinem Arbeitsspeicher die Maschinen und Repositories des Grants mit ihren Secrets sowie den SSH-Schlüssel und die Einstellungen der Config. Er kann sie zwischen Aufrufen geöffnet halten, bis der Grant endet (Einzelheiten).",
+    "excerpt": "Um claude.ai oder eine ähnliche KI-App zu verbinden, erstellen Sie im Portal einen Grant, geben der App dessen URL und melden sich an. Auf dem Compute...",
     "category": "Documentation",
     "page": "/de/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -4202,7 +4202,7 @@
   {
     "id": "search-13876",
     "content": "KI im Webportal",
-    "excerpt": "Der Assistenten-Chat der Konsole, die Liste der KI-Anbieter und die Seite zu KI-Nutzung und Guthaben im Rediacc-Webportal.",
+    "excerpt": "Der KI-Chat im Portal: was er kann, wann er vor einer Änderung fragt und wann nicht, die KI-Anbieter sowie Nutzung und Guthaben.",
     "category": "Documentation",
     "page": "/de/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -4211,8 +4211,8 @@
   },
   {
     "id": "search-13877",
-    "content": "Der Assistenten-Chat der Konsole, die Liste der KI-Anbieter und die Seite zu KI-Nutzung und Guthaben im Rediacc-Webportal.",
-    "excerpt": "Der Assistenten-Chat der Konsole, die Liste der KI-Anbieter und die Seite zu KI-Nutzung und Guthaben im Rediacc-Webportal.",
+    "content": "Der KI-Chat im Portal: was er kann, wann er vor einer Änderung fragt und wann nicht, die KI-Anbieter sowie Nutzung und Guthaben.",
+    "excerpt": "Der KI-Chat im Portal: was er kann, wann er vor einer Änderung fragt und wann nicht, die KI-Anbieter sowie Nutzung und Guthaben.",
     "category": "Documentation",
     "page": "/de/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-13880",
     "content": "KI im Webportal",
-    "body": "Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Guthaben für Rediacc AI ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist (Config Storage).",
+    "body": "Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Guthaben für Rediacc AI ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist (Config Storage). Ändert der Chat etwas, ohne zu fragen? Manches schon. Vor manchen Schritten fragt er, andere Änderungen nimmt er ohne Rückfrage vor, etwa Backup-Snapshots, Forks und Änderungen in einem Fork. Die Regeln stehen unter Assistenten-Chat.",
     "excerpt": "Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das...",
     "category": "Documentation",
     "page": "/de/docs/ai-console",
@@ -9392,7 +9392,7 @@
   {
     "id": "search-14323",
     "content": "Config-Storage-Sicherheit",
-    "excerpt": "Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt",
+    "excerpt": "Kann Rediacc gespeicherte Passwörter und Schlüssel lesen? Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt.",
     "category": "Documentation",
     "page": "/de/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -9401,8 +9401,8 @@
   },
   {
     "id": "search-14324",
-    "content": "Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt",
-    "excerpt": "Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt",
+    "content": "Kann Rediacc gespeicherte Passwörter und Schlüssel lesen? Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt.",
+    "excerpt": "Kann Rediacc gespeicherte Passwörter und Schlüssel lesen? Was Config Storage schützt, was es nicht schützen kann und wie man häufige Fehler behebt.",
     "category": "Documentation",
     "page": "/de/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -9432,8 +9432,8 @@
   {
     "id": "search-14327",
     "content": "Config-Storage-Sicherheit",
-    "body": "# Sicherheit des Config Storage Config Storage ist so gebaut, dass eine Kompromittierung der auf dem Server gespeicherten Daten keine Config preisgibt. Ein Server, der eine veränderte Web-App ausliefert, ist ein anderer Fall. Diese Seite legt dar, was geschützt ist, was kein Entwurf verhindern kann und wie man häufige Fehler behebt.",
-    "excerpt": "# Sicherheit des Config Storage Config Storage ist so gebaut, dass eine Kompromittierung der auf dem Server gespeicherten Daten keine Config preisgibt...",
+    "body": "# Sicherheit des Config Storage Rediacc kann aus einer gespeicherten Config weder Passwörter noch Schlüssel oder andere Werte lesen, weil sein Server keinen Schlüssel besitzt, der eine Config öffnet. Bei einem Befehl oder Chat, der auf dem gehosteten Befehlsdienst läuft, ist das anders: Dieser Dienst öffnet die benötigten Teile für eine begrenzte Zeit in seinem Arbeitsspeicher (was er öffnet, und für wie lange). Config Storage ist so gebaut, dass eine Kompromittierung der auf dem Server gespeicherten Daten keine Config preisgibt. Ein Server, der eine veränderte Web-App ausliefert, ist ein anderer Fall. Diese Seite legt dar, was geschützt ist, was kein Entwurf verhindern kann und wie man häufige Fehler behebt.",
+    "excerpt": "# Sicherheit des Config Storage Rediacc kann aus einer gespeicherten Config weder Passwörter noch Schlüssel oder andere Werte lesen, weil sein Server...",
     "category": "Documentation",
     "page": "/de/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -9527,7 +9527,7 @@
   {
     "id": "search-14335",
     "content": "Config-Storage-Registrierung und -Synchronisierung",
-    "excerpt": "Die CLI mit Config Storage verbinden, Maschinen ohne Bildschirm registrieren, offline lesen und Versionen wiederherstellen",
+    "excerpt": "Die CLI mit Config Storage verbinden, auch auf einem Server ohne Browser (mit einem Maschinen-Secret), offline lesen und Versionen wiederherstellen.",
     "category": "Documentation",
     "page": "/de/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -9536,8 +9536,8 @@
   },
   {
     "id": "search-14336",
-    "content": "Die CLI mit Config Storage verbinden, Maschinen ohne Bildschirm registrieren, offline lesen und Versionen wiederherstellen",
-    "excerpt": "Die CLI mit Config Storage verbinden, Maschinen ohne Bildschirm registrieren, offline lesen und Versionen wiederherstellen",
+    "content": "Die CLI mit Config Storage verbinden, auch auf einem Server ohne Browser (mit einem Maschinen-Secret), offline lesen und Versionen wiederherstellen.",
+    "excerpt": "Die CLI mit Config Storage verbinden, auch auf einem Server ohne Browser (mit einem Maschinen-Secret), offline lesen und Versionen wiederherstellen.",
     "category": "Documentation",
     "page": "/de/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -16412,7 +16412,7 @@
   {
     "id": "search-14948",
     "content": "Portal-Inventar",
-    "excerpt": "Die Inventar-Startseite mit der Nutzungsleiste für Backup-Speicher, Maschinen und KI-Guthaben und einer Statuskarte pro Maschine.",
+    "excerpt": "Auf einen Blick sehen, ob jeder Server gesund ist: eine Statuskarte pro Maschine und wie viel Backup-Speicher, Maschinen und KI-Guthaben genutzt werden.",
     "category": "Documentation",
     "page": "/de/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -16421,8 +16421,8 @@
   },
   {
     "id": "search-14949",
-    "content": "Die Inventar-Startseite mit der Nutzungsleiste für Backup-Speicher, Maschinen und KI-Guthaben und einer Statuskarte pro Maschine.",
-    "excerpt": "Die Inventar-Startseite mit der Nutzungsleiste für Backup-Speicher, Maschinen und KI-Guthaben und einer Statuskarte pro Maschine.",
+    "content": "Auf einen Blick sehen, ob jeder Server gesund ist: eine Statuskarte pro Maschine und wie viel Backup-Speicher, Maschinen und KI-Guthaben genutzt werden.",
+    "excerpt": "Auf einen Blick sehen, ob jeder Server gesund ist: eine Statuskarte pro Maschine und wie viel Backup-Speicher, Maschinen und KI-Guthaben genutzt werde...",
     "category": "Documentation",
     "page": "/de/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -16679,7 +16679,7 @@
   {
     "id": "search-14972",
     "content": "Portal-Ausführungen",
-    "excerpt": "Die Seite Ausführungen mit allen Befehlen, die auf den Maschinen der Organisation gelaufen sind, den Filter-Chips, dem Schrittbalken und dem Link zu den Details jeder Ausführung.",
+    "excerpt": "Der Verlauf der letzten 30 Tage: jeder Befehl, der auf den Maschinen lief, mit Filtern, Ergebnis, Schritten und einem Link zu den Details.",
     "category": "Documentation",
     "page": "/de/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -16688,8 +16688,8 @@
   },
   {
     "id": "search-14973",
-    "content": "Die Seite Ausführungen mit allen Befehlen, die auf den Maschinen der Organisation gelaufen sind, den Filter-Chips, dem Schrittbalken und dem Link zu den Details jeder Ausführung.",
-    "excerpt": "Die Seite Ausführungen mit allen Befehlen, die auf den Maschinen der Organisation gelaufen sind, den Filter-Chips, dem Schrittbalken und dem Link zu d...",
+    "content": "Der Verlauf der letzten 30 Tage: jeder Befehl, der auf den Maschinen lief, mit Filtern, Ergebnis, Schritten und einem Link zu den Details.",
+    "excerpt": "Der Verlauf der letzten 30 Tage: jeder Befehl, der auf den Maschinen lief, mit Filtern, Ergebnis, Schritten und einem Link zu den Details.",
     "category": "Documentation",
     "page": "/de/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -20168,7 +20168,7 @@
   {
     "id": "search-15284",
     "content": "Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung",
-    "excerpt": "Die Passkey-Rollen, wie gefährliche Befehle freigegeben werden, was beim Wechsel des Organisationsschlüssels geschieht und was sich wiederherstellen lässt.",
+    "excerpt": "Warum manche Befehle einen Tipp auf den Passkey verlangen, wie man sie bis zu 8 Stunden erlaubt, was ein Schlüsselwechsel bewirkt und was wiederherstellbar ist.",
     "category": "Documentation",
     "page": "/de/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -20177,8 +20177,8 @@
   },
   {
     "id": "search-15285",
-    "content": "Die Passkey-Rollen, wie gefährliche Befehle freigegeben werden, was beim Wechsel des Organisationsschlüssels geschieht und was sich wiederherstellen lässt.",
-    "excerpt": "Die Passkey-Rollen, wie gefährliche Befehle freigegeben werden, was beim Wechsel des Organisationsschlüssels geschieht und was sich wiederherstellen l...",
+    "content": "Warum manche Befehle einen Tipp auf den Passkey verlangen, wie man sie bis zu 8 Stunden erlaubt, was ein Schlüsselwechsel bewirkt und was wiederherstellbar ist.",
+    "excerpt": "Warum manche Befehle einen Tipp auf den Passkey verlangen, wie man sie bis zu 8 Stunden erlaubt, was ein Schlüsselwechsel bewirkt und was wiederherste...",
     "category": "Documentation",
     "page": "/de/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -20231,7 +20231,7 @@
   {
     "id": "search-15290",
     "content": "Freigaben",
-    "body": "Safe mode (Standard). Ein Tipp pro gefährlichem Befehl. Jede Freigabe signiert genau diesen Befehl und gilt einmal. Auf eigenes Risiko erlauben. Die Organisation aktiviert es (standardmäßig aus). Ein Mitglied schaltet es für 15 Minuten bis 8 Stunden ein, ein Banner zeigt es an, solange es an ist, und es endet, wenn die Config sperrt. Nicht abgedeckt. Grand-Repositories und das Löschen ganzer Repositories fragen auch, während „Auf eigenes Risiko erlauben“ eingeschaltet ist, und „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die eine KI vorschlägt. Die KI fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen. Geplante Routinen. Sicherheitsprüfungen, Backups und Zustandsprüfungen wenden nur die Lösungstypen an, die ein Admin vorab freigegeben hat, auf den freigegebenen Maschinen und Repositories. Alles andere wartet auf eine Person.",
+    "body": "Safe mode (Standard). Ein Tipp pro gefährlichem Befehl. Jede Freigabe signiert genau diesen Befehl und gilt einmal. Auf eigenes Risiko erlauben. Die Organisation aktiviert es (standardmäßig aus). Ein Mitglied schaltet es für 15 Minuten bis 8 Stunden ein. In dieser Zeit laufen gefährliche Befehle ohne Tipp, abgesehen von den Ausnahmen unten. Ein Banner zeigt es an, solange es an ist, und es endet, wenn die Config sperrt. Nicht abgedeckt. Grand-Repositories und das Löschen ganzer Repositories fragen auch, während „Auf eigenes Risiko erlauben“ eingeschaltet ist, und „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die eine KI vorschlägt. Die KI fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen. Geplante Routinen. Sicherheitsprüfungen, Backups und Zustandsprüfungen wenden nur die Lösungstypen an, die ein Admin vorab freigegeben hat, auf den freigegebenen Maschinen und Repositories. Alles andere wartet auf eine Person.",
     "excerpt": "Safe mode (Standard). Ein Tipp pro gefährlichem Befehl. Jede Freigabe signiert genau diesen Befehl und gilt einmal. Auf eigenes Risiko erlauben. Die O...",
     "category": "Documentation",
     "page": "/de/docs/security-model-approvals",

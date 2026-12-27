@@ -1,6 +1,6 @@
 ---
 title: 配置存储安全
-description: 配置存储保护什么、无法保护什么，以及如何排除常见错误
+description: "Rediacc 能读取已存储的密码和密钥吗？配置存储保护什么、无法保护什么，以及如何排除常见错误。"
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: zh
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 配置存储安全
+
+Rediacc 无法从已存储的配置中读取密码、密钥或其他值，因为它的服务器没有能打开配置的密钥。在托管命令服务上运行的命令或聊天则不同：该服务会在限定时间内，在其工作内存中打开所需的部分（[打开什么，打开多久](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
 
 配置存储的设计目标，是即使服务器上存储的数据被攻破，配置也不会暴露。提供被篡改的 Web 应用的服务器则是另一种情况。本页说明哪些内容受到保护、哪些是任何设计都无法阻止的，以及如何解决常见错误。
 

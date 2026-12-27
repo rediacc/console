@@ -1,6 +1,6 @@
 ---
 title: AI vo webovom portáli
-description: Chat s asistentom v konzole, zoznam poskytovateľov AI a stránka s využívaním AI a kreditmi vo webovom portáli Rediacc.
+description: "AI chat v portáli: čo dokáže, kedy sa pred zmenou opýta a kedy nie, poskytovatelia AI, využívanie a kredity."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: sk
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Webový portál má tri stránky AI: chat s asistentom, zoznam poskytovateľov, z ktorého chat čerpá, a stránku, ktorá ukazuje využívanie modelov a zostatok kreditu Rediacc AI. Chat číta svoj profil AI zo šifrovanej konfigurácie, preto sa správy nedajú odosielať, kým je konfigurácia zamknutá ([Úložisko konfigurácií](/sk/docs/config-storage)).
+
+**Mení chat niečo bez opýtania?** Niektoré veci áno. Pred niektorými krokmi sa pýta a iné zmeny robí bez otázky, napríklad zálohové snímky, forky a zmeny vo forku. Pravidlá nájdete v časti [Chat s asistentom](#assistant-chat).
 
 ## Chat s asistentom
 

@@ -1,6 +1,6 @@
 ---
 title: "Modelo de seguridad: aprobaciones, cambio de clave y recuperación"
-description: "Los roles de las passkeys, cómo se aprueban los comandos peligrosos, qué ocurre cuando cambia la clave de la organización y qué se puede recuperar."
+description: "Por qué algunos comandos piden una pulsación en la passkey, cómo permitirlos hasta 8 horas, qué hace un cambio de clave y qué se puede recuperar."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: es
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Modelo de seguridad: aprobaciones, cambio de clave y recuperación
@@ -28,7 +28,7 @@ Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o 
 ## Aprobaciones
 
 - **Modo seguro (predeterminado).** Una pulsación por comando peligroso. Cada aprobación firma exactamente ese comando y es válida una sola vez.
-- **Permitir con riesgo.** La organización lo activa (desactivado por defecto). Un miembro lo enciende durante un periodo de 15 minutos a 8 horas, un banner se muestra mientras está activo y termina cuando la configuración se bloquea.
+- **Permitir con riesgo.** La organización lo activa (desactivado por defecto). Un miembro lo enciende durante un periodo de 15 minutos a 8 horas. En ese tiempo, los comandos peligrosos se ejecutan sin pulsación, salvo las excepciones de abajo. Un banner se muestra mientras está activo y termina cuando la configuración se bloquea.
 - **No cubierto.** Los repositorios grand y el borrado de repositorios enteros preguntan también mientras Permitir con riesgo está activado, y Permitir con riesgo no cubre los comandos que propone una IA. La IA te pregunta antes de algunos pasos, y otros pasos pueden ejecutarse sin preguntar.
 - **Rutinas programadas.** Las comprobaciones de seguridad, las copias de seguridad y las comprobaciones de salud aplican solo los tipos de corrección que un administrador aprobó de antemano, en las máquinas y los repositorios aprobados. Todo lo demás espera a una persona.
 

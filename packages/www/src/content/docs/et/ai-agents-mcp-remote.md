@@ -1,6 +1,6 @@
 ---
 title: Kaug-MCP server
-description: Rediacci kaug-MCP serveri load, mandaadid, OAuth-sisselogimine, tokenite eluiga, regioonid ja kiiruspiirangud.
+description: "Ühenda claude.ai ilma arvutisse midagi paigaldamata: kaug-MCP server, sisselogimine, mida luba võimaldab, tokenite eluiga, regioonid ja piirangud."
 category: Guides
 tags:
   - ai-agents
@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: et
-sourceHash: "75974b2e79e5b2be"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks `rdc` paigaldatud. Iga agent ühendub loa URL-iga `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Luba nimetab ühe seadistuse, aegumise ja ulatuse: kirjutuskaitse lipp, tööriistade lubatud loend ning masina- ja hoidlanimede mustrid. Tööriistakutsed töötavad organisatsiooni käitajal. Rediacci majutatud käitaja avab oma töömälus loa masinad ja hoidlad koos nende saladustega ning seadistuse SSH-võtme ja seaded. See võib hoida neid kutsete vahel avatuna, kuni luba lõpeb ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+claude.ai või sarnase tehisaru rakenduse ühendamiseks loo portaalis luba, anna rakendusele loa URL ja logi sisse. Arvutisse ei pea midagi paigaldama. Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks `rdc` paigaldatud. Iga agent ühendub loa URL-iga `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Luba nimetab ühe seadistuse, aegumise ja ulatuse: kirjutuskaitse lipp, tööriistade lubatud loend ning masina- ja hoidlanimede mustrid. Tööriistakutsed töötavad organisatsiooni käitajal. Rediacci majutatud käitaja avab oma töömälus loa masinad ja hoidlad koos nende saladustega ning seadistuse SSH-võtme ja seaded. See võib hoida neid kutsete vahel avatuna, kuni luba lõpeb ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Agendi ühendamine
 

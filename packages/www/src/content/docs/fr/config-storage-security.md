@@ -1,6 +1,6 @@
 ---
 title: Sécurité du stockage de configuration
-description: "Ce que le stockage de configuration protège, ce qu'il ne peut pas protéger et comment corriger les erreurs courantes"
+description: "Rediacc peut-il lire les mots de passe et clés enregistrés ? Ce que le stockage de configuration protège ou non, et comment corriger les erreurs."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: fr
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sécurité du stockage de configuration
+
+Rediacc ne peut lire ni les mots de passe, ni les clés, ni les autres valeurs d'une configuration stockée, car son serveur ne détient aucune clé qui en ouvre une. Une commande ou un chat qui s'exécute sur le service de commandes hébergé, c'est différent : ce service ouvre les parties dont il a besoin dans sa mémoire vive pendant une durée limitée ([ce qu'il ouvre, et pendant combien de temps](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Le stockage de configuration est conçu pour qu'une compromission des données stockées sur le serveur n'expose aucune configuration. Un serveur qui sert une application web modifiée est un cas différent. Cette page indique ce qui est protégé, ce qu'aucune conception ne peut empêcher et comment résoudre les erreurs courantes.
 

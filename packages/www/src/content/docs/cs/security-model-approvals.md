@@ -1,6 +1,6 @@
 ---
 title: "Model zabezpečení: schvalování, změna klíče a obnova"
-description: "Role přístupových klíčů, jak se schvalují nebezpečné příkazy, co se stane při změně klíče organizace a co lze obnovit."
+description: "Proč některé příkazy chtějí potvrzení přístupovým klíčem, jak je povolit až na 8 hodin, co udělá změna klíče a co lze obnovit."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: cs
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Model zabezpečení: schvalování, změna klíče a obnova
@@ -28,7 +28,7 @@ Ve výchozím nastavení zastává obě úlohy jeden přístupový klíč, pokud
 ## Schvalování
 
 - **Bezpečný režim (výchozí).** Jedno potvrzení na každý nebezpečný příkaz. Každé schválení podepisuje právě tento příkaz a platí jednou.
-- **Nebezpečně povolit.** Povoluje ho organizace (ve výchozím stavu je vypnuto). Člen si ho zapne na 15 minut až 8 hodin, po dobu zapnutí se zobrazuje banner a skončí, když se konfigurace zamkne.
+- **Nebezpečně povolit.** Povoluje ho organizace (ve výchozím stavu je vypnuto). Člen si ho zapne na 15 minut až 8 hodin. V té době se nebezpečné příkazy spouštějí bez potvrzení, kromě výjimek uvedených níže. Po dobu zapnutí se zobrazuje banner a skončí, když se konfigurace zamkne.
 - **Čeho se to netýká.** Grand repozitáře a odstraňování celých repozitářů vyžadují potvrzení i při zapnutém režimu Nebezpečně povolit a tento režim se nevztahuje na příkazy, které navrhne AI. AI se před některými kroky člena zeptá a jiné kroky mohou proběhnout bez dotazu.
 - **Plánované rutiny.** Bezpečnostní kontroly, zálohy a kontroly stavu provádějí jen typy oprav, které správce předem schválil, a to na schválených strojích a repozitářích. Všechno ostatní čeká na člověka.
 

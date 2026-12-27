@@ -1,6 +1,6 @@
 ---
 title: "Bezpečnostný model: schvaľovanie, zmena kľúča a obnova"
-description: "Úlohy prístupových kľúčov, schvaľovanie nebezpečných príkazov, čo sa stane pri zmene kľúča organizácie a čo sa dá obnoviť."
+description: "Prečo niektoré príkazy chcú potvrdenie prístupovým kľúčom, ako ich povoliť až na 8 hodín, čo spraví zmena kľúča a čo sa dá obnoviť."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sk
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Bezpečnostný model: schvaľovanie, zmena kľúča a obnova
@@ -28,7 +28,7 @@ Predvolene robí obe úlohy jeden prístupový kľúč, ak dokáže odomykať. �
 ## Schvaľovanie
 
 - **Bezpečný režim (predvolený).** Jedno potvrdenie na každý nebezpečný príkaz. Každé schválenie podpisuje presne tento príkaz a platí raz.
-- **Rizikové povolenie.** Povoľuje ho organizácia (predvolene vypnuté). Člen ho zapne na 15 minút až 8 hodín, počas platnosti sa zobrazuje banner a skončí sa, keď sa konfigurácia zamkne.
+- **Rizikové povolenie.** Povoľuje ho organizácia (predvolene vypnuté). Člen ho zapne na 15 minút až 8 hodín. V tom čase sa nebezpečné príkazy spúšťajú bez potvrdenia, okrem výnimiek uvedených nižšie. Počas platnosti sa zobrazuje banner a skončí sa, keď sa konfigurácia zamkne.
 - **Nevzťahuje sa.** Zmeny hlavných (grand) repozitárov a odstránenie celého repozitára vyžadujú schválenie aj vtedy, keď je Rizikové povolenie zapnuté, a Rizikové povolenie sa nevzťahuje na príkazy, ktoré navrhne AI. AI sa pred niektorými krokmi pýta člena a iné kroky môžu prebehnúť bez otázky.
 - **Plánované rutiny.** Bezpečnostné kontroly, zálohy a kontroly stavu uplatňujú len typy opráv, ktoré správca vopred schválil, a len na schválených strojoch a repozitároch. Všetko ostatné čaká na človeka.
 

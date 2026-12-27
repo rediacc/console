@@ -1,6 +1,6 @@
 ---
 title: "Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas"
-description: "Prieigos raktų vaidmenys, kaip patvirtinamos pavojingos komandos, kas nutinka pakeitus organizacijos raktą ir ką galima atkurti."
+description: "Kodėl kai kurios komandos prašo prieigos rakto palietimo, kaip jas leisti iki 8 valandų, ką padaro rakto keitimas ir ką galima atkurti."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: lt
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas
@@ -28,7 +28,7 @@ Pagal numatytuosius nustatymus vienas prieigos raktas atlieka abu vaidmenis, jei
 ## Patvirtinimai
 
 - **Saugus režimas (numatytasis).** Vienas palietimas kiekvienai pavojingai komandai. Kiekvienas patvirtinimas pasirašo lygiai tą komandą ir galioja vieną kartą.
-- **Leisti rizikingai.** Šį režimą leidžia organizacija (pagal numatytuosius nustatymus išjungtas). Narys įjungia jį laikotarpiui nuo 15 minučių iki 8 valandų, kol jis įjungtas, rodoma juosta, o užsirakinus konfigūracijai jis baigiasi.
+- **Leisti rizikingai.** Šį režimą leidžia organizacija (pagal numatytuosius nustatymus išjungtas). Narys įjungia jį laikotarpiui nuo 15 minučių iki 8 valandų. Per tą laiką pavojingos komandos vykdomos be palietimo, išskyrus toliau nurodytas išimtis. Kol režimas įjungtas, rodoma juosta, o užsirakinus konfigūracijai jis baigiasi.
 - **Netaikoma.** Pagrindinėms (grand) saugykloms ir visos saugyklos ištrynimui patvirtinimo prašoma ir tada, kai įjungta „Leisti rizikingai“, o DI siūlomoms komandoms „Leisti rizikingai“ netaikoma. Prieš kai kuriuos veiksmus DI paklausia nario, o kiti veiksmai gali būti atliekami neklausiant.
 - **Suplanuotos reguliarios užduotys.** Saugumo patikros, atsarginės kopijos ir būklės patikros taiko tik tų tipų pataisymus, kurias administratorius patvirtino iš anksto, ir tik patvirtintuose įrenginiuose bei saugyklose. Visa kita laukia žmogaus.
 

@@ -1,13 +1,14 @@
 ---
 title: Zasoby w portalu
-description: Strona główna Zasoby z paskiem zużycia magazynu kopii, maszyn i kredytów AI oraz jedną kartą stanu na każdą maszynę.
+description: "Sprawdź jednym rzutem oka, czy każdy serwer działa dobrze: karta stanu na każdą maszynę oraz zużycie magazynu kopii, maszyn i kredytów AI."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: pl
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Zasoby w portalu

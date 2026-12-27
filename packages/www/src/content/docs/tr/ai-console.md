@@ -1,6 +1,6 @@
 ---
 title: Web Portalında Yapay Zekâ
-description: Rediacc web portalındaki konsol asistanı sohbeti, yapay zekâ sağlayıcı listesi ve yapay zekâ kullanımı ile kredi sayfası.
+description: "Portaldaki yapay zekâ sohbeti: neler yapabilir, bir şeyi değiştirmeden önce ne zaman sorar ve ne zaman sormaz, sağlayıcılar, kullanım ve krediler."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/tr/docs/config-storage)).
+
+**Sohbet sormadan bir şeyleri değiştirir mi?** Bazı şeyleri, evet. Bazı adımlardan önce sorar; yedek anlık görüntüleri, fork'lar ve bir fork içindeki değişiklikler gibi diğer değişiklikleri ise soru sormadan yapar. Kurallar [Asistan Sohbeti](#assistant-chat) bölümündedir.
 
 ## Asistan Sohbeti
 

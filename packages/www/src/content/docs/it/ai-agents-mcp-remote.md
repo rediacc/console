@@ -1,6 +1,6 @@
 ---
 title: Server MCP remoto
-description: Grant, credenziali, accesso OAuth, durata dei token, regioni e limiti di frequenza del server MCP remoto di Rediacc.
+description: "Collega claude.ai senza installare nulla sul computer: il server MCP remoto, l'accesso, cosa consente un grant, durata dei token, regioni e limiti."
 category: Guides
 tags:
   - ai-agents
@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: it
-sourceHash: "75974b2e79e5b2be"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Il server MCP remoto permette a un agente di raggiungere una configurazione senza che `rdc` sia installato sulla macchina dell'agente. Ogni agente si collega all'URL di un grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Il grant indica una configurazione, una scadenza e un ambito: un flag di sola lettura, una allowlist di strumenti e pattern di nomi di macchine e repository. Le chiamate agli strumenti vengono eseguite sull'executor dell'organizzazione. L'executor ospitato da Rediacc apre nella sua memoria di lavoro le macchine e i repository del grant con i loro segreti, nonché la chiave SSH e le impostazioni della configurazione. Può tenerli aperti tra una chiamata e l'altra fino al termine del grant ([dettagli](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Per collegare claude.ai o un'app di IA simile, crea un grant nel portale, fornisci all'app il suo URL e accedi. Non c'è nulla da installare sul computer. Il server MCP remoto permette a un agente di raggiungere una configurazione senza che `rdc` sia installato sulla macchina dell'agente. Ogni agente si collega all'URL di un grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Il grant indica una configurazione, una scadenza e un ambito: un flag di sola lettura, una allowlist di strumenti e pattern di nomi di macchine e repository. Le chiamate agli strumenti vengono eseguite sull'executor dell'organizzazione. L'executor ospitato da Rediacc apre nella sua memoria di lavoro le macchine e i repository del grant con i loro segreti, nonché la chiave SSH e le impostazioni della configurazione. Può tenerli aperti tra una chiamata e l'altra fino al termine del grant ([dettagli](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Collegare un agente
 

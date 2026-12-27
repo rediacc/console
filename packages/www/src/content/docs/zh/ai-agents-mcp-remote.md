@@ -1,6 +1,6 @@
 ---
 title: 远程 MCP 服务器
-description: Rediacc 远程 MCP 服务器的授权、凭证、OAuth 登录、令牌有效期、区域和速率限制。
+description: "无需在电脑上安装任何东西即可连接 claude.ai：远程 MCP 服务器、登录方式、授权允许的操作、令牌有效期、区域和各项限制。"
 category: Guides
 tags:
   - ai-agents
@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: zh
-sourceHash: "75974b2e79e5b2be"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-远程 MCP 服务器让代理无需在其所在机器上安装 `rdc` 就能访问某个配置。每个代理连接到一个授权的 URL：`https://mcp.<region>.rediacc.cloud/g/<grantId>`。授权会指明一个配置、一个到期时间和一个范围：只读标志、工具白名单，以及机器和仓库名称模式。工具调用在组织的执行器上运行。由 Rediacc 托管的执行器会在其工作内存中打开授权中的机器和仓库及其机密，以及配置的 SSH 密钥和设置。它可以在两次调用之间让它们保持打开，直到授权结束（[详情](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
+要连接 claude.ai 或类似的 AI 应用，请在门户中创建授权，把它的 URL 提供给该应用，然后登录。电脑上无需安装任何东西。远程 MCP 服务器让代理无需在其所在机器上安装 `rdc` 就能访问某个配置。每个代理连接到一个授权的 URL：`https://mcp.<region>.rediacc.cloud/g/<grantId>`。授权会指明一个配置、一个到期时间和一个范围：只读标志、工具白名单，以及机器和仓库名称模式。工具调用在组织的执行器上运行。由 Rediacc 托管的执行器会在其工作内存中打开授权中的机器和仓库及其机密，以及配置的 SSH 密钥和设置。它可以在两次调用之间让它们保持打开，直到授权结束（[详情](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
 
 ## 连接代理
 

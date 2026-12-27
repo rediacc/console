@@ -1,6 +1,6 @@
 ---
 title: 設定檔儲存空間的安全性
-description: 設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤
+description: "Rediacc 能讀取已儲存的密碼和金鑰嗎？設定檔儲存空間保護什麼、無法保護什麼，以及如何排除常見錯誤。"
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: zh-Hant
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 設定檔儲存空間的安全性
+
+Rediacc 無法從已儲存的設定檔讀取密碼、金鑰或其他值，因為它的伺服器沒有能開啟設定檔的金鑰。在代管指令服務上執行的指令或聊天則不同：該服務會在限定時間內，於其工作記憶體中開啟所需的部分（[開啟什麼，開啟多久](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
 
 設定檔儲存空間在設計上，即使伺服器上儲存的資料遭入侵，也不會洩露設定檔。提供遭竄改網頁應用程式的伺服器則是另一種情況。本頁說明受保護的內容、任何設計都無法阻擋的情況，以及常見錯誤的解決方法。
 

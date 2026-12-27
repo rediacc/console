@@ -1,6 +1,6 @@
 ---
 title: "Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie"
-description: "Role kluczy dostępu, sposób zatwierdzania niebezpiecznych poleceń, skutki zmiany klucza organizacji i to, co da się odzyskać."
+description: "Dlaczego niektóre polecenia proszą o potwierdzenie kluczem dostępu, jak zezwolić na nie maksymalnie na 8 godzin, co powoduje zmiana klucza i co da się odzyskać."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: pl
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie
@@ -28,7 +28,7 @@ Domyślnie jeden klucz dostępu robi jedno i drugie, jeśli potrafi odblokowywa�
 ## Zatwierdzenia
 
 - **Tryb bezpieczny (domyślny).** Jedno potwierdzenie na każde niebezpieczne polecenie. Każde zatwierdzenie podpisuje dokładnie to polecenie i jest ważne tylko raz.
-- **Niebezpieczne zezwolenie.** Włącza je organizacja (domyślnie wyłączone). Członek uruchamia je na okres od 15 minut do 8 godzin, w tym czasie widoczny jest baner, a kończy się po zablokowaniu konfiguracji.
+- **Niebezpieczne zezwolenie.** Włącza je organizacja (domyślnie wyłączone). Członek uruchamia je na okres od 15 minut do 8 godzin. W tym czasie niebezpieczne polecenia wykonują się bez potwierdzenia, poza wyjątkami opisanymi niżej. Gdy jest włączone, widoczny jest baner, a kończy się po zablokowaniu konfiguracji.
 - **Poza zakresem.** Repozytoria nadrzędne i usuwanie całych repozytoriów wymagają zatwierdzenia także przy włączonym Niebezpiecznym zezwoleniu, a Niebezpieczne zezwolenie nie obejmuje poleceń proponowanych przez AI. Przed niektórymi krokami AI pyta członka, a inne kroki mogą się wykonać bez pytania.
 - **Zadania cykliczne.** Kontrole bezpieczeństwa, kopie zapasowe i kontrole stanu stosują tylko te rodzaje napraw, które administrator zatwierdził z góry, na zatwierdzonych maszynach i repozytoriach. Wszystko inne czeka na człowieka.
 

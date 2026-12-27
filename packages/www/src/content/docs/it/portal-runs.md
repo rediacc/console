@@ -1,14 +1,14 @@
 ---
 title: Esecuzioni del portale
-description: La pagina Esecuzioni, con tutti i comandi lanciati sulle macchine dell'organizzazione, i filtri a chip, la barra dei passaggi e il link ai dettagli di ogni esecuzione.
+description: "La cronologia degli ultimi 30 giorni: ogni comando eseguito sulle macchine, con filtri, risultato, passaggi e un link ai dettagli."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: it
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Esecuzioni del portale

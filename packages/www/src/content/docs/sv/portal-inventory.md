@@ -1,13 +1,14 @@
 ---
 title: Portalens inventarium
-description: Startsidan Inventarium, med användningsraden för lagring för säkerhetskopior, maskiner och AI-krediter och ett statuskort per maskin.
+description: "Se med en blick om varje server är frisk: ett statuskort per maskin, och hur mycket lagring för säkerhetskopior, maskiner och AI-krediter som används."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: sv
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portalens inventarium

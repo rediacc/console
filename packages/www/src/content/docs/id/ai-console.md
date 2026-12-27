@@ -1,6 +1,6 @@
 ---
 title: AI di Portal Web
-description: Obrolan asisten di konsol, daftar penyedia AI, serta halaman pemakaian dan kredit AI di portal web Rediacc.
+description: "Obrolan AI di portal: apa yang bisa dilakukan, kapan bertanya sebelum mengubah sesuatu dan kapan tidak, penyedia AI, serta pemakaian dan kredit."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci ([Penyimpanan Konfigurasi](/id/docs/config-storage)).
+
+**Apakah obrolan mengubah sesuatu tanpa bertanya?** Untuk beberapa hal, ya. Obrolan bertanya sebelum beberapa langkah dan membuat perubahan lain tanpa bertanya, seperti snapshot cadangan, fork, dan perubahan di dalam fork. Aturannya ada di [Obrolan Asisten](#assistant-chat).
 
 ## Obrolan Asisten
 

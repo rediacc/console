@@ -1,14 +1,14 @@
 ---
 title: Portal-Inventar
-description: Die Inventar-Startseite mit der Nutzungsleiste für Backup-Speicher, Maschinen und KI-Guthaben und einer Statuskarte pro Maschine.
+description: "Auf einen Blick sehen, ob jeder Server gesund ist: eine Statuskarte pro Maschine und wie viel Backup-Speicher, Maschinen und KI-Guthaben genutzt werden."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: de
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portal-Inventar

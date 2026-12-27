@@ -1,6 +1,6 @@
 ---
 title: "Modello di sicurezza: approvazioni, cambio della chiave e ripristino"
-description: "I ruoli delle passkey, come vengono approvati i comandi pericolosi, cosa succede quando cambia la chiave dell'organizzazione e cosa è recuperabile."
+description: "Perché alcuni comandi chiedono un tocco sulla passkey, come consentirli per un massimo di 8 ore, cosa fa un cambio di chiave e cosa è recuperabile."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: it
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Modello di sicurezza: approvazioni, cambio della chiave e ripristino
@@ -28,7 +28,7 @@ Per impostazione predefinita una passkey svolge entrambi i compiti quando può s
 ## Approvazioni
 
 - **Safe mode (predefinita).** Un tocco per ogni comando pericoloso. Ogni approvazione firma esattamente quel comando ed è valida una sola volta.
-- **Consenti a proprio rischio.** Lo abilita l'organizzazione (disattivato per impostazione predefinita). Un membro lo attiva per un periodo da 15 minuti a 8 ore, un banner resta visibile mentre è attivo e termina quando la configurazione si blocca.
+- **Consenti a proprio rischio.** Lo abilita l'organizzazione (disattivato per impostazione predefinita). Un membro lo attiva per un periodo da 15 minuti a 8 ore. In quel tempo i comandi pericolosi vengono eseguiti senza tocco, a parte le eccezioni qui sotto. Un banner resta visibile mentre è attivo e termina quando la configurazione si blocca.
 - **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda.
 - **Routine pianificate.** Controlli di sicurezza, backup e controlli di salute applicano solo i tipi di correzione pre-approvati da un admin, sulle macchine e sui repository approvati. Qualsiasi altra cosa attende una persona.
 

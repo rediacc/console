@@ -1,6 +1,6 @@
 ---
 title: "Model Keamanan: Persetujuan, Pergantian Kunci, dan Pemulihan"
-description: "Peran passkey, cara perintah berbahaya disetujui, apa yang terjadi saat kunci organisasi berganti, dan apa yang dapat dipulihkan."
+description: "Mengapa sebagian perintah meminta ketukan passkey, cara mengizinkannya hingga 8 jam, apa akibat pergantian kunci, dan apa yang dapat dipulihkan."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: id
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Model keamanan: persetujuan, pergantian kunci, dan pemulihan
@@ -28,7 +28,7 @@ Secara default, satu passkey menjalankan keduanya jika dapat membuka kunci. Seor
 ## Persetujuan
 
 - **Mode aman (default).** Satu ketukan per perintah berbahaya. Setiap persetujuan menandatangani tepat perintah itu dan berlaku satu kali.
-- **Izin Berbahaya.** Organisasi mengaktifkannya (nonaktif secara default). Anggota menyalakannya selama 15 menit sampai 8 jam, banner tampil selama aktif, dan mode ini berakhir saat konfigurasi dikunci.
+- **Izin Berbahaya.** Organisasi mengaktifkannya (nonaktif secara default). Anggota menyalakannya selama 15 menit sampai 8 jam. Selama waktu itu perintah berbahaya berjalan tanpa ketukan, kecuali pengecualian di bawah ini. Banner tampil selama aktif, dan mode ini berakhir saat konfigurasi dikunci.
 - **Tidak tercakup.** Repositori grand dan penghapusan seluruh repositori tetap meminta persetujuan meskipun Izin Berbahaya sedang aktif, dan Izin Berbahaya tidak mencakup perintah yang diusulkan AI. AI bertanya kepada anggota sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan.
 - **Rutinitas terjadwal.** Pemeriksaan keamanan, pencadangan, dan pemeriksaan kesehatan hanya menerapkan jenis perbaikan yang sudah disetujui admin sebelumnya, pada mesin dan repositori yang disetujui. Tindakan lain menunggu keputusan orang.
 

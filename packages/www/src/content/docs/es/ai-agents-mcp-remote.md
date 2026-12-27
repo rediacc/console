@@ -1,6 +1,6 @@
 ---
 title: Servidor MCP remoto
-description: Concesiones, credenciales, inicio de sesión con OAuth, duración de los tokens, regiones y límites de tasa del servidor MCP remoto de Rediacc.
+description: "Conecta claude.ai sin instalar nada en el ordenador: el servidor MCP remoto, el inicio de sesión, qué permite una concesión, duración de tokens, regiones y límites."
 category: Guides
 tags:
   - ai-agents
@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: es
-sourceHash: "75974b2e79e5b2be"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-El servidor MCP remoto permite que un agente acceda a una configuración sin tener `rdc` instalado en su máquina. Cada agente se conecta a la URL de una concesión (grant), `https://mcp.<region>.rediacc.cloud/g/<grantId>`. La concesión nombra una configuración, un vencimiento y un ámbito: un indicador de solo lectura, una lista de herramientas permitidas y patrones de nombres de máquinas y repositorios. Las llamadas a herramientas se ejecutan en el ejecutor de la organización. El ejecutor que aloja Rediacc abre en su memoria de trabajo las máquinas y los repositorios de la concesión con sus secretos, así como la clave SSH y los ajustes de la configuración. Puede conservarlos abiertos entre llamadas hasta que termine la concesión ([detalles](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Para conectar claude.ai o una aplicación de IA parecida, crea una concesión en el portal, dale a la aplicación su URL e inicia sesión. No hay que instalar nada en el ordenador. El servidor MCP remoto permite que un agente acceda a una configuración sin tener `rdc` instalado en su máquina. Cada agente se conecta a la URL de una concesión (grant), `https://mcp.<region>.rediacc.cloud/g/<grantId>`. La concesión nombra una configuración, un vencimiento y un ámbito: un indicador de solo lectura, una lista de herramientas permitidas y patrones de nombres de máquinas y repositorios. Las llamadas a herramientas se ejecutan en el ejecutor de la organización. El ejecutor que aloja Rediacc abre en su memoria de trabajo las máquinas y los repositorios de la concesión con sus secretos, así como la clave SSH y los ajustes de la configuración. Puede conservarlos abiertos entre llamadas hasta que termine la concesión ([detalles](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Conectar un agente
 

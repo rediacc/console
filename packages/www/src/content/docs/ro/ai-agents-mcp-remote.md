@@ -1,6 +1,6 @@
 ---
 title: Server MCP la distanță
-description: Autorizații, date de autentificare, conectare prin OAuth, durata de viață a tokenurilor, regiuni și limite de rată ale serverului MCP la distanță Rediacc.
+description: "Conectați claude.ai fără să instalați nimic pe calculator: serverul MCP la distanță, conectarea, ce permite o autorizație, durata tokenurilor, regiuni și limite."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: ro
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Serverul MCP la distanță permite unui agent să ajungă la o singură configurație fără ca `rdc` să fie instalat pe sistemul agentului. Fiecare agent se conectează la URL-ul unei autorizații, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Autorizația indică o singură configurație, o dată de expirare și un domeniu de aplicare: un indicator de acces numai pentru citire, o listă de instrumente permise și modele de nume pentru sisteme și depozite. Apelurile de instrumente rulează pe executantul organizației. Executantul găzduit de Rediacc deschide în memoria sa de lucru sistemele și depozitele din autorizație, cu secretele lor, precum și cheia SSH și setările configurației. Le poate păstra deschise între apeluri până când autorizația se încheie ([detalii](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Pentru a conecta claude.ai sau o aplicație AI similară, creați o autorizație în portal, dați aplicației URL-ul acesteia și conectați-vă. Pe calculator nu trebuie instalat nimic. Serverul MCP la distanță permite unui agent să ajungă la o singură configurație fără ca `rdc` să fie instalat pe sistemul agentului. Fiecare agent se conectează la URL-ul unei autorizații, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Autorizația indică o singură configurație, o dată de expirare și un domeniu de aplicare: un indicator de acces numai pentru citire, o listă de instrumente permise și modele de nume pentru sisteme și depozite. Apelurile de instrumente rulează pe executantul organizației. Executantul găzduit de Rediacc deschide în memoria sa de lucru sistemele și depozitele din autorizație, cu secretele lor, precum și cheia SSH și setările configurației. Le poate păstra deschise între apeluri până când autorizația se încheie ([detalii](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Conectarea unui agent
 

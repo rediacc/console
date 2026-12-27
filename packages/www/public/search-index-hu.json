@@ -2192,7 +2192,7 @@
   {
     "id": "search-30737",
     "content": "Felügyelet nélküli időablak és gépkulcs",
-    "excerpt": "Hagyja, hogy a Rediacc ügynöke akkor is dolgozzon, amikor senki nincs jelen, meghatározott időablakban vagy gépkulccsal, és ismerje meg mindkét megoldás kockázatait.",
+    "excerpt": "Az ügynök éjszaka is dolgozhat, amikor senki sincs jelen: 8, 12 vagy 24 órás időablakban vagy gépkulccsal, és mindkettő kockázatai.",
     "category": "Documentation",
     "page": "/hu/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-30738",
-    "content": "Hagyja, hogy a Rediacc ügynöke akkor is dolgozzon, amikor senki nincs jelen, meghatározott időablakban vagy gépkulccsal, és ismerje meg mindkét megoldás kockázatait.",
-    "excerpt": "Hagyja, hogy a Rediacc ügynöke akkor is dolgozzon, amikor senki nincs jelen, meghatározott időablakban vagy gépkulccsal, és ismerje meg mindkét megold...",
+    "content": "Az ügynök éjszaka is dolgozhat, amikor senki sincs jelen: 8, 12 vagy 24 órás időablakban vagy gépkulccsal, és mindkettő kockázatai.",
+    "excerpt": "Az ügynök éjszaka is dolgozhat, amikor senki sincs jelen: 8, 12 vagy 24 órás időablakban vagy gépkulccsal, és mindkettő kockázatai.",
     "category": "Documentation",
     "page": "/hu/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-30803",
     "content": "Távoli MCP-kiszolgáló",
-    "excerpt": "A Rediacc távoli MCP-kiszolgálójának engedélyei, hitelesítő adatai, OAuth-bejelentkezése, tokenélettartamai, régiói és sebességkorlátai.",
+    "excerpt": "A claude.ai csatlakoztatása telepítés nélkül: a távoli MCP-kiszolgáló, a bejelentkezés, mit enged meg egy engedély, tokenélettartamok, régiók és korlátok.",
     "category": "Documentation",
     "page": "/hu/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-30804",
-    "content": "A Rediacc távoli MCP-kiszolgálójának engedélyei, hitelesítő adatai, OAuth-bejelentkezése, tokenélettartamai, régiói és sebességkorlátai.",
-    "excerpt": "A Rediacc távoli MCP-kiszolgálójának engedélyei, hitelesítő adatai, OAuth-bejelentkezése, tokenélettartamai, régiói és sebességkorlátai.",
+    "content": "A claude.ai csatlakoztatása telepítés nélkül: a távoli MCP-kiszolgáló, a bejelentkezés, mit enged meg egy engedély, tokenélettartamok, régiók és korlátok.",
+    "excerpt": "A claude.ai csatlakoztatása telepítés nélkül: a távoli MCP-kiszolgáló, a bejelentkezés, mit enged meg egy engedély, tokenélettartamok, régiók és korlá...",
     "category": "Documentation",
     "page": "/hu/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-30807",
     "content": "Távoli MCP-kiszolgáló",
-    "body": "A távoli MCP-kiszolgálóval az ügynök úgy ér el egy konfigurációt, hogy az ügynök gépén nincs telepítve az rdc. Minden ügynök egy engedély URL-jéhez kapcsolódik: https://mcp.<region>.rediacc.cloud/g/<grantId>. Az engedély egy konfigurációt, egy lejáratot és egy hatókört nevez meg: csak olvasást előíró jelzőt, eszköz-engedélyezőlistát, valamint gép- és adattárnév-mintákat. Az eszközhívások a szervezet végrehajtóján futnak. A Rediacc által üzemeltetett végrehajtó a munkamemóriájában nyitja meg az engedélyben szereplő gépeket és adattárakat a titkaikkal, valamint a konfiguráció SSH-kulcsát és beállításait. Ezeket a hívások között is nyitva tarthatja, amíg az engedély véget nem ér (részletek).",
-    "excerpt": "A távoli MCP-kiszolgálóval az ügynök úgy ér el egy konfigurációt, hogy az ügynök gépén nincs telepítve az rdc. Minden ügynök egy engedély URL-jéhez ka...",
+    "body": "A claude.ai vagy egy hasonló MI-alkalmazás csatlakoztatásához hozzon létre engedélyt a portálon, adja meg az alkalmazásnak az engedély URL-jét, és jelentkezzen be. A számítógépre semmit sem kell telepíteni. A távoli MCP-kiszolgálóval az ügynök úgy ér el egy konfigurációt, hogy az ügynök gépén nincs telepítve az rdc. Minden ügynök egy engedély URL-jéhez kapcsolódik: https://mcp.<region>.rediacc.cloud/g/<grantId>. Az engedély egy konfigurációt, egy lejáratot és egy hatókört nevez meg: csak olvasást előíró jelzőt, eszköz-engedélyezőlistát, valamint gép- és adattárnév-mintákat. Az eszközhívások a szervezet végrehajtóján futnak. A Rediacc által üzemeltetett végrehajtó a munkamemóriájában nyitja meg az engedélyben szereplő gépeket és adattárakat a titkaikkal, valamint a konfiguráció SSH-kulcsát és beállításait. Ezeket a hívások között is nyitva tarthatja, amíg az engedély véget nem ér (részletek).",
+    "excerpt": "A claude.ai vagy egy hasonló MI-alkalmazás csatlakoztatásához hozzon létre engedélyt a portálon, adja meg az alkalmazásnak az engedély URL-jét, és jel...",
     "category": "Documentation",
     "page": "/hu/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-30870",
     "content": "AI a webportálon",
-    "excerpt": "A konzol asszisztenscsevegése, az AI-szolgáltatók listája, valamint az AI-használat és -kreditek oldala a Rediacc webportálon.",
+    "excerpt": "AI-csevegés a portálon: mire képes, mikor kérdez, mielőtt módosít valamit, és mikor nem, az AI-szolgáltatók, a használat és a kreditek.",
     "category": "Documentation",
     "page": "/hu/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-30871",
-    "content": "A konzol asszisztenscsevegése, az AI-szolgáltatók listája, valamint az AI-használat és -kreditek oldala a Rediacc webportálon.",
-    "excerpt": "A konzol asszisztenscsevegése, az AI-szolgáltatók listája, valamint az AI-használat és -kreditek oldala a Rediacc webportálon.",
+    "content": "AI-csevegés a portálon: mire képes, mikor kérdez, mielőtt módosít valamit, és mikor nem, az AI-szolgáltatók, a használat és a kreditek.",
+    "excerpt": "AI-csevegés a portálon: mire képes, mikor kérdez, mielőtt módosít valamit, és mikor nem, az AI-szolgáltatók, a használat és a kreditek.",
     "category": "Documentation",
     "page": "/hu/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-30874",
     "content": "AI a webportálon",
-    "body": "A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasználatot és a Rediacc AI kreditegyenlegét mutatja. A csevegés a titkosított konfigurációból olvassa be az AI-profilját, ezért zárolt konfiguráció esetén a küldés le van tiltva (Konfigurációtár).",
+    "body": "A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasználatot és a Rediacc AI kreditegyenlegét mutatja. A csevegés a titkosított konfigurációból olvassa be az AI-profilját, ezért zárolt konfiguráció esetén a küldés le van tiltva (Konfigurációtár). Módosít a csevegés bármit kérdés nélkül? Néhány dolgot igen. Egyes lépések előtt kérdez, más módosításokat pedig kérdés nélkül végez el, például mentési pillanatképeket, forkokat és forkon belüli módosításokat. A szabályok az Asszisztenscsevegés résznél olvashatók.",
     "excerpt": "A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasz...",
     "category": "Documentation",
     "page": "/hu/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-31077",
     "content": "A konfigurációtár biztonsága",
-    "excerpt": "Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák",
+    "excerpt": "Elolvashatja a Rediacc a tárolt jelszavakat és kulcsokat? Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák.",
     "category": "Documentation",
     "page": "/hu/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-31078",
-    "content": "Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák",
-    "excerpt": "Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák",
+    "content": "Elolvashatja a Rediacc a tárolt jelszavakat és kulcsokat? Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák.",
+    "excerpt": "Elolvashatja a Rediacc a tárolt jelszavakat és kulcsokat? Mit véd a konfigurációtár, mit nem tud megvédeni, és hogyan javíthatók a gyakori hibák.",
     "category": "Documentation",
     "page": "/hu/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-31081",
     "content": "A konfigurációtár biztonsága",
-    "body": "# A konfigurációtár biztonsága A konfigurációtár úgy épül fel, hogy a kiszolgálón tárolt adatok feltörése ne fedjen fel egyetlen konfigurációt sem. A módosított webalkalmazást kiszolgáló kiszolgáló más eset. Ez az oldal leírja, mi védett, mit nem állíthat meg semmilyen megoldás, és hogyan oldhatók meg a gyakori hibák.",
-    "excerpt": "# A konfigurációtár biztonsága A konfigurációtár úgy épül fel, hogy a kiszolgálón tárolt adatok feltörése ne fedjen fel egyetlen konfigurációt sem. A...",
+    "body": "# A konfigurációtár biztonsága A Rediacc nem tudja kiolvasni a jelszavakat, kulcsokat vagy más értékeket egy tárolt konfigurációból, mert a kiszolgálója nem rendelkezik olyan kulccsal, amely megnyitná. Az üzemeltetett parancsszolgáltatáson futó parancs vagy csevegés más eset: ez a szolgáltatás a szükséges részeket korlátozott időre megnyitja a munkamemóriájában (mit nyit meg, és mennyi időre). A konfigurációtár úgy épül fel, hogy a kiszolgálón tárolt adatok feltörése ne fedjen fel egyetlen konfigurációt sem. A módosított webalkalmazást kiszolgáló kiszolgáló más eset. Ez az oldal leírja, mi védett, mit nem állíthat meg semmilyen megoldás, és hogyan oldhatók meg a gyakori hibák.",
+    "excerpt": "# A konfigurációtár biztonsága A Rediacc nem tudja kiolvasni a jelszavakat, kulcsokat vagy más értékeket egy tárolt konfigurációból, mert a kiszolgáló...",
     "category": "Documentation",
     "page": "/hu/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-31089",
     "content": "Konfigurációtár: regisztrálás és szinkronizálás",
-    "excerpt": "Kösse össze a CLI-t a konfigurációtárral, regisztráljon képernyő nélküli gépeket, olvasson offline, és állítson vissza korábbi verziókat",
+    "excerpt": "Kösse össze a CLI-t a konfigurációtárral böngésző nélküli kiszolgálón is (gépi titokkal), olvasson offline, és állítson vissza korábbi verziókat.",
     "category": "Documentation",
     "page": "/hu/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-31090",
-    "content": "Kösse össze a CLI-t a konfigurációtárral, regisztráljon képernyő nélküli gépeket, olvasson offline, és állítson vissza korábbi verziókat",
-    "excerpt": "Kösse össze a CLI-t a konfigurációtárral, regisztráljon képernyő nélküli gépeket, olvasson offline, és állítson vissza korábbi verziókat",
+    "content": "Kösse össze a CLI-t a konfigurációtárral böngésző nélküli kiszolgálón is (gépi titokkal), olvasson offline, és állítson vissza korábbi verziókat.",
+    "excerpt": "Kösse össze a CLI-t a konfigurációtárral böngésző nélküli kiszolgálón is (gépi titokkal), olvasson offline, és állítson vissza korábbi verziókat.",
     "category": "Documentation",
     "page": "/hu/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-31702",
     "content": "Portálleltár",
-    "excerpt": "A Leltár kezdőoldal a mentési tárhely, a gépek és az AI-kreditek felhasználási sávjával és gépenként egy állapotkártyával.",
+    "excerpt": "Egy pillantással látható, egészséges-e minden kiszolgáló: gépenként egy állapotkártya, és a felhasznált mentési tárhely, gépek és AI-kreditek.",
     "category": "Documentation",
     "page": "/hu/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-31703",
-    "content": "A Leltár kezdőoldal a mentési tárhely, a gépek és az AI-kreditek felhasználási sávjával és gépenként egy állapotkártyával.",
-    "excerpt": "A Leltár kezdőoldal a mentési tárhely, a gépek és az AI-kreditek felhasználási sávjával és gépenként egy állapotkártyával.",
+    "content": "Egy pillantással látható, egészséges-e minden kiszolgáló: gépenként egy állapotkártya, és a felhasznált mentési tárhely, gépek és AI-kreditek.",
+    "excerpt": "Egy pillantással látható, egészséges-e minden kiszolgáló: gépenként egy állapotkártya, és a felhasznált mentési tárhely, gépek és AI-kreditek.",
     "category": "Documentation",
     "page": "/hu/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-31726",
     "content": "Futások a portálon",
-    "excerpt": "A Futások előzményoldal a szervezet gépein futtatott összes paranccsal, a szűrőgombokkal, a lépéssávval és az egyes futások részleteire mutató linkkel.",
+    "excerpt": "Az utolsó 30 nap előzményei: minden, a gépeken lefutott parancs, szűrőkkel, eredménnyel, lépésekkel és a részletekre mutató linkkel.",
     "category": "Documentation",
     "page": "/hu/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-31727",
-    "content": "A Futások előzményoldal a szervezet gépein futtatott összes paranccsal, a szűrőgombokkal, a lépéssávval és az egyes futások részleteire mutató linkkel.",
-    "excerpt": "A Futások előzményoldal a szervezet gépein futtatott összes paranccsal, a szűrőgombokkal, a lépéssávval és az egyes futások részleteire mutató linkkel...",
+    "content": "Az utolsó 30 nap előzményei: minden, a gépeken lefutott parancs, szűrőkkel, eredménnyel, lépésekkel és a részletekre mutató linkkel.",
+    "excerpt": "Az utolsó 30 nap előzményei: minden, a gépeken lefutott parancs, szűrőkkel, eredménnyel, lépésekkel és a részletekre mutató linkkel.",
     "category": "Documentation",
     "page": "/hu/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-32026",
     "content": "Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás",
-    "excerpt": "A passkey-szerepek, a veszélyes parancsok jóváhagyása, mi történik a szervezeti kulcs cseréjekor, és mi állítható helyre.",
+    "excerpt": "Miért kérnek egyes parancsok passkey-érintést, hogyan engedélyezhetők legfeljebb 8 órára, mit okoz a kulcscsere, és mi állítható helyre.",
     "category": "Documentation",
     "page": "/hu/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-32027",
-    "content": "A passkey-szerepek, a veszélyes parancsok jóváhagyása, mi történik a szervezeti kulcs cseréjekor, és mi állítható helyre.",
-    "excerpt": "A passkey-szerepek, a veszélyes parancsok jóváhagyása, mi történik a szervezeti kulcs cseréjekor, és mi állítható helyre.",
+    "content": "Miért kérnek egyes parancsok passkey-érintést, hogyan engedélyezhetők legfeljebb 8 órára, mit okoz a kulcscsere, és mi állítható helyre.",
+    "excerpt": "Miért kérnek egyes parancsok passkey-érintést, hogyan engedélyezhetők legfeljebb 8 órára, mit okoz a kulcscsere, és mi állítható helyre.",
     "category": "Documentation",
     "page": "/hu/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-32032",
     "content": "Jóváhagyások",
-    "body": "Biztonságos mód (alapértelmezett). Veszélyes parancsonként egy érintés. Minden jóváhagyás pontosan azt a parancsot írja alá, és egyszer érvényes. Veszélyes engedélyezés. A szervezet engedélyezi (alapértelmezés szerint ki van kapcsolva). Egy tag 15 perctől 8 óráig bekapcsolhatja, amíg be van kapcsolva, egy sáv jelzi, és a konfiguráció zárolásakor véget ér. Nem terjed ki rá. A grand adattárak és a teljes adattárak törlése a Veszélyes engedélyezés bekapcsolt állapotában is kérdez, és a Veszélyes engedélyezés nem terjed ki az AI által javasolt parancsokra. Az AI egyes lépések előtt megkérdezi a tagot, más lépések pedig kérdés nélkül is futhatnak. Ütemezett rutinok. A biztonsági ellenőrzések, biztonsági mentések és állapotellenőrzések csak az adminisztrátor által előre jóváhagyott javítástípusokat alkalmazzák, a jóváhagyott gépeken és adattárakon. Minden más emberre vár.",
+    "body": "Biztonságos mód (alapértelmezett). Veszélyes parancsonként egy érintés. Minden jóváhagyás pontosan azt a parancsot írja alá, és egyszer érvényes. Veszélyes engedélyezés. A szervezet engedélyezi (alapértelmezés szerint ki van kapcsolva). Egy tag 15 perctől 8 óráig bekapcsolhatja. Ez idő alatt a veszélyes parancsok érintés nélkül futnak, az alább felsorolt kivételektől eltekintve. Amíg be van kapcsolva, egy sáv jelzi, és a konfiguráció zárolásakor véget ér. Nem terjed ki rá. A grand adattárak és a teljes adattárak törlése a Veszélyes engedélyezés bekapcsolt állapotában is kérdez, és a Veszélyes engedélyezés nem terjed ki az AI által javasolt parancsokra. Az AI egyes lépések előtt megkérdezi a tagot, más lépések pedig kérdés nélkül is futhatnak. Ütemezett rutinok. A biztonsági ellenőrzések, biztonsági mentések és állapotellenőrzések csak az adminisztrátor által előre jóváhagyott javítástípusokat alkalmazzák, a jóváhagyott gépeken és adattárakon. Minden más emberre vár.",
     "excerpt": "Biztonságos mód (alapértelmezett). Veszélyes parancsonként egy érintés. Minden jóváhagyás pontosan azt a parancsot írja alá, és egyszer érvényes. Vesz...",
     "category": "Documentation",
     "page": "/hu/docs/security-model-approvals",

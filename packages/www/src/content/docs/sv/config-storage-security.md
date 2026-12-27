@@ -1,6 +1,6 @@
 ---
 title: Säkerhet för konfigurationslagringen
-description: Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel
+description: "Kan Rediacc läsa sparade lösenord och nycklar? Vad konfigurationslagringen skyddar, vad den inte kan skydda och hur du rättar vanliga fel."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: sv
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Säkerhet för konfigurationslagringen
+
+Rediacc kan inte läsa lösenord, nycklar eller andra värden i en lagrad konfiguration, eftersom Rediaccs server inte har någon nyckel som öppnar den. Ett kommando eller en chatt som körs på den hostade kommandotjänsten är något annat: den tjänsten öppnar de delar den behöver i sitt arbetsminne under en begränsad tid ([vad den öppnar, och hur länge](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Konfigurationslagringen är byggd så att ett intrång i serverns lagrade data inte avslöjar en konfiguration. En server som levererar en ändrad webbapp är ett annat fall. Den här sidan anger vad som skyddas, vad ingen lösning kan stoppa och hur du löser vanliga fel.
 

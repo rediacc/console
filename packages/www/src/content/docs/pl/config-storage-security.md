@@ -1,6 +1,6 @@
 ---
 title: Bezpieczeństwo magazynu konfiguracji
-description: Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy
+description: "Czy Rediacc może odczytać zapisane hasła i klucze? Co chroni magazyn konfiguracji, czego chronić nie może i jak naprawić częste błędy."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: pl
-sourceHash: "1f72a8885fc43081"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Bezpieczeństwo magazynu konfiguracji
+
+Rediacc nie może odczytać haseł, kluczy ani innych wartości z zapisanej konfiguracji, ponieważ jego serwer nie ma klucza, który ją otwiera. Inaczej jest z poleceniem lub czatem działającym w hostowanej usłudze poleceń: ta usługa otwiera potrzebne jej części w swojej pamięci operacyjnej na ograniczony czas ([co otwiera i na jak długo](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Magazyn konfiguracji jest zbudowany tak, aby przejęcie danych przechowywanych na serwerze nie ujawniło konfiguracji. Serwer, który podaje zmienioną aplikację internetową, to inny przypadek. Ta strona opisuje, co jest chronione, czego nie powstrzyma żaden projekt i jak rozwiązać częste błędy.
 

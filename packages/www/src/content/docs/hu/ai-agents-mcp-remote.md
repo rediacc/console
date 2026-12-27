@@ -1,6 +1,6 @@
 ---
 title: Távoli MCP-kiszolgáló
-description: A Rediacc távoli MCP-kiszolgálójának engedélyei, hitelesítő adatai, OAuth-bejelentkezése, tokenélettartamai, régiói és sebességkorlátai.
+description: "A claude.ai csatlakoztatása telepítés nélkül: a távoli MCP-kiszolgáló, a bejelentkezés, mit enged meg egy engedély, tokenélettartamok, régiók és korlátok."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: hu
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-A távoli MCP-kiszolgálóval az ügynök úgy ér el egy konfigurációt, hogy az ügynök gépén nincs telepítve az `rdc`. Minden ügynök egy engedély URL-jéhez kapcsolódik: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Az engedély egy konfigurációt, egy lejáratot és egy hatókört nevez meg: csak olvasást előíró jelzőt, eszköz-engedélyezőlistát, valamint gép- és adattárnév-mintákat. Az eszközhívások a szervezet végrehajtóján futnak. A Rediacc által üzemeltetett végrehajtó a munkamemóriájában nyitja meg az engedélyben szereplő gépeket és adattárakat a titkaikkal, valamint a konfiguráció SSH-kulcsát és beállításait. Ezeket a hívások között is nyitva tarthatja, amíg az engedély véget nem ér ([részletek](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+A claude.ai vagy egy hasonló MI-alkalmazás csatlakoztatásához hozzon létre engedélyt a portálon, adja meg az alkalmazásnak az engedély URL-jét, és jelentkezzen be. A számítógépre semmit sem kell telepíteni. A távoli MCP-kiszolgálóval az ügynök úgy ér el egy konfigurációt, hogy az ügynök gépén nincs telepítve az `rdc`. Minden ügynök egy engedély URL-jéhez kapcsolódik: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Az engedély egy konfigurációt, egy lejáratot és egy hatókört nevez meg: csak olvasást előíró jelzőt, eszköz-engedélyezőlistát, valamint gép- és adattárnév-mintákat. Az eszközhívások a szervezet végrehajtóján futnak. A Rediacc által üzemeltetett végrehajtó a munkamemóriájában nyitja meg az engedélyben szereplő gépeket és adattárakat a titkaikkal, valamint a konfiguráció SSH-kulcsát és beállításait. Ezeket a hívások között is nyitva tarthatja, amíg az engedély véget nem ér ([részletek](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Ügynök csatlakoztatása
 

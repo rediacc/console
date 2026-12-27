@@ -1,6 +1,6 @@
 ---
 title: Serveur MCP distant
-description: Autorisations, identifiants, connexion OAuth, durées de vie des tokens, régions et limites de débit du serveur MCP distant de Rediacc.
+description: "Connectez claude.ai sans rien installer sur l'ordinateur : serveur MCP distant, connexion, droits d'une autorisation, durée des tokens, régions et limites."
 category: Guides
 tags:
   - ai-agents
@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: fr
-sourceHash: "75974b2e79e5b2be"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Le serveur MCP distant permet à un agent d'atteindre une configuration sans que `rdc` soit installé sur la machine de l'agent. Chaque agent se connecte à l'URL d'une autorisation, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. L'autorisation désigne une configuration, une expiration et une portée : un indicateur de lecture seule, une liste d'outils autorisés, et des motifs de noms de machines et de dépôts. Les appels d'outils s'exécutent sur l'exécuteur de l'organisation. L'exécuteur que Rediacc héberge ouvre dans sa mémoire vive les machines et les dépôts de l'autorisation avec leurs secrets, ainsi que la clé SSH et les paramètres de la configuration. Il peut les garder ouverts entre les appels jusqu'à la fin de l'autorisation ([détails](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Pour connecter claude.ai ou une application d'IA similaire, créez une autorisation dans le portail, donnez son URL à l'application et connectez-vous. Il n'y a rien à installer sur l'ordinateur. Le serveur MCP distant permet à un agent d'atteindre une configuration sans que `rdc` soit installé sur la machine de l'agent. Chaque agent se connecte à l'URL d'une autorisation, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. L'autorisation désigne une configuration, une expiration et une portée : un indicateur de lecture seule, une liste d'outils autorisés, et des motifs de noms de machines et de dépôts. Les appels d'outils s'exécutent sur l'exécuteur de l'organisation. L'exécuteur que Rediacc héberge ouvre dans sa mémoire vive les machines et les dépôts de l'autorisation avec leurs secrets, ainsi que la clé SSH et les paramètres de la configuration. Il peut les garder ouverts entre les appels jusqu'à la fin de l'autorisation ([détails](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Connecter un agent
 

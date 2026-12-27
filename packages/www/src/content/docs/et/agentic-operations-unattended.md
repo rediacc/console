@@ -1,6 +1,6 @@
 ---
 title: Järelevalveta aken ja masinavõti
-description: Lase Rediacci agendil töötada edasi, kui kedagi pole kohal, kindla akna või masinavõtmega, ning kummagi riskid.
+description: "Lase agendil öö läbi edasi töötada, kui kedagi pole kohal: 8-, 12- või 24-tunnine aken või masinavõti ning kummagi riskid."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "a90549edbe4dcd1a"
-sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
+sourceHash: "3a7271ce6564f1ca"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Vaikimisi ei juhtu meeskonna masinates midagi, kui kedagi pole kohal. Meeskonna administraator saab lubada agendil töötada edasi järelevalveta kindla akna jooksul ja organisatsiooni omanik saab selle asemel valida masinavõtme, mis töötab kõige rohkem 30 päeva. Mõlemad kehtivad ainult automaatselt ohutute parandustele ([Agentne haldus](/et/docs/agentic-operations#findings)).

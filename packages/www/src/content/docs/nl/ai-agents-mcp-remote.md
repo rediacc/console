@@ -1,6 +1,6 @@
 ---
 title: Externe MCP-server
-description: Machtigingen, inloggegevens, inloggen via OAuth, levensduur van tokens, regio's en frequentielimieten van de externe MCP-server van Rediacc.
+description: "Verbind claude.ai zonder iets op de computer te installeren: de externe MCP-server, inloggen, wat een machtiging toestaat, levensduur van tokens, regio's en limieten."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: nl
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Met de externe MCP-server bereikt een agent één configuratie zonder dat `rdc` op de machine van de agent is geïnstalleerd. Elke agent maakt verbinding met de URL van een machtiging, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. De machtiging noemt één configuratie, een vervaldatum en een bereik: een alleen-lezenvlag, een lijst met toegestane tools en naampatronen voor machines en repository's. Tool-aanroepen worden uitgevoerd op de executor van de organisatie. De executor die Rediacc host, opent in zijn werkgeheugen de machines en repository's van de machtiging met hun geheimen, en de SSH-sleutel en de instellingen van de configuratie. Hij kan ze tussen aanroepen geopend houden totdat de machtiging eindigt ([details](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Om claude.ai of een vergelijkbare AI-app te verbinden, maakt u in het portal een machtiging, geeft u de app de URL ervan en logt u in. Op de computer hoeft u niets te installeren. Met de externe MCP-server bereikt een agent één configuratie zonder dat `rdc` op de machine van de agent is geïnstalleerd. Elke agent maakt verbinding met de URL van een machtiging, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. De machtiging noemt één configuratie, een vervaldatum en een bereik: een alleen-lezenvlag, een lijst met toegestane tools en naampatronen voor machines en repository's. Tool-aanroepen worden uitgevoerd op de executor van de organisatie. De executor die Rediacc host, opent in zijn werkgeheugen de machines en repository's van de machtiging met hun geheimen, en de SSH-sleutel en de instellingen van de configuratie. Hij kan ze tussen aanroepen geopend houden totdat de machtiging eindigt ([details](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Een agent verbinden
 

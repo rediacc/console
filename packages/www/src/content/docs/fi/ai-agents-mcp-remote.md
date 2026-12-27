@@ -1,6 +1,6 @@
 ---
 title: MCP-etäpalvelin
-description: Rediaccin MCP-etäpalvelimen valtuutukset, tunnistetiedot, OAuth-kirjautuminen, tunnusten voimassaoloajat, alueet ja pyyntörajat.
+description: "Yhdistä claude.ai asentamatta tietokoneelle mitään: MCP-etäpalvelin, kirjautuminen, mitä valtuutus sallii, tunnusten voimassaoloajat, alueet ja rajat."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: fi
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-MCP-etäpalvelimen avulla agentti tavoittaa yhden konfiguraation ilman, että `rdc` on asennettu agentin koneelle. Jokainen agentti yhdistää valtuutuksen URL-osoitteeseen `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Valtuutus nimeää yhden konfiguraation, vanhenemisajan ja laajuuden: vain luku -asetuksen, sallittujen työkalujen luettelon sekä koneiden ja säilöjen nimimallit. Työkalukutsut ajetaan organisaation suorittajalla. Rediaccin ylläpitämä suorittaja avaa työmuistiinsa valtuutuksen koneet ja säilöt salaisuuksineen sekä konfiguraation SSH-avaimen ja asetukset. Se voi pitää ne auki kutsujen välillä, kunnes valtuutus päättyy ([lisätiedot](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Yhdistä claude.ai tai vastaava tekoälysovellus näin: luo portaalissa valtuutus, anna sovellukselle sen URL-osoite ja kirjaudu sisään. Tietokoneelle ei tarvitse asentaa mitään. MCP-etäpalvelimen avulla agentti tavoittaa yhden konfiguraation ilman, että `rdc` on asennettu agentin koneelle. Jokainen agentti yhdistää valtuutuksen URL-osoitteeseen `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Valtuutus nimeää yhden konfiguraation, vanhenemisajan ja laajuuden: vain luku -asetuksen, sallittujen työkalujen luettelon sekä koneiden ja säilöjen nimimallit. Työkalukutsut ajetaan organisaation suorittajalla. Rediaccin ylläpitämä suorittaja avaa työmuistiinsa valtuutuksen koneet ja säilöt salaisuuksineen sekä konfiguraation SSH-avaimen ja asetukset. Se voi pitää ne auki kutsujen välillä, kunnes valtuutus päättyy ([lisätiedot](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Yhdistä agentti
 

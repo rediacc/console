@@ -1,13 +1,14 @@
 ---
 title: Portalo inventorius
-description: Pradinis puslapis „Inventorius“ su atsarginių kopijų duomenų saugyklos, įrenginių ir DI kreditų naudojimo juosta ir po vieną būsenos kortelę kiekvienam įrenginiui.
+description: "Ar kiekvienas serveris sveikas, matyti iš karto: kortelė kiekvienam įrenginiui ir kiek naudojama atsarginių kopijų duomenų saugyklos, įrenginių, DI kreditų."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: lt
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portalo inventorius

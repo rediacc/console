@@ -1,13 +1,14 @@
 ---
 title: "入口網站執行紀錄"
-description: "執行紀錄頁面：在組織機器上執行過的每個指令、篩選標籤、步驟長條，以及每次執行的詳情連結。"
+description: "最近 30 天的紀錄：在機器上執行過的每個指令，可篩選，查看結果、步驟與詳情連結。"
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: zh-Hant
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 入口網站執行紀錄

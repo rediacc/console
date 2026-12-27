@@ -1,13 +1,14 @@
 ---
 title: Inventaris Portal
-description: Beranda Inventaris, dengan baris penggunaan untuk penyimpanan cadangan, mesin, dan kredit AI serta satu kartu status per mesin.
+description: "Lihat sekilas apakah setiap server sehat: satu kartu status per mesin, serta pemakaian penyimpanan cadangan, mesin, dan kredit AI."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: id
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Inventaris Portal

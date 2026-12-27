@@ -1,6 +1,6 @@
 ---
 title: Konfiguratsioonisalve turvalisus
-description: Mida konfiguratsioonisalv kaitseb, mida see kaitsta ei suuda ja kuidas levinud vigu parandada
+description: "Kas Rediacc saab salvestatud paroole ja võtmeid lugeda? Mida konfiguratsioonisalv kaitseb, mida mitte ja kuidas levinud vigu lahendada."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 8.3
 language: et
-sourceHash: "1f72a8885fc43081"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "3127700778839ff4"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Konfiguratsioonisalve turvalisus
+
+Rediacc ei saa salvestatud konfiguratsioonist paroole, võtmeid ega muid väärtusi lugeda, sest tema serveris pole ühtegi võtit, mis selle avaks. Majutatud käsuteenuses töötava käsu või vestlusega on teisiti: see teenus avab vajalikud osad piiratud ajaks oma töömälus ([mida see avab ja kui kauaks](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Konfiguratsioonisalv on ehitatud nii, et serverisse salvestatud andmete kompromiteerimine ei paljasta konfiguratsiooni. Muudetud veebirakendust serveeriv server on teine juhtum. See leht kirjeldab, mis on kaitstud, mida ükski lahendus peatada ei suuda ja kuidas levinud vigu lahendada.
 

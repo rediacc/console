@@ -1,6 +1,6 @@
 ---
 title: "Turvamudel: kinnitused, võtmevahetus ja taaste"
-description: "Pääsuvõtmete rollid, kuidas ohtlikke käske kinnitatakse, mis juhtub organisatsiooni võtme muutumisel ja mis on taastatav."
+description: "Miks mõni käsk küsib pääsuvõtme puudutust, kuidas selliseid käske kuni 8 tunniks lubada, mida teeb võtmevahetus ja mida saab taastada."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Turvamudel: kinnitused, võtmevahetus ja taaste
@@ -28,7 +28,7 @@ See leht katab pääsuvõtmeid, mis avavad ja kinnitavad, ohtlike käskude kinni
 ## Kinnitused
 
 - **Ohutu režiim (vaikimisi).** Üks puudutus ohtliku käsu kohta. Iga kinnitus allkirjastab täpselt selle käsu ja kehtib üks kord.
-- **Ohtlik lubamine.** Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks, sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub.
+- **Ohtlik lubamine.** Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks. Selle aja jooksul käivituvad ohtlikud käsud ilma puudutuseta, välja arvatud allpool toodud erandid. Sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub.
 - **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Ohtlik lubamine on sisse lülitatud, ning Ohtlik lubamine ei hõlma käske, mida AI pakub. Tehisintellekt küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata.
 - **Ajastatud rutiinid.** Turvakontrollid, varukoopiad ja tervisekontrollid rakendavad ainult parandusliike, mille administraator on eelnevalt heaks kiitnud, heakskiidetud masinatel ja hoidlatel. Kõik muu ootab inimest.
 

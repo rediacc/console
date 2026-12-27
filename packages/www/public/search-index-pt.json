@@ -2615,7 +2615,7 @@
   {
     "id": "search-49944",
     "content": "Janela Autónoma e Chave da Máquina",
-    "excerpt": "Deixe o agente do Rediacc continuar a trabalhar sem ninguém presente, durante uma janela fixa ou com uma chave de máquina, e os riscos de cada opção.",
+    "excerpt": "Deixe o agente trabalhar durante a noite sem ninguém presente: uma janela de 8, 12 ou 24 horas ou uma chave de máquina, e os riscos de cada opção.",
     "category": "Documentation",
     "page": "/pt/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2624,8 +2624,8 @@
   },
   {
     "id": "search-49945",
-    "content": "Deixe o agente do Rediacc continuar a trabalhar sem ninguém presente, durante uma janela fixa ou com uma chave de máquina, e os riscos de cada opção.",
-    "excerpt": "Deixe o agente do Rediacc continuar a trabalhar sem ninguém presente, durante uma janela fixa ou com uma chave de máquina, e os riscos de cada opção.",
+    "content": "Deixe o agente trabalhar durante a noite sem ninguém presente: uma janela de 8, 12 ou 24 horas ou uma chave de máquina, e os riscos de cada opção.",
+    "excerpt": "Deixe o agente trabalhar durante a noite sem ninguém presente: uma janela de 8, 12 ou 24 horas ou uma chave de máquina, e os riscos de cada opção.",
     "category": "Documentation",
     "page": "/pt/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -3353,7 +3353,7 @@
   {
     "id": "search-50010",
     "content": "Servidor MCP Remoto",
-    "excerpt": "Concessões, credenciais, início de sessão OAuth, duração dos tokens, regiões e limites de taxa do servidor MCP remoto do Rediacc.",
+    "excerpt": "Ligue o claude.ai sem instalar nada no computador: o servidor MCP remoto, o início de sessão, o que uma concessão permite, duração dos tokens, regiões e limites.",
     "category": "Documentation",
     "page": "/pt/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -3362,8 +3362,8 @@
   },
   {
     "id": "search-50011",
-    "content": "Concessões, credenciais, início de sessão OAuth, duração dos tokens, regiões e limites de taxa do servidor MCP remoto do Rediacc.",
-    "excerpt": "Concessões, credenciais, início de sessão OAuth, duração dos tokens, regiões e limites de taxa do servidor MCP remoto do Rediacc.",
+    "content": "Ligue o claude.ai sem instalar nada no computador: o servidor MCP remoto, o início de sessão, o que uma concessão permite, duração dos tokens, regiões e limites.",
+    "excerpt": "Ligue o claude.ai sem instalar nada no computador: o servidor MCP remoto, o início de sessão, o que uma concessão permite, duração dos tokens, regiões...",
     "category": "Documentation",
     "page": "/pt/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -3393,8 +3393,8 @@
   {
     "id": "search-50014",
     "content": "Servidor MCP Remoto",
-    "body": "O servidor MCP remoto permite que um agente aceda a uma configuração sem ter o rdc instalado na máquina do agente. Cada agente liga-se ao URL de uma concessão, https://mcp.<region>.rediacc.cloud/g/<grantId>. A concessão indica uma configuração, uma expiração e um âmbito: uma opção só de leitura, uma lista de ferramentas permitidas e padrões de nomes de máquinas e repositórios. As chamadas às ferramentas correm no executor da organização. O executor que a Rediacc aloja abre na própria memória de trabalho as máquinas e os repositórios da concessão com os seus segredos, bem como a chave SSH e as definições da configuração. Pode mantê-los abertos entre chamadas até a concessão terminar (detalhes).",
-    "excerpt": "O servidor MCP remoto permite que um agente aceda a uma configuração sem ter o rdc instalado na máquina do agente. Cada agente liga-se ao URL de uma c...",
+    "body": "Para ligar o claude.ai ou uma aplicação de IA semelhante, crie uma concessão no portal, indique à aplicação o respetivo URL e inicie sessão. Não é preciso instalar nada no computador. O servidor MCP remoto permite que um agente aceda a uma configuração sem ter o rdc instalado na máquina do agente. Cada agente liga-se ao URL de uma concessão, https://mcp.<region>.rediacc.cloud/g/<grantId>. A concessão indica uma configuração, uma expiração e um âmbito: uma opção só de leitura, uma lista de ferramentas permitidas e padrões de nomes de máquinas e repositórios. As chamadas às ferramentas correm no executor da organização. O executor que a Rediacc aloja abre na própria memória de trabalho as máquinas e os repositórios da concessão com os seus segredos, bem como a chave SSH e as definições da configuração. Pode mantê-los abertos entre chamadas até a concessão terminar (detalhes).",
+    "excerpt": "Para ligar o claude.ai ou uma aplicação de IA semelhante, crie uma concessão no portal, indique à aplicação o respetivo URL e inicie sessão. Não é pre...",
     "category": "Documentation",
     "page": "/pt/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -4202,7 +4202,7 @@
   {
     "id": "search-50086",
     "content": "IA no Portal Web",
-    "excerpt": "O chat do assistente da consola, a lista de fornecedores de IA e a página de utilização e créditos de IA no portal web do Rediacc.",
+    "excerpt": "O chat de IA do portal: o que pode fazer, quando pergunta antes de alterar algo e quando não, os fornecedores de IA, a utilização e os créditos.",
     "category": "Documentation",
     "page": "/pt/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -4211,8 +4211,8 @@
   },
   {
     "id": "search-50087",
-    "content": "O chat do assistente da consola, a lista de fornecedores de IA e a página de utilização e créditos de IA no portal web do Rediacc.",
-    "excerpt": "O chat do assistente da consola, a lista de fornecedores de IA e a página de utilização e créditos de IA no portal web do Rediacc.",
+    "content": "O chat de IA do portal: o que pode fazer, quando pergunta antes de alterar algo e quando não, os fornecedores de IA, a utilização e os créditos.",
+    "excerpt": "O chat de IA do portal: o que pode fazer, quando pergunta antes de alterar algo e quando não, os fornecedores de IA, a utilização e os créditos.",
     "category": "Documentation",
     "page": "/pt/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-50090",
     "content": "IA no Portal Web",
-    "body": "O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de modelos e o saldo de créditos da Rediacc AI. O chat lê o seu perfil de IA a partir da configuração encriptada, pelo que o envio fica desativado enquanto a configuração estiver bloqueada (Armazenamento de Configuração).",
+    "body": "O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de modelos e o saldo de créditos da Rediacc AI. O chat lê o seu perfil de IA a partir da configuração encriptada, pelo que o envio fica desativado enquanto a configuração estiver bloqueada (Armazenamento de Configuração). O chat altera coisas sem perguntar? Algumas coisas, sim. Pergunta antes de alguns passos e faz outras alterações sem perguntar, como snapshots de cópia de segurança, forks e alterações dentro de um fork. As regras estão em Chat do Assistente.",
     "excerpt": "O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de...",
     "category": "Documentation",
     "page": "/pt/docs/ai-console",
@@ -9392,7 +9392,7 @@
   {
     "id": "search-50533",
     "content": "Segurança do Armazenamento de Configuração",
-    "excerpt": "O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros comuns",
+    "excerpt": "A Rediacc consegue ler palavras-passe e chaves guardadas? O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros comuns.",
     "category": "Documentation",
     "page": "/pt/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -9401,8 +9401,8 @@
   },
   {
     "id": "search-50534",
-    "content": "O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros comuns",
-    "excerpt": "O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros comuns",
+    "content": "A Rediacc consegue ler palavras-passe e chaves guardadas? O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros comuns.",
+    "excerpt": "A Rediacc consegue ler palavras-passe e chaves guardadas? O que o armazenamento de configuração protege, o que não pode proteger e como resolver erros...",
     "category": "Documentation",
     "page": "/pt/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -9432,8 +9432,8 @@
   {
     "id": "search-50537",
     "content": "Segurança do Armazenamento de Configuração",
-    "body": "# Segurança do armazenamento de configuração O armazenamento de configuração foi concebido para que o comprometimento dos dados armazenados no servidor não exponha uma configuração. Um servidor que sirva uma aplicação web alterada é um caso diferente. Esta página indica o que está protegido, o que nenhuma conceção consegue impedir e como resolver erros comuns.",
-    "excerpt": "# Segurança do armazenamento de configuração O armazenamento de configuração foi concebido para que o comprometimento dos dados armazenados no servido...",
+    "body": "# Segurança do armazenamento de configuração A Rediacc não consegue ler palavras-passe, chaves ou outros valores de uma configuração armazenada, porque o seu servidor não tem nenhuma chave que abra uma. Um comando ou um chat que corre no serviço de comandos alojado é diferente: esse serviço abre as partes de que precisa na própria memória de trabalho durante um tempo limitado (o que abre e durante quanto tempo). O armazenamento de configuração foi concebido para que o comprometimento dos dados armazenados no servidor não exponha uma configuração. Um servidor que sirva uma aplicação web alterada é um caso diferente. Esta página indica o que está protegido, o que nenhuma conceção consegue impedir e como resolver erros comuns.",
+    "excerpt": "# Segurança do armazenamento de configuração A Rediacc não consegue ler palavras-passe, chaves ou outros valores de uma configuração armazenada, porqu...",
     "category": "Documentation",
     "page": "/pt/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -9527,7 +9527,7 @@
   {
     "id": "search-50545",
     "content": "Inscrição e Sincronização do Armazenamento de Configuração",
-    "excerpt": "Ligue a CLI ao armazenamento de configuração, inscreva máquinas sem interface, leia offline e restaure versões",
+    "excerpt": "Ligue a CLI ao armazenamento de configuração, também num servidor sem navegador (com um segredo de máquina), leia offline e restaure versões.",
     "category": "Documentation",
     "page": "/pt/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -9536,8 +9536,8 @@
   },
   {
     "id": "search-50546",
-    "content": "Ligue a CLI ao armazenamento de configuração, inscreva máquinas sem interface, leia offline e restaure versões",
-    "excerpt": "Ligue a CLI ao armazenamento de configuração, inscreva máquinas sem interface, leia offline e restaure versões",
+    "content": "Ligue a CLI ao armazenamento de configuração, também num servidor sem navegador (com um segredo de máquina), leia offline e restaure versões.",
+    "excerpt": "Ligue a CLI ao armazenamento de configuração, também num servidor sem navegador (com um segredo de máquina), leia offline e restaure versões.",
     "category": "Documentation",
     "page": "/pt/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -16412,7 +16412,7 @@
   {
     "id": "search-51158",
     "content": "Inventário do portal",
-    "excerpt": "A página inicial Inventário, com a faixa de uso do armazenamento de backup, das máquinas e dos créditos de IA, e um cartão de estado por máquina.",
+    "excerpt": "Veja de relance se cada servidor está saudável: um cartão de estado por máquina, e quanto se usa de armazenamento de backup, máquinas e créditos de IA.",
     "category": "Documentation",
     "page": "/pt/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -16421,8 +16421,8 @@
   },
   {
     "id": "search-51159",
-    "content": "A página inicial Inventário, com a faixa de uso do armazenamento de backup, das máquinas e dos créditos de IA, e um cartão de estado por máquina.",
-    "excerpt": "A página inicial Inventário, com a faixa de uso do armazenamento de backup, das máquinas e dos créditos de IA, e um cartão de estado por máquina.",
+    "content": "Veja de relance se cada servidor está saudável: um cartão de estado por máquina, e quanto se usa de armazenamento de backup, máquinas e créditos de IA.",
+    "excerpt": "Veja de relance se cada servidor está saudável: um cartão de estado por máquina, e quanto se usa de armazenamento de backup, máquinas e créditos de IA...",
     "category": "Documentation",
     "page": "/pt/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -16679,7 +16679,7 @@
   {
     "id": "search-51182",
     "content": "Execuções do portal",
-    "excerpt": "A página Execuções, com todos os comandos executados nas máquinas da organização, os chips de filtro, a barra de passos e o link para os detalhes de cada execução.",
+    "excerpt": "O histórico dos últimos 30 dias: cada comando executado nas máquinas, com filtros, o resultado, os passos e um link para os detalhes.",
     "category": "Documentation",
     "page": "/pt/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -16688,8 +16688,8 @@
   },
   {
     "id": "search-51183",
-    "content": "A página Execuções, com todos os comandos executados nas máquinas da organização, os chips de filtro, a barra de passos e o link para os detalhes de cada execução.",
-    "excerpt": "A página Execuções, com todos os comandos executados nas máquinas da organização, os chips de filtro, a barra de passos e o link para os detalhes de c...",
+    "content": "O histórico dos últimos 30 dias: cada comando executado nas máquinas, com filtros, o resultado, os passos e um link para os detalhes.",
+    "excerpt": "O histórico dos últimos 30 dias: cada comando executado nas máquinas, com filtros, o resultado, os passos e um link para os detalhes.",
     "category": "Documentation",
     "page": "/pt/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -20168,7 +20168,7 @@
   {
     "id": "search-51494",
     "content": "Modelo de Segurança: Aprovações, Mudança de Chave e Recuperação",
-    "excerpt": "As funções das passkeys, como os comandos perigosos são aprovados, o que acontece quando a chave da organização muda e o que é recuperável.",
+    "excerpt": "Porque alguns comandos pedem um toque na passkey, como permiti-los até 8 horas, o que faz uma mudança de chave e o que é recuperável.",
     "category": "Documentation",
     "page": "/pt/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -20177,8 +20177,8 @@
   },
   {
     "id": "search-51495",
-    "content": "As funções das passkeys, como os comandos perigosos são aprovados, o que acontece quando a chave da organização muda e o que é recuperável.",
-    "excerpt": "As funções das passkeys, como os comandos perigosos são aprovados, o que acontece quando a chave da organização muda e o que é recuperável.",
+    "content": "Porque alguns comandos pedem um toque na passkey, como permiti-los até 8 horas, o que faz uma mudança de chave e o que é recuperável.",
+    "excerpt": "Porque alguns comandos pedem um toque na passkey, como permiti-los até 8 horas, o que faz uma mudança de chave e o que é recuperável.",
     "category": "Documentation",
     "page": "/pt/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -20231,7 +20231,7 @@
   {
     "id": "search-51500",
     "content": "Aprovações",
-    "body": "Modo seguro (predefinido). Um toque por comando perigoso. Cada aprovação assina exatamente esse comando e é válida uma só vez. Permitir por sua conta e risco. A organização ativa-o (desativado por omissão). Um membro liga-o durante 15 minutos a 8 horas, uma faixa aparece enquanto está ligado, e termina quando a configuração bloqueia. Não abrangido. Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Permitir por sua conta e risco está ligado, e Permitir por sua conta e risco não abrange os comandos que uma IA propõe. A IA pergunta-lhe antes de alguns passos, e outros passos podem correr sem uma pergunta. Rotinas agendadas. As verificações de segurança, os backups e as verificações de saúde aplicam apenas os tipos de correção que um administrador pré-aprovou, nas máquinas e repositórios aprovados. Tudo o resto aguarda por uma pessoa.",
+    "body": "Modo seguro (predefinido). Um toque por comando perigoso. Cada aprovação assina exatamente esse comando e é válida uma só vez. Permitir por sua conta e risco. A organização ativa-o (desativado por omissão). Um membro liga-o durante 15 minutos a 8 horas. Nesse tempo, os comandos perigosos correm sem um toque, salvo as exceções abaixo. Uma faixa aparece enquanto está ligado, e termina quando a configuração bloqueia. Não abrangido. Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Permitir por sua conta e risco está ligado, e Permitir por sua conta e risco não abrange os comandos que uma IA propõe. A IA pergunta-lhe antes de alguns passos, e outros passos podem correr sem uma pergunta. Rotinas agendadas. As verificações de segurança, os backups e as verificações de saúde aplicam apenas os tipos de correção que um administrador pré-aprovou, nas máquinas e repositórios aprovados. Tudo o resto aguarda por uma pessoa.",
     "excerpt": "Modo seguro (predefinido). Um toque por comando perigoso. Cada aprovação assina exatamente esse comando e é válida uma só vez. Permitir por sua conta...",
     "category": "Documentation",
     "page": "/pt/docs/security-model-approvals",

@@ -1,6 +1,6 @@
 ---
 title: "Stocarea configurațiilor: înregistrare și sincronizare"
-description: "Conectați CLI-ul la stocarea configurațiilor, înregistrați sisteme fără interfață, citiți offline și restaurați versiuni"
+description: "Conectați CLI-ul la stocarea configurațiilor, inclusiv pe un server fără browser (cu un secret de sistem), citiți offline și restaurați versiuni."
 category: Guides
 tags:
   - account
@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ro
-sourceHash: "4fbfb4fe4b99e11f"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Înregistrare și sincronizare

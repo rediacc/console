@@ -1,6 +1,6 @@
 ---
 title: 入口網站中的 AI
-description: Rediacc 入口網站中的主控台助理聊天、AI 供應商清單，以及 AI 用量與點數頁面。
+description: "入口網站中的 AI 聊天：能做什麼、何時在變更前先詢問、何時不詢問、AI 供應商，以及用量與點數。"
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: zh-Hant
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 入口網站有三個 AI 頁面：助理聊天、聊天所使用的供應商清單，以及回報模型用量與 Rediacc AI 點數餘額的頁面。聊天會從加密的設定檔讀取 AI 設定，因此設定檔鎖定時無法傳送訊息（[設定檔儲存空間](/zh-Hant/docs/config-storage)）。
+
+**聊天會不經詢問就變更東西嗎？** 有些會。它在某些步驟前會詢問，其他變更則不經詢問就執行，例如建立備份快照、建立分叉，以及在分叉中進行變更。規則請見[助理聊天](#assistant-chat)。
 
 ## 助理聊天
 

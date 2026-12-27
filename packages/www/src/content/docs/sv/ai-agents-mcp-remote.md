@@ -1,6 +1,6 @@
 ---
 title: Fjärr-MCP-server
-description: Behörigheter, inloggningsuppgifter, OAuth-inloggning, tokens giltighetstid, regioner och anropsgränser för Rediaccs fjärr-MCP-server.
+description: "Anslut claude.ai utan att installera något på datorn: fjärr-MCP-servern, inloggningen, vad en behörighet tillåter, tokens giltighetstid, regioner och gränser."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: sv
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Med fjärr-MCP-servern kan en agent nå en konfiguration utan att `rdc` är installerat på agentens maskin. Varje agent ansluter till URL:en för en behörighet, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Behörigheten anger en konfiguration, en utgångstid och en omfattning: en skrivskyddsflagga, en lista över tillåtna verktyg och namnmönster för maskiner och repositoryn. Verktygsanrop körs på organisationens exekverare. Den exekverare som Rediacc hostar öppnar behörighetens maskiner och repositoryn med deras hemligheter, och konfigurationens SSH-nyckel och inställningar, i sitt arbetsminne. Den kan hålla dem öppna mellan anropen tills behörigheten upphör ([detaljer](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Anslut claude.ai eller en liknande AI-app så här: skapa en behörighet i portalen, ge appen dess URL och logga in. Du behöver inte installera något på datorn. Med fjärr-MCP-servern kan en agent nå en konfiguration utan att `rdc` är installerat på agentens maskin. Varje agent ansluter till URL:en för en behörighet, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Behörigheten anger en konfiguration, en utgångstid och en omfattning: en skrivskyddsflagga, en lista över tillåtna verktyg och namnmönster för maskiner och repositoryn. Verktygsanrop körs på organisationens exekverare. Den exekverare som Rediacc hostar öppnar behörighetens maskiner och repositoryn med deras hemligheter, och konfigurationens SSH-nyckel och inställningar, i sitt arbetsminne. Den kan hålla dem öppna mellan anropen tills behörigheten upphör ([detaljer](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Anslut en agent
 

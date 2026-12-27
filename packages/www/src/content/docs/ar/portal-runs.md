@@ -1,14 +1,14 @@
 ---
 title: عمليات التشغيل في البوابة
-description: صفحة عمليات التشغيل، وفيها كل الأوامر التي نُفذت على أجهزة المنظمة، ورقاقات التصفية، وشريط الخطوات، ورابط تفاصيل كل عملية تشغيل.
+description: "سجل آخر 30 يوماً: كل أمر نُفّذ على الأجهزة، مع عوامل التصفية ونتيجته وخطواته ورابط التفاصيل."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: ar
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # عمليات التشغيل في البوابة

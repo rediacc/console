@@ -2615,7 +2615,7 @@
   {
     "id": "search-35034",
     "content": "Finestra senza presidio e chiave della macchina",
-    "excerpt": "Lascia che l'agente Rediacc continui a lavorare quando nessuno è presente, per una finestra fissa o con una chiave della macchina, e i rischi di ciascuna soluzione.",
+    "excerpt": "Lascia lavorare l'agente di notte quando non c'è nessuno: una finestra di 8, 12 o 24 ore oppure una chiave della macchina, e i rischi di ciascuna.",
     "category": "Documentation",
     "page": "/it/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2624,8 +2624,8 @@
   },
   {
     "id": "search-35035",
-    "content": "Lascia che l'agente Rediacc continui a lavorare quando nessuno è presente, per una finestra fissa o con una chiave della macchina, e i rischi di ciascuna soluzione.",
-    "excerpt": "Lascia che l'agente Rediacc continui a lavorare quando nessuno è presente, per una finestra fissa o con una chiave della macchina, e i rischi di ciasc...",
+    "content": "Lascia lavorare l'agente di notte quando non c'è nessuno: una finestra di 8, 12 o 24 ore oppure una chiave della macchina, e i rischi di ciascuna.",
+    "excerpt": "Lascia lavorare l'agente di notte quando non c'è nessuno: una finestra di 8, 12 o 24 ore oppure una chiave della macchina, e i rischi di ciascuna.",
     "category": "Documentation",
     "page": "/it/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -3353,7 +3353,7 @@
   {
     "id": "search-35100",
     "content": "Server MCP remoto",
-    "excerpt": "Grant, credenziali, accesso OAuth, durata dei token, regioni e limiti di frequenza del server MCP remoto di Rediacc.",
+    "excerpt": "Collega claude.ai senza installare nulla sul computer: il server MCP remoto, l'accesso, cosa consente un grant, durata dei token, regioni e limiti.",
     "category": "Documentation",
     "page": "/it/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -3362,8 +3362,8 @@
   },
   {
     "id": "search-35101",
-    "content": "Grant, credenziali, accesso OAuth, durata dei token, regioni e limiti di frequenza del server MCP remoto di Rediacc.",
-    "excerpt": "Grant, credenziali, accesso OAuth, durata dei token, regioni e limiti di frequenza del server MCP remoto di Rediacc.",
+    "content": "Collega claude.ai senza installare nulla sul computer: il server MCP remoto, l'accesso, cosa consente un grant, durata dei token, regioni e limiti.",
+    "excerpt": "Collega claude.ai senza installare nulla sul computer: il server MCP remoto, l'accesso, cosa consente un grant, durata dei token, regioni e limiti.",
     "category": "Documentation",
     "page": "/it/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -3393,8 +3393,8 @@
   {
     "id": "search-35104",
     "content": "Server MCP remoto",
-    "body": "Il server MCP remoto permette a un agente di raggiungere una configurazione senza che rdc sia installato sulla macchina dell'agente. Ogni agente si collega all'URL di un grant, https://mcp.<region>.rediacc.cloud/g/<grantId>. Il grant indica una configurazione, una scadenza e un ambito: un flag di sola lettura, una allowlist di strumenti e pattern di nomi di macchine e repository. Le chiamate agli strumenti vengono eseguite sull'executor dell'organizzazione. L'executor ospitato da Rediacc apre nella sua memoria di lavoro le macchine e i repository del grant con i loro segreti, nonché la chiave SSH e le impostazioni della configurazione. Può tenerli aperti tra una chiamata e l'altra fino al termine del grant (dettagli).",
-    "excerpt": "Il server MCP remoto permette a un agente di raggiungere una configurazione senza che rdc sia installato sulla macchina dell'agente. Ogni agente si co...",
+    "body": "Per collegare claude.ai o un'app di IA simile, crea un grant nel portale, fornisci all'app il suo URL e accedi. Non c'è nulla da installare sul computer. Il server MCP remoto permette a un agente di raggiungere una configurazione senza che rdc sia installato sulla macchina dell'agente. Ogni agente si collega all'URL di un grant, https://mcp.<region>.rediacc.cloud/g/<grantId>. Il grant indica una configurazione, una scadenza e un ambito: un flag di sola lettura, una allowlist di strumenti e pattern di nomi di macchine e repository. Le chiamate agli strumenti vengono eseguite sull'executor dell'organizzazione. L'executor ospitato da Rediacc apre nella sua memoria di lavoro le macchine e i repository del grant con i loro segreti, nonché la chiave SSH e le impostazioni della configurazione. Può tenerli aperti tra una chiamata e l'altra fino al termine del grant (dettagli).",
+    "excerpt": "Per collegare claude.ai o un'app di IA simile, crea un grant nel portale, fornisci all'app il suo URL e accedi. Non c'è nulla da installare sul comput...",
     "category": "Documentation",
     "page": "/it/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -4202,7 +4202,7 @@
   {
     "id": "search-35176",
     "content": "L'IA nel portale web",
-    "excerpt": "La chat dell'assistente della console, l'elenco dei provider IA e la pagina di utilizzo e crediti IA nel portale web di Rediacc.",
+    "excerpt": "La chat IA del portale: cosa può fare, quando chiede prima di modificare qualcosa e quando no, i provider IA, l'utilizzo e i crediti.",
     "category": "Documentation",
     "page": "/it/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -4211,8 +4211,8 @@
   },
   {
     "id": "search-35177",
-    "content": "La chat dell'assistente della console, l'elenco dei provider IA e la pagina di utilizzo e crediti IA nel portale web di Rediacc.",
-    "excerpt": "La chat dell'assistente della console, l'elenco dei provider IA e la pagina di utilizzo e crediti IA nel portale web di Rediacc.",
+    "content": "La chat IA del portale: cosa può fare, quando chiede prima di modificare qualcosa e quando no, i provider IA, l'utilizzo e i crediti.",
+    "excerpt": "La chat IA del portale: cosa può fare, quando chiede prima di modificare qualcosa e quando no, i provider IA, l'utilizzo e i crediti.",
     "category": "Documentation",
     "page": "/it/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-35180",
     "content": "L'IA nel portale web",
-    "body": "Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. La chat legge il proprio profilo IA dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata (Archivio di configurazione).",
+    "body": "Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. La chat legge il proprio profilo IA dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata (Archivio di configurazione). La chat modifica qualcosa senza chiedere? Alcune cose sì. Chiede prima di alcuni passaggi e fa altre modifiche senza chiedere, come snapshot di backup, fork e modifiche dentro un fork. Le regole sono in Chat dell'assistente.",
     "excerpt": "Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei mo...",
     "category": "Documentation",
     "page": "/it/docs/ai-console",
@@ -9392,7 +9392,7 @@
   {
     "id": "search-35623",
     "content": "Sicurezza dell'archivio di configurazione",
-    "excerpt": "Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori più comuni",
+    "excerpt": "Rediacc può leggere le password e le chiavi salvate? Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori comuni.",
     "category": "Documentation",
     "page": "/it/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -9401,8 +9401,8 @@
   },
   {
     "id": "search-35624",
-    "content": "Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori più comuni",
-    "excerpt": "Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori più comuni",
+    "content": "Rediacc può leggere le password e le chiavi salvate? Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori comuni.",
+    "excerpt": "Rediacc può leggere le password e le chiavi salvate? Cosa protegge l'archivio di configurazione, cosa non può proteggere e come risolvere gli errori c...",
     "category": "Documentation",
     "page": "/it/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -9432,8 +9432,8 @@
   {
     "id": "search-35627",
     "content": "Sicurezza dell'archivio di configurazione",
-    "body": "# Sicurezza dell'archivio di configurazione L'archivio di configurazione è costruito in modo che la compromissione dei dati conservati sul server non esponga una configurazione. Un server che serve un'app web modificata è un caso diverso. Questa pagina dichiara cosa è protetto, cosa nessun progetto può impedire e come risolvere gli errori più comuni.",
-    "excerpt": "# Sicurezza dell'archivio di configurazione L'archivio di configurazione è costruito in modo che la compromissione dei dati conservati sul server non...",
+    "body": "# Sicurezza dell'archivio di configurazione Rediacc non può leggere password, chiavi o altri valori di una configurazione archiviata, perché il suo server non ha nessuna chiave che ne apra una. Un comando o una chat che gira sul servizio di comandi ospitato è un'altra cosa: quel servizio apre le parti che gli servono nella sua memoria di lavoro per un tempo limitato (che cosa apre, e per quanto tempo). L'archivio di configurazione è costruito in modo che la compromissione dei dati conservati sul server non esponga una configurazione. Un server che serve un'app web modificata è un caso diverso. Questa pagina dichiara cosa è protetto, cosa nessun progetto può impedire e come risolvere gli errori più comuni.",
+    "excerpt": "# Sicurezza dell'archivio di configurazione Rediacc non può leggere password, chiavi o altri valori di una configurazione archiviata, perché il suo se...",
     "category": "Documentation",
     "page": "/it/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -9527,7 +9527,7 @@
   {
     "id": "search-35635",
     "content": "Registrazione e sincronizzazione dell'archivio di configurazione",
-    "excerpt": "Collega la CLI all'archivio di configurazione, registra le macchine headless, leggi offline e ripristina le versioni",
+    "excerpt": "Collega la CLI all'archivio di configurazione, anche su un server senza browser (con un segreto di macchina), leggi offline e ripristina le versioni.",
     "category": "Documentation",
     "page": "/it/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -9536,8 +9536,8 @@
   },
   {
     "id": "search-35636",
-    "content": "Collega la CLI all'archivio di configurazione, registra le macchine headless, leggi offline e ripristina le versioni",
-    "excerpt": "Collega la CLI all'archivio di configurazione, registra le macchine headless, leggi offline e ripristina le versioni",
+    "content": "Collega la CLI all'archivio di configurazione, anche su un server senza browser (con un segreto di macchina), leggi offline e ripristina le versioni.",
+    "excerpt": "Collega la CLI all'archivio di configurazione, anche su un server senza browser (con un segreto di macchina), leggi offline e ripristina le versioni.",
     "category": "Documentation",
     "page": "/it/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -16412,7 +16412,7 @@
   {
     "id": "search-36248",
     "content": "Inventario del portale",
-    "excerpt": "La home page Inventario, con la barra di utilizzo di archiviazione backup, macchine e crediti IA e una scheda di stato per ogni macchina.",
+    "excerpt": "Vedi a colpo d'occhio se ogni server è in salute: una scheda di stato per macchina, e l’uso di archiviazione backup, macchine e crediti IA.",
     "category": "Documentation",
     "page": "/it/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -16421,8 +16421,8 @@
   },
   {
     "id": "search-36249",
-    "content": "La home page Inventario, con la barra di utilizzo di archiviazione backup, macchine e crediti IA e una scheda di stato per ogni macchina.",
-    "excerpt": "La home page Inventario, con la barra di utilizzo di archiviazione backup, macchine e crediti IA e una scheda di stato per ogni macchina.",
+    "content": "Vedi a colpo d'occhio se ogni server è in salute: una scheda di stato per macchina, e l’uso di archiviazione backup, macchine e crediti IA.",
+    "excerpt": "Vedi a colpo d'occhio se ogni server è in salute: una scheda di stato per macchina, e l’uso di archiviazione backup, macchine e crediti IA.",
     "category": "Documentation",
     "page": "/it/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -16679,7 +16679,7 @@
   {
     "id": "search-36272",
     "content": "Esecuzioni del portale",
-    "excerpt": "La pagina Esecuzioni, con tutti i comandi lanciati sulle macchine dell'organizzazione, i filtri a chip, la barra dei passaggi e il link ai dettagli di ogni esecuzione.",
+    "excerpt": "La cronologia degli ultimi 30 giorni: ogni comando eseguito sulle macchine, con filtri, risultato, passaggi e un link ai dettagli.",
     "category": "Documentation",
     "page": "/it/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -16688,8 +16688,8 @@
   },
   {
     "id": "search-36273",
-    "content": "La pagina Esecuzioni, con tutti i comandi lanciati sulle macchine dell'organizzazione, i filtri a chip, la barra dei passaggi e il link ai dettagli di ogni esecuzione.",
-    "excerpt": "La pagina Esecuzioni, con tutti i comandi lanciati sulle macchine dell'organizzazione, i filtri a chip, la barra dei passaggi e il link ai dettagli di...",
+    "content": "La cronologia degli ultimi 30 giorni: ogni comando eseguito sulle macchine, con filtri, risultato, passaggi e un link ai dettagli.",
+    "excerpt": "La cronologia degli ultimi 30 giorni: ogni comando eseguito sulle macchine, con filtri, risultato, passaggi e un link ai dettagli.",
     "category": "Documentation",
     "page": "/it/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -20168,7 +20168,7 @@
   {
     "id": "search-36584",
     "content": "Modello di sicurezza: approvazioni, cambio della chiave e ripristino",
-    "excerpt": "I ruoli delle passkey, come vengono approvati i comandi pericolosi, cosa succede quando cambia la chiave dell'organizzazione e cosa è recuperabile.",
+    "excerpt": "Perché alcuni comandi chiedono un tocco sulla passkey, come consentirli per un massimo di 8 ore, cosa fa un cambio di chiave e cosa è recuperabile.",
     "category": "Documentation",
     "page": "/it/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -20177,8 +20177,8 @@
   },
   {
     "id": "search-36585",
-    "content": "I ruoli delle passkey, come vengono approvati i comandi pericolosi, cosa succede quando cambia la chiave dell'organizzazione e cosa è recuperabile.",
-    "excerpt": "I ruoli delle passkey, come vengono approvati i comandi pericolosi, cosa succede quando cambia la chiave dell'organizzazione e cosa è recuperabile.",
+    "content": "Perché alcuni comandi chiedono un tocco sulla passkey, come consentirli per un massimo di 8 ore, cosa fa un cambio di chiave e cosa è recuperabile.",
+    "excerpt": "Perché alcuni comandi chiedono un tocco sulla passkey, come consentirli per un massimo di 8 ore, cosa fa un cambio di chiave e cosa è recuperabile.",
     "category": "Documentation",
     "page": "/it/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -20231,7 +20231,7 @@
   {
     "id": "search-36590",
     "content": "Approvazioni",
-    "body": "Safe mode (predefinita). Un tocco per ogni comando pericoloso. Ogni approvazione firma esattamente quel comando ed è valida una sola volta. Consenti a proprio rischio. Lo abilita l'organizzazione (disattivato per impostazione predefinita). Un membro lo attiva per un periodo da 15 minuti a 8 ore, un banner resta visibile mentre è attivo e termina quando la configurazione si blocca. Non coperti. I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda. Routine pianificate. Controlli di sicurezza, backup e controlli di salute applicano solo i tipi di correzione pre-approvati da un admin, sulle macchine e sui repository approvati. Qualsiasi altra cosa attende una persona.",
+    "body": "Safe mode (predefinita). Un tocco per ogni comando pericoloso. Ogni approvazione firma esattamente quel comando ed è valida una sola volta. Consenti a proprio rischio. Lo abilita l'organizzazione (disattivato per impostazione predefinita). Un membro lo attiva per un periodo da 15 minuti a 8 ore. In quel tempo i comandi pericolosi vengono eseguiti senza tocco, a parte le eccezioni qui sotto. Un banner resta visibile mentre è attivo e termina quando la configurazione si blocca. Non coperti. I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda. Routine pianificate. Controlli di sicurezza, backup e controlli di salute applicano solo i tipi di correzione pre-approvati da un admin, sulle macchine e sui repository approvati. Qualsiasi altra cosa attende una persona.",
     "excerpt": "Safe mode (predefinita). Un tocco per ogni comando pericoloso. Ogni approvazione firma esattamente quel comando ed è valida una sola volta. Consenti a...",
     "category": "Documentation",
     "page": "/it/docs/security-model-approvals",

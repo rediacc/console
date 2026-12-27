@@ -1,6 +1,6 @@
 ---
 title: KI im Webportal
-description: Der Assistenten-Chat der Konsole, die Liste der KI-Anbieter und die Seite zu KI-Nutzung und Guthaben im Rediacc-Webportal.
+description: "Der KI-Chat im Portal: was er kann, wann er vor einer Änderung fragt und wann nicht, die KI-Anbieter sowie Nutzung und Guthaben."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Guthaben für Rediacc AI ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist ([Config Storage](/de/docs/config-storage)).
+
+**Ändert der Chat etwas, ohne zu fragen?** Manches schon. Vor manchen Schritten fragt er, andere Änderungen nimmt er ohne Rückfrage vor, etwa Backup-Snapshots, Forks und Änderungen in einem Fork. Die Regeln stehen unter [Assistenten-Chat](#assistant-chat).
 
 ## Assistenten-Chat
 

@@ -1,14 +1,14 @@
 ---
 title: مخزون البوابة
-description: صفحة المخزون الرئيسية، وفيها شريط استخدام مساحة النسخ الاحتياطي والأجهزة ورصيد الذكاء الاصطناعي، وبطاقة حالة لكل جهاز.
+description: "اعرف بنظرة هل كل خادم سليم: بطاقة حالة لكل جهاز، ومقدار المستخدم من مساحة النسخ الاحتياطي والأجهزة ورصيد الذكاء الاصطناعي."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: ar
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # مخزون البوابة

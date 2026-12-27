@@ -1,14 +1,14 @@
 ---
 title: Portal Envanteri
-description: Yedek depolama, makineler ve yapay zekâ kredisi için kullanım şeridini ve her makine için bir durum kartını içeren Envanter ana sayfası.
+description: "Her sunucunun sağlıklı olup olmadığını tek bakışta görün: makine başına bir durum kartı ve yedek depolama, makine ve yapay zekâ kredisi kullanımı."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: tr
-sourceHash: "3308d220a8f2548e"
-sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Portal Envanteri

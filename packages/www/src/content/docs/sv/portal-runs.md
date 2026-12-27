@@ -1,13 +1,14 @@
 ---
 title: Körningar i portalen
-description: Historiksidan Körningar med alla kommandon som körts på organisationens maskiner, filterknapparna, stegstapeln och länken till detaljerna för varje körning.
+description: "Historiken för de senaste 30 dagarna: varje kommando som körts på maskinerna, med filter, resultat, steg och en länk till detaljerna."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: sv
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Körningar i portalen

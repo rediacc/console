@@ -1,13 +1,14 @@
 ---
 title: Execuțiile din portal
-description: Pagina cu istoricul execuțiilor, cu toate comenzile rulate pe sistemele organizației, butoanele de filtrare, bara pașilor și linkul către detaliile fiecărei execuții.
+description: "Istoricul ultimelor 30 de zile: fiecare comandă rulată pe sisteme, cu filtre, rezultatul, pașii și un link către detalii."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: ro
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Execuțiile din portal

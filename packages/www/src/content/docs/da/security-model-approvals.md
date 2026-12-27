@@ -1,6 +1,6 @@
 ---
 title: "Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse"
-description: "Adgangsnøglernes roller, hvordan farlige kommandoer godkendes, hvad der sker, når organisationsnøglen skiftes, og hvad der kan gendannes."
+description: "Hvorfor nogle kommandoer kræver et tryk på adgangsnøglen, hvordan du tillader dem i op til 8 timer, hvad et nøgleskift gør, og hvad der kan gendannes."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: da
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse
@@ -28,7 +28,7 @@ Denne side handler om de adgangsnøgler, der låser op og godkender, godkendelse
 ## Godkendelser
 
 - **Sikker tilstand (standard).** Ét tryk pr. farlig kommando. Hver godkendelse signerer præcis den kommando og gælder én gang.
-- **Tillad med risiko.** Organisationen slår det til (slået fra som standard). Et medlem kan aktivere det i 15 minutter til 8 timer, et banner vises, mens det er slået til, og det slutter, når konfigurationen låses.
+- **Tillad med risiko.** Organisationen slår det til (slået fra som standard). Et medlem kan aktivere det i 15 minutter til 8 timer. I den tid køres farlige kommandoer uden et tryk, bortset fra undtagelserne nedenfor. Et banner vises, mens det er slået til, og det slutter, når konfigurationen låses.
 - **Ikke omfattet.** Grand-repositories og sletning af hele repositories kræver også godkendelse, mens Tillad med risiko er slået til, og Tillad med risiko dækker ikke kommandoer, som en AI foreslår. AI'en spørger medlemmet før nogle trin, og andre trin kan køre uden et spørgsmål.
 - **Planlagte rutiner.** Sikkerhedstjek, sikkerhedskopieringer og sundhedstjek anvender kun de typer af rettelser, som en administrator har forhåndsgodkendt, på de godkendte maskiner og repositories. Alt andet venter på en medarbejder.
 

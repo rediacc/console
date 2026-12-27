@@ -1,13 +1,14 @@
 ---
 title: 入口網站清冊
-description: 清冊首頁，包含備份儲存空間、機器與 AI 點數的用量列，以及每台機器一張狀態卡。
+description: "一眼看出每台伺服器是否正常：每台機器一張狀態卡，以及備份儲存空間、機器與 AI 點數的使用量。"
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: zh-Hant
-sourceHash: "3308d220a8f2548e"
+sourceHash: "b94650f63e22fd33"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 入口網站清冊

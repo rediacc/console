@@ -1,14 +1,14 @@
 ---
 title: 포털 실행 목록
-description: 조직의 머신에서 실행된 모든 명령, 필터 칩, 단계 막대, 각 실행의 상세 페이지 링크를 보여 주는 실행 페이지입니다.
+description: "지난 30일의 기록: 머신에서 실행된 모든 명령을 필터로 찾고, 결과와 단계, 상세 정보 링크를 확인하세요."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: ko
-sourceHash: "41c233d3f61b1471"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # 포털 실행 목록

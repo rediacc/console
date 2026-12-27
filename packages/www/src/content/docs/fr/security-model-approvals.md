@@ -1,6 +1,6 @@
 ---
 title: "Modèle de sécurité : approbations, changement de clé et récupération"
-description: "Les rôles des passkeys, comment les commandes dangereuses sont approuvées, ce qui se passe lorsque la clé de l'organisation change, et ce qui est récupérable."
+description: "Pourquoi certaines commandes demandent un toucher sur la passkey, comment les autoriser jusqu'à 8 heures, l'effet d'un changement de clé et ce qui est récupérable."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fr
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Modèle de sécurité : approbations, changement de clé et récupération
@@ -28,7 +28,7 @@ Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrou
 ## Approbations
 
 - **Mode sûr (par défaut).** Un toucher par commande dangereuse. Chaque approbation signe exactement cette commande et n'est valable qu'une fois.
-- **Autorisation à risque.** L'organisation l'active (désactivée par défaut). Un membre l'active pour 15 minutes à 8 heures, une bannière s'affiche tant qu'elle est active, et elle prend fin lorsque la configuration se verrouille.
+- **Autorisation à risque.** L'organisation l'active (désactivée par défaut). Un membre l'active pour 15 minutes à 8 heures. Pendant ce temps, les commandes dangereuses s'exécutent sans qu'un toucher soit demandé, sauf les exceptions ci-dessous. Une bannière s'affiche tant qu'elle est active, et elle prend fin lorsque la configuration se verrouille.
 - **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que l'Autorisation à risque est activée, et l'Autorisation à risque ne couvre pas les commandes qu'une IA propose. L'IA vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question.
 - **Routines planifiées.** Les contrôles de sécurité, les sauvegardes et les contrôles de santé n'appliquent que les types de correction pré-approuvés par un administrateur, sur les machines et dépôts approuvés. Tout le reste attend une personne.
 

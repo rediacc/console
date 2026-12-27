@@ -1,6 +1,6 @@
 ---
 title: IA no Portal Web
-description: O chat do assistente da consola, a lista de fornecedores de IA e a página de utilização e créditos de IA no portal web do Rediacc.
+description: "O chat de IA do portal: o que pode fazer, quando pergunta antes de alterar algo e quando não, os fornecedores de IA, a utilização e os créditos."
 category: Guides
 tags:
   - account
@@ -8,11 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: pt
-sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de modelos e o saldo de créditos da Rediacc AI. O chat lê o seu perfil de IA a partir da configuração encriptada, pelo que o envio fica desativado enquanto a configuração estiver bloqueada ([Armazenamento de Configuração](/pt/docs/config-storage)).
+
+**O chat altera coisas sem perguntar?** Algumas coisas, sim. Pergunta antes de alguns passos e faz outras alterações sem perguntar, como snapshots de cópia de segurança, forks e alterações dentro de um fork. As regras estão em [Chat do Assistente](#assistant-chat).
 
 ## Chat do Assistente
 

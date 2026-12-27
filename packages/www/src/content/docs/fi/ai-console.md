@@ -1,6 +1,6 @@
 ---
 title: Tekoäly verkkoportaalissa
-description: Konsoliavustajan keskustelu, tekoälypalveluntarjoajien luettelo sekä tekoälyn käyttö- ja krediittisivu Rediaccin verkkoportaalissa.
+description: "Portaalin tekoälykeskustelu: mitä se osaa, milloin se kysyy ennen muutosta ja milloin ei, tekoälypalveluntarjoajat sekä käyttö ja krediitit."
 category: Guides
 tags:
   - account
@@ -8,10 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "b72547ffa87bf6d7"
+sourceHash: "22492efc6d3efe32"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käyttämä palveluntarjoajien luettelo ja sivu, joka raportoi mallien käytön ja Rediacc AI -krediittien saldon. Keskustelu lukee tekoälyprofiilinsa salatusta konfiguraatiosta, joten lähettäminen ei ole käytössä, kun konfiguraatio on lukittu ([Konfiguraatiovarasto](/fi/docs/config-storage)).
+
+**Muuttaako keskustelu asioita kysymättä?** Joitakin asioita kyllä. Se kysyy ennen joitakin vaiheita ja tekee muita muutoksia kysymättä, kuten varmuuskopioiden tilannevedoksia, haaraumia ja muutoksia haarauman sisällä. Säännöt ovat kohdassa [Avustajan keskustelu](#assistant-chat).
 
 ## Avustajan keskustelu
 

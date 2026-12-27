@@ -1,6 +1,6 @@
 ---
 title: "Modelo de Segurança: Aprovações, Mudança de Chave e Recuperação"
-description: "As funções das passkeys, como os comandos perigosos são aprovados, o que acontece quando a chave da organização muda e o que é recuperável."
+description: "Porque alguns comandos pedem um toque na passkey, como permiti-los até 8 horas, o que faz uma mudança de chave e o que é recuperável."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: pt
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Modelo de segurança: aprovações, mudança de chave e recuperação
@@ -28,7 +28,7 @@ Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um mem
 ## Aprovações
 
 - **Modo seguro (predefinido).** Um toque por comando perigoso. Cada aprovação assina exatamente esse comando e é válida uma só vez.
-- **Permitir por sua conta e risco.** A organização ativa-o (desativado por omissão). Um membro liga-o durante 15 minutos a 8 horas, uma faixa aparece enquanto está ligado, e termina quando a configuração bloqueia.
+- **Permitir por sua conta e risco.** A organização ativa-o (desativado por omissão). Um membro liga-o durante 15 minutos a 8 horas. Nesse tempo, os comandos perigosos correm sem um toque, salvo as exceções abaixo. Uma faixa aparece enquanto está ligado, e termina quando a configuração bloqueia.
 - **Não abrangido.** Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Permitir por sua conta e risco está ligado, e Permitir por sua conta e risco não abrange os comandos que uma IA propõe. A IA pergunta-lhe antes de alguns passos, e outros passos podem correr sem uma pergunta.
 - **Rotinas agendadas.** As verificações de segurança, os backups e as verificações de saúde aplicam apenas os tipos de correção que um administrador pré-aprovou, nas máquinas e repositórios aprovados. Tudo o resto aguarda por uma pessoa.
 

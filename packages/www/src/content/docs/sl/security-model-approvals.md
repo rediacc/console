@@ -1,6 +1,6 @@
 ---
 title: "Varnostni model: odobritve, menjava ključa in obnovitev"
-description: "Vloge ključev za dostop, kako se odobrijo nevarni ukazi, kaj se zgodi, ko se zamenja ključ organizacije, in kaj je mogoče obnoviti."
+description: "Zakaj nekateri ukazi zahtevajo dotik ključa za dostop, kako jih dovoliti do 8 ur, kaj naredi menjava ključa in kaj je mogoče obnoviti."
 category: Guides
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sl
-sourceHash: "8ff1dececdd79de4"
-sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
+sourceHash: "f9f98663ef76e404"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Varnostni model: odobritve, menjava ključa in obnovitev
@@ -28,7 +28,7 @@ Privzeto en ključ za dostop opravlja obe vlogi, kadar zna odklepati. Član ali 
 ## Odobritve
 
 - **Varni način (privzeto).** En dotik za vsak nevaren ukaz. Vsaka odobritev podpiše natanko ta ukaz in velja enkrat.
-- **Nevarno dovoli.** Omogoči ga organizacija (privzeto izklopljeno). Član ga vklopi za čas od 15 minut do 8 ur. Dokler je vklopljen, je prikazana pasica, konča pa se, ko se konfiguracija zaklene.
+- **Nevarno dovoli.** Omogoči ga organizacija (privzeto izklopljeno). Član ga vklopi za čas od 15 minut do 8 ur. V tem času se nevarni ukazi izvajajo brez dotika, razen pri spodnjih izjemah. Dokler je vklopljen, je prikazana pasica, konča pa se, ko se konfiguracija zaklene.
 - **Ni zajeto.** Glavni repozitoriji in brisanja celotnih repozitorijev zahtevajo odobritev tudi takrat, ko je vklopljen način Nevarno dovoli, ta način pa ne zajema ukazov, ki jih predlaga UI. UI pred nekaterimi koraki vpraša člana, drugi koraki pa se lahko izvedejo brez vprašanja.
 - **Načrtovane rutine.** Varnostni pregledi, varnostne kopije in preverjanja stanja izvedejo samo vrste popravkov, ki jih je skrbnik vnaprej odobril, na odobrenih strojih in repozitorijih. Vse drugo počaka na človeka.
 

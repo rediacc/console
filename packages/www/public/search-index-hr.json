@@ -2192,7 +2192,7 @@
   {
     "id": "search-28607",
     "content": "Razdoblje rada bez nadzora i ključ stroja",
-    "excerpt": "Neka Rediacc agent nastavi raditi dok nitko nije prisutan, tijekom određenog razdoblja ili uz ključ stroja, te rizici svake mogućnosti.",
+    "excerpt": "Neka agent radi preko noći dok nikoga nema: razdoblje od 8, 12 ili 24 sata ili ključ stroja, te rizici svake mogućnosti.",
     "category": "Documentation",
     "page": "/hr/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2201,8 +2201,8 @@
   },
   {
     "id": "search-28608",
-    "content": "Neka Rediacc agent nastavi raditi dok nitko nije prisutan, tijekom određenog razdoblja ili uz ključ stroja, te rizici svake mogućnosti.",
-    "excerpt": "Neka Rediacc agent nastavi raditi dok nitko nije prisutan, tijekom određenog razdoblja ili uz ključ stroja, te rizici svake mogućnosti.",
+    "content": "Neka agent radi preko noći dok nikoga nema: razdoblje od 8, 12 ili 24 sata ili ključ stroja, te rizici svake mogućnosti.",
+    "excerpt": "Neka agent radi preko noći dok nikoga nema: razdoblje od 8, 12 ili 24 sata ili ključ stroja, te rizici svake mogućnosti.",
     "category": "Documentation",
     "page": "/hr/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -2930,7 +2930,7 @@
   {
     "id": "search-28673",
     "content": "Udaljeni MCP poslužitelj",
-    "excerpt": "Ovlaštenja, vjerodajnice, OAuth prijava, trajanje tokena, regije i ograničenja učestalosti udaljenog MCP poslužitelja sustava Rediacc.",
+    "excerpt": "Povežite claude.ai bez instalacije na računalu: udaljeni MCP poslužitelj, prijava, što dopušta ovlaštenje, trajanje tokena, regije i ograničenja.",
     "category": "Documentation",
     "page": "/hr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -2939,8 +2939,8 @@
   },
   {
     "id": "search-28674",
-    "content": "Ovlaštenja, vjerodajnice, OAuth prijava, trajanje tokena, regije i ograničenja učestalosti udaljenog MCP poslužitelja sustava Rediacc.",
-    "excerpt": "Ovlaštenja, vjerodajnice, OAuth prijava, trajanje tokena, regije i ograničenja učestalosti udaljenog MCP poslužitelja sustava Rediacc.",
+    "content": "Povežite claude.ai bez instalacije na računalu: udaljeni MCP poslužitelj, prijava, što dopušta ovlaštenje, trajanje tokena, regije i ograničenja.",
+    "excerpt": "Povežite claude.ai bez instalacije na računalu: udaljeni MCP poslužitelj, prijava, što dopušta ovlaštenje, trajanje tokena, regije i ograničenja.",
     "category": "Documentation",
     "page": "/hr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -2970,8 +2970,8 @@
   {
     "id": "search-28677",
     "content": "Udaljeni MCP poslužitelj",
-    "body": "Udaljeni MCP poslužitelj omogućuje agentu pristup jednoj konfiguraciji bez instaliranog rdc na stroju agenta. Svaki se agent povezuje na URL ovlaštenja, https://mcp.<region>.rediacc.cloud/g/<grantId>. Ovlaštenje određuje jednu konfiguraciju, rok isteka i opseg: oznaku samo za čitanje, popis dopuštenih alata i uzorke naziva strojeva i repozitorija. Pozivi alata izvode se na izvršitelju organizacije. Izvršitelj koji hostira Rediacc u svojoj radnoj memoriji otvara strojeve i repozitorije iz ovlaštenja s njihovim tajnama te SSH ključ i postavke konfiguracije. Može ih držati otvorenima između poziva dok ovlaštenje ne završi (pojedinosti).",
-    "excerpt": "Udaljeni MCP poslužitelj omogućuje agentu pristup jednoj konfiguraciji bez instaliranog rdc na stroju agenta. Svaki se agent povezuje na URL ovlaštenj...",
+    "body": "Za povezivanje usluge claude.ai ili slične AI aplikacije stvorite ovlaštenje na portalu, aplikaciji dajte njegov URL i prijavite se. Na računalo ne treba ništa instalirati. Udaljeni MCP poslužitelj omogućuje agentu pristup jednoj konfiguraciji bez instaliranog rdc na stroju agenta. Svaki se agent povezuje na URL ovlaštenja, https://mcp.<region>.rediacc.cloud/g/<grantId>. Ovlaštenje određuje jednu konfiguraciju, rok isteka i opseg: oznaku samo za čitanje, popis dopuštenih alata i uzorke naziva strojeva i repozitorija. Pozivi alata izvode se na izvršitelju organizacije. Izvršitelj koji hostira Rediacc u svojoj radnoj memoriji otvara strojeve i repozitorije iz ovlaštenja s njihovim tajnama te SSH ključ i postavke konfiguracije. Može ih držati otvorenima između poziva dok ovlaštenje ne završi (pojedinosti).",
+    "excerpt": "Za povezivanje usluge claude.ai ili slične AI aplikacije stvorite ovlaštenje na portalu, aplikaciji dajte njegov URL i prijavite se. Na računalo ne tr...",
     "category": "Documentation",
     "page": "/hr/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -3680,7 +3680,7 @@
   {
     "id": "search-28740",
     "content": "AI na web-portalu",
-    "excerpt": "Razgovor s asistentom u konzoli, popis AI pružatelja te stranica s upotrebom AI-ja i kreditima na web-portalu Rediacc.",
+    "excerpt": "AI razgovor na portalu: što može, kada pita prije nego nešto promijeni, a kada ne, AI pružatelji te upotreba i krediti.",
     "category": "Documentation",
     "page": "/hr/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -3689,8 +3689,8 @@
   },
   {
     "id": "search-28741",
-    "content": "Razgovor s asistentom u konzoli, popis AI pružatelja te stranica s upotrebom AI-ja i kreditima na web-portalu Rediacc.",
-    "excerpt": "Razgovor s asistentom u konzoli, popis AI pružatelja te stranica s upotrebom AI-ja i kreditima na web-portalu Rediacc.",
+    "content": "AI razgovor na portalu: što može, kada pita prije nego nešto promijeni, a kada ne, AI pružatelji te upotreba i krediti.",
+    "excerpt": "AI razgovor na portalu: što može, kada pita prije nego nešto promijeni, a kada ne, AI pružatelji te upotreba i krediti.",
     "category": "Documentation",
     "page": "/hr/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -3720,7 +3720,7 @@
   {
     "id": "search-28744",
     "content": "AI na web-portalu",
-    "body": "Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana (Pohrana konfiguracija).",
+    "body": "Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana (Pohrana konfiguracija). Mijenja li razgovor nešto bez pitanja? Neke stvari da. Prije nekih koraka pita, a druge promjene radi bez pitanja, primjerice sigurnosne snimke stanja, forkove i promjene unutar forka. Pravila su u odjeljku Razgovor s asistentom.",
     "excerpt": "Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje...",
     "category": "Documentation",
     "page": "/hr/docs/ai-console",
@@ -5995,7 +5995,7 @@
   {
     "id": "search-28947",
     "content": "Sigurnost pohrane konfiguracija",
-    "excerpt": "Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške",
+    "excerpt": "Može li Rediacc čitati pohranjene lozinke i ključeve? Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške.",
     "category": "Documentation",
     "page": "/hr/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -6004,8 +6004,8 @@
   },
   {
     "id": "search-28948",
-    "content": "Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške",
-    "excerpt": "Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške",
+    "content": "Može li Rediacc čitati pohranjene lozinke i ključeve? Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške.",
+    "excerpt": "Može li Rediacc čitati pohranjene lozinke i ključeve? Što pohrana konfiguracija štiti, što ne može zaštititi i kako otkloniti česte pogreške.",
     "category": "Documentation",
     "page": "/hr/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -6035,8 +6035,8 @@
   {
     "id": "search-28951",
     "content": "Sigurnost pohrane konfiguracija",
-    "body": "# Sigurnost pohrane konfiguracija Pohrana konfiguracija izgrađena je tako da kompromitiranje podataka pohranjenih na poslužitelju ne otkrije konfiguraciju. Poslužitelj koji poslužuje izmijenjenu web-aplikaciju drugi je slučaj. Ova stranica navodi što je zaštićeno, što nikakav dizajn ne može spriječiti i kako riješiti česte pogreške.",
-    "excerpt": "# Sigurnost pohrane konfiguracija Pohrana konfiguracija izgrađena je tako da kompromitiranje podataka pohranjenih na poslužitelju ne otkrije konfigura...",
+    "body": "# Sigurnost pohrane konfiguracija Rediacc ne može čitati lozinke, ključeve ni druge vrijednosti iz pohranjene konfiguracije, jer njegov poslužitelj nema ključ koji bi ijednu otvorio. Naredba ili razgovor koji se izvršava na hostiranoj usluzi naredbi drugačiji je slučaj: ta usluga na ograničeno vrijeme u svojoj radnoj memoriji otvara dijelove koji su joj potrebni (što otvara i na koliko dugo). Pohrana konfiguracija izgrađena je tako da kompromitiranje podataka pohranjenih na poslužitelju ne otkrije konfiguraciju. Poslužitelj koji poslužuje izmijenjenu web-aplikaciju drugi je slučaj. Ova stranica navodi što je zaštićeno, što nikakav dizajn ne može spriječiti i kako riješiti česte pogreške.",
+    "excerpt": "# Sigurnost pohrane konfiguracija Rediacc ne može čitati lozinke, ključeve ni druge vrijednosti iz pohranjene konfiguracije, jer njegov poslužitelj ne...",
     "category": "Documentation",
     "page": "/hr/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -6130,7 +6130,7 @@
   {
     "id": "search-28959",
     "content": "Upis i sinkronizacija pohrane konfiguracija",
-    "excerpt": "Povežite CLI s pohranom konfiguracija, upišite strojeve bez sučelja, čitajte izvanmrežno i obnavljajte verzije",
+    "excerpt": "Povežite CLI s pohranom konfiguracija, i na poslužitelju bez preglednika (tajnom stroja), čitajte izvanmrežno i obnavljajte verzije.",
     "category": "Documentation",
     "page": "/hr/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -6139,8 +6139,8 @@
   },
   {
     "id": "search-28960",
-    "content": "Povežite CLI s pohranom konfiguracija, upišite strojeve bez sučelja, čitajte izvanmrežno i obnavljajte verzije",
-    "excerpt": "Povežite CLI s pohranom konfiguracija, upišite strojeve bez sučelja, čitajte izvanmrežno i obnavljajte verzije",
+    "content": "Povežite CLI s pohranom konfiguracija, i na poslužitelju bez preglednika (tajnom stroja), čitajte izvanmrežno i obnavljajte verzije.",
+    "excerpt": "Povežite CLI s pohranom konfiguracija, i na poslužitelju bez preglednika (tajnom stroja), čitajte izvanmrežno i obnavljajte verzije.",
     "category": "Documentation",
     "page": "/hr/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -13015,7 +13015,7 @@
   {
     "id": "search-29572",
     "content": "Inventar na portalu",
-    "excerpt": "Početna stranica Inventar s trakom potrošnje za pohranu sigurnosnih kopija, strojeve i AI kredite te po jednom karticom stanja za svaki stroj.",
+    "excerpt": "Na prvi pogled vidite je li svaki poslužitelj zdrav: kartica stanja za svaki stroj i koliko se koristi pohrane sigurnosnih kopija, strojeva i AI kredita.",
     "category": "Documentation",
     "page": "/hr/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -13024,8 +13024,8 @@
   },
   {
     "id": "search-29573",
-    "content": "Početna stranica Inventar s trakom potrošnje za pohranu sigurnosnih kopija, strojeve i AI kredite te po jednom karticom stanja za svaki stroj.",
-    "excerpt": "Početna stranica Inventar s trakom potrošnje za pohranu sigurnosnih kopija, strojeve i AI kredite te po jednom karticom stanja za svaki stroj.",
+    "content": "Na prvi pogled vidite je li svaki poslužitelj zdrav: kartica stanja za svaki stroj i koliko se koristi pohrane sigurnosnih kopija, strojeva i AI kredita.",
+    "excerpt": "Na prvi pogled vidite je li svaki poslužitelj zdrav: kartica stanja za svaki stroj i koliko se koristi pohrane sigurnosnih kopija, strojeva i AI kredi...",
     "category": "Documentation",
     "page": "/hr/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -13282,7 +13282,7 @@
   {
     "id": "search-29596",
     "content": "Pokretanja na portalu",
-    "excerpt": "Stranica s poviješću pokretanja: sve naredbe pokrenute na strojevima organizacije, filtri, traka koraka i poveznica na pojedinosti svakog pokretanja.",
+    "excerpt": "Povijest zadnjih 30 dana: svaka naredba pokrenuta na strojevima, s filtrima, rezultatom, koracima i poveznicom na pojedinosti.",
     "category": "Documentation",
     "page": "/hr/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -13291,8 +13291,8 @@
   },
   {
     "id": "search-29597",
-    "content": "Stranica s poviješću pokretanja: sve naredbe pokrenute na strojevima organizacije, filtri, traka koraka i poveznica na pojedinosti svakog pokretanja.",
-    "excerpt": "Stranica s poviješću pokretanja: sve naredbe pokrenute na strojevima organizacije, filtri, traka koraka i poveznica na pojedinosti svakog pokretanja.",
+    "content": "Povijest zadnjih 30 dana: svaka naredba pokrenuta na strojevima, s filtrima, rezultatom, koracima i poveznicom na pojedinosti.",
+    "excerpt": "Povijest zadnjih 30 dana: svaka naredba pokrenuta na strojevima, s filtrima, rezultatom, koracima i poveznicom na pojedinosti.",
     "category": "Documentation",
     "page": "/hr/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -16634,7 +16634,7 @@
   {
     "id": "search-29896",
     "content": "Sigurnosni model: odobrenja, promjena ključa i oporavak",
-    "excerpt": "Uloge pristupnih ključeva, kako se odobravaju opasne naredbe, što se događa kada se promijeni ključ organizacije i što se može oporaviti.",
+    "excerpt": "Zašto neke naredbe traže dodir pristupnog ključa, kako ih dopustiti do 8 sati, što se događa pri promjeni ključa i što se može oporaviti.",
     "category": "Documentation",
     "page": "/hr/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -16643,8 +16643,8 @@
   },
   {
     "id": "search-29897",
-    "content": "Uloge pristupnih ključeva, kako se odobravaju opasne naredbe, što se događa kada se promijeni ključ organizacije i što se može oporaviti.",
-    "excerpt": "Uloge pristupnih ključeva, kako se odobravaju opasne naredbe, što se događa kada se promijeni ključ organizacije i što se može oporaviti.",
+    "content": "Zašto neke naredbe traže dodir pristupnog ključa, kako ih dopustiti do 8 sati, što se događa pri promjeni ključa i što se može oporaviti.",
+    "excerpt": "Zašto neke naredbe traže dodir pristupnog ključa, kako ih dopustiti do 8 sati, što se događa pri promjeni ključa i što se može oporaviti.",
     "category": "Documentation",
     "page": "/hr/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -16697,7 +16697,7 @@
   {
     "id": "search-29902",
     "content": "Odobrenja",
-    "body": "Sigurni način (zadano). Jedan dodir po opasnoj naredbi. Svako odobrenje potpisuje točno tu naredbu i vrijedi jednom. Opasno dopusti. Organizacija ga omogućuje (prema zadanim postavkama isključeno). Član ga uključuje na 15 minuta do 8 sati, dok je uključen prikazuje se traka s obavijesti, a završava kada se konfiguracija zaključa. Nije obuhvaćeno. Grand repozitoriji i brisanja cijelih repozitorija traže odobrenje i kada je „Opasno dopusti” uključeno, a „Opasno dopusti” ne obuhvaća naredbe koje predloži AI. AI prije nekih koraka pita člana, a drugi se koraci mogu izvršiti bez pitanja. Zakazane rutine. Sigurnosne provjere, sigurnosne kopije i provjere ispravnosti primjenjuju samo vrste popravaka koje je administrator unaprijed odobrio, na odobrenim strojevima i repozitorijima. Sve ostalo čeka osobu.",
+    "body": "Sigurni način (zadano). Jedan dodir po opasnoj naredbi. Svako odobrenje potpisuje točno tu naredbu i vrijedi jednom. Opasno dopusti. Organizacija ga omogućuje (prema zadanim postavkama isključeno). Član ga uključuje na 15 minuta do 8 sati. U tom se razdoblju opasne naredbe izvršavaju bez dodira pristupnog ključa, osim u niže navedenim iznimkama. Dok je uključen prikazuje se traka s obavijesti, a završava kada se konfiguracija zaključa. Nije obuhvaćeno. Grand repozitoriji i brisanja cijelih repozitorija traže odobrenje i kada je „Opasno dopusti” uključeno, a „Opasno dopusti” ne obuhvaća naredbe koje predloži AI. AI prije nekih koraka pita člana, a drugi se koraci mogu izvršiti bez pitanja. Zakazane rutine. Sigurnosne provjere, sigurnosne kopije i provjere ispravnosti primjenjuju samo vrste popravaka koje je administrator unaprijed odobrio, na odobrenim strojevima i repozitorijima. Sve ostalo čeka osobu.",
     "excerpt": "Sigurni način (zadano). Jedan dodir po opasnoj naredbi. Svako odobrenje potpisuje točno tu naredbu i vrijedi jednom. Opasno dopusti. Organizacija ga o...",
     "category": "Documentation",
     "page": "/hr/docs/security-model-approvals",

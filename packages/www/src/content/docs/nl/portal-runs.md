@@ -1,13 +1,14 @@
 ---
 title: Uitvoeringen in het portaal
-description: De geschiedenispagina Uitvoeringen, met elke opdracht die op de machines van de organisatie is uitgevoerd, de filterknoppen, de stappenbalk en de link naar de details van elke uitvoering.
+description: "De geschiedenis van de laatste 30 dagen: elke opdracht die op de machines is uitgevoerd, met filters, resultaat, stappen en een link naar de details."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15.2
 language: nl
-sourceHash: "41c233d3f61b1471"
+sourceHash: "e978741e17387303"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Uitvoeringen in het portaal

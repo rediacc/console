@@ -1,6 +1,6 @@
 ---
 title: Fjern-MCP-server
-description: Tilladelser, adgangsoplysninger, OAuth-login, tokens levetid, regioner og hastighedsgrænser for Rediaccs fjern-MCP-server.
+description: "Forbind claude.ai uden at installere noget på computeren: fjern-MCP-serveren, login, hvad en tilladelse giver adgang til, tokens levetid, regioner og grænser."
 category: Guides
 tags:
   - ai-agents
@@ -8,10 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: da
-sourceHash: "75974b2e79e5b2be"
+sourceHash: "027cab492d5d1641"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Fjern-MCP-serveren lader en agent få adgang til én konfiguration, uden at `rdc` er installeret på agentens maskine. Hver agent forbinder til URL'en for en tilladelse, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Tilladelsen angiver én konfiguration, en udløbstid og et omfang: et flag for skrivebeskyttelse, en liste over tilladte værktøjer samt navnemønstre for maskiner og repositories. Værktøjskald kører på organisationens executor. Den executor, som Rediacc hoster, åbner tilladelsens maskiner og repositories med deres hemmeligheder samt konfigurationens SSH-nøgle og indstillinger i sin arbejdshukommelse. Den kan holde dem åbne mellem kald, indtil tilladelsen ophører ([detaljer](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Du forbinder claude.ai eller en lignende AI-app ved at oprette en tilladelse i portalen, give appen URL'en og logge ind. Der skal ikke installeres noget på computeren. Fjern-MCP-serveren lader en agent få adgang til én konfiguration, uden at `rdc` er installeret på agentens maskine. Hver agent forbinder til URL'en for en tilladelse, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Tilladelsen angiver én konfiguration, en udløbstid og et omfang: et flag for skrivebeskyttelse, en liste over tilladte værktøjer samt navnemønstre for maskiner og repositories. Værktøjskald kører på organisationens executor. Den executor, som Rediacc hoster, åbner tilladelsens maskiner og repositories med deres hemmeligheder samt konfigurationens SSH-nøgle og indstillinger i sin arbejdshukommelse. Den kan holde dem åbne mellem kald, indtil tilladelsen ophører ([detaljer](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Forbind en agent
 

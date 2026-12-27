@@ -1,6 +1,6 @@
 ---
 title: Yapılandırma Depolama Kaydı ve Eşitleme
-description: CLI'ı yapılandırma depolamaya bağlayın, başsız makineleri kaydedin, çevrimdışı okuyun ve sürümleri geri yükleyin
+description: "CLI'ı yapılandırma depolamaya bağlayın (tarayıcısı olmayan sunucuda da, makine gizli değeriyle), çevrimdışı okuyun ve sürümleri geri yükleyin."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: tr
-sourceHash: "4fbfb4fe4b99e11f"
-sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
+sourceHash: "09df6b4678348c0f"
+sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
 # Kayıt ve eşitleme
