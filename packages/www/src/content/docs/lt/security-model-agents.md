@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: lt
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Saugumo modelis: agentai ir politika
@@ -19,7 +20,7 @@ DI agentas prie Rediacc jungiasi per nuotolinį MCP URL. Šiame puslapyje nurody
 
 ![Nuotolinio MCP eiga](/img/security-remote-mcp-flow.svg)
 
-Agento leidimas yra raktų turėtojas už nuotolinio MCP URL. Jis atveria vieną konfigūraciją arba tik leidime nurodytus įrenginius ir saugyklas ir niekada neturi organizacijos rakto. Agentas perskaito daugiausia tai, ką perskaito jo žmogus. Debesijos komandų paslauga atvertas dalis savo darbinėje atmintyje gali laikyti ir tarp iškvietimų, iki leidimo pabaigos ([išsamiau](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Agento leidimas yra raktų turėtojas už nuotolinio MCP URL. Jis atveria vieną konfigūraciją arba tik leidime nurodytus įrenginius ir saugyklas. Leidimas, kuriame nurodyti įrenginiai ir nenurodyta jokių saugyklų, pasiekia tuose įrenginiuose esančias saugyklas. Jis niekada neturi organizacijos rakto. Agentas perskaito daugiausia tai, ką perskaito jo žmogus. Debesijos komandų paslauga atvertas dalis savo darbinėje atmintyje gali laikyti ir tarp iškvietimų, iki leidimo pabaigos ([išsamiau](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Galiojimo trukmė.** URL pagal numatytuosius nustatymus galioja 7 dienas, daugiausia 30 dienų, tada nustoja galioti arba atšaukiamas. Klientas su pasibaigusiu leidimu nusiunčiamas autorizuotis iš naujo.
 - **Apimtis.** Leidimas pasiekia vieną konfigūraciją viename regione (eu, us arba asia). Kitam regionui pateiktas URL atmetamas nurodant teisingą regioną ir niekada nepersiunčiamas. Savo serveriuose įdiegta sistema yra vienas regionas.

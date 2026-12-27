@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: id
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Model keamanan: agen dan kebijakan
@@ -19,7 +20,7 @@ Agen AI terhubung ke Rediacc lewat URL MCP jarak jauh. Halaman ini menjelaskan a
 
 ![Remote MCP flow](/img/security-remote-mcp-flow.svg)
 
-Izin agen adalah pemegang kunci di balik URL MCP jarak jauh. Izin ini membuka satu konfigurasi, atau hanya mesin dan repositori yang disebut izin itu, dan tidak pernah membawa kunci organisasi. Agen membaca paling banyak apa yang dibaca oleh orangnya. Layanan perintah yang di-hosting dapat mempertahankan bagian-bagian yang dibuka di memori kerjanya di antara panggilan sampai izin berakhir ([detail](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Izin agen adalah pemegang kunci di balik URL MCP jarak jauh. Izin ini membuka satu konfigurasi, atau hanya mesin dan repositori yang disebut izin itu. Izin yang menyebut mesin tanpa menyebut repositori menjangkau repositori yang berada di mesin-mesin tersebut. Izin ini tidak pernah membawa kunci organisasi. Agen membaca paling banyak apa yang dibaca oleh orangnya. Layanan perintah yang di-hosting dapat mempertahankan bagian-bagian yang dibuka di memori kerjanya di antara panggilan sampai izin berakhir ([detail](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Masa berlaku.** Sebuah URL berlaku 7 hari secara default dan paling lama 30 hari, lalu kedaluwarsa atau dicabut. Klien yang memegang izin kedaluwarsa diminta melakukan otorisasi ulang.
 - **Cakupan.** Satu izin menjangkau satu konfigurasi di satu wilayah (eu, us, atau asia). URL yang diajukan ke wilayah lain ditolak, dengan menyebut wilayah yang benar, dan tidak pernah diteruskan. Instalasi on-premise hanya satu wilayah.

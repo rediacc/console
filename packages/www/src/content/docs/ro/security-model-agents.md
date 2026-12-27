@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: ro
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Modelul de securitate: agenți și politică
@@ -19,7 +20,7 @@ Un agent AI se conectează la Rediacc printr-un URL MCP la distanță. Această 
 
 ![Fluxul MCP la distanță](/img/security-remote-mcp-flow.svg)
 
-O autorizație de agent este deținătorul de chei din spatele unui URL MCP la distanță. Deschide o singură configurație sau numai sistemele și depozitele pe care le numește autorizația și nu poartă niciodată cheia organizației. Un agent citește cel mult ceea ce citește persoana căreia îi aparține. Serviciul de comenzi găzduit poate păstra părțile deschise în memoria sa de lucru între apeluri până când autorizația se încheie ([detalii](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+O autorizație de agent este deținătorul de chei din spatele unui URL MCP la distanță. Deschide o singură configurație sau numai sistemele și depozitele pe care le numește autorizația. O autorizație care numește sisteme și niciun depozit ajunge la depozitele aflate pe acele sisteme. Nu poartă niciodată cheia organizației. Un agent citește cel mult ceea ce citește persoana căreia îi aparține. Serviciul de comenzi găzduit poate păstra părțile deschise în memoria sa de lucru între apeluri până când autorizația se încheie ([detalii](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Durată de viață.** Un URL este valabil implicit 7 zile și cel mult 30 de zile, apoi expiră sau este revocat. Un client care deține o autorizație expirată este trimis să se autorizeze din nou.
 - **Domeniu.** O autorizație ajunge la o singură configurație dintr-o singură regiune (eu, us sau asia). Un URL prezentat altei regiuni este refuzat, cu numele regiunii corecte, și nu este redirecționat niciodată. Instalările on-premise sunt o singură regiune.

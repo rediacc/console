@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: de
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Sicherheitsmodell: Agenten und Richtlinie
@@ -20,7 +20,7 @@ Ein KI-Agent verbindet sich über eine Remote-MCP-URL mit Rediacc. Diese Seite l
 
 ![Ablauf des Remote-MCP](/img/security-remote-mcp-flow.svg)
 
-Ein Agenten-Grant ist der Schlüsselinhaber hinter einer Remote-MCP-URL. Er öffnet eine Config oder nur die Maschinen und Repositories, die der Grant nennt, und er trägt nie den Organisationsschlüssel. Ein Agent liest höchstens das, was seine Person liest. Der gehostete Befehlsdienst kann die geöffneten Teile zwischen Aufrufen in seinem Arbeitsspeicher behalten, bis der Grant endet ([Einzelheiten](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Ein Agenten-Grant ist der Schlüsselinhaber hinter einer Remote-MCP-URL. Er öffnet eine Config oder nur die Maschinen und Repositories, die der Grant nennt. Ein Grant, der Maschinen, aber keine Repositories nennt, erreicht die Repositories, die auf diesen Maschinen liegen. Er trägt nie den Organisationsschlüssel. Ein Agent liest höchstens das, was seine Person liest. Der gehostete Befehlsdienst kann die geöffneten Teile zwischen Aufrufen in seinem Arbeitsspeicher behalten, bis der Grant endet ([Einzelheiten](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Lebensdauer.** Eine URL gilt standardmäßig 7 Tage und höchstens 30 Tage, dann läuft sie ab oder wird widerrufen. Ein Client mit einem abgelaufenen Grant wird zur erneuten Autorisierung geschickt.
 - **Scope.** Ein Grant erreicht eine Config in einer Region (eu, us oder asia). Eine URL, die einer anderen Region vorgelegt wird, wird abgelehnt, mit Nennung der richtigen Region, und nie weitergeleitet. On-Premise-Installationen bestehen aus einer einzigen Region.

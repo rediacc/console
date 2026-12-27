@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: pl
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Model bezpieczeństwa: agenci i zasady
@@ -19,7 +20,7 @@ Agent AI łączy się z Rediacc przez zdalny adres URL MCP. Ta strona mówi, do 
 
 ![Przebieg zdalnego MCP](/img/security-remote-mcp-flow.svg)
 
-Dostęp agenta to posiadacz klucza stojący za zdalnym adresem URL MCP. Otwiera jedną konfigurację albo tylko maszyny i repozytoria, które wskazuje, i nigdy nie niesie klucza organizacji. Agent czyta najwyżej to, co czyta osoba, dla której działa. Hostowana usługa poleceń może przechowywać otwarte części w swojej pamięci operacyjnej między wywołaniami, dopóki dostęp agenta się nie zakończy ([szczegóły](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Dostęp agenta to posiadacz klucza stojący za zdalnym adresem URL MCP. Otwiera jedną konfigurację albo tylko maszyny i repozytoria, które wskazuje. Dostęp, który wskazuje maszyny, ale nie wskazuje żadnych repozytoriów, obejmuje repozytoria znajdujące się na tych maszynach. Nigdy nie niesie klucza organizacji. Agent czyta najwyżej to, co czyta osoba, dla której działa. Hostowana usługa poleceń może przechowywać otwarte części w swojej pamięci operacyjnej między wywołaniami, dopóki dostęp agenta się nie zakończy ([szczegóły](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Czas życia.** Adres URL działa domyślnie 7 dni i najwyżej 30 dni, potem wygasa lub zostaje unieważniony. Klient z wygasłym dostępem jest odsyłany do ponownej autoryzacji.
 - **Zakres.** Dostęp sięga jednej konfiguracji w jednym regionie (eu, us lub asia). Adres URL użyty w innym regionie jest odrzucany, ze wskazaniem właściwego regionu, i nigdy nie jest przekazywany dalej. Instalacje lokalne to jeden region.

@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: sl
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Varnostni model: agenti in pravilnik
@@ -19,7 +20,7 @@ Agent UI se z Rediacc poveže prek oddaljenega naslova URL MCP. Ta stran pove, k
 
 ![Potek oddaljenega MCP](/img/security-remote-mcp-flow.svg)
 
-Dovoljenje za agenta je imetnik ključev za oddaljenim naslovom URL MCP. Odpre eno konfiguracijo ali samo stroje in repozitorije, ki jih navaja dovoljenje, in nikoli ne nosi ključa organizacije. Agent prebere največ to, kar prebere njegova oseba. Gostovana ukazna storitev lahko odprte dele drži v svojem delovnem pomnilniku med klici, dokler se dovoljenje ne konča ([podrobnosti](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Dovoljenje za agenta je imetnik ključev za oddaljenim naslovom URL MCP. Odpre eno konfiguracijo ali samo stroje in repozitorije, ki jih navaja dovoljenje. Dovoljenje, ki navaja stroje, repozitorijev pa ne, doseže repozitorije, ki so na teh strojih. Nikoli ne nosi ključa organizacije. Agent prebere največ to, kar prebere njegova oseba. Gostovana ukazna storitev lahko odprte dele drži v svojem delovnem pomnilniku med klici, dokler se dovoljenje ne konča ([podrobnosti](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Veljavnost.** Naslov URL privzeto velja 7 dni in največ 30 dni, nato poteče ali se prekliče. Odjemalec s poteklim dovoljenjem mora znova opraviti avtorizacijo.
 - **Obseg.** Dovoljenje doseže eno konfiguracijo v eni regiji (eu, us ali asia). Naslov URL, poslan v drugo regijo, je zavrnjen z navedbo prave regije in se nikoli ne posreduje naprej. Postavitve na lastni infrastrukturi imajo eno samo regijo.

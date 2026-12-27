@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: tr
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Güvenlik modeli: ajanlar ve politika
@@ -20,7 +20,7 @@ Bir yapay zekâ ajanı Rediacc'a bir uzak MCP URL'si üzerinden bağlanır. Bu s
 
 ![Uzak MCP akışı](/img/security-remote-mcp-flow.svg)
 
-Bir ajan grant'i, uzak bir MCP URL'sinin arkasındaki anahtar sahibidir. Bir yapılandırmayı veya yalnızca grant'in belirttiği makineleri ve depoları açar ve kuruluş anahtarını asla taşımaz. Bir ajan en fazla kişisinin okuduğunu okur. Barındırılan komut hizmeti, açılan bölümleri grant sona erene kadar çağrılar arasında çalışma belleğinde tutabilir ([ayrıntılar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Bir ajan grant'i, uzak bir MCP URL'sinin arkasındaki anahtar sahibidir. Bir yapılandırmayı veya yalnızca grant'in belirttiği makineleri ve depoları açar. Makine belirtip hiç depo belirtmeyen bir grant, o makinelerde bulunan depolara erişir. Kuruluş anahtarını asla taşımaz. Bir ajan en fazla kişisinin okuduğunu okur. Barındırılan komut hizmeti, açılan bölümleri grant sona erene kadar çağrılar arasında çalışma belleğinde tutabilir ([ayrıntılar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Ömür.** Bir URL varsayılan olarak 7 gün, en fazla 30 gün yaşar, ardından sona erer veya iptal edilir. Süresi dolmuş bir grant'i tutan istemci yeniden yetkilendirmeye yönlendirilir.
 - **Kapsam.** Bir grant, bir bölgedeki (eu, us veya asia) tek bir yapılandırmaya ulaşır. Başka bir bölgeye sunulan URL, doğru bölge adlandırılarak reddedilir ve asla iletilmez. Şirket içi kurulumlar tek bir bölgedir.

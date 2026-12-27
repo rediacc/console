@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: fr
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Modèle de sécurité : agents et politique
@@ -20,7 +20,7 @@ Un agent IA se connecte à Rediacc par une URL MCP distante. Cette page indique 
 
 ![Flux MCP distant](/img/security-remote-mcp-flow.svg)
 
-Une autorisation d'agent est le détenteur de clé derrière une URL MCP distante. Elle ouvre une configuration, ou seulement les machines et les dépôts que l'autorisation désigne, et elle ne porte jamais la clé d'organisation. Un agent lit au plus ce que lit sa personne. Le service de commandes hébergé peut conserver les parties ouvertes dans sa mémoire vive entre les appels jusqu'à la fin de l'autorisation ([détails](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Une autorisation d'agent est le détenteur de clé derrière une URL MCP distante. Elle ouvre une configuration, ou seulement les machines et les dépôts que l'autorisation désigne. Une autorisation qui désigne des machines et aucun dépôt donne accès aux dépôts qui se trouvent sur ces machines. Elle ne porte jamais la clé d'organisation. Un agent lit au plus ce que lit sa personne. Le service de commandes hébergé peut conserver les parties ouvertes dans sa mémoire vive entre les appels jusqu'à la fin de l'autorisation ([détails](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Durée.** Une URL vit 7 jours par défaut et 30 jours au plus, puis expire ou est révoquée. Un client qui détient une autorisation expirée est invité à autoriser de nouveau.
 - **Portée.** Une autorisation atteint une seule configuration dans une seule région (eu, us ou asia). Une URL présentée à une autre région est refusée, en nommant la bonne région, et jamais transmise. Les installations sur site forment une seule région.

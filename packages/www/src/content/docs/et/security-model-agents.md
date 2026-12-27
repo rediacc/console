@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: et
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Turvamudel: agendid ja poliitika
@@ -20,7 +20,7 @@ AI agent ühendub Rediacciga kaug-MCP URL-i kaudu. See leht kirjeldab, milleni s
 
 ![Kaug-MCP voog](/img/security-remote-mcp-flow.svg)
 
-Agendi luba on kaug-MCP URL-i taga olev võtmehoidja. See avab ühe konfiguratsiooni või ainult need masinad ja hoidlad, mida luba nimetab, ega kanna kunagi organisatsiooni võtit. Agent loeb kõige rohkem seda, mida loeb tema inimene. Majutatud käsuteenus võib hoida avatud osi oma töömälus kutsete vahel, kuni luba lõpeb ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Agendi luba on kaug-MCP URL-i taga olev võtmehoidja. See avab ühe konfiguratsiooni või ainult need masinad ja hoidlad, mida luba nimetab. Luba, mis nimetab masinaid, kuid mitte ühtegi hoidlat, ulatub nendes masinates asuvate hoidlateni. See ei kanna kunagi organisatsiooni võtit. Agent loeb kõige rohkem seda, mida loeb tema inimene. Majutatud käsuteenus võib hoida avatud osi oma töömälus kutsete vahel, kuni luba lõpeb ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Eluiga.** URL kehtib vaikimisi 7 päeva ja kõige rohkem 30 päeva, seejärel aegub või tühistatakse. Aegunud lubaga klient suunatakse uuesti autoriseerima.
 - **Ulatus.** Luba ulatub ühe seadistuseni ühes regioonis (eu, us või asia). Teisele regioonile esitatud URL lükatakse tagasi, nimetades õige regiooni, ning seda ei edastata kunagi. Kohapealsed paigaldused on üks regioon.

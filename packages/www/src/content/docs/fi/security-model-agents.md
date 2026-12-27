@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: fi
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Turvallisuusmalli: agentit ja käytäntö
@@ -19,7 +20,7 @@ Tekoälyagentti yhdistää Rediacciin MCP-etäpalvelimen URL-osoitteen kautta. T
 
 ![MCP-etäpalvelimen kulku](/img/security-remote-mcp-flow.svg)
 
-Agentin valtuutus on MCP-etäpalvelimen URL-osoitteen takana oleva avaimen haltija. Se avaa yhden konfiguraation tai vain ne koneet ja säilöt, jotka valtuutus nimeää, eikä se koskaan kanna organisaation avainta. Agentti lukee enintään sen, mitä sitä käyttävä ihminen lukee. Rediaccin ylläpitämä komentopalvelu voi pitää avatut osat työmuistissaan kutsujen välillä, kunnes valtuutus päättyy ([lisätiedot](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Agentin valtuutus on MCP-etäpalvelimen URL-osoitteen takana oleva avaimen haltija. Se avaa yhden konfiguraation tai vain ne koneet ja säilöt, jotka valtuutus nimeää. Valtuutus, joka nimeää koneita mutta ei yhtään säilöä, ulottuu näillä koneilla oleviin säilöihin. Se ei koskaan kanna organisaation avainta. Agentti lukee enintään sen, mitä sitä käyttävä ihminen lukee. Rediaccin ylläpitämä komentopalvelu voi pitää avatut osat työmuistissaan kutsujen välillä, kunnes valtuutus päättyy ([lisätiedot](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Voimassaolo.** URL on voimassa oletuksena 7 päivää ja enintään 30 päivää, minkä jälkeen se vanhenee tai se perutaan. Vanhentunutta valtuutusta käyttävä asiakasohjelma ohjataan valtuuttamaan uudelleen.
 - **Laajuus.** Valtuutus ulottuu yhteen konfiguraatioon yhdellä alueella (eu, us tai asia). Toiselle alueelle esitetty URL hylätään ja oikea alue nimetään, eikä sitä koskaan välitetä eteenpäin. On-premise-asennuksissa on vain yksi alue.

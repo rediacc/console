@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: it
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Modello di sicurezza: agenti e policy
@@ -20,7 +20,7 @@ Un agente IA si collega a Rediacc tramite un URL MCP remoto. Questa pagina indic
 
 ![Flusso MCP remoto](/img/security-remote-mcp-flow.svg)
 
-Un grant di agente è il detentore della chiave dietro un URL MCP remoto. Apre una configurazione, o solo le macchine e i repository nominati dal grant, e non porta mai la chiave dell'organizzazione. Un agente legge al massimo ciò che legge la sua persona. Il servizio di comandi ospitato può tenere le parti aperte nella sua memoria di lavoro tra una chiamata e l'altra fino al termine del grant ([dettagli](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Un grant di agente è il detentore della chiave dietro un URL MCP remoto. Apre una configurazione, o solo le macchine e i repository nominati dal grant. Un grant che nomina macchine e nessun repository raggiunge i repository che si trovano su quelle macchine. Non porta mai la chiave dell'organizzazione. Un agente legge al massimo ciò che legge la sua persona. Il servizio di comandi ospitato può tenere le parti aperte nella sua memoria di lavoro tra una chiamata e l'altra fino al termine del grant ([dettagli](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Durata.** Un URL vive 7 giorni per impostazione predefinita e al massimo 30, poi scade o viene revocato. Un client con un grant scaduto viene mandato ad autorizzare di nuovo.
 - **Ambito.** Un grant raggiunge una configurazione in una regione (eu, us o asia). Un URL presentato a un'altra regione viene rifiutato, indicando la regione giusta, e non viene mai inoltrato. Le installazioni on-premise sono una regione unica.

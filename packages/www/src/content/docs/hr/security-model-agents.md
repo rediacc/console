@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: hr
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Sigurnosni model: agenti i pravila
@@ -19,7 +20,7 @@ AI agent povezuje se sa sustavom Rediacc preko udaljenog MCP URL-a. Ova stranica
 
 ![Tijek udaljenog MCP-a](/img/security-remote-mcp-flow.svg)
 
-Ovlaštenje agentu drži ključ iza udaljenog MCP URL-a. Otvara jednu konfiguraciju, ili samo strojeve i repozitorije koje ovlaštenje navodi, i nikad ne nosi ključ organizacije. Agent čita najviše ono što čita njegova osoba. Hostirana usluga naredbi može otvorene dijelove držati u svojoj radnoj memoriji između poziva dok ovlaštenje ne završi ([pojedinosti](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Ovlaštenje agentu drži ključ iza udaljenog MCP URL-a. Otvara jednu konfiguraciju, ili samo strojeve i repozitorije koje ovlaštenje navodi. Ovlaštenje koje navodi strojeve, ali ne i repozitorije, doseže repozitorije koji se nalaze na tim strojevima. Nikad ne nosi ključ organizacije. Agent čita najviše ono što čita njegova osoba. Hostirana usluga naredbi može otvorene dijelove držati u svojoj radnoj memoriji između poziva dok ovlaštenje ne završi ([pojedinosti](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Trajanje.** URL zadano vrijedi 7 dana, a najviše 30 dana, nakon čega istječe ili se opoziva. Klijent s isteklim ovlaštenjem mora se ponovno autorizirati.
 - **Opseg.** Ovlaštenje doseže jednu konfiguraciju u jednoj regiji (eu, us ili asia). URL predočen drugoj regiji odbija se uz naziv prave regije i nikad se ne prosljeđuje. Instalacije na vlastitoj infrastrukturi čine jednu regiju.

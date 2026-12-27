@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: lv
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Drošības modelis: aģenti un politika
@@ -19,7 +20,7 @@ MI aģents savienojas ar Rediacc caur attālu MCP URL. Šajā lapā aprakstīts,
 
 ![Attālā MCP plūsma](/img/security-remote-mcp-flow.svg)
 
-Aģenta atļauja ir atslēgu turētājs aiz attālā MCP URL. Tā atver vienu konfigurāciju vai tikai tās ierīces un repozitorijus, kas norādīti atļaujā, un tajā nekad nav organizācijas atslēgas. Aģents lasa augstākais to, ko lasa tā cilvēks. Mitinātais komandu pakalpojums var turēt atvērtās daļas savā darba atmiņā starp izsaukumiem, līdz beidzas atļauja ([sīkāk](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Aģenta atļauja ir atslēgu turētājs aiz attālā MCP URL. Tā atver vienu konfigurāciju vai tikai tās ierīces un repozitorijus, kas norādīti atļaujā. Atļauja, kurā norādītas ierīces un nav norādīts neviens repozitorijs, sasniedz repozitorijus, kas atrodas šajās ierīcēs. Tajā nekad nav organizācijas atslēgas. Aģents lasa augstākais to, ko lasa tā cilvēks. Mitinātais komandu pakalpojums var turēt atvērtās daļas savā darba atmiņā starp izsaukumiem, līdz beidzas atļauja ([sīkāk](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Darbības laiks.** URL pēc noklusējuma darbojas 7 dienas un ne ilgāk par 30 dienām, tad beidzas tā termiņš vai to atsauc. Klientam ar beigušos atļauju jāautorizējas no jauna.
 - **Tvērums.** Atļauja sasniedz vienu konfigurāciju vienā reģionā (eu, us vai asia). URL, ko iesniedz citā reģionā, tiek atteikts, nosaucot pareizo reģionu, un nekad netiek pārsūtīts. Lokālajām instalācijām ir viens reģions.

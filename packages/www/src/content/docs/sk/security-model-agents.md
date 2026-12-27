@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: sk
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Bezpečnostný model: agenti a politika
@@ -19,7 +20,7 @@ AI agent sa k Rediacc pripája cez vzdialenú MCP URL. Táto stránka uvádza, k
 
 ![Priebeh vzdialeného MCP](/img/security-remote-mcp-flow.svg)
 
-Povolenie agenta je držiteľ kľúča za vzdialenou MCP URL. Otvára jednu konfiguráciu alebo iba stroje a repozitáre, ktoré povolenie uvádza, a nikdy nenesie kľúč organizácie. Agent číta najviac to, čo používateľ, v mene ktorého koná. Hosťovaná služba príkazov môže otvorené časti držať vo svojej operačnej pamäti aj medzi volaniami, kým sa povolenie neskončí ([podrobnosti](/sk/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Povolenie agenta je držiteľ kľúča za vzdialenou MCP URL. Otvára jednu konfiguráciu alebo iba stroje a repozitáre, ktoré povolenie uvádza. Povolenie, ktoré uvádza stroje, ale žiadne repozitáre, dosiahne na repozitáre umiestnené na týchto strojoch. Nikdy nenesie kľúč organizácie. Agent číta najviac to, čo používateľ, v mene ktorého koná. Hosťovaná služba príkazov môže otvorené časti držať vo svojej operačnej pamäti aj medzi volaniami, kým sa povolenie neskončí ([podrobnosti](/sk/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Platnosť.** URL platí predvolene 7 dní a najviac 30 dní, potom vyprší alebo sa zruší. Klient s vypršaným povolením sa musí autorizovať znova.
 - **Rozsah.** Povolenie platí pre jednu konfiguráciu v jednom regióne (eu, us alebo asia). URL predložená inému regiónu sa odmietne s uvedením správneho regiónu a nikdy sa nepreposiela. Inštalácia na vlastných serveroch je vždy jeden región.

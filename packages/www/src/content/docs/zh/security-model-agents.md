@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: zh
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # 安全模型：代理与策略
@@ -20,7 +20,7 @@ AI 代理通过远程 MCP URL 连接到 Rediacc。本页说明该 URL 可以访�
 
 ![远程 MCP 流程](/img/security-remote-mcp-flow.svg)
 
-代理授权是远程 MCP URL 背后的密钥持有者。它打开一个配置，或只打开授权指明的机器和仓库，并且绝不携带组织密钥。代理读取到的内容最多就是其所属的人能读取的内容。托管命令服务可以在两次调用之间把已打开的部分保留在工作内存中，直到授权结束（[详情](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
+代理授权是远程 MCP URL 背后的密钥持有者。它打开一个配置，或只打开授权指明的机器和仓库。只指明机器而未指明任何仓库的授权，可访问位于这些机器上的仓库。它绝不携带组织密钥。代理读取到的内容最多就是其所属的人能读取的内容。托管命令服务可以在两次调用之间把已打开的部分保留在工作内存中，直到授权结束（[详情](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
 
 - **有效期。** URL 默认有效 7 天，最长 30 天，之后过期或被吊销。持有过期授权的客户端会被引导重新授权。
 - **范围。** 授权只能访问一个区域（eu、us 或 asia）中的一个配置。出示给另一个区域的 URL 会被拒绝，并指出正确的区域，绝不会被转发。本地部署只有一个区域。

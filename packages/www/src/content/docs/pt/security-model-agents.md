@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: pt
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Modelo de segurança: agentes e política
@@ -20,7 +20,7 @@ Um agente de IA liga-se ao Rediacc através de um URL MCP remoto. Esta página i
 
 ![Fluxo do MCP remoto](/img/security-remote-mcp-flow.svg)
 
-Uma concessão de agente é o titular da chave por trás de um URL MCP remoto. Abre uma configuração, ou apenas as máquinas e os repositórios que a concessão indica, e nunca leva a chave da organização. Um agente lê, no máximo, o que a sua pessoa lê. O serviço de comandos alojado pode manter as partes abertas na própria memória de trabalho entre chamadas até a concessão terminar ([detalhes](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Uma concessão de agente é o titular da chave por trás de um URL MCP remoto. Abre uma configuração, ou apenas as máquinas e os repositórios que a concessão indica. Uma concessão que indica máquinas e nenhum repositório alcança os repositórios que estão nessas máquinas. Nunca leva a chave da organização. Um agente lê, no máximo, o que a sua pessoa lê. O serviço de comandos alojado pode manter as partes abertas na própria memória de trabalho entre chamadas até a concessão terminar ([detalhes](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Duração.** Um URL vive 7 dias por omissão e 30 dias no máximo, e depois expira ou é revogado. Um cliente com uma concessão expirada é enviado para autorizar de novo.
 - **Âmbito.** Uma concessão alcança uma configuração numa região (eu, us ou asia). Um URL apresentado a outra região é recusado, com a região certa indicada, e nunca é reencaminhado. As instalações on-premise são uma única região.

@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: nl
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Beveiligingsmodel: agents en beleid
@@ -19,7 +20,7 @@ Een AI-agent maakt verbinding met Rediacc via een externe MCP-URL. Deze pagina b
 
 ![Verloop van externe MCP](/img/security-remote-mcp-flow.svg)
 
-Een agentmachtiging is de houder van de sleutels achter een externe MCP-URL. Ze opent één configuratie, of alleen de machines en repository's die de machtiging noemt, en draagt nooit de organisatiesleutel. Een agent leest hoogstens wat de persoon leest bij wie hij hoort. De gehoste opdrachtdienst kan de geopende delen tussen aanroepen in zijn werkgeheugen houden totdat de machtiging eindigt ([details](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Een agentmachtiging is de houder van de sleutels achter een externe MCP-URL. Ze opent één configuratie, of alleen de machines en repository's die de machtiging noemt. Een machtiging die machines noemt en geen repository's, bereikt de repository's die op die machines staan. Ze draagt nooit de organisatiesleutel. Een agent leest hoogstens wat de persoon leest bij wie hij hoort. De gehoste opdrachtdienst kan de geopende delen tussen aanroepen in zijn werkgeheugen houden totdat de machtiging eindigt ([details](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Levensduur.** Een URL is standaard 7 dagen geldig en hoogstens 30 dagen, en verloopt daarna of wordt ingetrokken. Een client met een verlopen machtiging wordt doorgestuurd om opnieuw te autoriseren.
 - **Bereik.** Een machtiging bereikt één configuratie in één regio (eu, us of asia). Een URL die bij een andere regio wordt aangeboden, wordt geweigerd, met vermelding van de juiste regio, en nooit doorgestuurd. On-premise-installaties vormen één regio.

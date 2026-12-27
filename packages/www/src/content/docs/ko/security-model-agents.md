@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: ko
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # 보안 모델: 에이전트와 정책
@@ -20,7 +20,7 @@ AI 에이전트는 원격 MCP URL을 통해 Rediacc에 연결합니다. 이 페�
 
 ![원격 MCP 흐름](/img/security-remote-mcp-flow.svg)
 
-에이전트 권한 부여는 원격 MCP URL 뒤에 있는 키 보유자입니다. 구성 하나를 열거나 권한 부여가 지정한 머신과 리포지터리만 열며, 조직 키는 절대 담지 않습니다. 에이전트는 많아야 그 사람이 읽을 수 있는 것까지만 읽습니다. 호스팅 명령 서비스는 권한 부여가 끝날 때까지 호출 사이에도 열린 부분을 작업 메모리에 보관할 수 있습니다([자세히](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+에이전트 권한 부여는 원격 MCP URL 뒤에 있는 키 보유자입니다. 구성 하나를 열거나 권한 부여가 지정한 머신과 리포지터리만 엽니다. 머신은 지정하고 리포지터리는 지정하지 않은 권한 부여는 해당 머신에 있는 리포지터리에 접근합니다. 조직 키는 절대 담지 않습니다. 에이전트는 많아야 그 사람이 읽을 수 있는 것까지만 읽습니다. 호스팅 명령 서비스는 권한 부여가 끝날 때까지 호출 사이에도 열린 부분을 작업 메모리에 보관할 수 있습니다([자세히](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **수명.** URL은 기본 7일, 최대 30일 동안 유효하며 그 뒤 만료되거나 폐기됩니다. 만료된 권한 부여를 가진 클라이언트는 다시 인증하도록 안내됩니다.
 - **범위.** 권한 부여는 한 리전(eu, us, asia)의 구성 하나에 접근합니다. 다른 리전에 제시된 URL은 올바른 리전을 알려 주며 거부되고, 전달되지 않습니다. 온프레미스 설치는 단일 리전입니다.

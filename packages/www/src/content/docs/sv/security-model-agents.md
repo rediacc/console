@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: sv
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Säkerhetsmodell: agenter och policy
@@ -19,7 +20,7 @@ En AI-agent ansluter till Rediacc via en fjärr-URL för MCP. Den här sidan ang
 
 ![Flöde för fjärr-MCP](/img/security-remote-mcp-flow.svg)
 
-En agentbehörighet är nyckelinnehavaren bakom en fjärr-URL för MCP. Den öppnar en konfiguration, eller bara de maskiner och repositoryn som behörigheten anger, och den har aldrig organisationsnyckeln. En agent kan läsa högst det som personen bakom den kan läsa. Den hostade kommandotjänsten kan behålla de öppnade delarna i sitt arbetsminne mellan anropen tills behörigheten upphör ([detaljer](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+En agentbehörighet är nyckelinnehavaren bakom en fjärr-URL för MCP. Den öppnar en konfiguration, eller bara de maskiner och repositoryn som behörigheten anger. En behörighet som anger maskiner men inga repositoryn når de repositoryn som finns på de maskinerna. Den har aldrig organisationsnyckeln. En agent kan läsa högst det som personen bakom den kan läsa. Den hostade kommandotjänsten kan behålla de öppnade delarna i sitt arbetsminne mellan anropen tills behörigheten upphör ([detaljer](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Livslängd.** En URL gäller i 7 dagar som standard och högst 30 dagar, sedan går den ut eller återkallas. En klient med en utgången behörighet får auktorisera sig på nytt.
 - **Omfattning.** En behörighet når en konfiguration i en region (eu, us eller asia). En URL som visas upp för en annan region nekas, med rätt region angiven, och vidarebefordras aldrig. Installationer i egen drift är en enda region.

@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: hu
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Biztonsági modell: ügynökök és irányelv
@@ -19,7 +20,7 @@ Egy AI-ügynök távoli MCP URL-en keresztül csatlakozik a Rediacc rendszeréhe
 
 ![A távoli MCP folyamata](/img/security-remote-mcp-flow.svg)
 
-Az ügynökengedély a kulcs birtokosa egy távoli MCP URL mögött. Egy konfigurációt nyit meg, vagy csak azokat a gépeket és adattárakat, amelyeket az engedély megnevez, és a szervezeti kulcsot soha nem hordozza. Az ügynök legfeljebb azt olvassa, amit a hozzá tartozó személy. Az üzemeltetett parancsszolgáltatás a megnyitott részeket a hívások között is a munkamemóriájában tarthatja, amíg az engedély véget nem ér ([részletek](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Az ügynökengedély a kulcs birtokosa egy távoli MCP URL mögött. Egy konfigurációt nyit meg, vagy csak azokat a gépeket és adattárakat, amelyeket az engedély megnevez. Az az engedély, amely gépeket nevez meg, adattárat viszont nem, az ezeken a gépeken lévő adattárakat éri el. A szervezeti kulcsot soha nem hordozza. Az ügynök legfeljebb azt olvassa, amit a hozzá tartozó személy. Az üzemeltetett parancsszolgáltatás a megnyitott részeket a hívások között is a munkamemóriájában tarthatja, amíg az engedély véget nem ér ([részletek](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Élettartam.** Az URL alapértelmezés szerint 7 napig, legfeljebb 30 napig él, utána lejár vagy visszavonják. A lejárt engedéllyel rendelkező klienst a rendszer újbóli hitelesítésre küldi.
 - **Hatókör.** Egy engedély egyetlen régió (eu, us vagy asia) egyetlen konfigurációjára vonatkozik. A más régiónak bemutatott URL-t a rendszer a helyes régió megnevezésével elutasítja, és soha nem továbbítja. A helyszíni telepítések egyetlen régiót alkotnak.

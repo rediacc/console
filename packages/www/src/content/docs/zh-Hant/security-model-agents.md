@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: zh-Hant
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # 安全模型：代理程式與政策
@@ -19,7 +20,7 @@ AI 代理程式透過遠端 MCP URL 連到 Rediacc。本頁說明該 URL 能存�
 
 ![遠端 MCP 流程](/img/security-remote-mcp-flow.svg)
 
-代理程式授權是遠端 MCP URL 背後的金鑰持有者。它開啟一個設定檔，或僅開啟授權中指定的機器與儲存庫，並且永遠不帶有組織金鑰。代理程式能讀到的內容最多等同於其使用者本人。代管指令服務可以在兩次呼叫之間，將已開啟的部分保留在其工作記憶體中，直到授權結束（[詳情](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
+代理程式授權是遠端 MCP URL 背後的金鑰持有者。它開啟一個設定檔，或僅開啟授權中指定的機器與儲存庫。只指定機器而未指定任何儲存庫的授權，可存取位於這些機器上的儲存庫。它永遠不帶有組織金鑰。代理程式能讀到的內容最多等同於其使用者本人。代管指令服務可以在兩次呼叫之間，將已開啟的部分保留在其工作記憶體中，直到授權結束（[詳情](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。
 
 - **有效期限。** URL 預設有效 7 天，最長 30 天，之後過期或遭撤銷。持有過期授權的用戶端會被導向重新授權。
 - **範圍。** 一個授權只能存取一個區域（eu、us 或 asia）中的一個設定檔。向其他區域出示的 URL 會被拒絕，並指出正確的區域，且永遠不會轉送。地端部署的安裝環境只有單一區域。

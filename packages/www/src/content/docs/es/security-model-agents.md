@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: es
-sourceHash: "93fc3e0f40f4d97b"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Modelo de seguridad: agentes y política
@@ -20,7 +20,7 @@ Un agente de IA se conecta a Rediacc mediante una URL MCP remota. Esta página i
 
 ![Flujo de MCP remoto](/img/security-remote-mcp-flow.svg)
 
-Una concesión de agente es el titular de la clave detrás de una URL MCP remota. Abre una configuración, o solo las máquinas y los repositorios que nombra la concesión, y nunca lleva la clave de la organización. Un agente lee como máximo lo que lee su persona. El servicio de comandos alojado puede conservar en su memoria de trabajo las partes abiertas entre llamadas hasta que termine la concesión ([detalles](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+Una concesión de agente es el titular de la clave detrás de una URL MCP remota. Abre una configuración, o solo las máquinas y los repositorios que nombra la concesión. Una concesión que nombra máquinas y ningún repositorio alcanza los repositorios que están en esas máquinas. Nunca lleva la clave de la organización. Un agente lee como máximo lo que lee su persona. El servicio de comandos alojado puede conservar en su memoria de trabajo las partes abiertas entre llamadas hasta que termine la concesión ([detalles](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Duración.** Una URL vive 7 días por defecto y 30 como máximo, y después caduca o se revoca. A un cliente que tiene una concesión caducada se le envía a autorizar de nuevo.
 - **Ámbito.** Una concesión alcanza una configuración en una región (eu, us o asia). Una URL presentada a otra región se rechaza, con la región correcta indicada, y nunca se reenvía. Las instalaciones on-premise son de una sola región.

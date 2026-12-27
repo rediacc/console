@@ -8,7 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: da
-sourceHash: "93fc3e0f40f4d97b"
+sourceHash: "73d9be2487ac4e27"
+sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
 ---
 
 # Sikkerhedsmodel: agenter og politik
@@ -19,7 +20,7 @@ En AI-agent forbinder til Rediacc gennem en fjern-MCP-URL. Denne side beskriver,
 
 ![Forløbet for fjern-MCP](/img/security-remote-mcp-flow.svg)
 
-En agenttilladelse er den nøgleholder, der står bag en fjern-MCP-URL. Den åbner én konfiguration, eller kun de maskiner og repositories, som tilladelsen angiver, og den indeholder aldrig organisationsnøglen. En agent læser højst det, dens person læser. Den hostede kommandotjeneste kan beholde de åbnede dele i sin arbejdshukommelse mellem kald, indtil tilladelsen ophører ([detaljer](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+En agenttilladelse er den nøgleholder, der står bag en fjern-MCP-URL. Den åbner én konfiguration, eller kun de maskiner og repositories, som tilladelsen angiver. En tilladelse, der angiver maskiner og ingen repositories, når de repositories, der ligger på de maskiner. Den indeholder aldrig organisationsnøglen. En agent læser højst det, dens person læser. Den hostede kommandotjeneste kan beholde de åbnede dele i sin arbejdshukommelse mellem kald, indtil tilladelsen ophører ([detaljer](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Levetid.** En URL gælder i 7 dage som standard og højst 30 dage, hvorefter den udløber eller tilbagekaldes. En klient med en udløbet tilladelse sendes til godkendelse på ny.
 - **Omfang.** En tilladelse når én konfiguration i én region (eu, us eller asia). En URL, der præsenteres for en anden region, afvises med angivelse af den rigtige region og videresendes aldrig. On-premise-installationer er én region.
