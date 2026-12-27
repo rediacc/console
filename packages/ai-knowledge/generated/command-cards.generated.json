@@ -496,7 +496,7 @@
         "at": "2026-12-25",
         "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "1bfdf2a6ef0e69e99ac0e6643bfecce2b46c7175ac27d2ae10095b6461678f1c"
+      "sourcesHash": "6ce0f3772973a60ce50ec72140e5a159abe0f1ee9c610d8076f4fca996ebdde2"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -523,7 +523,7 @@
         "at": "2026-12-25",
         "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "0357ea2e29cda1cda2b8092606206463310d554adf361b87ca3b46fe12b161a1"
+      "sourcesHash": "c8c6c87a3a08377d5a822b0139a2b8b693101fd5ce1649a6e60229efe4c271ab"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
@@ -550,7 +550,7 @@
         "at": "2026-12-25",
         "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "0b830c77de3f8b333cb8aa80f5ec18f541263e4a7f580606f81b37c4a5d51d60"
+      "sourcesHash": "48bea17a186f1e3d45dd61280c29e824698cf56a276db37f2f3852e7a9a84279"
     },
     "backup strategy set": {
       "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep of covered originals; two different rules for one app send neither, and a rule already on the server stays. A served request may not set it; an AI agent is judged for each repository it reaches, and the product AI may not widen it.",
@@ -577,7 +577,7 @@
         "at": "2026-12-25",
         "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "799bae02768eb96b0a2fb58219ed278a6e51e860aa1e512cb1e4d42c46955c94"
+      "sourcesHash": "94c0880cf9e3fa3a1d413a892f84b468c59c5cbcc42fe9cd69f8db32a9b7416a"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -604,7 +604,7 @@
         "at": "2026-12-25",
         "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "a22c4f198e9337614bae2e31e6918dd81456d3f248c96cbbf3a722ff789dad0e"
+      "sourcesHash": "2cdcaa870ea794c345b7221694544036cec9369c8abec094972109e85ac29a68"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
@@ -631,7 +631,7 @@
         "at": "2026-12-25",
         "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "2f649287bef43c2877182683b311e78242eb7d0664d4af033beb90f7202c8d60"
+      "sourcesHash": "9878fce3883d53f8c8a201a45b1f622878220a72ae3af82564d245ae4a0cee49"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",

@@ -9,10 +9,15 @@ import type { ScheduledStrategy } from '../services/backup/backup-schedule-targe
 import {
   bandwidthToBytesPerSecond,
   destinationTarget,
+  isReplicateDestination,
   parseCpuLimitPercent,
   readCapBytesPerSecond,
+  replicationReason,
+  sameStoreReason,
+  uploadDestinations,
 } from '../services/backup/backup-strategy-validate.js';
 import { configService } from '../services/config/config-resources.js';
+import { outputService } from '../services/core/output.js';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../types/index.js';
 import { BackupDestinationSchema, parseConfig } from '../utils/config-schema.js';
 import { ValidationError } from '../utils/errors.js';
@@ -93,6 +98,53 @@ export async function assertReplicaIsNotSelfCopy(
       `Backup destination "${o.destinationName}" would replicate "${from}" into itself; pass --target <storeId> naming a different store than ${o.replicateFrom === undefined ? 'the stored source' : '--replicate-from'}.`
     );
   }
+}
+
+/**
+ * One store holds one destination of a strategy, so a destination that would take the store of another one is refused where it is typed.
+ * A disabled destination takes no store: two of them change places when one is disabled first. A pair that shares a store already is not
+ * the doing of this command, so another option of it can still be changed.
+ */
+export async function assertStoreIsFree(
+  o: Pick<UpsertDestOpts, 'strategyName' | 'destinationName' | 'target' | 'enabled'>
+): Promise<void> {
+  const destinations = (await configService.getBackupStrategy(o.strategyName))?.destinations ?? [];
+  const stored = destinations.find((d) => d.name === o.destinationName);
+  if ((o.enabled ?? stored?.enabled) === false) return;
+  const target = destinationTarget({ target: o.target ?? stored?.target });
+  if (stored && stored.enabled !== false && destinationTarget(stored) === target) return;
+  const other = destinations.find(
+    (d) => d.name !== o.destinationName && d.enabled !== false && destinationTarget(d) === target
+  );
+  if (!other) return;
+  throw new ValidationError(
+    `${sameStoreReason(other.name, o.destinationName, target)} Nothing was changed.`
+  );
+}
+
+/** Stands in a printed command for a store that the person picks. */
+const ANY_STORE = '<storeId>';
+
+/**
+ * A replica and the destination that it copies from come and go in commands of their own, so the state in between is saved. It cannot be
+ * scheduled, and this says so with the command that comes next.
+ */
+export async function sayReplicaWithoutSource(strategyName: string): Promise<void> {
+  const strategy = await configService.getBackupStrategy(strategyName);
+  const enabled = (strategy?.destinations ?? []).filter((d) => d.enabled !== false);
+  const reason = replicationReason(enabled);
+  if (!reason) return;
+  const replicas = enabled.filter(isReplicateDestination);
+  const copied = new Set(replicas.map(destinationTarget));
+  const chained = replicas.find((d) => d.from !== undefined && copied.has(d.from));
+  const uploaded = new Set(uploadDestinations(enabled).map(destinationTarget));
+  const from = replicas.find((d) => d.from !== undefined && !uploaded.has(d.from))?.from;
+  const next = chained
+    ? `--destination ${chained.name} --replicate-from ${ANY_STORE}`
+    : `--destination <name> --target ${from ?? ANY_STORE}`;
+  outputService.warn(
+    `Strategy "${strategyName}" is saved and cannot be scheduled as it is now. ${reason} Next: rdc backup strategy set ${strategyName} ${next}`
+  );
 }
 
 export async function upsertBackupDestination(o: UpsertDestOpts): Promise<void> {

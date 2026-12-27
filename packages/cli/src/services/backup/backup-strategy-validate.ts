@@ -236,7 +236,7 @@ function destinationsReason(
     const reason = unschedulableDestinationReason(dest);
     if (reason) return `${reason} Refusing to generate a unit that would back up nothing.`;
   }
-  const seen = new Set<string>();
+  const seen = new Map<string, string>();
   for (const dest of destinations) {
     const reason = targetReason(dest, seen, registeredStores);
     if (reason) return reason;
@@ -260,7 +260,7 @@ export function uploadDestinations<D extends { mode?: string }>(destinations: D[
  * put the snapshot there first). A source that is itself a replicate destination's target would be a chain, which the
  * server refuses too. A strategy whose destinations are all replicate has nothing to upload and is refused.
  */
-function replicationReason(destinations: BackupStrategyDestination[]): string | undefined {
+export function replicationReason(destinations: BackupStrategyDestination[]): string | undefined {
   const replicas = destinations.filter(isReplicateDestination);
   if (replicas.length === 0) return undefined;
   const uploadTargets = new Set(uploadDestinations(destinations).map(destinationTarget));
@@ -297,20 +297,24 @@ function replicaSourceReason(
   return undefined;
 }
 
+/** What `strategy set`, `strategy bind` and the schedule say about two enabled destinations that write to one store. */
+export function sameStoreReason(first: string, second: string, target: string): string {
+  return `The destinations "${first}" and "${second}" both name the target "${target}". Each destination is its own recovery point in its own store: give one of them another registered store with --target, or turn one off with --disable.`;
+}
+
 /** The first problem with one destination's target, recording it in `seen` so a repeat is caught. */
 function targetReason(
   dest: BackupStrategyDestination,
-  seen: Set<string>,
+  seen: Map<string, string>,
   registeredStores: readonly string[] | undefined
 ): string | undefined {
   const target = destinationTarget(dest);
   if (!BACKUP_STORE_ID_PATTERN.test(target)) {
     return `Backup destination "${dest.name}" has target "${target}", which is not a store id (lowercase letters, digits and dashes).`;
   }
-  if (seen.has(target)) {
-    return `Two destinations of this backup strategy name the target "${target}". Each destination is its own recovery point in its own store; point one of them at another registered store or disable it.`;
-  }
-  seen.add(target);
+  const other = seen.get(target);
+  if (other !== undefined) return sameStoreReason(other, dest.name, target);
+  seen.set(target, dest.name);
   if (registeredStores && !registeredStores.includes(target)) {
     return `Backup destination "${dest.name}" names the target "${target}", which is not a registered store. Registered stores: ${registeredStores.join(', ') || '(none)'}.`;
   }

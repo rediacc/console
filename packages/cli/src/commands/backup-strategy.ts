@@ -38,8 +38,10 @@ import {
 } from './backup-strategy-guard.js';
 import {
   assertReplicaIsNotSelfCopy,
+  assertStoreIsFree,
   buildStrategyUpdate,
   resolveEnabledFlag,
+  sayReplicaWithoutSource,
   upsertBackupDestination,
 } from './backup-strategy-options.js';
 import {
@@ -77,7 +79,7 @@ export async function assertStrategyBindable(strategyName: string): Promise<stri
   const reason = strategyUnschedulableReason(strategy, enabled);
   if (reason) {
     throw new ValidationError(
-      `Strategy "${strategyName}" cannot be scheduled, not bound. ${reason}`
+      `Strategy "${strategyName}" was not bound, because it cannot be scheduled as it is. ${reason}`
     );
   }
   // No store list client exists in the CLI, so registration is not checked offline; the caller says so.
@@ -133,6 +135,12 @@ export async function applyBackupStrategyOptions(
       target: options.target,
       replicateFrom: options.replicateFrom,
     });
+    await assertStoreIsFree({
+      strategyName: name,
+      destinationName: options.destination,
+      target: options.target,
+      enabled,
+    });
   }
 
   // Strategy fields and destination fields are applied in the SAME call. This used to be an either/or, so creating a strategy with a destination took two invocations, and the first one, `set <new> --destination …`, silently produced a strategy with an empty schedule.
@@ -183,6 +191,7 @@ export async function applyBackupStrategyOptions(
     ) {
       await syncReplicationRules(name, previous);
     }
+    await sayReplicaWithoutSource(name);
   } else if (enabled !== undefined) {
     await syncStrategyEnabledRules(name, enabled);
     if (!enabled) await sayTimersRunOn(name);
@@ -473,6 +482,7 @@ export function registerBackupStrategyCommands(backup: Command): void {
                 'removed'
               );
             });
+            await sayReplicaWithoutSource(strategy);
           }
         } else {
           const stored = await configService.getBackupStrategy(strategy);
