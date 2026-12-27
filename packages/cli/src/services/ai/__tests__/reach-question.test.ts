@@ -1,10 +1,11 @@
 /** The question who will use an app: the app's proposal first, plain words, and never open without somebody saying so. */
 import { answerProblems, askFieldName } from '@rediacc/shared/ai/form-asks';
+import type { ExposureState } from '@rediacc/shared/exposure';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { commandToRun } from '../../serve/form-install.js';
 import { formAsksOf, formBlueprints } from '../form-blueprints.js';
 import { ASK_FORM_TOOL, buildFormTool } from '../form-tool.js';
-import { PUBLIC_IS_THEIRS, type ReachState, reachAsk, reachOfAnswer } from '../reach-guidance.js';
+import { PUBLIC_IS_THEIRS, reachAsk, reachOfAnswer } from '../reach-guidance.js';
 
 const before = { ...formBlueprints };
 beforeEach(() => {
@@ -81,7 +82,7 @@ describe('the question', () => {
 });
 
 describe('the answer', () => {
-  it.each(['login', 'public', 'private', 'closed'] as ReachState[])(
+  it.each(['login', 'public', 'private', 'closed'] as ExposureState[])(
     'becomes the state %s in the command that is approved',
     (state) => {
       const answer = question('wordpress')?.choices?.find((one) => reachOfAnswer(one) === state);

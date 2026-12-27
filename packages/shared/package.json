@@ -35,6 +35,10 @@
       "types": "./dist/blueprint/index.d.ts",
       "default": "./dist/blueprint/index.js"
     },
+    "./exposure": {
+      "types": "./dist/exposure/index.d.ts",
+      "default": "./dist/exposure/index.js"
+    },
     "./regions": {
       "types": "./dist/regions/index.d.ts",
       "default": "./dist/regions/index.js"

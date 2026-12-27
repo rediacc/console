@@ -6,13 +6,11 @@
  */
 import { ANSWER_PREFIX } from '@rediacc/shared/ai/form-asks';
 import type { BlueprintAsk } from '@rediacc/shared/blueprint';
-
-/** Who can reach an address, as the install takes it (`--reach`). */
-export type ReachState = 'login' | 'public' | 'private' | 'closed';
+import type { ExposureState } from '@rediacc/shared/exposure';
 
 /** What the package of an app says about its reach. */
 export interface AppReach {
-  proposes: ReachState;
+  proposes: ExposureState;
   /** What does not work when a login stands in front of this app. */
   breaks?: readonly ('phone apps' | 'git' | 'webhooks')[];
 }
@@ -22,7 +20,7 @@ export const REACH_ID = 'reach';
 /** The field of a form that holds its answer. */
 export const REACH_FIELD = `${ANSWER_PREFIX}${REACH_ID}`;
 
-const ANSWERS: Readonly<Record<ReachState, string>> = {
+const ANSWERS: Readonly<Record<ExposureState, string>> = {
   login: 'Me and people I know, after they sign in',
   public: 'Everybody on the internet',
   private: 'Only people in my own network or VPN',
@@ -37,7 +35,7 @@ const listed = (words: readonly string[]): string =>
 
 /** The question for one app. */
 export function reachAsk({ proposes, breaks = [] }: AppReach = DEFAULT_REACH): BlueprintAsk {
-  const states = Object.keys(ANSWERS) as ReachState[];
+  const states = Object.keys(ANSWERS) as ExposureState[];
   const ordered = [proposes, ...states.filter((state) => state !== proposes)];
   const [first = '', ...rest] = listed(breaks);
   const warning =
@@ -55,5 +53,5 @@ export const PUBLIC_IS_THEIRS =
   'leave out who will use the app: only the person opens it to everybody, by their own choice on the form';
 
 /** The state an answer means; undefined for a text that is none of the answers. */
-export const reachOfAnswer = (answer: string): ReachState | undefined =>
-  (Object.keys(ANSWERS) as ReachState[]).find((state) => ANSWERS[state] === answer);
+export const reachOfAnswer = (answer: string): ExposureState | undefined =>
+  (Object.keys(ANSWERS) as ExposureState[]).find((state) => ANSWERS[state] === answer);

@@ -1,20 +1,16 @@
 /** The list of what can be reached, as an AI reads it: cut to the caller, the most open first, and never a way to open. */
+
+import { type ExposureRow, parseExposureRow } from '@rediacc/shared/exposure';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
-import {
-  REACH_TOOL,
-  type ReachRow,
-  reachText,
-  reachTool,
-  rowsWithin,
-} from '../tools/reach-list.js';
+import { REACH_TOOL, reachText, reachTool, rowsWithin } from '../tools/reach-list.js';
 
-const row = (over: Partial<ReachRow>): ReachRow => ({
+const row = (over: Partial<ExposureRow>): ExposureRow => ({
   ...{ machine: 'web1', repository: 'shop', guid: 'g-1', address: 'shop.example.com' },
   ...{ kind: 'http', state: 'public', source: 'app' },
   ...over,
 });
-const ROWS: ReachRow[] = [
+const ROWS: ExposureRow[] = [
   row({ repository: 'wiki', address: 'wiki.example.com', state: 'login', source: 'default' }),
   row({ by: 'anna@example.com' }),
   row({
@@ -31,7 +27,7 @@ const ROWS: ReachRow[] = [
     advisories: { open: 2, worst: 'exposed' },
   }),
 ];
-const read = (rows: ReachRow[], limits?: Parameters<typeof reachText>[1]) =>
+const read = (rows: ExposureRow[], limits?: Parameters<typeof reachText>[1]) =>
   JSON.parse(reachText(rows, limits));
 
 describe('the rows a caller may see', () => {
@@ -79,17 +75,20 @@ describe('the answer', () => {
     expect(addresses[3].why).toContain('default');
   });
 
-  it('a state or a reason it does not know counts as closed, and says so', () => {
-    const { addresses, total } = read([row({ state: 'half-open' }), row({ source: 'moon' })]);
-    expect(total).toEqual({ public: 1, closed: 1 });
-    expect(addresses[1]).toMatchObject({ state: 'closed' });
-    expect(addresses[1].why).toContain('counts as closed');
-    expect(JSON.stringify(addresses)).not.toContain('half-open');
-  });
-
-  it('a port that says it stands behind a login counts as closed', () => {
-    const { addresses } = read([row({ kind: 'tcp', address: '25/tcp', state: 'login' })]);
-    expect(addresses[0]).toMatchObject({ state: 'closed' });
+  it('what this version cannot read stands first and is said to be possibly open, never closed', () => {
+    const rows = [
+      row({}),
+      parseExposureRow({ ...row({ repository: 'odd' }), state: 'half-open' }),
+      parseExposureRow({ ...row({ repository: 'moon' }), source: 'moon' }),
+      parseExposureRow({ ...row({ repository: 'port', kind: 'tcp' }), state: 'login' }),
+    ];
+    const { addresses, total, meaning } = read(rows);
+    expect(total).toEqual({ unknown: 3, public: 1 });
+    expect(addresses.slice(0, 3).every(({ state }: { state: string }) => state === 'unknown')).toBe(
+      true
+    );
+    expect(meaning.unknown).toContain('may be open');
+    expect(JSON.stringify(addresses)).not.toMatch(/closed|half-open/);
   });
 
   it('tells an AI that only the person opens, and names what a login breaks', () => {
