@@ -5,7 +5,15 @@
 import { delegationCertId } from '@rediacc/shared/subscription';
 import { t } from '../../i18n/index.js';
 import { outputService } from '../core/output.js';
-import { locateRepo, rdcMust, readBundle, readPublicFacts, ServerError, setBoxEnv } from './box.js';
+import {
+  ensureBackupStoreKey,
+  locateRepo,
+  rdcMust,
+  readBundle,
+  readPublicFacts,
+  ServerError,
+  setBoxEnv,
+} from './box.js';
 import { type BundleManifest, serverImageOf } from './bundle/manifest.js';
 import { uploadBundleImages, uploadRecordedAi } from './bundle/offline.js';
 import { verifyBundle } from './bundle/verify.js';
@@ -302,7 +310,10 @@ async function refreshAi(
   return { ...ai, model, quant, slots, ctx, kv, measured: sameModel ? ai.measured : false };
 }
 
-/** `repo up`, waiting for health; a cert still in `secrets.env` moves into the inbox first. */
+/**
+ * `repo up`, waiting for health; first a cert still in `secrets.env` moves into the inbox, and a box
+ * without a key for customers' backup stores gets one.
+ */
 async function restart(
   deps: ServerDeps,
   where: Where,
@@ -312,6 +323,10 @@ async function restart(
   // One-time move off DELEGATION_CERT_BASE64, which the server no longer reads: its cert goes into the inbox before the restart and the boot decides it. Delete this (and MIGRATE_ENV_CERT) once no deployed box predates template VERSION 4.
   const migrated = await migrateEnvCert(deps, where);
   if (migrated) outputService.info(t('commands.server.upgrade.migratingCert'));
+  // The server reads the key as it starts. Said before the restart: a restart that fails must not hide that the saved bundle is now short a key.
+  if (await ensureBackupStoreKey(deps, where)) {
+    outputService.warn(t('commands.server.upgrade.storeKeyMade', { domain: record.domain }));
+  }
   await rdcMust(deps, ['repo', 'up', repoRef]);
   await waitHealthy(deps, await boxTarget(deps, record));
   if (migrated) await awaitInboxResult(deps, where, migrated.requestId);

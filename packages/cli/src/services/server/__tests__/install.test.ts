@@ -446,7 +446,7 @@ describe('bws backup', () => {
   it('creates opaque entries, and never names the domain', async () => {
     const { fake, result } = run({ machine: 'm1', bwsProject: 'proj-1' });
     await result;
-    expect(fake.bwsWrites).toHaveLength(9);
+    expect(fake.bwsWrites).toHaveLength(10);
     for (const w of fake.bwsWrites) {
       expect(w.key).toMatch(/^ONPREM_[0-9a-f]{12}_[A-Z0-9_]+$/);
       expect(w.key).not.toContain('acme');

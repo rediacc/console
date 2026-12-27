@@ -124,6 +124,8 @@ info() {
       - CONFIG_R2_ACCESS_KEY_ID=\${CONFIG_R2_ACCESS_KEY_ID:-\${RUSTFS_ACCESS_KEY:?set in secrets.env}}
       - CONFIG_R2_SECRET_ACCESS_KEY=\${CONFIG_R2_SECRET_ACCESS_KEY:-\${RUSTFS_SECRET_KEY:?set in secrets.env}}
       - ACCOUNT_CONFIG_SERVER_KEY=\${ACCOUNT_CONFIG_SERVER_KEY:?set in secrets.env}
+      # Seals the access keys of a customer's own backup store. Empty: the server runs, and refuses such a store.
+      - ACCOUNT_BACKUP_STORE_KEK=\${ACCOUNT_BACKUP_STORE_KEK:-}
       - ACCOUNT_BACKUP_S3_ENDPOINT=\${ACCOUNT_BACKUP_S3_ENDPOINT:-http://\${RUSTFS_IP}:9000}
       - ACCOUNT_BACKUP_S3_BUCKET=\${ACCOUNT_BACKUP_S3_BUCKET:-rediacc-backups}
       - ACCOUNT_BACKUP_S3_ACCESS_KEY_ID=\${ACCOUNT_BACKUP_S3_ACCESS_KEY_ID:-\${RUSTFS_ACCESS_KEY:?set in secrets.env}}
@@ -491,10 +493,12 @@ ELITE_STORE_DOMAIN=store.elite.example.com
 TAG=latest
 # ELITE_IMAGE=rediacc-server-onprem:dev
 
-# Object store credentials and the config-store sealing key.
+# Object store credentials, the config-store sealing key, and the key that seals the access keys of
+# customers' own backup stores (\`openssl rand -base64 32\` each; never replace one that is in use).
 RUSTFS_ACCESS_KEY=
 RUSTFS_SECRET_KEY=
 ACCOUNT_CONFIG_SERVER_KEY=
+ACCOUNT_BACKUP_STORE_KEK=
 
 # Enrolment: the licence-signing pairs, API key and JWT secret. The delegation cert is not set here:
 # it lives at data/web/delegation-cert.json, and a new one goes into data/web/cert-inbox/
@@ -541,7 +545,7 @@ AI_CTX=
 AI_KV=
 AI_API_KEY=
 `,
-      'VERSION': `5
+      'VERSION': `6
 `,
     },
   },

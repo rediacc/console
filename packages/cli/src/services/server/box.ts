@@ -11,8 +11,10 @@ import { configService } from '../config/config-resources.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
 import {
   BUNDLE_KEYS,
+  ENSURE_STORE_KEY,
   envStdin,
   KEYGEN,
+  missingKeys,
   PUBLIC_KEYS,
   parseEnvLines,
   readKeysScript,
@@ -80,6 +82,15 @@ export async function generateKeys(deps: ServerDeps, where: RepoOnBox): Promise<
   return key;
 }
 
+/** Make the key for customers' own backup stores where the box has none; true when it was made now. */
+export async function ensureBackupStoreKey(deps: ServerDeps, where: RepoOnBox): Promise<boolean> {
+  const state = parseEnvLines((await runOnBox(deps, where, ENSURE_STORE_KEY)).stdout).store_key;
+  if (state !== 'created' && state !== 'kept') {
+    throw new ServerError(t('commands.server.errors.storeKeyNoAnswer'));
+  }
+  return state === 'created';
+}
+
 /** Set these keys in the box's `secrets.env`; the values travel on stdin. */
 export async function setBoxEnv(
   deps: ServerDeps,
@@ -111,7 +122,7 @@ export async function readBundle(
 ): Promise<string> {
   const result = await runOnBox(deps, where, readKeysScript(BUNDLE_KEYS));
   const values = parseEnvLines(result.stdout);
-  const missing = BUNDLE_KEYS.filter((k) => !values[k]);
+  const missing = missingKeys(BUNDLE_KEYS, values);
   if (missing.length > 0) {
     throw new ServerError(
       t('commands.server.errors.bundleIncomplete', { keys: missing.join(', ') })
@@ -119,7 +130,9 @@ export async function readBundle(
   }
   const lines = [
     `# ${t('commands.server.bundle.header', { domain })}`,
-    ...BUNDLE_KEYS.map((k) => `${k}=${values[k]}`),
+    ...BUNDLE_KEYS.map((k) =>
+      values[k] ? `${k}=${values[k]}` : `# ${t('commands.server.bundle.noStoreKey', { key: k })}`
+    ),
   ];
   return `${lines.join('\n')}\n`;
 }

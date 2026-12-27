@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { t } from '../../i18n/index.js';
 import { outputService } from '../core/output.js';
 import { type RepoOnBox, ServerError } from './box.js';
-import { parseEnvLines, readKeysScript, shCommand } from './box-scripts.js';
+import { missingKeys, parseEnvLines, readKeysScript, shCommand } from './box-scripts.js';
 import type { BwsRow, ServerDeps } from './types.js';
 
 const BWS_BACKUP_KEYS = [
@@ -20,6 +20,7 @@ const BWS_BACKUP_KEYS = [
   'ACCOUNT_X25519_PRIVATE_KEY',
   'ACCOUNT_X25519_PUBLIC_KEY',
   'ACCOUNT_CONFIG_SERVER_KEY',
+  'ACCOUNT_BACKUP_STORE_KEK',
   'RUSTFS_ACCESS_KEY',
   'RUSTFS_SECRET_KEY',
   'ACCOUNT_SERVER_API_KEY',
@@ -72,7 +73,7 @@ export async function backupToBws(
   );
   if (read.code !== 0) throw new ServerError(t('commands.server.bws.readFailed'));
   const values = parseEnvLines(read.stdout);
-  const missing = BWS_BACKUP_KEYS.filter((k) => !values[k]);
+  const missing = missingKeys(BWS_BACKUP_KEYS, values);
   if (missing.length > 0) {
     throw new ServerError(
       t('commands.server.errors.bundleIncomplete', { keys: missing.join(', ') })
@@ -82,7 +83,9 @@ export async function backupToBws(
   const rows = (await deps.bwsList()).filter((r) => r.projectId === opts.projectId);
   const result: BwsBackupResult = { created: 0, unchanged: 0, rotated: 0 };
   for (const key of BWS_BACKUP_KEYS) {
-    const outcome = await syncEntry(deps, rows, opts, key, values[key] ?? '');
+    const value = values[key];
+    if (!value) continue;
+    const outcome = await syncEntry(deps, rows, opts, key, value);
     result[outcome]++;
   }
   outputService.info(t('commands.server.bws.done', { ...result }));

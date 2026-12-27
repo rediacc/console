@@ -152,6 +152,7 @@ const DEFAULT_SECRETS: Record<string, string> = {
   ACCOUNT_X25519_PRIVATE_KEY: 'xpriv',
   ACCOUNT_X25519_PUBLIC_KEY: 'xpub',
   ACCOUNT_CONFIG_SERVER_KEY: 'cfgkey',
+  ACCOUNT_BACKUP_STORE_KEK: 'storekek',
   RUSTFS_ACCESS_KEY: 'rsaccess',
   RUSTFS_SECRET_KEY: 'rssecret',
   ACCOUNT_SERVER_API_KEY: 'apikey',
@@ -239,6 +240,11 @@ export function makeFake(opts: FakeOptions = {}): Fake {
     delete secrets.DELEGATION_CERT_BASE64;
     return `migrate=${state}\n`;
   };
+  const ensureStoreKey = () => {
+    if (secrets.ACCOUNT_BACKUP_STORE_KEK) return 'store_key=kept\n';
+    secrets.ACCOUNT_BACKUP_STORE_KEK = 'made-on-the-box';
+    return 'store_key=created\n';
+  };
   let marker = opts.bootRejected;
   const readMarker = () =>
     marker
@@ -307,6 +313,7 @@ export function makeFake(opts: FakeOptions = {}): Fake {
       'keygen',
       () => `ACCOUNT_ED25519_PUBLIC_KEY=${secrets.ACCOUNT_ED25519_PUBLIC_KEY}\n`,
     ],
+    ['store_key=$state', 'store-key', ensureStoreKey],
     ['IFS= read -r line', 'setenv', applyEnv],
     ['grep -E', 'read', readKeys],
     ['proxy cert install', 'byo', () => ''],
