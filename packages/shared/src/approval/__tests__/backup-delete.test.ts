@@ -34,6 +34,20 @@ describe('the step of a delete of hosted backups', () => {
     expect(getCommand(PATH)).toBeUndefined();
   });
 
+  it('binds the end of the storage to the organization, the subscription and the day', async () => {
+    const end = 'account storage end';
+    const said = { organization: 'org-1', subscription: 'sub-1', deleteOn: '2027-01-26' };
+    const steps = await Promise.all([
+      backupDeleteStep(end, said),
+      backupDeleteStep(end, { ...said, organization: 'org-2' }),
+      backupDeleteStep(end, { ...said, subscription: 'sub-2' }),
+      backupDeleteStep(end, { ...said, deleteOn: '2027-01-27' }),
+      backupDeleteStep(end, { ...said, deleteOn: null }),
+    ]);
+    expect(new Set(steps.map((d) => d.stepDigest)).size).toBe(steps.length);
+    expect(getCommand(end)).toBeUndefined();
+  });
+
   it('refuses a plain value in a slot it does not have', async () => {
     const { step } = await backupDeleteStep(PATH, slots);
     const stray = { ...step, params: { ...step.params, extra: step.params?.lineage } };

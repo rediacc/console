@@ -40,6 +40,8 @@ const BACKUP_DELETE_SLOTS = {
   'account backup retention set': ['subscription', 'lineage', 'stream', ...RETENTION_KNOBS],
   'account backup retention clear': ['subscription', 'lineage', 'stream'],
   'account backup window shorten': ['subscription', 'days'],
+  /** Ending the hosted storage: everything in it goes on `deleteOn`, a day in UTC. */
+  'account storage end': ['organization', 'subscription', 'deleteOn'],
   'account backup store open': ['subscription', 'store', 'plan', 'listSha256', 'minutes'],
 } as const satisfies Record<string, readonly string[]>;
 
