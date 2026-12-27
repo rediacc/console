@@ -77,6 +77,14 @@ async function failure(
 ): Promise<BlueprintRefusal> {
   const cause = causeCode(error);
   const data = cause ? { cause } : {};
+  // Somebody else opened or closed the app meanwhile. What they did stays: the hold is read and never put on again.
+  if (cause === 'CERT_NOT_HELD') {
+    return new BlueprintRefusal('PUBLISH_OVERTAKEN', say('publish.CERT_NOT_HELD'), {
+      as: 'STATE_MISMATCH',
+      data,
+      next: { key: 'next.status', run: `rdc repo status ${target.repo}` },
+    });
+  }
   if (await isPrivate(target, deps)) {
     return new BlueprintRefusal('PUBLISH_FAILED', say('publish.failed'), {
       as: 'INFRA_FAILED',

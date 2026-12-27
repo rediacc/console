@@ -568,7 +568,7 @@ describe('publish', () => {
     ['CERT_DNS_TOKEN', 'token for the DNS zone'],
     ['CERT_HOST_TAKEN', 'Another app'],
     ['CERT_BUSY', 'still running'],
-    ['CERT_NOT_HELD', 'by somebody else'],
+    ['CERT_DNS_SLOW', 'The token is fine'],
     ['CERT_UNKNOWN', 'the reason is not known'],
   ])('says why no certificate came (%s), orders once and stays closed', async (code, words) => {
     certificateAnswers(() => Promise.reject(new MachineCallError('repository_route_hold', code)));
@@ -579,6 +579,21 @@ describe('publish', () => {
     expect(world.calls.filter((one) => one === 'order')).toHaveLength(1);
     expect(world.left).toMatchObject({ holds: ['web'], routes: [] });
   });
+
+  it.each([true, false])(
+    'leaves an app alone that somebody else changed during the order (open: %s)',
+    async (isOpen) => {
+      certificateAnswers(() => {
+        if (isOpen) world.holds.delete('web');
+        return Promise.reject(new MachineCallError('repository_route_hold', 'CERT_NOT_HELD'));
+      });
+      const refusal = await refusalOf(publish());
+      expect(refusal.code).toBe('BLUEPRINT_PUBLISH_OVERTAKEN');
+      expect(refusal.message).toContain('Somebody else');
+      expect(world.calls).not.toContain('hold:set');
+      expect(world.holds.has('web')).toBe(!isOpen);
+    }
+  );
 
   it('names the time of the next order when the authority named one', async () => {
     const time = '2026-12-28T09:00:00Z';
