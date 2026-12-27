@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
     }
   },
   "config field list": {
@@ -72,9 +72,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
     }
   },
   "config field set": {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
     }
   },
   "config field unset": {
@@ -124,13 +124,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
     }
   },
   "config prune": {
-    "purpose": "Sweeps stale leftovers out of the config; --dry-run previews. --orphan-repos moves entries placed on no machine into the archive, which keeps their keys; an AI agent needs a person's approval for that. --purge-archived deletes the keys of every archived repository for good, so their backups can no longer be opened; only a person can run it.",
+    "purpose": "Sweeps leftovers out of the config; --dry-run previews. --orphan-repos moves entries on no machine into the archive, which keeps their keys; an AI agent needs a person's approval. --purge-archived, for a person only, deletes the keys of all archived repositories for good, so their backups cannot be opened. A key whose disk a machine keeps, or could not be asked about, needs --kept-disks as well.",
     "for": ["clean up the config", "remove stale config entries"],
     "notFor": [],
     "questions": [
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "c42990382c90a245e224412b19fdeaa5cd6a993ba8506bd157e04274c39c0c0f"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e418d74ab3fda4b80fecdc25932122f8da92027233d88f68ad4d87d5fe6e6660"
     }
   },
   "config reconcile": {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
     }
   },
   "config set": {
@@ -202,9 +202,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
     }
   },
   "config show": {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
     }
   }
 }

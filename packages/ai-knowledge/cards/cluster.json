@@ -20,13 +20,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster destroy": {
-    "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed.",
+    "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed. Refused as well while a machine keeps deleted apps that can still be brought back.",
     "for": ["delete a cluster", "destroy the cluster"],
     "notFor": [],
     "questions": [
@@ -37,7 +37,7 @@
       "this cluster is no longer needed"
     ],
     "heldOut": [4],
-    "aiDescription": "Destroys a cluster and its provisioned machines; joined ones stay, cleaned. Refused, even with force, if repository images are unlisted or not all in this config.",
+    "aiDescription": "Destroys a cluster and its provisioned machines; joined ones stay, cleaned. Refused, even with force, if images are unlisted or not in this config, or if deleted apps can still be brought back.",
     "cliOnly": null,
     "sources": [
       {
@@ -46,13 +46,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster evict": {
-    "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; force overrides that for a dead node.",
+    "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; --force goes on all the same, and takes the machine out of the cluster even when it cannot be cleaned.",
     "for": ["remove a node from the cluster", "evict a node"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "drop a cluster member"
     ],
     "heldOut": [4],
-    "aiDescription": "Removes one node from its cluster and keeps the machine. Refused while it mounts a datastore; force is for a dead node.",
+    "aiDescription": "Removes one node from its cluster and keeps the machine. Refused while it mounts a datastore. force goes on all the same, also when the machine cannot be cleaned, and is for a dead node.",
     "cliOnly": null,
     "sources": [
       {
@@ -72,9 +72,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster fork": {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster join": {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster migrate": {
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster rehearse": {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster scale": {
@@ -202,9 +202,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster snapshot create": {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster snapshot list": {
@@ -254,9 +254,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   },
   "cluster status": {
@@ -280,9 +280,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
     }
   }
 }

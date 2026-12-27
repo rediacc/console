@@ -131,9 +131,9 @@
         }
       ],
       "review": {
-        "by": "one-store-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+        "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
       },
       "sourcesHash": "56991c2e4924f1668923e9944e6f03c670d7929cf29602581a1ccc6f07fff535"
     },
@@ -217,9 +217,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "7b6b477a2529073a741b93312fb861957a07e3765b1f987da381972271819910"
       },
       "sourcesHash": "eb61e2f159a928038f2023e6a454042f3cd404ab82c5003318960b1813995a06"
     },
@@ -271,9 +271,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "426328cff7dbe1a4cc84352a393d49dd038042a977cdb9f3d680c97da32933f3"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "22fd6bc6c95ba68cdadda52d535936d1afd921c21de69c16b4186e72acf65b18"
       },
       "sourcesHash": "4e130732dc4fe2f57e6e43c61ccf41799b06906cbe1e55ccd29d2a5b9e193eb6"
     },
@@ -305,7 +305,7 @@
       "sourcesHash": "3bd0cc7083f780de79f4602491e6b2c2e610dd3349be2826a23539d960ede2bd"
     },
     "backup restore": {
-      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag. Refused when it would put an app and its forks in two places.",
       "for": [
         "restore the backup",
         "bring a backup back as a repository",
@@ -330,9 +330,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "7b6b477a2529073a741b93312fb861957a07e3765b1f987da381972271819910"
       },
       "sourcesHash": "856c2b62306eebe89e7d85d691f1ab3acfae208405bf8956f05533f83236a21a"
     },
@@ -357,9 +357,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "56e9d62785a84ecdab8ed16fa193962255d8a4bc7d95155e832a9e83f9f4fba6"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "e3a7d3695273e47f27c2f2d14ecc80b994493eee5c45bdbfffbf3cf6ee544347"
       },
       "sourcesHash": "75c654472cd0045273bdd9a6a14b22497dd4e4fc22dcc4c7ec67713b0a23b7c8"
     },
@@ -384,9 +384,9 @@
         }
       ],
       "review": {
-        "by": "one-store-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+        "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
       },
       "sourcesHash": "6abd08e7b0d3c454186da85723850bc20f59bfa61097c6c146fd4a2f220cfc60"
     },
@@ -411,9 +411,9 @@
         }
       ],
       "review": {
-        "by": "one-store-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+        "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
       },
       "sourcesHash": "8159bb79dc37375cb2c499d3de9be67ba5f49051bfef86a8f1df52b6b144e657"
     },
@@ -445,7 +445,7 @@
       "sourcesHash": "66074bd6d29804240895dddb16e90d620d439f12e1ef7f5ed763d6930cce0136"
     },
     "backup status": {
-      "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
+      "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional. A connection with a limit gets no log lines of a strategy.",
       "for": ["are the backups running", "show backup status"],
       "notFor": [],
       "questions": [
@@ -465,9 +465,9 @@
         }
       ],
       "review": {
-        "by": "one-store-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+        "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
       },
       "sourcesHash": "27139d92a0b9baa00947ca57bcd2eef57a703829b434b3ea73f74f9cb1b84f5c"
     },
@@ -762,14 +762,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "248e58cc9e2e7ca2c6991407808d213118ac92c9e034995a7f03cdcbb4010d7c"
     },
     "cluster destroy": {
-      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed.",
+      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed. Refused as well while a machine keeps deleted apps that can still be brought back.",
       "for": ["delete a cluster", "destroy the cluster"],
       "notFor": [],
       "questions": [
@@ -780,7 +780,7 @@
         "this cluster is no longer needed"
       ],
       "heldOut": [4],
-      "aiDescription": "Destroys a cluster and its provisioned machines; joined ones stay, cleaned. Refused, even with force, if repository images are unlisted or not all in this config.",
+      "aiDescription": "Destroys a cluster and its provisioned machines; joined ones stay, cleaned. Refused, even with force, if images are unlisted or not in this config, or if deleted apps can still be brought back.",
       "cliOnly": null,
       "sources": [
         {
@@ -789,14 +789,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "4a5504493b17d1e1cf45bf02259eb59604330d200c2dbf2e1e031500d4f8f89d"
     },
     "cluster evict": {
-      "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; force overrides that for a dead node.",
+      "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; --force goes on all the same, and takes the machine out of the cluster even when it cannot be cleaned.",
       "for": ["remove a node from the cluster", "evict a node"],
       "notFor": [],
       "questions": [
@@ -807,7 +807,7 @@
         "drop a cluster member"
       ],
       "heldOut": [4],
-      "aiDescription": "Removes one node from its cluster and keeps the machine. Refused while it mounts a datastore; force is for a dead node.",
+      "aiDescription": "Removes one node from its cluster and keeps the machine. Refused while it mounts a datastore. force goes on all the same, also when the machine cannot be cleaned, and is for a dead node.",
       "cliOnly": null,
       "sources": [
         {
@@ -816,9 +816,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "b92eb6760ade0e80c1bf114fb59d21fce51a70db6e513f0364c5c344ae52a261"
     },
@@ -843,9 +843,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "71df4e0926032aac6b8c3728e03b9c67ebf16898ebba6e4be61a4da44fca85b4"
     },
@@ -870,9 +870,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "656fdaf4e56446a338ec1bd9c616bfd63318d8bed42bf79556bad764b860c102"
     },
@@ -897,9 +897,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "455f306830a7c8eb513a6fcc407b820604e140af3ca5af5abd8cf1721c30c765"
     },
@@ -924,9 +924,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "a0a6235026b600575c9ad9b21f868044e861c6a2b401cdd14439fc48e121ddee"
     },
@@ -951,9 +951,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "bdf0c20dfbaa2527614b294e750ea0261fa9161a41cce36b642c2cdd10ea2e03"
     },
@@ -978,9 +978,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "1f5222ef882a631aec3a043adb3242a3440fd1e1cf29d0bb1a61db047a7aec16"
     },
@@ -1005,9 +1005,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "8efe6b6f9a0c86d992fc7a8f2cbc7c48b0d514773cd95efa598b72ea91c21b53"
     },
@@ -1032,9 +1032,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "758db7f7b80916efcba767610b0c88a83266c543f20d58de70931c0934a53fc2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "8b0fda024842d6b23bf46de20120f22d500f94a62c00a3fe12b5bd1381c1f793"
       },
       "sourcesHash": "fd7890a819f9ad6cc418c106927096e4f729acbdca0929a8d8adfffd96183c34"
     },
@@ -1086,9 +1086,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
       },
       "sourcesHash": "9c0828a57eaef17b52d194fdd42232bd4ea8f2155eca018da830b80f8a081567"
     },
@@ -1113,9 +1113,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
       },
       "sourcesHash": "0119b184d54ceab4e3bbe5d92ccbddcb4de14a92151be482e22b4f7f2825d166"
     },
@@ -1140,9 +1140,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
       },
       "sourcesHash": "a8872530e9ed3e84ca4d575d62c58e6f7e290aeac6a5f5b2f215753a0db72118"
     },
@@ -1167,14 +1167,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
       },
       "sourcesHash": "c5b4ea488011d93edc0120144107a7cddb55df67f5d2746da792d2cfda0a6e4d"
     },
     "config prune": {
-      "purpose": "Sweeps stale leftovers out of the config; --dry-run previews. --orphan-repos moves entries placed on no machine into the archive, which keeps their keys; an AI agent needs a person's approval for that. --purge-archived deletes the keys of every archived repository for good, so their backups can no longer be opened; only a person can run it.",
+      "purpose": "Sweeps leftovers out of the config; --dry-run previews. --orphan-repos moves entries on no machine into the archive, which keeps their keys; an AI agent needs a person's approval. --purge-archived, for a person only, deletes the keys of all archived repositories for good, so their backups cannot be opened. A key whose disk a machine keeps, or could not be asked about, needs --kept-disks as well.",
       "for": ["clean up the config", "remove stale config entries"],
       "notFor": [],
       "questions": [
@@ -1194,9 +1194,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "c42990382c90a245e224412b19fdeaa5cd6a993ba8506bd157e04274c39c0c0f"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "e418d74ab3fda4b80fecdc25932122f8da92027233d88f68ad4d87d5fe6e6660"
       },
       "sourcesHash": "65af28b8b0a432a1c1387a99836be8db9cd1a04e16c2edfc08002634aeea8308"
     },
@@ -1221,9 +1221,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
       },
       "sourcesHash": "4784b3c03cf8256ec0580003580f60b9a55a12f9e205ecd636617d2754d30360"
     },
@@ -1248,9 +1248,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
       },
       "sourcesHash": "43b9eb8ba44337be53f35e11a91c85adec280562546539bf02ca371061e1b30d"
     },
@@ -1275,9 +1275,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "f1a796ef4ba8a10fab05f4319f10998f709469339f5a1d8127b7309ff367592b"
       },
       "sourcesHash": "d844c4a2a8a824b87bf65de34cf5f02a7443c2c5a3dcac8a1058b10f30dfc0c7"
     },
@@ -1302,9 +1302,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "afcae3a059b80341142400cb30bd99f76ec1539613f49b645850d6bd52f0d02f"
     },
@@ -1329,9 +1329,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "307f891fe5481c91da37e80668e48407fb6552bd8c6af2cfd58b7d00ea56e074"
     },
@@ -1356,14 +1356,14 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "198e0720a91e1b4d986bfd5c4819007ba0eb9606652060c2efc117ca3d988f8d"
     },
     "datastore detach": {
-      "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
+      "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard. A discard also ends the deleted apps that only this datastore still keeps.",
       "for": ["detach a datastore", "disconnect a datastore"],
       "notFor": [],
       "questions": [
@@ -1383,9 +1383,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "20b621ae0f4d431da0ff69b109f8875765e5dd9cc6f6a76bebcc7b5b20218c36"
     },
@@ -1410,9 +1410,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "084e8f94e64b852ce0cfac252d777a036896674895309497e21bf92fafec9f42"
     },
@@ -1437,9 +1437,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "ba264b38c7935f9f2bc9d3865054aa07a1090c22e36779ea2bb2049af6bda3c9"
     },
@@ -1464,9 +1464,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "de640cceca3715939d8a34edee9f85b905030a67e95b0e5c037233fb25151059"
     },
@@ -1491,9 +1491,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "7c2738b7cadf3f038e1b22e0b5fdd3ae969c01a2e28c921d2c474080cc513807"
     },
@@ -1518,9 +1518,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "cc9e7cd3c65c451fda253204c14cc8dce096184ee8d6633291d433f6ae74dc90"
     },
@@ -1545,9 +1545,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
       },
       "sourcesHash": "efeffd98fc09c057fcd0caf64ccf83996aee6b6178f0212cf0b4cdb6d5389da3"
     },
@@ -1707,9 +1707,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
+        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
       },
       "sourcesHash": "83321be5c242f513468eb0850f590255b7d8971b482c8d4a6894a3e51c153fd6"
     },
@@ -1734,9 +1734,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
+        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
       },
       "sourcesHash": "f6573941761c0e18824f3dc2cc178d0ab991324e0090e8cd200f1b8368d261f1"
     },
@@ -1761,9 +1761,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
+        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
       },
       "sourcesHash": "684fd11cf6071172c34b44a2d8d2d625dfaf1ad82c678b7e7b89b05b9e4f16d5"
     },
@@ -1788,9 +1788,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
+        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
       },
       "sourcesHash": "4aad600d9fc00c460cae0458d716a066a78fc5a0a9536f79067f763b807dc545"
     },
@@ -1815,9 +1815,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
+        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
       },
       "sourcesHash": "e492b8f15100bb7ec5e26e5347f958c7e708feeb97371c87338276f8cd19fc6c"
     },
@@ -1842,9 +1842,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
+        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
       },
       "sourcesHash": "0e7313bc53b6dded2b9a4cd3127504b268b6eda23efa00d74920cdf84378fb61"
     },
@@ -1869,9 +1869,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
+        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
       },
       "sourcesHash": "7c4b5ffa8576600ce5b75c2a25f96b1c36d14bf28cbb35087456e2f8af8806cc"
     },
@@ -2065,7 +2065,7 @@
       "sourcesHash": "aeefbde519a68016cc96727595ab9ecf612e0edc0367995c16bf51c38ebb26fa"
     },
     "machine deprovision": {
-      "purpose": "Destroys a cloud provisioned machine and removes it from the config.",
+      "purpose": "Destroys a cloud provisioned machine and removes it from the config. The question names the apps on it and their cloud backups. Refused, with --force too, while it holds images that this config does not name, or deleted apps that can still be brought back. An AI agent in a shell cannot run it.",
       "for": ["destroy a cloud machine", "deprovision a server"],
       "notFor": [],
       "questions": [
@@ -2076,7 +2076,7 @@
         "shut down and delete a cloud host"
       ],
       "heldOut": [4],
-      "aiDescription": "Destroys a cloud provisioned machine and removes it from the config.",
+      "aiDescription": "Destroys a cloud provisioned machine and removes it from the config. Refused, even with force, if images are unlisted or not in this config, or if deleted apps on it can still be brought back.",
       "cliOnly": null,
       "sources": [
         {
@@ -2085,9 +2085,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-26",
-        "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "ef5ff6ccc4f05030755ec06e2eaebac7d6ffc08a45f2cf0b705332c696846979"
       },
       "sourcesHash": "74c7ba8146d0aab762dfca968e99cc499b420544440860a49515e2728d610c17"
     },
@@ -2115,9 +2115,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-26",
-        "sourceHash": "6e8d29b36f7f886fdcf856b583cdc451bf5de8a858da3f6ad5a6bbc4bf71010e"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "5706aa73f9af441ec4f36f2638248c45d700e2d5089ebb5c361f32d216d883a6"
       },
       "sourcesHash": "88eed820937f22c94cfde214e8acf94e494441eb597d455238eb8efe0cbe20af"
     },
@@ -2149,7 +2149,7 @@
       "sourcesHash": "8526c04831457e24832f878b4ab7b1d8f7ebbd3042ebc5e627d4b9c8825acdad"
     },
     "machine health": {
-      "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories.",
+      "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories. It also names an app that a backup run left stopped, a move or promote that broke off, and what the last backup runs left out.",
       "for": ["is the machine healthy", "check machine health"],
       "notFor": [],
       "questions": [
@@ -2160,7 +2160,7 @@
         "is this server ok"
       ],
       "heldOut": [4],
-      "aiDescription": "Finds out what is wrong with a machine: checks system, containers, services, disks and repositories and lists the findings.",
+      "aiDescription": "Finds out what is wrong with a machine: checks system, containers, services, disks, repositories, the last backup runs and moves that broke off, and lists the findings.",
       "cliOnly": null,
       "sources": [
         {
@@ -2169,9 +2169,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "48417c094ba9c2326ab3bdad1b818f1b12e0ea606599b9a1be56787a229c2e32"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "2a54e39296dc3a643be34a809c65451fb70986336561603b77b8cde7495587df"
       },
       "sourcesHash": "71d28f327c341a3739cbfb0a8588f9c88895740336bb79666d1cd1fa5d26abd3"
     },
@@ -2358,9 +2358,9 @@
         }
       ],
       "review": {
-        "by": "d778be9d",
-        "at": "2026-12-26",
-        "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
       "sourcesHash": "3eed7dd1c59aa458cf0fab21bc87c73a8e7829bd5553ad4117dbb5437dc24d01"
     },
@@ -2385,14 +2385,14 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-26",
-        "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "ef5ff6ccc4f05030755ec06e2eaebac7d6ffc08a45f2cf0b705332c696846979"
       },
       "sourcesHash": "6392c07202164caab5be3a367bc68d93cbe65d20c2fde4518b513ec3ff5bd0b7"
     },
     "machine prune": {
-      "purpose": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
+      "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images that no config on this computer names: a copy at once, anything else after at least seven days. Check --dry-run first. A hosted run ends no image.",
       "for": ["prune a machine", "clean orphaned resources"],
       "notFor": [],
       "questions": [
@@ -2403,7 +2403,7 @@
         "garbage collect a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
+      "aiDescription": "Prunes orphaned resources and stale snapshots. orphaned_repos and prune_unknown also end images no config here names: copies at once, others after at least 7 days. dry_run first. Hosted runs end none.",
       "cliOnly": null,
       "sources": [
         {
@@ -2412,14 +2412,14 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "f5dd9b1da704337a8edd045d792b8ed5bb504044348b4e3e55a35688af886df5"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "e3b93fc2d28db0a348326f3718c2912f7988263f64442870f8f989258e1a7164"
       },
       "sourcesHash": "cd07697acbb6c8e5eca0ca7723b5c0da66888db5bcee53e4b02a6f1e173f2ba7"
     },
     "machine remove": {
-      "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
+      "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running. Deleted apps that it still keeps are named: without the machine in the config they cannot be brought back from here.",
       "for": ["remove a machine", "delete a server from the config"],
       "notFor": [
         {
@@ -2435,7 +2435,7 @@
         "drop a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
+      "aiDescription": "Removes a machine from the config only and frees its place in the plan; it keeps running. Deleted apps that it still keeps cannot be brought back from here afterwards.",
       "cliOnly": null,
       "sources": [
         {
@@ -2444,9 +2444,9 @@
         }
       ],
       "review": {
-        "by": "d778be9d",
-        "at": "2026-12-26",
-        "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
       "sourcesHash": "82ece2e1d99cefd0ae6f330c43659a34632ec7da0091ad410d141581302ba6af"
     },
@@ -2471,9 +2471,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "a45ca821562ff6bcd068b626e31ea0a75301f53cdb58d3311f79e9969f86d2c3"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "828fe7bc6c77b01f75e8e87eb382b8d5c0c2e1e4479aab15bfea1f7c6eba85d5"
       },
       "sourcesHash": "959f83440a6b6c0b5520d3bfb3376dd0f0a04e255ae1fa99330e16cfc2c1bfdf"
     },
@@ -2503,9 +2503,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "87e1712a1a43fc2f7240988c08a44a4c3c41b1af3992f0b0ada8a7b50bb7f17c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "7b14fcea1f2359a1d16185b4433e4840db2bf7e81fdbb38e14bb3a500e363549"
       },
       "sourcesHash": "9f1639d5c5182377113b4a39ab62b58bd6b733f468bd166e8bc6d74c6c24cd87"
     },
@@ -2530,9 +2530,9 @@
         }
       ],
       "review": {
-        "by": "d778be9d",
-        "at": "2026-12-26",
-        "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
       "sourcesHash": "cfa484667bf4a9cdc074b5150c678f8d8c2f8d989fe94d72b62e1ad2656f610a"
     },
@@ -2557,14 +2557,14 @@
         }
       ],
       "review": {
-        "by": "d778be9d",
-        "at": "2026-12-26",
-        "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
       "sourcesHash": "d6730fbfe19f0cdfb7a306045d992295578606f765af06f372592fae48decce3"
     },
     "machine status": {
-      "purpose": "Shows the status of a machine.",
+      "purpose": "Shows the status of a machine, with the apps that need attention and those that run there although this config has them elsewhere.",
       "for": ["machine status", "how is the machine"],
       "notFor": [],
       "questions": [
@@ -2575,7 +2575,7 @@
         "resources on a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Shows the status of a machine.",
+      "aiDescription": "Shows the status of a machine and what needs attention there, also apps that this config has on another machine.",
       "cliOnly": null,
       "sources": [
         {
@@ -2584,9 +2584,9 @@
         }
       ],
       "review": {
-        "by": "job-limits-1227",
+        "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "ec8a4e08ea5b7980f75243c63897f19f5617b47fb7d143387de3d48be445f79f"
+        "sourceHash": "7e51ab04022cad0dd7c40b612989e09db8afd8defb64f9bc39270e7fb01667ba"
       },
       "sourcesHash": "8458e79b46eda11b200aaa10bec5712f07b426e9bc388ad0e81b8ae7570bd13c"
     },
@@ -2746,9 +2746,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "02efcce8b22204aa2ad2c5fc0ae81e71f8537eae4df76ea6a7ffc649202fe147"
     },
@@ -2773,9 +2773,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "553dd8ac0e3d194144a32add03dfa67811636290ace25618104bd28bf2b6ea4c"
     },
@@ -2800,14 +2800,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "cdb964850a4ebe70653ac4b5554296dc65043b5806f068ad5da8d4de1c3a3ec0"
     },
     "repo admin fsck": {
-      "purpose": "Checks the config references against the objects on the machine.",
+      "purpose": "Checks the config references against the objects on the machine. Exits 1 when this config names no app although the machine holds some.",
       "for": ["check config references", "fsck the repos"],
       "notFor": [],
       "questions": [
@@ -2818,7 +2818,7 @@
         "verify config against objects"
       ],
       "heldOut": [4],
-      "aiDescription": "Checks the config references against the objects on the machine.",
+      "aiDescription": "Checks the config references against the objects on the machine. Fails if the config names no app to compare with.",
       "cliOnly": null,
       "sources": [
         {
@@ -2827,9 +2827,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-22",
-        "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "1bbb6353bc7ab2f13da1919b98713e9acbe1873c8737b64ee29810c3c89159dc"
       },
       "sourcesHash": "113dc7186fe4fe2ef0a404e75f3a574bbaaa1b6040751dad4df59aa98e7dc487"
     },
@@ -2854,9 +2854,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "88b0e5676f3cbae49d0db5583e935a59664397ee7b7763e6b54d185dc93581a3"
     },
@@ -2881,9 +2881,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "2ab15a7fa683a12ce5e0f117858894f7e581016e79b76d06ed1891406736ba47"
     },
@@ -2908,9 +2908,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "30a32e0999d30a497f28f685ed4f01af2a7799357e9b123edb2fa19802647439"
     },
@@ -2935,14 +2935,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
       },
       "sourcesHash": "59787e894ef2cc36c3663dbe4f5a826d53580e071f719cf4e5f62840db36c75a"
     },
     "repo canary remove": {
-      "purpose": "Tears down a canary.",
+      "purpose": "Tears down every canary of a repository.",
       "for": ["remove a canary", "stop the canary"],
       "notFor": [],
       "questions": [
@@ -2953,7 +2953,7 @@
         "tear down the canary"
       ],
       "heldOut": [4],
-      "aiDescription": "Tears down a canary.",
+      "aiDescription": "Tears down every canary of a repository.",
       "cliOnly": null,
       "sources": [
         {
@@ -2962,14 +2962,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
       },
       "sourcesHash": "981d5d583acf74fe1091b62ba40204d731c3f1b8545920c3c7b00840fc5a8d26"
     },
     "repo canary status": {
-      "purpose": "Shows the managed canary sets.",
+      "purpose": "Shows the managed canary sets, or every one of a repository.",
       "for": ["canary status", "show the canaries"],
       "notFor": [],
       "questions": [
@@ -2980,7 +2980,7 @@
         "how much traffic goes to the canary"
       ],
       "heldOut": [4],
-      "aiDescription": "Shows the managed canary sets.",
+      "aiDescription": "Shows the managed canary sets, or every one of a repository.",
       "cliOnly": null,
       "sources": [
         {
@@ -2989,9 +2989,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
       },
       "sourcesHash": "ce6cc2239732dd10d281c49c2b19ffa5e65476135557495f1b11675a1d7867d8"
     },
@@ -3016,9 +3016,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
       },
       "sourcesHash": "34a080580a24864129615eb1e9c1a5e998cb5250a431bc124af2dbbbaee12aea"
     },
@@ -3070,9 +3070,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-23",
-        "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
       },
       "sourcesHash": "6c3102513d1f6232125d18cacc8099c149d28ac5c325d14f1c170eea9ddbc521"
     },
@@ -3097,14 +3097,14 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-23",
-        "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
       },
       "sourcesHash": "cb38554a88b3e996feb7374510a1daa9d7a75357e0e9483d4a31e8029d1e70b5"
     },
     "repo create": {
-      "purpose": "Creates a new repository.",
+      "purpose": "Creates a new repository. Refused on another machine than the one that its forks are on, since an app and its forks have one place.",
       "for": ["create a repository", "make a new repo"],
       "notFor": [],
       "questions": [
@@ -3115,7 +3115,7 @@
         "new repository"
       ],
       "heldOut": [4],
-      "aiDescription": "Creates a new repository.",
+      "aiDescription": "Creates a new repository. An app and its forks have one place, so it is refused where its forks are not.",
       "cliOnly": null,
       "sources": [
         {
@@ -3124,14 +3124,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
       },
       "sourcesHash": "d823fcb4514e23e6e8f2e21fe53247ed268f9d7276bc2c48bfc35125e79c3e95"
     },
     "repo delete": {
-      "purpose": "Deletes a repository and its data. --purge-backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+      "purpose": "Deletes a repository. An original is stopped and stays on its machine at least seven days, and repo undelete brings it back; a fork goes at once. --now deletes an original at once. --purge-backups also deletes the cloud backups after a delay, those of forks and other apps among them too; refused for a fork and for an original kept for its week. Both are for a person only. Name a fork as name:tag.",
       "for": ["delete a repository", "remove a repo and its data"],
       "notFor": [],
       "questions": [
@@ -3142,7 +3142,7 @@
         "wipe a repo"
       ],
       "heldOut": [4],
-      "aiDescription": "Deletes a repository and its data. purge_backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+      "aiDescription": "Deletes a repository. An original stays on its machine for at least seven days and repo undelete brings it back; a fork, named name:tag, is gone at once. Only a person may delete an original at once.",
       "cliOnly": null,
       "sources": [
         {
@@ -3151,11 +3151,38 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
       },
       "sourcesHash": "32482aba503b09a90e330629300f91561797b740a0356f95449109eae4777d0c"
+    },
+    "repo deleted list": {
+      "purpose": "Lists the deleted repositories that machines still keep, with the machine, the size and the earliest time of their end. --machine asks one machine. Exits 1 when a machine could not answer. repo undelete brings one of them back.",
+      "for": ["what deleted repos can come back", "until when is a deleted app kept"],
+      "notFor": [],
+      "questions": [
+        "which deleted repositories can come back",
+        "list deleted apps",
+        "until when is my deleted app kept",
+        "what is still kept after a delete",
+        "how much space do deleted repos take"
+      ],
+      "heldOut": [4],
+      "aiDescription": "Lists the deleted repositories that machines still keep, with size and the earliest time each is gone for good. Exits 1 if a machine could not answer.",
+      "cliOnly": null,
+      "sources": [
+        {
+          "file": "packages/cli/src/commands/repo-deleted.ts",
+          "symbol": "commands.repo.deleted.list.description"
+        }
+      ],
+      "review": {
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "3fdd8d92ede08e5215a9fe14f0b155387eb23b94b07b65452f0ba6ece1d865ac"
+      },
+      "sourcesHash": "ff7547698f4aaf02b16b36c770614ec6a909c9af479b1b8718212032e4c9cadc"
     },
     "repo diff": {
       "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
@@ -3185,7 +3212,7 @@
       "sourcesHash": "90c2621bfc881f137f2836506909952096c9f3ea105b79e62692ee1c2874a671"
     },
     "repo down": {
-      "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. --all with --machine stops every repository there.",
+      "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. With autostart on, the machine starts it again within minutes. --all with --machine stops every repository there, forks as well.",
       "for": ["stop a repository", "bring a repo down"],
       "notFor": [],
       "questions": [
@@ -3197,7 +3224,7 @@
         "unmount and lock a repository"
       ],
       "heldOut": [4],
-      "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given.",
+      "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given. With autostart on, the machine starts it again within minutes: disable autostart to keep it stopped.",
       "cliOnly": null,
       "sources": [
         {
@@ -3206,9 +3233,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
       "sourcesHash": "0ab9790159b4f1f211ad5eabf8cb5b8ff66f0c965d3be755883f0943e7598197"
     },
@@ -3319,9 +3346,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "e9acf7ff02b6805079cd7cf5b7c1513a396b14a505f8c705dff1c0d68a1e0e59"
       },
       "sourcesHash": "37df47c3ddbb5c1a6cc6c360e653cbffb8914ceefbdb3421fa0af5c2c7236563"
     },
@@ -3346,9 +3373,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "e807a88e01d5f88167764163816c41222ceb0218374cea63cb6a5cb9e3cb68d5"
     },
@@ -3400,9 +3427,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
-        "at": "2026-12-26",
-        "sourceHash": "fd39c7ae63582b3173dca9eb4793079b431912fcbb4bba2b66dd5cdd086658ce"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "eaad320848f9a8808b96420a5be9696a792c85fbb7f65881a0b1cc630dfa582f"
       },
       "sourcesHash": "7c8f3d5ed6602051613399c5fabe2db8d81442f37ab6d059c80b558b8eb81a80"
     },
@@ -3427,14 +3454,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
       },
       "sourcesHash": "aa604e5a8ba78fc6d3d21b118b7e015e75921735457b1c81b7f15559f35af6a1"
     },
     "repo gc": {
-      "purpose": "Garbage collects the unreachable immutable commits on a machine.",
+      "purpose": "Garbage collects the unreachable immutable commits on a machine. Exits 1 when a datastore there gave no list, and when this config names no app although the machine holds some.",
       "for": ["garbage collect commits", "clean up unreachable commits"],
       "notFor": [],
       "questions": [
@@ -3445,7 +3472,7 @@
         "remove unreferenced commits"
       ],
       "heldOut": [4],
-      "aiDescription": "Garbage collects the unreachable immutable commits on a machine.",
+      "aiDescription": "Garbage collects the unreachable immutable commits on a machine. Exits 1 if a datastore there gave no list, or if the config names no app to compare with.",
       "cliOnly": null,
       "sources": [
         {
@@ -3454,9 +3481,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-22",
-        "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "1bbb6353bc7ab2f13da1919b98713e9acbe1873c8737b64ee29810c3c89159dc"
       },
       "sourcesHash": "79f1be52e129a3e38dd08e85f1dfd05803e4c1637e80a9695bb4866c02f4e0b1"
     },
@@ -3562,9 +3589,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
       "sourcesHash": "851c1ec810da20697137c5f403d92cbf14b254fd867678b49f398e770ef7f3ac"
     },
@@ -3589,9 +3616,9 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-23",
-        "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
       },
       "sourcesHash": "cecee334f842bc495e6238683da164e6c022c9c53093f9930dcbc86ee0c5fdc1"
     },
@@ -3616,9 +3643,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "e9acf7ff02b6805079cd7cf5b7c1513a396b14a505f8c705dff1c0d68a1e0e59"
       },
       "sourcesHash": "1bff0787f4fcbc012e83da1554deb90166ba3c83262385ee8ada6278919c210d"
     },
@@ -3643,14 +3670,14 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-23",
-        "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
       },
       "sourcesHash": "e971ad8369325d7b6b61b13513e8b11d2273ef64b2c4bd361c5237584cc7de64"
     },
     "repo migrate": {
-      "purpose": "Moves a repository and its forks to another machine with a short stop, then deletes the source copy unless --keep-source is given. A fork cannot be moved alone.",
+      "purpose": "Moves a repository and its forks to another machine with a short stop. Nothing is deleted: the old machine keeps each old disk for at least seven days, and with --keep-source until a person deletes it. The same command goes on with a move that broke off; --abandon gives one up before the app has left its machine. A fork cannot be moved alone.",
       "for": ["migrate a repo", "move a repository to another machine"],
       "notFor": [],
       "questions": [
@@ -3661,7 +3688,7 @@
         "transfer a repo with a short stop"
       ],
       "heldOut": [4],
-      "aiDescription": "Moves a repository and its forks to another machine with a short stop, then deletes the source unless keep_source is given. A fork cannot be moved alone.",
+      "aiDescription": "Moves a repository and its forks to another machine with a short stop. The old machine keeps the old disks for at least seven days. Run it again to finish a move that broke off. No fork moves alone.",
       "cliOnly": null,
       "sources": [
         {
@@ -3670,9 +3697,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "8248b2764923e9f9668d33ddb9ee8a18a6b919f9ae8cb2153f0aea9563246e7d"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "307804b75324cf14b2a5d9c30da8c71087eee616f8421396a017640af1ed5cc2"
       },
       "sourcesHash": "c3e2f2c03a21a11ad1d48ab573d02e94e74115070db185956eb4c467d3074d19"
     },
@@ -3703,6 +3730,33 @@
       },
       "sourcesHash": "5a2896c557d3eca2e7d3e2533b94db4bcbf3a409b31795b16fae05cde73b24dd"
     },
+    "repo own-port": {
+      "purpose": "Gives an app its own number for a TCP port, or with --udp a UDP port, once that number is free. Nothing is stopped; clients of the port it had until then have to change. A number kept for a deleted app is a person's to give away. Refused for a fork.",
+      "for": ["give an app its own port", "an app is served at another port"],
+      "notFor": [],
+      "questions": [
+        "give the app its own port number",
+        "why is my app on another port",
+        "move the app back to its real port",
+        "use the port from the label",
+        "the database is served at the wrong port"
+      ],
+      "heldOut": [4],
+      "aiDescription": "Gives an app its own number for a TCP or UDP port once that is free. Nothing stops, but clients of the port it had have to change. Refused for a fork; a deleted app's number only a person gives away.",
+      "cliOnly": null,
+      "sources": [
+        {
+          "file": "packages/cli/src/commands/repo-own-port.ts",
+          "symbol": "commands.repo.ownPort.description"
+        }
+      ],
+      "review": {
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "6a540c045b2723953734b0e4529b13f43acf49e1c1209f48f3137b2f9e7c96ca"
+      },
+      "sourcesHash": "4e87117a046dca3d9abbb1778e1431fda76f5accebbdac203c774b72f12320dc"
+    },
     "repo policy get": {
       "purpose": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
       "for": ["show the size policy", "what is the repo size policy"],
@@ -3724,9 +3778,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
       },
       "sourcesHash": "bd0fd2084783842a82a5ed53689dbdd0b619aa0dff5f477a81a54ae51fe41359"
     },
@@ -3751,9 +3805,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
       },
       "sourcesHash": "2a035ac3ad22daff375a908be05ef2f3faa8a8013bbbd84dceabbacc16bd6e8b"
     },
@@ -3839,7 +3893,7 @@
       "sourcesHash": "7439ca9d4b9bf439ecda1f177a093c1126b6fb8412f8782990eb45dafd96ac85"
     },
     "repo promote": {
-      "purpose": "Makes a validated fork the production repository under its parent name.",
+      "purpose": "Makes a validated fork the production repository under its parent name. The old production data stays as a backup fork. The parent is started afterwards when it or the fork ran before. Both must be on one machine.",
       "for": ["promote a fork", "make the fork production"],
       "notFor": [],
       "questions": [
@@ -3850,7 +3904,7 @@
         "swap the fork in as production"
       ],
       "heldOut": [4],
-      "aiDescription": "Makes a validated fork the production repository under its parent name.",
+      "aiDescription": "Makes a validated fork the production repository under its parent name and keeps the old data as a backup fork. Starts it if it or the fork ran before. Both must be on one machine.",
       "cliOnly": null,
       "sources": [
         {
@@ -3859,9 +3913,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "82fce681e629e913dbe29f0457118b1aec1ba1a54d34c7f80518608a1af4af87"
       },
       "sourcesHash": "37d5650dbb9d7a392ad2e090c2c8dba354c4179c3858b3c6c7d7fd4139437f60"
     },
@@ -3893,7 +3947,7 @@
       "sourcesHash": "af691003aff4e00252d69ca7f375e51e397c5b633950d5e959a5e7958906153a"
     },
     "repo pull": {
-      "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull.",
+      "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull; without it, what arrived stays stopped until it is started by its name.",
       "for": ["pull a repo", "fetch a repository from another machine"],
       "notFor": [
         {
@@ -3909,7 +3963,7 @@
         "download a repository"
       ],
       "heldOut": [4],
-      "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull.",
+      "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull; without up it stays stopped until repo up.",
       "cliOnly": null,
       "sources": [
         {
@@ -3918,9 +3972,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "574196cf7d6640e402179c87d93a7db6ac6c1b547064af4db4305a380d69e044"
       },
       "sourcesHash": "4b3a6ee67eed6983a4236c5b09888e8e306a5d15ab695efd17ace9f28837ac9d"
     },
@@ -3954,9 +4008,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "574196cf7d6640e402179c87d93a7db6ac6c1b547064af4db4305a380d69e044"
       },
       "sourcesHash": "13963bdb77fa99b64d398a332e114bb27959154c4926c1d37b1c2a81e09143fd"
     },
@@ -4008,14 +4062,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
       },
       "sourcesHash": "0a2a97bd202ddb31f4b9dcb9bb7c5f6c155c9cc387db3cf3c31009c52e0307a5"
     },
     "repo replicate remove": {
-      "purpose": "Tears down a replica set.",
+      "purpose": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
       "for": ["remove replicas", "delete a replica set"],
       "notFor": [],
       "questions": [
@@ -4026,7 +4080,7 @@
         "drop the replicas"
       ],
       "heldOut": [4],
-      "aiDescription": "Tears down a replica set.",
+      "aiDescription": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
       "cliOnly": null,
       "sources": [
         {
@@ -4035,14 +4089,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
       },
       "sourcesHash": "821656c2a1445b05e4b12447403bfdddf5eafb915aac84794d73931bf8683581"
     },
     "repo replicate status": {
-      "purpose": "Shows the managed replica sets.",
+      "purpose": "Shows the managed replica sets, or every one of a repository.",
       "for": ["replica status", "show replicas"],
       "notFor": [],
       "questions": [
@@ -4053,7 +4107,7 @@
         "list replication"
       ],
       "heldOut": [4],
-      "aiDescription": "Shows the managed replica sets.",
+      "aiDescription": "Shows the managed replica sets, or every one of a repository.",
       "cliOnly": null,
       "sources": [
         {
@@ -4062,14 +4116,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
       },
       "sourcesHash": "f98b6306a88a32fae8f398a3336df2d142fea0c4ecf4ee4ad1df575bb362c36d"
     },
     "repo resize": {
-      "purpose": "Resizes a repository offline, growing or shrinking it.",
+      "purpose": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
       "for": ["resize a repo", "shrink a repository"],
       "notFor": [],
       "questions": [
@@ -4080,7 +4134,7 @@
         "resize the disk image"
       ],
       "heldOut": [4],
-      "aiDescription": "Resizes a repository offline, growing or shrinking it.",
+      "aiDescription": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
       "cliOnly": null,
       "sources": [
         {
@@ -4089,9 +4143,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
       "sourcesHash": "2aa93d1d3f97a5321e651530488a76d8f9179854cbbc668583dac3625e57db77"
     },
@@ -4116,9 +4170,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
       },
       "sourcesHash": "6b639c3d41333826e545db1d4d09109b5334d23d04b28a174f085d558f5d926e"
     },
@@ -4143,9 +4197,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
       },
       "sourcesHash": "d7229cb8147d6b1c9d40cbfcfd3fc1be8f34250d17ca37a2f89e38eec3bb702f"
     },
@@ -4224,9 +4278,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
       "sourcesHash": "09fe4ddf50e6b01cd5b2b601cdcd13eee464ca6bb9f640cfceaac83c503bf0f6"
     },
@@ -4251,9 +4305,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
       },
       "sourcesHash": "ac98d6bccf52dda4fa2332cf458e9a7b6e87909ceb4319af6b69f13e0c4325b9"
     },
@@ -4284,6 +4338,39 @@
       },
       "sourcesHash": "4c0d191af889013b44b1ad454350e711653de6898c1e479c64cac365b0db746d"
     },
+    "repo undelete": {
+      "purpose": "Brings back a deleted repository that its machine still keeps, by name or GUID, with @machine when more than one keeps it. It comes back stopped, with its data, settings and secrets. --as gives it another name when its old one is taken.",
+      "for": ["undo a repository delete", "bring back a deleted app"],
+      "notFor": [
+        {
+          "use": "backup restore",
+          "when": "the machine does not keep it any more, or an earlier point in time is wanted"
+        }
+      ],
+      "questions": [
+        "bring back a deleted repository",
+        "undo a repository delete",
+        "I deleted the wrong app",
+        "recover the repo I removed yesterday",
+        "undelete an app",
+        "get the deleted app back"
+      ],
+      "heldOut": [4],
+      "aiDescription": "Brings back a deleted repository that its machine still keeps, with its data, settings and secrets. It comes back stopped: start it with repo up. as gives another name if the old one is taken.",
+      "cliOnly": null,
+      "sources": [
+        {
+          "file": "packages/cli/src/commands/repo-undelete.ts",
+          "symbol": "commands.repo.undelete.description"
+        }
+      ],
+      "review": {
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "372f81b4db108525a687123acaffab8d605f6c9d9802dfcdf03becea1a4d1780"
+      },
+      "sourcesHash": "694cdb71c4d103144b516346b098371237f7e937673e4af8903c55c205d14487"
+    },
     "repo up": {
       "purpose": "Deploys or updates a repository and starts its services. --no-start only mounts it. --all with --machine does every repository there, forks only with --include-forks.",
       "for": ["start a repository", "deploy the app"],
@@ -4306,9 +4393,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
       "sourcesHash": "6c02c2a794aa2882e8e0be3f4d789a055334f435039a8ac211545f26bf2084fb"
     },

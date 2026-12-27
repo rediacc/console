@@ -402,7 +402,7 @@
     },
     {
       "path": "backup restore",
-      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag. Refused when it would put an app and its forks in two places.",
       "notFor": [],
       "signature": "<artifact-ref> [--machine <name>] [--datastore <name>] [--lineage <kind>]",
       "example": "rdc backup restore shop@backup-1 -m prod-1",
@@ -557,7 +557,7 @@
     },
     {
       "path": "backup status",
-      "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
+      "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional. A connection with a limit gets no log lines of a strategy.",
       "notFor": [],
       "signature": "[strategy] --machine <name>",
       "example": "rdc backup status [strategy] --machine <name>",
@@ -818,7 +818,7 @@
     },
     {
       "path": "cluster destroy",
-      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed.",
+      "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files. Refused, with force too, while a machine holds a repository image this config does not name, or when its images cannot be listed. Refused as well while a machine keeps deleted apps that can still be brought back.",
       "notFor": [],
       "signature": "<cluster>",
       "example": "rdc cluster destroy <cluster>",
@@ -838,7 +838,7 @@
     },
     {
       "path": "cluster evict",
-      "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; force overrides that for a dead node.",
+      "purpose": "Removes one node from its cluster: drains it and uninstalls the cluster from the machine, which is kept. Refused while the machine mounts a datastore; --force goes on all the same, and takes the machine out of the cluster even when it cannot be cleaned.",
       "notFor": [],
       "signature": "<machine>",
       "example": "rdc cluster evict <machine>",
@@ -1425,7 +1425,7 @@
     },
     {
       "path": "config prune",
-      "purpose": "Sweeps stale leftovers out of the config; --dry-run previews. --orphan-repos moves entries placed on no machine into the archive, which keeps their keys; an AI agent needs a person's approval for that. --purge-archived deletes the keys of every archived repository for good, so their backups can no longer be opened; only a person can run it.",
+      "purpose": "Sweeps leftovers out of the config; --dry-run previews. --orphan-repos moves entries on no machine into the archive, which keeps their keys; an AI agent needs a person's approval. --purge-archived, for a person only, deletes the keys of all archived repositories for good, so their backups cannot be opened. A key whose disk a machine keeps, or could not be asked about, needs --kept-disks as well.",
       "notFor": [],
       "signature": "",
       "example": "rdc config prune",
@@ -1671,7 +1671,7 @@
     },
     {
       "path": "datastore detach",
-      "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
+      "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard. A discard also ends the deleted apps that only this datastore still keeps.",
       "notFor": [],
       "signature": "<datastore>",
       "example": "rdc datastore detach <datastore>",
@@ -2300,7 +2300,7 @@
     },
     {
       "path": "machine deprovision",
-      "purpose": "Destroys a cloud provisioned machine and removes it from the config.",
+      "purpose": "Destroys a cloud provisioned machine and removes it from the config. The question names the apps on it and their cloud backups. Refused, with --force too, while it holds images that this config does not name, or deleted apps that can still be brought back. An AI agent in a shell cannot run it.",
       "notFor": [],
       "signature": "<name>",
       "example": "rdc machine deprovision <name>",
@@ -2378,7 +2378,7 @@
     },
     {
       "path": "machine health",
-      "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories.",
+      "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories. It also names an app that a backup run left stopped, a move or promote that broke off, and what the last backup runs left out.",
       "notFor": [],
       "signature": "<name>",
       "example": "rdc machine health <name>",
@@ -2579,7 +2579,7 @@
     },
     {
       "path": "machine prune",
-      "purpose": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
+      "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images that no config on this computer names: a copy at once, anything else after at least seven days. Check --dry-run first. A hosted run ends no image.",
       "notFor": [],
       "signature": "<name> [--grace-days <days>]",
       "example": "rdc machine prune <name> [--grace-days <days>]",
@@ -2599,7 +2599,7 @@
     },
     {
       "path": "machine remove",
-      "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
+      "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running. Deleted apps that it still keeps are named: without the machine in the config they cannot be brought back from here.",
       "notFor": [
         {
           "use": "machine deprovision",
@@ -2710,7 +2710,7 @@
     },
     {
       "path": "machine status",
-      "purpose": "Shows the status of a machine.",
+      "purpose": "Shows the status of a machine, with the apps that need attention and those that run there although this config has them elsewhere.",
       "notFor": [],
       "signature": "[name] [--search <text>]",
       "example": "rdc machine status prod-1",
@@ -3214,7 +3214,7 @@
     },
     {
       "path": "repo admin fsck",
-      "purpose": "Checks the config references against the objects on the machine.",
+      "purpose": "Checks the config references against the objects on the machine. Exits 1 when this config names no app although the machine holds some.",
       "notFor": [],
       "signature": "--machine <name>",
       "example": "rdc repo admin fsck --machine <name>",
@@ -3400,7 +3400,7 @@
     },
     {
       "path": "repo canary remove",
-      "purpose": "Tears down a canary.",
+      "purpose": "Tears down every canary of a repository.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc repo canary remove <ref>",
@@ -3421,7 +3421,7 @@
     },
     {
       "path": "repo canary status",
-      "purpose": "Shows the managed canary sets.",
+      "purpose": "Shows the managed canary sets, or every one of a repository.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc repo canary status <ref>",
@@ -3523,7 +3523,7 @@
     },
     {
       "path": "repo create",
-      "purpose": "Creates a new repository.",
+      "purpose": "Creates a new repository. Refused on another machine than the one that its forks are on, since an app and its forks have one place.",
       "notFor": [],
       "signature": "<name> [--machine <name>] [--datastore <name>] [--size <size>]",
       "example": "rdc repo create shop -m prod-1 --size 2G",
@@ -3543,7 +3543,7 @@
     },
     {
       "path": "repo delete",
-      "purpose": "Deletes a repository and its data. --purge-backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+      "purpose": "Deletes a repository. An original is stopped and stays on its machine at least seven days, and repo undelete brings it back; a fork goes at once. --now deletes an original at once. --purge-backups also deletes the cloud backups after a delay, those of forks and other apps among them too; refused for a fork and for an original kept for its week. Both are for a person only. Name a fork as name:tag.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc repo delete shop",
@@ -3563,7 +3563,7 @@
     },
     {
       "path": "repo deleted list",
-      "purpose": "List the deleted repositories that machines still keep",
+      "purpose": "Lists the deleted repositories that machines still keep, with the machine, the size and the earliest time of their end. --machine asks one machine. Exits 1 when a machine could not answer. repo undelete brings one of them back.",
       "notFor": [],
       "signature": "[--machine <name>]",
       "example": "rdc repo deleted list [--machine <name>]",
@@ -3572,7 +3572,13 @@
         "tool": "repo_deleted_list"
       },
       "terms": [
-        "List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. Every machine of the config is asked, or one with --machine. A machine that cannot answer is named, and the command then ends with exit code 1."
+        "List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. Every machine of the config is asked, or one with --machine. A machine that cannot answer is named, and the command then ends with exit code 1.",
+        "what deleted repos can come back",
+        "until when is a deleted app kept",
+        "which deleted repositories can come back",
+        "list deleted apps",
+        "until when is my deleted app kept",
+        "what is still kept after a delete"
       ]
     },
     {
@@ -3597,7 +3603,7 @@
     },
     {
       "path": "repo down",
-      "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. --all with --machine stops every repository there.",
+      "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. With autostart on, the machine starts it again within minutes. --all with --machine stops every repository there, forks as well.",
       "notFor": [],
       "signature": "[ref] [--all] [--machine <name>]",
       "example": "rdc repo down shop",
@@ -3788,7 +3794,7 @@
     },
     {
       "path": "repo gc",
-      "purpose": "Garbage collects the unreachable immutable commits on a machine.",
+      "purpose": "Garbage collects the unreachable immutable commits on a machine. Exits 1 when a datastore there gave no list, and when this config names no app although the machine holds some.",
       "notFor": [],
       "signature": "--machine <name>",
       "example": "rdc repo gc --machine <name>",
@@ -3965,7 +3971,7 @@
     },
     {
       "path": "repo migrate",
-      "purpose": "Moves a repository and its forks to another machine with a short stop, then deletes the source copy unless --keep-source is given. A fork cannot be moved alone.",
+      "purpose": "Moves a repository and its forks to another machine with a short stop. Nothing is deleted: the old machine keeps each old disk for at least seven days, and with --keep-source until a person deletes it. The same command goes on with a move that broke off; --abandon gives one up before the app has left its machine. A fork cannot be moved alone.",
       "notFor": [],
       "signature": "<ref> --to <place> [--provision <provider>] [--strategy <strategy>]",
       "example": "rdc repo migrate shop --to server-1",
@@ -4005,7 +4011,7 @@
     },
     {
       "path": "repo own-port",
-      "purpose": "Give an app its own number for a port",
+      "purpose": "Gives an app its own number for a TCP port, or with --udp a UDP port, once that number is free. Nothing is stopped; clients of the port it had until then have to change. A number kept for a deleted app is a person's to give away. Refused for a fork.",
       "notFor": [],
       "signature": "<ref> --port <port>",
       "example": "rdc repo own-port <ref> --port <port>",
@@ -4014,7 +4020,13 @@
         "tool": "repo_own-port"
       },
       "terms": [
-        "Give a port of an app its own number on the machine. An app that starts while another one has that number is served at another one, and this gives it its own once it is free. Nothing is stopped; the change comes some seconds later. A number that a deleted app keeps goes only after a person has agreed, since that app then comes back at another port."
+        "Give a port of an app its own number on the machine. An app that starts while another one has that number is served at another one, and this gives it its own once it is free. Nothing is stopped; the change comes some seconds later. A number that a deleted app keeps goes only after a person has agreed, since that app then comes back at another port.",
+        "give an app its own port",
+        "an app is served at another port",
+        "give the app its own port number",
+        "why is my app on another port",
+        "move the app back to its real port",
+        "use the port from the label"
       ]
     },
     {
@@ -4124,7 +4136,7 @@
     },
     {
       "path": "repo promote",
-      "purpose": "Makes a validated fork the production repository under its parent name.",
+      "purpose": "Makes a validated fork the production repository under its parent name. The old production data stays as a backup fork. The parent is started afterwards when it or the fork ran before. Both must be on one machine.",
       "notFor": [],
       "signature": "<fork-ref>",
       "example": "rdc repo promote shop:test",
@@ -4166,7 +4178,7 @@
     },
     {
       "path": "repo pull",
-      "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull.",
+      "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull; without it, what arrived stays stopped until it is started by its name.",
       "notFor": [
         {
           "use": "backup restore",
@@ -4262,7 +4274,7 @@
     },
     {
       "path": "repo replicate remove",
-      "purpose": "Tears down a replica set.",
+      "purpose": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc repo replicate remove <ref>",
@@ -4282,7 +4294,7 @@
     },
     {
       "path": "repo replicate status",
-      "purpose": "Shows the managed replica sets.",
+      "purpose": "Shows the managed replica sets, or every one of a repository.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc repo replicate status <ref>",
@@ -4302,7 +4314,7 @@
     },
     {
       "path": "repo resize",
-      "purpose": "Resizes a repository offline, growing or shrinking it.",
+      "purpose": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
       "notFor": [],
       "signature": "<ref> --size <size>",
       "example": "rdc repo resize <ref> --size <size>",
@@ -4571,8 +4583,13 @@
     },
     {
       "path": "repo undelete",
-      "purpose": "Bring back a deleted repository that a machine still keeps",
-      "notFor": [],
+      "purpose": "Brings back a deleted repository that its machine still keeps, by name or GUID, with @machine when more than one keeps it. It comes back stopped, with its data, settings and secrets. --as gives it another name when its old one is taken.",
+      "notFor": [
+        {
+          "use": "backup restore",
+          "when": "the machine does not keep it any more, or an earlier point in time is wanted"
+        }
+      ],
       "signature": "<name> [--as <name>]",
       "example": "rdc repo undelete <name> [--as <name>]",
       "run": {
@@ -4580,7 +4597,14 @@
         "tool": "repo_undelete"
       },
       "terms": [
-        "Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. It comes back stopped, under its GUID, with its data, its settings and its secrets. Its config entry, its autostart and the backup schedule of the machine come back too, and its cloud backups are no longer marked for deletion. A machine keeps a deleted original for at least seven days. The command 'rdc repo deleted list' shows until when."
+        "Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. It comes back stopped, under its GUID, with its data, its settings and its secrets. Its config entry, its autostart and the backup schedule of the machine come back too, and its cloud backups are no longer marked for deletion. A machine keeps a deleted original for at least seven days. The command 'rdc repo deleted list' shows until when.",
+        "undo a repository delete",
+        "bring back a deleted app",
+        "bring back a deleted repository",
+        "undo a repository delete",
+        "I deleted the wrong app",
+        "recover the repo I removed yesterday",
+        "get the deleted app back"
       ]
     },
     {

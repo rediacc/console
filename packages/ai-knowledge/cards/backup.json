@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "one-store-1227",
+      "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+      "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
     }
   },
   "backup check": {
@@ -129,9 +129,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "7b6b477a2529073a741b93312fb861957a07e3765b1f987da381972271819910"
     }
   },
   "backup manifests": {
@@ -181,9 +181,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "426328cff7dbe1a4cc84352a393d49dd038042a977cdb9f3d680c97da32933f3"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "22fd6bc6c95ba68cdadda52d535936d1afd921c21de69c16b4186e72acf65b18"
     }
   },
   "backup repair": {
@@ -213,7 +213,7 @@
     }
   },
   "backup restore": {
-    "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+    "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag. Refused when it would put an app and its forks in two places.",
     "for": [
       "restore the backup",
       "bring a backup back as a repository",
@@ -238,9 +238,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "7b6b477a2529073a741b93312fb861957a07e3765b1f987da381972271819910"
     }
   },
   "backup retention preview": {
@@ -264,9 +264,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "56e9d62785a84ecdab8ed16fa193962255d8a4bc7d95155e832a9e83f9f4fba6"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e3a7d3695273e47f27c2f2d14ecc80b994493eee5c45bdbfffbf3cf6ee544347"
     }
   },
   "backup run": {
@@ -290,9 +290,9 @@
       }
     ],
     "review": {
-      "by": "one-store-1227",
+      "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+      "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
     }
   },
   "backup schedule": {
@@ -316,9 +316,9 @@
       }
     ],
     "review": {
-      "by": "one-store-1227",
+      "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+      "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
     }
   },
   "backup snapshot": {
@@ -348,7 +348,7 @@
     }
   },
   "backup status": {
-    "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
+    "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional. A connection with a limit gets no log lines of a strategy.",
     "for": ["are the backups running", "show backup status"],
     "notFor": [],
     "questions": [
@@ -368,9 +368,9 @@
       }
     ],
     "review": {
-      "by": "one-store-1227",
+      "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
+      "sourceHash": "a10b6cdf4a377997adecd10481e096d0a5fd59d5e3b933ad0b3cfd0bc9f5a036"
     }
   },
   "backup strategy bind": {

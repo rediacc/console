@@ -7,7 +7,7 @@ order: 2
 language: de
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "002cc6d0bf4cb515"
+sourceHash: "3fff26afdb79404b"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -4380,6 +4380,26 @@ rdc repo undelete <name> [options]
 | `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
+<a id="cli-local-repo-undelete-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- bring back a deleted repository
+- undo a repository delete
+- I deleted the wrong app
+- recover the repo I removed yesterday
+- undelete an app
+- get the deleted app back
+
+**{{t:cliReference.cardLabels.for}}**
+
+- undo a repository delete
+- bring back a deleted app
+
+**{{t:cliReference.cardLabels.notFor}}**
+
+- the machine does not keep it any more, or an earlier point in time is wanted {{t:cliReference.cardLabels.useInstead}}: [`rdc backup restore`](#cli-local-backup-restore)
+
 
 <a id="cli-local-repo-deleted"></a>
 ### 6.45 deleted
@@ -4400,6 +4420,21 @@ rdc repo deleted list [options]
 | `-m, --machine <name>` | {{t:cli.commands.repo.deleted.list.machineOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
+<a id="cli-local-repo-deleted-list-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- which deleted repositories can come back
+- list deleted apps
+- until when is my deleted app kept
+- what is still kept after a delete
+- how much space do deleted repos take
+
+**{{t:cliReference.cardLabels.for}}**
+
+- what deleted repos can come back
+- until when is a deleted app kept
+
 
 <a id="cli-local-repo-own-port"></a>
 ### 6.46 own-port
@@ -4415,6 +4450,21 @@ rdc repo own-port <ref> [options]
 | `--port <port>` | {{t:cli.commands.repo.ownPort.portOption}} | {{t:cliReference.optionLabels.yes}} | - |
 | `--udp` | {{t:cli.commands.repo.ownPort.udpOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+
+<a id="cli-local-repo-own-port-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- give the app its own port number
+- why is my app on another port
+- move the app back to its real port
+- use the port from the label
+- the database is served at the wrong port
+
+**{{t:cliReference.cardLabels.for}}**
+
+- give an app its own port
+- an app is served at another port
 
 
 ---

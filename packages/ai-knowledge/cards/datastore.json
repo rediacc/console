@@ -20,9 +20,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore create": {
@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore delete": {
@@ -72,13 +72,13 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore detach": {
-    "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
+    "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard. A discard also ends the deleted apps that only this datastore still keeps.",
     "for": ["detach a datastore", "disconnect a datastore"],
     "notFor": [],
     "questions": [
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore fork": {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore list": {
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore resize": {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore snapshot create": {
@@ -202,9 +202,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore snapshot list": {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   },
   "datastore status": {
@@ -254,9 +254,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ce0a1906b239352fa2a6649d370a71b29439d9937c32d82b1c90d00fd27bdfdd"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "68848b1ee7fe3f4d2d4f69f136ff60e7f3da95abdb8c74a8c1b1d2bd347fbf87"
     }
   }
 }

@@ -20,9 +20,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo admin autostart enable": {
@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo admin autostart list": {
@@ -72,13 +72,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo admin fsck": {
-    "purpose": "Checks the config references against the objects on the machine.",
+    "purpose": "Checks the config references against the objects on the machine. Exits 1 when this config names no app although the machine holds some.",
     "for": ["check config references", "fsck the repos"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "verify config against objects"
     ],
     "heldOut": [4],
-    "aiDescription": "Checks the config references against the objects on the machine.",
+    "aiDescription": "Checks the config references against the objects on the machine. Fails if the config names no app to compare with.",
     "cliOnly": null,
     "sources": [
       {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-22",
-      "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "1bbb6353bc7ab2f13da1919b98713e9acbe1873c8737b64ee29810c3c89159dc"
     }
   },
   "repo admin ownership": {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo admin template apply": {
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo admin validate": {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo canary create": {
@@ -202,13 +202,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
     }
   },
   "repo canary remove": {
-    "purpose": "Tears down a canary.",
+    "purpose": "Tears down every canary of a repository.",
     "for": ["remove a canary", "stop the canary"],
     "notFor": [],
     "questions": [
@@ -219,7 +219,7 @@
       "tear down the canary"
     ],
     "heldOut": [4],
-    "aiDescription": "Tears down a canary.",
+    "aiDescription": "Tears down every canary of a repository.",
     "cliOnly": null,
     "sources": [
       {
@@ -228,13 +228,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
     }
   },
   "repo canary status": {
-    "purpose": "Shows the managed canary sets.",
+    "purpose": "Shows the managed canary sets, or every one of a repository.",
     "for": ["canary status", "show the canaries"],
     "notFor": [],
     "questions": [
@@ -245,7 +245,7 @@
       "how much traffic goes to the canary"
     ],
     "heldOut": [4],
-    "aiDescription": "Shows the managed canary sets.",
+    "aiDescription": "Shows the managed canary sets, or every one of a repository.",
     "cliOnly": null,
     "sources": [
       {
@@ -254,9 +254,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
     }
   },
   "repo canary weight": {
@@ -280,9 +280,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6f28e422edf7f3497a4c73bbf0e3696d27fcfcc323d0c5d4a220bd7668ccd1d0"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
     }
   },
   "repo cat": {
@@ -332,9 +332,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-23",
-      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
     }
   },
   "repo commit": {
@@ -358,13 +358,13 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-23",
-      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
     }
   },
   "repo create": {
-    "purpose": "Creates a new repository.",
+    "purpose": "Creates a new repository. Refused on another machine than the one that its forks are on, since an app and its forks have one place.",
     "for": ["create a repository", "make a new repo"],
     "notFor": [],
     "questions": [
@@ -375,7 +375,7 @@
       "new repository"
     ],
     "heldOut": [4],
-    "aiDescription": "Creates a new repository.",
+    "aiDescription": "Creates a new repository. An app and its forks have one place, so it is refused where its forks are not.",
     "cliOnly": null,
     "sources": [
       {
@@ -384,13 +384,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
     }
   },
   "repo delete": {
-    "purpose": "Deletes a repository and its data. --purge-backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+    "purpose": "Deletes a repository. An original is stopped and stays on its machine at least seven days, and repo undelete brings it back; a fork goes at once. --now deletes an original at once. --purge-backups also deletes the cloud backups after a delay, those of forks and other apps among them too; refused for a fork and for an original kept for its week. Both are for a person only. Name a fork as name:tag.",
     "for": ["delete a repository", "remove a repo and its data"],
     "notFor": [],
     "questions": [
@@ -401,7 +401,7 @@
       "wipe a repo"
     ],
     "heldOut": [4],
-    "aiDescription": "Deletes a repository and its data. purge_backups also deletes its cloud backups after a delay, with any others stored among them; refused for a fork. Name a fork as name:tag.",
+    "aiDescription": "Deletes a repository. An original stays on its machine for at least seven days and repo undelete brings it back; a fork, named name:tag, is gone at once. Only a person may delete an original at once.",
     "cliOnly": null,
     "sources": [
       {
@@ -410,9 +410,35 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "5201d93c1a6555e6edc59a112c2f2b3c4e693cd9c5605aab2c1d85f84d586f7b"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
+    }
+  },
+  "repo deleted list": {
+    "purpose": "Lists the deleted repositories that machines still keep, with the machine, the size and the earliest time of their end. --machine asks one machine. Exits 1 when a machine could not answer. repo undelete brings one of them back.",
+    "for": ["what deleted repos can come back", "until when is a deleted app kept"],
+    "notFor": [],
+    "questions": [
+      "which deleted repositories can come back",
+      "list deleted apps",
+      "until when is my deleted app kept",
+      "what is still kept after a delete",
+      "how much space do deleted repos take"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the deleted repositories that machines still keep, with size and the earliest time each is gone for good. Exits 1 if a machine could not answer.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-deleted.ts",
+        "symbol": "commands.repo.deleted.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "3fdd8d92ede08e5215a9fe14f0b155387eb23b94b07b65452f0ba6ece1d865ac"
     }
   },
   "repo diff": {
@@ -442,7 +468,7 @@
     }
   },
   "repo down": {
-    "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. --all with --machine stops every repository there.",
+    "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. With autostart on, the machine starts it again within minutes. --all with --machine stops every repository there, forks as well.",
     "for": ["stop a repository", "bring a repo down"],
     "notFor": [],
     "questions": [
@@ -454,7 +480,7 @@
       "unmount and lock a repository"
     ],
     "heldOut": [4],
-    "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given.",
+    "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given. With autostart on, the machine starts it again within minutes: disable autostart to keep it stopped.",
     "cliOnly": null,
     "sources": [
       {
@@ -463,9 +489,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
     }
   },
   "repo exact-browse disable": {
@@ -572,9 +598,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e9acf7ff02b6805079cd7cf5b7c1513a396b14a505f8c705dff1c0d68a1e0e59"
     }
   },
   "repo expand": {
@@ -598,9 +624,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo flows": {
@@ -650,9 +676,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "fd39c7ae63582b3173dca9eb4793079b431912fcbb4bba2b66dd5cdd086658ce"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "eaad320848f9a8808b96420a5be9696a792c85fbb7f65881a0b1cc630dfa582f"
     }
   },
   "repo freeze": {
@@ -676,13 +702,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
     }
   },
   "repo gc": {
-    "purpose": "Garbage collects the unreachable immutable commits on a machine.",
+    "purpose": "Garbage collects the unreachable immutable commits on a machine. Exits 1 when a datastore there gave no list, and when this config names no app although the machine holds some.",
     "for": ["garbage collect commits", "clean up unreachable commits"],
     "notFor": [],
     "questions": [
@@ -693,7 +719,7 @@
       "remove unreferenced commits"
     ],
     "heldOut": [4],
-    "aiDescription": "Garbage collects the unreachable immutable commits on a machine.",
+    "aiDescription": "Garbage collects the unreachable immutable commits on a machine. Exits 1 if a datastore there gave no list, or if the config names no app to compare with.",
     "cliOnly": null,
     "sources": [
       {
@@ -702,9 +728,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-22",
-      "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "1bbb6353bc7ab2f13da1919b98713e9acbe1873c8737b64ee29810c3c89159dc"
     }
   },
   "repo gpu grant": {
@@ -806,9 +832,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
     }
   },
   "repo log": {
@@ -832,9 +858,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-23",
-      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
     }
   },
   "repo logs": {
@@ -858,9 +884,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5469bd1498713bd316b86ea972f679293487ff58dca25a3067d2125647cd0869"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e9acf7ff02b6805079cd7cf5b7c1513a396b14a505f8c705dff1c0d68a1e0e59"
     }
   },
   "repo merge": {
@@ -884,13 +910,13 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-23",
-      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
     }
   },
   "repo migrate": {
-    "purpose": "Moves a repository and its forks to another machine with a short stop, then deletes the source copy unless --keep-source is given. A fork cannot be moved alone.",
+    "purpose": "Moves a repository and its forks to another machine with a short stop. Nothing is deleted: the old machine keeps each old disk for at least seven days, and with --keep-source until a person deletes it. The same command goes on with a move that broke off; --abandon gives one up before the app has left its machine. A fork cannot be moved alone.",
     "for": ["migrate a repo", "move a repository to another machine"],
     "notFor": [],
     "questions": [
@@ -901,7 +927,7 @@
       "transfer a repo with a short stop"
     ],
     "heldOut": [4],
-    "aiDescription": "Moves a repository and its forks to another machine with a short stop, then deletes the source unless keep_source is given. A fork cannot be moved alone.",
+    "aiDescription": "Moves a repository and its forks to another machine with a short stop. The old machine keeps the old disks for at least seven days. Run it again to finish a move that broke off. No fork moves alone.",
     "cliOnly": null,
     "sources": [
       {
@@ -910,9 +936,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8248b2764923e9f9668d33ddb9ee8a18a6b919f9ae8cb2153f0aea9563246e7d"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "307804b75324cf14b2a5d9c30da8c71087eee616f8421396a017640af1ed5cc2"
     }
   },
   "repo opens": {
@@ -941,6 +967,32 @@
       "sourceHash": "6d5d383510a098c4ff1d4ff555355bf5df4176d8b268d735d074c3a9fc74662e"
     }
   },
+  "repo own-port": {
+    "purpose": "Gives an app its own number for a TCP port, or with --udp a UDP port, once that number is free. Nothing is stopped; clients of the port it had until then have to change. A number kept for a deleted app is a person's to give away. Refused for a fork.",
+    "for": ["give an app its own port", "an app is served at another port"],
+    "notFor": [],
+    "questions": [
+      "give the app its own port number",
+      "why is my app on another port",
+      "move the app back to its real port",
+      "use the port from the label",
+      "the database is served at the wrong port"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Gives an app its own number for a TCP or UDP port once that is free. Nothing stops, but clients of the port it had have to change. Refused for a fork; a deleted app's number only a person gives away.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-own-port.ts",
+        "symbol": "commands.repo.ownPort.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6a540c045b2723953734b0e4529b13f43acf49e1c1209f48f3137b2f9e7c96ca"
+    }
+  },
   "repo policy get": {
     "purpose": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
     "for": ["show the size policy", "what is the repo size policy"],
@@ -962,9 +1014,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
     }
   },
   "repo policy set": {
@@ -988,9 +1040,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
     }
   },
   "repo privilege grant": {
@@ -1072,7 +1124,7 @@
     }
   },
   "repo promote": {
-    "purpose": "Makes a validated fork the production repository under its parent name.",
+    "purpose": "Makes a validated fork the production repository under its parent name. The old production data stays as a backup fork. The parent is started afterwards when it or the fork ran before. Both must be on one machine.",
     "for": ["promote a fork", "make the fork production"],
     "notFor": [],
     "questions": [
@@ -1083,7 +1135,7 @@
       "swap the fork in as production"
     ],
     "heldOut": [4],
-    "aiDescription": "Makes a validated fork the production repository under its parent name.",
+    "aiDescription": "Makes a validated fork the production repository under its parent name and keeps the old data as a backup fork. Starts it if it or the fork ran before. Both must be on one machine.",
     "cliOnly": null,
     "sources": [
       {
@@ -1092,9 +1144,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "82fce681e629e913dbe29f0457118b1aec1ba1a54d34c7f80518608a1af4af87"
     }
   },
   "repo prune": {
@@ -1124,7 +1176,7 @@
     }
   },
   "repo pull": {
-    "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull.",
+    "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull; without it, what arrived stays stopped until it is started by its name.",
     "for": ["pull a repo", "fetch a repository from another machine"],
     "notFor": [
       {
@@ -1140,7 +1192,7 @@
       "download a repository"
     ],
     "heldOut": [4],
-    "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull.",
+    "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull; without up it stays stopped until repo up.",
     "cliOnly": null,
     "sources": [
       {
@@ -1149,9 +1201,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "574196cf7d6640e402179c87d93a7db6ac6c1b547064af4db4305a380d69e044"
     }
   },
   "repo push": {
@@ -1184,9 +1236,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "574196cf7d6640e402179c87d93a7db6ac6c1b547064af4db4305a380d69e044"
     }
   },
   "repo repair": {
@@ -1236,13 +1288,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
     }
   },
   "repo replicate remove": {
-    "purpose": "Tears down a replica set.",
+    "purpose": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
     "for": ["remove replicas", "delete a replica set"],
     "notFor": [],
     "questions": [
@@ -1253,7 +1305,7 @@
       "drop the replicas"
     ],
     "heldOut": [4],
-    "aiDescription": "Tears down a replica set.",
+    "aiDescription": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
     "cliOnly": null,
     "sources": [
       {
@@ -1262,13 +1314,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
     }
   },
   "repo replicate status": {
-    "purpose": "Shows the managed replica sets.",
+    "purpose": "Shows the managed replica sets, or every one of a repository.",
     "for": ["replica status", "show replicas"],
     "notFor": [],
     "questions": [
@@ -1279,7 +1331,7 @@
       "list replication"
     ],
     "heldOut": [4],
-    "aiDescription": "Shows the managed replica sets.",
+    "aiDescription": "Shows the managed replica sets, or every one of a repository.",
     "cliOnly": null,
     "sources": [
       {
@@ -1288,13 +1340,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ae374fcb825a5641f333c01311dd0a9335c13ded1534a9e1a33c086483c49597"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
     }
   },
   "repo resize": {
-    "purpose": "Resizes a repository offline, growing or shrinking it.",
+    "purpose": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
     "for": ["resize a repo", "shrink a repository"],
     "notFor": [],
     "questions": [
@@ -1305,7 +1357,7 @@
       "resize the disk image"
     ],
     "heldOut": [4],
-    "aiDescription": "Resizes a repository offline, growing or shrinking it.",
+    "aiDescription": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
     "cliOnly": null,
     "sources": [
       {
@@ -1314,9 +1366,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "5bf263354b0e789373eaac41870259bba8d880c601234739e7265a966d6734be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
     }
   },
   "repo route reset": {
@@ -1340,9 +1392,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
     }
   },
   "repo route switch": {
@@ -1366,9 +1418,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
     }
   },
   "repo secret get": {
@@ -1444,9 +1496,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
     }
   },
   "repo thaw": {
@@ -1470,9 +1522,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "291a3b62b477cab55c5dc5ae67adcdff81094760d99187b992cb0be8f4f81675"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "dea863b3e1eaa62794f2e49a44c40dee5e2101522dfc1c4be9bcf6a5b8139fac"
     }
   },
   "repo trim": {
@@ -1501,6 +1553,38 @@
       "sourceHash": "c168b2f6a5c5531155582dc359b2add7b07fb86ed6f2b07b8f1ee065669ac502"
     }
   },
+  "repo undelete": {
+    "purpose": "Brings back a deleted repository that its machine still keeps, by name or GUID, with @machine when more than one keeps it. It comes back stopped, with its data, settings and secrets. --as gives it another name when its old one is taken.",
+    "for": ["undo a repository delete", "bring back a deleted app"],
+    "notFor": [
+      {
+        "use": "backup restore",
+        "when": "the machine does not keep it any more, or an earlier point in time is wanted"
+      }
+    ],
+    "questions": [
+      "bring back a deleted repository",
+      "undo a repository delete",
+      "I deleted the wrong app",
+      "recover the repo I removed yesterday",
+      "undelete an app",
+      "get the deleted app back"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Brings back a deleted repository that its machine still keeps, with its data, settings and secrets. It comes back stopped: start it with repo up. as gives another name if the old one is taken.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-undelete.ts",
+        "symbol": "commands.repo.undelete.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "372f81b4db108525a687123acaffab8d605f6c9d9802dfcdf03becea1a4d1780"
+    }
+  },
   "repo up": {
     "purpose": "Deploys or updates a repository and starts its services. --no-start only mounts it. --all with --machine does every repository there, forks only with --include-forks.",
     "for": ["start a repository", "deploy the app"],
@@ -1523,9 +1607,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
     }
   }
 }

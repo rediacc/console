@@ -130,7 +130,7 @@
     }
   },
   "machine deprovision": {
-    "purpose": "Destroys a cloud provisioned machine and removes it from the config.",
+    "purpose": "Destroys a cloud provisioned machine and removes it from the config. The question names the apps on it and their cloud backups. Refused, with --force too, while it holds images that this config does not name, or deleted apps that can still be brought back. An AI agent in a shell cannot run it.",
     "for": ["destroy a cloud machine", "deprovision a server"],
     "notFor": [],
     "questions": [
@@ -141,7 +141,7 @@
       "shut down and delete a cloud host"
     ],
     "heldOut": [4],
-    "aiDescription": "Destroys a cloud provisioned machine and removes it from the config.",
+    "aiDescription": "Destroys a cloud provisioned machine and removes it from the config. Refused, even with force, if images are unlisted or not in this config, or if deleted apps on it can still be brought back.",
     "cliOnly": null,
     "sources": [
       {
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-26",
-      "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ef5ff6ccc4f05030755ec06e2eaebac7d6ffc08a45f2cf0b705332c696846979"
     }
   },
   "machine fingerprint": {
@@ -179,9 +179,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-26",
-      "sourceHash": "6e8d29b36f7f886fdcf856b583cdc451bf5de8a858da3f6ad5a6bbc4bf71010e"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "5706aa73f9af441ec4f36f2638248c45d700e2d5089ebb5c361f32d216d883a6"
     }
   },
   "machine gpu list": {
@@ -211,7 +211,7 @@
     }
   },
   "machine health": {
-    "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories.",
+    "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories. It also names an app that a backup run left stopped, a move or promote that broke off, and what the last backup runs left out.",
     "for": ["is the machine healthy", "check machine health"],
     "notFor": [],
     "questions": [
@@ -222,7 +222,7 @@
       "is this server ok"
     ],
     "heldOut": [4],
-    "aiDescription": "Finds out what is wrong with a machine: checks system, containers, services, disks and repositories and lists the findings.",
+    "aiDescription": "Finds out what is wrong with a machine: checks system, containers, services, disks, repositories, the last backup runs and moves that broke off, and lists the findings.",
     "cliOnly": null,
     "sources": [
       {
@@ -231,9 +231,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "48417c094ba9c2326ab3bdad1b818f1b12e0ea606599b9a1be56787a229c2e32"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "2a54e39296dc3a643be34a809c65451fb70986336561603b77b8cde7495587df"
     }
   },
   "machine infra push": {
@@ -413,9 +413,9 @@
       }
     ],
     "review": {
-      "by": "d778be9d",
-      "at": "2026-12-26",
-      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
     }
   },
   "machine provision": {
@@ -439,13 +439,13 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-26",
-      "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ef5ff6ccc4f05030755ec06e2eaebac7d6ffc08a45f2cf0b705332c696846979"
     }
   },
   "machine prune": {
-    "purpose": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
+    "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images that no config on this computer names: a copy at once, anything else after at least seven days. Check --dry-run first. A hosted run ends no image.",
     "for": ["prune a machine", "clean orphaned resources"],
     "notFor": [],
     "questions": [
@@ -456,7 +456,7 @@
       "garbage collect a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
+    "aiDescription": "Prunes orphaned resources and stale snapshots. orphaned_repos and prune_unknown also end images no config here names: copies at once, others after at least 7 days. dry_run first. Hosted runs end none.",
     "cliOnly": null,
     "sources": [
       {
@@ -465,13 +465,13 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "f5dd9b1da704337a8edd045d792b8ed5bb504044348b4e3e55a35688af886df5"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e3b93fc2d28db0a348326f3718c2912f7988263f64442870f8f989258e1a7164"
     }
   },
   "machine remove": {
-    "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
+    "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running. Deleted apps that it still keeps are named: without the machine in the config they cannot be brought back from here.",
     "for": ["remove a machine", "delete a server from the config"],
     "notFor": [
       {
@@ -487,7 +487,7 @@
       "drop a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",
+    "aiDescription": "Removes a machine from the config only and frees its place in the plan; it keeps running. Deleted apps that it still keeps cannot be brought back from here afterwards.",
     "cliOnly": null,
     "sources": [
       {
@@ -496,9 +496,9 @@
       }
     ],
     "review": {
-      "by": "d778be9d",
-      "at": "2026-12-26",
-      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
     }
   },
   "machine repair": {
@@ -522,9 +522,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "a45ca821562ff6bcd068b626e31ea0a75301f53cdb58d3311f79e9969f86d2c3"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "828fe7bc6c77b01f75e8e87eb382b8d5c0c2e1e4479aab15bfea1f7c6eba85d5"
     }
   },
   "machine restart-services": {
@@ -553,9 +553,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
-      "at": "2026-12-26",
-      "sourceHash": "87e1712a1a43fc2f7240988c08a44a4c3c41b1af3992f0b0ada8a7b50bb7f17c"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "7b14fcea1f2359a1d16185b4433e4840db2bf7e81fdbb38e14bb3a500e363549"
     }
   },
   "machine scan-keys": {
@@ -579,9 +579,9 @@
       }
     ],
     "review": {
-      "by": "d778be9d",
-      "at": "2026-12-26",
-      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
     }
   },
   "machine setup": {
@@ -605,13 +605,13 @@
       }
     ],
     "review": {
-      "by": "d778be9d",
-      "at": "2026-12-26",
-      "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
     }
   },
   "machine status": {
-    "purpose": "Shows the status of a machine.",
+    "purpose": "Shows the status of a machine, with the apps that need attention and those that run there although this config has them elsewhere.",
     "for": ["machine status", "how is the machine"],
     "notFor": [],
     "questions": [
@@ -622,7 +622,7 @@
       "resources on a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Shows the status of a machine.",
+    "aiDescription": "Shows the status of a machine and what needs attention there, also apps that this config has on another machine.",
     "cliOnly": null,
     "sources": [
       {
@@ -631,9 +631,9 @@
       }
     ],
     "review": {
-      "by": "job-limits-1227",
+      "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "ec8a4e08ea5b7980f75243c63897f19f5617b47fb7d143387de3d48be445f79f"
+      "sourceHash": "7e51ab04022cad0dd7c40b612989e09db8afd8defb64f9bc39270e7fb01667ba"
     }
   }
 }
