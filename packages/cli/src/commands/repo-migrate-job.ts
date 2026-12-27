@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { currentExitCode, setExitCode } from '../services/core/request-context.js';
+import type { ExecuteResult } from '../services/executor/types.js';
 import { withPassword } from '../services/executor/vault-inputs.js';
 import {
   type CommandJobOutcome,
   pendingExitCode,
   runCommandJob,
 } from '../services/jobs/command-job.js';
-import { outstandingSteps } from '../services/jobs/run-job.js';
+import { outstandingSteps, type StepRunReport } from '../services/jobs/run-job.js';
 import { type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { readRefusal } from '../services/repo/deleted-week.js';
 import type { Moving } from '../services/repo/move.js';
@@ -17,6 +18,7 @@ import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
 import { type MigrateOptions, migrateParams } from './repo-migrate.js';
 import { readLimits } from './repo-migrate-limits.js';
+import { finishLost, followAgain, isLineCut, isOpenEnd, type Known } from './repo-migrate-lost.js';
 import { type MoveOf, moveFailed, moveRefused } from './repo-migrate-said.js';
 import { readForkSettings } from './repo-migrate-settings.js';
 import { isPersonAtTerminal } from './repo-policy-lineage.js';
@@ -27,6 +29,8 @@ export interface MigrateTask {
   member: Moving;
   seeds: readonly string[];
   options: MigrateOptions;
+  /** What ran on the source before the move (repo-migrate-back.ts). */
+  ran?: ReadonlySet<string>;
 }
 
 const PASSWORD_CODES: ReadonlySet<string> = new Set(['password_needed', 'password_wrong']);
@@ -56,14 +60,16 @@ async function withKey(
   return outcome;
 }
 
-async function runJob(
+/** The job, with the refusal of its start as the move says it. An error after its start leaves open how it ended. */
+async function startJob(
   task: MigrateTask,
-  { firstCopyOnly, steps }: { firstCopyOnly: boolean; steps: PlannedStep[] }
-): Promise<'done' | 'pending'> {
+  steps: PlannedStep[],
+  firstCopyOnly: boolean
+): Promise<CommandJobOutcome | { lost: ExecuteResult }> {
   const { move, member } = task;
-  const { name, from, to, datastore, debug } = member;
-  await deployRepoKeyIfNeeded(name, to);
-  const outcome = await withKey(task, () =>
+  const { from, datastore, debug } = member;
+  let hasStarted = false;
+  const run = () =>
     runCommandJob(
       'repo migrate',
       {
@@ -71,26 +77,65 @@ async function runJob(
         machineName: from,
         datastore,
         params: migrateParams(task, { retainBase: randomUUID(), firstCopyOnly }),
+        onJobStarted: () => void (hasStarted = true),
         ...(debug === undefined ? {} : { debug }),
       },
       steps
-    )
-  ).catch(async (error: unknown) => {
-    const isBusy = error instanceof CliExitError && error.code === ERROR_CODES.BUSY;
-    throw isBusy ? await moveRefused(move, member, error) : error;
-  });
-  if (outcome.kind === 'pending') {
-    const code = pendingExitCode(outcome);
-    if (code !== undefined) setExitCode(code);
+    );
+  try {
+    return await withKey(task, run);
+  } catch (error) {
+    if (error instanceof CliExitError && error.code === ERROR_CODES.BUSY) {
+      throw await moveRefused(move, member, error);
+    }
+    if (error instanceof CliExitError || !hasStarted) throw error;
+    return { lost: lostBy(error) };
+  }
+}
+
+const lostBy = (error: unknown): ExecuteResult => ({
+  success: false,
+  exitCode: 1,
+  error: error instanceof Error ? error.message : String(error),
+  durationMs: 0,
+});
+
+/** The end of a job as far as it can be seen: its steps, or its failure, or neither while it is still at work. */
+async function endOf(
+  task: MigrateTask,
+  outcome: CommandJobOutcome | { lost: ExecuteResult }
+): Promise<{ steps: StepRunReport } | { failed: ExecuteResult } | undefined> {
+  if ('lost' in outcome) return { failed: outcome.lost };
+  if (isLineCut(outcome)) return await followAgain(task, outcome);
+  if (outcome.kind === 'pending') return undefined;
+  return outcome.result.success ? { steps: outcome.steps } : { failed: outcome.result };
+}
+
+/** `known` belongs to the last copy, the one job after which the app can run nowhere. */
+async function runJob(
+  task: MigrateTask,
+  { steps, known }: { steps: PlannedStep[]; known?: Known }
+): Promise<'done' | 'pending'> {
+  await deployRepoKeyIfNeeded(task.member.name, task.move.to);
+  const outcome = await startJob(task, steps, !known);
+  const end = await endOf(task, outcome);
+  if (!end) {
+    // Ctrl-C while it was followed again has set its own code.
+    const code = 'lost' in outcome ? undefined : pendingExitCode(outcome);
+    if (code !== undefined && !currentExitCode()) setExitCode(code);
     return 'pending';
   }
-  if (!outcome.result.success) throw await moveFailed(move, member, outcome.result);
-  // A step that failed (the target did not come up) has said why; the source stays aside and nothing is lost.
-  const unfinished = outstandingSteps(outcome.steps);
-  if (unfinished.length > 0) {
-    throw new Error(`repo migrate did not complete: ${unfinished.join(', ')} failed`);
-  }
+  if ('steps' in end) assertStepsDone(end.steps);
+  else if (isOpenEnd(end.failed)) await finishLost(task, end.failed, known ?? { alone: false });
+  else throw await moveFailed(task.move, task.member, end.failed);
   return 'done';
+}
+
+/** The steps after a job that did well. One that failed (the target did not come up) has said why, and the old disk stays aside. */
+function assertStepsDone(steps: StepRunReport): void {
+  const left = outstandingSteps(steps);
+  if (left.length === 0) return;
+  throw new Error(`repo migrate did not complete: ${left.join(', ')} failed`);
 }
 
 /** The first copy of a member of a family, while it runs. It waits on the target under a name that no engine starts. */
@@ -99,7 +144,7 @@ export function copyFirst(task: MigrateTask): Promise<'done' | 'pending'> {
     planStep('reportMigrateResult'),
     planStep('reportTransfer', { repo: task.move.name, target: task.move.to }),
   ];
-  return runJob(task, { firstCopyOnly: true, steps });
+  return runJob(task, { steps });
 }
 
 /** The source job of one app: the last copy, the stop, the disk aside, the name of the copy. Its steps then bring it up. */
@@ -109,10 +154,8 @@ export async function runMigrateJob(
 ): Promise<'done' | 'pending'> {
   const settings = await readForkSettings(task.member);
   const limits = await readLimits(task.member);
-  return await runJob(task, {
-    firstCopyOnly: false,
-    steps: migrateJobSteps(task, { alone, settings, limits }),
-  });
+  const known: Known = { alone, settings, limits };
+  return await runJob(task, { steps: migrateJobSteps(task, known), known });
 }
 
 /**

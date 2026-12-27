@@ -86,11 +86,12 @@ export function isRetryableExitCode(exitCode: number): boolean {
 
 /**
  * The EXIT_CODES name of an exit code (`6` is `NETWORK_ERROR`), or `EXIT_<n>` for a
- * code the CLI propagates without naming it (renet's 10 and 18, a remote command's own).
+ * code the CLI propagates without naming it (renet's 10 and 18, a remote command's own). `PART_LEFT` is named only by a command that
+ * says it (`outputService.partLeft`): renet ends with the same 17 when a network number is taken, and then nothing was done.
  */
 export function exitCodeName(exitCode: number): string {
   for (const [name, value] of Object.entries(EXIT_CODES)) {
-    if (value === exitCode && name !== 'SUCCESS') return name;
+    if (value === exitCode && name !== 'SUCCESS' && name !== 'PART_LEFT') return name;
   }
   return `EXIT_${exitCode}`;
 }
@@ -157,6 +158,8 @@ export interface CliError {
   details?: string[];
   exitCode: number;
   retryable?: boolean;
+  /** Only a person at a terminal may do it, so its guidance is shown and no report of a fault is offered. */
+  forPerson?: boolean;
   /** Free-text hint (legacy). Prefer `next` for new code. */
   guidance?: string;
   /** Structured next-action hint, rendered in both JSON and TTY output. */

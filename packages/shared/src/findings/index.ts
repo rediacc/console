@@ -64,6 +64,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'transfer.unreadable',
     'transfer.unsupported',
     'deleted.never-ends',
+    'deleted.no-notes',
     'deleted.older-disk',
     'license.refresh-due',
     'license.untracked',

@@ -1,3 +1,4 @@
+import { type RepoLineageRecord, repoLineageOf } from '@rediacc/shared/policy';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { isKnownFork } from '../services/config/grand-tag.js';
@@ -9,6 +10,7 @@ import type { RepositoryConfig } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { isOpsVmMachine } from '../utils/ops-vm.js';
+import { personOnlyValue } from '../utils/person-only.js';
 import { askChoice } from '../utils/prompt.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -49,7 +51,7 @@ export async function isRestoredCopy(args: {
   const vars = { name, source: sourceKey };
   const caller = await callerOf(args.machine);
   if (args.as === 'original' && caller === 'agent') {
-    throw new ValidationError(t('errors.agent.restoreAsApp', vars));
+    throw personOnlyValue(t('errors.agent.restoreAsApp', vars));
   }
   if (args.as) return args.as === 'fork';
   if (isKnownFork(source)) return true;
@@ -57,6 +59,18 @@ export async function isRestoredCopy(args: {
   const found = await whereabouts(sourceKey, source.repositoryGuid);
   if (isPersonAtTerminal() && getOutputFormat() === 'table') return askCopy(found, vars);
   return takenAs(found, caller, vars);
+}
+
+/**
+ * What the machine is told of it: a fork, an app of its own, or nothing. "false" outweighs what the snapshot says, so the network
+ * is open and the mailers run. It takes a record that somebody has called an original, and that no fork was made from. That no fork
+ * is known, or that the app is gone from its machine, is no such word: then nothing is said, and the snapshot counts.
+ */
+export function forkParam(source: RepoLineageRecord, isCopy: boolean): { fork?: 'true' | 'false' } {
+  if (isCopy) return { fork: 'true' };
+  return source.lineage === 'original' && repoLineageOf(source) === 'original'
+    ? { fork: 'false' }
+    : {};
 }
 
 /** What is taken when nobody is asked, and it is said. */
@@ -73,7 +87,7 @@ function takenAs(
       outputService.info(t('commands.backup.restore.takenAsApp', vars));
       return false;
     case 'unknown':
-      if (caller === 'agent') throw new ValidationError(t('errors.agent.restoreUnseen', vars));
+      if (caller === 'agent') throw personOnlyValue(t('errors.agent.restoreUnseen', vars));
       if (caller === 'web')
         throw new ValidationError(t('commands.backup.restore.chooseUnseen', vars));
       outputService.warn(t('commands.backup.restore.takenAsAppUnseen', vars));

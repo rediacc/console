@@ -33,13 +33,14 @@ import { configMachines, livesOn } from '../services/repo/kept-disks.js';
 import { machineWords } from '../services/repo/machine-words.js';
 import { olderDiskOf, saysOlderDisk, twoDisksAtDelete } from '../services/repo/two-disks.js';
 import { askUnfinished } from '../services/repo/unfinished-move.js';
-import { ERROR_CODES, type NextAction } from '../types/errors.js';
+import { type NextAction } from '../types/errors.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
 import { formatBytes } from '../utils/format.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { isOpsVmMachine } from '../utils/ops-vm.js';
+import { personOnly } from '../utils/person-only.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { utcTime } from '../utils/utc-time.js';
 import { type DeletedRepoConfig, isFork } from './repo-delete-settle.js';
@@ -82,18 +83,13 @@ export async function assertPersonDeletesNow(
   const request = currentRequestContext();
   if (isAiAsking()) {
     if (request === undefined && (await isOpsVmMachine(machine))) return;
-    throw new CliExitError(
-      ERROR_CODES.PERMISSION_DENIED,
-      t('commands.repo.delete.nowAgentRefused', { repository }),
-      { details: ['AGENT_BLOCKED'] }
-    );
+    throw personOnly(t('commands.repo.delete.nowAgentRefused', { repository }), {
+      details: ['AGENT_BLOCKED'],
+    });
   }
   if (request === undefined || preview) return;
   if (request.agent === false && request.proof?.sealed && request.proof.approved) return;
-  throw new CliExitError(
-    ERROR_CODES.PERMISSION_DENIED,
-    t('commands.repo.delete.nowServedRefused', { repository })
-  );
+  throw personOnly(t('commands.repo.delete.nowServedRefused', { repository }));
 }
 
 /** The backups stay for as long as the repository can come back. */
@@ -321,6 +317,19 @@ const FREE_TEXT: ReadonlySet<string> = new Set(['problemText', 'reason', 'messag
 /** Neither an AI, nor a served request, which cannot ask for a delete at once. */
 const isPersonHere = (): boolean => currentRequestContext() === undefined && !isAiAsking();
 
+/** The way back within the week, for a person and an AI alike. With the machine, since after a move the name alone can mean another. */
+export function bringBackNext(repository: string, machine: string): Required<NextAction> {
+  return {
+    summary: t('commands.repo.delete.bringBack', { repository }),
+    options: [
+      {
+        description: t('commands.repo.delete.bringBackRun'),
+        run: `rdc repo undelete ${keyRef(repository)}@${machine}`,
+      },
+    ],
+  };
+}
+
 /** Say that the repository is kept, until when at the earliest, and what that means for the room and the backups. */
 export function sayKeptAside(repository: string, machine: string, answer: DeleteKeepAnswer): void {
   const about = { repository, machine, when: utcTime(earliestEnd(answer)) };
@@ -334,6 +343,8 @@ export function sayKeptAside(repository: string, machine: string, answer: Delete
       ? t('commands.repo.delete.keptRoomSize', { size: formatBytes(answer.sizeOnlyHere) })
       : t('commands.repo.delete.keptRoom')
   );
+  const { summary, options } = bringBackNext(repository, machine);
+  outputService.info(`${summary} ${options.map(({ run }) => run).join(' ')}`);
   if (answer.reservedPortsText) outputService.info(answer.reservedPortsText);
   if (answer.problem) {
     const said = isAiAsking() ? null : answer.problemText;
@@ -370,11 +381,20 @@ export function sayEraseKey(repository: string, guid: string, archived: boolean)
   outputService.info(`${summary} ${options.map(({ run }) => run).join(' ')}`);
 }
 
-/** What to do after a refusal. A delete at once is named in one case only: the disk is too full for the note of a week. */
-function refusalGuidance(
+/** The machine takes a person's word against its own proof. rdc sends it only to the machine where the config has the app. */
+function copyOrApp(repository: string, machine: string, isAtHome: boolean): string[] {
+  const disagree = t('commands.repo.delete.copyOrApp', { repository, machine });
+  if (!isAtHome || !isPersonHere()) return [disagree];
+  const command = `rdc repo policy set ${keyRef(repository)} --lineage original`;
+  return [disagree, t('commands.repo.delete.copyIsApp', { command })];
+}
+
+/** What to do after a refusal. `isAtHome`: the config has it on this machine. A delete at once is named in one case only: the disk is too full for the note of a week. */
+export function refusalGuidance(
   repository: string,
   machine: string,
-  refusal: DeleteRefusal
+  refusal: DeleteRefusal,
+  isAtHome = false
 ): string | undefined {
   const lines: string[] = [];
   if (refusal.appStopped) {
@@ -384,6 +404,7 @@ function refusalGuidance(
     const command = nowCommand(keyRef(repository), machine);
     lines.push(t('commands.repo.delete.noRoomForNote', { command }));
   }
+  if (refusal.code === IS_A_COPY) lines.push(...copyOrApp(repository, machine, isAtHome));
   if (refusal.code === NOT_AS_EXPECTED || refusal.code === KEPT_AS_ANOTHER_NAME) {
     lines.push(
       isPersonHere()
@@ -425,7 +446,9 @@ function assertDecided(repository: string, machine: string, result: ExecuteResul
 export function renderDeleteRefusal(
   repository: string,
   machine: string,
-  result: ExecuteResult
+  result: ExecuteResult,
+  /** The config has it on this machine. */
+  isAtHome = false
 ): boolean {
   assertDecided(repository, machine, result);
   const refusal = readRefusal(result);
@@ -435,7 +458,7 @@ export function renderDeleteRefusal(
     renderLocalExecutionFailure(failure, failure.error ?? '');
     return true;
   }
-  const guidance = refusalGuidance(repository, machine, refusal);
+  const guidance = refusalGuidance(repository, machine, refusal, isAtHome);
   if (guidance) outputService.info(guidance);
   const { message, ...facts } = refusal;
   const isAi = isAiAsking();

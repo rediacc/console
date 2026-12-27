@@ -3,6 +3,7 @@
  * each folded into a MachineHealthResult. Split from health.ts, which owns the display and the machine calls.
  */
 
+import { formatSizeBytes } from '@rediacc/shared/renet-contract';
 import type { MachineHealthResult } from '@rediacc/shared/services/machine';
 import {
   type CertificatesSectionInput,
@@ -15,6 +16,7 @@ import {
   severityExitCode,
   withFix,
 } from '@rediacc/shared/services/machine/findings';
+import { t } from '../../i18n/index.js';
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
@@ -25,6 +27,7 @@ import {
   readTransferState,
   type TransferState,
 } from '../../services/repo/put-aside.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
 import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { utcTime } from '../../utils/utc-time.js';
 import type { RepoHealthFile, RepoHealthLevel } from '../repo-health.js';
@@ -46,7 +49,12 @@ export interface RepoHealthEntry {
  * remote renet predates `--all --strict`, `failed` when the read itself failed.
  */
 export type RepoHealthFold =
-  | { status: 'ok'; repositories: RepoHealthEntry[]; neverStarted?: string[] }
+  | {
+      status: 'ok';
+      repositories: RepoHealthEntry[];
+      neverStarted?: string[];
+      leftDisks?: LeftDisks;
+    }
   | { status: 'unsupported'; repositories: [] }
   | { status: 'failed'; repositories: []; error: string };
 
@@ -67,6 +75,49 @@ const neverStartedIn = (value: unknown): { neverStarted?: string[] } =>
     ? { neverStarted: value.map(({ name }: { name: unknown }) => String(name)) }
     : {};
 
+/** A disk on the machine that is no app. An engine can name a kind that this rdc does not know. */
+export interface LeftDisk {
+  kind: string;
+  guid: string;
+  bytes?: number;
+  app?: string;
+  peer?: string;
+  since?: string;
+  /** What removes it, on the machine. A copy that waits has none: the machine it comes from decides about that one. */
+  command?: string;
+}
+
+/** The disks, and what the machine says of them: a line for each kind, with the command that removes one. */
+export interface LeftDisks {
+  disks: LeftDisk[];
+  text: string[];
+}
+
+const leftDisksIn = (disks: unknown, text: unknown): { leftDisks?: LeftDisks } =>
+  Array.isArray(disks) && disks.length > 0
+    ? { leftDisks: { disks, text: Array.isArray(text) ? text.map(String) : [] } }
+    : {};
+
+/** For a structured output. The machine's lines name a delete at once, so an AI gets the disks alone. */
+export const leftDisksFields = ({ disks, text }: LeftDisks): object =>
+  isAiAsking()
+    ? { left_disks: disks.map(({ command: _forAPerson, ...disk }) => disk) }
+    : { left_disks: disks, left_disks_text: text };
+
+/** The lines about them. They change no verdict: nothing of it is an app that is down. */
+export function leftDisksLines({ disks, text }: LeftDisks): string[] {
+  if (text.length > 0 && !isAiAsking()) return text;
+  const bytes = disks.reduce((sum, disk) => sum + (disk.bytes ?? 0), 0);
+  const guids = disks.map(({ guid }) => guid).join(', ');
+  return [
+    t('commands.machine.health.leftDisks', {
+      count: disks.length,
+      size: formatSizeBytes(bytes),
+      guids,
+    }),
+  ];
+}
+
 /** Read the `repository_health --all --strict` result. Pure: the caller runs the call. */
 export function foldRepoHealthResult(
   result: Pick<ExecuteResult, 'success' | 'error' | 'stdout' | 'stderr'>
@@ -80,7 +131,12 @@ export function foldRepoHealthResult(
       error: result.error ?? REPO_HEALTH_READ_FAILED,
     };
   }
-  let parsed: { repositories?: unknown; never_started?: unknown };
+  let parsed: {
+    repositories?: unknown;
+    never_started?: unknown;
+    left_disks?: unknown;
+    left_disks_text?: unknown;
+  };
   try {
     parsed = parseCapturedJson<typeof parsed>(result.stdout);
   } catch (error) {
@@ -96,7 +152,12 @@ export function foldRepoHealthResult(
     // A level renet did not send (or one this CLI does not know) is never read as healthy.
     LEVELS.has(r.level) ? r : { ...r, level: 'error' as const }
   );
-  return { status: 'ok', repositories, ...neverStartedIn(parsed.never_started) };
+  return {
+    status: 'ok',
+    repositories,
+    ...neverStartedIn(parsed.never_started),
+    ...leftDisksIn(parsed.left_disks, parsed.left_disks_text),
+  };
 }
 
 const repoLabel = (r: RepoHealthEntry): string => r.name ?? r.guid;
@@ -326,6 +387,15 @@ const olderDisk = ({ guid }: DeletedEntry, machineName: string): HealthFinding =
     detail: `Repository ${guid} is in use, and an older disk of it is kept beside it. Until that one has ended, the repository cannot be deleted or moved. See: rdc repo deleted list --machine ${machineName}`,
   });
 
+/** A deleted repository of which nothing more can be written down. It still ends by itself, and the full datastore is what matters. */
+const withoutNotes = ({ guid }: DeletedEntry, machineName: string): HealthFinding =>
+  withFix({
+    code: 'deleted.no-notes',
+    severity: 'warning',
+    subject: guid,
+    detail: `The datastore of the deleted repository ${guid} takes no more notes, most likely because it is full. The repository is still deleted for good by itself. See: rdc repo deleted list --machine ${machineName}`,
+  });
+
 /** Deleted repositories whose week never ends by itself: a warning each, exit code at least 1, until a person has ended it. */
 export function applyDeleted(
   health: MachineHealthResult,
@@ -334,8 +404,10 @@ export function applyDeleted(
 ): MachineHealthResult {
   const added = deleted
     .filter((entry) => entry.problem !== null)
-    .map(({ guid, problem, livesHere }) =>
-      withFix({
+    .map((entry) => {
+      const { guid, problem, livesHere } = entry;
+      if (problem === 'note_not_written') return withoutNotes(entry, machineName);
+      return withFix({
         code: 'deleted.never-ends',
         severity: 'warning',
         subject: guid,
@@ -343,8 +415,8 @@ export function applyDeleted(
           problem === 'not_set_aside'
             ? `The old disk of the moved repository ${guid} could not be set aside, and still lies there. See: rdc repo deleted list --machine ${machineName}`
             : `${livesHere ? 'An older disk of repository' : 'Deleted repository'} ${guid} is kept and does not end by itself (${problem}), so its space is not freed. See: rdc repo deleted list --machine ${machineName}`,
-      })
-    );
+      });
+    });
   const beside = deleted.filter((entry) => entry.livesHere === true && entry.problem === null);
   return withFindings(health, [...added, ...beside.map((entry) => olderDisk(entry, machineName))]);
 }

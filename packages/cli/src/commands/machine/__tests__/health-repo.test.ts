@@ -8,10 +8,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
 vi.mock('../../../services/config/config-resources.js', () => ({ configService: {} }));
-vi.mock('../../../i18n/index.js', () => ({ t: (k: string) => k }));
+vi.mock('../../../i18n/index.js', () => ({
+  t: (k: string, about?: object) => (about ? `${k}:${JSON.stringify(about)}` : k),
+}));
+const ai = vi.hoisted(() => ({ asks: false }));
+vi.mock('../../../utils/ai-asking.js', () => ({ isAiAsking: () => ai.asks }));
 
 const { fetchRepoHealth } = await import('../health.js');
-const { applyRepoHealth, foldRepoHealthResult } = await import('../health-folds.js');
+const { applyRepoHealth, foldRepoHealthResult, leftDisksFields, leftDisksLines } = await import(
+  '../health-folds.js'
+);
 
 const clean = {
   healthy: true,
@@ -93,6 +99,32 @@ describe('applyRepoHealth', () => {
     expect(fold).toEqual({ status: 'ok', repositories: [], neverStarted: [waiting.name] });
     expect(applyRepoHealth(clean, fold, 'm1')).toMatchObject({ exitCode: 0, findings: [] });
     expect(foldRepoHealthResult(answer([]))).toEqual({ status: 'ok', repositories: [] });
+  });
+
+  it('disks that are no app change no verdict, and only a person hears what removes one', () => {
+    const command = 'sudo renet repository delete --name g1';
+    const left_disks = [
+      { kind: 'unknown', guid: 'g1', bytes: 1024, command },
+      { kind: 'waiting', guid: 'g2', bytes: 1024 },
+      { kind: 'of a later engine', guid: 'g3' },
+    ];
+    const left_disks_text = [`one: ${command}`, 'two'];
+    const stdout = JSON.stringify({ repositories: [], left_disks, left_disks_text });
+    const fold = foldRepoHealthResult({ success: true, stdout });
+    expect(applyRepoHealth(clean, fold, 'm1')).toMatchObject({ exitCode: 0, findings: [] });
+    const { leftDisks } = fold as Extract<typeof fold, { status: 'ok' }>;
+    if (!leftDisks) throw new Error('the disks are lost');
+    expect(leftDisksLines(leftDisks)).toEqual(left_disks_text);
+    expect(leftDisksFields(leftDisks)).toEqual({ left_disks, left_disks_text });
+    ai.asks = true;
+    try {
+      const told = `${JSON.stringify(leftDisksFields(leftDisks))} ${leftDisksLines(leftDisks).join()}`;
+      expect(told).not.toContain('delete');
+      for (const guid of ['g1', 'g2', 'g3']) expect(told.split(guid)).toHaveLength(3);
+      expect(told).toContain('"kind":"waiting"');
+    } finally {
+      ai.asks = false;
+    }
   });
 
   it('an "unknown flag" answer (older renet) gives exit 1 with renet.repo-health.unsupported', () => {

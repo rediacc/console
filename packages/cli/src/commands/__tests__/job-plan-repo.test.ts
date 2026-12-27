@@ -375,7 +375,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(promote, 'promote', 'shop:latest', '-y');
 
       expect(executed.map((o) => o.functionName)).toEqual(['repository_promote']);
-      expect(stepNames(executed[0])).toEqual(['settlePromote-guarded']);
+      expect(stepNames(executed[0])).toEqual(['settlePromote-guarded', 'promoteStart-guarded']);
       const planned = 'shop:pre-promote-20261225';
       expect(mockKeepReplaced).toHaveBeenCalledExactlyOnceWith('shop:latest', 'g-shop', planned);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
@@ -385,7 +385,10 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       answer = BACKGROUND;
       await runVerb(promote, 'promote', 'shop:latest', '-y');
       expect(mockKeepReplaced).not.toHaveBeenCalled();
-      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settlePromote-guarded']);
+      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual([
+        'settlePromote-guarded',
+        'promoteStart-guarded',
+      ]);
 
       answer = FAILED;
       await runVerb(promote, 'promote', 'shop:latest', '-y');

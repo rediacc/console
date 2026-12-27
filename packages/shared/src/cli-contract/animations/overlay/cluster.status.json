@@ -40,9 +40,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/cluster/index.ts:135",
-      "packages/cli/src/commands/cluster/index.ts:137",
-      "packages/cli/src/commands/cluster/index.ts:140"
+      "packages/cli/src/commands/cluster/index.ts:139",
+      "packages/cli/src/commands/cluster/index.ts:141",
+      "packages/cli/src/commands/cluster/index.ts:144"
     ]
   }
 }

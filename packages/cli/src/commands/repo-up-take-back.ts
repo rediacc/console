@@ -5,6 +5,7 @@ import { outputService } from '../services/core/output.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import type { RepositoryConfig } from '../types/index.js';
 import { ValidationError } from '../utils/errors.js';
+import { personOnlyValue } from '../utils/person-only.js';
 import { askConfirm } from '../utils/prompt.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { isPersonAtTerminal, refOfGuid } from './repo-policy-lineage.js';
@@ -45,7 +46,7 @@ export async function takeBackParams(
 ): Promise<Record<string, unknown>> {
   if (copyRef === undefined) return {};
   if (!isPersonAtTerminal()) {
-    throw new ValidationError(t('errors.agent.takeBackByPerson', { name: repoKey }));
+    throw personOnlyValue(t('errors.agent.takeBackByPerson', { name: repoKey }));
   }
   const app = await configService.getRepository(repoKey);
   if (!app) throw new ValidationError(t('commands.repo.up.notInConfig', { name: repoKey }));

@@ -67,6 +67,8 @@ export function sayWhatIsLeft(
   hasLicence: boolean
 ): void {
   if (answer) sayNetwork(name, answer);
+  // The sentence of the machine has the command in it that sets them.
+  if (answer?.limitsLost) outputService.warn(answer.limitsLost);
   if (answer?.dockerGrants) {
     const grants = JSON.stringify(answer.dockerGrants);
     outputService.warn(t('commands.repo.undelete.grants', { name, machine, grants }));

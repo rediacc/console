@@ -4,7 +4,7 @@
  */
 
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 const APP = '0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const FORK = '33333333-3333-4333-8333-333333333333';
@@ -35,6 +35,11 @@ const h = vi.hoisted(() => ({
   /** What `repository_limits_show` says on the source. */
   grant: {} as Record<string, unknown>,
   passwords: {} as Record<string, string | undefined>,
+  /** The network of the app in the config, and the one that its first start takes in its place. */
+  network: 7,
+  upTakes: undefined as number | undefined,
+  /** An older machine: it takes limits only after the first start. */
+  limitsNeedStart: false,
 }));
 
 const nameOf = (guid: string) => (guid === APP ? 'shop' : 'shop:test');
@@ -144,7 +149,12 @@ function answer(fn: string, machine: string, params: Record<string, unknown>) {
     case 'repository_limits_show':
       return ok(machine === 'box1' ? h.grant : {});
     case 'repository_limits_set':
-      return ok({ version: 1 });
+      return h.limitsNeedStart && !h.calls.some(({ fn: one }) => one === 'repository_up')
+        ? no('the network has no daemon')
+        : ok({ version: 1 });
+    case 'repository_up':
+      h.network = h.upTakes ?? h.network;
+      return { success: true, stdout: '' };
     default:
       return { success: true, stdout: '' };
   }
@@ -186,7 +196,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
         },
       }),
     getRepository: (key: string) =>
-      Promise.resolve({ repositoryGuid: guidOf(key), placement: { machine: h.place } }),
+      Promise.resolve({
+        repositoryGuid: guidOf(key),
+        placement: { machine: h.place },
+        networkId: h.network,
+      }),
     listRepositories: () => Promise.resolve([{ name: 'shop', config: { repositoryGuid: APP } }]),
     listArchivedRepositories: () => Promise.resolve([]),
     setArchivedAside: (news: []) => Promise.resolve(void h.marks.push(...news)),
@@ -282,6 +296,7 @@ beforeEach(() => {
   Object.assign(h, { needs: [], engine: {}, kept: [], calls: [], place: 'box1', marks: [] });
   Object.assign(h, { noPassword: false, typed: undefined, person: false, answer: true, grant: {} });
   h.family = { latest: { repositoryGuid: APP } };
+  Object.assign(h, { network: 7, upTakes: undefined, limitsNeedStart: false });
 });
 
 afterEach(() => {
@@ -291,6 +306,12 @@ afterEach(() => {
   );
   vi.clearAllMocks();
 });
+
+/** An AI client waits for no machine: it gets the refusal at once. For a person rdc finishes such a move, see repo-migrate-lost.test.ts. */
+function hasOwnClock(): void {
+  process.env.REDIACC_JOB_CLIENT = 'mcp';
+  onTestFinished(() => void delete process.env.REDIACC_JOB_CLIENT);
+}
 
 describe('one app', () => {
   it('goes, starts, and the source is told, in this order', async () => {
@@ -333,7 +354,7 @@ describe('one app', () => {
     expect(done('repository_policy_set')).toEqual([]);
   });
 
-  it('its limits are set again after its first start, and are not called rights', async () => {
+  it('its limits are set before its first start, and are not called rights', async () => {
     h.needs = ['docker_grants'];
     h.grant = {
       ...{
@@ -353,11 +374,23 @@ describe('one app', () => {
       },
     });
     expect(done('repository_up', 'repository_limits_set', 'repository_move_confirm')).toEqual([
-      'up shop box2',
       'limits_set shop box2',
+      'up shop box2',
       'move_confirm shop box1',
     ]);
     expect(warned().join()).not.toContain('extra Docker rights');
+  });
+
+  it.each([
+    ['an older machine takes the limits only after the start', { limitsNeedStart: true }],
+    ['the start took another network, and the limits belong to the network', { upTakes: 9 }],
+  ])('sets them after the start when that is needed: %s', async (_, how) => {
+    h.grant = { version: 1, limits: { memory_max: 2048 } };
+    Object.assign(h, how);
+    await run();
+    const order = ['limits_set shop box2', 'up shop box2', 'limits_set shop box2'];
+    expect(done('repository_up', 'repository_limits_set')).toEqual(order);
+    expect(warned().join()).not.toContain('without the limits');
   });
 
   it('limits beside a right: the right is still said', async () => {
@@ -537,7 +570,8 @@ describe('a job that fails', () => {
     });
   });
 
-  it('a killed job left no line: the source is asked where the app is', async () => {
+  it('a killed job left no line: a caller with a clock of its own hears where the app is', async () => {
+    hasOwnClock();
     h.ends.set(APP, { error: 'killed', leaves: 'decided' });
     await expect(run()).rejects.toThrow('runs nowhere now');
     expect(warned().join()).toContain('"shop" is stopped on "box1" and on "box2"');
@@ -654,6 +688,7 @@ describe('something else has the app, or the engine refuses', () => {
     const look = 'rdc repo list --machine box2';
     const last = isForPerson || isOther ? 'rdc repo deleted list -m box1' : AGAIN;
     expect(commandsOf(error).at(-1)).toBe(code === 'another_there' ? look : last);
+    expect(commandsOf(error).join(' ')).not.toContain('--force');
     expect(schedules()).toEqual([]);
   });
 });
@@ -774,6 +809,7 @@ describe('a family', () => {
   });
 
   it('that breaks off names every member with its place and its command, and goes on from there', async () => {
+    hasOwnClock();
     h.ends.set(FORK, { error: 'the line broke', leaves: 'decided' });
     await expect(run()).rejects.toThrow('the line broke');
     expect(warned().join('\n')).toContain('"shop" is on "box2"');

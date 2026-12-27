@@ -22,6 +22,7 @@ import { t } from '../../i18n/index.js';
 import { digestForPointer } from '../../schema/fingerprint.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
+import { personOnlyValue } from '../../utils/person-only.js';
 import { evaluateMutations, type MutationEntry } from '../core/mutation-gate.js';
 import { currentRequestConfig, currentRequestContext } from '../core/request-context.js';
 import { assertLineageByPerson } from './lineage-by-person.js';
@@ -138,7 +139,7 @@ function assertPersonOnly(
       changed.push(pointer);
   }
   if (changed.length === 0) return;
-  throw new ValidationError(t('errors.agent.fieldByPerson', { pointers: changed.join(', ') }));
+  throw personOnlyValue(t('errors.agent.fieldByPerson', { pointers: changed.join(', ') }));
 }
 
 /**
@@ -238,20 +239,20 @@ export function assertAgentMayReplace(
     .filter((entry) => !adds || entry.previousValue !== undefined)
     .map((entry) => entry.pointer);
   if (refused.length === 0) return;
-  throw new ValidationError(t('errors.agent.configReplace', { pointers: refused.join(', ') }));
+  throw personOnlyValue(t('errors.agent.configReplace', { pointers: refused.join(', ') }));
 }
 
 /** The backup of a config can hold an older policy, and the config it replaces can be too damaged to compare. */
 export function assertPersonRecovers(): void {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
-  throw new ValidationError(t('errors.agent.configRecover'));
+  throw personOnlyValue(t('errors.agent.configRecover'));
 }
 
 /** `provider add --source` names code that a later cluster run executes, so a person names it. */
 export function assertPersonNamesSource(source: string | undefined, name: string): void {
   if (source === undefined || (!isAgentEnvironment() && !currentRequestContext())) return;
   const pointers = `/resources/cloudProviders/${name}/source`;
-  throw new ValidationError(t('errors.agent.fieldByPerson', { pointers }));
+  throw personOnlyValue(t('errors.agent.fieldByPerson', { pointers }));
 }
 
 /**
@@ -260,17 +261,17 @@ export function assertPersonNamesSource(source: string | undefined, name: string
  */
 export function assertPersonSeals(): void {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
-  throw new ValidationError(t('errors.agent.fieldByPerson', { pointers: '/encryption' }));
+  throw personOnlyValue(t('errors.agent.fieldByPerson', { pointers: '/encryption' }));
 }
 
 /** A preview is another account server and another program in one switch. */
 export function assertPersonSwitchesPreview(): void {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
-  throw new ValidationError(t('errors.agent.fieldByPerson', { pointers: '/preview' }));
+  throw personOnlyValue(t('errors.agent.fieldByPerson', { pointers: '/preview' }));
 }
 
 /** A config that is attached to a store loses its own policy: from then on the store's record governs it. */
 export function assertAgentKeepsPolicy(local: RdcConfig): void {
   if (local.policy === undefined || (!isAgentEnvironment() && !currentRequestContext())) return;
-  throw new ValidationError(t('errors.agent.fieldByPerson', { pointers: '/policy' }));
+  throw personOnlyValue(t('errors.agent.fieldByPerson', { pointers: '/policy' }));
 }

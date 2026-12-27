@@ -133,6 +133,10 @@ describe('a value in a sentence of rdc', () => {
     'services.familyPlace.other',
     'services.neverStarted.elsewhere',
     'services.move.split',
+    'commands.repo.undelete.partLeftApp',
+    'commands.repo.migrate.lost.othersStay',
+    'errors.repo.networkIdTaken',
+    'services.destroyGuard.strangerApp',
   ])('%s', async (key) => {
     expect(t(key, about)).toMatch(/\b(m2|bank)\b/);
     const said = await as(M1, () => t(key, about));

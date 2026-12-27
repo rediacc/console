@@ -28,6 +28,7 @@ import { outputService } from '../services/core/output.js';
 import { notFound } from '../utils/cli-exit-error.js';
 import { anyOf, rules } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { askConfirm } from '../utils/prompt.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 
 interface CreateOptions {
@@ -56,6 +57,17 @@ async function resolveClusterRepo(
     throw new ValidationError(t('errors.repo.replicateNeedsCluster', { ref: repoKey }));
   }
   return { repoKey, cluster: kubeCluster, datastore };
+}
+
+/** Say what goes and what stays, and ask. A repository without replicas has nothing to ask about. */
+async function mayRemove(repository: string, isSure: boolean | undefined): Promise<boolean> {
+  const set = isSure ? undefined : await getReplicaSetForRepo(repository);
+  if (!set) return true;
+  const machines = [...new Set(set.replicas.map(({ node }) => node))].join(', ');
+  const about = { repository, count: set.replicas.length, machines, cluster: set.cluster };
+  if (await askConfirm(t('commands.repo.replicate.remove.confirm', about))) return true;
+  outputService.info(t('status.cancelled'));
+  return false;
 }
 
 export function registerRepoReplicateCommands(repo: Command): void {
@@ -127,10 +139,12 @@ export function registerRepoReplicateCommands(repo: Command): void {
     .summary(t('commands.repo.replicate.remove.descriptionShort'))
     .description(t('commands.repo.replicate.remove.description'))
     .argument('<ref>', t('options.repoRef'))
+    .option('-y, --yes', t('options.yes'))
     .option('--debug', t('options.debug'))
     .action(async function (this: Command, ref: string) {
       try {
         const { repoKey } = await resolveRepoRef(ref);
+        if (!(await mayRemove(repoKey, this.opts<{ yes?: boolean }>().yes))) return;
         await removeReplicaSet(repoKey, this.optsWithGlobals().debug);
       } catch (error) {
         handleError(error);

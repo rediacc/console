@@ -256,6 +256,7 @@ Remove orphaned datastore resources and stale snapshots from a machine. The base
 - `--force-delete-mounted`: Override the mount-safety preflight and delete repos even if they are currently mounted or have running Docker containers. Distinct from --force (which only overrides the archive grace period). Applies to both --orphaned-repos and --prune-unknown.
 - `--force`: End the grace period of archived repository images now. A repository a config names is still kept
 - `--grace-days <days>`: Grace period in days for recently archived repos (default: 7)
+- `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 
 > MCP tool
@@ -986,7 +987,8 @@ Drain the node, delete its Node object, and clear its cluster membership. The cl
 
 **Options:**
 
-- `--force`: Skip the drain when the node is already dead
+- `--force`: Go on when the machine still mounts a datastore, and take it out of the cluster in the config even when it cannot be cleaned
+- `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Cluster membership mutation, not an agent operation
@@ -1663,7 +1665,7 @@ Delete immutable commit objects on a machine that no branch or HEAD reaches (rea
 
 ### rdc repo promote <fork-ref>
 
-Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with "not a fork". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.
+Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. When the parent or the fork ran before, the parent is started afterwards. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with "not a fork". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.
 
 **Options:**
 
@@ -1850,6 +1852,7 @@ Remove a replica set: delete its generated k8s objects (label-scoped), discard i
 
 **Options:**
 
+- `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 
 > MCP tool | agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)

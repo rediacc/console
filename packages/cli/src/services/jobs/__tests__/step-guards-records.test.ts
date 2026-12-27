@@ -154,6 +154,12 @@ const ROWS: [step: string, params: Params, since: () => void, says: string][] = 
   ],
   ['forkUp', { repo: 'shop' }, () => void (w.repos.shop.placement = { machine: 'm2' }), 'moved'],
   [
+    'promoteStart',
+    { repo: 'shop' },
+    () => void (w.repos.shop.repositoryGuid = 'g9'),
+    'another repository',
+  ],
+  [
     'pullDeploy',
     { repo: 'shop' },
     () => void (w.repos.shop.repositoryGuid = 'g9'),

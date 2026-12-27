@@ -41,6 +41,7 @@ vi.mock('../../services/config/network-id-discovery.js', async (importOriginal) 
 
 const mockPlainExecute = vi.hoisted(() => vi.fn());
 vi.mock('../../services/executor/executor-factory.js', () => ({
+  isBackgroundRequested: () => false,
   getExecutor: () => ({ execute: mockPlainExecute }),
 }));
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({

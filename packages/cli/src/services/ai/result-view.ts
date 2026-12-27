@@ -10,7 +10,7 @@
  * `result_query` tool (result-query.ts). Nothing here fences: the caller fences the view.
  */
 
-import { isWarningsEnvelope } from '@rediacc/shared/cli-contract/run-outcome';
+import { isPartLeftEnvelope, isWarningsEnvelope } from '@rediacc/shared/cli-contract/run-outcome';
 
 /** The default per-result budget, in estimated tokens. */
 export const RESULT_TOKEN_BUDGET = 1500;
@@ -40,6 +40,10 @@ export interface ResultView {
 /** The first line of a warnings-only result's view. */
 export const WARNINGS_ONLY_NOTE =
   'outcome: warnings only; the command ran and its findings below are warnings to report, not a failure';
+
+/** The first line of the view of a command that did its work and left something for a person. */
+export const PART_LEFT_NOTE =
+  'outcome: done, and something is left; the command did what it was asked for, so do not run it again. What is left, and the commands for it, stand below';
 
 /** The envelope keys `rdc --output json` wraps every answer in. */
 const ENVELOPE_KEYS = ['success', 'command', 'data'] as const;
@@ -110,6 +114,7 @@ function envelopeNotes(value: { [key: string]: Json }): string[] {
   const warningsOnly = isWarningsEnvelope(value);
   const notes: string[] = [];
   if (warningsOnly) notes.push(WARNINGS_ONLY_NOTE);
+  else if (isPartLeftEnvelope(value)) notes.push(PART_LEFT_NOTE);
   else if (value.success === false) notes.push('success: false');
   for (const key of warningsOnly ? ['warnings'] : ['errors', 'warnings']) {
     const list = value[key];

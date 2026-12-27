@@ -485,6 +485,9 @@ describe('repo delete of one that lies aside, found by its record in the archive
       datastore: WK_DATASTORE_PATH,
     });
     expect(said()).toContain('delete.keptAlready:');
+    expect(h.printed.at(-1)).toMatchObject({
+      next: { options: [{ run: expect.stringMatching(/^rdc repo undelete \S+:\S+@\S+$/) }] },
+    });
     // For a server that did not get it: the first mark stays.
     expect(h.marks).toEqual([{ keptUntil: '2027-01-03T09:15:00Z' }]);
     expect(h.printed).toEqual([
@@ -819,6 +822,21 @@ describe('repo deleted list', () => {
       await run('deleted', 'list');
       expect(said()).toContain('problemPerson');
       expect(said()).not.toContain('--old-disk');
+    }
+  );
+
+  it.each([false, true])(
+    'one of which no note can be written still ends, so no way to end it is named, AI: %s',
+    async (isAi) => {
+      const [shop] = (example('deleted_list') as { deleted: object[] }).deleted;
+      const earliestEnd = '2027-01-03T09:15:00Z';
+      const problem = { problem: 'note_not_written', problemText: 'of the machine', earliestEnd };
+      h.lists.m1 = { deleted: [{ ...shop, ...problem }], error: null };
+      h.agent = isAi;
+      await run('deleted', 'list');
+      expect(said()).toContain('list.notNoted');
+      expect(said()).toContain(`"when":"${earliestEnd}"`);
+      expect(said()).not.toMatch(/problemEnd|problemPerson|list\.problem:|--now/);
     }
   );
 

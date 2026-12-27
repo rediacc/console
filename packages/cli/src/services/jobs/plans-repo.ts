@@ -79,6 +79,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
       'reconcileBackupSchedules',
       'recordBackupRun',
       'recordBackupRunFailed',
+      'reportTransfer',
       'reportRestoreStats',
       'reportRestoreDamage',
       'rollbackRestoreRegistration',
@@ -434,7 +435,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
-    steps: ['settlePromote'],
+    steps: ['settlePromote', 'promoteStart'],
   },
   'repo prune': {
     form: 'compound',

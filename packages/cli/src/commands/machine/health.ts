@@ -40,6 +40,8 @@ import {
   applyTransfers,
   certificatesOf,
   foldRepoHealthResult,
+  leftDisksFields,
+  leftDisksLines,
   NOT_IN_CONFIG,
   nameRepoGuids,
   nameRepoHealth,
@@ -422,6 +424,20 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }
 
+/** What the machine names beside the apps that run there. */
+const besideApps = (fold: RepoHealthFold): object =>
+  fold.status === 'ok'
+    ? {
+        ...(fold.neverStarted && { never_started: fold.neverStarted }),
+        ...(fold.leftDisks && leftDisksFields(fold.leftDisks)),
+      }
+    : {};
+
+function sayLeftDisks(fold: RepoHealthFold): void {
+  if (fold.status !== 'ok' || !fold.leftDisks) return;
+  for (const line of leftDisksLines(fold.leftDisks)) outputService.info(line);
+}
+
 async function renderHealthFromJob(
   name: string,
   output: string | undefined,
@@ -444,14 +460,14 @@ async function renderHealthFromJob(
         verify_failures: failedVerifies,
         repo_health: repoHealth.repositories,
         repo_health_status: repoHealth.status,
-        ...(repoHealth.status === 'ok' &&
-          repoHealth.neverStarted && { never_started: repoHealth.neverStarted }),
+        ...besideApps(repoHealth),
       },
       format
     );
   } else {
     displayHealthReport(health, name, repoHealth);
     await sayNeverStarted(repoHealth, name);
+    sayLeftDisks(repoHealth);
   }
 }
 

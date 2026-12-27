@@ -3,7 +3,7 @@
  * structured fields, never from the command's name.
  */
 import { describe, expect, it } from 'vitest';
-import { isWarningsEnvelope, isWarningsOnlyRun } from '../run-outcome.js';
+import { isPartLeftEnvelope, isWarningsEnvelope, isWarningsOnlyRun } from '../run-outcome.js';
 
 function envelope(overrides: Record<string, unknown> = {}, data: Record<string, unknown> = {}) {
   return {
@@ -56,6 +56,26 @@ describe('isWarningsEnvelope', () => {
     expect(isWarningsEnvelope(envelope({ success: true }))).toBe(false);
     expect(isWarningsEnvelope(envelope({}, { healthy: true }))).toBe(false);
     expect(isWarningsEnvelope(envelope({}, { exitCode: 2 }))).toBe(false);
+  });
+});
+
+describe('a run that did its work and left something', () => {
+  const left = (code: string) =>
+    envelope(
+      { errors: [{ code, message: '"shop" is back', exitCode: 17 }] },
+      { findings: undefined }
+    );
+
+  it('is no failure', () => {
+    expect(isPartLeftEnvelope(left('PART_LEFT'))).toBe(true);
+    expect(isWarningsOnlyRun(JSON.stringify(left('PART_LEFT')), 17)).toBe(true);
+  });
+
+  it('control: the same number from the engine, no answer, and another exit code are failures', () => {
+    expect(isWarningsOnlyRun(JSON.stringify(left('LOCAL_EXECUTION_FAILED')), 17)).toBe(false);
+    expect(isWarningsOnlyRun(JSON.stringify(envelope({ errors: [] })), 17)).toBe(false);
+    expect(isWarningsOnlyRun('the number is taken', 17)).toBe(false);
+    expect(isWarningsOnlyRun(JSON.stringify(left('PART_LEFT')), 1)).toBe(false);
   });
 });
 

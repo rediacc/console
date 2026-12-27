@@ -13,6 +13,7 @@
  * each start received is read back from its stdin.
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setOutputFormat } from '../../../utils/errors.js';
 import { resetInvocationMinter } from '../../jobs/attach.js';
@@ -100,6 +101,7 @@ vi.mock('../../renet/renet-execution.js', () => ({
 
 const { localExecutorService, applyVaultDirectives } = await import('../local-executor.js');
 const { parseAttachLine, parsePreconditionRefusal } = await import('../job-client.js');
+const { parseNetworkIdConflict } = await import('../../config/network-id-discovery.js');
 
 const JOB_ID = 'j18c1994eaa33d30d-3d9813b2';
 
@@ -273,6 +275,40 @@ describe('network_id "auto": renet allocates the ID in job start', () => {
     expect(repos[GUID].network_id).toBe(2752);
     expect(repos[GUID]).not.toHaveProperty('network_id_exclude');
     expect(result.networkId).toBeUndefined();
+  });
+});
+
+describe('a network ID that another repository has: renet refuses the start', () => {
+  const taken = line({
+    code: 'network_id_in_use',
+    message: 'x'.repeat(400),
+    network_id: 2752,
+    holder: { kind: 'job', name: JOB_ID, datastore: WK_DATASTORE_PATH },
+  });
+  const refuse = (_cmd: string, handlers: { onStderr?: (data: Buffer) => void }) => {
+    handlers.onStderr?.(Buffer.from(taken));
+    return Promise.resolve(17);
+  };
+
+  it('is a result that names it whole, attached or backgrounded, so that the caller takes the next one', async () => {
+    for (const extra of [{}, { attachWindowMs: 0 }]) {
+      mockExecStreaming.mockImplementationOnce(refuse);
+      const result = await run(extra);
+      expect(result).toMatchObject({ success: false, exitCode: 17 });
+      expect(result.jobId).toBeUndefined();
+      expect(parseNetworkIdConflict(result)).toMatchObject({
+        networkId: 2752,
+        holder: { kind: 'job' },
+      });
+    }
+  });
+
+  it('control: any other failure of the start says that no job was started', async () => {
+    mockExecStreaming.mockImplementationOnce(answer('', 1));
+    const result = await run();
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('Failed to start a detached job');
+    expect(parseNetworkIdConflict(result)).toBeUndefined();
   });
 });
 

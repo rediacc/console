@@ -10,6 +10,7 @@
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import type { ExecuteResult } from '../services/executor/local-executor.js';
+import { sayArrived } from '../services/repo/arrived.js';
 import type { OutputFormat } from '../types/index.js';
 import { formatBytes, formatDuration } from '../utils/format.js';
 import { reportPutAside } from './repo-put-aside.js';
@@ -124,4 +125,5 @@ export function reportPushStats(
     renderPushStats(repo, targetName, stats);
   }
   reportPutAside(repo, targetName, stats);
+  sayArrived(stats, targetName);
 }

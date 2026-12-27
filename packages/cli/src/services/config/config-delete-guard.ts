@@ -5,11 +5,10 @@
 
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
-import { ERROR_CODES } from '../../types/errors.js';
 import type { RdcConfig } from '../../types/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
-import { CliExitError } from '../../utils/cli-exit-error.js';
 import { isOpsVmAddress, isTestServer } from '../../utils/ops-vm.js';
+import { personOnly } from '../../utils/person-only.js';
 
 /** So many names stand in the question; the others are counted. */
 const NAMED = 5;
@@ -41,11 +40,9 @@ export async function mayDeleteConfig(name: string): Promise<boolean> {
   if (keys?.length === 0) return true;
   if (isAiAsking()) {
     if (config && isTestConfig(config)) return true;
-    throw new CliExitError(
-      ERROR_CODES.PERMISSION_DENIED,
-      t('commands.config.delete.agentRefused', { name }),
-      { details: ['AGENT_BLOCKED'] }
-    );
+    throw personOnly(t('commands.config.delete.agentRefused', { name }), {
+      details: ['AGENT_BLOCKED'],
+    });
   }
   const { askConfirm } = await import('../../utils/prompt.js');
   if (!keys) return await askConfirm(t('commands.config.delete.confirmUnread', { name }));

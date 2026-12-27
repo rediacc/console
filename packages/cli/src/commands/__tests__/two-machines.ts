@@ -46,6 +46,27 @@ export const machines = {
   calls: [] as Call[],
   /** The calls that ended in rdc, because no GUID was found for the name. */
   neverSent: [] as Call[],
+  /**
+   * The next job of this function dies and gives no answer. `when`: how far the move is by then: not `decided`, or decided, or the
+   * copy has its name already (`named`). `done`: it did all of it. `reboots`: with it the machine, and every app there is off.
+   * `away`: so many calls to the machine get no answer after that.
+   */
+  dies: undefined as
+    | {
+        functionName: string;
+        when: 'undecided' | 'decided' | 'named' | 'done';
+        reboots: boolean;
+        away: number;
+      }
+    | undefined,
+  /** The line to a job of a move is cut. The job itself does well. */
+  cuts: false as boolean,
+  /** So many calls to this machine get no answer. */
+  silent: new Map<string, number>(),
+  /** The next answers of `repository_move_finish`: a code, or an empty one for a failure without a code. */
+  finishSays: [] as string[],
+  /** The jobs of a move have an id, so the steps behind them run. */
+  hasJobs: false as boolean,
   /** What the failing move says of the app on the machine that it was to leave. */
   failed: undefined as string | undefined,
 };
@@ -61,6 +82,9 @@ const guidIn = (ref: unknown): string => {
   return said;
 };
 const isBoth = (state: State | undefined) => state === 'both' || state === 'bothEndless';
+/** A disk that lies aside, with no app in use beside it. */
+const isAside = (state: State | undefined): state is State =>
+  state !== undefined && state !== 'lives' && state !== 'waiting';
 const isLiving = (state: State | undefined) => state === 'lives' || isBoth(state);
 
 const nameOf = (guid: string) => (guid === TEST ? 'shop:test' : 'shop');
@@ -125,7 +149,8 @@ const movedAnswer = (guid: string) => ({
 
 function undelete(machine: string, guid: string, params: Call['params']) {
   const state = at(machine, guid);
-  if (state === undefined || state === 'waiting') return refuse(guid, 'not_found');
+  if (isBoth(state)) return refuse(guid, 'guid_in_use', machines.writes);
+  if (!isAside(state)) return refuse(guid, 'not_aside');
   if (state in STEPS && params.although_moved !== true) {
     return refuse(guid, 'moved', { movedTo: NEW });
   }
@@ -143,11 +168,57 @@ function migrate(guid: string, params: Call['params']) {
   }
   put(OLD, guid, 'released');
   put(NEW, guid, 'lives');
+  if (machines.cuts) {
+    return { success: false, exitCode: 16, error: 'lost', jobId: 'j1-abcdef01', state: 'running' };
+  }
   const result = { phases, downtimeMs: 1, source: movedAnswer(guid) };
   return {
     ...ok({ migrate_result: result }),
+    ...(machines.hasJobs && { jobId: 'j1-abcdef01', state: 'succeeded' }),
     steps: [{ name: 'cutover_complete', duration_ms: 1 }],
   };
+}
+
+/** As FinishMove of renet: a target that has the name already is no error, and neither is a second call. */
+function finish(guid: string) {
+  const said = machines.finishSays.shift();
+  if (said === '')
+    return { success: false, exitCode: 1, error: 'the other machine did not answer' };
+  if (said !== undefined) return refuse(guid, said);
+  const here = at(OLD, guid);
+  if (here === 'released' || here === 'moved') return ok(movedAnswer(guid));
+  if (here !== 'decided') return refuse(guid, 'not_aside');
+  if (at(NEW, guid) === undefined) return refuse(guid, 'no_copy_there');
+  return step(guid, 'decided', 'released', 'lives');
+}
+
+/** After a restart nothing runs, and nothing here starts by itself. */
+function allOff(machine: string): void {
+  const places = [...machines.disks.keys()].filter((place) => place.startsWith(`${machine}/`));
+  for (const place of places) machines.stopped.add(place);
+}
+
+/** A job that ends without a word, and what it has done until then. */
+function die(call: Call, guid: string) {
+  const { when, reboots, away } = machines.dies as NonNullable<typeof machines.dies>;
+  machines.dies = undefined;
+  machines.silent.set(call.machineName, away);
+  if (when === 'done') answer(call);
+  if (when === 'undecided') machines.stopped.add(`${OLD}/${guid}`);
+  if (when === 'decided' || when === 'named') {
+    put(OLD, guid, 'decided');
+    put(NEW, guid, when === 'named' ? 'lives' : 'waiting');
+  }
+  if (reboots) allOff(call.machineName);
+  const error = 'job unit terminated without reporting a result';
+  return { success: false, exitCode: 1, error, jobId: 'j1-abcdef01', state: 'failed' };
+}
+
+/** Whether the machine is away for this call. */
+function isSilent(machine: string): boolean {
+  const left = machines.silent.get(machine) ?? 0;
+  machines.silent.set(machine, left - 1);
+  return left > 0;
 }
 
 /** The step of a move, or a refusal when the disk is not `from` there. */
@@ -187,12 +258,16 @@ function living(machine: string) {
   );
 }
 
-/** Ends what lies aside, and that alone. One whose move is undecided only by the word of a person. */
+/** Ends what lies aside, and that alone, as endLocked of renet does. Before its time is over it takes `now`. */
 function endDisk(machine: string, guid: string, params: Call['params']) {
   const state = at(machine, guid);
-  if (state === 'bothEndless' && params.by !== 'person') {
+  if (!isAside(state)) return refuse(guid, 'not_aside');
+  // The other machine cannot start its copy yet, so this disk still counts.
+  if (params.now && state === 'decided') return refuse(guid, 'unsettled', { movedTo: NEW });
+  if (params.now && state === 'bothEndless' && params.by !== 'person') {
     return refuse(guid, 'old_disk_undecided', machines.writes);
   }
+  if (!params.now) return refuse(guid, 'not_over', { earliestEnd: END });
   if (isBoth(state)) put(machine, guid, 'lives');
   else machines.disks.delete(`${machine}/${guid}`);
   return ok({ ...entry(guid, 'kept'), now: true });
@@ -203,6 +278,26 @@ const NEEDS_ONE_DISK: ReadonlySet<string> = new Set([
   ...['repository_delete', 'repository_delete_keep', 'repository_migrate'],
   ...['repository_move_finish', 'repository_move_confirm'],
 ]);
+
+function keep(machine: string, guid: string, state: ReturnType<typeof at>): unknown {
+  if (state === undefined || state === 'waiting') return refuse(guid, 'not_found');
+  // As renet: a fork that is in use gets no week.
+  if (guid === TEST && state === 'lives') return refuse(guid, 'is_a_copy');
+  if (state === 'lives') put(machine, guid, 'kept');
+  const now = state === 'lives' ? 'kept' : state;
+  return ok({ ...entry(guid, now), sizeOnlyHere: null, alreadyAside: state !== 'lives' });
+}
+
+/** As deleteByTheWeek of renet: without `now` an original is kept for the week, and what lies aside is ended only with it. */
+function remove(machine: string, guid: string, params: Call['params']): unknown {
+  const state = at(machine, guid);
+  // Nothing of it is there. A copy that waits has another place, and stays.
+  if (state === undefined || state === 'waiting') return ok({});
+  if (params.now && isAside(state)) return endDisk(machine, guid, { now: true });
+  if (!params.now && !(guid === TEST && state === 'lives')) return keep(machine, guid, state);
+  machines.disks.delete(`${machine}/${guid}`);
+  return ok({});
+}
 
 function answer({ functionName, machineName, params }: Call): unknown {
   const guid = params.repository === undefined ? '' : guidIn(params.repository);
@@ -218,11 +313,9 @@ function answer({ functionName, machineName, params }: Call): unknown {
     case 'repository_deleted_list':
       return deletedList(machineName, params.repository);
     case 'repository_delete_keep':
-      if (state === 'lives') put(machineName, guid, 'kept');
-      return ok({ ...entry(guid, 'kept'), sizeOnlyHere: null, alreadyAside: state !== 'lives' });
+      return keep(machineName, guid, state);
     case 'repository_delete':
-      machines.disks.delete(`${machineName}/${guid}`);
-      return ok({});
+      return remove(machineName, guid, params);
     case 'repository_delete_end':
       return endDisk(machineName, guid, params);
     case 'repository_undelete':
@@ -233,11 +326,13 @@ function answer({ functionName, machineName, params }: Call): unknown {
     case 'repository_migrate':
       return migrate(guid, params);
     case 'repository_move_finish':
-      return step(guid, 'decided', 'released', 'lives');
+      return finish(guid);
     case 'repository_move_confirm':
       return step(guid, 'released', 'moved');
     case 'repository_up':
-      return state === 'lives' ? ok({}) : refuse(guid, 'not_found');
+      if (state !== 'lives') return refuse(guid, 'not_found');
+      machines.stopped.delete(`${machineName}/${guid}`);
+      return ok({});
     case 'repository_policy_get':
       return ok({ egress: { effective: 'registry', shells: 'bound', parked: true } });
     default:
@@ -270,7 +365,16 @@ export async function execute(call: Call): Promise<unknown> {
   });
 }
 
-function onMachine(call: Call): Promise<unknown> {
+/** The end of a call whose machine is away, or whose job dies now. */
+function cutOff(call: Call, guid: string): object | undefined {
+  if (isSilent(call.machineName)) {
+    return { success: false, exitCode: 255, error: 'connection lost' };
+  }
+  const isDying = call.functionName === machines.dies?.functionName && !call.params.firstCopyOnly;
+  return isDying ? die(call, guid) : undefined;
+}
+
+export function onMachine(call: Call): Promise<unknown> {
   machines.calls.push(call);
   if (machines.refuses?.functionName === call.functionName) {
     return Promise.reject(machines.refuses.error);
@@ -283,6 +387,8 @@ function onMachine(call: Call): Promise<unknown> {
     return Promise.resolve({ success: false, exitCode: 255, error: 'connection lost', stdout });
   }
   const guid = call.params.repository === undefined ? '' : guidIn(call.params.repository);
+  const cut = cutOff(call, guid);
+  if (cut) return Promise.resolve(cut);
   if (call.expect === 'repo_present' && !isLiving(at(call.machineName, guid))) {
     const refusal = { expect: 'repo_present', repository: nameOf(guid), message: '' };
     return Promise.reject(

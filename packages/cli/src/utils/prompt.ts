@@ -8,6 +8,7 @@ import {
 import { ERROR_CODES } from '../types/errors.js';
 import { EXIT_CODES } from '../types/index.js';
 import { CliExitError } from './cli-exit-error.js';
+import { personOnlyValue } from './person-only.js';
 import { CONFIRM_CONTEXT, promptRefusal } from './prompt-refusal.js';
 import { promptWhileSeen } from './seen-question.js';
 
@@ -57,7 +58,7 @@ export async function askConfirm(message: string, defaultValue = false): Promise
 /** Refuse a question for a person at this computer where there is none, whatever `--yes` says. */
 export function requirePerson(question: string): void {
   if (!currentRequestContext() && process.stdin.isTTY === true) return;
-  throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, t('errors.personNeeded', { question }));
+  throw personOnlyValue(t('errors.personNeeded', { question }));
 }
 
 /** What a person types as the answer to `message`, trimmed. As with `askInPerson`, neither `--yes` nor a served request answers. */

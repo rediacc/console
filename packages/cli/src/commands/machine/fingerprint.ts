@@ -14,6 +14,7 @@ import type { OutputFormat } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { fingerprint, parseKnownHosts, scanHostKeys } from '../../utils/host-keys.js';
+import { personOnlyValue } from '../../utils/person-only.js';
 
 interface FingerprintAnswer {
   ip: string;
@@ -64,7 +65,7 @@ export function registerFingerprint(machine: Command, program: Command): void {
       try {
         // No tool offers this command to an AI; a request that says it comes from one is refused as well.
         if (currentRequestContext()?.agent) {
-          throw new ValidationError(t('commands.machine.fingerprint.personOnly'));
+          throw personOnlyValue(t('commands.machine.fingerprint.personOnly'));
         }
         const answer = await readFingerprints(options.ip.trim(), portOf(options.port));
         const format = program.opts().output as OutputFormat;

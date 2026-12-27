@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { planStep, toTicketSteps } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 
 const remote = vi.hoisted(() => ({
@@ -122,6 +123,22 @@ describe('the optional -m takes the machine from the ticket', () => {
     addTicket();
     await run('status', JOB_ID);
     expect(remote.connectForJobs).toHaveBeenCalledWith('box-7', 'read-only');
+  });
+
+  it('job status says of a move that failed that this is not the whole answer', async () => {
+    store.append('starting', 'req-2', {
+      ...{ machine: 'box-7', verb: 'repo migrate', function: 'repository_migrate' },
+      steps: toTicketSteps([planStep('moveComplete', { repo: 'shop', target: 'box2' })]),
+      startedAt: new Date().toISOString(),
+    });
+    store.append('started', 'req-2', { jobId: JOB_ID, via: { kind: 'ssh' } });
+    const status = { job_id: JOB_ID, state: 'failed', function: 'repository_migrate' };
+    remote.readJobStatus.mockResolvedValue(status);
+    await run('status', JOB_ID);
+    expect(String(out.warn.mock.calls[0]?.[0])).toContain('rdc repo migrate shop --to box2');
+    // Before the answer, so that the JSON form carries it.
+    const [warned, printed] = [out.warn, out.print].map((fn) => fn.mock.invocationCallOrder[0]);
+    expect(warned).toBeLessThan(printed);
   });
 
   it('an explicit -m wins over the ticket', async () => {

@@ -81,8 +81,9 @@ vi.mock('../../services/core/output.js', () => ({
     setTimelineRendered: vi.fn(),
   },
 }));
+const mockRenderFailure = vi.hoisted(() => vi.fn());
 vi.mock('../../utils/local-execution-failures.js', () => ({
-  renderLocalExecutionFailure: vi.fn(),
+  renderLocalExecutionFailure: mockRenderFailure,
 }));
 vi.mock('../../utils/errors.js', async () => {
   const actual =
@@ -362,6 +363,69 @@ describe('repo fork — orchestration', () => {
     expect(mockExecute.mock.calls[1][0].functionName).toBe('repository_up');
   });
 
+  it.each([[{}], [{ up: true }], [{ verb: 'repo checkout', forkBaseName: 'app' }]])(
+    'a network ID that is taken: the same fork starts with the next one, still registered (%j)',
+    async (options) => {
+      const refusal = {
+        ...{ code: 'network_id_in_use', message: 'taken', network_id: 99999 },
+        holder: { kind: 'job', name: 'j1', datastore: '' },
+      };
+      let rows: Record<string, unknown> = {};
+      const { configService } = await import('../../services/config/config-resources.js');
+      const setRepositories = vi.fn((next: Record<string, unknown>) => {
+        rows = next;
+        return Promise.resolve();
+      });
+      const state = { getRepositories: () => ({ 'app:staging': rows['app:staging'] ?? {} }) };
+      Object.assign(configService, {
+        getResourceState: () => Promise.resolve({ ...state, setRepositories }),
+        getRepositoryKey: () => Promise.resolve('app:staging'),
+      });
+      mockAllocateNetworkId.mockResolvedValueOnce(99999).mockResolvedValueOnce(100_032);
+      let starts = 0;
+      mockExecute.mockImplementation(({ functionName }: { functionName: string }) => {
+        if (functionName === 'network_used')
+          return Promise.resolve({ success: true, stdout: '[]' });
+        if (starts++ > 0) return Promise.resolve({ success: true, jobId: 'j2', allSteps: [] });
+        return Promise.resolve({ success: false, exitCode: 17, stderr: JSON.stringify(refusal) });
+      });
+
+      await handleForkAction('app', 'staging', { machine: 'hostinger', ...options });
+
+      const forks = mockExecute.mock.calls
+        .map(([call]) => call)
+        .filter((call) => call.functionName === 'repository_fork');
+      expect(forks.map((call) => call.params.network_id)).toEqual([99999, 100_032]);
+      expect(forks[1].params).toEqual({ ...forks[0].params, network_id: 100_032 });
+      expect(rows).toMatchObject({ 'app:staging': { networkId: 100_032 } });
+      expect(mockAllocateNetworkId).toHaveBeenLastCalledWith({ floor: [99999] });
+      expect(mockAddRepository).toHaveBeenCalledTimes(1);
+      expect(mockRemoveRepository).not.toHaveBeenCalled();
+      expect(mockRemoveRepoKey).not.toHaveBeenCalled();
+      expectLeasesBalanced();
+    }
+  );
+
+  it('a taken number for which there is no other one: said in words, and the registration goes', async () => {
+    mockGetRepository.mockImplementation((ref: string) => Promise.resolve(registeredOrParent(ref)));
+    const holder = { kind: 'job', name: 'j1', datastore: '' };
+    const stderr = JSON.stringify({
+      code: 'network_id_in_use',
+      message: 'x',
+      network_id: 99999,
+      holder,
+    });
+    mockExecute.mockResolvedValue({ success: false, exitCode: 17, error: stderr, stderr });
+
+    await handleForkAction('app', 'staging', { machine: 'hostinger' });
+
+    const told = mockRenderFailure.mock.calls[0][0] as { error: string };
+    expect(told.error).toContain('errors.repo.networkIdTaken');
+    expect(told.error).not.toContain('network_id_in_use');
+    expect(mockRemoveRepository).toHaveBeenCalledWith('app:staging');
+    expectLeasesBalanced();
+  });
+
   it('fork failure rolls back the registration and releases the lease', async () => {
     mockGetRepository.mockImplementation((ref: string) => Promise.resolve(registeredOrParent(ref)));
     mockExecute.mockResolvedValue({
@@ -619,6 +683,7 @@ describe('repo fork network ID (PLAN-config-networkid-discovery T3)', () => {
           return Promise.resolve({
             success: false,
             exitCode: 17,
+            jobId: 'j1',
             stderr: refusal,
             allSteps: [],
             steps: [],
@@ -642,7 +707,7 @@ describe('repo fork network ID (PLAN-config-networkid-discovery T3)', () => {
     expect(mockPostRepoUpTasks).toHaveBeenCalledTimes(1);
   });
 
-  it('a refusal before any fork image exists is not retried', async () => {
+  it('a job that is refused before any fork image exists is not started again', async () => {
     const refusal = JSON.stringify({
       code: 'network_id_in_use',
       message: 'held',
@@ -651,6 +716,7 @@ describe('repo fork network ID (PLAN-config-networkid-discovery T3)', () => {
     mockExecute.mockResolvedValue({
       success: false,
       exitCode: 17,
+      jobId: 'j1',
       stderr: refusal,
       allSteps: [],
       steps: [],

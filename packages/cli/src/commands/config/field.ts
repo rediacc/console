@@ -34,6 +34,7 @@ import { type AuditEventDraft, auditLog } from '../../services/core/audit-log.js
 import { PreconditionMismatchError } from '../../services/core/mutation-gate.js';
 import { outputService } from '../../services/core/output.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { readStdinValue } from '../../utils/stdin.js';
 
@@ -59,6 +60,10 @@ async function configToEdit(): Promise<RdcConfig> {
   return isSealed(config) ? ((await configService.getDecryptedConfig()) ?? config) : config;
 }
 
+/** The two forms of a no to an edit: a wrong value, or one that only a person may give. */
+const isRefusal = (err: unknown): err is Error =>
+  err instanceof ValidationError || (err instanceof CliExitError && err.forPerson === true);
+
 /** Judge an edit (services/config/field-gate.ts), write it, and record either outcome. */
 async function writeField(
   command: string,
@@ -79,7 +84,7 @@ async function writeField(
     });
   } catch (err) {
     const mismatch = err instanceof PreconditionMismatchError;
-    if (!mismatch && !(err instanceof ValidationError)) throw err;
+    if (!mismatch && !isRefusal(err)) throw err;
     emit({
       command,
       paths: [pointer],

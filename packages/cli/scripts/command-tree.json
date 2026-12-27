@@ -775,6 +775,12 @@
               "defaultValue": null
             },
             {
+              "flags": "-y, --yes",
+              "descriptionKey": "options.yes",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,
@@ -4818,6 +4824,12 @@
               "descriptionKey": "commands.repo.replicate.remove.description",
               "options": [
                 {
+                  "flags": "-y, --yes",
+                  "descriptionKey": "options.yes",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--debug",
                   "descriptionKey": "options.debug",
                   "mandatory": false,
@@ -7421,6 +7433,12 @@
             {
               "flags": "--force",
               "descriptionKey": "commands.cluster.evict.forceOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "-y, --yes",
+              "descriptionKey": "options.yes",
               "mandatory": false,
               "defaultValue": null
             },

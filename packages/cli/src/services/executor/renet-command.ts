@@ -123,6 +123,8 @@ export const LONG_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_repair',
   // Two backup pushes to the destination machine, sized by the image.
   'repository_migrate',
+  // Before it gives the copy its name, both machines can have to read the whole disk.
+  'repository_move_finish',
   // The first expose on a machine pulls the code-server image.
   'repository_vscode_expose',
   // CRIU checkpoints grow with the memory they dump and restore.

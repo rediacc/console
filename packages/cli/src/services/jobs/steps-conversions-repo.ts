@@ -286,6 +286,13 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     true
   ),
   privateStep(
+    'promoteStart',
+    'success',
+    ['repo', 'fork', 'forkGuid', 'operation', 'datastore', 'debug', 'skipRouterRestart'],
+    () => import('../../commands/repo-promote-start.js'),
+    true
+  ),
+  privateStep(
     'renderRepoTrim',
     'success',
     ['reportOnly'],

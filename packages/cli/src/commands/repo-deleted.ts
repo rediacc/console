@@ -88,11 +88,20 @@ function wayOut({ guid, machine, inConfig, livesHere }: ListedEntry): string {
     : t('commands.repo.deleted.list.problemNoRecord');
 }
 
-/** An entry with a problem never ends by itself, so it is said loudly, with what a person can do. */
+/** The one problem with which an entry still ends by itself. */
+const STILL_ENDS = 'note_not_written';
+
+/** An entry with another problem never ends by itself, so it is said loudly, with what a person can do. */
 function warnOfProblems(deleted: readonly ListedEntry[]): void {
   const broken = deleted.filter((entry) => entry.problem !== null);
   for (const entry of broken) {
     const { guid, name, machine, problem, problemText } = entry;
+    if (problem === STILL_ENDS) {
+      const when = orDash(entry.earliestEnd ?? entry.until, utcTime);
+      const about = { name: name ?? guid, guid, machine, when };
+      outputService.warn(t('commands.repo.deleted.list.notNoted', about));
+      continue;
+    }
     if (problem === 'not_set_aside') {
       const command = deleteCommand(keyRef(guid), machine);
       outputService.warn(
@@ -108,7 +117,9 @@ function warnOfProblems(deleted: readonly ListedEntry[]): void {
 /** An app in use with an older disk beside it: neither a delete nor a move goes on until a person has ended the older one. */
 function sayOlderDisks(deleted: readonly ListedEntry[]): void {
   // One with a problem is said with that.
-  const older = deleted.filter((entry) => entry.livesHere && entry.problem === null);
+  const older = deleted.filter(
+    ({ livesHere, problem }) => livesHere && (problem === null || problem === STILL_ENDS)
+  );
   for (const entry of older) {
     const about = { repository: entry.name ?? entry.guid, machine: entry.machine };
     const said = t('services.twoDisks.refused', { ...about, until: untilWhen(entry) });

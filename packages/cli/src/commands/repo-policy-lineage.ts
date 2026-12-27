@@ -6,6 +6,7 @@ import { currentRequestContext, yesGiven } from '../services/core/request-contex
 import { exactRef, promoteCommand } from '../services/repo/exact-ref.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { ValidationError } from '../utils/errors.js';
+import { personOnlyValue } from '../utils/person-only.js';
 import { askConfirm } from '../utils/prompt.js';
 import { VERSION } from '../version.js';
 
@@ -90,7 +91,7 @@ function statementOf(repo: PolicyRepo, lineage: 'fork' | 'original'): Record<str
   if (isPersonAtTerminal()) return { grand, lineage_by: 'person' };
   // Without lineage_by it is a bare statement, which undoes nothing the machine knows better.
   if (lineage === 'original' && repo.grand) return { grand };
-  throw new ValidationError(t('errors.agent.lineageByPerson', { name: repo.name, lineage }));
+  throw personOnlyValue(t('errors.agent.lineageByPerson', { name: repo.name, lineage }));
 }
 
 /** Somebody who can be asked, and whose yes is not one given in advance: no agent, served request, script or `--yes`. */

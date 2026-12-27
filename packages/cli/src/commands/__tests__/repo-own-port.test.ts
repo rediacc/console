@@ -148,11 +148,15 @@ describe('repo own-port', () => {
   it('an AI is refused there, and nobody is asked', async () => {
     h.agent = true;
     h.results = [refused('reserved', { hadBy: HAD })];
-    await ownPort('mail', '--port', '25');
+    const refusal = await ownPort('mail', '--port', '25').catch((error: unknown) => error);
     expect(h.questions).toEqual([]);
     expect(h.calls).toHaveLength(1);
-    expect(h.failures[0].error).toContain('Only a person at a terminal can give it away');
-    expect(h.failures[0].error).not.toContain('take');
+    expect(refusal).toMatchObject({
+      ...{ code: 'reserved', exitCode: 1, forPerson: true },
+      message: expect.stringContaining('Only a person at a terminal can give it away'),
+      data: expect.objectContaining({ hadBy: HAD }),
+    });
+    expect(refusal).not.toMatchObject({ message: expect.stringContaining('take') });
   });
 
   it.each([

@@ -7,7 +7,7 @@ order: 2
 language: it
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "28d234babb11e667"
+sourceHash: "002cc6d0bf4cb515"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1146,6 +1146,7 @@ rdc machine prune <name> [options]
 | `--force-delete-mounted` | {{t:cli.commands.machine.prune.forceDeleteMountedOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force` | {{t:cli.options.force}} | {{t:cliReference.optionLabels.no}} | - |
 | `--grace-days <days>` | {{t:cli.options.graceDays}} | {{t:cliReference.optionLabels.no}} | - |
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-machine-prune-card"></a>
@@ -2034,6 +2035,7 @@ rdc cluster evict <machine> [options]
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--force` | {{t:cli.commands.cluster.evict.forceOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-cluster-evict-card"></a>
@@ -2786,6 +2788,7 @@ rdc repo replicate remove <ref> [options]
 
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-repo-replicate-remove-card"></a>

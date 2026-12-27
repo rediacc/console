@@ -28,16 +28,12 @@ import {
   parseDatastorePruneOutput,
 } from '../datastore-prune-parser.js';
 import { failureFor } from '../repo-delete-week.js';
-
-interface PruneOptions {
-  dryRun?: boolean;
-  orphanedRepos?: boolean;
-  pruneUnknown?: boolean;
-  forceDeleteMounted?: boolean;
-  force?: boolean;
-  graceDays?: number;
-  debug?: boolean;
-}
+import {
+  type Covered,
+  mayPrune,
+  type PruneForms as PruneOptions,
+  splitPrunePhases,
+} from './prune-question.js';
 
 /** What the phases found, folded into one document for the non-table output formats. */
 interface PruneOutcome {
@@ -45,31 +41,13 @@ interface PruneOutcome {
   units?: unknown;
   report: PruneReport;
   failed: boolean;
+  /** What the yes covers; undefined when nobody was asked. */
+  covered?: Covered;
 }
 
 /** Table output renders as each phase runs; any other format is printed once, at the end. */
 function isTableOutput(): boolean {
   return getOutputFormat() === 'table';
-}
-
-/** The two phase outputs of one `machine_prune` job, split at its `{"prune_phase": ...}` marker lines. */
-export function splitPrunePhases(output: string | undefined): { datastore: string; units: string } {
-  const phases: Record<string, string[]> = { datastore: [], units: [] };
-  let current: string[] | undefined;
-  for (const line of (output ?? '').split('\n')) {
-    try {
-      const marker = (JSON.parse(line) as { prune_phase?: string } | null)?.prune_phase;
-      if (marker !== undefined) {
-        // Only the two known phases own lines; `constructor` and the like are not phases.
-        current = Object.hasOwn(phases, marker) ? phases[marker] : undefined;
-        continue;
-      }
-    } catch {
-      // Not a marker line.
-    }
-    current?.push(line);
-  }
-  return { datastore: phases.datastore.join('\n').trim(), units: phases.units.join('\n').trim() };
 }
 
 /** What the last rendered job found, for the orphaned-repos and prune-unknown forms that print one document after their client-side phases. */
@@ -198,6 +176,25 @@ interface MountableRepo {
   docker_running?: boolean;
 }
 
+/** A disk that the question did not name stays: the yes was not about it. */
+function onlyAsked<T extends { name: string }>(
+  candidates: T[],
+  { report, covered }: PruneOutcome
+): T[] {
+  if (!covered?.disks) return candidates;
+  const { disks: asked, isUnread } = covered;
+  const reason = isUnread
+    ? t('commands.machine.prune.notSeen')
+    : t('commands.machine.prune.notAsked');
+  for (const { name: guid } of candidates.filter(({ name }) => !asked.has(name))) {
+    outputService.warn(`Skipping ${guid.slice(0, 8)}…: ${reason}`);
+    if (!report.skipped_repos.some((r) => r.guid === guid)) {
+      report.skipped_repos.push({ guid, reason });
+    }
+  }
+  return candidates.filter(({ name }) => asked.has(name));
+}
+
 function filterMountedReposForDeletion<T extends MountableRepo>(
   candidates: T[],
   machineName: string,
@@ -250,8 +247,9 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
 async function pruneUnknownRepos(
   machineName: string,
   options: PruneOptions,
-  { report }: PruneOutcome
+  outcome: PruneOutcome
 ): Promise<void> {
+  const { report } = outcome;
   const { fetchMachineStatus } = await import('../../services/machine/machine-status.js');
   const { classifyRepoType } = await import('../../utils/repo-classify.js');
 
@@ -289,7 +287,10 @@ async function pruneUnknownRepos(
     return;
   }
 
-  const deletable = filterMountedReposForDeletion(unknownAll, machineName, options, report);
+  const deletable = onlyAsked(
+    filterMountedReposForDeletion(unknownAll, machineName, options, report),
+    outcome
+  );
 
   outputService.info(
     t('commands.machine.prune.unknownFound', {
@@ -360,8 +361,9 @@ async function judgeUnknown<T extends { name: string }>(
 async function pruneOrphanedRepos(
   machineName: string,
   options: PruneOptions,
-  { report }: PruneOutcome
+  outcome: PruneOutcome
 ): Promise<void> {
+  const { report } = outcome;
   const { analyzePrune, printPruneAnalysis, purgeExpiredArchives } = await import(
     '../../services/repo/prune.js'
   );
@@ -394,11 +396,14 @@ async function pruneOrphanedRepos(
 
   // The mount-safety preflight the help text promises for both deletion paths: a mounted or running orphan is skipped unless --force-delete-mounted.
   const orphanedGuids = new Set(analysis.orphaned.map((o) => o.guid));
-  const deletable = filterMountedReposForDeletion(
-    deployed.filter((r) => orphanedGuids.has(r.name)),
-    machineName,
-    options,
-    report
+  const deletable = onlyAsked(
+    filterMountedReposForDeletion(
+      deployed.filter((r) => orphanedGuids.has(r.name)),
+      machineName,
+      options,
+      report
+    ),
+    outcome
   );
   if (!options.dryRun && deletable.length > 0) {
     const deleted = await deleteOrphanedItems(deletable, machineName, options, report);
@@ -409,7 +414,7 @@ async function pruneOrphanedRepos(
   }
 
   // An expired record holds a disk key, and dropping it is a write.
-  if (!options.dryRun) await purgeExpiredArchives();
+  if (!options.dryRun && outcome.covered?.records !== false) await purgeExpiredArchives();
 }
 
 /** Fold the phases into exactly one document for json/yaml; a failed phase already printed its own error envelope. */
@@ -512,8 +517,10 @@ function reportStopped({ report }: PruneOutcome, error: unknown): void {
 }
 
 async function handlePrune(machineName: string, options: PruneOptions): Promise<void> {
-  if (!(await runPruneJob(machineName, options))) return;
+  const { goOn, covered } = await mayPrune(machineName, options);
+  if (!goOn || !(await runPruneJob(machineName, options))) return;
   const outcome: PruneOutcome = {
+    covered,
     failed: false,
     report: emptyReport(options.dryRun === true),
     datastore: renderedPhases.datastore,
@@ -544,6 +551,7 @@ export function registerPruneCommand(machine: Command): void {
     .option('--force-delete-mounted', t('commands.machine.prune.forceDeleteMountedOption'))
     .option('--force', t('options.force'))
     .option('--grace-days <days>', t('options.graceDays'), parseGraceDays)
+    .option('-y, --yes', t('options.yes'))
     .option('--debug', t('options.debug'))
     .action(async (machineName: string, options: PruneOptions) => {
       try {

@@ -2,7 +2,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { repoLineageOf } from '@rediacc/shared/policy';
 import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
-import { ValidationError } from '../../utils/errors.js';
+import { personOnlyValue } from '../../utils/person-only.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { carriesOtherLineage } from './grand-tag.js';
 
@@ -38,7 +38,7 @@ export function assertLineageByPerson(before: RdcConfig, after: RdcConfig, point
   const known = statements(before);
   for (const statement of statements(after)) {
     if (!known.has(statement)) {
-      throw new ValidationError(t('errors.agent.lineageField', { pointer }));
+      throw personOnlyValue(t('errors.agent.lineageField', { pointer }));
     }
   }
 }

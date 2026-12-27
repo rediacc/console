@@ -161,20 +161,27 @@ function outputTextError(cliError: CliError): void {
       }
     }
   }
-  if (cliError.next) {
+  outputWayOn(cliError);
+}
+
+/** Who runs it, and the commands that come next. */
+function outputWayOn({ forPerson, guidance, next }: CliError): void {
+  if (forPerson && guidance) outputService.error(guidance);
+  if (next) {
     outputService.error('');
-    outputService.error(`What to do: ${cliError.next.summary}`);
-    for (const opt of cliError.next.options ?? []) {
+    outputService.error(`What to do: ${next.summary}`);
+    for (const opt of next.options ?? []) {
       outputService.error(`  • ${opt.description}`);
       outputService.error(`      ${opt.run}`);
     }
   }
 }
 
-/** A refusal with a way on is no failure to report. */
-const explainsItself = ({ exitCode, next }: CliError): boolean =>
-  (exitCode === EXIT_CODES.BUSY || exitCode === EXIT_CODES.STATE_MISMATCH) &&
-  (next?.options?.length ?? 0) > 0;
+/** A refusal with a way on is no failure to report, and neither is one of what only a person may do. */
+const explainsItself = ({ exitCode, next, forPerson }: CliError): boolean =>
+  forPerson === true ||
+  ((exitCode === EXIT_CODES.BUSY || exitCode === EXIT_CODES.STATE_MISMATCH) &&
+    (next?.options?.length ?? 0) > 0);
 
 function withHint(cliError: CliError, context: HintContext): CliError {
   if (explainsItself(cliError)) return cliError;
@@ -387,6 +394,7 @@ function optionalFields(error: CliExitError): Partial<CliError> {
     ...(error.retryable !== undefined && { retryable: error.retryable }),
     ...(error.next && { next: error.next }),
     ...(error.guidance && { guidance: error.guidance }),
+    ...(error.forPerson && { forPerson: true }),
     ...(error.data && { data: error.data }),
   };
 }

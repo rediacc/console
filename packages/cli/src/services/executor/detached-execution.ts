@@ -39,10 +39,11 @@ import { overlapsWithinLimits } from '../jobs/covered-jobs.js';
 import { type TicketInput, type TicketKind, TicketStore } from '../jobs/ticket-store.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { agentTelemetry } from '../telemetry/otlp-credentials.js';
-import { createAnswerFilter } from './coded-answer.js';
+import { defaultEventRenderer } from './default-events.js';
 import {
   type AttachRun,
   type AttachState,
+  NETWORK_ID_TAKEN_EXIT_CODE,
   type StartOutcome,
   startOnce,
 } from './detached-attach.js';
@@ -60,7 +61,6 @@ import {
   jobStartCommand,
   jobStatusToExecuteResult,
   overlapWarningLines,
-  resumeHint,
 } from './job-client.js';
 import { JobOverlapRefusedError, JobPreconditionRefusedError } from './job-refusals.js';
 import {
@@ -69,9 +69,9 @@ import {
   logReconnectDelayMs,
   passthroughJobRenderer,
   readJobStatus,
-  renderJobEvent,
   renderJobEventDebug,
 } from './job-remote.js';
+import { resumeHint } from './job-resume-hint.js';
 import { annotateJobSpan, followKindOf } from './job-span.js';
 import {
   buildRenetEnv,
@@ -80,6 +80,7 @@ import {
   resolveEnvSecrets,
   resolveRenetTimeoutMs,
 } from './renet-command.js';
+import { capReason } from './renet-output.js';
 import type { ExecuteOptions, ExecuteResult, RenetEvent } from './types.js';
 
 export { JobOverlapRefusedError, JobPreconditionRefusedError };
@@ -355,6 +356,17 @@ class JobRun {
       case 'unsupported':
         this.ticket.append('acknowledged', { state: 'unknown' });
         throw new JobsUnsupportedError(this.options.machineName, this.verb);
+      case 'numberTaken':
+        // No job exists. The caller reads the refusal in the result and takes the next ID, as it does when the job itself was refused.
+        this.ticket.append('acknowledged', { state: 'unknown' });
+        return {
+          ...this.base(),
+          success: false,
+          exitCode: NETWORK_ID_TAKEN_EXIT_CODE,
+          error: capReason(outcome.stderr.trim()),
+          stderr: outcome.stderr,
+          durationMs: Date.now() - this.startedAt,
+        };
       case 'failed':
         throw new JobStartFailedError(this.options.machineName, outcome.detail);
       case 'interrupted':
@@ -498,7 +510,11 @@ class JobRun {
   /** Ctrl-C: the operator stopped watching; the job keeps running and the ticket is kept. */
   private detached(): ExecuteResult {
     this.markSeen();
-    const hint = resumeHint(this.state.jobId ?? this.requestId, this.options.machineName);
+    const hint = resumeHint(
+      this.state.jobId ?? this.requestId,
+      this.options.machineName,
+      this.options.commandKind?.name ?? this.options.functionName
+    );
     writeStderr(`\n${hint}\n`);
     return {
       ...this.base(),
@@ -518,12 +534,7 @@ function defaultRenderer(options: ExecuteOptions): ((event: RenetEvent) => void)
   if (options.captureOutput) return undefined;
   if (options.passthroughOutput) return passthroughJobRenderer(!options.quietSpinners);
   if (options.debug) return renderJobEventDebug;
-  // Renet's own output lines are chatter for every verb that did not ask for them, as on the `renet execute` path: steps and problems render, output does not.
-  const answers = createAnswerFilter();
-  return (event) => {
-    if (event.type === 'log' && answers.hides(event.msg ?? '')) return;
-    if (event.type !== 'output') renderJobEvent(event);
-  };
+  return defaultEventRenderer();
 }
 
 /** The `job start` parameters, all but the window: env (secrets on stdin), ceiling, request id, origin and steps. */

@@ -21,6 +21,7 @@ import { isAiAsking } from '../utils/ai-asking.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { personOnly } from '../utils/person-only.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
@@ -82,6 +83,9 @@ function renderFailure(wish: PortWish, outcome: Exclude<OwnPortOutcome, { is: 'g
   }
   const { message, ...facts } = outcome.refusal;
   const said = ownPortSentence(outcome.refusal, wish) ?? machineWords(message);
+  if (outcome.refusal.code === 'reserved' && isAiAsking()) {
+    throw personOnly(said, { code: 'reserved', exitCode: 1, data: facts });
+  }
   renderLocalExecutionFailure(
     { exitCode: 1, error: said, errorCode: outcome.refusal.code, data: facts },
     said

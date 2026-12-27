@@ -20,13 +20,13 @@ import { currentRequestContext } from '../services/core/request-context.js';
 import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import { findKeptDisks, type KeptDisk } from '../services/repo/kept-disks.js';
 import { machineWords } from '../services/repo/machine-words.js';
-import { ERROR_CODES } from '../types/errors.js';
 import type { ArchivedRepository } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { ambiguous, CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
 import { isOpsVmMachine, isOpsVmPlacement, isTestServer } from '../utils/ops-vm.js';
+import { personOnly } from '../utils/person-only.js';
 
 export interface ArchivePurgeOptions {
   all?: boolean;
@@ -42,11 +42,9 @@ function archivedRef(record: ArchivedRepository): string {
 
 /** The refusal of a purge no person has confirmed, naming the command a person runs instead. */
 export function purgeRefusal(command: string): CliExitError {
-  return new CliExitError(
-    ERROR_CODES.PERMISSION_DENIED,
-    t('commands.repo.admin.archive.purge.agentRefused', { command }),
-    { details: ['AGENT_BLOCKED'] }
-  );
+  return personOnly(t('commands.repo.admin.archive.purge.agentRefused', { command }), {
+    details: ['AGENT_BLOCKED'],
+  });
 }
 
 /**
@@ -62,11 +60,9 @@ export function assertPersonPurges(command: string): void {
 /** Refuse an AI that wants the whole archive gone, at a terminal or in a served request. It hears of no command for it. */
 export function assertPersonPurgesAll(): void {
   if (!isAiAsking()) return;
-  throw new CliExitError(
-    ERROR_CODES.PERMISSION_DENIED,
-    t('commands.repo.admin.archive.purge.allForPerson'),
-    { details: ['AGENT_BLOCKED'] }
-  );
+  throw personOnly(t('commands.repo.admin.archive.purge.allForPerson'), {
+    details: ['AGENT_BLOCKED'],
+  });
 }
 
 /**

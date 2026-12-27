@@ -7,7 +7,6 @@ import { configService } from '../services/config/config-resources.js';
 import { choosePrePromoteKey, keepReplacedData } from '../services/config/pre-promote-entry.js';
 import { outputService } from '../services/core/output.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
-import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { commandJobTickets, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { stepNameOf } from '../services/jobs/steps-support.js';
@@ -23,6 +22,7 @@ import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { expectedOf, isSameDataByOtherName } from './repo-expected.js';
 import { settleRepoJob } from './repo-job-outcome.js';
+import { readPromoteAnswer, SETTLE, whyDown } from './repo-promote-start.js';
 
 /**
  * `repo promote <fork-ref>` (spec/03 §5.4, renamed from `repo takeover`): make a
@@ -62,8 +62,6 @@ function configSaveFailure(
   );
 }
 
-const SETTLE = 'settlePromote';
-
 /**
  * What this one promote is called on the machine. A promote whose answer was lost, or whose config was not saved, has left
  * a ticket with its step undone, and the same command again is that promote: it sends the same name, and the machine
@@ -79,15 +77,10 @@ function operationOf(fork: string, forkGuid: string): string {
 }
 
 /** What the machine says besides that it is done: that the app is down, and that it will not come back by itself. */
-function sayAnswer(output: string | undefined): void {
-  if (!output) return;
-  let answer: { app_down?: string; autostart_lost?: string };
-  try {
-    answer = parseCapturedJson(output);
-  } catch {
-    return; // an observer that sees the job later can have no answer to read
-  }
-  for (const line of [answer.app_down, answer.autostart_lost]) if (line) outputService.warn(line);
+function sayAnswer(output: string | undefined, name: string, fork: string): void {
+  const answer = readPromoteAnswer(output);
+  for (const line of [whyDown(answer, name, fork), answer.autostart_lost])
+    if (line) outputService.warn(line);
 }
 
 /**
@@ -172,7 +165,7 @@ bindStepHandler('settlePromote', async ({ params, output }) => {
   outputService.info(
     t('commands.repo.promote.revertHint', { command: promoteCommand(keyRef(kept)) })
   );
-  sayAnswer(output);
+  sayAnswer(output, String(params.grand), forkRef);
   // G4: the fork ref was renamed to the pre-promote backup, so the backup units re-render.
   await reconcileBackupSchedules(machineName);
   if (params.operation) await confirmPromote(params, kept);
@@ -283,6 +276,15 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
             ...(datastore === undefined ? {} : { datastore }),
             machine: machineName,
             backup: backupName,
+          }),
+          planStep('promoteStart', {
+            repo: grandEntry.name,
+            fork: forkRef,
+            forkGuid: forkConfig.repositoryGuid,
+            operation,
+            ...(datastore === undefined ? {} : { datastore }),
+            debug: options.debug === true,
+            skipRouterRestart: options.skipRouterRestart === true,
           }),
         ]
       );

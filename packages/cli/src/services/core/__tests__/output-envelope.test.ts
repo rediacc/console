@@ -49,7 +49,7 @@ describe('JSON envelope success follows the exit code', () => {
     expect(env.errors).toEqual([
       {
         code: 'GENERAL_ERROR',
-        message: 'test cmd failed with exit code 1 (GENERAL_ERROR).',
+        message: 'test cmd ended with exit code 1 (GENERAL_ERROR).',
         retryable: false,
         exitCode: 1,
       },
@@ -75,6 +75,34 @@ describe('JSON envelope success follows the exit code', () => {
     const env = await inRequest(() => setExitCode(18));
     expect(env.errors?.[0]).toMatchObject({ code: 'EXIT_18', exitCode: 18 });
   });
+
+  it('partLeft(): what is true, the commands that settle it, and not a word of a failure', async () => {
+    const next = { summary: 'What is left', options: [{ description: 'Delete it', run: 'rdc x' }] };
+    const env = await inRequest(() => outputService.partLeft('"shop" is back on "a".', next));
+    expect(env.errors).toEqual([
+      {
+        code: 'PART_LEFT',
+        message: '"shop" is back on "a".',
+        retryable: false,
+        exitCode: EXIT_CODES.PART_LEFT,
+        next,
+      },
+    ]);
+    expect(env.data).toEqual({ rows: [1, 2] });
+  });
+
+  it('the 17 of renet, a taken network number, is not named as work that is done', async () => {
+    const env = await inRequest(() => setExitCode(17));
+    expect(env.errors?.[0]).toMatchObject({ code: 'EXIT_17', exitCode: 17 });
+  });
+
+  it.each([1, 2, 6, 12, 14, 18])(
+    'a bare code %i never says that the command failed',
+    async (code) => {
+      const env = await inRequest(() => setExitCode(code));
+      expect(env.errors?.[0].message).toMatch(/^test cmd ended with exit code /);
+    }
+  );
 
   it("inside a dispatch the executor's own process.exitCode is not the request's", async () => {
     process.exitCode = 1;

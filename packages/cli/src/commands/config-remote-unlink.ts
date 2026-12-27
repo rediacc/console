@@ -44,6 +44,7 @@ import type { RdcConfig, RemoteConfig } from '../types/index.js';
 import { hasRemoteConfig } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { ValidationError } from '../utils/errors.js';
+import { personOnlyValue } from '../utils/person-only.js';
 import { askConfirm } from '../utils/prompt.js';
 import { storageKeyInUseElsewhere } from './config-remote-enable.js';
 
@@ -181,7 +182,7 @@ export async function assertAgentMayUnlink(
   // Bench is known by its name, and login:bench clears away its old configs, of which a device may have no record.
   if (await mayLeaveStore(serverUrl, local, open, isBenchServer(serverUrl))) return;
   const cmd = rdcCommand(local ? 'vault disable --local' : 'vault disable', configName);
-  throw new ValidationError(t('errors.agent.vaultDisable', { name: configName, cmd }));
+  throw personOnlyValue(t('errors.agent.vaultDisable', { name: configName, cmd }));
 }
 
 /** Refuses a file that holds no copy to keep: nothing cached, or a copy whose version the load dropped. */
@@ -220,7 +221,7 @@ export async function assertAgentMayImport(
     if (remote === undefined) return;
     if (await mayLeaveStore(remote.apiUrl, true, () => open(remote), false)) return;
   }
-  throw new ValidationError(t('errors.agent.importLimited', { name: from }));
+  throw personOnlyValue(t('errors.agent.importLimited', { name: from }));
 }
 
 /** `vault disable --local`. See the module doc for the contract. */

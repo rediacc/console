@@ -20,6 +20,7 @@ import {
   confirmMove,
   finishMove,
   type Moving,
+  moveCommand,
   readMoved,
   wordsOf,
 } from '../services/repo/move.js';
@@ -28,11 +29,10 @@ import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { awayOf, sawTheCopyEnd, sayAway } from './repo-migrate-away.js';
-import { applyLimits, hadOnlyLimits } from './repo-migrate-limits.js';
+import { applyLimits, hadOnlyLimits, limitsFirst } from './repo-migrate-limits.js';
 import { extractMigrateResult, type MigrateJobResult } from './repo-migrate-result.js';
 import {
   type MoveOf,
-  moveCommand,
   movedElsewhere,
   moveFailed,
   oldDiskHere,
@@ -98,6 +98,7 @@ async function released({ move, member, moved }: Arrival): Promise<MoveState> {
   if (says.is === 'written') throw writtenAfterwards(member, says.entry.problemText);
   if (says.is !== 'decided') return says.move;
   outputService.info(`  ${t('commands.repo.migrate.finishing', about)}`);
+  outputService.info(`  ${t('commands.repo.migrate.finishLong')}`);
   const call = await finishMove(member);
   if ('failed' in call) throw await moveFailed(move, member, call.failed);
   return call.moved.move;
@@ -203,9 +204,11 @@ export async function arrive(arrival: Arrival): Promise<void> {
   outputService.info(`  ${t('commands.repo.migrate.startingTarget')}`);
   const startBegan = Date.now();
   const command = moveCommand(move);
+  let limited: number | undefined;
   try {
     await prepareThere(member);
     await applyForkSettings({ ...arrival, command });
+    limited = await limitsFirst(member, arrival.limits);
     await startThere(member);
   } catch (error) {
     if (!(error instanceof SettingsMissing)) {
@@ -214,7 +217,7 @@ export async function arrive(arrival: Arrival): Promise<void> {
     throw error;
   }
   outputService.info(`  ${t('commands.repo.migrate.targetStarted')}`);
-  await applyLimits(member, arrival.limits);
+  await applyLimits(member, arrival.limits, limited);
   const { copied } = arrival;
   if (copied) {
     const at = { copied: copied.at, startBegan, started: Date.now() };

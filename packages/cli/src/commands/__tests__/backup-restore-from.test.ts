@@ -45,11 +45,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
     listRepositories: vi.fn().mockResolvedValue([]),
   },
 }));
-vi.mock('../../services/config/network-id-discovery.js', () => ({
+vi.mock('../../services/config/network-id-discovery.js', async (actual) => ({
+  ...(await actual<object>()),
   ensureRepositoryNetworkId: vi.fn().mockResolvedValue(4242),
   targetFloor: vi.fn().mockResolvedValue(undefined),
-  parseNetworkIdConflict: vi.fn(),
-  networkIdConflictMessage: vi.fn(),
 }));
 
 const mockExecute = vi.hoisted(() => vi.fn());

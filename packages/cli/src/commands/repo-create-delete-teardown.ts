@@ -30,7 +30,7 @@ import {
   saysWeekUnknown,
   weekUnknown,
 } from '../services/repo/deleted-week.js';
-import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
+import { deleteCommand, exactRef, keyRef } from '../services/repo/exact-ref.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { logForAi } from '../utils/ai-asking.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
@@ -51,6 +51,7 @@ import {
 import {
   answerFor,
   assertPersonDeletesNow,
+  bringBackNext,
   COPY_AT_ONCE,
   copyDeleteCall,
   type DeleteCall,
@@ -111,9 +112,7 @@ export async function handleDeleteSuccess(
   try {
     await settleConfigEntry(name, machineName, repoConfig, archiveConfig);
   } catch (error) {
-    const retry = [
-      'rdc repo delete',
-      name,
+    const flags = [
       archiveConfig && '--archive-config',
       purgeBackups && '--purge-backups',
       now && '--now',
@@ -128,7 +127,7 @@ export async function handleDeleteSuccess(
         repository: name,
         machine: machineName,
         reason: error instanceof Error ? error.message : String(error),
-        command: retry,
+        command: deleteCommand(keyRef(name), undefined, flags),
       }),
       { retryable: true }
     );
@@ -497,7 +496,7 @@ export async function handleRepoDelete(
     }
     if (outcome.kind === 'finished' && !outcome.result.success) {
       const refused = await withCode(outcome.result, meant);
-      if (renderDeleteRefusal(target, machineName, refused)) return;
+      if (renderDeleteRefusal(target, machineName, refused, true)) return;
     }
     if (settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'))) {
       const { stdout } = outcome.result;
@@ -505,7 +504,11 @@ export async function handleRepoDelete(
         next: eraseKeyNext(target, repoConfig.repositoryGuid, !!options.archiveConfig),
       };
       const kept = readKeepAnswer(stdout, repoConfig.repositoryGuid);
-      printResult(kept ? answerFor(kept) : { ...readNowAnswer(stdout), ...next });
+      printResult(
+        kept
+          ? { ...answerFor(kept), next: bringBackNext(target, machineName) }
+          : { ...readNowAnswer(stdout), ...next }
+      );
     }
   } catch (error) {
     handleError(error);

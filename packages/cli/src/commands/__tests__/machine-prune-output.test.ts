@@ -94,7 +94,8 @@ vi.mock('../../remote/vscode/index.js', () => ({
 }));
 
 import { outputService } from '../../services/core/output.js';
-import { registerPruneCommand, splitPrunePhases } from '../machine/prune.js';
+import { registerPruneCommand } from '../machine/prune.js';
+import { splitPrunePhases } from '../machine/prune-question.js';
 import { installJobDeps } from './job-deps.js';
 
 /** The one machine_prune job's stdout: each phase behind its marker line. */
@@ -149,7 +150,7 @@ afterEach(() => {
 async function run(...args: string[]): Promise<void> {
   const machine = new Command();
   registerPruneCommand(machine);
-  await machine.parseAsync(['prune', 'ops-worker', ...args], { from: 'user' });
+  await machine.parseAsync(['prune', 'ops-worker', '--yes', ...args], { from: 'user' });
 }
 
 describe('machine prune output', () => {

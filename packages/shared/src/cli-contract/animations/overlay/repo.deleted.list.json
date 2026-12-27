@@ -44,7 +44,7 @@
   "source": {
     "files": [
       "packages/cli/src/commands/repo-deleted.ts:26",
-      "packages/cli/src/commands/repo-deleted.ts:123"
+      "packages/cli/src/commands/repo-deleted.ts:134"
     ]
   }
 }

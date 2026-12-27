@@ -1,9 +1,11 @@
 /**
  * What rdc says when a machine refuses a delete, the end of a week, or the way back. The machine gives a code and facts; the
- * sentence is written here, so a person and an AI read the same one, and it never names a delete at once.
+ * sentence is written here, so a person and an AI read the same one, and it never names a delete at once. `unsettled` alone has the
+ * machine's words with it, for a person.
  */
 
 import { t } from '../../i18n/index.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
 import { utcTime } from '../../utils/utc-time.js';
 import type { DeleteRefusal } from './deleted-contract.js';
 import { deleteCommand, type ExactRef } from './exact-ref.js';
@@ -19,6 +21,8 @@ interface About extends Record<string, string> {
   datastore: string;
   /** The name that the machine has for it. */
   name: string;
+  /** What the machine said; empty for an AI. */
+  why: string;
 }
 
 const SENTENCES: Readonly<Record<string, (about: About) => string>> = {
@@ -38,7 +42,11 @@ const SENTENCES: Readonly<Record<string, (about: About) => string>> = {
   cannot_rename_here: (about) => t('services.deletedWeek.refusal.cannotRenameHere', about),
   still_open: (about) => t('services.deletedWeek.refusal.stillOpen', about),
   busy: (about) => t('services.deletedWeek.refusal.busy', about),
-  unsettled: (about) => t('services.deletedWeek.refusal.unsettled', about),
+  // Many things end with this code, so the machine's own words say which. They can name a delete at once, which no AI is told.
+  unsettled: (about) =>
+    about.why
+      ? t('services.deletedWeek.refusal.unsettledWhy', about)
+      : t('services.deletedWeek.refusal.unsettled', about),
 };
 
 /** The sentence for a refusal, or undefined for a code of a later renet. */
@@ -56,6 +64,7 @@ export function refusalSentence(
         to: refusal.movedTo ?? unknown,
         datastore: refusal.datastore ?? unknown,
         name: refusal.name ?? repository,
+        why: isAiAsking() ? '' : refusal.message,
       })
     : undefined;
 }

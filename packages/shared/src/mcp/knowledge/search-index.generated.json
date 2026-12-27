@@ -4134,7 +4134,7 @@
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
-        "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
+        "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. When the parent or the fork ran before, the parent is started afterwards. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
         "promote a fork",
         "make the fork production",
         "promote a fork",

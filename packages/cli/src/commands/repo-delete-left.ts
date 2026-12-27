@@ -22,6 +22,7 @@ import {
 } from '../services/repo/deleted-week.js';
 import { logForAi } from '../utils/ai-asking.js';
 import { deleteAsMeant, type Meant } from './repo-delete-expected.js';
+import { refusalGuidance } from './repo-delete-week.js';
 import { recordSource, saySourceKept } from './repo-migrate-source.js';
 
 interface Left {
@@ -32,6 +33,8 @@ interface Left {
   /** The mount it lies in on `from`; undefined for the default one. */
   datastore?: string;
   debug?: boolean;
+  /** Who was asked has heard that it can be a copy, which goes at once. */
+  mayBeCopy: boolean;
 }
 
 /** Put it aside. Throws when it stays where it is. */
@@ -46,7 +49,9 @@ export async function keepLeftDisk(source: Left): Promise<void> {
     call(source, keep, { moved_to: to, ...expect })
   );
   if (!result.success) {
-    if (readRefusal(result)?.code !== IS_A_COPY) throw failed(source, result);
+    const isCopy = readRefusal(result)?.code === IS_A_COPY;
+    // A yes to a week is no yes to a delete at once.
+    if (!isCopy || !source.mayBeCopy) throw failed(source, result);
     const kept = await deleteCopy(source, meant);
     if (kept) await leftIsKept(source, guid, kept);
     return;
@@ -86,7 +91,9 @@ function failed({ repoKey, from }: Left, result: ExecuteResult): Error {
   if (saysWeekUnknown(result.error, result.stderr, result.stdout)) return weekUnknown(from);
   const refusal = readRefusal(result);
   const said = refusal && (refusalSentence(refusal, repoKey, from) ?? refusal.message);
-  return callFailed(result, said ?? result.error ?? t('commands.repo.delete.failed'));
+  const guidance = refusal && refusalGuidance(repoKey, from, refusal);
+  const words = said ?? result.error ?? t('commands.repo.delete.failed');
+  return callFailed(result, guidance ? `${words} ${guidance}` : words);
 }
 
 /**
@@ -105,8 +112,8 @@ async function deleteCopy(source: Left, meant: Meant): Promise<DeleteKeepAnswer 
   if (currentRequestContext() === undefined) {
     await configService.setArchivedAside([{ guid, machine: from }]);
   }
-  outputService.info(
-    `  ${t('commands.repo.migrate.sourceDeleted', { name: repoKey, machine: from })}`
+  outputService.success(
+    t('commands.repo.delete.copyDeleted', { repository: repoKey, machine: from })
   );
   return undefined;
 }

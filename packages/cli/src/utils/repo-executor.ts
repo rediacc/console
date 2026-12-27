@@ -12,6 +12,7 @@ import {
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
+import type { ExecuteOptions } from '../services/executor/types.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import type { PlannedStep } from '../services/jobs/steps.js';
 import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
@@ -85,6 +86,8 @@ export async function executeRepoFunction(
      * refuse or unwind what it registered (backup restore's stream probe, live 2026-11-05).
      */
     failureIsAnswer?: boolean;
+    /** Shows the events of the job in the place of the default. */
+    onEvent?: ExecuteOptions['onEvent'];
   },
   messages: RepoFunctionMessages
 ): Promise<ExecuteResult> {
@@ -113,6 +116,7 @@ export async function executeRepoFunction(
     debug: options.debug,
     skipRouterRestart: options.skipRouterRestart,
     captureOutput: options.captureOutput,
+    ...(options.onEvent ? { onEvent: options.onEvent } : {}),
     ...(options.probe ? { probe: true } : {}),
   };
   const result = options.job

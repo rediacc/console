@@ -4,8 +4,8 @@ import { escapeCSVValue } from '@rediacc/shared/utils';
 import chalk from 'chalk';
 import type CliTable3 from 'cli-table3';
 import { stringify as yamlStringify } from 'yaml';
-import { exitCodeName, isRetryableExitCode } from '../../types/errors.js';
-import type { OutputFormat } from '../../types/index.js';
+import { exitCodeName, isRetryableExitCode, type NextAction } from '../../types/errors.js';
+import { EXIT_CODES, type OutputFormat } from '../../types/index.js';
 import { isMachineReadable } from './output-format.js';
 import { answerWithinLimits } from './outside-names.js';
 import {
@@ -23,6 +23,7 @@ interface EnvelopeError {
   message: string;
   retryable: boolean;
   exitCode: number;
+  next?: NextAction;
 }
 
 // esbuild statically bundles this literal `require` and wraps cli-table3 (→ string-width → chardet, ~16 ms of module init) in a lazy CJS initializer that only runs the first time a table is actually rendered. A top-level `import` would run it eagerly on every startup, including --version/--help/JSON-output runs that never draw a table.
@@ -237,20 +238,34 @@ class OutputService {
   }
 
   /**
+   * The command did what it was asked for, and something is left for a person. The exit code is not 0, so that a script stops, and
+   * the envelope says what is true and which commands settle the rest, never that the command failed.
+   */
+  partLeft(message: string, next: NextAction): void {
+    this.state.failure = { exitCode: EXIT_CODES.PART_LEFT, message, code: 'PART_LEFT', next };
+    setExitCode(EXIT_CODES.PART_LEFT);
+  }
+
+  /**
    * The failure the JSON envelope reports, derived from the exit code the command has
    * set so far: a nonzero code is a failed command, whatever data it prints beside it.
-   * A recorded fail() supplies the message; a bare setExitCode() gets one naming the code.
+   * A recorded fail() supplies the message; a bare setExitCode() gets one naming the code. That one does not say "failed": a
+   * command also ends so when its work is done and a check of it, or a step after it, is not well.
    */
   private envelopeError(): EnvelopeError | null {
     const exitCode = currentExitCode();
     if (exitCode === undefined) return null;
     const state = this.state;
-    const name = exitCodeName(exitCode);
+    const recorded = state.failure?.exitCode === exitCode ? state.failure : undefined;
+    const code = recorded?.code ?? exitCodeName(exitCode);
     const message =
-      state.failure?.exitCode === exitCode
-        ? state.failure.message
-        : `${state.commandName ?? DEFAULTS.TELEMETRY.UNKNOWN} failed with exit code ${exitCode} (${name}).`;
-    return { code: name, message, retryable: isRetryableExitCode(exitCode), exitCode };
+      recorded?.message ??
+      `${state.commandName ?? DEFAULTS.TELEMETRY.UNKNOWN} ended with exit code ${exitCode} (${code}).`;
+    const next = recorded?.next;
+    return {
+      ...{ code, message, retryable: isRetryableExitCode(exitCode), exitCode },
+      ...(next && { next }),
+    };
   }
 
   getCommandName(): string | null {

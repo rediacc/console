@@ -142,7 +142,7 @@ afterEach(() => {
 async function prune(...flags: string[]): Promise<void> {
   const program = new Command().exitOverride();
   registerPruneCommand(program);
-  await program.parseAsync(['node', 'rdc', 'prune', 'prod', ...flags]);
+  await program.parseAsync(['node', 'rdc', 'prune', 'prod', '--yes', ...flags]);
 }
 
 /** What a run on a computer writes to stderr. */

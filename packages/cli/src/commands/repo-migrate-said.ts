@@ -17,7 +17,13 @@ import type {
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { earliestEnd, readRefusal } from '../services/repo/deleted-week.js';
 import { exactRef } from '../services/repo/exact-ref.js';
-import { type Moving, placesOf, readMoveFailed, wordsOf } from '../services/repo/move.js';
+import {
+  type Moving,
+  moveCommand,
+  placesOf,
+  readMoveFailed,
+  wordsOf,
+} from '../services/repo/move.js';
 import { olderDiskNext, saysOlderDisk } from '../services/repo/two-disks.js';
 import type { NextAction } from '../types/errors.js';
 import { isAiAsking } from '../utils/ai-asking.js';
@@ -33,10 +39,6 @@ export interface MoveOf {
   keepSource: boolean;
   members: readonly Moving[];
 }
-
-/** The same command again. It asks the machines first and goes on from where the move stopped. */
-export const moveCommand = ({ name, to, keepSource }: Pick<MoveOf, 'name' | 'to' | 'keepSource'>) =>
-  `rdc repo migrate ${name} --to ${to}${keepSource ? ' --keep-source' : ''}`;
 
 const PLACES: Readonly<
   Record<FamilyMemberState['place'], (about: Record<string, string>) => string>
@@ -63,6 +65,16 @@ function sayPlaces(move: MoveOf, family: readonly FamilyMemberState[] | undefine
         : `${say({ name, from, to })} ${t('commands.repo.migrate.place.next', { command: next })}`
     );
   }
+}
+
+/** Where every member of a family is, by the old machine; `isSilent`: that one does not answer, so nobody knows. */
+export async function sayFamily(
+  move: MoveOf,
+  { isSilent }: { isSilent: boolean }
+): Promise<FamilyMemberState[] | undefined> {
+  const family = isSilent ? undefined : await placesOf(move.members);
+  if (move.members.length > 1) sayPlaces(move, family);
+  return family;
 }
 
 /** Refusals of an app that runs nowhere, whose copy never gets its name. What was sent goes, and the disk of the source comes back. */

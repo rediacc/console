@@ -272,6 +272,8 @@ export const LATER_GUARDS: Record<string, StepGuard> = {
     },
   },
 
+  // The data of the name are other ones after the promote, and the name is the same repository.
+  promoteStart: up,
   forkUp: up,
   pullDeploy: up,
   // With `copyOf` it calls the repository a copy before it starts it.

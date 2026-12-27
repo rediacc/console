@@ -139,11 +139,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
     },
   },
 }));
-vi.mock('../../services/config/network-id-discovery.js', () => ({
+vi.mock('../../services/config/network-id-discovery.js', async (actual) => ({
+  ...(await actual<object>()),
   ensureRepositoryNetworkId: () => Promise.resolve(4242),
   targetFloor: () => Promise.resolve(undefined),
-  parseNetworkIdConflict: () => undefined,
-  networkIdConflictMessage: () => '',
 }));
 const LISTING = JSON.stringify({
   ...{ source: 'chunk-store', truncated: false, totalSize: 9 },

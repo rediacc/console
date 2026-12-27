@@ -17,6 +17,9 @@ const cfg = vi.hoisted(() => ({
   warn: vi.fn(),
   exec: vi.fn(),
   reconcile: vi.fn(),
+  afterUp: vi.fn(),
+  success: vi.fn(),
+  kept: [] as { name: string; config: { repositoryGuid: string } }[],
 }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () =>
@@ -31,7 +34,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
         config: { repositoryGuid: cfg.fork.guid, parentGuid: 'grand-guid' },
       }),
     listRepositories: () =>
-      Promise.resolve([{ name: 'mautic', config: { repositoryGuid: 'grand-guid' } }]),
+      Promise.resolve([{ name: 'mautic', config: { repositoryGuid: 'grand-guid' } }, ...cfg.kept]),
   },
 }));
 vi.mock('../../services/config/pre-promote-entry.js', () => ({
@@ -44,13 +47,17 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
 vi.mock('../../services/backup/repo-change-hook.js', () => ({
   reconcileBackupSchedules: cfg.reconcile,
 }));
+vi.mock('../../services/repo/repo-key-deployment.js', () => ({
+  deployRepoKeyIfNeeded: () => Promise.resolve(),
+}));
+vi.mock('../repo-batch-utils.js', () => ({ postRepoUpTasks: cfg.afterUp }));
 vi.mock('../../utils/repo-executor.js', () => ({ recordedDatastoreMount: () => undefined }));
 vi.mock('../../utils/command-policy.js', () => ({
   enforceResolvedTarget: vi.fn(),
   CMD: { REPO_PROMOTE: 'repo.promote' },
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: cfg.info, success: vi.fn(), warn: cfg.warn, error: vi.fn() },
+  outputService: { info: cfg.info, success: cfg.success, warn: cfg.warn, error: vi.fn() },
 }));
 
 // A failure that is rendered exits the process of an agent.
@@ -100,10 +107,10 @@ afterEach(() => {
   process.exitCode = 0;
 });
 
-const run = async () => {
+const run = async (...more: string[]) => {
   const repo = new Command().exitOverride();
   registerRepoPromoteCommand(repo);
-  await repo.parseAsync(['node', 'x', 'promote', cfg.fork.key, '-y']);
+  await repo.parseAsync(['node', 'x', 'promote', cfg.fork.key, '-y', ...more]);
 };
 
 /** The calls that swap; the machine is asked before whether it has both. */
@@ -269,6 +276,143 @@ describe('repo promote after a config save failure', () => {
       `commands.repo.promote.revertHint:{"command":"rdc repo promote ${PLANNED}-2"}`
     );
     expect(sent()[1].kept_as).toBe(`${PLANNED}-2`);
+  });
+});
+
+describe('production runs again after a promote', () => {
+  beforeEach(() => {
+    failures.handled.length = 0;
+    warnings.length = 0;
+    installJob();
+    cfg.kept = [];
+    cfg.keep.mockReset().mockImplementation(() => {
+      cfg.kept = [{ name: `${PLANNED}-2`, config: { repositoryGuid: 'fork-guid' } }];
+      return Promise.resolve(`${PLANNED}-2`);
+    });
+    for (const fn of [cfg.info, cfg.warn, cfg.success, cfg.afterUp, cfg.exec]) fn.mockReset();
+    cfg.reconcile.mockReset().mockResolvedValue(undefined);
+  });
+
+  /** The machine swaps and says `more`; `up` is its answer to a start. */
+  const machine = (more: object, { up = DONE, told = DONE }: { up?: object; told?: object } = {}) =>
+    cfg.exec.mockImplementation(
+      ({ functionName, params }: { functionName: string; params: { confirm?: string } }) => {
+        if (functionName === 'repository_up') return Promise.resolve(up);
+        if (functionName !== 'repository_promote') return Promise.resolve(DONE);
+        if (params.confirm === 'now') return Promise.resolve(told);
+        const stdout = JSON.stringify({ success: true, app_down: 'it is down', ...more });
+        return Promise.resolve({ ...DONE, stdout });
+      }
+    );
+  /** What was asked for, in its order: the swap, the word that it is known, the start. */
+  const asked = () =>
+    cfg.exec.mock.calls
+      .map(([{ functionName, params }]) => params.confirm ?? functionName)
+      .filter((what) => what !== 'repository_list');
+  const ups = () =>
+    cfg.exec.mock.calls.map(([call]) => call).filter((c) => c.functionName === 'repository_up');
+  const lines = (fn: { mock: { calls: unknown[][] } }) =>
+    fn.mock.calls.map(([line]) => String(line));
+  const BACK = `{"command":"rdc repo promote ${PLANNED}-2"}`;
+
+  it.each([
+    ['production ran', { app: true, fork: false }],
+    ['both ran', { app: true, fork: true }],
+  ])(
+    '%s: it is started once the machine knows the promote, and that is said',
+    async (_what, ran) => {
+      machine({ ran_before: ran });
+      await run();
+      expect(asked()).toEqual(['later', 'now', 'repository_up']);
+      // Production under its own name, never the data that were replaced.
+      expect(ups()).toMatchObject([{ machineName: 'hostinger', params: { repository: 'mautic' } }]);
+      expect(lines(cfg.info)).toContainEqual(
+        'commands.repo.promote.startsAgain:{"name":"mautic","fork":"mautic:test"}'
+      );
+      expect(lines(cfg.success)).toContainEqual(expect.stringContaining('promote.started'));
+      expect(cfg.afterUp).toHaveBeenCalledExactlyOnceWith('mautic', 'hostinger');
+      // It is not down any more, so nobody is told that it is.
+      expect(cfg.warn).not.toHaveBeenCalled();
+      expect(process.exitCode ?? 0).toBe(0);
+    }
+  );
+
+  it.each([
+    ['only the fork ran', { app: false, fork: true }],
+    ['neither ran', { app: false, fork: false }],
+  ])(
+    '%s: production was off and stays off, and the command for it is named',
+    async (_what, ran) => {
+      machine({ ran_before: ran });
+      await run();
+      expect(asked()).toEqual(['later', 'now']);
+      const about = '{"name":"mautic","fork":"mautic:test","command":"rdc repo up mautic"}';
+      expect(lines(cfg.warn)).toEqual([`commands.repo.promote.staysOff:${about}`]);
+      expect(cfg.success).not.toHaveBeenCalledWith(expect.stringContaining('promote.started'));
+      expect(process.exitCode ?? 0).toBe(0);
+    }
+  );
+
+  const UNKNOWN =
+    'commands.repo.promote.startUnknown:{"name":"mautic","command":"rdc repo up mautic"}';
+  it.each([
+    ['an older renet says only that it is down', {}, 'it is down'],
+    ['an older renet says nothing', { app_down: undefined }, UNKNOWN],
+    ['the field has a form that rdc does not know', { ran_before: 'yes' }, 'it is down'],
+    ['the field does not say it of production', { ran_before: { fork: true } }, 'it is down'],
+  ])('%s: nothing is started, and that is said', async (_what, more, word) => {
+    machine(more);
+    await run();
+    expect(ups()).toEqual([]);
+    expect(lines(cfg.warn)).toEqual([word]);
+    expect(process.exitCode ?? 0).toBe(0);
+  });
+
+  it('a start that fails names the command for it and the way back, and is no success', async () => {
+    machine(
+      { ran_before: { app: true } },
+      { up: { success: false, error: 'no port', exitCode: 3 } }
+    );
+    await run();
+    expect(lines(cfg.warn).slice(0, 2)).toEqual([
+      'commands.repo.promote.startFailed:{"name":"mautic","command":"rdc repo up mautic"}',
+      `commands.repo.promote.startFailedBack:${BACK}`,
+    ]);
+    expect(warnings.join('\n')).toContain('no port');
+    expect(cfg.afterUp).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(1);
+  });
+
+  it.each([
+    ['the config was not saved', () => cfg.keep.mockRejectedValue(new Error('disk full')), DONE],
+    ['the machine was not told', () => undefined, { success: false, error: 'gone' }],
+  ])(
+    '%s: it is not started yet, and the command for later is named',
+    async (_what, given, told) => {
+      machine({ ran_before: { app: true } }, { told });
+      given();
+      await run();
+      expect(ups()).toEqual([]);
+      expect(warnings.join('\n')).toMatch(/startWaits:.*"command":"rdc repo up mautic"/);
+      expect(process.exitCode).toBe(1);
+    }
+  );
+
+  it('the same command again finishes the promote and starts it', async () => {
+    machine({ ran_before: { app: true } });
+    cfg.keep.mockRejectedValueOnce(new Error('disk full'));
+    await run();
+    expect(ups()).toEqual([]);
+    await run();
+    expect(ups()).toHaveLength(1);
+  });
+
+  it('--skip-router-restart holds for the start as well', async () => {
+    machine({ ran_before: { app: true } });
+    await run('--skip-router-restart');
+    expect(ups()[0].skipRouterRestart).toBe(true);
+    await run();
+    expect(ups()[1].skipRouterRestart).toBeUndefined();
   });
 });
 

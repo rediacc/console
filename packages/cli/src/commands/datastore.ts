@@ -52,12 +52,12 @@ import {
   type StepHandler,
 } from '../services/jobs/steps.js';
 import { assertDatastoreDeletable, sayHolds } from '../services/repo/datastore-delete-guard.js';
-import { ERROR_CODES } from '../types/errors.js';
 import { EXIT_CODES } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
-import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
+import { stateMismatch } from '../utils/cli-exit-error.js';
 import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { personOnly } from '../utils/person-only.js';
 import { askConfirm, askInPerson } from '../utils/prompt.js';
 import { assertMachineExists } from './_validate.js';
 import { deleteMeant } from './datastore-delete-meant.js';
@@ -1090,10 +1090,7 @@ async function forgetRecordOnly(
   host: string | undefined
 ): Promise<void> {
   if (isAgentEnvironment()) {
-    throw new CliExitError(
-      ERROR_CODES.PERMISSION_DENIED,
-      t('errors.datastore.forgetByAgent', { ref })
-    );
+    throw personOnly(t('errors.datastore.forgetByAgent', { ref }));
   }
   if (host) throw stateMismatch(t('errors.datastore.forgetAttached', { ref, machine: host }));
   const place = placeOf(backend);

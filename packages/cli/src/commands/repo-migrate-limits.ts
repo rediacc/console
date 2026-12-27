@@ -1,10 +1,12 @@
 /**
  * The limits of a repository on its memory, processor, disk and processes. They belong to its network on one machine, so its disk
- * does not carry them. A move reads them before the stop and sets them right after the first start at the new home: a machine takes
- * them only for a network that has a daemon there, and the first start makes it.
+ * does not carry them. A move reads them before the stop and sets them at the new home before the first start, so that the app never
+ * runs without them. An older machine takes them only for a network that has a daemon there, and the first start makes it: there they
+ * are set right after it.
  */
 
 import { t } from '../i18n/index.js';
+import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
@@ -65,8 +67,40 @@ export async function readLimits(member: Moving): Promise<string | undefined> {
   return JSON.stringify(kept);
 }
 
-/** Set them on the new machine, where the app has just started. What cannot be set is said with its command. */
-export async function applyLimits(member: Moving, limits: string | undefined): Promise<void> {
+const networkOf = async (name: string): Promise<number | undefined> =>
+  (await configService.getRepository(name))?.networkId;
+
+const setThere = (member: Moving, set: Record<string, string>): Promise<Grant> =>
+  ask('repository_limits_set', member.to, { ...member, datastore: undefined }, set);
+
+/**
+ * Set them before the first start. Answers the network that has them now, and undefined when there is none: nothing was to be set, or
+ * the machine refused, as an older one does. That is no failure, since `applyLimits` sets them after the start then.
+ */
+export async function limitsFirst(
+  member: Moving,
+  limits: string | undefined
+): Promise<number | undefined> {
+  const { set } = JSON.parse(limits ?? '{}') as Kept;
+  if (!set) return undefined;
+  try {
+    const network = await networkOf(member.name);
+    await setThere(member, set);
+    return network;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Where the app has just started: say that it has its limits, or set them now. What cannot be set is said with its command.
+ * `first`: the network that had them before the start. The start can have taken another one, and that one has none.
+ */
+export async function applyLimits(
+  member: Moving,
+  limits: string | undefined,
+  first?: number
+): Promise<void> {
   if (limits === undefined) return;
   const { name, from, to } = member;
   const { set, error } = JSON.parse(limits) as Kept;
@@ -78,7 +112,8 @@ export async function applyLimits(member: Moving, limits: string | undefined): P
   const options = Object.entries(set).map(([key, value]) => `--${key.replace('_', '-')} ${value}`);
   const vars = { name, to, limits: options.join(' ') };
   try {
-    await ask('repository_limits_set', to, { ...member, datastore: undefined }, set);
+    const isSet = first !== undefined && (await networkOf(name)) === first;
+    if (!isSet) await setThere(member, set);
     outputService.info(`  ${t('commands.repo.migrate.limitsCarried', vars)}`);
   } catch (thrown) {
     const words = { ...vars, error: wordsOfError(thrown) };

@@ -66,7 +66,7 @@ Each render prints one `[video-encoder]` line naming the encoder and why the oth
 npm run check:ci-tutorial-commands
 ```
 
-It derives the prompting commands from the CLI's own command tree (an option described as "Skip confirmation …" *is* the command admitting it prompts), so a new one is covered the day it lands and a renamed flag cannot silently drop coverage. Currently 18 commands, e.g. `repo delete`, `backup restore`, `datastore delete`, `machine remove` → `-y/--yes`; `machine prune`, `machine
+It derives the prompting commands from the CLI's own command tree (an option described as "Skip confirmation …" *is* the command admitting it prompts), so a new one is covered the day it lands and a renamed flag cannot silently drop coverage. For example `repo delete`, `backup restore`, `datastore delete`, `machine remove`, `machine prune` → `-y/--yes`; `machine
 deprovision`, `storage prune` → `--force`.
 
 `repo up`/`repo down` only prompt for **batch** operations, so the flag is required just with `--all` — a gate that demands it everywhere would be noise, and noisy gates get suppressed.

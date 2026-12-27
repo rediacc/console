@@ -29,11 +29,13 @@ import { askTarget, dropArriving } from '../services/repo/move.js';
 import { isSplit } from '../services/repo/not-where-expected.js';
 import { bringBack, type Returning, type UndeleteOutcome } from '../services/repo/undelete.js';
 import type { NextAction } from '../types/errors.js';
+import { ERROR_CODES } from '../types/errors.js';
 import { type ArchivedRepository, type RepositoryConfig } from '../types/index.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { personOnly } from '../utils/person-only.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { failureFor } from './repo-delete-week.js';
 import { severalDeleted } from './repo-deleted-ambiguous.js';
@@ -329,8 +331,9 @@ async function personKnowsBetter(
   const about = { name, machine, to, reason };
   if (isAiAsking() || currentRequestContext() !== undefined || process.stdin.isTTY !== true) {
     const said = t('commands.repo.undelete.movedUnknown', about);
-    if (!isLater) throw stateMismatch(said);
-    throw stateMismatch(`${said} ${t('commands.repo.undelete.movedLater', about)}`, {
+    if (!isLater) throw personOnly(said, { code: ERROR_CODES.STATE_MISMATCH });
+    throw personOnly(`${said} ${t('commands.repo.undelete.movedLater', about)}`, {
+      code: ERROR_CODES.STATE_MISMATCH,
       retryable: true,
       next: {
         summary: t('commands.repo.undelete.movedLater', about),

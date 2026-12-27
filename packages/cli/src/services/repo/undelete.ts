@@ -8,7 +8,7 @@ import type { Placement } from '@rediacc/shared/config-schema';
 import { type AsideFields, withAside } from '@rediacc/shared/config-slices';
 import { t } from '../../i18n/index.js';
 import type { ArchivedRepository } from '../../types/index.js';
-import { stateMismatch } from '../../utils/cli-exit-error.js';
+import { CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
 import { namedDatastoreMount } from '../cluster/cluster-target.js';
 import { configService } from '../config/config-resources.js';
 import { isKnownFork } from '../config/grand-tag.js';
@@ -17,6 +17,7 @@ import {
   recordNetworkId,
   targetFloor,
 } from '../config/network-id-discovery.js';
+import { outputService } from '../core/output.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import type { ExecuteResult } from '../executor/types.js';
 import type { DeleteRefusal, UndeleteAnswer } from './deleted-contract.js';
@@ -31,6 +32,7 @@ import {
   weekUnknown,
 } from './deleted-week.js';
 import type { Left } from './family-apart.js';
+import { LIMIT_MINUTES, mayWait, passing, type Try, tryUntilFound } from './machine-again.js';
 import { faultOf, machineWords } from './machine-words.js';
 
 /** What comes back, and where it lies. */
@@ -112,16 +114,33 @@ async function placeHere(returning: Returning): Promise<void> {
   await configService.setArchivedAside([{ guid, machine }]);
 }
 
-/** What the machine says of it now: back, still kept, or unknown. */
-async function lookAgain({
-  guid,
-  machine,
-  datastore,
-}: Returning): Promise<'back' | 'kept' | 'unknown'> {
+/**
+ * What the machine says of it now: back, still kept, or unknown. A machine that went away in the middle is waited for: only its
+ * word says whether the entry of the config is right.
+ */
+async function lookAgain(returning: Returning): Promise<'back' | 'kept' | 'unknown'> {
+  const { guid, name, machine, datastore } = returning;
+  const look = async (): Promise<Try<'back' | 'kept' | 'unknown'>> => {
+    try {
+      const list = await listDeleted(machine, { repository: guid, datastore });
+      if (entryOf(list, guid) && !list.lives) return { found: 'kept' };
+      if (list.lives === null) {
+        return { silent: machine, reason: list.error ?? t('services.move.noWord') };
+      }
+      return { found: list.lives ? 'back' : 'unknown' };
+    } catch (error) {
+      return { silent: machine, reason: passing(error) };
+    }
+  };
   try {
-    const list = await listDeleted(machine, { repository: guid, datastore });
-    if (list.lives === true) return 'back';
-    return entryOf(list, guid) ? 'kept' : 'unknown';
+    const waited = await tryUntilFound(look, (_, reason) => {
+      const command = `rdc repo undelete ${guid}@${machine}`;
+      const about = { name, machine, minutes: LIMIT_MINUTES, command };
+      outputService.warn(
+        t('commands.repo.undelete.waiting', { ...about, reason: machineWords(reason) })
+      );
+    });
+    return 'found' in waited ? waited.found : 'unknown';
   } catch {
     return 'unknown';
   }
@@ -149,6 +168,34 @@ async function callMachine(
     probe: true,
     debug,
   });
+}
+
+/** Whether the machine has said something, yes or no. A job that was cut off has not. */
+const hasAnswer = (result: ExecuteResult): boolean =>
+  result.success ||
+  result.neverSent === true ||
+  result.busyWith !== undefined ||
+  readRefusal(result) !== undefined ||
+  saysWeekUnknown(result.error, result.stderr, result.stdout);
+
+/**
+ * The call, and the same one once more when its answer was lost and the disk is still kept: with the same values the machine goes on
+ * from where it was cut.
+ */
+async function callUntilSaid(
+  returning: Returning,
+  spare: number,
+  althoughMoved: boolean
+): Promise<ExecuteResult> {
+  const call = () => callMachine(returning, spare, althoughMoved);
+  if (!mayWait()) return await call();
+  const first = await call().catch((error: unknown) => {
+    if (error instanceof CliExitError) throw error;
+    return undefined;
+  });
+  if (first && hasAnswer(first)) return first;
+  const now = await lookAgain(returning);
+  return now === 'kept' || !first ? await call() : first;
 }
 
 /** What the machine said, for a sentence of rdc. Its own words can name a delete at once, so an AI does not get them. */
@@ -211,7 +258,7 @@ export async function bringBack(
   const restored = await restoreEntry(returning);
   let result: ExecuteResult;
   try {
-    result = await callMachine(returning, spare, althoughMoved);
+    result = await callUntilSaid(returning, spare, althoughMoved);
   } catch (error) {
     await undoUnlessBack(
       returning,

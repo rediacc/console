@@ -52,6 +52,7 @@ export type StartOutcome =
   | { kind: 'refused'; overlaps: JobOverlap[] }
   | { kind: 'precondition'; refusal: PreconditionRefusal }
   | { kind: 'unsupported' }
+  | { kind: 'numberTaken'; stderr: string }
   | { kind: 'failed'; detail: string };
 
 /**
@@ -161,7 +162,7 @@ export async function startOnce(
   if (typeof raced !== 'number') {
     return { kind: 'dropped', error: new Error('job start closed without an exit status') };
   }
-  if (raced !== 0) return classifyFailedStart(reader, run);
+  if (raced !== 0) return classifyFailedStart(reader, run, raced);
   if (run.window === 0) return readPlainHandle(reader, run);
 
   reader.flush();
@@ -170,12 +171,18 @@ export async function startOnce(
   return { kind: 'dropped', error: new Error('job start ended without a status trailer') };
 }
 
-/** A non-zero `job start`: an overlap or precondition refusal, an old renet, or a failure. */
-function classifyFailedStart(reader: AttachReader, run: AttachRun): StartOutcome {
+/** renet's exit code for a network ID that another repository has (`private/renet/pkg/repository/netid_guard.go`). */
+export const NETWORK_ID_TAKEN_EXIT_CODE = 17;
+
+/** A non-zero `job start`: an overlap or precondition refusal, a network ID that is taken, an old renet, or a failure. */
+function classifyFailedStart(reader: AttachReader, run: AttachRun, code: number): StartOutcome {
   const refusal = parseOverlapRefusal(reader.stdout);
   if (refusal) return { kind: 'refused', overlaps: overlapsWithinLimits(refusal) };
   const precondition = parsePreconditionRefusal(reader.stdout);
   if (precondition) return { kind: 'precondition', refusal: precondition };
+  if (code === NETWORK_ID_TAKEN_EXIT_CODE && !run.state.jobId) {
+    return { kind: 'numberTaken', stderr: reader.stderr };
+  }
   if (isJobStartUnsupported(reader.stdout + reader.stderr)) return { kind: 'unsupported' };
   const detail = capReason((reader.stderr || reader.stdout).trim());
   // A renet that started the job and then failed to stream it: the job is running, so reattach rather than fail.

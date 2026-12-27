@@ -24,6 +24,7 @@ const GUARDED: Record<string, string> = {
   rollbackRestoreRegistration: 'removes a config entry',
   evictClusterTail: 'uninstalls kubernetes from a machine',
   settlePromote: 'moves config entries',
+  promoteStart: 'starts a repository',
   forkUp: 'starts a repository',
   pullDeploy: 'starts a repository',
   restoreDeploy: 'starts a repository',

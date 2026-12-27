@@ -298,7 +298,11 @@ describe('backup restore without --at (the pull route, the same plan on backup_p
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
     // A pull reads no store, so its licence never named another lineage.
-    const steps = RESTORE_STEPS.filter((name) => name !== 'ownRestoredLicence');
+    // What the machine says of the copy comes with the line of a transfer, and not with the record of a restore.
+    const [recorded, failed, ...rest] = RESTORE_STEPS.filter(
+      (name) => name !== 'ownRestoredLicence'
+    );
+    const steps = [recorded, failed, 'reportTransfer', ...rest];
     expect(stepNames(jobCalls[0])).toEqual([...steps, 'restoreDeploy-guarded']);
     expect(deployCalls()).toEqual([]);
     expect(mockRecordBackupRun).not.toHaveBeenCalled();

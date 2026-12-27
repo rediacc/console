@@ -67,7 +67,7 @@ const CLASSIFIED: Record<string, Site> = {
     none: 'refuses one choice of --lineage, that a copy is the app itself, and leaves the option to an agent for a copy',
   },
   'repo-own-port.ts': {
-    sites: 1,
+    sites: 2,
     refuses: [],
     none: 'asks a person before a kept number goes, and lets an agent hear the refusal, no option',
   },
@@ -105,6 +105,11 @@ const CLASSIFIED: Record<string, Site> = {
     sites: 1,
     refuses: [],
     none: 'leaves the way to end the old disk at once out of the answer, no option',
+  },
+  'machine/health-folds.ts': {
+    sites: 2,
+    refuses: [],
+    none: 'leaves the words of a machine and its command for a disk that is left over out of the verdict, no option',
   },
   'machine/deprovision-question.ts': {
     sites: 1,

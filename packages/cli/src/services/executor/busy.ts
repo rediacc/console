@@ -70,11 +70,43 @@ const kindOf = (work: string | undefined): Kind | undefined => {
   return Object.hasOwn(KINDS, name) ? KINDS[name] : undefined;
 };
 
+/** Work that is no kind of its own in a sentence, and that leaves something half done when it is ended. */
+const HALF_DONE: ReadonlySet<string> = new Set([
+  'ceph_image_resize',
+  'daemon_restart',
+  'daemons_restart',
+  'datastore_resize',
+  'machine_converge_runtime',
+  'machine_prune',
+  'repository_docker_prune',
+  'repository_gc',
+  'repository_merge',
+  'repository_prune',
+  'repository_takeover',
+]);
+const HALF_DONE_KINDS: ReadonlySet<Kind> = new Set([
+  'backup',
+  'move',
+  'resize',
+  'promote',
+  'delete',
+]);
+
+/**
+ * Whether rdc may name the command that ends this work. Not for a move, a resize, a backup that has the app stopped, a prune or a
+ * restart: ended in the middle, they can leave the app stopped or its disk half changed.
+ */
+export function mayOfferEnd(work: string): boolean {
+  const kind = kindOf(work);
+  if (kind) return !HALF_DONE_KINDS.has(kind);
+  return !HALF_DONE.has(work.replaceAll('-', '_'));
+}
+
 /** "Refused: a backup of shop has been running on r401a since ... (job ...). Nothing was started." */
 export function busyMessage({ work, app, machine, since, jobId, said }: BusyWith): string {
   if (said !== undefined) return said;
   const kind = kindOf(work);
-  const what = kind ? WORDS[kind]() : (work ?? t('errors.jobs.work.other'));
+  const what = kind === undefined ? (work ?? t('errors.jobs.work.other')) : WORDS[kind]();
   return t('errors.jobs.refused', {
     what: app ? t('errors.jobs.work.of', { what, app: app.replace(/:latest$/, '') }) : what,
     machine,

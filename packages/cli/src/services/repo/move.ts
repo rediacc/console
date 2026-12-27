@@ -42,6 +42,10 @@ export interface Moving extends FamilyMember {
   debug?: boolean;
 }
 
+/** The same command again. It asks the machines first and goes on from where the move stopped. */
+export const moveCommand = (move: { name: string; to: string; keepSource: boolean }): string =>
+  `rdc repo migrate ${move.name} --to ${move.to}${move.keepSource ? ' --keep-source' : ''}`;
+
 /** What a machine says of an app. */
 export type SourceSays =
   /** It is there and may run. */

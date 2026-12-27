@@ -8,10 +8,9 @@ import { newestBackups } from '../../services/backup/backup-lines.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import { currentRequestContext } from '../../services/core/request-context.js';
-import { ERROR_CODES } from '../../types/errors.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
-import { CliExitError } from '../../utils/cli-exit-error.js';
 import { isOpsVmMachine } from '../../utils/ops-vm.js';
+import { personOnly } from '../../utils/person-only.js';
 
 /** So many apps stand in the question; the others are counted. */
 const NAMED = 5;
@@ -23,11 +22,9 @@ const NAMED = 5;
 export async function assertPersonDestroys(name: string): Promise<void> {
   if (currentRequestContext() !== undefined || !isAgentEnvironment()) return;
   if (await isOpsVmMachine(name)) return;
-  throw new CliExitError(
-    ERROR_CODES.PERMISSION_DENIED,
-    t('commands.machine.deprovision.agentRefused', { name }),
-    { details: ['AGENT_BLOCKED'] }
-  );
+  throw personOnly(t('commands.machine.deprovision.agentRefused', { name }), {
+    details: ['AGENT_BLOCKED'],
+  });
 }
 
 /** Say what is lost, and ask. `isSure`: --force has answered already. */

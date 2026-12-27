@@ -59,8 +59,8 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-extended.ts:307",
-      "packages/cli/src/commands/repo-extended.ts:324",
+      "packages/cli/src/commands/repo-extended.ts:313",
+      "packages/cli/src/commands/repo-extended.ts:330",
       "private/renet/cmd/renet/repository_autostart.go:584",
       "private/renet/cmd/renet/repository_autostart.go:618",
       "packages/cli/src/services/executor/local-executor.ts:353",

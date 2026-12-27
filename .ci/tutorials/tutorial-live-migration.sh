@@ -36,8 +36,8 @@ for ip in "$TUTORIAL_MACHINE_IP" "$M2_IP"; do
 done
 rdc machine setup "$M" --yes
 rdc machine setup "$M2" --yes
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
-rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
+rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
 # One delete, not two: the machine is derived from the ref, and a repo has a
 # single home in the config. Leftovers on $M2 (the migrate target) are reaped by
@@ -66,7 +66,7 @@ run_cmd "rdc term connect pulse --command 'docker logs heartbeat_app --tail 5'"
 pause 2
 
 section "Migrate it to another machine"
-run_cmd "rdc repo migrate pulse --to $M2 --skip-dns"
+run_cmd "rdc repo migrate pulse --to $M2 --skip-dns --yes"
 
 pause 2
 
@@ -93,4 +93,4 @@ end_recording
 # orphaned, so the GUID sweep below can reap it.
 rdc repo down pulse --unmount 2>/dev/null || true
 rdc repo delete pulse --now --yes --archive-config -y 2>/dev/null || true
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true

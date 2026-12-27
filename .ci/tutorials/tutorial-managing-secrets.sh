@@ -30,7 +30,7 @@ for ((i = 1; i <= 30; i++)); do
 done
 rdc machine setup "$M" --yes
 # Reap any orphaned repo state from previous tutorial runs.
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
 rdc repo delete my-app:test --yes 2>/dev/null || true
 rdc repo delete my-app --now --yes 2>/dev/null || true

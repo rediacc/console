@@ -15,6 +15,11 @@
  */
 
 import { getEffectiveConfigName } from '../config/config-name.js';
+import {
+  type NewOnMachine,
+  sayNetworkIdTaken,
+  startWithFreeNetworkId,
+} from '../config/network-id-discovery.js';
 import { uncut } from '../core/closed-output.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { getExecutor } from '../executor/executor-factory.js';
@@ -60,6 +65,9 @@ export function commandJobTickets(): Ticket[] {
   return deps.store().tickets();
 }
 
+/** The store of those tickets, for a command that follows its own job again. */
+export const commandJobStore = (): TicketStore => deps.store();
+
 export type CommandJobOutcome =
   | { kind: 'finished'; result: ExecuteResult; jobId: string; ticket: Ticket; steps: StepRunReport }
   | {
@@ -99,16 +107,19 @@ export class JobDispatchedError extends Error {
 export function runCommandJob(
   verb: string,
   options: ExecuteOptions,
-  steps: PlannedStep[]
+  steps: PlannedStep[],
+  /** Something new that is registered already: a network ID that is taken gets the next one, and the entry stays. */
+  isNew?: NewOnMachine
 ): Promise<CommandJobOutcome> {
   // Uncut as a whole, so a refused start still settles its ticket.
-  return uncut(() => startCommandJob(verb, options, steps));
+  return uncut(() => startCommandJob(verb, options, steps, isNew));
 }
 
 async function startCommandJob(
   verb: string,
   options: ExecuteOptions,
-  steps: PlannedStep[]
+  steps: PlannedStep[],
+  isNew?: NewOnMachine
 ): Promise<CommandJobOutcome> {
   const planned = await deps.identities(steps, options.machineName);
   const store = deps.store();
@@ -120,7 +131,7 @@ async function startCommandJob(
     requestId = invocationMinter().next(options.machineName);
     return requestId;
   };
-  const call = commandJobCall(verb, { ...options, verb }, inner, (result) => {
+  const call = commandJobCall(verb, { ...options, verb }, startOf(inner, isNew), (result) => {
     last = result;
   });
 
@@ -144,6 +155,23 @@ async function startCommandJob(
   }
 }
 
+/** One start; for something new, one start for each network ID that the machine refuses. No step runs in between. */
+function startOf(executor: Executor, isNew: NewOnMachine | undefined): Executor['execute'] {
+  if (!isNew) return (options) => executor.execute(options);
+  return async (options) => {
+    const result = await startWithFreeNetworkId(isNew, (networkId) =>
+      executor.execute(networkId === undefined ? options : withNetworkId(options, networkId))
+    );
+    return sayNetworkIdTaken(result, isNew);
+  };
+}
+
+/** The call with another network ID, where it names one: a restore takes it from the entry in the config. */
+const withNetworkId = (options: ExecuteOptions, networkId: number): ExecuteOptions =>
+  options.params?.network_id === undefined
+    ? options
+    : { ...options, params: { ...options.params, network_id: networkId } };
+
 /** A refused start leaves no ticket for the notice to chase; a store that cannot be written never fails the command. */
 function acknowledgeUnknown(store: TicketStore, requestId: string | undefined): void {
   if (!requestId) return;
@@ -166,7 +194,7 @@ function acknowledgeUnknown(store: TicketStore, requestId: string | undefined): 
 function commandJobCall(
   verb: string,
   options: ExecuteOptions,
-  executor: Executor,
+  execute: Executor['execute'],
   onResult: (result: ExecuteResult) => void
 ): JobCall<ExecuteResult> {
   const repo =
@@ -178,7 +206,7 @@ function commandJobCall(
     ...(repo ? { repo } : {}),
     via: { kind: currentRequestContext() ? 'proxy' : 'ssh' },
     async start({ requestId, steps }): Promise<JobStartOutcome<ExecuteResult>> {
-      const result = await executor.execute({
+      const result = await execute({
         ...options,
         requestId,
         jobSteps: steps,

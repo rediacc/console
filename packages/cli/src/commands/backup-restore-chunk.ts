@@ -1,3 +1,4 @@
+import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
@@ -20,13 +21,14 @@ import {
   runCommandJob,
 } from '../services/jobs/command-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
-import { notRunningYet } from '../services/repo/never-started.js';
+import { sayArrived } from '../services/repo/arrived.js';
+import { notRunningYet, shortName } from '../services/repo/never-started.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import type { RestoreOptions } from './backup.js';
-import { markRestoredCopy } from './backup-restore-lineage.js';
+import { forkParam, markRestoredCopy } from './backup-restore-lineage.js';
 import type { BackupManifestEntry } from './backup-storage.js';
 import {
   parseRestoreStats,
@@ -281,6 +283,8 @@ export async function runChunkRestore(args: {
   salvage?: boolean;
   /** It is a copy: its mailers, schedules and workers are held back from its first start on. */
   copy?: boolean;
+  /** The record it is restored from. */
+  source: RepoLineageRecord;
   /** The backup store to read from; absent or `home` is the home store. */
   store?: string;
   /** A failed outcome this accepts is returned instead of rendered, so the caller can try another store. */
@@ -316,7 +320,7 @@ export async function runChunkRestore(args: {
           no_seed: noSeed,
           ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
           ...(args.salvage ? { salvage: true } : {}),
-          ...(args.copy ? { fork: true } : {}),
+          ...forkParam(args.source, args.copy === true),
           ...storeParam(args.store ?? HOME_STORE),
         },
         debug,
@@ -332,17 +336,18 @@ export async function runChunkRestore(args: {
         }),
         planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore', snapshotId }),
         ...args.after,
-      ]
+      ],
+      { repoKey: targetName, guid: args.registered, target: { machine: targetMachine, datastore } }
     )
   );
   if (outcome.kind === 'finished' && !outcome.result.success) {
     const { exitCode, error, errorCode, stdout, stderr, busyWith } = outcome.result;
     const failure = { exitCode, error, errorCode, stdout, stderr, busyWith };
     if (await args.deferIf?.(failure)) return { ok: false, failure, rendered: false };
-    settleRestore(outcome, targetName, targetMachine, args.after);
+    settleRestore(outcome, targetName, targetMachine, args.after, args.copy);
     return { ok: false, failure, rendered: true };
   }
-  settleRestore(outcome, targetName, targetMachine, args.after);
+  settleRestore(outcome, targetName, targetMachine, args.after, args.copy);
   return { ok: true };
 }
 
@@ -433,10 +438,11 @@ function reportRestoreDamage(stats: RestoreStats | undefined): void {
   }
 }
 
-bindStepHandler('reportRestoreStats', async ({ output }) => {
+bindStepHandler('reportRestoreStats', async ({ machine, output }) => {
   const stats = parseRestoreStats(output);
   await reportRestoreStats(stats);
   reportPassphraseCheck(stats);
+  sayArrived(stats, machine);
 });
 
 // A salvage that placed a damaged image fails the job on purpose; this is the one place its holes are reported.
@@ -464,7 +470,9 @@ export function settleRestore(
   targetName: string,
   targetMachine: string,
   /** The steps after the restore; one of them starts it with `--up`. */
-  after: readonly PlannedStep[]
+  after: readonly PlannedStep[],
+  /** A copy for a look needs no autostart, and nothing is said of it. */
+  isCopy = false
 ): void {
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);
@@ -483,6 +491,11 @@ export function settleRestore(
   );
   if (!after.some(({ name }) => name === 'restoreDeploy')) {
     outputService.info(notRunningYet(targetName));
+  }
+  // A restored app has a new GUID, and the machine keeps autostart by the GUID, so it is never on here.
+  if (!isCopy) {
+    const about = { name: shortName(targetName), machine: targetMachine };
+    outputService.info(t('commands.backup.restore.autostartOff', about));
   }
 }
 

@@ -18,6 +18,7 @@ import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { personOnlyValue } from '../utils/person-only.js';
 import { isOverrideLegitimate } from '../utils/process-ancestry.js';
 import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef, resolveRepoTarget } from '../utils/repo-target.js';
@@ -433,7 +434,7 @@ function addWorkersParam(target: PolicyTarget, workers: PolicySetOptions['worker
     throw new ValidationError(t('commands.repo.policy.workersGrand', { name }));
   }
   if (workers === 'run' && !isPersonAtTerminal()) {
-    throw new ValidationError(t('errors.agent.workersByPerson', { name }));
+    throw personOnlyValue(t('errors.agent.workersByPerson', { name }));
   }
   target.params.workers = workers;
 }

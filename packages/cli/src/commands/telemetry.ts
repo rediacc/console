@@ -1,4 +1,5 @@
 /** `rdc telemetry off|on|status`: the switch for usage data, for this whole device. */
+
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { consentLanguage } from '../services/core/context-language.js';
@@ -10,7 +11,8 @@ import {
   telemetrySwitchPath,
   writeTelemetryAnswer,
 } from '../services/telemetry/telemetry-switch.js';
-import { handleError, ValidationError } from '../utils/errors.js';
+import { handleError } from '../utils/errors.js';
+import { personOnlyValue } from '../utils/person-only.js';
 
 /** Why it is on or off, as a sentence. */
 function reasonLine(state: TelemetryState): string {
@@ -64,7 +66,7 @@ export function registerTelemetryCommand(program: Command): void {
     .description(t('commands.telemetry.on.description'))
     .action(async () => {
       try {
-        if (!personCanAnswer()) throw new ValidationError(t('commands.telemetry.on.personOnly'));
+        if (!personCanAnswer()) throw personOnlyValue(t('commands.telemetry.on.personOnly'));
         await askTelemetryQuestion();
         outputService.report(stateLines(telemetryState()));
       } catch (error) {

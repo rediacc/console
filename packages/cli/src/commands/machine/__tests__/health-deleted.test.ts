@@ -39,6 +39,15 @@ describe('machine health and the deleted repositories that a machine keeps', () 
     expect(health.issues[0]).not.toContain('--now');
   });
 
+  it('warns of a datastore that takes no more notes, and does not say that the deleted app stays', () => {
+    const noted = [{ ...deleted[0], problem: 'note_not_written' as const }];
+    const health = applyDeleted(healthy, noted, 'm1');
+    expect(health.exitCode).toBe(1);
+    expect(health.findings).toMatchObject([{ code: 'deleted.no-notes', severity: 'warning' }]);
+    expect(isKnownFindingCode('deleted.no-notes')).toBe(true);
+    expect(health.issues[0]).toContain('still deleted for good by itself');
+  });
+
   it('names an app that has an older disk beside the one in use, and stays healthy', () => {
     const both = [{ ...deleted[0], livesHere: true }];
     const health = applyDeleted(healthy, both, 'm1');

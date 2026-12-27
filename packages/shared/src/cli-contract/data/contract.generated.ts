@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '8fe1db52a0a68c67';
+export const CLI_CONTRACT_VERSION = '01a9bffea8cce0f1';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "8fe1db52a0a68c67",
+  "version": "01a9bffea8cce0f1",
   "languages": [
     "en"
   ],
@@ -4228,7 +4228,19 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.cluster.evict.forceOption",
-          "label": "Skip the drain when the node is already dead"
+          "label": "Go on when the machine still mounts a datastore, and take it out of the cluster in the config even when it cannot be cleaned"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
         },
         {
           "flags": "--debug",
@@ -11386,6 +11398,18 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.graceDays",
           "label": "Grace period in days for recently archived repos (default: 7)"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
         },
         {
           "flags": "--debug",
@@ -19080,7 +19104,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.promote.description",
-      "label": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
+      "label": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. When the parent or the fork ran before, the parent is started afterwards. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
       "summaryKey": "commands.repo.promote.descriptionShort",
       "summary": "Make a validated fork the production repository under its parent name",
       "severity": "destructive",
@@ -20094,6 +20118,18 @@ export const CLI_CONTRACT: CliContract = {
       "summary": "Tear down a replica set",
       "severity": "destructive",
       "options": [
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        },
         {
           "flags": "--debug",
           "long": "debug",
@@ -25234,6 +25270,10 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "ORG_TWO_FACTOR_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "PART_LEFT",
       "origin": "user"
     },
     {

@@ -175,6 +175,10 @@ export const FINDING_TABLE = {
     description:
       'a deleted repository is kept on the machine and never ends by itself, so its space is not freed until a person ends it',
   },
+  'deleted.no-notes': {
+    description:
+      'the datastore of a deleted repository takes no more notes, most likely because it is full, and the repository still ends when it was said',
+  },
   'deleted.older-disk': {
     description: 'an app in use has an older disk beside it, as after a move there and back',
   },

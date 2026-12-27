@@ -17,6 +17,7 @@ interface WireRefusal {
   next?: NextAction;
   retryable?: boolean;
   guidance?: string;
+  forPerson?: boolean;
   data?: Record<string, unknown>;
   /** The other jobs, of a start that met one. */
   overlaps?: JobOverlap[];
@@ -34,10 +35,10 @@ export function errorToWire(error: unknown): WireError {
   const message = error instanceof Error ? error.message : String(error);
   if (error instanceof ValidationError) return { message, isValidation: true };
   if (!(error instanceof CliExitError)) return { message };
-  const { code, exitCode, details, next, retryable, guidance, data } = error;
+  const { code, exitCode, details, next, retryable, guidance, forPerson, data } = error;
   const { overlaps } = error as { overlaps?: JobOverlap[] };
   const precondition = error instanceof JobPreconditionRefusedError ? error.refusal : undefined;
-  const refusal = { code, exitCode, details, next, retryable, guidance, data };
+  const refusal = { code, exitCode, details, next, retryable, guidance, forPerson, data };
   return { message, refusal: { ...refusal, overlaps, precondition } };
 }
 

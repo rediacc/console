@@ -144,9 +144,21 @@ export async function joinCluster(machineName: string, options: JoinClusterOptio
   outputService.success(`"${machineName}" joined cluster "${options.cluster}" as an agent.`);
 }
 
+/** What an eviction is about to do, for the question before its first change. */
+export interface EvictionAhead {
+  machine: string;
+  cluster: string;
+  /** The control plane has no node of it any more, so only the machine itself is cleaned. */
+  isLeftover: boolean;
+  /** The datastores it still mounts by this config; only `force` goes on with one. */
+  held: string[];
+}
+
 export interface EvictClusterOptions {
   force?: boolean;
   debug?: boolean;
+  /** Asked after every refusal and before the first change; false ends it with nothing done. */
+  mayEvict?: (ahead: EvictionAhead) => Promise<boolean>;
 }
 
 /** Named datastores this machine currently mounts, per the state routing hint. */
@@ -198,7 +210,11 @@ export async function evictCluster(
   // While the cluster runs, a datastore mounted here serves its workloads, so it moves first. Once the cluster is destroyed no node is left to move it to, and the uninstall detaches nothing: the refusal would only keep the keys on the machine.
   if (cluster) await refuseHeldDatastores(machineName, options.force);
   // A machine `cluster destroy` or `cluster scale` could not clean: the control plane holds no node of it any more.
-  if (!cluster || isLeftover(clusterName, machineName, cluster)) {
+  const leftover = isLeftover(clusterName, machineName, cluster);
+  const held = cluster ? await attachedDatastoresOn(machineName) : [];
+  const ahead = { machine: machineName, cluster: clusterName, isLeftover: leftover, held };
+  if ((await options.mayEvict?.(ahead)) === false) return;
+  if (!cluster || leftover) {
     await evictLeftover(clusterName, machineName, cluster, options);
     return;
   }

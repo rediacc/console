@@ -77,6 +77,8 @@ type DeletedProblem =
   | 'not_counted'
   /** A move has stopped it on one machine and did not start it on the other. */
   | 'runs_nowhere'
+  /** The datastore takes no more notes. It still ends at `earliestEnd`. */
+  | 'note_not_written'
   /** Not of renet: after a move the old disk could not be set aside, and the config says so. */
   | 'not_set_aside';
 
@@ -243,4 +245,6 @@ export interface UndeleteAnswer {
   needs: UndeleteNeed[];
   /** The grant as an operator had written it. It is not in force. */
   dockerGrants: Record<string, unknown> | null;
+  /** That it is back without the limits that it had. An older renet leaves it out. */
+  limitsLost?: string | null;
 }

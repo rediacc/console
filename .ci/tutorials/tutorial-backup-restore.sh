@@ -71,8 +71,8 @@ wait "$setup_m2"
 # Reap any orphaned repo state from previous tutorial runs, on both machines:
 # the restored repo lives on $M2 and carries the SOURCE repo's GUID, so a
 # half-finished earlier run leaves an image there that no config row addresses.
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
-rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
+rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
 # Restored repo first: it and my-app share one GUID, and deleting the source
 # row first would leave nothing addressing the copy on $M2.
@@ -168,4 +168,4 @@ rdc repo delete my-app-restored --now --yes 2>/dev/null || true
 # than papered over with an rm here.
 rdc repo down my-app --unmount 2>/dev/null || true
 rdc repo delete my-app --now --yes --archive-config -y 2>/dev/null || true
-rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true

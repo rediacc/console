@@ -2,7 +2,7 @@
 
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
-import { currentRequestContext, setExitCode, yesGiven } from '../services/core/request-context.js';
+import { currentRequestContext, yesGiven } from '../services/core/request-context.js';
 import { entryOf, listDeleted, sameGuid } from '../services/repo/deleted-week.js';
 import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import {
@@ -15,7 +15,6 @@ import {
 import { configMachines } from '../services/repo/kept-disks.js';
 import type { Returning } from '../services/repo/undelete.js';
 import type { NextAction } from '../types/errors.js';
-import { EXIT_CODES } from '../types/index.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
 import { utcTime } from '../utils/utc-time.js';
 /** Where its machine says that it was moved to; undefined when no move has put it aside, or when nobody can say. */
@@ -135,10 +134,28 @@ export async function mayLeaveOthers(returning: Returning): Promise<boolean> {
   return await askConfirm(t('commands.repo.undelete.apartConfirm', { name, machine }));
 }
 
+/** That it is back, and in the same breath who is not with it. */
+function whatIsTrue(returning: Returning, apart: readonly Apart[]): string {
+  const { name, machine } = returning;
+  const back = t('commands.repo.undelete.partLeftBack', { name, machine });
+  if (isAlone(returning, apart)) {
+    return `${back} ${t('commands.repo.undelete.partLeftApp', { app: name.split(':')[0] })}`;
+  }
+  const others = apart.map((one) =>
+    one.isSure
+      ? t('commands.repo.undelete.partLeftStill', { name: one.name, there: one.machine })
+      : t('commands.repo.undelete.partLeftUnknown', { name: one.name, there: one.machine })
+  );
+  return [back, ...others].join(' ');
+}
+
 /** After it: who is elsewhere, and the commands for each. The exit code says that something is left. */
 export function sayApart(returning: Returning, apart: readonly Apart[]): object[] {
   if (apart.length === 0) return [];
-  setExitCode(EXIT_CODES.PART_LEFT);
+  outputService.partLeft(whatIsTrue(returning, apart), {
+    summary: t('commands.repo.undelete.partLeftNext'),
+    options: apart.flatMap((one) => stepsFor(one, returning.machine)),
+  });
   outputService.warn(t('commands.repo.undelete.apartUntilThen'));
   return apart.map((one) => {
     const steps = stepsFor(one, returning.machine);

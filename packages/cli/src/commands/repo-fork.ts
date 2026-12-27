@@ -27,7 +27,10 @@ import { validateTag } from '../services/addressing/ref-parser.js';
 import { repoChangeMovesSchedule } from '../services/backup/backup-schedule-repo-change.js';
 import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js';
 import { configService } from '../services/config/config-resources.js';
-import { rerunAfterNetworkIdConflict } from '../services/config/network-id-discovery.js';
+import {
+  type NetworkIdTarget,
+  rerunAfterNetworkIdConflict,
+} from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
@@ -48,6 +51,7 @@ import {
   type MachineConnectionLease,
   machineConnections,
 } from '../services/machine/machine-connection.js';
+import { sayLimitsNotCopied } from '../services/repo/arrived.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
 import { excludes, requires, rulesOn } from '../utils/command-rules.js';
@@ -186,8 +190,10 @@ async function startForkJob(
     const outcome = await runCommandJob(
       plan.options.verb ?? DEFAULT_VERB,
       forkLegOptions(plan, params, renetSteps),
-      steps
+      steps,
+      { repoKey: plan.forkKey, guid: plan.repositoryGuid, target: targetOf(plan) }
     );
+    if (outcome.result.networkId !== undefined) plan.networkId = outcome.result.networkId;
     // From here the registration is the job's: a failed job's rollbackFork step removes it, a finished one keeps it, and the caller's catch touches neither.
     plan.keyState.jobStarted = true;
     return outcome;
@@ -196,6 +202,12 @@ async function startForkJob(
     throw error;
   }
 }
+
+const targetOf = ({ options, datastoreMount }: ForkPlan): NetworkIdTarget => ({
+  machine: options.machine,
+  datastore: datastoreMount,
+  kubeCluster: options.kubeCluster,
+});
 
 function forkLegOptions(
   plan: ForkPlan,
@@ -282,11 +294,10 @@ function retryForkUpOnConflict(
   if (!renetSteps.some((s) => s.name === 'cow_reflink' || s.name === 'cow_clone')) {
     return Promise.resolve(undefined);
   }
-  const { machine, kubeCluster } = plan.options;
   return rerunAfterNetworkIdConflict({
     failed,
     repoKey: plan.forkKey,
-    target: { machine, datastore: plan.datastoreMount, kubeCluster },
+    target: targetOf(plan),
     rerun: (networkId) => {
       plan.networkId = networkId;
       return executeUpLeg(plan, renetSteps);
@@ -385,6 +396,7 @@ async function orchestrateFork(plan: ForkPlan): Promise<void> {
   if (result.success) {
     finishTimeline(plan, orchestrated, renetSteps, [result]);
     printForkResult(plan);
+    sayLimitsNotCopied(result.stdout);
     return;
   }
 

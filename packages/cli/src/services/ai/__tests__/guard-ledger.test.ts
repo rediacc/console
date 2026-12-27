@@ -29,6 +29,7 @@ import {
 } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
+import { PART_LEFT_NOTE } from '../result-view.js';
 import {
   type AiToolContext,
   type AiToolGate,
@@ -90,14 +91,15 @@ function turn(
 }
 
 function recorder(
-  outcome: (request: AiToolRun) => Partial<DispatchOutcome['result']> = () => ({})
+  outcome: (request: AiToolRun) => Partial<DispatchOutcome['result']> = () => ({}),
+  stdout = ''
 ) {
   const runs: AiToolRun[] = [];
   const run = (request: AiToolRun): Promise<DispatchOutcome> => {
     runs.push(request);
     return Promise.resolve({
       result: { success: true, exitCode: 0, durationMs: 1, ...outcome(request) },
-      stdout: '',
+      stdout,
       stderr: '',
     });
   };
@@ -194,6 +196,38 @@ describe('the repeat guard', () => {
       status: 'ok',
     });
     expect(runs).toHaveLength(2);
+  });
+
+  it.each([
+    ['PART_LEFT', 'warnings', 'ok'],
+    ['EXIT_17', 'failed', 'approval_required'],
+  ])('exit 17 as %s is %s, and the next change on the app is %s', async (code, status, then) => {
+    const printed = JSON.stringify({
+      success: false,
+      command: 'repo undelete',
+      data: { repository: 'shop:trial' },
+      errors: [{ code, message: '"shop:trial" is back on "m1".', retryable: false, exitCode: 17 }],
+      warnings: [],
+    });
+    const { run } = recorder(
+      ({ prepared }) =>
+        prepared.entry.pathKey === 'repo exec' ? { success: false, exitCode: 17 } : {},
+      printed
+    );
+    const ctx = contextOf(run, turn('1'));
+    const first = await runAiTool(
+      ctx,
+      spec('repo_exec'),
+      { ref: 'shop:trial', cmd: 'touch /x' },
+      nextCall()
+    );
+    expect(first).toMatchObject({ status, exitCode: 17 });
+    // The sentence and what is left reach the model either way.
+    expect((first as { output: string }).output).toContain('is back on');
+    expect((first as { output: string }).output.includes(PART_LEFT_NOTE)).toBe(status !== 'failed');
+    expect(await runAiTool(ctx, spec('repo_up'), { ref: 'shop:trial' }, nextCall())).toMatchObject({
+      status: then,
+    });
   });
 
   it('an approved retry after a failure runs once; the next change on the repo asks again', async () => {

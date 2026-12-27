@@ -377,6 +377,24 @@ describe('an original is set aside for the week', () => {
     expect(said()).not.toContain('configRetained');
   });
 
+  it.each([
+    ['a person', false],
+    ['an AI', true],
+  ])(
+    'names the way back to %s, with the tag and the machine, in words and as data',
+    async (_who, agent) => {
+      h.agent = agent;
+      await run('-y');
+      const command = 'rdc repo undelete shop:latest@m1';
+      expect(said()).toMatch(/delete\.bringBack:.*rdc repo undelete shop:latest@m1/);
+      expect(h.printed).toEqual([
+        expect.objectContaining({
+          next: expect.objectContaining({ options: [expect.objectContaining({ run: command })] }),
+        }),
+      ]);
+    }
+  );
+
   it('a second delete is a success with the first date and no size that nobody knows', async () => {
     h.answers.repository_delete_keep = ok(example('delete_keep-already-aside'));
     await run('-y');
@@ -1117,6 +1135,25 @@ describe('a record whose app is not in this config', () => {
     expect(called()).toEqual(['repository_delete_keep', 'repository_delete_keep']);
     expectNothingSettled();
   });
+
+  it.each([
+    ['a person', false],
+    ['an AI', true],
+  ])(
+    'an app by the config and a copy by the machine: %s hears that the two disagree',
+    async (_who, agent) => {
+      h.record = { repositoryGuid: GUID };
+      h.agent = agent;
+      h.answers.repository_delete_keep = failed('x', JSON.stringify(copy));
+      await run('-y').catch(() => {});
+      const heard = said() + JSON.stringify(h.printed);
+      expect(heard).toContain('delete.copyOrApp');
+      // Whether it is an app is for a person to say, and it opens its network.
+      expect(heard.includes('rdc repo policy set shop:latest --lineage original')).toBe(!agent);
+      expect(called()).toEqual(['repository_delete_keep']);
+      expectNothingSettled();
+    }
+  );
 
   it('a dry run says that nobody knows, and --now stays a word of a person', async () => {
     await run('--dry-run');

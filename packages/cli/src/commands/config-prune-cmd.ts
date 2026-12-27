@@ -17,13 +17,12 @@ import { archiveKeyOf } from '../services/config/config-resources-archive.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import { sayLastKeys } from '../services/repo/prune.js';
-import { ERROR_CODES } from '../types/errors.js';
 import type { ArchivedRepository } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
-import { CliExitError } from '../utils/cli-exit-error.js';
 import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { personConfirms, personIsHere } from '../utils/person-here.js';
+import { personOnly } from '../utils/person-only.js';
 import {
   assertPersonPurgesAll,
   confirmPurgeAll,
@@ -245,8 +244,7 @@ async function goingRecords(options: PruneCommandOptions): Promise<ArchivedRepos
  */
 function assertPersonArchives(): void {
   if (currentRequestContext() !== undefined || !isAgentEnvironment()) return;
-  throw new CliExitError(
-    ERROR_CODES.PERMISSION_DENIED,
+  throw personOnly(
     t('commands.config.prune.orphanReposAgent', { command: 'rdc config prune --orphan-repos' }),
     { details: ['AGENT_BLOCKED'] }
   );

@@ -13,6 +13,10 @@
 /** The exit code a warnings-only result ends with (the health verdict's "warnings"). */
 export const WARNINGS_EXIT_CODE = 1;
 
+/** The exit code and the error code of a command that did its work and left something for a person. */
+export const PART_LEFT_EXIT_CODE = 17;
+export const PART_LEFT_CODE = 'PART_LEFT';
+
 /** The finding severities a warnings-only result may carry; at least one must be a warning. */
 const WARNING_SEVERITIES: ReadonlySet<string> = new Set(['warning', 'info']);
 
@@ -50,6 +54,17 @@ export function isWarningsEnvelope(value: unknown): boolean {
   return warningFindings(data.findings);
 }
 
+/**
+ * Whether one parsed envelope is of a command that did its work and left something. The error code decides, not the number: the
+ * engine ends with the same number when it refuses a network number, and then nothing was done.
+ */
+export function isPartLeftEnvelope(value: unknown): boolean {
+  if (!isRecord(value) || value.success !== false) return false;
+  const { errors } = value;
+  if (!Array.isArray(errors) || errors.length === 0) return false;
+  return errors.every((error) => isRecord(error) && error.code === PART_LEFT_CODE);
+}
+
 /** The JSON document of `printed`, or undefined when it is not one. */
 function parsedJson(printed: string): unknown {
   const trimmed = printed.trim();
@@ -63,12 +78,15 @@ function parsedJson(printed: string): unknown {
 
 /**
  * Whether a run that exited with `exitCode` and printed `printed` (its stdout) ended with warnings
- * only: the exit code is the warnings one and the printed envelope is {@link isWarningsEnvelope}.
+ * only: the exit code is the warnings one and the printed envelope is {@link isWarningsEnvelope}. A run that did its work and left
+ * something ({@link isPartLeftEnvelope}) is one of them: to call it failed would have it repeated.
  */
 export function isWarningsOnlyRun(
   printed: string | undefined,
   exitCode: number | undefined
 ): boolean {
-  if (exitCode !== WARNINGS_EXIT_CODE || !printed) return false;
+  if (!printed) return false;
+  if (exitCode === PART_LEFT_EXIT_CODE) return isPartLeftEnvelope(parsedJson(printed));
+  if (exitCode !== WARNINGS_EXIT_CODE) return false;
   return isWarningsEnvelope(parsedJson(printed));
 }

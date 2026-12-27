@@ -151,7 +151,16 @@
       "evict": {
         "descriptionShort": "Remove a node from its cluster",
         "description": "Drain the node, delete its Node object, and clear its cluster membership. The cluster is derived from the machine; a machine that still mounts a datastore is refused.",
-        "forceOption": "Skip the drain when the node is already dead"
+        "forceOption": "Go on when the machine still mounts a datastore, and take it out of the cluster in the config even when it cannot be cleaned",
+        "ask": {
+          "leaves": "\"{{machine}}\" leaves the cluster \"{{cluster}}\". What runs there for the cluster is stopped, and the cluster starts it on another node where it can.",
+          "leftover": "The cluster \"{{cluster}}\" has no node on \"{{machine}}\" any more. The machine itself is cleaned.",
+          "goes": "The Kubernetes software of the cluster on \"{{machine}}\" is removed, with its keys and with the files that containers wrote only there.",
+          "stays": "The machine, its own repositories and its datastores stay.",
+          "forced": "With --force the machine is also taken out of the cluster in this config when it cannot be cleaned, and it can then still have files and keys of the cluster.",
+          "held": "It still mounts {{datastores}}. With --force that is no longer a reason to stop, and an app of the cluster can lose its datastore while it writes.",
+          "confirm": "Go on?"
+        }
       },
       "rehearse": {
         "descriptionShort": "Boot an ephemeral throwaway fork, health-gate it, then discard",
@@ -663,6 +672,7 @@
         "issuesSection": "\nIssues:",
         "exitCode": "\nExit Code: {{code}}",
         "repoHealthSection": "\nRepository health:",
+        "leftDisks": "Disks on the machine that are no app: {{count}}, {{size}} at most: {{guids}}",
         "neverStarted": "\"{{name}}\" was brought to \"{{machine}}\", and nobody has started it there yet. {{way}}",
         "repoHealthNoCheck": "  No check (no health() defined): {{repositories}}"
       },
@@ -761,6 +771,28 @@
         "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
         "descriptionShort": "Prune orphaned resources and stale snapshots",
         "dryRunOption": "Show what would be removed. Nothing is deleted, on the machine or in the config",
+        "notSeen": "the machine could not say which disks it has when the question was asked, so the answer did not cover it. Run the command again to be asked about it",
+        "notAsked": "it was not there when the question was asked. Run the command again to be asked about it",
+        "ask": {
+          "looking": "Looking at what would go on \"{{machine}}\"...",
+          "goes": "This goes on \"{{machine}}\":",
+          "leftovers": "Leftovers of deleted repositories and of runs that broke off: {{kinds}}.",
+          "units": "Network units, as the machine lists them:\n{{units}}",
+          "leftoversUnread": "\"{{machine}}\" could not say first which leftovers go: {{reason}}",
+          "disks": "Disks that no config on this computer names: {{count}}. Another computer can have a config that names one.",
+          "disk": "  {{guid}}: {{size}}, last written {{written}}, {{state}}. {{end}}",
+          "disksUnread": "In this run no disk and no archived config entry goes, because \"{{machine}}\" could not say first which disks go: {{reason}}",
+          "runs": "it runs now",
+          "mounted": "it is mounted now",
+          "rests": "it does not run",
+          "atOnce": "It is a copy and is deleted at once.",
+          "aWeek": "It is kept for at least seven days and then deleted.",
+          "machineDecides": "A copy is deleted at once, anything else is kept for at least seven days.",
+          "takesInUse": "With --force-delete-mounted, disks that are in use go too: {{count}} of them.",
+          "takesEarly": "With --force or --grace-days, disks go whose time in the archive is not over yet: {{count}} of them.",
+          "records": "Up to {{count}} archived config entries whose time is over are dropped, each only where its disk key is kept elsewhere too.",
+          "confirm": "Go on?"
+        },
         "badGraceDays": "--grace-days needs a number of days, 0 or more.",
         "startingDatastore": "Scanning for orphaned datastore resources on {{machine}}...",
         "datastoreCompleted": "Datastore prune completed",
@@ -1588,7 +1620,14 @@
           "confirm": "Delete the older disk of \"{{repository}}\" on \"{{machine}}\" for good? It is kept {{until}}. The app in use stays as it is.",
           "noAnswer": "\"{{machine}}\" did not say whether the older disk of \"{{repository}}\" is gone. The app in use was not touched. Run the command again.",
           "done": "The older disk of \"{{repository}}\" on \"{{machine}}\" is gone. The app in use is as it was."
-        }
+        },
+        "copyOrApp": "This config calls \"{{repository}}\" an app of its own, and \"{{machine}}\" has the proof that it is a copy. As long as the two disagree, it is not deleted.",
+        "copyDeleted": "\"{{repository}}\" is deleted on \"{{machine}}\". A fork is not kept for a week.",
+        "runsThere": "\"{{repository}}\" runs on \"{{machine}}\".",
+        "bringBack": "Until then \"{{repository}}\" can come back with:",
+        "bringBackRun": "Bring it back, with its data",
+        "copyIsApp": "If it is an app, a person says so to the machine, and a delete then keeps it for a week: {{command}}. That also opens its network and lets its mailers and workers run.",
+        "runsUnknown": "\"{{machine}}\" did not say whether \"{{repository}}\" runs there."
       },
       "commit": {
         "descriptionShort": "Freeze a working fork into a new immutable commit",
@@ -1685,6 +1724,7 @@
         },
         "remove": {
           "descriptionShort": "Tear down a replica set",
+          "confirm": "Remove the {{count}} read replicas of \"{{repository}}\" in cluster \"{{cluster}}\", on {{machines}}? Their disks and the snapshot they were made from are deleted. \"{{repository}}\" itself stays, with its data.",
           "description": "Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster."
         },
         "refresh": {
@@ -1916,6 +1956,7 @@
         "sourceNotEncrypted": "It is NOT encrypted: whoever gets that machine can read it.",
         "sourceEndNow": "Before that machine is given back, a person can delete the old disk at once: {{command}}",
         "wayBack": "To move it back with all that was written since: {{back}}. To take the old disk as it is, without that: {{first}}, then {{then}}.",
+        "wayBackFork": "To move it back with all that was written since: {{back}}. To take the old disk as it is: {{first}}, then {{then}}. What \"{{name}}\" took in since the move is deleted for good with that, since only an app is kept for a week and not a fork.",
         "description": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Its forks move with it, one after the other. Nothing is deleted: the old machine keeps each old disk for at least seven days after the start on the new one, and with --keep-source until a person deletes it. A move that broke off goes on with the same command, which first asks both machines how far it has come. Both machines need the renet of this rdc. --checkpoint is not accepted in this version",
         "descriptionShort": "Move a repository to another machine with a short stop",
         "optionTo": "Destination machine or cluster",
@@ -1942,7 +1983,6 @@
         "placementUpdated": "Routing updated: {{name}} now lives on {{machine}}",
         "forkRefError": "migrate moves a repository and all its forks together, and {{name}}:{{tag}} is a fork. To put a copy of the fork elsewhere use 'rdc repo push {{name}}:{{tag}} --to <place>' (the copy is a backup artifact; 'rdc backup restore' makes it live), or promote it first with 'rdc repo promote {{name}}:{{tag}}'.",
         "familyBackground": "migrate moves {{name}} together with its forks, one job per repository, so --background cannot hand back a single ticket yet. Run it in the foreground.",
-        "sourceDeleted": "Source images for {{name}} deleted from {{machine}}",
         "examples": {
           "basic": "Move a repository to another machine.",
           "strategy": "Move a repository using the physical copy strategy."
@@ -1968,6 +2008,21 @@
         "goesOn": "A move of \"{{name}}\" from \"{{from}}\" to \"{{to}}\" did not come to its end. Going on with it.",
         "unfinishedUnknown": "These machines did not say whether a move of \"{{name}}\" has stopped halfway there: {{machinesSilent}}",
         "stillHere": "\"{{name}}\" is still on \"{{from}}\" and did not move to \"{{to}}\".",
+        "finishLong": "For a large disk this can take long, since both machines may have to read all of it first.",
+        "lost": {
+          "waitsForStart": "Waiting until \"{{name}}\" runs on \"{{machine}}\" again, as it did before the move ({{reason}}). Ctrl-C ends the waiting alone.",
+          "runsNot": "it does not run yet",
+          "runsAgain": "\"{{name}}\" runs on \"{{from}}\", as it did before the move.",
+          "runsNotAgain": "\"{{name}}\" ran on \"{{from}}\" before the move and does not run there now: {{reason}}. To start it: {{command}}",
+          "ranUnknown": "Whether \"{{name}}\" ran on \"{{from}}\" before the move, that machine did not say. If it is to run: {{command}}",
+          "waiting": "Waiting for \"{{machine}}\", up to {{minutes}} minutes: {{reason}}. The move of \"{{name}}\" broke off, and it goes on by itself from there. Ctrl-C ends the waiting alone and loses no data. This goes on later: {{command}}",
+          "stopped": "The waiting for \"{{machine}}\" was ended. Where \"{{name}}\" is, only \"{{from}}\" knows. No data are lost, and nothing was started on either machine.",
+          "timeOver": "The move of \"{{name}}\" is not finished: \"{{machine}}\" did not take part for {{minutes}} minutes ({{reason}}). Where \"{{name}}\" is, only \"{{from}}\" knows. No data are lost, and nothing was started on either machine.",
+          "notDecided": "The move of \"{{name}}\" to \"{{to}}\" broke off before it was decided. \"{{name}}\" stays on \"{{from}}\".",
+          "finishes": "The job of the move broke off after \"{{from}}\" had put \"{{name}}\" aside. Finishing the move on \"{{to}}\"...",
+          "finished": "The move of \"{{name}}\" from \"{{from}}\" to \"{{to}}\" was decided when its job broke off. \"{{name}}\" has its name on \"{{to}}\" now.",
+          "othersStay": "\"{{name}}\" is on \"{{to}}\" and was started there. The job of its move had broken off, so nothing more was moved. Still on \"{{from}}\": {{others}}"
+        },
         "sourceGone": "it is neither there nor kept there as a moved or deleted one",
         "sourceUnknown": "\"{{from}}\" does not say where \"{{name}}\" is: {{reason}}. Nothing was started, stopped or copied.",
         "movedElsewhere": "\"{{name}}\" is on its way from \"{{from}}\" to \"{{there}}\", not to \"{{to}}\". Nothing was changed.",
@@ -2298,7 +2353,7 @@
         "completed": "Promote complete. The production repo now has the fork's data.",
         "configSaveFailed": "Promote of \"{{fork}}\" into \"{{grand}}\" finished on \"{{machine}}\", but the config could not be saved: {{reason}}. Do not re-run promote: it would swap the data back. Nothing is lost. To settle the config, rename the repositories entry \"{{fork}}\" to \"{{backup}}\" in the config file (if both exist, delete \"{{fork}}\").",
         "confirm": "Promote \"{{fork}}\" into production as \"{{grand}}\"? The current production data is preserved as a backup fork.",
-        "description": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
+        "description": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. When the parent or the fork ran before, the parent is started afterwards. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
         "descriptionShort": "Make a validated fork the production repository under its parent name",
         "failed": "Promote failed",
         "grandNotFound": "Grand repo not found for fork \"{{name}}\"",
@@ -2311,6 +2366,13 @@
         },
         "notTogether": "\"{{fork}}\" and its app \"{{grand}}\" are not both on \"{{machine}}\", and a promote needs them on one machine. Not there: {{missing}}. Nothing was changed.",
         "configSaveFailedRepeat": "Promote of \"{{fork}}\" into \"{{grand}}\" finished on \"{{machine}}\", but the config could not be saved: {{reason}}. Nothing is lost. Run the same command again: the machine knows this promote and does not swap the data a second time, and the config is saved then. Until that, \"{{fork}}\" holds the old production data",
+        "startsAgain": "\"{{name}}\" ran before the promote and is started now, with the data of \"{{fork}}\"...",
+        "staysOff": "\"{{name}}\" was off before the promote and stays off. It has the data of \"{{fork}}\" now. To start it: {{command}}",
+        "startUnknown": "\"{{name}}\" was not started, because the machine does not say whether it ran before the promote. To start it: {{command}}",
+        "started": "\"{{name}}\" runs on \"{{machine}}\".",
+        "startFailed": "The promote is done, and \"{{name}}\" did not start. To start it: {{command}}",
+        "startFailedBack": "The old production data are kept. To go back to them: {{command}}",
+        "startWaits": "\"{{name}}\" ran before the promote and was not started, because the promote is not finished on this side. To start it after that: {{command}}",
         "notConfirmed": "The promote is done and the config is saved, but \"{{machine}}\" could not be told so: {{error}}. Until it is, it keeps the old production data from being deleted, replaced or started"
       },
       "refMachineConflict": "A repository ref derives its own machine. Use -m/--machine only for the machine-wide form: repo {{verb}} --all -m <machine>.",
@@ -2683,7 +2745,13 @@
         "apartUntilThen": "This config has one place for an app and its forks. Until this is settled, commands do not find the one that is elsewhere by its name, and its scheduled backup can be missing. It goes on running.",
         "apartDelete": "Delete {{name}} on {{there}} for good, with what it took in since the move",
         "movedLater": "Try again when \"{{to}}\" answers.",
-        "movedAgain": "Ask it again"
+        "movedAgain": "Ask it again",
+        "partLeftBack": "\"{{name}}\" is back on \"{{machine}}\".",
+        "partLeftStill": "\"{{name}}\" is still on \"{{there}}\".",
+        "partLeftUnknown": "\"{{name}}\" can still be on \"{{there}}\", which could not be asked.",
+        "partLeftApp": "Its app \"{{app}}\" is on another machine.",
+        "partLeftNext": "Nothing failed. These commands bring together what belongs together, and until then each goes on as it is.",
+        "waiting": "Waiting for \"{{machine}}\", up to {{minutes}} minutes: {{reason}}. It went away while \"{{name}}\" was coming back, and this goes on by itself from there. Ctrl-C ends the waiting alone and loses no data. This goes on later: {{command}}"
       },
       "deleted": {
         "description": "Deleted repositories that machines still keep",
@@ -2703,7 +2771,8 @@
           "otherConfig": "{{name}} (not in this config)",
           "ports": "\"{{name}}\" on \"{{machine}}\": {{ports}}",
           "problemNoRecord": "It stays, and takes its space. No config entry here has its disk key, so ask whoever deleted it.",
-          "incomplete": "The list of \"{{machine}}\" is not complete: {{reason}}."
+          "incomplete": "The list of \"{{machine}}\" is not complete: {{reason}}.",
+          "notNoted": "\"{{name}}\" ({{guid}}) on \"{{machine}}\" is still deleted for good by itself, {{when}} at the earliest. Its datastore takes no more notes, most likely because it is full."
         }
       },
       "ownPort": {
@@ -2735,7 +2804,8 @@
       },
       "expected": {
         "otherName": "{{name}} holds the old data of {{app}} since the promote of {{at}}: the only way back from it. The machine knows it as {{keptAs}}, and this config calls it {{name}}.\nIf this config is older than that promote, say no and use the one that ordered it. Say yes only if somebody has renamed the entry since. Go on with these data?"
-      }
+      },
+      "arrivedWith": "{{text}}. On {{machine}}: {{command}}"
     },
     "backup": {
       "browse": {
@@ -2878,7 +2948,8 @@
         "takenAsCopy": "{{source}} is still on its machine, so {{name}} is restored as a copy: its mailers, schedules and workers are held back, and its network reaches the container registries only. To restore it as the app itself, add --lineage original",
         "takenAsApp": "{{source}} is gone from its machine, so {{name}} is restored as the app itself, with all its mailers, schedules and workers. For a copy, add --lineage fork",
         "takenAsAppUnseen": "The machine of {{source}} does not answer, so it is not known whether the app still runs there. {{name}} is restored as the app itself, with all its mailers, schedules and workers. If {{source}} runs somewhere, both send the same mail. For a copy, add --lineage fork",
-        "chooseUnseen": "Nothing was restored. The machine of {{source}} does not answer, so it is not known whether the app still runs there. Choose what {{name}} is and run the restore again. The app itself (--lineage original): it starts with all its mailers, schedules and workers, which is right when that machine is lost. If {{source}} runs somewhere, both send the same mail and run the same jobs. A copy (--lineage fork): it starts without them, and its data can be looked into"
+        "chooseUnseen": "Nothing was restored. The machine of {{source}} does not answer, so it is not known whether the app still runs there. Choose what {{name}} is and run the restore again. The app itself (--lineage original): it starts with all its mailers, schedules and workers, which is right when that machine is lost. If {{source}} runs somewhere, both send the same mail and run the same jobs. A copy (--lineage fork): it starts without them, and its data can be looked into",
+        "autostartOff": "Autostart is off for it on \"{{machine}}\", so a boot does not start it. To switch it on: rdc repo admin autostart enable {{name}}"
       },
       "retention": {
         "clear": {
@@ -4079,7 +4150,9 @@
       },
       "finished": {
         "succeeded": "Job {{jobId}} succeeded.",
-        "other": "Job {{jobId}} {{state}}. {{error}}"
+        "other": "Job {{jobId}} {{state}}. {{error}}",
+        "moveOpen": "This was the job of a move, and it can have ended after the app was put aside. Then the app runs nowhere until the move is finished. Where it is, only \"{{from}}\" knows. The same 'rdc repo migrate' again asks that machine and goes on from there.",
+        "moveOpenNext": "The job can have ended after \"{{name}}\" was put aside. Then \"{{name}}\" runs nowhere until the move is finished. Where it is, only \"{{from}}\" knows. This asks that machine and goes on from there: {{command}}"
       },
       "machineRequired": "No ticket for job {{jobId}} in this config. Pass -m <machine> to say where it runs.",
       "noJobId": "Request {{requestId}} on {{machine}} has no job id ({{state}}): its start was never confirmed, so the machine has no job to ask about. Drop the ticket with: rdc job dismiss {{requestId}}",
@@ -4934,11 +5007,11 @@
       "clusterOpBlocked": "Cluster command \"{{command}}\" is blocked in agent mode. Cluster operations provision or tear down real infrastructure, so an agent cannot authorize them itself. User: to allow this, set REDIACC_ALLOW_CLUSTER_OPS=<cluster-name> (or * for all clusters) in your terminal BEFORE starting the agent session. An override set from inside the agent is not accepted.",
       "configEdit": "Editing the config is blocked in agent environments: the interactive editor, --apply and --reveal can rewrite the whole config or print its secrets, and no override exists.\n\nAlternatives:\n  • rdc config edit --dump --redacted > config.jsonc    (read-only, redacted)\n  • rdc config field set --pointer <pointer> --current <old> --new <new>",
       "fieldReveal": "--reveal for sensitive field {{pointer}} is blocked in agent environments. Agents should use --digest. A real user at an interactive terminal can --reveal.",
-      "fieldByPerson": "Only a person may change {{pointers}}: it decides what an AI agent may do, who may log in, which server is believed or gets a stored key, or which program runs. An AI agent and a served request are refused, with --current too. Ask the person to make the change at a terminal",
+      "fieldByPerson": "Only a person may change {{pointers}}: it decides what an AI agent may do, who may log in, which server is believed or gets a stored key, or which program runs. An AI agent and a served request are refused, with --current too.",
       "notVisible": "{{pointers}}: not visible to this run, which was given only a part of the config. Make the change from the console or a terminal, where the whole config is open",
-      "configReplace": "Nothing was changed. This would replace or remove values that an AI agent has to prove it knows: {{pointers}}. Ask a person to run the command",
-      "importLimited": "Config \"{{name}}\" is limited by a policy, and a copy of its machines in another config would leave that policy behind. Ask a person to run the command",
-      "configRecover": "An AI agent cannot restore the backup of a config: the backup can hold an older policy and older credentials. Ask a person to run the command at a terminal",
+      "configReplace": "Nothing was changed. This would replace or remove values that an AI agent has to prove it knows: {{pointers}}.",
+      "importLimited": "Config \"{{name}}\" is limited by a policy, and a copy of its machines in another config would leave that policy behind.",
+      "configRecover": "An AI agent cannot restore the backup of a config: the backup can hold an older policy and older credentials.",
       "vaultDisable": "Nothing was changed. Only a person may unlink config \"{{name}}\" from its store: the local copy holds its credentials without the seal of the store, and no policy governs it. Ask a person to run \"{{cmd}}\" at a terminal",
       "serverChange": "Config \"{{name}}\" is linked to a store or carries a policy, so only a person may point it at an account server that it does not name. Nothing was changed. Ask a person to run the command with --server {{server}} at a terminal",
       "lineageField": "{{pointer}}: whether a repository is a fork or an original is for a person to say, because it decides what an AI agent may do with it. Ask them to run \"rdc repo policy set <repo> --lineage fork\" or \"--lineage original\" at a terminal. A fork to work on is made with \"rdc repo fork\"",
@@ -4970,9 +5043,9 @@
       "dedicatedWrapper": "Agents cannot run \"{{program}}\" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  {{dedicated}}",
       "lineageByPerson": "Nothing was changed. Whether \"{{name}}\" is a real app or a copy is for a person to say: it decides about its network, its mailers and what an AI agent may do with it. Ask them which one it is, and to run \"rdc repo policy set {{name}} --lineage {{lineage}}\" at a terminal if that is right. An AI agent, a served request, a script and --yes do not count",
       "workersByPerson": "Nothing was changed. The mailers, schedules and workers of a fork send real mail and work on real orders, so only a person can let them run. Ask them to run \"rdc repo policy set {{name}} --workers run\" at a terminal if that is right. An AI agent, a served request, a script and --yes do not count",
-      "takeBackByPerson": "Nothing was stopped. To start \"{{name}}\" with its own data changes what its site shows, and what came in since is only in the old copy. Only a person can decide that. Ask them to run the command at a terminal. An AI agent, a served request, a script and --yes do not count",
-      "restoreUnseen": "Nothing was restored. The machine of \"{{source}}\" does not answer, so it is not known whether the app still runs there. A second one would send its mail and run its jobs twice, and only a person can judge that. To look into the backup, restore a copy: add --lineage fork. Or ask them to run the restore at a terminal",
-      "restoreAsApp": "Nothing was restored. That \"{{name}}\" is the app itself and not a copy is for a person to say: it would start with all its mailers, schedules and workers. To look into the backup, restore a copy: add --lineage fork. Or ask them to run the restore at a terminal"
+      "takeBackByPerson": "Nothing was stopped. To start \"{{name}}\" with its own data changes what its site shows, and what came in since is only in the old copy. Only a person can decide that. An AI agent, a served request, a script and --yes do not count",
+      "restoreUnseen": "Nothing was restored. The machine of \"{{source}}\" does not answer, so it is not known whether the app still runs there. A second one would send its mail and run its jobs twice, and only a person can judge that. To look into the backup, restore a copy: add --lineage fork.",
+      "restoreAsApp": "Nothing was restored. That \"{{name}}\" is the app itself and not a copy is for a person to say: it would start with all its mailers, schedules and workers. To look into the backup, restore a copy: add --lineage fork."
     },
     "approval": {
       "needsTap": "This command needs your approval with a passkey ({{reasons}}).",
@@ -5159,6 +5232,13 @@
       "listTargetExclusive": "Pass at most one of -m or --datastore. A datastore already knows which machine holds it.",
       "networkIdInUse": "Network ID {{networkId}} for repository \"{{repository}}\" is already held by {{holder}} on machine \"{{machine}}\". Run `rdc config reconcile` to adopt the IDs the machine records.",
       "networkIdNotRecorded": "Machine \"{{machine}}\" holds repository \"{{repository}}\" but records no network ID for it, so none can be adopted. Bring the repository up once on the machine, then run `rdc config reconcile`.",
+      "networkIdNext": "Network ID {{networkId}} for \"{{repository}}\" is taken by {{holder}}, so it gets {{next}}.",
+      "networkIdTaken": "Nothing was made of \"{{repository}}\": network ID {{networkId}} is taken on machine \"{{machine}}\" by {{holder}}. Look at what is there with `rdc machine health {{machine}}`, and give the command again.",
+      "networkIdJob": "a running job ({{name}})",
+      "networkIdSomeJob": "a running job",
+      "networkIdGrant": "limits or rights that belong to {{name}}",
+      "networkIdSomeGrant": "limits or rights of another repository",
+      "networkIdSomebody": "something else on the machine",
       "networkIdsUnknown": "Machine \"{{machine}}\" did not say which network IDs it uses, so nothing new gets one there.",
       "networkIdsUnknownNext": "Look at the machine, and give the command again when it answers.",
       "networkIdsUnknownLook": "Look at \"{{machine}}\"",
@@ -5364,7 +5444,9 @@
       "replaceQuestion": "{{path}} already exists (last changed {{modified}} UTC). Replace it? What is there now is lost.",
       "exists": "{{path}} already exists (last changed {{modified}} UTC). Nothing was written. Choose another path, or pass --force to replace it."
     },
-    "checkpointNotAccepted": "--checkpoint is not accepted in this version, and nothing was changed. Without it the app starts from its disk."
+    "checkpointNotAccepted": "--checkpoint is not accepted in this version, and nothing was changed. Without it the app starts from its disk.",
+    "personRuns": "A person runs this command in a terminal of their own.",
+    "personRunsElse": "Otherwise a person runs this command in a terminal of their own."
   },
   "feedback": {
     "ambiguousId": "More than one report starts with \"{{id}}\"; give more of the id.",
@@ -5664,7 +5746,8 @@
         "cannotRenameHere": "The datastore {{datastore}} on \"{{machine}}\" cannot set a repository aside. Nothing was deleted.",
         "stillOpen": "Something on \"{{machine}}\" still uses the disk of \"{{repository}}\", so it was not moved.",
         "busy": "\"{{machine}}\" is working on \"{{repository}}\" right now. Run the command again in a few minutes.",
-        "unsettled": "A promote of \"{{repository}}\" on \"{{machine}}\" was cut off and is not finished. Run the same rdc repo promote again first."
+        "unsettled": "Something about \"{{repository}}\" on \"{{machine}}\" has to be settled first, and nothing was changed.",
+        "unsettledWhy": "Something about \"{{repository}}\" on \"{{machine}}\" has to be settled first, and nothing was changed. The machine says: {{why}}"
       }
     },
     "destroyGuard": {

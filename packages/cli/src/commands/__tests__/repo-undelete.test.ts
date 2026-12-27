@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 /**
  * `repo undelete`: the config entry, the machine and the cloud backups come back together, or stay as they were. The config
@@ -111,6 +111,7 @@ const answerOf = vi.hoisted(() => (call: Call): unknown => {
   return h.autostart ? {} : new Error('no');
 });
 vi.mock('../../services/executor/executor-factory.js', () => ({
+  isBackgroundRequested: () => false,
   getExecutor: () => ({
     execute: (call: Call) => {
       const said = answerOf(call);
@@ -183,6 +184,7 @@ vi.mock('../../services/core/output.js', () => {
 });
 
 const { registerRepoUndeleteCommand } = await import('../repo-undelete.js');
+const { setWaitClock } = await import('../../services/repo/machine-again.js');
 const { dropOpenCancel, repeatOpenCancels } = await import(
   '../../services/backup/open-mark-cancels.js'
 );
@@ -290,6 +292,9 @@ describe('repo undelete', () => {
   });
 
   it('a call that was cut off is looked at again: back is back, and else nothing is changed', async () => {
+    let now = 0;
+    setWaitClock({ now: () => now, sleep: (ms) => Promise.resolve(void (now += ms)) });
+    onTestFinished(() => setWaitClock());
     h.undelete = [new Error('connection lost')];
     h.lists.m1 = LIVES;
     await run('shop');

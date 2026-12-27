@@ -16,10 +16,10 @@ import type { DeletedEntry } from '../services/repo/deleted-contract.js';
 import { listDeleted, objectsIn, sameGuid } from '../services/repo/deleted-week.js';
 import { machineOf } from '../services/repo/machine-of.js';
 import { lastWrites, olderDiskOf, untilWhen } from '../services/repo/two-disks.js';
-import { ERROR_CODES } from '../types/errors.js';
 import { isAiAsking } from '../utils/ai-asking.js';
-import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
+import { stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
+import { personOnly } from '../utils/person-only.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { renderDeleteRefusal } from './repo-delete-week.js';
 import { printRepoResult } from './repo-job-outcome.js';
@@ -81,11 +81,9 @@ async function find(
 
 export async function deleteOldDisk(ref: string, options: OldDiskOptions): Promise<void> {
   if (isAiAsking()) {
-    throw new CliExitError(
-      ERROR_CODES.PERMISSION_DENIED,
-      t('commands.repo.delete.oldDisk.agentRefused'),
-      { details: ['AGENT_BLOCKED'] }
-    );
+    throw personOnly(t('commands.repo.delete.oldDisk.agentRefused'), {
+      details: ['AGENT_BLOCKED'],
+    });
   }
   const meant = await meantBy(ref);
   const { repository, machine, guid } = meant;

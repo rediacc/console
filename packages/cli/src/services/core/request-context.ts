@@ -31,6 +31,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import type { NextAction } from '../../types/errors.js';
 import type { Executor, RenetEvent } from '../executor/types.js';
 
 /**
@@ -48,8 +49,8 @@ export interface OutputState {
   warnings: string[];
   operationDurationMs: number | null;
   timelineRendered: boolean;
-  /** The failure a command recorded with outputService.fail(): its exit code and what failed. */
-  failure: { exitCode: number; message: string } | null;
+  /** What a command recorded with outputService.fail() or partLeft(): its exit code, what is to say, and the commands that go on. */
+  failure: { exitCode: number; message: string; code?: string; next?: NextAction } | null;
 }
 
 export function createOutputState(): OutputState {

@@ -59,6 +59,7 @@ vi.mock('../../services/executor/local-executor.js', () => ({
   },
 }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
+  isBackgroundRequested: () => false,
   getExecutor: () => ({ execute: mockExecute }),
 }));
 

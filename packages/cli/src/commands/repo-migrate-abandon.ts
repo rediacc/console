@@ -11,12 +11,18 @@ import { busyError } from '../services/executor/busy.js';
 import type { ExecuteResult } from '../services/executor/types.js';
 import type { MoveAbandoned } from '../services/repo/deleted-contract.js';
 import { readRefusal } from '../services/repo/deleted-week.js';
-import { abandonMove, askSource, type Moving, wordsOf } from '../services/repo/move.js';
+import {
+  abandonMove,
+  askSource,
+  type Moving,
+  moveCommand,
+  wordsOf,
+} from '../services/repo/move.js';
 import type { NextAction } from '../types/errors.js';
 import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { formatBytes } from '../utils/format.js';
 import { findUnfinished } from './repo-migrate-before.js';
-import { busyBy, type MoveOf, moveCommand } from './repo-migrate-said.js';
+import { busyBy, type MoveOf } from './repo-migrate-said.js';
 
 const namesOf = (members: readonly Moving[]): string => members.map(({ name }) => name).join(', ');
 

@@ -26,21 +26,24 @@ import { exactRefs } from '../services/repo/exact-ref.js';
 import { configMachines, diskStateOf, recordDeletedList } from '../services/repo/kept-disks.js';
 import { machineOf } from '../services/repo/machine-of.js';
 import { machineWords } from '../services/repo/machine-words.js';
-import { listRepoGuids } from '../services/repo/repo-mount-check.js';
+import { listRepoGuids, probeRepoRow } from '../services/repo/repo-mount-check.js';
 import type { ArchivedRepository, RepositoryConfig } from '../types/index.js';
 import { logForAi } from '../utils/ai-asking.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
-import { getOutputFormat } from '../utils/errors.js';
+import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { utcTime } from '../utils/utc-time.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
 import { deleteAsMeant, type Meant } from './repo-delete-expected.js';
 import { keepLeftDisk } from './repo-delete-left.js';
 import { hasOther, otherPlaces, settleBackupsOf } from './repo-delete-places.js';
+import { isFork } from './repo-delete-settle.js';
 import {
   answerFor,
   assertPersonDeletesNow,
+  bringBackNext,
   eraseKeyNext,
+  kindOf,
   noEndOfWeek,
   purgeNeedsNow,
   renderDeleteRefusal,
@@ -142,13 +145,55 @@ async function findUnnamed(
   return { record, machine };
 }
 
-async function mayGoOn(name: string, machine: string, yes: boolean | undefined): Promise<boolean> {
-  if (yes) return true;
+/** The disk is in its place, as far as this config knows: it can be the one in use, so it is asked about as a living one. */
+const isInPlace = ({ record }: AsideRecord): boolean => record.asideLeft !== undefined;
+
+/** Whether it runs; null when the machine does not say. */
+async function runsThere(aside: AsideRecord, debug: boolean | undefined): Promise<boolean | null> {
+  const { record, machine, datastore } = aside;
+  const row = await probeRepoRow(record.repositoryGuid, machine, { datastore, debug });
+  const runs = row?.containers_running;
+  return typeof runs === 'boolean' ? runs : null;
+}
+
+/** What is lost, said before anything is deleted. One that can be a copy is asked about as a copy, which gets no week. */
+async function questionFor(aside: AsideRecord, now: boolean, debug?: boolean): Promise<string> {
+  const { record, machine } = aside;
+  const about = { repository: nameOf(record), machine };
+  const confirm = t('commands.repo.delete.confirm', about);
+  if (!isInPlace(aside)) return confirm;
+  const isOriginal = (await kindOf(record)) === 'original';
+  const runs = await runsThere(aside, debug);
+  return [
+    ...(runs === true ? [t('commands.repo.delete.runsThere', about)] : []),
+    ...(runs === null ? [t('commands.repo.delete.runsUnknown', about)] : []),
+    ...(isOriginal ? [] : [t('commands.repo.delete.copyLoses', about)]),
+    isOriginal && !now ? t('commands.repo.delete.confirmWeek', about) : confirm,
+  ].join(' ');
+}
+
+async function mayGoOn(aside: AsideRecord, options: AsideDeleteOptions): Promise<boolean> {
+  if (options.yes) return true;
   const { askConfirm } = await import('../utils/prompt.js');
-  const question = t('commands.repo.delete.confirm', { repository: name, machine });
-  if (await askConfirm(question)) return true;
+  if (await askConfirm(await questionFor(aside, options.now === true, options.debug))) return true;
   outputService.info(t('status.cancelled'));
   return false;
+}
+
+/** What `--dry-run` says. `now`: null when only the machine can tell whether this one gets the week. */
+async function previewOf(aside: AsideRecord, options: AsideDeleteOptions): Promise<object> {
+  const { record, machine } = aside;
+  const about = { repository: nameOf(record), machine, guid: record.repositoryGuid };
+  const now = options.now === true;
+  if (!isInPlace(aside)) {
+    return { dryRun: true, ...about, alreadyAside: true, asideUntil: record.asideUntil, now };
+  }
+  const kind = await kindOf(record);
+  return {
+    ...{ dryRun: true, ...about, alreadyAside: false, asideUntil: null },
+    now: kind === 'unsure' && !now ? null : now || kind === 'copy',
+    runs: await runsThere(aside, options.debug),
+  };
 }
 
 /** The record says no longer that a disk is kept, and its backups are marked from now, or go. */
@@ -160,37 +205,39 @@ async function settleEnded(aside: AsideRecord, purgeBackups: boolean): Promise<v
   await settleBackupsOf({ repository, record, machine, purgeBackups, isInUse: false });
 }
 
+/** Backups go only with the last disk that they are of, and never by a fork: its snapshots are in the line of its app. */
+async function assertMayPurge({ record, machine }: AsideRecord, now: boolean): Promise<void> {
+  const repository = nameOf(record);
+  const guid = record.repositoryGuid;
+  if (isFork(record)) {
+    throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository }));
+  }
+  if (!now) throw purgeNeedsNow(repository);
+  const { live, kept } = await otherPlaces(guid, machine);
+  const place = live ?? kept.at(0)?.machine;
+  if (place !== undefined) {
+    throw stateMismatch(t('commands.repo.delete.purgeOtherPlace', { repository, machine, place }));
+  }
+  warnOfGuests(repository, await guestsOf(guid));
+}
+
 /** What has to be right before the machine is asked. False when a person says no, or for a preview, which is printed. */
 async function mayAsk(aside: AsideRecord, options: AsideDeleteOptions): Promise<boolean> {
   const { record, machine } = aside;
   const name = nameOf(record);
-  const guid = record.repositoryGuid;
   const now = options.now === true;
   if (now) await assertPersonDeletesNow(name, machine, options.dryRun);
-  if (options.purgeBackups) {
-    if (!now) throw purgeNeedsNow(name);
-    const { live, kept } = await otherPlaces(guid, machine);
-    const place = live ?? kept.at(0)?.machine;
-    if (place !== undefined) {
-      throw stateMismatch(
-        t('commands.repo.delete.purgeOtherPlace', { repository: name, machine, place })
-      );
-    }
-    warnOfGuests(name, await guestsOf(guid));
-  }
+  if (options.purgeBackups) await assertMayPurge(aside, now);
   if (options.dryRun) {
-    const { asideUntil } = record;
-    outputService.print(
-      { dryRun: true, repository: name, machine, guid, alreadyAside: true, asideUntil, now },
-      getOutputFormat()
-    );
+    outputService.print(await previewOf(aside, options), getOutputFormat());
     return false;
   }
   const machines = (await configService.getCurrent())?.resources?.machines;
   if (!machines?.[machine]) {
     throw stateMismatch(t('commands.repo.delete.asideMachineGone', { repository: name, machine }));
   }
-  return !now || (await mayGoOn(name, machine, options.yes));
+  // One that lies aside already is asked for its first date again, and loses nothing by that.
+  return (!now && !isInPlace(aside)) || (await mayGoOn(aside, options));
 }
 
 /** Whether the machine still keeps the disk. Throws when it cannot say, and when the repository lives there again. */
@@ -225,12 +272,15 @@ async function tryLeftAgain(
   const repository = nameOf(record);
   const guid = record.repositoryGuid;
   const { live: to } = await otherPlaces(guid, machine);
+  outputService.info(t('commands.repo.delete.starting', { repository, machine }));
   if (now) {
     if (!(await deleteLeft(aside, debug))) return;
   } else if (to === undefined) {
     if (!(await keepLeft(aside, debug))) return;
   } else {
-    await keepLeftDisk({ guid, repoKey: repository, from: machine, to, datastore, debug });
+    const mayBeCopy = (await kindOf(record)) !== 'original';
+    const left = { guid, repoKey: repository, from: machine, to, datastore, debug, mayBeCopy };
+    await keepLeftDisk(left);
   }
   printRepoResult({ repository, repositoryGuid: guid, machine, action: 'delete' });
 }
@@ -289,7 +339,7 @@ export async function deleteArchivedAside(
   const { machine, record } = aside;
   const repository = nameOf(record);
   const now = options.now === true;
-  if (record.asideLeft !== undefined) {
+  if (isInPlace(aside)) {
     await tryLeftAgain(aside, now, options.debug);
     return;
   }
@@ -323,7 +373,7 @@ export async function deleteArchivedAside(
     return;
   }
   await settleKept(aside, answer as DeleteKeepAnswer);
-  print(answerFor(answer));
+  print({ ...answerFor(answer), next: bringBackNext(repository, machine) });
 }
 
 /** The first mark stays, so sending it again only makes up for one that the server did not get. */

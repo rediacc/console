@@ -343,7 +343,7 @@ describe('machine prune', () => {
   it('the orphaned-repos form plans no ssh cleanup: it follows a real deletion, on the client', async () => {
     answer = RUNNING;
 
-    await run(registerPruneCommand, 'prune', 'm1', '--orphaned-repos');
+    await run(registerPruneCommand, 'prune', 'm1', '--orphaned-repos', '--yes');
     await run(registerPruneCommand, 'prune', 'm1', '--orphaned-repos', '--dry-run');
 
     expect(stepNames(executed[0])).toEqual(['renderPruneOutcome']);
@@ -354,7 +354,7 @@ describe('machine prune', () => {
   it('control: a job still running prints nothing', async () => {
     answer = RUNNING;
 
-    await run(registerPruneCommand, 'prune', 'm1');
+    await run(registerPruneCommand, 'prune', 'm1', '--yes');
 
     expect(mocks.print).not.toHaveBeenCalled();
     expect(mocks.success).not.toHaveBeenCalled();

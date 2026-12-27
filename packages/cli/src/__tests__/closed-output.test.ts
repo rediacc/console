@@ -1,7 +1,7 @@
 /**
  * What rdc does when the reader of its output goes away, with real processes and real pipes of a shell. Every run has its
  * own limit, after which its whole process group is ended, so a fault shows as a red test and never as a process that
- * goes on computing.
+ * goes on computing. A run also ends by itself when the test process is gone, since nobody is left then to end it.
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -77,9 +77,17 @@ interface Run {
   stderr: string;
 }
 
-/** Run a line of bash with `pipefail`; `$RDC` stands for rdc. `type` is typed into its terminal once `when` exists. */
-function bash(line: string, typed?: { when: string; text: string }): Promise<Run> {
-  const script = `set -o pipefail; rdc() { eval "$RDC" '"$@"'; }; ${line}`;
+/** Ends the process group of a line once `owner` is gone. It holds no stream of the line, and goes with it. */
+const guard = (owner: number) =>
+  `(while kill -0 ${owner}; do sleep 1; done; kill -KILL 0) </dev/null >/dev/null 2>&1 & guard=$!; trap 'kill "$guard"' EXIT`;
+
+/** Run a line of bash with `pipefail`; `$RDC` stands for rdc. `typed` is typed into its terminal once `when` exists. */
+function bash(
+  line: string,
+  typed?: { when: string; text: string },
+  owner = process.pid
+): Promise<Run> {
+  const script = `${guard(owner)}; set -o pipefail; rdc() { eval "$RDC" '"$@"'; }; ${line}`;
   const [command, args] = typed
     ? ['script', ['-qefc', `bash -c '${script.replaceAll("'", `'\\''`)}'`, '/dev/null']]
     : ['bash', ['-c', script]];
@@ -129,6 +137,28 @@ const INITIALIZE = JSON.stringify({
 
 const read = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8').trim() : undefined);
 const record = () => read(path.join(home, 'state', 'rediacc', 'feedback', 'recent.jsonl')) ?? '';
+
+// BLOCKER: process groups of bash, which a Windows runner does not have.
+describe.skipIf(process.platform !== 'linux')('a run whose test process is gone', () => {
+  it.each([
+    ['a pipe', false],
+    ['a terminal', true],
+  ])(
+    'ends with every process of its line, in %s',
+    async (_name, inTerminal) => {
+      const started = path.join(home, 'started');
+      const owner = spawn('sh', ['-c', `while [ ! -e "${started}" ]; do sleep 0.1; done`]);
+      const line = `rdc repo logs shop --follow | while read -r _; do touch "${started}"; done`;
+      const never = { when: path.join(home, 'never'), text: '' };
+      const run = await bash(line, inTerminal ? never : undefined, owner.pid);
+      // The streams close only when the last process that holds them has ended.
+      expect(existsSync(started)).toBe(true);
+      expect(run.code).not.toBe('limit');
+      expect(run.code).not.toBe(0);
+    },
+    TEST_MS
+  );
+});
 
 // BLOCKER: bash pipelines, `script` and XDG directories, none of which a Windows runner has.
 describe.skipIf(process.platform !== 'linux')('a reader that goes away', () => {

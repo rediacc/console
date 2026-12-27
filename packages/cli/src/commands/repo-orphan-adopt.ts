@@ -18,11 +18,11 @@ import type { DeletedEntry } from '../services/repo/deleted-contract.js';
 import { entryOf, listDeleted } from '../services/repo/deleted-week.js';
 import { configsThatKnow } from '../services/repo/prune.js';
 import { type ListedRepo, listRepos } from '../services/repo/repo-mount-check.js';
-import { ERROR_CODES } from '../types/errors.js';
 import type { RepositoryConfig } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
-import { ambiguous, CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
+import { ambiguous, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { personOnly } from '../utils/person-only.js';
 import { generateSSHKeyPair } from '../utils/ssh-keygen.js';
 import { utcTime } from '../utils/utc-time.js';
 import { assertMachineExists } from './_validate.js';
@@ -145,11 +145,9 @@ async function assertSamePlace(name: string, machine: string): Promise<void> {
 
 function assertPersonHere(): void {
   if (currentRequestContext() === undefined && !isAgentEnvironment()) return;
-  throw new CliExitError(
-    ERROR_CODES.PERMISSION_DENIED,
-    t('commands.repo.admin.orphan.adopt.personOnly'),
-    { details: ['AGENT_BLOCKED'] }
-  );
+  throw personOnly(t('commands.repo.admin.orphan.adopt.personOnly'), {
+    details: ['AGENT_BLOCKED'],
+  });
 }
 
 type Holder = Awaited<ReturnType<typeof keyHolder>>;

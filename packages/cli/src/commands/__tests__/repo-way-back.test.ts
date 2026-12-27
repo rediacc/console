@@ -24,6 +24,7 @@ await vi.hoisted(async () => {
 
 import { JobOverlapRefusedError } from '../../services/executor/job-refusals.js';
 import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
+import type { AsideRecord } from '../repo-delete-aside.js';
 import {
   END,
   entry,
@@ -92,7 +93,8 @@ vi.mock('../../utils/agent-guard.js', async (orig) => ({
   isAgentEnvironment: () => person.isAgent,
 }));
 vi.mock('../../utils/prompt.js', () => ({
-  askConfirm: (question: string) => Promise.resolve(said.push(question) > 0),
+  askConfirm: (question: string) =>
+    Promise.resolve(said.push(question) > 0 && (person.says || process.env.REDIACC_YES === '1')),
   askInPerson: (question: string) => Promise.resolve(said.push(question) > 0 && person.says),
   askTyped: () => Promise.resolve(''),
 }));
@@ -103,10 +105,12 @@ vi.mock('../../utils/errors.js', async (orig) => ({
     throw error;
   },
 }));
-vi.mock('../../services/core/output.js', () => {
+vi.mock('../../services/core/output.js', async () => {
+  const { setExitCode } = await import('../../services/core/request-context.js');
+  const partLeft = vi.fn(() => setExitCode(17));
   const say = (text: string) => void said.push(text);
   const about = { getCommandName: () => 'repo', getWarnings: () => [], getDurationMs: () => 0 };
-  const silent = { print: vi.fn(), setTimelineRendered: vi.fn() };
+  const silent = { partLeft, print: vi.fn(), setTimelineRendered: vi.fn() };
   return {
     outputService: { info: say, success: say, warn: say, error: say, ...silent, ...about },
   };
@@ -126,6 +130,7 @@ const { resolveRepoRef } = await import('../../utils/repo-target.js');
 const { getExecutor, resetVaultDirectives } = await import(
   '../../services/executor/executor-factory.js'
 );
+const { deleteArchivedAside } = await import('../repo-delete-aside.js');
 const { handleRepoList } = await import('../repo-batch-utils.js');
 const { registerRepoPromoteCommand } = await import('../repo-promote.js');
 const { registerRepoBackupCommands } = await import('../repo-backup.js');
@@ -496,8 +501,136 @@ describe('an app that comes back without its forks', () => {
       forksElsewhere: [{ name: 'shop:test', guid: TEST, machine: NEW, isSure: true, commands }],
       newerCopy: { is: 'kept', machine: NEW, until: END },
     });
+    const { outputService } = await import('../../services/core/output.js');
+    const [message, next] = vi.mocked(outputService.partLeft).mock.calls.at(-1) ?? [];
+    expect(message).toMatch(/partLeftBack:.*"machine":"r401a".*partLeftStill:.*"name":"shop:test"/);
+    expect(message).not.toMatch(/fail/i);
+    // The same commands, in the place where the next step of every answer stands.
+    expect(next?.options?.map(({ run: one }) => one)).toEqual(commands);
     for (const command of commands) await runPrinted(command);
     await everythingAt(OLD);
+  });
+
+  describe('the fork that stayed is deleted by its name and its machine', () => {
+    const THERE = `shop:test@${NEW}`;
+    const left = {
+      record: { ...record(TEST, FORK), name: 'shop', tag: 'test', deletedAt: END, asideLeft: 'x' },
+      machine: NEW,
+    } as unknown as AsideRecord;
+    const ends = () => h.calls.filter((c) => c.functionName.startsWith('repository_delete'));
+    const isEnding = (name: string) => /_delete(_keep|_end)?$/.test(name);
+    const questionOf = (from: number) =>
+      said.slice(from).filter((text) => /commands\.repo\.delete\.confirm/.test(text));
+    beforeEach(async () => {
+      await run('undelete', `shop@${OLD}`, '-y');
+      h.calls = [];
+    });
+
+    it('a no: the person has read what is lost and that it runs, and nothing was asked of the machine but to look', async () => {
+      const from = said.length;
+      person.says = false;
+      await run('delete', THERE);
+      expect(questionOf(from)).toHaveLength(1);
+      expect(questionOf(from)[0]).toMatch(
+        /delete\.runsThere:.*"machine":"r401b".*delete\.copyLoses:.*"repository":"shop:test".*delete\.confirm:/
+      );
+      expect(questionOf(from)[0]).not.toContain('confirmWeek');
+      expect(h.disks.get(`${NEW}/${TEST}`)).toBe('lives');
+      expect(ends().filter((c) => isEnding(c.functionName))).toEqual([]);
+      expect(said.at(-1)).toContain('status.cancelled');
+    });
+
+    it('a yes: asked once, then gone, and no word of source images', async () => {
+      const from = said.length;
+      await run('delete', THERE);
+      expect(questionOf(from)).toHaveLength(1);
+      expect(h.disks.has(`${NEW}/${TEST}`)).toBe(false);
+      const text = said.slice(from).join('\n');
+      expect(text).toMatch(/delete\.starting:.*"repository":"shop:test"/);
+      expect(text).toMatch(/delete\.copyDeleted:.*"repository":"shop:test","machine":"r401b"/);
+      expect(text).not.toContain('sourceDeleted');
+    });
+
+    it('one that does not run is not said to run', async () => {
+      h.stopped = new Set([`${NEW}/${TEST}`]);
+      const from = said.length;
+      person.says = false;
+      await run('delete', THERE);
+      expect(questionOf(from)[0]).toContain('copyLoses');
+      expect(questionOf(from)[0]).not.toContain('runsThere');
+    });
+
+    it('a machine that does not say whether it runs: that is said, and not that it stands still', async () => {
+      h.breaks = 'repository_list';
+      const from = said.length;
+      person.says = false;
+      await deleteArchivedAside(left, {});
+      expect(questionOf(from)[0]).toMatch(/delete\.runsUnknown:.*copyLoses/);
+      await deleteArchivedAside(left, { dryRun: true });
+      expect(await printed()).toMatchObject({ runs: null });
+    });
+
+    it('-y goes on without a question, and says first that it is deleted', async () => {
+      const from = said.length;
+      await run('delete', THERE, '-y');
+      expect(h.disks.has(`${NEW}/${TEST}`)).toBe(false);
+      expect(said.slice(from).join('\n')).toMatch(/delete\.starting:/);
+    });
+
+    it('--dry-run changes nothing, and does not call a living fork one that lies aside', async () => {
+      await run('delete', THERE, '--dry-run');
+      expect(h.disks.get(`${NEW}/${TEST}`)).toBe('lives');
+      expect(await printed()).toMatchObject({
+        ...{ dryRun: true, repository: 'shop:test', machine: NEW, guid: TEST },
+        ...{ alreadyAside: false, asideUntil: null, now: true, runs: true },
+      });
+    });
+
+    it('--purge-backups is refused: its snapshots are in the line of its app', async () => {
+      const refused = await failureOf('delete', THERE, '--now', '--purge-backups', '-y');
+      expect(String(refused)).toContain('purgeForkRefused');
+      expect(h.disks.get(`${NEW}/${TEST}`)).toBe('lives');
+    });
+
+    it('--now of an AI is refused, and nothing is deleted', async () => {
+      person.isAgent = true;
+      expect(await failureOf('delete', THERE, '--now', '-y')).toMatchObject({
+        code: 'PERMISSION_DENIED',
+      });
+      expect(h.disks.get(`${NEW}/${TEST}`)).toBe('lives');
+    });
+  });
+
+  it.each([
+    ['shop:test', TEST, 'wayBackFork'],
+    ['shop:latest', SHOP, 'wayBack'],
+  ])(
+    'after a move the second way back of %s says what is lost with it',
+    async (name, guid, key) => {
+      const from = said.length;
+      const kept = { until: END, earliestEnd: END, endless: false };
+      await saySourceKept({ guid, name, from: OLD, to: NEW } as never, kept as never);
+      const line = said.slice(from).find((text) => text.includes('migrate.wayBack'));
+      expect(line?.split(':')[0]).toBe(`commands.repo.migrate.${key}`);
+    }
+  );
+
+  it('an app that the config calls no fork is asked about with its week, and is never deleted as a copy', async () => {
+    // Both lie at the new home, and the config has the family at the old one.
+    await run('undelete', `shop@${NEW}`, '-y');
+    await configFileStorage.update('rediacc', (config) => {
+      const shop = config.resources!.repositories!.shop;
+      shop.placement = { machine: OLD };
+      const { repositoryGuid, credential } = shop.tags.test;
+      shop.tags.test = { repositoryGuid, credential };
+      return config;
+    });
+    const from = said.length;
+    const refused = await failureOf('delete', `shop:test@${NEW}`);
+    expect(said.slice(from).find((text) => text.includes('delete.confirm'))).toMatch(/confirmWeek/);
+    // The machine says that it is a copy, which a yes to a week does not cover.
+    expect(String(refused)).toMatch(/isACopy.*copyOrApp:.*"machine":"r401b"/);
+    expect(h.disks.get(`${NEW}/${TEST}`)).toBe('lives');
   });
 
   it('the question before the delete of a fork says first what is lost', async () => {

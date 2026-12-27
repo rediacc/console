@@ -70,11 +70,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/cluster/cluster-membership.ts:203",
-      "packages/cli/src/services/cluster/cluster-membership.ts:212",
-      "packages/cli/src/services/cluster/cluster-membership.ts:234",
-      "packages/cli/src/services/cluster/cluster-membership.ts:243",
-      "packages/cli/src/services/cluster/cluster-membership.ts:244",
+      "packages/cli/src/services/cluster/cluster-membership.ts:219",
+      "packages/cli/src/services/cluster/cluster-membership.ts:228",
+      "packages/cli/src/services/cluster/cluster-membership.ts:250",
+      "packages/cli/src/services/cluster/cluster-membership.ts:259",
+      "packages/cli/src/services/cluster/cluster-membership.ts:260",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:331",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:362",
       "private/renet/pkg/functions/commands/kube.go:95"

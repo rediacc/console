@@ -25,6 +25,7 @@ import { getEffectiveConfigName } from '../config/config-name.js';
 import { uncut } from '../core/closed-output.js';
 import { writeStderr } from '../core/request-context.js';
 import { formatAge } from './duration.js';
+import { openEndOf } from './open-end.js';
 import {
   abandonedLine,
   runTicketSteps,
@@ -374,8 +375,12 @@ function formatNotice(ticket: Ticket, now: number): string {
     exitCode: ticket.exitCode ?? 1,
   };
   if (ticket.state === 'succeeded') return t('commands.job.notice.succeeded', params);
-  if (ticket.state === 'cancelled') return t('commands.job.notice.cancelled', params);
-  return t('commands.job.notice.failed', params);
+  const open = openEndOf(ticket, ticket);
+  const isCancelled = ticket.state === 'cancelled';
+  const ended = isCancelled
+    ? t('commands.job.notice.cancelled', params)
+    : t('commands.job.notice.failed', params);
+  return open === undefined ? ended : `${ended}\n${open}`;
 }
 
 // --- the cli.ts seam ---------------------------------------------------------

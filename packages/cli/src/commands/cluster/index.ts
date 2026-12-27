@@ -7,7 +7,11 @@ import {
   rehearseCluster,
 } from '../../services/cluster/cluster-fork.js';
 import { withClusterVerb } from '../../services/cluster/cluster-job.js';
-import { evictCluster, joinCluster } from '../../services/cluster/cluster-membership.js';
+import {
+  type EvictionAhead,
+  evictCluster,
+  joinCluster,
+} from '../../services/cluster/cluster-membership.js';
 import {
   createCluster,
   destroyCluster,
@@ -324,6 +328,25 @@ function registerSnapshot(cluster: Command): void {
     });
 }
 
+/** Say which machine leaves which cluster, what of it goes and stays, and what --force leaves unchecked; then ask. */
+async function mayEvict(ahead: EvictionAhead, isForced: boolean): Promise<boolean> {
+  const { machine, cluster, isLeftover } = ahead;
+  const about = { machine, cluster, datastores: ahead.held.join(', ') };
+  const question = [
+    isLeftover
+      ? t('commands.cluster.evict.ask.leftover', about)
+      : t('commands.cluster.evict.ask.leaves', about),
+    t('commands.cluster.evict.ask.goes', about),
+    t('commands.cluster.evict.ask.stays', about),
+    ...(isForced ? [t('commands.cluster.evict.ask.forced', about)] : []),
+    ...(ahead.held.length > 0 ? [t('commands.cluster.evict.ask.held', about)] : []),
+    t('commands.cluster.evict.ask.confirm', about),
+  ].join('\n');
+  if (await askConfirm(question)) return true;
+  outputService.info(t('status.cancelled'));
+  return false;
+}
+
 function registerMembership(cluster: Command): void {
   cluster
     .command('join')
@@ -350,14 +373,19 @@ function registerMembership(cluster: Command): void {
     .description(t('commands.cluster.evict.description'))
     .argument('<machine>', t('options.machineName'))
     .option('--force', t('commands.cluster.evict.forceOption'))
+    .option('-y, --yes', t('options.yes'))
     .option('--debug', t('options.debug'))
-    .action(async (machine: string, options: { force?: boolean } & DebugOpt) => {
+    .action(async (machine: string, options: { force?: boolean; yes?: boolean } & DebugOpt) => {
       const target = await configService.getLocalMachine(machine);
       await enforceResolvedTarget(CMD.CLUSTER_EVICT, {
         ...(target.cluster?.cluster ? { subject: target.cluster.cluster } : {}),
         clusterOp: { pathKey: CMD.CLUSTER_EVICT, params: {}, positionals: { machine } },
       });
-      await evictCluster(machine, { force: options.force, debug: options.debug });
+      await evictCluster(machine, {
+        force: options.force,
+        debug: options.debug,
+        ...(!options.yes && { mayEvict: (ahead) => mayEvict(ahead, options.force === true) }),
+      });
     });
 }
 

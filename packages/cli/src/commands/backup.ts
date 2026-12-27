@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Placement } from '@rediacc/shared/config-schema';
+import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
@@ -26,7 +27,7 @@ import { registerBackupOpsCommands } from './backup-ops.js';
 import { registerBackupPurge } from './backup-purge.js';
 import { restoreResolver, runChunkRestore, settleRestore } from './backup-restore-chunk.js';
 import { ensureRestorePullLicense } from './backup-restore-license.js';
-import { isRestoredCopy, type RestoredAs } from './backup-restore-lineage.js';
+import { forkParam, isRestoredCopy, type RestoredAs } from './backup-restore-lineage.js';
 import { announceFirstBackup } from './backup-restore-own.js';
 import { assertRestorePathFlags, isPathRoute, runRestorePath } from './backup-restore-path.js';
 import {
@@ -326,6 +327,7 @@ function registerBackupRestore(backup: Command): void {
                 allowUnopenable: options.allowUnopenable,
                 salvage: options.salvage,
                 copy,
+                source,
                 store,
                 deferIf,
                 debug: options.debug,
@@ -355,6 +357,8 @@ function registerBackupRestore(backup: Command): void {
             debug: options.debug,
             place: ref.place,
             allowUnopenable: options.allowUnopenable,
+            copy,
+            source,
             after: restoreTailSteps(
               { name: targetName, guid: pulled, machine: targetMachine, datastore },
               lineage,
@@ -519,6 +523,9 @@ async function runRestorePull(args: {
   debug?: boolean;
   place: string;
   allowUnopenable?: boolean;
+  copy: boolean;
+  /** The record it is restored from. */
+  source: RepoLineageRecord;
   after: PlannedStep[];
 }): Promise<void> {
   const { targetName, targetMachine, datastore, sourceType, from, sourceGuid, debug, place } = args;
@@ -553,6 +560,7 @@ async function runRestorePull(args: {
           sourceType,
           from,
           src: sourceGuid,
+          ...forkParam(args.source, args.copy),
           ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
         },
         debug,
@@ -560,11 +568,13 @@ async function runRestorePull(args: {
       [
         planStep('recordBackupRun', { repo: targetName, kind: 'restore', status: 'ok' }),
         planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore' }),
+        planStep('reportTransfer', { repo: targetName }),
         ...args.after,
-      ]
+      ],
+      { repoKey: targetName, guid: args.registered, target: { machine: targetMachine, datastore } }
     )
   );
-  settleRestore(outcome, targetName, targetMachine, args.after);
+  settleRestore(outcome, targetName, targetMachine, args.after, args.copy);
 }
 
 /**

@@ -140,6 +140,24 @@ describe('rdc job wait', () => {
     expect(process.exitCode).toBe(1);
   });
 
+  it('says of a move that failed that this is not the whole answer, with the command that goes on', async () => {
+    const steps = toTicketSteps([
+      planStep('moveComplete', { repo: 'shop', target: 'box2', keepSource: false }),
+    ]);
+    store.append('starting', 'req-2', {
+      ...{ machine: 'box-7', verb: 'repo migrate', function: 'repository_migrate', steps },
+      startedAt: new Date().toISOString(),
+    });
+    store.append('started', 'req-2', { jobId: 'j1a2b-0123abce', via: { kind: 'ssh' } });
+    readStatus.mockResolvedValue(
+      jobStatus({ function: 'repository_migrate', state: 'failed', exit_code: 1 })
+    );
+    await run('wait', 'j1a2b-0123abce');
+    const said = out.warn.mock.calls.map((c) => String(c[0])).join('\n');
+    expect(said).toContain('rdc repo migrate shop --to box2');
+    expect(process.exitCode).toBe(1);
+  });
+
   it('exits 0 for a succeeded job', async () => {
     await run('wait', JOB_ID);
     expect(process.exitCode ?? 0).toBe(0);

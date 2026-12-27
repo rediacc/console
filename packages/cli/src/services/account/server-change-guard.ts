@@ -2,7 +2,7 @@ import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
-import { ValidationError } from '../../utils/errors.js';
+import { personOnlyValue } from '../../utils/person-only.js';
 import { normalizeServerUrl } from './subscription-auth.js';
 
 /**
@@ -19,7 +19,7 @@ export async function assertAgentKeepsServer(configName: string, server: string)
   if (known.some((url) => normalizeServerUrl(url!) === wanted)) return;
   // Nobody has logged in yet: the regions are Rediacc's own, any other server is for a person to name.
   if (known.length === 0 && BAKED_IN_REGIONS.some((r) => `https://${r.domain}` === wanted)) return;
-  throw new ValidationError(t('errors.agent.serverChange', { name: configName, server: wanted }));
+  throw personOnlyValue(t('errors.agent.serverChange', { name: configName, server: wanted }));
 }
 
 /**

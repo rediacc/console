@@ -98,7 +98,9 @@ describe('repo replicate / canary: keyed by the repo ref (spec §4.4)', () => {
   });
 
   it('routes `repo replicate remove <ref>` to the child with the ref', async () => {
-    await repoProgram().parseAsync(['repo', 'replicate', 'remove', 'shop:test'], { from: 'user' });
+    await repoProgram().parseAsync(['repo', 'replicate', 'remove', 'shop:test', '--yes'], {
+      from: 'user',
+    });
     expect(removeReplicaSet).toHaveBeenCalledWith('shop:test', undefined);
   });
 

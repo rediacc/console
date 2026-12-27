@@ -234,6 +234,14 @@ describe('settledRunState (worklist 3b7bc3fd)', () => {
     ).toBe('warnings');
   });
 
+  it('a run that did its work and left something is not red', () => {
+    const printed = JSON.stringify({
+      success: false,
+      errors: [{ code: 'PART_LEFT', exitCode: 17 }],
+    });
+    expect(settledRunState({ success: false, exitCode: 17 }, printed, false)).toBe('warnings');
+  });
+
   it('keeps an error finding, another exit code and text output failed', () => {
     expect(settledRunState({ success: false, exitCode: 1 }, warningsEnvelope('error'), false)).toBe(
       'failed'

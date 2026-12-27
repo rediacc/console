@@ -46,7 +46,9 @@ vi.mock('../repo-policy-lineage.js', () => ({
   whoSays: () => ({ through: 'rdc' }),
 }));
 
-const { isRestoredCopy, markRestoredCopy } = await import('../backup-restore-lineage.js');
+const { forkParam, isRestoredCopy, markRestoredCopy } = await import(
+  '../backup-restore-lineage.js'
+);
 
 const APP = { repositoryGuid: 'a' };
 
@@ -67,6 +69,46 @@ const machineHas = (stdout: string | undefined) => {
 };
 const THERE = '[{"name":"a"}]';
 const GONE = '[{"name":"b"}]';
+
+describe('what the machine is told of it', () => {
+  const FORK_OF_A = { repositoryGuid: 'f', grandGuid: 'a', parentGuid: 'a' };
+  it.each([
+    ['a known fork', FORK_OF_A, true, { fork: 'true' }],
+    [
+      'an app that is restored as a copy',
+      { ...APP, lineage: 'original' as const },
+      true,
+      { fork: 'true' },
+    ],
+    [
+      'an app that a person has called an original',
+      { repositoryGuid: 'r', grandGuid: 'a', lineage: 'original' as const },
+      false,
+      { fork: 'false' },
+    ],
+    ['an app of which no fork is known', APP, false, {}],
+    [
+      'one with the tag latest and the lineage of another',
+      { repositoryGuid: 'r', grandGuid: 'a', tag: 'latest' },
+      false,
+      {},
+    ],
+    [
+      'one of which nobody knows it',
+      { repositoryGuid: 'r', grandGuid: 'a', tag: 'old' },
+      false,
+      {},
+    ],
+    [
+      'a fork that somebody has called an original',
+      { ...FORK_OF_A, lineage: 'original' as const },
+      false,
+      {},
+    ],
+  ])('%s', (_what, source, isCopy, told) => {
+    expect(forkParam(source, isCopy)).toEqual(told);
+  });
+});
 
 describe('a copy or the app itself', () => {
   it('looks for nothing and asks nobody about the backup of a fork', async () => {

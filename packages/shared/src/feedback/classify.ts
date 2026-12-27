@@ -88,6 +88,8 @@ const NOT_BUG_CODES = [
   // Machine, environment and run state.
   'AI_TASK_FAILED',
   'BUSY',
+  // The work is done, and something of it is left elsewhere.
+  'PART_LEFT',
   'DETACHED',
   'EXECUTION_ERROR',
   'GENERAL_ERROR',

@@ -44,6 +44,7 @@ import {
 } from '../services/jobs/covered-jobs.js';
 import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
 import { type WaitOutcome, waitForJob } from '../services/jobs/job-wait.js';
+import { openEndOf } from '../services/jobs/open-end.js';
 import { openTicketStore, sshWaitDeps } from '../services/jobs/remote-deps.js';
 import { outstandingSteps, type StepRunReport } from '../services/jobs/run-job.js';
 import { pendingStepNames } from '../services/jobs/steps.js';
@@ -239,6 +240,9 @@ export function registerJobCommands(program: Command): void {
           readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine)
         );
 
+        // Before the print: the JSON answer carries the warnings said until then.
+        const open = openEndOf(status, ticket);
+        if (open) outputService.warn(open);
         outputService.print(status, getOutputFormat());
       } catch (error) {
         handleError(error);
@@ -453,10 +457,12 @@ function stepsExitCode(steps: StepRunReport, jobId: string): number {
 /** Says how a job ended that did not succeed. A refusal that names repositories by GUID is said with the names of this config. */
 async function sayUnsuccessful(
   jobId: string,
-  { state, error }: Pick<JobStatus, 'state' | 'error'>
+  { state, error, ...more }: Pick<JobStatus, 'state' | 'error'> & Partial<JobStatus>
 ): Promise<void> {
   const reason = (await oldCopyRefusal({ error })) ?? error ?? '';
   outputService.warn(t('commands.job.finished.other', { jobId, state, error: reason }));
+  const open = openEndOf({ ...more, state }, openTicketStore().find(jobId));
+  if (open) outputService.warn(open);
 }
 
 async function reportWaitOutcome(

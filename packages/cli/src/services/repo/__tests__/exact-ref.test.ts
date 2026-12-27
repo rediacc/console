@@ -8,7 +8,7 @@ import { deleteCommand, keyRef, promoteCommand } from '../exact-ref.js';
 const SRC = join(import.meta.dirname, '../../..');
 const OWN = 'services/repo/exact-ref.ts';
 /** A name put into the text of the command, in code or in a catalog of the CLI. One with its tag written out is exact. */
-const SPELLED = /rdc repo (?:delete|promote) (?:\$\{|\{\{\w+\}\}(?!:)|['"`] ?\+)/;
+const SPELLED = /rdc repo (?:delete|promote)(?: (?:\$\{|\{\{\w+\}\}(?!:)|['"`] ?\+)|['"`] ?[,+])/;
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((one) => {

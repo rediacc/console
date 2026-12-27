@@ -78,6 +78,7 @@ const repoEventTypes = [
   'cli.repo.migrate',
   'cli.repo.mismatch',
   'cli.repo.mount',
+  'cli.repo.move_finish',
   'cli.repo.own_port',
   'cli.repo.ownership',
   'cli.repo.policy_get',

@@ -83,10 +83,10 @@
       "private/renet/cmd/renet/repository_machine_prune.go:67",
       "private/renet/cmd/renet/repository_machine_prune.go:85",
       "private/renet/cmd/renet/repository_machine_prune.go:90",
-      "packages/cli/src/commands/machine/prune.ts:60",
-      "packages/cli/src/commands/machine/prune.ts:433",
-      "packages/cli/src/commands/machine/prune.ts:470",
-      "packages/cli/src/commands/machine/prune.ts:403",
+      "packages/cli/src/commands/machine/prune-question.ts:65",
+      "packages/cli/src/commands/machine/prune.ts:438",
+      "packages/cli/src/commands/machine/prune.ts:475",
+      "packages/cli/src/commands/machine/prune.ts:408",
       "packages/cli/src/services/jobs/plans-machine.ts:118"
     ]
   }

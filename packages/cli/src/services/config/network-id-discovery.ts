@@ -13,6 +13,7 @@ import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
+import { outputService } from '../core/output.js';
 import { getExecutor, requestNetworkIdAuto } from '../executor/executor-factory.js';
 import type { ExecuteResult } from '../executor/types.js';
 import { probeRepoNetwork } from '../repo/repo-mount-check.js';
@@ -293,6 +294,19 @@ export async function nextNetworkIdAfterConflict(
   return allocate([...new Set([...used, ...refused, conflict.networkId])]);
 }
 
+/** Who has a network ID, in words. An engine can name a kind that this rdc does not know, and leave the name empty. */
+export function holderWords({ holder }: Pick<NetworkIdConflict, 'holder'>): string {
+  const { kind = '', name = '' } = holder ?? {};
+  switch (kind) {
+    case 'job':
+      return name ? t('errors.repo.networkIdJob', { name }) : t('errors.repo.networkIdSomeJob');
+    case 'grant':
+      return name ? t('errors.repo.networkIdGrant', { name }) : t('errors.repo.networkIdSomeGrant');
+    default:
+      return name ? `${kind} ${name}`.trim() : t('errors.repo.networkIdSomebody');
+  }
+}
+
 /**
  * The operator-facing text for a refusal on a verb that must not re-allocate
  * (`up`/`mount` of an existing repo): names the holder and points to
@@ -303,13 +317,10 @@ export function networkIdConflictMessage(
   repository: string,
   machine: string
 ): string {
-  const holder = conflict.holder
-    ? `${conflict.holder.kind} ${conflict.holder.name}`.trim()
-    : String(conflict.networkId);
   return t('errors.repo.networkIdInUse', {
     networkId: conflict.networkId,
     repository,
-    holder,
+    holder: holderWords(conflict),
     machine,
   });
 }
@@ -389,32 +400,67 @@ export async function rerunAfterNetworkIdConflict(input: {
   return input.rerun(next);
 }
 
-/** Attempts a create-like verb gets, the first included, on a shared machine whose IDs keep colliding. */
+/** Attempts that something new gets, the first included, on a shared machine whose IDs keep colliding. */
 export const MAX_NETWORK_ID_ATTEMPTS = 6;
 
-/**
- * Run a create-like verb (create, fork, restore) and, when renet refuses its network ID, retry it on the next ID, up to {@link MAX_NETWORK_ID_ATTEMPTS} attempts. Every refused ID and the machine's used set stay out of each allocation. Any other failure, or the refusal of the last attempt, is returned as is.
- */
-export async function runWithNetworkIdRetry(input: {
+/** Something new that is registered already and gets its network ID on a machine: its entry, and where it goes. */
+export interface NewOnMachine {
   repoKey: string;
+  guid: string;
   target: NetworkIdTarget;
-  networkId: number;
-  run: (networkId: number) => Promise<ExecuteResult>;
-  allocate?: (floor: number[]) => Promise<number>;
-}): Promise<ExecuteResult> {
+}
+
+/** The app itself has the ID: another one would leave what it has there behind, and the next start would say the same. */
+const isHeldByItself = ({ holder }: NetworkIdConflict, guid: string): boolean =>
+  holder?.kind === 'repo' && holder.name.toLowerCase() === guid.toLowerCase();
+
+/**
+ * Start something new (a fork, a restore), and when the machine refuses its network ID before there is a job, start it again
+ * with the next one, up to {@link MAX_NETWORK_ID_ATTEMPTS} attempts. The entry stays registered and gets the new ID. Every
+ * refused ID and all that the machine uses stay out of each allocation. A failure with a job, any other one, and the refusal
+ * of the last attempt are returned as they are. `run` gets no ID the first time.
+ */
+export async function startWithFreeNetworkId(
+  { repoKey, guid, target }: NewOnMachine,
+  run: (networkId?: number) => Promise<ExecuteResult>,
+  allocate?: (floor: number[]) => Promise<number>
+): Promise<ExecuteResult> {
   const refused: number[] = [];
-  let result = await input.run(input.networkId);
-  for (let attempt = 1; attempt < MAX_NETWORK_ID_ATTEMPTS && !result.success; attempt++) {
+  let result = await run();
+  while (!result.success && !result.jobId && refused.length < MAX_NETWORK_ID_ATTEMPTS - 1) {
     const conflict = parseNetworkIdConflict(result);
-    if (conflict) refused.push(conflict.networkId);
-    const retried = await rerunAfterNetworkIdConflict({
-      ...input,
-      failed: result,
-      rerun: input.run,
-      refused,
-    });
-    if (!retried) break;
-    result = retried;
+    if (conflict?.code !== 'network_id_in_use' || isHeldByItself(conflict, guid)) break;
+    refused.push(conflict.networkId);
+    const next = await nextNetworkIdAfterConflict(conflict, target, allocate, refused);
+    if (next === undefined) break;
+    await recordNetworkId(repoKey, next);
+    outputService.info(
+      t('errors.repo.networkIdNext', {
+        repository: repoKey,
+        networkId: conflict.networkId,
+        holder: holderWords(conflict),
+        next,
+      })
+    );
+    result = { ...(await run(next)), networkId: next };
   }
   return result;
+}
+
+/** A start that the machine refused for its network ID, said in words: the machine's own line is JSON. */
+export function sayNetworkIdTaken(
+  result: ExecuteResult,
+  { repoKey, target }: NewOnMachine
+): ExecuteResult {
+  const conflict = result.success || result.jobId ? undefined : parseNetworkIdConflict(result);
+  if (!conflict) return result;
+  return {
+    ...result,
+    error: t('errors.repo.networkIdTaken', {
+      repository: repoKey,
+      networkId: conflict.networkId,
+      holder: holderWords(conflict),
+      machine: target.machine,
+    }),
+  };
 }

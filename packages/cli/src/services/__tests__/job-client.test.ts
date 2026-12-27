@@ -25,8 +25,8 @@ import {
   jobStatusToExecuteResult,
   parseJobHandle,
   parseJobStatus,
-  resumeHint,
 } from '../executor/job-client.js';
+import { resumeHint } from '../executor/job-resume-hint.js';
 
 const JOB_ID = 'j18c1994eaa33d30d-3d9813b2';
 
@@ -446,7 +446,7 @@ describe('backgroundStartedHint', () => {
 
 describe('resumeHint', () => {
   it('says plainly that the job survives, and how to get back to it', () => {
-    const hint = resumeHint(JOB_ID, 'prod-1');
+    const hint = resumeHint(JOB_ID, 'prod-1', 'repository_up');
 
     // The single most important thing to communicate: Ctrl-C did NOT kill it.
     expect(hint).toContain('STILL RUNNING');
@@ -458,5 +458,19 @@ describe('resumeHint', () => {
     expect(hint).toContain(`rdc job status ${JOB_ID} -m prod-1`);
     expect(hint).toContain(`rdc job cancel ${JOB_ID} -m prod-1`);
     expect(hint).not.toContain('rdc term connect');
+  });
+
+  it.each([
+    'repository_migrate',
+    'repository_resize',
+    'backup_snapshot',
+    'backup-unit',
+    'machine_prune',
+    'daemons-restart',
+    'repository_promote',
+  ])('offers no end of %s, only how to see it', (work) => {
+    const hint = resumeHint(JOB_ID, 'prod-1', work);
+    expect(hint).toContain(`rdc job logs ${JOB_ID} -m prod-1 --follow`);
+    expect(hint).not.toContain('cancel ');
   });
 });

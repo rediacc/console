@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+
 /** What `askConfirm` names in its refusal. */
 export const CONFIRM_CONTEXT = 'Confirmation';
 
@@ -9,5 +11,5 @@ export const CONFIRM_CONTEXT = 'Confirmation';
 export function promptRefusal(context: string, question?: string): string {
   const refusal = `${context} required but stdin is not a TTY.`;
   if (question === undefined) return refusal;
-  return `${refusal} The question is:\n${question}\nUse --yes to auto-confirm. It answers yes to every question of this command.`;
+  return `${refusal} The question is:\n${question}\nUse --yes to auto-confirm. It answers yes to every question of this command. ${t('errors.personRunsElse')}`;
 }

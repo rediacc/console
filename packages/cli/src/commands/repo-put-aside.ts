@@ -6,6 +6,7 @@
 
 import { outputService } from '../services/core/output.js';
 import { bindStepHandler } from '../services/jobs/steps.js';
+import { sayArrived } from '../services/repo/arrived.js';
 import { putAsideSentence } from '../services/repo/put-aside.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
 import type { OutputFormat } from '../types/index.js';
@@ -58,6 +59,8 @@ bindStepHandler('reportTransfer', async ({ machine, params, output, own }) => {
     }
     const target = typeof params.target === 'string' ? params.target : machine;
     reportPutAside(String(params.repo), target, found.result);
+    // A push says it with its numbers.
+    if (found.key !== 'push_result') sayArrived(found.result, target);
   } catch (error) {
     telemetryService.trackError(error, { operation: 'repo.report_transfer' });
     return;

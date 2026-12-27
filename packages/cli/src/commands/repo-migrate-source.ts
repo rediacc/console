@@ -6,6 +6,7 @@
 
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { isKnownFork } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import type { KeptSource } from '../services/repo/deleted-contract.js';
@@ -59,12 +60,17 @@ export async function saySourceKept({ name, from, to }: Moving, kept: KeptSource
       t('commands.repo.migrate.sourceEndNow', { ...about, command: nowCommand(ref, from) })
     );
   }
+  const way = {
+    ...about,
+    first: deleteCommand(ref, to),
+    then: `rdc repo undelete ${name}@${from}`,
+    back: `rdc repo migrate ${name.split(':')[0]} --to ${from}`,
+  };
+  const record = await configService.getRepository(name);
+  // Only an app is kept for a week when it is deleted, so a fork has no second way back.
   outputService.info(
-    t('commands.repo.migrate.wayBack', {
-      ...about,
-      first: deleteCommand(ref, to),
-      then: `rdc repo undelete ${name}@${from}`,
-      back: `rdc repo migrate ${name.split(':')[0]} --to ${from}`,
-    })
+    record && isKnownFork(record)
+      ? t('commands.repo.migrate.wayBackFork', way)
+      : t('commands.repo.migrate.wayBack', way)
   );
 }

@@ -22,6 +22,8 @@ export interface CliExitErrorOptions {
   retryable?: boolean;
   /** Override the exit code's default guidance line, when that line names the wrong remedy. */
   guidance?: string;
+  /** Only a person at a terminal may do it (`personOnly`): shown with its guidance, and never offered as a fault to report. */
+  forPerson?: boolean;
   /**
    * Override the derived exit code. Almost never needed, the whole point is
    * that the code determines the exit code, but a couple of §1 deviations
@@ -39,6 +41,7 @@ export class CliExitError extends Error {
   readonly next?: NextAction;
   readonly retryable?: boolean;
   readonly guidance?: string;
+  readonly forPerson?: boolean;
   readonly data?: Record<string, unknown>;
 
   constructor(code: string, message: string, options: CliExitErrorOptions = {}) {
@@ -50,6 +53,7 @@ export class CliExitError extends Error {
     this.next = options.next;
     this.retryable = options.retryable;
     this.guidance = options.guidance;
+    this.forPerson = options.forPerson;
     this.data = options.data;
   }
 }

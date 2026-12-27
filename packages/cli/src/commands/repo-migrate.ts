@@ -20,7 +20,9 @@ import { getExecutor, isBackgroundRequested } from '../services/executor/executo
 import type { Moving, SourceSays } from '../services/repo/move.js';
 import { planFamilyMigration } from '../services/repo/repo-family-migrate.js';
 import { assertTargetTakesRepo } from '../services/repo-migrate-license.js';
+import { ERROR_CODES } from '../types/errors.js';
 import type { RepositoryConfig } from '../types/index.js';
+import { CliExitError } from '../utils/cli-exit-error.js';
 import { excludes, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
@@ -34,6 +36,7 @@ import { autoProvisionTarget, confirmContactOfNewTarget } from './repo-backup.js
 import { parseRepositoryListOutput } from './repo-list-parser.js';
 import { giveUpMove } from './repo-migrate-abandon.js';
 import { withAwayAsData } from './repo-migrate-away.js';
+import { runningThere } from './repo-migrate-back.js';
 import { findUnfinished, howFar, mayMoveForks } from './repo-migrate-before.js';
 import { arrive, reconcileBoth } from './repo-migrate-finish.js';
 import { copyFirst, type MigrateTask, runMigrateJob } from './repo-migrate-job.js';
@@ -268,9 +271,9 @@ async function mayStart(
 }
 
 /**
- * Move an app, and its forks after it. First every member is copied while it runs. Then each one goes by itself, the app first:
- * its last copy, its start on the target, the word to the source. So each is in one place at any time, and a move that breaks off
- * goes on with the same command, from what the source says.
+ * Move an app, and its forks after it. What an earlier run has begun is finished first. Then every other member is copied while it
+ * runs, and after that each one goes by itself, the app first: its last copy, its start on the target, the word to the source. So
+ * each is in one place at any time, and a move that breaks off goes on with the same command, from what the source says.
  */
 async function moveAll(
   move: PlannedMove,
@@ -278,20 +281,31 @@ async function moveAll(
   options: MigrateOptions,
   onLastCopy: () => void
 ): Promise<'done' | 'pending'> {
+  // Asked now: after a restart of the machine nobody could say it any more.
+  const ran = said.some(({ is }) => is === 'here') ? await runningThere(move) : undefined;
   const tasks = move.members.map(
-    (member): MigrateTask => ({ move, member, seeds: member.seeds, options })
+    (member): MigrateTask => ({ move, member, seeds: member.seeds, options, ran })
   );
   const alone = tasks.length === 1;
-  outputService.info(`\n${t('commands.repo.migrate.phase1')}`);
-  if (!alone && (await copyAll(tasks.filter((_, i) => said[i].is === 'here'))) === 'pending') {
-    return 'pending';
-  }
-  for (const [i, task] of tasks.entries()) {
-    if (!alone) outputService.info(`  ${task.member.name} (${i + 1}/${tasks.length})`);
+  let count = 0;
+  const next = (task: MigrateTask) => {
+    if (!alone) outputService.info(`  ${task.member.name} (${++count}/${tasks.length})`);
     // A refusal at the first one has changed nothing yet, which `isUntouched` reads from it.
     onLastCopy();
-    if (said[i].is !== 'here') await goOn(task, said[i]);
-    else if ((await runMigrateJob(task, { alone })) === 'pending') return 'pending';
+  };
+  // One that an earlier run has left on its way can run nowhere now, so no copy of another one comes before it.
+  for (const [i, task] of tasks.entries()) {
+    if (said[i].is === 'here') continue;
+    next(task);
+    await goOn(task, said[i]);
+  }
+  const staying = tasks.filter((_, i) => said[i].is === 'here');
+  if (staying.length === 0) return 'done';
+  outputService.info(`\n${t('commands.repo.migrate.phase1')}`);
+  if (!alone && (await copyAll(staying)) === 'pending') return 'pending';
+  for (const task of staying) {
+    next(task);
+    if ((await runMigrateJob(task, { alone })) === 'pending') return 'pending';
   }
   return 'done';
 }
@@ -354,7 +368,9 @@ async function moveAndSchedule(
     return await moveAll(move, said, options, () => void begun++);
   } catch (error) {
     const isFirst = begun === 0 || (begun === 1 && isUntouched(error));
-    isUnmoved = isFirst && said.every(({ is }) => is === 'here');
+    // Ctrl-C while rdc waited for a machine: the same command again does it then.
+    const isStopped = error instanceof CliExitError && error.code === ERROR_CODES.DETACHED;
+    isUnmoved = isStopped || (isFirst && said.every(({ is }) => is === 'here'));
     throw error;
   } finally {
     // Also after a break: the members that have gone are backed up from their new home.

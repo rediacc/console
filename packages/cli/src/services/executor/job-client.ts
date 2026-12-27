@@ -303,25 +303,6 @@ export class JobStartFailedError extends Error {
 }
 
 /**
- * The message shown when the operator interrupts a log tail (Ctrl-C).
- *
- * Interrupting the tail must NOT cancel the job. The whole point of a detached
- * job is that it outlives the connection watching it, and a user who hits
- * Ctrl-C on a scrolling log is stopping the log, not asking to destroy a
- * half-finished migration. So we say plainly that the job is still running and
- * hand back the commands to get back to it.
- */
-export function resumeHint(jobId: string, machineName: string): string {
-  return [
-    `Detached from job ${jobId}. It is STILL RUNNING on '${machineName}' and was NOT cancelled.`,
-    ``,
-    `  Follow it again:  rdc job logs ${jobId} -m ${machineName} --follow`,
-    `  Check the result: rdc job status ${jobId} -m ${machineName}`,
-    `  Stop it:          rdc job cancel ${jobId} -m ${machineName}`,
-  ].join('\n');
-}
-
-/**
  * The message shown when a job is started in the background (`--background`),
  * or outlives its attach window, in text mode. It goes to stderr: stdout
  * belongs to the command (section 26). Under `-o json` the envelope replaces it.
