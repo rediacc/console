@@ -20,6 +20,7 @@ import type { DigestStep } from '@rediacc/shared/advisory';
 import {
   ACTION_REQUEST_LIMITS,
   actionPollVerifier,
+  approvedDelete,
   type CannotAsk,
   checkActionReceipt,
   type DeleteFacts,
@@ -41,7 +42,7 @@ import { argvHashOf } from '../ai/approvals.js';
 import type { AiToolGate } from '../ai/guards/pipeline.js';
 import type { AgentGrantSessions } from './agent-grant-session.js';
 import { parseSecret } from './agent-grant-wire.js';
-import { approvedDelete, sealedQuestion } from './mcp-delete.js';
+import { sealedQuestion } from './mcp-delete.js';
 
 const ROUTE = '/account/api/v1/action-requests';
 
@@ -116,7 +117,7 @@ export interface PersonCall {
   /** The repository's GUID ({@link PinnedCall}). */
   guid: string;
   /** Set for a delete the person ticked: what the page tells them, and the passkey whose signature counts. */
-  deletion?: { facts: DeleteFacts; key: AgentGrantDeletes['key'] };
+  deletion?: { ref: string; facts: DeleteFacts; key: AgentGrantDeletes['key'] };
   /** The most this call may wait. */
   waitMs: number;
 }
@@ -252,7 +253,7 @@ async function raiseBody(
 async function settled(
   reply: Reply | undefined,
   expected: { digest: string; requesterId: string; requestId: string; now: number },
-  deletion?: { guid: string; key: AgentGrantDeletes['key']; secret: Uint8Array }
+  deletion?: { ref: string; guid: string; key: AgentGrantDeletes['key']; secret: Uint8Array }
 ): Promise<PersonAnswer | undefined> {
   // No answer, or asked too soon: the next poll tells.
   if (!reply || reply.status === 429 || reply.status >= 500) return undefined;
@@ -262,7 +263,7 @@ async function settled(
   if (status === 'declined') return { kind: 'declined' };
   if (status !== 'consumed') return { kind: 'spent' };
   if (deletion) {
-    const seal = await approvedDelete(receipt, reply.body.deletion, { ...expected, ...deletion });
+    const seal = await approvedDelete(reply.body, { ...expected, ...deletion });
     return seal ? { kind: 'approved', seal } : { kind: 'spent' };
   }
   return await undoableYes(receipt, expected);
@@ -301,7 +302,7 @@ async function awaited(
     const answer = await settled(
       reply,
       expected,
-      deletion && { guid, key: deletion.key, secret: raise.secret }
+      deletion && { ref: deletion.ref, guid, key: deletion.key, secret: raise.secret }
     );
     if (answer || clock.now() + POLL_EVERY_MS >= until) return answer;
     await clock.sleep(POLL_EVERY_MS);

@@ -48,7 +48,7 @@ Oprávnění platí jen pro jednu konfiguraci, kterou uvádí. Volání nástroj
 
 Agent, který smí pracovat s originály, přesto potřebuje ke každé změně souhlas. Osobě, která mu oprávnění udělila, ukáže odkaz a kód a ta schválí přesně tento příkaz svým přístupovým klíčem. Změny v kopiích souhlas nevyžadují.
 
-Na odstranění originálu je potřeba víc. Kdo uděluje oprávnění, může přitom zaškrtnout, že ho o to agent smí žádat. Pokaždé se mu pak zobrazí samostatná stránka, potvrdí to svým přístupovým klíčem a napíše název aplikace. Při odstranění se aplikace okamžitě zastaví a stroj uchová její disk alespoň sedm dní. Do té doby ji `rdc repo undelete` vrátí a `rdc repo up` ji spustí; stránka jejího stroje v portálu ji uvádí v části „Smazané“. Potom ji může vrátit už jen záloha, pokud nějaká existuje. Oprávnění bez tohoto zaškrtnutí nikdy neodstraní originál a organizace to může zakázat všem svým členům. Na serveru, který provozujete sami, toto políčko není a žádný připojený agent originál neodstraní.
+Na odstranění originálu je potřeba víc. Kdo uděluje oprávnění, může přitom zaškrtnout, že ho o to agent smí žádat. Pokaždé se mu pak zobrazí samostatná stránka, potvrdí to svým přístupovým klíčem a napíše název aplikace. Při odstranění se aplikace okamžitě zastaví a stroj uchová její disk alespoň sedm dní. Do té doby ji `rdc repo undelete` vrátí a `rdc repo up` ji spustí; stránka jejího stroje v portálu ji uvádí v části „Odstraněné“. Potom ji může vrátit už jen záloha, pokud nějaká existuje. Oprávnění bez tohoto zaškrtnutí nikdy neodstraní originál a organizace to může zakázat všem svým členům. Na serveru, který provozujete sami, toto políčko není a žádný připojený agent originál neodstraní.
 
 ## Regiony
 

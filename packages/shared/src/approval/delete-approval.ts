@@ -3,6 +3,12 @@
  * its part: the executor sets the time and the facts and seals them under a key from the agent's secret; the approve
  * page on the MCP origin computes the challenge from what it draws; the account server relays both and can make
  * neither. The domain is its own, so no other approval stands in for a delete, nor the reverse.
+ *
+ * The passkey comes first and the typed name second, and the name is signed as well: the page makes a key pair of its own
+ * for one visit, the passkey signs its public half with everything else, and the page signs the name with the private
+ * half, which never leaves it. So the account server cannot say that a name was typed when none was.
+ *
+ * The question names neither the connection nor its team: whoever holds the link reads it, the AI among them.
  */
 
 import { parseRef } from '../ref/index.js';
@@ -13,12 +19,13 @@ type Bytes = Uint8Array<ArrayBuffer>;
 /** How long a yes may be redeemed after the executor asked. */
 export const DELETE_APPROVAL_TTL_MS = 10 * 60_000;
 const SEAL_LABEL = 'rediacc-delete-seal-v1';
-const CHALLENGE_LABEL = 'rediacc-delete-v1';
-const FACTS_LABEL = 'rediacc-delete-facts-v1';
+const CHALLENGE_LABEL = 'rediacc-delete-v2';
+const FACTS_LABEL = 'rediacc-delete-facts-v2';
+const NAME_LABEL = 'rediacc-delete-name-v1';
 
 /** What the page tells the person beside the command; made by the executor, never from words of the AI. */
 export interface DeleteFacts {
-  /** The copies of this original, by full name, in order. */
+  /** The copies of this original that the connection may know, by full name, in order. */
   copies: string[];
   /** Whether the connection sees only a part of the config, so that there may be more copies. */
   copiesPartial: boolean;
@@ -26,9 +33,6 @@ export interface DeleteFacts {
   backup: { snapshotId: string; provenAt: string } | null;
   /** How many days the machine keeps the disk after the yes. */
   keptDays: number;
-  connection: string;
-  /** The team of the config, null for the organization's. */
-  configTeam: string | null;
 }
 
 /** What the request is about: which command, on which repository, asked when. */
@@ -45,6 +49,11 @@ const base64url = (bytes: Uint8Array): string =>
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replace(/=+$/, '');
+
+const bytesOf = (text: string): Bytes =>
+  Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (char) =>
+    char.charCodeAt(0)
+  );
 
 /** Fields with their length in front, so that moving a border between two of them gives other bytes. */
 function framed(label: string, fields: readonly string[]): Bytes {
@@ -65,7 +74,7 @@ const sha256 = async (bytes: Bytes): Promise<Uint8Array> =>
 
 /** The facts as one string per field in a fixed order; a new field needs a new label. */
 export async function deleteFactsHash(facts: DeleteFacts): Promise<string> {
-  const { copies, copiesPartial, backup, keptDays, connection, configTeam } = facts;
+  const { copies, copiesPartial, backup, keptDays } = facts;
   return base64url(
     await sha256(
       framed(FACTS_LABEL, [
@@ -76,9 +85,6 @@ export async function deleteFactsHash(facts: DeleteFacts): Promise<string> {
         backup?.snapshotId ?? '',
         backup?.provenAt ?? '',
         String(keptDays),
-        connection,
-        configTeam === null ? 'organization' : 'team',
-        configTeam ?? '',
       ])
     )
   );
@@ -121,8 +127,7 @@ export async function checkDeleteAsk(
 ): Promise<{ ok: true } | { ok: false; why: AskRefusal }> {
   let mac: Bytes;
   try {
-    const raw = atob(seal.replaceAll('-', '+').replaceAll('_', '/'));
-    mac = Uint8Array.from(raw, (char) => char.charCodeAt(0));
+    mac = bytesOf(seal);
   } catch {
     return { ok: false, why: 'seal' };
   }
@@ -138,10 +143,57 @@ export async function checkDeleteAsk(
 /** The challenge the passkey signs, base64url; page and executor compute it, nobody takes it from the server. */
 export async function deleteChallenge(
   ask: DeleteAsk,
-  seal: string,
-  nonce: string
+  { seal, nonce, pageKey }: { seal: string; nonce: string; pageKey: string }
 ): Promise<string> {
-  return base64url(await sha256(framed(CHALLENGE_LABEL, [...askFields(ask), seal, nonce])));
+  return base64url(
+    await sha256(framed(CHALLENGE_LABEL, [...askFields(ask), seal, nonce, pageKey]))
+  );
+}
+
+const PAGE_KEY = { name: 'ECDSA', namedCurve: 'P-256' } as const;
+const NAME_SIGNATURE = { name: 'ECDSA', hash: 'SHA-256' } as const;
+
+/** The typed name as the page signs it. `challenge` holds the page's own key, so the signature belongs to this one visit. */
+export interface SignedName {
+  /** The public half of the page's key, base64url of its SPKI form. */
+  pageKey: string;
+  signature: string;
+}
+
+export interface PageSigner {
+  pageKey: string;
+  sign(challenge: string, name: string): Promise<string>;
+}
+
+/** A key pair for one visit of the page. The private half cannot be read, not even by the page itself. */
+export async function newPageSigner(): Promise<PageSigner> {
+  const pair = await crypto.subtle.generateKey(PAGE_KEY, false, ['sign', 'verify']);
+  const spki = await crypto.subtle.exportKey('spki', pair.publicKey);
+  return {
+    pageKey: base64url(new Uint8Array(spki)),
+    async sign(challenge, name) {
+      const said = framed(NAME_LABEL, [challenge, name]);
+      const signature = await crypto.subtle.sign(NAME_SIGNATURE, pair.privateKey, said);
+      return base64url(new Uint8Array(signature));
+    },
+  };
+}
+
+/** Whether the page whose key the passkey signed says that `name` was typed. Never throws. */
+export async function isTypedName(
+  { pageKey, signature }: SignedName,
+  challenge: string,
+  name: string
+): Promise<boolean> {
+  try {
+    const key = await crypto.subtle.importKey('spki', bytesOf(pageKey), PAGE_KEY, false, [
+      'verify',
+    ]);
+    const said = framed(NAME_LABEL, [challenge, name]);
+    return await crypto.subtle.verify(NAME_SIGNATURE, key, bytesOf(signature), said);
+  } catch {
+    return false;
+  }
 }
 
 /** What the executor sends beside the step of a delete: the repository's identity, its own clock, the facts and its seal. */

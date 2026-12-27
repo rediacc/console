@@ -113,6 +113,16 @@ async function homeRefusal(
   return home && covers(machines, home) ? undefined : outside('machine', repo);
 }
 
+/** Whether a connection may hear the name of a repository: its name and its machine are both inside the limits. */
+export async function mayHearOf(
+  { repos, machines }: AgentGrantScopeAnswer,
+  repo: string,
+  config: RdcConfig
+): Promise<boolean> {
+  if (repos !== undefined && !covers(repos, repo)) return false;
+  return machines === undefined || (await homeRefusal(machines, repo, config)) === undefined;
+}
+
 async function machineRefusal(
   scope: AgentGrantScopeAnswer,
   target: DecisionTarget,

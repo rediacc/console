@@ -155,15 +155,14 @@ export interface AgentGrantSlice {
   stepKey?: RunSliceStepKey;
   /**
    * Set where the person ticked that this connection may ask them to delete an original: the one passkey whose signature
-   * the executor takes for it, on the origin of the page that signs, and the connection's name as that page shows it.
-   * Both were put here by the person's browser, so the account server can swap neither.
+   * the executor takes for it, on the origin of the page that signs. The person's browser put it here, so the account
+   * server cannot swap it.
    */
   deletes?: AgentGrantDeletes;
 }
 
 export interface AgentGrantDeletes {
   key: PasskeyVerifyKey;
-  connection: string;
 }
 
 /** A parsed bearer. */
@@ -379,11 +378,11 @@ export async function unwrapSliceForAgentGrant(
 /** The `deletes` of a slice, read strictly: a malformed one is a fault of the slice, never a connection without the tick. */
 function deletesOf(raw: unknown): { deletes?: AgentGrantDeletes } {
   if (raw === undefined) return {};
-  const { key, connection } = (raw ?? {}) as { key?: unknown; connection?: unknown };
-  if (!isPasskeyVerifyKey(key) || typeof connection !== 'string') {
+  const { key } = (raw ?? {}) as { key?: unknown };
+  if (!isPasskeyVerifyKey(key)) {
     throw new Error('A grant slice names the passkey of its deletes in another form.');
   }
-  return { deletes: { key, connection } };
+  return { deletes: { key } };
 }
 
 /** Parse a grant slice from JSON input, or throw a plain Error naming what is wrong. */

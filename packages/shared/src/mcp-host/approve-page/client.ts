@@ -14,6 +14,7 @@ import {
   type DeleteQuestion,
   deleteChallenge,
   deleteNameOf,
+  newPageSigner,
 } from '../../approval/delete-approval.js';
 
 export interface PageConfig {
@@ -51,7 +52,6 @@ class PageError extends Error {}
 /** What the page says of a request that is over. */
 const OVER: Readonly<Record<string, string>> = {
   expired: 'expired',
-  approved: 'wasApproved',
   consumed: 'wasApproved',
   declined: 'wasDeclined',
 };
@@ -152,12 +152,6 @@ export async function runApprovePage(
     list.append(
       ...line('app', target.repo, 'repo'),
       ...line('machine', target.machine, 'machine'),
-      ...line('connection', facts.connection, 'connection'),
-      ...line(
-        'config',
-        facts.configTeam === null ? t('orgConfig') : t('teamConfig', { team: facts.configTeam }),
-        'config'
-      ),
       ...line('copies', facts.copiesPartial ? `${copies} ${t('copiesPartial')}` : copies, 'copies'),
       ...line('code', view.matchCode, 'code')
     );
@@ -174,8 +168,8 @@ export async function runApprovePage(
     ];
   }
 
-  /** The passkey's signature over the challenge computed from what is on the page. Answers the token for the name. */
-  async function tap(view: RequestView): Promise<string> {
+  /** The passkey's signature over the challenge computed from what is on the page. Answers how this page signs the name. */
+  async function tap(view: RequestView): Promise<(name: string) => Promise<string>> {
     const issued = await call<{
       nonce: string;
       rpId: string;
@@ -183,7 +177,10 @@ export async function runApprovePage(
     }>('/challenge', {});
     const { deletion, stepDigest } = view;
     const ask = await askOf(stepDigest, deletion);
-    const challenge = await deleteChallenge(ask, deletion.seal, issued.nonce);
+    const { seal } = deletion;
+    const { nonce } = issued;
+    const { pageKey, sign } = await newPageSigner();
+    const challenge = await deleteChallenge(ask, { seal, nonce, pageKey });
     const { id, transports } = issued.credential;
     let credential: PublicKeyCredential | null;
     try {
@@ -206,7 +203,8 @@ export async function runApprovePage(
       signature: base64url(signature),
     };
     const assertion = { id: credential.id, type: 'public-key', response };
-    return (await call<{ token: string }>('/tap', { nonce: issued.nonce, assertion })).token;
+    await call('/tap', { nonce, assertion, pageKey });
+    return (name) => sign(challenge, name);
   }
 
   const problem = el('p', '', { id: 'problem', role: 'alert' });
@@ -234,8 +232,25 @@ export async function runApprovePage(
       ended('kept', 'declined');
     });
 
+  /** After the yes: until the AI has used it, the person can take it back. */
+  function approved(key: string): void {
+    const takeBack = button('takeBack', 'take-back', async () => {
+      await call('/decline', {});
+      ended('kept', 'declined');
+    });
+    show(
+      el('p', t(key), { id: 'result', 'data-state': 'approved', role: 'status' }),
+      takeBack,
+      problem
+    );
+  }
+
   /** The second step: the name, typed. */
-  function askName(view: RequestView, target: Target, token: string): void {
+  function askName(
+    view: RequestView,
+    target: Target,
+    sign: (name: string) => Promise<string>
+  ): void {
     const input = el('input', '', {
       id: 'name',
       type: 'text',
@@ -250,11 +265,13 @@ export async function runApprovePage(
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       void step(async () => {
+        const name = input.value.trim();
+        const signature = await sign(name);
         const answer = await call<{ status: string; triesLeft: number }>('/name', {
-          token,
-          name: input.value,
+          name,
+          signature,
         });
-        if (answer.status === 'approved') ended('approved', 'approved');
+        if (answer.status === 'approved') approved('approved');
         else if (answer.status === 'declined') ended('tooManyNames', 'declined');
         else throw new PageError(t('wrongName', { count: answer.triesLeft }));
       });
@@ -267,12 +284,16 @@ export async function runApprovePage(
   try {
     const view = await call<RequestView>('');
     if (view.status === 'tapped') {
-      // Loaded again after the passkey: the token for the name went with the page that had it, so only a no is left.
+      // Loaded again after the passkey: the key that signs the name went with the page that had it, so only a no is left.
       show(
         el('p', t('tapped'), { id: 'result', 'data-state': 'tapped', role: 'status' }),
         keep(),
         problem
       );
+      return;
+    }
+    if (view.status === 'approved') {
+      approved('wasApproved');
       return;
     }
     if (view.status !== 'pending') {
