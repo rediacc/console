@@ -71,6 +71,7 @@ describe('the one rule against the question before it', () => {
 
   it('the passkey is new for these', () => {
     expect(changed((tier, before) => !before && tier === 'tap')).toEqual([
+      'backup immutability set',
       'backup restore',
       'backup store key set',
       'backup toc-key sync',

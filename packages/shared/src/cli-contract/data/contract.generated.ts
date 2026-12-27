@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '47c2672a74af7353';
+export const CLI_CONTRACT_VERSION = 'ed60835359e9af31';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "47c2672a74af7353",
+  "version": "ed60835359e9af31",
   "languages": [
     "en"
   ],
@@ -1050,7 +1050,7 @@ export const CLI_CONTRACT: CliContract = {
       "label": "Set the delayed-deletion window in days (0 to 30)",
       "summaryKey": "commands.backup.immutability.set.descriptionShort",
       "summary": "Set the delayed-deletion window in days (0 to 30)",
-      "severity": "caution",
+      "severity": "destructive",
       "options": [],
       "positionals": [
         {
@@ -1069,8 +1069,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Changes how long a delete waits before it takes effect, which is the operator's safety window and not an agent's to move.",
