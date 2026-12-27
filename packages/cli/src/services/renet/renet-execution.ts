@@ -505,7 +505,7 @@ export function buildLocalVault(opts: BuildLocalVaultOptions): string {
       datastore: opts.machine.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH,
       known_hosts: opts.sshKnownHosts,
     },
-    params: withLineage(opts.functionName, opts.params, opts.repositoryConfigs),
+    params: withLineage(opts.functionName, opts.params, opts.repositoryConfigs, opts.judgedKey),
     extra_machines: extraMachines,
     repository_credentials: opts.repositoryCredentials ?? {},
     repositories,

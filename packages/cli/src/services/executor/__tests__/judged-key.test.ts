@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
+import { buildLocalVault } from '../../renet/renet-execution.js';
 import { buildRepositories } from '../../renet/renet-vault-sections.js';
 
 const m = vi.hoisted(() => ({ grand: 'latest', key: vi.fn() }));
@@ -41,6 +42,35 @@ describe('the repository that runs', () => {
       const built = buildRepositories(params, configs, await judgedKeyOf(params, configs));
       expect(built.repoGuid, repository).toBe(configs[judged(repository) ?? ''].guid);
     }
+  });
+
+  it.each([
+    ['repository_up', 'desk:live'],
+    ['repository_up', 'desk:latest'],
+    ['repository_mount', 'desk:live'],
+  ])('%s of "desk" states the lineage of the one that starts: %s', (functionName, judgedKey) => {
+    const desk = {
+      'desk:latest': { guid: 'other', name: 'desk:latest', lineage: 'original' as const },
+      'desk:live': { guid: 'app', name: 'desk:live' },
+    };
+    const vault = JSON.parse(
+      buildLocalVault({
+        functionName,
+        machineName: 'm1',
+        machine: { ip: '192.0.2.1', user: 'u' },
+        sshPrivateKey: 'K',
+        sshPublicKey: '',
+        sshKnownHosts: '',
+        params: { repository: 'desk' },
+        repositoryConfigs: desk,
+        judgedKey,
+      } as Parameters<typeof buildLocalVault>[0])
+    ) as { task: { repository: string }; params: Record<string, unknown> };
+    const starts = desk[judgedKey as keyof typeof desk].guid;
+    expect(vault.task.repository).toBe(starts);
+    expect(vault.params.grand).toBe(starts);
+    // The word of a person about the other one is not said about this one.
+    expect(vault.params.lineage_by).toBe(starts === 'other' ? 'person' : undefined);
   });
 
   it('is looked up for a bare name with several members only', async () => {

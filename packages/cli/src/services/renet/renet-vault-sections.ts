@@ -68,16 +68,18 @@ const STATES_LINEAGE: ReadonlySet<string> = new Set(['repository_up', 'repositor
  * A start states the lineage the config records: the grand's GUID for a fork, the repository's own for an original.
  * renet takes silence as "unknown" and leaves the mark as it is, so an original has to be called one in words. A
  * lineage the caller names stands. A repository the config does not know is started without a word, and so is one that
- * carries a lineage under a tag of its own and was not made by `repo fork`: it can be a real app or a copy.
+ * carries a lineage under a tag of its own and was not made by `repo fork`: it can be a real app or a copy. A bare name
+ * is read as {@link buildRepositories} reads it, so the statement is about the repository that starts.
  */
 export function withLineage(
   functionName: string,
   params: Record<string, unknown>,
-  repositoryConfigs?: Record<string, RepoEntryConfig>
+  repositoryConfigs?: Record<string, RepoEntryConfig>,
+  judgedKey?: string
 ): Record<string, unknown> {
   if (!STATES_LINEAGE.has(functionName) || params.grand) return params;
   const ref = typeof params.repository === 'string' ? params.repository : '';
-  const config = ref === '' ? undefined : findRepoConfig(ref, repositoryConfigs);
+  const config = ref === '' ? undefined : findRepoConfig(ref, repositoryConfigs, judgedKey);
   if (!config) return params;
   switch (lineageIn(config)) {
     case 'fork':
