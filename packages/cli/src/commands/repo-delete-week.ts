@@ -330,6 +330,13 @@ export function bringBackNext(repository: string, machine: string): Required<Nex
   };
 }
 
+/** An hour less than seven days: the clock of the machine and this one are not the same. */
+const WEEK_MS = 7 * 86_400_000 - 3_600_000;
+
+/** Whether a new week ends sooner than was promised, by the clock of this computer. */
+const isShortWeek = (answer: DeleteKeepAnswer): boolean =>
+  Date.parse(earliestEnd(answer)) - Date.now() < WEEK_MS;
+
 /** Say that the repository is kept, until when at the earliest, and what that means for the room and the backups. */
 export function sayKeptAside(repository: string, machine: string, answer: DeleteKeepAnswer): void {
   const about = { repository, machine, when: utcTime(earliestEnd(answer)) };
@@ -338,6 +345,9 @@ export function sayKeptAside(repository: string, machine: string, answer: Delete
       ? t('commands.repo.delete.keptAlready', about)
       : t('commands.repo.delete.kept', about)
   );
+  if (!answer.alreadyAside && isShortWeek(answer)) {
+    outputService.warn(t('commands.repo.delete.keptShort', about));
+  }
   outputService.info(
     typeof answer.sizeOnlyHere === 'number'
       ? t('commands.repo.delete.keptRoomSize', { size: formatBytes(answer.sizeOnlyHere) })

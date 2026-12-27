@@ -22,7 +22,11 @@ process.env.REDIACC_TELEMETRY_DISABLED = '1';
 
 // The dispatch is scripted: a case either writes through the request scope the dispatch is built around, or does not.
 const { dispatchStub } = vi.hoisted(() => ({
-  dispatchStub: { writes: false },
+  dispatchStub: {
+    writes: false,
+    /** Set, the run becomes a job, which goes on until this ends. */
+    job: undefined as Promise<void> | undefined,
+  },
 }));
 vi.mock('../command-dispatch.js', async (original) => {
   const real = await original<typeof import('../command-dispatch.js')>();
@@ -30,6 +34,10 @@ vi.mock('../command-dispatch.js', async (original) => {
   return {
     ...real,
     dispatchCommand: async (args: Parameters<typeof real.dispatchCommand>[0]) => {
+      if (dispatchStub.job) {
+        args.onJobStarted?.('job-1', 'machine-a');
+        await dispatchStub.job;
+      }
       if (dispatchStub.writes && args.config) {
         const scope = createRequestConfigScope(args.config);
         await scope.writeback?.write((config) => {
@@ -63,6 +71,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   dispatchStub.writes = false;
+  dispatchStub.job = undefined;
 });
 
 function sessionsOver(account: ReturnType<typeof fakeAccount>): AgentGrantSessions {
@@ -165,7 +174,7 @@ async function bootRoute(options: { intents?: boolean } = {}) {
     audit: () => Promise.resolve(),
   };
   const app = createServeApp(deps);
-  const call = async () => {
+  const call = async (attachMs = 45_000) => {
     const response = await app.request('/v1/mcp/call', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -175,7 +184,7 @@ async function bootRoute(options: { intents?: boolean } = {}) {
         tool: 'repo_status',
         args: { ref: 'demo' },
         requestId: `req-${Math.random().toString(16).slice(2)}`,
-        attachMs: 45_000,
+        attachMs,
       }),
     });
     expect(response.status).toBe(200);
@@ -250,6 +259,20 @@ describe('POST /v1/mcp/call on a grant slice', () => {
       expect.objectContaining({ op: 'set', pointer: '/machines/machine-new' }),
     ]);
     expect(storeUntouched(account)).toBe(true);
+  });
+
+  it('hands over what a job changed when the job has ended, once, after the call was answered with it', async () => {
+    const { account, call } = await bootRoute();
+    let end = (): void => undefined;
+    dispatchStub.job = new Promise((resolve) => {
+      end = resolve;
+    });
+    dispatchStub.writes = true;
+    const answer = await call(20);
+    expect(answer.text).toContain('job-1');
+    expect(account.intentPosts).toHaveLength(0);
+    end();
+    await vi.waitFor(() => expect(account.intentPosts).toHaveLength(1));
   });
 
   it('drops the change of a grant with no intent key, saying so, and posts nothing', async () => {

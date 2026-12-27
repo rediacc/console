@@ -53,6 +53,7 @@ import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-i
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
 import {
   type AgentGrantHandle,
+  type AgentGrantSessions,
   AgentSessionRefused,
   AgentSessionUnavailable,
 } from './agent-grant-session.js';
@@ -127,6 +128,8 @@ interface CallContext {
   attachMs: number;
   /** The agent's secret, for the one request to its person; see the module doc. */
   secret: string;
+  /** The end of a call that was answered with its job: only then is its change of the config whole. */
+  settled?: Promise<unknown>;
   /** When the call began (epoch ms): waiting for the person takes from the window of the run. */
   startedAt: number;
 }
@@ -140,6 +143,7 @@ type Ran = { outcome: DispatchOutcome; command: string } | Answer;
 /** The answer for what the dispatch threw: the window, an unrecordable change, or (rethrown) a fault. */
 function thrownAnswer(error: unknown, call: CallContext): Answer {
   if (error instanceof HandedBack) {
+    call.settled = error.settled;
     return { job: { jobId: error.jobId, ...(error.machine ? { machine: error.machine } : {}) } };
   }
   if (error instanceof WindowPassed) {
@@ -256,11 +260,11 @@ async function afterHold(
   const pinned = askable && (await pinnedCall(command, toolArgs, call.handle.config));
   if (!pinned) return { result: refusedCall(answer, asked) };
   const signed = requestOf(call.entry, command, pinned.args);
-  const deletion = deletionOf(call, command, signed, pinned);
+  const deletion = await deletionOf(call, command, signed, pinned);
   const refused = deletion && (await cannotKeep(call.deps.executor, call.handle, deletion.ref));
   if (refused) return { result: refused };
   const said = await askPerson(sessionsOf(call), {
-    ...(deletion ? { deletion: deletion.asked } : {}),
+    ...(deletion ? { deletion } : {}),
     grantId: call.handle.grantId,
     secret: call.secret,
     entry: command,
@@ -329,7 +333,7 @@ const spend = (seal: string | undefined): Promise<Spending> =>
   seal === undefined ? Promise.resolve('first') : spendApproval(seal);
 
 /** What a person is told and signs with when the call is the one delete their connection was ticked for; undefined for any other call. */
-function deletionOf(
+async function deletionOf(
   call: CallContext,
   command: ContractCommand,
   signed: { params: Record<string, unknown>; positionals: Record<string, unknown> },
@@ -338,13 +342,8 @@ function deletionOf(
   const deletes = sessionsOf(call).deletes(call.handle.grantId);
   const ref = command.repoPositional && pinned.args[command.repoPositional];
   if (!deletes || typeof ref !== 'string' || !grantMayAskDelete(command, signed)) return undefined;
-  const { config, principal, scope } = call.handle;
-  const facts = deleteFacts(ref, config, {
-    connection: deletes.connection,
-    team: principal.teamSlug ?? null,
-    limited: isLimited(scope),
-  });
-  return { ref, asked: { facts, key: deletes.key } };
+  const { config, scope } = call.handle;
+  return { ref, facts: await deleteFacts(ref, config, scope), key: deletes.key };
 }
 
 /** The grant sessions the route was registered with (`registerMcpCallRoute` serves nothing without them). */
@@ -500,11 +499,46 @@ function unservedTool(tool: string, entry: McpToolEntry | undefined): CallToolRe
 }
 
 /** The answer with what became of its config change: a note in the result's text, and the state beside it. */
+/** Said of a call that was answered with its job while it had changed the config already. */
+const CHANGE_FOLLOWS: AgentIntentsOutcome = {
+  state: 'pending',
+  note: 'This call changes the config. The change is handed over when the job has ended; then it waits for the grant owner to approve it in the portal.',
+};
+
 function withChangeNote(answer: Answer, change: AgentIntentsOutcome) {
   const configChange = { state: change.state, note: change.note };
   if (!('result' in answer)) return { ...answer, configChange };
   const content = [...(answer.result.content ?? []), { type: 'text' as const, text: change.note }];
   return { result: { ...answer.result, content }, configChange };
+}
+
+/**
+ * The answer, with what became of the call's change of the config. A call that was answered with its job goes on and can
+ * still change it, so its change is handed over once, whole, when the job has ended.
+ */
+async function withItsChange(
+  call: CallContext,
+  answer: Answer,
+  from: { sessions: AgentGrantSessions; grantId: string; secret: string; requestId: string }
+): Promise<Answer | ReturnType<typeof withChangeNote>> {
+  const recorder = sliceRecorderOf(call.handle.config);
+  const handOver = async () => {
+    const intents = recorder?.intents();
+    return intents ? await postAgentGrantIntents(from.sessions, from, intents) : undefined;
+  };
+  const { settled } = call;
+  if (settled === undefined) {
+    const change = await handOver();
+    return change ? withChangeNote(answer, change) : answer;
+  }
+  // Tracked, so that the executor stays awake until the change is out.
+  void call.options.busy
+    .track(async () => {
+      await settled.catch(() => undefined);
+      await handOver();
+    })
+    .catch(() => undefined);
+  return recorder?.intents() ? withChangeNote(answer, CHANGE_FOLLOWS) : answer;
 }
 
 /** The longest reason an unforeseen failure carries on. */
@@ -562,14 +596,7 @@ export function registerMcpCallRoute(
     });
     // A grant run changes only its own copy of the document. The change never leaves in clear: it is sealed under the
     // grant's intent key and waits on the account server for its person's approval, or is dropped, and the call says which.
-    const configIntents = sliceRecorderOf(call.handle.config)?.intents();
-    if (!configIntents) return c.json(answer);
-    const change = await postAgentGrantIntents(
-      sessions,
-      { grantId, secret, requestId },
-      configIntents
-    );
-    return c.json(withChangeNote(answer, change));
+    return c.json(await withItsChange(call, answer, { sessions, grantId, secret, requestId }));
   };
 
   app.post(PROXY_ROUTES.mcpCall, async (c) => {

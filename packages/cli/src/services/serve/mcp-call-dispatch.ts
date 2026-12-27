@@ -36,7 +36,9 @@ import { startIdOf } from './started-jobs.js';
 export class HandedBack extends Error {
   constructor(
     readonly jobId: string,
-    readonly machine: string | undefined
+    readonly machine: string | undefined,
+    /** Ends with the dispatch, which goes on after the answer. */
+    readonly settled?: Promise<unknown>
   ) {
     super('handed back');
   }
@@ -176,7 +178,7 @@ async function withinWindow(
     const raced = await Promise.race([settled, passed]);
     if (raced !== 'passed') return raced;
     const started = job();
-    if (started) throw new HandedBack(started.jobId, started.machine);
+    if (started) throw new HandedBack(started.jobId, started.machine, settled);
     throw new WindowPassed();
   } finally {
     clearTimeout(timer);

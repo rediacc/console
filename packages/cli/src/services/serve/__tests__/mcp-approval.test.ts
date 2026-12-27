@@ -13,8 +13,10 @@ import {
   askOf,
   type DeleteQuestion,
   deleteChallenge,
+  newPageSigner,
   RaiseGrantRequestSchema,
   type SignedAssertion,
+  type SignedName,
 } from '@rediacc/shared/approval';
 import {
   type AgentGrantDeletes,
@@ -75,6 +77,8 @@ interface Row {
   /** A delete's sealed question, and the answer of the person's passkey to it. */
   deletion?: DeleteQuestion;
   assertion?: SignedAssertion;
+  /** The typed name as the page signed it. */
+  typed?: SignedName;
 }
 
 type Raised = ReturnType<typeof RaiseGrantRequestSchema.parse>;
@@ -130,6 +134,7 @@ async function redeemed(row: Row) {
       expiresAt: Date.now() + 120_000,
     },
     ...(row.deletion ? { deletion: row.deletion } : {}),
+    ...(row.typed ? { typed: row.typed } : {}),
   };
 }
 
@@ -529,7 +534,33 @@ describe('the deletion of an original', () => {
     spki: publicKey.export({ type: 'spki', format: 'der' }).toString('base64url'),
     ...PAGE,
   };
-  const ticked = { deletes: { key, connection: 'Claude' } };
+  const ticked = { deletes: { key } };
+  const GUID = '11111111-1111-4111-8111-111111111111';
+  const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+  /** What a machine says that has set an app aside until then. */
+  const kept = (until: string) => ({
+    ...{ success: true, exitCode: 0, durationMs: 1 },
+    stdout: JSON.stringify({
+      ...{ guid: GUID, name: 'demo', until, earliestEnd: until, datastore: '/mnt/rediacc' },
+      ...{ size: 1, sizeOnlyHere: 1, freeBytes: 1, alreadyAside: false, resumed: false },
+      ...{ problem: null, problemText: null, reservedPorts: [], reservedPortsText: null },
+    }),
+  });
+
+  /** The app with two copies beside it. */
+  function withCopies() {
+    const config = structuredClone(configOf('cfg-g_one', MACHINE));
+    const { tags } = config.resources!.repositories!.demo!;
+    const copyOf = (digit: string) => ({
+      repositoryGuid: GUID.replaceAll('1', digit),
+      grandGuid: GUID,
+    });
+    Object.assign(tags, {
+      test: copyOf('2'),
+      acme: copyOf('3'),
+    });
+    return config;
+  }
 
   /** The memory of used approvals, which outlives the executor. */
   function memory() {
@@ -553,6 +584,10 @@ describe('the deletion of an original', () => {
     changed?: Partial<DeleteQuestion>;
     /** Signs what an ordinary approval signs. */
     ordinary?: boolean;
+    /** The name the page signed; null for a yes that no name came with. */
+    typed?: string | null;
+    /** Another page than the one whose key the passkey signed. */
+    otherPage?: boolean;
   }
 
   /** The person's page: it signs what it draws. */
@@ -560,9 +595,17 @@ describe('the deletion of an original', () => {
     row.deletion = { ...(row.deletion as DeleteQuestion), ...over.changed };
     const nonce = newApprovalNonce();
     const { deletion } = row;
+    const page = await newPageSigner();
+    const { pageKey } = page;
+    const signed = { seal: deletion.seal, nonce, pageKey };
     const challenge = over.ordinary
       ? toBase64Url(await approvalChallenge(row.digest, nonce))
-      : await deleteChallenge(await askOf(row.digest, deletion), deletion.seal, nonce);
+      : await deleteChallenge(await askOf(row.digest, deletion), signed);
+    const { typed = 'demo' } = over;
+    const signer = over.otherPage ? await newPageSigner() : page;
+    if (typed !== null) {
+      row.typed = { pageKey: signer.pageKey, signature: await signer.sign(challenge, typed) };
+    }
     const client = Buffer.from(
       JSON.stringify({ type: 'webauthn.get', challenge, origin: over.origin ?? PAGE.origin })
     );
@@ -587,9 +630,11 @@ describe('the deletion of an original', () => {
       },
     });
   }
-  /** Everything but the question whether the machine could keep the disk. */
+  /** Everything but the two questions to the machine: is it kept already, and could it be kept. */
   const ranOf = (executed: ExecuteOptions[]) =>
-    executed.filter(({ functionName }) => functionName !== 'repository_delete_check');
+    executed.filter(
+      ({ functionName }) => !/^repository_(delete_check|deleted_list)$/.test(functionName)
+    );
   const deletesOf = (executed: ExecuteOptions[]) =>
     executed.filter(({ functionName }) =>
       /^repository_delete(?!d_list$|_check$)/.test(functionName)
@@ -602,7 +647,7 @@ describe('the deletion of an original', () => {
     async (_which, origin) => {
       memory();
       const { call, requests } = await boot({
-        deletes: { key: { ...key, origin }, connection: 'Claude' },
+        deletes: { key: { ...key, origin } },
       });
       expect((await call(...DELETE)).code).toBe('POLICY_DENIED');
       expect(requests.rows).toEqual([]);
@@ -618,7 +663,11 @@ describe('the deletion of an original', () => {
     const [row] = requests.rows;
     expect(row?.command).toBe('rdc repo delete demo:latest@machine-a');
     expect(row?.deletion).toMatchObject({
-      facts: { connection: 'Claude', keptDays: 7, copiesPartial: false, configTeam: null },
+      facts: { keptDays: 7, copiesPartial: false },
+    });
+    // The AI can read the whole question by its link.
+    expect(row?.deletion?.facts).toEqual({
+      ...{ backup: null, copies: expect.any(Array), copiesPartial: false, keptDays: 7 },
     });
     expect(row?.deletion?.facts.copies).not.toContain('demo:latest');
     await sign(row as Row);
@@ -650,6 +699,115 @@ describe('the deletion of an original', () => {
     answers.delete('repository_delete_check');
     await call(...DELETE);
     expect(deletesOf(executed)).toHaveLength(1);
+  });
+
+  it('tells the AI until when the disk is kept, and calls a delete without that an error', async () => {
+    memory();
+    const { call, requests, answers } = await boot(ticked);
+    const deleted = async () => {
+      await call(...DELETE);
+      await sign(requests.rows.at(-1) as Row);
+      return await call(...DELETE);
+    };
+    const until = inDays(8);
+    answers.set('repository_delete_keep', kept(until));
+    const good = await deleted();
+    expect(good.isError).toBeFalsy();
+    expect(good.text).toContain(until.slice(0, 10));
+    expect(good.text).not.toContain('sooner than seven days');
+    answers.set('repository_delete_keep', kept(inDays(2)));
+    expect((await deleted()).text).toContain('sooner than seven days');
+    // The plain "ok" of a machine that names no end.
+    answers.delete('repository_delete_keep');
+    expect((await deleted()).isError).toBe(true);
+  });
+
+  it('names no copy outside the limits of the connection', async () => {
+    memory();
+    const copies = async (scope: object) => {
+      const config = withCopies();
+      const { call, requests } = await boot({
+        ...ticked,
+        config,
+        scope: { readOnly: false, ...scope },
+      });
+      expect((await call(...DELETE)).code).toBe('PENDING_APPROVAL');
+      return (requests.rows[0] as Row).deletion?.facts;
+    };
+    const all = await copies({});
+    expect(all).toMatchObject({ copies: ['demo:acme', 'demo:test'], copiesPartial: false });
+    const byName = await copies({ repos: ['demo', 'demo:latest', 'demo:test'] });
+    expect(byName).toMatchObject({ copies: ['demo:test'], copiesPartial: true });
+    // An app and its copies are on one machine, so a limit on machines hides none of them; that there may be more is said.
+    expect(await copies({ machines: [MACHINE] })).toMatchObject({
+      ...{ copies: ['demo:acme', 'demo:test'], copiesPartial: true },
+    });
+  });
+
+  it('nobody is asked about an app that lies aside already, and the answer says until when', async () => {
+    memory();
+    const { call, requests, answers } = await boot(ticked);
+    const until = inDays(3);
+    const entry = { guid: GUID, name: 'demo', until, earliestEnd: until, livesHere: false };
+    answers.set('repository_deleted_list', {
+      ...{ success: true, exitCode: 0, durationMs: 1 },
+      stdout: JSON.stringify({ deleted: [entry], error: null }),
+    });
+    const refused = await call(...DELETE);
+    expect(refused.message).toContain('is deleted already');
+    expect(refused.message).toContain(until.slice(0, 10));
+    expect(requests.rows).toEqual([]);
+  });
+
+  it('a yes covers the app and the connection it was given for, and nothing that took their place', async () => {
+    memory();
+    const yesAfter = async (change: (config: ReturnType<typeof configOf>) => void) => {
+      const world = await boot(ticked);
+      await world.call(...DELETE);
+      const config = structuredClone(configOf('cfg-g_one', MACHINE));
+      change(config);
+      world.requests.beforePoll = async () => {
+        await sign(world.requests.rows[0] as Row);
+        await world.account.bump('g_one', config);
+      };
+      const answer = await world.call(...DELETE);
+      return [answer.isError, deletesOf(world.executed)];
+    };
+    const moved = await yesAfter((config) => {
+      config.resources!.machines!['machine-b'] = { ip: '10.9.9.8', user: 'deploy', port: 22 };
+      config.resources!.repositories!.demo!.placement = { machine: 'machine-b' };
+    });
+    expect(moved).toEqual([true, []]);
+    const replaced = await yesAfter((config) => {
+      config.resources!.repositories!.demo!.tags!.latest!.repositoryGuid = GUID.replaceAll(
+        '1',
+        '4'
+      );
+    });
+    expect(replaced).toEqual([true, []]);
+    const two = await boot(ticked, ['g_one', 'g_two']);
+    await two.call(...DELETE, 'g_one');
+    await sign(two.requests.rows[0] as Row);
+    expect((await two.call(...DELETE, 'g_two')).code).toBe('PENDING_APPROVAL');
+    expect(deletesOf(two.executed)).toEqual([]);
+  });
+
+  it('nobody is asked about an app that the config counts as a copy', async () => {
+    memory();
+    const config = structuredClone(configOf('cfg-g_one', MACHINE));
+    const source = GUID.replaceAll('1', '5');
+    config.resources!.repositories!.source = {
+      ...{ grand: 'latest', placement: { machine: MACHINE } },
+      tags: { latest: { repositoryGuid: source } },
+    };
+    // An app that was restored and still names the one it came from.
+    Object.assign(config.resources!.repositories!.demo!.tags!.latest!, { grandGuid: source });
+    const { call, requests, executed } = await boot({ ...ticked, config });
+    const refused = await call(...DELETE);
+    expect(refused.isError).toBe(true);
+    expect(refused.message).toContain('counts as a copy');
+    expect(requests.rows).toEqual([]);
+    expect(deletesOf(executed)).toEqual([]);
   });
 
   it('a used yes runs nothing, though the account server hands it out again', async () => {
@@ -690,12 +848,13 @@ describe('the deletion of an original', () => {
             copiesPartial: false,
             backup: { snapshotId: 's', provenAt: 'today' },
             keptDays: 7,
-            connection: 'Claude',
-            configTeam: null,
           },
         },
       },
     ],
+    ['without a typed name', { typed: null }],
+    ['with another name', { typed: 'demo2' }],
+    ['with a name that another page signed', { otherPage: true }],
   ])('a yes given %s runs nothing', async (_how, signing) => {
     const { spent } = memory();
     const { call, requests, executed } = await boot(ticked);

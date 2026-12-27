@@ -1557,6 +1557,7 @@
         "nowAgentRefused": "Only a person may delete \"{{repository}}\" at once.",
         "confirmWeek": "Delete repository \"{{repository}}\" on \"{{machine}}\"? It is stopped now. Its data stay on the machine for at least seven days and are then deleted.",
         "kept": "\"{{repository}}\" is stopped and set aside on \"{{machine}}\" for at least seven days. It is deleted for good on {{when}} at the earliest.",
+        "keptShort": "\"{{machine}}\" named an end that is sooner than seven days: {{when}}. Bring \"{{repository}}\" back before it, or look at the clock of the machine.",
         "keptAlready": "\"{{repository}}\" was set aside on \"{{machine}}\" before, and no new week begins. It is deleted for good on {{when}} at the earliest.",
         "keptRoom": "No space is freed until then.",
         "keptRoomSize": "No space is freed until then; after that it is at least about {{size}}.",
