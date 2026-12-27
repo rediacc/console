@@ -84,7 +84,11 @@ export function lookupText(answer: LookupAnswer): string {
   ].join('\n');
 }
 
-/** The tool over one chat; `ask` is {@link lookUpApp} for its person. */
+/**
+ * The tool over one chat; `ask` is {@link lookUpApp} for its person.
+ *
+ * @public BLOCKER: the chat takes the tool on with step UA5 of agent/plans/PLAN-unknown-apps.md, once the summary before an install stands; until then only its tests call it.
+ */
 export function appLookupTool(
   ask: (name: string) => Promise<LookupAnswer>,
   redactor: FenceRedactor
