@@ -81,6 +81,10 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "ceph_host_runner.go": HASH,
         # tailBuffer: hostRunner keeps the tail of a failed command's stderr with it for the error it returns (renet ed944b1).
         "backup_stderr.go": HASH,
+        # setupPortRules installs nft only on a machine set up before nft was among the essentials (pkgset, hashed), and lists the ports of repositories, of which a fresh disk has none.
+        "port_rules.go": EXCLUDE,
+        # keepRuntimeRootAtBoot writes the tmpfiles.d line that brings the runtime directory back at each boot.
+        "runtime_root_boot.go": HASH,
         "pkg_install_procgroup_windows.go": EXCLUDE,
         "main.go": EXCLUDE,
         "version.go": EXCLUDE,
@@ -103,6 +107,8 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "cephpkg.go": EXCLUDE,
     },
     "pkg/embed": HASH,
+    # How pkg/embed writes the JSON files that setup leaves on the disk (temp file, mode, rename).
+    "pkg/atomicjson": HASH,
     # Every program of setup and of the image builder starts through it, so what it does to a command line reaches the baked disk.
     "pkg/infra/hostcmd": HASH,
     "pkg/infra/image": HASH,
