@@ -9320,7 +9320,7 @@
       "title": "Security Model: Agents and Policy",
       "heading": "Agents and remote MCP",
       "url": "/en/docs/security-model-agents#agents-and-remote-mcp",
-      "text": "![Remote MCP flow](/img/security-remote-mcp-flow.svg)\n\nAn agent grant is the key holder behind a remote MCP URL. It opens one config, or only the machines and repositories that the grant names, and it never carries the organization key. An agent reads at most what its person reads. The hosted command service can keep the opened parts in its working memory between calls until the grant ends ([details](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long))."
+      "text": "![Remote MCP flow](/img/security-remote-mcp-flow.svg)\n\nAn agent grant is the key holder behind a remote MCP URL. It opens one config, or only the machines and repositories that the grant names. A grant that names machines and no repositories reaches the repositories that live on those machines. It never carries the organization key. An agent reads at most what its person reads. The hosted command service can keep the opened parts in its working memory between calls until the grant ends ([details](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long))."
     },
     {
       "title": "Security Model: Agents and Policy",

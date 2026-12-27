@@ -1576,7 +1576,7 @@
         "at": "2026-12-07",
         "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
       },
-      "sourcesHash": "913b01d7e44bffe4007bf368aebdeb2d166bc92b7a37d24f09ba0833bb1397ac"
+      "sourcesHash": "e3c3223b37912346b6a90765aad03a209c3be638c93d61ab28e0702a2524150d"
     },
     "feedback report": {
       "purpose": "Previews a feedback report and sends it.",
@@ -1603,7 +1603,7 @@
         "at": "2026-12-07",
         "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
       },
-      "sourcesHash": "8d975fbb3e11a22fb1d894c39a22b9279485a6b7a50a02c22a5a7cb6f3f57f2a"
+      "sourcesHash": "4882e2cf5be36e254d27090f2b4c42672949f17aa08c6f902b7e5fec837fd31b"
     },
     "feedback show": {
       "purpose": "Shows one feedback report.",
@@ -1630,7 +1630,7 @@
         "at": "2026-12-07",
         "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
       },
-      "sourcesHash": "da89e356f26564132c89dfd4baa38ca5b05601a5327136e7b3520ac220173999"
+      "sourcesHash": "40d123c4b4bc56917ee894404c8b0423964567e4879e7f6178c8aae6d2099e77"
     },
     "forensics level": {
       "purpose": "Sets the forensic capture level of a repository.",

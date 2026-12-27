@@ -10,15 +10,18 @@
  * ruling 2026-12-01), so a repository whose machine was not approved stays unreachable rather than
  * pulling that machine in.
  *
- * A list left undefined (an agent grant scoped to no machines or no repositories) takes the whole
- * family; an empty list takes none of it.
+ * A name may be a pattern (`prod-*`), matched as the executor matches it. A list left undefined takes the
+ * whole family, an empty list none of it. With machines named and no list of repositories, only the
+ * repositories whose home is one of those machines are taken (`repoHomeOf`): their leaves hold deploy
+ * secrets, and a call on any other is refused.
  */
 
 import { leafPointer } from '../config-crypto/leaf-keys.js';
+import { matchesGlob } from '../policy/evaluate.js';
 import { leafPointersOf } from './resolve.js';
 import { BASE_MACHINE } from './slice-map.js';
 
-/** The approved names; an undefined list is the whole family. */
+/** The approved names or patterns; an undefined list is the whole family. */
 export interface ScopeNames {
   machines?: readonly string[];
   repos?: readonly string[];
@@ -29,14 +32,45 @@ function byCodeUnit(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
+const covers = (names: readonly string[], name: string): boolean =>
+  names.some((pattern) => matchesGlob(pattern, name));
+
+/** The leaves of one family whose entry `admits` takes. */
 function familyLeaves(
-  all: readonly string[],
+  sections: Record<string, unknown>,
   section: string,
-  names: readonly string[] | undefined
+  admits: (name: string, entry: unknown) => boolean
 ): string[] {
-  if (names === undefined) return all.filter((p) => p.startsWith(`/${section}/`));
-  const wanted = new Set(names.map((name) => leafPointer(section, name)));
-  return all.filter((p) => wanted.has(p));
+  return Object.entries(record(sections[section]))
+    .filter(([name, entry]) => admits(name, entry))
+    .map(([name]) => leafPointer(section, name));
+}
+
+/**
+ * The machine a repository family lives on: the one its placement names, or the one its datastore is attached to
+ * now; undefined when neither says. The executor judges a connection's calls by the same function, so what a slice
+ * leaves out is exactly what a call would be refused for.
+ */
+export function repoHomeOf(placement: unknown, state: unknown): string | undefined {
+  const { machine, datastore } = record(placement);
+  if (typeof machine === 'string') return machine;
+  if (typeof datastore !== 'string') return undefined;
+  const { attachedTo } = record(record(record(state).datastores)[datastore]);
+  return typeof attachedTo === 'string' ? attachedTo : undefined;
+}
+
+/** Whether a scope takes this repository: by its own list, else by its home, else every one. */
+function admitsRepo(
+  { machines, repos }: ScopeNames,
+  name: string,
+  family: unknown,
+  state: unknown
+): boolean {
+  if (repos !== undefined && !covers(repos, name)) return false;
+  // Both lists given: each stands for itself, and a call is judged against both.
+  if (repos !== undefined || machines === undefined) return true;
+  const home = repoHomeOf(record(family).placement, state);
+  return home !== undefined && covers(machines, home);
 }
 
 /** The leaf pointers of an approved scope that the document holds, sorted. */
@@ -47,8 +81,14 @@ export function scopedPointers(sections: Record<string, unknown>, scope: ScopeNa
   );
   const picked = new Set([
     ...base,
-    ...familyLeaves(all, 'machines', scope.machines),
-    ...familyLeaves(all, 'repositories', scope.repos),
+    ...familyLeaves(
+      sections,
+      'machines',
+      (name) => !scope.machines || covers(scope.machines, name)
+    ),
+    ...familyLeaves(sections, 'repositories', (name, family) =>
+      admitsRepo(scope, name, family, sections.state)
+    ),
   ]);
   return [...picked].sort(byCodeUnit);
 }

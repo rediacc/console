@@ -9,6 +9,7 @@
 
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { repoHomeOf, sliceRuleFor } from '@rediacc/shared/config-slices';
 import type { McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { type DecisionTarget, matchesGlob } from '@rediacc/shared/policy';
 import type { requestOf } from '../ai/tools.js';
@@ -51,10 +52,7 @@ async function machineOfRepo(config: RdcConfig, name: string): Promise<string | 
     },
     () => configService.getRepository(name)
   );
-  const placement = repo?.placement;
-  if (!placement) return undefined;
-  if ('machine' in placement) return placement.machine;
-  return config.state?.datastores?.[placement.datastore]?.attachedTo;
+  return repoHomeOf(repo?.placement, config.state);
 }
 
 /** Why a limit of the grant refuses a call, and which right a person would have to widen. */
@@ -285,6 +283,19 @@ function impliedRefusal(
 }
 
 /**
+ * The refusal of a command that judges by what the config does NOT hold (`required` in config-slices/slice-map.ts): a
+ * limited connection holds a part of it, so what lies outside the limit would read as unknown.
+ */
+function wholeConfigRefusal(entry: ContractCommand): LimitRefusal | undefined {
+  const rule = sliceRuleFor(entry);
+  if (rule.kind !== 'leaves' || !rule.required?.length) return undefined;
+  return limited(
+    'machine',
+    `rdc ${entry.pathKey} needs the whole config, and this connection covers a part of it. A person can run it in a terminal.`
+  );
+}
+
+/**
  * Why the connection's limits refuse this call, or undefined when they admit it: its read-only flag, and its machine
  * and repo globs against every machine and repository the call names, the destination of a copy as well as its
  * source. A limit that is set and a target the call does not name or resolve is a refusal: a limit that cannot be
@@ -298,6 +309,8 @@ export async function globRefusal(
 ): Promise<LimitRefusal | undefined> {
   const writes = readOnlyRefusal(scope, entry, request);
   if (writes || !isLimited(scope)) return writes;
+  const whole = wholeConfigRefusal(entry);
+  if (whole) return whole;
   const own =
     (await ownRefusal(scope, entry, request, config)) ?? impliedRefusal(scope, entry, request);
   if (own) return own;

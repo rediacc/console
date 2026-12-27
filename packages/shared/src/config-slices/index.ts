@@ -30,6 +30,7 @@ export {
 export {
   mergeScopeTrees,
   missingScopeNames,
+  repoHomeOf,
   type ScopeNames,
   type ScopeTree,
   type ScopeTreeMachine,

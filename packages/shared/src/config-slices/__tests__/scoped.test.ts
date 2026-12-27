@@ -58,6 +58,47 @@ describe('scopedPointers', () => {
   });
 });
 
+describe('a limit on machines without a list of repositories', () => {
+  const ESTATE: Record<string, unknown> = {
+    machines: { 'prod-1': {}, 'prod-2': {}, dev: {} },
+    datastores: { pool: { backend: { kind: 'rbd' } }, spare: { backend: { kind: 'rbd' } } },
+    state: { datastores: { pool: { attachedTo: 'prod-2' } }, repos: { hidden: {} } },
+    repositories: {
+      shop: { placement: { machine: 'prod-1' }, tags: { latest: {}, test: {} } },
+      wiki: { placement: { datastore: 'pool' } },
+      lab: { placement: { machine: 'dev' } },
+      loose: { placement: { datastore: 'spare' } },
+      bare: {},
+    },
+  };
+  const taken = (scope: Parameters<typeof scopedPointers>[1]) =>
+    scopedPointers(ESTATE, scope).filter((p) => /^\/(machines|repositories)\//.test(p));
+
+  it.each([
+    [['prod-1'], ['/machines/prod-1', '/repositories/shop']],
+    // On a shared datastore the home is the machine that it is attached to.
+    [['prod-2'], ['/machines/prod-2', '/repositories/wiki']],
+    [
+      ['prod-*'],
+      ['/machines/prod-1', '/machines/prod-2', '/repositories/shop', '/repositories/wiki'],
+    ],
+    [[], []],
+  ])('machines %j take the repositories that live there, and no other', (machines, pointers) => {
+    expect(taken({ machines })).toEqual(pointers);
+  });
+
+  it('a list of repositories stands for itself, by pattern too', () => {
+    expect(taken({ machines: ['dev'], repos: ['sh*'] })).toEqual([
+      '/machines/dev',
+      '/repositories/shop',
+    ]);
+    expect(taken({ repos: ['l*'] }).filter((p) => p.startsWith('/repositories/'))).toEqual([
+      '/repositories/lab',
+      '/repositories/loose',
+    ]);
+  });
+});
+
 describe('scopeTreeOf', () => {
   it('groups each repository under the machine its placement or local datastore names', () => {
     const tree = scopeTreeOf({

@@ -4,8 +4,15 @@
  */
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { SLICE_OVERRIDES, scopedPointers } from '@rediacc/shared/config-slices';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { describe, expect, it } from 'vitest';
+import {
+  createOutputState,
+  createRequestConfigScope,
+  runInRequestContext,
+} from '../../core/request-context.js';
+import { guardMachineRemoval } from '../../machine/machine-remove-guard.js';
 import type { AgentGrantScopeAnswer } from '../agent-grant-session.js';
 import { globRefusal } from '../mcp-call-scope.js';
 import { configOf } from './agent-grant-harness.js';
@@ -191,5 +198,78 @@ describe('every tool', () => {
         'repo cat force-binary',
       ])
     );
+  });
+});
+
+describe('what a limited connection holds and what it may call', () => {
+  const sections = {
+    ...(CONFIG.resources as unknown as Record<string, unknown>),
+    state: CONFIG.state,
+  };
+
+  it('holds exactly the repositories that a call on them is not refused for', async () => {
+    for (const machines of [['near'], ['far'], ['*'], ['nowhere']]) {
+      const held = scopedPointers(sections, { machines }).filter((p) =>
+        p.startsWith('/repositories/')
+      );
+      const names = Object.keys(CONFIG.resources?.repositories ?? {});
+      const admitted: string[] = [];
+      for (const ref of names) {
+        if (!(await refusal({ machines }, 'repo status', { ref }))) admitted.push(ref);
+      }
+      expect(held, String(machines)).toEqual(
+        admitted.map((n) => `/repositories/${n}`).sort((a, b) => a.localeCompare(b))
+      );
+    }
+  });
+
+  it('holds every repository that keeps a machine of the limit from being removed', async () => {
+    const cut = (machines: string[]): RdcConfig => {
+      const held = new Set(scopedPointers(sections, { machines }));
+      const all = Object.entries(CONFIG.resources?.repositories ?? {});
+      return {
+        ...CONFIG,
+        resources: {
+          ...CONFIG.resources,
+          repositories: Object.fromEntries(all.filter(([n]) => held.has(`/repositories/${n}`))),
+        },
+      } as RdcConfig;
+    };
+    const removal = (config: RdcConfig, machine: string) =>
+      runInRequestContext(
+        {
+          output: createOutputState(),
+          stdout: [],
+          stderr: [],
+          config: createRequestConfigScope(config),
+        },
+        () =>
+          guardMachineRemoval(machine).then(
+            () => 'removable',
+            (error: Error) => error.message
+          )
+      );
+    for (const machine of ['near', 'far']) {
+      const whole = await removal(CONFIG, machine);
+      expect(whole, machine).not.toBe('removable');
+      expect(await removal(cut([machine]), machine), machine).toBe(whole);
+    }
+    // Control: a slice without them would let it go.
+    expect(await removal(cut(['nowhere']), 'near')).toBe('removable');
+  });
+
+  it('is refused every command that judges by what the config does not hold', async () => {
+    const judging = Object.entries(SLICE_OVERRIDES)
+      .filter(([, rule]) => rule.kind === 'leaves' && rule.required?.length)
+      .map(([pathKey]) => pathKey);
+    expect(judging).toContain('machine prune');
+    for (const pathKey of judging) {
+      for (const scope of [{ machines: ['near'] }, { repos: ['demo'] }]) {
+        const said = await refusal(scope, pathKey, { machine: 'near' });
+        expect(said?.reason, pathKey).toContain('needs the whole config');
+      }
+      // Control: a connection without a limit is judged elsewhere.
+      expect(await refusal({}, pathKey, { machine: 'near' }), pathKey).toBeUndefined();
+    }
   });
 });
