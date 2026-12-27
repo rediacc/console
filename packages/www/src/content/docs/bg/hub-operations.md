@@ -9,7 +9,7 @@ subcategory: workloads
 order: 14.3
 language: bg
 sourceHash: "8207245f4d8e46db"
-sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
+sourceCommit: "cb59141ddcf8bcec46738b87c27e23d7fe82c037"
 ---
 
 # Поддръжка на Hub
