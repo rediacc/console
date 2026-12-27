@@ -23,7 +23,12 @@ export {
   toBase64,
 } from './aes.js';
 // Agent grants: a bearer that unwraps the leaf keys of its scope (PLAN-rmcp-agent-grants.md Design 1, PLAN-config-unlock-security E7)
-export type { AgentBearer, AgentGrantBinding, AgentGrantSlice } from './agent-grant.js';
+export type {
+  AgentBearer,
+  AgentGrantBinding,
+  AgentGrantDeletes,
+  AgentGrantSlice,
+} from './agent-grant.js';
 export {
   AGENT_BEARER_PREFIX,
   AGENT_GRANT_INFO,

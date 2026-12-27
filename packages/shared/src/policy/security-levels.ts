@@ -217,6 +217,21 @@ export const SECURITY_SETTINGS = [
     controls: { soc2: ['CC6.1', 'CC6.3'], iso27001: ['A.5.18', 'A.8.2'] },
   },
   {
+    // A connected AI may ask its person to delete an original only on a connection that person ticked for it, and each such delete takes their passkey and the typed name. On, no connection may ask at all. No preset moves it: with every level the person's own tick and tap stand.
+    key: 'token.agentDeletesForbidden',
+    class: 'token',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['agent_deletes_forbidden'] },
+    apply: {
+      mode: 'excluded',
+      reason: 'each delete already takes the tick, the passkey and the typed name of its person',
+    },
+    direction: 'true-stricter',
+    tightenBy: 'none',
+    weight: 5,
+    controls: { soc2: ['CC6.1', 'CC6.3'], iso27001: ['A.5.18', 'A.8.2'] },
+  },
+  {
     // D6: the longest an unattended window may run, in hours; 0 is off, the smallest and strictest
     // (enforced by box K3).
     key: 'console.unattendedMaxHours',

@@ -50,9 +50,13 @@ export const REQUESTER_KINDS = ['cli', 'ai-chat', 'mcp-grant'] as const;
 export type RequesterKind = (typeof REQUESTER_KINDS)[number];
 export const RequesterKindSchema = z.enum(REQUESTER_KINDS);
 
-/** The life of a request; `consumed` follows the first redeem of an `approved` one. */
+/**
+ * The life of a request; `consumed` follows the first redeem of an `approved` one. `tapped` is a delete's alone: the
+ * passkey has signed, and the name is still to be typed.
+ */
 export const ACTION_REQUEST_STATUSES = [
   'pending',
+  'tapped',
   'approved',
   'declined',
   'expired',
@@ -64,6 +68,7 @@ export const ActionRequestStatusSchema = z.enum(ACTION_REQUEST_STATUSES);
 /** The event-log rows of a request, one per transition. */
 export const ACTION_REQUEST_EVENTS = [
   'action_request.raised',
+  'action_request.tapped',
   'action_request.approved',
   'action_request.declined',
   'action_request.expired',

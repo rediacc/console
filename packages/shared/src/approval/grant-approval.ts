@@ -13,6 +13,7 @@ import { isDeleteCommand } from '../auth/approval.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { agentGrantHkdf } from '../config-crypto/agent-grant.js';
 import { toBase64Url } from '../config-crypto/exec-channel.js';
+import { DeleteQuestionSchema } from './delete-wire.js';
 import { ACTION_REQUEST_TTL_MS, gateReasons, RaiseActionRequestSchema } from './request.js';
 
 /**
@@ -94,6 +95,24 @@ export function grantMayAsk(
 }
 
 /**
+ * Whether a call is the one delete an outside AI may ask for, on a connection whose person ticked it: `repo delete` of
+ * one repository and nothing beside it, so no `--now`, no backups with it and nothing the page would not show.
+ */
+export function grantMayAskDelete(
+  entry: ContractCommand | undefined,
+  slots: Pick<DigestStep, 'params' | 'positionals'>
+): boolean {
+  if (entry?.pathKey !== 'repo delete' || !entry.repoPositional) return false;
+  if (Object.values(slots.params ?? {}).some(isSet)) return false;
+  const given = Object.entries(slots.positionals ?? {}).filter(([, value]) => isSet(value));
+  return (
+    given.length === 1 &&
+    given[0][0] === entry.repoPositional &&
+    !hides(entry, 'positionals', slots.positionals ?? {})
+  );
+}
+
+/**
  * The poll secret of a grant's request, derived from the agent's secret and what the call is `bound` to, its step
  * digest and the GUID of its repository: the hosted server keeps
  * nothing between calls, so the same call finds its request again without the AI carrying an id.
@@ -114,4 +133,6 @@ export async function grantPollSecret(agentSecret: Uint8Array, bound: string): P
 export const RaiseGrantRequestSchema = z.strictObject({
   authTag: z.string().min(1).max(128),
   request: RaiseActionRequestSchema,
+  /** Set for a delete, which is decided with a passkey and the typed name on a page of its own. */
+  deletion: DeleteQuestionSchema.optional(),
 });

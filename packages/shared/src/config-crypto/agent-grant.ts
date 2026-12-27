@@ -26,6 +26,7 @@
  * The account server imports only `parseAgentBearer` and `hashAuthTag`; it never calls the wrap or the unwrap.
  */
 
+import { isPasskeyVerifyKey, type PasskeyVerifyKey } from '../approval/passkey-signature.js';
 import { aesDecryptFromString, aesEncryptToString, randomBytes, toBase64 } from './aes.js';
 import { parseAgentIntentKey } from './agent-intents.js';
 import { canonicalize } from './canonical.js';
@@ -152,6 +153,17 @@ export interface AgentGrantSlice {
    * makes no approval, which takes the person's passkey. A grant without one cannot ask.
    */
   stepKey?: RunSliceStepKey;
+  /**
+   * Set where the person ticked that this connection may ask them to delete an original: the one passkey whose signature
+   * the executor takes for it, on the origin of the page that signs, and the connection's name as that page shows it.
+   * Both were put here by the person's browser, so the account server can swap neither.
+   */
+  deletes?: AgentGrantDeletes;
+}
+
+export interface AgentGrantDeletes {
+  key: PasskeyVerifyKey;
+  connection: string;
 }
 
 /** A parsed bearer. */
@@ -364,6 +376,16 @@ export async function unwrapSliceForAgentGrant(
   return parsed;
 }
 
+/** The `deletes` of a slice, read strictly: a malformed one is a fault of the slice, never a connection without the tick. */
+function deletesOf(raw: unknown): { deletes?: AgentGrantDeletes } {
+  if (raw === undefined) return {};
+  const { key, connection } = (raw ?? {}) as { key?: unknown; connection?: unknown };
+  if (!isPasskeyVerifyKey(key) || typeof connection !== 'string') {
+    throw new Error('A grant slice names the passkey of its deletes in another form.');
+  }
+  return { deletes: { key, connection } };
+}
+
 /** Parse a grant slice from JSON input, or throw a plain Error naming what is wrong. */
 export function parseAgentGrantSlice(raw: unknown): AgentGrantSlice {
   if (raw === null || typeof raw !== 'object' || (raw as { v?: unknown }).v !== 1) {
@@ -383,5 +405,6 @@ export function parseAgentGrantSlice(raw: unknown): AgentGrantSlice {
     ...(intentKey === undefined ? {} : { intentKey }),
     // Refused above when it names another config or content-key version than the leaf keys.
     ...(run.stepKey === undefined ? {} : { stepKey: run.stepKey }),
+    ...deletesOf((raw as { deletes?: unknown }).deletes),
   };
 }

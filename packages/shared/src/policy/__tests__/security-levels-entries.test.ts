@@ -50,6 +50,7 @@ describe('registry entries of the existing knobs (R2)', () => {
         // K1: the token, grant and unattended floors of D6, on org_security_settings
         'token.apiMaxDays',
         'token.apiExpiryRequired',
+        'token.agentDeletesForbidden',
         'token.agentGrantMaxDays',
         'console.unattendedMaxHours',
         // D1: invite domains and mandatory mails of D7, on org_security_settings
