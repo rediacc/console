@@ -19,8 +19,8 @@ export class MachineCallError extends Error {
 }
 
 /** The one fact that a failed call may tell from its output: a time in UTC, and only when it is written as one. */
-export const retryAfterOf = (output: string | undefined): string | undefined =>
-  output?.match(/"retry_after"\s*:\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z)"/)?.[1];
+export const retryAfterOf = (output = ''): string | undefined =>
+  /"retry_after"\s*:\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z)"/.exec(output)?.[1];
 
 /**
  * One job on the machine, followed to its end. No change of the config stands behind it, so it runs as a probe: it never becomes the result a served command answers with, and the output of an app stays here.
