@@ -144,7 +144,11 @@ describe('the answers follow the exam letter by letter', () => {
       'signup_open',
       'public_address',
       'memory',
-      'special',
+      'accept_licence',
+      'buy_licence',
+      'needs_mail',
+      'extra_rights',
+      'needs_graphics_card',
       'names',
     ]);
     expect(Object.keys(webSource().answers)).toEqual(EXAM_QUESTIONS.map((q) => q.id));
@@ -166,7 +170,7 @@ describe('the answers follow the exam letter by letter', () => {
     ['database', ['mysql']],
     ['database', ['none', 'postgresql']],
     ['helpers', ['cron']],
-    ['special', ['privileged']],
+    ['extra_rights', 'some'],
     ['names', { host: 'DB_HOST' }],
     ['ports', ['22']],
     ['ports', ['70000/tcp']],

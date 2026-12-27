@@ -104,7 +104,11 @@ const answersSchema = z.strictObject({
   signup_open: z.enum(examValues('signup_open')),
   public_address: z.enum(examValues('public_address')),
   memory: z.enum(examValues('memory')),
-  special: unique(z.enum(examValues('special')), 5),
+  accept_licence: z.enum(examValues('accept_licence')),
+  buy_licence: z.enum(examValues('buy_licence')),
+  needs_mail: z.enum(examValues('needs_mail')),
+  extra_rights: z.enum(examValues('extra_rights')),
+  needs_graphics_card: z.enum(examValues('needs_graphics_card')),
   names: z.partialRecord(z.enum(examValues('names')), settingName),
 });
 
