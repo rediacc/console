@@ -196,6 +196,8 @@ const TEMPLATE_DIR_NON_TEMPLATES = new Set([
   'data-source.ts',
   // The sentence that names the attached contract documents, a block that other templates use; it renders no mail of its own.
   'attached.ts',
+  // Days and money as the reader's language writes them, used by the templates of the mails about money; it renders no mail and holds no text.
+  'format.ts',
 ]);
 
 /**
