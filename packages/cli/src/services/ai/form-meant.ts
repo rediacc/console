@@ -5,6 +5,7 @@
  *   - one install in several parts, each with some of the answers
  *   - a command by the name of its tool (`repo_create`), or with the app behind it (`blueprint install wordpress`)
  *   - an answer with the wrong stroke (`answer_domain`)
+ *   - the description of a field where its answer belongs, which leaves the field open
  *   - an install without its app, which its own title or heading names
  *   - an install without a name for the new repository: it gets the app's own, or the next free one, for the person to change
  * Nothing else is guessed: two installs that differ in any answer stay two, and a word that is no command stays what it is.
@@ -52,9 +53,20 @@ function appInName(pathKey: string): string | undefined {
   return more.length === 0 && app ? app : undefined;
 }
 
+/** The schema of a field, `{ description, type }`, copied to where its answer belongs. */
+const isDescription = (value: unknown): boolean =>
+  isObject(value) && typeof value.description === 'string';
+
+function withoutDescriptions(command: Json): Json {
+  if (!isObject(command.values)) return command;
+  const answers = Object.entries(command.values).filter(([, value]) => !isDescription(value));
+  return { ...command, values: Object.fromEntries(answers) };
+}
+
 /** A command under its own name, and its answers under the names of their fields. */
-function named(command: unknown): unknown {
-  if (!isObject(command) || typeof command.pathKey !== 'string') return command;
+function named(given: unknown): unknown {
+  if (!isObject(given) || typeof given.pathKey !== 'string') return given;
+  const command = { ...withoutDescriptions(given), pathKey: given.pathKey };
   const spaced = command.pathKey.replaceAll('_', ' ');
   const isKnown = getCommand(command.pathKey) !== undefined || getCommand(spaced) === undefined;
   const app = appInName(spaced);

@@ -46,6 +46,16 @@ describe('meantForm', () => {
     expect(meantForm(asked, known)).toEqual(form([{ ...install(values), heading: 'Uptime Kuma' }]));
   });
 
+  it('leaves a field open where its description stands in place of an answer', () => {
+    const known = { apps: ['wordpress'], repositories: new Set<string>() };
+    const copied = { description: 'On which machine?', type: 'string' };
+    const asked = form([install({ app: copied, machine: copied, repo: copied, size: '5G' })]);
+    expect(meantForm({ ...asked, title: 'Set up WordPress' }, known)).toEqual({
+      ...form([install({ app: 'wordpress', repo: 'wordpress', size: '5G' })]),
+      title: 'Set up WordPress',
+    });
+  });
+
   it('names a new repository after its app, and leaves a name that is there', () => {
     const known = { apps: ['mail'], repositories: new Set<string>() };
     expect(meantForm(form([install({ app: 'mail', repo: '' })]), known)).toEqual(
