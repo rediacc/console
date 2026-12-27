@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import { registerAdvisoryCommand } from './commands/advisory.js';
 import { registerAuthCommands } from './commands/auth.js';
 import { registerBackupCommands } from './commands/backup.js';
+import { registerBlueprintCommands } from './commands/blueprint.js';
 import { registerClusterCommands } from './commands/cluster/index.js';
 import {
   createCompleteProgram,
@@ -499,6 +500,7 @@ export function createCli(): Command {
   registerProviderCommands(cli);
   registerBackupCommands(cli);
   registerRepoCommands(cli);
+  registerBlueprintCommands(cli);
   // A lost keyring key of a sealed config is recovered by a re-pull (D7).
   registerSealRecovery();
   registerConfigCommands(cli);

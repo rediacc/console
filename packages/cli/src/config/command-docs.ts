@@ -57,6 +57,24 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       descriptionKey: 'commands.repo.down.examples.unmount',
     },
   ],
+  'blueprint install': [
+    {
+      command:
+        'rdc blueprint install wordpress -m prod-1 --repo blog --answer admin_email=admin@example.com',
+      descriptionKey: 'commands.blueprint.install.examples.basic',
+    },
+    {
+      command:
+        'rdc blueprint install wordpress -m prod-1 --repo blog --size 20G --answer admin_email=admin@example.com --answer site_title=Blog',
+      descriptionKey: 'commands.blueprint.install.examples.sized',
+    },
+  ],
+  'blueprint publish': [
+    {
+      command: 'rdc blueprint publish blog',
+      descriptionKey: 'commands.blueprint.publish.examples.basic',
+    },
+  ],
   'repo create': [
     {
       command: 'rdc repo create shop -m prod-1 --size 2G',

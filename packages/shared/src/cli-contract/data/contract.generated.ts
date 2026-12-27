@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'f553975175852b59';
+export const CLI_CONTRACT_VERSION = 'cac91ec33f42508c';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "f553975175852b59",
+  "version": "cac91ec33f42508c",
   "languages": [
     "en"
   ],
@@ -3827,6 +3827,327 @@ export const CLI_CONTRACT: CliContract = {
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": "repo-ref"
+    },
+    {
+      "path": [
+        "blueprint",
+        "install"
+      ],
+      "pathKey": "blueprint install",
+      "domain": "blueprint",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.blueprint.install.description",
+      "label": "Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.",
+      "summaryKey": "commands.blueprint.install.descriptionShort",
+      "summary": "Install an app in a new repository",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.blueprint.install.machineOption",
+          "label": "Machine to install the app on"
+        },
+        {
+          "flags": "--repo <name>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.blueprint.install.repoOption",
+          "label": "Name of the new repository"
+        },
+        {
+          "flags": "--size <size>",
+          "long": "size",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "size",
+          "tier": "advanced",
+          "descriptionKey": "commands.blueprint.install.sizeOption",
+          "label": "Size of the repository, like 10G (default: what the app needs)"
+        },
+        {
+          "flags": "--answer <id=value...>",
+          "long": "answer",
+          "valueTaking": true,
+          "variadic": true,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.blueprint.install.answerOption",
+          "label": "Answer to a question of the app, as id=value; can be repeated. A secret answer is asked for in the terminal instead."
+        },
+        {
+          "flags": "--reach <state>",
+          "long": "reach",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "public",
+            "login",
+            "private",
+            "closed"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.blueprint.install.reachOption",
+          "label": "Who the app is for: public, login, private or closed. The install writes it down and keeps the app private; only a public one can be published with this version."
+        }
+      ],
+      "positionals": [
+        {
+          "name": "app",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.blueprint.appArgument",
+          "label": "Name of the app, as in the list"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc blueprint install wordpress -m prod-1 --repo blog --answer admin_email=admin@example.com",
+          "values": {
+            "app": "wordpress",
+            "machine": "prod-1",
+            "repo": "blog",
+            "answer": "admin_email=admin@example.com"
+          },
+          "descriptionKey": "commands.blueprint.install.examples.basic",
+          "label": "Install WordPress in the new repository blog"
+        },
+        {
+          "command": "rdc blueprint install wordpress -m prod-1 --repo blog --size 20G --answer admin_email=admin@example.com --answer site_title=Blog",
+          "values": {
+            "app": "wordpress",
+            "machine": "prod-1",
+            "repo": "blog",
+            "size": "20G",
+            "answer": "admin_email=admin@example.com site_title=Blog"
+          },
+          "descriptionKey": "commands.blueprint.install.examples.sized",
+          "label": "Give the repository a size and answer a second question"
+        }
+      ],
+      "keywords": [
+        "app",
+        "wordpress",
+        "deploy",
+        "setup"
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "permit",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "createsGrand": {
+        "namePositional": "app",
+        "nameOption": "repo"
+      },
+      "mcpExcludeReason": "Runs for many minutes and asks a person for answers, secret ones among them; use the form of the chat or the CLI.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs a chain of jobs in which each step decides on the next, and a failure takes all of it back, so there is no single machine job to detach. Run it without --background.",
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "blueprint",
+        "list"
+      ],
+      "pathKey": "blueprint list",
+      "domain": "blueprint",
+      "group": "REPOSITORIES",
+      "plane": "other",
+      "descriptionKey": "commands.blueprint.list.description",
+      "label": "List the apps that can be installed, with what each one does and needs. Only apps that were tested on a machine are listed.",
+      "summaryKey": "commands.blueprint.list.descriptionShort",
+      "summary": "List the apps that can be installed",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "keywords": [
+        "apps",
+        "catalog",
+        "templates",
+        "store"
+      ],
+      "output": {
+        "primaryKey": "name",
+        "columns": [
+          "name",
+          "does",
+          "needs"
+        ]
+      },
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "blueprint",
+        "publish"
+      ],
+      "pathKey": "blueprint publish",
+      "domain": "blueprint",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.blueprint.publish.description",
+      "label": "Order the certificate of an installed app and make the app public.",
+      "summaryKey": "commands.blueprint.publish.descriptionShort",
+      "summary": "Make an installed app public",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc blueprint publish blog",
+          "values": {
+            "ref": "blog"
+          },
+          "descriptionKey": "commands.blueprint.publish.examples.basic",
+          "label": "Make the app in the repository blog public"
+        }
+      ],
+      "keywords": [
+        "app",
+        "public",
+        "expose",
+        "certificate",
+        "domain"
+      ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "permit",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "grandGuard": true,
+      "mcpExcludeReason": "Opens an app to the internet, which a person decides; use the portal or the CLI.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Lifts the hold only once the certificate is there and the app is healthy, so each answer is awaited. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "blueprint",
+        "show"
+      ],
+      "pathKey": "blueprint show",
+      "domain": "blueprint",
+      "group": "REPOSITORIES",
+      "plane": "other",
+      "descriptionKey": "commands.blueprint.show.description",
+      "label": "Show what an app needs, which questions it asks, and the command that installs it.",
+      "summaryKey": "commands.blueprint.show.descriptionShort",
+      "summary": "Show what an app needs, what it asks and how it is installed",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "app",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.blueprint.appArgument",
+          "label": "Name of the app, as in the list"
+        }
+      ],
+      "hasSubcommands": false,
+      "keywords": [
+        "app",
+        "questions",
+        "requirements",
+        "info"
+      ],
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
     },
     {
       "path": [
@@ -24853,6 +25174,14 @@ export const CLI_CONTRACT: CliContract = {
       "groupDescriptionShort": "Manage backups",
       "groupDescriptionKey": "commands.backup.description",
       "groupDescription": "Manage backup strategies, their scheduled runs, and the artifacts they produce: declare a strategy for a repository, run or restore it on demand, and inspect the archives it wrote to a storage endpoint."
+    },
+    {
+      "name": "blueprint",
+      "group": "REPOSITORIES",
+      "groupDescriptionShortKey": "commands.blueprint.descriptionShort",
+      "groupDescriptionShort": "Install tested apps on a machine",
+      "groupDescriptionKey": "commands.blueprint.description",
+      "groupDescription": "List the tested apps, show what one needs, install it in a new repository of its own, and make it public."
     },
     {
       "name": "cluster",

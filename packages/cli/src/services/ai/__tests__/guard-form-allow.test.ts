@@ -92,12 +92,14 @@ const ALL_EXCLUDED_PROXYABLE = CLI_CONTRACT.commands
   .map((c) => c.pathKey);
 
 describe('ask_form refuses an MCP-excluded command (GR18, M3)', () => {
-  it('takes its permit list from the signed table: the four commands of a backup schedule', () => {
+  it('takes its permit list from the signed table: a backup schedule, and the install and the publish of an app', () => {
     expect([...FORM_PERMIT_LIST]).toEqual([
       'backup schedule',
       'backup strategy bind',
       'backup strategy set',
       'backup strategy unbind',
+      'blueprint install',
+      'blueprint publish',
     ]);
     expect([...FORM_PERMIT_LIST]).toEqual(permitRows());
   });

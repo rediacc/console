@@ -827,6 +827,54 @@
       "attachWindow": true
     },
     {
+      "name": "blueprint_list",
+      "command": "blueprint list",
+      "description": "List the apps that can be installed, with what each one does and needs. Only apps that were tested on a machine are listed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
+      "name": "blueprint_show",
+      "command": "blueprint show",
+      "description": "Show what an app needs, which questions it asks, and the command that installs it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string",
+            "description": "Name of the app, as in the list"
+          }
+        },
+        "required": ["app"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
       "name": "cluster_kubeconfig",
       "command": "cluster kubeconfig",
       "description": "Fetch the kubeconfig from the cluster control node over SSH and cache it locally (0600) for kubectl.",

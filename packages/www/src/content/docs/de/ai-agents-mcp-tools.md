@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `backup_undelete` | nein | Das verzögerte Löschen eines Snapshots abbrechen, bevor es wirksam wird. |
 | `backup_usage` | nein | Backup-Speicherkontingent, gespeicherte Bytes und Nutzung pro Repository anzeigen. |
 | `backup_verify` | nein | Den Backup-Anker eines Repositorys gegen den Backup-Speicher verifizieren. |
+| `blueprint_list` | nein | Die Apps auflisten, die installiert werden können, mit dem, was jede tut und braucht. |
+| `blueprint_show` | nein | Anzeigen, was eine App braucht, welche Fragen sie stellt und welcher Befehl sie installiert. |
 | `cluster_snapshot_list` | nein | Die Gruppen-Snapshots des Clusters auflisten. |
 | `cluster_status` | nein | Alle Cluster auflisten oder mit einem Clusternamen die vollständige Konfiguration dieses Clusters anzeigen. |
 | `config_access_list` | nein | Die Zugriffsschlüssel der Konfiguration auflisten. |

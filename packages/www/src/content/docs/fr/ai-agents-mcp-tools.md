@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `backup_undelete` | non | Annuler la suppression différée d'un instantané avant qu'elle ne prenne effet. |
 | `backup_usage` | non | Afficher le quota de stockage des sauvegardes, les octets stockés et l'usage par dépôt. |
 | `backup_verify` | non | Vérifier l'ancre de sauvegarde d'un dépôt par rapport au stockage de sauvegarde. |
+| `blueprint_list` | non | Lister les applications qui peuvent être installées, avec ce que chacune fait et ce dont elle a besoin. |
+| `blueprint_show` | non | Afficher ce dont une application a besoin, les questions qu'elle pose et la commande qui l'installe. |
 | `cluster_snapshot_list` | non | Lister les instantanés de groupe du cluster. |
 | `cluster_status` | non | Lister tous les clusters, ou afficher la configuration complète d'un cluster à partir de son nom. |
 | `config_access_list` | non | Lister les clés d'accès de la configuration. |

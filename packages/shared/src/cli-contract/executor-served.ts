@@ -36,6 +36,10 @@ export const EXECUTOR_SERVED: Readonly<Record<string, string>> = {
     'Calls the account server with the session token the executor holds for the grant.',
   'backup usage':
     'Calls the account server with the session token the executor holds for the grant.',
+  'blueprint list':
+    'Prints the app packages bundled with the CLI build; nothing of the caller is read.',
+  'blueprint show':
+    'Prints one app package bundled with the CLI build; nothing of the caller is read.',
   'cluster status':
     'Reads the session config held by the request scope, never another config on the executor.',
   'config access list':

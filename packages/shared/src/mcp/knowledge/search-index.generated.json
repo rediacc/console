@@ -797,6 +797,88 @@
       ]
     },
     {
+      "path": "blueprint install",
+      "purpose": "Installs a tested app in a new repository of its own, tests it and keeps it private. After a failure everything that was made is removed again. Only an app of the list can be installed.",
+      "notFor": [],
+      "signature": "<app> --machine <name> --repo <name> [--reach <state>]",
+      "example": "rdc blueprint install <app> --machine <name> --repo <name> [--reach <state>]",
+      "run": {
+        "kind": "handoff",
+        "line": "rdc blueprint install <app> --machine <name> --repo <name> [--reach <state>]",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+      },
+      "terms": [
+        "Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.",
+        "install WordPress on my server",
+        "install an app",
+        "install WordPress on my server",
+        "install an app",
+        "set up Uptime Kuma on web1",
+        "put a tested app on a machine"
+      ]
+    },
+    {
+      "path": "blueprint list",
+      "purpose": "Lists the apps that can be installed, one row each with what the app does and needs. Only apps that were tested on a machine are in it, so the list can be empty.",
+      "notFor": [],
+      "signature": "",
+      "example": "rdc blueprint list",
+      "run": {
+        "kind": "tool",
+        "tool": "blueprint_list"
+      },
+      "terms": [
+        "List the apps that can be installed, with what each one does and needs. Only apps that were tested on a machine are listed.",
+        "which apps can I install",
+        "list the available apps",
+        "which apps can I install",
+        "list the available apps",
+        "is there a ready app for a website",
+        "what can be installed with one command"
+      ]
+    },
+    {
+      "path": "blueprint publish",
+      "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays private.",
+      "notFor": [],
+      "signature": "<ref>",
+      "example": "rdc blueprint publish blog",
+      "run": {
+        "kind": "handoff",
+        "line": "rdc blueprint publish blog",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+      },
+      "terms": [
+        "Order the certificate of an installed app and make the app public.",
+        "publish the app",
+        "make my WordPress public",
+        "publish the app",
+        "make my WordPress public",
+        "give the installed app an address",
+        "open the app to the internet"
+      ]
+    },
+    {
+      "path": "blueprint show",
+      "purpose": "Shows what one app needs, which questions it asks and the command that installs it.",
+      "notFor": [],
+      "signature": "<app>",
+      "example": "rdc blueprint show <app>",
+      "run": {
+        "kind": "tool",
+        "tool": "blueprint_show"
+      },
+      "terms": [
+        "Show what an app needs, which questions it asks, and the command that installs it.",
+        "what does WordPress need",
+        "show the app before I install it",
+        "what does WordPress need",
+        "show the app before I install it",
+        "which questions does the app ask",
+        "how much memory does Uptime Kuma need"
+      ]
+    },
+    {
       "path": "cluster create",
       "purpose": "Provisions a cluster: machines, Ceph pools and Kubernetes. With provider and pool it declares and provisions in one step; without them it provisions a declared one. A run that would replace an existing server is refused.",
       "notFor": [],
@@ -5582,55 +5664,55 @@
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "|\n| `cluster_snapshot_list` | no | List the cluster's group snapshots. |\n| `cluster_status` | no | List all clusters, or pass a cluster name to show that cluster's full config. |\n| `config_access_list` | no | List the config's access keys |\n| `config_prune` | yes | Remove dead weight from the local config file at ~/.config/rediacc/&lt;config&gt;.json. |\n| `config_reconcile` | yes | Rebuild the local state bucket from what the machine reports. |\n| `config_show` | no | Show current config details |\n| `datastore_list` | no | List named datastores, where they are attached, and what they hold. |\n| `datastore_snapshot_list` | no | List a datastore's snapshots. |\n| `datastore_status` | no | Show one datastore: its backend, attachment, usage, repositories and snapshots. |\n| `feedback_list` | no | List the feedback reports visible to this machine: id, short fingerprint, status and dates. |\n| `feedback_report` | no | Build a report from the newest failed command (--last), a recorded command (--command &lt;n&gt;) or a message alone, print exactly what would be sent, and send it after confirmation. |\n| `feedback_show` | no | Show one feedback report by its id (or a unique prefix of it), with i"
+      "text": "|\n| `blueprint_list` | no | List the apps that can be installed, with what each one does and needs. |\n| `blueprint_show` | no | Show what an app needs, which questions it asks, and the command that installs it. |\n| `cluster_snapshot_list` | no | List the cluster's group snapshots. |\n| `cluster_status` | no | List all clusters, or pass a cluster name to show that cluster's full config. |\n| `config_access_list` | no | List the config's access keys |\n| `config_prune` | yes | Remove dead weight from the local config file at ~/.config/rediacc/&lt;config&gt;.json. |\n| `config_reconcile` | yes | Rebuild the local state bucket from what the machine reports. |\n| `config_show` | no | Show current config details |\n| `datastore_list` | no | List named datastores, where they are attached, and what they hold. |\n| `datastore_snapshot_list` | no | List a datastore's snapshots. |\n| `datastore_status` | no | Show one datastore: its backend, attachment, usage, repositories and snapshots. |\n| `feedback_list` | no | List the feedback reports visible to this machine: id, short fingerprint, status and dates. |\n| `feedback_report` | no | Build a report from the newest failed command (--last), a recorded c"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "ts status, occurrence count and dates. |\n| `incident_status` | no | List the incidents of the organization, or show one with its scope, window, machine steps and the early-warning, notification and final-report deadline clocks. |\n| `job_cancel` | yes | Cancel a running detached job |\n| `job_dismiss` | yes | Give up on job tickets locally: their owed steps are dropped and the ticket stops showing up. |\n| `job_gc` | yes | Remove finished jobs and their logs |\n| `job_list` | no | List detached jobs on a machine, newest first |\n| `job_logs` | no | Replay or follow a detached job's event log |\n| `job_status` | no | Show a detached job's status |\n| `job_wait` | no | Wait up to 50 s for a job to finish. |\n| `legal_credits` | no | Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs. |\n| `legal_terms` | no | Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |\n| `machine_access_show` | no | Show"
+      "text": "ommand (--command &lt;n&gt;) or a message alone, print exactly what would be sent, and send it after confirmation. |\n| `feedback_show` | no | Show one feedback report by its id (or a unique prefix of it), with its status, occurrence count and dates. |\n| `incident_status` | no | List the incidents of the organization, or show one with its scope, window, machine steps and the early-warning, notification and final-report deadline clocks. |\n| `job_cancel` | yes | Cancel a running detached job |\n| `job_dismiss` | yes | Give up on job tickets locally: their owed steps are dropped and the ticket stops showing up. |\n| `job_gc` | yes | Remove finished jobs and their logs |\n| `job_list` | no | List detached jobs on a machine, newest first |\n| `job_logs` | no | Replay or follow a detached job's event log |\n| `job_status` | no | Show a detached job's status |\n| `job_wait` | no | Wait up to 50 s for a job to finish. |\n| `legal_credits` | no | Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs. |\n| `legal_terms` | no | Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Servi"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": " the access keys bound to a machine and the ranges each resolves to there |\n| `machine_add` | no | Register an existing machine that is reachable over SSH. |\n| `machine_containers` | no | List Docker containers on a machine. |\n| `machine_converge` | yes | Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. |\n| `machine_deprovision` | yes | Destroy a cloud-provisioned machine and remove it from the config. |\n| `machine_gpu_list` | no | List the GPUs detected on a machine, the CDI device names its specs define, and the repositories each device is granted to. |\n| `machine_health` | no | Check machine health for CI/CD pipelines. |\n| `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), and shared TLS settings (cert email, CF DNS token) |\n| `machine_infra_tls_status` | no | Show cached certificate inventory |\n| `machine_list` | no | List machines |\n| `machine_provision` | yes | Provision a new machine on a cloud provider using OpenTofu. |\n| `machine_prune` | yes | Remove orphaned datastore resources and stale snapshots from a machine. |\n| `machine_rem"
+      "text": "ce version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |\n| `machine_access_show` | no | Show the access keys bound to a machine and the ranges each resolves to there |\n| `machine_add` | no | Register an existing machine that is reachable over SSH. |\n| `machine_containers` | no | List Docker containers on a machine. |\n| `machine_converge` | yes | Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. |\n| `machine_deprovision` | yes | Destroy a cloud-provisioned machine and remove it from the config. |\n| `machine_gpu_list` | no | List the GPUs detected on a machine, the CDI device names its specs define, and the repositories each device is granted to. |\n| `machine_health` | no | Check machine health for CI/CD pipelines. |\n| `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), and shared TLS settings (cert email, CF DNS token) |\n| `machine_infra_tls_status` | no | Show cached certificate inventory |\n| `machine_list` | no | List machin"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "ove` | yes | Remove a machine from the config. |\n| `machine_repos` | no | List deployed repositories on a machine. |\n| `machine_restart-services` | yes | Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. |\n| `machine_scan-keys` | yes | Record the machine's SSH host keys in the config, in place of the ones it holds. |\n| `machine_services` | no | List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |\n| `machine_setup` | yes | Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. |\n| `machine_status` | no | Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. |\n| `provider_add` | no | Add a cloud provider |\n| `provider_list` | no | List configured cloud providers for machine provisioning |\n| `provider_remove` | y"
+      "text": "es |\n| `machine_provision` | yes | Provision a new machine on a cloud provider using OpenTofu. |\n| `machine_prune` | yes | Remove orphaned datastore resources and stale snapshots from a machine. |\n| `machine_remove` | yes | Remove a machine from the config. |\n| `machine_repos` | no | List deployed repositories on a machine. |\n| `machine_restart-services` | yes | Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. |\n| `machine_scan-keys` | yes | Record the machine's SSH host keys in the config, in place of the ones it holds. |\n| `machine_services` | no | List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |\n| `machine_setup` | yes | Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. |\n| `machine_status` | no | Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "es | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | no | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. |\n| `repo_deleted_list` | no | List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. |\n| `repo_diff` | no | Git-style file-level diff between two forked repositories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows reco"
+      "text": ", original in guid), and resource usage for a machine. |\n| `provider_add` | no | Add a cloud provider |\n| `provider_list` | no | List configured cloud providers for machine provisioning |\n| `provider_remove` | yes | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | no | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. |\n| `repo_deleted_list` | no | List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. |\n| `repo_diff` | no | Git-style file-level diff between two forked reposi"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "rded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository and its forks to another machine with a short stop; the old machine keeps the old disks for at least seven days. |\n| `repo_opens` | no | List the file opens recorded for a repository in a time window: time, process and path, with sensitive"
+      "text": "tories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows recorded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository and its forks to another mac"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": " paths marked. |\n| `repo_own-port` | no | Give a port of an app its own number on the machine. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to another machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes | Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | yes | Reclaim datastore pool space from mounted repositories (online, zero downtime). |\n| `repo_undelete` | no | Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. |\n| "
+      "text": "hine with a short stop; the old machine keeps the old disks for at least seven days. |\n| `repo_opens` | no | List the file opens recorded for a repository in a time window: time, process and path, with sensitive paths marked. |\n| `repo_own-port` | no | Give a port of an app its own number on the machine. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to another machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes | Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | yes | Reclaim datastore pool space from mounted re"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "`repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). |"
+      "text": "positories (online, zero downtime). |\n| `repo_undelete` | no | Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. |\n| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). |"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "99 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit."
+      "text": "101 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit."
     },
     {
       "title": "MCP Tool Reference",
@@ -9457,13 +9539,13 @@
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Which commands ask for a passkey",
       "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
-      "text": "| Area | Commands |\n|---|---|\n| Repositories | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |\n| Backups | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |\n| Machines | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |\n| Clusters and datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |\n| Config and vault | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recove"
+      "text": "| Area | Commands |\n|---|---|\n| Repositories | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |\n| Backups | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |\n| Machines | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |\n| Clusters and datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |\n| Config and vault | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config p"
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Which commands ask for a passkey",
       "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
-      "text": "r`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |\n| Other | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |"
+      "text": "rune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |\n| Other | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |"
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",

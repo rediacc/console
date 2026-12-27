@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `backup_undelete` | ei | Tühistab edasilükatud hetktõmmise kustutamise enne selle jõustumist |
 | `backup_usage` | ei | Näitab varukoopia salvestuskvooti, salvestatud baite ja hoidlapõhist kasutust |
 | `backup_verify` | ei | Kontrollib hoidla varukoopia ankrut varukoopiahoidla vastu. |
+| `blueprint_list` | ei | Loetleb rakendused, mida saab paigaldada, koos sellega, mida igaüks teeb ja vajab. |
+| `blueprint_show` | ei | Näitab, mida rakendus vajab, milliseid küsimusi see esitab ja milline käsk selle paigaldab. |
 | `cluster_snapshot_list` | ei | Loetleb klastri rühmahetktõmmised. |
 | `cluster_status` | ei | Loetleb kõik klastrid või näitab klastri nime andmisel selle klastri täielikku konfiguratsiooni. |
 | `config_access_list` | ei | Loetleb konfiguratsiooni ligipääsuvõtmed |

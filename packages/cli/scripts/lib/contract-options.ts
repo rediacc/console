@@ -96,7 +96,8 @@ export function resolveRepoOption(
   repoArg: string | undefined
 ): string | null {
   if (repoArg && options.some((o) => o.long === repoArg)) return repoArg;
-  if (options.some((o) => o.long === 'repo')) return 'repo';
+  // `blueprint install --repo` names a repository that does not exist yet, so it is no target.
+  if (options.some((o) => o.long === 'repo' && o.kinds?.includes('repo'))) return 'repo';
   if (domain === 'repo' && options.some((o) => o.long === 'name')) return 'name';
   return null;
 }

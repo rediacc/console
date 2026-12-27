@@ -91,6 +91,7 @@ const DOMAIN_MODULES = new Map<string, string>([
   ['advisory', 'commands/advisory.ts'],
   ['auth', 'commands/auth.ts'],
   ['backup', 'commands/backup.ts'],
+  ['blueprint', 'commands/blueprint.ts'],
   ['cluster', 'commands/cluster/index.ts'],
   ['config', 'commands/config.ts'],
   ['datastore', 'commands/datastore.ts'],

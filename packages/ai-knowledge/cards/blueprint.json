@@ -1,0 +1,106 @@
+{
+  "blueprint install": {
+    "purpose": "Installs a tested app in a new repository of its own, tests it and keeps it private. After a failure everything that was made is removed again. Only an app of the list can be installed.",
+    "for": ["install WordPress on my server", "install an app"],
+    "notFor": [],
+    "questions": [
+      "install WordPress on my server",
+      "install an app",
+      "set up Uptime Kuma on web1",
+      "put a tested app on a machine",
+      "I want a blog on my machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Installs a tested app, such as WordPress, in a new repository and keeps it private. A person fills in its questions on a form. Only apps of blueprint list.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/blueprint.ts",
+        "symbol": "commands.blueprint.install.description"
+      }
+    ],
+    "review": {
+      "by": "bp7-writer",
+      "at": "2026-12-27",
+      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+    }
+  },
+  "blueprint list": {
+    "purpose": "Lists the apps that can be installed, one row each with what the app does and needs. Only apps that were tested on a machine are in it, so the list can be empty.",
+    "for": ["which apps can I install", "list the available apps"],
+    "notFor": [],
+    "questions": [
+      "which apps can I install",
+      "list the available apps",
+      "is there a ready app for a website",
+      "what can be installed with one command",
+      "show the app catalogue"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the apps that can be installed, with what each does and needs. The list can be empty.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/blueprint.ts",
+        "symbol": "commands.blueprint.list.description"
+      }
+    ],
+    "review": {
+      "by": "bp7-writer",
+      "at": "2026-12-27",
+      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+    }
+  },
+  "blueprint publish": {
+    "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays private.",
+    "for": ["publish the app", "make my WordPress public"],
+    "notFor": [],
+    "questions": [
+      "publish the app",
+      "make my WordPress public",
+      "give the installed app an address",
+      "open the app to the internet",
+      "put the new blog online"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Makes an installed app public with a certificate and an address. A person confirms it with a passkey. An app chosen to stay private stays private.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/blueprint.ts",
+        "symbol": "commands.blueprint.publish.description"
+      }
+    ],
+    "review": {
+      "by": "bp7-writer",
+      "at": "2026-12-27",
+      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+    }
+  },
+  "blueprint show": {
+    "purpose": "Shows what one app needs, which questions it asks and the command that installs it.",
+    "for": ["what does WordPress need", "show the app before I install it"],
+    "notFor": [],
+    "questions": [
+      "what does WordPress need",
+      "show the app before I install it",
+      "which questions does the app ask",
+      "how much memory does Uptime Kuma need",
+      "details of an installable app"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows what one app needs, which questions it asks and the command that installs it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/blueprint.ts",
+        "symbol": "commands.blueprint.show.description"
+      }
+    ],
+    "review": {
+      "by": "bp7-writer",
+      "at": "2026-12-27",
+      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+    }
+  }
+}

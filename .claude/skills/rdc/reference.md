@@ -2124,6 +2124,38 @@ Remove the route switch of the grand repository, so its own containers serve its
 
 - `--debug`: Enable debug output
 
+### rdc blueprint list
+
+List the apps that can be installed, with what each one does and needs. Only apps that were tested on a machine are listed.
+
+> MCP tool
+
+### rdc blueprint show <app>
+
+Show what an app needs, which questions it asks, and the command that installs it.
+
+> MCP tool
+
+### rdc blueprint install <app>
+
+Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.
+
+**Options:**
+
+- `-m, --machine <name>`: Machine to install the app on
+- `--repo <name>`: Name of the new repository
+- `--size <size>`: Size of the repository, like 10G (default: what the app needs)
+- `--answer <id=value...>`: Answer to a question of the app, as id=value; can be repeated. A secret answer is asked for in the terminal instead.
+- `--reach <state>`: Who the app is for: public, login, private or closed. The install writes it down and keeps the app private; only a public one can be published with this version.
+
+> MCP excluded: Runs for many minutes and asks a person for answers, secret ones among them; use the form of the chat or the CLI.
+
+### rdc blueprint publish <ref>
+
+Order the certificate of an installed app and make the app public.
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Opens an app to the internet, which a person decides; use the portal or the CLI.
+
 ## Tools
 
 ### rdc config init [name]

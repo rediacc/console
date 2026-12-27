@@ -225,6 +225,18 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
       reason: 'Restores a copy under a name of its own, compares it and deletes it again.',
     }
   ),
+  'blueprint install': row(
+    'R machine permit',
+    CLICK,
+    'Install a tested app in a new repository. Makes a new repo; deleting it undoes it.'
+  ),
+  'blueprint list': row('R local tool', FREE, 'List the apps that can be installed. Reads only.'),
+  'blueprint publish': row(
+    'U target permit',
+    TAP,
+    'Make an installed app public. Changes the repo in place.'
+  ),
+  'blueprint show': row('R local tool', FREE, 'Show one app and its questions. Reads only.'),
   'cluster create': row(
     'X machine never',
     TAP,

@@ -46,7 +46,7 @@ describe('the question', () => {
 
   it('is not answered with "everybody" by the model, which may write any other answer', async () => {
     const everybody = question('wordpress')?.choices?.[0] ?? '';
-    const ask = buildFormTool({} as never)[ASK_FORM_TOOL]?.execute;
+    const ask = buildFormTool({ config: {}, principal: {} } as never)[ASK_FORM_TOOL]?.execute;
     const problemsOf = async (answer: string) => {
       const commands = [
         { pathKey: 'blueprint install', values: { app: 'wordpress', 'answer-reach': answer } },

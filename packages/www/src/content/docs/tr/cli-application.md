@@ -7,7 +7,7 @@ order: 2
 language: tr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "3fff26afdb79404b"
+sourceHash: "28f4045d7789938a"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -4386,8 +4386,8 @@ rdc repo undelete <name> [options]
 
 - bring back a deleted repository
 - undo a repository delete
-- I deleted the wrong app
-- recover the repo I removed yesterday
+- the wrong app was deleted
+- recover a repo that was removed yesterday
 - undelete an app
 - get the deleted app back
 
@@ -4426,7 +4426,7 @@ rdc repo deleted list [options]
 
 - which deleted repositories can come back
 - list deleted apps
-- until when is my deleted app kept
+- until when is a deleted app kept
 - what is still kept after a delete
 - how much space do deleted repos take
 
@@ -4456,7 +4456,7 @@ rdc repo own-port <ref> [options]
 **{{t:cliReference.cardLabels.questions}}**
 
 - give the app its own port number
-- why is my app on another port
+- why is an app on another port
 - move the app back to its real port
 - use the port from the label
 - the database is served at the wrong port
@@ -4469,13 +4469,125 @@ rdc repo own-port <ref> [options]
 
 ---
 
+<a id="cli-local-group-blueprint"></a>
+## 7. {{t:cliReference.sectionTitles.blueprint}}
+
+{{t:cli.commands.blueprint.description}}
+
+<a id="cli-local-blueprint-list"></a>
+### 7.1 list
+
+{{t:cli.commands.blueprint.list.description}}
+
+```bash
+rdc blueprint list
+```
+<a id="cli-local-blueprint-list-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- which apps can I install
+- list the available apps
+- is there a ready app for a website
+- what can be installed with one command
+- show the app catalogue
+
+**{{t:cliReference.cardLabels.for}}**
+
+- which apps can I install
+- list the available apps
+
+
+<a id="cli-local-blueprint-show"></a>
+### 7.2 show
+
+{{t:cli.commands.blueprint.show.description}}
+
+```bash
+rdc blueprint show <app>
+```
+<a id="cli-local-blueprint-show-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- what does WordPress need
+- show the app before I install it
+- which questions does the app ask
+- how much memory does Uptime Kuma need
+- details of an installable app
+
+**{{t:cliReference.cardLabels.for}}**
+
+- what does WordPress need
+- show the app before I install it
+
+
+<a id="cli-local-blueprint-install"></a>
+### 7.3 install
+
+{{t:cli.commands.blueprint.install.description}}
+
+```bash
+rdc blueprint install <app> [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-m, --machine <name>` | {{t:cli.commands.blueprint.install.machineOption}} | {{t:cliReference.optionLabels.yes}} | - |
+| `--repo <name>` | {{t:cli.commands.blueprint.install.repoOption}} | {{t:cliReference.optionLabels.yes}} | - |
+| `--size <size>` | {{t:cli.commands.blueprint.install.sizeOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--answer <id=value...>` | {{t:cli.commands.blueprint.install.answerOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--reach <state>` | {{t:cli.commands.blueprint.install.reachOption}} | {{t:cliReference.optionLabels.no}} | - |
+
+<a id="cli-local-blueprint-install-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- install WordPress on my server
+- install an app
+- set up Uptime Kuma on web1
+- put a tested app on a machine
+- I want a blog on my machine
+
+**{{t:cliReference.cardLabels.for}}**
+
+- install WordPress on my server
+- install an app
+
+
+<a id="cli-local-blueprint-publish"></a>
+### 7.4 publish
+
+{{t:cli.commands.blueprint.publish.description}}
+
+```bash
+rdc blueprint publish <ref>
+```
+<a id="cli-local-blueprint-publish-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- publish the app
+- make my WordPress public
+- give the installed app an address
+- open the app to the internet
+- put the new blog online
+
+**{{t:cliReference.cardLabels.for}}**
+
+- publish the app
+- make my WordPress public
+
+
+---
+
 <a id="cli-local-group-job"></a>
-## 7. {{t:cliReference.sectionTitles.job}}
+## 8. {{t:cliReference.sectionTitles.job}}
 
 {{t:cli.commands.job.description}}
 
 <a id="cli-local-job-list"></a>
-### 7.1 list
+### 8.1 list
 
 {{t:cli.commands.job.list.description}}
 
@@ -4505,7 +4617,7 @@ rdc job list [options]
 
 
 <a id="cli-local-job-status"></a>
-### 7.2 status
+### 8.2 status
 
 {{t:cli.commands.job.status.description}}
 
@@ -4534,7 +4646,7 @@ rdc job status <job-id> [options]
 
 
 <a id="cli-local-job-logs"></a>
-### 7.3 logs
+### 8.3 logs
 
 {{t:cli.commands.job.logs.description}}
 
@@ -4566,7 +4678,7 @@ rdc job logs <job-id> [options]
 
 
 <a id="cli-local-job-cancel"></a>
-### 7.4 cancel
+### 8.4 cancel
 
 {{t:cli.commands.job.cancel.description}}
 
@@ -4596,7 +4708,7 @@ rdc job cancel <job-id> [options]
 
 
 <a id="cli-local-job-gc"></a>
-### 7.5 gc
+### 8.5 gc
 
 {{t:cli.commands.job.gc.description}}
 
@@ -4627,7 +4739,7 @@ rdc job gc [options]
 
 
 <a id="cli-local-job-wait"></a>
-### 7.6 wait
+### 8.6 wait
 
 {{t:cli.commands.job.wait.description}}
 
@@ -4657,7 +4769,7 @@ rdc job wait <job-id> [options]
 
 
 <a id="cli-local-job-dismiss"></a>
-### 7.7 dismiss
+### 8.7 dismiss
 
 {{t:cli.commands.job.dismiss.description}}
 
@@ -4690,12 +4802,12 @@ rdc job dismiss [job-id...] [options]
 ---
 
 <a id="cli-local-group-incident"></a>
-## 8. {{t:cliReference.sectionTitles.incident}}
+## 9. {{t:cliReference.sectionTitles.incident}}
 
 {{t:cli.commands.incident.description}}
 
 <a id="cli-local-incident-status"></a>
-### 8.1 status
+### 9.1 status
 
 {{t:cli.commands.incident.status.description}}
 
@@ -4719,7 +4831,7 @@ rdc incident status [id]
 
 
 <a id="cli-local-incident-export"></a>
-### 8.2 export
+### 9.2 export
 
 {{t:cli.commands.incident.export.description}}
 
@@ -4736,7 +4848,7 @@ rdc incident export <id> [options]
 
 
 <a id="cli-local-incident-declare"></a>
-### 8.3 declare
+### 9.3 declare
 
 {{t:cli.commands.incident.declare.description}}
 
@@ -4753,7 +4865,7 @@ rdc incident declare <ref> [options]
 
 
 <a id="cli-local-incident-close"></a>
-### 8.4 close
+### 9.4 close
 
 {{t:cli.commands.incident.close.description}}
 
@@ -4764,12 +4876,12 @@ rdc incident close <id>
 ---
 
 <a id="cli-local-group-forensics"></a>
-## 9. {{t:cliReference.sectionTitles.forensics}}
+## 10. {{t:cliReference.sectionTitles.forensics}}
 
 {{t:cli.commands.forensics.description}}
 
 <a id="cli-local-forensics-verify"></a>
-### 9.1 verify
+### 10.1 verify
 
 {{t:cli.commands.forensics.verify.description}}
 
@@ -4788,7 +4900,7 @@ rdc forensics verify [options]
 
 
 <a id="cli-local-forensics-level"></a>
-### 9.2 level
+### 10.2 level
 
 {{t:cli.commands.forensics.level.description}}
 
@@ -4814,12 +4926,12 @@ rdc forensics level <ref> <level>
 ---
 
 <a id="cli-local-group-backup"></a>
-## 10. {{t:cliReference.sectionTitles.backup}}
+## 11. {{t:cliReference.sectionTitles.backup}}
 
 {{t:cli.commands.backup.description}}
 
 <a id="cli-local-backup-browse"></a>
-### 10.1 browse
+### 11.1 browse
 
 {{t:cli.commands.backup.browse.description}}
 
@@ -4853,7 +4965,7 @@ rdc backup browse <repo-ref> [options]
 
 
 <a id="cli-local-backup-cancel"></a>
-### 10.2 cancel
+### 11.2 cancel
 
 {{t:cli.commands.backup.cancel.description}}
 
@@ -4883,7 +4995,7 @@ rdc backup cancel [strategy] [options]
 
 
 <a id="cli-local-backup-list"></a>
-### 10.3 list
+### 11.3 list
 
 {{t:cli.commands.backup.list.description}}
 
@@ -4918,7 +5030,7 @@ rdc backup list [artifact-ref] [options]
 
 
 <a id="cli-local-backup-manifests"></a>
-### 10.4 manifests
+### 11.4 manifests
 
 {{t:cli.commands.backup.manifests.description}}
 
@@ -4949,7 +5061,7 @@ rdc backup manifests [repo-ref] [options]
 
 
 <a id="cli-local-backup-restore"></a>
-### 10.5 restore
+### 11.5 restore
 
 {{t:cli.commands.backup.restore.description}}
 
@@ -4996,7 +5108,7 @@ rdc backup restore <artifact-ref> [options]
 
 
 <a id="cli-local-backup-retention"></a>
-### 10.6 retention
+### 11.6 retention
 
 {{t:cli.commands.backup.retention.description}}
 
@@ -5064,7 +5176,7 @@ rdc backup retention preview <repo-ref>
 
 
 <a id="cli-local-backup-run"></a>
-### 10.7 run
+### 11.7 run
 
 {{t:cli.commands.backup.run.description}}
 
@@ -5095,7 +5207,7 @@ rdc backup run [strategy] [options]
 
 
 <a id="cli-local-backup-schedule"></a>
-### 10.8 schedule
+### 11.8 schedule
 
 {{t:cli.commands.backup.schedule.description}}
 
@@ -5129,7 +5241,7 @@ rdc backup schedule [options]
 
 
 <a id="cli-local-backup-snapshot"></a>
-### 10.9 snapshot
+### 11.9 snapshot
 
 {{t:cli.commands.backup.snapshot.description}}
 
@@ -5167,7 +5279,7 @@ rdc backup snapshot <repo-ref> [options]
 
 
 <a id="cli-local-backup-status"></a>
-### 10.10 status
+### 11.10 status
 
 {{t:cli.commands.backup.status.description}}
 
@@ -5197,7 +5309,7 @@ rdc backup status [strategy] [options]
 
 
 <a id="cli-local-backup-strategy"></a>
-### 10.11 strategy
+### 11.11 strategy
 
 {{t:cli.commands.backup.strategy.description}}
 
@@ -5386,7 +5498,7 @@ rdc backup strategy show [strategy]
 
 
 <a id="cli-local-backup-reconcile"></a>
-### 10.12 reconcile
+### 11.12 reconcile
 
 {{t:cli.commands.backup.reconcile.description}}
 
@@ -5416,7 +5528,7 @@ rdc backup reconcile [repo-ref] [options]
 
 
 <a id="cli-local-backup-usage"></a>
-### 10.13 usage
+### 11.13 usage
 
 {{t:cli.commands.backup.usage.description}}
 
@@ -5440,7 +5552,7 @@ rdc backup usage
 
 
 <a id="cli-local-backup-verify"></a>
-### 10.14 verify
+### 11.14 verify
 
 {{t:cli.commands.backup.verify.description}}
 
@@ -5473,7 +5585,7 @@ rdc backup verify <repo-ref> [options]
 
 
 <a id="cli-local-backup-snapshots"></a>
-### 10.15 snapshots
+### 11.15 snapshots
 
 {{t:cli.commands.backup.snapshots.description}}
 
@@ -5487,7 +5599,7 @@ rdc backup snapshots delete <repo-ref> <snapshot-id>
 ```
 
 <a id="cli-local-backup-download"></a>
-### 10.16 download
+### 11.16 download
 
 {{t:cli.commands.backup.download.description}}
 
@@ -5513,7 +5625,7 @@ rdc backup download [refs...] [options]
 
 
 <a id="cli-local-backup-upload"></a>
-### 10.17 upload
+### 11.17 upload
 
 {{t:cli.commands.backup.upload.description}}
 
@@ -5535,7 +5647,7 @@ rdc backup upload <image-file> [options]
 
 
 <a id="cli-local-backup-purge"></a>
-### 10.18 purge
+### 11.18 purge
 
 {{t:cli.commands.backup.purge.description}}
 
@@ -5552,7 +5664,7 @@ rdc backup purge [repo-ref] [options]
 
 
 <a id="cli-local-backup-check"></a>
-### 10.19 check
+### 11.19 check
 
 {{t:cli.commands.backup.check.description}}
 
@@ -5582,7 +5694,7 @@ rdc backup check <repo-ref> [options]
 
 
 <a id="cli-local-backup-repair"></a>
-### 10.20 repair
+### 11.20 repair
 
 {{t:cli.commands.backup.repair.description}}
 
@@ -5612,7 +5724,7 @@ rdc backup repair <repo-ref> [options]
 
 
 <a id="cli-local-backup-toc-key"></a>
-### 10.21 toc-key
+### 11.21 toc-key
 
 {{t:cli.commands.backup.tocKey.description}}
 
@@ -5647,7 +5759,7 @@ rdc backup toc-key sync <repo-ref> [options]
 
 
 <a id="cli-local-backup-churn"></a>
-### 10.22 churn
+### 11.22 churn
 
 {{t:cli.commands.backup.churn.description}}
 
@@ -5663,7 +5775,7 @@ rdc backup churn <repo-ref> [options]
 
 
 <a id="cli-local-backup-immutability"></a>
-### 10.23 immutability
+### 11.23 immutability
 
 {{t:cli.commands.backup.immutability.description}}
 
@@ -5701,7 +5813,7 @@ rdc backup immutability set <days>
 ```
 
 <a id="cli-local-backup-undelete"></a>
-### 10.24 undelete
+### 11.24 undelete
 
 {{t:cli.commands.backup.undelete.description}}
 
@@ -5727,12 +5839,12 @@ rdc backup undelete <snapshot-id>
 ---
 
 <a id="cli-local-group-vscode"></a>
-## 11. {{t:cliReference.sectionTitles.vscode}}
+## 12. {{t:cliReference.sectionTitles.vscode}}
 
 {{t:cli.commands.vscode.description}}
 
 <a id="cli-local-vscode-connect"></a>
-### 11.1 connect
+### 12.1 connect
 
 {{t:cli.commands.vscode.connect.description}}
 
@@ -5755,7 +5867,7 @@ rdc vscode connect <target> [options]
 
 
 <a id="cli-local-vscode-list"></a>
-### 11.2 list
+### 12.2 list
 
 {{t:cli.commands.vscode.list.description}}
 
@@ -5764,7 +5876,7 @@ rdc vscode list
 ```
 
 <a id="cli-local-vscode-cleanup"></a>
-### 11.3 cleanup
+### 12.3 cleanup
 
 {{t:cli.commands.vscode.cleanup.description}}
 
@@ -5779,7 +5891,7 @@ rdc vscode cleanup [options]
 
 
 <a id="cli-local-vscode-check"></a>
-### 11.4 check
+### 12.4 check
 
 {{t:cli.commands.vscode.check.description}}
 
@@ -5793,7 +5905,7 @@ rdc vscode check [options]
 
 
 <a id="cli-local-vscode-serve"></a>
-### 11.5 serve
+### 12.5 serve
 
 {{t:cli.commands.vscode.serve.description}}
 
@@ -5856,7 +5968,7 @@ rdc vscode serve stop <target> [options]
 
 
 <a id="cli-local-vscode-expose"></a>
-### 11.6 expose
+### 12.6 expose
 
 {{t:cli.commands.vscode.expose.description}}
 
@@ -5886,7 +5998,7 @@ rdc vscode expose <ref> [options]
 
 
 <a id="cli-local-vscode-unexpose"></a>
-### 11.7 unexpose
+### 12.7 unexpose
 
 {{t:cli.commands.vscode.unexpose.description}}
 
@@ -5918,12 +6030,12 @@ rdc vscode unexpose <ref> [options]
 ---
 
 <a id="cli-local-group-term"></a>
-## 12. {{t:cliReference.sectionTitles.term}}
+## 13. {{t:cliReference.sectionTitles.term}}
 
 {{t:cli.commands.term.description}}
 
 <a id="cli-local-term-connect"></a>
-### 12.1 connect
+### 13.1 connect
 
 {{t:cli.commands.term.connect.description}}
 
@@ -5940,10 +6052,10 @@ rdc term connect <target> [options]
 ---
 
 <a id="cli-local-group-shortcuts"></a>
-## 13. {{t:cliReference.sectionTitles.shortcuts}}
+## 14. {{t:cliReference.sectionTitles.shortcuts}}
 
 <a id="cli-local-shortcuts-run"></a>
-### 13.1 run
+### 14.1 run
 
 {{t:cli.commands.shortcuts.run.description}}
 
@@ -5952,7 +6064,7 @@ rdc run
 ```
 
 <a id="cli-local-shortcuts-trace"></a>
-### 13.2 trace
+### 14.2 trace
 
 {{t:cli.commands.shortcuts.trace.description}}
 
@@ -5961,7 +6073,7 @@ rdc trace
 ```
 
 <a id="cli-local-shortcuts-cancel"></a>
-### 13.3 cancel
+### 14.3 cancel
 
 {{t:cli.commands.shortcuts.cancel.description}}
 
@@ -5970,7 +6082,7 @@ rdc cancel
 ```
 
 <a id="cli-local-shortcuts-retry"></a>
-### 13.4 retry
+### 14.4 retry
 
 {{t:cli.commands.shortcuts.retry.description}}
 
@@ -5981,12 +6093,12 @@ rdc retry
 ---
 
 <a id="cli-local-group-auth"></a>
-## 14. {{t:cliReference.sectionTitles.auth}}
+## 15. {{t:cliReference.sectionTitles.auth}}
 
 {{t:cli.commands.auth.description}}
 
 <a id="cli-local-auth-status"></a>
-### 14.1 status
+### 15.1 status
 
 {{t:cli.commands.auth.status.description}}
 
@@ -5995,7 +6107,7 @@ rdc auth status
 ```
 
 <a id="cli-local-auth-login"></a>
-### 14.2 login
+### 15.2 login
 
 {{t:cli.commands.auth.login.description}}
 
@@ -6013,7 +6125,7 @@ rdc auth login [options]
 
 
 <a id="cli-local-auth-register"></a>
-### 14.3 register
+### 15.3 register
 
 {{t:cli.commands.auth.register.description}}
 
@@ -6028,7 +6140,7 @@ rdc auth register [options]
 
 
 <a id="cli-local-auth-logout"></a>
-### 14.4 logout
+### 15.4 logout
 
 {{t:cli.commands.auth.logout.description}}
 
@@ -6037,7 +6149,7 @@ rdc auth logout
 ```
 
 <a id="cli-local-auth-token"></a>
-### 14.5 token
+### 15.5 token
 
 {{t:cli.commands.auth.token.description}}
 
@@ -6053,12 +6165,12 @@ rdc auth token [options]
 ---
 
 <a id="cli-local-group-plan"></a>
-## 15. {{t:cliReference.sectionTitles.plan}}
+## 16. {{t:cliReference.sectionTitles.plan}}
 
 {{t:cli.commands.plan.description}}
 
 <a id="cli-local-plan-status"></a>
-### 15.1 status
+### 16.1 status
 
 {{t:cli.commands.plan.status.description}}
 
@@ -6088,7 +6200,7 @@ rdc plan status [options]
 
 
 <a id="cli-local-plan-refresh"></a>
-### 15.2 refresh
+### 16.2 refresh
 
 {{t:cli.commands.plan.refresh.description}}
 
@@ -6119,7 +6231,7 @@ rdc plan refresh [options]
 
 
 <a id="cli-local-plan-redeem"></a>
-### 15.3 redeem
+### 16.3 redeem
 
 {{t:cli.commands.plan.redeem.description}}
 
@@ -6128,7 +6240,7 @@ rdc plan redeem <code>
 ```
 
 <a id="cli-local-plan-retire"></a>
-### 15.4 retire
+### 16.4 retire
 
 {{t:cli.commands.plan.retire.description}}
 
@@ -6144,7 +6256,7 @@ rdc plan retire [guid] [options]
 
 
 <a id="cli-local-plan-upgrade"></a>
-### 15.5 upgrade
+### 16.5 upgrade
 
 {{t:cli.commands.plan.upgrade.description}}
 
@@ -6158,7 +6270,7 @@ rdc plan upgrade [options]
 
 
 <a id="cli-local-plan-machines"></a>
-### 15.6 machines
+### 16.6 machines
 
 {{t:cli.commands.plan.machines.description}}
 
@@ -6211,7 +6323,7 @@ rdc plan machines extra <machine> [options]
 ---
 
 <a id="cli-local-group-notices"></a>
-## 16. {{t:cliReference.sectionTitles.notices}}
+## 17. {{t:cliReference.sectionTitles.notices}}
 
 {{t:cli.commands.notices.description}}
 
@@ -6230,12 +6342,12 @@ rdc notices [options]
 ---
 
 <a id="cli-local-group-vault"></a>
-## 17. {{t:cliReference.sectionTitles.vault}}
+## 18. {{t:cliReference.sectionTitles.vault}}
 
 {{t:cli.commands.vault.description}}
 
 <a id="cli-local-vault-enable"></a>
-### 17.1 enable
+### 18.1 enable
 
 {{t:cli.commands.vault.enable.description}}
 
@@ -6254,7 +6366,7 @@ rdc vault enable [options]
 
 
 <a id="cli-local-vault-disable"></a>
-### 17.2 disable
+### 18.2 disable
 
 {{t:cli.commands.vault.disable.description}}
 
@@ -6269,7 +6381,7 @@ rdc vault disable [options]
 
 
 <a id="cli-local-vault-status"></a>
-### 17.3 status
+### 18.3 status
 
 {{t:cli.commands.vault.status.description}}
 
@@ -6278,7 +6390,7 @@ rdc vault status
 ```
 
 <a id="cli-local-vault-refresh"></a>
-### 17.4 refresh
+### 18.4 refresh
 
 {{t:cli.commands.vault.refresh.description}}
 
@@ -6287,7 +6399,7 @@ rdc vault refresh
 ```
 
 <a id="cli-local-vault-versions"></a>
-### 17.5 versions
+### 18.5 versions
 
 {{t:cli.commands.vault.versions.description}}
 
@@ -6301,7 +6413,7 @@ rdc vault versions [options]
 
 
 <a id="cli-local-vault-restore"></a>
-### 17.6 restore
+### 18.6 restore
 
 {{t:cli.commands.vault.restore.description}}
 
@@ -6315,7 +6427,7 @@ rdc vault restore <version> [options]
 
 
 <a id="cli-local-vault-rotate-key"></a>
-### 17.7 rotate-key
+### 18.7 rotate-key
 
 {{t:cli.commands.vault.rotateKey.description}}
 
@@ -6331,12 +6443,12 @@ rdc vault rotate-key [options]
 ---
 
 <a id="cli-local-group-provider"></a>
-## 18. {{t:cliReference.sectionTitles.provider}}
+## 19. {{t:cliReference.sectionTitles.provider}}
 
 {{t:cli.commands.provider.description}}
 
 <a id="cli-local-provider-add"></a>
-### 18.1 add
+### 19.1 add
 
 {{t:cli.commands.provider.add.description}}
 
@@ -6381,7 +6493,7 @@ rdc provider add <name> [options]
 
 
 <a id="cli-local-provider-list"></a>
-### 18.2 list
+### 19.2 list
 
 {{t:cli.commands.provider.list.description}}
 
@@ -6405,7 +6517,7 @@ rdc provider list
 
 
 <a id="cli-local-provider-remove"></a>
-### 18.3 remove
+### 19.3 remove
 
 {{t:cli.commands.provider.remove.description}}
 
@@ -6431,12 +6543,12 @@ rdc provider remove <name>
 ---
 
 <a id="cli-local-group-server"></a>
-## 19. {{t:cliReference.sectionTitles.server}}
+## 20. {{t:cliReference.sectionTitles.server}}
 
 {{t:cli.commands.server.description}}
 
 <a id="cli-local-server-install"></a>
-### 19.1 install
+### 20.1 install
 
 {{t:cli.commands.server.install.description}}
 
@@ -6480,7 +6592,7 @@ rdc server install [machine] [options]
 
 
 <a id="cli-local-server-status"></a>
-### 19.2 status
+### 20.2 status
 
 {{t:cli.commands.server.status.description}}
 
@@ -6495,7 +6607,7 @@ rdc server status <domain> [options]
 
 
 <a id="cli-local-server-backup"></a>
-### 19.3 backup
+### 20.3 backup
 
 {{t:cli.commands.server.backup.description}}
 
@@ -6512,7 +6624,7 @@ rdc server backup <domain> [options]
 
 
 <a id="cli-local-server-upgrade"></a>
-### 19.4 upgrade
+### 20.4 upgrade
 
 {{t:cli.commands.server.upgrade.description}}
 
@@ -6534,7 +6646,7 @@ rdc server upgrade <domain> [options]
 
 
 <a id="cli-local-server-bundle"></a>
-### 19.5 bundle
+### 20.5 bundle
 
 {{t:cli.commands.server.bundle.description}}
 
@@ -6557,7 +6669,7 @@ rdc server bundle [options]
 
 
 <a id="cli-local-server-cert"></a>
-### 19.6 cert
+### 20.6 cert
 
 {{t:cli.commands.server.cert.description}}
 
@@ -6596,7 +6708,7 @@ rdc server cert mint [options]
 ---
 
 <a id="cli-local-group-update"></a>
-## 20. {{t:cliReference.sectionTitles.update}}
+## 21. {{t:cliReference.sectionTitles.update}}
 
 {{t:cli.commands.update.description}}
 
@@ -6617,12 +6729,12 @@ rdc update [options]
 ---
 
 <a id="cli-local-group-preview"></a>
-## 21. {{t:cliReference.sectionTitles.preview}}
+## 22. {{t:cliReference.sectionTitles.preview}}
 
 {{t:cli.commands.preview.description}}
 
 <a id="cli-local-preview-use"></a>
-### 21.1 use
+### 22.1 use
 
 {{t:cli.commands.preview.use.description}}
 
@@ -6636,7 +6748,7 @@ rdc preview use <name> [options]
 
 
 <a id="cli-local-preview-leave"></a>
-### 21.2 leave
+### 22.2 leave
 
 {{t:cli.commands.preview.leave.description}}
 
@@ -6650,7 +6762,7 @@ rdc preview leave [options]
 
 
 <a id="cli-local-preview-status"></a>
-### 21.3 status
+### 22.3 status
 
 {{t:cli.commands.preview.status.description}}
 
@@ -6661,12 +6773,12 @@ rdc preview status
 ---
 
 <a id="cli-local-group-legal"></a>
-## 22. {{t:cliReference.sectionTitles.legal}}
+## 23. {{t:cliReference.sectionTitles.legal}}
 
 {{t:cli.commands.legal.groupDescription}}
 
 <a id="cli-local-legal-terms"></a>
-### 22.1 terms
+### 23.1 terms
 
 {{t:cli.commands.legal.description}}
 
@@ -6695,7 +6807,7 @@ rdc legal terms [options]
 
 
 <a id="cli-local-legal-credits"></a>
-### 22.2 credits
+### 23.2 credits
 
 {{t:cli.commands.credits.description}}
 
@@ -6726,7 +6838,7 @@ rdc legal credits [options]
 ---
 
 <a id="cli-local-group-version"></a>
-## 23. {{t:cliReference.sectionTitles.version}}
+## 24. {{t:cliReference.sectionTitles.version}}
 
 {{t:cli.commands.version.description}}
 
@@ -6743,7 +6855,7 @@ rdc version [options]
 ---
 
 <a id="cli-local-group-doctor"></a>
-## 24. {{t:cliReference.sectionTitles.doctor}}
+## 25. {{t:cliReference.sectionTitles.doctor}}
 
 {{t:cli.commands.doctor.description}}
 
@@ -6755,12 +6867,12 @@ rdc doctor
 ---
 
 <a id="cli-local-group-advisory"></a>
-## 25. {{t:cliReference.sectionTitles.advisory}}
+## 26. {{t:cliReference.sectionTitles.advisory}}
 
 {{t:cli.commands.advisory.description}}
 
 <a id="cli-local-advisory-list"></a>
-### 25.1 list
+### 26.1 list
 
 {{t:cli.commands.advisory.list.description}}
 
@@ -6784,7 +6896,7 @@ rdc advisory list
 
 
 <a id="cli-local-advisory-show"></a>
-### 25.2 show
+### 26.2 show
 
 {{t:cli.commands.advisory.show.description}}
 
@@ -6808,7 +6920,7 @@ rdc advisory show <advisory-id>
 
 
 <a id="cli-local-advisory-check"></a>
-### 25.3 check
+### 26.3 check
 
 {{t:cli.commands.advisory.check.description}}
 
@@ -6832,7 +6944,7 @@ rdc advisory check <advisory-id> [repo-ref...]
 
 
 <a id="cli-local-advisory-import"></a>
-### 25.4 import
+### 26.4 import
 
 {{t:cli.commands.advisory.import.description}}
 
@@ -6843,12 +6955,12 @@ rdc advisory import <file>
 ---
 
 <a id="cli-local-group-stack"></a>
-## 26. {{t:cliReference.sectionTitles.stack}}
+## 27. {{t:cliReference.sectionTitles.stack}}
 
 {{t:cli.commands.stack.description}}
 
 <a id="cli-local-stack-propose"></a>
-### 26.1 propose
+### 27.1 propose
 
 {{t:cli.commands.stack.propose.description}}
 
@@ -6874,12 +6986,12 @@ rdc stack propose <repo-ref>
 ---
 
 <a id="cli-local-group-feedback"></a>
-## 27. {{t:cliReference.sectionTitles.feedback}}
+## 28. {{t:cliReference.sectionTitles.feedback}}
 
 {{t:cli.commands.feedback.description}}
 
 <a id="cli-local-feedback-list"></a>
-### 27.1 list
+### 28.1 list
 
 {{t:cli.commands.feedback.list.description}}
 
@@ -6908,7 +7020,7 @@ rdc feedback list [options]
 
 
 <a id="cli-local-feedback-report"></a>
-### 27.2 report
+### 28.2 report
 
 {{t:cli.commands.feedback.report.description}}
 
@@ -6941,7 +7053,7 @@ rdc feedback report [options]
 
 
 <a id="cli-local-feedback-show"></a>
-### 27.3 show
+### 28.3 show
 
 {{t:cli.commands.feedback.show.description}}
 
@@ -6967,12 +7079,12 @@ rdc feedback show <id>
 ---
 
 <a id="cli-local-group-tools"></a>
-## 28. {{t:cliReference.sectionTitles.tools}}
+## 29. {{t:cliReference.sectionTitles.tools}}
 
 {{t:cli.commands.tools.description}}
 
 <a id="cli-local-tools-install"></a>
-### 28.1 install
+### 29.1 install
 
 {{t:cli.commands.tools.install.description}}
 
@@ -6986,7 +7098,7 @@ rdc tools install <tool> [options]
 
 
 <a id="cli-local-tools-list"></a>
-### 28.2 list
+### 29.2 list
 
 {{t:cli.commands.tools.list.description}}
 
@@ -6997,12 +7109,12 @@ rdc tools list
 ---
 
 <a id="cli-local-group-ops"></a>
-## 29. {{t:cliReference.sectionTitles.ops}}
+## 30. {{t:cliReference.sectionTitles.ops}}
 
 {{t:cli.commands.ops.description}}
 
 <a id="cli-local-ops-up"></a>
-### 29.1 up
+### 30.1 up
 
 {{t:cli.commands.ops.up.description}}
 
@@ -7026,7 +7138,7 @@ rdc ops up [options]
 
 
 <a id="cli-local-ops-down"></a>
-### 29.2 down
+### 30.2 down
 
 {{t:cli.commands.ops.down.description}}
 
@@ -7042,7 +7154,7 @@ rdc ops down [options]
 
 
 <a id="cli-local-ops-status"></a>
-### 29.3 status
+### 30.3 status
 
 {{t:cli.commands.ops.status.description}}
 
@@ -7056,7 +7168,7 @@ rdc ops status [options]
 
 
 <a id="cli-local-ops-ssh"></a>
-### 29.4 ssh
+### 30.4 ssh
 
 {{t:cli.commands.ops.ssh.description}}
 
@@ -7073,7 +7185,7 @@ rdc ops ssh [options]
 
 
 <a id="cli-local-ops-setup"></a>
-### 29.5 setup
+### 30.5 setup
 
 {{t:cli.commands.ops.setup.description}}
 
@@ -7087,7 +7199,7 @@ rdc ops setup [options]
 
 
 <a id="cli-local-ops-check"></a>
-### 29.6 check
+### 30.6 check
 
 {{t:cli.commands.ops.check.description}}
 
@@ -7098,7 +7210,7 @@ rdc ops check
 ---
 
 <a id="cli-local-group-serve"></a>
-## 30. {{t:cliReference.sectionTitles.serve}}
+## 31. {{t:cliReference.sectionTitles.serve}}
 
 {{t:cli.commands.serve.description}}
 
@@ -7121,7 +7233,7 @@ rdc serve [options]
 ---
 
 <a id="cli-local-group-completion"></a>
-## 31. {{t:cliReference.sectionTitles.completion}}
+## 32. {{t:cliReference.sectionTitles.completion}}
 
 {{t:cli.commands.completion.description}}
 
@@ -7133,12 +7245,12 @@ rdc completion <shell>
 ---
 
 <a id="cli-local-group-telemetry"></a>
-## 32. {{t:cliReference.sectionTitles.telemetry}}
+## 33. {{t:cliReference.sectionTitles.telemetry}}
 
 {{t:cli.commands.telemetry.description}}
 
 <a id="cli-local-telemetry-off"></a>
-### 32.1 off
+### 33.1 off
 
 {{t:cli.commands.telemetry.off.description}}
 
@@ -7147,7 +7259,7 @@ rdc telemetry off
 ```
 
 <a id="cli-local-telemetry-on"></a>
-### 32.2 on
+### 33.2 on
 
 {{t:cli.commands.telemetry.on.description}}
 
@@ -7156,7 +7268,7 @@ rdc telemetry on
 ```
 
 <a id="cli-local-telemetry-status"></a>
-### 32.3 status
+### 33.3 status
 
 {{t:cli.commands.telemetry.status.description}}
 

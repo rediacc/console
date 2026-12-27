@@ -42,6 +42,8 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
 
   // ── Repositories ────────────────────────────────────────────────────
   { name: 'repo', domain: 'REPOSITORIES' },
+  // Tested app packages, each installed in a repository of its own.
+  { name: 'blueprint', domain: 'REPOSITORIES' },
 
   // ── Execution ───────────────────────────────────────────────────────
   { name: 'run', domain: 'EXECUTION' },

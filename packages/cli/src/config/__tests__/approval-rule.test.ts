@@ -73,6 +73,8 @@ describe('the one rule against the question before it', () => {
     expect(changed((tier, before) => !before && tier === 'tap')).toEqual([
       'backup restore',
       'backup toc-key sync',
+      'blueprint publish',
+      'blueprint publish (copy)',
       'config access add',
       'config field rotate',
       'config master-password change',

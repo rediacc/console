@@ -443,6 +443,70 @@
       "sensitive": []
     },
     {
+      "command": "blueprint install",
+      "path": [
+        "blueprint",
+        "install"
+      ],
+      "severity": "caution",
+      "destructive": false,
+      "bindings": {
+        "machineOption": "machine",
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": null
+      },
+      "sensitive": []
+    },
+    {
+      "command": "blueprint list",
+      "path": [
+        "blueprint",
+        "list"
+      ],
+      "severity": "none",
+      "destructive": false,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": null
+      },
+      "sensitive": []
+    },
+    {
+      "command": "blueprint publish",
+      "path": [
+        "blueprint",
+        "publish"
+      ],
+      "severity": "caution",
+      "destructive": false,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": "ref"
+      },
+      "sensitive": []
+    },
+    {
+      "command": "blueprint show",
+      "path": [
+        "blueprint",
+        "show"
+      ],
+      "severity": "none",
+      "destructive": false,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": null
+      },
+      "sensitive": []
+    },
+    {
       "command": "cluster create",
       "path": [
         "cluster",

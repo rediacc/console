@@ -5701,6 +5701,94 @@
       ]
     },
     {
+      "name": "blueprint",
+      "descriptionKey": "commands.blueprint.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "descriptionKey": "commands.blueprint.list.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "show",
+          "descriptionKey": "commands.blueprint.show.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "app",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "install",
+          "descriptionKey": "commands.blueprint.install.description",
+          "options": [
+            {
+              "flags": "-m, --machine <name>",
+              "descriptionKey": "commands.blueprint.install.machineOption",
+              "mandatory": true,
+              "defaultValue": null
+            },
+            {
+              "flags": "--repo <name>",
+              "descriptionKey": "commands.blueprint.install.repoOption",
+              "mandatory": true,
+              "defaultValue": null
+            },
+            {
+              "flags": "--size <size>",
+              "descriptionKey": "commands.blueprint.install.sizeOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--answer <id=value...>",
+              "descriptionKey": "commands.blueprint.install.answerOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--reach <state>",
+              "descriptionKey": "commands.blueprint.install.reachOption",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "app",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "publish",
+          "descriptionKey": "commands.blueprint.publish.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
       "name": "config",
       "descriptionKey": "commands.config.description",
       "options": [],

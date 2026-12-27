@@ -95,6 +95,10 @@ export const DETACH_EXCLUSIONS: Record<string, string> = {
     'Runs the container listing and two fixed listings per container from the operator side, so there is no single machine job to detach. Run it without --background.',
   'advisory check':
     'Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.',
+  'blueprint install':
+    'Runs a chain of jobs in which each step decides on the next, and a failure takes all of it back, so there is no single machine job to detach. Run it without --background.',
+  'blueprint publish':
+    'Lifts the hold only once the certificate is there and the app is healthy, so each answer is awaited. Run it without --background.',
   'repo own-port':
     'The answer of the machine decides whether a person is asked, so it is awaited. Run it without --background.',
   'repo undelete':

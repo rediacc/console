@@ -6465,6 +6465,162 @@
       ],
       "derive": [],
       "literals": []
+    },
+    {
+      "id": "blueprint:uptime-kuma.uptime-kuma",
+      "kind": "leaf",
+      "name": "louislam/uptime-kuma in the uptime-kuma app package",
+      "driver": "docker",
+      "source": {
+        "type": "dockerhub",
+        "image": "louislam/uptime-kuma"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/uptime-kuma/blueprint.json",
+          "role": "version",
+          "match": "^[ ]*\"image\": \"(?<value>louislam/uptime-kuma:\\d[^@\"]*)@sha256:[0-9a-f]{64}\"",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/uptime-kuma/blueprint.json",
+          "role": "digest",
+          "match": "^[ ]*\"image\": \"louislam/uptime-kuma:\\d[^@\"]*@(?<value>sha256:[0-9a-f]{64})\"",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "blueprint:wordpress.mariadb",
+      "kind": "leaf",
+      "name": "mariadb in the wordpress app package",
+      "driver": "docker",
+      "source": {
+        "type": "dockerhub",
+        "image": "mariadb"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/wordpress/blueprint.json",
+          "role": "version",
+          "match": "^[ ]*\"image\": \"(?<value>mariadb:\\d[^@\"]*)@sha256:[0-9a-f]{64}\"",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/wordpress/blueprint.json",
+          "role": "digest",
+          "match": "^[ ]*\"image\": \"mariadb:\\d[^@\"]*@(?<value>sha256:[0-9a-f]{64})\"",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "blueprint:wordpress.wordpress",
+      "kind": "leaf",
+      "name": "wordpress in the wordpress app package",
+      "driver": "docker",
+      "source": {
+        "type": "dockerhub",
+        "image": "wordpress"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/wordpress/blueprint.json",
+          "role": "version",
+          "match": "^[ ]*\"image\": \"(?<value>wordpress:\\d[^@\"]*)@sha256:[0-9a-f]{64}\"",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/wordpress/blueprint.json",
+          "role": "digest",
+          "match": "^[ ]*\"image\": \"wordpress:\\d[^@\"]*@(?<value>sha256:[0-9a-f]{64})\"",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "blueprint:wordpress.wordpress-cli",
+      "kind": "leaf",
+      "name": "wordpress in the wordpress app package (its command line)",
+      "driver": "docker",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: every release tag of the WordPress command line starts with a word (wordpress:cli-3.0.1), and the docker driver compares only tags that start with a number, so no newer one can be named; a driver that takes a word before the version is the change that lets it be judged"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/wordpress/blueprint.json",
+          "role": "version",
+          "match": "^[ ]*\"image\": \"(?<value>wordpress:cli-\\d[^@\"]*)@sha256:[0-9a-f]{64}\"",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/blueprints/wordpress/blueprint.json",
+          "role": "digest",
+          "match": "^[ ]*\"image\": \"wordpress:cli-\\d[^@\"]*@(?<value>sha256:[0-9a-f]{64})\"",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
     }
   ],
   "ignores": [
@@ -6509,6 +6665,14 @@
     }
   ],
   "lines": {
+    "dockerhub:louislam/uptime-kuma": {
+      "depth": 1,
+      "why": "uptime-kuma is semver: a new leading number (2, 3) changes the database, a minor migrates itself at the start"
+    },
+    "dockerhub:wordpress": {
+      "depth": 2,
+      "why": "wordpress numbers its major releases x.y (7.1, 7.2), and x.y.z are the maintenance releases of one"
+    },
     "dockerhub:alpine": {
       "depth": 2,
       "why": "alpine releases in 3.x branches (3.23, 3.24), each its own package set and support window"

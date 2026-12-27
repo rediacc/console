@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `backup_undelete` | no | Annulla l'eliminazione ritardata di uno snapshot prima che diventi effettiva. |
 | `backup_usage` | no | Mostra la quota di archiviazione dei backup, i byte archiviati e l'uso per repository. |
 | `backup_verify` | no | Verifica l'ancora di backup di un repository rispetto all'archivio di backup. |
+| `blueprint_list` | no | Elenca le app che si possono installare, con ciò che ognuna fa e di cui ha bisogno. |
+| `blueprint_show` | no | Mostra di che cosa ha bisogno un'app, quali domande pone e il comando che la installa. |
 | `cluster_snapshot_list` | no | Elenca gli snapshot di gruppo del cluster. |
 | `cluster_status` | no | Elenca tutti i cluster oppure, passando il nome di un cluster, mostra la sua configurazione completa. |
 | `config_access_list` | no | Elenca le chiavi di accesso della configurazione. |

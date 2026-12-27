@@ -43,6 +43,10 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   // ── Domain defaults ───────────────────────────────────────────────────
   machine: { plane: 'machine' },
   repo: { plane: 'machine' },
+  // The packages are built into rdc: `list` and `show` read no config and reach no machine.
+  blueprint: { plane: 'machine' },
+  'blueprint list': { plane: 'other' },
+  'blueprint show': { plane: 'other' },
   cluster: { plane: 'machine' },
   term: { plane: 'machine' },
   // Every `job` verb SSHes to a machine to drive `renet job ...` against its spool. Not interactive: even `logs --follow` streams to stdout and ends on its own when the job finishes, so a headless executor can drive it.

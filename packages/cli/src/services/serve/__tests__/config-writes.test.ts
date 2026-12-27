@@ -334,6 +334,10 @@ const WRITES: Record<string, { args: Args; write: () => Promise<unknown> }> = {
       await touch('shop:latest', { headCommit: COMMIT })();
     },
   },
+  'blueprint install': {
+    args: { positionals: { app: 'wordpress' }, params: { machine: 'prod', repo: 'fresh' } },
+    write: () => configService.addRepository('fresh:latest', repo(23)),
+  },
   'repo create': {
     args: { positionals: { name: 'fresh' }, params: { machine: 'prod' } },
     write: () => configService.addRepository('fresh:latest', repo(23)),
@@ -395,6 +399,7 @@ const WRITES_NO_ENTRY = [
   'backup run',
   'backup schedule',
   'backup snapshot',
+  'blueprint publish',
   'backup status',
   'backup toc-key sync',
   'cluster fork',

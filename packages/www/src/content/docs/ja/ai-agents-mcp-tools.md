@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ja
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 | `backup_undelete` | いいえ | 猶予中のスナップショットの削除を、有効になる前に取り消します |
 | `backup_usage` | いいえ | バックアップストレージのクォータ、保存バイト数、リポジトリごとの使用量を表示します |
 | `backup_verify` | いいえ | リポジトリのバックアップアンカーを、バックアップストアに照らして検証します。 |
+| `blueprint_list` | いいえ | インストールできるアプリを、それぞれの機能と必要なものとともに一覧表示します。 |
+| `blueprint_show` | いいえ | アプリに必要なもの、アプリが尋ねる質問、インストールするコマンドを表示します。 |
 | `cluster_snapshot_list` | いいえ | クラスターのグループスナップショットを一覧表示します。 |
 | `cluster_status` | いいえ | すべてのクラスターを一覧表示します。クラスター名を渡すと、そのクラスターの完全な設定を表示します。 |
 | `config_access_list` | いいえ | 設定のアクセスキーを一覧表示します |

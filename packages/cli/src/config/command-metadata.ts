@@ -332,6 +332,26 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
 
   // ══════════════════════════════════════════════════════════════════════ Auto-derived MCP tools (write) ══════════════════════════════════════════════════════════════════════
 
+  // The app packages of rdc itself; nothing is read from a machine or an image.
+  'blueprint list': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  'blueprint show': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  'blueprint install': {
+    createsGrand: { namePositional: 'app', nameOption: 'repo' },
+    mcpExcludeReason:
+      'Runs for many minutes and asks a person for answers, secret ones among them; use the form of the chat or the CLI.',
+  },
+  'blueprint publish': {
+    grandGuard: true,
+    mcpExcludeReason:
+      'Opens an app to the internet, which a person decides; use the portal or the CLI.',
+  },
+
   'repo create': {
     mcpSurface: PROXY,
     createsGrand: { namePositional: 'name' },

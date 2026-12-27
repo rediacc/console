@@ -4954,6 +4954,143 @@
         "unanswered": "Nobody has answered the question about usage data on this device, so nothing is sent. Answer it with `rdc telemetry on`.",
         "outdated": "The question about usage data has changed since it was answered here, so nothing is sent. Answer it again with `rdc telemetry on`, or say no with `rdc telemetry off`."
       }
+    },
+    "blueprint": {
+      "descriptionShort": "Install tested apps on a machine",
+      "description": "List the tested apps, show what one needs, install it in a new repository of its own, and make it public.",
+      "appArgument": "Name of the app, as in the list",
+      "list": {
+        "descriptionShort": "List the apps that can be installed",
+        "description": "List the apps that can be installed, with what each one does and needs. Only apps that were tested on a machine are listed.",
+        "empty": "No app can be installed with this version yet."
+      },
+      "show": {
+        "descriptionShort": "Show what an app needs, what it asks and how it is installed",
+        "description": "Show what an app needs, which questions it asks, and the command that installs it.",
+        "needs": "Needs: {{memory}} GB of memory, {{disk}} GB of space",
+        "domain": {
+          "useful": "A domain is useful.",
+          "required": "A domain of your own is required."
+        },
+        "asks": "Questions:",
+        "ask": "{{label}} ({{id}})",
+        "choices": "one of {{choices}}",
+        "default": "default: {{value}}",
+        "secret": "asked for without showing it",
+        "install": "Install: {{command}}",
+        "minutes": "Takes about {{minutes}} minutes.",
+        "after": "Afterwards the app is private until it is published."
+      },
+      "install": {
+        "descriptionShort": "Install an app in a new repository",
+        "description": "Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.",
+        "machineOption": "Machine to install the app on",
+        "repoOption": "Name of the new repository",
+        "sizeOption": "Size of the repository, like 10G (default: what the app needs)",
+        "answerOption": "Answer to a question of the app, as id=value; can be repeated. A secret answer is asked for in the terminal instead.",
+        "reachOption": "Who the app is for: public, login, private or closed. The install writes it down and keeps the app private; only a public one can be published with this version.",
+        "examples": {
+          "basic": "Install WordPress in the new repository blog",
+          "sized": "Give the repository a size and answer a second question"
+        }
+      },
+      "publish": {
+        "descriptionShort": "Make an installed app public",
+        "description": "Order the certificate of an installed app and make the app public.",
+        "examples": {
+          "basic": "Make the app in the repository blog public"
+        },
+        "failed": "The app could not be made public. It stays private.",
+        "unsure": "The app could not be made public, and whether it is still private could not be checked."
+      },
+      "refused": {
+        "APP": "There is no app of that name. These can be installed: {{words}}.",
+        "NO_APPS": "There is no app of that name, and no app can be installed with this version.",
+        "NOT_OFFERED": "{{app}} cannot be installed. {{reason}}",
+        "NOT_SUPPORTED": "{{app}} cannot be installed with this version. A newer version may be able to.",
+        "SIZE": "The size is written like 10G.",
+        "MACHINE": "There is no machine of that name in this config.",
+        "MACHINE_CLUSTER": "The machine belongs to a cluster, and apps are installed on single machines.",
+        "ANSWER_FORM": "An answer is written as id=value.",
+        "ANSWER_TWICE": "The question \"{{id}}\" is answered twice.",
+        "ANSWER_MISSING": "An answer is missing: {{label}} ({{id}})",
+        "ANSWER_CHOICE": "The answer to \"{{id}}\" is one of these: {{choices}}.",
+        "ANSWER_UNKNOWN": "An answer belongs to no question of the app. The questions are: {{ids}}.",
+        "ANSWER_NONE": "The app asks nothing, so it takes no answer.",
+        "ANSWER_SECRET": "The answer to \"{{id}}\" is secret and is not taken from the command line. Leave it out, and a terminal asks for it.",
+        "SECRET_TERMINAL": "The answer to \"{{label}}\" ({{id}}) is secret, and there is no terminal to ask for it. Run the command in a terminal.",
+        "SECRET_PROOF": "The answer to \"{{label}}\" ({{id}}) is secret and comes only from the form of the portal or from a terminal.",
+        "ANSWER_REFUSED": "The answers do not fit the app. {{reason}}",
+        "VALUE_EMPTY": "The answer to \"{{label}}\" is empty.",
+        "VALUE_LINE": "The answer to \"{{label}}\" holds a line break or another control character.",
+        "VALUE_LONG": "The answer to \"{{label}}\" has more than {{max}} characters.",
+        "VALUE_QUOTES": "The answer to \"{{label}}\" holds a backquote together with a single quote or a backslash at its end, and no settings file can carry that safely.",
+        "REPOSITORY": "There is no installed app in a repository of that name.",
+        "NO_DOMAIN": "The machine has no domain yet, so the app cannot get an address.",
+        "PUBLIC_ALREADY": "The app is public already.",
+        "CLOSED_BY_PERSON": "A person has taken this app off the internet, so it stays closed.",
+        "ENGINE_OLD": "The engine of the machine cannot keep a new app private yet, so nothing is started until it is updated.",
+        "REACH_LOGIN": "This version cannot put a sign-in in front of an app yet, so the app stays private.",
+        "REACH_PRIVATE": "This version cannot open an app to one network only yet, so the app stays private.",
+        "REACH_CLOSED": "The app was installed for nobody yet, so it stays private.",
+        "REACH_OPEN": "Nobody has chosen that everybody may reach this app, so it stays private. A person can publish it in a terminal."
+      },
+      "finding": {
+        "MEMORY_SHORT": "The app needs {{need}} GB of free memory, and the machine has {{free}} GB.",
+        "MEMORY_UNKNOWN": "The free memory of the machine could not be read.",
+        "DISK_SHORT": "The app needs {{need}} GB of free space, and the machine has {{free}} GB.",
+        "DISK_UNKNOWN": "The free space of the machine could not be read.",
+        "SIZE_SMALL": "The app needs a repository of at least {{need}} GB, and {{size}} GB were asked for.",
+        "SIZE_OVER_PLAN": "The plan allows {{limit}} GB for one repository, and {{size}} GB were asked for.",
+        "NAME_TAKEN": "There is a repository named \"{{repo}}\" already.",
+        "NAME_INVALID": "A repository cannot have that name; small letters, digits and single hyphens are fine.",
+        "PORT_TAKEN": "The port {{port}} of the machine is in use already.",
+        "PORTS_UNKNOWN": "The ports in use on the machine could not be read."
+      },
+      "step": {
+        "preflight": "Checking the machine",
+        "create": "Creating the repository",
+        "files": "Copying the files of the app",
+        "settings": "Saving the settings",
+        "start": "Starting the app, still private",
+        "steps": "Finishing the setup",
+        "test": "Testing the app: restart, kept data and a copy"
+      },
+      "failed": {
+        "preflight": "The app cannot be installed on this machine as asked. Nothing was made.",
+        "create": "The repository could not be created.",
+        "files": "The files of the app could not be copied.",
+        "settings": "The settings of the app could not be saved.",
+        "start": "The app could not be started.",
+        "steps": "The setup of the app could not be finished.",
+        "test": "The app did not pass its test."
+      },
+      "check": {
+        "health": "It did not report that it is healthy in time.",
+        "writes": "It writes data outside the folders that are kept.",
+        "copy": "A copy of it, as a restored backup would be, did not start.",
+        "restart": "It did not come back after a restart.",
+        "data": "Data was missing after a restart."
+      },
+      "undo": {
+        "clean": "Everything that was made has been removed again.",
+        "left": "The repository \"{{repo}}\" could not be removed. This command removes it: {{command}}"
+      },
+      "next": {
+        "list": "See the apps that can be installed.",
+        "again": "Install it again once the reason is gone.",
+        "domain": "Give the machine a domain first.",
+        "status": "Look at the state of the repository.",
+        "stop": "Stop the app until that is clear."
+      },
+      "done": {
+        "ready": "{{app}} runs in the repository \"{{repo}}\" and is private.",
+        "admin": "The first admin is \"{{user}}\". The password is in the file {{file}} of the repository, in the line {{line}}.",
+        "password": "Show it in a terminal: {{command}}",
+        "publish": "Make the app public: {{command}}",
+        "public": "The app is public: {{address}}",
+        "publicPorts": "The app is public."
+      }
     }
   },
   "help": {

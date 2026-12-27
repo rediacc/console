@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 | `backup_undelete` | hayır | Gecikmeli bir anlık görüntü silme işlemini yürürlüğe girmeden önce iptal eder. |
 | `backup_usage` | hayır | Yedekleme depolama kotasını, saklanan baytları ve depo başına kullanımı gösterir. |
 | `backup_verify` | hayır | Bir deponun yedekleme çapasını yedek deposuna karşı doğrular. |
+| `blueprint_list` | hayır | Kurulabilecek uygulamaları, her birinin ne yaptığı ve neye ihtiyaç duyduğuyla birlikte listeler. |
+| `blueprint_show` | hayır | Bir uygulamanın neye ihtiyaç duyduğunu, hangi soruları sorduğunu ve onu kuran komutu gösterir. |
 | `cluster_snapshot_list` | hayır | Kümenin grup anlık görüntülerini listeler. |
 | `cluster_status` | hayır | Tüm kümeleri listeler veya bir küme adı verilirse o kümenin tam yapılandırmasını gösterir. |
 | `config_access_list` | hayır | Yapılandırmanın erişim anahtarlarını listeler. |

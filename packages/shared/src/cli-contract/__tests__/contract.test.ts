@@ -125,9 +125,9 @@ describe('CLI contract', () => {
     for (const cmd of CLI_CONTRACT.commands) {
       if (cmd.proxyCapable) expect(cmd.interactive, cmd.pathKey).toBe(false);
     }
-    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 46: the config-plane commands the console runs through the executor (`config set|clear`, `config field set|unset|list`, `backup strategy set|bind|unbind|remove`, `machine access set|remove`, `machine infra set`, `machine infra tls clear|status`), each pushed back through the config writeback. 46 -> 48: `advisory list` and `advisory show` (CL1), served read-only. 48 -> 49: `repo canary status` (PLAN-canary-on-clusters C7), served read-only like `repo replicate status`. 49 -> 50: `machine fingerprint`, which reads the host keys of the address in the request and nothing of the config.
+    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 46: the config-plane commands the console runs through the executor (`config set|clear`, `config field set|unset|list`, `backup strategy set|bind|unbind|remove`, `machine access set|remove`, `machine infra set`, `machine infra tls clear|status`), each pushed back through the config writeback. 46 -> 48: `advisory list` and `advisory show` (CL1), served read-only. 48 -> 49: `repo canary status` (PLAN-canary-on-clusters C7), served read-only like `repo replicate status`. 49 -> 50: `machine fingerprint`, which reads the host keys of the address in the request and nothing of the config. 50 -> 52: `blueprint list` and `blueprint show`, which print the app packages built into the CLI.
     const offMachine = CLI_CONTRACT.commands.filter((c) => c.proxyCapable && c.plane !== 'machine');
-    expect(offMachine).toHaveLength(50);
+    expect(offMachine).toHaveLength(52);
     expect(offMachine.map((c) => c.pathKey).sort(byCodePoint)).toEqual(
       [...EXECUTOR_SERVED_COMMANDS].sort(byCodePoint)
     );
@@ -183,7 +183,8 @@ describe('CLI contract', () => {
     // 165 -> 166: `repo deleted list` asks the machines which deleted repositories they still keep; non-interactive, so proxy-capable.
     // 166 -> 167: `repo undelete` brings one of them back.
     // 167 -> 168: `repo own-port` gives an app a port of the machine under its own number, or takes it back.
-    expect(proxyCapableCommands().length).toBe(168);
+    // 168 -> 172: `blueprint list|show|install|publish`, the tested app packages.
+    expect(proxyCapableCommands().length).toBe(172);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -285,6 +286,7 @@ describe('CLI contract', () => {
     expect(enums).toEqual([
       'backup restore --lineage=fork|original',
       'backup strategy set --mode=hot|cold',
+      'blueprint install --reach=public|login|private|closed',
       'cluster create --control-ds-backend=local|ceph',
       'cluster fork --writes=local|ceph',
       'config audit log --actor=human|agent',
@@ -398,6 +400,8 @@ describe('CLI contract', () => {
       'backup check',
       'backup repair',
       'backup toc-key sync',
+      'blueprint install',
+      'blueprint publish',
       'cluster destroy',
       'datastore list',
       'machine deprovision',

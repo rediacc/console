@@ -1274,6 +1274,7 @@
       "XDG_STATE_HOME"
     ],
     "product-runtime": [
+      "ADMIN_PASSWORD",
       "AI_API_KEY",
       "AI_CTX",
       "AI_KV",
@@ -1281,6 +1282,7 @@
       "AI_MODEL",
       "AI_QUANT",
       "AI_SLOTS",
+      "APP_ADDRESS",
       "CLAUDECODE",
       "COPILOT_CLI",
       "CURSOR_TRACE_ID",

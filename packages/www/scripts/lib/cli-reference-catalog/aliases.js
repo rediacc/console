@@ -5,6 +5,7 @@ export const LOCAL_GROUPS = [
   'cluster',
   'mcp',
   'repo',
+  'blueprint',
   'job',
   'incident',
   'forensics',

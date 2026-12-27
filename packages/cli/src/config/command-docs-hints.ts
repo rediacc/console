@@ -37,6 +37,11 @@ export const COMMAND_KEYWORDS: Record<string, readonly string[]> = {
   'repo secret set': ['env', 'credential', 'password', 'store'],
   'repo import-check': ['import', 'onboard', 'existing', 'migrate', 'move', 'inspect', 'scan'],
   'repo secret get': ['env', 'credential', 'read', 'reveal'],
+  // ── apps ─────────────────────────────────────────────────────────────────
+  'blueprint list': ['apps', 'catalog', 'templates', 'store'],
+  'blueprint show': ['app', 'questions', 'requirements', 'info'],
+  'blueprint install': ['app', 'wordpress', 'deploy', 'setup'],
+  'blueprint publish': ['app', 'public', 'expose', 'certificate', 'domain'],
   // ── machine ──────────────────────────────────────────────────────────────
   'machine add': ['register', 'host', 'server', 'node'],
   'machine remove': ['delete', 'rm', 'deregister', 'unregister'],
@@ -86,6 +91,10 @@ export const COMMAND_OUTPUT_HINTS: Record<string, CommandOutputHintDef> = {
   'provider list': {
     primaryKey: 'name',
     columns: ['name', 'provider', 'region', 'instanceType', 'sshUser'],
+  },
+  'blueprint list': {
+    primaryKey: 'name',
+    columns: ['name', 'does', 'needs'],
   },
   'repo list': {
     primaryKey: 'name',

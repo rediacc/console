@@ -102,6 +102,10 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
     waived:
       'a destination is a named sub-entry INSIDE the strategy being edited, not one of the contract resource kinds',
   },
+  'blueprint install --repo': {
+    waived:
+      'names the NEW repository the app is installed in; there is no existing repository to pick from',
+  },
   'backup restore --to': {
     waived:
       'a directory path on the target machine that receives the restored files, not a repository, machine or other contract resource',

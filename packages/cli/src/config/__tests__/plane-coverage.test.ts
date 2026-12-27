@@ -181,8 +181,9 @@ describe('command plane coverage', () => {
     // 273 -> 274, machine 139 -> 140: `repo deleted list` asks each machine which deleted repositories it still keeps.
     // 274 -> 275, machine 140 -> 141: `repo undelete` brings one of them back.
     // 275 -> 276, machine 141 -> 142: `repo own-port` gives an app its own number for a port.
-    expect(COMMANDS.length).toBe(276);
-    expect(counts).toEqual({ config: 64, machine: 142, other: 70 });
+    // 276 -> 280, machine 142 -> 144, other 70 -> 72: `blueprint install|publish` work on a machine; `blueprint list|show` print the app packages built into the CLI.
+    expect(COMMANDS.length).toBe(280);
+    expect(counts).toEqual({ config: 64, machine: 144, other: 72 });
   });
 
   it('records the interactive commands', () => {
@@ -253,7 +254,8 @@ describe('command plane coverage', () => {
     // 129 -> 130: `repo admin orphan adopt`, which PROXY_EXCLUSIONS keeps off the proxy.
     // 130 -> 133: `repo exact-browse enable|disable|status` are machine-plane and non-interactive (PLAN-backup-toc-exact-opt-in X2).
     // 133 -> 136: `repo deleted list`, `repo undelete` and `repo own-port` are machine-plane and non-interactive.
-    expect(machineNonInteractive.length).toBe(136);
+    // 136 -> 138: `blueprint install|publish` are machine-plane; a secret answer comes from a terminal or from the form of the portal, so an executor can run them.
+    expect(machineNonInteractive.length).toBe(138);
   });
 
   it('plane and interactive entries all point at real commands', () => {

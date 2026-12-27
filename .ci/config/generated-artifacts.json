@@ -224,7 +224,12 @@
       "title": "Embedded CLI templates",
       "when": "pre-push",
       "outputs": ["packages/cli/src/templates/embedded.generated.ts"],
-      "inputs": ["packages/cli/templates/**", "packages/cli/scripts/embed-templates.ts"],
+      "inputs": [
+        "packages/cli/templates/**",
+        "packages/cli/blueprints/**",
+        "packages/shared/src/blueprint/**",
+        "packages/cli/scripts/embed-templates.ts"
+      ],
       "generator": "npx tsx packages/cli/scripts/embed-templates.ts",
       "gate": "check:test-cli",
       "deterministic": true,

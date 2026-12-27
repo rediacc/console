@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ko
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 | `backup_undelete` | 아니요 | 적용되기 전에 지연된 스냅샷 삭제를 취소합니다 |
 | `backup_usage` | 아니요 | 백업 스토리지 할당량, 저장된 바이트, 리포지터리별 사용량을 표시합니다 |
 | `backup_verify` | 아니요 | 리포지터리의 백업 앵커를 백업 저장소와 대조해 검증합니다. |
+| `blueprint_list` | 아니요 | 설치할 수 있는 앱을 각 앱의 기능과 필요한 것과 함께 나열합니다. |
+| `blueprint_show` | 아니요 | 앱에 필요한 것, 앱이 묻는 질문, 앱을 설치하는 명령을 표시합니다. |
 | `cluster_snapshot_list` | 아니요 | 클러스터의 그룹 스냅샷을 나열합니다. |
 | `cluster_status` | 아니요 | 모든 클러스터를 나열하거나, 클러스터 이름을 주면 그 클러스터의 전체 구성을 표시합니다. |
 | `config_access_list` | 아니요 | 구성의 접근 키를 나열합니다 |

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "8c1142806cc325ae"
+sourceHash: "29e1f8d19087e3c9"
 sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
@@ -50,6 +50,8 @@ sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 | `backup_undelete` | 否 | 在延迟删除快照生效之前取消删除。 |
 | `backup_usage` | 否 | 显示备份存储配额、已存储字节数以及每个仓库的用量。 |
 | `backup_verify` | 否 | 对照备份存储，验证仓库的备份锚点。 |
+| `blueprint_list` | 否 | 列出可以安装的应用，以及每个应用的用途和所需条件。 |
+| `blueprint_show` | 否 | 显示应用需要什么、会提出哪些问题，以及安装它的命令。 |
 | `cluster_snapshot_list` | 否 | 列出集群的分组快照。 |
 | `cluster_status` | 否 | 列出所有集群；传入集群名称则显示该集群的完整配置。 |
 | `config_access_list` | 否 | 列出配置的访问密钥。 |

@@ -114,6 +114,18 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     resources: false,
     reason: 'Lists the access keys and their machine bindings only.',
   },
+  'blueprint list': {
+    kind: 'leaves',
+    leaves: [],
+    resources: false,
+    reason: 'Prints the app packages bundled with the CLI; reads nothing of the config.',
+  },
+  'blueprint show': {
+    kind: 'leaves',
+    leaves: [],
+    resources: false,
+    reason: 'Prints one app package bundled with the CLI; reads nothing of the config.',
+  },
   'config field list': {
     kind: 'leaves',
     leaves: [],
@@ -156,6 +168,14 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     resources: true,
     creates: { name: 'repositories' },
     reason: 'Registers /repositories/<name>, and a failed create removes it again.',
+  },
+  'blueprint install': {
+    kind: 'leaves',
+    leaves: BASE_MACHINE,
+    resources: true,
+    creates: { repo: 'repositories' },
+    reason:
+      'Registers /repositories/<name> of --repo and a copy of it for the test; a failure removes both again.',
   },
   'backup restore': {
     kind: 'leaves',

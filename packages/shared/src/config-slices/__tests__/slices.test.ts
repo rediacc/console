@@ -540,7 +540,8 @@ const NEEDS_NO_LIST: Readonly<Record<string, string>> = {
     ...['machine scan-keys', 'plan status', 'repo admin autostart list'],
   ]),
   ...named('works on what the call names', [
-    ...['backup list', 'backup run', 'backup cancel', 'datastore attach', 'datastore create'],
+    ...['backup list', 'backup run', 'backup cancel', 'blueprint install', 'datastore attach'],
+    'datastore create',
     ...['datastore fork', 'machine restart-services', 'repo create', 'repo exact-browse disable'],
     ...[
       'repo exact-browse status',

@@ -25466,6 +25466,32 @@
     }
   },
   {
+    "id": "check:ci-blueprint-manifests",
+    "run": "tsx scripts/gates/check-blueprint-manifests.ts --selftest && tsx scripts/gates/check-blueprint-manifests.ts",
+    "gate": true,
+    "paths": [
+      ".ci/config/pins.json",
+      "packages/cli/blueprints/**",
+      "packages/cli/scripts/embed-templates.ts",
+      "packages/shared/src/blueprint/**",
+      "scripts/gates/check-blueprint-manifests.ts",
+      "scripts/lib/**",
+      "package.json",
+      "packages/shared/package.json",
+      "tsconfig.json"
+    ],
+    "pathsOrigin": "declared",
+    "leaves": [
+      "scripts/gates/check-blueprint-manifests.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-code",
+      "step": "Blueprint manifests"
+    }
+  },
+  {
     "id": "check:ci-shared-constant-duplication",
     "run": "tsx scripts/gates/check-shared-constant-duplication.ts",
     "gate": true,
