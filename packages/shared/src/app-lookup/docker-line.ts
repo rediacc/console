@@ -35,13 +35,17 @@ function widthOf(word: string, isPull: boolean): 1 | 2 | undefined {
   return !isPull && JOINED.test(word) && !word.startsWith('--') && !ALONE.has(word) ? 1 : undefined;
 }
 
+const hasOpenQuote = (word: string): boolean =>
+  word.split('"').length % 2 === 0 || word.split("'").length % 2 === 0;
+
 /** The first word that is no option, as it stands there. */
 export function imageOfLine(line: string, command: 'pull' | 'run'): string | undefined {
   const words = line.trim().split(/\s+/, MAX_WORDS);
   let at = 0;
   while (words[at]?.startsWith('-')) {
     const width = widthOf(words[at], command === 'pull');
-    if (width === undefined) return undefined;
+    // A quote that stays open goes over more words, and where it ends is not guessed.
+    if (width === undefined || words.slice(at, at + width).some(hasOpenQuote)) return undefined;
     at += width;
   }
   return words[at];

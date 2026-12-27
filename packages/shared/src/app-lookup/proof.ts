@@ -31,7 +31,7 @@ export interface ImageOrigin {
   link?: 'same_owner' | 'both_directions';
   /** Why there is no link. */
   why?: 'no_source' | 'other_source' | 'not_named' | 'only_named' | 'fork';
-  /** The person has to accept the image by a tick of its own. */
+  /** The person has to accept the image by a tick of its own: all but an official one, since a link is a fact and no check. */
   needsOwnYes: boolean;
 }
 
@@ -56,7 +56,7 @@ const IMAGE_PLACES = [
   /\bimage:\s*["']?([^\s"'#]+)/g,
   /\bhub\.docker\.com\/r\/([\w.-]+\/[\w.-]+)/g,
   /(?<![\w./-])((?:docker\.io|ghcr\.io)\/[\w./-]+)/g,
-];
+] as const;
 /** Up to the end of the line; a line may go on behind a backslash. */
 const LINE = /\bdocker\s+(?:(?:image|container)\s+)?(pull|run|create)\s([^\n`]*)/g;
 
@@ -110,33 +110,33 @@ export const plainName = (name: string): string =>
   name.toLowerCase().replaceAll(/[^\p{L}\p{N}]/gu, '');
 
 /**
- * Whether the name of the image is one of the project's own. A README names tools of others too, and the label of such an
- * image is written by its owner, so both together would tie a stranger's image to the project.
+ * Whether nobody but the maker can have put the image there. An account on Docker Hub is free for whoever comes first, so its
+ * name says nothing, and only a publisher whom Docker Hub has checked counts; and that one makes images for others too, so the
+ * image has to bear the name of the project.
  */
-function hasOwnName(image: ImageRef, fullName: string): boolean {
-  const [owner, name] = fullName.split('/').map(plainName);
-  const account = plainName(accountOf(image));
+function isMakers({ image, isVerifiedPublisher }: OriginEvidence, fullName: string): boolean {
+  const [owner, name] = fullName.split('/');
+  if (image.registry === 'github') return isSameName(accountOf(image), owner);
   const last = plainName(image.repository.split('/').at(-1) ?? '');
-  return account === owner || account === name || last === name;
+  return isVerifiedPublisher === true && last === plainName(name);
 }
 
 type Link = Pick<ImageOrigin, 'link' | 'why'>;
 
-function linkTo(image: ImageRef, source: string | undefined, repository: ProjectRepository): Link {
+function linkTo(evidence: OriginEvidence, repository: ProjectRepository): Link {
+  const { image, source } = evidence;
   const { fullName, isFork, texts } = repository;
   if (isFork) return { why: 'fork' };
   const isFromHere = source !== undefined && isSameName(githubRepositoryOf(source) ?? '', fullName);
   if (source !== undefined && !isFromHere) return { why: 'other_source' };
   const isNamed = texts.some((text) => imagesIn(text).has(keyOf(image)));
-  if (isFromHere && isNamed && hasOwnName(image, fullName)) return { link: 'both_directions' };
-  return ownersLink(image, fullName) ?? { why: missingLink(isFromHere, isNamed) };
-}
-
-/** Nobody but the owner can put an image there, so the image does not have to say it. */
-const ownersLink = (image: ImageRef, fullName: string): Link | undefined =>
-  image.registry === 'github' && isSameName(accountOf(image), fullName.split('/')[0])
+  if (!isMakers(evidence, fullName)) return { why: missingLink(isFromHere, isNamed) };
+  if (isFromHere && isNamed) return { link: 'both_directions' };
+  // The owner alone can put an image there, so the image does not have to say it.
+  return image.registry === 'github'
     ? { link: 'same_owner' }
-    : undefined;
+    : { why: missingLink(isFromHere, isNamed) };
+}
 
 function missingLink(isFromHere: boolean, isNamed: boolean): ImageOrigin['why'] {
   if (!isFromHere) return 'no_source';
@@ -151,12 +151,12 @@ function markOf({ image, isVerifiedPublisher }: OriginEvidence): ImageOrigin['ma
 
 /** What is known of the origin of one image. A mark never makes a link, and a missing link is told with its reason. */
 export function originOf(evidence: OriginEvidence): ImageOrigin {
-  const { image, source, repository } = evidence;
+  const { repository } = evidence;
   const mark = markOf(evidence);
-  const tie: Link = repository ? linkTo(image, source, repository) : { why: 'no_source' };
+  const tie: Link = repository ? linkTo(evidence, repository) : { why: 'no_source' };
   return {
     ...(mark ? { mark } : {}),
     ...tie,
-    needsOwnYes: mark !== 'docker_official' && tie.link !== 'both_directions',
+    needsOwnYes: mark !== 'docker_official',
   };
 }

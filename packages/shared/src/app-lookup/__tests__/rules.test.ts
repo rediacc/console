@@ -98,7 +98,7 @@ describe('the origin of an image', () => {
       repository: { fullName: 'project/app', isFork: false, texts },
       ...change,
     });
-  const LINKED = { link: 'both_directions', needsOwnYes: false };
+  const NAMED = { why: 'only_named', needsOwnYes: true };
 
   it('tells the marks of Docker Hub, and none for a registry elsewhere', () => {
     expect(originOf({ image: ref('nginx') }).mark).toBe('docker_official');
@@ -125,7 +125,7 @@ describe('the origin of an image', () => {
     'It lies at docker.io/some/app.',
     'docker run -d \\\n  --name app -p 80:80 \\\n  -v /srv:/data \\\n  some/app:latest\n',
   ])('takes a project that names the image: %s', (text) => {
-    expect(judge({}, [text])).toEqual(LINKED);
+    expect(judge({}, [text])).toEqual(NAMED);
   });
 
   it.each([

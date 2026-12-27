@@ -54,16 +54,36 @@ describe('a link to a project', () => {
     expect(judge('ghcr.io/maker/notes')).toEqual({ link: 'same_owner', needsOwnYes: true });
   });
 
-  it("in both directions needs an image of the project's own name", () => {
-    const text = ['Community tools: `docker pull evil/notes-backup`. Do not use docker pull bad/x'];
-    for (const image of ['evil/notes-backup', 'bad/x']) {
-      expect(judge(image, {}, text)).toEqual({ why: 'only_named', needsOwnYes: true });
+  it('is none on Docker Hub, where a stranger can have the account or the last name', () => {
+    const readme = ['maker/notes', 'evil/notes', 'notes/server'].map(
+      (name) => `docker pull ${name}`
+    );
+    for (const image of ['maker/notes', 'evil/notes', 'notes/server']) {
+      expect(judge(image, {}, readme)).toEqual({ why: 'only_named', needsOwnYes: true });
     }
-    for (const image of ['maker/server', 'other/notes', 'notes/server']) {
-      expect(judge(image, {}, [`image: ${image}`])).toEqual({
-        link: 'both_directions',
-        needsOwnYes: false,
-      });
+  });
+
+  it('in both directions needs a checked publisher or the owner, and the name of the project', () => {
+    const readme = ['maker/notes', 'company/notes', 'company/other', 'ghcr.io/maker/notes'].map(
+      (name) => `docker pull ${name}`
+    );
+    const checked = { isVerifiedPublisher: true };
+    const both = { link: 'both_directions', needsOwnYes: true };
+    expect(judge('company/notes', checked, readme)).toEqual({ mark: 'docker_verified', ...both });
+    expect(judge('ghcr.io/maker/notes', {}, readme)).toEqual(both);
+    expect(judge('company/other', checked, readme)).not.toHaveProperty('link');
+    expect(judge('ghcr.io/evil/notes', {}, ['docker pull ghcr.io/evil/notes']).why).toBe(
+      'only_named'
+    );
+  });
+
+  it('saves nobody the own yes; only an official image does', () => {
+    expect(judge('postgres', { source: undefined }).needsOwnYes).toBe(false);
+    for (const image of ['maker/notes', 'ghcr.io/maker/notes', 'quite/another']) {
+      for (const isVerifiedPublisher of [true, false]) {
+        const texts = [`docker pull ${image}`];
+        expect(judge(image, { isVerifiedPublisher }, texts).needsOwnYes).toBe(true);
+      }
     }
   });
 });
@@ -77,6 +97,9 @@ describe('the images in a text', () => {
     ['docker run --cap-add NET_ADMIN --pull always real/app', ['real/app']],
     ['docker run --new-option some/thing real/app', []],
     ['docker pull --new-option some/thing', []],
+    ["docker run -e 'A=b c/d e' real/app", []],
+    ['docker run --env="A=b c/d" real/app', []],
+    ['docker run -e "A=b" real/app', ['real/app']],
   ])('of %s are %j', (text, images) => expect(names(text)).toEqual(images));
 });
 
