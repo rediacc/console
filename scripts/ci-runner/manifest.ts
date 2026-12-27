@@ -1287,6 +1287,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     needs: ['build:packages'],
     paths: [
+      'packages/cli/src/**',
       '.npmrc',
       'package.json',
       'packages/cli/package.json',
@@ -2212,6 +2213,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     needs: ['build:packages'],
     paths: [
+      'packages/cli/src/**',
       '.ci/tutorials/**',
       '.claude/skills/rdc/**',
       '.npmrc',
@@ -5485,7 +5487,9 @@ export const GATES: readonly GateSpec[] = [
     needs: ['build:packages', 'build:www'],
     // '' is the repo ROOT (GateSpec.lists): the root's immediate tracked children, by name and kind, enter the input hash, as the traced run listed the root directory. A new, removed or renamed root entry moves the hash; an edit to one does not.
     // `.ci` and `.ci/config` appear only in a trace on a COLD vitest cache, the state a CI checkout starts in (Node looks for a package.json beside ops-health.json). A trace on a warm cache drops them: keep them, or check:ci-pytest goes red over the readers of the plan records, as on 2026-12-24.
+    // THE SOURCES OF rdc STAND WHOLE beside the traced files here and in the other entries that load its command tree (2026-12-27): each new file of rdc is one more import, and a list by name was short of it in all of them at once.
     paths: [
+      'packages/cli/src/**',
       '.ci/config/ai-gateway.json',
       '.ci/config/cf-waf-rules.json',
       '.ci/config/ops-health.json',
@@ -11678,6 +11682,7 @@ export const GATES: readonly GateSpec[] = [
     writesTree:
       'writes .ci/cache/deploy-inventory/last.json (gitignored), the cache wl_deployinv reports',
     paths: [
+      'packages/cli/src/**',
       '.ci/config/cloud-inventory.json',
       '.ci/config/well-known.env',
       '.ci/policy/deploy-inventory-baseline.json',
@@ -21059,6 +21064,7 @@ export const GATES: readonly GateSpec[] = [
     needs: ['build:packages'],
     mutex: ['build-artifacts'],
     paths: [
+      'packages/cli/src/**',
       '.ci/rediacc_ci/__init__.py',
       '.ci/rediacc_ci/controls.py',
       '.ci/rediacc_ci/log.py',
@@ -21817,6 +21823,7 @@ export const GATES: readonly GateSpec[] = [
     // Its own `npm run build:packages` rewrites no dist file once build:packages (its needs, and every consumer's) has run: measured 2026-11-30, 0 of 1048 packages/shared and packages/provisioning dist mtimes moved across a repeat build:packages or a `tsc -b packages/shared packages/provisioning` either way, so the build:packages consumers carry no `reads: ['build-artifacts']`, which would only queue them behind every holder.
     mutex: ['build-artifacts'],
     paths: [
+      'packages/cli/src/**',
       '.ci/rediacc_ci/__init__.py',
       '.ci/rediacc_ci/controls.py',
       '.ci/rediacc_ci/log.py',
@@ -22573,6 +22580,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     needs: ['build:packages'],
     paths: [
+      'packages/cli/src/**',
       '.npmrc',
       'package.json',
       'packages/cli/package.json',
@@ -27132,6 +27140,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     needs: ['build:packages'],
     paths: [
+      'packages/cli/src/**',
       '.npmrc',
       'package.json',
       'packages/ai-knowledge/package.json',
@@ -33232,6 +33241,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-max-lines',
     gate: true,
     paths: [
+      'packages/cli/src/**',
       '.ci/scripts/ops/bench-ai-smoke.ts',
       '.ci/scripts/test/smoke-test-preview.ts',
       '.github/actions/profiler/index.js',

@@ -1334,6 +1334,7 @@
       "build:packages"
     ],
     "paths": [
+      "packages/cli/src/**",
       ".npmrc",
       "package.json",
       "packages/cli/package.json",
@@ -2263,6 +2264,7 @@
       "build:packages"
     ],
     "paths": [
+      "packages/cli/src/**",
       ".ci/tutorials/**",
       ".claude/skills/rdc/**",
       ".npmrc",
@@ -5646,6 +5648,7 @@
       "build:www"
     ],
     "paths": [
+      "packages/cli/src/**",
       ".ci/config/ai-gateway.json",
       ".ci/config/cf-waf-rules.json",
       ".ci/config/ops-health.json",
@@ -12002,6 +12005,7 @@
     ],
     "writesTree": "writes .ci/cache/deploy-inventory/last.json (gitignored), the cache wl_deployinv reports",
     "paths": [
+      "packages/cli/src/**",
       ".ci/config/cloud-inventory.json",
       ".ci/config/well-known.env",
       ".ci/policy/deploy-inventory-baseline.json",
@@ -21824,6 +21828,7 @@
       "build-artifacts"
     ],
     "paths": [
+      "packages/cli/src/**",
       ".ci/rediacc_ci/__init__.py",
       ".ci/rediacc_ci/controls.py",
       ".ci/rediacc_ci/log.py",
@@ -22587,6 +22592,7 @@
       "build-artifacts"
     ],
     "paths": [
+      "packages/cli/src/**",
       ".ci/rediacc_ci/__init__.py",
       ".ci/rediacc_ci/controls.py",
       ".ci/rediacc_ci/log.py",
@@ -23347,6 +23353,7 @@
       "build:packages"
     ],
     "paths": [
+      "packages/cli/src/**",
       ".npmrc",
       "package.json",
       "packages/cli/package.json",
@@ -28128,6 +28135,7 @@
       "build:packages"
     ],
     "paths": [
+      "packages/cli/src/**",
       ".npmrc",
       "package.json",
       "packages/ai-knowledge/package.json",
@@ -34553,6 +34561,7 @@
     "run": "npm run check:ci-max-lines",
     "gate": true,
     "paths": [
+      "packages/cli/src/**",
       ".ci/scripts/ops/bench-ai-smoke.ts",
       ".ci/scripts/test/smoke-test-preview.ts",
       ".github/actions/profiler/index.js",
