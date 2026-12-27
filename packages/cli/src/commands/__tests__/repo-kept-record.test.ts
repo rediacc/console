@@ -113,6 +113,11 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
     },
   }),
 }));
+// The mark and the purge take the passkey of a person, so one is here; without one: backup-delete-approval.test.ts.
+vi.mock('../../utils/person-here.js', async (original) => ({
+  ...(await original<object>()),
+  personIsHere: () => true,
+}));
 vi.mock('../../services/account/account-client.js', () => ({
   accountServerFetch: (path: string, init?: { body?: { keptUntil?: string } }) => {
     if (path.endsWith('/orphan')) h.marks.push(init?.body);
