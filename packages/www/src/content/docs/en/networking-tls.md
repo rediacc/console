@@ -16,7 +16,7 @@ Certificates are issued automatically through Let's Encrypt. With a Cloudflare t
 
 ## Configure issuance
 
-1. Create a Cloudflare API token with `Zone:DNS:Edit` on the domains to secure.
+1. Create a Cloudflare API token with `Zone:Zone:Read` and `Zone:DNS:Edit` on the domains to secure.
 2. Store it and push the configuration:
 
    ```bash

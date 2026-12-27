@@ -15259,8 +15259,8 @@
   {
     "id": "search-19107",
     "content": "Configure issuance",
-    "body": "Create a Cloudflare API token with Zone:DNS:Edit on the domains to secure. Store it and push the configuration: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Without the token, HTTPS works for every address that points to the machine, as long as Let's Encrypt can reach port 443 there. Wildcard certificates cannot be issued, so each new address asks for a certificate of its own, and a fork asks for one per web service. Let's Encrypt allows 50 per domain and week.",
-    "excerpt": "Create a Cloudflare API token with Zone:DNS:Edit on the domains to secure. Store it and push the configuration: ``bash printf '%s' \"$CF_DNS_TOKEN\" | r...",
+    "body": "Create a Cloudflare API token with Zone:Zone:Read and Zone:DNS:Edit on the domains to secure. Store it and push the configuration: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Without the token, HTTPS works for every address that points to the machine, as long as Let's Encrypt can reach port 443 there. Wildcard certificates cannot be issued, so each new address asks for a certificate of its own, and a fork asks for one per web service. Let's Encrypt allows 50 per domain and week.",
+    "excerpt": "Create a Cloudflare API token with Zone:Zone:Read and Zone:DNS:Edit on the domains to secure. Store it and push the configuration: ``bash printf '%s'...",
     "category": "Documentation",
     "page": "/en/docs/networking-tls",
     "fragment": "configure-issuance",
