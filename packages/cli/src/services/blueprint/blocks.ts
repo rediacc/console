@@ -70,6 +70,11 @@ export const keptVolume = (folder: string, target: string): string => `./data/${
 
 /** Enough for a cache of names or a lock file; a program that needs more has something to keep. */
 const SCRATCH_SIZE = '16m';
+const inMemory = (folder: string): string => `${folder}:size=${SCRATCH_SIZE}`;
+
+const joined = <T>(base: readonly T[] | undefined, own: readonly T[] | undefined): T[] => [
+  ...new Set([...(base ?? []), ...(own ?? [])]),
+];
 
 /** A program with what it takes over from the one it follows. */
 export function wholeProgram(blueprint: Blueprint, program: Program): Program {
@@ -85,9 +90,9 @@ export function wholeProgram(blueprint: Blueprint, program: Program): Program {
     image: program.image ?? base.image,
     after: program.after ?? base.after,
     user: program.user ?? base.user,
-    kept: [...(base.kept ?? []), ...(program.kept ?? [])],
-    files: [...(base.files ?? []), ...(program.files ?? [])],
-    scratch: [...new Set([...(base.scratch ?? []), ...(program.scratch ?? [])])],
+    kept: joined(base.kept, program.kept),
+    files: joined(base.files, program.files),
+    scratch: joined(base.scratch, program.scratch),
     env: { ...base.env, ...program.env },
   } as Program;
 }
@@ -133,7 +138,7 @@ function programFragment(program: Program, ctx: BlockContext, extra: ComposeServ
           ...kept.map((folder) => keptVolume(folder.folder, folder.in)),
           ...(program.files ?? []).map((file) => `./files/${file.file}:${file.in}:ro`),
         ],
-        tmpfs: (program.scratch ?? []).map((folder) => `${folder}:size=${SCRATCH_SIZE}`),
+        tmpfs: (program.scratch ?? []).map(inMemory),
         depends_on: Object.fromEntries(waits),
         restart: 'unless-stopped',
         ...extra,
@@ -200,6 +205,7 @@ export function postgresqlBlock(block: BlockOf<'postgresql'>): Fragment {
   return storeFragment(block.id, target, {
     image: block.image,
     command: ['-c', `listen_addresses=${EVERY_IPV4}`],
+    tmpfs: [inMemory('/var/run/postgresql')],
     environment: {
       POSTGRES_DB: block.database,
       POSTGRES_USER: block.user,
@@ -217,6 +223,7 @@ export function mariadbBlock(block: BlockOf<'mariadb'>): Fragment {
   return storeFragment(block.id, '/var/lib/mysql', {
     image: block.image,
     command: [`--bind-address=${EVERY_IPV4}`],
+    tmpfs: [inMemory('/run/mysqld')],
     environment: {
       MARIADB_DATABASE: block.database,
       MARIADB_USER: block.user,

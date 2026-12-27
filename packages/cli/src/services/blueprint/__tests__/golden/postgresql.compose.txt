@@ -4,6 +4,8 @@ services:
     command:
       - "-c"
       - "listen_addresses=0.0.0.0"
+    tmpfs:
+      - "/var/run/postgresql:size=16m"
     environment:
       POSTGRES_DB: "app"
       POSTGRES_USER: "app"
