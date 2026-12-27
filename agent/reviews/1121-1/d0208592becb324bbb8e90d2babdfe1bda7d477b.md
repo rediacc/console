@@ -22,4 +22,4 @@ Body-Sig: 5cdec73c4ad21504
 Anchor: in-diff
 Claim: The commit lands the three new exactBrowse English texts with 90 missing translations, so command-texts.test.tsx stays red on this commit; the failing gate is acknowledged in the message but not fixed here, and CI will fail until the translations follow.
 Class: other
-Resolution: open
+Resolution: not-a-bug | settled by a later commit: The 90 missing translations have landed. (private/account/web/src/i18n/locales/de/commandTexts.json:715 'exactBrowse'; the three commands.repo.exactBrowse.* keys are present and translated in all 31 languages.) | d778be9d 2026-12-27T21:50:44Z

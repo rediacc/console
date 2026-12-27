@@ -22,4 +22,4 @@ Body-Sig: aedaf4012a98f5aa
 Anchor: in-diff
 Claim: The host-tools section links to /de/docs/services-privileges, a slug this commit does not add, while the replaced text pointed at /de/docs/services#privileges; the link may 404 if that page does not exist (not verified, the target is outside this diff).
 Class: other
-Resolution: open
+Resolution: not-a-bug | packages/www/src/content/docs/de/gpu.md:62, The link target exists. | d778be9d 2026-12-27T21:57:58Z

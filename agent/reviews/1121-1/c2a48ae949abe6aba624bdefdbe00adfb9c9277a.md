@@ -22,4 +22,4 @@ Body-Sig: 9d15402c62e9cd8c
 Anchor: in-diff
 Claim: keyCount rises from 5976 to 5977, but the diff removes 190 key entries and adds no net new keys (the other moved lines are the same keys re-sorted), so the count looks inconsistent with the entries; the checker may not read keyCount, so this is unverified.
 Class: other
-Resolution: open
+Resolution: not-a-bug | The count equals the number of entries. (git show c2a48ae9:.translation-hashes.json: keyCount 5977 and 5977 entries; scripts/gen/generate-translation-hashes.ts:198 keyCount = Object.keys(hashes).length) | d778be9d 2026-12-27T21:52:37Z

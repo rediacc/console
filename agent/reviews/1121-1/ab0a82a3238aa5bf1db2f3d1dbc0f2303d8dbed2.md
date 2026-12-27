@@ -22,4 +22,4 @@ Body-Sig: 4c69285b226a40dd
 Anchor: in-diff
 Claim: The commit message says the 12 approvers.* approve.json keys were added to every locale, but no approve.json file appears in the STAT or the diff, so if the completeness gate was failing on those keys it still fails after this commit.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | The approver keys were already added by an earlier commit, so no locale is missing them. (private/account/web/src/i18n/locales/*/approve.json have all 12 approvers.* keys; added by 964e60e20, an ancestor of this series.) | d778be9d 2026-12-27T21:52:31Z

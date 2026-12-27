@@ -22,7 +22,7 @@ Body-Sig: d7670ee59c3dc22a
 Anchor: in-diff
 Claim: With askForOriginals set, policyProblem returns null for every AGENT_OPT_IN_MISSING denial, and checkContext in ai-form-routes.ts:532 sets askForOriginals on every submit, so a submitted install of a new or changed original passes the form check even where the organization's policy lacks the grand-repo opt-in; the check that refuses it is no longer reached on submit unless the executor re-checks it (not visible in this diff).
 Class: security
-Resolution: open
+Resolution: not-a-bug | packages/cli/src/services/serve/ai-form-routes.ts:523: only a person's own session submits a form, the policy is asked before the opt-in and stays a refusal, and the passkey of the new original is judged per command at packages/cli/src/services/serve/ai-form-routes.ts:359; packages/cli/src/services/ai/tools/run.ts:108 has the same rule for a single command | d778be9d 2026-12-27T20:15:09Z
 
 ### fecc3eeb.2 [medium] packages/cli/src/services/serve/__tests__/ai-form-route.test.ts:826
 Anchor: in-diff

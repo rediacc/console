@@ -34,7 +34,7 @@ Resolution: open
 Anchor: in-diff
 Claim: The telemetry policy hero now reads 'Effective Date: November 26, 2026', but this commit adds no telemetry-policy registry version dated 2026-11-26, so the displayed date names a version the registry does not record, contrary to the commit message's claim that heroes agree with registry dates.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | packages/www/src/i18n/translations/en.json:2034, The telemetry page has no registry version of its own, so there was none to add, and its date follows the registered legal pages. | d778be9d 2026-12-27T21:58:21Z
 
 ### ddd7e99e.4 [low] .ci/config/legal-documents.json:46
 Anchor: in-diff

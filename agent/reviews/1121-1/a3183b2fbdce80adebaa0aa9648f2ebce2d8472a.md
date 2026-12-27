@@ -40,4 +40,4 @@ Resolution: open
 Anchor: in-diff
 Claim: The new animations.cowClone.* keys and the re-added animations.repoFork.* keys are appended after animations.steps.unmount.title, breaking the alphabetical order the rest of the file keeps; any key-order check would flag it.
 Class: other
-Resolution: open
+Resolution: not-a-bug | private/account/web/src/i18n/locales/en/console.json:1, The file has no alphabetical order to break. | d778be9d 2026-12-27T21:58:07Z
