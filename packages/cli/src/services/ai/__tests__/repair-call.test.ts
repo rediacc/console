@@ -14,6 +14,8 @@ describe('a form', () => {
   it.each([
     [{ app: 'nextcloud', machine: 'prod-1', repo: {}, size: {} }],
     [{ app: 'nextcloud', machine: 'prod-1', repo: null }],
+    [{ app: { nextcloud: true }, machine: { 'prod-1': true }, repo: {} }],
+    [{ app: 'nextcloud', machine: 'prod-1', repo: { a: true, b: true }, size: { a: false } }],
     [{ app: 'nextcloud', machine: 'prod-1', repo: { description: 'Name', options: ['a'] } }],
   ])('loses what answers no field: %j', (values) => {
     expect(AskFormInputSchema.safeParse(JSON.parse(form(values))).success).toBe(false);

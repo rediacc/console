@@ -19,8 +19,19 @@ const SEARCH_KINDS = new Set(['any', 'commands', 'docs', 'page']);
 /** A value a form can carry; an object in its place describes a field and answers none. */
 const isAnswer = (value: unknown): boolean => value !== null && !isObject(value);
 
+/** `{"prod-1": true}` says prod-1 and nothing else; every other value stays what it is. */
+function unwrapped(value: unknown): unknown {
+  if (!isObject(value)) return value;
+  const [entry, ...more] = Object.entries(value);
+  return entry?.[1] === true && more.length === 0 ? entry[0] : value;
+}
+
 const withoutEmpty = (values: Json): Json =>
-  Object.fromEntries(Object.entries(values).filter(([, value]) => isAnswer(value)));
+  Object.fromEntries(
+    Object.entries(values)
+      .map(([field, value]) => [field, unwrapped(value)] as const)
+      .filter(([, value]) => isAnswer(value))
+  );
 
 const REPAIRS: Readonly<Record<string, (input: Json) => Json>> = {
   [AI_ASK_FORM_TOOL]: ({ commands, ...form }) => ({

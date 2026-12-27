@@ -49,6 +49,7 @@ import { deletesWhole } from './approval-card.js';
 import { unknownRefProblem } from './config-refs.js';
 import { formAsksOf, formBlueprints } from './form-blueprints.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
+import { askFormSchema } from './form-schema.js';
 import { type AiConversationFacts, NO_CONVERSATION_FACTS } from './guards/pipeline.js';
 import { isNamedIn } from './guards/provenance.js';
 import { PUBLIC_IS_THEIRS, REACH_FIELD, reachOfAnswer } from './reach-guidance.js';
@@ -448,7 +449,7 @@ export function buildFormTool(
   return {
     [ASK_FORM_TOOL]: tool({
       description: ASK_FORM_DESCRIPTION,
-      inputSchema: AskFormInputSchema,
+      inputSchema: askFormSchema,
       execute: async (input): Promise<AskFormResult> => {
         const problems = [
           ...(await checkAskForm(ctx, input, permit)),
