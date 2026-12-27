@@ -109,6 +109,7 @@ vi.mock('../../services/config/network-id-discovery.js', async (orig) => {
 });
 
 const { handleForkAction } = await import('../repo-fork.js');
+const { NetworkIdsUnknownError } = await import('../../services/config/network-id-discovery.js');
 const { JobDispatchedError, setCommandJobDeps } = await import(
   '../../services/jobs/command-job.js'
 );
@@ -195,6 +196,17 @@ describe('repo fork — hard-isolate of secrets', () => {
     // Fork mints fresh SSH keypair, never copies parent's
     expect(forkConfig.sshPrivateKey).toBe('mock-priv');
     expect(forkConfig.sshPrivateKey).not.toBe(PARENT.sshPrivateKey);
+  });
+
+  it('a machine that does not say its network numbers gets no fork, and nothing is written', async () => {
+    mockTargetFloor.mockRejectedValueOnce(new NetworkIdsUnknownError('hostinger'));
+    await expect(handleForkAction('app', 'staging', { machine: 'hostinger' })).rejects.toThrow(
+      NetworkIdsUnknownError
+    );
+    expect(mockAllocateNetworkId).not.toHaveBeenCalled();
+    expect(mockAddRepository).not.toHaveBeenCalled();
+    expect(mockRemoveRepository).not.toHaveBeenCalled();
+    expect(mockExecute).not.toHaveBeenCalled();
   });
 
   it('static: repo-fork.ts source must not reference parentConfig.secrets', () => {

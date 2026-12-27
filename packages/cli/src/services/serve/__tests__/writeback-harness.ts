@@ -504,9 +504,12 @@ export function fakeRenet(answer?: (options: ExecuteOptions) => ExecuteResult): 
     executor: {
       execute(options): Promise<ExecuteResult> {
         calls.push(options);
-        return Promise.resolve(
-          answer?.(options) ?? { success: true, exitCode: 0, durationMs: 1, stdout: '' }
-        );
+        const done = { success: true, exitCode: 0, durationMs: 1 };
+        // A machine that uses no network number says so with an empty list.
+        if (options.functionName === 'network_used') {
+          return Promise.resolve({ ...done, stdout: '[]' });
+        }
+        return Promise.resolve(answer?.(options) ?? { ...done, stdout: '' });
       },
     },
   };

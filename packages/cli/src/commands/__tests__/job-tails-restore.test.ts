@@ -53,7 +53,13 @@ vi.mock('../../services/config/network-id-discovery.js', async (importOriginal) 
 }));
 const mockPlainExecute = vi.hoisted(() => vi.fn());
 vi.mock('../../services/executor/executor-factory.js', () => ({
-  getExecutor: () => ({ execute: mockPlainExecute }),
+  // A machine that uses no network number says so with an empty list.
+  getExecutor: () => ({
+    execute: (call: { functionName: string }) =>
+      call.functionName === 'network_used'
+        ? Promise.resolve({ success: true, stdout: '[]' })
+        : mockPlainExecute(call),
+  }),
 }));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: vi.fn() }));
 // The pull route's licence step is not under test: the target already holds a licence.

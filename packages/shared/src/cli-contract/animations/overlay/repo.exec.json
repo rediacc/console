@@ -56,18 +56,18 @@
     }
   },
   "backendGaps": [
-    "the verb dispatches container_exec, not repository_exec (packages/cli/src/commands/repo-container.ts:253), and renet emits no step events for it",
-    "a non-zero exit of the remote command is the answer, not a failure, so the failed frame must tell the two apart (packages/cli/src/commands/repo-container.ts:276)",
+    "the verb dispatches container_exec, not repository_exec (packages/cli/src/commands/repo-container.ts:254), and renet emits no step events for it",
+    "a non-zero exit of the remote command is the answer, not a failure, so the failed frame must tell the two apart (packages/cli/src/commands/repo-container.ts:277)",
     "the command line is untrusted free text and must stay masked in the run row",
     "the interactive form (-i) is a plain attached call with no job"
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-container.ts:253",
-      "packages/cli/src/commands/repo-container.ts:271",
-      "packages/cli/src/commands/repo-container.ts:151",
-      "packages/cli/src/services/executor/local-executor.ts:352",
-      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/commands/repo-container.ts:254",
+      "packages/cli/src/commands/repo-container.ts:272",
+      "packages/cli/src/commands/repo-container.ts:152",
+      "packages/cli/src/services/executor/local-executor.ts:353",
+      "packages/cli/src/services/executor/local-executor.ts:479",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/command-kind-session.ts:46"

@@ -297,7 +297,9 @@ describe('the local-file rebase merges leaf by leaf', () => {
 
     const [record] = view.getDeletedRepositories();
     await view.setDeletedRepositories([{ ...record, asideUntil: '2027-01-02T14:00:00.000Z' }]);
-    expect(onDisk().resources?.deletedRepositories?.[0].asideUntil).toBe('2027-01-02T14:00:00.000Z');
+    expect(onDisk().resources?.deletedRepositories?.[0].asideUntil).toBe(
+      '2027-01-02T14:00:00.000Z'
+    );
     expect(stderr.join('\n')).not.toContain('/resources/deletedRepositories');
   });
 

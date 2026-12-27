@@ -163,7 +163,11 @@ afterEach(() => {
   process.exitCode = 0;
 });
 
-const QUESTIONS: ReadonlySet<string> = new Set(['repository_list', 'repository_deleted_list']);
+const QUESTIONS: ReadonlySet<string> = new Set([
+  'repository_list',
+  'repository_deleted_list',
+  'repository_limits_show',
+]);
 
 /** The step's own machine calls; the read-only questions before the job are no second leg; a real leg that happened to set `probe` still shows. */
 const plainCalls = () =>

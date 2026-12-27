@@ -29,6 +29,7 @@ import {
   guardMachineRemoval,
   machineRemovePlacementError,
   reposPlacedOnMachine,
+  STRANGERS_LIMIT_MS,
 } from '../machine/machine-remove-guard.js';
 
 function repo(
@@ -175,4 +176,29 @@ describe('a repository that lives there while the config has it elsewhere', () =
     await guardMachineRemoval('r401b');
     expect(mockWarn).toHaveBeenCalledWith(expect.stringContaining('strangersUnknown'));
   });
+
+  it('--force does not fail on a machine that gives no answer, and says what could not be checked', async () => {
+    mockStrangers.mockRejectedValue(new Error('no route to host'));
+    await expect(guardMachineRemoval('r401b', true)).resolves.toBeUndefined();
+    expect(mockWarn.mock.calls).toEqual([[expect.stringContaining('strangersUnknown')]]);
+  });
+
+  it.each([true, false])(
+    'waits 20 seconds at most for a machine that hangs (--force: %s)',
+    async (force) => {
+      vi.useFakeTimers();
+      try {
+        mockStrangers.mockReturnValue(new Promise(() => undefined));
+        let isDone = false;
+        const removal = guardMachineRemoval('r401b', force).then(() => (isDone = true));
+        await vi.advanceTimersByTimeAsync(STRANGERS_LIMIT_MS - 1);
+        expect([STRANGERS_LIMIT_MS, isDone]).toEqual([20_000, false]);
+        await vi.advanceTimersByTimeAsync(1);
+        await removal;
+        expect(mockWarn.mock.calls).toEqual([[expect.stringContaining('strangersUnknown')]]);
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
 });

@@ -6,6 +6,7 @@ import { callFailed } from '../services/executor/busy.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { commandJobTickets } from '../services/jobs/command-job.js';
+import { stepNameOf } from '../services/jobs/steps-support.js';
 import type { Moving } from '../services/repo/move.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
@@ -72,7 +73,7 @@ export async function settingsOnTheWay(member: Moving): Promise<string | undefin
 export function keptOnTheWay(member: Moving, what: 'settings' | 'limits'): string | undefined {
   const kept = commandJobTickets()
     .sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''))
-    .map((ticket) => ticket.steps.find((step) => step.name === 'moveComplete')?.params)
+    .map((ticket) => ticket.steps.find((step) => stepNameOf(step.name) === 'moveComplete')?.params)
     .find((p) => p?.guid === member.guid && p.source === member.from && p.target === member.to);
   const value = kept?.[what];
   return typeof value === 'string' ? value : undefined;

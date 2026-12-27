@@ -280,10 +280,8 @@ describe('per-repo health after a supervisor restart (C3)', () => {
     expect(report.repos.map((repo) => repo.wasDown)).toEqual([true, undefined, undefined]);
     // The restart did its work for the first one, so that one is a note.
     expect(reposDown(report.repos).map((repo) => repo.networkId)).toEqual([3064, 3128]);
-    const out = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     reportDaemonUpgrade({ ran: true, ...report });
-    const notes = out.mock.calls.map(([line]) => String(line)).join('');
-    out.mockRestore();
+    const notes = info.mock.calls.map(([line]) => String(line)).join('\n');
     expect(notes).toContain(
       'Did not run before the restart either: rediacc-docker-3000.service: app 3000 does not run'
     );

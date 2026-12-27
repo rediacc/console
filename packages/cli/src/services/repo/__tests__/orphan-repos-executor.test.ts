@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  applyExecutorEvents,
-  archivedNames,
-  type MachineRepoVerdict,
-  parseExecutorEvents,
-} from '../orphan-repos.js';
+import { applyExecutorEvents, parseExecutorEvents } from '../executor-events.js';
+import { archivedNames, type MachineRepoVerdict } from '../orphan-repos.js';
 
 const MATCHED = 'e9304ffc-0c96-47f2-a2fb-6076c1df6f52';
 const UNMATCHED = '7a1c0e55-2222-4333-8444-555566667777';

@@ -432,6 +432,8 @@ export async function realUploadDeps(
         ...(machine ? { machine } : {}),
         ...(opts.datastore ? { datastore: opts.datastore } : {}),
       });
+      // The upload is registered after its last byte, so a machine that does not say its numbers is found out before the first.
+      await targetFloor({ machine });
     },
     knowsOrigin,
     warn: (text) => outputService.warn(text),

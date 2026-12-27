@@ -101,6 +101,16 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'leaves the way to end the old disk at once out of the answer, no option',
   },
+  'machine/deprovision-question.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'the command is refused to an agent at a terminal whole; as a tool each call asks a person',
+  },
+  'runs-elsewhere.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'leaves the way to delete one of two running copies out of a warning, no option',
+  },
   'repo-orphan-adopt.ts': {
     sites: 1,
     refuses: [],

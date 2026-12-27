@@ -213,6 +213,39 @@ describe('network-ID conflicts', () => {
     expect(allocate).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['the call fails', { success: false }],
+    ['the call says nothing', { success: true, stdout: '' }],
+    ['the answer is no list', { success: true, stdout: '{"error":"no datastore"}' }],
+  ])('a machine that does not say its numbers is no empty machine: %s', async (_what, answer) => {
+    h.responses.network_used = answer;
+    const { targetFloor } = await import('../network-id-discovery.js');
+    await expect(targetFloor({ machine: 'm' })).rejects.toMatchObject({
+      code: 'NETWORK_ERROR',
+      exitCode: 6,
+      retryable: true,
+      next: { options: [{ run: 'rdc machine health m' }] },
+    });
+  });
+
+  it('a machine that says it uses none has answered', async () => {
+    h.responses.network_used = { success: true, stdout: '[]' };
+    const { targetFloor } = await import('../network-id-discovery.js');
+    await expect(targetFloor({ machine: 'm' })).resolves.toEqual([]);
+  });
+
+  it('after a refusal nothing is tried again on a machine that does not say its numbers', async () => {
+    const { nextNetworkIdAfterConflict } = await import('../network-id-discovery.js');
+    const allocate = vi.fn();
+    const id = await nextNetworkIdAfterConflict(
+      { code: 'network_id_in_use', networkId: 2880 },
+      { machine: 'm' },
+      allocate
+    );
+    expect(id).toBeUndefined();
+    expect(allocate).not.toHaveBeenCalled();
+  });
+
   it('an ID in use allocates past the holder and the machine used set', async () => {
     h.responses.network_used = { success: true, stdout: used([2816]) };
     const { nextNetworkIdAfterConflict } = await import('../network-id-discovery.js');
@@ -232,6 +265,7 @@ describe('network-ID conflicts', () => {
   async function withRepoState(
     body: (setRepositories: ReturnType<typeof vi.fn>) => Promise<void>
   ): Promise<void> {
+    h.responses.network_used = { success: true, stdout: '[]' };
     const { configService } = await import('../config-resources.js');
     const keySpy = vi.spyOn(configService, 'getRepositoryKey').mockResolvedValue('z');
     const setRepositories = vi.fn();

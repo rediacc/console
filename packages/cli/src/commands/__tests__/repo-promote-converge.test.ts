@@ -114,7 +114,7 @@ const DONE = { success: true, stdout: '', stderr: '', exitCode: 0 };
 /** The answers to the first calls that promote or confirm; any other call is answered as done. */
 const answers = (...first: object[]) =>
   cfg.exec.mockImplementation(({ functionName }: { functionName: string }) =>
-    Promise.resolve((functionName === 'repository_promote' && first.shift()) || DONE)
+    Promise.resolve((functionName === 'repository_promote' ? first.shift() : undefined) ?? DONE)
   );
 
 describe('repo promote of a fork whose app is on another machine', () => {

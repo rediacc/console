@@ -23,10 +23,10 @@ import {
   IS_A_COPY,
   KEPT_AS_ANOTHER_NAME,
   listDeleted,
+  NOT_AS_EXPECTED,
   readRefusal,
   saysWeekUnknown,
   weekUnknown,
-  NOT_AS_EXPECTED,
 } from '../services/repo/deleted-week.js';
 import { configMachines, livesOn } from '../services/repo/kept-disks.js';
 import { olderDiskOf, saysOlderDisk, twoDisksAtDelete } from '../services/repo/two-disks.js';

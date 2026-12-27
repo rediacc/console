@@ -29,7 +29,7 @@ proofs:
     hash: cabfdde2fa56
   - id: promote-handler
     ref: packages/cli/src/commands/repo-promote.ts#handleRepoPromote
-    hash: 401a54315f0a
+    hash: c23c62a44fed
   - id: merge-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleMerge
     hash: 34680ac35e76
@@ -41,7 +41,7 @@ proofs:
     hash: aa0891a904e4
   - id: checkpoint-mcp-tools
     ref: packages/cli/src/config/command-metadata.ts#region:checkpoint-mcp-tools
-    hash: 6df18c2613a5
+    hash: f39f2dd33941
   - id: issuance-slot
     ref: private/account/src/services/subscription.service.ts#SubscriptionService.claimRepoLicenseIssuanceSlot
     hash: b738bfd6eba8

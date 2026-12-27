@@ -220,7 +220,10 @@ const stateAfter = (
   refusal && became?.source === 'untouched' ? undefined : stateSentence(member, became);
 
 /** A machine that is at work with it, without a word about what that is. */
-export const busyBy = (refusal: DeleteRefusal | undefined, machine: string): BusyWith | undefined =>
+export const busyBy = (
+  refusal: DeleteRefusal | undefined,
+  machine: string
+): BusyWith | undefined =>
   refusal?.code === 'busy' ? { machine, said: refusal.message } : undefined;
 
 /** The error of a job or a call that did not bring `member` over. Says first where every member is. */

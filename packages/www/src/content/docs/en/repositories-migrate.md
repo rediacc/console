@@ -8,6 +8,19 @@ tags:
 subcategory: workloads
 order: 4.4
 language: en
+proofs:
+  - id: old-disk-kept
+    ref: packages/cli/src/commands/repo-migrate-source.ts#saySourceKept
+    hash: 6f3babb047c1
+  - id: two-disks
+    ref: packages/cli/src/services/repo/two-disks.ts#olderDiskNext
+    hash: e4ceed0196d6
+  - id: move-broke-off
+    ref: packages/cli/src/commands/repo-migrate-said.ts#moveFailed
+    hash: 7d86f6a6ca91
+  - id: move-given-up
+    ref: packages/cli/src/commands/repo-migrate-abandon.ts#giveUpMove
+    hash: 2deb5294ca64
 ---
 
 # Migrate a repository
@@ -30,6 +43,8 @@ Both machines need a version of Rediacc that knows this move. When one has an ol
 
 ## The old disk
 
+<!-- proof: old-disk-kept, two-disks -->
+
 The old machine keeps the disk of each app for at least 7 days after its start on the new machine, and longer when its last backup is not old enough. Nothing starts from it. `rdc repo deleted list` shows it with its end. With `--keep-source` it stays until a person deletes it, at a terminal: `rdc repo delete my-app@server-1 --now`.
 
 To move the app back with everything that was written since, use the same command the other way round. That is possible at once. While the old disk is there, only the differences travel:
@@ -48,6 +63,8 @@ rdc repo undelete my-app@server-1
 ```
 
 ## When a move breaks off
+
+<!-- proof: move-broke-off, move-given-up -->
 
 The command says where the app and each fork is: on the old machine, on the new one, or stopped in between with its data complete. Next to each stands the command that goes on. In most cases it is the same `rdc repo migrate` again, which asks both machines and continues where the move stopped.
 

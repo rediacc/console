@@ -17,7 +17,7 @@ import { configService } from '../services/config/config-resources.js';
 import { meantArchived } from '../services/config/config-resources-archive.js';
 import { liveNamed } from '../services/config/live-by-name.js';
 import { outputService } from '../services/core/output.js';
-import { currentRequestContext, setExitCode, yesGiven } from '../services/core/request-context.js';
+import { currentRequestContext } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import type {
   DeletedListAnswer,
@@ -26,28 +26,22 @@ import type {
 } from '../services/repo/deleted-contract.js';
 import { refusalSentence } from '../services/repo/deleted-refusal.js';
 import { entryOf, listDeleted, sameGuid } from '../services/repo/deleted-week.js';
-import {
-  type Apart,
-  findApart,
-  type Left,
-  type NewerCopy,
-  newerCopyOn,
-} from '../services/repo/family-apart.js';
+import { type Apart } from '../services/repo/family-apart.js';
 import { configMachines, findKeptDisks, recordDeletedList } from '../services/repo/kept-disks.js';
 import { machineOf } from '../services/repo/machine-of.js';
 import { askTarget, dropArriving } from '../services/repo/move.js';
 import { isSplit } from '../services/repo/not-where-expected.js';
 import { bringBack, type Returning, type UndeleteOutcome } from '../services/repo/undelete.js';
 import type { NextAction } from '../types/errors.js';
-import { type ArchivedRepository, EXIT_CODES, type RepositoryConfig } from '../types/index.js';
+import { type ArchivedRepository, type RepositoryConfig } from '../types/index.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
-import { utcTime } from '../utils/utc-time.js';
 import { failureFor, machineWords } from './repo-delete-week.js';
 import { severalDeleted } from './repo-deleted-ambiguous.js';
+import { mayLeaveOthers, sayApart, tellBeforeAsking, tellLeft } from './repo-undelete-apart.js';
 
 interface UndeleteOptions {
   as?: string;
@@ -521,132 +515,6 @@ async function sayNewerBackups({ guid, name, machine }: Returning): Promise<void
   } catch {
     // Without an account there are no backups to compare.
   }
-}
-
-/** Where its machine says that it was moved to; undefined when no move has put it aside, or when nobody can say. */
-async function movedTo({ guid, machine, datastore }: Returning): Promise<string | undefined> {
-  const list = await listDeleted(machine, { repository: guid, datastore }).catch(() => undefined);
-  return (list && entryOf(list, guid)?.movedTo) ?? undefined;
-}
-
-async function whatIsLeft(returning: Returning): Promise<Left> {
-  const { guid } = returning;
-  const to = await movedTo(returning);
-  const isKnown = !!to && (await configMachines()).includes(to);
-  const newer = isKnown ? await newerCopyOn(to, guid) : undefined;
-  return { apart: await findApart(returning), ...(newer && { newer }) };
-}
-
-type Step = NonNullable<NextAction['options']>[number];
-
-const takeNewer = (guid: string, { machine }: NewerCopy): Step => ({
-  description: t('commands.repo.undelete.newerTake', { there: machine }),
-  run: `rdc repo undelete ${guid}@${machine}`,
-});
-
-/** The commands that settle one that is elsewhere: it is deleted there, and its old copy comes back where one is kept. */
-function stepsFor({ name, guid, machine, isCopy, isKeptHere }: Apart, back: string): Step[] {
-  const remove = {
-    description: isCopy
-      ? t('commands.repo.undelete.apartDelete', { name, there: machine })
-      : t('commands.repo.undelete.wayBackDelete', { there: machine }),
-    run: `rdc repo delete ${name}@${machine}`,
-  };
-  const undelete = {
-    description: t('commands.repo.undelete.wayBackUndelete', { machine: back }),
-    run: `rdc repo undelete ${guid}@${back}`,
-  };
-  return isKeptHere ? [remove, undelete] : [remove];
-}
-
-function sayNewer({ guid, name }: Returning, newer: NewerCopy): void {
-  const { machine: there } = newer;
-  if (newer.is === 'unknown') {
-    outputService.warn(t('commands.repo.undelete.newerUnknown', { name, there }));
-    return;
-  }
-  const { run: command } = takeNewer(guid, newer);
-  const { until } = newer;
-  outputService.warn(
-    until === null
-      ? t('commands.repo.undelete.newerNoEnd', { name, there, command })
-      : t('commands.repo.undelete.newerUntil', { name, there, command, when: utcTime(until) })
-  );
-}
-
-const isAlone = ({ guid }: Returning, [first]: readonly Apart[]): boolean =>
-  first !== undefined && sameGuid(first.guid, guid);
-
-/** One sentence for each that will be apart: a fork that stays, or the one that comes back without its app. */
-function sayWhoIsApart(returning: Returning, apart: readonly Apart[]): void {
-  const { name, machine } = returning;
-  for (const one of apart) {
-    const about = { name: one.name, there: one.machine, app: name.split(':')[0], machine };
-    if (isAlone(returning, apart)) {
-      outputService.warn(t('commands.repo.undelete.apartItself', about));
-    } else {
-      outputService.warn(
-        one.isSure
-          ? t('commands.repo.undelete.apartStays', about)
-          : t('commands.repo.undelete.apartUnknown', about)
-      );
-    }
-  }
-}
-
-/** Look at the others and say it, once, before a question. */
-async function tellLeft(returning: Returning): Promise<Left> {
-  if (returning.told?.left) return returning.told.left;
-  const left = await whatIsLeft(returning);
-  if (returning.told) returning.told.left = left;
-  if (left.newer) sayNewer(returning, left.newer);
-  sayWhoIsApart(returning, left.apart);
-  return left;
-}
-
-/** The same, and a refusal where nobody can answer the question that comes next. `--yes` goes on with what was typed, nothing else. */
-async function tellBeforeAsking(returning: Returning): Promise<Left> {
-  const left = await tellLeft(returning);
-  const { apart, newer } = left;
-  const canAnswer = currentRequestContext() !== undefined || process.stdin.isTTY === true;
-  if (yesGiven() || canAnswer || (apart.length === 0 && newer?.is !== 'kept')) return left;
-  const { guid, name, machine } = returning;
-  throw stateMismatch(t('commands.repo.undelete.apartNeedsWord', { name, machine }), {
-    next: {
-      summary: t('commands.repo.undelete.apartNeedsWordNext'),
-      options: [
-        ...(newer?.is === 'kept' ? [takeNewer(guid, newer)] : []),
-        {
-          description: t('commands.repo.undelete.apartAnyway', { machine }),
-          run: `rdc repo undelete ${guid}@${machine} --yes`,
-        },
-      ],
-    },
-  });
-}
-
-/** One that no move has put aside gets no question of its own, so the others of its family are a reason for one. */
-async function mayLeaveOthers(returning: Returning): Promise<boolean> {
-  // One that was moved gets the question about its older copy, and that comes later.
-  if (returning.told?.left || (await movedTo(returning)) !== undefined) return true;
-  const { apart } = await tellBeforeAsking(returning);
-  if (apart.length === 0) return true;
-  const { name, machine } = returning;
-  const { askConfirm } = await import('../utils/prompt.js');
-  return await askConfirm(t('commands.repo.undelete.apartConfirm', { name, machine }));
-}
-
-/** After it: who is elsewhere, and the commands for each. The exit code says that something is left. */
-function sayApart(returning: Returning, apart: readonly Apart[]): object[] {
-  if (apart.length === 0) return [];
-  setExitCode(EXIT_CODES.PART_LEFT);
-  outputService.warn(t('commands.repo.undelete.apartUntilThen'));
-  return apart.map((one) => {
-    const steps = stepsFor(one, returning.machine);
-    for (const { description, run } of steps) outputService.info(`${description}: ${run}`);
-    const { name, guid, machine, isSure } = one;
-    return { name, guid, machine, isSure, commands: steps.map(({ run }) => run) };
-  });
 }
 
 async function handleUndelete(ref: string, options: UndeleteOptions): Promise<void> {

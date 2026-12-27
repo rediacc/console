@@ -13,14 +13,17 @@ const h = vi.hoisted(() => ({
   info: [] as string[],
   warn: [] as string[],
   called: [] as string[],
+  isSilent: false,
 }));
 
-// A machine that is gone, or takes no renet: whatever is asked of it fails.
+// Silent: a machine that is gone, or takes no renet. Whatever is asked of it fails.
 vi.mock('../../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (call: { functionName: string }) => {
       h.called.push(call.functionName);
-      return Promise.reject(new Error('no route to host'));
+      return h.isSilent
+        ? Promise.reject(new Error('no route to host'))
+        : Promise.resolve({ success: true, stdout: '[]' });
     },
   }),
 }));
@@ -35,7 +38,12 @@ vi.mock('../../../services/config/config-resources.js', () => ({
     listRepositories: () => {
       const repos = (h.config as { resources: { repositories: Record<string, unknown> } }).resources
         .repositories;
-      return Promise.resolve(Object.entries(repos).map(([name, config]) => ({ name, config })));
+      return Promise.resolve(
+        Object.entries(repos).map(([name, config]) => ({
+          name,
+          config: { repositoryGuid: `guid of ${name}`, ...(config as object) },
+        }))
+      );
     },
     removeMachine: (name: string) => {
       h.removed.push(name);
@@ -97,6 +105,7 @@ beforeEach(() => {
   h.removed = [];
   h.info = [];
   h.warn = [];
+  h.isSilent = false;
   h.config = config(true);
 });
 
@@ -122,10 +131,13 @@ describe('machine remove: the machine repos', () => {
     expect(h.info.join('\n')).toContain('reposLeftHint');
   });
 
-  it('takes out a machine that does not answer, and asks it nothing', async () => {
-    h.called = [];
+  // It was once asked nothing. A repository that moved away can still live there and nowhere else in the config, and only the
+  // machine knows it, so it is asked once. No answer takes nothing from --force.
+  it('takes out a machine that does not answer, and asks it for no more than its list', async () => {
+    Object.assign(h, { called: [], isSilent: true });
     await run('--force');
-    expect([h.removed, h.called]).toEqual([['obs-lab'], []]);
+    expect([h.removed, h.called]).toEqual([['obs-lab'], ['repository_list']]);
+    expect(h.warn.join('\n')).toContain('strangersUnknown');
   });
 
   it('is unchanged for a machine without repos', async () => {

@@ -128,10 +128,7 @@ export function readMoveFailed(
 }
 
 const callSource = (
-  functionName:
-    | 'repository_move_finish'
-    | 'repository_move_confirm'
-    | 'repository_move_abandon',
+  functionName: 'repository_move_finish' | 'repository_move_confirm' | 'repository_move_abandon',
   { name, from, to, datastore, debug }: Moving
 ): Promise<ExecuteResult> =>
   getExecutor().execute({

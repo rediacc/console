@@ -62,7 +62,12 @@ describe('overlap warning text comes from the en catalog', () => {
   });
 
   it('never says how to end it, and asks for no feedback report', () => {
-    for (const work of ['backup_snapshot', 'repository_migrate', 'repository_up', 'machine_prune']) {
+    for (const work of [
+      'backup_snapshot',
+      'repository_migrate',
+      'repository_up',
+      'machine_prune',
+    ]) {
       const { next, exitCode } = refusedBy(work);
       expect(withFeedbackOption(next, { argv: ['backup', 'snapshot'], exitCode })).toBe(next);
       expect(JSON.stringify(next)).not.toMatch(/cancel|feedback/);

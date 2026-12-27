@@ -43,7 +43,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
 
 const mockExecute = vi.hoisted(() => vi.fn());
 vi.mock('../../services/executor/executor-factory.js', () => ({
-  getExecutor: () => ({ execute: mockExecute }),
+  // A machine that uses no network number says so with an empty list.
+  getExecutor: () => ({
+    execute: (call: { functionName: string }) =>
+      call.functionName === 'network_used'
+        ? Promise.resolve({ success: true, stdout: '[]' })
+        : mockExecute(call),
+  }),
 }));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: vi.fn() }));
 vi.mock('../../services/backup/backup-runs-state.js', () => ({

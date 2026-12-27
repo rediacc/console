@@ -41,7 +41,12 @@ function listOf(guid: string) {
     deleted: [{ guid, until, move: null }],
   };
   const lives = state === 'here' || state === 'both';
-  return ok({ deleted: entries[state] ?? [{ guid, until, move }], error: null, lives, arriving: [] });
+  return ok({
+    deleted: entries[state] ?? [{ guid, until, move }],
+    error: null,
+    lives,
+    arriving: [],
+  });
 }
 
 vi.mock('../../services/executor/executor-factory.js', () => ({
@@ -100,7 +105,9 @@ describe('giving up a move', () => {
       'repository_move_abandon shop:test box1 to box2',
       'repository_move_abandon shop box1 to box2',
     ]);
-    expect(h.said.join('\n')).toMatch(/2\.0 KB are free again[\s\S]*Running on "box1": shop, shop:test\./);
+    expect(h.said.join('\n')).toMatch(
+      /2\.0 KB are free again[\s\S]*Running on "box1": shop, shop:test\./
+    );
     expect(h.asked).toEqual([]);
   });
 
@@ -210,12 +217,15 @@ describe('whether they run, by the answers of the machine', () => {
     expect(h.said.at(-1)).toContain('Not running on "box1": shop:test.');
   });
 
-  it.each([null, undefined])('a machine that does not say (%s): no word of a stop', async (runs) => {
-    h.runs = { shop: runs, 'shop:test': true };
-    await run();
-    expect(h.said.at(-1)).toMatch(/did not say whether these run: shop\..*rdc repo status shop$/);
-    expect(h.said.join()).not.toContain('Not running');
-  });
+  it.each([null, undefined])(
+    'a machine that does not say (%s): no word of a stop',
+    async (runs) => {
+      h.runs = { shop: runs, 'shop:test': true };
+      await run();
+      expect(h.said.at(-1)).toMatch(/did not say whether these run: shop\..*rdc repo status shop$/);
+      expect(h.said.join()).not.toContain('Not running');
+    }
+  );
 
   it('while the machine still starts the app again: its words, and no fault', async () => {
     const words = 'The move of shop has just been ended, and shop is being started here again';

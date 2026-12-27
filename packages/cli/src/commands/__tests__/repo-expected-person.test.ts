@@ -51,6 +51,7 @@ vi.mock('../../services/config/pre-promote-entry.js', () => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    getRepository: () => Promise.resolve({ repositoryGuid: 'f' }),
     resolveDestructiveTarget: (key: string) =>
       Promise.resolve({ key, config: { repositoryGuid: 'f', parentGuid: 'a', grandGuid: 'a' } }),
     listRepositories: () => Promise.resolve([{ name: 'shop', config: { repositoryGuid: 'a' } }]),

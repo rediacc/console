@@ -21,6 +21,7 @@ const h = vi.hoisted(() => ({
   gone: [] as boolean[],
   repos: [] as object[],
   ip: '203.0.113.9',
+  isAi: false,
   backups: vi.fn(),
 }));
 
@@ -29,6 +30,11 @@ vi.mock('inquirer', () => ({
     h.asked.push(...questions.map((q) => q.message));
     return Promise.resolve({ answer: h.answer });
   },
+}));
+// The real one also looks at the processes above this one, and keeps its answer.
+vi.mock('../../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<object>()),
+  isAgentEnvironment: () => h.isAi,
 }));
 vi.mock('../../../services/tofu/index.js', () => ({
   createCloudMachine: vi.fn(),
@@ -58,8 +64,6 @@ async function deprovision(...flags: string[]): Promise<void> {
   await program.parseAsync(['machine', 'deprovision', 'old-1', ...flags], { from: 'user' });
 }
 
-let stderr: string;
-
 beforeEach(() => {
   // The real one asks after it has found nothing that speaks against the destroy.
   h.destroy.mockReset().mockImplementation(async (_name, { mayGoOn }) => {
@@ -67,16 +71,12 @@ beforeEach(() => {
     h.gone.push(isGone);
     return isGone;
   });
-  Object.assign(h, { holds: [], gone: [], repos: [], ip: '203.0.113.9' });
+  Object.assign(h, { holds: [], gone: [], repos: [], ip: '203.0.113.9', isAi: false });
   h.backups.mockReset().mockResolvedValue({ streams: [] });
   h.asked = [];
   h.answer = false;
-  stderr = '';
   vi.stubEnv('REDIACC_YES', undefined);
-  vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
-    stderr += String(chunk);
-    return true;
-  });
+  vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
   vi.spyOn(process, 'exit').mockImplementation(() => {
     throw new Exited();
   });
@@ -91,20 +91,21 @@ afterEach(() => {
 describe('machine deprovision: the question', () => {
   it('refuses an AI in a shell whatever it passes, asks no machine and never reads its input', async () => {
     onTerminal(false);
-    vi.stubEnv('REDIACC_AGENT', '1');
+    h.isAi = true;
+    const said = vi.spyOn(outputService, 'error').mockImplementation(() => undefined);
     const read = vi.spyOn(process.stdin, 'resume');
     await expect(deprovision()).rejects.toBeInstanceOf(Exited);
     await expect(deprovision('--force')).rejects.toBeInstanceOf(Exited);
     vi.stubEnv('REDIACC_YES', '1');
     await expect(deprovision('--force')).rejects.toBeInstanceOf(Exited);
-    expect(stderr).toContain('Only a person may destroy machine');
+    expect(said).toHaveBeenCalledWith(expect.stringContaining('Only a person may destroy machine'));
     expect(read).not.toHaveBeenCalled();
     expect(h.asked).toEqual([]);
     expect(h.destroy).not.toHaveBeenCalled();
   });
 
   it('control: a test VM of the ops fleet is for an AI too', async () => {
-    vi.stubEnv('REDIACC_AGENT', '1');
+    h.isAi = true;
     h.ip = '192.168.111.11';
     await deprovision('--force');
     expect(h.gone).toEqual([true]);
@@ -145,13 +146,16 @@ describe('machine deprovision: the question', () => {
     expect(h.asked).toEqual([]);
   });
 
-  it.each([[true], [false]])('asks a person at a terminal, and takes the answer %s', async (answer) => {
-    onTerminal(true);
-    h.answer = answer;
-    await deprovision();
-    expect(h.asked).toEqual([expect.stringContaining('No app lies on it.')]);
-    expect(h.gone).toEqual([answer]);
-  });
+  it.each([[true], [false]])(
+    'asks a person at a terminal, and takes the answer %s',
+    async (answer) => {
+      onTerminal(true);
+      h.answer = answer;
+      await deprovision();
+      expect(h.asked).toEqual([expect.stringContaining('No app lies on it.')]);
+      expect(h.gone).toEqual([answer]);
+    }
+  );
 });
 
 describe('machine deprovision: the apps in the question', () => {

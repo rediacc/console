@@ -53,9 +53,9 @@ describe('`repo down --all` stops one after the other', () => {
   });
 
   it.each([['--parallel'], ['--concurrency', '5']])('%s is refused', async (...more) => {
-    await expect(
-      run('repo', 'down', '--all', '--machine', 'm1', '-y', ...more)
-    ).rejects.toThrow('unknown option');
+    await expect(run('repo', 'down', '--all', '--machine', 'm1', '-y', ...more)).rejects.toThrow(
+      'unknown option'
+    );
     expect(h.calls).toEqual([]);
   });
 });

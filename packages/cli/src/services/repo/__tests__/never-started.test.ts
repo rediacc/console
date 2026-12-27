@@ -47,7 +47,17 @@ const step = async (
   return m.said.join('\n');
 };
 
-beforeEach(() => void Object.assign(m, { home: 'box1', said: [], person: false, start: false, asked: 0, started: [] }));
+beforeEach(
+  () =>
+    void Object.assign(m, {
+      home: 'box1',
+      said: [],
+      person: false,
+      start: false,
+      asked: 0,
+      started: [],
+    })
+);
 
 describe('a copy that nobody has started here', () => {
   it('on the machine of the config its name starts it', async () => {

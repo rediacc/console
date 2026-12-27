@@ -104,6 +104,9 @@ function stubConfig(clusters: Record<string, ClusterConfig>): void {
 
 function execMock(listCluster = 'prod', destCluster = 'dest') {
   return vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) => {
+    if (opts.functionName === 'network_used') {
+      return Promise.resolve({ success: true, stdout: '[]' } as never);
+    }
     // The join-token read returns a CA-derived token on stdout.
     if (opts.functionName === 'kube_join_token') {
       return Promise.resolve({
@@ -158,9 +161,9 @@ describe('installK8s (anchor-model multi-node bring-up)', () => {
 
     const calls = exec.mock.calls.map((c) => c[0]);
     expect(calls.map((c) => c.functionName)).toEqual([
+      'network_used', // the server's ID floor, before anything is made: the control node's used set (D3(a))
       'datastore_create', // anchor control datastore (the CP lives inside it)
       'datastore_attach', // mount it at /mnt/rediacc-ds/ds-control-prod
-      'network_used', // the server's ID floor: the control node's used set (D3(a))
       'kube_install', // embedded k3s server, --data-dir inside the anchor datastore
       'kube_join_token', // read token
       'network_used', // the agent's ID floor: the agent node's own used set
@@ -309,6 +312,8 @@ describe('forkCluster (P3 anchor+rejoin orchestrator)', () => {
       'ceph_client_config_install', // #7 dest-cp-1 /etc/ceph
       'kube_fork_dest_prep', // dest-w-1 prereqs
       'ceph_client_config_install', // dest-w-1 /etc/ceph
+      'network_used', // dest-cp-1 says its numbers before anything is made
+      'network_used', // the agent's network ID starts above every ID dest-w-1 uses
       'datastore_list',
       'datastore_snapshot_create',
       'datastore_fork', // ds-control-prod
@@ -320,7 +325,6 @@ describe('forkCluster (P3 anchor+rejoin orchestrator)', () => {
       'network_used', // the fork network ID starts above every ID dest-cp-1 uses
       'kube_identity_rewrite',
       'kube_join_token',
-      'network_used', // the agent's network ID starts above every ID dest-w-1 uses
       'kube_join',
     ]);
 
@@ -643,6 +647,9 @@ describe('rehearseCluster (P3 ephemeral throwaway fork → gate → discard)', (
     });
     // Make the health gate fail so forkCluster (--up) throws. kube_health false also satisfies the #8 probe (a bare dest reports its own CP not serving).
     const exec = vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) => {
+      if (opts.functionName === 'network_used') {
+        return Promise.resolve({ success: true, stdout: '[]' } as never);
+      }
       if (opts.functionName === 'kube_health') {
         return Promise.resolve({ success: false, error: 'not ready' } as never);
       }
@@ -694,6 +701,9 @@ describe('rehearseCluster (P3 ephemeral throwaway fork → gate → discard)', (
       return clock;
     });
     const exec = vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) => {
+      if (opts.functionName === 'network_used') {
+        return Promise.resolve({ success: true, stdout: '[]' } as never);
+      }
       if (opts.functionName === 'kube_health') {
         return Promise.resolve({ success: false, error: 'not ready' } as never);
       }
@@ -745,6 +755,9 @@ describe('rehearseCluster (P3 ephemeral throwaway fork → gate → discard)', (
       if (msg.startsWith('  discard:')) throw new Error('stderr closed');
     });
     vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) => {
+      if (opts.functionName === 'network_used') {
+        return Promise.resolve({ success: true, stdout: '[]' } as never);
+      }
       if (opts.functionName === 'kube_health' || opts.functionName === 'kube_uninstall') {
         return Promise.resolve({ success: false, error: 'not ready' } as never);
       }
@@ -785,6 +798,9 @@ describe('rehearseCluster (P3 ephemeral throwaway fork → gate → discard)', (
       return clock;
     });
     vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) => {
+      if (opts.functionName === 'network_used') {
+        return Promise.resolve({ success: true, stdout: '[]' } as never);
+      }
       if (opts.functionName === 'kube_health') {
         return Promise.resolve({ success: false, error: 'not ready' } as never);
       }

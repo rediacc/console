@@ -104,6 +104,14 @@ beforeEach(() => {
 });
 
 describe('migrateCrossSite', () => {
+  it('a node that does not say its network numbers stops nothing: the source is not touched', async () => {
+    const h = harness();
+    h.deps.allocateAgentNetworkId = () => Promise.reject(new Error('no numbers'));
+    await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow('no numbers');
+    expect(h.calls).toEqual([]);
+    expect(h.pipes).toEqual([]);
+  });
+
   it('runs snap, full, diff rounds, adopt and verify, down, final diff, attach, rewrite, join, gate, detach in order', async () => {
     const h = harness();
     await migrateCrossSite(ctx, h.deps);

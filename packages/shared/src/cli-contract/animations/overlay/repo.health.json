@@ -69,9 +69,9 @@
       "packages/cli/src/commands/repo-health.ts:37",
       "packages/cli/src/commands/repo-health.ts:207",
       "packages/cli/src/commands/repo-health.ts:232",
-      "private/renet/cmd/renet/repository_health.go:104",
-      "packages/cli/src/services/executor/local-executor.ts:352",
-      "packages/cli/src/services/executor/local-executor.ts:478",
+      "private/renet/cmd/renet/repository_health.go:103",
+      "packages/cli/src/services/executor/local-executor.ts:353",
+      "packages/cli/src/services/executor/local-executor.ts:479",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/command-kind-session.ts:46"

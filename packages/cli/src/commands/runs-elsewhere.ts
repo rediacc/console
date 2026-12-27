@@ -98,7 +98,10 @@ async function withoutNote(
     run: 'rdc config reconcile --accept-observed',
   };
   return {
-    message: t(`commands.repo.list.elsewhere.${lives === false ? 'onlyHere' : 'unknown'}`, about),
+    message:
+      lives === false
+        ? t('commands.repo.list.elsewhere.onlyHere', about)
+        : t('commands.repo.list.elsewhere.unknown', about),
     options: [lookAgain(), accept],
   };
 }

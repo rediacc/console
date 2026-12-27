@@ -218,6 +218,8 @@ interface RunState {
   attached: string[];
   snapPrefix: string;
   lastSnap: string;
+  /** The nodes that join at the destination, each with its number. */
+  agents: { node: K8sMember; networkId: number }[];
 }
 
 function rpc(s: RunState, fn: string, machine: string, params: Record<string, unknown>) {
@@ -365,11 +367,11 @@ async function rewriteAndJoin(s: RunState): Promise<void> {
   );
   const token = /K10[^"\s]+/.exec(tokenRes.stdout ?? '')?.[0];
   if (!token) throw new Error('Could not read the migrated control-plane join token.');
-  for (const agent of await deps.listDestAgents(ctx.target.destClusterName)) {
+  for (const { node: agent, networkId } of s.agents) {
     outputService.info(`  agent join ${agent.name} (${agent.ip})...`);
     await rpc(s, 'kube_join', agent.name, {
       mount_path: deps.clusterMount(ctx.target.destClusterName),
-      network_id: await deps.allocateAgentNetworkId(agent.name),
+      network_id: networkId,
       role: 'agent',
       token,
       endpoint: deps.serverUrl(ctx.destMachine.ip),
@@ -443,6 +445,11 @@ export async function migrateCrossSite(ctx: CrossSiteContext, deps: CrossSiteDep
     `Migrate "${clusterName}" -> "${to}" (cross-site: ${datastores.length} datastore(s) relayed to cluster "${ctx.target.destClusterName}")...`
   );
   const records = await captureRecords(ctx, deps);
+  // Asked while the source still serves: a node that does not say its numbers stops nothing then.
+  const agents: RunState['agents'] = [];
+  for (const node of await deps.listDestAgents(ctx.target.destClusterName)) {
+    agents.push({ node, networkId: await deps.allocateAgentNetworkId(node.name) });
+  }
   const snapPrefix = `xsite-${now()}`;
   const s: RunState = {
     ctx,
@@ -452,6 +459,7 @@ export async function migrateCrossSite(ctx: CrossSiteContext, deps: CrossSiteDep
     attached: [],
     snapPrefix,
     lastSnap: `${snapPrefix}-1`,
+    agents,
   };
 
   try {

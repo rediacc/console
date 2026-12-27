@@ -63,13 +63,12 @@ import {
   readRemoteState,
   resolveMachineCpuCount,
 } from './backup-schedule-reconcile.js';
-import { readUncarriedDatastores, scheduleSliceOf } from './backup-schedule-slice.js';
-import type { ExpectedScheduleUnit } from './backup-schedule-status.js';
+import { scheduleSliceOf } from './backup-schedule-slice.js';
+import { assertSliceHoldsSchedule, ScheduleSliceError } from './backup-schedule-slice-guard.js';
 import {
   machineUnitSpecs,
   type ScheduledStrategy,
   type ScheduleUnitSpec,
-  specRepoGuids,
 } from './backup-schedule-targets.js';
 import {
   syncTocKeys,
@@ -334,102 +333,6 @@ async function isAllDisabled(names: string[]): Promise<boolean> {
   return strategies.every((strategy) => strategy?.enabled === false);
 }
 
-/** A hosted run whose config slice lacks entries the machine's units are rendered from. */
-class ScheduleSliceError extends Error {
-  constructor(
-    machineName: string,
-    readonly missing: string[]
-  ) {
-    super(
-      t('commands.backup.schedule.sliceRefused', {
-        machine: machineName,
-        missing: missing.join(', '),
-      })
-    );
-    this.name = 'ScheduleSliceError';
-  }
-}
-
-/** Refuse a push from a slice that lacks an entry the units are rendered from: the reconcile would drop those units. */
-async function assertSliceHoldsSchedule(
-  machineName: string,
-  machine: LocalMachine,
-  sshPrivateKey: () => Promise<string>
-): Promise<void> {
-  const slice = await scheduleSliceOf(machineName);
-  if (!slice) return;
-  if (slice.missing.length > 0) throw new ScheduleSliceError(machineName, slice.missing);
-  const lease = await machineConnections.acquireFor(machine, await sshPrivateKey());
-  try {
-    const datastores = await readUncarriedDatastores(slice, lease.sftp);
-    if (datastores.length > 0) throw new ScheduleSliceError(machineName, datastores);
-  } finally {
-    lease.release();
-  }
-}
-
-/**
- * The units the config expects on a machine: its bound, enabled strategies rendered to unit specs.
- * A bound strategy whose specs cannot be resolved (an unknown repo name) is still listed under its
- * own name, so status reports it as not scheduled instead of dropping it.
- */
-export async function expectedScheduleUnits(machineName: string): Promise<ExpectedScheduleUnit[]> {
-  const config = await configService.getCurrent();
-  const machine = config?.resources?.machines?.[machineName];
-  if (!config || !machine) throw new Error(`Machine "${machineName}" not found`);
-  const all = config.resources?.backupStrategies ?? {};
-  const expected: ExpectedScheduleUnit[] = [];
-  for (const name of machine.backupStrategies ?? []) {
-    if (!(name in all)) continue;
-    const strategy: ScheduledStrategy = all[name];
-    if (strategy.enabled === false) continue;
-    let specs: ScheduleUnitSpec[] | undefined;
-    try {
-      specs = machineUnitSpecs([{ name, config: strategy }], config, machineName);
-    } catch {
-      // It cannot be resolved, so nobody knows what it covers. One that covers nothing here is known to.
-    }
-    if (!specs || specs.length === 0) {
-      expected.push({
-        ...{ unitName: name, strategyName: name, schedule: strategy.schedule },
-        ...(specs && { repoGuids: [] }),
-      });
-      continue;
-    }
-    for (const spec of specs) {
-      expected.push({
-        ...{ unitName: spec.unitName, strategyName: name, schedule: spec.schedule },
-        repoGuids: specRepoGuids(spec, config, machineName),
-      });
-    }
-  }
-  return expected;
-}
-
-/**
- * The units `backup status` reads: the machine's expected scheduled units, narrowed to one strategy. A named
- * strategy with no unit spec is still listed under its own name, so status reports it as not scheduled.
- */
-export async function expectedStatusUnits(
-  machineName: string,
-  strategyFilter?: string
-): Promise<ExpectedScheduleUnit[]> {
-  const localConfig = await configService.getLocalConfig();
-  if (!localConfig.machines[machineName]) throw new Error(`Machine "${machineName}" not found`);
-  const expected = (await expectedScheduleUnits(machineName)).filter(
-    (u) => strategyFilter === undefined || u.strategyName === strategyFilter
-  );
-  if (strategyFilter !== undefined && expected.length === 0) {
-    const strategy = await configService.getBackupStrategy(strategyFilter);
-    expected.push({
-      unitName: strategyFilter,
-      strategyName: strategyFilter,
-      schedule: strategy?.schedule ?? '',
-    });
-  }
-  return expected;
-}
-
 function sftpTocKeyTransport(sftp: SFTPClient): TocKeyTransport {
   return {
     async run(command, stdin) {
@@ -532,6 +435,8 @@ interface Wanted {
   bound: string[];
   strategies: { name: string; config: ScheduledStrategy }[];
   specs: ScheduleUnitSpec[];
+  /** The datastores whose units are left out, since the machine lists no repository there. */
+  empty: string[];
 }
 
 /** Take the units off a machine that is to have none, for either reason. Undefined: it is to have some. */
@@ -539,13 +444,13 @@ async function clearWhenNone(
   machineName: string,
   machine: LocalMachine,
   sshPrivateKey: string,
-  { bound, strategies, specs }: Wanted,
+  { bound, strategies, specs, empty }: Wanted,
   options: PushScheduleOptions
 ): Promise<PushScheduleResult | undefined> {
   if (specs.length > 0) return undefined;
   if (strategies.length > 0) {
     // An app that is still here and that no strategy names any more is asked about as ever.
-    await guardOriginalsCover(machineName, specs, options);
+    await guardOriginalsCover(machineName, specs, options, empty);
     return leaveSchedule(machineName, machine, sshPrivateKey, options);
   }
   const reason =
@@ -560,10 +465,13 @@ async function wantedUnits(
   machineName: string,
   strategies: Wanted['strategies'],
   options: PushScheduleOptions
-): Promise<ScheduleUnitSpec[]> {
-  if (strategies.length === 0) return [];
+): Promise<Pick<Wanted, 'specs' | 'empty'>> {
+  if (strategies.length === 0) return { specs: [], empty: [] };
   const specs = await resolveUnitSpecs(machineName, strategies);
-  return options.afterChange ? await withoutEmptyDatastores(machineName, specs) : specs;
+  if (!options.afterChange) return { specs, empty: [] };
+  const kept = await withoutEmptyDatastores(machineName, specs);
+  const left = specs.filter((spec) => !kept.includes(spec));
+  return { specs: kept, empty: left.map(({ datastore }) => datastore.path) };
 }
 
 /**
@@ -590,16 +498,16 @@ export async function pushBackupSchedule(
   const strategies = await loadStrategies(strategyNames);
   await warnAboutUnboundStrategies(localConfig.machines);
   // Resolved BEFORE anything touches the machine: an unknown repo name or a placement-less repo fails the deploy here, not inside a timer at 03:00.
-  const specs = await wantedUnits(machineName, strategies, options);
+  const { specs, empty } = await wantedUnits(machineName, strategies, options);
   const sshPrivateKey = await readKey();
 
   // Before renet is provisioned or a licence refreshed: a mismatched origin must change nothing.
   if (!options.adoptOrigin) await assertOriginUnchanged(machineName, machine, sshPrivateKey);
 
-  const wanted = { bound: strategyNames, strategies, specs };
+  const wanted = { bound: strategyNames, strategies, specs, empty };
   const cleared = await clearWhenNone(machineName, machine, sshPrivateKey, wanted, options);
   if (cleared) return cleared;
-  await guardOriginalsCover(machineName, specs, options);
+  await guardOriginalsCover(machineName, specs, options, empty);
   await warnOfForksLeftOut(machineName, strategies, specs);
 
   const remoteRenetPath = await preDeployProvisioning(
@@ -706,5 +614,6 @@ export const _testing = {
   parseSystemctlShow,
   preDeployProvisioning,
 };
+export { expectedScheduleUnits, expectedStatusUnits } from './backup-schedule-expected.js';
 export { renderBackupScheduleStatus } from './backup-schedule-status-view.js';
 export { sanitizeBackupOutput };

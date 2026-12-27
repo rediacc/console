@@ -301,6 +301,8 @@ async function installControlPlane(
     createParams.ceph_cluster = CEPH_CLI_CLUSTER;
   }
 
+  // Asked before anything is made: a machine that does not answer leaves nothing half done.
+  const usedIds = await targetFloor({ machine: control.name });
   outputService.info(
     `Cluster "${clusterName}": creating anchor control datastore ${dsName} (${backend}) on ${control.name}...`
   );
@@ -308,9 +310,7 @@ async function installControlPlane(
   await dispatch('datastore_attach', control.name, { name: dsName }, { debug });
 
   const mount = controlDatastoreMount(clusterName);
-  const serverNet = await configService.allocateNetworkId({
-    floor: await targetFloor({ machine: control.name }),
-  });
+  const serverNet = await configService.allocateNetworkId({ floor: usedIds });
   outputService.info(
     `Cluster "${clusterName}": installing embedded k3s server on ${control.name} (${control.ip})...`
   );

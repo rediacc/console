@@ -10,6 +10,7 @@ import { getExecutor } from '../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { commandJobTickets, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
+import { stepNameOf } from '../services/jobs/steps-support.js';
 import { notWhereExpected } from '../services/repo/not-where-expected.js';
 import { listRepoGuids } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
@@ -70,8 +71,8 @@ const SETTLE = 'settlePromote';
  */
 function operationOf(fork: string, forkGuid: string): string {
   const undone = commandJobTickets()
-    .filter((ticket) => !ticket.stepsDone.includes(SETTLE))
-    .map((ticket) => ticket.steps.find((step) => step.name === SETTLE)?.params)
+    .filter((ticket) => !ticket.stepsDone.some((name) => stepNameOf(name) === SETTLE))
+    .map((ticket) => ticket.steps.find((step) => stepNameOf(step.name) === SETTLE)?.params)
     .find((params) => params?.fork === fork && params.forkGuid === forkGuid && params.operation);
   return undone ? String(undone.operation) : randomUUID();
 }

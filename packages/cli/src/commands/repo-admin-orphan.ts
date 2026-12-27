@@ -19,12 +19,8 @@ import { isValidGuid } from '@rediacc/shared/validation';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
-import {
-  applyExecutorEvents,
-  classifyMachineRepos,
-  deleteJudgedImage,
-  readExecutorEvents,
-} from '../services/repo/orphan-repos.js';
+import { applyExecutorEvents, readExecutorEvents } from '../services/repo/executor-events.js';
+import { classifyMachineRepos, deleteJudgedImage } from '../services/repo/orphan-repos.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';

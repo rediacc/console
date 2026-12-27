@@ -204,21 +204,20 @@ describe('installCluster ceph dispatch (wave 6b)', () => {
       Promise.resolve({ ip: memberIps[name] ?? '10.0.0.9', user: 'root' } as MachineConfig)
     );
     vi.spyOn(configService, 'allocateNetworkId').mockResolvedValue(4096);
-    const exec = vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) => {
-      if (opts.functionName === 'ceph_health') {
-        return Promise.resolve({ success: false } as never); // not yet bootstrapped
-      }
-      if (opts.functionName === 'ceph_client_config_export') {
-        return Promise.resolve({
-          success: true,
-          stdout: JSON.stringify({ conf: 'Y29uZg==', keyring: 'a2V5' }),
-        } as never);
-      }
-      if (opts.functionName === 'kube_join_token') {
-        return Promise.resolve({ success: true, stdout: '{"token":"K10x::server:y"}' } as never);
-      }
-      return Promise.resolve({ success: true } as never);
-    });
+    const answers: Record<string, object> = {
+      network_used: { success: true, stdout: '[]' },
+      ceph_health: { success: false }, // not yet bootstrapped
+      ceph_client_config_export: {
+        success: true,
+        stdout: JSON.stringify({ conf: 'Y29uZg==', keyring: 'a2V5' }),
+      },
+      kube_join_token: { success: true, stdout: '{"token":"K10x::server:y"}' },
+    };
+    const exec = vi
+      .spyOn(localExecutorService, 'execute')
+      .mockImplementation((opts) =>
+        Promise.resolve((answers[opts.functionName] ?? { success: true }) as never)
+      );
 
     await installCluster('prod');
 
@@ -295,10 +294,12 @@ describe('installCluster ceph dispatch (wave 6b)', () => {
       user: 'root',
     });
     vi.spyOn(configService, 'allocateNetworkId').mockResolvedValue(3072);
-    const exec = vi.spyOn(localExecutorService, 'execute').mockResolvedValue({
-      success: true,
-      stdout: '{"token":"K10abc::server:def"}',
-    } as never);
+    const exec = vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) =>
+      Promise.resolve({
+        success: true,
+        stdout: opts.functionName === 'network_used' ? '[]' : '{"token":"K10abc::server:def"}',
+      } as never)
+    );
 
     await installCluster('prod');
 

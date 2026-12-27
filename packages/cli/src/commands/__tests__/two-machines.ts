@@ -34,7 +34,7 @@ export const machines = {
   /** The disks in use whose app is stopped. */
   stopped: new Set<string>(),
   /** The renet of both knows an app with two disks. An older one says nothing of them. */
-  knowsTwo: true,
+  knowsTwo: true as boolean,
   /** A call of this function gets no answer. */
   breaks: undefined as string | undefined,
   /** When the disk in use and the older one beside it were written last. */
@@ -202,6 +202,8 @@ function answer({ functionName, machineName, params }: Call): unknown {
     return refuse(guid, 'old_disk_aside', { ...machines.writes, earliestEnd: END });
   }
   switch (functionName) {
+    case 'network_used':
+      return ok([]);
     case 'repository_list':
       return living(machineName);
     case 'repository_deleted_list':

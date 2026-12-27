@@ -41,6 +41,9 @@ function stubEnvironment(): void {
 
 function execMock() {
   return vi.spyOn(localExecutorService, 'execute').mockImplementation((opts) => {
+    if (opts.functionName === 'network_used') {
+      return Promise.resolve({ success: true, stdout: '[]' } as never);
+    }
     if (opts.functionName === 'kube_join_token') {
       return Promise.resolve({
         success: true,

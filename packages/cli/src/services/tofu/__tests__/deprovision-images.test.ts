@@ -91,6 +91,15 @@ const onOther = vi.hoisted(() => () => {
   );
 });
 
+const statusNow = vi.hoisted(
+  () => () =>
+    Promise.resolve({
+      success: h.status !== undefined,
+      error: 'datastore not initialized',
+      stdout: `[datastore_status] ${JSON.stringify(h.status)}`,
+    })
+);
+
 vi.mock('node:fs', () => ({ existsSync: () => true }));
 vi.mock('../../account/licensed-machines.js', () => ({
   removeMachineAndPlace: (name: string) => {
@@ -124,15 +133,13 @@ vi.mock('../../executor/executor-factory.js', () => ({
       datastore?: string;
       commandKind?: { args: { datastore: string; sections: string } };
     }) => {
-      if (call.functionName === 'datastore_list') return listed();
-      if (call.functionName === 'repository_list') return onOther();
-      if (call.functionName === 'datastore_status') {
-        return Promise.resolve({
-          success: h.status !== undefined,
-          error: 'datastore not initialized',
-          stdout: `[datastore_status] ${JSON.stringify(h.status)}`,
-        });
-      }
+      const answers: Partial<Record<string, () => Promise<object>>> = {
+        datastore_list: listed,
+        repository_list: onOther,
+        datastore_status: statusNow,
+      };
+      const answer = answers[call.functionName];
+      if (answer) return answer();
       return call.commandKind
         ? imagesAt(call.commandKind.args.datastore, call.commandKind.args.sections)
         : askedAside(call.datastore ?? '');

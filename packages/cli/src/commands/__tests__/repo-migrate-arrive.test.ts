@@ -52,7 +52,7 @@ vi.mock('../../services/repo/move.js', async (original) => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
-    getRepository: () => Promise.resolve({ repositoryGuid: 'f', grandGuid: 'g' }),
+    getRepository: () => Promise.resolve({ repositoryGuid: 'f', grandGuid: 'g', parentGuid: 'g' }),
     setRepositoryPlacement: () => Promise.resolve(),
   },
 }));
@@ -78,7 +78,16 @@ const run = (mode = 'open') =>
     }),
   });
 
-beforeEach(() => void Object.assign(h, { order: [], licensed: false, licenceFails: false, said: [], there: 'open' }));
+beforeEach(
+  () =>
+    void Object.assign(h, {
+      order: [],
+      licensed: false,
+      licenceFails: false,
+      said: [],
+      there: 'open',
+    })
+);
 
 describe('a fork that has moved', () => {
   it('gets its licence, then its settings, and then it starts', async () => {

@@ -29,7 +29,9 @@ describe('the end of repo down', () => {
   it('with autostart on: the machine starts it again, and the command that keeps it down', () => {
     warnOfAutostart({ ref: 'shop:test', machine: 'box1' }, true);
     expect(warned).toEqual([
-      expect.stringMatching(/"box1" starts "shop:test" again.*rdc repo admin autostart disable shop:test$/),
+      expect.stringMatching(
+        /"box1" starts "shop:test" again.*rdc repo admin autostart disable shop:test$/
+      ),
     ]);
   });
 

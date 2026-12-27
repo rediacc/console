@@ -151,14 +151,24 @@ function strategyBoundError(machineName: string, strategies: string[]): CliExitE
   );
 }
 
-/** What lives there and has another place in the config. A machine that is gone for good cannot say it, and can be removed all the same. */
+/** How long a machine has to say what lives there. Two tries of a connection that nobody answers fit into it. */
+export const STRANGERS_LIMIT_MS = 20_000;
+
+/**
+ * What lives there and has another place in the config. A machine that is gone for good cannot say it, and can be removed all
+ * the same: one that fails to answer, or does not within the limit, is named with what could not be checked.
+ */
 async function strangersToName(machineName: string): Promise<string[]> {
-  try {
-    return await strangersOn(machineName);
-  } catch {
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), STRANGERS_LIMIT_MS);
+  });
+  const answer = strangersOn(machineName).catch(() => undefined);
+  const strangers = await Promise.race([answer, limit]).finally(() => clearTimeout(timer));
+  if (strangers === undefined) {
     outputService.warn(t('commands.machine.remove.strangersUnknown', { name: machineName }));
-    return [];
   }
+  return strangers ?? [];
 }
 
 function strangersError(machineName: string, strangers: string[]): CliExitError {

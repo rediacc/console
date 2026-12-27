@@ -63,12 +63,12 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/cluster/cluster-fork.ts:379",
-      "packages/cli/src/services/cluster/cluster-fork.ts:404",
-      "packages/cli/src/services/cluster/cluster-fork.ts:414",
-      "packages/cli/src/services/cluster/cluster-fork.ts:421",
-      "packages/cli/src/services/cluster/cluster-fork.ts:440",
-      "packages/cli/src/services/cluster/cluster-fork.ts:459"
+      "packages/cli/src/services/cluster/cluster-fork.ts:384",
+      "packages/cli/src/services/cluster/cluster-fork.ts:409",
+      "packages/cli/src/services/cluster/cluster-fork.ts:419",
+      "packages/cli/src/services/cluster/cluster-fork.ts:426",
+      "packages/cli/src/services/cluster/cluster-fork.ts:445",
+      "packages/cli/src/services/cluster/cluster-fork.ts:464"
     ]
   }
 }

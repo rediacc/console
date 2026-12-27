@@ -316,6 +316,18 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
     argv: ['j1', '--older-than', '1h'],
     message: '--older-than needs --stale.',
   },
+  {
+    path: 'repo delete',
+    rule: 0,
+    argv: ['shop', '--old-disk', '--now'],
+    message: '--old-disk cannot be combined with --now.',
+  },
+  {
+    path: 'repo migrate',
+    rule: 0,
+    argv: ['shop', '--to', 'm', '--abandon', '--skip-dns'],
+    message: '--abandon cannot be combined with --skip-dns.',
+  },
   { path: 'repo prune', rule: 0, argv: ['--offline'], message: '--offline needs --apply.' },
   { path: 'repo prune', rule: 1, argv: ['--apply'], message: '--apply needs <ref>.' },
   {

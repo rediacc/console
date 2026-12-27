@@ -91,13 +91,16 @@ describe('assertRepoMountedOnMachine', () => {
     expect(notWhereExpected).toHaveBeenCalledWith({ guid: REPO_GUID, machine: MACHINE });
   });
 
-  it.each([true, false])('one that is there (mounted: %s) costs no further call', async (mounted) => {
-    const stdout = listResultStdout([{ name: REPO_GUID, mounted }]);
-    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
-    await assertRepoMountedOnMachine(REPO_NAME, REPO_GUID, MACHINE).catch(() => undefined);
-    expect(mockExecute).toHaveBeenCalledTimes(1);
-    expect(notWhereExpected).not.toHaveBeenCalled();
-  });
+  it.each([true, false])(
+    'one that is there (mounted: %s) costs no further call',
+    async (mounted) => {
+      const stdout = listResultStdout([{ name: REPO_GUID, mounted }]);
+      mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
+      await assertRepoMountedOnMachine(REPO_NAME, REPO_GUID, MACHINE).catch(() => undefined);
+      expect(mockExecute).toHaveBeenCalledTimes(1);
+      expect(notWhereExpected).not.toHaveBeenCalled();
+    }
+  );
 
   it('silently passes when the executor reports failure', async () => {
     mockExecute.mockResolvedValue({

@@ -10,6 +10,8 @@
  * an ID another device already placed there.
  */
 import { t } from '../../i18n/index.js';
+import { ERROR_CODES } from '../../types/errors.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
 import { getExecutor, requestNetworkIdAuto } from '../executor/executor-factory.js';
 import type { ExecuteResult } from '../executor/types.js';
@@ -28,6 +30,24 @@ export interface NetworkIdTarget {
 export class NetworkIdUndiscoverableError extends ValidationError {
   constructor(repository: string, machine: string) {
     super(t('errors.repo.networkIdUndiscoverable', { repository, machine }));
+  }
+}
+
+/** The machine did not say which network IDs it uses, so none is given to something new on it. */
+export class NetworkIdsUnknownError extends CliExitError {
+  constructor(machine: string) {
+    super(ERROR_CODES.NETWORK_ERROR, t('errors.repo.networkIdsUnknown', { machine }), {
+      retryable: true,
+      next: {
+        summary: t('errors.repo.networkIdsUnknownNext'),
+        options: [
+          {
+            description: t('errors.repo.networkIdsUnknownLook', { machine }),
+            run: `rdc machine health ${machine}`,
+          },
+        ],
+      },
+    });
   }
 }
 
@@ -69,8 +89,7 @@ async function discoverNetworkId(input: {
 /**
  * Every network ID with a footprint on `machine` (repos in every datastore,
  * k3s members, units, loopback aliases), from renet's `network_used`.
- * `undefined` when the machine cannot answer, including a renet that predates
- * the function (rollout skew), so callers fall back to the probe's listed IDs.
+ * `undefined` when the machine did not answer.
  */
 async function machineUsedNetworkIds(machine: string): Promise<number[] | undefined> {
   let result: ExecuteResult;
@@ -116,12 +135,14 @@ function claimIds(line: string): number[] | undefined {
     .filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0);
 }
 
-/** The target machine's used set, or `fallback` when it cannot answer. */
-export async function targetFloor(
-  target: NetworkIdTarget,
-  fallback: number[] = []
-): Promise<number[]> {
-  return (await machineUsedNetworkIds(target.machine)) ?? fallback;
+/**
+ * The network IDs that the target machine uses. A machine that uses none answers with an empty list. One that does not answer is
+ * no empty list: a number that another repository has there would take over what is set for that one, so nothing gets a new number.
+ */
+export async function targetFloor(target: NetworkIdTarget): Promise<number[]> {
+  const used = await machineUsedNetworkIds(target.machine);
+  if (used === undefined) throw new NetworkIdsUnknownError(target.machine);
+  return used;
 }
 
 /** Allocate in the active config with `floor` as the target machine's used set. */
@@ -255,6 +276,7 @@ function toConflict(raw: Record<string, unknown>): NetworkIdConflict | undefined
  * (the machine wins, D4(a)); an ID in use allocates past the holder, above the
  * machine's used set. `undefined` when the mismatch names a persisted ID this
  * run already saw refused: the repo can only run on that ID, so no retry can succeed.
+ * `undefined` as well when the machine does not say which IDs it uses.
  */
 export async function nextNetworkIdAfterConflict(
   conflict: NetworkIdConflict,
@@ -265,7 +287,9 @@ export async function nextNetworkIdAfterConflict(
   if (conflict.code === 'network_id_mismatch' && conflict.persistedNetworkId !== undefined) {
     return refused.includes(conflict.persistedNetworkId) ? undefined : conflict.persistedNetworkId;
   }
-  const used = await targetFloor(target);
+  const used = await machineUsedNetworkIds(target.machine);
+  // The refusal that is there already is what the caller shows then.
+  if (used === undefined) return undefined;
   return allocate([...new Set([...used, ...refused, conflict.networkId])]);
 }
 

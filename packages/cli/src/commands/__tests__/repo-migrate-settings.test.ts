@@ -262,7 +262,8 @@ describe('a move that goes on after a break', () => {
     steps: [
       { name: 'moveArrived' },
       {
-        name: 'moveComplete',
+        // As a ticket names a step that compares the app first.
+        name: 'moveComplete-guarded',
         params: { guid: 'f', source: 'm1', target: 'm2', settings: startedAt, ...more },
       },
     ],

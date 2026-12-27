@@ -5,12 +5,12 @@
 
 import { configService } from '../config/config-resources.js';
 import { holdsNothing } from '../repo/orphan-repos.js';
+import { enabledStrategiesOf } from './backup-schedule-repo-change.js';
 import {
   machineUnitSpecs,
   type ScheduleUnitSpec,
   specRepoGuids,
 } from './backup-schedule-targets.js';
-import { enabledStrategiesOf } from './backup-schedule-repo-change.js';
 
 /** Whether any of these units covers a repository that the config has on the machine. */
 export async function coversOwn(

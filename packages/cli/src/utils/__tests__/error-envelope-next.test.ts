@@ -113,9 +113,11 @@ describe('error envelope — next field', () => {
     setOutputFormat('json');
     for (const make of [busy, stateMismatch]) {
       expect(envelopeOf(make('held', { next: sampleNext })).next).toEqual(sampleNext);
-      // Control: without a way on the report is one.
-      expect(runs(envelopeOf(make('held')).next.options)).toEqual(['rdc feedback report --last']);
     }
+    // Control: without a way on the report is one. Something that is busy is never one.
+    const bare = envelopeOf(stateMismatch('held'));
+    expect(runs(bare.next.options)).toEqual(['rdc feedback report --last']);
+    expect(envelopeOf(busy('held'))).not.toHaveProperty('next');
   });
 
   it('TTY output renders "What to do:" with bulleted options', () => {

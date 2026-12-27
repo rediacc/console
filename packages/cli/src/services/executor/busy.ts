@@ -27,15 +27,7 @@ export interface BusyWith {
 }
 
 type Kind =
-  | 'backup'
-  | 'start'
-  | 'stop'
-  | 'copy'
-  | 'move'
-  | 'restore'
-  | 'resize'
-  | 'promote'
-  | 'delete';
+  'backup' | 'start' | 'stop' | 'copy' | 'move' | 'restore' | 'resize' | 'promote' | 'delete';
 
 /** A function of a job (`repository_up`) or the words of a command (`renet repository up`), in one spelling. */
 const KINDS: Readonly<Record<string, Kind>> = {

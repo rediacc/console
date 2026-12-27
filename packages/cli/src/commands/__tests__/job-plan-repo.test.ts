@@ -189,7 +189,8 @@ let answer: Record<string, unknown>;
 beforeEach(() => {
   vi.clearAllMocks();
   plain.calls.length = 0;
-  plain.stdoutFor = {};
+  // A machine that uses no network number says so with an empty list.
+  plain.stdoutFor = { network_used: '[]' };
   plain.answer = { success: true, exitCode: 0, durationMs: 0, state: 'succeeded', stdout: '' };
   mockListRepositories.mockResolvedValue([]);
   vi.mocked(configService.getRepository).mockResolvedValue(undefined);

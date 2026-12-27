@@ -381,16 +381,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       descriptionOverride:
         'Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume',
       requiredArgs: ['ref'],
-      excludeOptions: [
-        'all',
-        'machine',
-        'parallel',
-        'concurrency',
-        'yes',
-        'debug',
-        'skip-router-restart',
-        'dry-run',
-      ],
+      excludeOptions: ['all', 'machine', 'yes', 'debug', 'skip-router-restart', 'dry-run'],
     },
   },
 
@@ -403,8 +394,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       requiredArgs: ['ref'],
-      // A delete at once is a person's word alone, so no tool offers it.
-      excludeOptions: ['debug', 'skip-router-restart', 'dry-run', 'now'],
+      // A delete at once and the end of an older disk are a person's word alone, so no tool offers them.
+      excludeOptions: ['debug', 'skip-router-restart', 'dry-run', 'now', 'old-disk'],
     },
   },
 

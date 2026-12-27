@@ -127,10 +127,12 @@ async function lookAgain({
   }
 }
 
-async function callMachine(returning: Returning, althoughMoved: boolean): Promise<ExecuteResult> {
+async function callMachine(
+  returning: Returning,
+  spare: number,
+  althoughMoved: boolean
+): Promise<ExecuteResult> {
   const { name, machine, datastore, isRenamed, debug } = returning;
-  // Only taken when another repository has its old number by now.
-  const spare = await allocateNetworkIdWithFloor(await targetFloor({ machine }));
   return await getExecutor().execute({
     functionName: 'repository_undelete',
     machineName: machine,
@@ -205,10 +207,12 @@ export async function bringBack(
   returning: Returning,
   althoughMoved = false
 ): Promise<UndeleteOutcome> {
+  // Only taken when another repository has its old number by now. Asked first: a machine that is silent leaves the config as it is.
+  const spare = await allocateNetworkIdWithFloor(await targetFloor({ machine: returning.machine }));
   const restored = await restoreEntry(returning);
   let result: ExecuteResult;
   try {
-    result = await callMachine(returning, althoughMoved);
+    result = await callMachine(returning, spare, althoughMoved);
   } catch (error) {
     await undoUnlessBack(
       returning,

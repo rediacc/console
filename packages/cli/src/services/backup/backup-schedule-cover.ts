@@ -57,6 +57,8 @@ interface Deploy {
   covered: Map<string, string[]>;
   config: RdcConfig;
   machineName: string;
+  /** The datastores on which the machine lists no repository: nothing there loses a backup. */
+  empty: readonly string[];
 }
 
 const unknownOn = (datastore: string): string =>
@@ -107,7 +109,7 @@ function strangersOf({ deployed, config }: Deploy): Map<string, Set<string | und
 
 /** What loses its scheduled backup. */
 function lostCover(deploy: Deploy): string[] {
-  const { deployed, written, covered, config, machineName } = deploy;
+  const { deployed, written, covered, config, machineName, empty } = deploy;
   const originals = originalsByDatastore(config, machineName);
   const wasCovered = (path: string, guid: string): boolean =>
     deployed?.some((snapshot) => takesIn(snapshot, path, guid)) ?? true;
@@ -125,7 +127,10 @@ function lostCover(deploy: Deploy): string[] {
       )
     : originals.map(({ path }) => path);
   const narrowed = wereWide.filter(
-    (path) => wideOn(written, path).length === 0 && !isRecordedAway(path, config, machineName)
+    (path) =>
+      wideOn(written, path).length === 0 &&
+      !empty.includes(path) &&
+      !isRecordedAway(path, config, machineName)
   );
   return [
     ...new Set(known.map(namesIn(config))),
@@ -253,7 +258,8 @@ function doubtfulForks(answer: string, { covered, config, machineName }: Deploy)
 export async function guardOriginalsCover(
   machineName: string,
   specs: ScheduleUnitSpec[],
-  options: { dryRun?: boolean; adoptOrigin?: boolean; force?: boolean }
+  options: { dryRun?: boolean; adoptOrigin?: boolean; force?: boolean },
+  empty: readonly string[] = []
 ): Promise<void> {
   const config = await configService.getCurrent();
   if (!config) return;
@@ -262,6 +268,7 @@ export async function guardOriginalsCover(
   const deploy: Deploy = {
     deployed: answer === undefined ? undefined : parseSnapshots(answer),
     ...{ written, covered: coverageByGuid(written, config, machineName), config, machineName },
+    empty,
   };
   type Loss = 'coverEnds' | 'coverEndsUnread' | 'coverThins' | 'coverThinsUnread' | 'coverForkEnds';
   const say = (key: Loss, repos: string[]): string[] =>

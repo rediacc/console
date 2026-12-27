@@ -46,7 +46,9 @@ vi.mock('../../provision/infra-provision.js', () => ({
   removeMachineDnsRecords: h.removeDns,
 }));
 // The guard on foreign images has its own test (deprovision-images.test.ts); here every machine passes it.
-vi.mock('../../repo/orphan-repos.js', () => ({ assertImagesNamed: () => Promise.resolve() }));
+vi.mock('../../repo/orphan-repos.js', () => ({
+  assertImagesNamed: () => Promise.resolve({ holds: [] }),
+}));
 vi.mock('../../renet/machine-bootstrap.js', () => ({}));
 vi.mock('../../renet/renet-execution.js', () => ({ readSSHKey: vi.fn() }));
 vi.mock('../executor.js', () => ({

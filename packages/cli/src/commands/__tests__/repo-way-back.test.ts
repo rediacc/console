@@ -282,6 +282,20 @@ describe('an app that moved with a fork', () => {
     ]);
   });
 
+  it('a machine that does not say its network numbers: the entry never goes live, and the machine is not told to bring it back', async () => {
+    await run('delete', `shop:latest@${NEW}`, '-y');
+    const before = [structuredClone((await document()).resources?.repositories), await archive()];
+    const live = vi.spyOn(configService, 'restoreArchivedRepository');
+    h.breaks = 'network_used';
+    const error = await failureOf('undelete', `shop@${OLD}`, '-y');
+    const wentLive = live.mock.calls.length;
+    live.mockRestore();
+    expect(error).toMatchObject({ message: expect.stringContaining('networkIdsUnknown') });
+    expect(wentLive).toBe(0);
+    expect(h.calls.map((c) => c.functionName)).not.toContain('repository_undelete');
+    expect([(await document()).resources?.repositories, await archive()]).toEqual(before);
+  });
+
   it('an undo that cannot be saved says so, with the words of the machine and the way on', async () => {
     await run('delete', `shop:latest@${NEW}`, '-y');
     const undo = vi.spyOn(configService, 'undoRestore').mockRejectedValue(new Error('disk full'));
@@ -406,7 +420,8 @@ describe('a start that another job refuses reaches the person as it was thrown',
       expect(error).toMatchObject({ code, exitCode, ...(details && { details }) });
       expect(error).toMatchObject({ message: expect.stringContaining(message) });
       expect((error as CliExitError).retryable).toBe(retryable);
-      expect(nextOf(error).slice(0, 1)).toEqual(next?.options?.map(({ run }) => run) ?? []);
+      const runs = next?.options?.map(({ run }) => run) ?? [];
+      expect(nextOf(error).slice(0, runs.length)).toEqual(runs);
       // Nothing was started, so the config is as it was.
       expect(await live()).toEqual(before);
     }

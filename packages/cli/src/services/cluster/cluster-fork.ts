@@ -179,6 +179,12 @@ export async function forkCluster(
   // 0b. Give the dest members SOURCE-ceph access + the rbd/sqlite3 tooling the adopt/attach + kine-scrub need (findings #7/#15), createCluster only seeds a cluster's own nodes with its own ceph.
   await prepareForkDest(clusterName, source, dstMembers, options.debug);
 
+  // A node that does not say its numbers is found out before anything is made. The control node is asked again once the clones are
+  // attached, which bring numbers of their own.
+  await targetFloor({ machine: dstControl.name });
+  const agentNets = new Map<string, number>();
+  for (const { name } of dstAgents) agentNets.set(name, await allocateAgentNetworkId(name));
+
   const snapshot = `fork-${options.tag}`;
   outputService.info(
     `Fork "${clusterName}" -> "${options.cluster}" [${options.tag}, writes=${writes}]: ` +
@@ -270,13 +276,12 @@ export async function forkCluster(
   const forkEndpoint = serverUrl(dstControl.ip);
   for (const agent of dstAgents) {
     outputService.info(`  fresh agent join ${agent.name} (${agent.ip})...`);
-    const agentNet = await allocateAgentNetworkId(agent.name);
     await dispatch(
       'kube_join',
       agent.name,
       {
         mount_path: clusterMount(options.cluster),
-        network_id: agentNet,
+        network_id: agentNets.get(agent.name),
         role: 'agent',
         token,
         endpoint: forkEndpoint,
