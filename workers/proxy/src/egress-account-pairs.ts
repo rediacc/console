@@ -214,6 +214,11 @@ export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
   },
   {
     method: 'POST',
+    pattern: /^\/account\/api\/v1\/proxy\/account\/app-lookup\/sample$/,
+    query: NO_QUERY,
+  },
+  {
+    method: 'POST',
     pattern: /^\/account\/api\/v1\/proxy\/account\/app-summary-yes\/take$/,
     query: NO_QUERY,
   },

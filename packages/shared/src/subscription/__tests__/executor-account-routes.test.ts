@@ -326,6 +326,12 @@ const SERVED: [string, string, string, string][] = [
   ['feedback report', 'POST', '/account/api/v1/feedback', 'feedback'],
   ['the chat, an app by its name', 'POST', '/account/api/v1/app-lookup', 'app-lookup'],
   [
+    'the chat, the sample files of an app',
+    'POST',
+    '/account/api/v1/app-lookup/sample',
+    'app-lookup/sample',
+  ],
+  [
     'the chat, the yes to an app summary',
     'POST',
     '/account/api/v1/app-summary-yes/take',
