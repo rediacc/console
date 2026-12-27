@@ -970,7 +970,7 @@ describe('buildRouterRefreshCommand', () => {
     const cmd = buildRouterRefreshCommand('/usr/lib/rediacc/renet/1.2.3/renet', '/c/renet');
     const active = cmd.indexOf('sudo systemctl is-active --quiet rediacc-router && ');
     const install = cmd.indexOf("sudo '/usr/lib/rediacc/renet/1.2.3/renet' proxy install");
-    const restart = cmd.indexOf('&& sudo systemctl restart rediacc-router && echo RESTARTED');
+    const restart = cmd.indexOf('then sudo systemctl restart rediacc-router && echo RESTARTED');
     expect(active).toBe(0);
     expect(install).toBeGreaterThan(active);
     expect(restart).toBeGreaterThan(install);

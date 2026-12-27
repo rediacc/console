@@ -1441,6 +1441,7 @@
   "commands.machine.infra.description": "Manage infrastructure configuration (proxy, DNS, certificates)",
   "commands.machine.infra.push.description": "Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). Run 'machine infra set <machine>' first",
   "commands.machine.infra.push.descriptionShort": "Push infrastructure config to machine",
+  "commands.machine.infra.push.failedOnTheWay": "{{name}} is set up, but its infra push failed, so its apps may not be reachable under their domain. Repeat the push with: rdc machine infra push {{name}}. The error: {{error}}",
   "commands.machine.infra.push.success": "Infrastructure config pushed to \"{{name}}\"",
   "commands.machine.infra.set.description": "Set infrastructure configuration for a machine (machine-specific: IPs, domain, ports; shared: cert email, CF DNS token)",
   "commands.machine.infra.set.descriptionShort": "Set infrastructure configuration for a machine",

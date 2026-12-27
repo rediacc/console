@@ -12,6 +12,7 @@ import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import { machineConnections } from '../../services/machine/machine-connection.js';
 import { guardMachineRemoval } from '../../services/machine/machine-remove-guard.js';
 import { pushInfraConfig } from '../../services/provision/infra-provision.js';
+import { infraPushFailed } from '../../services/provision/infra-push-failed.js';
 import { acquireRemoteRenet, readSSHKey } from '../../services/renet/renet-execution.js';
 import { REMOTE_RENET_PATH } from '../../services/renet/renet-provisioner.js';
 import { deployAllRepoKeys } from '../../services/repo/repo-key-deployment.js';
@@ -72,8 +73,9 @@ export async function postSetupMachineTasks(name: string, debug?: boolean): Prom
       outputService.info(t('commands.machine.provision.configuringInfra', { name }));
       await pushInfraConfig(name, { debug, onRefusal: 'warn' });
     }
-  } catch {
-    // push-infra failure is non-fatal during setup
+  } catch (error) {
+    // non-fatal, but visible: without its proxy the apps of the machine are not reachable
+    outputService.warn(infraPushFailed(name, error));
   }
 }
 

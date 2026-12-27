@@ -8,7 +8,9 @@ const { executed } = vi.hoisted(() => ({
 
 /** The config of a served run. */
 const held = vi.hoisted(() => vi.fn<() => object | undefined>(() => undefined));
-vi.mock('../../i18n/index.js', () => ({ t: (k: string) => k }));
+vi.mock('../../i18n/index.js', () => ({
+  t: (k: string, p?: { error?: string }) => (p?.error ? `${k} ${p.error}` : k),
+}));
 const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('../../services/account/license-contact.js', () => ({
   confirmLicenseContact: contactMock,
@@ -99,6 +101,20 @@ describe('machine setup command', () => {
     expect(pushInfraConfig).toHaveBeenCalledExactlyOnceWith(
       'm1',
       expect.objectContaining({ onRefusal: 'warn' })
+    );
+  });
+
+  it('says a push that fails and goes on', async () => {
+    const { configService } = await import('../../services/config/config-resources.js');
+    const { outputService } = await import('../../services/core/output.js');
+    const { pushInfraConfig } = await import('../../services/provision/infra-provision.js');
+    vi.mocked(configService.getLocalConfig).mockResolvedValueOnce({
+      machines: { m1: { infra: { baseDomain: 'example.com' } } },
+    } as never);
+    vi.mocked(pushInfraConfig).mockRejectedValueOnce(new Error('the proxy does not run'));
+    await postSetupMachineTasks('m1');
+    expect(outputService.warn).toHaveBeenCalledWith(
+      'commands.machine.infra.push.failedOnTheWay the proxy does not run'
     );
   });
 

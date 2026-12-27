@@ -891,6 +891,7 @@
         "push": {
           "description": "Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). Run 'machine infra set <machine>' first",
           "descriptionShort": "Push infrastructure config to machine",
+          "failedOnTheWay": "{{name}} is set up, but its infra push failed, so its apps may not be reachable under their domain. Repeat the push with: rdc machine infra push {{name}}. The error: {{error}}",
           "success": "Infrastructure config pushed to \"{{name}}\""
         },
         "set": {

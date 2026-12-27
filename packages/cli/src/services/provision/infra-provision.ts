@@ -29,6 +29,7 @@ import {
   type DnsAction,
   isRefusal,
 } from './cloudflare-dns.js';
+import { infraPushFailed } from './infra-push-failed.js';
 
 /** See {@link PushInfraOptions.onRefusal}. */
 type OnRefusal = 'stop' | 'warn';
@@ -376,7 +377,11 @@ bindStepHandler('ensureMachineDns', ({ machine, params }) =>
  * the step, as the inline call aborted the command: the step is reported and stays pending for the next observer.
  */
 bindStepHandler('pushProvisionedInfra', async ({ machine, params }) => {
-  await pushInfraConfig(machine, { debug: params.debug === true, onRefusal: 'warn' });
+  try {
+    await pushInfraConfig(machine, { debug: params.debug === true, onRefusal: 'warn' });
+  } catch (error) {
+    throw new Error(infraPushFailed(machine, error), { cause: error });
+  }
 });
 
 /**

@@ -390,6 +390,13 @@ describe('machine provision', () => {
     expect(infra).toMatchObject({ baseDomain: 'example.com', publicIPv4: '203.0.113.7' });
   });
 
+  it('a step that fails after the setup is named, and no completion is announced', async () => {
+    await provision('--base-domain', 'example.com');
+
+    expect(mocks.warn).toHaveBeenCalledWith(expect.stringContaining('setMachineInfra'));
+    expect(mocks.success).not.toHaveBeenCalled();
+  });
+
   it('returns the ticket past the attach window without announcing completion', async () => {
     answer = RUNNING;
 

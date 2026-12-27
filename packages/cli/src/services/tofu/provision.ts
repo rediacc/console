@@ -22,6 +22,7 @@ import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { setExitCode } from '../core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../jobs/command-job.js';
+import { outstandingSteps } from '../jobs/run-job.js';
 import { type PlannedStep, planStep } from '../jobs/steps.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { removeMachineDnsRecords } from '../provision/infra-provision.js';
@@ -276,6 +277,15 @@ export async function createCloudMachine(
     const message = setupFailureMessage(outcome.result);
     outputService.warn(message);
     throw new CliExitError(ERROR_CODES.INFRA_FAILED, message, { exitCode });
+  }
+
+  const unfinished = outstandingSteps(outcome.steps);
+  if (unfinished.length > 0) {
+    outputService.warn(
+      t('commands.job.stepsUnfinished', { verb: 'machine provision', steps: unfinished.join(', ') })
+    );
+    setExitCode(1);
+    return;
   }
 
   outputService.success(t('commands.machine.provision.completed', { name: machineName, ip: ipv4 }));

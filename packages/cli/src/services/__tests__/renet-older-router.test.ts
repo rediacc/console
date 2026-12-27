@@ -17,6 +17,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { engineSaid } from '../renet/router-engine.js';
 
 const h = vi.hoisted(() => ({
   info: vi.fn(),
@@ -315,7 +316,7 @@ describe('a router that runs an older engine', () => {
     expect([...restartLines(), ...warnings()]).toEqual([]);
   });
 
-  it('that the machine has restarted, and whose unit cannot be written anew, is one line with what repeats it', async () => {
+  it('that the machine has restarted, and whose install fails without a reason, is one warning with what repeats it', async () => {
     await command({ deferRouterRefresh: true });
     Object.assign(machine, { router: 'current', unitStays: true });
     await endOfSetup();
@@ -324,7 +325,7 @@ describe('a router that runs an older engine', () => {
     expect(warnings()).toEqual([
       expect.stringMatching(
         // The engine that was tried, by its path: a bare `renet` can be another one.
-        /unit of rediacc-router on web could not be written anew, so it can still be.*rdc term connect web -c "sudo \/r\/renet proxy install && /
+        /proxy on web was not installed anew by the updated engine: it gave no reason\.\nTo repeat the install: rdc term connect web -c "sudo \/r\/renet proxy install && /
       ),
     ]);
   });
@@ -333,6 +334,49 @@ describe('a router that runs an older engine', () => {
     await command({}, { access: 'read-only' });
     expect(sftp.exec.mock.calls.some(([c]) => c.includes('ROUTER_OLD'))).toBe(false);
     expect(machine.restarts).toBe(0);
+  });
+});
+
+describe('an install of the router that fails', () => {
+  const said = (text: string) => `INSTALL_SAID ${Buffer.from(text).toString('base64')}\n`;
+  const FATAL =
+    'time="t" level=fatal msg="No site is reachable.\\nStart it with: sudo renet proxy up"\n';
+  const paths = { slot: '/r/renet', current: '/c/renet' };
+  const refreshed = async (answer: string, onlyIfOlder = false) => {
+    vi.resetModules();
+    const { refreshServices } = await import('../renet/router-engine.js');
+    const exec = vi.fn((c: string) =>
+      Promise.resolve(c.includes('daemons upgrade') ? '{"processes":[]}' : answer)
+    );
+    return refreshServices({ exec }, paths, { name: 'web', host: 'h' }, onlyIfOlder);
+  };
+
+  it.each([
+    ['after an update', `${said(FATAL)}RESTART_FAILED\n`, false],
+    ['of a router on the engine already', `${said(FATAL)}UNIT_STAYS\n`, true],
+  ])('is told in the words of the engine %s, and fails nothing', async (_name, answer, late) => {
+    await expect(refreshed(answer, late)).resolves.toMatchObject({ restarted: false });
+    const told = warnings().filter((l) => l.includes('No site is reachable.'));
+    expect(told).toEqual([
+      expect.stringMatching(/on web .*No site is reachable\.\nStart it with: sudo renet proxy up/s),
+    ]);
+    expect(warnings().join()).not.toMatch(/could not be written anew|level=/);
+  });
+
+  it.each([
+    ['RESTART_FAILED', false],
+    ['UNIT_STAYS', true],
+  ])('is no failure while another call replaces the router (%s)', async (word, late) => {
+    await refreshed(`INSTALL_BUSY\n${said('infra push holds it')}${word}\n`, late);
+    expect(warnings()).toEqual([
+      'The proxy on web was not installed anew yet: infra push holds it\nA later command tries it again.',
+    ]);
+  });
+
+  it('is told as it is when the engine wrote no log line, and words in it decide nothing', async () => {
+    const answer = `${said('sh: RESTARTED: not found')}RESTART_FAILED\n`;
+    await expect(refreshed(answer)).resolves.toMatchObject({ restarted: false, staysOlder: true });
+    expect(warnings().some((l) => l.includes('sh: RESTARTED: not found'))).toBe(true);
   });
 });
 
@@ -414,6 +458,9 @@ describe('the look itself, in a real shell', () => {
     for (const pid of ['0', '', '999999999']) expect(await look(pid, '/bin/sh')).toEqual(['END']);
   });
 
+  const SAID = 'The router does not serve: "web" is held.\nStart it with: sudo renet proxy up';
+  const FAILS = `echo 'time="t" level=info msg="first"' >&2; printf '%s\\n' 'time="t" level=fatal msg=${JSON.stringify(SAID)}' >&2; exit 1`;
+
   it('restarts a running router only, and notes for which engine it did', async () => {
     const { buildRouterRefreshCommand } = await import('../renet/router-engine.js');
     const renet = join(dir, 'renet');
@@ -422,7 +469,7 @@ describe('the look itself, in a real shell', () => {
     script('cat', 'exec /bin/cat "$@"');
     const refresh = (isActive: boolean, installs: boolean) => {
       script('systemctl', `[ "$1" = restart ] || exit ${isActive ? 0 : 3}`);
-      script('renet', `exit ${installs ? 0 : 1}`);
+      script('renet', installs ? 'exit 0' : `echo on stdout; ${FAILS}`);
       rmSync(join(dir, 'noted'), { force: true });
       const command = buildRouterRefreshCommand(renet, renet);
       const env = { PATH: `${dir}:/usr/bin:/bin` };
@@ -431,7 +478,40 @@ describe('the look itself, in a real shell', () => {
     };
     expect(refresh(false, true)).toEqual(['', false]);
     expect(refresh(true, true)).toEqual(['RESTARTED', true]);
-    expect(refresh(true, false)).toEqual(['RESTART_FAILED', false]);
+    // Noted as well: each try can take the proxy away for a moment, so the next command does not repeat it.
+    const [failed, isNoted] = refresh(true, false);
+    expect([failed, isNoted]).toEqual([
+      expect.stringMatching(/^INSTALL_SAID \S+\nRESTART_FAILED$/),
+      true,
+    ]);
+    expect(engineSaid(String(failed))).toBe(SAID);
+  });
+
+  it('is noted before the install begins, and taken back when only the restart has failed', async () => {
+    const { buildRouterRefreshCommand } = await import('../renet/router-engine.js');
+    const noted = join(dir, 'noted');
+    rmSync(noted, { force: true });
+    script('sudo', 'exec "$@"');
+    script('tee', `cat > ${noted}`);
+    script('cat', 'exec /bin/cat "$@"');
+    script(
+      'rm',
+      `case "$*" in *rediacc-router.restarted-for) exec /bin/rm -f ${noted} ;; esac; exit 1`
+    );
+    script('systemctl', '[ "$1" != restart ]');
+    // An install can take minutes. A second command that looks meanwhile has to find the note.
+    script('renet', `[ -e ${noted} ] && echo seen > ${join(dir, 'seen')}`);
+    const env = { PATH: `${dir}:/usr/bin:/bin` };
+    const command = buildRouterRefreshCommand(join(dir, 'renet'), join(dir, 'renet'));
+    const said = execFileSync('/bin/sh', ['-c', command], { env, encoding: 'utf-8' }).trim();
+    expect(existsSync(join(dir, 'seen'))).toBe(true);
+    expect([said, existsSync(noted)]).toEqual(['RESTART_FAILED', false]);
+    // Another call is replacing the router: this one did nothing, so it is no try, and the next command makes one.
+    script('renet', 'echo held >&2; exit 75');
+    const busy = execFileSync('/bin/sh', ['-c', command], { env, encoding: 'utf-8' }).trim();
+    expect(busy).toMatch(/^INSTALL_BUSY\nINSTALL_SAID \S+\nRESTART_FAILED$/);
+    expect([engineSaid(busy), existsSync(noted)]).toEqual(['held', false]);
+    rmSync(join(dir, 'rm'));
   });
 
   it('a router that the machine has restarted by itself still gets its unit written anew', async () => {
@@ -441,7 +521,7 @@ describe('the look itself, in a real shell', () => {
       writeFileSync(unit, 'as before');
       script('sudo', 'exec "$@"');
       script('systemctl', 'exit 0');
-      script('renet', installs ? `printf '%s' '${after}' > ${unit}` : 'exit 1');
+      script('renet', installs ? `printf '%s' '${after}' > ${unit}` : FAILS);
       const env = { PATH: `${dir}:/usr/bin:/bin` };
       const command = `set -eu; ${renewUnit(join(dir, 'renet'), unit)}`;
       return execFileSync('/bin/sh', ['-c', command], { env, encoding: 'utf-8' }).trim();
@@ -449,7 +529,10 @@ describe('the look itself, in a real shell', () => {
     expect(renew('as before')).toBe('');
     // Its text has changed, so the running router has the old one.
     expect(renew('another')).toBe('RESTARTED');
-    expect(renew('another', false)).toBe('UNIT_STAYS');
+    const failed = renew('another', false);
+    expect(failed).toMatch(/^INSTALL_SAID \S+\nUNIT_STAYS$/);
+    expect(engineSaid(failed)).toBe(SAID);
+    expect(failed).not.toContain('INSTALL_BUSY');
   });
 
   it('a restart that was put off is left out only when the router is proven to be on the engine', async () => {

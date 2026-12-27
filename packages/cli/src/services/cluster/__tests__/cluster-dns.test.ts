@@ -38,6 +38,15 @@ describe('the DNS records of a cluster', () => {
     );
   });
 
+  it('a push that fails is said with its command, and the records of the cluster are still written', async () => {
+    h.push.mockRejectedValue(new Error('the proxy does not run'));
+    await configureControlNodeDns('c1', cluster, { baseDomain: 'example.com' });
+    expect(h.warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/rdc machine infra push n1.*the proxy does not run/s)
+    );
+    expect(h.ensure).toHaveBeenCalledOnce();
+  });
+
   it('a removal that fails is said', async () => {
     h.remove.mockRejectedValue(new Error('Cloudflare refused the search'));
     await removeControlNodeDns('c1', cluster);

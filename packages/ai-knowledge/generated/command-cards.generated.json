@@ -2362,7 +2362,7 @@
         "at": "2026-12-27",
         "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
-      "sourcesHash": "3eed7dd1c59aa458cf0fab21bc87c73a8e7829bd5553ad4117dbb5437dc24d01"
+      "sourcesHash": "4790b65041f20fbe005b7a9ecdbd9dd6f14b1e46c22aac667fdd068440f6e2e2"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2448,7 +2448,7 @@
         "at": "2026-12-27",
         "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
-      "sourcesHash": "82ece2e1d99cefd0ae6f330c43659a34632ec7da0091ad410d141581302ba6af"
+      "sourcesHash": "a3405f70f60852d698e0ea12441bae81295c20969342e79d3d8c52fdfb4df17e"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2534,7 +2534,7 @@
         "at": "2026-12-27",
         "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
-      "sourcesHash": "cfa484667bf4a9cdc074b5150c678f8d8c2f8d989fe94d72b62e1ad2656f610a"
+      "sourcesHash": "c0508fdcab4d068cd515338c7d3da8b4b40c5feb00087b2f5b8163542c7c1c68"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2561,7 +2561,7 @@
         "at": "2026-12-27",
         "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
       },
-      "sourcesHash": "d6730fbfe19f0cdfb7a306045d992295578606f765af06f372592fae48decce3"
+      "sourcesHash": "5d9d8f79ae19d53e2ca4169b357d7336e2843b1f7df68295dfe13846976d8c08"
     },
     "machine status": {
       "purpose": "Shows the status of a machine, with the apps that need attention and those that run there although this config has them elsewhere.",

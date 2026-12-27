@@ -28,6 +28,32 @@ const HUB_STAYS = 'HUB_STAYS';
 /** The router is on the installed engine, and its unit could not be written anew for it ({@link renewUnit}). */
 const UNIT_STAYS = 'UNIT_STAYS';
 
+/** Before what a failed `proxy install` wrote to stderr, in base64 on one line, so that no word of it is taken for one of these. */
+const INSTALL_SAID = 'INSTALL_SAID';
+
+/** Another call is replacing the router, and `proxy install` ended with renet's exit code for that, having changed nothing. */
+const INSTALL_BUSY = 'INSTALL_BUSY';
+const BUSY_EXIT = 75;
+
+/** Shell that runs `proxy install`, true when it has worked. What it says of a failure is kept for {@link sayInstall}. */
+const tryInstall = (remoteRenetPath: string): string =>
+  `engine_said=$(sudo ${shellQuote(remoteRenetPath)} proxy install 2>&1 >/dev/null)`;
+const sayInstall = `echo "${INSTALL_SAID} $(printf %s "$engine_said" | tail -c 16000 | base64 | tr -d '\\n')"`;
+
+/** What the engine said of a failed install: the message of its last fatal line, or all of it when there is no such line. */
+export function engineSaid(output: string): string | undefined {
+  const sent = new RegExp(`^${INSTALL_SAID} (\\S+)$`, 'm').exec(output)?.[1];
+  if (!sent) return undefined;
+  const text = Buffer.from(sent, 'base64').toString('utf-8').trim();
+  const quoted = [...text.matchAll(/level=(?:fatal|error) msg=("(?:[^"\\]|\\.)*")/g)].at(-1)?.[1];
+  if (!quoted) return text;
+  try {
+    return String(JSON.parse(quoted));
+  } catch {
+    return quoted; // an escape of Go that JSON does not have
+  }
+}
+
 /** Which engine a service was last restarted for. It goes with the next boot, when the service starts anew anyway. */
 const markOf = (service: string): string => `/run/${service}.restarted-for`;
 
@@ -96,14 +122,23 @@ function warnOlderEngine(service: string, { name, host }: NamedMachine): void {
   );
 }
 
-/**
- * `proxy install` of the engine at `renetPath` failed, so the unit is the one that was there. Whether that is of an older engine,
- * whose text can name other paths, nobody has seen.
- */
-function warnUnitStays({ name, host }: NamedMachine, renetPath: string): void {
+/** `proxy install` of the engine at `renetPath` failed. Only the engine knows what that means for the proxy, so its words are passed on. */
+function warnInstallFailed(
+  { name, host }: NamedMachine,
+  renetPath: string,
+  isBusy: boolean,
+  said = 'it gave no reason.'
+): void {
+  if (isBusy) {
+    warnOnce(
+      `The proxy on ${name} was not installed anew yet: ${said}\nA later command tries it again.`,
+      `install@${host}`
+    );
+    return;
+  }
   warnOnce(
-    `The unit of ${ROUTER_SERVICE} on ${name} could not be written anew, so it can still be that of an older engine. To repeat it: rdc term connect ${name} -c "sudo ${renetPath} proxy install && sudo systemctl restart ${ROUTER_SERVICE}"`,
-    `unit@${host}`
+    `The proxy on ${name} was not installed anew by the updated engine: ${said}\nTo repeat the install: rdc term connect ${name} -c "sudo ${renetPath} proxy install && sudo systemctl restart ${ROUTER_SERVICE}"`,
+    `install@${host}`
   );
 }
 
@@ -113,13 +148,17 @@ function warnUnitStays({ name, host }: NamedMachine, renetPath: string): void {
  * active one is re-installed with `renet proxy install` before the restart: the updated binary re-renders the
  * rediacc-router unit, whose text carries the Docker socket glob, so a restart alone would leave an upgraded router
  * scanning the old socket layout (agent/plans/PLAN-renet-cross-repo-isolation.md, D5).
+ *
+ * It is noted before the install begins, which can take minutes and goes on when this connection is lost: each install can replace
+ * the proxy, so another command names the older engine and starts none beside it, nor after one that failed. Only when the
+ * restart alone has failed, or another call was replacing the router, is the note taken back, and the next command tries again.
  */
 export function buildRouterRefreshCommand(remoteRenetPath: string, currentPath: string): string {
+  const mark = markRestarted(ROUTER_SERVICE, currentPath);
   return (
     `sudo systemctl is-active --quiet ${ROUTER_SERVICE}` +
-    ` && { sudo ${shellQuote(remoteRenetPath)} proxy install >/dev/null 2>&1` +
-    ` && sudo systemctl restart ${ROUTER_SERVICE} && echo RESTARTED` +
-    ` && ${markRestarted(ROUTER_SERVICE, currentPath)} || echo RESTART_FAILED; } || true`
+    ` && { ${mark}; if ${tryInstall(remoteRenetPath)}; then sudo systemctl restart ${ROUTER_SERVICE} && echo RESTARTED` +
+    ` || { sudo rm -f ${markOf(ROUTER_SERVICE)}; echo RESTART_FAILED; }; else if [ $? = ${BUSY_EXIT} ]; then sudo rm -f ${markOf(ROUTER_SERVICE)}; echo ${INSTALL_BUSY}; else ${mark}; fi; ${sayInstall}; echo RESTART_FAILED; fi; } || true`
   );
 }
 
@@ -132,10 +171,9 @@ export function renewUnit(
   unit = `/etc/systemd/system/${ROUTER_SERVICE}.service`
 ): string {
   const sum = `sudo cksum ${unit} 2>/dev/null || true`;
-  const install = `sudo ${shellQuote(remoteRenetPath)} proxy install >/dev/null 2>&1`;
   const restart = `sudo systemctl restart ${ROUTER_SERVICE} && echo RESTARTED || echo RESTART_FAILED`;
   const whenChanged = `if [ "$unit_was" != "$(${sum})" ]; then ${restart}; fi`;
-  return `unit_was=$(${sum}); if ${install}; then ${whenChanged}; else echo ${UNIT_STAYS}; fi`;
+  return `unit_was=$(${sum}); if ${tryInstall(remoteRenetPath)}; then ${whenChanged}; else [ $? != ${BUSY_EXIT} ] || echo ${INSTALL_BUSY}; ${sayInstall}; echo ${UNIT_STAYS}; fi`;
 }
 
 /** What became of the router in a provision; nothing when it needed nothing. */
@@ -188,16 +226,21 @@ export async function refreshServices(
   const refresh = onlyIfOlder
     ? unlessCurrent(ROUTER_SERVICE, paths.current, always, renewUnit(paths.slot))
     : always;
-  const output = await sftp
+  const answer = await sftp
     .exec(`${refresh}; ${olderHubCheck(paths.current, (word) => `echo ${word}`)}`)
     .catch(() => 'RESTART_FAILED');
+  const said = engineSaid(answer);
+  const isBusy = answer.includes(INSTALL_BUSY);
+  const output = answer.replaceAll(new RegExp(`^${INSTALL_SAID} .*$`, 'gm'), '');
   const { hubStaysOlder, hasHelpedRouter } = output.includes(HUB_STAYS)
     ? leaveHub(machine)
     : await refreshHub(sftp, paths, machine);
-  if (output.includes(UNIT_STAYS)) warnUnitStays(machine, paths.slot);
+  if (said !== undefined || output.includes(UNIT_STAYS)) {
+    warnInstallFailed(machine, paths.slot, isBusy, said);
+  }
   const hasFailed = output.includes('RESTART_FAILED') || output.includes(ROUTER_STAYS);
   const routerStaysOlder = hasFailed && !hasHelpedRouter;
-  if (routerStaysOlder) warnOlderEngine(ROUTER_SERVICE, machine);
+  if (routerStaysOlder && !isBusy) warnOlderEngine(ROUTER_SERVICE, machine);
   return {
     restarted: output.includes('RESTARTED'),
     staysOlder: routerStaysOlder || hubStaysOlder,

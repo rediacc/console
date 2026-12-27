@@ -10,6 +10,7 @@ import {
   pushInfraConfig,
   removeClusterDnsRecords,
 } from '../provision/infra-provision.js';
+import { infraPushFailed } from '../provision/infra-push-failed.js';
 import { isKvmProvider } from '../tofu/provider-resolver.js';
 
 /** Base domain from a non-cluster-member machine, for public DNS inheritance. */
@@ -46,7 +47,12 @@ export async function configureControlNodeDns(
       return;
     }
     await configService.setMachineInfra(controlNode, { baseDomain, publicIPv4: machine.ip });
-    await pushInfraConfig(controlNode, { debug: options.debug, onRefusal: 'warn' });
+    try {
+      await pushInfraConfig(controlNode, { debug: options.debug, onRefusal: 'warn' });
+    } catch (error) {
+      // The records below are written by no other command, and the push can be repeated.
+      outputService.warn(infraPushFailed(controlNode, error));
+    }
     const local = await configService.getLocalConfig();
     const updated = await configService.getLocalMachine(controlNode);
     await ensureClusterDnsRecords(controlNode, clusterName, updated.infra ?? { baseDomain }, {
