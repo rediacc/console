@@ -182,12 +182,18 @@ function storeFragment(id: string, target: string, service: ComposeService): Fra
   };
 }
 
+/**
+ * Every program listens on 0.0.0.0 and not on `::`. The machine leads a listen on 0.0.0.0 to the address of the app itself; one on `::` takes the port for the whole machine, so a second app or a test copy with the same port does not start. An image that listens on `::` by default is told so in its block here, or in its package.
+ */
+const EVERY_IPV4 = '0.0.0.0';
+
 /** Block 3. From version 18 on, the image keeps its data one folder higher. */
 export function postgresqlBlock(block: BlockOf<'postgresql'>): Fragment {
   const version = Number(/:(\d+)[^/]*@/.exec(block.image)?.[1]);
   const target = version >= 18 ? '/var/lib/postgresql' : '/var/lib/postgresql/data';
   return storeFragment(block.id, target, {
     image: block.image,
+    command: ['-c', `listen_addresses=${EVERY_IPV4}`],
     environment: {
       POSTGRES_DB: block.database,
       POSTGRES_USER: block.user,
@@ -204,6 +210,7 @@ export function postgresqlBlock(block: BlockOf<'postgresql'>): Fragment {
 export function mariadbBlock(block: BlockOf<'mariadb'>): Fragment {
   return storeFragment(block.id, '/var/lib/mysql', {
     image: block.image,
+    command: [`--bind-address=${EVERY_IPV4}`],
     environment: {
       MARIADB_DATABASE: block.database,
       MARIADB_USER: block.user,
@@ -216,6 +223,7 @@ export function mariadbBlock(block: BlockOf<'mariadb'>): Fragment {
 
 /** Redis reads its password from the standard input, so no list of processes holds it. */
 const REDIS_START = `exec docker-entrypoint.sh redis-server - <<EOF
+bind ${EVERY_IPV4}
 appendonly yes
 requirepass $REDISCLI_AUTH
 EOF

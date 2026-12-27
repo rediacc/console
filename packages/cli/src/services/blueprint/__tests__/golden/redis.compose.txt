@@ -6,6 +6,8 @@ services:
       - "-c"
       - "exec docker-entrypoint.sh redis-server - <<EOF
 
+        bind 0.0.0.0
+
         appendonly yes
 
         requirepass $$REDISCLI_AUTH

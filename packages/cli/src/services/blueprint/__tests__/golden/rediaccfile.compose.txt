@@ -1,6 +1,8 @@
 services:
   db:
     image: "mariadb:11.8@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "--bind-address=0.0.0.0"
     environment:
       MARIADB_DATABASE: "wordpress"
       MARIADB_USER: "wordpress"

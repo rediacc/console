@@ -516,3 +516,17 @@ it.each(Object.keys(GOLDEN))(
     }
   }
 );
+
+describe('the address on which the stores listen', () => {
+  it.each([
+    ['postgresql', 'db', ['-c', 'listen_addresses=0.0.0.0']],
+    ['mariadb', 'db', ['--bind-address=0.0.0.0']],
+  ] as const)('%s takes IPv4 alone, so the machine leads it to the app', (block, id, command) => {
+    expect(service(GOLDEN[block]().compose, id).command).toEqual(command);
+  });
+
+  it('redis takes IPv4 alone', () => {
+    const [, , script] = service(GOLDEN.redis().compose, 'cache').entrypoint;
+    expect(script.split('\n')).toContain('bind 0.0.0.0');
+  });
+});

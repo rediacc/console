@@ -42,7 +42,7 @@
       "image": "louislam/uptime-kuma:2.5.13-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa",
       "port": 3001,
       "public": true,
-      "env": { "UPTIME_KUMA_DB_TYPE": "sqlite" },
+      "env": { "UPTIME_KUMA_DB_TYPE": "sqlite", "UPTIME_KUMA_HOST": "0.0.0.0" },
       "kept": [{ "folder": "app", "in": "/app/data" }]
     },
     {

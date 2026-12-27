@@ -84,3 +84,19 @@ describe('the catalogue', () => {
     });
   });
 });
+
+/** A second app and the test copy use the same port, which only works when the machine can lead each to its own address. */
+describe('a web program of a package listens on IPv4 alone', () => {
+  const app = (slug: string) =>
+    JSON.parse(BLUEPRINTS[slug].manifest).blocks.find(({ id }: { id?: string }) => id === 'app');
+
+  it('uptime-kuma by its setting', () => {
+    expect(app('uptime-kuma').env.UPTIME_KUMA_HOST).toBe('0.0.0.0');
+  });
+
+  it('wordpress by a file of its web server', () => {
+    expect(app('wordpress').files).toEqual([{ file: 'ports.conf', in: '/etc/apache2/ports.conf' }]);
+    const lines = BLUEPRINTS.wordpress.files['ports.conf'].split('\n');
+    expect(lines.filter((line) => /^\s*Listen/i.test(line))).toEqual(['Listen 0.0.0.0:80']);
+  });
+});

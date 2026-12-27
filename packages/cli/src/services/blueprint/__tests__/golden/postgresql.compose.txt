@@ -1,6 +1,9 @@
 services:
   db:
     image: "postgres:18.1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "-c"
+      - "listen_addresses=0.0.0.0"
     environment:
       POSTGRES_DB: "app"
       POSTGRES_USER: "app"
