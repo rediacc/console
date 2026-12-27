@@ -379,7 +379,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Stop repository Docker containers (runs Rediaccfile down). With autostart on, the machine starts it again within a few minutes. Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume',
+        'Stop repository Docker containers (runs Rediaccfile down). With autostart on, the machine starts it again within a few minutes. Does NOT unmount the encrypted volume by default. A container that the Rediaccfile down does not stop, such as one started by hand, keeps running; unmount=true stops every container first. The repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume',
       requiredArgs: ['ref'],
       excludeOptions: ['all', 'machine', 'yes', 'debug', 'skip-router-restart', 'dry-run'],
     },

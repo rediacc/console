@@ -1277,11 +1277,11 @@ Deploy or update a repository (mount, then run the Rediaccfile's up). The machin
 
 ### rdc repo down [ref]
 
-Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. An app with autostart is started again by its machine within a few minutes, and 'repo admin autostart disable <ref>' keeps it stopped. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.
+Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. A container that the Rediaccfile's down does not stop, such as one started by hand, keeps running. --unmount stops every container first. The repo stays mounted and can be restarted with 'repo up'. An app with autostart is started again by its machine within a few minutes, and 'repo admin autostart disable <ref>' keeps it stopped. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.
 
 **Options:**
 
-- `--unmount`: Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume
+- `--unmount`: Also stop every container that still runs, then unmount and lock the encrypted volume. Required before 'repo resize' or to fully secure the volume
 - `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--all`: Stop every repository whose home is --machine (batch form), its forks as well. 'repo up --all' starts forks only with --include-forks
 - `-m, --machine <name>`: With --all: the machine whose repositories to run the batch against

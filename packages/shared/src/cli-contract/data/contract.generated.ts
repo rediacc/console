@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '1bb02d6efb50f411';
+export const CLI_CONTRACT_VERSION = 'f553975175852b59';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "1bb02d6efb50f411",
+  "version": "f553975175852b59",
   "languages": [
     "en"
   ],
@@ -16173,7 +16173,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.down.description",
-      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. An app with autostart is started again by its machine within a few minutes, and 'repo admin autostart disable <ref>' keeps it stopped. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
+      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. A container that the Rediaccfile's down does not stop, such as one started by hand, keeps running. --unmount stops every container first. The repo stays mounted and can be restarted with 'repo up'. An app with autostart is started again by its machine within a few minutes, and 'repo admin autostart disable <ref>' keeps it stopped. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
       "summaryKey": "commands.repo.down.descriptionShort",
       "summary": "Stop repository Docker containers",
       "severity": "destructive",
@@ -16191,7 +16191,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.down.unmountOption",
-          "label": "Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume"
+          "label": "Also stop every container that still runs, then unmount and lock the encrypted volume. Required before 'repo resize' or to fully secure the volume"
         },
         {
           "flags": "--checkpoint",
