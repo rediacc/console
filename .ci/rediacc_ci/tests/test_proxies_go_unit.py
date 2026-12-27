@@ -494,7 +494,7 @@ def test_a_planted_defect_in_the_port_is_caught(tmp_path: pathlib.Path) -> None:
     """
     source = (ROOT / PORT_REL).read_text(encoding="utf-8")
     planted = source.replace(
-        'EXCLUDE_RE = re.compile(r"Geteuid|RequireRoot|requireRoot|testutil\\.|Getuid")',
+        'EXCLUDE_RE = re.compile(r"Geteuid|RequireRoot|requireRoot|testutil\\.(?!AsOrdinaryUser\\b)|Getuid")',
         'EXCLUDE_RE = re.compile(r"Geteuid|RequireRoot|requireRoot|Getuid")',
         1,
     )
@@ -671,7 +671,7 @@ def test_the_documented_predicate_matches_the_grep_character_for_character() -> 
     The twin's header described a NARROWER predicate than its own grep for as long as anyone had read it, and a comment cannot go red on its own. The twin is retired (PLAN-retire-bash-oracles B3), so two places remain and must hold one string: the port's docstring quotes the predicate verbatim, and `EXCLUDE_RE` equals it.
     """
     pattern = go_unit.EXCLUDE_RE.pattern
-    assert pattern == r"Geteuid|RequireRoot|requireRoot|testutil\.|Getuid"
+    assert pattern == r"Geteuid|RequireRoot|requireRoot|testutil\.(?!AsOrdinaryUser\b)|Getuid"
     assert "`%s`" % pattern in (go_unit.__doc__ or ""), (
         f"the port's docstring does not quote its own predicate {pattern!r} verbatim; "
         "a paraphrase is exactly how the documentation drifted from the grep"
@@ -687,7 +687,7 @@ def test_the_fourth_alternative_removes_nothing_extra_on_the_real_tree() -> None
     if not (renet / "pkg").is_dir():
         pytest.skip("private/renet is not checked out")
     narrow = re.compile(r"Geteuid|RequireRoot|requireRoot")
-    broad = re.compile(r"testutil\.")
+    broad = re.compile(r"testutil\.(?!AsOrdinaryUser\b)")
     fifth = re.compile(r"Getuid")
     narrow_dirs: set[str] = set()
     broad_dirs: set[str] = set()
@@ -718,6 +718,20 @@ def test_the_fourth_alternative_removes_nothing_extra_on_the_real_tree() -> None
     )
     # The union is what the proxy actually excludes.
     assert set(go_unit.excluded_dirs(renet)) == narrow_dirs | broad_dirs | fifth_dirs
+
+
+def test_the_helper_for_an_ordinary_user_excludes_no_package(tmp_path: pathlib.Path) -> None:
+    """`testutil.AsOrdinaryUser` alone keeps a package in the subset; any other helper beside it, or a longer name, does not."""
+    bodies = {
+        "only": "testutil.AsOrdinaryUser(t)",
+        "beside": "testutil.AsOrdinaryUser(t); testutil.RequireBtrfs(t)",
+        "longer": "testutil.AsOrdinaryUserWithMounts(t)",
+    }
+    for name, body in bodies.items():
+        target = tmp_path / "pkg" / name / "a_test.go"
+        target.parent.mkdir(parents=True)
+        target.write_text(f"package {name}\n// {body}\n", encoding="utf-8")
+    assert go_unit.excluded_dirs(tmp_path) == ["pkg/beside", "pkg/longer"]
 
 
 def test_the_real_trees_excluded_dirs_carry_no_regex_metacharacters() -> None:

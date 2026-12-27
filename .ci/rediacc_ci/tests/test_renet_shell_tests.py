@@ -18,11 +18,14 @@ PASSED = re.compile(r"^ok\s+\S", re.MULTILINE)
 TIMEOUT_S = 300
 
 
-def _verdict(script: pathlib.Path) -> str:
+def _verdict(script: pathlib.Path, limit_s: float = TIMEOUT_S) -> str:
     """Empty when the script ran and passed, else why it did not."""
-    run = subprocess.run(
-        ["bash", str(script)], capture_output=True, text=True, timeout=TIMEOUT_S, check=False
-    )
+    try:
+        run = subprocess.run(
+            ["bash", str(script)], capture_output=True, text=True, timeout=limit_s, check=False
+        )
+    except subprocess.TimeoutExpired:
+        return f"not finished after {limit_s} s"
     output = run.stdout + run.stderr
     if run.returncode != 0:
         return f"exit code {run.returncode}\n{output}"
@@ -57,3 +60,9 @@ def test_the_verdict_can_fail(tmp_path: pathlib.Path, body: str, wants: str):
     verdict = _verdict(script)
     assert wants in verdict, verdict
     assert bool(verdict) == bool(wants), verdict
+
+
+def test_a_script_that_does_not_end_gets_a_verdict(tmp_path: pathlib.Path):
+    script = tmp_path / "test_planted.sh"
+    script.write_text("echo 'ok   one case'\nexec sleep 30\n", encoding="utf-8")
+    assert _verdict(script, limit_s=0.5) == "not finished after 0.5 s"
