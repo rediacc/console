@@ -67,6 +67,7 @@ Proprietários e administradores definem estes controles para toda a organizaç�
 | Máximo dos tokens de API (dias) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Os tokens de API têm de expirar | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Máximo das concessões de agente (dias) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| As IAs ligadas não podem pedir a eliminação de originais | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Máximo da janela sem supervisão (horas) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | E-mails de segurança obrigatórios | `notice.mandatorySecurityMails` | CC7.2 |
 | Domínios de convite | `membership.inviteDomains` | CC6.2 |

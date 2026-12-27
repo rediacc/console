@@ -68,6 +68,7 @@ Rediacc 是 ISMS 技术控制措施中的一个组成部分。它并不涵盖所
 | API 令牌最长有效期（天） | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API 令牌必须设置过期时间 | `token.apiExpiryRequired` | A.5.18 |
 | 代理授权最长有效期（天） | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 已连接的 AI 不得请求删除原件 | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | 无人值守时段最长时长（小时） | `console.unattendedMaxHours` | A.8.2 |
 | 强制安全邮件 | `notice.mandatorySecurityMails` | A.8.15 |
 | 邀请域名 | `membership.inviteDomains` | A.5.16 |

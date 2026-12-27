@@ -67,6 +67,7 @@ SOC 2 это рамка аттестации от AICPA. Аудитор пров
 | Максимальный срок API-токена (дни) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API-токены должны истекать | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Максимальный срок разрешения агента (дни) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Подключённые ИИ не могут просить об удалении оригиналов | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Максимальная длительность окна без присмотра (часы) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Обязательные письма о безопасности | `notice.mandatorySecurityMails` | CC7.2 |
 | Домены для приглашений | `membership.inviteDomains` | CC6.2 |

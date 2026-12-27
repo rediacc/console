@@ -67,6 +67,7 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | API belirteci azami süresi (gün) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API belirteçlerinin süresi dolmalı | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Aracı yetkisi azami süresi (gün) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Bağlı yapay zekâlar orijinallerin silinmesini isteyemez | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Gözetimsiz pencere azami süresi (saat) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Zorunlu güvenlik e-postaları | `notice.mandatorySecurityMails` | CC7.2 |
 | Davet alan adları | `membership.inviteDomains` | CC6.2 |

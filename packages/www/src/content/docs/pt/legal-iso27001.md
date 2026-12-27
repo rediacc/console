@@ -68,6 +68,7 @@ Proprietários e administradores definem estes controles para toda a organizaç�
 | Máximo dos tokens de API (dias) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | Os tokens de API têm de expirar | `token.apiExpiryRequired` | A.5.18 |
 | Máximo das concessões de agente (dias) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| As IAs ligadas não podem pedir a eliminação de originais | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Máximo da janela sem supervisão (horas) | `console.unattendedMaxHours` | A.8.2 |
 | E-mails de segurança obrigatórios | `notice.mandatorySecurityMails` | A.8.15 |
 | Domínios de convite | `membership.inviteDomains` | A.5.16 |

@@ -68,6 +68,7 @@ Rediacc это один из компонентов технических ср�
 | Максимальный срок API-токена (дни) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API-токены должны истекать | `token.apiExpiryRequired` | A.5.18 |
 | Максимальный срок разрешения агента (дни) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Подключённые ИИ не могут просить об удалении оригиналов | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Максимальная длительность окна без присмотра (часы) | `console.unattendedMaxHours` | A.8.2 |
 | Обязательные письма о безопасности | `notice.mandatorySecurityMails` | A.8.15 |
 | Домены для приглашений | `membership.inviteDomains` | A.5.16 |

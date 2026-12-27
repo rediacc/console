@@ -46,6 +46,10 @@ Um token nunca sobrevive à sua concessão. Os tokens de renovação rodam, e ap
 
 Uma concessão serve a única configuração que nomeia. Uma chamada de ferramenta que nomeie outra configuração é recusada com `REDIACC_GRANT_SCOPE` antes de qualquer execução. Um utilizador com várias configurações autoriza uma concessão por configuração. Uma ferramenta fora da lista permitida, ou uma ferramenta de escrita numa concessão só de leitura, não aparece na lista de ferramentas e é recusada quando chamada.
 
+Um agente que pode trabalhar em originais continua a precisar de um sim para cada alteração. Mostra à pessoa que criou a concessão uma ligação e um código, e ela aprova o comando exato com a sua chave de acesso. As alterações em cópias não precisam disso.
+
+Eliminar um original exige mais. Ao criar a concessão, uma pessoa pode assinalar que o agente lho pode pedir. De cada vez vê então uma página própria, confirma com a sua chave de acesso e escreve o nome da aplicação. Ao ser eliminada, a aplicação para de imediato e a máquina guarda o seu disco pelo menos sete dias. Até lá, `rdc repo undelete` recupera-a e `rdc repo up` inicia-a; a página da sua máquina no portal mostra-a em "Eliminadas". Depois só é possível a partir de uma cópia de segurança, se existir. Uma concessão sem essa marca nunca elimina um original, e uma organização pode proibi-lo a todos os membros. Num servidor autoalojado essa marca não existe e nenhum agente ligado elimina um original.
+
 ## Regiões
 
 O identificador de uma concessão começa pela sua região, como `eu_`. Um pedido da concessão ao servidor de outra região é respondido com 421 e o URL certo:

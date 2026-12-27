@@ -68,6 +68,7 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | API belirteci azami süresi (gün) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API belirteçlerinin süresi dolmalı | `token.apiExpiryRequired` | A.5.18 |
 | Aracı yetkisi azami süresi (gün) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Bağlı yapay zekâlar orijinallerin silinmesini isteyemez | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Gözetimsiz pencere azami süresi (saat) | `console.unattendedMaxHours` | A.8.2 |
 | Zorunlu güvenlik e-postaları | `notice.mandatorySecurityMails` | A.8.15 |
 | Davet alan adları | `membership.inviteDomains` | A.5.16 |

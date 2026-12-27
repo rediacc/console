@@ -67,6 +67,7 @@ Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它�
 | API 令牌最长有效期（天） | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API 令牌必须设置过期时间 | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | 代理授权最长有效期（天） | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| 已连接的 AI 不得请求删除原件 | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | 无人值守时段最长时长（小时） | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | 强制安全邮件 | `notice.mandatorySecurityMails` | CC7.2 |
 | 邀请域名 | `membership.inviteDomains` | CC6.2 |

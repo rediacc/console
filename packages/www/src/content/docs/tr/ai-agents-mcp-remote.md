@@ -46,6 +46,10 @@ Bir token hiçbir zaman grant'inden uzun yaşamaz. Yenileme token'ları döndür
 
 Bir grant, yalnızca adını verdiği tek yapılandırmaya hizmet eder. Başka bir yapılandırmayı adlandıran araç çağrısı, hiçbir şey çalışmadan önce `REDIACC_GRANT_SCOPE` ile reddedilir. Birden fazla yapılandırması olan bir kullanıcı, yapılandırma başına bir grant yetkilendirir. İzin listesinin dışındaki bir araç veya salt okunur bir grant altındaki yazma aracı araç listesinde görünmez ve çağrıldığında reddedilir.
 
+Orijinallerde çalışabilen bir agent yine de her değişiklik için onaya ihtiyaç duyar. İzni oluşturan kişiye bir bağlantı ve bir kod gösterir; kişi tam olarak o komutu geçiş anahtarıyla onaylar. Kopyalardaki değişiklikler onay gerektirmez.
+
+Bir orijinali silmek daha fazlasını gerektirir. Bir kişi izni oluştururken, agent'ın bunu kendisinden isteyebileceğini işaretleyebilir. Her seferinde ayrı bir sayfa görür, geçiş anahtarıyla onaylar ve uygulamanın adını yazar. Silindiğinde uygulama hemen durur ve makine diskini en az yedi gün saklar. O zamana kadar `rdc repo undelete` onu geri getirir ve `rdc repo up` başlatır; portalda makinesinin sayfası onu "Silinenler" altında listeler. Sonrasında bu yalnızca, varsa, bir yedekle mümkündür. Bu işaret olmadan bir izin hiçbir zaman orijinal silmez ve bir kuruluş bunu tüm üyeleri için yasaklayabilir. Kendi barındırılan bir sunucuda bu işaret yoktur ve hiçbir bağlı agent orijinal silmez.
+
 ## Bölgeler
 
 Bir grant kimliği bölgesiyle başlar; örneğin `eu_`. Grant'in başka bir bölgenin sunucusunda istenmesine 421 ve doğru URL ile yanıt verilir:
