@@ -463,7 +463,7 @@ export function registerAiRoutes(
     const tools = chatTools({
       ...host,
       offerForm: form.offered,
-      ...(body.knowsAsks ? { knowsAsks: true } : {}),
+      knowsAsks: body.knowsAsks,
     });
     // The approved calls run first, each on its own grant, so the model reads their results.
     if (body.resume) {
