@@ -112,7 +112,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.es.txt`,
           },
           fr: {
-            sha256: '872e80a77f3b85b7435d994113e52ff386cdc8fe4c1737d420423e152d7c1f3a',
+            sha256: '7a8078235a381095fb0c273b3ca409b9db3170e9eb4a735a99442ee9da387122',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.fr.txt`,
           },
           id: {
@@ -417,7 +417,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.es.txt`,
           },
           fr: {
-            sha256: '1d9f07fd17193e389173dff9ea223364d8b839b8a2e94e6eaab4492e56fd9418',
+            sha256: '973e66969daa217987334533b62cb4b06c4b651d96a4a36a8e7e18dd8d511a91',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/data-processing-agreement-2026-12-25.fr.txt`,
           },
           id: {
@@ -610,7 +610,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/enterprise-license-2026-12-25.es.txt`,
           },
           fr: {
-            sha256: '867bcfbe53658c5318fc315639131ab316079ce6fb95e1ba6cc7dacba0ac0b22',
+            sha256: 'de175bb3d34304b8092e9925d83e16c4ca65847bb976756c8bc2f9710934386f',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/enterprise-license-2026-12-25.fr.txt`,
           },
           id: {
@@ -689,7 +689,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/refund-policy-2026-12-26.es.txt`,
           },
           fr: {
-            sha256: 'f3f3919860c297251dbfb08f03da8bc593f24fae9714f399e208c9a000ec3275',
+            sha256: '0dd0a172d08e1023f3aa17b3cabb3c85a852715486204755c6c4c0bc3748c3ba',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/refund-policy-2026-12-26.fr.txt`,
           },
           id: {

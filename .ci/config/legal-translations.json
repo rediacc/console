@@ -374,7 +374,6 @@
       "sections/prohibitedContent/items/0": "23ec9eeaa8f2 419184e70f7e",
       "sections/prohibitedContent/items/1": "e04fc956285a ded2603a07c0",
       "sections/prohibitedContent/items/2": "b9de61ad9d1f 6300443ea7fd",
-      "sections/prohibitedContent/items/3": "ee52537e69d1 2a9826ed3766",
       "sections/prohibitedContent/items/4": "fe71bcb71c24 76666eff6270",
       "sections/prohibitedContent/title": "cef0a9e63599 adbace761779",
       "sections/reporting/content/0": "bd5425b153a1 33c743cd8039",
@@ -386,7 +385,7 @@
       "sections/security/id": "6a6abcffedcd 6a6abcffedcd",
       "sections/security/title": "99e58ac77f52 c25fe56ec2e3"
      },
-     "seal": "ada0b0f4a20f9a0a"
+     "seal": "fe6c7112959b3d37"
     },
     {
      "day": "2026-12-24",
@@ -430,10 +429,9 @@
       "sections/prohibitedActivities/items/11": "4af858b1702a 94c85a1da612",
       "sections/prohibitedActivities/items/12": "3ec7510d8e8e 6e6be62e447d",
       "sections/prohibitedActivities/items/8": "4e5a5755b5dc 3f19a6212a6b",
-      "sections/prohibitedActivities/items/9": "dc188dfaf39b 7ecf0d265055",
       "sections/scope/content/1": "db9f4ab9731b d1a2de40e062"
      },
-     "seal": "ef6d56f1d54f2767"
+     "seal": "dc69595399bc4d0d"
     },
     {
      "day": "2026-12-27",
@@ -444,6 +442,17 @@
       "sections/scope/content/0": "a7c8b52805cf 5f3c17a2d2d1"
      },
      "seal": "6417f0ddecc52b0e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/prohibitedActivities/items/9": "dc188dfaf39b 49e3ed28775b",
+      "sections/prohibitedContent/items/3": "ee52537e69d1 11c5752d3d9c"
+     },
+     "seal": "06ec022fe593a6a1"
     }
    ],
    "el": [
@@ -5627,7 +5636,6 @@
       "sections/cookiesWeUse/subsections/visitAttribution/title": "26291672efd8 900f35e6ecf7",
       "sections/cookiesWeUse/subsections/websiteEntries/content/0": "06fb3896999f 2c97f119628e",
       "sections/cookiesWeUse/subsections/websiteEntries/content/1": "4774d48eac59 220d325127ab",
-      "sections/cookiesWeUse/subsections/websiteEntries/items/0": "3de1c7558f2e bea2bd87d837",
       "sections/cookiesWeUse/subsections/websiteEntries/items/1": "af97c9b13d7e f7f2a098658d",
       "sections/cookiesWeUse/subsections/websiteEntries/items/2": "2e739c16ae23 49c13146ed10",
       "sections/cookiesWeUse/subsections/websiteEntries/items/3": "db473f94c32e 3d96f91ac19c",
@@ -5643,7 +5651,7 @@
       "sections/whatWeDontUse/items/1": "c44413d2e098 ceef54a87c7d",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 3638bc31ab8e"
      },
-     "seal": "436ff55eb5cd2106"
+     "seal": "0a33cf1ec534f59d"
     },
     {
      "day": "2026-12-24",
@@ -5698,13 +5706,12 @@
      "kind": "translated",
      "version": "Effective Date: January 28, 2027",
      "parts": {
-      "sections/analytics/content2/0": "1caa00069729 183811d44059",
       "sections/cookiesWeUse/subsections/accountEntries/items/6": "c5a4256410d8 6d13f783cc2e",
       "sections/cookiesWeUse/subsections/accountEntries/items/7": "0a80fa2518c4 aac5b1099e50",
       "sections/cookiesWeUse/subsections/accountEntries/items/8": "5d4993a43eea 685bf5827610",
       "sections/cookiesWeUse/subsections/consentTools/content/0": "86016b6bdeb8 03ab9dc962ac"
      },
-     "seal": "e76637227f23e40f"
+     "seal": "79fd7d6b4544d9e5"
     },
     {
      "day": "2026-12-25",
@@ -5726,6 +5733,17 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f cc13c2809e72"
      },
      "seal": "3ab5df68ffbf87f9"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/analytics/content2/0": "1caa00069729 ca8251f4dc96",
+      "sections/cookiesWeUse/subsections/websiteEntries/items/0": "3de1c7558f2e 8d249577dc5b"
+     },
+     "seal": "25c8086e5f3dd31f"
     }
    ],
    "el": [
@@ -6272,7 +6290,6 @@
       "sections/changes/title": "c2e288580a44 c5648250e31f",
       "sections/cookiesWeUse/id": "788822d31719 788822d31719",
       "sections/cookiesWeUse/subsections/languageCookie/title": "02ae305a148e ab6b42ea5edb",
-      "sections/cookiesWeUse/subsections/regionStorage/content/0": "2727fe9a6498 1a3c268bb827",
       "sections/cookiesWeUse/subsections/regionStorage/title": "284c9d2e7331 e013cc9a80d1",
       "sections/cookiesWeUse/title": "bb21e07c3474 bd946eebf184",
       "sections/introduction/id": "d3db5338aae1 d3db5338aae1",
@@ -6289,7 +6306,7 @@
       "sections/whatWeDontUse/id": "86f1ac634aa8 86f1ac634aa8",
       "sections/whatWeDontUse/title": "35cccccdc587 c010cf7997e8"
      },
-     "seal": "b236d5a2d1c56753"
+     "seal": "f7ec6949e1d4909a"
     },
     {
      "day": "2026-12-24",
@@ -6336,13 +6353,12 @@
       "sections/cookiesWeUse/subsections/websiteEntries/items/7": "256415261de8 2ef998f01fff",
       "sections/cookiesWeUse/subsections/websiteEntries/items/8": "8c3b69cb25e1 86395d14c428",
       "sections/cookiesWeUse/subsections/websiteEntries/title": "12cb9c6622d1 14c38f97651f",
-      "sections/managingCookies/content/0": "6c641dd8eac4 271da29cd236",
       "sections/whatWeDontUse/content2/0": "4560e72f02fd ac69b2e893ef",
       "sections/whatWeDontUse/items/0": "c6045e9fd40b e7dfe67ee730",
       "sections/whatWeDontUse/items/1": "c44413d2e098 06105718bdfc",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a 303457d0fc17"
      },
-     "seal": "9c25c9035ded984e"
+     "seal": "34a13b0e98807ace"
     },
     {
      "day": "2026-12-24",
@@ -6352,22 +6368,11 @@
      "parts": {
       "sections/analytics/content/0": "59549d6c6a07 5ac7cf646814",
       "sections/changes/content/0": "f40f50412f3c 8081b6c003d1",
-      "sections/cookiesWeUse/subsections/languageCookie/content/0": "4b57a6ded837 734051f0d7e5",
       "sections/introduction/content/0": "d6f0ca95455c e0e7d9c963f7",
       "sections/whatAreCookies/content/0": "91b10e938c48 97f574963151",
       "sections/whatWeDontUse/content/0": "d1d1bade1416 d2e65e1bcf13"
      },
-     "seal": "58ea76a53c9376d3"
-    },
-    {
-     "day": "2026-12-25",
-     "reader": "rediacc_ci.release.legal_dates",
-     "kind": "translated",
-     "version": "Effective Date: January 28, 2027",
-     "parts": {
-      "hero/effectiveDate": "67f04b568b19 6ad9baac22f8"
-     },
-     "seal": "dd9d6c99a1f38363"
+     "seal": "82009db148ab01e9"
     },
     {
      "day": "2026-12-25",
@@ -6414,6 +6419,19 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f 4621d1164846"
      },
      "seal": "dcc24287879c6aff"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "hero/effectiveDate": "67f04b568b19 803002289a46",
+      "sections/cookiesWeUse/subsections/languageCookie/content/0": "4b57a6ded837 ac783ad96183",
+      "sections/cookiesWeUse/subsections/regionStorage/content/0": "2727fe9a6498 2338684779e5",
+      "sections/managingCookies/content/0": "6c641dd8eac4 21425bc48c39"
+     },
+     "seal": "135b82ccefa119b6"
     }
    ],
    "hr": [
@@ -9621,11 +9639,10 @@
       "sections/subprocessors/items/1": "4a1b4800d243 6a4697fc44fe",
       "sections/subprocessors/title": "6389c4d59dd1 20dbaba6b2cc",
       "sections/transfers/content/0": "85b5952084c4 7ab6b3b33001",
-      "sections/transfers/content/1": "43d8d19bfe77 3989ff0ba134",
       "sections/transfers/id": "cfa8b077a8f9 cfa8b077a8f9",
       "sections/transfers/title": "6b4fa2f9ab3d 7e5a541937e6"
      },
-     "seal": "0db630b1b184819c"
+     "seal": "4142b049e7fab7b6"
     },
     {
      "day": "2026-12-24",
@@ -9718,16 +9735,6 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/scope/content/2": "e4fd1a54de26 8a2492c80e92"
-     },
-     "seal": "411de8c7b2602ca3"
-    },
-    {
-     "day": "2026-12-25",
-     "reader": "strict reader 2026-12-25",
-     "kind": "translated",
-     "version": "2026-12-25",
-     "parts": {
       "sections/deletion/content/3": "8eb0ae9ac7d1 b58954eb3740",
       "sections/subprocessors/content2/2": "4e7229485bf8 b842b9acdbad",
       "sections/subprocessors/content2/3": "f96c7e7cbf92 3c03845e50ed"
@@ -9762,11 +9769,22 @@
      "parts": {
       "sections/details/items/9": "98a9b7010a43 f3716fe696a4",
       "sections/instructions/content/3": "48c3d3a6cf14 511853d00755",
-      "sections/subprocessors/items/0": "8e1cd1944575 5019517e9661",
       "sections/subprocessors/items/3": "9a0a8e6c65a6 b2c8289ef4e9",
       "sections/transfers/content/3": "e3b78d85a337 c5cb4146caba"
      },
-     "seal": "8160cddd6b0365ce"
+     "seal": "9f820096273aff0e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/2": "e4fd1a54de26 8bb21f433e55",
+      "sections/subprocessors/items/0": "8e1cd1944575 391a6cf0756f",
+      "sections/transfers/content/1": "43d8d19bfe77 ae230515fa60"
+     },
+     "seal": "291dab50d03d9e4e"
     }
    ],
    "el": [
@@ -10459,7 +10477,6 @@
       "sections/attribution/content/0": "e98995f48236 d58331de4888",
       "sections/attribution/id": "3ee591fcb25f 3ee591fcb25f",
       "sections/attribution/title": "150f23364e57 49a3d976584d",
-      "sections/audits/content/0": "466af7bad7fd 10f13ebb40f5",
       "sections/audits/id": "f5c824725bc7 f5c824725bc7",
       "sections/audits/title": "a623f61384a8 6e4898f80571",
       "sections/breach/content/0": "75b0f0dc3695 ff6e8d6cbbf8",
@@ -10480,7 +10497,6 @@
       "sections/deletion/title": "eb156e538a00 3ac7ef1df188",
       "sections/details/id": "41ffd8b76afc 41ffd8b76afc",
       "sections/details/items/1": "5f5293a2d950 97942f525219",
-      "sections/details/items/2": "ff62f32cd1e3 be32ca986071",
       "sections/details/title": "1bb15d61cfa5 b4f6cf7c2d44",
       "sections/instructions/content/0": "5f85551983d5 4e1268ccdc9e",
       "sections/instructions/id": "238fa28a9497 238fa28a9497",
@@ -10504,7 +10520,7 @@
       "sections/transfers/id": "cfa8b077a8f9 cfa8b077a8f9",
       "sections/transfers/title": "6b4fa2f9ab3d 1df37b66e217"
      },
-     "seal": "827d4a4cb2673eb5"
+     "seal": "0750e36a58125e09"
     },
     {
      "day": "2026-12-24",
@@ -10524,11 +10540,10 @@
      "version": "2026-11-24",
      "parts": {
       "sections/details/items/3": "291d1507512b 5dbe76d792da",
-      "sections/details/items/4": "dccdf42c57c4 3b73537f325f",
       "sections/details/items/6": "325973356006 fe8ce13f6e44",
       "sections/details/items/8": "289905dcfe7a 4a092ddba0a2"
      },
-     "seal": "e40b1fca5420fff3"
+     "seal": "f25b80df27866655"
     },
     {
      "day": "2026-12-24",
@@ -10576,11 +10591,9 @@
       "sections/instructions/content/2": "9cce812334f5 38cc42699536",
       "sections/scope/content/1": "a8f6fcaed90e b9284ff82a90",
       "sections/security/items/0": "a3a2624a88c9 74847c7e6cb5",
-      "sections/subprocessors/content/0": "6710e014a3c8 f6898c46af89",
-      "sections/transfers/content/0": "85b5952084c4 d20b9c8516ca",
       "sections/transfers/content/2": "897ddf10d1d9 def721270a10"
      },
-     "seal": "a25a0ebcfc8a6de1"
+     "seal": "47a42f9183439a3c"
     },
     {
      "day": "2026-12-25",
@@ -10657,6 +10670,20 @@
       "sections/transfers/content/3": "e3b78d85a337 0bb34d798cb1"
      },
      "seal": "69a743f34b3dbfa6"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/audits/content/0": "466af7bad7fd 6fcab5c0eb91",
+      "sections/details/items/2": "ff62f32cd1e3 5bfd662aeb0e",
+      "sections/details/items/4": "dccdf42c57c4 ca3a395065dd",
+      "sections/subprocessors/content/0": "6710e014a3c8 d19f2634e41c",
+      "sections/transfers/content/0": "85b5952084c4 292ec7f3db7d"
+     },
+     "seal": "57d7cd73ab65a535"
     }
    ],
    "hr": [
@@ -14227,7 +14254,6 @@
       "sections/liability/title": "49eeaefef522 be4cde7c88f2",
       "sections/ownership/content/0": "cd262d8e4adf 5f331d4bc24f",
       "sections/ownership/id": "01b8016fdce4 01b8016fdce4",
-      "sections/ownership/title": "f19cc33d0daa 65482d1a73a7",
       "sections/restrictions/id": "15a95672c05d 15a95672c05d",
       "sections/restrictions/title": "8d9747d17ee6 d9502cbee37c",
       "sections/scope/content/1": "564655d98554 148a511dcfb0",
@@ -14243,7 +14269,7 @@
       "sections/warranty/id": "9ba5d957f283 9ba5d957f283",
       "sections/warranty/title": "621b09504409 8a1e15e6dc95"
      },
-     "seal": "0b6857a3a7d2a2f8"
+     "seal": "cfce505cf0d5a693"
     },
     {
      "day": "2026-12-24",
@@ -14253,11 +14279,10 @@
      "parts": {
       "sections/definitions/items/0": "ca7b724c632e d145af5ebb04",
       "sections/definitions/items/1": "c9d00e6ea99b 27c39d1797e9",
-      "sections/grant/content/0": "d6e99d3070b6 3fee4bd1cec9",
       "sections/restrictions/content/0": "c0943b18ff6a 13bd189e1c68",
       "sections/support/content/0": "8a046095bf00 d3147d034bbb"
      },
-     "seal": "3f6d97ec6f51a632"
+     "seal": "3afe0dd3188f5a10"
     },
     {
      "day": "2026-12-24",
@@ -14313,6 +14338,17 @@
       "sections/liability/content/0": "4cc69faae6b1 08cedfc7f410"
      },
      "seal": "7315e2e6892d5a5a"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/grant/content/0": "d6e99d3070b6 3a1f04482427",
+      "sections/ownership/title": "f19cc33d0daa 8e6bb0696493"
+     },
+     "seal": "645c2c2084be6906"
     }
    ],
    "el": [
@@ -14727,11 +14763,10 @@
      "parts": {
       "sections/definitions/items/0": "ca7b724c632e 45f4d3d1ed80",
       "sections/definitions/items/1": "c9d00e6ea99b 39632f7f12b6",
-      "sections/grant/content/0": "d6e99d3070b6 98f0113b48b4",
       "sections/restrictions/content/0": "c0943b18ff6a 5df496ddbd1f",
       "sections/support/content/0": "8a046095bf00 661072bea3b0"
      },
-     "seal": "318c11d61708b401"
+     "seal": "ef28bf0e08cef898"
     },
     {
      "day": "2026-12-24",
@@ -14787,6 +14822,16 @@
       "sections/liability/content/0": "4cc69faae6b1 98b395ea2a85"
      },
      "seal": "3b52ef7ef41dbc36"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/grant/content/0": "d6e99d3070b6 09c7addba8b6"
+     },
+     "seal": "eb1ed7228fca4194"
     }
    ],
    "hr": [
@@ -18140,10 +18185,9 @@
       "sections/introduction/title": "6e62ee82e3df 0eb60da850f8",
       "sections/yourRights/id": "12d5ef5757f7 12d5ef5757f7",
       "sections/yourRights/items/3": "0d411e21f593 0b223648dd2e",
-      "sections/yourRights/items/6": "5b2e1548156f 1962b6932c95",
       "sections/yourRights/title": "5098378d324d b8e36ecb7122"
      },
-     "seal": "6eb32675a6bca1ba"
+     "seal": "30161d915691170d"
     },
     {
      "day": "2026-12-24",
@@ -18157,16 +18201,14 @@
       "sections/dataSharing/items/4": "67e12173c47c 4b297976e963",
       "sections/dataSharing/items/7": "9124bf7ecf30 86ebe99504ae",
       "sections/howWeUseInformation/items/5": "ac5bd3e89356 205a7ddc2003",
-      "sections/informationWeCollect/subsections/acceptanceRecords/content/0": "64f480a7cf9c 4123da419834",
       "sections/informationWeCollect/subsections/accountData/content/2": "7781b9b87621 00641c135ee6",
       "sections/informationWeCollect/subsections/analyticsData/content/2": "87612afc409d 43d27ca5e861",
       "sections/informationWeCollect/subsections/cookies/content/0": "685b1d4670f1 d353714112fe",
-      "sections/informationWeCollect/subsections/productTelemetry/content/2": "c55516b625c7 0d93288489c8",
       "sections/internationalTransfers/content/0": "43e6e785bafb ba35681c4cee",
       "sections/internationalTransfers/content/3": "a5b9fa16def8 4f369bd81fc8",
       "sections/yourRights/items/7": "9373f00edadd bb20f80e4940"
      },
-     "seal": "b49a374d371441f5"
+     "seal": "305eb7cf51ab8cfd"
     },
     {
      "day": "2026-12-24",
@@ -18207,8 +18249,6 @@
      "kind": "translated",
      "version": "2026-12-23",
      "parts": {
-      "sections/dataSharing/content/0": "529d50d2f815 22e872b334f3",
-      "sections/dataSharing/items/3": "32b205d29344 a0d662291a16",
       "sections/howWeUseInformation/items/0": "e142400c1eb8 6d3e5e229818",
       "sections/howWeUseInformation/items/2": "c9428ac8a926 266c96fb5aba",
       "sections/howWeUseInformation/items/3": "64d96a0e53dd 20300c4ce550",
@@ -18220,7 +18260,7 @@
       "sections/yourRights/items/4": "32c94355b25b 031a774936f2",
       "sections/yourRights/items/5": "2a82964dbc75 4597f9dbb153"
      },
-     "seal": "1c228758d7ba2c1c"
+     "seal": "85a87bf54ed065d1"
     },
     {
      "day": "2026-12-25",
@@ -18243,14 +18283,12 @@
       "sections/changes/title": "ba321944b758 3d65ee0e3b97",
       "sections/dataRetention/content/1": "9c4ff4d74f87 ce23d22563f7",
       "sections/dataRetention/content/10": "8e7844d93696 3df5051047c3",
-      "sections/dataRetention/content/12": "e8fe7dc03297 b940a321d1eb",
       "sections/dataRetention/content/13": "543500f8bf95 91e4af15b781",
       "sections/dataRetention/content/14": "042292f8dcef 5873410eba52",
       "sections/dataRetention/content/15": "820d52e6f21d 09cd6b9eff0c",
       "sections/dataRetention/content/16": "49efcdb10d82 26754f0a7993",
       "sections/dataRetention/content/17": "569d009769b6 b2eaabf6c026",
       "sections/dataRetention/content/3": "e6337b33237c 05e57bee3d5f",
-      "sections/dataRetention/content/5": "e138b5f0b6b6 5785d954b60a",
       "sections/dataSecurity/content/0": "598288af59bd 4fc13157a55a",
       "sections/dataSharing/items/1": "c6b97885f8c8 ed306a15bb30",
       "sections/dataSharing/items/8": "519e7d291e22 2f3569026f31",
@@ -18267,10 +18305,8 @@
       "sections/informationWeCollect/subsections/aiAssistant/content/3": "2c778d89967a fd59bf2ac544",
       "sections/informationWeCollect/subsections/aiAssistant/title": "d1fceb2c7adb 9704ea951b81",
       "sections/informationWeCollect/subsections/analyticsData/content/0": "e6c08e314149 8c5f3666c689",
-      "sections/informationWeCollect/subsections/analyticsData/content/1": "1caa00069729 183811d44059",
       "sections/informationWeCollect/subsections/contactFormData/content/0": "75397e4d7e9a bd5e17daa155",
       "sections/informationWeCollect/subsections/contactFormData/content/1": "f58bd6279b76 1f3d139ebe7a",
-      "sections/informationWeCollect/subsections/cookies/content/1": "3d67d991cb5f 3ce42dcb22bc",
       "sections/informationWeCollect/subsections/cookies/content/2": "ab495b2e57e3 472510dee17b",
       "sections/informationWeCollect/subsections/freeLicenseData/content/1": "6448c28c7b78 f59a23ca0a3b",
       "sections/informationWeCollect/subsections/freeLicenseData/title": "3088c904f136 0ea359440419",
@@ -18285,7 +18321,7 @@
       "sections/yourRights/content2/0": "3ce67b2f2bbf e37eeadab865",
       "sections/yourRights/content2/1": "d57b732a990e 07daf59dc512"
      },
-     "seal": "998cdd292cf01c7d"
+     "seal": "db8ee3ae3b3374e8"
     },
     {
      "day": "2026-12-25",
@@ -18307,11 +18343,9 @@
       "sections/dataSharing/items/6": "14fc0bbc5c6a 5ed32ff76d80",
       "sections/howWeUseInformation/items/6": "6fa41d7613f2 87b1a1d06b3a",
       "sections/informationWeCollect/subsections/accountData/content/5": "efb820e3150a 2b6477b87ab0",
-      "sections/informationWeCollect/subsections/pricingQuotes/content/0": "fdb0dfcfab0e d2cd779afcb0",
-      "sections/informationWeCollect/subsections/pricingQuotes/content/1": "902ce17170cf a5814d31e30f",
-      "sections/informationWeCollect/subsections/pricingQuotes/content/2": "eccc4197e879 821f6d6bd89a"
+      "sections/informationWeCollect/subsections/pricingQuotes/content/0": "fdb0dfcfab0e d2cd779afcb0"
      },
-     "seal": "8aeb30843837eb4a"
+     "seal": "d2f26a6dea190d93"
     },
     {
      "day": "2026-12-25",
@@ -18346,10 +18380,9 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/dataRetention/content/11": "8f544b3e7da4 6017f877a1f2",
       "sections/dataRetention/content/18": "531168f963f8 ca9e2f159573"
      },
-     "seal": "261bc39291d5165a"
+     "seal": "fa90b744463eba53"
     },
     {
      "day": "2026-12-25",
@@ -18377,10 +18410,9 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/dataRetention/content/0": "3d765fad4067 045f3dc2137f",
       "sections/dataRetention/content/19": "b86f1e491dc0 6bb35c818dec"
      },
-     "seal": "6f2335beead7aa6c"
+     "seal": "9a45fbd011a2a996"
     },
     {
      "day": "2026-12-26",
@@ -18394,6 +18426,28 @@
       "sections/internationalTransfers/content/4": "8aa6ccaa348f fd1570d89ad7"
      },
      "seal": "08e9dfa728c5deb3"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/dataRetention/content/0": "3d765fad4067 df927f9af699",
+      "sections/dataRetention/content/11": "8f544b3e7da4 8958111e1345",
+      "sections/dataRetention/content/12": "e8fe7dc03297 dfc30bc4e332",
+      "sections/dataRetention/content/5": "e138b5f0b6b6 915a2f895c1d",
+      "sections/dataSharing/content/0": "529d50d2f815 f697c090ff69",
+      "sections/dataSharing/items/3": "32b205d29344 87fbf27ad585",
+      "sections/informationWeCollect/subsections/acceptanceRecords/content/0": "64f480a7cf9c ccad5f3011f0",
+      "sections/informationWeCollect/subsections/analyticsData/content/1": "1caa00069729 ca8251f4dc96",
+      "sections/informationWeCollect/subsections/cookies/content/1": "3d67d991cb5f 7849a4d18155",
+      "sections/informationWeCollect/subsections/pricingQuotes/content/1": "902ce17170cf 3aa913a06cc3",
+      "sections/informationWeCollect/subsections/pricingQuotes/content/2": "eccc4197e879 9a652feb8089",
+      "sections/informationWeCollect/subsections/productTelemetry/content/2": "c55516b625c7 5e172c24097b",
+      "sections/yourRights/items/6": "5b2e1548156f de46fa9ecf82"
+     },
+     "seal": "c549f340d24b7a0c"
     }
    ],
    "el": [
@@ -19431,7 +19485,6 @@
       "sections/howWeUseInformation/id": "4ca7a8855af9 4ca7a8855af9",
       "sections/howWeUseInformation/title": "b178bc34e478 3febfec06955",
       "sections/informationWeCollect/id": "020ced0049b5 020ced0049b5",
-      "sections/informationWeCollect/subsections/acceptanceRecords/title": "6126f7692dd5 5d4416959f00",
       "sections/informationWeCollect/subsections/accountData/title": "12a99c7f94c1 9c5fc5906634",
       "sections/informationWeCollect/subsections/analyticsData/title": "b8728313cf4a 7d538f54fcf6",
       "sections/informationWeCollect/subsections/contactFormData/title": "8fae21b73360 af3b8b7ce120",
@@ -19444,10 +19497,9 @@
       "sections/introduction/id": "d3db5338aae1 d3db5338aae1",
       "sections/introduction/title": "6e62ee82e3df 6e62ee82e3df",
       "sections/yourRights/id": "12d5ef5757f7 12d5ef5757f7",
-      "sections/yourRights/items/6": "5b2e1548156f b3f799740b22",
       "sections/yourRights/title": "5098378d324d 3fdf54c2a6a8"
      },
-     "seal": "fcadcd30760c241a"
+     "seal": "e92cd7d003d6d184"
     },
     {
      "day": "2026-12-24",
@@ -19470,10 +19522,9 @@
       "sections/informationWeCollect/subsections/pricingQuotes/content/0": "fdb0dfcfab0e 549b6f95e4c7",
       "sections/internationalTransfers/content/0": "43e6e785bafb ea2123f15d16",
       "sections/internationalTransfers/content/3": "a5b9fa16def8 430142f7e48b",
-      "sections/introduction/content/0": "c1700724e093 03768800cceb",
       "sections/yourRights/items/7": "9373f00edadd 82f2a19d1611"
      },
-     "seal": "797d1acb7eebd50e"
+     "seal": "01cf70dafb641914"
     },
     {
      "day": "2026-12-24",
@@ -19539,7 +19590,6 @@
      "parts": {
       "contact/description": "4c2daf467419 d462a6befde9",
       "sections/dataSharing/content/0": "529d50d2f815 b2b2cb37f869",
-      "sections/dataSharing/items/3": "32b205d29344 ddeef0084433",
       "sections/howWeUseInformation/content/0": "997e4028ab4a cb1e74069f81",
       "sections/howWeUseInformation/items/0": "e142400c1eb8 eb47cfe32904",
       "sections/howWeUseInformation/items/1": "e51680b9f3cd e11e4ea87242",
@@ -19548,15 +19598,12 @@
       "sections/howWeUseInformation/items/7": "c93d873f2af7 23543d60cfdd",
       "sections/informationWeCollect/content/0": "9417815709ff b790cf1f9719",
       "sections/introduction/content/1": "fa2b68836044 d0351a43287e",
-      "sections/yourRights/content/0": "3125696f5273 dfb5b3472ed8",
       "sections/yourRights/items/0": "ab92d69b73ae cfc3a944b427",
       "sections/yourRights/items/1": "e4aa081708f2 84f77ef2dbf6",
-      "sections/yourRights/items/2": "4e1fa1c7e0f1 993ba5f72d31",
       "sections/yourRights/items/3": "0d411e21f593 6451fb38c3ea",
-      "sections/yourRights/items/4": "32c94355b25b 600f70493600",
-      "sections/yourRights/items/5": "2a82964dbc75 2b5c4b8601c9"
+      "sections/yourRights/items/4": "32c94355b25b 600f70493600"
      },
-     "seal": "7730afdef3ae5828"
+     "seal": "e02d47d93bb25a46"
     },
     {
      "day": "2026-12-25",
@@ -19584,12 +19631,10 @@
       "sections/dataRetention/content/16": "49efcdb10d82 be8a01254d14",
       "sections/dataRetention/content/17": "569d009769b6 c61172eca2bb",
       "sections/dataRetention/content/5": "e138b5f0b6b6 bc76734f0dc6",
-      "sections/dataSecurity/content/0": "598288af59bd 1d75f18f2189",
       "sections/dataSharing/items/1": "c6b97885f8c8 29be9b3a7e67",
       "sections/dataSharing/items/8": "519e7d291e22 f4f874a28d07",
       "sections/dataSharing/items/9": "38e446cd6628 66a107468c20",
       "sections/howWeUseInformation/items/4": "bdb820b68e76 4fc1276b0db6",
-      "sections/informationWeCollect/subsections/acceptanceRecords/content/2": "eb7b0f8dd0d8 d219453e2842",
       "sections/informationWeCollect/subsections/accountData/content/0": "03b87c4e10f6 4a8bd3c4d2ed",
       "sections/informationWeCollect/subsections/accountData/content/1": "04db53ad8179 1774979f7101",
       "sections/informationWeCollect/subsections/accountData/content/3": "e59f470691f1 4c8385e0969c",
@@ -19609,19 +19654,16 @@
       "sections/informationWeCollect/subsections/cookies/content/2": "ab495b2e57e3 19cb83d3dcb6",
       "sections/informationWeCollect/subsections/freeLicenseData/content/1": "6448c28c7b78 a142f86f4516",
       "sections/informationWeCollect/subsections/pricingQuotes/content/1": "902ce17170cf c2719550af33",
-      "sections/informationWeCollect/subsections/pricingQuotes/content/2": "eccc4197e879 1518a5eef0d1",
       "sections/informationWeCollect/subsections/productTelemetry/content/0": "0eeb5ddfe260 42bb8cbb6664",
       "sections/informationWeCollect/subsections/productTelemetry/content/1": "627a2f756691 c5f490d40708",
-      "sections/informationWeCollect/subsections/productTelemetry/content/2": "c55516b625c7 d80192a35cd1",
       "sections/informationWeCollect/subsections/resellers/content/0": "631c3e80a8ac 838e60cc597e",
       "sections/informationWeCollect/subsections/resellers/content/1": "e67601cf826b b9303870b28f",
       "sections/informationWeCollect/subsections/resellers/content/2": "627743056468 d700b9bc7dc2",
       "sections/informationWeCollect/subsections/resellers/title": "627c17c79b42 6a1816d72f07",
-      "sections/internationalTransfers/content/2": "830fd3e4b882 d150e1e29252",
       "sections/yourRights/content2/0": "3ce67b2f2bbf 6da4dcf19597",
       "sections/yourRights/content2/1": "d57b732a990e 0d6e085c2964"
      },
-     "seal": "a1df75f21bd2d69e"
+     "seal": "ed722302a98d6ff9"
     },
     {
      "day": "2026-12-25",
@@ -19661,10 +19703,9 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/dataRetention/content/11": "8f544b3e7da4 3ee68c42fd05",
       "sections/dataRetention/content/18": "531168f963f8 186dac74f277"
      },
-     "seal": "2c0258f8cad90f10"
+     "seal": "600a29c801d2bede"
     },
     {
      "day": "2026-12-25",
@@ -19705,10 +19746,32 @@
      "parts": {
       "sections/dataSharing/items/10": "c25e3ca82e35 28b35affd36e",
       "sections/dataSharing/items/5": "8be4662c7352 c9dfe550df51",
-      "sections/informationWeCollect/subsections/aiAssistant/content/1": "93f4e55c6cd0 dd604785ef73",
       "sections/internationalTransfers/content/4": "8aa6ccaa348f 07cc7feff422"
      },
-     "seal": "f91ce0c8e40b1ef6"
+     "seal": "88de952dab197d02"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/dataRetention/content/11": "8f544b3e7da4 1126afbbabbc",
+      "sections/dataSecurity/content/0": "598288af59bd ee2dbb5d366f",
+      "sections/dataSharing/items/3": "32b205d29344 f8fdaaafc004",
+      "sections/informationWeCollect/subsections/acceptanceRecords/content/2": "eb7b0f8dd0d8 cdbd3178479c",
+      "sections/informationWeCollect/subsections/acceptanceRecords/title": "6126f7692dd5 f7602e79ad1d",
+      "sections/informationWeCollect/subsections/aiAssistant/content/1": "93f4e55c6cd0 6eff2f456814",
+      "sections/informationWeCollect/subsections/pricingQuotes/content/2": "eccc4197e879 fd3a2e177e09",
+      "sections/informationWeCollect/subsections/productTelemetry/content/2": "c55516b625c7 eb62c0591226",
+      "sections/internationalTransfers/content/2": "830fd3e4b882 26341fae5933",
+      "sections/introduction/content/0": "c1700724e093 ef59a7f4af26",
+      "sections/yourRights/content/0": "3125696f5273 0559f1b25ef3",
+      "sections/yourRights/items/2": "4e1fa1c7e0f1 208b00f65f5e",
+      "sections/yourRights/items/5": "2a82964dbc75 bfe37f6b774c",
+      "sections/yourRights/items/6": "5b2e1548156f c73c5e3db90b"
+     },
+     "seal": "5996cf5b29bd8d76"
     }
    ],
    "hr": [
@@ -25426,13 +25489,12 @@
       "sections/nonRefundable/content/0": "475ae9ae0088 f667a31c6fea",
       "sections/nonRefundable/items/0": "2d3dc6be5dc1 ea2aa0f66e46",
       "sections/platformSubscriptions/subsections/freeTier/content/0": "6c843353907a bc0a1c9fe36a",
-      "sections/platformSubscriptions/subsections/paidTiers/items/3": "dc3c8bdf3301 6f8fdc1b7b8b",
       "sections/professionalServices/items/0": "215054a41218 e8c2f8323d19",
       "sections/professionalServices/items/1": "e7d295e805c9 00be7a0cf322",
       "sections/professionalServices/items/2": "de629e6502ea 9768002bc9ac",
       "sections/refundProcessing/content/1": "34a3fe52dc91 2667a8f575fd"
      },
-     "seal": "300581e8ad512b51"
+     "seal": "ff79fbe52306df67"
     },
     {
      "day": "2026-12-24",
@@ -25457,16 +25519,6 @@
     },
     {
      "day": "2026-12-25",
-     "reader": "Claude Opus 5.6",
-     "kind": "translated",
-     "version": "Effective Date: January 28, 2027",
-     "parts": {
-      "hero/effectiveDate": "67f04b568b19 6ad9baac22f8"
-     },
-     "seal": "0145bd3a499947fe"
-    },
-    {
-     "day": "2026-12-25",
      "reader": "strict reader 2026-12-25",
      "kind": "translated",
      "version": "Effective Date: January 28, 2027",
@@ -25476,11 +25528,9 @@
       "sections/platformSubscriptions/subsections/annualSubscriptions/content/0": "c03d8126714e e86883378656",
       "sections/platformSubscriptions/subsections/paidTiers/content/0": "fa61ec525499 af0acdcf7318",
       "sections/platformSubscriptions/subsections/paidTiers/content/1": "f0f464182d1f c69ade73156a",
-      "sections/platformSubscriptions/subsections/paidTiers/items/1": "7e240ed58849 528dc0515613",
-      "sections/professionalServices/items/3": "8651385c4140 0508eedd40f6",
-      "sections/refundProcessing/content/0": "6318795afbcd dc43f45bd5d7"
+      "sections/platformSubscriptions/subsections/paidTiers/items/1": "7e240ed58849 528dc0515613"
      },
-     "seal": "9ff8961ba9ed7d0f"
+     "seal": "fc91adf5a99e0bb9"
     },
     {
      "day": "2026-12-25",
@@ -25492,6 +25542,19 @@
       "sections/platformSubscriptions/subsections/paidTiers/items/4": "6d81964420d9 9250ff6e699a"
      },
      "seal": "21c1c05e84bec5c0"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-26",
+     "parts": {
+      "hero/effectiveDate": "67f04b568b19 803002289a46",
+      "sections/platformSubscriptions/subsections/paidTiers/items/3": "dc3c8bdf3301 39e9de3366ad",
+      "sections/professionalServices/items/3": "8651385c4140 8b72504f92ec",
+      "sections/refundProcessing/content/0": "6318795afbcd 421eb4c65646"
+     },
+     "seal": "8efebbde6e9044b5"
     }
    ],
    "hr": [
@@ -28131,17 +28194,14 @@
      "kind": "start",
      "version": "2026-12-23",
      "parts": {
-      "sections/claims/content/0": "bf3edab3269f b2c7a44935d1",
-      "sections/credits/content2/0": "467e41e8ed11 c1006db2ed15",
       "sections/definitions/items/1": "8c5bdcf7d588 b5b536f60f15",
       "sections/definitions/items/2": "eef9eef6eebe 9d681f69b070",
       "sections/definitions/items/3": "abe76d104c2a a70809e70e93",
       "sections/definitions/items/4": "cdae69945eac 557112b2ab5c",
       "sections/definitions/items/5": "ed3b5b6804cd 6bae281bc380",
-      "sections/exclusions/content2/0": "b681d243fb5b 14dd7193419e",
       "sections/soleRemedy/title": "fb81f357f0e4 dc3ca64ec880"
      },
-     "seal": "f4fce749f0b9bc96"
+     "seal": "66eb855a89854eba"
     },
     {
      "day": "2026-12-24",
@@ -28184,6 +28244,18 @@
       "sections/scope/content/0": "4536560b6f9e d4b8f23f4305"
      },
      "seal": "cd9b9a29402d5a5d"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/claims/content/0": "bf3edab3269f e89e6c6db76b",
+      "sections/credits/content2/0": "467e41e8ed11 fd1d37116bf2",
+      "sections/exclusions/content2/0": "b681d243fb5b 0699668074ef"
+     },
+     "seal": "655743a94b3d906c"
     }
    ],
    "el": [
@@ -30606,7 +30678,6 @@
      "kind": "start",
      "version": "Effective Date: February 1, 2026",
      "parts": {
-      "contact/description": "74b5c5eae0fb c5b21460cc52",
       "contact/title": "3fc2334e5b29 3de094ae6f26",
       "hero/title": "14fdaed0beee 08b3ce950e62",
       "sections/bridge/id": "17f29b073143 17f29b073143",
@@ -30646,11 +30717,10 @@
       "sections/yourRights/id": "12d5ef5757f7 12d5ef5757f7",
       "sections/yourRights/items/0": "de34d5ccb2a6 1ae5ef79dc03",
       "sections/yourRights/items/1": "8ea876090487 01888fec79ed",
-      "sections/yourRights/items/2": "669737771691 498548bbfdcf",
       "sections/yourRights/items/3": "9373f00edadd bb20f80e4940",
       "sections/yourRights/title": "0f2c968fbcd8 e2de8d012487"
      },
-     "seal": "ca73ebbfa84ad373"
+     "seal": "283a3ce8651eea86"
     },
     {
      "day": "2026-12-24",
@@ -30668,7 +30738,6 @@
       "sections/bridge/subsections/bridgeOptOut/title": "28ae9edf6700 18560278c372",
       "sections/bridge/subsections/hostedConsoleOptOut/content/0": "7d197acfdf89 5a49548ba3b7",
       "sections/bridge/subsections/hostedConsoleOptOut/title": "af1fdb1a82b9 69ec8bbe6584",
-      "sections/ccpa/items/3": "b8dba5010725 1ed6c883618b",
       "sections/cli/content/0": "bdeb4bdfabec e4b2946d8e21",
       "sections/cli/subsections/cliDataCollected/content/0": "b94036fc534b 513985fe8478",
       "sections/cli/subsections/cliDataCollected/items/1": "1cc0c9e1eb16 ae49bc2363d5",
@@ -30687,22 +30756,11 @@
       "sections/introduction/content/0": "110750213758 6e19d6534bad",
       "sections/legalBasis/content/1": "723a12de8102 4794cdff5b8a",
       "sections/legalBasis/content/2": "9575f6f1c078 1206d55e8357",
-      "sections/principles/items/0": "a18996dca6dd 27bc68aa7447",
       "sections/principles/items/2": "8019b25cc6b8 0fabfb3f2f86",
       "sections/yourRights/content/0": "fcaf69de8b70 561f2a8fb17b",
       "sections/yourRights/content2/0": "aee9a694fecf 33f9451c0f9f"
      },
-     "seal": "e2baf5f56088237b"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "start",
-     "version": "Effective Date: November 26, 2026",
-     "parts": {
-      "sections/dataProcessing/items/3": "a8f9791ffe28 e2accf1d7e3d"
-     },
-     "seal": "97b3718f1b3d8f58"
+     "seal": "a392fd45ea9cedb6"
     },
     {
      "day": "2026-12-25",
@@ -30727,6 +30785,20 @@
       "sections/yourRights/content2/1": "7c8a7a1b5ae7 7ec9ae8071bd"
      },
      "seal": "e47d07424cec174e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "contact/description": "74b5c5eae0fb f5c625ce19ef",
+      "sections/ccpa/items/3": "b8dba5010725 18c330008b48",
+      "sections/dataProcessing/items/3": "a8f9791ffe28 a97016738c5b",
+      "sections/principles/items/0": "a18996dca6dd a5ca694b0af5",
+      "sections/yourRights/items/2": "669737771691 292a840d29d1"
+     },
+     "seal": "cfbfb5e0b275e73c"
     }
    ],
    "el": [
@@ -31182,19 +31254,16 @@
      "kind": "start",
      "version": "Effective Date: February 1, 2026",
      "parts": {
-      "contact/description": "74b5c5eae0fb 22111ebd4ba6",
       "contact/title": "3fc2334e5b29 f43bde162c3f",
       "hero/title": "14fdaed0beee f90c97f4b3e4",
       "sections/bridge/id": "17f29b073143 17f29b073143",
       "sections/bridge/subsections/bridgeDataCollected/content/0": "77375f9c1fb7 834e3619a105",
       "sections/bridge/subsections/bridgeDataCollected/title": "280ccd5399c4 dd65c56ee30d",
       "sections/bridge/title": "42c634441352 757b6e8767cb",
-      "sections/ccpa/content/0": "3967cce9c9cf a1e8eaaf5734",
       "sections/ccpa/id": "0c89db9e0a96 0c89db9e0a96",
       "sections/ccpa/items/1": "3edca8fa42dd 7c9dc5665545",
       "sections/ccpa/items/2": "dd6437fc35fb dfd7a192ab0a",
       "sections/ccpa/title": "fdf0295b92e4 c744777141a0",
-      "sections/changes/content/0": "c944f885f749 0aeecd16160e",
       "sections/changes/id": "d0b4ba2311b3 d0b4ba2311b3",
       "sections/changes/title": "ba321944b758 7d56db08b089",
       "sections/cli/id": "99bb88401742 99bb88401742",
@@ -31214,17 +31283,14 @@
       "sections/legalBasis/title": "5eaa24d36859 1965507640e8",
       "sections/principles/content/0": "9f59f0d2f8b9 ef21c81997bf",
       "sections/principles/id": "64b218956223 64b218956223",
-      "sections/principles/items/1": "b45dbfae4ac4 960af674668e",
       "sections/principles/items/4": "27aff8c353e0 672a77ed8961",
       "sections/principles/title": "41836f8d3644 7b829cd33d49",
       "sections/yourRights/id": "12d5ef5757f7 12d5ef5757f7",
       "sections/yourRights/items/0": "de34d5ccb2a6 922635d30996",
-      "sections/yourRights/items/1": "8ea876090487 0a7637b5aa34",
-      "sections/yourRights/items/2": "669737771691 7c1219ed6ece",
       "sections/yourRights/items/3": "9373f00edadd 82f2a19d1611",
       "sections/yourRights/title": "0f2c968fbcd8 569e4fca0b1f"
      },
-     "seal": "4e52d624012907b1"
+     "seal": "937dc8be4240b2b0"
     },
     {
      "day": "2026-12-24",
@@ -31240,7 +31306,6 @@
       "sections/bridge/subsections/bridgeDataCollected/items/4": "f9d2ef8bb019 7bf1b97838bc",
       "sections/bridge/subsections/bridgeOptOut/title": "28ae9edf6700 c03e40cb18a7",
       "sections/bridge/subsections/hostedConsoleOptOut/title": "af1fdb1a82b9 ee10b1a27c87",
-      "sections/ccpa/items/3": "b8dba5010725 b0aa1dce5121",
       "sections/cli/subsections/cliDataCollected/items/1": "1cc0c9e1eb16 7f2c6fef7b9a",
       "sections/cli/subsections/cliDataCollected/items/3": "716e388fc15c 46ceeab10ef4",
       "sections/cli/subsections/cliDataCollected/items/4": "a2b74076a245 32199b0df53a",
@@ -31261,7 +31326,7 @@
       "sections/yourRights/content/0": "fcaf69de8b70 d17597ae9611",
       "sections/yourRights/content2/0": "aee9a694fecf 622aec4cf520"
      },
-     "seal": "179745bc16eb2430"
+     "seal": "b20d4f88a37f2d75"
     },
     {
      "day": "2026-12-24",
@@ -31272,16 +31337,6 @@
       "sections/dataProcessing/items/3": "a8f9791ffe28 6914babcd9b3"
      },
      "seal": "f0a6e52fc52e1240"
-    },
-    {
-     "day": "2026-12-25",
-     "reader": "rediacc_ci.release.legal_dates",
-     "kind": "translated",
-     "version": "Effective Date: January 28, 2027",
-     "parts": {
-      "hero/effectiveDate": "67f04b568b19 6ad9baac22f8"
-     },
-     "seal": "dd9d6c99a1f38363"
     },
     {
      "day": "2026-12-25",
@@ -31303,6 +31358,23 @@
       "sections/yourRights/content2/1": "7c8a7a1b5ae7 9e1b818bd01b"
      },
      "seal": "bf81e0d281974942"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "contact/description": "74b5c5eae0fb e516dff6570b",
+      "hero/effectiveDate": "67f04b568b19 803002289a46",
+      "sections/ccpa/content/0": "3967cce9c9cf 9e700a593197",
+      "sections/ccpa/items/3": "b8dba5010725 f7c45e2f49ae",
+      "sections/changes/content/0": "c944f885f749 5167ebde315f",
+      "sections/principles/items/1": "b45dbfae4ac4 eed0fb3da1e0",
+      "sections/yourRights/items/1": "8ea876090487 193a495e08e3",
+      "sections/yourRights/items/2": "669737771691 2d6599832e7a"
+     },
+     "seal": "31a18ce369dd703c"
     }
    ],
    "hr": [
@@ -36328,7 +36400,6 @@
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 b367c04195af",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 5f75b603e1b0",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 927d002f52fd",
-      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 7ee795d9066d",
       "sections/limitationOfLiability/subsections/excludedDamages/title": "ceb845097d14 f36a3612c06c",
       "sections/limitationOfLiability/subsections/higherLimit/content/0": "5f2f9dd5da83 4178e703834a",
       "sections/limitationOfLiability/subsections/higherLimit/title": "83da9512a4e9 602966a34815",
@@ -36337,7 +36408,7 @@
       "sections/plans/subsections/community/content/0": "b8e97be71622 7f800d5dc44a",
       "sections/thirdPartyComponents/content/3": "9ef183a5aa28 dbb4c560fa62"
      },
-     "seal": "33df1de2dac070fc"
+     "seal": "efdb5ebb11a1b9d9"
     },
     {
      "day": "2026-12-24",
@@ -36391,12 +36462,10 @@
       "sections/general/items/2": "796af441b09f 85f67bc44cec",
       "sections/general/items/3": "c69302515f21 00aa8df6c791",
       "sections/general/items/4": "3edea2b2f08a 9fcb9b536327",
-      "sections/general/items/6": "7060bd803a80 5bdc4ca5c35d",
       "sections/general/title": "ffd151d888d2 a1a3b2ddc670",
       "sections/governingLaw/title": "7efa0f6a1b1c 0ea24cabd641",
       "sections/indemnification/subsections/byCustomer/title": "18623a8252be 0ec501aa56cf",
       "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f 8e3df55d7936",
-      "sections/indemnification/subsections/byRediacc/content/1": "d8d702629399 00d89404ba08",
       "sections/indemnification/subsections/byRediacc/content/2": "bbeea1f8eff9 ca17fc78ec89",
       "sections/indemnification/subsections/byRediacc/title": "40179f6e98d3 e4ee7f5acb10",
       "sections/indemnification/title": "2dfc218987e5 a77942ab8116",
@@ -36406,9 +36475,7 @@
       "sections/intellectualProperty/title": "56efbe01ba7f ed87f561352d",
       "sections/limitationOfLiability/title": "13866d7ad45a 1fc2255b92f0",
       "sections/parties/content/0": "c898e7a70032 356a9eabac72",
-      "sections/parties/content/1": "6cf19f382945 17389c847a83",
       "sections/parties/id": "e7dadf11dca8 e7dadf11dca8",
-      "sections/parties/title": "89bd1134152f 60f28e7739f0",
       "sections/plans/content/0": "5f930e062254 2d8f5db37931",
       "sections/plans/id": "c404dc69b55c c404dc69b55c",
       "sections/plans/subsections/enterprise/title": "eb4b5a9b14b0 718e679ef552",
@@ -36420,15 +36487,12 @@
       "sections/privacy/content/0": "c458a7ae0f0b 44e09853578f",
       "sections/privacy/id": "a4cc6bc01a92 a4cc6bc01a92",
       "sections/privacy/title": "b69df9422013 c6a5d54079ff",
-      "sections/serviceDescription/content2/0": "4099fb03ee88 07cb0960e4e2",
       "sections/serviceDescription/items/0": "fcf1f57f9773 2193475cb2ed",
-      "sections/serviceDescription/items/2": "efe56bd29391 92d2a025e860",
       "sections/serviceDescription/title": "cc273d919caf a3b27bdd12b5",
       "sections/softwareLicense/id": "7f9c041feffb 7f9c041feffb",
       "sections/softwareLicense/subsections/grant/title": "052030210c33 b5787b319b9f",
       "sections/softwareLicense/subsections/installation/title": "8a04fc6207e9 8c6989cc0f66",
       "sections/softwareLicense/subsections/restrictions/content/0": "d7eb38bfbc2b 52573e3444d9",
-      "sections/softwareLicense/subsections/restrictions/items/0": "72dc855b3515 cf1380d4931f",
       "sections/softwareLicense/subsections/restrictions/items/2": "30aa40f27c8f 5384f070e3ce",
       "sections/softwareLicense/subsections/restrictions/items/5": "1ba0003c6208 32bdbded950b",
       "sections/softwareLicense/subsections/restrictions/title": "0ccfb437df2d 79d425b7d1a1",
@@ -36444,7 +36508,6 @@
       "sections/usArbitration/subsections/agreement/title": "090bd15c7ec2 b7955a7c6f7f",
       "sections/usArbitration/subsections/classWaiver/title": "36f0105a5441 ec80fbfff6fe",
       "sections/usArbitration/subsections/fees/title": "fa385c63f7d6 3d5b83677c7c",
-      "sections/usArbitration/subsections/informal/content/0": "be50ff20816c becc3ddad373",
       "sections/usArbitration/subsections/informal/title": "c2da9f258b22 3980b7f272c4",
       "sections/usArbitration/subsections/optOut/content/1": "4a9883bc86a9 912876ab2cd6",
       "sections/usArbitration/subsections/optOut/title": "d3098d70c376 a4adf8e4acf7",
@@ -36458,7 +36521,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 9e595eabe954",
       "sections/warranties/title": "18b4485f45de 1f0968953307"
      },
-     "seal": "a44ef7b56d4a9e1e"
+     "seal": "cddb2ce04e3f0d57"
     },
     {
      "day": "2026-12-24",
@@ -36480,8 +36543,6 @@
       "sections/customerData/content/6": "554fdd7db5a4 06ee52981b9e",
       "sections/customerData/content/7": "38ae66f75a66 d2e3582c24ee",
       "sections/definitions/items/2": "7608931124c8 74f9aeb270a7",
-      "sections/exportControl/content/0": "55317eb9f3d8 cfce39490646",
-      "sections/exportControl/content/1": "e5d305ee5944 bec74d864171",
       "sections/exportControl/content/2": "7db94a232dec 8788f3ae7995",
       "sections/exportControl/content/3": "0e565b456d14 1909d5ed79f2",
       "sections/fees/subsections/autoRenewal/title": "e5a64646f84a 88424190a2b5",
@@ -36491,10 +36552,8 @@
       "sections/fees/subsections/gracePeriod/content/0": "98d5cec48c81 a452b5ed7d7c",
       "sections/fees/subsections/gracePeriod/title": "82803f3cc620 e99d5e3637c1",
       "sections/fees/subsections/taxes/content/0": "2cc779ad3216 9d11cef391db",
-      "sections/governingLaw/content/0": "fa6b6320b038 6083e02e7780",
       "sections/governingLaw/content/1": "aa379ae46862 e5265883fd08",
       "sections/governingLaw/content/2": "ef53a4a86724 2f725844c7e6",
-      "sections/governingLaw/content/3": "c5b6725da45c d0dc61434f72",
       "sections/plans/subsections/clusters/content/0": "f30f48191550 874e82adf0bd",
       "sections/plans/subsections/clusters/content/1": "859a8046a6b6 ab850fd142b3",
       "sections/plans/subsections/clusters/content/2": "df3d4fe4b9bd 18fc66c0c93b",
@@ -36507,11 +36566,9 @@
       "sections/plans/subsections/enterprise/content/0": "9ab1c981266a 6a9bbaebff39",
       "sections/privacy/content/1": "5240ac69b34d fb826a09a33e",
       "sections/softwareLicense/subsections/grant/content/1": "9b964d6b9392 2bb45cff7b24",
-      "sections/softwareLicense/subsections/grant/content/3": "0e6819dd3a9f 5e796d788c76",
       "sections/softwareLicense/subsections/restrictions/items/4": "6b955ff48598 141ba55313a0",
       "sections/usArbitration/content/0": "abf056d9a5d6 50a82dd2b1fc",
       "sections/usArbitration/subsections/agreement/content/0": "600676da8aea 2ce24fabac4b",
-      "sections/usArbitration/subsections/agreement/content/1": "682a8c634819 4f3cbcafa8fd",
       "sections/usArbitration/subsections/classWaiver/content/0": "5626b68d0925 bff18d317fbd",
       "sections/usArbitration/subsections/fees/content/0": "2d470f03bcea 6091f038985a",
       "sections/usArbitration/subsections/fees/content/1": "33ce6f243af6 2067345a9ad5",
@@ -36538,7 +36595,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 728b407a442c",
       "sections/withdrawal/title": "300ace8ed47a 2b5b812c3f1a"
      },
-     "seal": "3f80083047e37e64"
+     "seal": "312b3c4d9569af97"
     },
     {
      "day": "2026-12-24",
@@ -36580,16 +36637,6 @@
     {
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
-     "kind": "start",
-     "version": "2026-12-17",
-     "parts": {
-      "sections/plans/subsections/community/content/1": "5ba41dc2be32 f41fff1d16f1"
-     },
-     "seal": "2ee4f49d563b164c"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
      "kind": "translated",
      "version": "2026-12-22",
      "parts": {
@@ -36603,10 +36650,9 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "hero/effectiveDate": "67f04b568b19 fce757876d19",
-      "sections/changes/content/1": "13f0e794799e bfcf7dd8be99"
+      "hero/effectiveDate": "67f04b568b19 fce757876d19"
      },
-     "seal": "701abafa2a1222c9"
+     "seal": "b78862068f30ad1c"
     },
     {
      "day": "2026-12-25",
@@ -36638,10 +36684,8 @@
       "sections/customerResponsibilities/content2/6": "bed044d795bb 199607907a90",
       "sections/customerResponsibilities/content2/8": "6e832fc19f7c eca6f8f93383",
       "sections/customerResponsibilities/content2/9": "349c70ea0230 5b431b8e9e23",
-      "sections/customerResponsibilities/items/1": "5f31a961238c e5f379bc5674",
       "sections/customerResponsibilities/title": "3bc71e13e063 6eb04a072ce9",
       "sections/definitions/items/0": "cd52ba1ed101 9b8c8b2f9403",
-      "sections/definitions/items/1": "d42f079e612c 3b53d76f38c2",
       "sections/definitions/items/10": "6fda41940cea 60fe0c1125cc",
       "sections/definitions/items/11": "5d860f4a1aff 999066fa7dbc",
       "sections/definitions/items/12": "75209688b853 d1085a904f59",
@@ -36677,7 +36721,6 @@
       "sections/freeAndBeta/content/1": "379d7417c009 d0aacdb7e758",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 28df47957996",
       "sections/freeAndBeta/title": "92a32f95e016 7969860b658a",
-      "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca c1156fc5493d",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 6afe01faa3c8",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b bedb9c8ff881",
       "sections/limitationOfLiability/subsections/lossOfData/content/0": "bc71cd41180c d7c8cdf6e70c",
@@ -36707,7 +36750,7 @@
       "sections/warranties/content/3": "932a30ba3f80 9677d8859a61",
       "sections/warranties/content/4": "5b7c8e255bbb 27955eece841"
      },
-     "seal": "39ca9f3790ab1409"
+     "seal": "0dec398268c630b4"
     },
     {
      "day": "2026-12-25",
@@ -36750,16 +36793,6 @@
       "sections/customerResponsibilities/content2/7": "9ef9ec68f641 5d8764b015ba"
      },
      "seal": "93fbfc1cfbda5abb"
-    },
-    {
-     "day": "2026-12-25",
-     "reader": "strict reader 2026-12-25",
-     "kind": "translated",
-     "version": "2026-12-25",
-     "parts": {
-      "sections/customerData/content/0": "d5b9d2dba6e7 7b53d3cacf0d"
-     },
-     "seal": "c39dfb07c00bc679"
     },
     {
      "day": "2026-12-25",
@@ -36810,11 +36843,41 @@
       "sections/consumers/content/0": "04cd52e50acc 598075a59232",
       "sections/consumers/content/5": "9c813488205f 392ff4220ae3",
       "sections/freeAndBeta/content/2": "12b515a04066 b90d05b2020a",
-      "sections/general/items/1": "17015df759ef 522b54ad81e9",
       "sections/general/items/5": "344c9c2602d3 ea9f374d8768",
       "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 c8adb13036f6"
      },
-     "seal": "fe8275b53320b615"
+     "seal": "49a878b503d97168"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/changes/content/1": "13f0e794799e 7c054d18188a",
+      "sections/customerData/content/0": "d5b9d2dba6e7 d590b2ca40fd",
+      "sections/customerResponsibilities/items/1": "5f31a961238c 8dd1eefdb974",
+      "sections/definitions/items/1": "d42f079e612c 8d6e9455bc5c",
+      "sections/exportControl/content/0": "55317eb9f3d8 b61ac6d7094f",
+      "sections/exportControl/content/1": "e5d305ee5944 aadf5cd107fa",
+      "sections/general/items/1": "17015df759ef d37c24766756",
+      "sections/general/items/6": "7060bd803a80 302467ffda9b",
+      "sections/governingLaw/content/0": "fa6b6320b038 0d2d8cd7921c",
+      "sections/governingLaw/content/3": "c5b6725da45c 750c10075113",
+      "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 15fd1cb4f21a",
+      "sections/indemnification/subsections/byRediacc/content/1": "d8d702629399 62a650073f2b",
+      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 7cb786ae2167",
+      "sections/parties/content/1": "6cf19f382945 7b90b04dceb4",
+      "sections/parties/title": "89bd1134152f 4167ba5f79b3",
+      "sections/plans/subsections/community/content/1": "5ba41dc2be32 6a46522a6f29",
+      "sections/serviceDescription/content2/0": "4099fb03ee88 11001adb1f6a",
+      "sections/serviceDescription/items/2": "efe56bd29391 1416dd60edd9",
+      "sections/softwareLicense/subsections/grant/content/3": "0e6819dd3a9f 5526616d2bec",
+      "sections/softwareLicense/subsections/restrictions/items/0": "72dc855b3515 01f4f7fed143",
+      "sections/usArbitration/subsections/agreement/content/1": "682a8c634819 b1f340c735b2",
+      "sections/usArbitration/subsections/informal/content/0": "be50ff20816c 3523b45e7c97"
+     },
+     "seal": "9c2ff0787bdb797c"
     }
    ],
    "el": [
@@ -38669,11 +38732,9 @@
      "version": "2026-12-18",
      "parts": {
       "sections/customerResponsibilities/content2/0": "9097d4da94fb 42635e32bc81",
-      "sections/freeAndBeta/content/3": "4d25e9e48c6c 20b046e3800d",
       "sections/freeAndBeta/title": "92a32f95e016 7338b505af9b",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 a1770961e8d4",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 8c120d3851cf",
-      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 70cfa6b97eb3",
       "sections/limitationOfLiability/subsections/excludedDamages/title": "ceb845097d14 7f5e09b998ac",
       "sections/limitationOfLiability/subsections/higherLimit/content/0": "5f2f9dd5da83 9097287d0b3e",
       "sections/limitationOfLiability/subsections/higherLimit/title": "83da9512a4e9 372a1cec7b22",
@@ -38682,7 +38743,7 @@
       "sections/plans/subsections/community/content/0": "b8e97be71622 4064f9300729",
       "sections/thirdPartyComponents/content/3": "9ef183a5aa28 7b90f25eeb13"
      },
-     "seal": "4275416097ee1023"
+     "seal": "307c9af552642374"
     },
     {
      "day": "2026-12-24",
@@ -38703,14 +38764,12 @@
       "sections/changes/content/2": "96bce51d9e0e fe595da05b85",
       "sections/changes/title": "f3ffc3253ff3 6dd9e17a65b8",
       "sections/confidentiality/content/0": "e65f9787da73 4cedf64cd61b",
-      "sections/confidentiality/content/1": "14d1f5af365f bb1a59d19f9f",
       "sections/confidentiality/id": "72c1683ffaaa 72c1683ffaaa",
       "sections/confidentiality/title": "cebba81b223b 5e177eed859a",
       "sections/copyright/content/0": "04e0bd293e1b 6215334a79a4",
       "sections/copyright/id": "c2fca2aa3a97 c2fca2aa3a97",
       "sections/copyright/items/0": "d22a75dd17e3 7e6d741cf4c8",
       "sections/copyright/items/1": "ce4a60e96786 570e283480ae",
-      "sections/copyright/items/2": "73602f1fae52 77f8119fd72d",
       "sections/copyright/items/3": "0eb8d399c176 e89d52163f3b",
       "sections/copyright/items/4": "a97b5e31672f 057952cd584d",
       "sections/copyright/items/5": "74dd348e3dbd 085795e18ede",
@@ -38722,7 +38781,6 @@
       "sections/customerResponsibilities/items/2": "b3b853485f05 354489ace7f9",
       "sections/customerResponsibilities/items/3": "886e4ccc00bb 8471cfa4bf09",
       "sections/definitions/items/0": "cd52ba1ed101 9d60af280601",
-      "sections/definitions/items/1": "d42f079e612c ae89f2ed688d",
       "sections/eligibility/content/0": "e5051e4f455a 34187f7ec1a5",
       "sections/eligibility/id": "533cbfe95669 533cbfe95669",
       "sections/eligibility/title": "df3162514388 fb39f59ab9a2",
@@ -38743,7 +38801,6 @@
       "sections/general/title": "ffd151d888d2 18beb72d4a00",
       "sections/governingLaw/title": "7efa0f6a1b1c 2fcf19ee2f19",
       "sections/indemnification/subsections/byCustomer/title": "18623a8252be 062937b88b5b",
-      "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f a90fad021866",
       "sections/indemnification/subsections/byRediacc/content/1": "d8d702629399 1ca2d88abbb3",
       "sections/indemnification/subsections/byRediacc/title": "40179f6e98d3 bef23371a0ad",
       "sections/indemnification/title": "2dfc218987e5 67370fa1e153",
@@ -38762,7 +38819,6 @@
       "sections/plans/subsections/freeLicense/title": "18e08499e587 35c0c37434a2",
       "sections/plans/title": "482d5b7fd29b 857696643b3d",
       "sections/platform/content/0": "eaa74eb1be01 68210fa3a604",
-      "sections/platform/content/2": "f5f200133d1e 23a2f9bf169b",
       "sections/platform/id": "d294fcce0cc8 d294fcce0cc8",
       "sections/platform/title": "3d2c21e194eb 4e516092c9c2",
       "sections/privacy/content/0": "c458a7ae0f0b 55818e005856",
@@ -38798,11 +38854,10 @@
       "sections/usArbitration/subsections/smallClaims/content/0": "2cd1d8f060ae 4f57ffbf7cbf",
       "sections/usArbitration/subsections/smallClaims/title": "9217317fdb81 c9db1c9f4127",
       "sections/usArbitration/title": "6b46266d3a52 cd6d4f4b81ba",
-      "sections/warranties/content/0": "834ecbe232c5 d23b448bd9cc",
       "sections/warranties/content/2": "9ebd2bc8435f b24911e780dd",
       "sections/warranties/title": "18b4485f45de 6329b8588ec3"
      },
-     "seal": "e1c52b148e5e07f2"
+     "seal": "fcfc6878b8fab7b4"
     },
     {
      "day": "2026-12-24",
@@ -38822,7 +38877,6 @@
       "sections/customerData/content/5": "c8b4fba79b78 fa0730c00ebb",
       "sections/customerData/content/6": "554fdd7db5a4 d314de7d2921",
       "sections/customerData/content/7": "38ae66f75a66 0d4aaf5d02d2",
-      "sections/customerData/content/8": "3ee5b44de35c 3e8eff56c241",
       "sections/definitions/items/10": "6fda41940cea f547c6c1f656",
       "sections/definitions/items/11": "5d860f4a1aff 52f35ebfbfc9",
       "sections/definitions/items/12": "75209688b853 11a05d005765",
@@ -38839,7 +38893,6 @@
       "sections/definitions/items/7": "a4688a07a715 5893a578a46d",
       "sections/definitions/items/8": "f6e8bf06ff30 9e301a83b558",
       "sections/definitions/items/9": "ec30bb096137 a1fa9942fcb1",
-      "sections/exportControl/content/0": "55317eb9f3d8 578f1b92fee6",
       "sections/exportControl/content/2": "7db94a232dec 0172ed500aa0",
       "sections/exportControl/content/3": "0e565b456d14 76bce2386560",
       "sections/fees/subsections/autoRenewal/title": "e5a64646f84a 2549237cf72a",
@@ -38849,7 +38902,6 @@
       "sections/fees/subsections/gracePeriod/content/0": "98d5cec48c81 30250d66c1b3",
       "sections/fees/subsections/gracePeriod/title": "82803f3cc620 9359e5dc067f",
       "sections/fees/subsections/taxes/content/0": "2cc779ad3216 7d4ff3dd24c5",
-      "sections/fees/subsections/taxes/content/1": "14a606f154b0 c8d2d4cf508c",
       "sections/governingLaw/content/0": "fa6b6320b038 4214092abeae",
       "sections/governingLaw/content/1": "aa379ae46862 2402fcd23e47",
       "sections/governingLaw/content/2": "ef53a4a86724 ab113fbcdab0",
@@ -38857,7 +38909,6 @@
       "sections/plans/subsections/clusters/content/0": "f30f48191550 50fe79b2e23d",
       "sections/plans/subsections/clusters/content/1": "859a8046a6b6 f240c627267a",
       "sections/plans/subsections/clusters/content/2": "df3d4fe4b9bd b72a60ba189e",
-      "sections/plans/subsections/clusters/content/3": "8b8de1a46be1 a63baf81919d",
       "sections/plans/subsections/clusters/content/4": "14ee580edbec b5906ac0093d",
       "sections/plans/subsections/clusters/content/5": "902057a9a8ec 5069874c22c3",
       "sections/plans/subsections/clusters/content/6": "b920b2196f70 ec25fb359091",
@@ -38868,10 +38919,8 @@
       "sections/softwareLicense/subsections/grant/content/1": "9b964d6b9392 c0ca30766dd6",
       "sections/softwareLicense/subsections/grant/content/3": "0e6819dd3a9f c834d3b2a516",
       "sections/softwareLicense/subsections/restrictions/items/4": "6b955ff48598 71ed16d6325c",
-      "sections/usArbitration/subsections/classWaiver/content/0": "5626b68d0925 94ebea2cbe06",
       "sections/usArbitration/subsections/fees/content/0": "2d470f03bcea b2733418e40a",
       "sections/usArbitration/subsections/fees/content/1": "33ce6f243af6 493dd8d34f9c",
-      "sections/warranties/content/3": "932a30ba3f80 d687b033e29b",
       "sections/withdrawal/content2/0": "b2eb8d6e944f 0ae13fe75292",
       "sections/withdrawal/content2/1": "ac7fb2081328 241f299a1163",
       "sections/withdrawal/id": "b79e8c5b67bc b79e8c5b67bc",
@@ -38892,7 +38941,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 3fe6828855b9",
       "sections/withdrawal/title": "300ace8ed47a d3480e1b8f39"
      },
-     "seal": "88ab267f44fd6ded"
+     "seal": "73bdcdb47fd7eb89"
     },
     {
      "day": "2026-12-24",
@@ -38903,10 +38952,9 @@
       "sections/customerData/content/2": "51c642f688e5 3831cdaff9de",
       "sections/plans/subsections/community/title": "376e015e78e6 17499c510ea6",
       "sections/plans/subsections/eligibleOrganization/title": "555194a6c7da 22ce2495028e",
-      "sections/plans/subsections/freeLicense/content/0": "16f267bb8a50 528d54869711",
       "sections/serviceDescription/items/1": "d4c066a61ce0 4e08a5e07742"
      },
-     "seal": "612789c1e6fe23ab"
+     "seal": "a48951705261e8d2"
     },
     {
      "day": "2026-12-24",
@@ -38969,10 +39017,9 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "hero/effectiveDate": "67f04b568b19 803002289a46",
-      "sections/changes/content/1": "13f0e794799e 8a910032ee2b"
+      "hero/effectiveDate": "67f04b568b19 803002289a46"
      },
-     "seal": "dee461d21eae00c3"
+     "seal": "e9e07418347fc88f"
     },
     {
      "day": "2026-12-25",
@@ -38994,7 +39041,6 @@
       "sections/acceptableUse/content/1": "d06fa3b2d494 2ba6b52de186",
       "sections/acceptance/content/3": "751c7785c4a4 6346b20e6e50",
       "sections/consumers/content/1": "932cbe0b95a6 a06263bb1d40",
-      "sections/consumers/content/3": "c35774680ce6 c6961cae224b",
       "sections/consumers/content/7": "2d102edae5c0 b2eddc588e16",
       "sections/consumers/content/8": "aaa5f7149429 6058cf50b62a",
       "sections/consumers/content/9": "d4b862100db0 64d1ffbf2e15",
@@ -39008,7 +39054,6 @@
       "sections/customerResponsibilities/content2/13": "b9f7c8d39279 acb1129118d1",
       "sections/customerResponsibilities/content2/14": "1d87a2fb14f7 5d2241bbcc4c",
       "sections/customerResponsibilities/content2/15": "2b3dc4045f42 278e798313bf",
-      "sections/customerResponsibilities/content2/2": "88a5c7b410d3 949750810fbe",
       "sections/customerResponsibilities/content2/3": "0ea8e02a6aaf a8d9b9b7091f",
       "sections/customerResponsibilities/content2/4": "d7115e9cc4d9 1802b835051f",
       "sections/customerResponsibilities/content2/5": "b1f1548ece8a d306f95d5bba",
@@ -39020,11 +39065,8 @@
       "sections/definitions/items/18": "74470c6dd090 d281a7e64766",
       "sections/eligibility/content/2": "82d7cefb6956 6177e6d4d0a7",
       "sections/fees/subsections/afterBreach/content/0": "5811a2768063 4789ca8f562e",
-      "sections/fees/subsections/afterBreach/content/1": "1a5e26a3ab93 25066c769082",
       "sections/fees/subsections/afterBreach/content/2": "de3c734ed62f 3f50b23e6d7e",
       "sections/fees/subsections/afterBreach/title": "7edeff2b2a66 71ed1757d393",
-      "sections/fees/subsections/autoRenewal/content/0": "47591d5282bf 9c73b019881e",
-      "sections/fees/subsections/billing/content/0": "58ccca8e8edb 45eed8d35c6f",
       "sections/fees/subsections/billing/content/1": "17ef1d475ade cbaa94e0ed95",
       "sections/fees/subsections/billing/content/5": "a4565f6c8c93 6c002fd2a0bd",
       "sections/fees/subsections/gracePeriod/content/1": "e60c893e2f62 980ca880f1e6",
@@ -39032,7 +39074,6 @@
       "sections/fees/subsections/refunds/content/0": "1bf25c3e857f f207b4d759f1",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 7ce3566ed787",
       "sections/freeAndBeta/content/0": "acf145650023 d8058f0a0d2f",
-      "sections/freeAndBeta/content/1": "379d7417c009 41701da8339e",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 084f41c3dd45",
       "sections/indemnification/subsections/byRediacc/content/2": "bbeea1f8eff9 83b634063db4",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 e231b6911347",
@@ -39059,7 +39100,6 @@
       "sections/termination/content2/0": "4bd4a8366aea 4dd18556bb46",
       "sections/termination/content2/1": "d08910ccfb90 2251f0e9e108",
       "sections/termination/content2/2": "0dd4d04e2808 c0d1e0ea0336",
-      "sections/termination/content2/3": "3287be0459cf 711e94f0fdb3",
       "sections/termination/items/0": "b5d3b777c727 ac8044348198",
       "sections/termination/items/1": "ae449d6ae971 0cf9961b0b3d",
       "sections/termination/items/3": "079b029e5976 ab28dc972b81",
@@ -39067,12 +39107,11 @@
       "sections/usArbitration/content/0": "abf056d9a5d6 78dfea1f1680",
       "sections/usArbitration/subsections/agreement/content/0": "600676da8aea 19577ce5a85d",
       "sections/usArbitration/subsections/agreement/content/1": "682a8c634819 48fed2364ba4",
-      "sections/usArbitration/subsections/optOut/content/1": "4a9883bc86a9 065b0625384c",
       "sections/usArbitration/subsections/severability/content/0": "cce69df09e93 705ab4c6c749",
       "sections/warranties/content/1": "c13a1a8e93f5 70700bc222e8",
       "sections/warranties/content/4": "5b7c8e255bbb a77e40ca0707"
      },
-     "seal": "ed157d4e71e98f40"
+     "seal": "8da1b24ea157531f"
     },
     {
      "day": "2026-12-25",
@@ -39083,10 +39122,9 @@
       "sections/consumers/content/6": "3a0810d755c7 8a2384881368",
       "sections/definitions/items/19": "0bcbd2d88013 6a995cffe8ae",
       "sections/eligibility/content/1": "b7c40b1d2ba9 9054fe9a1e00",
-      "sections/exportControl/content/1": "e5d305ee5944 ef3f5ecae662",
       "sections/fees/subsections/billing/content/6": "b29165f73751 834e8915cddf"
      },
-     "seal": "798cde3989f1acc1"
+     "seal": "d186659493b4198f"
     },
     {
      "day": "2026-12-25",
@@ -39156,13 +39194,47 @@
      "version": "2026-12-25",
      "parts": {
       "sections/consumers/content/0": "04cd52e50acc df2ad22a40f2",
-      "sections/consumers/content/5": "9c813488205f 8fa160929e2c",
       "sections/freeAndBeta/content/2": "12b515a04066 2e7cd86590e7",
       "sections/general/items/1": "17015df759ef d5ec965da7d6",
-      "sections/general/items/5": "344c9c2602d3 c2d9931eac65",
-      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 1fa7c3b67458"
+      "sections/general/items/5": "344c9c2602d3 c2d9931eac65"
      },
-     "seal": "d15e09a388b3eb11"
+     "seal": "2a2c4d7eff8e1889"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/changes/content/1": "13f0e794799e 015adfdd3408",
+      "sections/confidentiality/content/1": "14d1f5af365f 29d71b4c69df",
+      "sections/consumers/content/3": "c35774680ce6 0018c7c741c9",
+      "sections/consumers/content/5": "9c813488205f 0df167e66afd",
+      "sections/copyright/items/2": "73602f1fae52 d2c8bc0676ef",
+      "sections/customerData/content/8": "3ee5b44de35c bee10da0091e",
+      "sections/customerResponsibilities/content2/2": "88a5c7b410d3 e3ebca35a131",
+      "sections/definitions/items/1": "d42f079e612c 133f776036ca",
+      "sections/exportControl/content/0": "55317eb9f3d8 b41e52c6bced",
+      "sections/exportControl/content/1": "e5d305ee5944 cbaa552d9610",
+      "sections/fees/subsections/afterBreach/content/1": "1a5e26a3ab93 2a6155593d17",
+      "sections/fees/subsections/autoRenewal/content/0": "47591d5282bf 555034ade22d",
+      "sections/fees/subsections/billing/content/0": "58ccca8e8edb 72d0167f6330",
+      "sections/fees/subsections/taxes/content/1": "14a606f154b0 ad72d06d9cf8",
+      "sections/freeAndBeta/content/1": "379d7417c009 64a3bce718dc",
+      "sections/freeAndBeta/content/3": "4d25e9e48c6c a9353c40b06b",
+      "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f cac1985bcef5",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 035bab158ac2",
+      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 fa1666e124d5",
+      "sections/plans/subsections/clusters/content/3": "8b8de1a46be1 4432a6fa7624",
+      "sections/plans/subsections/freeLicense/content/0": "16f267bb8a50 34410c7e5bdc",
+      "sections/platform/content/2": "f5f200133d1e 1bbbd59155a6",
+      "sections/termination/content2/3": "3287be0459cf cb753799a811",
+      "sections/usArbitration/subsections/classWaiver/content/0": "5626b68d0925 9d30dbaa379a",
+      "sections/usArbitration/subsections/optOut/content/1": "4a9883bc86a9 a97f2e658d46",
+      "sections/warranties/content/0": "834ecbe232c5 e55ce0a0c4db",
+      "sections/warranties/content/3": "932a30ba3f80 2ff3f5ad7137"
+     },
+     "seal": "3428cd8e43d9f0a2"
     }
    ],
    "hr": [

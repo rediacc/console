@@ -1,5 +1,5 @@
 Politique de remboursement
-Date d'effet : 28 janvier 2027
+Date d'entrée en vigueur : 28 janvier 2027
 
 1. Aperçu
 
@@ -24,7 +24,7 @@ Cependant, les règles suivantes s'appliquent :
 - Facturé à l'avance : Professional et Business sont facturés à l'avance, au mois ou à l'année. Le forfait Gratuit ne demande aucun paiement, ce qui permet à une équipe d'essayer le produit avant d'acheter.
 - Interruption de service : Si la plateforme est indisponible de façon prolongée (plus de 48 heures consécutives) et que cela n'est pas dû à une maintenance planifiée, vous pouvez demander un crédit pour les jours d'interruption. Comme un Crédit de service, il réduit vos prochaines factures et n'est pas versé en argent. Si l'abonnement prend fin avant que ce crédit soit épuisé, nous prolongeons l'abonnement du nombre de jours que le solde permet de payer. Si la même interruption vous donne aussi droit à un Crédit de service au titre de l'Accord de niveau de service <https://www.rediacc.com/fr/service-level-agreement>, vous recevez le plus élevé des deux, pas les deux.
 - Erreurs de facturation : Si vous avez été facturé à tort (par exemple, prélèvement en double, mauvais niveau), nous remboursons intégralement le montant erroné.
-- Rétractation d'un consommateur : Si vous êtes un consommateur et que vous vous rétractez de votre commande dans un délai de quatorze (14) jours, nous remboursons comme l'indique l'information sur la rétractation des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>.
+- Rétractation d'un consommateur : Si vous êtes un consommateur et que vous vous rétractez de votre commande dans un délai de quatorze (14) jours, nous remboursons comme l'indiquent les informations standardisées sur la rétractation des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>.
 - Crédits pour Rediacc AI : En règle générale, nous ne remboursons pas les crédits non utilisés. Nous remboursons les crédits que vous avez payés et n'avez pas utilisés uniquement si (a) nous arrêtons Rediacc AI, (b) nous mettons fin à votre Abonnement Enterprise sans que vous soyez fautif, (c) vous y mettez fin pour un motif grave que nous avons causé, (d) il prend fin parce que vous n'acceptez pas une modification de notre part pour laquelle les Conditions d'utilisation ou l'Accord de traitement des données vous permettent d'y mettre fin (un transfert du contrat à une autre société, un nouveau Sous-traitant ultérieur ou de nouvelles Conditions), ou (e) la loi l'exige. Dans ces cas, nous les remboursons sans demande de votre part. Nous ne remboursons jamais les crédits que nous vous avons donnés sans paiement. La Section 7.1 des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service> donne les détails.
 
 2.3 Abonnements annuels
@@ -38,7 +38,7 @@ Les services professionnels sont proposés uniquement aux professionnels. Rediac
 - Avant le début des travaux : Remboursement intégral si vous annulez avant tout début des travaux
 - Pendant l'engagement : Nous facturons uniquement les heures travaillées. Les heures prépayées non utilisées vous sont remboursées
 - Litiges qualité : Si vous n'êtes pas satisfait, veuillez nous le dire rapidement, afin que nous puissions y remédier. Vos droits prévus par la loi demeurent.
-- Engagement minimum : Certains forfaits de services ont une durée minimale. Une annulation avant la fin de cette durée peut entraîner des frais d'annulation, prévus dans votre contrat de services
+- Engagement minimum : Certains forfaits de services ont une durée minimale. Une résiliation avant la fin de cette durée peut entraîner des frais de résiliation, prévus dans votre contrat de services
 
 4. Comment demander un remboursement
 
@@ -53,7 +53,7 @@ Nous nous efforçons de répondre à toutes les demandes de remboursement dans u
 
 5. Traitement des remboursements
 
-Nous statuons sur une demande de remboursement dans les meilleurs délais. Nous versons un remboursement approuvé dans les quatorze (14) jours suivant notre confirmation du remboursement. Un remboursement que la loi accorde à un consommateur après une rétractation, une réduction du prix ou la fin du contrat est versé dans les quatorze (14) jours suivant la réception de la déclaration. Nous versons un remboursement par virement sur le compte d'où le paiement est venu, dans la devise de la facture. Nous payons les frais de notre propre banque. Un remboursement que la loi accorde à un consommateur ne coûte rien au consommateur. Vous recevez un avoir. Vous acceptez que ce versement règle le remboursement, même si quelqu'un d'autre a payé pour vous. Si ce compte n'existe plus, nous versons sur un autre compte à votre propre nom, après que vous nous avez montré qu'il est le vôtre. Nous ne versons pas de remboursement à d'autres personnes, sauf si la loi l'exige.
+Nous statuons sur une demande de remboursement dans les meilleurs délais. Nous versons un remboursement approuvé dans les quatorze (14) jours suivant notre confirmation du remboursement. Un remboursement que la loi accorde à un consommateur après une rétractation, une réduction du prix ou la fin du contrat est versé dans les quatorze (14) jours suivant la réception de la déclaration. Nous versons un remboursement par virement sur le compte d'où le paiement est venu, dans la devise de la facture. Nous payons les frais de notre propre banque. Un remboursement que la loi accorde à un consommateur ne coûte rien au consommateur. Vous recevez une facture d'avoir (note de crédit). Vous acceptez que ce versement règle le remboursement, même si quelqu'un d'autre a payé pour vous. Si ce compte n'existe plus, nous versons sur un autre compte à votre propre nom, après que vous nous avez montré qu'il est le vôtre. Nous ne versons pas de remboursement à d'autres personnes, sauf si la loi l'exige.
 
 Le délai d'apparition du montant sur votre relevé dépend ensuite de votre banque ou de votre prestataire de paiement.
 

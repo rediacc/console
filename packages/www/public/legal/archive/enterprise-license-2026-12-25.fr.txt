@@ -16,7 +16,7 @@ Lorsqu'un Abonnement Enterprise est acheté par l'intermédiaire d'un partenaire
 
 3. Octroi de licence
 
-Sous réserve de la présente Licence et du paiement des frais, Rediacc concède au Client, pour la Durée de l'Abonnement, une licence non exclusive, non transférable et non sous-licenciable pour installer et utiliser le Logiciel sous licence sur l'infrastructure que le Client possède ou contrôle, dans la limite du Plafond de Machines, exclusivement pour les besoins professionnels internes du Client et de ses sociétés affiliées. Les sous-traitants peuvent utiliser le Logiciel sous licence pour le compte du Client, et le Client en est responsable.
+Sous réserve de la présente Licence et du paiement des frais, Rediacc concède au Client, pour la Durée de l'Abonnement, une licence non exclusive, non transférable et non sous-licenciable pour installer et utiliser le Logiciel sous licence sur l'infrastructure que le Client possède ou contrôle, dans la limite du Plafond de Machines, exclusivement pour les besoins professionnels internes du Client et de ses sociétés affiliées. Les prestataires peuvent utiliser le Logiciel sous licence pour le compte du Client, et le Client en est responsable.
 
 4. Restrictions d'usage
 
