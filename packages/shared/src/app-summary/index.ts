@@ -134,10 +134,10 @@ function imageLines(facts: AppSummaryFacts): SummaryLine[] {
   ];
 }
 
-/** What every app may do on a machine, whatever it says of itself. */
+/** What every app may do on a machine, whatever it says of itself. True of all of them, so it bears no sign of a warning. */
 const mayLines = ({ memoryGb, diskGb, helpers }: AppSummaryFacts): SummaryLine[] => [
-  line('may.internet', undefined, 'warn'),
-  line('may.network', undefined, 'warn'),
+  line('may.internet'),
+  line('may.network'),
   line('may.memory', { memoryGb }),
   line('may.disk', { diskGb }),
   ...helpers.map((helper) => line(`may.helper.${helper}`)),
