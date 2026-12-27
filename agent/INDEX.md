@@ -750,7 +750,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 428 | 6 | 38 | 95226 |
 | `agent/plans/PLAN-ui-themes.md` | approved | 95 | 0 | 7 | 21337 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
-| `agent/plans/PLAN-unknown-apps.md` | approved | 93 | 15 | 0 | 12195 |
+| `agent/plans/PLAN-unknown-apps.md` | approved | 98 | 17 | 0 | 12949 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 48 | 1 | 4 | 6777 |
 | `agent/plans/PLAN-vmcheck-incremental.md` | approved | 24 | 1 | 2 | 3682 |
 | `agent/plans/PLAN-vscode-browser-exposure.md` | proposed | 74 | 2 | 8 | 15293 |

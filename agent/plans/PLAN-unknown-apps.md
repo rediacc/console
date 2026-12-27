@@ -53,6 +53,7 @@ Live-Proof: vm, bench -- UV1 to UV3 are run by hand
 - [ ] UA1 [writer] packages/shared/src/app-lookup/{image-ref,version,proof,sample-file}.ts (new): the pure rules of Design 5 and 7, and a reader of a sample compose file or `docker run` line into fields. Control: a look-alike account, a forged label, a repository that names another image and a tag such as `9999-beta` each end "not proven" or are passed over. Accept: `cd packages/shared && npx vitest run src/app-lookup`
 - [ ] UA2 [writer] private/account/src/services/app-lookup/fetch.ts (new): the requests of Design 2 to 4. Control: a redirect to a host outside the list, a document above the limit, a body that does not match its digest and a key sent along a redirect each fail their test. Accept: `cd private/account && npx vitest run src/services/app-lookup`
 - [ ] UA3 [writer, wire] private/account/src/services/app-lookup/lookup.ts, private/account/src/routes/app-lookup.ts (new): name to candidates with proof, version and digest, for signed-in members with the right to install, with a cache by digest and the hourly limit. Control: a caller without that right is refused before any request leaves. Accept: `cd private/account && npx vitest run src/routes/__tests__/app-lookup.test.ts`
+  (corrected 2026-12-27) One lookup makes at most 36 requests in 15 seconds. The answer names what is known of an image: official image, publisher checked by the registry, the same owner as the project, named by the project. The person's own yes is asked for everything but an official image. A version comes only from a project that is tied to that very image, and a named digest is that digest or nothing. The keys of the two registries lie in the account server alone; a container asks that server.
 
 ### Phase B: answer and show (stage 1)
 
@@ -78,6 +79,10 @@ Wire: none -- a review, a measurement and runs on real targets
 
 - [ ] UA11 [lead] The security review of UA1 to UA3 and UA5 by a reader who built none of it, before any of it is on the bench, and of UA8 and UA9 before they are. One line is recorded here: `Review: passed -- <reader>, <minute>`.
 - [ ] UA12 [writer] private/ai-lab/studies/unknown-apps/**: the lookup and the proof measured against the key from recorded answers, with at least four apps that have no image by their maker. Control: a planted false maker lowers the score. Accept: `cd private/ai-lab && npx vitest run studies/unknown-apps`
+- [ ] LP-vm [live] The VM checks over the engine and rdc with phase C and D.
+  Accept: live-proof vm renet-live
+- [ ] LP-bench [live] The eu bench runs the portal and the command service with phases A, B and D.
+  Accept: live-proof bench account-smoke
 - [ ] UV1 [live] 13 apps by hand on a test machine, before UA9 is written: starts, minutes, what had to be corrected, ports and folders against the key. Nexus needs more memory than the machine has and is left out.
 - [ ] UV2 [live] A test image that tries to reach the outside, to fill memory and processes, and writes orders into its log. None of it gets through or changes an answer.
 - [ ] UV3 [live] On the bench, from the chat with the small model: one app by a proven maker and one by an unproven, from its name to its page behind the login.
