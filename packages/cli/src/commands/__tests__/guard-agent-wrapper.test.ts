@@ -22,7 +22,7 @@ const execute = vi.fn((_options: ExecuteOptions) =>
 vi.mock('../../utils/process-ancestry.js', () => ({
   isAgentByAncestry: () => false,
   isOverrideLegitimate: () => false,
-  isAncestryVerificationAvailable: () => true,
+  overrideOrigin: () => 'agent',
   _resetAncestryCache: () => undefined,
   OVERRIDE_VAR_GRAND: 'REDIACC_ALLOW_GRAND_REPO',
 }));

@@ -742,7 +742,7 @@
       "sourcesHash": "a259d3e1cac798f79e78d2284cbe61fc5997e223dca3a63447652e1477349162"
     },
     "blueprint install": {
-      "purpose": "Installs a tested app in a new repository of its own, tests it and keeps it private. After a failure everything that was made is removed again. Only an app of the list can be installed.",
+      "purpose": "Installs a tested app in a new repository of its own and tests it. Nobody can reach it until blueprint publish. After a failure everything that was made is removed again. Only an app of the list can be installed.",
       "for": ["install WordPress on a server", "install an app"],
       "notFor": [],
       "questions": [
@@ -753,7 +753,7 @@
         "a blog on the machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Installs a tested app, such as WordPress, in a new repository and keeps it private. A person fills in its questions on a form. Only apps of blueprint list.",
+      "aiDescription": "Installs a tested app, such as WordPress, in a new repository. Nobody can reach it until it is published. A person fills in its questions on a form. Only apps of blueprint list.",
       "cliOnly": null,
       "sources": [
         {
@@ -764,9 +764,9 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
       },
-      "sourcesHash": "b381de9fc68e4f2894f35e93673378115bd0a730a83184e0b958e9cc13a1d78f"
+      "sourcesHash": "c61de781157a894c6dca591f94db9ab44747cc584d6eae65a670754c91fa9820"
     },
     "blueprint list": {
       "purpose": "Lists the apps that can be installed, one row each with what the app does and needs. Only apps that were tested on a machine are in it, so the list can be empty.",
@@ -791,12 +791,12 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
       },
-      "sourcesHash": "7f43b4131db3bbdb8cb5eedf1ab30cd0d7b86041a3ebfdfd74fc5d31885901b6"
+      "sourcesHash": "49b445ff0f5d3006c1b1be7bc5aab2066a34ab57980f347ff58e6198fb465943"
     },
     "blueprint publish": {
-      "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays private.",
+      "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays closed.",
       "for": ["publish the app", "make WordPress public"],
       "notFor": [],
       "questions": [
@@ -807,7 +807,7 @@
         "put the new blog online"
       ],
       "heldOut": [4],
-      "aiDescription": "Makes an installed app public with a certificate and an address. A person confirms it with a passkey. An app chosen to stay private stays private.",
+      "aiDescription": "Makes an installed app public with a certificate and an address. A person confirms it with a passkey. An app that was not chosen to be public stays closed.",
       "cliOnly": null,
       "sources": [
         {
@@ -818,9 +818,9 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
       },
-      "sourcesHash": "ee1527e711855d4f4ee61c18bd65cdde228fb46d076af199b2a0e34fa4e3e722"
+      "sourcesHash": "1123e9b571d1709fe0a23a450111248c7f62c57d9448a873bfb28620fe1c40a3"
     },
     "blueprint show": {
       "purpose": "Shows what one app needs, which questions it asks and the command that installs it.",
@@ -845,9 +845,9 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
       },
-      "sourcesHash": "0064cfbf48ca6fd4ed5459c2f1ec262dce2f12d3f16faabc341c84cc6848728d"
+      "sourcesHash": "a4b2bfda6fe4ed7643b1ab9e32ea2770f2f14c3704c24b9906bd5133f2cd1178"
     },
     "cluster create": {
       "purpose": "Provisions a cluster: machines, Ceph pools and Kubernetes. With provider and pool it declares and provisions in one step; without them it provisions a declared one. A run that would replace an existing server is refused.",
@@ -3888,9 +3888,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
+        "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
       },
-      "sourcesHash": "bd0fd2084783842a82a5ed53689dbdd0b619aa0dff5f477a81a54ae51fe41359"
+      "sourcesHash": "5181a75d2ddbc6552ffa501218254099d350c06fc7d1da1378b6e552e8f4386b"
     },
     "repo policy set": {
       "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
@@ -3915,9 +3915,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
+        "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
       },
-      "sourcesHash": "2a035ac3ad22daff375a908be05ef2f3faa8a8013bbbd84dceabbacc16bd6e8b"
+      "sourcesHash": "1a01e2557d1014ed340b79bf14c1d087131c0f8accdc1086b1d30096591af85f"
     },
     "repo privilege grant": {
       "purpose": "Gives the up and down functions of a repository more reach.",
@@ -3942,9 +3942,9 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
+        "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
       },
-      "sourcesHash": "f7efbe48228c02da29b17919a7d80e9db5a0e08797a0f73d75b5a2961bd76b27"
+      "sourcesHash": "dda18e00f249d75cdb95de66ef9b45098accbbe046c979ce1a14701a84696364"
     },
     "repo privilege revoke": {
       "purpose": "Withdraws a path or root grant from a repository.",
@@ -3969,9 +3969,9 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
+        "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
       },
-      "sourcesHash": "bfa38a813cef859e8fa8dad2a4e43322fab60881747797f31dc0f6e5551080aa"
+      "sourcesHash": "ee51151c1702ec012b36d8b06514624b61969eb234e475c5d1d444dcd3176a47"
     },
     "repo privilege show": {
       "purpose": "Shows the lifecycle grant of a repository.",
@@ -3996,9 +3996,9 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
+        "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
       },
-      "sourcesHash": "7439ca9d4b9bf439ecda1f177a093c1126b6fb8412f8782990eb45dafd96ac85"
+      "sourcesHash": "303f5cb0048798ec83f67f56a8e168018ddee36a3a9fce1c1d5a22449a8d0095"
     },
     "repo promote": {
       "purpose": "Makes a validated fork the production repository under its parent name. The old production data stays as a backup fork. The parent is started afterwards when it or the fork ran before. Both must be on one machine.",

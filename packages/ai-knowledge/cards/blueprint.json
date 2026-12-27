@@ -1,6 +1,6 @@
 {
   "blueprint install": {
-    "purpose": "Installs a tested app in a new repository of its own, tests it and keeps it private. After a failure everything that was made is removed again. Only an app of the list can be installed.",
+    "purpose": "Installs a tested app in a new repository of its own and tests it. Nobody can reach it until blueprint publish. After a failure everything that was made is removed again. Only an app of the list can be installed.",
     "for": ["install WordPress on a server", "install an app"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "a blog on the machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Installs a tested app, such as WordPress, in a new repository and keeps it private. A person fills in its questions on a form. Only apps of blueprint list.",
+    "aiDescription": "Installs a tested app, such as WordPress, in a new repository. Nobody can reach it until it is published. A person fills in its questions on a form. Only apps of blueprint list.",
     "cliOnly": null,
     "sources": [
       {
@@ -22,7 +22,7 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+      "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
     }
   },
   "blueprint list": {
@@ -48,11 +48,11 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+      "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
     }
   },
   "blueprint publish": {
-    "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays private.",
+    "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays closed.",
     "for": ["publish the app", "make WordPress public"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "put the new blog online"
     ],
     "heldOut": [4],
-    "aiDescription": "Makes an installed app public with a certificate and an address. A person confirms it with a passkey. An app chosen to stay private stays private.",
+    "aiDescription": "Makes an installed app public with a certificate and an address. A person confirms it with a passkey. An app that was not chosen to be public stays closed.",
     "cliOnly": null,
     "sources": [
       {
@@ -74,7 +74,7 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+      "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
     }
   },
   "blueprint show": {
@@ -100,7 +100,7 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "876db65eb4333feaaecaa488e49204502ae93f6cae12f693dfdeaf9e8615eb5d"
+      "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
     }
   }
 }

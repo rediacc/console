@@ -19,7 +19,7 @@ export type TextKey<Part = (typeof english)['commands']['blueprint']> = {
 export const say = (key: TextKey, params: Readonly<Record<string, string | number>> = {}): string =>
   t(`commands.blueprint.${key}`, params);
 
-/** Why an app with another choice stays private. */
+/** Why an app with another choice stays closed. */
 export const NOT_PUBLIC: Readonly<Record<Exclude<ExposureState, 'public'>, TextKey>> = {
   login: 'refused.REACH_LOGIN',
   private: 'refused.REACH_PRIVATE',

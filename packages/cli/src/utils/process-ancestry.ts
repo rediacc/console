@@ -15,7 +15,8 @@
  *   - others:  verification unavailable; overrides fail closed
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readlinkSync } from 'node:fs';
+import { posix } from 'node:path';
 import { runAncestryHelper } from './ancestry-helper.js';
 
 const AGENT_ENV_VARS = ['REDIACC_AGENT', 'CLAUDECODE', 'GEMINI_CLI', 'COPILOT_CLI'] as const;
@@ -40,8 +41,38 @@ const WITNESS_KEYS: readonly string[] = [
 // Maximum ancestors to walk (prevent infinite loops on circular references)
 const MAX_WALK_DEPTH = 64;
 
+/** The programs that start others for the system or for a container, and never because a person works in them. Some names are cut to 15 characters, as Linux gives them. */
+const SERVICE_MANAGERS: ReadonlySet<string> = new Set([
+  'systemd',
+  'init',
+  'launchd',
+  'tini',
+  'tini-static',
+  'docker-init',
+  'dumb-init',
+  'catatonit',
+  'conmon',
+  'containerd-shim',
+  'runsv',
+  'runsvdir',
+  's6-supervise',
+  's6-svscan',
+  'supervisord',
+  'atd',
+  'cron',
+  'crond',
+  'services.exe',
+  'svchost.exe',
+  'taskeng.exe',
+  'wininit.exe',
+]);
+
+/** What a process is; `unknown` when its name cannot be read. */
+export type StarterKind = 'program' | 'service-manager' | 'unknown';
+
 export interface AncestorEnv {
   pid: number;
+  kind: StarterKind;
   /** The witnessed variables present in this process (filtered to WITNESS_KEYS). */
   env: Map<string, string>;
 }
@@ -53,7 +84,12 @@ interface AncestryResult {
    */
   available: boolean;
   ancestors: AncestorEnv[];
+  /** The chain is longer than MAX_WALK_DEPTH, so its upper end is not known. */
+  limitReached: boolean;
 }
+
+/** Whether a person set the override before the agent started, the agent set it, or nobody can tell. */
+export type OverrideOrigin = 'person' | 'agent' | 'unverified';
 
 // ─── Linux /proc primitives ──────────────────────────────────────────────
 
@@ -128,34 +164,77 @@ export function hasAgentEnvVar(env: Map<string, string>): boolean {
   return !!env.get(AGENT_TRACE_VAR);
 }
 
+/** The kind of a process by its names; an empty name is one that could not be read. */
+function kindOf(...names: string[]): StarterKind {
+  if (names.includes('')) return 'unknown';
+  return names.some((name) => SERVICE_MANAGERS.has(name.toLowerCase()))
+    ? 'service-manager'
+    : 'program';
+}
+
+/** One entry of /proc/<pid>, the target for the link `exe`; empty when it cannot be read. */
+const procEntry =
+  (pid: number) =>
+  (entry: 'cgroup' | 'comm' | 'exe'): string => {
+    try {
+      const path = `/proc/${pid}/${entry}`;
+      return entry === 'exe' ? readlinkSync(path) : readFileSync(path, 'utf-8').trimEnd();
+    } catch {
+      return '';
+    }
+  };
+
+/** By the name, by the file that runs where it can be read, and by the group in which systemd keeps the manager of a user's services. */
+export function linuxKind(entry: ReturnType<typeof procEntry>): StarterKind {
+  if (/\/user@\d+\.service\/init\.scope$/m.test(entry('cgroup'))) return 'service-manager';
+  const name = entry('comm');
+  const file = posix.basename(entry('exe')).replace(/ \(deleted\)$/, '');
+  return kindOf(name, file || name);
+}
+
+/** Where the Linux walk reads. Tests stand in for it. */
+export interface ProcReader {
+  environ: (pid: number) => Map<string, string> | null;
+  parent: (pid: number) => number | null;
+  kind: (pid: number) => StarterKind;
+}
+
+const procReader: ProcReader = {
+  environ: readProcEnviron,
+  parent: getParentPid,
+  kind: (pid) => linuxKind(procEntry(pid)),
+};
+
 /**
  * Linux walk: read /proc/<pid>/environ at each level, filtered to the
  * witness keys for shape parity with the helper-based platforms.
  */
-function walkAncestorsLinux(): AncestorEnv[] {
+export function walkAncestorsLinux(
+  start: number = process.pid,
+  read: ProcReader = procReader
+): AncestryResult {
   const ancestors: AncestorEnv[] = [];
-  let pid: number | null = process.pid;
-  let depth = 0;
+  let pid: number | null = start;
 
-  while (pid !== null && pid > 1 && depth < MAX_WALK_DEPTH) {
-    const env = readProcEnviron(pid);
+  while (pid !== null && pid > 1) {
+    if (ancestors.length === MAX_WALK_DEPTH) {
+      return { available: true, ancestors, limitReached: true };
+    }
+    const env = read.environ(pid);
     if (!env) break; // Can't read — stop walk (permission denied, etc.)
 
-    const filtered = new Map<string, string>();
-    for (const key of WITNESS_KEYS) {
-      const value = env.get(key);
-      if (value !== undefined) filtered.set(key, value);
-    }
-    ancestors.push({ pid, env: filtered });
+    const filtered = new Map([...env].filter(([key]) => WITNESS_KEYS.includes(key)));
+    ancestors.push({ pid, kind: read.kind(pid), env: filtered });
 
-    pid = getParentPid(pid);
-    depth++;
+    pid = read.parent(pid);
   }
 
-  return ancestors;
+  return { available: true, ancestors, limitReached: false };
 }
 
 // ─── Platform dispatch + cache ───────────────────────────────────────────
+
+const UNAVAILABLE: AncestryResult = { available: false, ancestors: [], limitReached: false };
 
 let _ancestry: AncestryResult | undefined;
 
@@ -168,17 +247,22 @@ function collectAncestry(): AncestryResult {
   if (_ancestry) return _ancestry;
 
   if (process.platform === 'linux') {
-    _ancestry = { available: true, ancestors: walkAncestorsLinux() };
+    _ancestry = walkAncestorsLinux();
   } else if (process.platform === 'darwin' || process.platform === 'win32') {
     const raw = runAncestryHelper(WITNESS_KEYS);
     _ancestry = raw
       ? {
           available: true,
-          ancestors: raw.map((a) => ({ pid: a.pid, env: new Map(Object.entries(a.env)) })),
+          ancestors: raw.ancestors.map((a) => ({
+            pid: a.pid,
+            kind: kindOf(a.name),
+            env: new Map(Object.entries(a.env)),
+          })),
+          limitReached: raw.limitReached,
         }
-      : { available: false, ancestors: [] };
+      : UNAVAILABLE;
   } else {
-    _ancestry = { available: false, ancestors: [] };
+    _ancestry = UNAVAILABLE;
   }
   return _ancestry;
 }
@@ -189,15 +273,6 @@ function collectAncestry(): AncestryResult {
  */
 export function walkAncestors(): AncestorEnv[] {
   return collectAncestry().ancestors;
-}
-
-/**
- * True when this platform/installation can verify override ancestry.
- * Drives the guard error message: a verification-capable system reports
- * "agent-injected override"; an incapable one reports "cannot verify".
- */
-export function isAncestryVerificationAvailable(): boolean {
-  return collectAncestry().available;
 }
 
 /**
@@ -216,46 +291,30 @@ export function isAgentByAncestry(): boolean {
 }
 
 /**
- * Verify that an override env var was set by the user (before the agent
- * started), not injected by the agent itself.
+ * Judge a chain, ordered from this process upward.
  *
- * Algorithm:
- * 1. Walk ancestors to find the agent boundary (highest ancestor with agent env var)
- * 2. Check if the override existed in the boundary's exec-time environment
- * 3. If yes → user set it before the agent, legitimate
- * 4. If no → injected at or below agent boundary, illegitimate
- *
- * When ancestry verification is unavailable (unsupported platform, helper
- * missing/failed): fail closed, can't verify, don't trust.
- *
- * Windows: the chain ends at the first parent that has exited or cannot be opened, and no process there reaches a root. The boundary counts only when a process above it was read.
+ * 1. Find the agent boundary: the highest process with an agent env var. Without one there is no agent, and the override counts.
+ * 2. The override has to be in the boundary's environment, else it was set at or below it.
+ * 3. The process that started the boundary has to be known: it was read, it has a name, and it is no service manager. Otherwise the origin is unverified, and an unverified override does not count.
  */
+export function judgeOrigin(chain: AncestryResult, overrideVar: string): OverrideOrigin {
+  const { available, ancestors, limitReached } = chain;
+  if (!available || limitReached || ancestors.length === 0) return 'unverified';
+
+  const boundary = ancestors.findLastIndex((a) => hasAgentEnvVar(a.env));
+  if (boundary === -1) return 'person';
+  if (!ancestors[boundary].env.has(overrideVar)) return 'agent';
+  return ancestors.at(boundary + 1)?.kind === 'program' ? 'person' : 'unverified';
+}
+
+/** Who set `overrideVar`, by the chain of this process. */
+export function overrideOrigin(overrideVar: string = OVERRIDE_VAR_GRAND): OverrideOrigin {
+  return judgeOrigin(collectAncestry(), overrideVar);
+}
+
+/** Whether a person set `overrideVar` before the agent started. What cannot be verified is not trusted. */
 export function isOverrideLegitimate(overrideVar: string = OVERRIDE_VAR_GRAND): boolean {
-  const { available, ancestors } = collectAncestry();
-  if (!available) return false;
-
-  if (ancestors.length === 0) {
-    // Linux: /proc itself unreadable (exotic containers), historical fail open. A helper that ran but reported nothing is not trusted.
-    return process.platform === 'linux';
-  }
-
-  // Find the agent boundary: the HIGHEST ancestor (last in array, closest to init) that has an agent env var. We walk from current process upward, so the last match in the array is the highest in the tree.
-  let agentBoundaryIdx = -1;
-  for (let i = ancestors.length - 1; i >= 0; i--) {
-    if (hasAgentEnvVar(ancestors[i].env)) {
-      agentBoundaryIdx = i;
-      break;
-    }
-  }
-
-  // No agent boundary found, not in agent mode, override is always legitimate
-  if (agentBoundaryIdx === -1) return true;
-
-  // The chain ends at the boundary itself, so nothing above it was read.
-  if (process.platform === 'win32' && agentBoundaryIdx === ancestors.length - 1) return false;
-
-  // Check: does the agent boundary process's exec-time environment have the override? If the override is in the same process that introduced the agent env var, it was present when the agent started → set by user. If the override is NOT in the agent boundary but IS in a descendant, it was injected below the boundary.
-  return ancestors[agentBoundaryIdx].env.has(overrideVar);
+  return overrideOrigin(overrideVar) === 'person';
 }
 
 /** Reset the cached walk (for testing only). */

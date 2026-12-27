@@ -21,8 +21,16 @@ const HELPER_TIMEOUT_MS = 5000;
 /** One ancestor as reported by `renet process-ancestry` (child→root order). */
 export interface RawAncestor {
   pid: number;
+  /** The name of the program; empty when it could not be read. */
+  name: string;
   /** Only the requested keys that were present in the process environment. */
   env: Record<string, string>;
+}
+
+export interface RawChain {
+  ancestors: RawAncestor[];
+  /** The chain goes on above the last process that was read, beyond the longest walk. */
+  limitReached: boolean;
 }
 
 /**
@@ -58,10 +66,10 @@ export function resolveRenetSyncPath(): string | null {
 /**
  * Spawn `renet process-ancestry --pid <ours> --keys <csv>` and parse its JSON.
  * Returns null on any failure: binary unresolvable, spawn error, non-zero
- * exit (including an old renet without the subcommand), timeout, or output
- * that does not match the expected shape.
+ * exit, timeout, or output that does not match the expected shape, which is
+ * also what a renet from before 5.0.0 gives.
  */
-export function runAncestryHelper(keys: readonly string[]): RawAncestor[] | null {
+export function runAncestryHelper(keys: readonly string[]): RawChain | null {
   const bin = resolveRenetSyncPath();
   if (!bin) return null;
 
@@ -81,12 +89,12 @@ export function runAncestryHelper(keys: readonly string[]): RawAncestor[] | null
   return parseHelperOutput(result.stdout);
 }
 
-function parseHelperOutput(stdout: string): RawAncestor[] | null {
+function parseHelperOutput(stdout: string): RawChain | null {
   try {
     const parsed: unknown = JSON.parse(stdout);
     if (typeof parsed !== 'object' || parsed === null) return null;
-    const ancestors = (parsed as { ancestors?: unknown }).ancestors;
-    if (!Array.isArray(ancestors)) return null;
+    const { ancestors, limit_reached: limitReached } = parsed as Record<string, unknown>;
+    if (!Array.isArray(ancestors) || typeof limitReached !== 'boolean') return null;
 
     const out: RawAncestor[] = [];
     for (const entry of ancestors) {
@@ -94,7 +102,7 @@ function parseHelperOutput(stdout: string): RawAncestor[] | null {
       if (!ancestor) return null;
       out.push(ancestor);
     }
-    return out;
+    return { ancestors: out, limitReached };
   } catch {
     return null;
   }
@@ -102,12 +110,13 @@ function parseHelperOutput(stdout: string): RawAncestor[] | null {
 
 function parseAncestorEntry(entry: unknown): RawAncestor | null {
   if (typeof entry !== 'object' || entry === null) return null;
-  const { pid, env } = entry as { pid?: unknown; env?: unknown };
-  if (typeof pid !== 'number' || typeof env !== 'object' || env === null) return null;
+  const { pid, name, env } = entry as Record<string, unknown>;
+  if (typeof pid !== 'number' || typeof name !== 'string') return null;
+  if (typeof env !== 'object' || env === null) return null;
   const envOut: Record<string, string> = {};
   for (const [key, value] of Object.entries(env)) {
     if (typeof value !== 'string') return null;
     envOut[key] = value;
   }
-  return { pid, env: envOut };
+  return { pid, name, env: envOut };
 }

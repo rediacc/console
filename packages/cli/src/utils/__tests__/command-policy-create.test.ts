@@ -25,7 +25,7 @@ vi.mock('../agent-guard.js', async (importOriginal) => ({
 vi.mock('../process-ancestry.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../process-ancestry.js')>()),
   isOverrideLegitimate: m.legit,
-  isAncestryVerificationAvailable: vi.fn(() => true),
+  overrideOrigin: vi.fn(() => 'agent'),
 }));
 // The machine form's first step after the hook: reaching it means the hook let the create through.
 vi.mock('../../commands/_validate.js', async (importOriginal) => ({

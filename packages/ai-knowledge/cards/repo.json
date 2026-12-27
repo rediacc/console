@@ -1016,7 +1016,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
+      "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
     }
   },
   "repo policy set": {
@@ -1042,7 +1042,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "f58d4a203e1c27689cc900d83f76290a773dc71141f850ac71e6840e68852b3c"
+      "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
     }
   },
   "repo privilege grant": {
@@ -1068,7 +1068,7 @@
     "review": {
       "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
+      "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
     }
   },
   "repo privilege revoke": {
@@ -1094,7 +1094,7 @@
     "review": {
       "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
+      "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
     }
   },
   "repo privilege show": {
@@ -1120,7 +1120,7 @@
     "review": {
       "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
+      "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
     }
   },
   "repo promote": {

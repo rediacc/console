@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'cac91ec33f42508c';
+export const CLI_CONTRACT_VERSION = 'f77f85a291b40891';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "cac91ec33f42508c",
+  "version": "f77f85a291b40891",
   "languages": [
     "en"
   ],
@@ -3838,7 +3838,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.blueprint.install.description",
-      "label": "Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.",
+      "label": "Install an app in a new repository and test it. Nobody can reach it until it is published. After a failure everything that was made is removed again.",
       "summaryKey": "commands.blueprint.install.descriptionShort",
       "summary": "Install an app in a new repository",
       "severity": "caution",
@@ -3907,7 +3907,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.blueprint.install.reachOption",
-          "label": "Who the app is for: public, login, private or closed. The install writes it down and keeps the app private; only a public one can be published with this version."
+          "label": "Who the app is for: public, login, private or closed. The install writes it down, and at first nobody can reach the app; only a public one can be published with this version."
         }
       ],
       "positionals": [

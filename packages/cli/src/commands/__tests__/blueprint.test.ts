@@ -205,7 +205,7 @@ describe('install', () => {
     mocks.install.mockResolvedValue({ ...RESULT, next: undefined, reach: 'login' });
     await install('--answer', 'admin_email=a@example.com', '--reach', 'login');
     expect(printed()).not.toContain('blueprint publish');
-    expect(printed()).toContain('stays private');
+    expect(printed()).toContain('stays closed');
   });
 
   it('asks nothing for an app without hidden questions', async () => {

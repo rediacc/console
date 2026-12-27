@@ -13,13 +13,13 @@ vi.mock('../../i18n/index.js', () => ({
 // Mock process-ancestry module
 const mockIsAgentByAncestry = vi.hoisted(() => vi.fn(() => false));
 const mockIsOverrideLegitimate = vi.hoisted(() => vi.fn((_overrideVar?: string) => true));
-const mockIsAncestryAvailable = vi.hoisted(() => vi.fn(() => true));
+const mockOverrideOrigin = vi.hoisted(() => vi.fn(() => 'agent'));
 const mockResetAncestryCache = vi.hoisted(() => vi.fn());
 
 vi.mock('../process-ancestry.js', () => ({
   isAgentByAncestry: mockIsAgentByAncestry,
   isOverrideLegitimate: mockIsOverrideLegitimate,
-  isAncestryVerificationAvailable: mockIsAncestryAvailable,
+  overrideOrigin: mockOverrideOrigin,
   _resetAncestryCache: mockResetAncestryCache,
   OVERRIDE_VAR_GRAND: 'REDIACC_ALLOW_GRAND_REPO',
 }));
@@ -158,7 +158,7 @@ describe('assertAgentMachineAccess', () => {
     vi.clearAllMocks();
     mockIsAgentByAncestry.mockReturnValue(false);
     mockIsOverrideLegitimate.mockReturnValue(true);
-    mockIsAncestryAvailable.mockReturnValue(true);
+    mockOverrideOrigin.mockReturnValue('agent');
     backupAndClearEnv(envBackup);
   });
 
@@ -189,23 +189,23 @@ describe('assertAgentMachineAccess', () => {
     await expect(assertAgentMachineAccess('prod-1')).rejects.toThrow();
   });
 
-  it('uses the agent-injected error when ancestry verification is available', async () => {
+  it('uses the agent-injected error when the agent set the override', async () => {
     process.env.REDIACC_AGENT = '1';
     process.env.REDIACC_ALLOW_GRAND_REPO = '*';
     mockIsOverrideLegitimate.mockReturnValue(false);
-    mockIsAncestryAvailable.mockReturnValue(true);
+    mockOverrideOrigin.mockReturnValue('agent');
     await expect(assertAgentMachineAccess('prod-1')).rejects.toThrow(
       /errors\.agent\.machineGuardOverride$/
     );
   });
 
-  it('uses the cannot-verify error when ancestry verification is unavailable', async () => {
+  it('uses the cannot-verify error when the origin is unverified', async () => {
     process.env.REDIACC_AGENT = '1';
     process.env.REDIACC_ALLOW_GRAND_REPO = '*';
     mockIsOverrideLegitimate.mockReturnValue(false);
-    mockIsAncestryAvailable.mockReturnValue(false);
+    mockOverrideOrigin.mockReturnValue('unverified');
     await expect(assertAgentMachineAccess('prod-1')).rejects.toThrow(
-      'errors.agent.machineGuardOverrideNonLinux'
+      'errors.agent.machineGuardUnverified'
     );
   });
 
@@ -237,7 +237,7 @@ describe('ops VM exemption (operator ruling 2026-10-15)', () => {
     vi.clearAllMocks();
     mockIsAgentByAncestry.mockReturnValue(false);
     mockIsOverrideLegitimate.mockReturnValue(true);
-    mockIsAncestryAvailable.mockReturnValue(true);
+    mockOverrideOrigin.mockReturnValue('agent');
     backupAndClearEnv(envBackup);
     process.env.REDIACC_AGENT = '1';
   });

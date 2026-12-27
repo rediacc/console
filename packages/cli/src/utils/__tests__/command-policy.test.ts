@@ -42,7 +42,7 @@ vi.mock('../agent-guard.js', () => ({
 
 vi.mock('../process-ancestry.js', () => ({
   isOverrideLegitimate: vi.fn(() => true),
-  isAncestryVerificationAvailable: vi.fn(() => true),
+  overrideOrigin: vi.fn(() => 'agent'),
   OVERRIDE_VAR_CLUSTER: 'REDIACC_ALLOW_CLUSTER_OPS',
   OVERRIDE_VAR_GRAND: 'REDIACC_ALLOW_GRAND_REPO',
 }));
@@ -90,12 +90,12 @@ import {
   SESSION_RECOVERY_COMMANDS,
   WORKSTATION_ONLY_COMMANDS,
 } from '../command-policy-session.js';
-import { isAncestryVerificationAvailable, isOverrideLegitimate } from '../process-ancestry.js';
+import { isOverrideLegitimate, overrideOrigin } from '../process-ancestry.js';
 
 const mockIsAgent = vi.mocked(isAgentEnvironment);
 const mockGetRepo = vi.mocked(configService.getRepository);
 const mockIsOverrideLegitimate = vi.mocked(isOverrideLegitimate);
-const mockIsAncestryAvailable = vi.mocked(isAncestryVerificationAvailable);
+const mockOverrideOrigin = vi.mocked(overrideOrigin);
 const mockAuditLog = vi.mocked(auditLog);
 
 const GRAND: RepositoryConfig = { repositoryGuid: 'abc-123' };
@@ -123,7 +123,7 @@ beforeEach(() => {
   state.fileExists = true;
   state.adapter = null;
   mockIsOverrideLegitimate.mockReturnValue(true);
-  mockIsAncestryAvailable.mockReturnValue(true);
+  mockOverrideOrigin.mockReturnValue('agent');
   setConfirmGrand(undefined);
   delete process.env.REDIACC_ALLOW_GRAND_REPO;
   delete process.env.REDIACC_ALLOW_CLUSTER_OPS;
@@ -730,9 +730,9 @@ describe('an agent on a grand-guarded command', () => {
   it('names an opt-in whose origin cannot be verified on this platform', async () => {
     process.env.REDIACC_ALLOW_GRAND_REPO = 'mail';
     mockIsOverrideLegitimate.mockReturnValue(false);
-    mockIsAncestryAvailable.mockReturnValue(false);
+    mockOverrideOrigin.mockReturnValue('unverified');
     mockGetRepo.mockResolvedValue(GRAND);
-    await expect(connect('mail')).rejects.toThrow('errors.agent.grandGuardOverrideNonLinux:');
+    await expect(connect('mail')).rejects.toThrow('errors.agent.grandGuardUnverified:');
   });
 
   it('is asked to confirm a destructive command on a grand even with the opt-in (D21)', async () => {

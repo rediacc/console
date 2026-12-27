@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { RawChain } from '../ancestry-helper.js';
 
 // Mock the helper bridge so the darwin/win32 paths are testable on any host.
 const mockRunAncestryHelper = vi.hoisted(() =>
-  vi.fn((_keys: readonly string[]): { pid: number; env: Record<string, string> }[] | null => null)
+  vi.fn((_keys: readonly string[]): RawChain | null => null)
 );
 
 vi.mock('../ancestry-helper.js', () => ({
@@ -14,11 +15,16 @@ import {
   getParentPid,
   hasAgentEnvVar,
   isAgentByAncestry,
-  isAncestryVerificationAvailable,
   isOverrideLegitimate,
+  judgeOrigin,
+  linuxKind,
   OVERRIDE_VAR_CLUSTER,
+  OVERRIDE_VAR_GRAND,
+  overrideOrigin,
+  type ProcReader,
   readProcEnviron,
   walkAncestors,
+  walkAncestorsLinux,
 } from '../process-ancestry.js';
 
 const isLinux = process.platform === 'linux';
@@ -27,6 +33,12 @@ const originalPlatform = process.platform;
 function setPlatform(platform: string) {
   Object.defineProperty(process, 'platform', { value: platform, configurable: true });
 }
+
+/** An answer of the helper; a process without a name of its own is a shell. */
+const chain = (
+  ancestors: { pid: number; name?: string; env: Record<string, string> }[],
+  limitReached = false
+): RawChain => ({ ancestors: ancestors.map((a) => ({ name: 'zsh', ...a })), limitReached });
 
 beforeEach(() => {
   _resetAncestryCache();
@@ -176,34 +188,40 @@ describe.each(['darwin', 'win32'])('helper-based ancestry on %s', (platform) => 
   });
 
   it('accepts an override present at the agent boundary', () => {
-    mockRunAncestryHelper.mockReturnValue([
-      { pid: 100, env: { CLAUDECODE: '1' } }, // rdc child inherits agent var
-      { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } }, // agent boundary
-      { pid: 10, env: { REDIACC_ALLOW_GRAND_REPO: '*' } }, // user shell
-    ]);
+    mockRunAncestryHelper.mockReturnValue(
+      chain([
+        { pid: 100, env: { CLAUDECODE: '1' } }, // rdc child inherits agent var
+        { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } }, // agent boundary
+        { pid: 10, env: { REDIACC_ALLOW_GRAND_REPO: '*' } }, // user shell
+      ])
+    );
+    expect(overrideOrigin()).toBe('person');
     expect(isOverrideLegitimate()).toBe(true);
-    expect(isAncestryVerificationAvailable()).toBe(true);
   });
 
   it('rejects an override injected below the agent boundary', () => {
-    mockRunAncestryHelper.mockReturnValue([
-      { pid: 100, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } }, // injected
-      { pid: 50, env: { CLAUDECODE: '1' } }, // agent boundary — no override
-      { pid: 10, env: {} },
-    ]);
+    mockRunAncestryHelper.mockReturnValue(
+      chain([
+        { pid: 100, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } }, // injected
+        { pid: 50, env: { CLAUDECODE: '1' } }, // agent boundary — no override
+        { pid: 10, env: {} },
+      ])
+    );
     expect(isOverrideLegitimate()).toBe(false);
   });
 
   it('accepts any override when no agent boundary exists', () => {
-    mockRunAncestryHelper.mockReturnValue([
-      { pid: 100, env: { REDIACC_ALLOW_GRAND_REPO: 'mail' } },
-      { pid: 10, env: {} },
-    ]);
+    mockRunAncestryHelper.mockReturnValue(
+      chain([
+        { pid: 100, env: { REDIACC_ALLOW_GRAND_REPO: 'mail' } },
+        { pid: 10, env: {} },
+      ])
+    );
     expect(isOverrideLegitimate()).toBe(true);
   });
 
   it('asks the helper to witness only the agent markers and the two remaining overrides', () => {
-    mockRunAncestryHelper.mockReturnValue([{ pid: 100, env: {} }]);
+    mockRunAncestryHelper.mockReturnValue(chain([{ pid: 100, env: {} }]));
     isOverrideLegitimate();
     const keys = mockRunAncestryHelper.mock.calls[0]?.[0] as readonly string[];
     expect(keys).toContain('REDIACC_ALLOW_GRAND_REPO');
@@ -216,48 +234,52 @@ describe.each(['darwin', 'win32'])('helper-based ancestry on %s', (platform) => 
   });
 
   it('witnesses the cluster-ops override independently at the agent boundary', () => {
-    mockRunAncestryHelper.mockReturnValue([
-      { pid: 100, env: { CLAUDECODE: '1' } }, // rdc child
-      { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // boundary
-      { pid: 10, env: { REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // user shell
-    ]);
+    mockRunAncestryHelper.mockReturnValue(
+      chain([
+        { pid: 100, env: { CLAUDECODE: '1' } }, // rdc child
+        { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // boundary
+        { pid: 10, env: { REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // user shell
+      ])
+    );
     expect(isOverrideLegitimate(OVERRIDE_VAR_CLUSTER)).toBe(true);
     // The grand override was NOT at the boundary, it must not ride on cluster's.
     expect(isOverrideLegitimate()).toBe(false);
   });
 
   it('rejects a cluster-ops override injected below the agent boundary', () => {
-    mockRunAncestryHelper.mockReturnValue([
-      { pid: 100, env: { CLAUDECODE: '1', REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // injected
-      { pid: 50, env: { CLAUDECODE: '1' } }, // agent boundary — no override
-    ]);
+    mockRunAncestryHelper.mockReturnValue(
+      chain([
+        { pid: 100, env: { CLAUDECODE: '1', REDIACC_ALLOW_CLUSTER_OPS: '*' } }, // injected
+        { pid: 50, env: { CLAUDECODE: '1' } }, // agent boundary — no override
+      ])
+    );
     expect(isOverrideLegitimate(OVERRIDE_VAR_CLUSTER)).toBe(false);
   });
 
   it('fails closed when the helper is unavailable', () => {
     mockRunAncestryHelper.mockReturnValue(null);
     expect(isOverrideLegitimate()).toBe(false);
-    expect(isAncestryVerificationAvailable()).toBe(false);
+    expect(overrideOrigin()).toBe('unverified');
     expect(walkAncestors()).toEqual([]);
   });
 
   it('fails closed when the helper reports an empty chain', () => {
-    mockRunAncestryHelper.mockReturnValue([]);
+    mockRunAncestryHelper.mockReturnValue(chain([]));
     expect(isOverrideLegitimate()).toBe(false);
-    expect(isAncestryVerificationAvailable()).toBe(true);
+    expect(overrideOrigin()).toBe('unverified');
   });
 
   it('spawns the helper once and caches the walk', () => {
-    mockRunAncestryHelper.mockReturnValue([{ pid: 100, env: {} }]);
+    mockRunAncestryHelper.mockReturnValue(chain([{ pid: 100, env: {} }]));
     isOverrideLegitimate();
     isOverrideLegitimate(OVERRIDE_VAR_CLUSTER);
-    isAncestryVerificationAvailable();
+    overrideOrigin();
     walkAncestors();
     expect(mockRunAncestryHelper).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('a Windows chain that breaks off', () => {
+describe.each(['darwin', 'win32'])('a chain that breaks off on %s', (platform) => {
   // The parent of the last process has exited, so no process above it is read.
   const broken = [
     { pid: 100, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
@@ -265,19 +287,18 @@ describe('a Windows chain that breaks off', () => {
   ];
 
   beforeEach(() => {
-    setPlatform('win32');
+    setPlatform(platform);
   });
 
   it('refuses an override when no process above the marker was read', () => {
-    mockRunAncestryHelper.mockReturnValue(broken);
+    mockRunAncestryHelper.mockReturnValue(chain(broken));
     expect(isOverrideLegitimate()).toBe(false);
   });
 
   it('control: accepts the same chain once a process without the marker is read above it', () => {
-    mockRunAncestryHelper.mockReturnValue([
-      ...broken,
-      { pid: 8, env: { REDIACC_ALLOW_GRAND_REPO: '*' } },
-    ]);
+    mockRunAncestryHelper.mockReturnValue(
+      chain([...broken, { pid: 8, env: { REDIACC_ALLOW_GRAND_REPO: '*' } }])
+    );
     expect(isOverrideLegitimate()).toBe(true);
   });
 });
@@ -286,8 +307,226 @@ describe('unsupported platforms', () => {
   it('fails closed without spawning the helper', () => {
     setPlatform('freebsd');
     expect(isOverrideLegitimate()).toBe(false);
-    expect(isAncestryVerificationAvailable()).toBe(false);
+    expect(overrideOrigin()).toBe('unverified');
     expect(walkAncestors()).toEqual([]);
     expect(mockRunAncestryHelper).not.toHaveBeenCalled();
+  });
+});
+
+/** A process of a stand-in chain, from rdc upward. `closed` is one that this user cannot read. */
+interface StandIn {
+  name: string;
+  env?: Record<string, string>;
+  closed?: boolean;
+  kind?: ReturnType<ProcReader['kind']>;
+}
+
+const SET = { REDIACC_ALLOW_GRAND_REPO: '*' };
+const AGENT = { CLAUDECODE: '1' };
+
+function walkStandIn(processes: StandIn[]) {
+  const at = (pid: number): StandIn | undefined => processes[pid - 100];
+  return walkAncestorsLinux(100, {
+    environ: (pid) => {
+      const process = at(pid);
+      return process && !process.closed ? new Map(Object.entries(process.env ?? {})) : null;
+    },
+    parent: (pid) => (at(pid + 1) ? pid + 1 : null),
+    kind: (pid) => at(pid)?.kind ?? 'program',
+  });
+}
+
+/** The agent's own shell and rdc in it, below what the case names. */
+const inAgent = (env: Record<string, string>, ...above: StandIn[]): StandIn[] => [
+  { name: 'rdc', env: { ...AGENT, ...env } },
+  { name: 'bash', env: { ...AGENT, ...env } },
+  ...above,
+];
+const sessionManager: StandIn = { name: 'systemd', closed: true };
+
+describe('the ways a person starts an agent, with the override set before', () => {
+  it.each<[string, StandIn[]]>([
+    [
+      'a terminal',
+      inAgent(
+        SET,
+        { name: 'claude', env: SET },
+        { name: 'zsh' },
+        { name: 'kitty' },
+        sessionManager
+      ),
+    ],
+    [
+      'tmux',
+      inAgent(
+        SET,
+        { name: 'claude', env: SET },
+        { name: 'bash' },
+        { name: 'tmux: server' },
+        sessionManager
+      ),
+    ],
+    [
+      'screen',
+      inAgent(
+        SET,
+        { name: 'claude', env: SET },
+        { name: 'bash' },
+        { name: 'screen' },
+        sessionManager
+      ),
+    ],
+    [
+      'ssh to a machine',
+      inAgent(SET, { name: 'claude', env: SET }, { name: 'bash' }, { name: 'sshd', closed: true }),
+    ],
+    [
+      'one command over ssh',
+      inAgent(SET, { name: 'claude', env: SET }, { name: 'sshd', closed: true }),
+    ],
+    [
+      'the desktop app',
+      inAgent(
+        SET,
+        { name: 'claude', env: SET },
+        { name: 'claude-desktop', env: SET },
+        sessionManager
+      ),
+    ],
+    ['a devcontainer', inAgent(SET, { name: 'claude', env: SET })],
+    [
+      'a devcontainer in an editor',
+      inAgent(
+        SET,
+        { name: 'claude', env: SET },
+        { name: 'bash' },
+        { name: 'node' },
+        { name: 'sh' }
+      ),
+    ],
+    [
+      'sudo between the agent and rdc, read as root',
+      [
+        { name: 'rdc', env: { ...AGENT, ...SET } },
+        { name: 'sudo', env: { ...AGENT, ...SET } },
+        ...inAgent(SET, { name: 'claude', env: SET }, { name: 'bash' }),
+      ],
+    ],
+    [
+      'an agent started under sudo',
+      inAgent(SET, { name: 'claude', env: SET }, { name: 'sudo', closed: true }),
+    ],
+    [
+      'an MCP server of an app',
+      [
+        { name: 'rdc', env: { REDIACC_AGENT: '1', ...SET } },
+        { name: 'rdc', env: SET },
+        { name: 'claude-desktop' },
+        sessionManager,
+      ],
+    ],
+    [
+      'an agent marker set in the terminal itself',
+      [{ name: 'rdc', env: { REDIACC_AGENT: '1', ...SET } }, { name: 'bash' }, { name: 'kitty' }],
+    ],
+  ])('%s', (_way, processes) => {
+    expect(judgeOrigin(walkStandIn(processes), OVERRIDE_VAR_GRAND)).toBe('person');
+    // Control: the same way with an override that only the agent's shell has.
+    const later = processes.map((p, i) => ({
+      ...p,
+      env: Object.fromEntries(
+        Object.entries(p.env ?? {}).filter(([key]) => i === 0 || key !== OVERRIDE_VAR_GRAND)
+      ),
+    }));
+    const markers = later.filter((p) => hasAgentEnvVar(new Map(Object.entries(p.env)))).length;
+    if (markers > 1) {
+      expect(judgeOrigin(walkStandIn(later), OVERRIDE_VAR_GRAND)).toBe('agent');
+    }
+  });
+});
+
+describe('an origin that cannot be verified', () => {
+  it.each<[string, StandIn[]]>([
+    ['nothing was read above the agent marker', inAgent(SET, sessionManager)],
+    ['a service manager started it', inAgent(SET, { name: 'systemd', kind: 'service-manager' })],
+    ['the name of the starter cannot be read', inAgent(SET, { name: '', kind: 'unknown' })],
+    ['no process was read', [{ name: 'rdc', closed: true }]],
+    [
+      'the chain is longer than the walk',
+      [
+        ...inAgent(SET, { name: 'claude', env: SET }),
+        ...Array.from({ length: 62 }, () => ({ name: 'bash' })),
+      ],
+    ],
+  ])('%s', (_case, processes) => {
+    expect(judgeOrigin(walkStandIn(processes), OVERRIDE_VAR_GRAND)).toBe('unverified');
+  });
+
+  it('control: a chain of just the longest walk is judged', () => {
+    const processes = [
+      ...inAgent(SET, { name: 'claude', env: SET }),
+      ...Array.from({ length: 61 }, () => ({ name: 'bash' })),
+    ];
+    expect(judgeOrigin(walkStandIn(processes), OVERRIDE_VAR_GRAND)).toBe('person');
+  });
+
+  it.each([
+    ['launchd', 'unverified'],
+    ['svchost.exe', 'unverified'],
+    ['Services.exe', 'unverified'],
+    ['', 'unverified'],
+    ['explorer.exe', 'person'],
+    ['Terminal', 'person'],
+  ])('the helper names the starter %j: %s', (name, origin) => {
+    setPlatform('darwin');
+    mockRunAncestryHelper.mockReturnValue(
+      chain([
+        { pid: 100, env: { ...AGENT, ...SET } },
+        { pid: 50, name, env: {} },
+      ])
+    );
+    expect(overrideOrigin()).toBe(origin);
+  });
+
+  it('the helper says that the chain is longer', () => {
+    setPlatform('win32');
+    mockRunAncestryHelper.mockReturnValue(
+      chain(
+        [
+          { pid: 100, env: { ...AGENT, ...SET } },
+          { pid: 50, env: {} },
+        ],
+        true
+      )
+    );
+    expect(overrideOrigin()).toBe('unverified');
+  });
+});
+
+describe('what a Linux process is', () => {
+  const shellGroup = '0::/user.slice/user-1000.slice/user@1000.service/app.slice/kitty.scope';
+  it.each([
+    ['a shell', { cgroup: shellGroup, comm: 'zsh', exe: '/usr/bin/zsh' }, 'program'],
+    ['a program of another user', { cgroup: '', comm: 'sshd', exe: '' }, 'program'],
+    [
+      'a program that was updated',
+      { cgroup: '', comm: 'node', exe: '/a/node (deleted)' },
+      'program',
+    ],
+    [
+      'a shell where init keeps all',
+      { cgroup: '0::/init.scope', comm: 'bash', exe: '' },
+      'program',
+    ],
+    ['a service manager by name', { cgroup: '', comm: 'systemd', exe: '' }, 'service-manager'],
+    ['a service manager by file', { cgroup: '', comm: 'x', exe: '/sbin/tini' }, 'service-manager'],
+    [
+      'the manager of the services of a user',
+      { cgroup: '0::/user.slice/user-0.slice/user@0.service/init.scope', comm: 'x', exe: '/bin/x' },
+      'service-manager',
+    ],
+    ['one without a name', { cgroup: shellGroup, comm: '', exe: '/usr/bin/zsh' }, 'unknown'],
+  ])('%s', (_what, entries, kind) => {
+    expect(linuxKind((entry) => entries[entry])).toBe(kind);
   });
 });

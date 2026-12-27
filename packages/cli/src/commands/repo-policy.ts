@@ -19,7 +19,7 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { personOnlyValue } from '../utils/person-only.js';
-import { isOverrideLegitimate } from '../utils/process-ancestry.js';
+import { isOverrideLegitimate, overrideOrigin } from '../utils/process-ancestry.js';
 import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef, resolveRepoTarget } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
@@ -279,7 +279,11 @@ function assertLimitsChangeAllowed(repo: PolicyRepo): void {
     throw new ValidationError(t('errors.agent.limitsGrantBlocked', { name: repo.name }));
   }
   if (!isOverrideLegitimate()) {
-    throw new ValidationError(t('errors.agent.limitsGrantOverride', { name: repo.name }));
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.limitsGrantUnverified'
+        : 'errors.agent.limitsGrantOverride';
+    throw new ValidationError(t(key, { name: repo.name }));
   }
 }
 

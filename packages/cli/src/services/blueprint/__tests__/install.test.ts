@@ -623,7 +623,7 @@ describe('publish', () => {
       for (const isByPerson of [true, false]) {
         const refusal = await refusalOf(publish(isByPerson));
         expect(refusal).toMatchObject({ code: 'BLUEPRINT_REACH', data: { public: false, reach } });
-        expect(refusal.message).toMatch(/stays private\.$/);
+        expect(refusal.message).toMatch(/stays closed\.$/);
       }
       expect(world.certificates).toEqual([]);
       expect(world.left).toMatchObject({ holds: ['web'], routes: [] });
@@ -664,7 +664,7 @@ describe('publish', () => {
     expect(world.left).toMatchObject({ holds: ['web'], routes: [] });
   });
 
-  it('says so when nobody can tell whether the app is private', async () => {
+  it('says so when nobody can tell whether the app is closed', async () => {
     const hold = world.engine.routeHold;
     let isLost = false;
     world.engine.routeHold = (target, action, hosts) => {

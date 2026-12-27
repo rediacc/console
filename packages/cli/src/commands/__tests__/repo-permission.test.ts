@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   isAgentEnvironment: vi.fn(),
   isRepoAllowedByGrandEnv: vi.fn(),
   isOverrideLegitimate: vi.fn(),
+  overrideOrigin: vi.fn(() => 'agent'),
 }));
 
 vi.mock('../../i18n/index.js', () => ({
@@ -38,6 +39,7 @@ vi.mock('../../utils/grand-env.js', () => ({
 }));
 vi.mock('../../utils/process-ancestry.js', () => ({
   isOverrideLegitimate: mocks.isOverrideLegitimate,
+  overrideOrigin: mocks.overrideOrigin,
 }));
 vi.mock('../../services/core/output.js', () => ({ outputService: { print: mocks.print } }));
 vi.mock('../../services/config/config-resources.js', () => ({
@@ -131,6 +133,8 @@ describe('rdc repo privilege grant|revoke|show', () => {
     mocks.isRepoAllowedByGrandEnv.mockReturnValue(true);
     mocks.isOverrideLegitimate.mockReturnValue(false);
     await expect(run(['grant', 'app', '--root'])).rejects.toThrow('rootGrantOverride');
+    mocks.overrideOrigin.mockReturnValueOnce('unverified');
+    await expect(run(['grant', 'app', '--root'])).rejects.toThrow('rootGrantUnverified');
     expect(mocks.executeRepoFunction).not.toHaveBeenCalled();
   });
 
@@ -155,6 +159,8 @@ describe('rdc repo privilege grant|revoke|show', () => {
         mocks.isRepoAllowedByGrandEnv.mockReturnValue(true);
         mocks.isOverrideLegitimate.mockReturnValue(false);
         await expect(run([verb, 'app', '--path', '/srv/a'])).rejects.toThrow('pathGrantOverride');
+        mocks.overrideOrigin.mockReturnValueOnce('unverified');
+        await expect(run([verb, 'app', '--path', '/srv/a'])).rejects.toThrow('pathGrantUnverified');
         expect(mocks.executeRepoFunction).not.toHaveBeenCalled();
       }
     );

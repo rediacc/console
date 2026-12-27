@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   isAgentEnvironment: vi.fn(),
   isRepoAllowedByGrandEnv: vi.fn(),
   isOverrideLegitimate: vi.fn(),
+  overrideOrigin: vi.fn(() => 'agent'),
 }));
 
 vi.mock('../../i18n/index.js', () => ({
@@ -51,6 +52,7 @@ vi.mock('../../utils/grand-env.js', () => ({
 }));
 vi.mock('../../utils/process-ancestry.js', () => ({
   isOverrideLegitimate: mocks.isOverrideLegitimate,
+  overrideOrigin: mocks.overrideOrigin,
 }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: { print: mocks.print, warn: vi.fn() },
@@ -185,6 +187,10 @@ describe('rdc repo policy set limit flags (PLAN-repo-resource-limits R5)', () =>
     mocks.isRepoAllowedByGrandEnv.mockReturnValue(true);
     await expect(run(['set', 'x', '--memory-max', '1G'])).rejects.toThrow(
       'errors.agent.limitsGrantOverride'
+    );
+    mocks.overrideOrigin.mockReturnValueOnce('unverified');
+    await expect(run(['set', 'x', '--memory-max', '1G'])).rejects.toThrow(
+      'errors.agent.limitsGrantUnverified'
     );
     expect(limitCalls()).toHaveLength(0);
     mocks.isOverrideLegitimate.mockReturnValue(true);

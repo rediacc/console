@@ -9,7 +9,7 @@ import { optStr } from '../services/jobs/steps-support.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
-import { isOverrideLegitimate } from '../utils/process-ancestry.js';
+import { isOverrideLegitimate, overrideOrigin } from '../utils/process-ancestry.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
@@ -61,7 +61,11 @@ function assertRootGrantAllowed(name: string): void {
     throw new ValidationError(t('errors.agent.rootGrantBlocked', { name }));
   }
   if (!isOverrideLegitimate()) {
-    throw new ValidationError(t('errors.agent.rootGrantOverride', { name }));
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.rootGrantUnverified'
+        : 'errors.agent.rootGrantOverride';
+    throw new ValidationError(t(key, { name }));
   }
 }
 
@@ -76,7 +80,11 @@ async function assertPathGrantAllowed(name: string, repoKey: string): Promise<vo
     throw new ValidationError(t('errors.agent.pathGrantBlocked', { name }));
   }
   if (!isOverrideLegitimate()) {
-    throw new ValidationError(t('errors.agent.pathGrantOverride', { name }));
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.pathGrantUnverified'
+        : 'errors.agent.pathGrantOverride';
+    throw new ValidationError(t(key, { name }));
   }
 }
 

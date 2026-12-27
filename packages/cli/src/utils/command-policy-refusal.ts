@@ -14,10 +14,10 @@ import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from './cli-exit-error.js';
 import { isRepoAllowedByGrandEnv } from './grand-env.js';
 import {
-  isAncestryVerificationAvailable,
   isOverrideLegitimate,
   OVERRIDE_VAR_CLUSTER,
   OVERRIDE_VAR_GRAND,
+  overrideOrigin,
 } from './process-ancestry.js';
 
 /** The root option a `needs_confirmation` retry repeats the asked-for name in (cli.ts registers it). */
@@ -78,10 +78,11 @@ export function auditClusterOverride(commandPath: string, subject: string | unde
 /** The grand-repo refusal for an agent, naming an opt-in the agent set itself when there is one. */
 function grandOptInMessage(name: string): string {
   if (isRepoAllowedByGrandEnv(name) && !isOverrideLegitimate(OVERRIDE_VAR_GRAND)) {
-    const key = isAncestryVerificationAvailable()
-      ? 'errors.agent.grandGuardOverride'
-      : 'errors.agent.grandGuardOverrideNonLinux';
-    return t(key, { name, platform: process.platform });
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.grandGuardUnverified'
+        : 'errors.agent.grandGuardOverride';
+    return t(key, { name });
   }
   return t('errors.agent.grandGuard', { name });
 }
@@ -89,10 +90,11 @@ function grandOptInMessage(name: string): string {
 /** The create-gate refusal for an agent, naming an opt-in the agent set itself when there is one. */
 function createOptInMessage(name: string): string {
   if (isRepoAllowedByGrandEnv(name) && !isOverrideLegitimate(OVERRIDE_VAR_GRAND)) {
-    const key = isAncestryVerificationAvailable()
-      ? 'errors.agent.createGuardOverride'
-      : 'errors.agent.createGuardOverrideNonLinux';
-    return t(key, { name, platform: process.platform });
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.createGuardUnverified'
+        : 'errors.agent.createGuardOverride';
+    return t(key, { name });
   }
   return t('errors.agent.createGuard', { name });
 }

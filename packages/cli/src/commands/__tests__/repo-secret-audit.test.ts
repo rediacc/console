@@ -57,7 +57,7 @@ vi.mock('node:tty', async (importOriginal) => ({
 vi.mock('../../utils/process-ancestry.js', () => ({
   isAgentByAncestry: vi.fn(() => false),
   isOverrideLegitimate: vi.fn(() => true),
-  isAncestryVerificationAvailable: vi.fn(() => true),
+  overrideOrigin: vi.fn(() => 'agent'),
   _resetAncestryCache: vi.fn(),
   OVERRIDE_VAR_GRAND: 'REDIACC_ALLOW_GRAND_REPO',
 }));

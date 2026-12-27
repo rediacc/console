@@ -2138,7 +2138,7 @@ Show what an app needs, which questions it asks, and the command that installs i
 
 ### rdc blueprint install <app>
 
-Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.
+Install an app in a new repository and test it. Nobody can reach it until it is published. After a failure everything that was made is removed again.
 
 **Options:**
 
@@ -2146,7 +2146,7 @@ Install an app in a new repository, test it and keep it private. After a failure
 - `--repo <name>`: Name of the new repository
 - `--size <size>`: Size of the repository, like 10G (default: what the app needs)
 - `--answer <id=value...>`: Answer to a question of the app, as id=value; can be repeated. A secret answer is asked for in the terminal instead.
-- `--reach <state>`: Who the app is for: public, login, private or closed. The install writes it down and keeps the app private; only a public one can be published with this version.
+- `--reach <state>`: Who the app is for: public, login, private or closed. The install writes it down, and at first nobody can reach the app; only a public one can be published with this version.
 
 > MCP excluded: Runs for many minutes and asks a person for answers, secret ones among them; use the form of the chat or the CLI.
 

@@ -142,7 +142,7 @@ Wire: none -- help pages, live with the website
 - [ ] AN22 [partners] packages/www/src/content/docs/en/app-login-own-service.md (new), packages/www/src/content/docs/en/hub-oauth.md: the own sign-in service for apps; it takes over the provider settings, and the Hub page links to it. Accept: `npm run check:ci-i18n-www-content-accuracy` (2 days)
 - [ ] AN23 [partners] The pages of AN21 and AN22 and the portal keys of AN18 and AN20 in the other locales. Accept: `npm run check:ci-i18n-www-translation-freshness && npm run check:ci-i18n-completeness` (1.5 days)
 - [ ] AN24 [partners] A solution page, written only after AV1 to AV5 are ticked, with claims for released things alone. Accept: `npm run check:ci-i18n-completeness` (1 day)
-  Local-route: www-local -- the page is written and checked in this tree after the live steps AV1 to AV5, and no release is waited for
+  (corrected 2026-12-27) Local-route: www-local -- the page is written and checked in this tree after the live steps AV1 to AV5
 
 ### Phase H: live proofs
 

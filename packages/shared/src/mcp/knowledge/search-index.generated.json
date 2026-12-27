@@ -798,7 +798,7 @@
     },
     {
       "path": "blueprint install",
-      "purpose": "Installs a tested app in a new repository of its own, tests it and keeps it private. After a failure everything that was made is removed again. Only an app of the list can be installed.",
+      "purpose": "Installs a tested app in a new repository of its own and tests it. Nobody can reach it until blueprint publish. After a failure everything that was made is removed again. Only an app of the list can be installed.",
       "notFor": [],
       "signature": "<app> --machine <name> --repo <name> [--reach <state>]",
       "example": "rdc blueprint install <app> --machine <name> --repo <name> [--reach <state>]",
@@ -808,7 +808,7 @@
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
-        "Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.",
+        "Install an app in a new repository and test it. Nobody can reach it until it is published. After a failure everything that was made is removed again.",
         "install WordPress on a server",
         "install an app",
         "install WordPress on a server",
@@ -839,7 +839,7 @@
     },
     {
       "path": "blueprint publish",
-      "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays private.",
+      "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays closed.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc blueprint publish blog",

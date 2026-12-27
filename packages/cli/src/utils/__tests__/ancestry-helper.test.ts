@@ -37,9 +37,10 @@ function spawnResult(overrides: Partial<SpawnSyncReturns<string>>): SpawnSyncRet
 
 const VALID_OUTPUT = JSON.stringify({
   ancestors: [
-    { pid: 100, env: { CLAUDECODE: '1' } },
-    { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
+    { pid: 100, name: 'node', env: { CLAUDECODE: '1' } },
+    { pid: 50, name: 'zsh', env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
   ],
+  limit_reached: false,
 });
 
 beforeEach(() => {
@@ -110,10 +111,13 @@ describe('runAncestryHelper', () => {
       ],
       expect.objectContaining({ timeout: 5000, windowsHide: true })
     );
-    expect(result).toEqual([
-      { pid: 100, env: { CLAUDECODE: '1' } },
-      { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
-    ]);
+    expect(result).toEqual({
+      ancestors: [
+        { pid: 100, name: 'node', env: { CLAUDECODE: '1' } },
+        { pid: 50, name: 'zsh', env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
+      ],
+      limitReached: false,
+    });
   });
 
   it('returns null when the binary cannot be resolved', () => {
@@ -144,10 +148,12 @@ describe('runAncestryHelper', () => {
   it('returns null when the envelope shape is wrong', () => {
     for (const bad of [
       '{}',
-      '{"ancestors": "nope"}',
-      '{"ancestors": [{"pid": "100", "env": {}}]}',
-      '{"ancestors": [{"pid": 100}]}',
-      '{"ancestors": [{"pid": 100, "env": {"A": 1}}]}',
+      '{"ancestors": "nope", "limit_reached": false}',
+      '{"ancestors": [{"pid": "100", "name": "sh", "env": {}}], "limit_reached": false}',
+      '{"ancestors": [{"pid": 100, "name": "sh"}], "limit_reached": false}',
+      '{"ancestors": [{"pid": 100, "name": "sh", "env": {"A": 1}}], "limit_reached": false}',
+      '{"ancestors": [{"pid": 100, "env": {}}], "limit_reached": false}',
+      '{"ancestors": [{"pid": 100, "name": "sh", "env": {}}]}',
     ]) {
       mockSpawnSync.mockReturnValue(spawnResult({ stdout: bad }));
       expect(runAncestryHelper(['CLAUDECODE']), `input: ${bad}`).toBeNull();
@@ -155,7 +161,9 @@ describe('runAncestryHelper', () => {
   });
 
   it('accepts an empty ancestors array', () => {
-    mockSpawnSync.mockReturnValue(spawnResult({ stdout: '{"ancestors": []}' }));
-    expect(runAncestryHelper(['CLAUDECODE'])).toEqual([]);
+    mockSpawnSync.mockReturnValue(
+      spawnResult({ stdout: '{"ancestors": [], "limit_reached": true}' })
+    );
+    expect(runAncestryHelper(['CLAUDECODE'])).toEqual({ ancestors: [], limitReached: true });
   });
 });

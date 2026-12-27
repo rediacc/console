@@ -7,9 +7,9 @@ import { isOpsVmMachine } from './ops-vm.js';
 import {
   _resetAncestryCache,
   isAgentByAncestry,
-  isAncestryVerificationAvailable,
   isOverrideLegitimate,
   OVERRIDE_VAR_GRAND,
+  overrideOrigin,
 } from './process-ancestry.js';
 
 const AGENT_ENV_VARS = ['REDIACC_AGENT', 'CLAUDECODE', 'GEMINI_CLI', 'COPILOT_CLI'] as const;
@@ -79,10 +79,11 @@ export async function assertAgentMachineAccess(machineName: string): Promise<voi
   if (await isOpsVmMachine(machineName)) return;
   if (isGrandEnvWildcard()) {
     if (isOverrideAllowed()) return;
-    const errorKey = isAncestryVerificationAvailable()
-      ? 'errors.agent.machineGuardOverride'
-      : 'errors.agent.machineGuardOverrideNonLinux';
-    throw new ValidationError(t(errorKey, { machine: machineName, platform: process.platform }));
+    const errorKey =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.machineGuardUnverified'
+        : 'errors.agent.machineGuardOverride';
+    throw new ValidationError(t(errorKey, { machine: machineName }));
   }
   throw new ValidationError(t('errors.agent.machineGuard', { machine: machineName }));
 }
