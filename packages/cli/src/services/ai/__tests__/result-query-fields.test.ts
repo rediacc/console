@@ -53,3 +53,20 @@ it('control: a question whether a field is missing, a nested field and an empty 
   const input = { handle: 'r1', select: ['x'] } as Parameters<typeof runResultQuery>[1];
   expect(runResultQuery(empty, input, PLAIN).ok).toBe(true);
 });
+
+it('answers with a result that is one record, whole or by its fields, and has no rows to count', () => {
+  const json = { success: true, command: 'job status', data: { state: 'running', error: null } };
+  const one = {
+    ...results,
+    get: () => ({ handle: 'r1', raw: JSON.stringify(json), json }),
+  } as unknown as typeof results;
+  const askOne = (input: object) =>
+    runResultQuery(one, { handle: 'r1', ...input } as Parameters<typeof runResultQuery>[1], PLAIN);
+  expect(askOne({})).toMatchObject({ ok: true });
+  expect(askOne({}).text).toContain('running');
+  expect(askOne({ select: ['state'] }).text).toContain('running');
+  expect(askOne({ select: ['status'] })).toMatchObject({ ok: false });
+  for (const input of [{ count: true }, { groupBy: 'state' }, { path: 'gone' }]) {
+    expect(askOne(input).ok).toBe(false);
+  }
+});

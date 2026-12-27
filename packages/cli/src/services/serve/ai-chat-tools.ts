@@ -27,7 +27,7 @@ import {
 } from '../ai/result-store.js';
 import { searchTool } from '../ai/search/tool.js';
 import { type SmokeResult } from '../ai/smoke.js';
-import { modelOutputOf, resultQueryTool, withTurnMemo } from '../ai/tool-results.js';
+import { isMemoRead, modelOutputOf, resultQueryTool, withTurnMemo } from '../ai/tool-results.js';
 import {
   type AiToolContext,
   type AiToolGate,
@@ -53,6 +53,7 @@ import {
 } from './ai-redactor.js';
 import { type BusyCounter } from './busy.js';
 import { archiveRefusal } from './chat-archive.js';
+import { readUntilOver } from './chat-job-wait.js';
 import type { ServeDeps } from './deps.js';
 import { type IntentAcks, intentFlusher } from './intent-flush.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
@@ -291,8 +292,6 @@ export function judgeArgvOf(command: AiApprovalCommand): string[] {
   return argv;
 }
 
-type RegistryTool = ReturnType<typeof listProxyTools>[number];
-
 /** The secret values of the session's config in every spelling a command line may hold them in. */
 const sessionValues = (config: RdcConfig | undefined): string[] =>
   config ? secretsOfConfig(config).flatMap(({ value }) => secretSpellings(value)) : [];
@@ -437,7 +436,16 @@ async function runChatTool(
         ...unrunnable(host),
         run: (run) => {
           const prepared = proof ? { ...run.prepared, proof } : run.prepared;
-          return untilAborted(dispatch({ ...run, prepared }), call.abortSignal);
+          const read = () => dispatch({ ...run, prepared });
+          const { abortSignal: signal } = call;
+          return untilAborted(
+            readUntilOver(read, {
+              tool: entry.name,
+              command: entry.command,
+              ...(signal ? { signal } : {}),
+            }),
+            signal
+          );
         },
       },
       entry,
@@ -481,12 +489,6 @@ function unrunnable(host: ChatToolHost): AiToolContext {
   };
 }
 
-/** Whether a repeat of this tool's identical call in one turn may reuse the first answer: reads only. */
-function memoizable(entry: RegistryTool): boolean {
-  const command = getCommand(entry.command);
-  return command !== undefined && command.severity === 'none' && command.destructive !== true;
-}
-
 /**
  * The AI SDK tool set of one chat turn: the proxy-surface registry tools the session's scope
  * admits, `result_query` over the conversation's stored results, and `search` over the CLI commands
@@ -501,7 +503,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
   const reads = new Set<string>();
   for (const entry of listProxyTools()) {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;
-    if (memoizable(entry)) reads.add(entry.name);
+    if (isMemoRead(getCommand(entry.command))) reads.add(entry.name);
     tools[entry.name] = tool({
       description: chatDescriptionOf(entry),
       inputSchema: jsonSchema<Record<string, unknown>>(chatSchemaOf(entry)),

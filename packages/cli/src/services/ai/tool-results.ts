@@ -12,6 +12,7 @@
  */
 
 import { AI_RUN_SUMMARY_MAX } from '@rediacc/shared/ai/seal';
+import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { type ToolResultPart, type ToolSet, tool } from 'ai';
 
 type ToolResultOutput = ToolResultPart['output'];
@@ -194,6 +195,15 @@ export function callKeyOf(name: string, input: unknown): string {
   };
   return JSON.stringify([name, sorted(input)]);
 }
+
+/**
+ * Whether an identical repeat of `command` in one turn may be answered from its first call: a read, and not of a job. A job
+ * goes on while the turn does, so its earlier answer is the wrong one: the model never saw the job end, and took it for failed.
+ */
+export const isMemoRead = (command: ContractCommand | undefined): boolean =>
+  command?.severity === 'none' &&
+  command.destructive !== true &&
+  !command.pathKey.startsWith('job ');
 
 /** One turn's memo of read-only calls: the first call's result answers an identical repeat. */
 export class TurnMemo {

@@ -368,7 +368,7 @@ export function runResultQuery(
   const stored = results.get(input.handle);
   if (!stored) return missingHandle(results, input.handle);
   if (stored.json === undefined) return textQuery(redactor.redact(stored.raw), input, budget);
-  const picked = listOf(redactedJson(stored.json, redactor), input.path);
+  const picked = pickedOf(redactedJson(stored.json, redactor), input);
   if (typeof picked === 'string') return { ok: false, text: picked };
   const unknown = unknownFields(picked.list, input);
   const known = input.select?.filter((field) => !unknown.names.includes(field)) ?? [];
@@ -381,6 +381,16 @@ export function runResultQuery(
     return { ...answer, text: `${answer.text}\n${unknown.text}` };
   }
   return answerOver(picked, input, budget);
+}
+
+/** The list a query asks about. A result that is one record is its own only row, for a query of the whole or of fields. */
+function pickedOf(json: Json, input: Query): { list: Json[]; label: string } | string {
+  const picked = listOf(json, input.path);
+  const { body } = unwrapEnvelope(json);
+  const asksRecord = Object.keys(input).every((key) => key === 'handle' || key === 'select');
+  return typeof picked === 'string' && asksRecord && isRecord(body)
+    ? { list: [body], label: 'result' }
+    : picked;
 }
 
 /** The rows, groups or count a query with real fields asks for. */
