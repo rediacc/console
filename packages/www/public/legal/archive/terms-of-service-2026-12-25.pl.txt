@@ -276,7 +276,7 @@ Przez trzydzieści (30) dni po zakończeniu Konta Rediacc udostępnia na żądan
 
 Zmiana dostawcy i wyjście. W zakresie, w jakim Platforma jest usługą przetwarzania danych w rozumieniu rozporządzenia (UE) 2023/2854 (hostowany magazyn konfiguracji i hostowany magazyn kopii), stosuje się poniższe postanowienia.
 
-(a) Mogą Państwo w każdej chwili zażądać w formie dokumentowej zmiany na innego dostawcę lub na własną infrastrukturę albo usunięcia swoich danych. Okres wypowiedzenia wynosi najwyżej dwa miesiące. Mogą Państwo wybrać krótszy.
+(a) Mogą Państwo w każdej chwili zażądać w formie dokumentowej zmiany dostawcy na innego lub przejścia na własną infrastrukturę albo usunięcia swoich danych. Okres wypowiedzenia wynosi najwyżej dwa miesiące. Mogą Państwo wybrać krótszy.
 
 (b) Po okresie wypowiedzenia rozpoczyna się okres przejściowy trwający najwyżej trzydzieści (30) dni. W tym czasie umowa trwa, nadal świadczymy Usługi, udzielamy Państwu i wskazanym przez Państwa osobom trzecim rozsądnej pomocy i potrzebnych informacji, informujemy o znanych zagrożeniach dla ciągłości i dbamy o bezpieczeństwo danych. Jeżeli trzydzieści dni jest technicznie niemożliwe, informujemy o tym w terminie czternastu (14) dni roboczych od Państwa żądania, podajemy powody i wskazujemy inny okres, najwyżej siedmiu miesięcy. Mogą Państwo jednorazowo przedłużyć okres przejściowy o czas, który uznają za odpowiedni.
 

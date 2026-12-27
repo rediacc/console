@@ -33,7 +33,7 @@ Z Usług nie wolno korzystać, aby:
 - pozwolić Asystentowi AI decydować o pracy, kredycie, edukacji, ubezpieczeniu lub świadczeniu publicznym dla osoby. Zwykłe administrowanie serwerami i kontami użytkowników jest dozwolone
 - obchodzić pytania, limity lub zasady Asystenta AI albo powodować, by sam odpowiadał na własne prośby o zatwierdzenie
 - używać Rediacc AI wbrew zasadom użytkowania firmy, która dostarcza model. Do tych zasad prowadzi odnośnik w tekście, który akceptują Państwo przed pierwszym użyciem Rediacc AI
-- używać Asystenta AI w repozytoriach, których logi lub pliki zawierają szczególne kategorie danych osobowych (na przykład dane o zdrowiu) lub informacje objęte tajemnicą zawodową, chyba że zgodziliśmy się na to na piśmie. W przypadku Rediacc AI nie ma wyjątku
+- używać Asystenta AI w repozytoriach, których logi lub pliki zawierają szczególne kategorie danych osobowych (na przykład dane dotyczące zdrowia) lub informacje objęte tajemnicą zawodową, chyba że zgodziliśmy się na to na piśmie. W przypadku Rediacc AI nie ma wyjątku
 
 4. Nadużywanie Platformy i planów bezpłatnych
 
