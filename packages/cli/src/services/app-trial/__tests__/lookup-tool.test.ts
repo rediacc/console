@@ -99,7 +99,7 @@ describe('what the model reads', () => {
   });
 
   it('never takes "not now" for "there is none"', () => {
-    for (const why of ['limited', 'unreachable'] as const) {
+    for (const why of ['limited', 'unreachable', 'other_registry'] as const) {
       expect(lookupText({ status: 'unavailable', why })).toContain('says nothing about the app');
     }
     expect(lookupText({ status: 'searched', isComplete: true, candidates: [] })).toContain(

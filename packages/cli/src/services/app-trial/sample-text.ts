@@ -44,7 +44,7 @@ function composeFile(text: string): ComposeFile | undefined {
       logLevel: 'error',
     });
     if (!isObject(file) || !isObject(file.services)) return undefined;
-    const { services: _services, ...top } = file;
+    const top = Object.fromEntries(Object.entries(file).filter(([field]) => field !== 'services'));
     const services = Object.entries(file.services).filter((entry): entry is [string, Json] =>
       isObject(entry[1])
     );

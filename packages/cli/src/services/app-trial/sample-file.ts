@@ -5,14 +5,8 @@
  * is told by a fixed word.
  */
 import { type ImageRef, isSameImage, parseImageRef } from '@rediacc/shared/app-lookup';
-import {
-  isSettingName,
-  type LeftOutWhat,
-  portOf,
-  type RefusedWhat,
-  textOf,
-  Wishes,
-} from './sample-forms.js';
+import type { SampleLeftOut } from '@rediacc/shared/app-summary';
+import { isSettingName, portOf, type RefusedWhat, textOf, Wishes } from './sample-forms.js';
 import {
   type ComposeFile,
   composeOf,
@@ -53,7 +47,7 @@ export type SampleReading =
       state: 'read' | 'partly';
       answers: SampleAnswers;
       needsSettings: string[];
-      leftOut: LeftOutWhat[];
+      leftOut: SampleLeftOut[];
     }
   | { state: 'refused'; why: RefusedWhat[] }
   | { state: 'other_image' | 'unclear_program' | 'none' };
@@ -269,8 +263,8 @@ function readRun(text: string, image: ImageRef): SampleReading {
   if (!own) return { state: 'other_image' };
   const reading = readServices({ services: [['app', own]], top: {} }, image, {});
   if (!('answers' in reading)) return reading;
-  const { database: _database, helpers: _helpers, ...answers } = reading.answers;
-  return { ...reading, answers };
+  const { data, ports, secretNames } = reading.answers;
+  return { ...reading, answers: { data, ports, secretNames } };
 }
 
 /**

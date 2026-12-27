@@ -21,6 +21,8 @@ const inputSchema = z.strictObject({ name: z.string().trim().min(1).max(80) });
 const NOT_NOW: Record<Extract<LookupAnswer, { status: 'unavailable' }>['why'], string> = {
   limited:
     'The search is used up for now. This says nothing about the app. Tell the user to try again in an hour.',
+  other_registry:
+    'This registry is not searched, only Docker Hub and ghcr.io. This says nothing about the app.',
   unreachable:
     'The search does not answer now. This says nothing about the app. Tell the user to try again later.',
 };
@@ -56,6 +58,9 @@ function lineOf(app: FoundApp, at: number): string {
     ...(app.version ? [`version ${app.version}`] : []),
     ...(app.release ? [`the project itself is at ${app.release}`] : []),
     originLine(app.origin),
+    ...(app.otherPlace
+      ? [`Docker Hub can have it as ${app.otherPlace} too, which was not looked at`]
+      : []),
     ...(project
       ? [`github.com/${project.repository}, ${project.stars} stars, since ${project.createdAt}`]
       : []),

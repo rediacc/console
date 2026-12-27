@@ -1,4 +1,5 @@
 /** The forms that anything out of a maker's file has to fit. What does not fit is left out and never cut to fit. */
+import type { SampleLeftOut } from '@rediacc/shared/app-summary';
 
 /** Text and numbers alone; every other value of a parsed file is an empty text. */
 export const textOf = (value: unknown): string =>
@@ -30,38 +31,22 @@ export function portOf(text: string, protocol = 'tcp'): string | undefined {
 
 export const isSettingName = (text: string): boolean => /^[A-Za-z_][A-Za-z0-9_]{0,99}$/.test(text);
 
-/** What a file asks for and does not get. Only these words come out, never a word of the file. */
-export type LeftOutWhat =
-  | 'command'
-  | 'device'
-  | 'extra_rights'
-  | 'host_folder'
-  | 'host_time'
-  | 'network'
-  | 'other_file'
-  | 'other_program'
-  | 'port'
-  | 'secret_file'
-  | 'special_volume'
-  | 'system_folder'
-  | 'unknown_setting'
-  | 'user';
 /** What ends the reading of a file: a program that asks for it is not the one to set up from this file. */
 export type RefusedWhat =
   'docker_socket' | 'host_folder' | 'host_network' | 'privileged' | 'unknown_option';
 
 /** Collects what is left out, each once, and what refuses the file. */
 export class Wishes {
-  private readonly out = new Set<LeftOutWhat>();
+  private readonly out = new Set<SampleLeftOut>();
   private readonly no = new Set<RefusedWhat>();
 
-  leaveOut(what: LeftOutWhat): void {
+  leaveOut(what: SampleLeftOut): void {
     this.out.add(what);
   }
   refuse(what: RefusedWhat): void {
     this.no.add(what);
   }
-  get leftOut(): LeftOutWhat[] {
+  get leftOut(): SampleLeftOut[] {
     return [...this.out].sort((one, other) => one.localeCompare(other, 'en'));
   }
   get refused(): RefusedWhat[] {

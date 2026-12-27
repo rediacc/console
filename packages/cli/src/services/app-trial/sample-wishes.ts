@@ -17,6 +17,8 @@ const LEFT_OUT: Readonly<Record<string, Parameters<Wishes['leaveOut']>[0]>> = {
   ...{ deploy: 'device', user: 'user', secrets: 'secret_file', configs: 'secret_file' },
   ...{ extends: 'other_file', volumes_from: 'special_volume', working_dir: 'command' },
 };
+/** Said of a field that is not known here. */
+const OTHER = 'unknown_setting';
 /** Fields that share something of the machine when they say so. */
 const SHARES = new Set(['network_mode', 'pid', 'ipc', 'uts', 'userns_mode', 'cgroup']);
 
@@ -38,7 +40,7 @@ function judgeField(field: string, value: unknown, wishes: Wishes): void {
     if (value !== false && textOf(value) !== 'false') wishes.refuse('privileged');
   } else if (SHARES.has(field)) judgeShare(field, value, wishes);
   else if (field !== 'deploy' || asksDevice(value)) {
-    wishes.leaveOut(LEFT_OUT[field] ?? 'unknown_setting');
+    wishes.leaveOut(LEFT_OUT[field] ?? OTHER);
   }
 }
 
@@ -53,7 +55,7 @@ export function judgeTop(top: Json, wishes: Wishes): void {
   for (const field of Object.keys(top)) {
     if (TOP_SAYS_NOTHING.has(field) || field.startsWith('x-')) continue;
     if (field === 'include') wishes.leaveOut('other_file');
-    else wishes.leaveOut(LEFT_OUT[field] ?? 'unknown_setting');
+    else wishes.leaveOut(LEFT_OUT[field] ?? OTHER);
   }
   const volumes = isObject(top.volumes) ? Object.values(top.volumes) : [];
   const isSpecial = (volume: unknown) =>

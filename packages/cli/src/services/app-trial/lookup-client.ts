@@ -29,6 +29,10 @@ const candidateSchema = z.object({
       website: z.string().max(200).optional(),
     })
     .optional(),
+  otherPlace: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9._/-]{0,199}$/)
+    .optional(),
   release: z
     .string()
     .regex(/^v?[\d.]{1,30}$/)
@@ -46,6 +50,8 @@ export interface FoundApp {
   project?: { repository: string; stars: number; createdAt: string; website?: string };
   /** The newest release of the project, when the image is another version. */
   release?: string;
+  /** The name of the same app at Docker Hub, which was not looked at. */
+  otherPlace?: string;
 }
 
 const answerSchema = z.discriminatedUnion('status', [
@@ -54,12 +60,15 @@ const answerSchema = z.discriminatedUnion('status', [
     isComplete: z.boolean(),
     candidates: z.array(candidateSchema).max(3),
   }),
-  z.object({ status: z.literal('unavailable'), why: z.enum(['limited', 'unreachable']) }),
+  z.object({
+    status: z.literal('unavailable'),
+    why: z.enum(['limited', 'unreachable', 'other_registry']),
+  }),
 ]);
 export type LookupAnswer =
   /** `isComplete` is false when a source or a limit cut the search, so there can be others. */
   | { status: 'searched'; isComplete: boolean; candidates: FoundApp[] }
-  | { status: 'unavailable'; why: 'limited' | 'unreachable' };
+  | { status: 'unavailable'; why: 'limited' | 'unreachable' | 'other_registry' };
 
 /** The answer for `name`. Every failure is "not now", so that nobody hears that an app does not exist because a server was away. */
 export async function lookUpApp(name: string, principal: ExecutorPrincipal): Promise<LookupAnswer> {
