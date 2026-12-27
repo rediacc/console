@@ -59,6 +59,10 @@ const PLACE_NOTE =
 const CHANGE_NOTE =
   'change: when the person wants this set, write that link with the value; the page asks them to click. Say that you propose it, not that it is done.';
 
+/** Said beside the texts: a small model follows it there, and forgets the same words of the system prompt. */
+const DOCS_NOTE =
+  'docs: explain only from these texts and end with the url of the page you used. If they do not answer it, say that the docs do not say.';
+
 /** The parts of an answer, each in order of use. */
 interface Parts {
   commands: Shown[];
@@ -87,13 +91,18 @@ function dropLast({ commands, also, docs }: Parts): boolean {
   return commands.length > 1 && commands.pop() !== undefined;
 }
 
-function noteOf(weak: boolean, { places, changes }: PortalHits): { note?: string } {
+function noteOf(
+  weak: boolean,
+  { places, changes }: PortalHits,
+  hasDocs: boolean
+): { note?: string } {
   const notes = [
     ...(changes.length > 0 ? [CHANGE_NOTE] : []),
     ...(places.length > 0 ? [PLACE_NOTE] : []),
+    ...(hasDocs ? [DOCS_NOTE] : []),
+    ...(weak ? [WEAK_MATCH] : []),
   ];
-  if (notes.length > 0) return { note: notes.join(' ') };
-  return weak ? { note: WEAK_MATCH } : {};
+  return notes.length > 0 ? { note: notes.join(' ') } : {};
 }
 
 /** What `search` answers the model, as one JSON text within the cap of its kind. */
@@ -110,7 +119,7 @@ export function searchAnswer(found: Found, kind: SearchKind, hits: PortalHits = 
     })),
     portal: hits.places,
     change: hits.changes,
-    ...noteOf(found.weak, hits),
+    ...noteOf(found.weak, hits, found.docs.length > 0),
   };
   while (written(parts).length > ANSWER_MAX_CHARS[kind] && dropLast(parts));
   return written(parts);
@@ -122,5 +131,11 @@ export const NO_PAGE = 'No such docs page. Search first, then read the url of a 
 export function pageAnswer(page: PageText | undefined): string {
   if (page === undefined) return JSON.stringify({ note: NO_PAGE });
   const { title, url, text, next } = page;
-  return JSON.stringify({ title, url: `${WK_SITE_ORIGIN}${url}`, text, ...(next ? { next } : {}) });
+  return JSON.stringify({
+    title,
+    url: `${WK_SITE_ORIGIN}${url}`,
+    text,
+    ...(next ? { next } : {}),
+    note: DOCS_NOTE,
+  });
 }

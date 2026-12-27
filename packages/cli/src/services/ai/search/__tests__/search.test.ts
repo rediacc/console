@@ -253,4 +253,16 @@ describe('a question that wants an explanation', () => {
       expect(await search.read(ref), ref).toBeUndefined();
     expect(JSON.parse(pageAnswer(undefined))).toEqual({ note: NO_PAGE });
   });
+
+  // Measured on 24 questions with the small model: 1 answer had a link without these words here, 19 with them.
+  it('says beside the texts to stay with them and to give the link, and beside commands it does not', async () => {
+    const rule = /only from these texts.*url of the page.*docs do not say/;
+    for (const kind of ['docs', 'any'] as const) {
+      const answer = searchAnswer(await search.search('scheduled backups', kind), kind);
+      expect(JSON.parse(answer).note, kind).toMatch(rule);
+    }
+    expect(JSON.parse(pageAnswer(await search.read('schedules'))).note).toMatch(rule);
+    const commands = searchAnswer(await search.search('back up a repo', 'commands'), 'commands');
+    expect(JSON.parse(commands).note ?? '').not.toMatch(rule);
+  });
 });
