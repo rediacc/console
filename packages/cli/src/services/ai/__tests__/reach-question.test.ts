@@ -64,9 +64,11 @@ describe('the question', () => {
   });
 
   it('says what a sign-in breaks, where it breaks something', () => {
-    expect(question('gitlab')?.label).toBe(
-      'Who will use this app? Phone apps do not work with a sign-in. Git does not work with a sign-in.'
-    );
+    expect(question('gitlab')?.hints).toEqual([
+      ...['Phone apps do not work with a sign-in.', 'Git does not work with a sign-in.'],
+    ]);
+    expect(question('gitlab')?.label).toBe('Who will use this app?');
+    expect(question('uptime-kuma')).not.toHaveProperty('hints');
     expect(question('uptime-kuma')?.label).toBe('Who will use this app?');
   });
 
@@ -76,13 +78,15 @@ describe('the question', () => {
       import.meta.url
     );
     const { reach } = JSON.parse(readFileSync(file, 'utf8')) as { reach: Record<string, string> };
-    const { label, choices = [] } = reachAsk({
+    const {
+      label,
+      choices = [],
+      hints = [],
+    } = reachAsk({
       proposes: 'login',
       breaks: ['phone apps', 'git', 'webhooks'],
     });
-    expect(new Set([...label.split(/(?<=[.?])\s/), ...choices])).toEqual(
-      new Set(Object.values(reach))
-    );
+    expect(new Set([label, ...hints, ...choices])).toEqual(new Set(Object.values(reach)));
   });
 
   it('is asked of no app that is not offered', () => {
@@ -90,11 +94,16 @@ describe('the question', () => {
   });
 
   it('fits the bounds a question of an app has, with everything a sign-in can break', () => {
-    const { label, choices = [] } = reachAsk({
+    const {
+      label,
+      choices = [],
+      hints = [],
+    } = reachAsk({
       proposes: 'closed',
       breaks: ['phone apps', 'git', 'webhooks'],
     });
-    expect(label.length).toBeLessThanOrEqual(200);
+    for (const text of [label, ...hints]) expect(text.length).toBeLessThanOrEqual(120);
+    expect(hints).toHaveLength(3);
     for (const choice of choices) expect(choice.length).toBeLessThanOrEqual(60);
   });
 });

@@ -12,6 +12,7 @@ import { type BlueprintAsk } from '../blueprint/index.js';
 import { ANSWER_PREFIX, SECRET_PREFIX } from '../cli-contract/ask-names.js';
 import type { ContractOption } from '../cli-contract/types.js';
 import type { AskFormInput, FormCommandEntry } from './form-base.js';
+import type { AiFormLayout } from './form-layout.js';
 
 export { ANSWER_PREFIX, SECRET_PREFIX };
 
@@ -27,7 +28,13 @@ const ASK_VALUE_MAX = 1000;
 const NO_LINE = /[\p{Cc}\u2028\u2029\ufeff]/u;
 
 /** The questions of an app that is offered; undefined for every other word. */
-export type AsksOf = (app: string) => readonly BlueprintAsk[] | undefined;
+export type AsksOf = (app: string) => readonly FormAsk[] | undefined;
+
+/** A question on a form: one of an app, or one that every install asks, which can say what to know before the answer. */
+export interface FormAsk extends BlueprintAsk {
+  /** Each a sentence of its own, shown in small words under the question. */
+  hints?: readonly string[];
+}
 
 export const askFieldName = ({ id, secret }: BlueprintAsk): string =>
   `${secret ? SECRET_PREFIX : ANSWER_PREFIX}${id}`;
@@ -109,17 +116,20 @@ export function entryOfForm<E extends FormCommandEntry>(
   };
 }
 
+type LayoutAsk = NonNullable<AiFormLayout['asks']>[number];
+
 /** What the layout of a form carries of the questions, or nothing for a form without an install. */
 export function layoutAsks(
   form: Pick<AskFormInput, 'commands'>,
   asksOf: AsksOf
-): { asks?: { field: string; label: string; choices?: string[]; default?: string }[] } {
+): { asks?: LayoutAsk[] } {
   const asks = asksOf(appOf(form)) ?? [];
   if (asks.length === 0) return {};
   return {
     asks: asks.map((ask) => ({
       field: askFieldName(ask),
       label: ask.label,
+      ...(ask.hints?.length ? { hints: [...ask.hints] } : {}),
       ...(ask.choices ? { choices: ask.choices } : {}),
       // A secret has no value to start from, whatever a manifest says.
       ...(ask.default !== undefined && !ask.secret ? { default: ask.default } : {}),

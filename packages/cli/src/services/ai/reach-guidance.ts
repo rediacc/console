@@ -4,8 +4,7 @@
  * themselves on the card, neither the app nor the model for them. The state behind an answer is worked out here, so neither
  * the person nor the model has to know the words of the router.
  */
-import { ANSWER_PREFIX } from '@rediacc/shared/ai/form-asks';
-import type { BlueprintAsk } from '@rediacc/shared/blueprint';
+import { ANSWER_PREFIX, type FormAsk } from '@rediacc/shared/ai/form-asks';
 import type { ExposureState } from '@rediacc/shared/exposure';
 
 /** What the package of an app says about its reach. */
@@ -40,12 +39,13 @@ const BREAKS: Readonly<Record<Breakable, string>> = {
 };
 
 /** The question for one app. */
-export function reachAsk({ proposes, breaks = [] }: AppReach = DEFAULT_REACH): BlueprintAsk {
+export function reachAsk({ proposes, breaks = [] }: AppReach = DEFAULT_REACH): FormAsk {
   const states = Object.keys(ANSWERS) as ExposureState[];
   const ordered = [proposes, ...states.filter((state) => state !== proposes)];
   return {
     id: REACH_ID,
-    label: ['Who will use this app?', ...breaks.map((one) => BREAKS[one])].join(' '),
+    label: 'Who will use this app?',
+    ...(breaks.length > 0 ? { hints: breaks.map((one) => BREAKS[one]) } : {}),
     choices: ordered.map((state) => ANSWERS[state]),
     ...(proposes === 'public' ? {} : { default: ANSWERS[proposes] }),
   };
