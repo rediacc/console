@@ -46,7 +46,12 @@
  */
 
 import type { StepKey } from '@rediacc/shared/advisory';
-import type { EncryptedConfigPayload, RunSlicePolicyKey } from '@rediacc/shared/config-crypto';
+import { deletePageOrigin } from '@rediacc/shared/approval';
+import type {
+  AgentGrantDeletes,
+  EncryptedConfigPayload,
+  RunSlicePolicyKey,
+} from '@rediacc/shared/config-crypto';
 import {
   deriveAuthTag,
   ENVELOPE_VERSION,
@@ -213,6 +218,17 @@ export class AgentGrantSessions {
     return this.sessions.get(grantId)?.stepKey;
   }
 
+  /**
+   * What a live grant session may ask its person to delete with; undefined without the tick, and for a key bound to any
+   * page but the region's own: a signature given on another page, the portal's above all, must never count as a delete.
+   */
+  deletes(grantId: string): AgentGrantDeletes | undefined {
+    const deletes = this.sessions.get(grantId)?.deletes;
+    return deletes && deletes.key.origin === deletePageOrigin(deletes.key.rpId)
+      ? deletes
+      : undefined;
+  }
+
   /** The account server base URL and executor token the grant sessions call with. */
   accountClient(): { accountUrl: string; executorToken: string; fetch: typeof fetch } {
     return {
@@ -363,6 +379,7 @@ export class AgentGrantSessions {
       intentKey:
         grantSlice.intentKey === undefined ? undefined : parseAgentIntentKey(grantSlice.intentKey),
       stepKey: stepKeyOf(grantSlice.stepKey),
+      deletes: grantSlice.deletes,
       token: answer.configToken,
       expiresAtMs: Date.parse(answer.expiresAt),
       overrides: overridesOf(answer.overrides),

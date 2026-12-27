@@ -144,6 +144,8 @@ export interface AiToolGate {
   hold(call: AiGateCall): Promise<{ code: string; reason: string } | null>;
   /** Consume the grant an approval left for exactly this command; false when there is none. */
   takeGrant(command: AiApprovalCommand): boolean;
+  /** The grant this gate lends is a person's yes to delete one original, given with their passkey and its typed name (serve/mcp-delete.ts). */
+  readonly deletes?: true;
   /**
    * The fix hold of a call in a fix conversation (autonomy.ts `fixHold`), read before any grant is
    * spent; absent or null outside a fix conversation.

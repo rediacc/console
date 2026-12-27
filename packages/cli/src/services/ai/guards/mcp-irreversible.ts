@@ -17,10 +17,13 @@
  * A call the person approved on the approve page (serve/mcp-approval.ts, `grantSpent`) passes when it can be undone: they
  * saw the exact command and signed it. Which commands may be put to them is `grantMayAsk`; it is asked again here, so
  * a yes never carries a delete or a command of class X through this slot.
+ *
+ * One delete is the exception: `repo delete` of one original and nothing beside it, on a connection whose person ticked it,
+ * with a yes that took their passkey and the typed name (serve/mcp-delete.ts). Its gate says so (`deletes`).
  */
 
 import { cliLineOf } from '@rediacc/shared/ai/suggestion';
-import { grantMayAsk } from '@rediacc/shared/approval';
+import { grantMayAsk, grantMayAskDelete } from '@rediacc/shared/approval';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 
 /** The code of an X-class call the hosted MCP route refuses on a target that is not a fork. */
@@ -35,6 +38,12 @@ function targetLabel(call: GuardCall): string {
   return 'a target that is not a fork';
 }
 
+/** Whether the yes that was spent covers a call of this kind. */
+function approvedByPerson(call: GuardCall): boolean {
+  if (call.gate?.deletes === true) return grantMayAskDelete(call.entry, call.command);
+  return grantMayAsk(call.entry, call.command).ok;
+}
+
 /** Not frozen: the pipeline's tests spy on every slot's `check`, as on the pass-throughs. */
 export const mcpIrreversibleGuard: GuardModule = {
   slot: 'mcp-irreversible',
@@ -42,7 +51,7 @@ export const mcpIrreversibleGuard: GuardModule = {
     if (call.principal.agentGrantId === undefined) return null;
     if (call.entry.severity !== 'destructive') return null;
     if (call.target.repo?.state === 'fork') return null;
-    if (call.grantSpent === true && grantMayAsk(call.entry, call.command).ok) return null;
+    if (call.grantSpent === true && approvedByPerson(call)) return null;
     const line = cliLineOf(call.command);
     return {
       verdict: 'refused',

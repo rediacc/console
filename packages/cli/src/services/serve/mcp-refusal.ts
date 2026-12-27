@@ -33,7 +33,10 @@ interface Asked {
 const NO_RIGHT = 'AGENT_OPT_IN_MISSING';
 
 /** What is at stake, from the signed table (config/command-reversibility-table.ts), never from the command's name. */
-function stakes({ reversibility }: ContractCommand): string {
+function stakes({ reversibility, pathKey }: ContractCommand): string {
+  if (pathKey === 'repo delete') {
+    return ' The app stops at once. The machine keeps the disk of an original for at least seven days; until then the person can bring it back, and after that it is gone for good.';
+  }
   if (reversibility?.class === 'X') return ' It cannot be undone.';
   return reversibility?.needsRecoveryPoint
     ? ' It can lose data that only a backup brings back.'
@@ -85,6 +88,10 @@ export function personAnswer(said: PersonAnswer, asked: Asked): CallToolResult |
     case 'spent':
       return refused(
         `The approval of \`${line}\` has ended or was already used. This call ran nothing. If the person still wants it, call the same tool again to ask them anew.`
+      );
+    case 'no-memory':
+      return refused(
+        `The person approved \`${line}\`, but the command service could not reach its memory of used approvals, and without it no delete runs. Nothing was changed. If it says so again, this server has no such memory (a self-hosted one never has), and the person deletes it in their own terminal: \`${line}\`.`
       );
     case 'busy':
       return refused(

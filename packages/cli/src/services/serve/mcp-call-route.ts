@@ -35,6 +35,7 @@
  */
 
 import type { CallToolResult } from '@modelcontextprotocol/server';
+import { grantMayAskDelete } from '@rediacc/shared/approval';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { MAX_RUN_ID_CHARS, PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
@@ -59,8 +60,10 @@ import { createSessionRedactor } from './ai-redactor.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import type { BusyCounter } from './busy.js';
 import type { DispatchOutcome } from './command-dispatch.js';
+import { cannotKeep } from './delete-check.js';
 import type { ServeDeps } from './deps.js';
 import { JOB_WAIT_CEILING_MS, JOB_WAIT_INTERVAL_MS } from './job-wait-limits.js';
+import { keepingDeletes } from './kept-delete.js';
 import {
   APPROVAL_WAIT_MS,
   approvedCallGate,
@@ -78,6 +81,7 @@ import {
   toolError,
 } from './mcp-call-result.js';
 import { globRefusal, isLimited, scopeAdmitsTool, targetFrom } from './mcp-call-scope.js';
+import { deleteFacts, type Spending, spendApproval } from './mcp-delete.js';
 import { personAnswer, refusedCall } from './mcp-refusal.js';
 import { resolveExecutorTarget } from './policy.js';
 import { pageOf } from './result-page.js';
@@ -174,7 +178,10 @@ async function guarded(
   let captured: DispatchOutcome | undefined;
   const dispatch = dispatcher(
     {
-      deps: call.deps,
+      deps:
+        gate.deletes === true
+          ? { ...call.deps, executor: keepingDeletes(call.deps.executor) }
+          : call.deps,
       busy: call.options.busy,
       handle,
       requestId: call.requestId,
@@ -249,7 +256,11 @@ async function afterHold(
   const pinned = askable && (await pinnedCall(command, toolArgs, call.handle.config));
   if (!pinned) return { result: refusedCall(answer, asked) };
   const signed = requestOf(call.entry, command, pinned.args);
+  const deletion = deletionOf(call, command, signed, pinned);
+  const refused = deletion && (await cannotKeep(call.deps.executor, call.handle, deletion.ref));
+  if (refused) return { result: refused };
   const said = await askPerson(sessionsOf(call), {
+    ...(deletion ? { deletion: deletion.asked } : {}),
     grantId: call.handle.grantId,
     secret: call.secret,
     entry: command,
@@ -258,7 +269,9 @@ async function afterHold(
     guid: pinned.guid,
     waitMs: Math.min(APPROVAL_WAIT_MS, call.attachMs),
   });
-  if (said.kind === 'approved') return await approvedRun(call, command, toolArgs, pinned);
+  if (said.kind === 'approved') {
+    return await approvedRun(call, command, toolArgs, pinned, said.seal);
+  }
   const notAsked = said.kind === 'not-asked' ? said.why : undefined;
   const shown = { entry: command, request: signed };
   return { result: personAnswer(said, shown) ?? refusedCall(answer, asked, notAsked) };
@@ -274,7 +287,9 @@ async function approvedRun(
   call: CallContext,
   command: ContractCommand,
   toolArgs: Record<string, unknown>,
-  pinned: PinnedCall
+  pinned: PinnedCall,
+  /** Set for a delete ({@link deletionOf}). */
+  seal?: string
 ): Promise<Ran> {
   const opened = await openGrant(sessionsOf(call), call.handle.grantId, call.secret);
   if (!('handle' in opened)) return { result: GRANT_ENDED };
@@ -287,11 +302,49 @@ async function approvedRun(
   const same = (other: PinnedCall) =>
     other.guid === pinned.guid &&
     argvHashOf(commandOf(other.args)) === argvHashOf(commandOf(pinned.args));
-  if (!now || !same(now)) {
+  const stands = now !== undefined && same(now) && ticked(call, seal);
+  // Last of all, so that nothing refuses after it: a delete runs on a yes that was never used before.
+  const spending = stands ? await spend(seal) : 'used';
+  if (spending !== 'first') {
     const asked = { entry: command, request: commandOf(pinned.args) };
-    return { result: personAnswer({ kind: 'spent' }, asked) ?? GRANT_ENDED };
+    return {
+      result:
+        personAnswer({ kind: spending === 'used' ? 'spent' : 'no-memory' }, asked) ?? GRANT_ENDED,
+    };
   }
-  return await checkedRun(call, command, toolArgs, approvedCallGate(commandOf(toolArgs)));
+  return await checkedRun(
+    call,
+    command,
+    toolArgs,
+    approvedCallGate(commandOf(toolArgs), { deletes: seal !== undefined })
+  );
+}
+
+/** Whether the connection, as opened anew, still carries the tick its delete was approved under. */
+const ticked = (call: CallContext, seal: string | undefined): boolean =>
+  seal === undefined || sessionsOf(call).deletes(call.handle.grantId) !== undefined;
+
+/** A change that can be undone needs no memory: the account server hands its receipt out once. */
+const spend = (seal: string | undefined): Promise<Spending> =>
+  seal === undefined ? Promise.resolve('first') : spendApproval(seal);
+
+/** What a person is told and signs with when the call is the one delete their connection was ticked for; undefined for any other call. */
+function deletionOf(
+  call: CallContext,
+  command: ContractCommand,
+  signed: { params: Record<string, unknown>; positionals: Record<string, unknown> },
+  pinned: PinnedCall
+) {
+  const deletes = sessionsOf(call).deletes(call.handle.grantId);
+  const ref = command.repoPositional && pinned.args[command.repoPositional];
+  if (!deletes || typeof ref !== 'string' || !grantMayAskDelete(command, signed)) return undefined;
+  const { config, principal, scope } = call.handle;
+  const facts = deleteFacts(ref, config, {
+    connection: deletes.connection,
+    team: principal.teamSlug ?? null,
+    limited: isLimited(scope),
+  });
+  return { ref, asked: { facts, key: deletes.key } };
 }
 
 /** The grant sessions the route was registered with (`registerMcpCallRoute` serves nothing without them). */

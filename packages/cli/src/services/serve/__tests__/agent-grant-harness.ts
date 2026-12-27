@@ -11,6 +11,7 @@
 
 import { configStepKey, type StepKey } from '@rediacc/shared/advisory';
 import {
+  type AgentGrantDeletes,
   cutSliceKeys,
   deriveAgentIntentKey,
   deriveAuthTag,
@@ -61,6 +62,8 @@ export interface FakeGrant {
   intentKey?: Uint8Array;
   /** The config's step key, when its slice carries one. */
   stepKey?: StepKey;
+  /** The passkey for deletes in the slice, when the person ticked them. */
+  deletes?: AgentGrantDeletes;
   teamId: string | null;
   configId: string;
   /** The ceiling the account recorded for a team grant (the org-level config); null for an org-level grant. */
@@ -274,6 +277,15 @@ function stepKeyFor(
   return asks === false ? undefined : configStepKey(configKey, { configId, configKeyVersion });
 }
 
+/** The parts of a slice that not every grant carries. */
+function optionalKeys({ intentKey, stepKey, deletes }: FakeGrant) {
+  return {
+    ...(intentKey ? { intentKey: toBase64(intentKey) } : {}),
+    ...(stepKey ? { stepKey: runSliceStepKey(stepKey) } : {}),
+    ...(deletes ? { deletes } : {}),
+  };
+}
+
 export async function makeGrant(input: {
   grantId: string;
   teamId?: string | null;
@@ -294,6 +306,8 @@ export async function makeGrant(input: {
   intents?: boolean;
   /** False mints the grant with no step key, as grants were before a person could be asked. */
   asks?: boolean;
+  /** The passkey a delete may be signed with, as the person's tick puts it into the slice. */
+  deletes?: AgentGrantDeletes;
   /** The config the grant is minted over, its slice cut from this config's leaves; `configOf(configId, machine)` by default. */
   config?: RdcConfig;
 }): Promise<FakeGrant & { cek: CryptoKey; sdkDerived: CryptoKey; configKey: CryptoKey }> {
@@ -338,6 +352,7 @@ export async function makeGrant(input: {
   return {
     intentKey,
     stepKey,
+    deletes: input.deletes,
     grantId: input.grantId,
     teamId,
     configId: input.configId,
@@ -403,8 +418,7 @@ export function fakeAccount(
         slice: grant.slice,
         baseVersion: 4,
         policy: grant.policyKeys,
-        ...(grant.intentKey ? { intentKey: toBase64(grant.intentKey) } : {}),
-        ...(grant.stepKey ? { stepKey: runSliceStepKey(grant.stepKey) } : {}),
+        ...optionalKeys(grant),
       },
       grant.secretBytes,
       {

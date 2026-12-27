@@ -4,7 +4,7 @@
  */
 
 import type { StepKey } from '@rediacc/shared/advisory';
-import type { PolicyKey, SliceKeys } from '@rediacc/shared/config-crypto';
+import type { AgentGrantDeletes, PolicyKey, SliceKeys } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { EffectivePolicy } from '@rediacc/shared/policy';
 import type { PolicyHighWater } from '../config/policy-record.js';
@@ -69,6 +69,8 @@ export interface SessionRecord {
   intentKey: Uint8Array | undefined;
   /** The config's step key, with which a command put to the grant's person is fingerprinted; absent in an older grant. */
   stepKey: StepKey | undefined;
+  /** The passkey its person may sign a delete with, and the connection's name; absent without the tick. */
+  deletes: AgentGrantDeletes | undefined;
   /** The chain's newest token; the store rotates it on every request. */
   token: string;
   expiresAtMs: number;

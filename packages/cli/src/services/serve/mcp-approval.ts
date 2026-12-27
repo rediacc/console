@@ -11,6 +11,8 @@
  * (`checkActionReceipt`). The account server verified the passkey and hands a receipt out once. So a changed
  * argument, another grant and a second run each need a yes of their own.
  *
+ * A delete of an original takes more: mcp-delete.ts.
+ *
  * Every failure here ends in a refusal: an account server that does not answer, a grant made before grants carried
  * the step key, a value the page could not show.
  */
@@ -20,7 +22,9 @@ import {
   actionPollVerifier,
   type CannotAsk,
   checkActionReceipt,
+  type DeleteFacts,
   grantMayAsk,
+  grantMayAskDelete,
   grantPollSecret,
   hashedRaiseStep,
   runStepDigest,
@@ -29,7 +33,7 @@ import {
 } from '@rediacc/shared/approval';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
-import { deriveAuthTag } from '@rediacc/shared/config-crypto';
+import { type AgentGrantDeletes, deriveAuthTag } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { placementViewFromConfig, resolveMachine } from '../addressing/resolve-machine.js';
@@ -37,6 +41,7 @@ import { argvHashOf } from '../ai/approvals.js';
 import type { AiToolGate } from '../ai/guards/pipeline.js';
 import type { AgentGrantSessions } from './agent-grant-session.js';
 import { parseSecret } from './agent-grant-wire.js';
+import { approvedDelete, sealedQuestion } from './mcp-delete.js';
 
 const ROUTE = '/account/api/v1/action-requests';
 
@@ -89,11 +94,14 @@ export interface WaitingRequest {
 }
 
 export type PersonAnswer =
-  | { kind: 'approved' }
+  /** `seal` is set for a delete: the yes is spent under it before the run. */
+  | { kind: 'approved'; seal?: string }
   | ({ kind: 'waiting'; asked: 'now' | 'before' } & WaitingRequest)
   | { kind: 'declined' }
   /** The yes ended, or another call of the same command took it. */
   | { kind: 'spent' }
+  /** A delete was approved, and this server cannot tell whether that yes was used before. */
+  | { kind: 'no-memory' }
   /** Another command of this connection waits, or it has asked too often. */
   | { kind: 'busy'; reason: string }
   | { kind: 'not-asked'; why: NotAsked };
@@ -107,6 +115,8 @@ export interface PersonCall {
   positionals: Record<string, unknown>;
   /** The repository's GUID ({@link PinnedCall}). */
   guid: string;
+  /** Set for a delete the person ticked: what the page tells them, and the passkey whose signature counts. */
+  deletion?: { facts: DeleteFacts; key: AgentGrantDeletes['key'] };
   /** The most this call may wait. */
   waitMs: number;
 }
@@ -125,10 +135,14 @@ const CLOCK: Clock = {
  * The gate of the one call the person approved: it lends one grant, for exactly this command, and holds nothing, as
  * `MCP_GATE`. Made anew for each redeemed receipt.
  */
-export function approvedCallGate(approved: AiApprovalCommand): AiToolGate {
+export function approvedCallGate(
+  approved: AiApprovalCommand,
+  { deletes = false }: { deletes?: boolean } = {}
+): AiToolGate {
   const wanted = argvHashOf(approved);
   let left = true;
   return {
+    ...(deletes ? { deletes: true as const } : {}),
     hold: () => Promise.resolve(null),
     takeGrant: (command) => {
       if (!left || argvHashOf(command) !== wanted) return false;
@@ -195,7 +209,12 @@ function refusedRaise({ status, body }: Reply): PersonAnswer {
 }
 
 /** The digest of the call in hand, and what goes to the account server about it. */
-async function raiseBody(sessions: AgentGrantSessions, call: PersonCall, secret: Uint8Array) {
+async function raiseBody(
+  sessions: AgentGrantSessions,
+  call: PersonCall,
+  secret: Uint8Array,
+  now: number
+) {
   const stepKey = sessions.stepKey(call.grantId);
   if (!stepKey) return undefined;
   const run: DigestStep = {
@@ -222,6 +241,9 @@ async function raiseBody(sessions: AgentGrantSessions, call: PersonCall, secret:
       },
       pollVerifier: await actionPollVerifier(pollSecret),
     },
+    ...(call.deletion
+      ? { deletion: await sealedQuestion(digest, call.guid, call.deletion.facts, secret, now) }
+      : {}),
   };
   return { digest, pollSecret, body };
 }
@@ -229,7 +251,8 @@ async function raiseBody(sessions: AgentGrantSessions, call: PersonCall, secret:
 /** The answer of a finished poll, or undefined while the person has not decided. */
 async function settled(
   reply: Reply | undefined,
-  expected: { digest: string; requesterId: string; requestId: string; now: number }
+  expected: { digest: string; requesterId: string; requestId: string; now: number },
+  deletion?: { guid: string; key: AgentGrantDeletes['key']; secret: Uint8Array }
 ): Promise<PersonAnswer | undefined> {
   // No answer, or asked too soon: the next poll tells.
   if (!reply || reply.status === 429 || reply.status >= 500) return undefined;
@@ -238,6 +261,18 @@ async function settled(
   if (status === 'pending') return undefined;
   if (status === 'declined') return { kind: 'declined' };
   if (status !== 'consumed') return { kind: 'spent' };
+  if (deletion) {
+    const seal = await approvedDelete(receipt, reply.body.deletion, { ...expected, ...deletion });
+    return seal ? { kind: 'approved', seal } : { kind: 'spent' };
+  }
+  return await undoableYes(receipt, expected);
+}
+
+/** A redeemed yes to a change that can be undone, checked against the call in hand. */
+async function undoableYes(
+  receipt: unknown,
+  expected: { digest: string; requesterId: string; requestId: string; now: number }
+): Promise<PersonAnswer> {
   const checked = await checkActionReceipt(receipt, expected);
   // The account server names the approver; which person that is, this server cannot tell from anything it holds.
   const own = (receipt as { requestId?: unknown }).requestId === expected.requestId;
@@ -249,19 +284,25 @@ async function awaited(
   sessions: AgentGrantSessions,
   call: PersonCall,
   request: Raised,
-  raise: { digest: string; pollSecret: string },
+  raise: { digest: string; pollSecret: string; secret: Uint8Array },
   until: number,
   clock: Clock
 ): Promise<PersonAnswer | undefined> {
   for (;;) {
     const path = `/${encodeURIComponent(request.id)}/poll`;
     const reply = await post(sessions, path, { pollSecret: raise.pollSecret }, false);
-    const answer = await settled(reply, {
+    const expected = {
       digest: raise.digest,
       requesterId: call.grantId,
       requestId: request.id,
       now: clock.now(),
-    });
+    };
+    const { deletion, guid } = call;
+    const answer = await settled(
+      reply,
+      expected,
+      deletion && { guid, key: deletion.key, secret: raise.secret }
+    );
     if (answer || clock.now() + POLL_EVERY_MS >= until) return answer;
     await clock.sleep(POLL_EVERY_MS);
   }
@@ -275,7 +316,7 @@ async function raisedAnswer(
   clock: Clock
 ): Promise<PersonAnswer> {
   const until = clock.now() + call.waitMs;
-  const raise = await raiseBody(sessions, call, secret);
+  const raise = await raiseBody(sessions, call, secret, clock.now());
   if (!raise) return { kind: 'not-asked', why: 'old-connection' };
   const reply = await post(sessions, '/grant', raise.body, true);
   if (!reply) return { kind: 'not-asked', why: 'unavailable' };
@@ -286,7 +327,7 @@ async function raisedAnswer(
   const { approveUrl, matchCode, expiresAt, known } = raised;
   const waiting = { kind: 'waiting', approveUrl, matchCode, expiresAt } as const;
   if (!known) return { ...waiting, asked: 'now' };
-  const answer = await awaited(sessions, call, raised, raise, until, clock);
+  const answer = await awaited(sessions, call, raised, { ...raise, secret }, until, clock);
   return answer ?? { ...waiting, asked: 'before' };
 }
 
@@ -296,7 +337,9 @@ export async function askPerson(
   call: PersonCall,
   clock: Clock = CLOCK
 ): Promise<PersonAnswer> {
-  const may = grantMayAsk(call.entry, call);
+  const may = call.deletion
+    ? ({ ok: grantMayAskDelete(call.entry, call), why: 'command' } as const)
+    : grantMayAsk(call.entry, call);
   if (!may.ok) return { kind: 'not-asked', why: may.why };
   const secret = parseSecret(call.secret);
   if (!secret) return { kind: 'not-asked', why: 'unavailable' };

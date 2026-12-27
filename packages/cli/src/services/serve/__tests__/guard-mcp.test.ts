@@ -240,7 +240,8 @@ describe('control: the calls the X-class refusal leaves as they are', () => {
     expect(await said('repo_exec', { ref: 'demo', cmd: 'ls' })).toContain(
       'An AI wrote this command'
     );
-    expect(await said('repo_delete', { ref: 'demo' })).toContain('only a backup brings back');
+    expect(await said('repo_delete', { ref: 'demo' })).toContain('for at least seven days');
+    expect(await said('repo_delete', { ref: 'demo' })).toContain('gone for good');
     // Control: stopping loses nothing.
     expect(await said('repo_down', { ref: 'demo' })).not.toMatch(/undone|backup/);
   });

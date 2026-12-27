@@ -5,20 +5,31 @@
  * those). The executor seam records what would have run, so "nothing ran" is read there and nowhere else.
  */
 
+import { createHash, generateKeyPairSync, sign as signWith } from 'node:crypto';
 import {
   type ActionRequestStatus,
   actionMatchCode,
   actionPollVerifier,
+  askOf,
+  type DeleteQuestion,
+  deleteChallenge,
   RaiseGrantRequestSchema,
+  type SignedAssertion,
 } from '@rediacc/shared/approval';
-import { approvalChallenge, newApprovalNonce, toBase64Url } from '@rediacc/shared/config-crypto';
+import {
+  type AgentGrantDeletes,
+  approvalChallenge,
+  newApprovalNonce,
+  toBase64Url,
+} from '@rediacc/shared/config-crypto';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ExecuteOptions } from '../../executor/types.js';
+import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { AgentGrantSessions } from '../agent-grant-session.js';
 import { routeAgentPrincipals } from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
+import { SPEND_APPROVAL_URL } from '../mcp-delete.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
 import { SessionStore } from '../sessions.js';
@@ -61,6 +72,65 @@ interface Row {
   signed?: string;
   receiptFor?: string;
   receiptId?: string;
+  /** A delete's sealed question, and the answer of the person's passkey to it. */
+  deletion?: DeleteQuestion;
+  assertion?: SignedAssertion;
+}
+
+type Raised = ReturnType<typeof RaiseGrantRequestSchema.parse>;
+
+function newRow(request: Raised['request'], deletion: Raised['deletion']): Row {
+  return {
+    id: crypto.randomUUID(),
+    grantId: request.requesterId,
+    digest: request.stepDigest,
+    command: request.summary.command,
+    verifier: request.pollVerifier,
+    status: 'pending',
+    ...(deletion ? { deletion } : {}),
+  };
+}
+
+/** Whether a row is the request of this very call, and not used up. */
+function isOf(
+  row: Row,
+  request: { requesterId: string; stepDigest: string; pollVerifier: string }
+): boolean {
+  const [grantId, digest, verifier] = [row.grantId, row.digest, row.verifier];
+  const wanted = [request.requesterId, request.stepDigest, request.pollVerifier];
+  return [grantId, digest, verifier].join() === wanted.join() && row.status !== 'consumed';
+}
+
+/** The assertion of an ordinary yes, whose signature the account server has checked. */
+function ordinaryAssertion(challenge: string): SignedAssertion {
+  const clientData = JSON.stringify({ type: 'webauthn.get', challenge });
+  return {
+    id: 'passkey-1',
+    response: {
+      clientDataJSON: toBase64Url(new TextEncoder().encode(clientData)),
+      authenticatorData: 'AA',
+      signature: 'AA',
+    },
+  };
+}
+
+/** What the one poll of an approved request answers. */
+async function redeemed(row: Row) {
+  const nonce = row.nonce as string;
+  const challenge = toBase64Url(await approvalChallenge(row.signed as string, nonce));
+  return {
+    status: 'consumed',
+    receipt: {
+      requestId: row.receiptId ?? row.id,
+      digest: row.digest,
+      userId: 'user-1',
+      requesterId: row.receiptFor ?? row.grantId,
+      nonce,
+      assertion: row.assertion ?? ordinaryAssertion(challenge),
+      expiresAt: Date.now() + 120_000,
+    },
+    ...(row.deletion ? { deletion: row.deletion } : {}),
+  };
 }
 
 /** The action-request routes as the account server answers them, with the person's hand in `decide`. */
@@ -88,27 +158,14 @@ function requestServer() {
     expect(init?.headers).toMatchObject({ authorization: `Bearer ${EXECUTOR_TOKEN}` });
     if (server.switchedOff()) return json({ code: 'ACTION_REQUEST_GRANTS_OFF' }, 403);
     // The real schema: a value that is not readable, or a drawn command the step does not name, is refused.
-    const { request } = RaiseGrantRequestSchema.parse(raw);
-    let row = rows.find(
-      (r) =>
-        r.grantId === request.requesterId &&
-        r.digest === request.stepDigest &&
-        r.verifier === request.pollVerifier &&
-        r.status !== 'consumed'
-    );
+    const { request, deletion } = RaiseGrantRequestSchema.parse(raw);
+    let row = rows.find((r) => isOf(r, request));
     const known = row !== undefined;
     if (!row && rows.some((r) => r.status === 'pending')) {
       return json({ error: 'one waits already', code: 'ACTION_REQUEST_GRANT_BUSY' }, 409);
     }
     if (!row) {
-      row = {
-        id: crypto.randomUUID(),
-        grantId: request.requesterId,
-        digest: request.stepDigest,
-        command: request.summary.command,
-        verifier: request.pollVerifier,
-        status: 'pending',
-      };
+      row = newRow(request, deletion);
       rows.push(row);
     }
     return json(
@@ -131,28 +188,7 @@ function requestServer() {
     if (row.status === 'consumed') return json({ code: 'ACTION_REQUEST_CONSUMED' }, 409);
     if (row.status !== 'approved') return json({ status: row.status });
     row.status = 'consumed';
-    const nonce = row.nonce as string;
-    const challenge = toBase64Url(await approvalChallenge(row.signed as string, nonce));
-    const clientData = JSON.stringify({ type: 'webauthn.get', challenge });
-    return json({
-      status: 'consumed',
-      receipt: {
-        requestId: row.receiptId ?? row.id,
-        digest: row.digest,
-        userId: 'user-1',
-        requesterId: row.receiptFor ?? row.grantId,
-        nonce,
-        assertion: {
-          id: 'passkey-1',
-          response: {
-            clientDataJSON: toBase64Url(new TextEncoder().encode(clientData)),
-            authenticatorData: 'AA',
-            signature: 'AA',
-          },
-        },
-        expiresAt: Date.now() + 120_000,
-      },
-    });
+    return json(await redeemed(row));
   }
   return server;
 }
@@ -181,6 +217,8 @@ async function boot(over: Partial<Parameters<typeof makeGrant>[0]> = {}, ids = [
     fetchImpl: account.fetch,
   });
   const executed: ExecuteOptions[] = [];
+  /** What a machine function answers in place of a plain success. */
+  const answers = new Map<string, ExecuteResult>();
   const deps: ServeDeps = {
     mode: 'container',
     auth: {
@@ -192,7 +230,8 @@ async function boot(over: Partial<Parameters<typeof makeGrant>[0]> = {}, ids = [
     executor: {
       execute: (options: ExecuteOptions) => {
         executed.push(options);
-        return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'ok' });
+        const plain = { success: true, exitCode: 0, durationMs: 1, stdout: 'ok' };
+        return Promise.resolve(answers.get(options.functionName) ?? plain);
       },
     },
     loadConfig: routeAgentPrincipals(
@@ -221,10 +260,16 @@ async function boot(over: Partial<Parameters<typeof makeGrant>[0]> = {}, ids = [
     });
     expect(response.status).toBe(200);
     const { result } = (await response.json()) as {
-      result?: { isError?: boolean; structuredContent?: Record<string, unknown> };
+      result?: {
+        isError?: boolean;
+        structuredContent?: Record<string, unknown>;
+        content?: { text?: string }[];
+      };
     };
-    return { isError: result?.isError, ...(result?.structuredContent ?? {}) } as {
+    const text = (result?.content ?? []).map((part) => part.text ?? '').join('\n');
+    return { isError: result?.isError, text, ...(result?.structuredContent ?? {}) } as {
       isError?: boolean;
+      text: string;
       code?: string;
       message: string;
       next?: { url?: string; run?: string };
@@ -232,7 +277,7 @@ async function boot(over: Partial<Parameters<typeof makeGrant>[0]> = {}, ids = [
       matchCode?: string;
     };
   };
-  return { call, requests, executed, sessions, account };
+  return { call, requests, executed, answers, sessions, account };
 }
 
 type World = Awaited<ReturnType<typeof boot>>;
@@ -244,7 +289,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
-
 describe('a call that changes an original', () => {
   it('answers the link and the code at once, runs only after the yes, and only once', async () => {
     const { call, requests, executed } = await boot();
@@ -471,5 +515,213 @@ describe('when the person cannot be asked, the refusal stays as it was', () => {
     expect(answer.message).toContain('a new one can');
     expect(requests.rows).toEqual([]);
     expect(executed).toEqual([]);
+  });
+});
+
+describe('the deletion of an original', () => {
+  const PAGE = { rpId: 'eu.rediacc.cloud', origin: 'https://mcp.eu.rediacc.cloud' };
+  const DELETE = ['repo_delete', { ref: 'demo' }] as const;
+  const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const stranger = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const key: AgentGrantDeletes['key'] = {
+    credentialId: 'passkey-1',
+    algorithm: 'ES256',
+    spki: publicKey.export({ type: 'spki', format: 'der' }).toString('base64url'),
+    ...PAGE,
+  };
+  const ticked = { deletes: { key, connection: 'Claude' } };
+
+  /** The memory of used approvals, which outlives the executor. */
+  function memory() {
+    const spent: string[] = [];
+    const spend = vi.fn((url: string, init: RequestInit) => {
+      expect(url).toBe(SPEND_APPROVAL_URL);
+      const { seal } = JSON.parse(init.body as string) as { seal: string };
+      const first = !spent.includes(seal);
+      spent.push(seal);
+      return Promise.resolve(json({ first }));
+    });
+    vi.stubGlobal('fetch', spend);
+    return { spent, spend };
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  interface Signing {
+    origin?: string;
+    by?: typeof privateKey;
+    /** Changes the question after the executor sealed it, as a hostile account server could. */
+    changed?: Partial<DeleteQuestion>;
+    /** Signs what an ordinary approval signs. */
+    ordinary?: boolean;
+  }
+
+  /** The person's page: it signs what it draws. */
+  async function sign(row: Row, over: Signing = {}) {
+    row.deletion = { ...(row.deletion as DeleteQuestion), ...over.changed };
+    const nonce = newApprovalNonce();
+    const { deletion } = row;
+    const challenge = over.ordinary
+      ? toBase64Url(await approvalChallenge(row.digest, nonce))
+      : await deleteChallenge(await askOf(row.digest, deletion), deletion.seal, nonce);
+    const client = Buffer.from(
+      JSON.stringify({ type: 'webauthn.get', challenge, origin: over.origin ?? PAGE.origin })
+    );
+    const hash = (data: string | Buffer) => createHash('sha256').update(data).digest();
+    const data = Buffer.concat([hash(PAGE.rpId), Buffer.from([5, 0, 0, 0, 1])]);
+    const signature = signWith(
+      'sha256',
+      Buffer.concat([data, hash(client)]),
+      over.by ?? privateKey
+    );
+    Object.assign(row, {
+      status: 'approved',
+      nonce,
+      signed: row.digest,
+      assertion: {
+        id: key.credentialId,
+        response: {
+          clientDataJSON: client.toString('base64url'),
+          authenticatorData: data.toString('base64url'),
+          signature: signature.toString('base64url'),
+        },
+      },
+    });
+  }
+  /** Everything but the question whether the machine could keep the disk. */
+  const ranOf = (executed: ExecuteOptions[]) =>
+    executed.filter(({ functionName }) => functionName !== 'repository_delete_check');
+  const deletesOf = (executed: ExecuteOptions[]) =>
+    executed.filter(({ functionName }) =>
+      /^repository_delete(?!d_list$|_check$)/.test(functionName)
+    );
+  it.each([
+    ['the portal', 'https://eu.rediacc.cloud'],
+    ['another region', 'https://mcp.us.rediacc.cloud'],
+  ])(
+    'a connection whose key signs on the page of %s asks for no delete',
+    async (_which, origin) => {
+      memory();
+      const { call, requests } = await boot({
+        deletes: { key: { ...key, origin }, connection: 'Claude' },
+      });
+      expect((await call(...DELETE)).code).toBe('POLICY_DENIED');
+      expect(requests.rows).toEqual([]);
+    }
+  );
+
+  it('is asked with what the config knows, and runs once after the passkey and the name', async () => {
+    const { spent } = memory();
+    const { call, requests, executed } = await boot(ticked);
+    const asked = await call(...DELETE);
+    expect(asked.code).toBe('PENDING_APPROVAL');
+    expect(asked.message).toContain('at least seven days');
+    const [row] = requests.rows;
+    expect(row?.command).toBe('rdc repo delete demo:latest@machine-a');
+    expect(row?.deletion).toMatchObject({
+      facts: { connection: 'Claude', keptDays: 7, copiesPartial: false, configTeam: null },
+    });
+    expect(row?.deletion?.facts.copies).not.toContain('demo:latest');
+    await sign(row as Row);
+    await call(...DELETE);
+    expect(deletesOf(executed).map(({ functionName }) => functionName)).toEqual([
+      'repository_delete_keep',
+    ]);
+    expect(spent).toEqual([row?.deletion?.seal]);
+    expect((await call(...DELETE)).code).toBe('PENDING_APPROVAL');
+    expect(deletesOf(executed)).toHaveLength(1);
+  });
+
+  it('the person is not asked when the machine could not keep the disk, and a yes given before stays unused', async () => {
+    const { spent } = memory();
+    const { call, requests, executed, answers } = await boot(ticked);
+    const away = { success: false, exitCode: 1, durationMs: 1, error: 'no route to host' };
+    answers.set('repository_delete_check', away);
+    const refused = await call(...DELETE);
+    expect(refused.code).toBe('POLICY_DENIED');
+    expect(refused.message).toContain('The person was not asked');
+    expect(requests.rows).toEqual([]);
+
+    answers.delete('repository_delete_check');
+    await call(...DELETE);
+    await sign(requests.rows[0] as Row);
+    answers.set('repository_delete_check', away);
+    expect((await call(...DELETE)).code).toBe('POLICY_DENIED');
+    expect([spent, deletesOf(executed)]).toEqual([[], []]);
+    answers.delete('repository_delete_check');
+    await call(...DELETE);
+    expect(deletesOf(executed)).toHaveLength(1);
+  });
+
+  it('a used yes runs nothing, though the account server hands it out again', async () => {
+    memory();
+    const { call, requests, executed } = await boot(ticked);
+    await call(...DELETE);
+    const row = requests.rows[0] as Row;
+    await sign(row);
+    await call(...DELETE);
+    row.status = 'approved';
+    expect((await call(...DELETE)).message).toContain('ran nothing');
+    expect(deletesOf(executed)).toHaveLength(1);
+  });
+
+  it('nothing runs when the memory does not answer', async () => {
+    memory().spend.mockRejectedValue(new TypeError('network'));
+    const { call, requests, executed } = await boot(ticked);
+    await call(...DELETE);
+    await sign(requests.rows[0] as Row);
+    const answer = await call(...DELETE);
+    expect(answer.message).toContain('memory of used approvals');
+    expect(answer.message).toContain('Nothing was changed');
+    expect(deletesOf(executed)).toEqual([]);
+  });
+
+  it.each<[string, Signing]>([
+    ['by another passkey', { by: stranger.privateKey }],
+    ['on the portal', { origin: 'https://eu.rediacc.cloud' }],
+    ['as an ordinary approval', { ordinary: true }],
+    ['over another time', { changed: { requestedAt: Date.now() + 1 } }],
+    ['over another repository', { changed: { guid: 'another' } }],
+    [
+      'over other facts',
+      {
+        changed: {
+          facts: {
+            copies: [],
+            copiesPartial: false,
+            backup: { snapshotId: 's', provenAt: 'today' },
+            keptDays: 7,
+            connection: 'Claude',
+            configTeam: null,
+          },
+        },
+      },
+    ],
+  ])('a yes given %s runs nothing', async (_how, signing) => {
+    const { spent } = memory();
+    const { call, requests, executed } = await boot(ticked);
+    await call(...DELETE);
+    await sign(requests.rows[0] as Row, signing);
+    expect((await call(...DELETE)).message).toContain('ran nothing');
+    expect(ranOf(executed)).toEqual([]);
+    expect(spent).toEqual([]);
+  });
+
+  it('is not asked about without the tick, nor with anything beside the repository', async () => {
+    memory();
+    const plain = await boot();
+    expect((await plain.call(...DELETE)).code).toBe('POLICY_DENIED');
+    const { call, requests } = await boot(ticked);
+    for (const extra of [{ purge_backups: true }, { 'purge-backups': true }, { now: true }]) {
+      expect((await call('repo_delete', { ref: 'demo', ...extra })).isError).toBe(true);
+    }
+    expect([...plain.requests.rows, ...requests.rows]).toEqual([]);
+  });
+
+  it('the tick gives no other command that cannot be undone', async () => {
+    memory();
+    const { call, requests, executed } = await boot(ticked);
+    expect((await call('machine_remove', { name: MACHINE })).isError).toBe(true);
+    expect(requests.rows).toEqual([]);
+    expect(ranOf(executed)).toEqual([]);
   });
 });
