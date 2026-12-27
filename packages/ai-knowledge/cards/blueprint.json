@@ -22,7 +22,7 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "46ee743bdf1bded72945bf914bd1d4046e541adbc884eeb2db1537aa3dcad869"
+      "sourceHash": "078ce42012829ddc57beb231b5b6efa8ea3ab6d662cddc06c6c6329895502b8c"
     }
   },
   "blueprint list": {
@@ -48,7 +48,7 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "46ee743bdf1bded72945bf914bd1d4046e541adbc884eeb2db1537aa3dcad869"
+      "sourceHash": "078ce42012829ddc57beb231b5b6efa8ea3ab6d662cddc06c6c6329895502b8c"
     }
   },
   "blueprint publish": {
@@ -74,7 +74,7 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "46ee743bdf1bded72945bf914bd1d4046e541adbc884eeb2db1537aa3dcad869"
+      "sourceHash": "078ce42012829ddc57beb231b5b6efa8ea3ab6d662cddc06c6c6329895502b8c"
     }
   },
   "blueprint show": {
@@ -100,7 +100,7 @@
     "review": {
       "by": "bp7-writer",
       "at": "2026-12-27",
-      "sourceHash": "46ee743bdf1bded72945bf914bd1d4046e541adbc884eeb2db1537aa3dcad869"
+      "sourceHash": "078ce42012829ddc57beb231b5b6efa8ea3ab6d662cddc06c6c6329895502b8c"
     }
   }
 }
