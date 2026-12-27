@@ -2,7 +2,9 @@
 import { AskFormInputSchema } from '@rediacc/shared/ai/form';
 import { asSchema } from 'ai';
 import { describe, expect, it } from 'vitest';
-import { askFormSchema } from '../form-schema.js';
+import { askFormSchemaFor } from '../form-schema.js';
+
+const askFormSchema = askFormSchemaFor(() => ({ apps: [], repositories: new Set() }));
 
 describe('the schema of a form', () => {
   it('is the one of the check, word for word', async () => {

@@ -1,8 +1,13 @@
 /** A form as it was meant: repaired where there is no doubt, and left alone everywhere else. */
 import { describe, expect, it } from 'vitest';
-import { meantForm } from '../form-meant.js';
-import { askFormSchema } from '../form-schema.js';
+import { meantForm as meant } from '../form-meant.js';
+import { askFormSchemaFor } from '../form-schema.js';
 
+/** No app is on offer and no repository is there, unless a case says so. */
+const NOTHING = { apps: [], repositories: new Set<string>() };
+const meantForm = (input: unknown, known: Parameters<typeof meant>[1] = NOTHING) =>
+  meant(input, known);
+const askFormSchema = askFormSchemaFor(() => NOTHING);
 const install = (values: Record<string, unknown>) => ({ pathKey: 'blueprint install', values });
 const form = (commands: unknown[], links?: unknown) => ({
   title: 'x',
@@ -31,6 +36,33 @@ describe('meantForm', () => {
     ]);
     const values = { app: 'nextcloud', machine: 'prod-1', repo: 'files', 'answer-domain': '' };
     expect(meantForm(asked)).toEqual(form([install(values)]));
+  });
+
+  it('makes one of an install in many parts, and takes its app from its own words', () => {
+    const known = { apps: ['uptime-kuma', 'mail'], repositories: new Set(['uptime-kuma']) };
+    const part = (values: object) => ({ ...install({ ...values }), heading: 'Uptime Kuma' });
+    const asked = form([part({ machine: 'prod-1' }), part({ repo: '' }), part({ size: '5G' })]);
+    const values = { app: 'uptime-kuma', machine: 'prod-1', repo: 'uptime-kuma-2', size: '5G' };
+    expect(meantForm(asked, known)).toEqual(form([{ ...install(values), heading: 'Uptime Kuma' }]));
+  });
+
+  it('names a new repository after its app, and leaves a name that is there', () => {
+    const known = { apps: ['mail'], repositories: new Set<string>() };
+    expect(meantForm(form([install({ app: 'mail', repo: '' })]), known)).toEqual(
+      form([install({ app: 'mail', repo: 'mail' })])
+    );
+    const named = form([install({ app: 'mail', repo: 'post' })]);
+    expect(meantForm(named, known)).toEqual(named);
+  });
+
+  it.each([
+    ['no app', 'Set something up'],
+    ['two apps', 'Mail and Uptime Kuma'],
+    ['a part of another word', 'E-mails for all'],
+  ])('leaves the app open where the words name %s', (_what, title) => {
+    const known = { apps: ['uptime-kuma', 'mail'], repositories: new Set<string>() };
+    const asked = { ...form([install({ machine: '' })]), title };
+    expect(meantForm(asked, known)).toEqual(asked);
   });
 
   it.each([

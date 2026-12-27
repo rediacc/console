@@ -1,9 +1,13 @@
 /**
- * A form as a small model meant it, where the way it wrote it leaves no doubt. It joins the fields of its one command by
- * `links`, which join fields of several commands, it writes one install twice, once with fewer answers, or it writes a
- * command by the name of its tool (`repo_create`) or with the app behind it (`blueprint install wordpress`) and an answer with the wrong stroke (`answer_domain`). Each would be
- * refused and cost a round. Nothing is guessed: two installs that differ in any answer stay two, and a word that is no
- * command stays what it is.
+ * A form as a small model meant it, where the way it wrote it leaves no doubt. Each of these would be refused and cost a
+ * round, or leave a form that cannot run:
+ *   - the fields of its one command joined by `links`, which join fields of several commands
+ *   - one install in several parts, each with some of the answers
+ *   - a command by the name of its tool (`repo_create`), or with the app behind it (`blueprint install wordpress`)
+ *   - an answer with the wrong stroke (`answer_domain`)
+ *   - an install without its app, which its own title or heading names
+ *   - an install without a name for the new repository: it gets the app's own, or the next free one, for the person to change
+ * Nothing else is guessed: two installs that differ in any answer stay two, and a word that is no command stays what it is.
  */
 import { ANSWER_PREFIX, APP_FIELD, INSTALL_PATH } from '@rediacc/shared/ai/form-asks';
 import { getCommand } from '@rediacc/shared/cli-contract';
@@ -25,14 +29,16 @@ function together(one: Json, other: Json): Json | undefined {
   return joined;
 }
 
+const isInstall = (command: unknown): command is Json =>
+  isObject(command) && command.pathKey === INSTALL_PATH;
+const valuesOf = ({ values }: Json): Json => (isObject(values) ? values : {});
+
+/** The parts of one install as one command; commands that are more than that come back as they are. */
 function oneInstall(commands: unknown[]): unknown[] {
-  const [first, second, ...more] = commands;
-  if (more.length > 0 || !isObject(first) || !isObject(second)) return commands;
-  if (first.pathKey !== INSTALL_PATH || second.pathKey !== INSTALL_PATH) return commands;
-  const values = together(
-    isObject(first.values) ? first.values : {},
-    isObject(second.values) ? second.values : {}
-  );
+  if (commands.length < 2 || !commands.every(isInstall)) return commands;
+  const [first, ...more] = commands;
+  let values: Json | undefined = valuesOf(first);
+  for (const part of more) values = values && together(values, valuesOf(part));
   return values ? [{ ...first, values }] : commands;
 }
 
@@ -71,10 +77,49 @@ function installOf(command: Json, app?: string): Json {
   };
 }
 
+/** What the form cannot know by itself: the apps on offer, and the names of the repositories there are. */
+export interface KnownNames {
+  apps: readonly string[];
+  repositories: ReadonlySet<string>;
+}
+
+/** The one app that words name; undefined for none, and for two. */
+function appInWords(words: readonly unknown[], apps: readonly string[]): string | undefined {
+  const text = words.filter((word) => typeof word === 'string').join(' | ');
+  const said = `-${text.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-`;
+  const [app, ...more] = apps.filter((one) => said.includes(`-${one}-`));
+  return more.length === 0 ? app : undefined;
+}
+
+/** `app`, or `app-2` and so on, whichever no repository has. */
+function freeName(app: string, taken: ReadonlySet<string>): string {
+  let name = app;
+  for (let next = 2; taken.has(name); next++) name = `${app}-${next}`;
+  return name;
+}
+
+/** The install with its app and a name for the new repository, where the form or the config leaves no doubt. */
+function completed(command: unknown, said: readonly unknown[], known: KnownNames): unknown {
+  if (!isInstall(command)) return command;
+  const values = { ...valuesOf(command) };
+  if (isLeftOpen(values[APP_FIELD])) {
+    const app = appInWords(said, known.apps);
+    if (app !== undefined) values[APP_FIELD] = app;
+  }
+  const app = values[APP_FIELD];
+  if (isLeftOpen(values.repo) && typeof app === 'string' && known.apps.includes(app)) {
+    values.repo = freeName(app, known.repositories);
+  }
+  return { ...command, values };
+}
+
 /** `input` as it was meant; anything that is no form comes back as it is. */
-export function meantForm(input: unknown): unknown {
+export function meantForm(input: unknown, known: KnownNames): unknown {
   if (!isObject(input) || !Array.isArray(input.commands)) return input;
-  const commands = oneInstall(input.commands.map(named));
+  const parts = input.commands.map(named);
+  const said = [input.title, ...parts.map((part) => (isObject(part) ? part.heading : undefined))];
+  const joined = oneInstall(parts);
+  const commands = joined.length === 1 ? [completed(joined[0], said, known)] : joined;
   const { links, ...form } = input;
   return links === undefined || commands.length === 1
     ? { ...form, commands }

@@ -8,8 +8,11 @@ import { HANDOFF_RULE, QUESTION_RULE, SEARCH_RULE, SYSTEM_PROMPT } from '../loop
 import { estimateTokens } from '../result-view.js';
 import { ASK_USER_RULE } from '../ui-tools.js';
 
-/** The most tokens the system prompt may take, by the executor's own estimate. */
-const PROMPT_MAX_TOKENS = 700;
+/**
+ * The most tokens the system prompt may take, by the executor's own estimate. 700 until 2026-12-27; the rule for ready-made
+ * apps earned its 60: with it the small model looked at them in every one of 28 requests, without it four never did.
+ */
+const PROMPT_MAX_TOKENS = 760;
 
 describe('the rules for a question', () => {
   it('are in the prompt, and the retired tool is not', () => {

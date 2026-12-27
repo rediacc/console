@@ -5,16 +5,15 @@
  */
 import { type AskFormInput, AskFormInputSchema } from '@rediacc/shared/ai/form';
 import { asSchema, jsonSchema } from 'ai';
-import { meantForm } from './form-meant.js';
+import { type KnownNames, meantForm } from './form-meant.js';
 
-export const askFormSchema = jsonSchema<AskFormInput>(
-  () => asSchema(AskFormInputSchema).jsonSchema,
-  {
+/** The schema of one chat's form. `known` is asked for each form, since a name can be taken in between. */
+export const askFormSchemaFor = (known: () => KnownNames) =>
+  jsonSchema<AskFormInput>(() => asSchema(AskFormInputSchema).jsonSchema, {
     validate: (value) => {
-      const read = AskFormInputSchema.safeParse(meantForm(value));
+      const read = AskFormInputSchema.safeParse(meantForm(value, known()));
       return read.success
         ? { success: true, value: read.data }
         : { success: false, error: read.error };
     },
-  }
-);
+  });

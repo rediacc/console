@@ -1,5 +1,6 @@
 /** What every chat turn tells the model first: the rules one by one, and the system prompt they make. */
 
+import { BLUEPRINT_RULE } from './blueprint-guidance.js';
 import { ASK_FORM_RULE } from './form-guidance.js';
 import { ASK_USER_RULE } from './ui-tools.js';
 import { TOOL_OUTPUT_RULE } from './untrusted.js';
@@ -36,6 +37,7 @@ export const SYSTEM_PROMPT = [
   CLI_FORM_RULE,
   SUGGEST_RULE,
   QUESTION_RULE,
+  BLUEPRINT_RULE,
   SEARCH_RULE,
   HANDOFF_RULE,
   'Run read-only commands without asking first.',

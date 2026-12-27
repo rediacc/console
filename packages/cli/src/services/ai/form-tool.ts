@@ -50,7 +50,8 @@ import { deletesWhole } from './approval-card.js';
 import { unknownRefProblem } from './config-refs.js';
 import { formAsksOf, formBlueprints } from './form-blueprints.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
-import { askFormSchema } from './form-schema.js';
+import type { KnownNames } from './form-meant.js';
+import { askFormSchemaFor } from './form-schema.js';
 import { type AiConversationFacts, NO_CONVERSATION_FACTS } from './guards/pipeline.js';
 import { isNamedIn } from './guards/provenance.js';
 import { PUBLIC_IS_THEIRS, REACH_FIELD, reachOfAnswer } from './reach-guidance.js';
@@ -349,9 +350,18 @@ function lastScheduleProblem(
   return `command ${index + 1} (${DEPLOY}) stops every backup of ${machine}: no enabled strategy would be bound to it. That is for a person to decide, at a terminal: rdc backup schedule -m ${machine}. To back it up, bind a strategy first`;
 }
 
+const knownNames = ({ config }: AiFormToolContext): KnownNames => ({
+  apps: formBlueprints.offered(),
+  repositories: new Set(Object.keys(config?.resources?.repositories ?? {})),
+});
+
+/** Whether a field names the repository that its command makes: such a name can hit nothing that exists. */
+const namesNewRepo = ({ createsGrand }: ContractCommand, field: string): boolean =>
+  createsGrand !== undefined && field === (createsGrand.nameOption ?? createsGrand.namePositional);
+
 /**
  * The targets of permitted commands that the person did not name: the model may be wrong about them, so
- * the form shows them empty and the person fills them in.
+ * the form shows them empty and the person fills them in. The name of a new repository stays, for them to change.
  */
 function unnamedTargets(
   ctx: AiFormToolContext,
@@ -363,7 +373,7 @@ function unnamedTargets(
     const entry = getCommand(pathKey);
     if (!entry) return [];
     return Object.entries(values)
-      .filter(([field]) => isTargetField(entry, field))
+      .filter(([field]) => isTargetField(entry, field) && !namesNewRepo(entry, field))
       .filter(([, value]) => !isNamedIn(ctx.facts ?? NO_CONVERSATION_FACTS, String(value)))
       .map(([field]) => ({ command, field }));
   });
@@ -458,7 +468,7 @@ export function buildFormTool(
   return {
     [ASK_FORM_TOOL]: tool({
       description: ASK_FORM_DESCRIPTION,
-      inputSchema: askFormSchema,
+      inputSchema: askFormSchemaFor(() => knownNames(ctx)),
       execute: async (input): Promise<AskFormResult> => {
         const problems = [
           ...(await checkAskForm(ctx, input, permit)),
