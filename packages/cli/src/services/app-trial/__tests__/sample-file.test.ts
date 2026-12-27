@@ -81,17 +81,45 @@ describe('a compose file', () => {
   });
 
   it('fills a variable as compose does', () => {
-    const folder = (written: string) => read(notes(`    volumes: ["d:/${written}"]`), 'X=a');
+    const folder = (written: string) => read(notes(`    volumes: ["d:/${written}"]`), 'X=a\nE=');
     for (const [written, filled] of [
       ['$X-notes', '/a-notes'],
       ['${X}b', '/ab'],
       ['${Y:-c}', '/c'],
       ['${Y-c}', '/c'],
+      ['${X:+c}', '/c'],
+      ['${X+c}', '/c'],
+      ['${Y:+c}b', '/b'],
+      ['${E:-c}', '/c'],
+      ['${E-c}b', '/b'],
+      ['${E:+c}b', '/b'],
+      ['${E+c}', '/c'],
+      ['${Y:-${X}}', '/a'],
       ['p$${X}', undefined],
     ]) {
       const data = filled ? [filled] : [];
       expect(folder(written as string)).toMatchObject({ answers: { data } });
     }
+  });
+
+  it('keeps a doubled dollar sign as one, and fills nothing behind it', () => {
+    const hosts = (value: string) => {
+      const text = `${notes(`    environment: { DB_HOST: "${value}", DB_USER: u, DB_PASSWORD: p, DB_NAME: n }`)}
+  db: { image: "postgres:16", environment: { POSTGRES_PASSWORD: p } }`;
+      return read(text, 'X=db');
+    };
+    expect(hosts('$X')).toHaveProperty('answers.names.db_host', 'DB_HOST');
+    expect(hosts('$$X')).not.toHaveProperty('answers.names');
+    expect(hosts('$${X}')).not.toHaveProperty('answers.names');
+  });
+
+  it('takes no password with a dollar sign for the same one without it', () => {
+    const app = (
+      password: string
+    ) => `${notes(`    environment: { DB_HOST: db, DB_USER: u, DB_PASSWORD: ${password}, DB_NAME: n }`)}
+  db: { image: "postgres:16", environment: { POSTGRES_PASSWORD: password } }`;
+    expect(read(app('password'))).toHaveProperty('answers.names');
+    expect(read(app('pass$$word'))).not.toHaveProperty('answers.names');
   });
 
   it('is found in a README, behind a piece that is no whole file', () => {
@@ -211,6 +239,33 @@ describe('what the file wants of the machine', () => {
       state: 'read',
       answers: { data: ['/etc/pihole'] },
     });
+  });
+});
+
+describe('several docker run lines for the image', () => {
+  it.each([
+    ['privileged', 'docker run maker/notes\n\ndocker run --privileged maker/notes'],
+    [
+      'docker_socket',
+      'docker run maker/notes\ndocker run -v /var/run/docker.sock:/s maker/notes:2',
+    ],
+    [
+      'host_network',
+      'docker run maker/other\ndocker run maker/notes\ndocker run --net host maker/notes',
+    ],
+  ])('are all judged, and the strictest decides: %s', (why, text) => {
+    expect(read(text)).toEqual({ state: 'refused', why: [why] });
+  });
+
+  it('tell together what they want, and the first one answers', () => {
+    const text = 'docker run -v d:/data maker/notes\ndocker run -v d:/other maker/notes --serve';
+    const reading = { state: 'partly', leftOut: ['command'], answers: { data: ['/data'] } };
+    expect(read(text)).toMatchObject(reading);
+  });
+
+  it('leave the line of another image out', () => {
+    const text = 'docker run --privileged maker/other\ndocker run maker/notes';
+    expect(read(text)).toMatchObject({ state: 'read' });
   });
 });
 

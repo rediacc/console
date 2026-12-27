@@ -67,7 +67,10 @@ export function settingsOf(text: string): Record<string, string> {
   return Object.fromEntries([...lines].map(([, name, value]) => [name, bare(value.trim())]));
 }
 
-const VARIABLE = /\$\$|\$([A-Za-z_]\w*)|\$\{([A-Za-z_]\w*)(?::?([-?+])([^{}]*))?\}/g;
+const byName = (one: string, other: string) => one.localeCompare(other, 'en');
+const VARIABLE = /\$\$|\$([A-Za-z_]\w*)|\$\{([A-Za-z_]\w*)(?:(:?[-?+])([^{}]*))?\}/g;
+/** Stands for `$$` until every variable is filled, so that nothing takes the sign for the start of a name. */
+const DOLLAR = '\u0000';
 const MAX_VALUE = 4000;
 const MAX_LEVELS = 3;
 
@@ -90,24 +93,27 @@ class Settings {
   };
 
   private filled(value: string): string {
-    let text = value;
+    let text = value.replaceAll(DOLLAR, '');
     // A default can hold a name itself, and three levels are more than any sample has.
     for (let level = 0; level < MAX_LEVELS && text.includes('$'); level++) {
       let length = text.length;
       text = text.replaceAll(VARIABLE, (whole, plain, braced, sign, word) => {
-        const put = whole === '$$' ? '' : this.valueOf(plain ?? braced, sign, word);
+        const put = whole === '$$' ? DOLLAR : this.valueOf(plain ?? braced, sign, word);
         length += put.length;
         if (length > MAX_VALUE) throw new TooLong();
         return put;
       });
     }
-    return text;
+    return text.replaceAll(DOLLAR, '$');
   }
 
-  private valueOf(name: string, sign?: string, word = ''): string {
-    if (sign === '+') return '';
-    if (Object.hasOwn(this.known, name)) return this.known[name];
-    if (sign === '-') return word;
+  /** A colon in the sign makes an empty value count as none. */
+  private valueOf(name: string, sign = '', word = ''): string {
+    const known = Object.hasOwn(this.known, name) ? this.known[name] : undefined;
+    const isSet = sign.startsWith(':') ? Boolean(known) : known !== undefined;
+    if (sign.endsWith('+')) return isSet ? word : '';
+    if (isSet) return known ?? '';
+    if (sign.endsWith('-')) return word;
     this.missing.add(name);
     return '';
   }
@@ -266,17 +272,22 @@ function readRun(text: string, image: ImageRef): SampleReading {
   const services = runServices(text, wishes);
   if (wishes.refused.length > 0) return { state: 'refused', why: wishes.refused };
   if (services.length === 0) return { state: 'none' };
-  // The first line for this very image counts, whatever a later one leaves away.
-  const own = services.find((service) => {
+  const own = services.filter((service) => {
     const ref = parseImageRef(textOf(service.image));
     return ref !== undefined && isSameImage(ref, image);
   });
-  if (!own) return { state: 'other_image' };
-  const reading = readServices({ services: [['app', own]], top: {} }, image, {});
-  if (!('answers' in reading)) return reading;
-  const { data, ports, secretNames, version } = reading.answers;
+  const readings = own.map((app) => readServices({ services: [['app', app]], top: {} }, image, {}));
+  const without = readings.find((reading) => !('answers' in reading));
+  if (without) return without;
+  const read = readings.filter((reading) => 'answers' in reading);
+  const [first] = read;
+  if (!first) return { state: 'other_image' };
+  // The first line answers, and what any of them wants is told.
+  const leftOut = [...new Set(read.flatMap((reading) => reading.leftOut))].sort(byName);
+  const needsSettings = [...new Set(read.flatMap((reading) => reading.needsSettings))];
+  const { data, ports, secretNames, version } = first.answers;
   const answers = { data, ports, secretNames, ...(version ? { version } : {}) };
-  return { ...reading, answers };
+  return { state: leftOut.length > 0 ? 'partly' : 'read', answers, needsSettings, leftOut };
 }
 
 /**
