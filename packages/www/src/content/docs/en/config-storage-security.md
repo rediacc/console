@@ -1,6 +1,6 @@
 ---
 title: Config Storage Security
-description: What config storage protects, what it cannot protect, and how to fix common errors
+description: "Can Rediacc read stored passwords and keys? What config storage protects, what it cannot protect, and how to fix common errors."
 category: Guides
 tags:
   - account
@@ -11,6 +11,8 @@ language: en
 ---
 
 # Config storage security
+
+Rediacc cannot read passwords, keys or other values from a stored config, because its server holds no key that opens one. A command or a chat that runs on the hosted command service is different: that service opens the parts it needs in its working memory for a limited time ([what it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors.
 

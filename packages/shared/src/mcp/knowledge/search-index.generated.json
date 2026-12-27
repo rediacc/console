@@ -5282,7 +5282,7 @@
     {
       "title": "Unattended Window and Machine Key",
       "heading": "Unattended Window and Machine Key",
-      "about": "Let the Rediacc agent keep working while no one is present, for a fixed window or with a machine key, and the risks of each.",
+      "about": "Let the agent keep working overnight while nobody is there: a window of 8, 12 or 24 hours or a machine key, and the risks of each.",
       "url": "/en/docs/agentic-operations-unattended",
       "text": "By default nothing happens on a team's machines while no one is present. A team admin can allow the agent to keep working unattended for a fixed window, and an organization owner can instead opt in to a machine key, which works for at most 30 days. Both apply only to auto-safe fixes ([Agentic Operations](/en/docs/agentic-operations#findings))."
     },
@@ -5456,9 +5456,9 @@
     {
       "title": "Remote MCP Server",
       "heading": "Remote MCP Server",
-      "about": "Grants, credentials, OAuth sign-in, token lifetimes, regions and rate limits of the Rediacc remote MCP server.",
+      "about": "Connect claude.ai with nothing to install on the computer: the remote MCP server, its sign-in, what a grant allows, token lifetimes, regions and limits.",
       "url": "/en/docs/ai-agents-mcp-remote",
-      "text": "The remote MCP server lets an agent reach one config without `rdc` installed on the agent's machine. Each agent connects to the URL of a grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor. The executor that Rediacc hosts opens the machines and repositories of the grant with their secrets, and the SSH key and the settings of the config, in its working memory. It can keep them open between calls until the grant ends ([details](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long))."
+      "text": "To connect claude.ai or a similar AI app, create a grant in the portal, give the app the URL and sign in. There is nothing to install on the computer. The remote MCP server lets an agent reach one config without `rdc` installed on the agent's machine. Each agent connects to the URL of a grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor. The executor that Rediacc hosts opens the machines and repositories of the grant with their secrets, and the SSH key and the settings of the config, in its working memory. It can keep them open between calls until the grant ends ([details](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long))."
     },
     {
       "title": "Remote MCP Server",
@@ -5748,9 +5748,9 @@
     {
       "title": "AI in the Web Portal",
       "heading": "AI in the Web Portal",
-      "about": "The console assistant chat, the AI provider list and the AI usage and credits page in the Rediacc web portal.",
+      "about": "The AI chat in the portal: what it can do, when it asks before it changes something and when not, the AI providers, and usage and credits.",
       "url": "/en/docs/ai-console",
-      "text": "The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked ([Config Storage](/en/docs/config-storage))."
+      "text": "The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked ([Config Storage](/en/docs/config-storage)).\n\n**Does the chat change things without asking?** Some things, yes. It asks before some steps and makes other changes without a question, such as backup snapshots, forks and changes inside a fork. The rules are under [Assistant Chat](#assistant-chat)."
     },
     {
       "title": "AI in the Web Portal",
@@ -6423,9 +6423,15 @@
     {
       "title": "Config Storage Security",
       "heading": "Config storage security",
-      "about": "What config storage protects, what it cannot protect, and how to fix common errors",
+      "about": "Can Rediacc read stored passwords and keys? What config storage protects, what it cannot protect, and how to fix common errors.",
       "url": "/en/docs/config-storage-security#config-storage-security",
-      "text": "Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors.\n\nWhat is protected: Stored configs stay confidential against a compromise of the server: it holds no organization key, no unlock secret and no private key. Every config is bound to its store, team and version, so the server cannot swap or alter one undetected.\n\nBy default, teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read. With [team isolation](/en/docs/config-storage#team-isolation), each team has its own key; moving an organization to it is not available in this version."
+      "text": "Rediacc cannot read passwords, keys or other values from a stored config, because its server holds no key that opens one. A command or a chat that runs on the hosted command service is different: that service opens the parts it needs in its working memory for a limited time ([what it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).\n\nConfig storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors."
+    },
+    {
+      "title": "Config Storage Security",
+      "heading": "What is protected",
+      "url": "/en/docs/config-storage-security#what-is-protected",
+      "text": "Stored configs stay confidential against a compromise of the server: it holds no organization key, no unlock secret and no private key. Every config is bound to its store, team and version, so the server cannot swap or alter one undetected.\n\nBy default, teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read. With [team isolation](/en/docs/config-storage#team-isolation), each team has its own key; moving an organization to it is not available in this version."
     },
     {
       "title": "Config Storage Security",
@@ -6454,7 +6460,7 @@
     {
       "title": "Config Storage Enrollment and Sync",
       "heading": "Enrollment and sync",
-      "about": "Connect the CLI to config storage, enroll headless machines, read offline and restore versions",
+      "about": "Connect the CLI to config storage, also on a server without a browser (with a machine secret), read offline and restore versions.",
       "url": "/en/docs/config-storage-sync#enrollment-and-sync",
       "text": "`rdc vault enable` connects the active CLI config to the encrypted store. Once connected, the config syncs on every command, reads work offline and old versions can be restored.\n\nConnect the CLI: 1. Sign in with `rdc auth login`.\n2. Run `rdc vault enable`. The CLI prints a link and a **pairing code** such as `7KQ2-M9XD-P4RT`.\n3. Open the link in a browser signed in to the same account and type the pairing code from the terminal.\n4. Unlock with an unlock key.\n5. The CLI stores its device key in the OS keyring and reports success.\n\nThe request expires after 10 minutes, and Ctrl+C cancels it. The CLI and the browser never talk directly, so this works on a server with no browser, in WSL with the browser on Windows, or with a phone. A link that was swapped fails the pairing-code comparison and nothing is released.\n\nWhen the store is empty, enabling seeds it from the local config and pulls it back to prove the round trip. When the store already has content, enable reconciles against it and aborts on a genuine divergence unless `--force` is passed. `--config-id <id>` attaches to an existing config."
     },
@@ -8388,7 +8394,7 @@
     {
       "title": "Portal Inventory",
       "heading": "Portal Inventory",
-      "about": "The Inventory home page, with the usage strip for backup storage, machines and AI credits and one status card per machine.",
+      "about": "See at a glance whether each server is healthy: one status card per machine, and how much backup storage, machines and AI credits are in use.",
       "url": "/en/docs/portal-inventory",
       "text": "Inventory is the portal home at **/account/dashboard**. It answers two questions at a glance: how much of the plan is in use, and whether each machine is healthy.\n\nUsage strip: The strip above the cards holds three tiles, in this order:\n\n- **Backup storage** shows the hosted backup space used out of the plan quota. When machines report failed backups in the last 24 hours, the tile adds the count and how many machines answered.\n- **Machines** shows the machines that count out of the number the plan covers, and how many are new. A new machine starts to count after 7 days.\n- **AI credits** shows the credits left, or `Using your own provider` when the organization runs its own model provider.\n\nEach tile fills in as its own answer arrives, so a slow answer never blocks the others."
     },
@@ -8458,7 +8464,7 @@
     {
       "title": "Portal Runs",
       "heading": "Portal Runs",
-      "about": "The Runs history page, with every command run on the organization's machines, the filter chips, the steps bar and the link to each run's details.",
+      "about": "The history of the last 30 days: every command that ran on the machines, with filters, its result, its steps and a link to the details.",
       "url": "/en/docs/portal-runs",
       "text": "Runs is the history of commands at **/account/console/runs**. Every command the organization's executor runs leaves a row, so the page needs no machine to be named. A failed run and a run that finished at once are listed like any other.\n\nFilter chips: Four chips narrow the list. Exactly one is active at a time, and changing it starts the list again from the newest run:\n\n- `Mine` lists the runs the signed-in user started. It is selected on arrival.\n- **Team** lists the runs of the user's team.\n- **Running** lists the runs that are still in flight.\n- **Failed** lists the runs that ended in failure.\n\nThe text box above the table filters the loaded rows by command, machine or repository."
     },
@@ -9320,7 +9326,7 @@
     {
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Security model: approvals, key change and recovery",
-      "about": "The passkey roles, how dangerous commands are approved, what happens when the organization key changes, and what is recoverable.",
+      "about": "Why some commands ask for a tap on the passkey, how to allow them for up to 8 hours, what a key change does, and what is recoverable.",
       "url": "/en/docs/security-model-approvals#security-model-approvals-key-change-and-recovery",
       "text": "This page covers the passkeys that unlock and approve, the approval modes for dangerous commands, the key change and recovery. The wider model is in [Security model](/en/docs/security-model).\n\nPasskey roles: | Role | Passkey | Purpose |\n|---|---|---|\n| Unlock key | A passkey with PRF: a security key, a phone, iCloud Keychain, Google Password Manager, 1Password | Opens the config |\n| Approval key | Any passkey, Bitwarden included | Signs approvals; never opens the config |\n\nOne passkey does both by default when it can unlock. A member or the organization can require a separate approval key. Each member keeps the recovery code and a second unlock key."
     },
@@ -9328,7 +9334,7 @@
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "Approvals",
       "url": "/en/docs/security-model-approvals#approvals",
-      "text": "- **Safe mode (default).** One tap per dangerous command. Each approval signs exactly that command and is valid once.\n- **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours, a banner shows while it is on, and it ends when the config locks.\n- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question.\n- **Scheduled routines.** Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person."
+      "text": "- **Safe mode (default).** One tap per dangerous command. Each approval signs exactly that command and is valid once.\n- **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours. In that time dangerous commands run without a tap, apart from the exceptions below. A banner shows while it is on, and it ends when the config locks.\n- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question.\n- **Scheduled routines.** Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person."
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",

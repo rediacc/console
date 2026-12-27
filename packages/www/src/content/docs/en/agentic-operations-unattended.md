@@ -1,6 +1,6 @@
 ---
 title: Unattended Window and Machine Key
-description: Let the Rediacc agent keep working while no one is present, for a fixed window or with a machine key, and the risks of each.
+description: "Let the agent keep working overnight while nobody is there: a window of 8, 12 or 24 hours or a machine key, and the risks of each."
 category: Guides
 tags:
   - account

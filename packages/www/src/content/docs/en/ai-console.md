@@ -1,6 +1,6 @@
 ---
 title: AI in the Web Portal
-description: The console assistant chat, the AI provider list and the AI usage and credits page in the Rediacc web portal.
+description: "The AI chat in the portal: what it can do, when it asks before it changes something and when not, the AI providers, and usage and credits."
 category: Guides
 tags:
   - account
@@ -30,6 +30,8 @@ proofs:
 ---
 
 The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked ([Config Storage](/en/docs/config-storage)).
+
+**Does the chat change things without asking?** Some things, yes. It asks before some steps and makes other changes without a question, such as backup snapshots, forks and changes inside a fork. The rules are under [Assistant Chat](#assistant-chat).
 
 ## Assistant Chat
 

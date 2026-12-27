@@ -1,6 +1,6 @@
 ---
 title: Remote MCP Server
-description: Grants, credentials, OAuth sign-in, token lifetimes, regions and rate limits of the Rediacc remote MCP server.
+description: "Connect claude.ai with nothing to install on the computer: the remote MCP server, its sign-in, what a grant allows, token lifetimes, regions and limits."
 category: Guides
 tags:
   - ai-agents
@@ -10,7 +10,7 @@ order: 34
 language: en
 ---
 
-The remote MCP server lets an agent reach one config without `rdc` installed on the agent's machine. Each agent connects to the URL of a grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor. The executor that Rediacc hosts opens the machines and repositories of the grant with their secrets, and the SSH key and the settings of the config, in its working memory. It can keep them open between calls until the grant ends ([details](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+To connect claude.ai or a similar AI app, create a grant in the portal, give the app the URL and sign in. There is nothing to install on the computer. The remote MCP server lets an agent reach one config without `rdc` installed on the agent's machine. Each agent connects to the URL of a grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor. The executor that Rediacc hosts opens the machines and repositories of the grant with their secrets, and the SSH key and the settings of the config, in its working memory. It can keep them open between calls until the grant ends ([details](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Connect an agent
 

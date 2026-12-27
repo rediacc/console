@@ -1,6 +1,6 @@
 ---
 title: "Security Model: Approvals, Key Change and Recovery"
-description: "The passkey roles, how dangerous commands are approved, what happens when the organization key changes, and what is recoverable."
+description: "Why some commands ask for a tap on the passkey, how to allow them for up to 8 hours, what a key change does, and what is recoverable."
 category: Guides
 tags:
   - security
@@ -30,7 +30,7 @@ One passkey does both by default when it can unlock. A member or the organizatio
 ## Approvals
 
 - **Safe mode (default).** One tap per dangerous command. Each approval signs exactly that command and is valid once.
-- **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours, a banner shows while it is on, and it ends when the config locks.
+- **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours. In that time dangerous commands run without a tap, apart from the exceptions below. A banner shows while it is on, and it ends when the config locks.
 - **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question.
 - **Scheduled routines.** Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person.
 

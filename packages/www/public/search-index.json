@@ -2615,7 +2615,7 @@
   {
     "id": "search-17994",
     "content": "Unattended Window and Machine Key",
-    "excerpt": "Let the Rediacc agent keep working while no one is present, for a fixed window or with a machine key, and the risks of each.",
+    "excerpt": "Let the agent keep working overnight while nobody is there: a window of 8, 12 or 24 hours or a machine key, and the risks of each.",
     "category": "Documentation",
     "page": "/en/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.title",
@@ -2624,8 +2624,8 @@
   },
   {
     "id": "search-17995",
-    "content": "Let the Rediacc agent keep working while no one is present, for a fixed window or with a machine key, and the risks of each.",
-    "excerpt": "Let the Rediacc agent keep working while no one is present, for a fixed window or with a machine key, and the risks of each.",
+    "content": "Let the agent keep working overnight while nobody is there: a window of 8, 12 or 24 hours or a machine key, and the risks of each.",
+    "excerpt": "Let the agent keep working overnight while nobody is there: a window of 8, 12 or 24 hours or a machine key, and the risks of each.",
     "category": "Documentation",
     "page": "/en/docs/agentic-operations-unattended",
     "path": "docs.agentic-operations-unattended.description",
@@ -3353,7 +3353,7 @@
   {
     "id": "search-18060",
     "content": "Remote MCP Server",
-    "excerpt": "Grants, credentials, OAuth sign-in, token lifetimes, regions and rate limits of the Rediacc remote MCP server.",
+    "excerpt": "Connect claude.ai with nothing to install on the computer: the remote MCP server, its sign-in, what a grant allows, token lifetimes, regions and limits.",
     "category": "Documentation",
     "page": "/en/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.title",
@@ -3362,8 +3362,8 @@
   },
   {
     "id": "search-18061",
-    "content": "Grants, credentials, OAuth sign-in, token lifetimes, regions and rate limits of the Rediacc remote MCP server.",
-    "excerpt": "Grants, credentials, OAuth sign-in, token lifetimes, regions and rate limits of the Rediacc remote MCP server.",
+    "content": "Connect claude.ai with nothing to install on the computer: the remote MCP server, its sign-in, what a grant allows, token lifetimes, regions and limits.",
+    "excerpt": "Connect claude.ai with nothing to install on the computer: the remote MCP server, its sign-in, what a grant allows, token lifetimes, regions and limit...",
     "category": "Documentation",
     "page": "/en/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.description",
@@ -3393,8 +3393,8 @@
   {
     "id": "search-18064",
     "content": "Remote MCP Server",
-    "body": "The remote MCP server lets an agent reach one config without rdc installed on the agent's machine. Each agent connects to the URL of a grant, https://mcp.<region>.rediacc.cloud/g/<grantId>. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor. The executor that Rediacc hosts opens the machines and repositories of the grant with their secrets, and the SSH key and the settings of the config, in its working memory. It can keep them open between calls until the grant ends (details).",
-    "excerpt": "The remote MCP server lets an agent reach one config without rdc installed on the agent's machine. Each agent connects to the URL of a grant, https://...",
+    "body": "To connect claude.ai or a similar AI app, create a grant in the portal, give the app the URL and sign in. There is nothing to install on the computer. The remote MCP server lets an agent reach one config without rdc installed on the agent's machine. Each agent connects to the URL of a grant, https://mcp.<region>.rediacc.cloud/g/<grantId>. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor. The executor that Rediacc hosts opens the machines and repositories of the grant with their secrets, and the SSH key and the settings of the config, in its working memory. It can keep them open between calls until the grant ends (details).",
+    "excerpt": "To connect claude.ai or a similar AI app, create a grant in the portal, give the app the URL and sign in. There is nothing to install on the computer....",
     "category": "Documentation",
     "page": "/en/docs/ai-agents-mcp-remote",
     "path": "docs.ai-agents-mcp-remote.content",
@@ -4202,7 +4202,7 @@
   {
     "id": "search-18136",
     "content": "AI in the Web Portal",
-    "excerpt": "The console assistant chat, the AI provider list and the AI usage and credits page in the Rediacc web portal.",
+    "excerpt": "The AI chat in the portal: what it can do, when it asks before it changes something and when not, the AI providers, and usage and credits.",
     "category": "Documentation",
     "page": "/en/docs/ai-console",
     "path": "docs.ai-console.title",
@@ -4211,8 +4211,8 @@
   },
   {
     "id": "search-18137",
-    "content": "The console assistant chat, the AI provider list and the AI usage and credits page in the Rediacc web portal.",
-    "excerpt": "The console assistant chat, the AI provider list and the AI usage and credits page in the Rediacc web portal.",
+    "content": "The AI chat in the portal: what it can do, when it asks before it changes something and when not, the AI providers, and usage and credits.",
+    "excerpt": "The AI chat in the portal: what it can do, when it asks before it changes something and when not, the AI providers, and usage and credits.",
     "category": "Documentation",
     "page": "/en/docs/ai-console",
     "path": "docs.ai-console.description",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-18140",
     "content": "AI in the Web Portal",
-    "body": "The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked (Config Storage).",
+    "body": "The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked (Config Storage). Does the chat change things without asking? Some things, yes. It asks before some steps and makes other changes without a question, such as backup snapshots, forks and changes inside a fork. The rules are under Assistant Chat.",
     "excerpt": "The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI...",
     "category": "Documentation",
     "page": "/en/docs/ai-console",
@@ -9392,7 +9392,7 @@
   {
     "id": "search-18583",
     "content": "Config Storage Security",
-    "excerpt": "What config storage protects, what it cannot protect, and how to fix common errors",
+    "excerpt": "Can Rediacc read stored passwords and keys? What config storage protects, what it cannot protect, and how to fix common errors.",
     "category": "Documentation",
     "page": "/en/docs/config-storage-security",
     "path": "docs.config-storage-security.title",
@@ -9401,8 +9401,8 @@
   },
   {
     "id": "search-18584",
-    "content": "What config storage protects, what it cannot protect, and how to fix common errors",
-    "excerpt": "What config storage protects, what it cannot protect, and how to fix common errors",
+    "content": "Can Rediacc read stored passwords and keys? What config storage protects, what it cannot protect, and how to fix common errors.",
+    "excerpt": "Can Rediacc read stored passwords and keys? What config storage protects, what it cannot protect, and how to fix common errors.",
     "category": "Documentation",
     "page": "/en/docs/config-storage-security",
     "path": "docs.config-storage-security.description",
@@ -9432,8 +9432,8 @@
   {
     "id": "search-18587",
     "content": "Config Storage Security",
-    "body": "# Config storage security Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors.",
-    "excerpt": "# Config storage security Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a ch...",
+    "body": "# Config storage security Rediacc cannot read passwords, keys or other values from a stored config, because its server holds no key that opens one. A command or a chat that runs on the hosted command service is different: that service opens the parts it needs in its working memory for a limited time (what it opens, and for how long). Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors.",
+    "excerpt": "# Config storage security Rediacc cannot read passwords, keys or other values from a stored config, because its server holds no key that opens one. A...",
     "category": "Documentation",
     "page": "/en/docs/config-storage-security",
     "path": "docs.config-storage-security.content",
@@ -9527,7 +9527,7 @@
   {
     "id": "search-18595",
     "content": "Config Storage Enrollment and Sync",
-    "excerpt": "Connect the CLI to config storage, enroll headless machines, read offline and restore versions",
+    "excerpt": "Connect the CLI to config storage, also on a server without a browser (with a machine secret), read offline and restore versions.",
     "category": "Documentation",
     "page": "/en/docs/config-storage-sync",
     "path": "docs.config-storage-sync.title",
@@ -9536,8 +9536,8 @@
   },
   {
     "id": "search-18596",
-    "content": "Connect the CLI to config storage, enroll headless machines, read offline and restore versions",
-    "excerpt": "Connect the CLI to config storage, enroll headless machines, read offline and restore versions",
+    "content": "Connect the CLI to config storage, also on a server without a browser (with a machine secret), read offline and restore versions.",
+    "excerpt": "Connect the CLI to config storage, also on a server without a browser (with a machine secret), read offline and restore versions.",
     "category": "Documentation",
     "page": "/en/docs/config-storage-sync",
     "path": "docs.config-storage-sync.description",
@@ -16412,7 +16412,7 @@
   {
     "id": "search-19208",
     "content": "Portal Inventory",
-    "excerpt": "The Inventory home page, with the usage strip for backup storage, machines and AI credits and one status card per machine.",
+    "excerpt": "See at a glance whether each server is healthy: one status card per machine, and how much backup storage, machines and AI credits are in use.",
     "category": "Documentation",
     "page": "/en/docs/portal-inventory",
     "path": "docs.portal-inventory.title",
@@ -16421,8 +16421,8 @@
   },
   {
     "id": "search-19209",
-    "content": "The Inventory home page, with the usage strip for backup storage, machines and AI credits and one status card per machine.",
-    "excerpt": "The Inventory home page, with the usage strip for backup storage, machines and AI credits and one status card per machine.",
+    "content": "See at a glance whether each server is healthy: one status card per machine, and how much backup storage, machines and AI credits are in use.",
+    "excerpt": "See at a glance whether each server is healthy: one status card per machine, and how much backup storage, machines and AI credits are in use.",
     "category": "Documentation",
     "page": "/en/docs/portal-inventory",
     "path": "docs.portal-inventory.description",
@@ -16679,7 +16679,7 @@
   {
     "id": "search-19232",
     "content": "Portal Runs",
-    "excerpt": "The Runs history page, with every command run on the organization's machines, the filter chips, the steps bar and the link to each run's details.",
+    "excerpt": "The history of the last 30 days: every command that ran on the machines, with filters, its result, its steps and a link to the details.",
     "category": "Documentation",
     "page": "/en/docs/portal-runs",
     "path": "docs.portal-runs.title",
@@ -16688,8 +16688,8 @@
   },
   {
     "id": "search-19233",
-    "content": "The Runs history page, with every command run on the organization's machines, the filter chips, the steps bar and the link to each run's details.",
-    "excerpt": "The Runs history page, with every command run on the organization's machines, the filter chips, the steps bar and the link to each run's details.",
+    "content": "The history of the last 30 days: every command that ran on the machines, with filters, its result, its steps and a link to the details.",
+    "excerpt": "The history of the last 30 days: every command that ran on the machines, with filters, its result, its steps and a link to the details.",
     "category": "Documentation",
     "page": "/en/docs/portal-runs",
     "path": "docs.portal-runs.description",
@@ -20168,7 +20168,7 @@
   {
     "id": "search-19544",
     "content": "Security Model: Approvals, Key Change and Recovery",
-    "excerpt": "The passkey roles, how dangerous commands are approved, what happens when the organization key changes, and what is recoverable.",
+    "excerpt": "Why some commands ask for a tap on the passkey, how to allow them for up to 8 hours, what a key change does, and what is recoverable.",
     "category": "Documentation",
     "page": "/en/docs/security-model-approvals",
     "path": "docs.security-model-approvals.title",
@@ -20177,8 +20177,8 @@
   },
   {
     "id": "search-19545",
-    "content": "The passkey roles, how dangerous commands are approved, what happens when the organization key changes, and what is recoverable.",
-    "excerpt": "The passkey roles, how dangerous commands are approved, what happens when the organization key changes, and what is recoverable.",
+    "content": "Why some commands ask for a tap on the passkey, how to allow them for up to 8 hours, what a key change does, and what is recoverable.",
+    "excerpt": "Why some commands ask for a tap on the passkey, how to allow them for up to 8 hours, what a key change does, and what is recoverable.",
     "category": "Documentation",
     "page": "/en/docs/security-model-approvals",
     "path": "docs.security-model-approvals.description",
@@ -20231,7 +20231,7 @@
   {
     "id": "search-19550",
     "content": "Approvals",
-    "body": "Safe mode (default). One tap per dangerous command. Each approval signs exactly that command and is valid once. Dangerously allow. The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours, a banner shows while it is on, and it ends when the config locks. Not covered. Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question. Scheduled routines. Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person.",
+    "body": "Safe mode (default). One tap per dangerous command. Each approval signs exactly that command and is valid once. Dangerously allow. The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours. In that time dangerous commands run without a tap, apart from the exceptions below. A banner shows while it is on, and it ends when the config locks. Not covered. Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question. Scheduled routines. Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person.",
     "excerpt": "Safe mode (default). One tap per dangerous command. Each approval signs exactly that command and is valid once. Dangerously allow. The organization en...",
     "category": "Documentation",
     "page": "/en/docs/security-model-approvals",

@@ -1,6 +1,6 @@
 ---
 title: Portal Inventory
-description: The Inventory home page, with the usage strip for backup storage, machines and AI credits and one status card per machine.
+description: "See at a glance whether each server is healthy: one status card per machine, and how much backup storage, machines and AI credits are in use."
 category: Guides
 tags:
   - account

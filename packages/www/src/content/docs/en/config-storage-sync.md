@@ -1,6 +1,6 @@
 ---
 title: Config Storage Enrollment and Sync
-description: Connect the CLI to config storage, enroll headless machines, read offline and restore versions
+description: "Connect the CLI to config storage, also on a server without a browser (with a machine secret), read offline and restore versions."
 category: Guides
 tags:
   - account

@@ -1,6 +1,6 @@
 ---
 title: Portal Runs
-description: The Runs history page, with every command run on the organization's machines, the filter chips, the steps bar and the link to each run's details.
+description: "The history of the last 30 days: every command that ran on the machines, with filters, its result, its steps and a link to the details."
 category: Guides
 tags:
   - account
