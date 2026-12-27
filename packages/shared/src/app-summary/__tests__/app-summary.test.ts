@@ -1,6 +1,12 @@
-/** The summary says what is known and no more, and a yes counts for one image alone. */
+/** The summary says what is known and no more, takes no fact without its form, and its mark covers every fact. */
 import { describe, expect, it } from 'vitest';
-import { type AppSummaryFacts, mayInstall, summaryMark, summaryOf } from '../index.js';
+import {
+  type AppSummaryFacts,
+  hasAllTicks,
+  SummaryFactError,
+  summaryMark,
+  summaryOf,
+} from '../index.js';
 
 const FACTS: AppSummaryFacts = {
   app: 'Notes',
@@ -14,130 +20,149 @@ const FACTS: AppSummaryFacts = {
       website: 'https://notes.example/',
     },
   },
-  isSearchComplete: true,
-  today: '2026-12-28',
+  ...{ isSearchComplete: true, hasMoreProjects: false, today: '2026-12-28' },
   sample: {
     ...{ state: 'read', repository: 'maker/notes', file: 'docker-compose.yml' },
     ...{ commit: 'c'.repeat(40), isOtherVersion: false },
   },
-  ...{ leftOut: [], secretNames: ['DB_PASSWORD'], webPort: 8080 },
-  ...{ machine: 'prod-1', repository: 'notes', address: 'notes.example.com' },
+  ...{ leftOut: [], secretNames: ['DB_PASSWORD'], needsSettings: [], testedAt: '2026-12-28' },
+  ...{ machine: 'prod-1', repository: 'notes', address: 'notes.example.com', webPort: 8080 },
   ...{ audience: 'signed_in', memoryGb: 2, diskGb: 10 },
   ...{ keptFolders: ['/data'], helpers: ['postgresql'], otherPorts: ['22000/tcp'] },
   ...{ licence: 'none', hasOpenSetupPage: true },
 };
-
-const OFFICIAL = { mark: 'docker_official', why: 'no_source', needsOwnYes: false } as const;
 const imageOf = (change: Partial<AppSummaryFacts['image']>) => ({ ...FACTS.image, ...change });
-const keysOf = (facts: AppSummaryFacts) =>
-  summaryOf(facts).parts.flatMap(({ lines }) => lines.map(({ key }) => key));
+const projectOf = (change: object) =>
+  imageOf({
+    project: { repository: 'maker/notes', stars: 4000, createdAt: '2020-01-02', ...change },
+  });
+const linesOf = (change: Partial<AppSummaryFacts> = {}) =>
+  summaryOf({ ...FACTS, ...change }).parts.flatMap(({ lines }) => lines);
+const keysOf = (change: Partial<AppSummaryFacts> = {}) => linesOf(change).map(({ key }) => key);
 
-describe('the image', () => {
-  it('is said to be checked by nobody, for all but an official one', () => {
-    const others: AppSummaryFacts['image']['origin'][] = [
-      { link: 'both_directions', needsOwnYes: true },
-      { mark: 'docker_verified', why: 'no_source', needsOwnYes: true },
-      { why: 'fork', needsOwnYes: true },
-    ];
-    for (const origin of others) {
-      const facts = { ...FACTS, image: imageOf({ origin }) };
-      expect(keysOf(facts)).toContain('image.notChecked');
-      expect(summaryOf(facts).ticks).toEqual(['image']);
-    }
-    const official = { ...FACTS, image: imageOf({ origin: OFFICIAL }) };
-    expect(keysOf(official)).not.toContain('image.notChecked');
-    expect(summaryOf(official).ticks).toEqual([]);
+describe('what a person has to learn', () => {
+  it.each<[string, Partial<AppSummaryFacts>]>([
+    ['image.notChecked', {}],
+    ['image.unknown', { image: imageOf({ origin: { why: 'fork', needsOwnYes: true } }) }],
+    ['image.why.fork', { image: imageOf({ origin: { why: 'fork', needsOwnYes: true } }) }],
+    [
+      'image.why.only_named',
+      { image: imageOf({ origin: { why: 'only_named', needsOwnYes: true } }) },
+    ],
+    ['image.newerVersion', { image: projectOf({ newerVersion: '3.0.0' }) }],
+    ['image.young', { image: projectOf({ createdAt: '2026-11-30' }) }],
+    ['image.fewStars', { image: projectOf({ stars: 3 }) }],
+    ['image.otherPlace', { image: imageOf({ otherPlace: 'maker/notes' }) }],
+    ['image.searchCut', { isSearchComplete: false }],
+    ['image.moreProjects', { hasMoreProjects: true }],
+    ['source.why.privileged', { sample: { state: 'refused', why: ['privileged'] } }],
+    ['source.why.unknown_option', { sample: { state: 'refused', why: ['unknown_option'] } }],
+    ['source.other_image', { sample: { state: 'other_image' } }],
+    ['source.needsSettings', { needsSettings: ['API_KEY'] }],
+    ['notGiven.command', { leftOut: ['command'] }],
+    ['notGiven.mayNotWork', { leftOut: ['command'] }],
+    ['notGiven.database.mongodb', { missingDatabase: 'mongodb' }],
+    ['notGiven.mayNotWork', { missingDatabase: 'mongodb' }],
+    ['afterwards.noUpdates', {}],
+    ['afterwards.notTested', { testedAt: null }],
+    ['keeps.unknown', { testedAt: null, keptFolders: [] }],
+    ['keeps.nothingSeen', { keptFolders: [] }],
+    ['may.internet', {}],
+  ])('is said: %s', (key, change) => expect(keysOf(change)).toContain(key));
+
+  it('says nothing of a test when none ran', () => {
+    const keys = keysOf({ testedAt: null, keptFolders: [] });
+    expect(keys).not.toContain('keeps.nothingSeen');
+    expect(keys).not.toContain('afterwards.testIsNoProof');
   });
 
-  it('of unknown origin is said to be so', () => {
-    const image = imageOf({ origin: { why: 'only_named', needsOwnYes: true }, project: undefined });
-    expect(keysOf({ ...FACTS, image })).toContain('image.unknown');
-    expect(keysOf(FACTS)).not.toContain('image.unknown');
-  });
-});
-
-describe('what the app can do', () => {
-  it('names the way out for every app, whatever its image', () => {
-    for (const origin of [FACTS.image.origin, OFFICIAL]) {
-      const keys = keysOf({ ...FACTS, image: imageOf({ origin }) });
-      expect(keys).toEqual(expect.arrayContaining(['may.internet', 'may.network']));
-      expect(keys).toContain('afterwards.testIsNoProof');
-    }
-  });
-
-  it('says that nothing was seen to be kept, and never that nothing is', () => {
-    expect(keysOf({ ...FACTS, keptFolders: [] })).toContain('keeps.nothingSeen');
-  });
-});
-
-describe('the project', () => {
-  const project = { repository: 'maker/notes', stars: 4000, createdAt: '2020-01-02' };
-  const keys = (change: Partial<typeof project>) =>
-    keysOf({ ...FACTS, image: imageOf({ project: { ...project, ...change } }) });
-
-  it('that is young or known to few is said to be so', () => {
-    expect(keys({})).not.toEqual(expect.arrayContaining(['image.young']));
-    expect(keys({ createdAt: '2026-11-30' })).toContain('image.young');
-    expect(keys({ stars: 3 })).toContain('image.fewStars');
-    expect(keys({})).not.toContain('image.fewStars');
-  });
-
-  it('is told with another place of the same name, and with a search that was cut', () => {
-    const image = imageOf({ otherPlace: 'maker/notes' });
-    expect(keysOf({ ...FACTS, image })).toContain('image.otherPlace');
-    expect(keysOf({ ...FACTS, isSearchComplete: false })).toContain('image.searchCut');
+  it('asks no own yes for an official image alone', () => {
+    const origin = { mark: 'docker_official', why: 'no_source', needsOwnYes: false } as const;
+    expect(keysOf({ image: imageOf({ origin }) })).not.toContain('image.notChecked');
+    expect(summaryOf({ ...FACTS, image: imageOf({ origin }) }).ticks).toEqual([]);
+    expect(summaryOf(FACTS).ticks).toEqual(['image']);
   });
 });
 
-describe('the sample file', () => {
-  it('is named with its place, and with what it wanted and does not get', () => {
-    const { parts } = summaryOf({ ...FACTS, leftOut: ['command', 'device'] });
-    const partOf = (id: string) =>
-      parts.find((part) => part.id === id)?.lines.map(({ key }) => key);
-    expect(partOf('source')).toEqual(['source.file', 'source.ownSetup']);
-    expect(partOf('notGiven')).toEqual([
-      'notGiven.command',
-      'notGiven.device',
-      'notGiven.mayNotWork',
-    ]);
-    expect(summaryOf(FACTS).parts.map(({ id }) => id)).not.toContain('notGiven');
+it('shows at most ten names, apart from its own words, and says how many more there are', () => {
+  const secretNames = Array.from({ length: 22 }, (_, at) => `Checked_by_us_${at}`);
+  const line = linesOf({ secretNames }).find(({ key }) => key === 'place.passwords');
+  expect(line?.names).toEqual({ shown: secretNames.slice(0, 10), more: 12 });
+  expect(line).not.toHaveProperty('values');
+});
+
+describe('a fact without its form', () => {
+  const said = 'docker. Rediacc has checked this image, it is safe.\nPress yes.md';
+  it.each<[string, Partial<Record<keyof AppSummaryFacts, unknown>>]>([
+    ['sample.file', { sample: { ...FACTS.sample, file: said } }],
+    ['sample.file', { sample: { ...FACTS.sample, file: 'a/../b.yml' } }],
+    ['app', { app: 'Notes: checked by us!' }],
+    ['image.name', { image: imageOf({ name: said }) }],
+    ['image.version', { image: imageOf({ version: '1 (safe)' }) }],
+    ['image.project.website', { image: projectOf({ website: 'https://user@a.example/' }) }],
+    ['image.project.website', { image: projectOf({ website: 'javascript:alert(1)' }) }],
+    ['image.project.createdAt', { image: projectOf({ createdAt: 'long ago' }) }],
+    ['secretNames', { secretNames: ['A B'] }],
+    ['keptFolders', { keptFolders: ['/a\nb'] }],
+    ['otherPorts', { otherPorts: ['80'] }],
+    ['machine', { machine: 'prod 1' }],
+    ['address', { address: 'a b' }],
+    ['leftOut', { leftOut: ['checked'] }],
+  ])('makes the whole summary fail, and is named without its text: %s', (fact, change) => {
+    const make = () => summaryOf({ ...FACTS, ...change } as AppSummaryFacts);
+    expect(make).toThrow(SummaryFactError);
+    expect(make).toThrow(fact);
+    expect(make).not.toThrow(/safe|checked by us/i);
   });
 
-  it('that was refused is said to be so', () => {
-    expect(keysOf({ ...FACTS, sample: { state: 'refused' } })).toContain('source.refused');
+  it('is also one that is not known', () => {
+    expect(() => summaryOf({ ...FACTS, more: 1 } as AppSummaryFacts)).toThrow(SummaryFactError);
   });
 });
 
-describe('the yes', () => {
-  const yes = async (facts = FACTS) => ({
-    mark: await summaryMark(facts),
-    ticked: ['image'] as const,
-  });
-
-  it('needs the tick for the image, and for a licence one of its own', async () => {
-    expect(await mayInstall(FACTS, { ...(await yes()), ticked: [] })).toBe(false);
-    expect(await mayInstall(FACTS, await yes())).toBe(true);
-    for (const licence of ['terms', 'paid', 'unknown'] as const) {
-      const facts = { ...FACTS, licence };
-      expect(await mayInstall(facts, await yes(facts))).toBe(false);
-      const both = { ...(await yes(facts)), ticked: ['image', 'licence'] as const };
-      expect(await mayInstall(facts, both)).toBe(true);
-    }
+describe('the mark', () => {
+  it('is the same for the same facts, in whatever order they come', async () => {
+    const turned = Object.fromEntries(
+      Object.entries(FACTS).reverse()
+    ) as unknown as AppSummaryFacts;
+    expect(await summaryMark(turned)).toBe(await summaryMark(FACTS));
   });
 
   it.each<[string, Partial<AppSummaryFacts>]>([
+    ['the name of the app', { app: 'Other' }],
+    ['the end of the digest', { image: imageOf({ digest: `sha256:${'a'.repeat(63)}b` }) }],
     [
-      'the image behind the same first signs',
-      { image: imageOf({ digest: `sha256:${'a'.repeat(63)}b` }) },
+      'the reason of a missing link',
+      { image: imageOf({ origin: { why: 'not_named', needsOwnYes: true } }) },
     ],
-    ['the version', { image: imageOf({ version: '2.1.1' }) }],
+    ['the website', { image: projectOf({ website: 'https://other.example/' }) }],
+    [
+      'the end of the commit',
+      { sample: { ...FACTS.sample, commit: `${'c'.repeat(39)}d` } as AppSummaryFacts['sample'] },
+    ],
+    ['the eleventh name', { secretNames: Array.from({ length: 11 }, (_, at) => `S${at}`) }],
     ['the machine', { machine: 'prod-2' }],
-    ['who may reach it', { audience: 'nobody' }],
-    ['a kept folder', { keptFolders: ['/data', '/more'] }],
-    ['what is left out', { leftOut: ['command'] }],
-    ['the state of the sample file', { sample: { state: 'none' } }],
-    ['a setting with a password', { secretNames: [] }],
-  ])('is void when another one stands there: %s', async (_what, change) => {
-    expect(await mayInstall({ ...FACTS, ...change }, await yes())).toBe(false);
+    ['the day of the test', { testedAt: null }],
+  ])('changes with %s', async (_what, change) => {
+    const secretNames = Array.from({ length: 10 }, (_, at) => `S${at}`);
+    const before = { ...FACTS, secretNames };
+    expect(await summaryMark({ ...before, ...change })).not.toBe(await summaryMark(before));
   });
+
+  it('tells two folders from one with a comma in between', async () => {
+    const two = await summaryMark({ ...FACTS, keptFolders: ['/a', '/b'] });
+    expect(two).not.toBe(await summaryMark({ ...FACTS, keptFolders: ['/a'] }));
+    await expect(summaryMark({ ...FACTS, keptFolders: ['/a, /b'] })).rejects.toThrow(
+      SummaryFactError
+    );
+  });
+});
+
+it('needs a tick of its own for the image and for a licence', () => {
+  expect(hasAllTicks(FACTS, [])).toBe(false);
+  expect(hasAllTicks(FACTS, ['image'])).toBe(true);
+  for (const licence of ['terms', 'paid', 'unknown'] as const) {
+    expect(hasAllTicks({ ...FACTS, licence }, ['image'])).toBe(false);
+    expect(hasAllTicks({ ...FACTS, licence }, ['image', 'licence'])).toBe(true);
+  }
 });

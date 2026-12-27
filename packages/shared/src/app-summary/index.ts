@@ -1,77 +1,25 @@
 /**
  * The one summary that a person confirms before an app outside the ready-made list is installed (PLAN-unknown-apps.md UA5).
  * It is built by code from facts, line by line, and no line comes from a model or from a page of a stranger. The page writes
- * the lines in the person's language. A yes belongs to exactly these lines ({@link summaryMark}): the server builds them again
+ * the lines in the person's language. A yes belongs to exactly these facts ({@link summaryMark}): the server builds them again
  * from its own facts, so a page that shows less, or a fact that changed in between, makes the yes void.
  */
-import type { ImageOrigin } from '../app-lookup/index.js';
+import { type AppSummaryFacts, factsOf } from './facts.js';
 
-/** Who may reach the app once it opens. The widest is a later step of its own with the passkey. */
-export type AppAudience = 'nobody' | 'signed_in';
+export * from './facts.js';
 
-export type SampleLeftOut =
-  | 'command'
-  | 'device'
-  | 'extra_rights'
-  | 'host_folder'
-  | 'host_time'
-  | 'network'
-  | 'other_file'
-  | 'other_program'
-  | 'port'
-  | 'secret_file'
-  | 'settings'
-  | 'special_volume'
-  | 'system_folder'
-  | 'unknown_setting'
-  | 'user';
-
-export interface AppSummaryFacts {
-  app: string;
-  image: {
-    name: string;
-    version?: string;
-    digest: string;
-    origin: ImageOrigin;
-    project?: { repository: string; stars: number; createdAt: string; website?: string };
-    /** The name of the same app at Docker Hub, which was not looked at. */
-    otherPlace?: string;
-  };
-  /** False when the search for the app was cut short. */
-  isSearchComplete: boolean;
-  /** The day of the summary, as `2026-12-28`, to tell a young project. */
-  today: string;
-  /** The maker's sample file: where it was read, `refused` when it asks for the machine itself, `none` when there is none. */
-  sample:
-    | { state: 'read'; repository: string; file: string; commit: string; isOtherVersion: boolean }
-    | { state: 'refused' | 'none' };
-  /** What the sample file wanted and does not get, by the fixed words of its reader. */
-  leftOut: readonly SampleLeftOut[];
-  /** Names of the settings that get a password; never a value. */
-  secretNames: readonly string[];
-  webPort?: number;
-  machine: string;
-  repository: string;
-  address?: string;
-  audience: AppAudience;
-  /** The most memory the app may take. */
-  memoryGb: number;
-  diskGb: number;
-  /** Folders of the app that outlast a restart. Empty when the test start saw it write to none. */
-  keptFolders: readonly string[];
-  /** Programs beside the app: a database, a store for passing data. */
-  helpers: readonly ('postgresql' | 'mariadb' | 'redis')[];
-  /** Ports beside the web page, as `22000/tcp`; they stay closed. */
-  otherPorts: readonly string[];
-  licence: 'none' | 'terms' | 'paid' | 'unknown';
-  /** The first visitor becomes the administrator. */
-  hasOpenSetupPage: boolean;
+/** Names out of a stranger's file, shown as code and never inside a sentence of ours. */
+export interface SummaryNames {
+  shown: string[];
+  /** How many more there are. */
+  more: number;
 }
 
 export interface SummaryLine {
   /** The key of the text in the catalog `appSummary`. */
   key: string;
   values?: Record<string, string | number>;
+  names?: SummaryNames;
   /** `warn` for what a person must not overlook. */
   tone?: 'warn';
 }
@@ -96,6 +44,18 @@ const YOUNG_DAYS = 365;
 const FEW_STARS = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const MAX_NAMES = 10;
+/** A line with names behind it; a long list never pushes a warning away. */
+const named = (key: string, names: readonly string[], tone?: SummaryLine['tone']): SummaryLine[] =>
+  names.length === 0
+    ? []
+    : [
+        {
+          ...line(key, undefined, tone),
+          names: { shown: names.slice(0, MAX_NAMES), more: Math.max(0, names.length - MAX_NAMES) },
+        },
+      ];
+
 /** What speaks for a second look. Neither proves anything, and neither does its absence. */
 function doubts({ stars, createdAt }: { stars: number; createdAt: string }, today: string) {
   const days = (Date.parse(today) - Date.parse(createdAt)) / DAY_MS;
@@ -106,39 +66,51 @@ function doubts({ stars, createdAt }: { stars: number; createdAt: string }, toda
 }
 
 /** Where the setup comes from. */
-function sourceLines({ sample }: AppSummaryFacts): SummaryLine[] {
+function sourceLines({ sample, needsSettings }: AppSummaryFacts): SummaryLine[] {
+  if (sample.state === 'refused') {
+    return [line('source.refused'), ...sample.why.map((why) => line(`source.why.${why}`))];
+  }
   if (sample.state !== 'read') return [line(`source.${sample.state}`)];
   const { repository, file, commit, isOtherVersion } = sample;
   return [
-    line('source.file', { repository, file, commit: commit.slice(0, 10) }),
+    line('source.file', { repository, commit: commit.slice(0, 10) }),
+    ...named('source.fileName', [file]),
     ...(isOtherVersion ? [line('source.otherVersion', undefined, 'warn')] : []),
     line('source.ownSetup'),
+    ...named('source.needsSettings', needsSettings, 'warn'),
   ];
 }
 
 /** What the file wanted and does not get, with the plain word that the app may miss it. */
-const notGivenLines = ({ leftOut }: AppSummaryFacts): SummaryLine[] =>
-  leftOut.length === 0
-    ? []
-    : [
-        ...leftOut.map((what) => line(`notGiven.${what}`)),
-        line('notGiven.mayNotWork', undefined, 'warn'),
-      ];
+function notGivenLines({ leftOut, missingDatabase }: AppSummaryFacts): SummaryLine[] {
+  const lines = [
+    ...leftOut.map((what) => line(`notGiven.${what}`)),
+    ...(missingDatabase ? [line(`notGiven.database.${missingDatabase}`)] : []),
+  ];
+  return lines.length === 0 ? [] : [...lines, line('notGiven.mayNotWork', undefined, 'warn')];
+}
 
 function projectLines({ image: { project }, today }: AppSummaryFacts): SummaryLine[] {
   if (!project) return [];
-  const { repository, stars, createdAt } = project;
+  const { repository, stars, createdAt, newerVersion } = project;
   return [
     line('image.project', { repository }),
     line('image.projectFacts', { stars, createdAt }),
+    ...(newerVersion ? [line('image.newerVersion', { newerVersion }, 'warn')] : []),
     ...doubts(project, today),
   ];
 }
 
 /** What is known of the origin, each as a fact. */
 const originLines = ({ image: { origin } }: AppSummaryFacts): SummaryLine[] => {
-  const { mark, link } = origin;
-  if (!mark && !link) return [line('image.unknown', undefined, 'warn')];
+  const { mark, link, why } = origin;
+  if (!mark && !link) {
+    const isTold = why === 'fork' || why === 'only_named';
+    return [
+      line('image.unknown', undefined, 'warn'),
+      ...(isTold ? [line(`image.why.${why}`, undefined, 'warn')] : []),
+    ];
+  }
   return [
     ...(mark ? [line(`image.mark.${mark}`)] : []),
     ...(link ? [line(`image.link.${link}`)] : []),
@@ -156,6 +128,7 @@ function imageLines(facts: AppSummaryFacts): SummaryLine[] {
     ...projectLines(facts),
     ...(otherPlace ? [line('image.otherPlace', { name: otherPlace })] : []),
     ...(facts.isSearchComplete ? [] : [line('image.searchCut', undefined, 'warn')]),
+    ...(facts.hasMoreProjects ? [line('image.moreProjects')] : []),
     ...(origin.needsOwnYes ? [line('image.notChecked', undefined, 'warn')] : []),
   ];
 }
@@ -172,12 +145,13 @@ const mayLines = ({ memoryGb, diskGb, helpers }: AppSummaryFacts): SummaryLine[]
 const mayNotLines = ({ otherPorts }: AppSummaryFacts): SummaryLine[] => [
   line('mayNot.otherApps'),
   line('mayNot.machine'),
-  ...(otherPorts.length > 0 ? [line('mayNot.ports', { ports: otherPorts.join(', ') })] : []),
+  ...named('mayNot.ports', otherPorts),
 ];
 
-function keptLines({ keptFolders }: AppSummaryFacts): SummaryLine[] {
-  if (keptFolders.length === 0) return [line('keeps.nothingSeen', undefined, 'warn')];
-  return [line('keeps.folders', { folders: keptFolders.join(', ') }), line('keeps.mayBeMore')];
+function keptLines({ keptFolders, testedAt }: AppSummaryFacts): SummaryLine[] {
+  if (keptFolders.length > 0)
+    return [...named('keeps.folders', keptFolders), line('keeps.mayBeMore')];
+  return [line(testedAt ? 'keeps.nothingSeen' : 'keeps.unknown', undefined, 'warn')];
 }
 
 const placeLines = ({
@@ -192,18 +166,23 @@ const placeLines = ({
   ...(address ? [line('place.address', { address })] : []),
   line(`place.audience.${audience}`),
   ...(webPort ? [line('place.webPort', { port: webPort })] : []),
-  ...(secretNames.length > 0 ? [line('place.passwords', { names: secretNames.join(', ') })] : []),
+  ...named('place.passwords', secretNames),
 ];
 
-const afterLines = ({ hasOpenSetupPage, licence }: AppSummaryFacts): SummaryLine[] => [
+const afterLines = ({ hasOpenSetupPage, licence, testedAt }: AppSummaryFacts): SummaryLine[] => [
   ...(hasOpenSetupPage ? [line('afterwards.setupPage', undefined, 'warn')] : []),
   line('afterwards.signUpNotChecked'),
   line('afterwards.widerIsAnotherStep'),
   ...(licence === 'none' ? [] : [line(`afterwards.licence.${licence}`, undefined, 'warn')]),
-  line('afterwards.testIsNoProof'),
+  line('afterwards.noUpdates', undefined, 'warn'),
+  testedAt
+    ? line('afterwards.testIsNoProof', { testedAt })
+    : line('afterwards.notTested', undefined, 'warn'),
 ];
 
-export function summaryOf(facts: AppSummaryFacts): AppSummary {
+/** The summary of `given`; a SummaryFactError when one fact has no valid form. */
+export function summaryOf(given: AppSummaryFacts): AppSummary {
+  const facts = factsOf(given);
   const parts: AppSummary['parts'] = [
     { id: 'image', lines: imageLines(facts) },
     { id: 'source', lines: sourceLines(facts) },
@@ -223,23 +202,13 @@ export function summaryOf(facts: AppSummaryFacts): AppSummary {
   };
 }
 
-/** The mark of one summary: the whole digest of the image and every line. Another fact gives another mark. */
+/** The mark of one summary, over all of its facts and not only the lines: another fact gives another mark. */
 export async function summaryMark(facts: AppSummaryFacts): Promise<string> {
-  const said = JSON.stringify([facts.image.digest, summaryOf(facts)]);
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(said));
+  const said = new TextEncoder().encode(JSON.stringify(factsOf(facts)));
+  const hash = await crypto.subtle.digest('SHA-256', said);
   return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-/** What the person answered, to the summary with this mark. */
-export interface SummaryYes {
-  mark: string;
-  ticked: readonly SummaryTick[];
-}
-
-/** Whether every tick is there that the facts ask for. */
+/** Whether every tick is there that the facts ask for. A mark or a tick alone is no yes: the account server keeps that. */
 export const hasAllTicks = (facts: AppSummaryFacts, ticked: readonly SummaryTick[]): boolean =>
   summaryOf(facts).ticks.every((tick) => ticked.includes(tick));
-
-/** Whether the yes was given to exactly these facts, with every tick they ask for. */
-export const mayInstall = async (facts: AppSummaryFacts, yes: SummaryYes): Promise<boolean> =>
-  hasAllTicks(facts, yes.ticked) && yes.mark === (await summaryMark(facts));
