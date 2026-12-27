@@ -37,6 +37,8 @@ export const GATE_TIMEOUT_MIN_BY_ID: Readonly<Record<string, number>> = {
   'check:i18n:key-usage': 900_000,
   // The CI step p90 is a run over what a change reaches, so the derived timer is 2,294 s, while the full 29,039 tests took 3,075 s and 3,463 s under two full ci:quick runs on 2026-12-25 and were killed at the timer in two on 2026-12-26.
   'check:ci-pytest': 5_400_000,
+  // It tests what the change since the last push reaches: 14.7 s for a few packages (2026-12-26), and all 149 of them while go.mod differs, 306 s beside other work (2026-12-27). The derived timer of 389 s killed that run twice.
+  'check:ci-renet-test-map': 1_500_000,
 };
 /**
  * THE HEAVY-LOCK WAIT IS NOT THE GATE'S RUN. check:deps, check:ci-account-server and build:www run through `core_lease.py heavy-lock`, which queues them behind the heavy gate of any other checkout. Until 2026-12-06 that queue counted against the kill timer: check:deps (41 s alone) was killed at its 300 s floor on 2026-11-26 and got a 900 s minimum here as a workaround, and check:ci-account-server was killed twice in one lease on 2026-12-06 without running a test, the second time after spending all 1294 s of its limit in the queue.
