@@ -26243,13 +26243,21 @@
     "id": "check:ci-account-portal",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.account_portal",
     "slow": true,
-    "budgetS": 30,
+    "budgetS": 90,
     "gate": true,
     "needs": [
       "build:packages"
     ],
     "paths": [
       "private/account",
+      "packages/cli/src/**",
+      "packages/shared/src/**",
+      "packages/www/src/components/pricing/**",
+      "packages/www/src/utils/**",
+      "workers/account/src/**",
+      "workers/proxy/src/**",
+      "workers/signer/src/**",
+      "workers/www/src/**",
       ".ci/scripts/quality/check_account_portal.py",
       ".ci/rediacc_ci/quality/account_portal.py",
       "packages/www/scripts/build-account-onboarding.ts",

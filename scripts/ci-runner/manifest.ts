@@ -25318,15 +25318,23 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-account-portal',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.account_portal',
-    slow: true, // 53.7s measured
-    budgetS: 30,
+    slow: true, // 53.7s measured, before phase 3c, which takes about 20 s and 3.5 GB
+    budgetS: 90,
     gate: true,
     // Phases 2 and 3 typecheck the portal and the backend against packages/shared/dist, so a stale dist reds them for the reason check:ci-account-server needs the same edge.
     needs: ['build:packages'],
     // The non-obvious half is the packages/www/src/data/** block. Phase 5 runs build:account-onboarding, which reads account-onboarding.json, the storyboards and the transcripts, and a missing transcript is a hard failure. A TRANSCRIPT EDIT IN WWW CAN RED THIS GATE with no change anywhere near .ci/ or private/. Phase 4's biome pass only log_warns, so biome.json is deliberately NOT
-    // here.
+    // here. Phase 3c follows the imports of the account's tests into the CLI, the shared package, the website and the Workers: a name renamed THERE is what it is for.
     paths: [
       'private/account',
+      'packages/cli/src/**',
+      'packages/shared/src/**',
+      'packages/www/src/components/pricing/**',
+      'packages/www/src/utils/**',
+      'workers/account/src/**',
+      'workers/proxy/src/**',
+      'workers/signer/src/**',
+      'workers/www/src/**',
       '.ci/scripts/quality/check_account_portal.py',
       '.ci/rediacc_ci/quality/account_portal.py',
       'packages/www/scripts/build-account-onboarding.ts',

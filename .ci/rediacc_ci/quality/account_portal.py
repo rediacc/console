@@ -28,11 +28,14 @@ AND ITS ONE PIECE OF ARCHAEOLOGY, which is the reason phase 3b exists at all and
   the place a reader looks for "does the account package typecheck", and a
   third phase costs nothing next to the two above it.
 
+PHASE 3c, THE IMPORTS OF THE TESTS. Vitest transpiles too, and it gives `undefined` for an imported name that does not exist: three test files used names that were gone from the code, and nothing said so. A whole typecheck of `private/account/tests` reports close to three thousand errors, so this phase reads one kind out of it: an import, static or `await import(...)`, of a module or
+of a name that does not exist. It has no list of exceptions. Two things would make it green without having looked, and both are failures: `tsc` that ends without a verdict, and a syntax error, after which `tsc` checks no types at all.
+
 -----------------------------------------------------------------------------
 PORT NOTES.
 -----------------------------------------------------------------------------
 
-THIS GATE IS AN ORCHESTRATOR, NOT A SCANNER. Every verdict it reaches comes from the exit status of an external tool: `npm ci`, `npx tsc` three times, `npx biome`, `npm run build:account-onboarding`, `npx vite build`, and one `-f` test on the artifact those produce. The port therefore runs the SAME argv vectors in the SAME working directories and in the SAME order. There is nothing
+THIS GATE IS AN ORCHESTRATOR, NOT A SCANNER. Every verdict it reaches comes from the exit status of an external tool: `npm ci`, `npx tsc` four times, `npx biome`, `npm run build:account-onboarding`, `npx vite build`, and one `-f` test on the artifact those produce. The port therefore runs the SAME argv vectors in the SAME working directories and in the SAME order. There is nothing
 here to re-implement, and anything that looked like an improvement would be a different gate.
 
 THE CHILDREN INHERIT BOTH STREAMS. `npx tsc` writes its diagnostics straight to the caller's stdout and stderr in the twin, and those diagnostics ARE the finding a developer acts on. `subprocess.run` is called without `capture_output` so the same bytes reach the same places. `sys.stdout` and `sys.stderr` are flushed before every spawn, because Python block-buffers a redirected
@@ -71,6 +74,7 @@ lane: quality-packages
 
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -90,6 +94,10 @@ OUTPUT_REL = "workers/account/dist/account/index.html"
 NPM_CI = ["npm", "ci", "--ignore-scripts"]
 TSC = ["npx", "--no-install", "tsc", "--noEmit"]
 TSC_E2E = ["npx", "--no-install", "tsc", "--noEmit", "-p", "e2e/tsconfig.json"]
+TSC_TESTS = [
+    *["npx", "--no-install", "tsc", "--noEmit"],
+    *["-p", "tsconfig.test.json", "--pretty", "false"],
+]
 BIOME = ["npx", "--no-install", "biome", "check", "private/account/web/src/"]
 ONBOARDING = ["npm", "run", "build:account-onboarding"]
 VITE_BUILD = ["npx", "--no-install", "vite", "build"]
@@ -124,6 +132,74 @@ def run(argv: list[str], cwd: pathlib.Path) -> int:
         if failure.filename == str(cwd):
             return 1
         return 127
+
+
+# A diagnostic of `tsc --pretty false`. One without a file is about the configuration ("No inputs were found").
+_DIAGNOSTIC = re.compile(
+    r"^(?:(?P<file>[^\s(][^(]*)\(\d+,\d+\): )?error TS(?P<code>\d+): (?P<text>.*)$"
+)
+
+# What tsc says of an import that leads nowhere: no such module (2306, 2307, 2792, 2882), no such name in it (1192, 2305, 2613, 2614, 2694, 2724), or a name that it has and does not export (2459, 2460). 7016 is not among them: that module exists, and only its types are missing.
+_IMPORT_CODES = frozenset({1192, 2305, 2306, 2307, 2459, 2460, 2613, 2614, 2694, 2724, 2792, 2882})
+
+# The same for a name taken from `await import(...)`, `typeof import(...)` or `import * as`, where it is an ordinary property (2339, 2551).
+_NO_SUCH_EXPORT = re.compile(r"does not exist on type '[^']*typeof import\(")
+
+
+def lost_imports(output: str) -> tuple[list[str], str]:
+    """The imports of the tests that lead nowhere, and why the output cannot be judged ("" when it can)."""
+    lost: list[str] = []
+    codes: list[int] = []
+    for line in output.splitlines():
+        found = _DIAGNOSTIC.match(line)
+        if found is None:
+            continue
+        if found["file"] is None:
+            return [], "tsc could not read its configuration: " + line
+        code = int(found["code"])
+        codes.append(code)
+        # The code itself is judged by phase 3, and the CLI and the Workers by gates of their own.
+        if found["file"].startswith("tests/") and (
+            code in _IMPORT_CODES or _NO_SUCH_EXPORT.search(found["text"])
+        ):
+            lost.append(line)
+    # Syntax errors are the codes below 2000. tsc stops after them, so it has said nothing of the imports.
+    if codes and not lost and max(codes) < 2000:
+        return [], "a syntax error keeps tsc from checking the imports"
+    return lost, ""
+
+
+def check_test_imports(account_dir: pathlib.Path) -> int:
+    """Phase 3c. The output is captured, not inherited: nearly all of it is errors that this phase does not judge."""
+    try:
+        tsc = subprocess.run(
+            TSC_TESTS, cwd=str(account_dir), check=False, capture_output=True, text=True
+        )
+    except OSError as failure:
+        log.error("The imports of the tests were not checked: %s" % failure)
+        return 1
+    lost, unjudged = lost_imports(tsc.stdout)
+    # 1 and 2 are the statuses of a run that found errors, and then it names at least one.
+    if (
+        not unjudged
+        and tsc.returncode != 0
+        and (tsc.returncode > 2 or "error TS" not in tsc.stdout)
+    ):
+        unjudged = "tsc ended with %d and without a verdict" % tsc.returncode
+    if unjudged:
+        sys.stderr.write((tsc.stdout + tsc.stderr)[:4000])
+        log.error("The imports of the tests were not checked: %s" % unjudged)
+        return 1
+    for line in lost:
+        sys.stdout.write(line + "\n")
+    sys.stdout.flush()
+    if lost:
+        log.error(
+            "%d import(s) in private/account/tests lead nowhere. Vitest gives undefined for them, without an error"
+            % len(lost)
+        )
+        return 1
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -171,6 +247,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     log.info("e2e typecheck passed")
 
+    # Phase 3c: the imports of the tests. See the module docstring.
+    log.step("Checking the imports of the account tests...")
+    if check_test_imports(account_dir) != 0:
+        return 1
+    log.info("Every import of the account tests leads somewhere")
+
     # Phase 4: Lint (if biome is available)
     log.step("Linting account portal frontend...")
     if run(BIOME, repo_root) != 0:
@@ -209,6 +291,9 @@ def main(argv: list[str] | None = None) -> int:
 _NPX_STUB = """#!/usr/bin/env bash
 # Stub npx. Exit codes come from the environment so one script serves every case.
 [ "$1" = "--no-install" ] && shift
+case "$1 $2 $3 $4" in
+    "tsc --noEmit -p tsconfig.test.json") printf '%b' "${STUB_TESTS_OUT:-}"; exit "${STUB_TESTS_RC:-0}" ;;
+esac
 case "$1 $2 $3" in
     "tsc --noEmit -p") echo "stub: e2e tsc"; exit "${STUB_E2E_RC:-0}" ;;
 esac
@@ -267,7 +352,7 @@ def selftest() -> int:
     BOTH DIRECTIONS FOR EVERY CONTROL. Seven phases means seven ways to fail and exactly one way to pass, so a suite of only plants would be green against a gate that refused everything. The CONTROL below -- every tool succeeding and the artifact present -- is asserted FIRST, and re-asserted after the warning-only plant, because a plant that fires against an already-failing fixture
     proves nothing.
     """
-    ctl = Controls("account-portal", floor=20, verbose=True)
+    ctl = Controls("account-portal", floor=29, verbose=True)
 
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp)
@@ -301,6 +386,49 @@ def selftest() -> int:
         ctl.check("PLANT: a frontend typecheck failure is caught", run_gate(STUB_FE_RC="1"), 1)
         ctl.check("PLANT: a backend typecheck failure is caught", run_gate(STUB_BE_RC="2"), 1)
         ctl.check("PLANT: an e2e typecheck failure is caught", run_gate(STUB_E2E_RC="1"), 1)
+
+        # PLANT: phase 3c, with the lines tsc wrote for the three cases that brought it here. The MIRROR is an error of another kind beside them.
+        other = "tests/a.test.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'.\\n"
+        for what, line in (
+            (
+                "a name that is gone",
+                "tests/a.test.ts(7,10): error TS2305: Module '\"../src/constants.js\"' has no exported member 'GONE'.",
+            ),
+            (
+                "a module that is gone",
+                "tests/a.test.ts(2,19): error TS2307: Cannot find module './gone.js' or its corresponding type declarations.",
+            ),
+            (
+                "a name taken from an awaited import",
+                "tests/a.test.ts(70,36): error TS2339: Property 'gone' does not exist on type 'typeof import(\"/x/y\")'.",
+            ),
+        ):
+            rc = run_gate(STUB_TESTS_RC="2", STUB_TESTS_OUT=other + line + "\\n")
+            ctl.check("PLANT: %s is caught in the tests" % what, rc, 1)
+        ctl.check(
+            "MIRROR: the other type errors of the tests are not judged",
+            run_gate(STUB_TESTS_RC="2", STUB_TESTS_OUT=other),
+            0,
+        )
+        ctl.check(
+            "MIRROR: an import outside the tests is judged elsewhere",
+            run_gate(
+                STUB_TESTS_RC="2",
+                STUB_TESTS_OUT="src/a.ts(1,1): error TS2307: Cannot find module './gone.js'.\\n",
+            ),
+            0,
+        )
+        for what, rc, out in (
+            ("tsc that names no error and fails", "1", ""),
+            ("tsc that was killed after some output", "137", other),
+            ("a configuration without a file", "1", "error TS18003: No inputs were found.\\n"),
+            ("a syntax error", "2", "tests/a.test.ts(1,8): error TS1005: ';' expected.\\n"),
+        ):
+            ctl.check(
+                "PLANT: %s is no verdict" % what,
+                run_gate(STUB_TESTS_RC=rc, STUB_TESTS_OUT=out),
+                1,
+            )
 
         # PLANT: the onboarding generation and the build.
         ctl.check("PLANT: an onboarding generation failure is caught", run_gate(STUB_ONB_RC="1"), 1)

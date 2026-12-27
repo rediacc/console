@@ -12,6 +12,7 @@ THE STUBS BELOW ARE THE MODULE'S OWN (`account_portal.write_stubs`), not a secon
 import os
 import pathlib
 import shutil
+import subprocess
 
 import pytest
 
@@ -22,6 +23,9 @@ from rediacc_ci.tests import differential as diff
 _RECORDING_STUB = """#!/usr/bin/env bash
 { printf '%s' "$(basename "$0")"; printf ' %s' "$@"; printf '\\t%s\\n' "$PWD"; } >> "$TRACE"
 [ "$1" = "--no-install" ] && shift
+case "$1 $2 $3 $4" in
+    "tsc --noEmit -p tsconfig.test.json") exit "${STUB_TESTS_RC:-0}" ;;
+esac
 case "$1 $2 $3" in
     "tsc --noEmit -p") exit "${STUB_E2E_RC:-0}" ;;
 esac
@@ -85,12 +89,12 @@ def _trace(tmp_path: pathlib.Path, **codes: str) -> tuple[int, list[tuple[str, s
     return rc, rows
 
 
-def test_the_healthy_run_launches_exactly_six_commands(tmp_path: pathlib.Path) -> None:
+def test_the_healthy_run_launches_exactly_seven_commands(tmp_path: pathlib.Path) -> None:
     """The ARGV and the CWD of every launch, in order.
 
     THIS IS THE ASSERTION THE LEDGER CANNOT MAKE. Both implementations would agree perfectly while both ran `tsc` with no `--noEmit`, which EMITS JavaScript into the tree and exits 0 -- a gate that silently became a build step. The exact vectors are therefore written down here, once.
 
-    Six and not seven: `npm ci` is skipped because `node_modules` is present, which is the ordinary case on any machine that has run this before.
+    Seven and not eight: `npm ci` is skipped because `node_modules` is present, which is the ordinary case on any machine that has run this before.
     """
     rc, rows = _trace(tmp_path)
     assert rc == 0
@@ -99,6 +103,7 @@ def test_the_healthy_run_launches_exactly_six_commands(tmp_path: pathlib.Path) -
         "npx --no-install tsc --noEmit",
         "npx --no-install tsc --noEmit",
         "npx --no-install tsc --noEmit -p e2e/tsconfig.json",
+        "npx --no-install tsc --noEmit -p tsconfig.test.json --pretty false",
         "npx --no-install biome check private/account/web/src/",
         "npm run build:account-onboarding",
         "npx --no-install vite build",
@@ -107,6 +112,7 @@ def test_the_healthy_run_launches_exactly_six_commands(tmp_path: pathlib.Path) -
         root + "/private/account/web",  # phase 2, the frontend
         root + "/private/account",  # phase 3, the backend
         root + "/private/account",  # phase 3b, the e2e project
+        root + "/private/account",  # phase 3c, the imports of the tests
         root,  # phase 4, biome, from the repo root
         root,  # phase 5, the onboarding generator
         root + "/private/account/web",  # phase 6, the vite build
@@ -122,7 +128,7 @@ def test_an_absent_node_modules_adds_the_install_first(tmp_path: pathlib.Path) -
     assert rc == 0
     assert rows[0][0] == "npm ci --ignore-scripts"
     assert rows[0][1] == str((tmp_path / "tree").resolve()) + "/private/account/web"
-    assert len(rows) == 7
+    assert len(rows) == 8
 
 
 # Each row is (the environment variable that fails a phase, how many commands should have run before the gate gave up). The count is the interesting half: it is what proves the gate STOPS rather than carrying on into a build whose inputs did not typecheck.
@@ -130,8 +136,9 @@ STOP_CASES = [
     ("STUB_FE_RC", 1),  # phase 2 fails: nothing after it runs
     ("STUB_BE_RC", 2),  # phase 3
     ("STUB_E2E_RC", 3),  # phase 3b
-    ("STUB_ONB_RC", 5),  # phase 5, after the non-blocking lint
-    ("STUB_BUILD_RC", 6),  # phase 6
+    ("STUB_TESTS_RC", 4),  # phase 3c
+    ("STUB_ONB_RC", 6),  # phase 5, after the non-blocking lint
+    ("STUB_BUILD_RC", 7),  # phase 6
 ]
 
 
@@ -151,7 +158,7 @@ def test_the_lint_phase_is_the_one_that_does_not_stop(tmp_path: pathlib.Path) ->
     """
     rc, rows = _trace(tmp_path, STUB_LINT_RC="1")
     assert rc == 0
-    assert len(rows) == 6
+    assert len(rows) == 7
     assert rows[-1][0] == "npx --no-install vite build"
 
 
@@ -162,13 +169,79 @@ def test_phase_seven_refuses_a_build_that_produced_nothing(tmp_path: pathlib.Pat
     """
     rc, rows = _trace(tmp_path, _output="0")
     assert rc == 1
-    assert len(rows) == 6  # every tool ran and every tool was happy
+    assert len(rows) == 7  # every tool ran and every tool was happy
 
     empty = tmp_path / "tree" / ap.OUTPUT_REL
     empty.parent.mkdir(parents=True, exist_ok=True)
     empty.write_text("", encoding="utf-8")
     assert empty.is_file()
     assert empty.stat().st_size == 0
+
+
+# --------------------------------------------------------------------------- Phase 3c against the real compiler ---------------------------------------------------------------------------
+
+_TSC = pathlib.Path(diff.repo()) / "node_modules" / ".bin" / "tsc"
+
+# One file per way of losing an import, and what the gate has to say of it. `other.ts` has an error of another kind, and `good.ts` has every one of these forms with a name that exists.
+_IMPORTS = {
+    "name.ts": ("import { gone } from '../src/code.js';\nexport const a = gone;\n", True),
+    "module.ts": ("import { here } from '../src/no-such.js';\nexport const a = here;\n", True),
+    "kind.ts": ("import type { Inner } from '../src/code.js';\nexport type A = Inner;\n", True),
+    "awaited.ts": (
+        "const code = await import('../src/code.js');\nexport const a = code.gone;\n",
+        True,
+    ),
+    "taken.ts": ("export const { gone } = await import('../src/code.js');\n", True),
+    "all.ts": ("import * as code from '../src/code.js';\nexport const a = code.gone;\n", True),
+    "asked.ts": ("export type A = typeof import('../src/no-such.js');\n", True),
+    "other.ts": (
+        "import { here } from '../src/code.js';\nexport const a: string = here;\n",
+        False,
+    ),
+    "good.ts": (
+        "import { here } from '../src/code.js';\nimport * as code from '../src/code.js';\nexport const { here: b } = await import('../src/code.js');\nexport const a = here + code.here;\n",
+        False,
+    ),
+}
+
+
+def _real_tsc(tmp_path: pathlib.Path, names: list[str]) -> tuple[int, str]:
+    account = tmp_path / "account"
+    (account / "src").mkdir(parents=True)
+    (account / "tests").mkdir()
+    (account / "src" / "code.ts").write_text(
+        "interface Inner {\n  n: number;\n}\nexport const here = 1;\nexport const inner: Inner = { n: 1 };\n",
+        encoding="utf-8",
+    )
+    (account / "tsconfig.test.json").write_text(
+        '{"compilerOptions": {"module": "nodenext", "target": "es2023", "strict": true, "types": []}, "include": ["tests/*.ts"]}',
+        encoding="utf-8",
+    )
+    (account / "package.json").write_text('{"type": "module"}', encoding="utf-8")
+    for name in names:
+        (account / "tests" / name).write_text(_IMPORTS[name][0], encoding="utf-8")
+    done = subprocess.run(
+        [str(_TSC), *ap.TSC_TESTS[3:]], cwd=account, capture_output=True, text=True, check=False
+    )
+    return done.returncode, done.stdout
+
+
+@pytest.mark.skipif(not _TSC.exists(), reason="the root node_modules is not installed")
+def test_the_real_compiler_names_each_lost_import(tmp_path: pathlib.Path) -> None:
+    """The control of phase 3c: the texts it looks for are the compiler's, so the compiler of the repo writes them here."""
+    code, out = _real_tsc(tmp_path, list(_IMPORTS))
+    lost, unjudged = ap.lost_imports(out)
+    assert (code, unjudged) == (2, ""), out
+    named = {line.partition("(")[0] for line in lost}
+    assert named == {"tests/" + name for name, (_, is_lost) in _IMPORTS.items() if is_lost}, out
+    assert "tests/other.ts" in out  # it has an error, and it is not judged
+
+
+@pytest.mark.skipif(not _TSC.exists(), reason="the root node_modules is not installed")
+def test_the_real_compiler_without_a_file_is_no_verdict(tmp_path: pathlib.Path) -> None:
+    code, out = _real_tsc(tmp_path, [])
+    assert code != 0
+    assert "configuration" in ap.lost_imports(out)[1], out
 
 
 # --------------------------------------------------------------------------- The exit-status conventions, against bash ---------------------------------------------------------------------------
