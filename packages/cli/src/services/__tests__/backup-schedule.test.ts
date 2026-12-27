@@ -919,6 +919,36 @@ describe('pushBackupSchedule (reconcile)', () => {
     expectNoClientMutation();
   });
 
+  it('two strategies that call their destination alike both get their units, as on the page about schedules', async () => {
+    const hosted = [{ ...HOSTED_DEST, name: 'hosted' }];
+    const strategies: Record<string, object> = {
+      'hourly-hot': { ...DEFAULT_STRATEGY, destinations: hosted },
+      'weekly-cold': {
+        schedule: '15 3 * * 0',
+        mode: 'cold',
+        include: ['mail', 'gitlab'],
+        destinations: hosted,
+      },
+    };
+    mockGetBackupStrategy.mockImplementation((name: string) => Promise.resolve(strategies[name]));
+    const both = structuredClone(DEFAULT_LOCAL_CONFIG);
+    both.machines.hostinger.backupStrategies = Object.keys(strategies);
+    mockGetLocalConfig.mockResolvedValue(both);
+    scriptedExec([{ match: /find \/etc\/systemd\/system/, stdout: '' }]);
+
+    const { pushBackupSchedule } = await import('../backup/backup-schedule.js');
+    expect(await pushBackupSchedule('hostinger')).toBe('applied');
+
+    const { files, enable } = jobPayload();
+    const text = (unit: string, kind: string) =>
+      files.find((f) => f.name === unit && f.kind === kind)?.content ?? '';
+    expect(enable).toEqual(expect.arrayContaining(['hourly-hot', 'weekly-cold']));
+    expect(text('hourly-hot', 'timer')).toContain('OnCalendar=');
+    expect(text('weekly-cold', 'timer')).toContain('OnCalendar=');
+    expect(text('hourly-hot', 'service')).not.toContain('--cold');
+    expect(text('weekly-cold', 'service')).toContain('--cold');
+  });
+
   // The failure this covers is PARTIAL binding, which was completely silent: one strategy bound and deployed ("unchanged"), another enabled but bound to no machine, exit 0, no mention of the second. The operator's only signal was a backup that never ran.
   it('warns about an enabled strategy that no machine binds', async () => {
     mockListBackupStrategies.mockResolvedValueOnce({

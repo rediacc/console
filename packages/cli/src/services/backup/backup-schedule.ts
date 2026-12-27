@@ -23,7 +23,6 @@
 
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import type { BackupStrategyConfig } from '../../types/index.js';
 import { refreshRepoLicensesBatch } from '../account/license.js';
 import { configService } from '../config/config-resources.js';
 import { machineNotFoundError } from '../config/machine-lookup.js';
@@ -99,22 +98,8 @@ type PushScheduleOptions = ReconcileOptions & {
  */
 export type PushScheduleResult = 'dry-run' | 'unchanged' | 'applied' | 'removed' | 'pending';
 
-/** Validate no duplicate destination names across strategies. */
-function assertNoDuplicateDestinations(strategies: { config: BackupStrategyConfig }[]): void {
-  const destNames = new Set<string>();
-  for (const { config } of strategies) {
-    for (const dest of config.destinations) {
-      if (destNames.has(dest.name)) {
-        throw new Error(
-          `Duplicate destination name "${dest.name}" across strategies. Each destination name must be unique.`
-        );
-      }
-      destNames.add(dest.name);
-    }
-  }
-}
-
-async function loadAndValidateStrategies(
+/** The bound strategies that are on. A destination belongs to its strategy, so two of them may use one name for it. */
+async function loadStrategies(
   strategyNames: string[]
 ): Promise<{ name: string; config: ScheduledStrategy }[]> {
   const strategies: { name: string; config: ScheduledStrategy }[] = [];
@@ -126,7 +111,6 @@ async function loadAndValidateStrategies(
     if (config.enabled === false) continue;
     strategies.push({ name: stratName, config });
   }
-  assertNoDuplicateDestinations(strategies);
   return strategies;
 }
 
@@ -528,7 +512,7 @@ export async function pushBackupSchedule(
     localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
   await assertSliceHoldsSchedule(machineName, machine, readKey);
 
-  const strategies = await loadAndValidateStrategies(strategyNames);
+  const strategies = await loadStrategies(strategyNames);
   await warnAboutUnboundStrategies(localConfig.machines);
   // Resolved BEFORE anything touches the machine: an unknown repo name or a placement-less repo fails the deploy here, not inside a timer at 03:00.
   const specs = strategies.length > 0 ? await resolveUnitSpecs(machineName, strategies) : [];
