@@ -402,3 +402,28 @@ describe('the list for a chat', () => {
     expect(findBlueprint([near, mail], mail.name)).toBeUndefined();
   });
 });
+
+describe('a question that sounds like a secret', () => {
+  const asked = (ask: object) =>
+    refusals({ ...webSource(), asks: [...webSource().asks, { label: 'One', ...ask }] });
+
+  it.each([
+    { id: 'api_key' },
+    { id: 'admin_password' },
+    { id: 'token_count' },
+    { id: 'code', label: 'Which password does the mailbox have?' },
+    { id: 'code', label: 'The access token of the provider' },
+  ])('$id "$label" is refused unless it is marked secret', (ask) => {
+    expect(asked(ask)).toEqual([
+      `The question "${ask.id}" asks for a password, a token or a key and is not marked secret.`,
+    ]);
+    expect(asked({ ...ask, secret: true })).toEqual([]);
+  });
+
+  it.each([
+    { id: 'headline', label: 'What is the title of the site?' },
+    { id: 'keyboard', label: 'Which keyboard is used?' },
+  ])('$id is an ordinary question', (ask) => {
+    expect(asked(ask)).toEqual([]);
+  });
+});

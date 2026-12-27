@@ -1,5 +1,6 @@
 /** The rules of a manifest that look at more than one field. Each answers with one plain sentence per finding. */
 
+import { isSensitiveKey } from '../telemetry/utils.js';
 import type { BlockOf, Blueprint, BlueprintBlock } from './manifest.js';
 import type { BlueprintText, TextPart } from './text.js';
 
@@ -155,6 +156,21 @@ const answersFit: Check = (b) => {
   return found;
 };
 
+const SECRET_WORD =
+  /\b(?:pass(?:word|phrase|code)|secret|token|api key|access key|private key)s?\b/i;
+
+/** The id or the words of the question say that it wants a secret. A name such as `token_count` counts too: a question has to be clear. */
+const soundsSecret = (ask: Blueprint['asks'][number]): boolean =>
+  isSensitiveKey(ask.id) || SECRET_WORD.test(`${ask.id.replaceAll('_', ' ')} ${ask.label}`);
+
+const secretsAreMarked: Check = (b) =>
+  b.asks
+    .filter((ask) => !ask.secret && soundsSecret(ask))
+    .map(
+      ({ id }) =>
+        `The question "${id}" asks for a password, a token or a key and is not marked secret.`
+    );
+
 const asksFit: Check = (b) =>
   b.asks.flatMap((ask) => {
     const preset = ask.default;
@@ -255,6 +271,7 @@ const CHECKS: Check[] = [
   kindFits,
   answersFit,
   asksFit,
+  secretsAreMarked,
   placeholdersExist,
   commandsAreSafe,
   adminFits,
