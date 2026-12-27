@@ -147,6 +147,9 @@ def _worktree_cases(root):
     for tree in (main_tree, lease):
         (projects / wl_away.project_slug(tree)).mkdir(parents=True)
     here = projects / wl_away.project_slug(lease) / "side.jsonl"
+    second = projects / wl_away.project_slug(lease.parent / "l2") / "other-side.jsonl"
+    second.parent.mkdir()
+    second.write_text("")
     there = projects / wl_away.project_slug(main_tree) / "main.jsonl"
     flag = root / "worktree-away.json"
     for label, side, main_record, is_away in (
@@ -157,7 +160,7 @@ def _worktree_cases(root):
         flag.write_text(json.dumps({"since": SINCE, "note": ""}))
         here.write_text("".join(json.dumps(r) + "\n" for r in side))
         there.write_text("".join(json.dumps(r) + "\n" for r in main_record))
-        for asking in (here, there):
+        for asking in (here, there, second):
             flag.write_text(json.dumps({"since": SINCE, "note": ""}))
             got = wl_away.away(str(asking), flag, main_tree)
             if bool(got) != is_away:
