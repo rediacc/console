@@ -8,7 +8,7 @@ import { SliceIntentRecorder } from '../sliced-config.js';
 const REFUSED = /decides by the record of deleted repositories/;
 
 /** Calls one chat tool on a slice with these pointers; what the gate was asked and the answer. */
-async function call(name: string, input: Record<string, unknown>, pointers?: string[]) {
+async function call(name: string, input: Record<string, unknown>, pointers?: readonly string[]) {
   const config = {
     version: 1,
     resources: { machines: {}, repositories: {} },
@@ -41,7 +41,7 @@ async function call(name: string, input: Record<string, unknown>, pointers?: str
   return { answer: answer as { status: string; reason?: string }, hold, authorize };
 }
 
-const LIVE = ['/machines/m1', '/repositories/shop'];
+const LIVE = ['/machines/m1', '/repositories/shop'] as const;
 const JUDGES: [string, Record<string, unknown>][] = [
   ['config_prune', {}],
   ['machine_prune', { name: 'm1' }],
