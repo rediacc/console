@@ -126,6 +126,7 @@ def covers(record: dict, path: str) -> bool:
     )
 
 
+@functools.cache
 def config_glob_matches(pattern: str, path: str) -> bool:
     """Does a scanner's config glob reach `path`? A pattern with no `/` is a basename pattern (`*.md`), the way prose-style, biome and gitignore read one."""
     if pattern.endswith("/"):
@@ -231,6 +232,16 @@ def _stat_key(path: pathlib.Path) -> tuple[int, int]:
     return (st.st_mtime_ns, st.st_size)
 
 
+@functools.cache
+def _text_cached(path: pathlib.Path, _key: tuple[int, int]) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def read_source(path: pathlib.Path) -> str:
+    """The text of a file, read once for each state of it: `derive_readers` runs once per policy case and opened the same files 7,890 times."""
+    return _text_cached(path, _stat_key(path))
+
+
 def _py_imports(path: pathlib.Path, root: pathlib.Path) -> list[pathlib.Path]:
     """Local files `path` imports. MEMOISED on the file's stat: derive_readers takes every gate's closure once per record glob, which re-parsed the same modules 1,793 times and made this gate measure 40.5 s as a CI step (27 s locally, 2026-10-05)."""
     return list(_py_imports_cached(path, root, _stat_key(path)))
@@ -285,7 +296,7 @@ def _ts_imports_cached(
 
 def _ts_imports_uncached(path: pathlib.Path, root: pathlib.Path) -> list[pathlib.Path]:
     try:
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = read_source(path)
     except OSError:
         return []
     found = [root / rel for rel in TS_LEG_RE.findall(text) if (root / rel).is_file()]
@@ -689,7 +700,7 @@ def derive_readers(
                     continue
                 if path not in texts:
                     try:
-                        texts[path] = path.read_text(encoding="utf-8", errors="replace")
+                        texts[path] = read_source(path)
                     except OSError:
                         texts[path] = ""
                 key = (path, record["glob"])
@@ -1061,7 +1072,7 @@ def scan_widths(root: pathlib.Path, files: list[str]) -> list[dict]:
     found = []
     for rel in files:
         try:
-            src = (root / rel).read_text(encoding="utf-8", errors="replace")
+            src = read_source(root / rel)
         except OSError:
             continue
         found.extend(python_widths(rel, src) if rel.endswith(".py") else line_widths(rel, src))
