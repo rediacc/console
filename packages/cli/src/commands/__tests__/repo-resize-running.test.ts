@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // `repo resize` is offline. On a mounted repo the CLI refuses up front with a STATE_MISMATCH code and the unmount command, instead of a bare renet failure.
 
@@ -73,6 +73,10 @@ describe('repo resize action', () => {
     return root;
   }
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('stops on a mounted repo before any renet job starts', async () => {
     mockProbe.mockResolvedValue(true);
     await program().parseAsync(['repo', 'resize', 'shop', '--size', '20G'], { from: 'user' });
@@ -99,6 +103,5 @@ describe('repo resize action', () => {
     await program().parseAsync(['repo', 'resize', 'shop', '--size', '20G'], { from: 'user' });
     expect(info.mock.calls.flat()).toEqual(said);
     expect(mockHandleError).not.toHaveBeenCalled();
-    info.mockRestore();
   });
 });

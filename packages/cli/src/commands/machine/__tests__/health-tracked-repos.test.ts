@@ -2,12 +2,16 @@
  * `machine health` judges the licences of the repos the config tracks and only notes the rest on the machine (review 9d87048b.1): composeMachineHealth must hand the config's GUID set to the shared verdict. A regression that drops the option (or passes another set) judges every repo again and turns the note back into a red verdict.
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { FINDING_CODES_BY_SOURCE } from '@rediacc/shared/findings';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const TRACKED = '11111111-1111-4111-8111-111111111111';
 const UNTRACKED = '22222222-2222-4222-8222-222222222222';
 
-const guidMap = vi.hoisted(() => ({ value: {} as Record<string, string> }));
+const guidMap = vi.hoisted(() => ({
+  value: {} as Record<string, string>,
+  read: (): Promise<Record<string, string>> => Promise.resolve(guidMap.value),
+}));
 
 vi.mock('../../../utils/guid-resolver.js', () => ({
   loadGuidMap: () => Promise.resolve(guidMap.value),
@@ -16,7 +20,7 @@ vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.f
 vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {
     listArchivedRepositories: () => Promise.resolve([]),
-    getRepositoryGuidMap: () => Promise.resolve(guidMap.value),
+    getRepositoryGuidMap: () => guidMap.read(),
     getLocalConfig: () => Promise.reject(new Error('no config in this test')),
   },
 }));
@@ -36,6 +40,9 @@ vi.mock('../../../services/backup/backup-schedule-drift.js', () => ({
 }));
 
 const { composeMachineHealth } = await import('../health.js');
+const { createOutputState, runInRequestContext } = await import(
+  '../../../services/core/request-context.js'
+);
 
 const missing = (repositoryGuid: string) => ({
   repositoryGuid,
@@ -67,6 +74,73 @@ describe('composeMachineHealth passes the tracked repo set to the licence verdic
     const { health } = await composeMachineHealth('m1', listing([UNTRACKED]));
     expect(health.issues.join(' ')).not.toContain('not tracked');
     expect(health.details.licenses.total).toBe(1);
+  });
+});
+
+describe('composeMachineHealth and a config that cannot be read', () => {
+  const read = guidMap.read;
+  afterEach(() => {
+    guidMap.read = read;
+  });
+  const SAID = 'license.config-unread';
+  const codesOf = ({ health }: Awaited<ReturnType<typeof composeMachineHealth>>) =>
+    health.findings.map(({ code }) => code);
+
+  it('judges every app on the machine and says why', async () => {
+    guidMap.read = () => Promise.reject(new Error('the file of mail is locked'));
+    const { health } = await composeMachineHealth('m1', listing([TRACKED, UNTRACKED]));
+    expect(health.details.licenses).toMatchObject({ total: 2, missing: 2, untracked: 0 });
+    expect(health.issues).toContain('All repo licenses are missing');
+    expect(health.findings).toContainEqual(
+      expect.objectContaining({
+        code: SAID,
+        severity: 'info',
+        detail: expect.stringContaining('could not be read'),
+      })
+    );
+    expect(health.issues.join(' ')).toContain('the file of mail is locked');
+    expect(Object.values(FINDING_CODES_BY_SOURCE).flat()).toContain(SAID);
+  });
+
+  it('is said without an effect on the exit code', async () => {
+    const before = (await composeMachineHealth('m1', listing([]))).health.exitCode;
+    guidMap.read = () => Promise.reject(new Error('locked'));
+    const answer = await composeMachineHealth('m1', listing([]));
+    expect(answer.health.exitCode).toBe(before);
+    expect(codesOf(answer)).toContain(SAID);
+  });
+
+  it('a connection with limits hears no reason and no name, and counts what its listing has', async () => {
+    guidMap.read = () => Promise.reject(new Error('the file of mail is locked'));
+    const rows = listing([TRACKED, UNTRACKED]);
+    const repositories = [{ name: UNTRACKED, repo_name: 'mail', mounted: true }];
+    const limited = {
+      stdout: [],
+      stderr: [],
+      output: createOutputState(),
+      limits: { repos: ['shop'] },
+    };
+    const { health } = await runInRequestContext(
+      limited as unknown as Parameters<typeof runInRequestContext>[0],
+      () => composeMachineHealth('m1', { ...rows, repositories })
+    );
+    expect(health.findings.map(({ code }) => code)).toContain(SAID);
+    expect(JSON.stringify(health)).not.toContain('mail');
+    expect(health.details.licenses.total).toBe(rows.license_statuses.length);
+  });
+
+  it('a config without apps is read: every app on the machine is noted, none is judged', async () => {
+    guidMap.value = {};
+    const answer = await composeMachineHealth('m1', listing([TRACKED, UNTRACKED]));
+    expect(answer.health.details.licenses).toMatchObject({ total: 0, untracked: 2 });
+    expect(codesOf(answer)).not.toContain(SAID);
+  });
+
+  it('a config with apps is read: its own are judged', async () => {
+    guidMap.value = { [TRACKED]: 'shop:latest' };
+    const answer = await composeMachineHealth('m1', listing([TRACKED, UNTRACKED]));
+    expect(answer.health.details.licenses).toMatchObject({ total: 1, untracked: 1 });
+    expect(codesOf(answer)).not.toContain(SAID);
   });
 });
 

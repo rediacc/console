@@ -488,6 +488,30 @@ export function applyOutdatedSchedule(
   ]);
 }
 
+/** The ids of the apps that the config tracks, or the reason why it could not be read. */
+export type TrackedApps = { guids: ReadonlySet<string> } | { failed: string };
+
+/**
+ * When the config could not be read, nobody knows which apps it tracks, and the licence check judged every one on the machine. The
+ * verdict says so, and the exit code stays what the check made of it. A connection with limits does not hear the reason.
+ */
+export function applyUnreadConfig(
+  health: MachineHealthResult,
+  tracked: TrackedApps,
+  machineName: string
+): MachineHealthResult {
+  if (!('failed' in tracked)) return health;
+  const reason = areNamesHidden() ? '' : `: ${tracked.failed}`;
+  return withFindings(health, [
+    withFix({
+      code: 'license.config-unread',
+      severity: 'info',
+      subject: 'licenses',
+      detail: `The config could not be read, so the licenses of every app on ${machineName} were checked, not only of its own${reason}`,
+    }),
+  ]);
+}
+
 /** What a GUID with no known name reads as. */
 const NOT_IN_CONFIG = 'not in the config';
 

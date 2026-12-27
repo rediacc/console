@@ -192,6 +192,10 @@ export const FINDING_TABLE = {
   'license.untracked': {
     description: 'repositories on the machine that this config does not track',
   },
+  'license.config-unread': {
+    description:
+      'the config could not be read, so the licenses of all repositories on the machine were judged',
+  },
   'license.not-started': {
     description: 'repositories that are not in use here and hold no license',
   },

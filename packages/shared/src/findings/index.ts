@@ -69,6 +69,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'deleted.older-disk',
     'license.refresh-due',
     'license.untracked',
+    'license.config-unread',
     'license.not-started',
     'license.expired',
     'license.machine-mismatch',

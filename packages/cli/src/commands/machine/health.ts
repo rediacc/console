@@ -39,6 +39,7 @@ import {
   applyOutdatedSchedule,
   applyRepoHealth,
   applyTransfers,
+  applyUnreadConfig,
   certificatesOf,
   foldRepoHealthResult,
   foldWithinLimits,
@@ -49,6 +50,7 @@ import {
   type RepoHealthFold,
   repoNamerOf,
   type ScheduleComparison,
+  type TrackedApps,
   transfersOf,
   unnamed,
 } from './health-folds.js';
@@ -381,6 +383,15 @@ const outdatedOn = async (name: string): Promise<ScheduleComparison> => {
   }
 };
 
+/** The apps that this config tracks. With a config that cannot be read nobody knows them, which is not the same as none. */
+const trackedApps = async (): Promise<TrackedApps> => {
+  try {
+    return { guids: new Set(Object.keys(await configService.getRepositoryGuidMap())) };
+  } catch (error) {
+    return { failed: error instanceof Error ? error.message : String(error) };
+  }
+};
+
 /** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
@@ -400,12 +411,16 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const nameOf = repoNamerOf(guidMap, listedRepositories(listResult));
   const repoHealth = nameRepoHealth(foldWithinLimits(await fetchRepoHealth(name)), nameOf);
   // The licence check judges the repos this config tracks; the rest on the machine are noted only.
-  const trackedRepoGuids = new Set(
-    Object.keys(await configService.getRepositoryGuidMap().catch(() => ({})))
+  const tracked = await trackedApps();
+  const trackedRepoGuids = 'guids' in tracked ? tracked.guids : undefined;
+  const licensed = applyUnreadConfig(
+    getMachineHealth(machine, { trackedRepoGuids }),
+    tracked,
+    name
   );
   const verdict = applyCertificates(
     applyRepoHealth(
-      applyStaleness(getMachineHealth(machine, { trackedRepoGuids }), {
+      applyStaleness(licensed, {
         staleBinary,
         staleBackups,
         missedTargets,
