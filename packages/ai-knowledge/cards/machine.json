@@ -257,9 +257,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
+      "by": "d778be9d",
+      "at": "2026-12-27",
+      "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
     }
   },
   "machine infra set": {
@@ -283,9 +283,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
+      "by": "d778be9d",
+      "at": "2026-12-27",
+      "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
     }
   },
   "machine infra show": {
@@ -309,9 +309,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
+      "by": "d778be9d",
+      "at": "2026-12-27",
+      "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
     }
   },
   "machine infra tls clear": {
@@ -335,9 +335,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
+      "by": "d778be9d",
+      "at": "2026-12-27",
+      "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
     }
   },
   "machine infra tls push": {
@@ -361,9 +361,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
+      "by": "d778be9d",
+      "at": "2026-12-27",
+      "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
     }
   },
   "machine infra tls status": {
@@ -387,9 +387,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-24",
-      "sourceHash": "858964fe2590e2398c6192ee885e70c48b7d69c9bdd0a55dd77a474b294493fd"
+      "by": "d778be9d",
+      "at": "2026-12-27",
+      "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
     }
   },
   "machine list": {
