@@ -5,12 +5,14 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.hoisted(() => {
+vi.hoisted(async () => {
+  const { WK_ACCOUNT_EGRESS_HOST } = await import('@rediacc/shared/config/well-known.generated');
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
   process.env.REDIACC_TOKEN = 'PLACEHOLDER';
-  process.env.REDIACC_ACCOUNT_SERVER = 'http://account.internal';
+  process.env.REDIACC_ACCOUNT_SERVER = `http://${WK_ACCOUNT_EGRESS_HOST}`;
 });
 
+import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { matchExecutorRoute } from '@rediacc/shared/subscription/executor-account-routes';
 import { assertAgentMayFillRetention } from '../../../commands/backup-strategy-guard.js';
@@ -83,7 +85,7 @@ const config = () =>
     version: 5,
     credentials: { ssh: { privateKey: 'KEY' } },
     // A served command must not follow this pointer: its config came with the request.
-    remote: { apiUrl: 'http://account.internal', configId: 'cfg-1' },
+    remote: { apiUrl: `http://${WK_ACCOUNT_EGRESS_HOST}`, configId: 'cfg-1' },
     resources: {
       machines: {
         m1: { ip: '10.1.1.1', user: 'root', port: 22, backupStrategies: ['nightly'] },

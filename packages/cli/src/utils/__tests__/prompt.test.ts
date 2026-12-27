@@ -4,6 +4,7 @@ import {
   createOutputState,
   noteYes,
   runInRequestContext,
+  yesGiven,
 } from '../../services/core/request-context.js';
 import { askConfirm } from '../prompt.js';
 
@@ -84,6 +85,17 @@ describe('utils/prompt askConfirm', () => {
       });
       expect(context.confirmed).toBe(true);
       expect(process.env.REDIACC_YES).toBeUndefined();
+    });
+
+    it('a yes in the environment of the server is no yes of a served request', () => {
+      vi.stubEnv('REDIACC_YES', '1');
+      try {
+        expect(yesGiven()).toBe(true);
+        expect(runInRequestContext(request(), yesGiven)).toBe(false);
+        expect(runInRequestContext({ ...request(), confirmed: true }, yesGiven)).toBe(true);
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
   });
 });

@@ -16,6 +16,7 @@ import {
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateSSHKeyPair } from '../../../utils/ssh-keygen.js';
 import { accountServerFetch } from '../account-client.js';
+import { withExecutorPrincipal } from '../executor-principal.js';
 import {
   accountPassServer,
   ensurePassKey,
@@ -25,6 +26,7 @@ import {
   type PassResponse,
   type PassServer,
   passDirectory,
+  resolveMemberPass,
   resolveSshIdentity,
   SSH_PASS_NONE,
   SshPassUnavailableError,
@@ -32,6 +34,10 @@ import {
 } from '../ssh-pass.js';
 
 vi.mock('../account-client.js', () => ({ accountServerFetch: vi.fn() }));
+vi.mock('../subscription-auth.js', async (original) => ({
+  ...(await original<typeof import('../subscription-auth.js')>()),
+  getSubscriptionTokenState: () => ({ kind: 'ready' }),
+}));
 
 const posix = process.platform !== 'win32';
 const NOW = new Date('2026-12-01T10:00:00Z');
@@ -260,6 +266,17 @@ describe('the identity a config logs in with', () => {
     });
     expect(refused.privateKey).toBeUndefined();
     expect(refused.passFailure).toMatch(/org admin must sign in/);
+  });
+});
+
+describe('who gets a member pass', () => {
+  it('a command that is served for somebody else asks for none; the same command on a laptop does', async () => {
+    const { server, calls, clock } = fakeServer();
+    const ask = () => resolveMemberPass('served', server, clock.now);
+    expect(await withExecutorPrincipal({ tokenId: 't-1' }, ask)).toBeUndefined();
+    expect(calls).toEqual([]);
+    await ask().catch(() => undefined);
+    expect(calls).not.toEqual([]);
   });
 });
 
