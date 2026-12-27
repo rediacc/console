@@ -129,6 +129,11 @@ CHANNEL_VARS: dict[str, dict[str, str | None]] = {
 TARGET_VARS: dict[str, dict[str, str | None]] = {
     "bench-eu": {"ADVISORY_AUTHORING": "true"},
 }
+# Service bindings one target carries beyond the reference's, each with the Worker it names. Declared here it is REQUIRED there, and the same binding on any other target is a finding.
+TARGET_SERVICES: dict[str, dict[str, str]] = {
+    # The one bench with a website of its own: the legal texts of the next release are public only after it (private/account/src/services/legal-site.ts reads the binding on a bench alone).
+    "bench-eu": {"LEGAL_SITE": "www-bench"},
+}
 PROXY_ENVIRONMENT = {SHARED: "edge", BENCH: "bench"}
 # (target, shape field) -> the reason it may differ from the reference. Printed every run, so an exemption stays visible.
 SHAPE_EXCEPTIONS: dict[tuple[str, str], str] = {
@@ -600,6 +605,13 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
     if _destinations(doc) != want_dest:
         bad("observability destinations %r, expected %r" % (_destinations(doc), want_dest))
     shape = account_shape(doc)
+    own = TARGET_SERVICES.get(t.id, {})
+    services = blocks(doc, "services")
+    for binding, worker in own.items():
+        named = services.get(binding, {}).get("service")
+        if named != worker:
+            bad("service binding %s names %r, expected %r" % (binding, named, worker))
+    shape["service bindings"] = sorted(b for b in services if b not in own)
     for field, actual in shape.items():
         exempt = (BENCH if t.channel == BENCH else t.id, field) in SHAPE_EXCEPTIONS
         if actual != ref[field] and not exempt:

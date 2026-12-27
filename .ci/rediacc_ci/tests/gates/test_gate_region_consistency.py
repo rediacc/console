@@ -554,3 +554,20 @@ def test_a_bench_routing_the_retired_host_fires(proxy: bool) -> None:
         return f
 
     assert ("bench-us", "proxy" if proxy else "account") in _new(inputs, targets, found, mutate)
+
+
+def test_a_binding_of_one_target_is_required_there_and_a_finding_elsewhere() -> None:
+    """LEGAL_SITE belongs to the one bench with a website of its own (TARGET_SERVICES)."""
+    inputs, targets, _found = _loaded()
+    by_id = {t.id: t for t in targets}
+    ref = rco.account_shape(inputs.account["eu"])
+
+    def named(target: str, doc: dict) -> bool:
+        return any("LEGAL_SITE" in str(f) for f in rco.check_account(by_id[target], doc, ref))
+
+    bench, eu = inputs.account["bench-eu"], inputs.account["eu"]
+    assert not named("bench-eu", bench)
+    left = [b for b in bench["services"] if b["binding"] != "LEGAL_SITE"]
+    assert named("bench-eu", {**bench, "services": left})
+    more = [*eu["services"], {"binding": "LEGAL_SITE", "service": "www"}]
+    assert named("eu", {**eu, "services": more})
