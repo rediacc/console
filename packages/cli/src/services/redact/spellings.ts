@@ -2,7 +2,7 @@
  * The spellings of a secret a command may echo. This is the form path's spelling logic
  * (raw, base64, unpadded base64, base64url, URL-encoded) grown by the forms Design 1 of
  * PLAN-sma-secrets names: JSON-escaped, shell-quoted, and the base64 of the value with the
- * trailing newline `echo value | base64` adds. This module is the one copy, used by the session
+ * trailing newline `echo value | base64` adds; hex, and the doubled `$` of a compose file. This module is the one copy, used by the session
  * redactor in serve/ai-redactor.ts.
  */
 
@@ -32,6 +32,9 @@ export function secretSpellings(secret: string): string[] {
     JSON.stringify(secret).slice(1, -1),
     shellSingleQuoted(secret),
     shellDoubleEscaped(secret),
+    bytes.toString('hex'),
+    bytes.toString('hex').toUpperCase(),
+    secret.replaceAll('$', '$$$$'),
   ];
   return [...new Set(spellings.filter((s) => s !== ''))].sort((a, b) => b.length - a.length);
 }

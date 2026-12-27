@@ -144,7 +144,7 @@ describe('result_query', () => {
   it('masks a value the session learned after the result was stored', async () => {
     const results = resultScopeOf(new ResultStore(), 'scope-2');
     const redactor = session();
-    const shaped = shapeOutput(`line one\ntoken ${LATE}\n`, {
+    const shaped = shapeOutput(`line one\nvalue ${LATE}\n`, {
       tool: 'repo_logs',
       input: {},
       status: 'ok',
@@ -152,10 +152,10 @@ describe('result_query', () => {
       results,
     });
     const handle = shaped.handle as string;
-    // Control: before the slice opens, the stored text still carries it.
-    expect((await query(results, redactor, { handle, grep: 'token' })).output).toContain(LATE);
+    // Control: before the slice opens, the stored text still carries it, under a word that names no secret.
+    expect((await query(results, redactor, { handle, grep: 'value' })).output).toContain(LATE);
     redactor.learn([{ value: LATE, label: 'repo/shop/main/secrets/LATE' }]);
-    const answer = await query(results, redactor, { handle, grep: 'token' });
+    const answer = await query(results, redactor, { handle, grep: 'value' });
     expectNoValue(answer.output, LATE);
   });
 });

@@ -169,7 +169,8 @@ it('names the command when the text was no file', async () => {
 });
 
 describe('keeps no secret of the config in what it remembers', () => {
-  const line = 'mysql -phunter2-long-secret -e status';
+  // A form no rule knows, so that only the list of known values masks it.
+  const line = 'shopctl connect hunter2-long-secret now';
   const redactor = () =>
     createRedactor({ secrets: [{ value: 'hunter2-long-secret', label: 'db' }] });
 
@@ -198,6 +199,16 @@ describe('keeps no secret of the config in what it remembers', () => {
     await read();
     expect(await shell(line)).toMatchObject({ code: AI_HOLD_PLANTED });
   });
+});
+
+it('a command is found by its masked text too, the only one the assistant has seen of it', async () => {
+  const line = 'mysql -phunter2-long-secret -e status';
+  const redactor = createRedactor();
+  const seen = redactor.redact(line);
+  expect(seen).not.toContain('hunter2');
+  const { read, shell } = chat(`run ${line}`, undefined, 'c1', redactor);
+  await read();
+  expect(await shell(seen)).toMatchObject({ code: AI_HOLD_PLANTED });
 });
 
 it('keeps a bounded number of characters over all conversations, the newest ones', async () => {

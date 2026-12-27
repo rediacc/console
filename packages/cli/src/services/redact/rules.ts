@@ -17,7 +17,7 @@ export interface Candidate {
 
 export const PRIORITY_EXACT = 3;
 const PRIORITY_SHAPE = 2;
-const PRIORITY_CONTEXT = 1;
+export const PRIORITY_CONTEXT = 1;
 
 interface Shape {
   label: string;
@@ -138,8 +138,15 @@ function keyWords(key: string): string[] {
     .filter(Boolean);
 }
 
+/** Words that name a secret here and are too short or too common for the shared list. */
+const SECRET_SHORT_WORDS = new Set(['pw', 'salt', 'pepper']);
+
 /** Does `key` name a secret, judged with the value it holds? */
-function keyNamesSecret(key: string, value: string, secretNames: ReadonlySet<string>): boolean {
+export function keyNamesSecret(
+  key: string,
+  value: string,
+  secretNames: ReadonlySet<string>
+): boolean {
   const lower = key.toLowerCase();
   if (
     secretNames.has(lower) ||
@@ -152,7 +159,9 @@ function keyNamesSecret(key: string, value: string, secretNames: ReadonlySet<str
   if (/^\d[\d.,_]*$/.test(value)) return isSensitiveKey(key);
   return (
     namesSecret(key) ||
-    words.some((w) => w === 'pw' || (w.endsWith('pass') && !NON_SECRET_PASS_WORDS.has(w)))
+    words.some(
+      (w) => SECRET_SHORT_WORDS.has(w) || (w.endsWith('pass') && !NON_SECRET_PASS_WORDS.has(w))
+    )
   );
 }
 
@@ -185,7 +194,11 @@ const NON_VALUES = new Set([
  * a secret name (a registered one, or an env-name shape under a bare `key` such as
  * `"key": "DB_PASSWORD"`).
  */
-function isKeptValue(value: string, secretNames: ReadonlySet<string>, key?: string): boolean {
+export function isKeptValue(
+  value: string,
+  secretNames: ReadonlySet<string>,
+  key?: string
+): boolean {
   if (NON_VALUES.has(value.toLowerCase())) return true;
   if (value.startsWith('<redacted') || value.startsWith('⟦secret:')) return true;
   if (GUID.test(value) || PREFIXED_DIGEST.test(value) || SSH_FINGERPRINT.test(value)) return true;

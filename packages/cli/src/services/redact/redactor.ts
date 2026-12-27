@@ -19,6 +19,7 @@ import {
   userinfoCandidates,
 } from './rules.js';
 import { secretSpellings } from './spellings.js';
+import { writtenFormCandidates } from './written-forms.js';
 
 /** A known secret value and the label its placeholder carries (a config pointer, a runtime name). */
 export interface KnownSecret {
@@ -211,6 +212,7 @@ export class SecretRedactor {
         ...userinfoCandidates(scan),
         ...flagCandidates(scan, this.#secretNames),
         ...keyValueCandidates(scan, this.#secretNames, this.#shortValues),
+        ...writtenFormCandidates(scan, this.#secretNames),
       ].flatMap((c) => clip(c, holes));
       if (found.length === 0) break;
       spans = merge([...spans, ...found]);
