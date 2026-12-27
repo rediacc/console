@@ -109,6 +109,7 @@ const GLOBAL_IGNORE = [
   '**/bin/**',
   '**/*.tmp/**',
   '.ci/cache/**',
+  '.ci/state/**', // gitignored, as the cache is: archives that one computer keeps
   '**/*.d.ts',
   'packages/*/src/**/*.js',
   'packages/*/tests/**/*.js',
