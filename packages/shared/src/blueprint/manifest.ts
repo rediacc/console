@@ -350,12 +350,13 @@ export function findBlueprint(
   blueprints: readonly Blueprint[],
   word: string
 ): Blueprint | undefined {
-  const wanted = blueprintSlug(word);
+  const letters = (text: string) => blueprintSlug(text).replaceAll('-', '');
+  const wanted = letters(word);
   if (wanted === '') return undefined;
-  const named = blueprints.find((blueprint) => blueprintSlug(blueprint.name) === wanted);
+  const named = blueprints.find((blueprint) => letters(blueprint.name) === wanted);
   if (named) return named;
   const said = blueprints.filter((blueprint) =>
-    blueprint.saidAs.some((phrase) => blueprintSlug(phrase) === wanted)
+    blueprint.saidAs.some((phrase) => letters(phrase) === wanted)
   );
   return said.length === 1 ? said[0] : undefined;
 }

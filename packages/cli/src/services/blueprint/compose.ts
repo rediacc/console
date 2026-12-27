@@ -1,7 +1,7 @@
 /**
  * The composer: a manifest and the answers of a person become one compose file and one Rediaccfile.
  *
- * It takes a manifest that the schema has accepted. What the blocks return is checked against a short list of fields, labels and folders before anything is written, so a new block cannot ask for more rights by accident.
+ * It takes a manifest that the schema has accepted. The fields, labels, images and mounts that the blocks return are checked against a short list before anything is written, so a new block cannot ask for more rights by accident.
  */
 
 import type { Blueprint, BlueprintStep } from '@rediacc/shared/blueprint';

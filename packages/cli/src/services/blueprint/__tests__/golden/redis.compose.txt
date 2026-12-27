@@ -1,12 +1,16 @@
 services:
   cache:
     image: "redis:8.2@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    command:
-      - "redis-server"
-      - "--appendonly"
-      - "yes"
-      - "--requirepass"
-      - "${PASSWORD_CACHE}"
+    entrypoint:
+      - "sh"
+      - "-c"
+      - "exec docker-entrypoint.sh redis-server - <<EOF
+
+        appendonly yes
+
+        requirepass $$REDISCLI_AUTH
+
+        EOF\n"
     environment:
       REDISCLI_AUTH: "${PASSWORD_CACHE}"
     healthcheck:

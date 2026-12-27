@@ -30,7 +30,7 @@ export interface RediaccfileParts {
   /** The programs that run with the app. */
   services: string[];
   steps: (MachineStep | InstallerStep)[];
-  /** The longest time limit of a health check. */
+  /** The time limits of all health checks together, with a minute to spare. */
   startSeconds: number;
 }
 

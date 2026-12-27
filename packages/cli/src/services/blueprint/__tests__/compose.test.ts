@@ -21,7 +21,7 @@ import {
   webSource,
 } from '../../../../../shared/src/blueprint/__tests__/fixtures.js';
 import { blueprintSchema } from '../../../../../shared/src/blueprint/manifest.js';
-import type { Fragment } from '../blocks.js';
+import type { ComposeService, Fragment } from '../blocks.js';
 import { type ComposeInput, composeBlueprint, joinFragments } from '../compose.js';
 
 const compose = (source: BlueprintSource, input: ComposeInput = {}) =>
@@ -471,3 +471,14 @@ describe('the Rediaccfile at work', () => {
     expect(run('health', { STATUS: status }).code).toBe(code);
   });
 });
+
+it.each(Object.keys(GOLDEN))(
+  '%s has no password in a command, where a list of processes shows it',
+  (name) => {
+    const services = Object.values(parse(GOLDEN[name]().compose).services) as ComposeService[];
+    for (const { command, entrypoint, healthcheck } of services) {
+      const run = JSON.stringify([command, entrypoint, healthcheck?.test]);
+      expect(run).not.toMatch(/[$][{](PASSWORD|SECRET)_/);
+    }
+  }
+);

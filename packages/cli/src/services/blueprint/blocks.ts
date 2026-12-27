@@ -1,7 +1,7 @@
 /**
  * The building blocks of a blueprint. Each function turns one block of a manifest into a piece of a compose file; `rediaccfile.ts` holds the functions of the one Rediaccfile.
  *
- * Every program runs on the host network of its own repository with an address of its own. A program reaches another one by its name, so no block opens or maps a port.
+ * Every program runs on the host network of its own repository with an address of its own. A program reaches another one by its name, so no block maps a port; the labels of a public web page and of an extra port ask renet for a route.
  */
 
 import type { BlockOf, Blueprint, BlueprintBlock } from '@rediacc/shared/blueprint';
@@ -211,11 +211,18 @@ export function mariadbBlock(block: BlockOf<'mariadb'>): Fragment {
   });
 }
 
-/** Block 5. The command stays `redis-server`, since the image gives up root only for that one. */
+/** Redis reads its password from the standard input, so no list of processes holds it. */
+const REDIS_START = `exec docker-entrypoint.sh redis-server - <<EOF
+appendonly yes
+requirepass $REDISCLI_AUTH
+EOF
+`;
+
+/** Block 5. The script calls the start script of the image with `redis-server`, since the image gives up root only for that one. */
 export function redisBlock(block: BlockOf<'redis'>): Fragment {
   return storeFragment(block.id, '/data', {
     image: block.image,
-    command: ['redis-server', '--appendonly', 'yes', '--requirepass', password(block.password)],
+    entrypoint: ['sh', '-c', literal(REDIS_START)],
     environment: { REDISCLI_AUTH: password(block.password) },
     healthcheck: healthcheck(['CMD-SHELL', 'redis-cli ping | grep -q PONG'], 60),
   });

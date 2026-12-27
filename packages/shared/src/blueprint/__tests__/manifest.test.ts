@@ -383,7 +383,10 @@ describe('the list for a chat', () => {
   });
 
   it('finds an app by its name, its directory name and the words people say', () => {
-    for (const word of [mail.name, blueprintSlug(mail.name), ` ${mail.name.toUpperCase()} `]) {
+    const slug = blueprintSlug(mail.name);
+    expect(slug).toContain('-');
+    const loud = ` ${mail.name.toUpperCase()} `;
+    for (const word of [mail.name, slug, slug.replaceAll('-', ''), loud]) {
       expect(findBlueprint([web, mail], word)).toBe(mail);
     }
     for (const word of mail.saidAs) expect(findBlueprint([web, mail], word)).toBe(mail);
