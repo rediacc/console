@@ -826,15 +826,7 @@ def _step_terms_gate(d: Deps, ev: Evidence, creds: tuple[str, str], stamp: str) 
             astatus, _ = d.call(
                 "POST",
                 API + "/portal/terms/accept",
-                {
-                    "version": manifest["version"],
-                    "sha256": manifest["sha256"],
-                    "locale": "en",
-                    "method": "web-checkbox",
-                    "shownNoticeSha256": terms_notice.shown_notice_sha256(
-                        state.get("consentVariant") or ""
-                    ),
-                },
+                terms_notice.accept_body(state, offered=manifest),
                 {},
                 jar,
             )
@@ -1031,15 +1023,7 @@ def _step_handoff(
             astatus, _ = d.call(
                 "POST",
                 API + "/portal/terms/accept",
-                {
-                    "version": manifest["version"],
-                    "sha256": manifest["sha256"],
-                    "locale": "en",
-                    "method": "web-checkbox",
-                    "shownNoticeSha256": terms_notice.shown_notice_sha256(
-                        state.get("consentVariant") or ""
-                    ),
-                },
+                terms_notice.accept_body(state, offered=manifest),
                 {},
                 jar,
             )

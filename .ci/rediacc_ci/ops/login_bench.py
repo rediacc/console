@@ -831,15 +831,7 @@ def accept_terms(account: Poster) -> None:
     )
     status, _ = account.post(
         TERMS_ACCEPT,
-        {
-            "version": version,
-            "sha256": digest,
-            "locale": "en",
-            "method": "web-checkbox",
-            "shownNoticeSha256": terms_notice.shown_notice_sha256(
-                str(answer.get("consentVariant") or "")
-            ),
-        },
+        terms_notice.accept_body(answer),
     )
     # The route answers 201 Created for a recorded acceptance (measured on bench 2026-11-12).
     if status not in (200, 201):

@@ -414,15 +414,7 @@ def _accept_terms(d: Deps, jar: str) -> str:
     status, _ = d.call(
         "POST",
         API + "/portal/terms/accept",
-        {
-            "version": manifest["version"],
-            "sha256": manifest["sha256"],
-            "locale": "en",
-            "method": "web-checkbox",
-            "shownNoticeSha256": terms_notice.shown_notice_sha256(
-                state.get("consentVariant") or ""
-            ),
-        },
+        terms_notice.accept_body(state, offered=manifest),
         {},
         jar,
     )

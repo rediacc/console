@@ -40,18 +40,36 @@ def shown_notice_sha256(variant: str, locale: str = "en", root=None) -> str:
     return found.group(1)
 
 
-def accept_body(status: Mapping[str, object], root=None) -> dict[str, str]:
-    """The acceptance body for the current Terms named by a `GET /portal/terms` answer."""
-    current = status.get("current")
+PLACES_REL = ("packages", "shared", "src", "legal", "closed-places.ts")
+
+
+def place_statement_version(root=None) -> str:
+    """The version of the statement about closed places that a new account ticks beside the Terms."""
+    text = (root or paths.repo_root()).joinpath(*PLACES_REL).read_text(encoding="utf-8")
+    found = re.search(r"export const PLACE_STATEMENT = \{\s*version: '([^']+)'", text)
+    if not found:
+        raise ValueError("PLACE_STATEMENT not found in %s" % "/".join(PLACES_REL))
+    return found.group(1)
+
+
+def accept_body(
+    status: Mapping[str, object], root=None, offered: Mapping[str, str] | None = None
+) -> dict[str, str]:
+    """The acceptance body for the Terms named by a `GET /portal/terms` answer: its current version, or `offered` when the caller takes another one."""
+    current = offered or status.get("current")
     if not isinstance(current, dict) or not current.get("version") or not current.get("sha256"):
         raise ValueError("the Terms status names no current version")
     variant = status.get("consentVariant")
     if not isinstance(variant, str) or not variant:
         raise ValueError("the Terms status names no consentVariant")
-    return {
+    body = {
         "version": str(current["version"]),
         "sha256": str(current["sha256"]),
         "locale": "en",
         "method": "web-checkbox",
         "shownNoticeSha256": shown_notice_sha256(variant, "en", root),
     }
+    # A new account owes this too; without it the route answers 400 and records nothing.
+    if status.get("placeStatementDue") is True:
+        body["placeStatement"] = place_statement_version(root)
+    return body

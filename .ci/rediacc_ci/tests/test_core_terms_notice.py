@@ -62,8 +62,27 @@ def test_accept_body_refuses_a_status_without_the_pieces(status: dict) -> None:
         terms_notice.accept_body(status)
 
 
-def test_every_caller_of_the_route_sends_the_digest() -> None:
-    """The sweep: a Python file that posts to terms/accept, or writes the body of a checkbox acceptance whatever it calls the route, names the digest field or the helper that builds it."""
+def test_a_new_account_also_sends_the_statement_about_closed_places() -> None:
+    status = {
+        "current": {"version": "2026-11-11", "sha256": "f" * 64},
+        "consentVariant": "DEFAULT",
+    }
+    assert "placeStatement" not in terms_notice.accept_body({**status, "placeStatementDue": False})
+    body = terms_notice.accept_body({**status, "placeStatementDue": True})
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["placeStatement"])
+
+
+def test_a_caller_can_take_the_version_that_is_offered_next() -> None:
+    status = {
+        "current": {"version": "2026-11-11", "sha256": "f" * 64},
+        "consentVariant": "DEFAULT",
+    }
+    body = terms_notice.accept_body(status, offered={"version": "2027-01-28", "sha256": "a" * 64})
+    assert (body["version"], body["sha256"]) == ("2027-01-28", "a" * 64)
+
+
+def test_every_caller_of_the_route_uses_the_one_body() -> None:
+    """The sweep: a Python file that posts to terms/accept, or writes the body of a checkbox acceptance whatever it calls the route, takes the body from the helper: a body of its own forgot the statement about closed places."""
     root = pathlib.Path(paths.repo_root()) / ".ci" / "rediacc_ci"
     stale = []
     for path in root.rglob("*.py"):
@@ -73,6 +92,6 @@ def test_every_caller_of_the_route_sends_the_digest() -> None:
         posts = list(
             re.finditer(r'(?<!#)(?:["\']|= )[^\n]*terms/accept"|"method": "web-checkbox"', text)
         )
-        if posts and not ("shownNoticeSha256" in text or "accept_body" in text):
+        if posts and ("accept_body" not in text or "shownNoticeSha256" in text):
             stale.append(str(path.relative_to(root)))
     assert stale == []

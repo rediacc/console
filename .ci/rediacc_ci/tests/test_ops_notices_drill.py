@@ -103,6 +103,8 @@ class Fake:
             return 200, {
                 "satisfied": False,
                 "latest": {"version": "2026-11-11", "sha256": "a" * 64},
+                "consentVariant": "DEFAULT",
+                "placeStatementDue": True,
             }
         if path.endswith("/portal/terms/accept"):
             return 201, {}
