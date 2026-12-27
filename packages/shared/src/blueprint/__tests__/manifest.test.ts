@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   type BlueprintSource,
+  blueprintList,
   blueprintListRow,
   blueprintSchema,
   blueprintShowView,
   blueprintSlug,
   EXAM_QUESTIONS,
+  findBlueprint,
 } from '../manifest.js';
 import { DIGEST, mailSource, observabilitySource, webSource } from './fixtures.js';
 
@@ -342,12 +344,20 @@ describe('what the model may see', () => {
     expect(Object.keys(blueprintShowView(blueprint))).toEqual([
       'name',
       'does',
-      'kind',
       'needs',
       'asks',
       'notOffered',
     ]);
-    expect(blueprintShowView(blueprintSchema.parse(webSource()))).not.toHaveProperty('notOffered');
+    const offered = blueprintShowView(blueprintSchema.parse({ ...webSource(), takesMinutes: 4 }));
+    expect(offered).not.toHaveProperty('notOffered');
+    expect(offered).toMatchObject({
+      takesMinutes: 4,
+      command: 'blueprint install',
+      app: blueprintSlug(webSource().name),
+    });
+    expect(blueprintShowView(blueprintSchema.parse(webSource()))).not.toHaveProperty(
+      'takesMinutes'
+    );
   });
 
   it('stays small', () => {
@@ -360,4 +370,30 @@ describe('what the model may see', () => {
 it('makes the directory name from the name people say', () => {
   expect(blueprintSlug('Uptime Kuma')).toBe('uptime-kuma');
   expect(blueprintSlug('WordPress')).toBe('wordpress');
+});
+
+describe('the list for a chat', () => {
+  const web = blueprintSchema.parse(webSource());
+  const mail = blueprintSchema.parse(mailSource());
+
+  it('leaves out an app that is not offered', () => {
+    const closed = blueprintSchema.parse({ ...mailSource(), notOffered: 'It is being tested.' });
+    expect(blueprintList([web, mail]).map((row) => row.name)).toEqual([web.name, mail.name]);
+    expect(blueprintList([web, closed]).map((row) => row.name)).toEqual([web.name]);
+  });
+
+  it('finds an app by its name, its directory name and the words people say', () => {
+    for (const word of [mail.name, blueprintSlug(mail.name), ` ${mail.name.toUpperCase()} `]) {
+      expect(findBlueprint([web, mail], word)).toBe(mail);
+    }
+    for (const word of mail.saidAs) expect(findBlueprint([web, mail], word)).toBe(mail);
+  });
+
+  it('finds nothing for a word that no app or that two apps have', () => {
+    const twin = blueprintSchema.parse({ ...webSource(), name: 'Twin', saidAs: mail.saidAs });
+    expect(findBlueprint([web, mail], 'something else')).toBeUndefined();
+    expect(findBlueprint([web, mail], '')).toBeUndefined();
+    expect(findBlueprint([twin, mail], mail.saidAs[0])).toBeUndefined();
+    expect(findBlueprint([twin, mail], mail.name)).toBe(mail);
+  });
 });

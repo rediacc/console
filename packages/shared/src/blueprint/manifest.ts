@@ -290,6 +290,8 @@ const builderFields = {
       date: z.iso.date(),
     })
     .optional(),
+  /** How long an install takes, measured in that test; absent until it was. */
+  takesMinutes: z.number().int().min(1).max(120).optional(),
 };
 
 export const blueprintSchema = z
@@ -316,8 +318,11 @@ export interface BlueprintListRow {
 }
 
 export interface BlueprintShowView extends BlueprintListRow {
-  kind: Blueprint['kind'];
   asks: Blueprint['asks'];
+  takesMinutes?: number;
+  /** The command that comes next and the word it takes; absent when the app is not offered. */
+  command?: string;
+  app?: string;
   notOffered?: string;
 }
 
@@ -326,10 +331,33 @@ export function blueprintListRow({ name, does, needs }: Blueprint): BlueprintLis
   return { name, does, needs };
 }
 
+/** The list a model reads: an app that is not offered is not in it. */
+export function blueprintList(blueprints: readonly Blueprint[]): BlueprintListRow[] {
+  return blueprints.filter((blueprint) => !blueprint.notOffered).map(blueprintListRow);
+}
+
 /** What a model reads about one blueprint. */
 export function blueprintShowView(blueprint: Blueprint): BlueprintShowView {
-  const { name, does, kind, needs, asks, notOffered } = blueprint;
-  return { name, does, kind, needs, asks, ...(notOffered ? { notOffered } : {}) };
+  const { name, does, needs, asks, takesMinutes, notOffered } = blueprint;
+  const view = { name, does, needs, asks };
+  if (notOffered) return { ...view, notOffered };
+  const next = { command: 'blueprint install', app: blueprintSlug(name) };
+  return { ...view, ...(takesMinutes ? { takesMinutes } : {}), ...next };
+}
+
+/** The blueprint a word means: its name in any spelling, else a phrase of `saidAs` that only one has. */
+export function findBlueprint(
+  blueprints: readonly Blueprint[],
+  word: string
+): Blueprint | undefined {
+  const wanted = blueprintSlug(word);
+  if (wanted === '') return undefined;
+  const named = blueprints.find((blueprint) => blueprintSlug(blueprint.name) === wanted);
+  if (named) return named;
+  const said = blueprints.filter((blueprint) =>
+    blueprint.saidAs.some((phrase) => blueprintSlug(phrase) === wanted)
+  );
+  return said.length === 1 ? said[0] : undefined;
 }
 
 /** The directory name of a blueprint: "Uptime Kuma" is `uptime-kuma`. */
