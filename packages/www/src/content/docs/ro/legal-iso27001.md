@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: ro
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 este standardul internațional pentru sistemele de management al securității informațiilor (ISMS). Referință: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -66,6 +66,7 @@ Proprietarii și administratorii stabilesc aceste controale pentru întreaga org
 | Maxim token API (zile) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | Tokenurile API trebuie să expire | `token.apiExpiryRequired` | A.5.18 |
 | Maxim autorizație de agent (zile) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| AI-urile conectate nu au voie să ceară ștergerea originalelor | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Maxim fereastră nesupravegheată (ore) | `console.unattendedMaxHours` | A.8.2 |
 | E-mailuri de securitate obligatorii | `notice.mandatorySecurityMails` | A.8.15 |
 | Domenii de invitare | `membership.inviteDomains` | A.5.16 |

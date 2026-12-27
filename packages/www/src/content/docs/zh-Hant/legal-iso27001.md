@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: zh-Hant
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 是資訊安全管理系統（ISMS）的國際標準。參考資料：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)。
@@ -68,6 +68,7 @@ Rediacc 是 ISMS 技術控制措施中的一個組成部分。它並未涵蓋所
 | API 權杖最長期限（天） | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API 權杖必須設定到期日 | `token.apiExpiryRequired` | A.5.18 |
 | 代理程式授權最長期限（天） | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 已連接的 AI 不得要求刪除原始應用程式 | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | 無人值守時段上限（小時） | `console.unattendedMaxHours` | A.8.2 |
 | 強制安全性郵件 | `notice.mandatorySecurityMails` | A.8.15 |
 | 邀請網域 | `membership.inviteDomains` | A.5.16 |

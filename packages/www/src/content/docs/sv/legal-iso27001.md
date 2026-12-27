@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: sv
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 är den internationella standarden för ledningssystem för informationssäkerhet (ISMS). Referens: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -67,6 +67,7 @@ Granskningsloggen visar vad som har gjorts, inte om ändringen var godkänd. God
 | Längsta giltighet för API-token (dagar) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API-token måste ha slutdatum | `token.apiExpiryRequired` | A.5.18 |
 | Längsta agentbehörighet (dagar) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Anslutna AI:er får inte be om att ta bort original | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Längsta obevakade fönster (timmar) | `console.unattendedMaxHours` | A.8.2 |
 | Obligatoriska säkerhetsmejl | `notice.mandatorySecurityMails` | A.8.15 |
 | Domäner för inbjudningar | `membership.inviteDomains` | A.5.16 |

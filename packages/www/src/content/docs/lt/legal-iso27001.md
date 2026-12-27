@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: lt
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 yra tarptautinis informacijos saugumo valdymo sistemų (ISMS) standartas. Nuoroda: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -66,6 +66,7 @@ Savininkai ir administratoriai šias priemones visai organizacijai nustato porta
 | API žetono maksimumas (dienos) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API žetonai turi turėti galiojimo pabaigą | `token.apiExpiryRequired` | A.5.18 |
 | Agento leidimo maksimumas (dienos) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Prijungtiems DI neleidžiama prašyti ištrinti originalų | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Darbo be priežiūros laikotarpio maksimumas (valandos) | `console.unattendedMaxHours` | A.8.2 |
 | Privalomi saugumo laiškai | `notice.mandatorySecurityMails` | A.8.15 |
 | Pakvietimų domenai | `membership.inviteDomains` | A.5.16 |

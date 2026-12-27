@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: da
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 er den internationale standard for ledelsessystemer for informationssikkerhed (ISMS). Reference: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -68,6 +68,7 @@ Ejere og administratorer indstiller disse kontroller for hele organisationen på
 | Maksimum for API-token (dage) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API-tokens skal udløbe | `token.apiExpiryRequired` | A.5.18 |
 | Maksimum for agenttilladelse (dage) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Forbundne AI'er må ikke bede om at slette originaler | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Maksimum for uovervåget tidsrum (timer) | `console.unattendedMaxHours` | A.8.2 |
 | Obligatoriske sikkerhedsmails | `notice.mandatorySecurityMails` | A.8.15 |
 | Domæner for invitationer | `membership.inviteDomains` | A.5.16 |

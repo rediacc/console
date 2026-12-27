@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: fi
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 on kansainvälinen standardi tietoturvallisuuden hallintajärjestelmille (ISMS). Viite: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -68,6 +68,7 @@ Omistajat ja ylläpitäjät asettavat nämä hallintakeinot koko organisaatiolle
 | API-tunnuksen enimmäisaika (päivää) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API-tunnusten on vanhennuttava | `token.apiExpiryRequired` | A.5.18 |
 | Agentin valtuutuksen enimmäisaika (päivää) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Yhdistetyt tekoälyt eivät saa pyytää alkuperäisten poistamista | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Valvomattoman aikaikkunan enimmäisaika (tuntia) | `console.unattendedMaxHours` | A.8.2 |
 | Pakolliset tietoturvaviestit | `notice.mandatorySecurityMails` | A.8.15 |
 | Kutsuttavat verkkotunnukset | `membership.inviteDomains` | A.5.16 |

@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: pl
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 to międzynarodowa norma dotycząca systemów zarządzania bezpieczeństwem informacji (ISMS). Źródło: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -67,6 +67,7 @@ Właściciele i administratorzy ustawiają te zabezpieczenia dla całej organiza
 | Maksymalna ważność tokenu API (dni) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | Tokeny API muszą wygasać | `token.apiExpiryRequired` | A.5.18 |
 | Maksymalny czas dostępu agenta (dni) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Połączone AI nie mogą prosić o usunięcie oryginałów | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Maksymalne okno pracy bez nadzoru (godziny) | `console.unattendedMaxHours` | A.8.2 |
 | Obowiązkowe maile o bezpieczeństwie | `notice.mandatorySecurityMails` | A.8.15 |
 | Domeny zaproszeń | `membership.inviteDomains` | A.5.16 |

@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: lv
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 ir starptautisks standarts informācijas drošības pārvaldības sistēmām (ISMS). Atsauce: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -67,6 +67,7 @@ Audita žurnāls rāda, kas izdarīts, nevis to, vai izmaiņa bija apstiprināta
 | API pilnvaras maksimums (dienas) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API pilnvarām jābūt derīguma termiņam | `token.apiExpiryRequired` | A.5.18 |
 | Aģenta atļaujas maksimums (dienas) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Pievienotie MI nedrīkst lūgt dzēst oriģinālus | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Darba bez uzraudzības loga maksimums (stundas) | `console.unattendedMaxHours` | A.8.2 |
 | Obligātie drošības e-pasti | `notice.mandatorySecurityMails` | A.8.15 |
 | Uzaicināmie domēni | `membership.inviteDomains` | A.5.16 |

@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: bg
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 е международният стандарт за системи за управление на сигурността на информацията (СУСИ). Източник: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -67,6 +67,7 @@ Rediacc е една съставна част от техническите ко
 | Максимум за API токен (дни) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API токените трябва да имат срок | `token.apiExpiryRequired` | A.5.18 |
 | Максимум за достъп за агент (дни) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Свързаните AI нямат право да искат изтриване на оригинали | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Максимум за прозорец без надзор (часове) | `console.unattendedMaxHours` | A.8.2 |
 | Задължителни имейли по сигурността | `notice.mandatorySecurityMails` | A.8.15 |
 | Домейни за покани | `membership.inviteDomains` | A.5.16 |

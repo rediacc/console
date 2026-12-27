@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: el
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 Το ISO/IEC 27001:2022 είναι το διεθνές πρότυπο για τα συστήματα διαχείρισης ασφάλειας πληροφοριών (ISMS). Αναφορά: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -66,6 +66,7 @@ sourceHash: "28c0b7ed2af46a20"
 | Μέγιστη διάρκεια token API (ημέρες) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | Τα token API πρέπει να λήγουν | `token.apiExpiryRequired` | A.5.18 |
 | Μέγιστη διάρκεια εξουσιοδότησης πράκτορα (ημέρες) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Τα συνδεδεμένα AI δεν επιτρέπεται να ζητούν διαγραφή πρωτοτύπων | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Μέγιστο παράθυρο χωρίς επίβλεψη (ώρες) | `console.unattendedMaxHours` | A.8.2 |
 | Υποχρεωτικά email ασφαλείας | `notice.mandatorySecurityMails` | A.8.15 |
 | Τομείς προσκλήσεων | `membership.inviteDomains` | A.5.16 |

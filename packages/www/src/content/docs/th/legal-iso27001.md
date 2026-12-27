@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: th
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 เป็นมาตรฐานสากลสำหรับระบบบริหารจัดการความมั่นคงปลอดภัยสารสนเทศ (ISMS) อ้างอิง: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
@@ -68,6 +68,7 @@ Rediacc เป็นองค์ประกอบหนึ่งของมา
 | อายุสูงสุดโทเค็น API (วัน) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | โทเค็น API ต้องหมดอายุ | `token.apiExpiryRequired` | A.5.18 |
 | อายุสูงสุดสิทธิ์เอเจนต์ (วัน) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| ห้าม AI ที่เชื่อมต่อขอลบต้นฉบับ | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | ช่วงเวลาแบบไม่มีคนดูแลสูงสุด (ชั่วโมง) | `console.unattendedMaxHours` | A.8.2 |
 | อีเมลความปลอดภัยภาคบังคับ | `notice.mandatorySecurityMails` | A.8.15 |
 | โดเมนที่เชิญได้ | `membership.inviteDomains` | A.5.16 |

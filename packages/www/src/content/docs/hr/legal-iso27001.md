@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: hr
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 međunarodna je norma za sustave upravljanja informacijskom sigurnošću (ISMS). Referenca: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -68,6 +68,7 @@ Vlasnici i administratori postavljaju ove kontrole za cijelu organizaciju na str
 | Najdulje trajanje API tokena (dani) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API tokeni moraju imati rok isteka | `token.apiExpiryRequired` | A.5.18 |
 | Najdulje trajanje ovlaštenja agentu (dani) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Povezani AI-ji ne smiju tražiti brisanje izvornika | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Najdulje razdoblje rada bez nadzora (sati) | `console.unattendedMaxHours` | A.8.2 |
 | Obavezna sigurnosna e-pošta | `notice.mandatorySecurityMails` | A.8.15 |
 | Domene za pozivnice | `membership.inviteDomains` | A.5.16 |

@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: hu
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 Az ISO/IEC 27001:2022 az információbiztonság-irányítási rendszerek (ISMS) nemzetközi szabványa. Hivatkozás: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -67,6 +67,7 @@ Ezeket a kontrollokat a tulajdonosok és adminisztrátorok az egész szervezetre
 | API-token maximuma (nap) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | Az API-tokeneknek le kell járniuk | `token.apiExpiryRequired` | A.5.18 |
 | Ügynökengedély maximuma (nap) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| A csatlakoztatott AI-k nem kérhetik eredetik törlését | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Felügyelet nélküli időablak maximuma (óra) | `console.unattendedMaxHours` | A.8.2 |
 | Kötelező biztonsági e-mailek | `notice.mandatorySecurityMails` | A.8.15 |
 | Meghívható domainek | `membership.inviteDomains` | A.5.16 |

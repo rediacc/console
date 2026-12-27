@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: cs
-sourceHash: "28c0b7ed2af46a20"
+sourceHash: "5ed8e996a7c658be"
 ---
 
 ISO/IEC 27001:2022 je mezinárodní norma pro systémy řízení bezpečnosti informací (ISMS). Odkaz: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -68,6 +68,7 @@ Tato opatření nastavují vlastníci a správci pro celou organizaci na stránc
 | Max. platnost API tokenu (dny) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API tokeny musí mít konec platnosti | `token.apiExpiryRequired` | A.5.18 |
 | Max. platnost oprávnění agenta (dny) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Připojené AI nesmějí žádat o odstranění originálů | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Max. okno bez dohledu (hodiny) | `console.unattendedMaxHours` | A.8.2 |
 | Povinné bezpečnostní e-maily | `notice.mandatorySecurityMails` | A.8.15 |
 | Domény pro pozvánky | `membership.inviteDomains` | A.5.16 |
