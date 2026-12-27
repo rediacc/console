@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: nl
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel
@@ -64,7 +64,7 @@ Zolang de schakelaar aanstaat:
 - `rdc` toont een link en een controlecode. Open de link in een browser of op een telefoon, vergelijk de code en bevestig met een passkey. Daarna gaat de opdracht verder.
 - Alleen een configuratie uit de kluis vraagt erom. Een configuratie die alleen een bestand op een computer is, doet dat nooit.
 - Een script, een planning en een computer die met een machinegeheim is gekoppeld, kunnen deze opdrachten niet uitvoeren, omdat er niemand is om te antwoorden. `rdc` stopt meteen met een foutmelding. De enige oplossing daarvoor is de schakelaar voor de hele organisatie uit te zetten.
-- Iemand zonder passkey krijgt meteen een foutmelding. Die persoon voegt een passkey toe op de pagina Kluis en voert de opdracht opnieuw uit. Wie de enige eigenaar is en geen passkey heeft, doet eerst hetzelfde, ook om de schakelaar uit te zetten.
+- Iemand zonder passkey krijgt meteen een foutmelding. Die persoon voegt een passkey toe op de pagina Kluis en voert de opdracht opnieuw uit. Wie de enige eigenaar van de organisatie is en geen passkey heeft, doet eerst hetzelfde, ook om de schakelaar uit te zetten.
 
 De schakelaar beschermt tegen vergissingen. Hij houdt niemand tegen die een gestolen apparaat heeft: `rdc` van vóór versie 5.0.0 vraagt er niet om, en een aangepaste versie kan de vraag weglaten. Bescherm apparaten met schijfversleuteling en een schermvergrendeling, en verwijder een verloren apparaat meteen.
 

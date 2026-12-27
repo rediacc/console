@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: it
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Modello di sicurezza: approvazioni, cambio della chiave e ripristino
@@ -64,7 +64,7 @@ Mentre l'interruttore è attivo:
 - `rdc` stampa un link e un codice di corrispondenza. Apri il link in un browser o su un telefono, confronta il codice e conferma con una passkey. Poi il comando prosegue.
 - La chiede solo una configurazione che viene dalla cassaforte. Una configurazione che è soltanto un file su un computer non la chiede mai.
 - Uno script, una pianificazione e un computer collegato con un segreto macchina non possono eseguire questi comandi, perché non c'è nessuno che possa rispondere. `rdc` si ferma subito con un errore. L'unico modo per consentirli è disattivare l'interruttore per l'intera organizzazione.
-- Una persona senza passkey riceve subito un errore. Aggiunge una passkey nella pagina Cassaforte ed esegue di nuovo il comando. Chi è l'unico proprietario e non ha una passkey fa prima la stessa cosa, anche per disattivare l'interruttore.
+- Una persona senza passkey riceve subito un errore. Aggiunge una passkey nella pagina Cassaforte ed esegue di nuovo il comando. Chi è l'unico proprietario dell'organizzazione e non ha una passkey fa prima la stessa cosa, anche per disattivare l'interruttore.
 
 L'interruttore protegge dagli errori. Non ferma chi ha un dispositivo rubato: le versioni di `rdc` precedenti alla 5.0.0 non chiedono nulla, e un rdc manomesso può omettere la richiesta. Proteggi i dispositivi con la cifratura del disco e il blocco dello schermo, e rimuovi subito un dispositivo perso.
 

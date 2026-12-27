@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: ro
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Modelul de securitate: aprobări, schimbarea cheii și recuperare
@@ -64,7 +64,7 @@ Cât timp comutatorul este activat:
 - `rdc` afișează un link și un cod de verificare. Deschideți linkul într-un browser sau pe un telefon, comparați codul și confirmați cu o cheie de acces. Apoi comanda continuă.
 - Numai o configurație din seif cere cheia. O configurație care este doar un fișier pe un calculator nu o cere niciodată.
 - Un script, o programare și un calculator legat cu un secret de sistem nu pot rula aceste comenzi, deoarece nu este nimeni acolo care să răspundă. `rdc` se oprește imediat cu o eroare. Singura cale pentru ele este dezactivarea comutatorului pentru întreaga organizație.
-- O persoană fără cheie de acces primește imediat o eroare. Ea adaugă o cheie de acces pe pagina Seif și rulează din nou comanda. Cine este singurul proprietar și nu are o cheie de acces face mai întâi același lucru, inclusiv pentru a dezactiva comutatorul.
+- O persoană fără cheie de acces primește imediat o eroare. Ea adaugă o cheie de acces pe pagina Seif și rulează din nou comanda. Cine este singurul proprietar al organizației și nu are o cheie de acces face mai întâi același lucru, inclusiv pentru a dezactiva comutatorul.
 
 Comutatorul protejează împotriva greșelilor. El nu oprește pe cineva care are un dispozitiv furat: `rdc` dinainte de versiunea 5.0.0 nu cere nimic, iar unul modificat poate omite întrebarea. Protejați dispozitivele cu criptarea discului și blocarea ecranului și eliminați imediat un dispozitiv pierdut.
 

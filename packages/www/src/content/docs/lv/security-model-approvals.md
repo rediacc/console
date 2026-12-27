@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: lv
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana
@@ -64,7 +64,7 @@ Kamēr slēdzis ir ieslēgts:
 - `rdc` parāda saiti un salīdzināšanas kodu. Atveriet saiti pārlūkā vai tālrunī, salīdziniet kodu un apstipriniet ar piekļuves atslēgu. Pēc tam komanda turpinās.
 - Piekļuves atslēgu prasa tikai konfigurācija no seifa. Konfigurācija, kas ir tikai fails datorā, to neprasa nekad.
 - Skripts, ieplānots uzdevums un dators, kas sasaistīts ar ierīces noslēpumu, šīs komandas nevar izpildīt, jo nav neviena, kas atbildētu. `rdc` uzreiz apstājas ar kļūdu. Vienīgais veids tiem ir izslēgt slēdzi visai organizācijai.
-- Cilvēks bez piekļuves atslēgas uzreiz saņem kļūdu. Viņš pievieno piekļuves atslēgu lapā Seifs un izpilda komandu vēlreiz. Vienīgais īpašnieks bez piekļuves atslēgas vispirms dara to pašu, arī lai izslēgtu slēdzi.
+- Cilvēks bez piekļuves atslēgas uzreiz saņem kļūdu. Viņš pievieno piekļuves atslēgu lapā Seifs un izpilda komandu vēlreiz. Kas ir vienīgais organizācijas īpašnieks un kam nav piekļuves atslēgas, vispirms dara to pašu, arī lai izslēgtu slēdzi.
 
 Slēdzis pasargā no kļūdām. Tas neaptur cilvēku, kura rokās ir zagta ierīce: `rdc` versijas pirms 5.0.0 nejautā, bet pārveidota versija var jautājumu izlaist. Aizsargājiet ierīces ar diska šifrēšanu un ekrāna bloķēšanu, un pazaudētu ierīci noņemiet uzreiz.
 

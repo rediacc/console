@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: hu
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás
@@ -64,7 +64,7 @@ Amíg a kapcsoló be van kapcsolva:
 - Az `rdc` kiír egy hivatkozást és egy egyeztető kódot. Nyissa meg a hivatkozást böngészőben vagy telefonon, hasonlítsa össze a kódot, és erősítse meg passkey-vel. Ezután a parancs folytatódik.
 - Csak a széfből származó konfiguráció kér passkeyt. Az a konfiguráció, amely csupán egy fájl egy számítógépen, soha nem kér.
 - Egy szkript, egy ütemezett feladat és egy gépi titokkal összekapcsolt számítógép nem tudja futtatni ezeket a parancsokat, mert nincs, aki válaszoljon. Az `rdc` azonnal hibával leáll. Számukra az egyetlen mód, hogy a kapcsolót az egész szervezetre kikapcsolják.
-- Akinek nincs passkeyje, azonnal hibát kap. A Széf oldalon hozzáad egy passkeyt, és újra futtatja a parancsot. Az egyedüli tulajdonos, akinek nincs passkeyje, előbb ugyanezt teszi, a kapcsoló kikapcsolásához is.
+- Akinek nincs passkeyje, azonnal hibát kap. A Széf oldalon hozzáad egy passkeyt, és újra futtatja a parancsot. Aki a szervezet egyetlen tulajdonosa, és nincs passkeyje, előbb ugyanezt teszi, a kapcsoló kikapcsolásához is.
 
 A kapcsoló a tévedések ellen véd. Nem állítja meg azt, akinél egy ellopott eszköz van: az 5.0.0-s verzió előtti `rdc` nem kérdez, egy módosított változat pedig kihagyhatja a kérdést. Védje az eszközöket lemeztitkosítással és képernyőzárral, az elveszett eszközt pedig azonnal távolítsa el.
 

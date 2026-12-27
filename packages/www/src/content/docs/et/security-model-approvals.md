@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Turvamudel: kinnitused, võtmevahetus ja taaste
@@ -64,7 +64,7 @@ Kui lüliti on sisse lülitatud:
 - `rdc` kuvab lingi ja vastavuskoodi. Ava link brauseris või telefonis, võrdle koodi ja kinnita pääsuvõtmega. Seejärel käsk jätkub.
 - Pääsuvõtit küsib ainult seifist pärit konfiguratsioon. Konfiguratsioon, mis on lihtsalt fail arvutis, ei küsi seda kunagi.
 - Skript, ajakava ja masinasaladusega seotud arvuti ei saa neid käske käivitada, sest keegi pole vastamas. `rdc` peatub kohe veaga. Nende jaoks on ainus võimalus lülitada lüliti kogu organisatsioonis välja.
-- Inimene, kellel pole pääsuvõtit, saab kohe vea. Ta lisab pääsuvõtme lehel Seif ja käivitab käsu uuesti. Organisatsiooni ainus omanik, kellel pole pääsuvõtit, teeb esmalt sedasama, ka selleks, et lüliti välja lülitada.
+- Inimene, kellel pole pääsuvõtit, saab kohe vea. Ta lisab pääsuvõtme lehel Seif ja käivitab käsu uuesti. Kes on organisatsiooni ainus omanik ja kellel pole pääsuvõtit, teeb esmalt sedasama, ka selleks, et lüliti välja lülitada.
 
 Lüliti kaitseb eksimuste eest. See ei peata kedagi, kelle käes on varastatud seade: versioonist 5.0.0 vanem `rdc` ei küsi pääsuvõtit ja muudetud versioon võib küsimuse ära jätta. Kaitse seadmeid kettakrüptimise ja ekraanilukuga ning eemalda kaotatud seade kohe.
 

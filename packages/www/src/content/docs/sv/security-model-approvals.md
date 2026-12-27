@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sv
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Säkerhetsmodell: godkännanden, nyckelbyte och återställning
@@ -64,7 +64,7 @@ Medan reglaget är på:
 - `rdc` skriver ut en länk och en matchningskod. Öppna länken i en webbläsare eller på en telefon, jämför koden och bekräfta med en passkey. Sedan fortsätter kommandot.
 - Bara en konfiguration från valvet ber om en passkey. En konfiguration som bara är en fil på en dator gör det aldrig.
 - Ett skript, ett schema och en dator som är kopplad med en maskinhemlighet kan inte köra de här kommandona, eftersom ingen finns där och kan svara. `rdc` stoppar direkt med ett fel. Det enda sättet för dem är att stänga av reglaget för hela organisationen.
-- En person utan passkey får ett fel direkt. Personen lägger till en passkey på sidan Valvet och kör kommandot igen. En ensam ägare utan passkey gör först samma sak, även för att stänga av reglaget.
+- En person utan passkey får ett fel direkt. Personen lägger till en passkey på sidan Valvet och kör kommandot igen. Den som är organisationens enda ägare och inte har någon passkey gör först samma sak, även för att stänga av reglaget.
 
 Reglaget skyddar mot misstag. Det stoppar inte någon som har en stulen enhet: `rdc` före version 5.0.0 frågar inte, och en ändrad version kan utelämna frågan. Skydda enheter med diskkryptering och skärmlås, och ta bort en förlorad enhet direkt.
 

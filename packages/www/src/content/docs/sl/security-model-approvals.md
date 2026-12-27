@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: sl
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Varnostni model: odobritve, menjava ključa in obnovitev
@@ -64,7 +64,7 @@ Dokler je stikalo vklopljeno:
 - `rdc` izpiše povezavo in kodo za ujemanje. Povezavo odprite v brskalniku ali na telefonu, primerjajte kodo in potrdite s ključem za dostop. Nato se ukaz nadaljuje.
 - Ključ za dostop zahteva samo konfiguracija iz trezorja. Konfiguracija, ki je le datoteka v računalniku, ga nikoli ne zahteva.
 - Skript, načrtovano opravilo in računalnik, povezan s skrivnostjo stroja, teh ukazov ne morejo zagnati, ker ni nikogar, ki bi odgovoril. `rdc` se takoj ustavi z napako. Edina pot zanje je, da se stikalo izklopi za celotno organizacijo.
-- Oseba brez ključa za dostop takoj dobi napako. Ključ za dostop doda na strani Trezor in znova zažene ukaz. Edini lastnik brez ključa za dostop najprej stori enako, tudi za izklop stikala.
+- Oseba brez ključa za dostop takoj dobi napako. Ključ za dostop doda na strani Trezor in znova zažene ukaz. Kdor je edini lastnik organizacije in nima ključa za dostop, najprej stori enako, tudi za izklop stikala.
 
 Stikalo varuje pred napakami. Ne ustavi nekoga, ki ima ukradeno napravo: `rdc` pred različico 5.0.0 ne vpraša, predelana različica pa lahko vprašanje izpusti. Naprave zaščitite s šifriranjem diska in zaklepanjem zaslona, izgubljeno napravo pa takoj odstranite.
 

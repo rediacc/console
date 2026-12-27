@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung
@@ -64,7 +64,7 @@ Solange der Schalter eingeschaltet ist:
 - `rdc` gibt einen Link und einen Abgleichcode aus. Öffnen Sie den Link in einem Browser oder auf einem Telefon, vergleichen Sie den Code und bestätigen Sie mit einem Passkey. Dann läuft der Befehl weiter.
 - Nur eine Config aus dem Tresor fragt. Eine Config, die nur eine Datei auf einem Computer ist, fragt nie.
 - Ein Skript, ein Zeitplan und ein mit einem Maschinen-Secret verknüpfter Computer können diese Befehle nicht ausführen, weil niemand da ist, der antwortet. `rdc` bricht sofort mit einem Fehler ab. Der einzige Weg für sie ist, den Schalter für die ganze Organisation auszuschalten.
-- Eine Person ohne Passkey erhält sofort einen Fehler. Sie fügt auf der Seite Tresor einen Passkey hinzu und führt den Befehl erneut aus. Ein alleiniger Owner ohne Passkey tut zuerst dasselbe, auch um den Schalter auszuschalten.
+- Eine Person ohne Passkey erhält sofort einen Fehler. Sie fügt auf der Seite Tresor einen Passkey hinzu und führt den Befehl erneut aus. Wer der einzige Owner der Organisation ist und keinen Passkey hat, tut zuerst dasselbe, auch um den Schalter auszuschalten.
 
 Der Schalter schützt vor Fehlern. Er hält niemanden auf, der ein gestohlenes Gerät hat: `rdc` vor Version 5.0.0 fragt nicht, und eine veränderte Version kann die Frage weglassen. Schützen Sie Geräte mit Festplattenverschlüsselung und Bildschirmsperre, und entfernen Sie ein verlorenes Gerät sofort.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: lt
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas
@@ -64,7 +64,7 @@ Kol jungiklis įjungtas:
 - `rdc` parodo nuorodą ir atitikties kodą. Atverkite nuorodą naršyklėje arba telefone, palyginkite kodą ir patvirtinkite prieigos raktu. Tada komanda vykdoma toliau.
 - Prieigos rakto prašo tik konfigūracija iš seifo. Konfigūracija, kuri yra tik failas kompiuteryje, jo niekada neprašo.
 - Scenarijus, suplanuota užduotis ir kompiuteris, susietas su įrenginio paslaptimi, negali vykdyti šių komandų, nes nėra kam atsakyti. `rdc` iš karto sustoja su klaida. Vienintelis būdas jiems yra išjungti jungiklį visai organizacijai.
-- Asmuo be prieigos rakto iš karto gauna klaidą. Jis prideda prieigos raktą puslapyje „Seifas“ ir paleidžia komandą dar kartą. Vienintelis savininkas be prieigos rakto pirmiausia padaro tą patį, taip pat ir norėdamas išjungti jungiklį.
+- Asmuo be prieigos rakto iš karto gauna klaidą. Jis prideda prieigos raktą puslapyje „Seifas“ ir paleidžia komandą dar kartą. Kas yra vienintelis organizacijos savininkas ir neturi prieigos rakto, pirmiausia padaro tą patį, taip pat ir norėdamas išjungti jungiklį.
 
 Jungiklis saugo nuo klaidų. Jis nesustabdo to, kas turi pavogtą įrenginį: senesnis nei 5.0.0 versijos `rdc` neklausia, o kieno nors pakeista programa gali klausimą praleisti. Apsaugokite įrenginius disko šifravimu ir ekrano užraktu, o prarastą įrenginį pašalinkite iš karto.
 

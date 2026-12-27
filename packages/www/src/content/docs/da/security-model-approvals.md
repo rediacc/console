@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: da
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse
@@ -64,7 +64,7 @@ Mens indstillingen er slået til:
 - `rdc` udskriver et link og en matchkode. Åbn linket i en browser eller på en telefon, sammenlign koden, og bekræft med en adgangsnøgle. Derefter fortsætter kommandoen.
 - Kun en konfiguration fra boksen beder om en adgangsnøgle. En konfiguration, der blot er en fil på en computer, gør det aldrig.
 - Et script, en tidsplan og en computer, der er forbundet med en maskinhemmelighed, kan ikke køre disse kommandoer, fordi der ikke er nogen til at svare. `rdc` stopper straks med en fejl. Den eneste vej for dem er at slå indstillingen fra for hele organisationen.
-- En person uden adgangsnøgle får straks en fejl. Personen tilføjer en adgangsnøgle på siden Boks og kører kommandoen igen. En organisations eneste ejer uden adgangsnøgle gør først det samme, også for at slå indstillingen fra.
+- En person uden adgangsnøgle får straks en fejl. Personen tilføjer en adgangsnøgle på siden Boks og kører kommandoen igen. Er man organisationens eneste ejer og har ingen adgangsnøgle, gør man først det samme, også for at slå indstillingen fra.
 
 Indstillingen beskytter mod fejl. Den stopper ikke nogen, der har en stjålet enhed: `rdc` før version 5.0.0 beder ikke om en adgangsnøgle, og en ændret udgave kan udelade spørgsmålet. Beskyt enheder med diskkryptering og skærmlås, og fjern en mistet enhed med det samme.
 

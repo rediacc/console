@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fi
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus
@@ -64,7 +64,7 @@ Kun asetus on käytössä:
 - `rdc` tulostaa linkin ja täsmäytyskoodin. Avaa linkki selaimessa tai puhelimessa, vertaa koodia ja vahvista pääsyavaimella. Sen jälkeen komento jatkuu.
 - Vain holvista tuleva konfiguraatio pyytää pääsyavainta. Konfiguraatio, joka on pelkkä tiedosto tietokoneella, ei pyydä sitä koskaan.
 - Skripti, aikataulu ja konesalaisuudella liitetty tietokone eivät voi suorittaa näitä komentoja, koska kukaan ei ole vastaamassa. `rdc` pysähtyy heti virheeseen. Niille ainoa keino on poistaa asetus käytöstä koko organisaatiolta.
-- Henkilö, jolla ei ole pääsyavainta, saa heti virheen. Hän lisää pääsyavaimen Holvi-sivulla ja suorittaa komennon uudelleen. Organisaation ainoa omistaja, jolla ei ole pääsyavainta, tekee ensin samoin, myös poistaakseen asetuksen käytöstä.
+- Henkilö, jolla ei ole pääsyavainta, saa heti virheen. Hän lisää pääsyavaimen Holvi-sivulla ja suorittaa komennon uudelleen. Jos joku on organisaation ainoa omistaja eikä hänellä ole pääsyavainta, hän tekee ensin samoin, myös poistaakseen asetuksen käytöstä.
 
 Asetus suojaa virheiltä. Se ei pysäytä sitä, jolla on hallussaan varastettu laite: versiota 5.0.0 vanhempi `rdc` ei pyydä pääsyavainta, ja muokattu versio voi jättää kysymyksen pois. Suojaa laitteet levyn salauksella ja näytön lukituksella, ja poista kadonnut laite heti.
 

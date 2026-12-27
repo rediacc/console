@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: es
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Modelo de seguridad: aprobaciones, cambio de clave y recuperación
@@ -64,7 +64,7 @@ Mientras la opción está activada:
 - `rdc` muestra un enlace y un código de coincidencia. Abre el enlace en un navegador o en un teléfono, compara el código y confirma con una passkey. Entonces el comando continúa.
 - Solo pide la passkey una configuración que viene de la bóveda. Una configuración que es solo un archivo en un ordenador nunca la pide.
 - Un script, una programación y un ordenador vinculado con un secreto de máquina no pueden ejecutar estos comandos, porque no hay nadie que responda. `rdc` se detiene al instante con un error. La única forma de que puedan hacerlo es desactivar la opción para toda la organización.
-- Una persona sin passkey recibe un error al instante. Añade una passkey en la página Bóveda y vuelve a ejecutar el comando. El único propietario de la organización, si no tiene passkey, hace primero lo mismo, también para desactivar la opción.
+- Una persona sin passkey recibe un error al instante. Añade una passkey en la página Bóveda y vuelve a ejecutar el comando. Quien sea el único propietario de la organización y no tenga passkey hace primero lo mismo, también para desactivar la opción.
 
 La opción protege contra errores. No detiene a alguien que tiene un dispositivo robado: `rdc` anterior a la versión 5.0.0 no pregunta, y un rdc modificado puede omitir la pregunta. Protege los dispositivos con cifrado de disco y bloqueo de pantalla, y elimina de inmediato un dispositivo perdido.
 

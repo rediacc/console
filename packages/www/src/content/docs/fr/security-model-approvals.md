@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: fr
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Modèle de sécurité : approbations, changement de clé et récupération
@@ -64,7 +64,7 @@ Tant que l'option est activée :
 - `rdc` affiche un lien et un code de correspondance. Ouvrez le lien dans un navigateur ou sur un téléphone, comparez le code et confirmez avec une passkey. La commande continue alors.
 - Seule une configuration issue du coffre-fort demande une passkey. Une configuration qui n'est qu'un fichier sur un ordinateur n'en demande jamais.
 - Un script, une planification et un ordinateur relié avec un secret de machine ne peuvent pas exécuter ces commandes, car personne n'est là pour répondre. `rdc` s'arrête aussitôt avec une erreur. Le seul moyen pour eux est de désactiver l'option pour toute l'organisation.
-- Une personne sans passkey obtient aussitôt une erreur. Elle ajoute une passkey sur la page Coffre-fort et relance la commande. Le propriétaire unique de l'organisation, s'il n'a pas de passkey, fait d'abord la même chose, y compris pour désactiver l'option.
+- Une personne sans passkey obtient aussitôt une erreur. Elle ajoute une passkey sur la page Coffre-fort et relance la commande. La personne qui est l'unique propriétaire de l'organisation et n'a pas de passkey fait d'abord la même chose, y compris pour désactiver l'option.
 
 L'option protège contre les erreurs. Elle n'arrête pas quelqu'un qui détient un appareil volé : `rdc` avant la version 5.0.0 ne demande rien, et un rdc modifié peut omettre la question. Protégez les appareils avec le chiffrement du disque et un verrouillage d'écran, et retirez immédiatement un appareil perdu.
 

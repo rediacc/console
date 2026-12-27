@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: cs
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Model zabezpečení: schvalování, změna klíče a obnova
@@ -64,7 +64,7 @@ Když je přepínač zapnutý:
 - `rdc` vypíše odkaz a kontrolní kód. Otevřete odkaz v prohlížeči nebo v telefonu, porovnejte kód a potvrďte přístupovým klíčem. Potom příkaz pokračuje.
 - Přístupový klíč vyžaduje jen konfigurace z trezoru. Konfigurace, která je pouze souborem v počítači, ho nevyžaduje nikdy.
 - Skript, naplánovaná úloha a počítač připojený pomocí tajného klíče stroje tyto příkazy spustit nemohou, protože tam není nikdo, kdo by odpověděl. `rdc` hned skončí s chybou. Jedinou cestou je pro ně vypnout přepínač pro celou organizaci.
-- Člověk bez přístupového klíče dostane hned chybu. Přidá si přístupový klíč na stránce Trezor a spustí příkaz znovu. Jediný vlastník bez přístupového klíče udělá nejprve totéž, a to i kvůli vypnutí přepínače.
+- Člověk bez přístupového klíče dostane hned chybu. Přidá si přístupový klíč na stránce Trezor a spustí příkaz znovu. Kdo je jediným vlastníkem organizace a nemá přístupový klíč, udělá nejprve totéž, a to i kvůli vypnutí přepínače.
 
 Přepínač chrání před omyly. Nezastaví někoho, kdo má ukradené zařízení: `rdc` ve verzi starší než 5.0.0 se neptá a někým upravená verze může dotaz vynechat. Chraňte zařízení šifrováním disku a zámkem obrazovky a ztracené zařízení hned odeberte.
 

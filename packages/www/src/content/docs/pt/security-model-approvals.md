@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: pt
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Modelo de segurança: aprovações, mudança de chave e recuperação
@@ -64,7 +64,7 @@ Enquanto a opção está ativada:
 - O `rdc` mostra uma ligação e um código de correspondência. Abra a ligação num navegador ou num telemóvel, compare o código e confirme com uma passkey. Depois o comando prossegue.
 - Só pede a passkey uma configuração que vem do cofre. Uma configuração que é apenas um ficheiro num computador nunca a pede.
 - Um script, um agendamento e um computador ligado com um segredo de máquina não podem executar estes comandos, porque não está lá ninguém para responder. O `rdc` para de imediato com um erro. A única forma de o poderem fazer é desativar a opção para toda a organização.
-- Uma pessoa sem passkey recebe de imediato um erro. Adiciona uma passkey na página Cofre e volta a executar o comando. O único proprietário da organização, se não tiver passkey, faz primeiro o mesmo, também para desativar a opção.
+- Uma pessoa sem passkey recebe de imediato um erro. Adiciona uma passkey na página Cofre e volta a executar o comando. Quem for o único proprietário da organização e não tiver passkey faz primeiro o mesmo, também para desativar a opção.
 
 A opção protege contra enganos. Não impede alguém que tenha um dispositivo roubado: o `rdc` anterior à versão 5.0.0 não pergunta, e um rdc modificado pode omitir a pergunta. Proteja os dispositivos com encriptação do disco e bloqueio de ecrã, e remova de imediato um dispositivo perdido.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: pl
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie
@@ -64,7 +64,7 @@ Gdy przełącznik jest włączony:
 - `rdc` wypisuje link i kod do porównania. Otwórz link w przeglądarce lub na telefonie, porównaj kod i potwierdź kluczem dostępu. Wtedy polecenie wykonuje się dalej.
 - Klucza dostępu wymaga tylko konfiguracja z sejfu. Konfiguracja, która jest zwykłym plikiem na komputerze, nigdy go nie wymaga.
 - Skrypt, harmonogram i komputer połączony za pomocą sekretu maszyny nie mogą uruchamiać tych poleceń, ponieważ nie ma tam nikogo, kto mógłby odpowiedzieć. `rdc` od razu kończy działanie z błędem. Jedyne rozwiązanie dla nich to wyłączenie przełącznika dla całej organizacji.
-- Osoba bez klucza dostępu od razu otrzymuje błąd. Dodaje klucz dostępu na stronie Sejf i uruchamia polecenie ponownie. Jedyny właściciel bez klucza dostępu najpierw robi to samo, także po to, aby wyłączyć przełącznik.
+- Osoba bez klucza dostępu od razu otrzymuje błąd. Dodaje klucz dostępu na stronie Sejf i uruchamia polecenie ponownie. Kto jest jedynym właścicielem organizacji i nie ma klucza dostępu, najpierw robi to samo, także po to, aby wyłączyć przełącznik.
 
 Przełącznik chroni przed pomyłkami. Nie zatrzyma osoby, która ma skradzione urządzenie: `rdc` w wersji starszej niż 5.0.0 nie pyta o klucz dostępu, a przerobiony przez kogoś może to pytanie pominąć. Chroń urządzenia szyfrowaniem dysku i blokadą ekranu, a utracone urządzenie od razu usuń.
 

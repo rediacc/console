@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma
@@ -64,7 +64,7 @@ Ayar açıkken:
 - `rdc` bir bağlantı ve bir eşleşme kodu yazdırır. Bağlantıyı bir tarayıcıda veya telefonda açın, kodu karşılaştırın ve passkey ile onaylayın. Ardından komut devam eder.
 - Yalnızca kasadan gelen bir yapılandırma passkey ister. Yalnızca bilgisayarda duran bir dosya olan yapılandırma hiçbir zaman istemez.
 - Bir betik, bir zamanlanmış görev ve makine gizli değeriyle bağlanmış bir bilgisayar bu komutları çalıştıramaz, çünkü yanıt verecek kimse yoktur. `rdc` hemen bir hata vererek durur. Bunlar için tek yol, ayarı tüm kuruluş için kapatmaktır.
-- Passkey'i olmayan bir kişi hemen bir hata alır. Kasa sayfasında bir passkey ekler ve komutu yeniden çalıştırır. Passkey'i olmayan tek sahip de, ayarı kapatmak için bile, önce aynısını yapar.
+- Passkey'i olmayan bir kişi hemen bir hata alır. Kasa sayfasında bir passkey ekler ve komutu yeniden çalıştırır. Kuruluşun tek sahibi olan ve passkey'i olmayan kişi de, ayarı kapatmak için bile, önce aynısını yapar.
 
 Bu ayar hatalara karşı korur. Çalınmış bir cihazı elinde bulunduran birini durdurmaz: 5.0.0 sürümünden önceki `rdc` sormaz, değiştirilmiş bir rdc ise soruyu atlayabilir. Cihazları disk şifreleme ve ekran kilidiyle koruyun ve kaybolan bir cihazı hemen kaldırın.
 

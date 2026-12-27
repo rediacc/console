@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: hr
-sourceHash: "2d6f8eaf75057aa5"
-sourceCommit: "90b9d26f3863167b2872dde3b5d6317c4d65d8ad"
+sourceHash: "8ff1dececdd79de4"
+sourceCommit: "bd3ea595c1a76ec3d81cc1bf79bcb47bd81804b0"
 ---
 
 # Sigurnosni model: odobrenja, promjena ključa i oporavak
@@ -64,7 +64,7 @@ Dok je prekidač uključen:
 - `rdc` ispisuje poveznicu i kontrolni kod. Otvorite poveznicu u pregledniku ili na telefonu, usporedite kod i potvrdite pristupnim ključem. Zatim se naredba nastavlja.
 - Pristupni ključ traži se samo za konfiguraciju iz trezora. Za konfiguraciju koja je samo datoteka na računalu nikada se ne traži.
 - Skripta, raspored i računalo upisano tajnom stroja ne mogu izvršavati te naredbe jer ondje nema nikoga tko bi odgovorio. `rdc` se odmah zaustavlja s pogreškom. Jedini je način za njih isključiti prekidač za cijelu organizaciju.
-- Osoba bez pristupnog ključa odmah dobiva pogrešku. Dodaje pristupni ključ na stranici Trezor i ponovno pokreće naredbu. Jedini vlasnik bez pristupnog ključa najprije čini isto, i onda kada želi isključiti prekidač.
+- Osoba bez pristupnog ključa odmah dobiva pogrešku. Dodaje pristupni ključ na stranici Trezor i ponovno pokreće naredbu. Tko je jedini vlasnik organizacije i nema pristupni ključ, najprije čini isto, i onda kada želi isključiti prekidač.
 
 Prekidač štiti od pogrešaka. Ne zaustavlja nekoga tko ima ukradeni uređaj: `rdc` prije verzije 5.0.0 ne traži ključ, a verzija koju je netko izmijenio može preskočiti to pitanje. Zaštitite uređaje šifriranjem diska i zaključavanjem zaslona, a izgubljeni uređaj odmah uklonite.
 
