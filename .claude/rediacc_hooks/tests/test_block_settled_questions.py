@@ -325,6 +325,7 @@ def test_the_clause_cut_is_what_admits_the_design_question(monkeypatch):
     [
         ("Should we give every app an emergency button?", 0),
         ("Should we merge now?", 2),
+        ("Should we automerge this change?", 2),
     ],
 )
 def test_a_word_that_holds_merge_inside_is_no_merge_ask(question, code, tmp_path):

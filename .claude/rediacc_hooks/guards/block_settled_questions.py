@@ -67,8 +67,8 @@ PERMISSION = (
     r"(which|what) (branch|worktree|checkout) (should|shall|do you want|would you like)"
 )
 # `pr` may end the text: a sentence or question is no longer followed by the joined header that used to supply the trailing character.
-# `merge` starts at a word boundary: "emergency button" held it inside and refused a product question (2026-12-27).
-OBJECT = r"commit|branch|push|pull request|open a pr|[^a-z]pr([^a-z]|$)|(?<![a-z])merge|worktree"
+# `merge` starts at a word boundary: "emergency button" held it inside and refused a product question (2026-12-27). "automerge" is the one compound that counts.
+OBJECT = r"commit|branch|push|pull request|open a pr|[^a-z]pr([^a-z]|$)|(?<![a-z])(?:auto)?merge|worktree"
 
 # ---- ANCHOR: the permission must GOVERN the object, not merely precede it ---- Both regexes hit anywhere in the question, so a sentence ABOUT the rule was refused as if it were the rule being broken:
 #
@@ -76,7 +76,7 @@ OBJECT = r"commit|branch|push|pull request|open a pr|[^a-z]pr([^a-z]|$)|(?<![a-z
 #
 # That is the mention-vs-target class -- the same one that hit four pre-bash guards on 2026-08-28 -- reaching the pre-ask chain, which check_guard_mention_anchoring.py does not probe (it globs pre-bash only).
 #
-# ANCHOR, DO NOT NARROW: the object list stays exactly as it was. What is added is that no CLAUSE BOUNDARY may sit between the permission and the object. A subordinating conjunction or a comma means the object belongs to a different clause, which is precisely what "a sentence about it" looks like. The direct forms this guard exists for have nothing between them: "should i commit",
+# ANCHOR, DO NOT NARROW: the object list keeps every object it has. What is added is that no CLAUSE BOUNDARY may sit between the permission and the object. A subordinating conjunction or a comma means the object belongs to a different clause, which is precisely what "a sentence about it" looks like. The direct forms this guard exists for have nothing between them: "should i commit",
 # "shall i open a pr", "do you want me to create a branch".
 CLAUSE = (
     r"(^|[^a-z])(why|whether|that|because|how|when|if|before|after|unless|since|instead)"
