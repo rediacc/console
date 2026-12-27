@@ -764,9 +764,9 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
+        "sourceHash": "c4fbb95e3d0507fc5085d99c4111c0d99fe136b695b2730e19339917b491600f"
       },
-      "sourcesHash": "c61de781157a894c6dca591f94db9ab44747cc584d6eae65a670754c91fa9820"
+      "sourcesHash": "30e5704589df0a020ae9e6e6ff6363b0bfe0cd2e71fad55e91ee3c906acafcee"
     },
     "blueprint list": {
       "purpose": "Lists the apps that can be installed, one row each with what the app does and needs. Only apps that were tested on a machine are in it, so the list can be empty.",
@@ -791,9 +791,9 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
+        "sourceHash": "c4fbb95e3d0507fc5085d99c4111c0d99fe136b695b2730e19339917b491600f"
       },
-      "sourcesHash": "49b445ff0f5d3006c1b1be7bc5aab2066a34ab57980f347ff58e6198fb465943"
+      "sourcesHash": "3f641e442136110d5e574da8d730a725cebae389da76dee93632ba90a073c19e"
     },
     "blueprint publish": {
       "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays closed.",
@@ -818,9 +818,9 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
+        "sourceHash": "c4fbb95e3d0507fc5085d99c4111c0d99fe136b695b2730e19339917b491600f"
       },
-      "sourcesHash": "1123e9b571d1709fe0a23a450111248c7f62c57d9448a873bfb28620fe1c40a3"
+      "sourcesHash": "463acdda15a98ab4d941d1b1015f1b2e3ea2b962df07b3d6245f379b31972ddb"
     },
     "blueprint show": {
       "purpose": "Shows what one app needs, which questions it asks and the command that installs it.",
@@ -845,9 +845,9 @@
       "review": {
         "by": "bp7-writer",
         "at": "2026-12-27",
-        "sourceHash": "a8bd644d3b2fba1e943d0ff70b541fa02f77790c1b833203f24bd2c8bc041be9"
+        "sourceHash": "c4fbb95e3d0507fc5085d99c4111c0d99fe136b695b2730e19339917b491600f"
       },
-      "sourcesHash": "a4b2bfda6fe4ed7643b1ab9e32ea2770f2f14c3704c24b9906bd5133f2cd1178"
+      "sourcesHash": "81b2475f5f536415f2717fc283550fdfe84d2abefa8c5b01cf03e4780900f759"
     },
     "cluster create": {
       "purpose": "Provisions a cluster: machines, Ceph pools and Kubernetes. With provider and pool it declares and provisions in one step; without them it provisions a declared one. A run that would replace an existing server is refused.",

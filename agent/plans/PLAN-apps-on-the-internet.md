@@ -122,7 +122,9 @@ Live-Proof: vm, bench -- the engine, rdc and the portal change; the steps AV1 to
 ### Phase D: the private entry
 
 - [ ] AN12 [writer] private/renet/pkg/proxy/infra.go, private/renet/pkg/proxy/entrypoints.go, private/renet/pkg/router/exposure.go: entry points on the address the customer names, and private addresses served there only. It follows the engine's lock around every replacement of the proxy. Owner: lead. Control: a public address of the machine is refused as a private entry; a private address has no route on the public entry points. Accept: `cd private/renet && go test ./pkg/proxy/ ./pkg/router/ -run 'TestPrivateEntry'` (4 days)
+  (corrected 2026-12-27) A name that is served privately still shows its certificate on the public port, and public certificate logs hold the name. The help page says so and names a wildcard certificate as the way to keep a name out of them.
 - [ ] AN13 [writer, wire] packages/cli/src/commands/machine/infra.ts (after BP14 of PLAN-chat-app-installs.md), packages/shared/src/config-schema/schemas.ts, a row in packages/cli/src/config/command-metadata.ts: `rdc machine infra set --private-address`, and the refusal of the state on a machine without one. Owner: lead. Control: `set --state private` on a machine without a private entry is refused with the way to set it. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/infra-private-address.test.ts` (1 day)
+  (corrected 2026-12-27) The address goes to `renet proxy install --configure` as `private_address` on standard input. An engine that lacks the word `renet-knows:private-entry-1` would ignore it, so rdc looks for the word first and refuses with the way to update.
 
 ### Phase E: settings, rdc and portal
 
@@ -164,6 +166,11 @@ Wire: none -- runs that show the phases above on real targets
 - [ ] AV3 [live] The login with a link made on the machine while the machine cannot reach Rediacc, and with the portal's Open entry.
 - [ ] AV4 [live] The login with an own sign-in service on a test machine: a member of a named group gets in, a user outside it does not, and no group named admits nobody.
 - [ ] AV5 [live] The private entry on a machine with a second network: the private address answers there and not on the public address.
+  1. `sudo ss -ltnp` shows ports 80 and 443 on the public and on the private address, and never on 0.0.0.0.
+  2. `curl --resolve <host>:443:<private address>` gets the app, the same with the public address gets 404.
+  3. The private address is taken away and the proxy restarted: public apps answer, and `rdc machine health` names the missing private entry.
+  4. The address comes back: the private entry answers after the next look, without a push.
+  5. The address goes and comes back without a restart of the proxy: the private entry answers again.
 - [ ] AV6 [live] On the eu bench chat: the list is read, an `exposed` advisory brings the card, a close is one click, and a request to open ends in the link.
 - [ ] AV7 [live] Automatic closing with a planted advisory: an app that switched it on closes with a case record, and one that did not stays open.
 

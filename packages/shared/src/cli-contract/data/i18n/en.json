@@ -2350,6 +2350,7 @@
   "commands.repo.delete.keptRoomNow": "If the space is needed now, a person can delete it at once, and it can then not come back: {{command}}",
   "commands.repo.delete.keptRoomSize": "No space is freed until then; after that it is at least about {{size}}.",
   "commands.repo.delete.keptSaveFailed": "\"{{repository}}\" is set aside on \"{{machine}}\", but its config entry could not be saved: {{reason}}. Nothing is lost. Finish the job with: {{command}}",
+  "commands.repo.delete.keptShort": "\"{{machine}}\" named an end that is sooner than seven days: {{when}}. Bring \"{{repository}}\" back before it, or look at the clock of the machine.",
   "commands.repo.delete.kubeNextDown": "Stop it and keep its data",
   "commands.repo.delete.kubeNotSupported": "Refused: {{repository}} is a Kubernetes repository on cluster \"{{cluster}}\", and those cannot be deleted one by one yet. Nothing was stopped or deleted, and its record, license and backups stay as they are. Its data go only with its whole datastore ('rdc datastore delete') or cluster ('rdc cluster destroy {{cluster}}'), and those take every repository in them along.",
   "commands.repo.delete.kubeNotSupportedNext": "What works for a single one:",
