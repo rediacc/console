@@ -47,18 +47,13 @@
 
 import type { StepKey } from '@rediacc/shared/advisory';
 import { deletePageOrigin } from '@rediacc/shared/approval';
-import type {
-  AgentGrantDeletes,
-  EncryptedConfigPayload,
-  RunSlicePolicyKey,
-} from '@rediacc/shared/config-crypto';
+import type { AgentGrantDeletes, EncryptedConfigPayload } from '@rediacc/shared/config-crypto';
 import {
   deriveAuthTag,
   ENVELOPE_VERSION,
   fromBase64,
   hashAuthTag,
   importAesKey,
-  importRunSlicePolicyKey,
   type PolicyKey,
   parseAgentIntentKey,
   selectiveDecryptSlice,
@@ -75,7 +70,14 @@ import {
   parsePolicyRecordField,
 } from '../config/policy-record.js';
 import { deadlineFetch, describeFetchError } from './account-fetch.js';
-import { ceilingMatches, codeOf, type OpenAnswer, stepKeyOf } from './agent-grant-answer.js';
+import {
+  ceilingMatches,
+  codeOf,
+  importPolicyKeys,
+  type OpenAnswer,
+  openAnswerOf,
+  stepKeyOf,
+} from './agent-grant-answer.js';
 import {
   type AgentGrantHandle,
   type AgentGrantSessionsOptions,
@@ -85,7 +87,6 @@ import {
   type SessionRecord,
 } from './agent-grant-session-types.js';
 import {
-  type AgentSessionAnswer,
   documentKey,
   overridesOf,
   parseSecret,
@@ -109,8 +110,6 @@ const API = '/account/api/v1';
 
 /** How long a pushed revocation is remembered: the longest grant lifetime (D54, 30 days). */
 const REVOKED_MEMORY_MS = 30 * 24 * 60 * 60 * 1000;
-
-const ORG_ROLES = new Set<SessionPrincipal['orgRole']>(['owner', 'admin', 'member']);
 
 /**
  * The executor's grant sessions, one per grant id. RAM only; nothing here is written anywhere.
@@ -366,7 +365,7 @@ export class AgentGrantSessions {
         "This agent grant's org-level ceiling does not match the config its slice carries a policy key for. Create the grant again."
       );
     }
-    const policyKeys = await this.importPolicyKeys(answer, grantSlice.policy);
+    const policyKeys = await importPolicyKeys(answer, grantSlice.policy);
     const record: SessionRecord = {
       grantId,
       authTagHash,
@@ -404,32 +403,6 @@ export class AgentGrantSessions {
     return record;
   }
 
-  /**
-   * The grant's policy keys, as its slice carries them, each for its own pointer. A grant with no key for its own
-   * config is refused (clean break: no grant is served without the policy its person is judged by).
-   */
-  private async importPolicyKeys(
-    answer: AgentSessionAnswer,
-    policy: RunSlicePolicyKey[]
-  ): Promise<Map<string, PolicyKey>> {
-    const own = pointerKey(answer.configId, answer.teamId);
-    if (!policy.some((entry) => pointerKey(entry.configId, entry.teamId) === own)) {
-      throw new AgentSessionRefused(
-        'This agent grant carries no policy key for its config, so its policy cannot be read. Create the grant again.'
-      );
-    }
-    const keys = new Map<string, PolicyKey>();
-    for (const entry of policy) {
-      try {
-        keys.set(pointerKey(entry.configId, entry.teamId), await importRunSlicePolicyKey(entry));
-      } catch {
-        // A policy key that does not unwrap is a grant the executor cannot serve: refused, never a raw error.
-        throw new AgentSessionRefused();
-      }
-    }
-    return keys;
-  }
-
   /** `POST /configs/agent-session` under the executor's bearer. A refusal drops any session held for the grant. */
   private async agentSession(grantId: string, authTag: string): Promise<OpenAnswer> {
     let response: Response;
@@ -456,28 +429,11 @@ export class AgentGrantSessions {
         `The account server answered ${response.status} to the grant's session request.`
       );
     }
-    const body = (await response.json().catch(() => null)) as
-      | (AgentSessionAnswer & { ceilingConfigId?: unknown })
-      | null;
-    if (
-      !body ||
-      (body.ceilingConfigId !== undefined &&
-        body.ceilingConfigId !== null &&
-        typeof body.ceilingConfigId !== 'string') ||
-      typeof body.wrappedSlice !== 'string' ||
-      typeof body.configToken !== 'string' ||
-      typeof body.configId !== 'string' ||
-      Number.isNaN(Date.parse(body.expiresAt)) ||
-      !ORG_ROLES.has(body.orgRole) ||
-      typeof body.userEmail !== 'string' ||
-      (body.teamSlug !== null && typeof body.teamSlug !== 'string')
-    ) {
+    const answer = openAnswerOf(await response.json().catch(() => null));
+    if (!answer) {
       throw new AgentSessionUnavailable('The account server answered a malformed grant session.');
     }
-    return {
-      ...body,
-      ceilingConfigId: (body.ceilingConfigId as string | null | undefined) ?? null,
-    };
+    return answer;
   }
 
   /** The record's config at the store's current version, serialized with every other request of the session. */

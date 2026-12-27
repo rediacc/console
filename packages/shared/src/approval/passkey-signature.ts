@@ -105,10 +105,13 @@ interface Parsed {
   signature: Bytes;
 }
 
+/** Both options, because the types of a Worker ask for both. */
+const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false });
+
 function parsed({ response }: SignedAssertion): Parsed | undefined {
   try {
     const clientBytes = bytesOf(response.clientDataJSON);
-    const client = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(clientBytes));
+    const client = JSON.parse(UTF8.decode(clientBytes));
     const data = bytesOf(response.authenticatorData);
     const signature = bytesOf(response.signature);
     if (client === null || typeof client !== 'object' || data.length < MIN_AUTHENTICATOR_DATA) {
@@ -129,7 +132,7 @@ async function factsRefusal(
   if (client.type !== 'webauthn.get') return 'malformed';
   if (client.challenge !== challenge) return 'other-challenge';
   if (client.origin !== key.origin || client.crossOrigin === true) return 'other-origin';
-  const rpHash = await sha256(new TextEncoder().encode(key.rpId));
+  const rpHash = await sha256(new Uint8Array(new TextEncoder().encode(key.rpId)));
   if (!same(data.subarray(0, RP_HASH_BYTES), rpHash)) return 'other-origin';
   const flags = data[RP_HASH_BYTES] ?? 0;
   const there = (flags & FLAG_PRESENT) !== 0 && (flags & FLAG_VERIFIED) !== 0;

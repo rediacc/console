@@ -16,6 +16,7 @@ vi.mock('cloudflare:workers', () => {
   return { DurableObject: Base, WorkerEntrypoint: Base };
 });
 
+import { WK_ACCOUNT_EGRESS_HOST } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { AccountEgress } from '../egress';
 import { executorName } from '../placement';
 import { SPENT_MEMORY_MS, SpentApprovals } from '../spent-approvals';
@@ -160,7 +161,7 @@ describe('the way to it', () => {
     const door = new AccountEgress({ props } as never, env as never);
     const ask = async (body: unknown, path = '/executor/v1/spend-approval', method = 'POST') => {
       const init = method === 'POST' ? { method, body: JSON.stringify(body) } : { method };
-      const res = await door.fetch(new Request(`http://account.internal${path}`, init));
+      const res = await door.fetch(new Request(`http://${WK_ACCOUNT_EGRESS_HOST}${path}`, init));
       return { status: res.status, body: await res.json() };
     };
     return { ask, names, env };

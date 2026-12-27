@@ -19,6 +19,12 @@ import {
   type SignedName,
 } from '@rediacc/shared/approval';
 import {
+  WK_ACCOUNT_DEFAULT_ORIGIN,
+  WK_DATASTORE_PATH,
+  WK_MCP_EU_HOST,
+  WK_MCP_US_HOST,
+} from '@rediacc/shared/config/well-known.generated';
+import {
   type AgentGrantDeletes,
   approvalChallenge,
   newApprovalNonce,
@@ -524,7 +530,10 @@ describe('when the person cannot be asked, the refusal stays as it was', () => {
 });
 
 describe('the deletion of an original', () => {
-  const PAGE = { rpId: 'eu.rediacc.cloud', origin: 'https://mcp.eu.rediacc.cloud' };
+  const PAGE = {
+    rpId: new URL(WK_ACCOUNT_DEFAULT_ORIGIN).hostname,
+    origin: `https://${WK_MCP_EU_HOST}`,
+  };
   const DELETE = ['repo_delete', { ref: 'demo' }] as const;
   const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const stranger = generateKeyPairSync('ec', { namedCurve: 'P-256' });
@@ -541,7 +550,7 @@ describe('the deletion of an original', () => {
   const kept = (until: string) => ({
     ...{ success: true, exitCode: 0, durationMs: 1 },
     stdout: JSON.stringify({
-      ...{ guid: GUID, name: 'demo', until, earliestEnd: until, datastore: '/mnt/rediacc' },
+      ...{ guid: GUID, name: 'demo', until, earliestEnd: until, datastore: WK_DATASTORE_PATH },
       ...{ size: 1, sizeOnlyHere: 1, freeBytes: 1, alreadyAside: false, resumed: false },
       ...{ problem: null, problemText: null, reservedPorts: [], reservedPortsText: null },
     }),
@@ -640,8 +649,8 @@ describe('the deletion of an original', () => {
       /^repository_delete(?!d_list$|_check$)/.test(functionName)
     );
   it.each([
-    ['the portal', 'https://eu.rediacc.cloud'],
-    ['another region', 'https://mcp.us.rediacc.cloud'],
+    ['the portal', WK_ACCOUNT_DEFAULT_ORIGIN],
+    ['another region', `https://${WK_MCP_US_HOST}`],
   ])(
     'a connection whose key signs on the page of %s asks for no delete',
     async (_which, origin) => {
@@ -849,7 +858,7 @@ describe('the deletion of an original', () => {
 
   it.each<[string, Signing]>([
     ['by another passkey', { by: stranger.privateKey }],
-    ['on the portal', { origin: 'https://eu.rediacc.cloud' }],
+    ['on the portal', { origin: WK_ACCOUNT_DEFAULT_ORIGIN }],
     ['as an ordinary approval', { ordinary: true }],
     ['over another time', { changed: { requestedAt: Date.now() + 1 } }],
     ['over another repository', { changed: { guid: 'another' } }],
