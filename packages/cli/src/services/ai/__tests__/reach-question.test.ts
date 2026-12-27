@@ -11,7 +11,8 @@ import { PUBLIC_IS_THEIRS, reachAsk, reachOfAnswer } from '../reach-guidance.js'
 const before = { ...formBlueprints };
 beforeEach(() => {
   const asks = { wordpress: [{ id: 'title', label: 'Title?' }], 'uptime-kuma': [], gitlab: [] };
-  formBlueprints.asksOf = (app) => (asks as Record<string, []>)[app];
+  formBlueprints.asksOf = (app) =>
+    new Map<string, readonly { id: string; label: string }[]>(Object.entries(asks)).get(app);
   formBlueprints.reachOf = (app) =>
     ({
       wordpress: { proposes: 'public' as const },

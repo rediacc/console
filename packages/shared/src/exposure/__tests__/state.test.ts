@@ -75,8 +75,7 @@ describe('a row', () => {
   it.each(['machine', 'repository', 'guid', 'address', 'state'])(
     'is refused without its %s',
     (key) => {
-      const { [key]: _left, ...rest } = row() as Record<string, unknown>;
-      expect(() => parseExposureRow(rest)).toThrow();
+      expect(() => parseExposureRow(row({ [key]: undefined }))).toThrow();
     }
   );
 });

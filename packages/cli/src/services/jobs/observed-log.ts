@@ -117,7 +117,7 @@ async function readOnce(
     const log = await (passingMs === undefined
       ? read(machine, jobId)
       : readWithin(read, machine, jobId, passingMs));
-    return log ?? 'silent';
+    return log === undefined ? 'silent' : log;
   } catch (error) {
     return error instanceof LogTooLongError ? 'too-long' : 'silent';
   }

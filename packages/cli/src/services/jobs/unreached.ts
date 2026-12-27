@@ -44,6 +44,12 @@ export function unreachedReason(error: unknown): UnreachedReason | undefined {
   return error instanceof SshConnectError ? 'no-answer' : undefined;
 }
 
+/** The same for a machine that certainly was not reached: without a better reason it gave no answer. */
+export function reasonOrSilence(error: unknown): UnreachedReason {
+  const reason = unreachedReason(error);
+  return reason ?? 'no-answer';
+}
+
 /** Hold the machine of a ticket before anything else asks it; undefined, and noted on the ticket, when it does not answer soon. */
 export async function reachElsewhere(
   store: TicketStore,
@@ -57,7 +63,7 @@ export async function reachElsewhere(
     return await hold(machine, ELSEWHERE_WAIT_MS);
   } catch (error) {
     report.noAnswer = true;
-    noteUnreached(store, requestId, report, unreachedReason(error) ?? 'no-answer');
+    noteUnreached(store, requestId, report, reasonOrSilence(error));
     return undefined;
   }
 }

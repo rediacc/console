@@ -51,6 +51,7 @@ import {
   ELSEWHERE_WAIT_MS,
   noteUnreached,
   reachElsewhere,
+  reasonOrSilence,
   unreachedReason,
 } from './unreached.js';
 
@@ -324,7 +325,7 @@ function openStepSession(
           deps.warn(abandonedLine(jobId, 'gone'));
           return undefined;
         }
-        tell(error, unreachedReason(error) ?? 'no-answer');
+        tell(error, reasonOrSilence(error));
         report.failed.push(...names.map(stepNameOf));
         return undefined;
       }

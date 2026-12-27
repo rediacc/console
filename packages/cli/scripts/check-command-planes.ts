@@ -167,6 +167,17 @@ const OVERRIDES = new Map<
         'is ever split into an HTTPS half and an SSH half.',
     },
   ],
+  [
+    'mcp',
+    {
+      expectMachineTouching: false,
+      reason:
+        'Graph says machine-touching via commands/mcp/tools.ts -> services/serve/ai-redactor.ts -> ' +
+        'services/ai -> services/serve. `mcp serve` runs each tool as a child process of rdc, which has the ' +
+        'plane of its own command; what it takes from those modules is the masking of an answer, which reads ' +
+        'text and reaches nothing. Drop this override if the masking moves out of the modules of the chat.',
+    },
+  ],
 ]);
 
 // ---------- Check ----------

@@ -2,7 +2,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { createServer, type Server, type Socket } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { SFTPClient } from '../sftp/client.js';
+import { seamedSftpClient } from '../../__tests__/sftp-client-seam.js';
 import { SshConnectError } from '../sftp/connect-error.js';
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -44,7 +44,7 @@ async function silentServer(): Promise<{
 describe('giveUp', () => {
   it('ends a connect whose machine takes the connection and says nothing', async () => {
     const { port, taken, left } = await silentServer();
-    const client = new SFTPClient({
+    const client = seamedSftpClient({
       ...{ host: '127.0.0.1', port, username: 'u', privateKey, timeout: 60_000 },
       // It would be tried after an address that does not answer.
       ipv6: '::1',
@@ -60,7 +60,7 @@ describe('giveUp', () => {
 
   it('ends a connect that has not dialed yet', async () => {
     const { port } = await silentServer();
-    const client = new SFTPClient({
+    const client = seamedSftpClient({
       ...{ host: '127.0.0.1', port, username: 'u', privateKey, timeout: 1_000 },
     });
     // The learned address is looked at first, so no socket is open at this point.

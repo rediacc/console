@@ -158,7 +158,7 @@ export function announcedSecrets(text: string, isPair: IsPair): Text[] {
 }
 
 /** How many backslashes stand before a quote of JSON that is a text in JSON, once, twice and three times over. */
-const ESCAPES = [1, 3, 7];
+const ESCAPES = [1, 3, 7] as const;
 
 /** `text` as the JSON at one depth of escaping reads it, every sign at its place: the quotes of other depths are blanks. */
 const atDepth = (text: string, depth: number): string =>

@@ -196,9 +196,7 @@ describe('an install that cannot go on a form', () => {
   });
   it('is fine with one app that is there, and says nothing of a form without an install', () => {
     expect(installProblems(good, asksOf, names)).toEqual([]);
-    expect(
-      installProblems({ title: 'x', commands: [{ pathKey: 'machine add' }] }, asksOf, names)
-    ).toEqual([]);
+    expect(installProblems({ commands: [{ pathKey: 'machine add' }] }, asksOf, names)).toEqual([]);
   });
 });
 
