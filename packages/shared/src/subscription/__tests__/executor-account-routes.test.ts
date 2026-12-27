@@ -423,7 +423,6 @@ describe('table shape', () => {
       'POST action-requests/:uuid/poll',
       'GET feedback',
       'POST feedback',
-      'POST app-lookup',
       'GET terms/status',
       'GET advisories/feed',
       'POST console/forensics/agent-investigations',

@@ -3,11 +3,10 @@ import {
   chooseVersion,
   githubRepositoryOf,
   type ImageRef,
-  imagesOfProject,
-  type MakerEvidence,
+  type OriginEvidence,
+  originOf,
   parseImageRef,
   projectFiles,
-  proveMaker,
 } from '../index.js';
 
 const ref = (text: string): ImageRef => {
@@ -91,35 +90,29 @@ describe('the files of a project', () => {
   });
 });
 
-describe('the proof of the maker', () => {
-  const judge = (change: Partial<MakerEvidence>, texts: string[] = []) =>
-    proveMaker({
+describe('the origin of an image', () => {
+  const judge = (change: Partial<OriginEvidence>, texts: string[] = []) =>
+    originOf({
       image: ref('some/app'),
       source: 'https://github.com/project/app',
-      repository: { fullName: 'project/app', texts },
+      repository: { fullName: 'project/app', isFork: false, texts },
       ...change,
     });
+  const LINKED = { link: 'both_directions', needsOwnYes: false };
 
-  it('takes the marks of Docker Hub', () => {
-    expect(proveMaker({ image: ref('nginx') })).toEqual({ isProven: true, by: 'docker_official' });
-    expect(judge({ isVerifiedPublisher: true })).toEqual({ isProven: true, by: 'docker_verified' });
+  it('tells the marks of Docker Hub, and none for a registry elsewhere', () => {
+    expect(originOf({ image: ref('nginx') }).mark).toBe('docker_official');
+    expect(judge({ isVerifiedPublisher: true }).mark).toBe('docker_verified');
     const elsewhere = judge({ image: ref('ghcr.io/library/app'), isVerifiedPublisher: true });
-    expect(elsewhere.isProven).toBe(false);
+    expect(elsewhere).not.toHaveProperty('mark');
   });
 
-  it('takes the account at GitHub that owns the repository', () => {
-    expect(judge({ image: ref('ghcr.io/project/server') })).toEqual({
-      isProven: true,
-      by: 'same_owner',
-    });
-    const unlabelled = judge({ image: ref('ghcr.io/project/server'), source: undefined });
-    expect(unlabelled).toEqual({ isProven: true, by: 'same_owner' });
-    expect(judge({ image: ref('ghcr.io/projects/server') }).isProven).toBe(false);
-    const elsewhere = judge({
-      image: ref('ghcr.io/project/server'),
-      source: 'https://github.com/x/y',
-    });
-    expect(elsewhere).toEqual({ isProven: false, why: 'other_source' });
+  it('ties an image to the repository of the same owner at GitHub', () => {
+    const image = ref('ghcr.io/project/server');
+    expect(judge({ image }).link).toBe('same_owner');
+    expect(judge({ image, source: undefined }).link).toBe('same_owner');
+    expect(judge({ image: ref('ghcr.io/projects/server') })).not.toHaveProperty('link');
+    expect(judge({ image, source: 'https://github.com/x/y' }).why).toBe('other_source');
   });
 
   it.each([
@@ -132,7 +125,7 @@ describe('the proof of the maker', () => {
     'It lies at docker.io/some/app.',
     'docker run -d \\\n  --name app -p 80:80 \\\n  -v /srv:/data \\\n  some/app:latest\n',
   ])('takes a project that names the image: %s', (text) => {
-    expect(judge({}, [text])).toEqual({ isProven: true, by: 'named_by_project' });
+    expect(judge({}, [text])).toEqual(LINKED);
   });
 
   it.each([
@@ -143,27 +136,14 @@ describe('the proof of the maker', () => {
     ['a value of the run line', 'docker run -v some/app other/image'],
     ['the command behind the image', 'docker run other/image some/app'],
   ])('does not take %s', (_what, text) => {
-    expect(judge({}, [text])).toEqual({ isProven: false, why: 'not_named_by_project' });
-  });
-
-  it('lists the images of a project, each once', () => {
-    const texts = [
-      'image: postgres:18\nimage: some/app:1.0',
-      'docker pull some/app\nimage: ghcr.io/some/app',
-    ];
-    const images = imagesOfProject({ fullName: 'project/app', texts });
-    expect(images).toHaveLength(3);
-    expect(images).toEqual(
-      expect.arrayContaining([ref('some/app'), ref('postgres'), ref('ghcr.io/some/app')])
-    );
+    expect(judge({}, [text])).toEqual({ why: 'not_named', needsOwnYes: true });
   });
 
   it('does not take the word of the image', () => {
-    const unlabelled = judge({ source: undefined }, ['docker pull some/app']);
-    expect(unlabelled).toEqual({ isProven: false, why: 'no_source' });
-    expect(judge({ repository: undefined })).toEqual({ isProven: false, why: 'no_source' });
-    const forged = judge({ source: 'https://github.com/other/app' }, ['docker pull some/app']);
-    expect(forged).toEqual({ isProven: false, why: 'other_source' });
+    const texts = ['docker pull some/app'];
+    expect(judge({ source: undefined }, texts).why).toBe('no_source');
+    expect(judge({ repository: undefined }).why).toBe('no_source');
+    expect(judge({ source: 'https://github.com/other/app' }, texts).why).toBe('other_source');
   });
 
   it.each([
