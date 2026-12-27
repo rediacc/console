@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: lv
-sourceHash: "5ed8e996a7c658be"
+sourceHash: "086627cc925428f5"
 ---
 
 ISO/IEC 27001:2022 ir starptautisks standarts informācijas drošības pārvaldības sistēmām (ISMS). Atsauce: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -79,6 +79,9 @@ Audita žurnāls rāda, kas izdarīts, nevis to, vai izmaiņa bija apstiprināta
 | Izslēgtie MI režīmi | `console.aiModesDisabled` | A.8.2 |
 | SSH caurlaides termiņš (dienas) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Repozitorija pārņemšana, ko veic cita organizācija | `repository.takeover` | A.5.15, A.5.18 |
+| Atvērtākais lietotnes kopijas palaišanas stāvoklis | `exposure.copiesStart` | A.5.15 |
+| Automātiski aizvērt katru lietotni kritiskas ievainojamības gadījumā | `exposure.autoClose` | A.8.16 |
+| Atvērtākais lietotnes stāvoklis (vēl netiek piedāvāts) | `exposure.appState` | A.5.15 |
 | Atbloķēšanai prasīt piekļuves atslēgu | `config.requirePasskey` | A.8.5 |
 | Atsevišķa apstiprināšanas atslēga | `config.requireSeparateApprovalKey` | A.8.2 |
 | Komandu izolācija | `config.teamIsolation` | A.5.15 |

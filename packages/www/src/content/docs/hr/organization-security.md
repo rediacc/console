@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Sigurnost organizacije
@@ -168,13 +168,13 @@ Redak je u stanju: gotovo, treba napraviti, još nije dostupno (zaštita koju Re
 
 ## Zadržane promjene
 
-Promjena koja ublažava postavku razine ne primjenjuje se odmah, bez obzira na to s koje je stranice provedena: postavke organizacije, postavke sesije, odobrenja i SSH propusnica spremišta konfiguracija, Opasno dopusti, prekidač za ponovnu pozivnicu, zapis pravila ili primjena razine. Odgovor je HTTP 202 s nepromijenjenim vrijednostima, a kartica Sigurnosne promjene na čekanju navodi promjenu.
+Promjena koja ublažava postavku razine ne primjenjuje se odmah, bez obzira na to s koje je stranice provedena: postavke organizacije, postavke sesije, odobrenja i SSH propusnica spremišta konfiguracija, Opasno dopusti, prekidač za ponovnu pozivnicu, zapis pravila ili primjena razine. Na isti se način zadržavaju i dvije vrste postavki bez razine: prekidač protiv brisanja od strane povezanih AI-ja i ograničenja o tome tko može pristupiti aplikacijama. Odgovor je HTTP 202 s nepromijenjenim vrijednostima, a kartica Sigurnosne promjene na čekanju navodi promjenu.
 
 - Drugi vlasnik ili administrator, koji je nije predložio, odobrava je uz dvofaktorsku autentifikaciju i sesiju s povišenim ovlastima, i ona se primjenjuje odmah.
 - Organizacija bez drugog vlasnika ili administratora primjenjuje je nakon 24 sata, osim ako je vlasnik ili administrator prije toga ne otkaže.
 - Zadržana promjena istječe nakon 7 dana i ne primjenjuje ništa.
 
-Pooštravanje se primjenjuje odmah. Obveza pristupnog ključa, zaseban ključ za odobravanje i domene za pozivnice nemaju razine, pa se u oba slučaja primjenjuju odmah. Za predlaganje bilo koje promjene predlagatelj mora imati vlastitu dvofaktorsku autentifikaciju.
+Pooštravanje se primjenjuje odmah. Obveza pristupnog ključa, zaseban ključ za odobravanje i domene za pozivnice u oba se slučaja primjenjuju odmah. Za predlaganje bilo koje promjene predlagatelj mora imati vlastitu dvofaktorsku autentifikaciju.
 
 ## Upozorenja o odstupanju
 

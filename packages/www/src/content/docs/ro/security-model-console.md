@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: ro
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Modelul de securitate: consolă, sisteme și browser
@@ -35,8 +35,8 @@ O configurație este stocată criptat, în părți separate. Browserul sau `rdc`
 |---|---|---|
 | Comandă pe un sistem sau pe un depozit | Acel sistem sau depozit și cele de care depinde, cu datele de autentificare și secretele depozitelor dintre ele. Întotdeauna și părțile de bază: intrarea contului, valorile implicite, cheia SSH a configurației, setările de infrastructură și partea de stare (ID-urile de rețea; poate conține date de certificat) | Comanda s-a încheiat, la fel și orice lucrare al cărei progres îl urmărește |
 | Comandă care nu numește niciun sistem sau depozit, cum ar fi `repo list` pentru toate sistemele | Toate sistemele, toate depozitele cu secretele lor, datastore-urile, clusterele, planurile de backup, tokenurile furnizorilor de cloud și părțile de bază. Nu tokenul DNS Cloudflare și nu cheile furnizorilor de AI | La fel |
-| Comandă pe configurația însăși, cum ar fi `config show` sau `config set` | Întreaga configurație, inclusiv cheile tuturor furnizorilor de AI. Câteva dintre aceste comenzi deschid mai puțin | La fel |
-| Chat AI | Întreaga configurație pe care rulează chatul: cheile SSH, datele de autentificare și secretele tuturor depozitelor, tokenurile furnizorilor de cloud și tokenul DNS Cloudflare. Evidența depozitelor șterse rămâne în browser. Dintre cheile furnizorilor de AI, numai cea în uz și niciuna în cazul unui model furnizat de Rediacc | Răspunsul s-a încheiat și s-au încheiat toate lucrările și sarcinile în fundal pornite de el |
+| Comandă pe configurația însăși, cum ar fi `config show` sau `config set` | Întreaga configurație, inclusiv cheile tuturor furnizorilor de AI. Câteva dintre aceste comenzi deschid mai puțin. `backup store key set` și `backup store key remove` deschid numai cheia spațiului de backup pe care îl numesc | La fel |
+| Chat AI | Întreaga configurație pe care rulează chatul: cheile SSH, datele de autentificare și secretele tuturor depozitelor, tokenurile furnizorilor de cloud și tokenul DNS Cloudflare. Evidența depozitelor șterse rămâne în browser. La fel și cheile care pot șterge în spațiile de backup proprii ale clientului. Dintre cheile furnizorilor de AI, numai cea în uz și niciuna în cazul unui model furnizat de Rediacc | Răspunsul s-a încheiat și s-au încheiat toate lucrările și sarcinile în fundal pornite de el |
 | Testul, lista de modele și introducerea vocală ale unui furnizor de AI | Numai acest furnizor: cheia, adresa și setările lui | Răspunsul s-a încheiat |
 | Execuție programată, fereastră nesupravegheată sau cheie de sistem | Sistemele și depozitele aprobate și părțile de bază. Niciun token de furnizor de cloud și nicio cheie de furnizor de AI | Execuția s-a încheiat. O sarcină în curs poate continua după o fereastră dacă persoana care a deschis fereastra alege acest lucru, dar niciodată după ce aprobarea a expirat |
 | AI conectat prin MCP la distanță | Sistemele și depozitele din autorizație, cu secretele lor (toate, dacă autorizația nu stabilește nicio limită), și părțile de bază. Niciun token de furnizor de cloud și nicio cheie de furnizor de AI | Autorizația s-a încheiat, o versiune mai nouă a înlocuit-o sau serviciul a intrat în repaus. Părțile rămân deschise între apeluri |

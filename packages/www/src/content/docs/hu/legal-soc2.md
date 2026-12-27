@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: hu
-sourceHash: "c10f94882ac5cf14"
+sourceHash: "b4bfa4f041eeec7f"
 ---
 
 A SOC 2 az AICPA tanúsítási keretrendszere. Az auditor azt vizsgálja, hogy egy szervezet kontrolljai működnek-e öt Trust Services kritérium szerint: biztonság, rendelkezésre állás, feldolgozási integritás, bizalmas kezelés és adatvédelem. Hivatkozás: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -77,6 +77,9 @@ A tulajdonosok és az adminisztrátorok ezeket a kontrollokat az egész szerveze
 | Letiltott AI-módok | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH-belépő időhorizontja (nap) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Adattár átvétele másik szervezet által | `repository.takeover` | CC6.2, CC6.3 |
+| Egy alkalmazás másolatának legnyitottabb indítása | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Minden alkalmazás automatikus lezárása kritikus rés esetén | `exposure.autoClose` | CC6.6, CC7.3 |
+| Egy alkalmazás legnyitottabb állapota (még nem elérhető) | `exposure.appState` | CC6.6 |
 | Passkey megkövetelése a feloldáshoz | `config.requirePasskey` | CC6.1 |
 | Külön jóváhagyó kulcs | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Csapatelkülönítés | `config.teamIsolation` | CC6.1, CC6.3 |

@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: th
-sourceHash: "5ed8e996a7c658be"
+sourceHash: "086627cc925428f5"
 ---
 
 ISO/IEC 27001:2022 เป็นมาตรฐานสากลสำหรับระบบบริหารจัดการความมั่นคงปลอดภัยสารสนเทศ (ISMS) อ้างอิง: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
@@ -80,6 +80,9 @@ Rediacc เป็นองค์ประกอบหนึ่งของมา
 | โหมด AI ที่ปิดใช้ | `console.aiModesDisabled` | A.8.2 |
 | ระยะเวลาของบัตรผ่าน SSH (วัน) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | การรับช่วงรีโพซิทอรีโดยองค์กรอื่น | `repository.takeover` | A.5.15, A.5.18 |
+| ระดับการเปิดสูงสุดเมื่อเริ่มสำเนาของแอป | `exposure.copiesStart` | A.5.15 |
+| ปิดการเข้าถึงทุกแอปอัตโนมัติเมื่อมีช่องโหว่ร้ายแรง | `exposure.autoClose` | A.8.16 |
+| สถานะที่เปิดกว้างที่สุดของแอป (ยังไม่มีให้ใช้) | `exposure.appState` | A.5.15 |
 | ต้องใช้พาสคีย์เพื่อปลดล็อก | `config.requirePasskey` | A.8.5 |
 | คีย์อนุมัติแยกต่างหาก | `config.requireSeparateApprovalKey` | A.8.2 |
 | การแยกทีม | `config.teamIsolation` | A.5.15 |

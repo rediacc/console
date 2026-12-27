@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Keamanan Organisasi
@@ -168,13 +168,13 @@ Sebuah baris berstatus selesai, perlu dikerjakan, belum tersedia (perlindungan y
 
 ## Perubahan yang ditahan
 
-Perubahan yang melonggarkan pengaturan tingkat tidak langsung berlaku, dari halaman mana pun dibuat: pengaturan organisasi, pengaturan sesi penyimpanan konfigurasi, persetujuan dan pas SSH, Izin Berbahaya, sakelar undang ulang, catatan kebijakan, atau penerapan tingkat. Jawabannya adalah HTTP 202 dengan nilai yang tidak berubah, dan kartu Perubahan keamanan yang tertunda mencantumkan perubahan tersebut.
+Perubahan yang melonggarkan pengaturan tingkat tidak langsung berlaku, dari halaman mana pun dibuat: pengaturan organisasi, pengaturan sesi penyimpanan konfigurasi, persetujuan dan pas SSH, Izin Berbahaya, sakelar undang ulang, catatan kebijakan, atau penerapan tingkat. Dua jenis pengaturan tanpa tingkat ditahan dengan cara yang sama: sakelar yang melarang penghapusan oleh AI yang terhubung, dan batas tentang siapa yang dapat mengakses aplikasi. Jawabannya adalah HTTP 202 dengan nilai yang tidak berubah, dan kartu Perubahan keamanan yang tertunda mencantumkan perubahan tersebut.
 
 - Pemilik atau admin kedua, bukan yang mengusulkannya, menyetujuinya dengan dua faktor dan sesi terverifikasi (autentikasi ulang), lalu perubahan langsung berlaku.
 - Organisasi tanpa pemilik atau admin kedua menerapkannya setelah 24 jam, kecuali pemilik atau admin membatalkannya lebih dulu.
 - Perubahan yang ditahan kedaluwarsa setelah 7 hari dan tidak menerapkan apa pun.
 
-Pengetatan langsung berlaku. Kewajiban passkey, kunci persetujuan terpisah, dan domain undangan tidak memiliki tingkat, sehingga perubahannya langsung berlaku, baik yang memperketat maupun yang melonggarkan. Mengusulkan perubahan apa pun memerlukan dua faktor milik pengusul sendiri.
+Pengetatan langsung berlaku. Kewajiban passkey, kunci persetujuan terpisah, dan domain undangan langsung berlaku, baik saat diperketat maupun dilonggarkan. Mengusulkan perubahan apa pun memerlukan dua faktor milik pengusul sendiri.
 
 ## Peringatan penyimpangan
 

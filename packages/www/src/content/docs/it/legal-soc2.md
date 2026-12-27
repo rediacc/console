@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: it
-sourceHash: "c10f94882ac5cf14"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "b4bfa4f041eeec7f"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 SOC 2 è un framework di attestazione dell'AICPA. Un revisore verifica se i controlli di un'organizzazione funzionano rispetto a cinque Trust Services Criteria: sicurezza, disponibilità, integrità dell'elaborazione, riservatezza e privacy. Riferimento: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -79,6 +79,9 @@ Proprietari e amministratori impostano questi controlli per l'intera organizzazi
 | Modalità IA disattivate | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Rilevamento del repository da parte di un'altra organizzazione | `repository.takeover` | CC6.2, CC6.3 |
+| Stato più aperto all'avvio di una copia di un'app | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Chiusura automatica di ogni app in caso di falla critica | `exposure.autoClose` | CC6.6, CC7.3 |
+| Stato più aperto di un'app (non ancora offerto) | `exposure.appState` | CC6.6 |
 | Richiedi la passkey per sbloccare | `config.requirePasskey` | CC6.1 |
 | Chiave di approvazione separata | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Isolamento dei team | `config.teamIsolation` | CC6.1, CC6.3 |

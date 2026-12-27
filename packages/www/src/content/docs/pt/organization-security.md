@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
@@ -169,13 +169,13 @@ Uma linha está concluída, por fazer, ainda não disponível (uma proteção qu
 
 ## Alterações retidas
 
-Uma alteração que afrouxa uma configuração de nível não se aplica de imediato, venha de que página vier: as configurações da organização, as configurações de sessão, aprovação e passes SSH do armazenamento de configuração, Permitir por sua conta e risco, o interruptor de novo convite, o registo da política ou a aplicação de um nível. A resposta é HTTP 202 com os valores inalterados, e o cartão Alterações de segurança pendentes mostra a alteração.
+Uma alteração que afrouxa uma configuração de nível não se aplica de imediato, venha de que página vier: as configurações da organização, as configurações de sessão, aprovação e passes SSH do armazenamento de configuração, Permitir por sua conta e risco, o interruptor de novo convite, o registo da política ou a aplicação de um nível. Há dois tipos de configurações sem nível que são retidos da mesma forma: o interruptor contra eliminações por IAs ligadas e os limites sobre quem consegue aceder às aplicações. A resposta é HTTP 202 com os valores inalterados, e o cartão Alterações de segurança pendentes mostra a alteração.
 
 - Um segundo proprietário ou administrador, que não quem a propôs, aprova-a com dois fatores e uma sessão elevada, e ela aplica-se de imediato.
 - Uma organização sem um segundo proprietário ou administrador aplica-a ao fim de 24 horas, a não ser que um proprietário ou administrador a cancele antes.
 - Uma alteração retida expira ao fim de 7 dias e não aplica nada.
 
-Um reforço aplica-se de imediato. A exigência de passkey, a chave de aprovação separada e os domínios de convite não têm níveis, por isso aplicam-se de imediato nos dois sentidos. Propor qualquer alteração exige os dois fatores de quem a propõe.
+Um reforço aplica-se de imediato. A exigência de passkey, a chave de aprovação separada e os domínios de convite aplicam-se de imediato nos dois sentidos. Propor qualquer alteração exige os dois fatores de quem a propõe.
 
 ## Alertas de desvio
 

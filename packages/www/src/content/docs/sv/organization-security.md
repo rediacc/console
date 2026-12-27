@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Organisationens säkerhet
@@ -168,13 +168,13 @@ En rad är klar, att göra, inte tillgänglig än (ett skydd som Rediacc ännu i
 
 ## Pausade ändringar
 
-En ändring som försvagar en nivåinställning gäller inte direkt, oavsett vilken sida den görs på: organisationens inställningar, inställningarna för konfigurationslagrets session, godkännande och SSH-pass, Tillåt farliga åtgärder, reglaget för ny inbjudan, policyposten eller en tillämpning av en nivå. Svaret är HTTP 202 med oförändrade värden, och kortet Väntande säkerhetsändringar listar ändringen.
+En ändring som försvagar en nivåinställning gäller inte direkt, oavsett vilken sida den görs på: organisationens inställningar, inställningarna för konfigurationslagrets session, godkännande och SSH-pass, Tillåt farliga åtgärder, reglaget för ny inbjudan, policyposten eller en tillämpning av en nivå. Två slags inställningar utan nivå pausas på samma sätt: reglaget mot borttagningar av anslutna AI:er och gränserna för vem som kan nå apparna. Svaret är HTTP 202 med oförändrade värden, och kortet Väntande säkerhetsändringar listar ändringen.
 
 - En andra ägare eller administratör, inte den som föreslog ändringen, godkänner den med tvåfaktorsautentisering och en förstärkt session, och den gäller direkt.
 - En organisation utan en andra ägare eller administratör tillämpar den efter 24 timmar, om inte en ägare eller administratör avbryter den dessförinnan.
 - En pausad ändring går ut efter 7 dagar och tillämpar ingenting.
 
-En skärpning gäller direkt. Kravet på passkey, den separata godkännandenyckeln och domänerna för inbjudningar har inga nivåer, så de gäller direkt i båda riktningarna. För att föreslå en ändring behöver den som föreslår den egen tvåfaktorsautentisering.
+En skärpning gäller direkt. Kravet på passkey, den separata godkännandenyckeln och domänerna för inbjudningar gäller direkt i båda riktningarna. För att föreslå en ändring behöver den som föreslår den egen tvåfaktorsautentisering.
 
 ## Varningar om avvikelser
 

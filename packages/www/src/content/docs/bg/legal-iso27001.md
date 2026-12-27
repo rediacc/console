@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: bg
-sourceHash: "5ed8e996a7c658be"
+sourceHash: "086627cc925428f5"
 ---
 
 ISO/IEC 27001:2022 е международният стандарт за системи за управление на сигурността на информацията (СУСИ). Източник: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -79,6 +79,9 @@ Rediacc е една съставна част от техническите ко
 | Изключени AI режими | `console.aiModesDisabled` | A.8.2 |
 | Срок на SSH пропуска (дни) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Поемане на хранилището от друга организация | `repository.takeover` | A.5.15, A.5.18 |
+| Най-отворено начално състояние на копие на приложение | `exposure.copiesStart` | A.5.15 |
+| Всяко приложение да се затваря само при критична уязвимост | `exposure.autoClose` | A.8.16 |
+| Най-отворено състояние на приложение (все още не се предлага) | `exposure.appState` | A.5.15 |
 | Отключване само с ключ за достъп | `config.requirePasskey` | A.8.5 |
 | Отделен ключ за одобрения | `config.requireSeparateApprovalKey` | A.8.2 |
 | Изолация на екипите | `config.teamIsolation` | A.5.15 |

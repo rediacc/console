@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
@@ -169,13 +169,13 @@ Eine Zeile ist erledigt, offen, noch nicht verfügbar (ein Schutz, den Rediacc b
 
 ## Zurückgehaltene Änderungen
 
-Eine Änderung, die eine Stufeneinstellung lockert, gilt nicht sofort, gleich über welche Seite sie kommt: die Org-Einstellungen, die Sitzungs-, Genehmigungs- und SSH-Pass-Einstellungen des Config-Stores, „Auf eigenes Risiko erlauben“, der Schalter für erneute Einladungen, der Policy-Datensatz oder das Anwenden einer Stufe. Die Antwort ist HTTP 202 mit unveränderten Werten, und die Karte Ausstehende Sicherheitsänderungen führt die Änderung auf.
+Eine Änderung, die eine Stufeneinstellung lockert, gilt nicht sofort, gleich über welche Seite sie kommt: die Org-Einstellungen, die Sitzungs-, Genehmigungs- und SSH-Pass-Einstellungen des Config-Stores, „Auf eigenes Risiko erlauben“, der Schalter für erneute Einladungen, der Policy-Datensatz oder das Anwenden einer Stufe. Zwei Arten von Einstellungen ohne Stufe werden auf dieselbe Weise zurückgehalten: der Schalter gegen das Löschen durch verbundene KIs und die Limits dafür, wer die Apps erreichen kann. Die Antwort ist HTTP 202 mit unveränderten Werten, und die Karte Ausstehende Sicherheitsänderungen führt die Änderung auf.
 
 - Ein zweiter Inhaber oder Admin, nicht die Person, die sie vorgeschlagen hat, gibt sie mit 2FA und erhöhter Sitzung frei, und sie gilt sofort.
 - Eine Organisation ohne zweiten Inhaber oder Admin wendet sie nach 24 Stunden an, sofern ein Inhaber oder Admin sie nicht vorher abbricht.
 - Eine zurückgehaltene Änderung verfällt nach 7 Tagen und wendet nichts an.
 
-Eine Verschärfung gilt sofort. Die Passkey-Pflicht, der separate Genehmigungsschlüssel und die Einladungs-Domains haben keine Stufen und gelten daher in beide Richtungen sofort. Jeder Vorschlag braucht die eigene 2FA der vorschlagenden Person.
+Eine Verschärfung gilt sofort. Die Passkey-Pflicht, der separate Genehmigungsschlüssel und die Einladungs-Domains gelten in beide Richtungen sofort. Jeder Vorschlag braucht die eigene 2FA der vorschlagenden Person.
 
 ## Drift-Warnungen
 

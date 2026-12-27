@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ko
-sourceHash: "c10f94882ac5cf14"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "b4bfa4f041eeec7f"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 SOC 2는 AICPA의 인증(attestation) 프레임워크입니다. 감사인은 조직의 통제가 다섯 가지 신뢰 서비스 기준(보안, 가용성, 처리 무결성, 기밀성, 개인정보 보호)에 비추어 작동하는지 시험합니다. 참고: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -79,6 +79,9 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 | AI 모드 비활성화 | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | 다른 조직의 저장소 인수 | `repository.takeover` | CC6.2, CC6.3 |
+| 앱 복사본 시작 시 최대 공개 범위 | `exposure.copiesStart` | CC6.1, CC6.6 |
+| 심각한 취약점이 있으면 모든 앱을 자동으로 닫기 | `exposure.autoClose` | CC6.6, CC7.3 |
+| 앱의 최대 공개 상태(아직 제공되지 않음) | `exposure.appState` | CC6.6 |
 | 잠금 해제에 패스키 필수 | `config.requirePasskey` | CC6.1 |
 | 별도 승인 키 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | 팀 격리 | `config.teamIsolation` | CC6.1, CC6.3 |

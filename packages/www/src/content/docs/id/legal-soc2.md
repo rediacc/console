@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: id
-sourceHash: "c10f94882ac5cf14"
+sourceHash: "b4bfa4f041eeec7f"
 ---
 
 SOC 2 adalah kerangka atestasi dari AICPA. Auditor menguji apakah kontrol sebuah organisasi berfungsi terhadap lima Trust Services Criteria: keamanan, ketersediaan, integritas pemrosesan, kerahasiaan, dan privasi. Referensi: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,9 @@ Pemilik dan admin mengatur kontrol ini untuk seluruh organisasi di halaman Keama
 | Mode AI dinonaktifkan | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Masa berlaku pas SSH (hari) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Pengambilalihan repositori oleh organisasi lain | `repository.takeover` | CC6.2, CC6.3 |
+| Keadaan paling terbuka saat salinan aplikasi dimulai | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Tutup setiap aplikasi secara otomatis saat ada celah kritis | `exposure.autoClose` | CC6.6, CC7.3 |
+| Keadaan paling terbuka sebuah aplikasi (belum ditawarkan) | `exposure.appState` | CC6.6 |
 | Wajibkan passkey untuk membuka kunci | `config.requirePasskey` | CC6.1 |
 | Kunci persetujuan terpisah | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Isolasi tim | `config.teamIsolation` | CC6.1, CC6.3 |

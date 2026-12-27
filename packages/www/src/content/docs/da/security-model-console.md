@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: da
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Sikkerhedsmodel: konsol, maskiner og browser
@@ -35,8 +35,8 @@ En konfiguration opbevares krypteret, i særskilte dele. Browseren eller `rdc` g
 |---|---|---|
 | Kommando på en maskine eller et repository | Den pågældende maskine eller det pågældende repository og det, som den eller det afhænger af, med adgangsoplysningerne og hemmelighederne for de repositories, der er iblandt. Altid også basisdelene: kontoposten, standardindstillingerne, konfigurationens SSH-nøgle, infrastrukturindstillingerne og tilstandsdelen (netværks-id'er, og den kan indeholde certifikatdata) | Kommandoen er afsluttet, og det samme er ethvert job, hvis forløb den følger |
 | Kommando, der ikke nævner nogen maskine eller noget repository, for eksempel `repo list` over alle maskiner | Alle maskiner, alle repositories med deres hemmeligheder, datastores, klynger, sikkerhedskopieringsplaner, tokens til cloududbydere og basisdelene. Ikke Cloudflare DNS-tokenet og ikke nøglerne til AI-udbydere | Det samme |
-| Kommando på selve konfigurationen, for eksempel `config show` eller `config set` | Hele konfigurationen, inklusive nøglerne til alle AI-udbydere. Nogle få af disse kommandoer åbner mindre | Det samme |
-| AI-chat | Hele den konfiguration, som chatten kører på: SSH-nøgler, adgangsoplysninger og hemmeligheder for alle repositories, tokens til cloududbydere og Cloudflare DNS-tokenet. Fortegnelsen over slettede repositories bliver i browseren. Af nøglerne til AI-udbydere kun den, der er i brug, og ingen ved en model, som Rediacc stiller til rådighed | Svaret er afsluttet, og alle job og baggrundsopgaver, som det har startet, er afsluttet |
+| Kommando på selve konfigurationen, for eksempel `config show` eller `config set` | Hele konfigurationen, inklusive nøglerne til alle AI-udbydere. Nogle få af disse kommandoer åbner mindre. `backup store key set` og `backup store key remove` åbner kun nøglen til det backuplager, som de nævner | Det samme |
+| AI-chat | Hele den konfiguration, som chatten kører på: SSH-nøgler, adgangsoplysninger og hemmeligheder for alle repositories, tokens til cloududbydere og Cloudflare DNS-tokenet. Fortegnelsen over slettede repositories bliver i browseren. Det gør også de nøgler, der kan slette i kundens egne backuplagre. Af nøglerne til AI-udbydere kun den, der er i brug, og ingen ved en model, som Rediacc stiller til rådighed | Svaret er afsluttet, og alle job og baggrundsopgaver, som det har startet, er afsluttet |
 | Test, modelliste og taleinput for en AI-udbyder | Kun denne udbyder: dens nøgle, adresse og indstillinger | Svaret er afsluttet |
 | Planlagt kørsel, uovervåget tidsrum eller maskinnøgle | De godkendte maskiner og repositories og basisdelene. Ingen tokens til cloududbydere og ingen nøgler til AI-udbydere | Kørslen er afsluttet. En igangværende opgave kan fortsætte efter et tidsrum, hvis den person, der åbnede tidsrummet, vælger det, men aldrig efter at godkendelsen er udløbet |
 | AI, der er forbundet via ekstern MCP | Tilladelsens maskiner og repositories med deres hemmeligheder (dem alle, hvis tilladelsen ikke sætter nogen grænse) og basisdelene. Ingen tokens til cloududbydere og ingen nøgler til AI-udbydere | Tilladelsen er ophørt, en nyere version har erstattet den, eller tjenesten er gået i dvale. Delene forbliver åbne mellem kald |

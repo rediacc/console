@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Securitatea organizației
@@ -168,13 +168,13 @@ Un rând este gata, de făcut, încă indisponibil (o protecție pe care Rediacc
 
 ## Modificări reținute
 
-O modificare care relaxează o setare de nivel nu se aplică imediat, indiferent de pagina din care este făcută: setările organizației, setările spațiului de configurații pentru sesiune, aprobare și permisul SSH, Permitere riscantă, comutatorul de reinvitare, înregistrarea politicii sau aplicarea unui nivel. Răspunsul este HTTP 202, cu valorile neschimbate, iar cardul Modificări de securitate în așteptare listează modificarea.
+O modificare care relaxează o setare de nivel nu se aplică imediat, indiferent de pagina din care este făcută: setările organizației, setările spațiului de configurații pentru sesiune, aprobare și permisul SSH, Permitere riscantă, comutatorul de reinvitare, înregistrarea politicii sau aplicarea unui nivel. Două feluri de setări fără nivel sunt reținute în același mod: comutatorul împotriva ștergerilor de către AI-urile conectate și limitele privind cine poate accesa aplicațiile. Răspunsul este HTTP 202, cu valorile neschimbate, iar cardul Modificări de securitate în așteptare listează modificarea.
 
 - Un al doilea proprietar sau administrator, altul decât cel care a propus-o, o aprobă cu autentificare cu doi factori și o sesiune cu privilegii ridicate, iar ea se aplică imediat.
 - O organizație fără un al doilea proprietar sau administrator o aplică după 24 de ore, dacă un proprietar sau un administrator nu o anulează înainte.
 - O modificare reținută expiră după 7 zile și nu aplică nimic.
 
-O înăsprire se aplică imediat. Obligația cheii de acces, cheia de aprobare separată și domeniile de invitare nu au niveluri, deci se aplică imediat în ambele sensuri. Propunerea oricărei modificări cere autentificarea cu doi factori a celui care o propune.
+O înăsprire se aplică imediat. Obligația cheii de acces, cheia de aprobare separată și domeniile de invitare se aplică imediat în ambele sensuri. Propunerea oricărei modificări cere autentificarea cu doi factori a celui care o propune.
 
 ## Alerte de abatere
 

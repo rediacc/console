@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: tr
-sourceHash: "c10f94882ac5cf14"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "b4bfa4f041eeec7f"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 SOC 2, AICPA'nın bir güvence çerçevesidir. Bir denetçi, bir kuruluşun kontrollerinin beş Güven Hizmeti Ölçütüne göre çalışıp çalışmadığını sınar: güvenlik, erişilebilirlik, işleme bütünlüğü, gizlilik ve mahremiyet. Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -79,6 +79,9 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | Yapay zekâ modları kapalı | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Deponun başka bir kuruluş tarafından devralınması | `repository.takeover` | CC6.2, CC6.3 |
+| Bir uygulama kopyasının en açık başlangıç durumu | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Kritik bir açıkta her uygulamayı kendiliğinden kapat | `exposure.autoClose` | CC6.6, CC7.3 |
+| Bir uygulamanın en açık durumu (henüz sunulmuyor) | `exposure.appState` | CC6.6 |
 | Kilidi açmak için passkey iste | `config.requirePasskey` | CC6.1 |
 | Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Ekip yalıtımı | `config.teamIsolation` | CC6.1, CC6.3 |

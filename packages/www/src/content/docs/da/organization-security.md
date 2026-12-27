@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Organisationssikkerhed
@@ -168,13 +168,13 @@ En række er udført, mangler, ikke tilgængelig endnu (en beskyttelse, som Redi
 
 ## Tilbageholdte ændringer
 
-En ændring, der lemper en niveauindstilling, virker ikke med det samme, uanset hvilken side den foretages fra: organisationens indstillinger, konfigurationslagerets indstillinger for sessioner, godkendelse og SSH-pas, Tillad med risiko, kontakten Inviter igen efter nøgleskift, politikposten eller anvendelse af et niveau. Svaret er HTTP 202 med uændrede værdier, og kortet Ventende sikkerhedsændringer viser ændringen.
+En ændring, der lemper en niveauindstilling, virker ikke med det samme, uanset hvilken side den foretages fra: organisationens indstillinger, konfigurationslagerets indstillinger for sessioner, godkendelse og SSH-pas, Tillad med risiko, kontakten Inviter igen efter nøgleskift, politikposten eller anvendelse af et niveau. To slags indstillinger uden niveau holdes tilbage på samme måde: kontakten mod sletning udført af forbundne AI'er og grænserne for, hvem der kan nå apps. Svaret er HTTP 202 med uændrede værdier, og kortet Ventende sikkerhedsændringer viser ændringen.
 
 - En anden ejer eller administrator, ikke den, der foreslog den, godkender den med tofaktorgodkendelse og en session med ekstra bekræftelse, og den virker med det samme.
 - En organisation uden en anden ejer eller administrator anvender den efter 24 timer, medmindre en ejer eller administrator annullerer den først.
 - En tilbageholdt ændring udløber efter 7 dage og ændrer intet.
 
-En stramning virker med det samme. Kravet om adgangsnøgle, den separate godkendelsesnøgle og domænerne for invitationer har ingen niveauer, så de virker med det samme i begge retninger. Det kræver forslagsstillerens egen tofaktorgodkendelse at foreslå en ændring.
+En stramning virker med det samme. Kravet om adgangsnøgle, den separate godkendelsesnøgle og domænerne for invitationer virker med det samme i begge retninger. Det kræver forslagsstillerens egen tofaktorgodkendelse at foreslå en ændring.
 
 ## Advarsler om afvigelser
 

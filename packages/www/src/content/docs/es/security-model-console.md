@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: es
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Modelo de seguridad: consola, máquinas y navegador
@@ -35,8 +35,8 @@ Una configuración se guarda cifrada, en partes separadas. El navegador o `rdc` 
 |---|---|---|
 | Comando sobre una máquina o un repositorio | Esa máquina o ese repositorio y aquello de lo que depende, con las credenciales y los secretos de los repositorios incluidos en ello. Siempre también las partes base: la entrada de la cuenta, los valores predeterminados, la clave SSH de la configuración, los ajustes de infraestructura y la parte de estado (ids de red, y puede contener datos de certificados) | El comando ha terminado, y también cualquier trabajo cuyo progreso sigue |
 | Comando que no nombra ninguna máquina ni ningún repositorio, como `repo list` sobre todas las máquinas | Todas las máquinas, todos los repositorios con sus secretos, datastores, clústeres, estrategias de copia de seguridad, tokens de proveedores de nube y las partes base. No el token DNS de Cloudflare ni las claves de los proveedores de IA | Igual que arriba |
-| Comando sobre la propia configuración, como `config show` o `config set` | Toda la configuración, incluidas las claves de todos los proveedores de IA. Unos pocos de estos comandos abren menos | Igual que arriba |
-| Chat de IA | Toda la configuración con la que funciona el chat: claves SSH, credenciales y secretos de todos los repositorios, tokens de proveedores de nube y el token DNS de Cloudflare. El registro de los repositorios eliminados se queda en el navegador. De las claves de los proveedores de IA, solo la que está en uso, y ninguna con un modelo que proporciona Rediacc | La respuesta ha terminado, y han terminado todos los trabajos y tareas en segundo plano que haya iniciado |
+| Comando sobre la propia configuración, como `config show` o `config set` | Toda la configuración, incluidas las claves de todos los proveedores de IA. Unos pocos de estos comandos abren menos. `backup store key set` y `backup store key remove` abren solo la clave del almacén que indican | Igual que arriba |
+| Chat de IA | Toda la configuración con la que funciona el chat: claves SSH, credenciales y secretos de todos los repositorios, tokens de proveedores de nube y el token DNS de Cloudflare. El registro de los repositorios eliminados se queda en el navegador. También se quedan en él las claves que pueden eliminar en los almacenes de copias de seguridad propios del cliente. De las claves de los proveedores de IA, solo la que está en uso, y ninguna con un modelo que proporciona Rediacc | La respuesta ha terminado, y han terminado todos los trabajos y tareas en segundo plano que haya iniciado |
 | Prueba, lista de modelos y entrada de voz de un proveedor de IA | Solo ese proveedor: su clave, su dirección y sus ajustes | La respuesta ha terminado |
 | Ejecución programada, ventana desatendida o clave de máquina | Las máquinas y los repositorios aprobados y las partes base. Ningún token de proveedores de nube ni claves de proveedores de IA | La ejecución ha terminado. Una tarea en curso puede continuar después de una ventana si la persona que abrió la ventana así lo elige, pero nunca después de que la aprobación haya caducado |
 | IA conectada por MCP remoto | Las máquinas y los repositorios de la concesión con sus secretos (todos, si la concesión no fija ningún límite) y las partes base. Ningún token de proveedores de nube ni claves de proveedores de IA | La concesión ha terminado, una versión más reciente la ha sustituido o el servicio se ha puesto en reposo. Las partes permanecen abiertas entre llamadas |

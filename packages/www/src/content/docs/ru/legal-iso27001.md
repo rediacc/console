@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ru
-sourceHash: "5ed8e996a7c658be"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "086627cc925428f5"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 ISO/IEC 27001:2022 это международный стандарт систем управления информационной безопасностью (СУИБ). Источник: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -80,6 +80,9 @@ Rediacc это один из компонентов технических ср�
 | Режимы ИИ отключены | `console.aiModesDisabled` | A.8.2 |
 | Срок действия SSH-пропуска (дни) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Перехват репозитория другой организацией | `repository.takeover` | A.5.15, A.5.18 |
+| Самое открытое состояние копии приложения при запуске | `exposure.copiesStart` | A.5.15 |
+| Автоматически закрывать любое приложение при критической уязвимости | `exposure.autoClose` | A.8.16 |
+| Самое открытое состояние приложения (пока не предлагается) | `exposure.appState` | A.5.15 |
 | Требовать ключ доступа для разблокировки | `config.requirePasskey` | A.8.5 |
 | Отдельный ключ подтверждения | `config.requireSeparateApprovalKey` | A.8.2 |
 | Изоляция команд | `config.teamIsolation` | A.5.15 |

@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: et
-sourceHash: "c10f94882ac5cf14"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "b4bfa4f041eeec7f"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 SOC 2 on AICPA kinnitusraamistik. Audiitor testib, kas organisatsiooni kontrollid toimivad viie usaldusteenuste kriteeriumi vastu: turvalisus, saadavus, töötlemise terviklikkus, konfidentsiaalsus ja privaatsus. Viide: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -79,6 +79,9 @@ Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile p
 | Tehisintellekti režiimid keelatud | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Hoidla ülevõtmine teise organisatsiooni poolt | `repository.takeover` | CC6.2, CC6.3 |
+| Rakenduse koopia kõige avatum käivitusolek | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Iga rakenduse automaatne sulgemine kriitilise augu korral | `exposure.autoClose` | CC6.6, CC7.3 |
+| Rakenduse kõige avatum olek (veel ei pakuta) | `exposure.appState` | CC6.6 |
 | Nõua avamiseks pääsuvõtit | `config.requirePasskey` | CC6.1 |
 | Eraldi kinnitusvõti | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Meeskondade eraldamine | `config.teamIsolation` | CC6.1, CC6.3 |

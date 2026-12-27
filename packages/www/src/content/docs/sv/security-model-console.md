@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: sv
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Säkerhetsmodell: konsol, maskiner och webbläsare
@@ -35,8 +35,8 @@ En konfiguration lagras krypterad, i separata delar. Webbläsaren eller `rdc` ge
 |---|---|---|
 | Kommando på en maskin eller ett repository | Den maskinen eller det repositoryt och det som det är beroende av, med inloggningsuppgifterna och hemligheterna för de repositoryn som finns bland dem. Alltid även grunddelarna: kontoposten, standardvärdena, konfigurationens SSH-nyckel, infrastrukturinställningarna och tillståndsdelen (nätverks-id, och den kan innehålla certifikatdata) | Kommandot har avslutats, och det har även varje jobb vars förlopp det följer |
 | Kommando som inte anger någon maskin eller något repository, till exempel `repo list` över alla maskiner | Alla maskiner, alla repositoryn med deras hemligheter, datalager, kluster, säkerhetskopieringsplaner, tokens till molnleverantörer och grunddelarna. Inte Cloudflare DNS-token och inte AI-leverantörernas nycklar | Samma |
-| Kommando på själva konfigurationen, till exempel `config show` eller `config set` | Hela konfigurationen, även nycklarna till alla AI-leverantörer. Några av dessa kommandon öppnar mindre | Samma |
-| AI-chatt | Hela den konfiguration som chatten arbetar med: SSH-nycklar, inloggningsuppgifter och hemligheter för alla repositoryn, tokens till molnleverantörer och Cloudflare DNS-token. Förteckningen över borttagna repositoryn stannar i webbläsaren. Av nycklarna till AI-leverantörer bara den som används, och ingen med en modell som Rediacc tillhandahåller | Svaret har avslutats, och varje jobb och bakgrundsuppgift som det har startat har avslutats |
+| Kommando på själva konfigurationen, till exempel `config show` eller `config set` | Hela konfigurationen, även nycklarna till alla AI-leverantörer. Några av dessa kommandon öppnar mindre. `backup store key set` och `backup store key remove` öppnar bara nyckeln till det lager som de anger | Samma |
+| AI-chatt | Hela den konfiguration som chatten arbetar med: SSH-nycklar, inloggningsuppgifter och hemligheter för alla repositoryn, tokens till molnleverantörer och Cloudflare DNS-token. Förteckningen över borttagna repositoryn stannar i webbläsaren. Det gör även de nycklar som kan ta bort data i kundens egna lager för säkerhetskopior. Av nycklarna till AI-leverantörer bara den som används, och ingen med en modell som Rediacc tillhandahåller | Svaret har avslutats, och varje jobb och bakgrundsuppgift som det har startat har avslutats |
 | Test, modellista och röstinmatning för en AI-leverantör | Bara den här leverantören: dess nyckel, adress och inställningar | Svaret har avslutats |
 | Schemalagd körning, obevakat fönster eller maskinnyckel | De godkända maskinerna och repositoryna och grunddelarna. Inga tokens till molnleverantörer och inga nycklar till AI-leverantörer | Körningen har avslutats. En pågående uppgift kan fortsätta efter ett fönster om den som öppnade fönstret väljer det, men aldrig efter att godkännandet har upphört att gälla |
 | AI ansluten via fjärr-MCP | Behörighetens maskiner och repositoryn med deras hemligheter (alla, om behörigheten inte sätter någon gräns) och grunddelarna. Inga tokens till molnleverantörer och inga nycklar till AI-leverantörer | Behörigheten har upphört, en nyare version har ersatt den eller tjänsten har gått i viloläge. Delarna förblir öppna mellan anropen |

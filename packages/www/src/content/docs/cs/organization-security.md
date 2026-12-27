@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: cs
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Zabezpečení organizace
@@ -183,13 +183,13 @@ Karta **Kontrolní seznam zabezpečení** vypisuje ochrany, které žádná pře
 ## Pozdržené změny
 <!-- proof: governance -->
 
-Změna, která oslabuje nastavení úrovně, neplatí ihned, ať ji provede kterákoli stránka: nastavení organizace, nastavení relace úložiště konfigurací, schvalování a propustek SSH, Nebezpečně povolit, přepínač nového pozvání, záznam pravidel nebo použití úrovně. Odpovědí je HTTP 202 s nezměněnými hodnotami a karta **Čekající změny zabezpečení** změnu uvede.
+Změna, která oslabuje nastavení úrovně, neplatí ihned, ať ji provede kterákoli stránka: nastavení organizace, nastavení relace úložiště konfigurací, schvalování a propustek SSH, Nebezpečně povolit, přepínač nového pozvání, záznam pravidel nebo použití úrovně. Stejným způsobem se pozdržují dva druhy nastavení bez úrovně: přepínač proti odstraňování připojenými AI a limity toho, kdo se dostane k aplikacím. Odpovědí je HTTP 202 s nezměněnými hodnotami a karta **Čekající změny zabezpečení** změnu uvede.
 
 - Schválí ji druhý vlastník nebo správce (ne ten, kdo ji navrhl) s dvoufaktorovým ověřením a relací se zvýšeným oprávněním, a změna platí ihned.
 - V organizaci bez druhého vlastníka nebo správce se použije po 24 hodinách, pokud ji vlastník nebo správce dřív nezruší.
 - Pozdržená změna po 7 dnech vyprší a nic se nepoužije.
 
-Zpřísnění platí ihned. Požadavek na přístupový klíč, samostatný schvalovací klíč a domény pro pozvánky nemají úrovně, proto platí ihned v obou směrech. Navrhnout jakoukoli změnu může jen ten, kdo má sám dvoufaktorové ověřování.
+Zpřísnění platí ihned. Požadavek na přístupový klíč, samostatný schvalovací klíč a domény pro pozvánky platí ihned v obou směrech. Navrhnout jakoukoli změnu může jen ten, kdo má sám dvoufaktorové ověřování.
 
 ## Upozornění na oslabení
 <!-- proof: drift -->

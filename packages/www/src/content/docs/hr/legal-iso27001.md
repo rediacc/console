@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: hr
-sourceHash: "5ed8e996a7c658be"
+sourceHash: "086627cc925428f5"
 ---
 
 ISO/IEC 27001:2022 međunarodna je norma za sustave upravljanja informacijskom sigurnošću (ISMS). Referenca: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -80,6 +80,9 @@ Vlasnici i administratori postavljaju ove kontrole za cijelu organizaciju na str
 | Onemogućeni AI načini | `console.aiModesDisabled` | A.8.2 |
 | Horizont SSH propusnice (dani) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Preuzimanje repozitorija od strane druge organizacije | `repository.takeover` | A.5.15, A.5.18 |
+| Najotvorenije pokretanje kopije aplikacije | `exposure.copiesStart` | A.5.15 |
+| Automatsko zatvaranje svake aplikacije pri kritičnom propustu | `exposure.autoClose` | A.8.16 |
+| Najotvorenije stanje aplikacije (još se ne nudi) | `exposure.appState` | A.5.15 |
 | Pristupni ključ za otključavanje | `config.requirePasskey` | A.8.5 |
 | Zaseban ključ za odobravanje | `config.requireSeparateApprovalKey` | A.8.2 |
 | Izolacija timova | `config.teamIsolation` | A.5.15 |

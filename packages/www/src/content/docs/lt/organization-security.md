@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Organizacijos saugumas
@@ -168,13 +168,13 @@ Eilutė gali būti įvykdyta, dar neatlikta, dar neprieinama (apsauga, kurios Re
 
 ## Sulaikyti pakeitimai
 
-Pakeitimas, laisvinantis lygio nustatymą, neįsigalioja iškart, nesvarbu, kuriame puslapyje jis atliekamas: organizacijos nustatymuose, konfigūracijų duomenų saugyklos seanso, patvirtinimo ir SSH leidimo nustatymuose, „Leisti rizikingai“, pakartotinio pakvietimo jungiklyje, politikos įraše ar pritaikant lygį. Atsakymas yra HTTP 202 su nepakeistomis reikšmėmis, o kortelėje „Laukiantys saugumo pakeitimai“ pakeitimas įtraukiamas į sąrašą.
+Pakeitimas, laisvinantis lygio nustatymą, neįsigalioja iškart, nesvarbu, kuriame puslapyje jis atliekamas: organizacijos nustatymuose, konfigūracijų duomenų saugyklos seanso, patvirtinimo ir SSH leidimo nustatymuose, „Leisti rizikingai“, pakartotinio pakvietimo jungiklyje, politikos įraše ar pritaikant lygį. Taip pat sulaikomi dviejų rūšių lygio neturintys nustatymai: jungiklis, draudžiantis prijungtiems DI trinti, ir ribos, kas gali pasiekti programas. Atsakymas yra HTTP 202 su nepakeistomis reikšmėmis, o kortelėje „Laukiantys saugumo pakeitimai“ pakeitimas įtraukiamas į sąrašą.
 
 - Antras savininkas ar administratorius (ne tas, kuris pakeitimą pasiūlė) patvirtina jį su dviejų veiksnių autentifikavimu ir padidintų teisių seansu, ir jis įsigalioja iškart.
 - Organizacijoje be antro savininko ar administratoriaus pakeitimas pritaikomas po 24 valandų, nebent savininkas ar administratorius jį anksčiau atšaukia.
 - Sulaikytas pakeitimas po 7 dienų nustoja galioti ir nieko nepakeičia.
 
-Sugriežtinimas įsigalioja iškart. Prieigos rakto reikalavimas, atskiras tvirtinimo raktas ir pakvietimų domenai lygių neturi, todėl abiem atvejais įsigalioja iškart. Norint pasiūlyti bet kokį pakeitimą, pačiam siūlančiajam reikia dviejų veiksnių autentifikavimo.
+Sugriežtinimas įsigalioja iškart. Prieigos rakto reikalavimas, atskiras tvirtinimo raktas ir pakvietimų domenai abiem atvejais įsigalioja iškart. Norint pasiūlyti bet kokį pakeitimą, pačiam siūlančiajam reikia dviejų veiksnių autentifikavimo.
 
 ## Įspėjimai apie nuokrypį
 

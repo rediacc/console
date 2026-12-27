@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
@@ -169,13 +169,13 @@ Una riga è completata, da fare, non ancora disponibile (una protezione che Redi
 
 ## Modifiche trattenute
 
-Una modifica che allenta un'impostazione di livello non vale subito, da qualunque pagina arrivi: le impostazioni dell'organizzazione, le impostazioni di sessione, approvazione e pass SSH dell'archivio di configurazione, Consenti a proprio rischio, l'interruttore di nuovo invito, il record della policy o l'applicazione di un livello. La risposta è HTTP 202 con i valori invariati, e la scheda Modifiche di sicurezza in sospeso mostra la modifica.
+Una modifica che allenta un'impostazione di livello non vale subito, da qualunque pagina arrivi: le impostazioni dell'organizzazione, le impostazioni di sessione, approvazione e pass SSH dell'archivio di configurazione, Consenti a proprio rischio, l'interruttore di nuovo invito, il record della policy o l'applicazione di un livello. Allo stesso modo sono trattenuti due tipi di impostazioni senza livello: l'interruttore contro le eliminazioni da parte delle IA collegate e i limiti su chi può raggiungere le app. La risposta è HTTP 202 con i valori invariati, e la scheda Modifiche di sicurezza in sospeso mostra la modifica.
 
 - Un secondo proprietario o amministratore, diverso da chi l'ha proposta, la approva con l'autenticazione a due fattori e una sessione elevata, e vale subito.
 - Un'organizzazione senza un secondo proprietario o amministratore la applica dopo 24 ore, a meno che un proprietario o un amministratore non la annulli prima.
 - Una modifica trattenuta scade dopo 7 giorni e non applica nulla.
 
-Un irrigidimento vale subito. L'obbligo di passkey, la chiave di approvazione separata e i domini per gli inviti non hanno livelli, quindi valgono subito in entrambe le direzioni. Proporre qualsiasi modifica richiede l'autenticazione a due fattori di chi la propone.
+Un irrigidimento vale subito. L'obbligo di passkey, la chiave di approvazione separata e i domini per gli inviti valgono subito in entrambe le direzioni. Proporre qualsiasi modifica richiede l'autenticazione a due fattori di chi la propone.
 
 ## Avvisi di deriva
 

@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: el
-sourceHash: "c10f94882ac5cf14"
+sourceHash: "b4bfa4f041eeec7f"
 ---
 
 Το SOC 2 είναι ένα πλαίσιο βεβαίωσης του AICPA. Ένας ελεγκτής εξετάζει αν οι δικλίδες ελέγχου ενός οργανισμού λειτουργούν ως προς πέντε κριτήρια Trust Services: ασφάλεια, διαθεσιμότητα, ακεραιότητα επεξεργασίας, εμπιστευτικότητα και απόρρητο. Αναφορά: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,9 @@ sourceHash: "c10f94882ac5cf14"
 | Απενεργοποιημένες λειτουργίες AI | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Εκ των προτέρων υπογραφή πάσων SSH (ημέρες) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Ανάληψη αποθετηρίου από άλλον οργανισμό | `repository.takeover` | CC6.2, CC6.3 |
+| Πιο ανοιχτή εκκίνηση αντιγράφου εφαρμογής | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Αυτόματο κλείσιμο κάθε εφαρμογής σε κρίσιμο κενό | `exposure.autoClose` | CC6.6, CC7.3 |
+| Πιο ανοιχτή κατάσταση εφαρμογής (δεν προσφέρεται ακόμη) | `exposure.appState` | CC6.6 |
 | Απαίτηση κλειδιού πρόσβασης για ξεκλείδωμα | `config.requirePasskey` | CC6.1 |
 | Ξεχωριστό κλειδί έγκρισης | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Απομόνωση ομάδων | `config.teamIsolation` | CC6.1, CC6.3 |

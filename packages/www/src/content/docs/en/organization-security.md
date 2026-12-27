@@ -14,7 +14,7 @@ proofs:
     hash: 3907d3c6b833
   - id: require-route
     ref: private/account/src/routes/org-security.ts#orgSecurityRoute
-    hash: '8fec72243d22'
+    hash: bab593d03ad3
   - id: grace-state
     ref: private/account/src/middleware/require-org-2fa.ts#orgTwoFactorState
     hash: aae523f5fa47
@@ -50,7 +50,7 @@ proofs:
     hash: 2bcd90dba23e
   - id: levels-registry
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: 76066bfd64d0
+    hash: '405956a8ac3c'
   - id: posture
     ref: packages/shared/src/policy/security-levels.ts#computePosture
     hash: 0e144ed8bdb7
@@ -65,7 +65,7 @@ proofs:
     hash: 1e07ea725b74
   - id: governance
     ref: private/account/src/services/org-security/governance.service.ts#OrgSecurityGovernanceService.proposeMany
-    hash: b6a8f45a6b24
+    hash: '60d0fee3e714'
   - id: drift
     ref: private/account/src/services/org-security/drift.service.ts#OrgSecurityDriftService.alert
     hash: '35681e243811'
@@ -246,13 +246,13 @@ A row is done, to do, not available yet (a protection that Rediacc does not offe
 ## Held changes
 <!-- proof: governance -->
 
-A change that loosens a level setting does not apply at once, whichever page makes it: the org settings, the config store session, approval and SSH pass settings, Dangerously allow, the re-invite switch, the policy record or a level apply. The answer is HTTP 202 with the values unchanged, and the Pending security changes card lists the change.
+A change that loosens a level setting does not apply at once, whichever page makes it: the org settings, the config store session, approval and SSH pass settings, Dangerously allow, the re-invite switch, the policy record or a level apply. Two kinds of settings without a level are held in the same way: the switch against deletes by connected AIs, and the limits on who can reach the apps. The answer is HTTP 202 with the values unchanged, and the Pending security changes card lists the change.
 
 - A second owner or admin, not the one who proposed it, approves it with two-factor and an elevated session, and it applies at once.
 - An organization with no second owner or admin applies it after 24 hours, unless an owner or admin cancels it first.
 - A held change expires after 7 days and applies nothing.
 
-A tightening applies at once. The passkey requirement, the separate approval key and the invite domains have no levels, so they apply at once either way. Proposing any change needs the proposer's own two-factor.
+A tightening applies at once. The passkey requirement, the separate approval key and the invite domains apply at once either way. Proposing any change needs the proposer's own two-factor.
 
 ## Drift alerts
 <!-- proof: drift -->

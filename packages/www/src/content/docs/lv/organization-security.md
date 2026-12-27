@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Organizācijas drošība
@@ -168,13 +168,13 @@ Rindas stāvoklis ir Izdarīts, Jāizdara, Vēl nav pieejams (aizsardzība, ko R
 
 ## Aizturētās izmaiņas
 
-Izmaiņa, kas vājina līmeņa iestatījumu, nestājas spēkā uzreiz, lai kurā lapā to veiktu: organizācijas iestatījumos, konfigurāciju krātuves sesijas, apstiprināšanas un SSH caurlaižu iestatījumos, režīmā „Atļaut ar risku”, atkārtota uzaicinājuma slēdzī, politikas ierakstā vai piemērojot līmeni. Atbilde ir HTTP 202 ar nemainītām vērtībām, un izmaiņa parādās kartītē Gaidošās drošības izmaiņas.
+Izmaiņa, kas vājina līmeņa iestatījumu, nestājas spēkā uzreiz, lai kurā lapā to veiktu: organizācijas iestatījumos, konfigurāciju krātuves sesijas, apstiprināšanas un SSH caurlaižu iestatījumos, režīmā „Atļaut ar risku”, atkārtota uzaicinājuma slēdzī, politikas ierakstā vai piemērojot līmeni. Tāpat tiek aizturēti divu veidu iestatījumi, kuriem nav līmeņa: slēdzis pret dzēšanu, ko veic pievienoti MI, un ierobežojumi tam, kas var piekļūt lietotnēm. Atbilde ir HTTP 202 ar nemainītām vērtībām, un izmaiņa parādās kartītē Gaidošās drošības izmaiņas.
 
 - Otrs īpašnieks vai administrators, ne tas, kas to ierosināja, to apstiprina ar divu faktoru autentifikāciju un paaugstinātu sesiju, un tā stājas spēkā uzreiz.
 - Organizācijā bez otra īpašnieka vai administratora tā stājas spēkā pēc 24 stundām, ja vien īpašnieks vai administrators to iepriekš neatceļ.
 - Aizturētas izmaiņas termiņš beidzas pēc 7 dienām, un nekas netiek piemērots.
 
-Pastiprinājums stājas spēkā uzreiz. Piekļuves atslēgas prasībai, atsevišķajai apstiprināšanas atslēgai un uzaicināmajiem domēniem līmeņu nav, tāpēc tie jebkurā gadījumā stājas spēkā uzreiz. Jebkuras izmaiņas ierosināšanai ierosinātājam vajadzīga sava divu faktoru autentifikācija.
+Pastiprinājums stājas spēkā uzreiz. Piekļuves atslēgas prasība, atsevišķā apstiprināšanas atslēga un uzaicināmie domēni jebkurā gadījumā stājas spēkā uzreiz. Jebkuras izmaiņas ierosināšanai ierosinātājam vajadzīga sava divu faktoru autentifikācija.
 
 ## Novirzes brīdinājumi
 

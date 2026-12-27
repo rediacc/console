@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
@@ -169,13 +169,13 @@ Rida on tehtud, tegemata, pole veel saadaval (kaitse, mida Rediacc seni ei paku,
 
 ## Kinnipeetud muudatused
 
-Muudatus, mis leevendab taseme seadet, ei kehti kohe, olenemata lehest, kust see tuleb: organisatsiooni seaded, konfiguratsioonihoidla seansi-, kinnitus- ja SSH-pääsme seaded, Ohtlik lubamine, uuesti kutsumise lüliti, poliitika kirje või taseme rakendamine. Vastus on HTTP 202 muutmata väärtustega ja kaart Ootel turvamuudatused näitab muudatust.
+Muudatus, mis leevendab taseme seadet, ei kehti kohe, olenemata lehest, kust see tuleb: organisatsiooni seaded, konfiguratsioonihoidla seansi-, kinnitus- ja SSH-pääsme seaded, Ohtlik lubamine, uuesti kutsumise lüliti, poliitika kirje või taseme rakendamine. Samal viisil peetakse kinni ka kahte liiki tasemeta seadeid: ühendatud tehisarude tehtavate kustutamiste vastane lüliti ja piirangud sellele, kes rakendustele ligi pääseb. Vastus on HTTP 202 muutmata väärtustega ja kaart Ootel turvamuudatused näitab muudatust.
 
 - Teine omanik või administraator, mitte muudatuse ettepaneku tegija, kinnitab selle kaheastmelise autentimise ja kõrgendatud seansiga ning see kehtib kohe.
 - Organisatsioon, kellel pole teist omanikku ega administraatorit, rakendab selle 24 tunni pärast, kui omanik või administraator seda enne ei tühista.
 - Kinnipeetud muudatus aegub 7 päeva pärast ega rakenda midagi.
 
-Karmistamine kehtib kohe. Pääsuvõtme nõudel, eraldi kinnitusvõtmel ja kutsutavatel domeenidel pole tasemeid, seega kehtivad need kohe mõlemas suunas. Iga muudatuse ettepanek nõuab ettepaneku tegija enda kaheastmelist autentimist.
+Karmistamine kehtib kohe. Pääsuvõtme nõue, eraldi kinnitusvõti ja kutsutavad domeenid kehtivad kohe mõlemas suunas. Iga muudatuse ettepanek nõuab ettepaneku tegija enda kaheastmelist autentimist.
 
 ## Kõrvalekalde hoiatused
 

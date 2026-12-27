@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: hu
-sourceHash: "5ed8e996a7c658be"
+sourceHash: "086627cc925428f5"
 ---
 
 Az ISO/IEC 27001:2022 az információbiztonság-irányítási rendszerek (ISMS) nemzetközi szabványa. Hivatkozás: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -79,6 +79,9 @@ Ezeket a kontrollokat a tulajdonosok és adminisztrátorok az egész szervezetre
 | Letiltott AI-módok | `console.aiModesDisabled` | A.8.2 |
 | SSH-belépő időhorizontja (nap) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Adattár átvétele másik szervezet által | `repository.takeover` | A.5.15, A.5.18 |
+| Egy alkalmazás másolatának legnyitottabb indítása | `exposure.copiesStart` | A.5.15 |
+| Minden alkalmazás automatikus lezárása kritikus rés esetén | `exposure.autoClose` | A.8.16 |
+| Egy alkalmazás legnyitottabb állapota (még nem elérhető) | `exposure.appState` | A.5.15 |
 | Passkey megkövetelése a feloldáshoz | `config.requirePasskey` | A.8.5 |
 | Külön jóváhagyó kulcs | `config.requireSeparateApprovalKey` | A.8.2 |
 | Csapatelkülönítés | `config.teamIsolation` | A.5.15 |

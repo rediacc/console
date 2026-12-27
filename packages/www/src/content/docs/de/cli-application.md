@@ -7,7 +7,7 @@ order: 2
 language: de
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "603908b82356e162"
+sourceHash: "fc12f6b9ea7c5214"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -5308,8 +5308,81 @@ rdc backup status [strategy] [options]
 - show backup status
 
 
+<a id="cli-local-backup-store"></a>
+### 11.11 store
+
+{{t:cli.commands.backup.store.description}}
+
+#### key
+
+{{t:cli.commands.backup.store.key.description}}
+
+<a id="cli-local-backup-store-key-set"></a>
+**set:**
+
+{{t:cli.commands.backup.store.key.set.description}}
+
+```bash
+rdc backup store key set <store> [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--stdin` | {{t:cli.commands.backup.store.key.set.optionStdin}} | {{t:cliReference.optionLabels.no}} | - |
+| `--key-id <value>` | {{t:cli.commands.backup.store.key.set.optionKeyId}} | {{t:cliReference.optionLabels.no}} | - |
+| `--secret <value>` | {{t:cli.commands.backup.store.key.set.optionSecret}} | {{t:cliReference.optionLabels.no}} | - |
+| `--api-token <value>` | {{t:cli.commands.backup.store.key.set.optionApiToken}} | {{t:cliReference.optionLabels.no}} | - |
+
+<a id="cli-local-backup-store-key-set-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- save the delete key of our own bucket
+- give the key that can delete old backups in our own storage
+- change the delete key of a backup store
+- add the Cloudflare token for the lock of our R2 bucket
+- where does the key for cleaning up our own storage go
+
+**{{t:cliReference.cardLabels.for}}**
+
+- save the delete key of an own bucket
+- let a clean-up delete in an own backup store
+
+**{{t:cliReference.cardLabels.notFor}}**
+
+- the token is for making machines at a cloud provider {{t:cliReference.cardLabels.useInstead}}: [`rdc provider add`](#cli-local-provider-add)
+
+
+<a id="cli-local-backup-store-key-remove"></a>
+**remove:**
+
+{{t:cli.commands.backup.store.key.remove.description}}
+
+```bash
+rdc backup store key remove <store>
+```
+<a id="cli-local-backup-store-key-remove-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- remove the delete key of our own bucket
+- forget the key of the backup store
+- take the clean-up key out of the config
+- delete the storage key from this config
+- drop the saved R2 token of a store
+
+**{{t:cliReference.cardLabels.for}}**
+
+- remove the delete key of an own bucket
+- forget the clean-up key of a backup store
+
+**{{t:cliReference.cardLabels.notFor}}**
+
+- the token of a cloud provider goes {{t:cliReference.cardLabels.useInstead}}: [`rdc provider remove`](#cli-local-provider-remove)
+
+
 <a id="cli-local-backup-strategy"></a>
-### 11.11 strategy
+### 11.12 strategy
 
 {{t:cli.commands.backup.strategy.description}}
 
@@ -5498,7 +5571,7 @@ rdc backup strategy show [strategy]
 
 
 <a id="cli-local-backup-reconcile"></a>
-### 11.12 reconcile
+### 11.13 reconcile
 
 {{t:cli.commands.backup.reconcile.description}}
 
@@ -5528,7 +5601,7 @@ rdc backup reconcile [repo-ref] [options]
 
 
 <a id="cli-local-backup-usage"></a>
-### 11.13 usage
+### 11.14 usage
 
 {{t:cli.commands.backup.usage.description}}
 
@@ -5552,7 +5625,7 @@ rdc backup usage
 
 
 <a id="cli-local-backup-verify"></a>
-### 11.14 verify
+### 11.15 verify
 
 {{t:cli.commands.backup.verify.description}}
 
@@ -5585,7 +5658,7 @@ rdc backup verify <repo-ref> [options]
 
 
 <a id="cli-local-backup-snapshots"></a>
-### 11.15 snapshots
+### 11.16 snapshots
 
 {{t:cli.commands.backup.snapshots.description}}
 
@@ -5599,7 +5672,7 @@ rdc backup snapshots delete <repo-ref> <snapshot-id>
 ```
 
 <a id="cli-local-backup-download"></a>
-### 11.16 download
+### 11.17 download
 
 {{t:cli.commands.backup.download.description}}
 
@@ -5625,7 +5698,7 @@ rdc backup download [refs...] [options]
 
 
 <a id="cli-local-backup-upload"></a>
-### 11.17 upload
+### 11.18 upload
 
 {{t:cli.commands.backup.upload.description}}
 
@@ -5647,7 +5720,7 @@ rdc backup upload <image-file> [options]
 
 
 <a id="cli-local-backup-purge"></a>
-### 11.18 purge
+### 11.19 purge
 
 {{t:cli.commands.backup.purge.description}}
 
@@ -5664,7 +5737,7 @@ rdc backup purge [repo-ref] [options]
 
 
 <a id="cli-local-backup-check"></a>
-### 11.19 check
+### 11.20 check
 
 {{t:cli.commands.backup.check.description}}
 
@@ -5694,7 +5767,7 @@ rdc backup check <repo-ref> [options]
 
 
 <a id="cli-local-backup-repair"></a>
-### 11.20 repair
+### 11.21 repair
 
 {{t:cli.commands.backup.repair.description}}
 
@@ -5724,7 +5797,7 @@ rdc backup repair <repo-ref> [options]
 
 
 <a id="cli-local-backup-toc-key"></a>
-### 11.21 toc-key
+### 11.22 toc-key
 
 {{t:cli.commands.backup.tocKey.description}}
 
@@ -5759,7 +5832,7 @@ rdc backup toc-key sync <repo-ref> [options]
 
 
 <a id="cli-local-backup-churn"></a>
-### 11.22 churn
+### 11.23 churn
 
 {{t:cli.commands.backup.churn.description}}
 
@@ -5775,7 +5848,7 @@ rdc backup churn <repo-ref> [options]
 
 
 <a id="cli-local-backup-immutability"></a>
-### 11.23 immutability
+### 11.24 immutability
 
 {{t:cli.commands.backup.immutability.description}}
 
@@ -5813,7 +5886,7 @@ rdc backup immutability set <days>
 ```
 
 <a id="cli-local-backup-undelete"></a>
-### 11.24 undelete
+### 11.25 undelete
 
 {{t:cli.commands.backup.undelete.description}}
 

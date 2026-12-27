@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Organisaation suojaus
@@ -168,13 +168,13 @@ Rivi on joko tehty, tekemättä, ei vielä saatavilla (suojaus, jota Rediacc ei 
 
 ## Odottamaan jäävät muutokset
 
-Tason asetusta löysentävä muutos ei tule voimaan heti, tehtiinpä se millä sivulla tahansa: organisaation asetuksissa, konfiguraatiovaraston istunto-, hyväksyntä- ja SSH-kulkulupa-asetuksissa, asetuksessa Dangerously allow, uudelleenkutsun kytkimessä, käytäntötietueessa tai tason käyttöönotossa. Vastaus on HTTP 202 arvot ennallaan, ja kortti Odottavat tietoturvamuutokset näyttää muutoksen.
+Tason asetusta löysentävä muutos ei tule voimaan heti, tehtiinpä se millä sivulla tahansa: organisaation asetuksissa, konfiguraatiovaraston istunto-, hyväksyntä- ja SSH-kulkulupa-asetuksissa, asetuksessa Dangerously allow, uudelleenkutsun kytkimessä, käytäntötietueessa tai tason käyttöönotossa. Samalla tavalla jäävät odottamaan myös kahdenlaiset asetukset, joilla ei ole tasoa: yhdistettyjen tekoälyjen tekemiä poistoja estävä kytkin ja rajat sille, kuka pääsee sovelluksiin. Vastaus on HTTP 202 arvot ennallaan, ja kortti Odottavat tietoturvamuutokset näyttää muutoksen.
 
 - Toinen omistaja tai ylläpitäjä, ei muutoksen ehdottaja, hyväksyy sen kaksivaiheisella todennuksella ja korotetussa istunnossa, ja se tulee voimaan heti.
 - Organisaatiossa, jossa ei ole toista omistajaa tai ylläpitäjää, muutos tulee voimaan 24 tunnin kuluttua, ellei omistaja tai ylläpitäjä peruuta sitä ensin.
 - Odottamaan jäänyt muutos vanhenee 7 päivän kuluttua eikä muuta mitään.
 
-Kiristys tulee voimaan heti. Pääsyavainvaatimuksella, erillisellä hyväksyntäavaimella ja kutsuttavilla verkkotunnuksilla ei ole tasoja, joten ne tulevat voimaan heti kumpaankin suuntaan. Minkä tahansa muutoksen ehdottaminen vaatii ehdottajan oman kaksivaiheisen todennuksen.
+Kiristys tulee voimaan heti. Pääsyavainvaatimus, erillinen hyväksyntäavain ja kutsuttavat verkkotunnukset tulevat voimaan heti kumpaankin suuntaan. Minkä tahansa muutoksen ehdottaminen vaatii ehdottajan oman kaksivaiheisen todennuksen.
 
 ## Poikkeamahälytykset
 

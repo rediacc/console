@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: cs
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Model zabezpečení: konzole, stroje a prohlížeč
@@ -35,8 +35,8 @@ Konfigurace je uložená zašifrovaná, v oddělených částech. Prohlížeč n
 |---|---|---|
 | Příkaz nad strojem nebo repozitářem | Daný stroj nebo repozitář a to, na čem závisí, včetně přihlašovacích a tajných údajů repozitářů, které k nim patří. Vždy také základní části: záznam účtu, výchozí nastavení, klíč SSH konfigurace, nastavení infrastruktury a stavovou část (ID sítí a může obsahovat data certifikátů) | Příkaz skončil a skončila i každá úloha, jejíž průběh sleduje |
 | Příkaz, který nejmenuje žádný stroj ani repozitář, například `repo list` přes všechny stroje | Všechny stroje, všechny repozitáře s jejich tajnými údaji, datová úložiště, clustery, plány zálohování, tokeny poskytovatelů cloudu a základní části. Ne token DNS Cloudflare a ne klíče poskytovatelů AI | Totéž |
-| Příkaz nad samotnou konfigurací, například `config show` nebo `config set` | Celou konfiguraci včetně klíčů všech poskytovatelů AI. Několik z těchto příkazů otevírá méně | Totéž |
-| AI chat | Celou konfiguraci, nad kterou chat běží: klíče SSH, přihlašovací a tajné údaje všech repozitářů, tokeny poskytovatelů cloudu a token DNS Cloudflare. Záznam o smazaných repozitářích zůstává v prohlížeči. Z klíčů poskytovatelů AI jen ten, který se právě používá, a žádný u modelu, který poskytuje Rediacc | Skončila odpověď a skončila i každá úloha a každý úkol na pozadí, které spustila |
+| Příkaz nad samotnou konfigurací, například `config show` nebo `config set` | Celou konfiguraci včetně klíčů všech poskytovatelů AI. Několik z těchto příkazů otevírá méně. `backup store key set` a `backup store key remove` otevírají jen klíč úložiště, které jmenují | Totéž |
+| AI chat | Celou konfiguraci, nad kterou chat běží: klíče SSH, přihlašovací a tajné údaje všech repozitářů, tokeny poskytovatelů cloudu a token DNS Cloudflare. Záznam o smazaných repozitářích zůstává v prohlížeči. Zůstávají tam i klíče, kterými lze mazat ve vlastních úložištích záloh zákazníka. Z klíčů poskytovatelů AI jen ten, který se právě používá, a žádný u modelu, který poskytuje Rediacc | Skončila odpověď a skončila i každá úloha a každý úkol na pozadí, které spustila |
 | Test, seznam modelů a hlasový vstup poskytovatele AI | Jen tohoto poskytovatele: jeho klíč, adresu a nastavení | Skončila odpověď |
 | Naplánovaný běh, časové okno bez dohledu nebo klíč stroje | Schválené stroje a repozitáře a základní části. Žádné tokeny poskytovatelů cloudu ani klíče poskytovatelů AI | Běh skončil. Běžící úkol může po skončení okna pokračovat, pokud to zvolí osoba, která okno otevřela, nikdy však po vypršení schválení |
 | AI připojená přes vzdálené MCP | Stroje a repozitáře z oprávnění s jejich tajnými údaji (všechny, pokud oprávnění nestanoví žádné omezení) a základní části. Žádné tokeny poskytovatelů cloudu ani klíče poskytovatelů AI | Oprávnění skončilo, nahradila ho novější verze, nebo se služba uspala. Mezi voláními zůstávají části otevřené |

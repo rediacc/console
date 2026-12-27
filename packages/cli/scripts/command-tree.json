@@ -2634,6 +2634,75 @@
             }
           ],
           "subcommands": []
+        },
+        {
+          "name": "store",
+          "descriptionKey": "commands.backup.store.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "key",
+              "descriptionKey": "commands.backup.store.key.description",
+              "options": [],
+              "arguments": [],
+              "subcommands": [
+                {
+                  "name": "set",
+                  "descriptionKey": "commands.backup.store.key.set.description",
+                  "options": [
+                    {
+                      "flags": "--stdin",
+                      "descriptionKey": "commands.backup.store.key.set.optionStdin",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
+                    {
+                      "flags": "--key-id <value>",
+                      "descriptionKey": "commands.backup.store.key.set.optionKeyId",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
+                    {
+                      "flags": "--secret <value>",
+                      "descriptionKey": "commands.backup.store.key.set.optionSecret",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
+                    {
+                      "flags": "--api-token <value>",
+                      "descriptionKey": "commands.backup.store.key.set.optionApiToken",
+                      "mandatory": false,
+                      "defaultValue": null
+                    }
+                  ],
+                  "arguments": [
+                    {
+                      "name": "store",
+                      "required": true,
+                      "variadic": false,
+                      "defaultValue": null
+                    }
+                  ],
+                  "subcommands": []
+                },
+                {
+                  "name": "remove",
+                  "descriptionKey": "commands.backup.store.key.remove.description",
+                  "options": [],
+                  "arguments": [
+                    {
+                      "name": "store",
+                      "required": true,
+                      "variadic": false,
+                      "defaultValue": null
+                    }
+                  ],
+                  "subcommands": []
+                }
+              ]
+            }
+          ]
         }
       ]
     },

@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: sv
-sourceHash: "5ed8e996a7c658be"
+sourceHash: "086627cc925428f5"
 ---
 
 ISO/IEC 27001:2022 är den internationella standarden för ledningssystem för informationssäkerhet (ISMS). Referens: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -79,6 +79,9 @@ Granskningsloggen visar vad som har gjorts, inte om ändringen var godkänd. God
 | Avstängda AI-lägen | `console.aiModesDisabled` | A.8.2 |
 | Giltighetshorisont för SSH-pass (dagar) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | En annan organisations övertagande av ett repository | `repository.takeover` | A.5.15, A.5.18 |
+| Mest öppna start för en kopia av en app | `exposure.copiesStart` | A.5.15 |
+| Stäng varje app automatiskt vid ett kritiskt hål | `exposure.autoClose` | A.8.16 |
+| Mest öppna läge för en app (erbjuds inte än) | `exposure.appState` | A.5.15 |
 | Kräv passkey för upplåsning | `config.requirePasskey` | A.8.5 |
 | Separat godkännandenyckel | `config.requireSeparateApprovalKey` | A.8.2 |
 | Teamisolering | `config.teamIsolation` | A.5.15 |

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Zabezpečenie organizácie
@@ -153,13 +153,13 @@ Karta Kontrolný zoznam zabezpečenia uvádza ochrany, ktoré predvoľba nikdy n
 Riadok je hotovo, treba urobiť, zatiaľ nedostupné (ochrana, ktorú Rediacc ešte neponúka, napríklad zoznam povolených IP adries alebo export auditu) alebo nevzťahuje sa (riadok úložiska konfigurácií v organizácii bez neho, alebo izolácia tímov v organizácii, ktorá na ňu nikdy neprešla, keďže prechod v tejto verzii nie je dostupný). [Jednotné prihlásenie](/sk/docs/single-sign-on), SCIM a overené domény sú voliteľné: každá z týchto položiek je hotová, keď sa už používa, dovtedy sa nevzťahuje a skóre nemení. Skóre je splnená váha delená použiteľnou váhou, zo 100, cez riadky a všetky nastavenia úrovní; nastavenie úrovne sa počíta ako splnené pri hranici úrovne Posilnená alebo prísnejšej.
 
 ## Pozdržané zmeny
-Zmena, ktorá uvoľňuje nastavenie úrovne, neplatí hneď bez ohľadu na to, kde ju urobíte: nastavenia organizácie, nastavenia relácie, schvaľovania a priepustky SSH v úložisku konfigurácií, Rizikové povolenie, prepínač opätovného pozvania, záznam politiky alebo použitie úrovne. Odpoveď je HTTP 202 s nezmenenými hodnotami a karta Čakajúce zmeny zabezpečenia zmenu uvádza.
+Zmena, ktorá uvoľňuje nastavenie úrovne, neplatí hneď bez ohľadu na to, kde ju urobíte: nastavenia organizácie, nastavenia relácie, schvaľovania a priepustky SSH v úložisku konfigurácií, Rizikové povolenie, prepínač opätovného pozvania, záznam politiky alebo použitie úrovne. Rovnako sa pozdržia dva druhy nastavení bez úrovne: prepínač proti odstraňovaniu pripojenými AI a obmedzenia toho, kto sa dostane k aplikáciám. Odpoveď je HTTP 202 s nezmenenými hodnotami a karta Čakajúce zmeny zabezpečenia zmenu uvádza.
 
 - Druhý vlastník alebo správca, nie ten, kto ju navrhol, ju schváli s dvojfaktorovým overením a zvýšenou reláciou a zmena platí hneď.
 - Organizácia bez druhého vlastníka alebo správcu ju použije po 24 hodinách, ak ju vlastník alebo správca predtým nezruší.
 - Pozdržaná zmena po 7 dňoch vyprší a nič nepoužije.
 
-Sprísnenie platí hneď. Požiadavka prístupového kľúča, samostatný schvaľovací kľúč a domény pre pozvánky nemajú úrovne, preto platia hneď v oboch smeroch. Na navrhnutie akejkoľvek zmeny potrebuje navrhovateľ vlastné dvojfaktorové overenie.
+Sprísnenie platí hneď. Požiadavka prístupového kľúča, samostatný schvaľovací kľúč a domény pre pozvánky platia hneď v oboch smeroch. Na navrhnutie akejkoľvek zmeny potrebuje navrhovateľ vlastné dvojfaktorové overenie.
 
 ## Výstrahy pri odchýlke
 Keď sa použije uvoľnenie alebo sa označenie zmení na Vlastné, udalosť `org.security.posture_drift` zaznamená staré a nové označenie, nastavenia, kto zmenu urobil a kto ju schválil. Každý vlastník dostane oznámenie a každý vlastník aj bezpečnostný kontakt dostanú e-mail. Výstraha je povinná: žiadne nastavenie oznámení ju nevypne.

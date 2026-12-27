@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: hu
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Biztonsági modell: konzol, gépek és böngésző
@@ -35,8 +35,8 @@ A konfiguráció titkosítva, külön részekben tárolódik. A böngésző vagy
 |---|---|---|
 | Parancs egy gépen vagy adattáron | Az adott gép vagy adattár és minden, amitől függ, a köztük lévő adattárak hitelesítő adataival és titkaival. Emellett mindig az alaprészek is: a fiókbejegyzés, az alapértékek, a konfiguráció SSH-kulcsa, az infrastruktúra-beállítások és az állapotrész (hálózati azonosítók, és tanúsítványadatokat is tartalmazhat) | Amíg a parancs be nem fejeződik, és vele minden olyan feladat is, amelynek az előrehaladását követi |
 | Gépet vagy adattárat meg nem nevező parancs, például az összes gépre futó `repo list` | Minden gép, minden adattár a titkaival, a datastore-ok, a fürtök, a mentési tervek, a felhőszolgáltatói tokenek és az alaprészek. A Cloudflare DNS-token és az AI-szolgáltatói kulcsok nem | Ugyanaddig |
-| Magán a konfiguráción futó parancs, például a `config show` vagy a `config set` | A teljes konfiguráció, az összes AI-szolgáltató kulcsával együtt. E parancsok közül néhány kevesebbet nyit meg | Ugyanaddig |
-| AI-csevegés | A teljes konfiguráció, amellyel a csevegés dolgozik: SSH-kulcsok, az összes adattár hitelesítő adatai és titkai, felhőszolgáltatói tokenek és a Cloudflare DNS-token. A törölt adattárak nyilvántartása a böngészőben marad. Az AI-szolgáltatói kulcsok közül csak a használatban lévő, a Rediacc által biztosított modellnél pedig egy sem | Amíg a válasz be nem fejeződik, és vele minden feladat és háttérfeladat, amelyet elindított |
+| Magán a konfiguráción futó parancs, például a `config show` vagy a `config set` | A teljes konfiguráció, az összes AI-szolgáltató kulcsával együtt. E parancsok közül néhány kevesebbet nyit meg. A `backup store key set` és a `backup store key remove` csak annak a mentési tárnak a kulcsát nyitja meg, amelyet megnevez | Ugyanaddig |
+| AI-csevegés | A teljes konfiguráció, amellyel a csevegés dolgozik: SSH-kulcsok, az összes adattár hitelesítő adatai és titkai, felhőszolgáltatói tokenek és a Cloudflare DNS-token. A törölt adattárak nyilvántartása a böngészőben marad. Ugyanígy azok a kulcsok is, amelyekkel törölni lehet az ügyfél saját mentési táraiban. Az AI-szolgáltatói kulcsok közül csak a használatban lévő, a Rediacc által biztosított modellnél pedig egy sem | Amíg a válasz be nem fejeződik, és vele minden feladat és háttérfeladat, amelyet elindított |
 | Egy AI-szolgáltató tesztje, modell-listája és beszédbevitele | Csak ez a szolgáltató: a kulcsa, a címe és a beállításai | Amíg a válasz be nem fejeződik |
 | Ütemezett futtatás, felügyelet nélküli időablak vagy gépkulcs | A jóváhagyott gépek és adattárak, valamint az alaprészek. Felhőszolgáltatói tokenek és AI-szolgáltatói kulcsok nem | Amíg a futtatás be nem fejeződik. Egy futó feladat az időablak után is folytatódhat, ha az időablakot megnyitó személy ezt választja, de a jóváhagyás lejárta után soha |
 | Távoli MCP-n keresztül csatlakozó AI | Az engedélyben szereplő gépek és adattárak a titkaikkal (mindegyik, ha az engedély nem szab korlátot), valamint az alaprészek. Felhőszolgáltatói tokenek és AI-szolgáltatói kulcsok nem | Amíg az engedély véget nem ér, egy újabb változat fel nem váltja, vagy a szolgáltatás alvó állapotba nem kerül. A részek a hívások között is nyitva maradnak |

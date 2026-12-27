@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: tr
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Güvenlik modeli: konsol, makineler ve tarayıcı
@@ -35,8 +35,8 @@ Bir yapılandırma, ayrı bölümler halinde şifreli olarak saklanır. Tarayıc
 |---|---|---|
 | Bir makine veya depo üzerinde komut | O makine veya depo ve bağlı olduğu şeyler; bunların arasındaki depoların kimlik bilgileri ve gizli değerleriyle birlikte. Ayrıca her zaman temel bölümler: hesap girdisi, varsayılanlar, yapılandırmanın SSH anahtarı, altyapı ayarları ve durum bölümü (ağ kimlikleri; sertifika verisi de içerebilir) | Komut sona erdi ve ilerlemesini izlediği her iş de sona erdi |
 | `repo list` komutunun tüm makinelerde çalışması gibi, hiçbir makine veya depo belirtmeyen komut | Tüm makineler, gizli değerleriyle birlikte tüm depolar, datastore'lar, kümeler, yedekleme planları, bulut sağlayıcı token'ları ve temel bölümler. Cloudflare DNS token'ı ve yapay zekâ sağlayıcılarının anahtarları açılmaz | Yukarıdakiyle aynı |
-| `config show` veya `config set` gibi, yapılandırmanın kendisi üzerinde komut | Tüm yapay zekâ sağlayıcılarının anahtarları dahil yapılandırmanın tamamı. Bu komutlardan birkaçı daha azını açar | Yukarıdakiyle aynı |
-| Yapay zekâ sohbeti | Sohbetin birlikte çalıştığı yapılandırmanın tamamı: SSH anahtarları, tüm depoların kimlik bilgileri ve gizli değerleri, bulut sağlayıcı token'ları ve Cloudflare DNS token'ı. Silinmiş depoların kaydı tarayıcıda kalır. Yapay zekâ sağlayıcılarının anahtarlarından yalnızca kullanılan; Rediacc'ın sağladığı bir modelde ise hiçbiri | Yanıt sona erdi ve başlattığı her iş ve arka plan görevi sona erdi |
+| `config show` veya `config set` gibi, yapılandırmanın kendisi üzerinde komut | Tüm yapay zekâ sağlayıcılarının anahtarları dahil yapılandırmanın tamamı. Bu komutlardan birkaçı daha azını açar. `backup store key set` ve `backup store key remove` yalnızca adını verdikleri deponun anahtarını açar | Yukarıdakiyle aynı |
+| Yapay zekâ sohbeti | Sohbetin birlikte çalıştığı yapılandırmanın tamamı: SSH anahtarları, tüm depoların kimlik bilgileri ve gizli değerleri, bulut sağlayıcı token'ları ve Cloudflare DNS token'ı. Silinmiş depoların kaydı tarayıcıda kalır. Müşterinin kendi yedek depolarında silme yapabilen anahtarlar da tarayıcıda kalır. Yapay zekâ sağlayıcılarının anahtarlarından yalnızca kullanılan; Rediacc'ın sağladığı bir modelde ise hiçbiri | Yanıt sona erdi ve başlattığı her iş ve arka plan görevi sona erdi |
 | Bir yapay zekâ sağlayıcısının testi, model listesi ve sesle girişi | Yalnızca bu sağlayıcı: anahtarı, adresi ve ayarları | Yanıt sona erdi |
 | Zamanlanmış çalıştırma, gözetimsiz pencere veya makine anahtarı | Onaylanan makineler ve depolar ve temel bölümler. Bulut sağlayıcı token'ları ve yapay zekâ sağlayıcılarının anahtarları açılmaz | Çalıştırma sona erdi. Çalışan bir görev, pencereyi açan kişi bunu seçerse pencereden sonra devam edebilir, ancak onayın süresi dolduktan sonra asla |
 | Uzak MCP üzerinden bağlanan yapay zekâ | Grant'in makineleri ve depoları, gizli değerleriyle birlikte (grant sınır koymuyorsa hepsi) ve temel bölümler. Bulut sağlayıcı token'ları ve yapay zekâ sağlayıcılarının anahtarları açılmaz | Grant sona erdi, daha yeni bir sürüm onun yerini aldı veya hizmet uykuya geçti. Bölümler çağrılar arasında açık kalır |

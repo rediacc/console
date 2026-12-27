@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Bezpieczeństwo organizacji
@@ -183,13 +183,13 @@ Wiersz ma stan: gotowe, do zrobienia, jeszcze niedostępne (zabezpieczenie, któ
 ## Wstrzymane zmiany
 <!-- proof: governance -->
 
-Zmiana rozluźniająca ustawienie poziomu nie działa od razu, niezależnie od strony, z której pochodzi: ustawienia organizacji, ustawienia sesji, zatwierdzania i przepustki SSH magazynu konfiguracji, Niebezpieczne zezwolenie, przełącznik ponownego zapraszania, zapis zasad lub zastosowanie poziomu. Odpowiedzią jest HTTP 202 z niezmienionymi wartościami, a karta Oczekujące zmiany zabezpieczeń wymienia tę zmianę.
+Zmiana rozluźniająca ustawienie poziomu nie działa od razu, niezależnie od strony, z której pochodzi: ustawienia organizacji, ustawienia sesji, zatwierdzania i przepustki SSH magazynu konfiguracji, Niebezpieczne zezwolenie, przełącznik ponownego zapraszania, zapis zasad lub zastosowanie poziomu. W ten sam sposób wstrzymywane są dwa rodzaje ustawień bez poziomu: przełącznik przeciw usuwaniu przez połączone AI oraz ograniczenia tego, kto może dotrzeć do aplikacji. Odpowiedzią jest HTTP 202 z niezmienionymi wartościami, a karta Oczekujące zmiany zabezpieczeń wymienia tę zmianę.
 
 - Drugi właściciel lub administrator, inny niż autor propozycji, zatwierdza ją z uwierzytelnianiem dwuskładnikowym i sesją z podwyższonymi uprawnieniami, i zmiana działa od razu.
 - W organizacji bez drugiego właściciela lub administratora zmiana wchodzi w życie po 24 godzinach, chyba że właściciel lub administrator wcześniej ją anuluje.
 - Wstrzymana zmiana wygasa po 7 dniach i nic nie zmienia.
 
-Zaostrzenie działa od razu. Wymóg klucza dostępu, osobny klucz zatwierdzający i domeny zaproszeń nie mają poziomów, więc i tak działają od razu. Zaproponowanie jakiejkolwiek zmiany wymaga własnego uwierzytelniania dwuskładnikowego osoby proponującej.
+Zaostrzenie działa od razu. Wymóg klucza dostępu, osobny klucz zatwierdzający i domeny zaproszeń działają od razu w obu kierunkach. Zaproponowanie jakiejkolwiek zmiany wymaga własnego uwierzytelniania dwuskładnikowego osoby proponującej.
 
 ## Alerty o odchyleniach
 <!-- proof: drift -->

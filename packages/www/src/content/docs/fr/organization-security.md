@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
@@ -169,13 +169,13 @@ Une ligne est faite, à faire, pas encore disponible (une protection que Rediacc
 
 ## Modifications retenues
 
-Une modification qui assouplit un paramètre de niveau ne s'applique pas immédiatement, quelle que soit la page d'où elle vient : les paramètres de l'organisation, les réglages de session, d'approbation et de pass SSH du stockage de configuration, l'Autorisation à risque, l'interrupteur de réinvitation, l'enregistrement de politique ou l'application d'un niveau. La réponse est HTTP 202 avec les valeurs inchangées, et la carte Modifications de sécurité en attente affiche la modification.
+Une modification qui assouplit un paramètre de niveau ne s'applique pas immédiatement, quelle que soit la page d'où elle vient : les paramètres de l'organisation, les réglages de session, d'approbation et de pass SSH du stockage de configuration, l'Autorisation à risque, l'interrupteur de réinvitation, l'enregistrement de politique ou l'application d'un niveau. Deux sortes de réglages sans niveau sont retenues de la même façon : l'interrupteur contre les suppressions par des IA connectées et les limites sur qui peut accéder aux applications. La réponse est HTTP 202 avec les valeurs inchangées, et la carte Modifications de sécurité en attente affiche la modification.
 
 - Un deuxième propriétaire ou admin, autre que l'auteur de la proposition, l'approuve avec l'authentification à deux facteurs et une session élevée, et elle s'applique immédiatement.
 - Une organisation sans deuxième propriétaire ni admin l'applique après 24 heures, sauf si un propriétaire ou un admin l'annule avant.
 - Une modification retenue expire au bout de 7 jours et n'applique rien.
 
-Un durcissement s'applique immédiatement. L'obligation de passkey, la clé d'approbation distincte et les domaines d'invitation n'ont pas de niveaux : ils s'appliquent donc immédiatement dans les deux sens. Proposer une modification demande l'authentification à deux facteurs de son auteur.
+Un durcissement s'applique immédiatement. L'obligation de passkey, la clé d'approbation distincte et les domaines d'invitation s'appliquent immédiatement dans les deux sens. Proposer une modification demande l'authentification à deux facteurs de son auteur.
 
 ## Alertes de dérive
 

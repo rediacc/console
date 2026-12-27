@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Szervezeti biztonság
@@ -168,13 +168,13 @@ Egy sor lehet kész, teendő, még nem elérhető (olyan védelem, amelyet a Red
 
 ## Visszatartott módosítások
 
-A szintbeállítást lazító módosítás nem lép azonnal érvénybe, bármelyik oldalon történik is: a szervezeti beállításokban, a konfigurációtár munkamenet-, jóváhagyási és SSH-belépő beállításaiban, a Veszélyes engedélyezésnél, az újbóli meghívás kapcsolójánál, az irányelvbejegyzésben vagy egy szint alkalmazásakor. A válasz HTTP 202 változatlan értékekkel, a módosítás pedig a Függőben lévő biztonsági módosítások kártyán jelenik meg.
+A szintbeállítást lazító módosítás nem lép azonnal érvénybe, bármelyik oldalon történik is: a szervezeti beállításokban, a konfigurációtár munkamenet-, jóváhagyási és SSH-belépő beállításaiban, a Veszélyes engedélyezésnél, az újbóli meghívás kapcsolójánál, az irányelvbejegyzésben vagy egy szint alkalmazásakor. Kétféle, szint nélküli beállítást ugyanígy visszatart a rendszer: a csatlakoztatott AI-k általi törlések elleni kapcsolót és az arra vonatkozó korlátokat, hogy ki érheti el az alkalmazásokat. A válasz HTTP 202 változatlan értékekkel, a módosítás pedig a Függőben lévő biztonsági módosítások kártyán jelenik meg.
 
 - Egy második tulajdonos vagy adminisztrátor (nem a javaslattevő) kétlépcsős hitelesítéssel és emelt jogosultságú munkamenetben hagyja jóvá, és azonnal érvénybe lép.
 - Az a szervezet, ahol nincs második tulajdonos vagy adminisztrátor, 24 óra után alkalmazza, hacsak egy tulajdonos vagy adminisztrátor előbb vissza nem vonja.
 - A visszatartott módosítás 7 nap után lejár, és semmit nem alkalmaz.
 
-A szigorítás azonnal érvénybe lép. A passkey-követelménynek, a külön jóváhagyó kulcsnak és a meghívható domaineknek nincsenek szintjei, ezért ezek mindkét irányban azonnal érvénybe lépnek. Bármely módosítás javaslásához a javaslattevő saját kétlépcsős hitelesítése szükséges.
+A szigorítás azonnal érvénybe lép. A passkey-követelmény, a külön jóváhagyó kulcs és a meghívható domainek mindkét irányban azonnal érvénybe lépnek. Bármely módosítás javaslásához a javaslattevő saját kétlépcsős hitelesítése szükséges.
 
 ## Eltérési riasztások
 

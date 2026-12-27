@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: sl
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Varnostni model: konzola, stroji in brskalnik
@@ -35,8 +35,8 @@ Konfiguracija je shranjena šifrirana, v ločenih delih. Brskalnik ali `rdc` da 
 |---|---|---|
 | Ukaz na stroju ali repozitoriju | Ta stroj ali repozitorij in to, od česar je odvisen, s poverilnicami in skrivnostmi repozitorijev med njimi. Vedno tudi osnovni deli: vnos uporabniškega računa, privzete nastavitve, ključ SSH konfiguracije, nastavitve infrastrukture in del s stanjem (ID-ji omrežij, lahko pa hrani tudi podatke potrdil) | Dokler se ne konča ukaz in tudi vsako opravilo, katerega potek spremlja |
 | Ukaz, ki ne navaja stroja ali repozitorija, na primer `repo list` po vseh strojih | Vsi stroji, vsi repozitoriji s svojimi skrivnostmi, shrambe podatkov, gruče, načrti varnostnega kopiranja, žetoni ponudnikov oblaka in osnovni deli. Ne pa žeton DNS Cloudflare in ne ključi ponudnikov UI | Do istega trenutka |
-| Ukaz na sami konfiguraciji, na primer `config show` ali `config set` | Celotna konfiguracija, vključno s ključi vseh ponudnikov UI. Nekaj teh ukazov odpre manj | Do istega trenutka |
-| Klepet z UI | Celotna konfiguracija, s katero dela klepet: ključi SSH, poverilnice in skrivnosti vseh repozitorijev, žetoni ponudnikov oblaka in žeton DNS Cloudflare. Zapis o izbrisanih repozitorijih ostane v brskalniku. Od ključev ponudnikov UI samo tisti, ki je v uporabi, pri modelu, ki ga zagotovi Rediacc, pa nobenega | Dokler se ne končajo odgovor ter vsa opravila in naloge v ozadju, ki jih je sprožil |
+| Ukaz na sami konfiguraciji, na primer `config show` ali `config set` | Celotna konfiguracija, vključno s ključi vseh ponudnikov UI. Nekaj teh ukazov odpre manj. `backup store key set` in `backup store key remove` odpreta samo ključ shrambe, ki jo navedeta | Do istega trenutka |
+| Klepet z UI | Celotna konfiguracija, s katero dela klepet: ključi SSH, poverilnice in skrivnosti vseh repozitorijev, žetoni ponudnikov oblaka in žeton DNS Cloudflare. Zapis o izbrisanih repozitorijih ostane v brskalniku. Tam ostanejo tudi ključi, s katerimi je mogoče brisati v strankinih lastnih shrambah varnostnih kopij. Od ključev ponudnikov UI samo tisti, ki je v uporabi, pri modelu, ki ga zagotovi Rediacc, pa nobenega | Dokler se ne končajo odgovor ter vsa opravila in naloge v ozadju, ki jih je sprožil |
 | Preizkus, seznam modelov in govorni vnos ponudnika UI | Samo ta ponudnik: njegov ključ, naslov in nastavitve | Dokler se odgovor ne konča |
 | Načrtovan zagon, okno brez nadzora ali ključ stroja | Odobreni stroji in repozitoriji ter osnovni deli. Brez žetonov ponudnikov oblaka in brez ključev ponudnikov UI | Dokler se zagon ne konča. Tekoča naloga se lahko po oknu nadaljuje, če se tako odloči oseba, ki je okno odprla, vendar nikoli potem, ko je odobritev potekla |
 | UI, povezana prek oddaljenega MCP | Stroji in repozitoriji dovoljenja s svojimi skrivnostmi (vsi, če dovoljenje ne določa omejitve) in osnovni deli. Brez žetonov ponudnikov oblaka in brez ključev ponudnikov UI | Dokler se dovoljenje ne konča, ga ne nadomesti novejša različica ali storitev ne preide v spanje. Deli ostanejo odprti med klici |

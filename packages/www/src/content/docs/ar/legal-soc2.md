@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ar
-sourceHash: "c10f94882ac5cf14"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "b4bfa4f041eeec7f"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 SOC 2 إطار توثيق من AICPA. يختبر المدقق ما إذا كانت ضوابط المنظمة تعمل وفق خمسة معايير لخدمات الثقة: الأمن والتوفر وسلامة المعالجة والسرية والخصوصية. المرجع: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -79,6 +79,9 @@ SOC 2 إطار توثيق من AICPA. يختبر المدقق ما إذا كان
 | أوضاع الذكاء الاصطناعي معطّلة | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | مدة صلاحية تصريح SSH (أيام) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | استحواذ منظمة أخرى على المستودع | `repository.takeover` | CC6.2, CC6.3 |
+| أكثر الحالات انفتاحًا عند بدء نسخة من تطبيق | `exposure.copiesStart` | CC6.1, CC6.6 |
+| إغلاق كل تطبيق من تلقاء نفسه عند ثغرة حرجة | `exposure.autoClose` | CC6.6, CC7.3 |
+| أكثر حالات التطبيق انفتاحًا (غير متاح بعد) | `exposure.appState` | CC6.6 |
 | اشتراط مفتاح المرور للفتح | `config.requirePasskey` | CC6.1 |
 | مفتاح موافقة منفصل | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | عزل الفرق | `config.teamIsolation` | CC6.1, CC6.3 |

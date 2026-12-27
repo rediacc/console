@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
@@ -169,13 +169,13 @@ Bir satır tamamlandı, yapılacak, henüz kullanılamıyor (IP izin listesi ya 
 
 ## Bekletilen değişiklikler
 
-Bir düzey ayarını gevşeten değişiklik, hangi sayfadan gelirse gelsin hemen uygulanmaz: kuruluş ayarları, yapılandırma deposunun oturum, onay ve SSH geçişi ayarları, Riskli izin, yeniden davet anahtarı, politika kaydı ya da bir düzey uygulaması. Yanıt, değerler değişmeden HTTP 202 olur ve Bekleyen güvenlik değişiklikleri kartı değişikliği listeler.
+Bir düzey ayarını gevşeten değişiklik, hangi sayfadan gelirse gelsin hemen uygulanmaz: kuruluş ayarları, yapılandırma deposunun oturum, onay ve SSH geçişi ayarları, Riskli izin, yeniden davet anahtarı, politika kaydı ya da bir düzey uygulaması. Düzeyi olmayan iki tür ayar da aynı şekilde bekletilir: bağlı yapay zekâların silme isteklerine karşı olan anahtar ve uygulamalara kimlerin erişebileceğine ilişkin sınırlar. Yanıt, değerler değişmeden HTTP 202 olur ve Bekleyen güvenlik değişiklikleri kartı değişikliği listeler.
 
 - Öneren kişi dışında ikinci bir sahip ya da yönetici, iki faktör ve yükseltilmiş oturumla onaylar; değişiklik hemen uygulanır.
 - İkinci bir sahibi ya da yöneticisi olmayan kuruluş, bir sahip ya da yönetici daha önce iptal etmezse değişikliği 24 saat sonra uygular.
 - Bekletilen bir değişikliğin süresi 7 gün sonra dolar ve hiçbir şey uygulanmaz.
 
-Sıkılaştırma hemen uygulanır. Passkey zorunluluğunun, ayrı onay anahtarının ve davet alan adlarının düzeyi yoktur, bu yüzden her iki yönde de hemen uygulanır. Herhangi bir değişikliği önermek, önerenin kendi iki faktörünü gerektirir.
+Sıkılaştırma hemen uygulanır. Passkey zorunluluğu, ayrı onay anahtarı ve davet alan adları her iki yönde de hemen uygulanır. Herhangi bir değişikliği önermek, önerenin kendi iki faktörünü gerektirir.
 
 ## Sapma uyarıları
 

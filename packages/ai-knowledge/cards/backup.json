@@ -383,9 +383,9 @@
       }
     ],
     "questions": [
-      "remove the delete key of my own bucket",
-      "forget the key of my backup store",
-      "take the clean-up key out of my config",
+      "remove the delete key of our own bucket",
+      "forget the key of the backup store",
+      "take the clean-up key out of the config",
       "delete the storage key from this config",
       "drop the saved R2 token of a store"
     ],
@@ -417,11 +417,11 @@
       }
     ],
     "questions": [
-      "save the delete key of my own bucket",
-      "give the key that can delete old backups in my own storage",
+      "save the delete key of our own bucket",
+      "give the key that can delete old backups in our own storage",
       "change the delete key of a backup store",
-      "add the Cloudflare token for the lock of my R2 bucket",
-      "where does the key for cleaning up my own storage go"
+      "add the Cloudflare token for the lock of our R2 bucket",
+      "where does the key for cleaning up our own storage go"
     ],
     "heldOut": [4],
     "aiDescription": "Saves the key that can delete in an own backup store. Only a person does it, in a terminal or in the web console with the passkey. Never ask for the key.",

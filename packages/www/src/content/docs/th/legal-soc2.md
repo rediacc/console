@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: th
-sourceHash: "c10f94882ac5cf14"
+sourceHash: "b4bfa4f041eeec7f"
 ---
 
 SOC 2 เป็นกรอบการรับรองของ AICPA ผู้ตรวจสอบจะทดสอบว่าการควบคุมขององค์กรได้ผลตาม Trust Services Criteria ห้าด้านหรือไม่ ได้แก่ความปลอดภัย ความพร้อมใช้งาน ความถูกต้องสมบูรณ์ของการประมวลผล การรักษาความลับ และความเป็นส่วนตัว อ้างอิง: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -79,6 +79,9 @@ Rediacc ไม่มีรายงาน SOC 2 สำหรับเครื�
 | โหมด AI ที่ปิดใช้ | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | ระยะเวลาของบัตรผ่าน SSH (วัน) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | การรับช่วงรีโพซิทอรีโดยองค์กรอื่น | `repository.takeover` | CC6.2, CC6.3 |
+| ระดับการเปิดสูงสุดเมื่อเริ่มสำเนาของแอป | `exposure.copiesStart` | CC6.1, CC6.6 |
+| ปิดการเข้าถึงทุกแอปอัตโนมัติเมื่อมีช่องโหว่ร้ายแรง | `exposure.autoClose` | CC6.6, CC7.3 |
+| สถานะที่เปิดกว้างที่สุดของแอป (ยังไม่มีให้ใช้) | `exposure.appState` | CC6.6 |
 | ต้องใช้พาสคีย์เพื่อปลดล็อก | `config.requirePasskey` | CC6.1 |
 | คีย์อนุมัติแยกต่างหาก | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | การแยกทีม | `config.teamIsolation` | CC6.1, CC6.3 |

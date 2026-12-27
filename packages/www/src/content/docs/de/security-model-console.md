@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: de
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Sicherheitsmodell: Konsole, Maschinen und Browser
@@ -35,8 +35,8 @@ Eine Config wird verschlüsselt gespeichert, in getrennten Teilen. Der Browser o
 |---|---|---|
 | Befehl auf einer Maschine oder einem Repository | Diese Maschine oder dieses Repository und das, wovon es abhängt, mit den Zugangsdaten und Secrets der Repositories darunter. Immer auch die Grundteile: der Kontoeintrag, die Standardwerte, der SSH-Schlüssel der Config, die Infrastruktur-Einstellungen und der Zustandsteil (Netzwerk-IDs, und er kann Zertifikatsdaten enthalten) | Der Befehl ist beendet, und ebenso jeder Job, dessen Fortschritt er verfolgt |
 | Befehl, der keine Maschine und kein Repository nennt, etwa `repo list` über alle Maschinen | Alle Maschinen, alle Repositories mit ihren Secrets, Datastores, Cluster, Backup-Strategien, Tokens der Cloud-Anbieter und die Grundteile. Nicht der Cloudflare-DNS-Token und nicht die Schlüssel der KI-Anbieter | Wie oben |
-| Befehl auf der Config selbst, etwa `config show` oder `config set` | Die gesamte Config, einschließlich der Schlüssel aller KI-Anbieter. Einige wenige dieser Befehle öffnen weniger | Wie oben |
-| KI-Chat | Die gesamte Config, mit der der Chat arbeitet: SSH-Schlüssel, Zugangsdaten und Secrets aller Repositories, Tokens der Cloud-Anbieter und der Cloudflare-DNS-Token. Der Eintrag über gelöschte Repositories bleibt im Browser. Von den Schlüsseln der KI-Anbieter nur der gerade verwendete, und keiner bei einem Modell, das Rediacc bereitstellt | Die Antwort ist beendet, und jeder Job und jede Hintergrundaufgabe, die sie gestartet hat, sind beendet |
+| Befehl auf der Config selbst, etwa `config show` oder `config set` | Die gesamte Config, einschließlich der Schlüssel aller KI-Anbieter. Einige wenige dieser Befehle öffnen weniger. `backup store key set` und `backup store key remove` öffnen nur den Schlüssel des Speichers, den sie nennen | Wie oben |
+| KI-Chat | Die gesamte Config, mit der der Chat arbeitet: SSH-Schlüssel, Zugangsdaten und Secrets aller Repositories, Tokens der Cloud-Anbieter und der Cloudflare-DNS-Token. Der Eintrag über gelöschte Repositories bleibt im Browser. Das gilt auch für die Schlüssel, mit denen sich in den eigenen Backup-Speichern des Kunden löschen lässt. Von den Schlüsseln der KI-Anbieter nur der gerade verwendete, und keiner bei einem Modell, das Rediacc bereitstellt | Die Antwort ist beendet, und jeder Job und jede Hintergrundaufgabe, die sie gestartet hat, sind beendet |
 | Test, Modellliste und Spracheingabe eines KI-Anbieters | Nur dieser Anbieter: sein Schlüssel, seine Adresse und seine Einstellungen | Die Antwort ist beendet |
 | Geplanter Lauf, Fenster ohne Aufsicht oder Maschinenschlüssel | Die freigegebenen Maschinen und Repositories und die Grundteile. Keine Tokens der Cloud-Anbieter und keine Schlüssel der KI-Anbieter | Der Lauf ist beendet. Eine laufende Aufgabe kann nach einem Fenster weiterlaufen, wenn die Person, die das Fenster geöffnet hat, dies wählt, aber nie, nachdem die Freigabe abgelaufen ist |
 | Über Remote-MCP verbundene KI | Die Maschinen und Repositories des Grants mit ihren Secrets (alle, wenn der Grant keine Grenze setzt) und die Grundteile. Keine Tokens der Cloud-Anbieter und keine Schlüssel der KI-Anbieter | Der Grant ist beendet, eine neuere Version hat ihn ersetzt, oder der Dienst hat sich schlafen gelegt. Die Teile bleiben zwischen Aufrufen geöffnet |

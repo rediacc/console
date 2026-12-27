@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
@@ -169,13 +169,13 @@ Una fila está hecha, pendiente, aún no disponible (una protección que Rediacc
 
 ## Cambios retenidos
 
-Un cambio que relaja un ajuste de nivel no se aplica al momento, venga de la página que venga: los ajustes de la organización, los ajustes de sesión, aprobación y pases SSH del almacén de configuración, Permitir con riesgo, el interruptor de reinvitación, el registro de política o la aplicación de un nivel. La respuesta es HTTP 202 con los valores sin cambios, y la tarjeta Cambios de seguridad pendientes muestra el cambio.
+Un cambio que relaja un ajuste de nivel no se aplica al momento, venga de la página que venga: los ajustes de la organización, los ajustes de sesión, aprobación y pases SSH del almacén de configuración, Permitir con riesgo, el interruptor de reinvitación, el registro de política o la aplicación de un nivel. Dos tipos de ajustes sin nivel se retienen del mismo modo: el interruptor contra las eliminaciones por parte de IA conectadas y los límites sobre quién puede acceder a las apps. La respuesta es HTTP 202 con los valores sin cambios, y la tarjeta Cambios de seguridad pendientes muestra el cambio.
 
 - Un segundo propietario o administrador, distinto de quien lo propuso, lo aprueba con verificación en dos pasos y una sesión elevada, y se aplica al momento.
 - Una organización sin un segundo propietario o administrador lo aplica pasadas 24 horas, salvo que un propietario o administrador lo cancele antes.
 - Un cambio retenido caduca a los 7 días y no aplica nada.
 
-Un endurecimiento se aplica al momento. La exigencia de passkey, la clave de aprobación independiente y los dominios de invitación no tienen niveles, así que se aplican al momento en ambos sentidos. Proponer cualquier cambio requiere la verificación en dos pasos de quien lo propone.
+Un endurecimiento se aplica al momento. La exigencia de passkey, la clave de aprobación independiente y los dominios de invitación se aplican al momento en ambos sentidos. Proponer cualquier cambio requiere la verificación en dos pasos de quien lo propone.
 
 ## Alertas de desviación
 

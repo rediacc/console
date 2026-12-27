@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: nl
-sourceHash: "5ed8e996a7c658be"
+sourceHash: "086627cc925428f5"
 ---
 
 ISO/IEC 27001:2022 is de internationale norm voor managementsystemen voor informatiebeveiliging (ISMS). Referentie: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -80,6 +80,9 @@ Eigenaren en beheerders stellen deze maatregelen voor de hele organisatie in op 
 | Uitgeschakelde AI-modi | `console.aiModesDisabled` | A.8.2 |
 | SSH-passen vooraf uitgegeven (dagen) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Overname van een repository door een andere organisatie | `repository.takeover` | A.5.15, A.5.18 |
+| Meest open start van een kopie van een app | `exposure.copiesStart` | A.5.15 |
+| Elke app vanzelf sluiten bij een kritiek lek | `exposure.autoClose` | A.8.16 |
+| Meest open toestand van een app (nog niet aangeboden) | `exposure.appState` | A.5.15 |
 | Passkey vereist om te ontgrendelen | `config.requirePasskey` | A.8.5 |
 | Aparte goedkeuringssleutel | `config.requireSeparateApprovalKey` | A.8.2 |
 | Teamisolatie | `config.teamIsolation` | A.5.15 |

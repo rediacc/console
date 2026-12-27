@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh
-sourceHash: "c10f94882ac5cf14"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "b4bfa4f041eeec7f"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 SOC 2 是 AICPA 的鉴证框架。审计员会依据五项信任服务标准测试组织的控制措施是否有效：安全性、可用性、处理完整性、保密性和隐私。参考：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
@@ -79,6 +79,9 @@ Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它�
 | 已禁用 AI 模式 | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH 通行证期限（天） | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | 其他组织接管代码库 | `repository.takeover` | CC6.2, CC6.3 |
+| 应用副本启动时的最大开放程度 | `exposure.copiesStart` | CC6.1, CC6.6 |
+| 出现严重漏洞时自动关闭所有应用 | `exposure.autoClose` | CC6.6, CC7.3 |
+| 应用的最大开放状态（尚未提供） | `exposure.appState` | CC6.6 |
 | 解锁需要通行密钥 | `config.requirePasskey` | CC6.1 |
 | 独立审批密钥 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | 团队隔离 | `config.teamIsolation` | CC6.1, CC6.3 |

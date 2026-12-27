@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh-Hant
-sourceHash: "c10f94882ac5cf14"
+sourceHash: "b4bfa4f041eeec7f"
 ---
 
 SOC 2 是 AICPA 的一套聲明框架。稽核人員會依五項 Trust Services Criteria 測試組織的控制措施是否有效：安全性、可用性、處理完整性、機密性與隱私權。參考資料：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
@@ -79,6 +79,9 @@ Rediacc 未持有自架工具的 SOC 2 報告，也無法讓組織符合法規�
 | 停用的 AI 模式 | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH 通行期限（天） | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | 其他組織接管儲存庫 | `repository.takeover` | CC6.2, CC6.3 |
+| 應用程式副本啟動時的最大開放程度 | `exposure.copiesStart` | CC6.1, CC6.6 |
+| 出現重大漏洞時自動關閉所有應用程式 | `exposure.autoClose` | CC6.6, CC7.3 |
+| 應用程式的最大開放狀態（尚未提供） | `exposure.appState` | CC6.6 |
 | 解鎖需要通行密鑰 | `config.requirePasskey` | CC6.1 |
 | 獨立的核准金鑰 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | 團隊隔離 | `config.teamIsolation` | CC6.1, CC6.3 |

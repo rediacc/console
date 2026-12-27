@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: fr
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Modèle de sécurité : console, machines et navigateur
@@ -35,8 +35,8 @@ Une configuration est stockée chiffrée, en parties séparées. Le navigateur o
 |---|---|---|
 | Commande sur une machine ou un dépôt | Cette machine ou ce dépôt et ce dont il dépend, avec les identifiants et les secrets des dépôts qui en font partie. Toujours aussi les parties de base : l'entrée du compte, les valeurs par défaut, la clé SSH de la configuration, les paramètres d'infrastructure et la partie d'état (ID de réseau, et elle peut contenir des données de certificats) | La commande est terminée, ainsi que tout travail dont elle suit la progression |
 | Commande qui ne désigne aucune machine ni aucun dépôt, comme `repo list` sur toutes les machines | Toutes les machines, tous les dépôts avec leurs secrets, les datastores, les clusters, les stratégies de sauvegarde, les jetons des fournisseurs cloud et les parties de base. Pas le jeton DNS Cloudflare ni les clés des fournisseurs d'IA | Comme ci-dessus |
-| Commande sur la configuration elle-même, comme `config show` ou `config set` | Toute la configuration, y compris les clés de tous les fournisseurs d'IA. Quelques-unes de ces commandes ouvrent moins | Comme ci-dessus |
-| Chat IA | Toute la configuration avec laquelle le chat fonctionne : clés SSH, identifiants et secrets de tous les dépôts, jetons des fournisseurs cloud et le jeton DNS Cloudflare. Le registre des dépôts supprimés reste dans le navigateur. Parmi les clés des fournisseurs d'IA, seulement celle en cours d'utilisation, et aucune avec un modèle que Rediacc fournit | La réponse est terminée, et tous les travaux et toutes les tâches en arrière-plan qu'elle a lancés sont terminés |
+| Commande sur la configuration elle-même, comme `config show` ou `config set` | Toute la configuration, y compris les clés de tous les fournisseurs d'IA. Quelques-unes de ces commandes ouvrent moins. `backup store key set` et `backup store key remove` n'ouvrent que la clé du stockage qu'elles désignent | Comme ci-dessus |
+| Chat IA | Toute la configuration avec laquelle le chat fonctionne : clés SSH, identifiants et secrets de tous les dépôts, jetons des fournisseurs cloud et le jeton DNS Cloudflare. Le registre des dépôts supprimés reste dans le navigateur. Il en va de même pour les clés qui peuvent supprimer dans les propres stockages de sauvegarde du client. Parmi les clés des fournisseurs d'IA, seulement celle en cours d'utilisation, et aucune avec un modèle que Rediacc fournit | La réponse est terminée, et tous les travaux et toutes les tâches en arrière-plan qu'elle a lancés sont terminés |
 | Test, liste des modèles et saisie vocale d'un fournisseur d'IA | Uniquement ce fournisseur : sa clé, son adresse et ses paramètres | La réponse est terminée |
 | Exécution planifiée, fenêtre sans surveillance ou clé de machine | Les machines et les dépôts approuvés et les parties de base. Aucun jeton de fournisseur cloud et aucune clé de fournisseur d'IA | L'exécution est terminée. Une tâche en cours peut continuer après une fenêtre si la personne qui a ouvert la fenêtre le choisit, mais jamais après l'expiration de l'approbation |
 | IA connectée par MCP distant | Les machines et les dépôts de l'autorisation avec leurs secrets (tous, si l'autorisation ne fixe aucune limite) et les parties de base. Aucun jeton de fournisseur cloud et aucune clé de fournisseur d'IA | L'autorisation a pris fin, une version plus récente l'a remplacée ou le service s'est mis en veille. Les parties restent ouvertes entre les appels |

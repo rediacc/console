@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ja
-sourceHash: "c10f94882ac5cf14"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "b4bfa4f041eeec7f"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 SOC 2は、AICPAによる保証の枠組みです。監査人は、組織の管理策が、5つのトラストサービス規準（セキュリティ、可用性、処理の完全性、機密性、プライバシー）に照らして機能しているかを検証します。参照：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -79,6 +79,9 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 | AIモードを無効化 | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | 別の組織によるリポジトリの引き継ぎ | `repository.takeover` | CC6.2, CC6.3 |
+| アプリのコピー起動時に許可する最も開いた状態 | `exposure.copiesStart` | CC6.1, CC6.6 |
+| 重大な欠陥があるとき、各アプリへのアクセスを自動で閉じる | `exposure.autoClose` | CC6.6, CC7.3 |
+| アプリの最も開いた状態（まだ提供していません） | `exposure.appState` | CC6.6 |
 | ロック解除にパスキーを必須にする | `config.requirePasskey` | CC6.1 |
 | 別の承認キー | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | チームの分離 | `config.teamIsolation` | CC6.1, CC6.3 |

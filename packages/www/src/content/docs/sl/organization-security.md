@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Varnost organizacije
@@ -168,13 +168,13 @@ Stanje vrstice je Opravljeno, Treba urediti, Še ni na voljo (zaščita, ki je R
 
 ## Zadržane spremembe
 
-Sprememba, ki omili nastavitev ravni, ne začne veljati takoj, ne glede na to, na kateri strani jo naredite: v nastavitvah organizacije, nastavitvah sej, odobritev in prepustnic SSH v shrambi konfiguracij, pri Nevarno dovoli, stikalu za ponovno povabilo, zapisu pravilnika ali uveljavitvi ravni. Odgovor je HTTP 202 z nespremenjenimi vrednostmi, kartica Čakajoče varnostne spremembe pa spremembo navede.
+Sprememba, ki omili nastavitev ravni, ne začne veljati takoj, ne glede na to, na kateri strani jo naredite: v nastavitvah organizacije, nastavitvah sej, odobritev in prepustnic SSH v shrambi konfiguracij, pri Nevarno dovoli, stikalu za ponovno povabilo, zapisu pravilnika ali uveljavitvi ravni. Na enak način se zadržita tudi dve vrsti nastavitev brez ravni: stikalo proti izbrisom s strani povezanih UI in omejitve, kdo lahko doseže aplikacije. Odgovor je HTTP 202 z nespremenjenimi vrednostmi, kartica Čakajoče varnostne spremembe pa spremembo navede.
 
 - Drugi lastnik ali skrbnik, ne tisti, ki jo je predlagal, jo odobri z dvofaktorskim preverjanjem in sejo s povišanimi pravicami, nakar takoj začne veljati.
 - Organizacija brez drugega lastnika ali skrbnika jo uveljavi po 24 urah, razen če jo lastnik ali skrbnik prej prekliče.
 - Zadržana sprememba poteče po 7 dneh in ne uveljavi ničesar.
 
-Zaostritev začne veljati takoj. Zahteva po ključu za dostop, ločen ključ za odobritve in domene za povabila nimajo ravni, zato v vsakem primeru začnejo veljati takoj. Za predlaganje katere koli spremembe predlagatelj potrebuje svoje dvofaktorsko preverjanje.
+Zaostritev začne veljati takoj. Zahteva po ključu za dostop, ločen ključ za odobritve in domene za povabila v vsakem primeru začnejo veljati takoj. Za predlaganje katere koli spremembe predlagatelj potrebuje svoje dvofaktorsko preverjanje.
 
 ## Opozorila o odstopanju
 

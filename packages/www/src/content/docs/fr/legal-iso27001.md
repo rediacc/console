@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: fr
-sourceHash: "5ed8e996a7c658be"
-sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
+sourceHash: "086627cc925428f5"
+sourceCommit: "88da4fc491a8e61b87428ab7d282378bf52d9228"
 ---
 
 L'ISO/IEC 27001:2022 est la norme internationale des systèmes de management de la sécurité de l'information (SMSI). Référence : [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -80,6 +80,9 @@ Les propriétaires et les admins règlent ces contrôles pour toute l'organisati
 | Modes IA désactivés | `console.aiModesDisabled` | A.8.2 |
 | Validité du pass SSH (jours) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Reprise du dépôt par une autre organisation | `repository.takeover` | A.5.15, A.5.18 |
+| Démarrage le plus ouvert d'une copie d'une application | `exposure.copiesStart` | A.5.15 |
+| Fermer automatiquement toute application en cas de faille critique | `exposure.autoClose` | A.8.16 |
+| État le plus ouvert d'une application (pas encore proposé) | `exposure.appState` | A.5.15 |
 | Exiger une passkey pour déverrouiller | `config.requirePasskey` | A.8.5 |
 | Clé d'approbation distincte | `config.requireSeparateApprovalKey` | A.8.2 |
 | Isolation par équipe | `config.teamIsolation` | A.5.15 |

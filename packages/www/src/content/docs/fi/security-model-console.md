@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: fi
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Turvallisuusmalli: konsoli, koneet ja selain
@@ -35,8 +35,8 @@ Konfiguraatio tallennetaan salattuna, erillisinä osina. Selain tai `rdc` antaa 
 |---|---|---|
 | Koneeseen tai säilöön kohdistuva komento | Kyseinen kone tai säilö ja se, mistä se riippuu, niihin kuuluvien säilöjen tunnistetietoineen ja salaisuuksineen. Aina myös perusosat: tilimerkintä, oletusasetukset, konfiguraation SSH-avain, infrastruktuuriasetukset ja tilaosa (verkkojen tunnisteet, ja siinä voi olla varmennetietoja) | Komento on päättynyt, ja samoin jokainen työ, jonka etenemistä se seuraa |
 | Komento, joka ei nimeä yhtään konetta tai säilöä, kuten `repo list` kaikista koneista | Kaikki koneet, kaikki säilöt salaisuuksineen, tietovarastot, klusterit, varmuuskopiointisuunnitelmat, pilvipalveluntarjoajien tunnukset ja perusosat. Ei Cloudflaren DNS-tunnusta eikä tekoälypalveluntarjoajien avaimia | Sama |
-| Itse konfiguraatioon kohdistuva komento, kuten `config show` tai `config set` | Koko konfiguraatio, kaikkien tekoälypalveluntarjoajien avaimet mukaan lukien. Muutama näistä komennoista avaa vähemmän | Sama |
-| Tekoälychat | Koko konfiguraatio, jonka varassa chat toimii: SSH-avaimet, kaikkien säilöjen tunnistetiedot ja salaisuudet, pilvipalveluntarjoajien tunnukset sekä Cloudflaren DNS-tunnus. Tieto poistetuista säilöistä pysyy selaimessa. Tekoälypalveluntarjoajien avaimista vain käytössä oleva, eikä yhtään, kun malli on Rediaccin tarjoama | Vastaus on päättynyt, ja jokainen sen käynnistämä työ ja taustatehtävä on päättynyt |
+| Itse konfiguraatioon kohdistuva komento, kuten `config show` tai `config set` | Koko konfiguraatio, kaikkien tekoälypalveluntarjoajien avaimet mukaan lukien. Muutama näistä komennoista avaa vähemmän. `backup store key set` ja `backup store key remove` avaavat vain nimeämänsä varaston avaimen | Sama |
+| Tekoälychat | Koko konfiguraatio, jonka varassa chat toimii: SSH-avaimet, kaikkien säilöjen tunnistetiedot ja salaisuudet, pilvipalveluntarjoajien tunnukset sekä Cloudflaren DNS-tunnus. Tieto poistetuista säilöistä pysyy selaimessa. Samoin siellä pysyvät avaimet, joilla voi poistaa asiakkaan omissa varmuuskopiovarastoissa. Tekoälypalveluntarjoajien avaimista vain käytössä oleva, eikä yhtään, kun malli on Rediaccin tarjoama | Vastaus on päättynyt, ja jokainen sen käynnistämä työ ja taustatehtävä on päättynyt |
 | Tekoälypalveluntarjoajan testi, malliluettelo ja puhesyöte | Vain tämä palveluntarjoaja: sen avain, osoite ja asetukset | Vastaus on päättynyt |
 | Ajastettu ajo, valvomaton aikaikkuna tai koneavain | Hyväksytyt koneet ja säilöt sekä perusosat. Ei pilvipalveluntarjoajien tunnuksia eikä tekoälypalveluntarjoajien avaimia | Ajo on päättynyt. Käynnissä oleva tehtävä voi jatkua ikkunan jälkeen, jos ikkunan avannut henkilö valitsee niin, mutta ei koskaan sen jälkeen, kun hyväksyntä on vanhentunut |
 | Etä-MCP:n kautta yhdistetty tekoäly | Valtuutuksen koneet ja säilöt salaisuuksineen (kaikki, jos valtuutus ei aseta rajoitusta) sekä perusosat. Ei pilvipalveluntarjoajien tunnuksia eikä tekoälypalveluntarjoajien avaimia | Valtuutus on päättynyt, uudempi versio on korvannut sen tai palvelu on siirtynyt lepotilaan. Osat pysyvät auki kutsujen välillä |

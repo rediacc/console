@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: pl
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Model bezpieczeństwa: konsola, maszyny i przeglądarka
@@ -35,8 +35,8 @@ Konfiguracja jest przechowywana w postaci zaszyfrowanej, w oddzielnych częścia
 |---|---|---|
 | Polecenie na maszynie lub repozytorium | Ta maszyna lub to repozytorium i to, od czego zależy, wraz z poświadczeniami i sekretami repozytoriów, które się wśród tego znajdują. Zawsze także części podstawowe: wpis konta, wartości domyślne, klucz SSH konfiguracji, ustawienia infrastruktury i część stanu (identyfikatory sieci, może też zawierać dane certyfikatów) | Polecenie się zakończyło, a także każde zadanie, którego postęp śledzi |
 | Polecenie, które nie wskazuje maszyny ani repozytorium, na przykład `repo list` dla wszystkich maszyn | Wszystkie maszyny, wszystkie repozytoria z ich sekretami, magazyny danych, klastry, plany kopii zapasowych, tokeny dostawców chmury i części podstawowe. Nie token DNS Cloudflare i nie klucze dostawców AI | Jak wyżej |
-| Polecenie dotyczące samej konfiguracji, na przykład `config show` lub `config set` | Cała konfiguracja, w tym klucze wszystkich dostawców AI. Nieliczne z tych poleceń otwierają mniej | Jak wyżej |
-| Czat AI | Cała konfiguracja, z którą pracuje czat: klucze SSH, poświadczenia i sekrety wszystkich repozytoriów, tokeny dostawców chmury i token DNS Cloudflare. Rejestr usuniętych repozytoriów pozostaje w przeglądarce. Z kluczy dostawców AI tylko ten używany, a przy modelu udostępnianym przez Rediacc żaden | Odpowiedź się zakończyła i zakończyły się wszystkie uruchomione przez nią zadania, także zadania w tle |
+| Polecenie dotyczące samej konfiguracji, na przykład `config show` lub `config set` | Cała konfiguracja, w tym klucze wszystkich dostawców AI. Nieliczne z tych poleceń otwierają mniej. `backup store key set` i `backup store key remove` otwierają tylko klucz tego magazynu kopii, którego nazwę podano w poleceniu | Jak wyżej |
+| Czat AI | Cała konfiguracja, z którą pracuje czat: klucze SSH, poświadczenia i sekrety wszystkich repozytoriów, tokeny dostawców chmury i token DNS Cloudflare. Rejestr usuniętych repozytoriów pozostaje w przeglądarce. Pozostają w niej także klucze, które pozwalają usuwać dane we własnych magazynach kopii klienta. Z kluczy dostawców AI tylko ten używany, a przy modelu udostępnianym przez Rediacc żaden | Odpowiedź się zakończyła i zakończyły się wszystkie uruchomione przez nią zadania, także zadania w tle |
 | Test, lista modeli i wprowadzanie głosowe dostawcy AI | Tylko ten dostawca: jego klucz, adres i ustawienia | Odpowiedź się zakończyła |
 | Uruchomienie zaplanowane, okno pracy bez nadzoru lub klucz maszyny | Zatwierdzone maszyny i repozytoria oraz części podstawowe. Bez tokenów dostawców chmury i bez kluczy dostawców AI | Uruchomienie się zakończyło. Trwające zadanie może być kontynuowane po zakończeniu okna, jeśli tak wybierze osoba, która otworzyła okno, ale nigdy po wygaśnięciu zatwierdzenia |
 | AI połączona przez zdalne MCP | Maszyny i repozytoria z dostępu agenta wraz z ich sekretami (wszystkie, jeśli dostęp agenta nie ustala ograniczenia) i części podstawowe. Bez tokenów dostawców chmury i bez kluczy dostawców AI | Dostęp agenta się zakończył, zastąpiła go nowsza wersja lub usługa została uśpiona. Części pozostają otwarte między wywołaniami |

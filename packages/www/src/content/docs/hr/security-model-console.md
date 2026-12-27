@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: hr
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Sigurnosni model: konzola, strojevi i preglednik
@@ -35,8 +35,8 @@ Konfiguracija se pohranjuje šifrirana, u zasebnim dijelovima. Preglednik ili `r
 |---|---|---|
 | Naredba na stroju ili repozitoriju | Taj stroj ili repozitorij i ono o čemu ovisi, s vjerodajnicama i tajnama repozitorija među njima. Uvijek i osnovni dijelovi: unos računa, zadane vrijednosti, SSH ključ konfiguracije, postavke infrastrukture i dio stanja (ID-ovi mreža, a može sadržavati i podatke o certifikatima) | Dok naredba ne završi, kao i svaki posao čiji napredak prati |
 | Naredba koja ne imenuje nijedan stroj ni repozitorij, na primjer `repo list` nad svim strojevima | Svi strojevi, svi repozitoriji sa svojim tajnama, spremišta podataka, klasteri, planovi sigurnosnog kopiranja, tokeni pružatelja usluga u oblaku i osnovni dijelovi. Bez tokena za Cloudflare DNS i bez ključeva pružatelja AI usluga | Do istog trenutka |
-| Naredba nad samom konfiguracijom, na primjer `config show` ili `config set` | Cijela konfiguracija, uključujući ključeve svih pružatelja AI usluga. Nekoliko tih naredbi otvara manje | Do istog trenutka |
-| AI razgovor | Cijela konfiguracija s kojom razgovor radi: SSH ključevi, vjerodajnice i tajne svih repozitorija, tokeni pružatelja usluga u oblaku i token za Cloudflare DNS. Zapis o izbrisanim repozitorijima ostaje u pregledniku. Od ključeva pružatelja AI usluga samo onaj koji se koristi, a uz model koji pruža Rediacc nijedan | Dok ne završe odgovor i svaki posao i pozadinski zadatak koji je pokrenuo |
+| Naredba nad samom konfiguracijom, na primjer `config show` ili `config set` | Cijela konfiguracija, uključujući ključeve svih pružatelja AI usluga. Nekoliko tih naredbi otvara manje. `backup store key set` i `backup store key remove` otvaraju samo ključ spremišta kopija koje imenuju | Do istog trenutka |
+| AI razgovor | Cijela konfiguracija s kojom razgovor radi: SSH ključevi, vjerodajnice i tajne svih repozitorija, tokeni pružatelja usluga u oblaku i token za Cloudflare DNS. Zapis o izbrisanim repozitorijima ostaje u pregledniku. Isto vrijedi za ključeve kojima se može brisati u kupčevim vlastitim spremištima kopija. Od ključeva pružatelja AI usluga samo onaj koji se koristi, a uz model koji pruža Rediacc nijedan | Dok ne završe odgovor i svaki posao i pozadinski zadatak koji je pokrenuo |
 | Test, popis modela i govorni unos pružatelja AI usluga | Samo taj pružatelj: njegov ključ, adresa i postavke | Dok odgovor ne završi |
 | Zakazano pokretanje, razdoblje rada bez nadzora ili ključ stroja | Odobreni strojevi i repozitoriji te osnovni dijelovi. Bez tokena pružatelja usluga u oblaku i bez ključeva pružatelja AI usluga | Dok pokretanje ne završi. Zadatak u tijeku može se nastaviti i nakon razdoblja ako to odabere osoba koja je otvorila razdoblje, ali nikada nakon isteka odobrenja |
 | AI povezan preko udaljenog MCP-a | Strojevi i repozitoriji iz ovlaštenja sa svojim tajnama (svi, ako ovlaštenje ne postavlja ograničenje) i osnovni dijelovi. Bez tokena pružatelja usluga u oblaku i bez ključeva pružatelja AI usluga | Dok ovlaštenje ne završi, dok ga ne zamijeni novija verzija ili dok usluga ne prijeđe u stanje mirovanja. Dijelovi ostaju otvoreni između poziva |

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "2cabf357535d6711"
+sourceHash: "628424a327e13d55"
 ---
 
 # Organisatiebeveiliging
@@ -183,13 +183,13 @@ Een regel is klaar, te doen, nog niet beschikbaar (een bescherming die Rediacc t
 ## Vastgehouden wijzigingen
 <!-- proof: governance -->
 
-Een wijziging die een niveau-instelling versoepelt, gaat niet meteen in, op welke pagina ze ook wordt gedaan: de organisatie-instellingen, de instellingen voor sessies, goedkeuringen en SSH-passen van de configuratieopslag, Gevaarlijk toestaan, de schakelaar voor opnieuw uitnodigen, het beleidsrecord of het toepassen van een niveau. Het antwoord is HTTP 202 met ongewijzigde waarden, en de kaart Openstaande beveiligingswijzigingen toont de wijziging.
+Een wijziging die een niveau-instelling versoepelt, gaat niet meteen in, op welke pagina ze ook wordt gedaan: de organisatie-instellingen, de instellingen voor sessies, goedkeuringen en SSH-passen van de configuratieopslag, Gevaarlijk toestaan, de schakelaar voor opnieuw uitnodigen, het beleidsrecord of het toepassen van een niveau. Twee soorten instellingen zonder niveau worden op dezelfde manier vastgehouden: de schakelaar tegen verwijderen door verbonden AI's en de limieten voor wie de apps kan bereiken. Het antwoord is HTTP 202 met ongewijzigde waarden, en de kaart Openstaande beveiligingswijzigingen toont de wijziging.
 
 - Een tweede eigenaar of beheerder, niet degene die de wijziging heeft voorgesteld, keurt de wijziging goed met tweefactorauthenticatie en een verhoogde sessie, en ze gaat meteen in.
 - Een organisatie zonder tweede eigenaar of beheerder voert de wijziging na 24 uur door, tenzij een eigenaar of beheerder die eerder annuleert.
 - Een vastgehouden wijziging verloopt na 7 dagen en voert niets door.
 
-Een verstrenging gaat meteen in. De passkey-eis, de aparte goedkeuringssleutel en de uitnodigingsdomeinen hebben geen niveaus, dus ze gaan in beide richtingen meteen in. Elke wijziging voorstellen vereist de eigen tweefactorauthenticatie van degene die voorstelt.
+Een verstrenging gaat meteen in. De passkey-eis, de aparte goedkeuringssleutel en de uitnodigingsdomeinen gaan in beide richtingen meteen in. Elke wijziging voorstellen vereist de eigen tweefactorauthenticatie van degene die voorstelt.
 
 ## Waarschuwingen bij afwijking
 <!-- proof: drift -->

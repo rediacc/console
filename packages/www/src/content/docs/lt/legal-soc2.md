@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: lt
-sourceHash: "c10f94882ac5cf14"
+sourceHash: "b4bfa4f041eeec7f"
 ---
 
 SOC 2 yra AICPA patvirtinimo (attestation) sistema. Auditorius tikrina, ar organizacijos kontrolės priemonės veikia pagal penkis patikimų paslaugų kriterijus (Trust Services Criteria): saugumą, pasiekiamumą, tvarkymo vientisumą, konfidencialumą ir privatumą. Šaltinis: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,9 @@ Savininkai ir administratoriai šias kontrolės priemones visai organizacijai nu
 | Išjungti DI režimai | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH leidimo terminas (dienos) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Saugyklos perėmimas kitos organizacijos | `repository.takeover` | CC6.2, CC6.3 |
+| Atviriausia programos kopijos paleidimo būsena | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Automatiškai uždaryti kiekvieną programą dėl kritinės spragos | `exposure.autoClose` | CC6.6, CC7.3 |
+| Atviriausia programos būsena (dar nesiūloma) | `exposure.appState` | CC6.6 |
 | Atrakinimui reikalauti prieigos rakto | `config.requirePasskey` | CC6.1 |
 | Atskiras tvirtinimo raktas | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Komandų izoliacija | `config.teamIsolation` | CC6.1, CC6.3 |

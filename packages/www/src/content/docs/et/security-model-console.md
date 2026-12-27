@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: et
-sourceHash: "366c1d6da1dd2e20"
-sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+sourceHash: "fa5eff2876bffa41"
+sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
 # Turvamudel: konsool, masinad ja brauser
@@ -35,8 +35,8 @@ Konfiguratsiooni salvestatakse krüptitult, eraldi osadena. Brauser või `rdc` a
 |---|---|---|
 | Käsk masina või hoidla kohta | See masin või hoidla ja see, millest see sõltub, koos nende hulgas olevate hoidlate mandaatide ja saladustega. Alati ka põhiosad: konto kirje, vaikeväärtused, konfiguratsiooni SSH-võti, taristu seaded ja olekuosa (võrgu ID-d ning see võib sisaldada sertifikaadiandmeid) | Käsk on lõppenud, samuti iga töö, mille edenemist see jälgib |
 | Käsk, mis ei nimeta ühtegi masinat ega hoidlat, näiteks `repo list` kõigi masinate kohta | Kõik masinad, kõik hoidlad koos saladustega, andmehoidlad, klastrid, varundusstrateegiad, pilveteenuse pakkujate tokenid ja põhiosad. Mitte Cloudflare'i DNS-token ega AI-pakkujate võtmed | Sama mis eespool |
-| Käsk konfiguratsiooni enda kohta, näiteks `config show` või `config set` | Kogu konfiguratsioon, sealhulgas kõigi AI-pakkujate võtmed. Üksikud neist käskudest avavad vähem | Sama mis eespool |
-| AI-vestlus | Kogu konfiguratsioon, mille põhjal vestlus töötab: SSH-võtmed, kõigi hoidlate mandaadid ja saladused, pilveteenuse pakkujate tokenid ja Cloudflare'i DNS-token. Kustutatud hoidlate kirje jääb brauserisse. AI-pakkujate võtmetest ainult kasutusel olev ja Rediacci pakutava mudeli puhul mitte ühtegi | Vastus on lõppenud ning kõik selle käivitatud tööd ja taustaülesanded on lõppenud |
+| Käsk konfiguratsiooni enda kohta, näiteks `config show` või `config set` | Kogu konfiguratsioon, sealhulgas kõigi AI-pakkujate võtmed. Üksikud neist käskudest avavad vähem. `backup store key set` ja `backup store key remove` avavad ainult selle hoidla võtme, mille nad nimetavad | Sama mis eespool |
+| AI-vestlus | Kogu konfiguratsioon, mille põhjal vestlus töötab: SSH-võtmed, kõigi hoidlate mandaadid ja saladused, pilveteenuse pakkujate tokenid ja Cloudflare'i DNS-token. Kustutatud hoidlate kirje jääb brauserisse. Sinna jäävad ka võtmed, millega saab kustutada kliendi enda varukoopiahoidlates. AI-pakkujate võtmetest ainult kasutusel olev ja Rediacci pakutava mudeli puhul mitte ühtegi | Vastus on lõppenud ning kõik selle käivitatud tööd ja taustaülesanded on lõppenud |
 | AI-pakkuja test, mudelite loend ja kõnesisend | Ainult see pakkuja: selle võti, aadress ja seaded | Vastus on lõppenud |
 | Ajastatud käivitus, järelevalveta aken või masinavõti | Kinnitatud masinad ja hoidlad ning põhiosad. Mitte ühtegi pilveteenuse pakkujate tokenit ega AI-pakkujate võtit | Käivitus on lõppenud. Käimasolev ülesanne võib pärast akent jätkuda, kui akna avanud inimene nii valib, kuid mitte kunagi pärast kinnituse aegumist |
 | Kaug-MCP kaudu ühendatud AI | Loa masinad ja hoidlad koos saladustega (kõik, kui luba piirangut ei sea) ja põhiosad. Mitte ühtegi pilveteenuse pakkujate tokenit ega AI-pakkujate võtit | Luba on lõppenud, uuem versioon on selle asendanud või teenus on uinunud. Osad jäävad kutsete vahel avatuks |

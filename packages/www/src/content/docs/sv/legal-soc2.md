@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: sv
-sourceHash: "c10f94882ac5cf14"
+sourceHash: "b4bfa4f041eeec7f"
 ---
 
 SOC 2 är ett ramverk för intygande från AICPA. En revisor prövar om en organisations kontroller fungerar mot fem Trust Services Criteria: säkerhet, tillgänglighet, riktighet i behandlingen, konfidentialitet och integritet. Referens: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,9 @@ Maskinåtgärderna registreras i granskningsloggen med tidsstämpel och den iden
 | Avstängda AI-lägen | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | Giltighetshorisont för SSH-pass (dagar) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | En annan organisations övertagande av ett repository | `repository.takeover` | CC6.2, CC6.3 |
+| Mest öppna start för en kopia av en app | `exposure.copiesStart` | CC6.1, CC6.6 |
+| Stäng varje app automatiskt vid ett kritiskt hål | `exposure.autoClose` | CC6.6, CC7.3 |
+| Mest öppna läge för en app (erbjuds inte än) | `exposure.appState` | CC6.6 |
 | Kräv passkey för upplåsning | `config.requirePasskey` | CC6.1 |
 | Separat godkännandenyckel | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
 | Teamisolering | `config.teamIsolation` | CC6.1, CC6.3 |
