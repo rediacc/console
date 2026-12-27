@@ -32,6 +32,13 @@ import {
   type FormCommandEntry,
   formInputProblems,
 } from '@rediacc/shared/ai/form';
+import {
+  answerProblems,
+  entryOfForm,
+  installProblems,
+  layoutAsks,
+  OLD_PAGE,
+} from '@rediacc/shared/ai/form-asks';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { type StopCondition, type ToolSet, tool } from 'ai';
@@ -40,6 +47,7 @@ import { isOpsVmAddress } from '../../utils/ops-vm.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../serve/policy.js';
 import { deletesWhole } from './approval-card.js';
 import { unknownRefProblem } from './config-refs.js';
+import { formBlueprints } from './form-blueprints.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
 import { type AiConversationFacts, NO_CONVERSATION_FACTS } from './guards/pipeline.js';
 import { isNamedIn } from './guards/provenance.js';
@@ -82,6 +90,8 @@ export interface AiFormToolContext
   extends Pick<AiToolContext, 'principal' | 'config' | 'agentGrant' | 'authorize'> {
   /** What the person wrote and answered; without it no prefilled target is taken as named by them. */
   facts?: AiConversationFacts;
+  /** The page said in its sealed request that it draws the questions of an app; an older one says nothing. */
+  knowsAsks?: boolean;
 }
 
 const entryOf = (pathKey: string): FormCommandEntry | undefined => getCommand(pathKey);
@@ -371,6 +381,22 @@ async function sessionProblems(
   return refused ? [refused] : [];
 }
 
+/** What the contract says of a form, and of an install the packages built into rdc: its app, its questions, its answers. */
+function contractProblems(
+  ctx: AiFormToolContext,
+  input: AskFormInput,
+  permit: ReadonlySet<string>
+): string[] {
+  const { asksOf, offered } = formBlueprints;
+  const isTooOld = ctx.knowsAsks !== true && layoutAsks(input, asksOf).asks !== undefined;
+  return [
+    ...formInputProblems(input, entryOfForm(input, entryOf, asksOf), [...CHAT_COMMANDS, ...permit]),
+    ...installProblems(input, asksOf, offered()),
+    ...answerProblems(input, asksOf),
+    ...(isTooOld ? [OLD_PAGE] : []),
+  ];
+}
+
 /**
  * Every problem of an `ask_form` input (D2): the tool schema, the contract (`formInputProblems`),
  * the MCP exclusion (GR18), then per command the config names and the agent's policy. An empty list
@@ -389,7 +415,7 @@ export async function checkAskForm(
   }
   const input = parsed.data;
   // Every problem at once: a contract problem does not hide the config and policy problems of the same form.
-  const problems = [...formInputProblems(input, entryOf, [...CHAT_COMMANDS, ...permit])];
+  const problems = contractProblems(ctx, input, permit);
   for (let index = 0; index < input.commands.length; index++) {
     const own = [
       exclusionProblem(input, index, permit),

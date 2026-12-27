@@ -68,6 +68,39 @@ export function entryOfForm<E extends FormCommandEntry>(
   };
 }
 
+/** What the layout of a form carries of the questions, or nothing for a form without an install. */
+export function layoutAsks(
+  form: Pick<AskFormInput, 'commands'>,
+  asksOf: AsksOf
+): { asks?: { field: string; label: string; choices?: string[]; default?: string }[] } {
+  const asks = asksOf(appOf(form)) ?? [];
+  if (asks.length === 0) return {};
+  return {
+    asks: asks.map((ask) => ({
+      field: askFieldName(ask),
+      label: ask.label,
+      ...(ask.choices ? { choices: ask.choices } : {}),
+      // A secret has no value to start from, whatever a manifest says.
+      ...(ask.default !== undefined && !ask.secret ? { default: ask.default } : {}),
+    })),
+  };
+}
+
+/** Why the answers a form carries already cannot stand; the words never hold a value. */
+export function answerProblems(form: Pick<AskFormInput, 'commands'>, asksOf: AsksOf): string[] {
+  const values = installsOf(form)[0]?.values ?? {};
+  return (asksOf(appOf(form)) ?? []).flatMap((ask) => {
+    const value = values[askFieldName(ask)];
+    if (value === undefined || value === '') return [];
+    const problem = askValueProblem(ask, String(value));
+    return problem ? [problem] : [];
+  });
+}
+
+/** Said in place of a form to a page that is older than these questions: it would draw a secret one as an open field. */
+export const OLD_PAGE =
+  'this page is older than the questions of the app: ask the person to reload the page, or to run the install in a terminal';
+
 /** Why an install cannot go on a form; `offered` are the words the command takes. */
 export function installProblems(
   form: Pick<AskFormInput, 'commands'>,

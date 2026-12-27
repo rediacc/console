@@ -460,7 +460,11 @@ export function registerAiRoutes(
         abortSignal: io.signal,
       }
     );
-    const tools = chatTools({ ...host, offerForm: form.offered });
+    const tools = chatTools({
+      ...host,
+      offerForm: form.offered,
+      ...(body.knowsAsks ? { knowsAsks: true } : {}),
+    });
     // The approved calls run first, each on its own grant, so the model reads their results.
     if (body.resume) {
       messages.push(

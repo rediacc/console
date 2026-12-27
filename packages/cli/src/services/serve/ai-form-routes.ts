@@ -489,6 +489,8 @@ const checkContext = (
   config: currentRunConfig(config),
   agentGrant: NO_GRANT_OVERRIDES,
   authorize: deps.authorize,
+  // A form with questions was shown only to a page that draws them.
+  knowsAsks: true,
 });
 
 /** Every command of a submit, judged in form order against the D2 recheck of its final values. */

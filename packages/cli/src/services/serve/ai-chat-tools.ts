@@ -208,6 +208,8 @@ export interface ChatToolHost {
   intents?: { emit: (line: StreamLine) => Promise<void>; acks: IntentAcks };
   /** Offer the `ask_form` tool (form-tool.ts): a streamed chat on the caller's own config only. */
   offerForm?: boolean;
+  /** The page draws the questions of an app (`knowsAsks` of the turn's sealed body). */
+  knowsAsks?: boolean;
   /** Keep no stored result of a run: a form command that carried a secret (ai-form-routes.ts). */
   storeResults?: false;
 }
@@ -528,6 +530,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
       agentGrant: handle.overrides,
       authorize: host.deps.authorize,
       ...(host.facts ? { facts: host.facts } : {}),
+      ...(host.knowsAsks ? { knowsAsks: true } : {}),
     }),
   };
 }

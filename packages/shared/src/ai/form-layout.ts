@@ -44,9 +44,19 @@ export const AiFormSectionSchema = z.strictObject({
 });
 
 /** The card's layout (D3), computed once by the executor so the page and the model agree on it. */
+/** What a question of a blueprint shows beside its field: the page knows no blueprints, so the layout says it. */
+export const AiFormAskSchema = z.strictObject({
+  field: FieldNameSchema,
+  label: z.string().min(1).max(120),
+  choices: z.array(z.string().max(60)).max(8).optional(),
+  default: z.string().max(200).optional(),
+});
+
 export const AiFormLayoutSchema = z.strictObject({
   shared: z.array(AiFormSharedFieldSchema).max(AI_FORM_COMMANDS_MAX * 4),
   sections: z.array(AiFormSectionSchema).min(1).max(AI_FORM_COMMANDS_MAX),
+  /** The questions of the app that an install names; only a page that says it knows them gets a form with some. */
+  asks: z.array(AiFormAskSchema).max(5).optional(),
 });
 
 type AiFormLayout = z.infer<typeof AiFormLayoutSchema>;

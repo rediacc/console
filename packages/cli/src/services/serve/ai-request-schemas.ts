@@ -225,6 +225,8 @@ export const ChatRequestSchema = z.object({
    * It is the browser's word: a value no clock has is dropped, and the date is then the UTC one.
    */
   utcOffsetMinutes: z.number().int().min(-840).max(840).optional().catch(undefined),
+  /** The page draws the questions of an app as fields of a form (shared ai/form-asks.ts); an older page does not say it. */
+  knowsAsks: z.literal(true).optional().catch(undefined),
   /** The language of the portal, for an answer to words that tell none; an unknown one is dropped. */
   language: z.enum(SUPPORTED_LANGUAGES).optional().catch(undefined),
   /**
