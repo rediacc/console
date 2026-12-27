@@ -58,17 +58,32 @@ function imageOfRun(words: string): string | undefined {
   });
 }
 
-function imagesIn(text: string): string[] {
+/** `${NAME:-text}` as its text, and a tag or digest that is only a variable as none. */
+const withoutVariables = (text: string): string =>
+  text.replaceAll(/\$\{\w+:?-([^{}\n]*)\}/g, '$1').replaceAll(/[:@]\$(?:\{\w+[^{}\n]*\}|\w+)/g, '');
+
+/** The images that a text names where only an image can stand. */
+function imagesIn(written: string): ImageRef[] {
+  const text = withoutVariables(written);
   const named = IMAGE_PLACES.flatMap((place) => [...text.matchAll(place)].map((hit) => hit[1]));
-  const run = [...text.matchAll(RUN)].map((hit) => imageOfRun(hit[1]));
-  return [...named, ...run.filter((word) => word !== undefined)];
+  const run = [...text.matchAll(RUN)].map((hit) => imageOfRun(hit[1]) ?? '');
+  return [...named, ...run]
+    .map((word) => parseImageRef(word.replace(/[.,;:)/]+$/, '')))
+    .filter((image) => image !== undefined);
 }
 
-function namesImage(text: string, image: ImageRef): boolean {
-  return imagesIn(text).some((word) => {
-    const named = parseImageRef(word.replace(/[.,;:)/]+$/, ''));
-    return named?.registry === image.registry && named.repository === image.repository;
-  });
+export const isSameImage = (one: ImageRef, other: ImageRef): boolean =>
+  one.registry === other.registry && one.repository === other.repository;
+
+const namesImage = (text: string, image: ImageRef): boolean =>
+  imagesIn(text).some((named) => isSameImage(named, image));
+
+/** The images that a project names, each once and without its tag. */
+export function imagesOfProject({ texts }: ProjectRepository): ImageRef[] {
+  const images = texts
+    .flatMap(imagesIn)
+    .map(({ registry, repository }): ImageRef => ({ registry, repository }));
+  return images.filter((image, at) => images.findIndex((one) => isSameImage(one, image)) === at);
 }
 
 function markOfDockerHub({ image, isVerifiedPublisher }: MakerEvidence): MakerProof | undefined {

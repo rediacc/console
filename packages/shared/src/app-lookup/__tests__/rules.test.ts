@@ -3,6 +3,7 @@ import {
   chooseVersion,
   githubRepositoryOf,
   type ImageRef,
+  imagesOfProject,
   type MakerEvidence,
   parseImageRef,
   projectFiles,
@@ -123,6 +124,9 @@ describe('the proof of the maker', () => {
 
   it.each([
     'services:\n  app:\n    image: "some/app:1.2"',
+    'image: ${APP_IMAGE:-docker.io/some/app}:${APP_TAG:-1.2}',
+    'image: some/app:$TAG',
+    'image: some/app:${TAG:?}',
     'Run `docker pull some/app`.',
     'See https://hub.docker.com/r/some/app/ for more.',
     'It lies at docker.io/some/app.',
@@ -140,6 +144,18 @@ describe('the proof of the maker', () => {
     ['the command behind the image', 'docker run other/image some/app'],
   ])('does not take %s', (_what, text) => {
     expect(judge({}, [text])).toEqual({ isProven: false, why: 'not_named_by_project' });
+  });
+
+  it('lists the images of a project, each once', () => {
+    const texts = [
+      'image: postgres:18\nimage: some/app:1.0',
+      'docker pull some/app\nimage: ghcr.io/some/app',
+    ];
+    const images = imagesOfProject({ fullName: 'project/app', texts });
+    expect(images).toHaveLength(3);
+    expect(images).toEqual(
+      expect.arrayContaining([ref('some/app'), ref('postgres'), ref('ghcr.io/some/app')])
+    );
   });
 
   it('does not take the word of the image', () => {
