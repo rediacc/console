@@ -44,6 +44,7 @@ import {
   thinksByDefault,
   turnProviderOptions,
 } from './provider.js';
+import { repairCall } from './repair-call.js';
 import { afterRepeats, repeatStateOf, spokenOf, withoutRawCalls } from './repeat-stop.js';
 import { docsPages, SEARCH_TOOL } from './search/tool.js';
 import { SYSTEM_PROMPT } from './system-prompt.js';
@@ -298,6 +299,7 @@ async function turnRuns(
         return { ...afterRepeats(state, ready.messages), ...offeredOf(steps, ready.activeTools) };
       },
       tools,
+      repairToolCall: repairCall,
       stopWhen: [
         isStepCount(MAX_TOOL_STEPS - before.length),
         stopOnApproval,

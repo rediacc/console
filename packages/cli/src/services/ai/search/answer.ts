@@ -65,7 +65,7 @@ const DOCS_NOTE =
 
 /** Beside the apps, so that the same words need no room in the system prompt. */
 const APP_NOTE =
-  'app: ready-made apps that can be installed here. If the person wants such an app, or what it does, offer it: call blueprint_show with the name before the colon. Otherwise leave it out.';
+  'app: ready-made apps that can be installed here. If the person wants such an app, or what it does, offer it by its name: call blueprint_show with the name before the colon. Otherwise leave it out.';
 
 /** The parts of an answer, each in order of use. */
 interface Parts {
