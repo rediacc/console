@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 34
 language: tr
-sourceHash: "027cab492d5d1641"
-sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
+sourceHash: "a0e812b1aae9361e"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 claude.ai'yi veya benzer bir yapay zeka uygulamasını bağlamak için portalda bir grant oluşturun, URL'sini uygulamaya verin ve oturum açın. Bilgisayara hiçbir şey kurmanız gerekmez. Uzak MCP sunucusu, bir ajanın makinesine `rdc` kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Grant bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi ile makine ve depo adı desenleri. Araç çağrıları kuruluşun yürütücüsünde çalışır. Rediacc'ın barındırdığı yürütücü, grant'in makinelerini ve depolarını gizli değerleriyle birlikte, ayrıca yapılandırmanın SSH anahtarını ve ayarlarını çalışma belleğinde açar. Grant sona erene kadar bunları çağrılar arasında açık tutabilir ([ayrıntılar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).

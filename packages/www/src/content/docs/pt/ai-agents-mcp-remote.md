@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 34
 language: pt
-sourceHash: "027cab492d5d1641"
-sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
+sourceHash: "a0e812b1aae9361e"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 Para ligar o claude.ai ou uma aplicação de IA semelhante, crie uma concessão no portal, indique à aplicação o respetivo URL e inicie sessão. Não é preciso instalar nada no computador. O servidor MCP remoto permite que um agente aceda a uma configuração sem ter o `rdc` instalado na máquina do agente. Cada agente liga-se ao URL de uma concessão, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. A concessão indica uma configuração, uma expiração e um âmbito: uma opção só de leitura, uma lista de ferramentas permitidas e padrões de nomes de máquinas e repositórios. As chamadas às ferramentas correm no executor da organização. O executor que a Rediacc aloja abre na própria memória de trabalho as máquinas e os repositórios da concessão com os seus segredos, bem como a chave SSH e as definições da configuração. Pode mantê-los abertos entre chamadas até a concessão terminar ([detalhes](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).

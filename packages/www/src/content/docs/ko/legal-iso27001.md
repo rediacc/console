@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ko
-sourceHash: "28c0b7ed2af46a20"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "5ed8e996a7c658be"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 ISO/IEC 27001:2022는 정보 보안 관리 체계(ISMS)에 대한 국제 표준입니다. 참고: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).

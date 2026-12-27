@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ja
-sourceHash: "7f531fdad77fda7b"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "c10f94882ac5cf14"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 SOC 2は、AICPAによる保証の枠組みです。監査人は、組織の管理策が、5つのトラストサービス規準（セキュリティ、可用性、処理の完全性、機密性、プライバシー）に照らして機能しているかを検証します。参照：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)

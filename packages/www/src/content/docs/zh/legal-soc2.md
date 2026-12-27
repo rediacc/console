@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh
-sourceHash: "7f531fdad77fda7b"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "c10f94882ac5cf14"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 SOC 2 是 AICPA 的鉴证框架。审计员会依据五项信任服务标准测试组织的控制措施是否有效：安全性、可用性、处理完整性、保密性和隐私。参考：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。

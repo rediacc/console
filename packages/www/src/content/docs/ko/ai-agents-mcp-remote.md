@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 34
 language: ko
-sourceHash: "027cab492d5d1641"
-sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
+sourceHash: "a0e812b1aae9361e"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 claude.ai나 비슷한 AI 앱을 연결하려면 포털에서 권한 부여를 만들고, 앱에 그 URL을 입력한 다음 로그인하세요. 컴퓨터에 설치할 것은 없습니다. 원격 MCP 서버를 쓰면 에이전트의 머신에 `rdc`를 설치하지 않고도 에이전트가 구성 하나에 접근할 수 있습니다. 각 에이전트는 권한 부여의 URL `https://mcp.<region>.rediacc.cloud/g/<grantId>`에 연결합니다. 권한 부여는 구성 하나, 만료, 범위를 정합니다. 범위에는 읽기 전용 플래그, 도구 허용 목록, 머신과 리포지터리 이름 패턴이 있습니다. 도구 호출은 조직의 실행기에서 실행됩니다. Rediacc가 호스팅하는 실행기는 권한 부여의 머신과 리포지터리를 그 시크릿과 함께, 그리고 구성의 SSH 키와 설정을 작업 메모리에서 엽니다. 권한 부여가 끝날 때까지 호출 사이에도 이를 열어 둘 수 있습니다([자세히](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).

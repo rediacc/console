@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 34
 language: de
-sourceHash: "027cab492d5d1641"
-sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
+sourceHash: "a0e812b1aae9361e"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 Um claude.ai oder eine ähnliche KI-App zu verbinden, erstellen Sie im Portal einen Grant, geben der App dessen URL und melden sich an. Auf dem Computer muss nichts installiert werden. Der Remote-MCP-Server lässt einen Agenten eine Config erreichen, ohne dass `rdc` auf dem Rechner des Agenten installiert ist. Jeder Agent verbindet sich mit der URL eines Grants, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Der Grant legt eine Config, ein Ablaufdatum und einen Scope fest: ein Nur-Lesen-Flag, eine Tool-Allowlist sowie Namensmuster für Maschinen und Repositories. Tool-Aufrufe laufen auf dem Executor der Organisation. Der von Rediacc gehostete Executor öffnet in seinem Arbeitsspeicher die Maschinen und Repositories des Grants mit ihren Secrets sowie den SSH-Schlüssel und die Einstellungen der Config. Er kann sie zwischen Aufrufen geöffnet halten, bis der Grant endet ([Einzelheiten](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).

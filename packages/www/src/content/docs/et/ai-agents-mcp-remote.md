@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 34
 language: et
-sourceHash: "027cab492d5d1641"
-sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
+sourceHash: "a0e812b1aae9361e"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 claude.ai või sarnase tehisaru rakenduse ühendamiseks loo portaalis luba, anna rakendusele loa URL ja logi sisse. Arvutisse ei pea midagi paigaldama. Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks `rdc` paigaldatud. Iga agent ühendub loa URL-iga `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Luba nimetab ühe seadistuse, aegumise ja ulatuse: kirjutuskaitse lipp, tööriistade lubatud loend ning masina- ja hoidlanimede mustrid. Tööriistakutsed töötavad organisatsiooni käitajal. Rediacci majutatud käitaja avab oma töömälus loa masinad ja hoidlad koos nende saladustega ning seadistuse SSH-võtme ja seaded. See võib hoida neid kutsete vahel avatuna, kuni luba lõpeb ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).

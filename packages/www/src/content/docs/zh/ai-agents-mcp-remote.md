@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 34
 language: zh
-sourceHash: "027cab492d5d1641"
-sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
+sourceHash: "a0e812b1aae9361e"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 要连接 claude.ai 或类似的 AI 应用，请在门户中创建授权，把它的 URL 提供给该应用，然后登录。电脑上无需安装任何东西。远程 MCP 服务器让代理无需在其所在机器上安装 `rdc` 就能访问某个配置。每个代理连接到一个授权的 URL：`https://mcp.<region>.rediacc.cloud/g/<grantId>`。授权会指明一个配置、一个到期时间和一个范围：只读标志、工具白名单，以及机器和仓库名称模式。工具调用在组织的执行器上运行。由 Rediacc 托管的执行器会在其工作内存中打开授权中的机器和仓库及其机密，以及配置的 SSH 密钥和设置。它可以在两次调用之间让它们保持打开，直到授权结束（[详情](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。

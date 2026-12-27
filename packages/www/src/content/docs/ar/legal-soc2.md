@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ar
-sourceHash: "7f531fdad77fda7b"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "c10f94882ac5cf14"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 SOC 2 إطار توثيق من AICPA. يختبر المدقق ما إذا كانت ضوابط المنظمة تعمل وفق خمسة معايير لخدمات الثقة: الأمن والتوفر وسلامة المعالجة والسرية والخصوصية. المرجع: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).

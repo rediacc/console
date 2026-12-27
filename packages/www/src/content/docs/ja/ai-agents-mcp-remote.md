@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 34
 language: ja
-sourceHash: "027cab492d5d1641"
-sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
+sourceHash: "a0e812b1aae9361e"
+sourceCommit: "d2510e0b6aab3f8b49ef08772128af1f6e3a03f9"
 ---
 
 claude.aiや同様のAIアプリを接続するには、ポータルでグラントを作成し、そのURLをアプリに設定してサインインします。パソコンに何かをインストールする必要はありません。リモートMCPサーバーを使うと、エージェントのマシンに`rdc`をインストールしなくても、エージェントから1つのconfigにアクセスできます。各エージェントは、グラントのURL（`https://mcp.<region>.rediacc.cloud/g/<grantId>`）に接続します。グラントは、1つのconfig、有効期限、スコープ（読み取り専用フラグ、ツールの許可リスト、マシン名とリポジトリ名のパターン）を指定します。ツールの呼び出しは、組織のエグゼキューターで実行されます。Rediaccがホストするエグゼキューターは、グラントのマシンとリポジトリをそのシークレットとともに、またconfigのSSHキーと設定を、作業メモリ内で開きます。グラントが終了するまで、呼び出しと呼び出しの間も開いたままにすることがあります（[詳細](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)）。

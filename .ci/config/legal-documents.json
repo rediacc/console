@@ -89,22 +89,22 @@
           "version": "2026-12-25",
           "effective": "2027-01-28",
           "material": true,
-          "sha256": "a8d5b3de8d0150403c8ba4b5d46977620136ad412d162e07bc730d4b720cfc8d",
+          "sha256": "af892a755e72f4d92d285e8c7a6092a81284c8dd7bdaacd2d83c7dc7ff7770df",
           "translations": {
-            "ar": "638771c34204753aa8b0d019b2a0cda454ff3a686d5e86811e2c670fe7fab7ec",
-            "bg": "75a4ee1f3688372aaa44a6728d2361c68f666a1aae0f97208b568b3838a53609",
-            "el": "abbe74d9f00a3d11f84f0dcda0511e361fd6836b8c6538079ac0dd5106e701b7",
-            "es": "8c6b1e1df9d6b22efae25e3ea53c31ae566405d38d1ab9c508cc57092f870ef3",
-            "fr": "c9d798da000573b7757a81240fbd39d1fb8ed23bdf48989d66bd55a95afb5b8a",
-            "id": "9b5958665cde195f1b19967baca2179817803d95fcac015cff9525ac60e2fa0a",
-            "lt": "5eca07122df6dac97bd028bc85ba14a836717ae0bd811a5b6f1d9976ed196e5e",
-            "lv": "c1ed875e879664ab5b7b2fc67ce121a3a88f3c2f34e12f0914f3d54b1ec6ec1c",
-            "pl": "23786dd5d0f4374559f6137a8d8a56b9041ec282d1c13252264081f2c02a0ffb",
-            "pt": "9dd6f93f51dae1b5eaff0d19b6019ed63f0d775db775f9a4779118373a10f96a",
-            "ro": "f53cbd1996985aa6d1efc731c2000b810df03c0b44cb81879393d7c4c5211090",
-            "sk": "113d45d7acb1dec6bcb4dfd294c63c05af45395a0e816337a66a087987c420b6",
-            "sl": "2af1cdfb639c90adbabbd952870281a57a04f6c06f8983545c1d5c371e8cb415",
-            "tr": "998a692aa202a5f76a2e36bff7d52368a533b675e12d37220c6b3f6d357ec031"
+            "ar": "99ff86f4b3b0b79bf415675c287837b9aae32a72bb8e9cb47763a9c0df34f44c",
+            "bg": "56f3954aef329ad5dd3f70de3931d4328dfe33da3d0304a461cb6046dbe5ba3f",
+            "el": "561b05a5c26fdb7746859c143d930d093c620fb7ca62ab1de1c5f56aaab9789d",
+            "es": "943b2dc6a41c7d4d1ac3332175c5e42e4f3e68e65f7eac2aab68173a61d4af9e",
+            "fr": "590c4be8ada9000caba21f61789b6291338048d518e36b7c8a429e3580ada772",
+            "id": "49e59344aa68ab23ce6a32a5386eed3b3c14ee633ed6b8a5f3dfbb37c2e155d4",
+            "lt": "2459341990b401e4292d62677e38e0407499a8691bc5244169e43cfc11c72efa",
+            "lv": "22ebf8810b718ba7a600e2a11ab2e0d9072f6dadd1fda5cf0f32f76b454be4f5",
+            "pl": "9d2cfb96f913c1966c107b12a87fccff040cc91b45c85867d626d3273018f932",
+            "pt": "f66cae28a0e4e9422ca03a64182f70cec437c21a4be1aff4d4edd7ec52d454a1",
+            "ro": "a9598e473db0988c68e26c22c8621518df3b45e37727076c5e21aba65dccbc01",
+            "sk": "12c8b70ecac37fbaffb72ce9c19968bc94241eef73ef7a4cabdbd1a32212df91",
+            "sl": "63e4cb1e90099e435fa718e0047517fc09b1f814d7ac14e527a3a5d766ea51c1",
+            "tr": "d50dad5fcf0a26d529bc8eef4e135c01f85fef1d41b9294bd5a2c48b9a3e6fc8"
           }
         }
       ]
