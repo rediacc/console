@@ -73,6 +73,19 @@ def test_the_stop_of_a_side_session_says_nothing_even_where_it_would_be_the_mast
     assert wl.run().decision == "block"
 
 
+def test_only_the_value_one_and_a_readable_stop_make_a_side_session(wl):
+    """Another value, a payload that is no JSON and one with no session id run the full battery as without the variable (review 6acbb975)."""
+    wl.add_item("- [ ] (%s) open work" % wlfix.ME)
+    for value in ("0", "false", ""):
+        assert wl.run({"REDIACC_SIDE_SESSION": value}).decision == "block", repr(value)
+    for payload in ("no json", json.dumps({"cwd": str(wl.proj)})):
+        plain = wl.python([], stdin=payload, env=dict(wl.env))
+        side = wl.python([], stdin=payload, env={**wl.env, "REDIACC_SIDE_SESSION": "1"})
+        assert plain.out.strip(), (payload, plain.err[:600])
+        assert side.decision == plain.decision, (payload, side.out[:600], side.err[:600])
+        assert side.out.strip(), (payload, side.err[:600])
+
+
 def test_with_no_marker_the_first_development_tree_session_is_the_default_master(wl):
     """No marker: the development-tree session that stops first claims the role (how `default`) and runs the battery; a second session then reads the marker and is a peer. The control is the first stop itself: it must be blocked, not exited."""
     assert not (wl.proj / ".git" / "rediacc-master.json").exists()

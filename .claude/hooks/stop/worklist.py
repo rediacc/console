@@ -600,6 +600,7 @@ def one_reading():
 
 
 # Set by the command of a side session (`claude_command` in .ci/config/side-areas.json). Its stop is as at `effort: off`: no check, no line, no block, wherever the session stands (operator request 2026-12-27). Every other hook runs there as anywhere.
+# Only the value "1" counts, and only on a stop with a readable payload and a session id.
 SIDE_SESSION_ENV = "REDIACC_SIDE_SESSION"
 
 
@@ -625,13 +626,12 @@ def _peer_exit(event, event_ok):
 
     A stop carrying `agent_id` is decided on its `session_id`, the session that owns the agent, so an agent of a peer session exits unblocked too (review 61ff0ae5.1). Not decided, so the full battery runs as before: an unparseable payload (the battery names it), a payload with no session id, and any broken sibling module (wl_master and wl_core included), where `_BROKEN` blocks with the module named for a peer as for the master (review 18aaa924.1). A decision that raises reaches the crash handler, which blocks; a start with no git repository is undecidable and runs the battery (wl_master.decide): an undecidable role is never a pass.
     """
-    side_session = bool(os.environ.get(SIDE_SESSION_ENV))
     if not event_ok or not event.get("session_id"):
-        if side_session:
-            sys.exit(0)
         return
-    if side_session:
-        _record_last_event(event)
+    if os.environ.get(SIDE_SESSION_ENV) == "1":
+        note = _record_last_event(event)
+        if note:
+            _emit({"systemMessage": "side session, no check ran" + note})
         sys.exit(0)
     if _BROKEN:
         return
