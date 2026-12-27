@@ -1,4 +1,4 @@
-/** The figures of the examples under "What you pay for" (PricingWhatYouPay.astro). A test holds them to the plans. */
+/** The figures of the examples of PricingWhatYouPay.astro. A test holds them to the plans. */
 import { MACHINE_RULE } from './plan-table';
 
 export const PAY_EXAMPLES = {

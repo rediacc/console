@@ -1,4 +1,4 @@
-/** "What you pay for": the licenses of the examples, and that each example fits the plan it stands for. */
+/** The section on what a license covers: the licenses of the examples, and that each example fits the plan it stands for. */
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { describe, expect, it } from 'vitest';
 import { licensesFor, MACHINE_RULE } from '../plan-table';
