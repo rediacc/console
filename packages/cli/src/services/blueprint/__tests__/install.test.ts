@@ -567,6 +567,8 @@ describe('publish', () => {
     ['CERT_NO_ANSWER', 'did not answer'],
     ['CERT_DNS_TOKEN', 'token for the DNS zone'],
     ['CERT_HOST_TAKEN', 'Another app'],
+    ['CERT_BUSY', 'still running'],
+    ['CERT_NOT_HELD', 'by somebody else'],
     ['CERT_UNKNOWN', 'the reason is not known'],
   ])('says why no certificate came (%s), orders once and stays closed', async (code, words) => {
     certificateAnswers(() => Promise.reject(new MachineCallError('repository_route_hold', code)));

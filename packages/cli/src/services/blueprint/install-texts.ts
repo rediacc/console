@@ -70,6 +70,8 @@ const CERTIFICATE_CAUSES = [
   'CERT_NO_ANSWER',
   'CERT_DNS_TOKEN',
   'CERT_HOST_TAKEN',
+  'CERT_BUSY',
+  'CERT_NOT_HELD',
   'CERT_UNKNOWN',
 ] as const;
 

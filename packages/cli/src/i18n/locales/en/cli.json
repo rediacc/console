@@ -5060,6 +5060,8 @@
         "CERT_NO_ANSWER": "The certificate authority did not answer.",
         "CERT_DNS_TOKEN": "The token for the DNS zone may not write the record that the certificate needs.",
         "CERT_HOST_TAKEN": "Another app of this machine already has this name.",
+        "CERT_BUSY": "Another order for this app is still running. This one was not made.",
+        "CERT_NOT_HELD": "The app was opened or closed by somebody else while its certificate was ordered.",
         "CERT_UNKNOWN": "No certificate came for the name of the app, and the reason is not known.",
         "nextOrder": "The next order is possible from {{time}} on.",
         "tryAgain": "Nothing is ordered again by itself, because the authority counts failed orders. Run the command again once the reason is gone.",
