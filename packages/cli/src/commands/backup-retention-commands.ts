@@ -8,6 +8,7 @@ import { formatDuration, parseDurationSeconds } from '@rediacc/shared/backup/dur
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { fetchWithDeleteApproval } from '../services/account/delete-approval.js';
 import { runAccountBackupJob } from '../services/backup/account-backup-job.js';
 import { ownerOfSnapshot } from '../services/backup/backup-lines.js';
 import { sayForksShare } from '../services/backup/backup-retention.js';
@@ -306,7 +307,7 @@ async function runSnapshotDelete(repoRef: string, snapshotId: string): Promise<v
   await assertSnapshotOfRepo(repoRef, snapshotId);
   // An agent gets here only with a backup of this very repository, also an early one that lies with those of its source.
   await assertAgentMayTakeBackups(await resolveLineage(repoRef));
-  const result = await accountServerFetch<{
+  const result = await fetchWithDeleteApproval<{
     deleted: string[];
     delayed?: boolean;
     deleteAfter?: string;
@@ -465,7 +466,7 @@ export function registerBackupRetention(backup: Command): void {
           repoRef,
           (key) => `rdc backup retention set ${key}${typedOptions(options)}`
         );
-        const result = await accountServerFetch<BackupRetentionResponse>(
+        const result = await fetchWithDeleteApproval<BackupRetentionResponse>(
           '/account/api/v1/backups/retention',
           { method: 'PUT', body }
         );
@@ -501,7 +502,7 @@ export function registerBackupRetention(backup: Command): void {
         const typed = typedOptions({ stream: options.stream });
         await assertOneOriginal(repoRef, (key) => `rdc backup retention clear ${key}${typed}`);
         const streamQuery = options.stream ? `&stream=${encodeURIComponent(options.stream)}` : '';
-        const result = await accountServerFetch<BackupRetentionResponse>(
+        const result = await fetchWithDeleteApproval<BackupRetentionResponse>(
           `/account/api/v1/backups/retention?lineage=${encodeURIComponent(lineage)}${streamQuery}`,
           { method: 'DELETE' }
         );

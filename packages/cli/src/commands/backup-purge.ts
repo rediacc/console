@@ -12,6 +12,7 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { fetchWithDeleteApproval } from '../services/account/delete-approval.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { configService } from '../services/config/config-resources.js';
 import { carriesOtherLineage } from '../services/config/grand-tag.js';
@@ -71,7 +72,7 @@ export async function purgeLineageRounds(
   let deletedChunks = 0;
   let deletedBytes = 0;
   for (let round = 1; round <= MAX_PURGE_ROUNDS; round++) {
-    const result = await accountServerFetch<LineagePurgeResponse>(
+    const result = await fetchWithDeleteApproval<LineagePurgeResponse>(
       `/account/api/v1/backups/lineages/${encodeURIComponent(lineage)}`,
       { method: 'DELETE' }
     );

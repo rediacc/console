@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import { hasAccountToken, pushStrategyRetention } from '../services/backup/backup-retention.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { CliExitError } from '../utils/cli-exit-error.js';
 
 function sayPushed(name: string, pushed: number): void {
   if (pushed > 0) {
@@ -32,8 +33,11 @@ export async function applyRetentionNow(name: string): Promise<void> {
   } catch (error) {
     // A 4xx is the server's verdict on this retention (plan limits, bad values): retrying cannot help, so it fails the command with the server's message. A 408 or 429 is not a verdict, a later run succeeds, so it warns like every other failure (an unreachable server, a 5xx, or a local error with no HTTP status).
     const status = (error as { status?: unknown } | null)?.status;
+    // A passkey that was declined, not given in time or not taken is a verdict too, of the person.
+    const refused = error instanceof CliExitError;
     const transient = status === 408 || status === 429;
-    if (typeof status === 'number' && status >= 400 && status < 500 && !transient) {
+    const verdict = typeof status === 'number' && status >= 400 && status < 500 && !transient;
+    if (refused || verdict) {
       outputService.warn(
         `Strategy "${name}" is saved in this config, with a retention that the server did not take`
       );

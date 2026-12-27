@@ -25,6 +25,18 @@ export interface CommandPreview {
   polarity: PreviewPolarity;
 }
 
+/**
+ * Commands for which the account server itself asks for the passkey, for exactly the request it got. rdc asks no question of its
+ * own for them, so that a person taps once, and a script waits for that person where it would be refused otherwise.
+ */
+export const ACCOUNT_ASKS_PASSKEY: ReadonlySet<string> = new Set([
+  'backup immutability set',
+  'backup purge',
+  'backup retention clear',
+  'backup retention set',
+  'backup snapshots delete',
+]);
+
 export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'advisory check': 'none',
   'advisory import': 'caution',

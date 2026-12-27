@@ -11,6 +11,7 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { fetchWithDeleteApproval } from '../services/account/delete-approval.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { outputService } from '../services/core/output.js';
 import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
@@ -90,7 +91,7 @@ async function runSet(rawDays: string): Promise<void> {
   const days = parseDays(rawDays);
   assertHostedBackupAccount();
   await assertAgentMayShorten(days);
-  const state = await accountServerFetch<ImmutabilityResponse>(
+  const state = await fetchWithDeleteApproval<ImmutabilityResponse>(
     '/account/api/v1/backups/immutability',
     { method: 'PUT', body: { immutableDays: days } }
   );

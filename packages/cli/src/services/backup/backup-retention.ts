@@ -13,6 +13,7 @@ import { formatDuration, parseDurationSeconds } from '@rediacc/shared/backup/dur
 import type { RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import type { BackupStrategyConfig } from '../../types/index.js';
 import { accountServerFetch } from '../account/account-client.js';
+import { fetchWithDeleteApproval } from '../account/delete-approval.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
@@ -272,10 +273,17 @@ function saysHowFar(error: unknown, done: string[], open: string[], config: RdcC
   return error;
 }
 
-async function sendRule(rule: RetentionSpec, lineages: string[], config: RdcConfig): Promise<void> {
+/** `asks`: a person set the rule by hand, so the passkey the account wants is waited for. */
+async function sendRule(
+  rule: RetentionSpec,
+  lineages: string[],
+  config: RdcConfig,
+  asks: boolean
+): Promise<void> {
+  const send = asks ? fetchWithDeleteApproval : accountServerFetch;
   for (const [index, lineageGuid] of lineages.entries()) {
     try {
-      await accountServerFetch('/account/api/v1/backups/retention', {
+      await send('/account/api/v1/backups/retention', {
         method: 'PUT',
         body: { lineageGuid, ...rule },
       });
@@ -294,6 +302,9 @@ async function sendRule(rule: RetentionSpec, lineages: string[], config: RdcConf
  *
  * A lineage for which two strategies have different rules gets neither. `isRun` is for `backup run`, which can be somebody's
  * nightly job: what does not change from one time to the next is said at a schedule and at `strategy set`, and not there.
+ *
+ * Where a rule keeps less, the account server wants a passkey. The explicit push waits for it, once per lineage; an automatic one
+ * hands the refusal back, and the rule waits for a person.
  *
  * `beforeWrite` gets every lineage that is about to be written, before the first one is. Its refusal ends the push.
  */
@@ -327,7 +338,7 @@ export async function pushStrategyRetention(
   await opts.beforeWrite?.(missing);
   if (!opts.overwrite) sayFirstRule(strategy.retention, missing, config);
   sayForksShare(missing, config);
-  await sendRule(strategy.retention, missing, config);
+  await sendRule(strategy.retention, missing, config, opts.overwrite);
   return { pushed: missing.length, kept: free.length - missing.length };
 }
 

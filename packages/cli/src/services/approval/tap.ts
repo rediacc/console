@@ -39,7 +39,11 @@ import { holdPrfHalf } from '../../adapters/remote-config-adapter.js';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
-import type { ActionRequestPoll, ActionRequestServer } from './action-request-client.js';
+import type {
+  ActionRequestPoll,
+  ActionRequestServer,
+  RaisedActionRequest,
+} from './action-request-client.js';
 import { PRF_HOLD_MAX_MS } from './device-half-store.js';
 import { qrLinesFor } from './qr.js';
 
@@ -103,6 +107,9 @@ export interface TapDeps {
   prfSeal?: TapPrfSeal;
 }
 
+/** What the wait for an answer needs. */
+type TapWaitDeps = Pick<TapDeps, 'server' | 'sleep' | 'now'>;
+
 /** A redeemed receipt that admits the command in hand, and the approval a sealed run carries. */
 export interface TapReceipt {
   requestId: string;
@@ -114,7 +121,7 @@ export interface TapReceipt {
 /** A tap that ended without a receipt for this command: declined, expired, or a receipt that does not admit it. */
 export class TapRefusedError extends CliExitError {
   constructor(
-    readonly reason: 'declined' | 'expired' | 'prf-half-unopened' | ReceiptRefusal,
+    readonly reason: 'declined' | 'expired' | 'not-taken' | 'prf-half-unopened' | ReceiptRefusal,
     message: string,
     requestId: string
   ) {
@@ -164,12 +171,21 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
     pollVerifier,
     ...(deps.prfSeal ? { prfSealKey: deps.prfSeal.publicKey } : {}),
   });
+  announceTap(raised, reasons, deps);
+  return { request: raised.request, digest, pollSecret };
+}
+
+/** Print why a person is asked, where to approve, and the code that both sides show. */
+export function announceTap(
+  raised: RaisedActionRequest,
+  reasons: readonly string[],
+  deps: Pick<TapDeps, 'write' | 'qr'>
+): void {
   deps.write(t('errors.approval.needsTap', { reasons: reasons.join(', ') }));
   deps.write(t('errors.approval.approveAt', { url: raised.approveUrl }));
   const qr = deps.qr ?? ((url: string) => qrLinesFor(url, process.stderr));
   for (const line of qr(raised.approveUrl)) deps.write(line);
   deps.write(t('errors.approval.matchCode', { code: raised.request.matchCode }));
-  return { request: raised.request, digest, pollSecret };
 }
 
 /**
@@ -178,7 +194,7 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
  * it ends the wait as expired, and so does an expiry that does not parse.
  */
 async function pollOnce(
-  deps: TapDeps,
+  deps: TapWaitDeps,
   request: { id: string; expiresAt: string },
   pollSecret: string
 ): Promise<ActionRequestPoll | null> {
@@ -276,6 +292,29 @@ async function holdRefreshedPrf(
   }
 }
 
+/** Poll a raised request until the person decides: its checked receipt, or a TapRefusedError. */
+export async function awaitTap(
+  raised: {
+    request: { id: string; expiresAt: string };
+    digest: string;
+    pollSecret: string;
+    requesterId: string;
+  },
+  deps: TapWaitDeps
+): Promise<{ answer: ActionRequestPoll; tap: TapReceipt; now: number }> {
+  const { request, digest, pollSecret, requesterId } = raised;
+  let delay = TAP_POLL_FIRST_MS;
+  for (;;) {
+    await deps.sleep(delay);
+    delay = nextTapDelay(delay);
+    const answer = await pollOnce(deps, request, pollSecret);
+    if (!answer) continue;
+    const now = deps.now();
+    const tap = await receiptOf(answer, { requestId: request.id, digest, requesterId, now });
+    return { answer, tap, now };
+  }
+}
+
 /**
  * Ask the approver for one tap on a gated command and wait for it. Answers null for a command the gate does not
  * name (nothing is raised); otherwise the checked receipt. Throws TapRefusedError on a decline, an expiry, or a
@@ -285,21 +324,8 @@ export async function requestTap(input: TapInput, deps: TapDeps): Promise<TapRec
   const reasons = gateReasons(input.entry, input.run);
   if (reasons.length === 0) return null;
   const { request, digest, pollSecret } = await raiseFor(input, deps, reasons);
-  let delay = TAP_POLL_FIRST_MS;
-  for (;;) {
-    await deps.sleep(delay);
-    delay = nextTapDelay(delay);
-    const answer = await pollOnce(deps, request, pollSecret);
-    if (answer) {
-      const now = deps.now();
-      const tap = await receiptOf(answer, {
-        requestId: request.id,
-        digest,
-        requesterId: input.requester.id,
-        now,
-      });
-      await holdRefreshedPrf(answer, deps.prfSeal, tap, now);
-      return tap;
-    }
-  }
+  const requesterId = input.requester.id;
+  const { answer, tap, now } = await awaitTap({ request, digest, pollSecret, requesterId }, deps);
+  await holdRefreshedPrf(answer, deps.prfSeal, tap, now);
+  return tap;
 }

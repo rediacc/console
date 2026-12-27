@@ -61,6 +61,8 @@ export interface AccountFetchOptions {
   method?: string;
   /** Request body (will be JSON-serialized) */
   body?: unknown;
+  /** Headers beside the ones every request carries, which they never replace (the receipt of an approval). */
+  headers?: Record<string, string>;
   /** Explicit Bearer token (bypasses stored token lookup) */
   token?: string;
   /** Explicit server URL (bypasses stored token/config lookup) */
@@ -330,7 +332,11 @@ async function accountServerFetchOnce<T>(
   more: Record<string, string> = {}
 ): Promise<T> {
   const method = options.method ?? DEFAULT_HTTP_METHOD;
-  const headers = { ...innerHeaders(token, options.body !== undefined), ...more };
+  const headers = {
+    ...options.headers,
+    ...innerHeaders(token, options.body !== undefined),
+    ...more,
+  };
 
   // Encrypt the request
   const { serverKey, keyId, send } = await tunnelTransport(options, serverUrl);
@@ -481,7 +487,11 @@ async function executorRouteFetch<T>(
       onBehalf
     );
   }
-  const headers = { ...innerHeaders(token, options.body !== undefined), ...onBehalf };
+  const headers = {
+    ...options.headers,
+    ...innerHeaders(token, options.body !== undefined),
+    ...onBehalf,
+  };
   const send = options.fetchImpl ?? fetch;
   const resp = await send(`${serverUrl}${target.url}`, {
     method,

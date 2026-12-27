@@ -129,6 +129,15 @@ describe('controls: what stays refused', () => {
 });
 
 describe('every executor account pair through the container egress', () => {
+  it('hands on the receipt of a passkey approval, and still no cookie', async () => {
+    const { env, seen } = setup();
+    const path = `${EXEC}/${fill('backups/lineages/:lineage')}`;
+    const headers = { 'x-console-receipt': 'the-receipt', cookie: 'session=1' };
+    expect((await forward(send('DELETE', path, headers), env, ORG)).status).toBe(200);
+    expect(seen[0]?.headers.get('x-console-receipt')).toBe('the-receipt');
+    expect(seen[0]?.headers.get('cookie')).toBeNull();
+  });
+
   for (const route of EXECUTOR_ACCOUNT_ROUTES) {
     const path = `${EXEC}/${fill(route.inner)}`;
     it(`admits ${route.method} ${route.inner} with the placeholder swapped and the principal forwarded`, async () => {

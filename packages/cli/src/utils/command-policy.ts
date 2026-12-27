@@ -32,6 +32,7 @@ import type {
   RemotePolicyContext,
 } from '../adapters/remote-config-adapter.js';
 import { findUnreachable, RemoteAuthError } from '../adapters/remote-config-errors.js';
+import { ACCOUNT_ASKS_PASSKEY } from '../config/command-safety.js';
 import { t } from '../i18n/index.js';
 import { accountActionRequestServer } from '../services/approval/action-request-client.js';
 import {
@@ -464,6 +465,8 @@ export async function enforceTap(
   entry: ContractCommand | undefined,
   run: GatedRun
 ): Promise<TapReceipt | null> {
+  // The account server asks for these itself, bound to the request it gets (services/account/delete-approval.ts).
+  if (entry && ACCOUNT_ASKS_PASSKEY.has(entry.pathKey)) return null;
   if (isUnjudged(judgement)) return refuseOwedTap(judgement, entry, run);
   if (!judgement?.tap || !entry) return null;
   if (tapVerdict(entry, run, true).verdict === 'allow') return null;
