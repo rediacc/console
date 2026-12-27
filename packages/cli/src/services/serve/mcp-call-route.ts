@@ -180,7 +180,7 @@ async function guarded(
     },
     request
   );
-  const redactor = createSessionRedactor({ config: handle.config });
+  const redactor = redactorOf(call);
   try {
     const answer = await runAiTool(
       {
@@ -340,6 +340,23 @@ function jobOf(outcome: DispatchOutcome): Answer | undefined {
   return { job: { jobId, ...(outcome.machineName ? { machine: outcome.machineName } : {}) } };
 }
 
+/** What cleans an answer of this call: the values its config holds now, and the shapes and names of secrets. */
+const redactorOf = ({ handle }: CallContext) => createSessionRedactor({ config: handle.config });
+
+/** The answer as it may leave: every text of a result once more, a refusal and a note included. */
+function cleaned(answer: Answer, call: CallContext): Answer {
+  return 'result' in answer ? { result: redactorOf(call).scrub(answer.result) } : answer;
+}
+
+/** The same error with its words cleaned, for the answer of an unforeseen failure. */
+function cleanedError(error: unknown, call: CallContext): Error {
+  const clean = new Error(
+    redactorOf(call).redact(error instanceof Error ? error.message : String(error))
+  );
+  if (error instanceof Error) clean.name = error.name;
+  return clean;
+}
+
 /** One tool's envelope as a result: the requested page of it, an error when the command failed. */
 function resultOf(
   call: CallContext,
@@ -352,7 +369,10 @@ function resultOf(
   const foreign = handsOnForeignText(call.entry.name);
   const about = foreign ? { about: FOREIGN_TEXT_NOTE } : {};
   const envelope = { ...about, ...envelopeOf(outcome, command), ...extra };
-  const text = JSON.stringify(envelope, null, 2);
+  // Cleaned before it is cut into pages, where half a value would pass; first each string with its own line breaks,
+  // then the whole text, where a key stands beside its value.
+  const redactor = redactorOf(call);
+  const text = redactor.redact(JSON.stringify(redactor.scrub(envelope), null, 2));
   const result = pageOf(text, page, isPageable(call.entry), !envelope.success);
   // A later page starts in the middle of the text, so the note stands before it.
   if (!foreign || page === 1) return result;
@@ -479,7 +499,12 @@ export function registerMcpCallRoute(
       secret,
       startedAt,
     };
-    const answer = await answerCall(call, args);
+    const answer = await answerCall(call, args).then(
+      (raw) => cleaned(raw, call),
+      (error: unknown) => {
+        throw cleanedError(error, call);
+      }
+    );
     // A grant run changes only its own copy of the document. The change never leaves in clear: it is sealed under the
     // grant's intent key and waits on the account server for its person's approval, or is dropped, and the call says which.
     const configIntents = sliceRecorderOf(call.handle.config)?.intents();

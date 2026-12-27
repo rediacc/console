@@ -169,6 +169,111 @@ afterEach(() => {
   dispatchStub.run = undefined;
 });
 
+describe('what a tool printed, in the answer', () => {
+  const TYPED = 'kR7vQ2mZx9Lw4TbN';
+  /** The key of the machine as `makeGrant` puts it into the config of `cfg-a`. */
+  const KNOWN = 'KEY-cfg-a';
+  const LEAKY = `PASSWORD_ADMIN=${TYPED}\nSECRET_SMTP='${TYPED}'\nthe key is ${KNOWN}`;
+  type Printed = { stdout?: string; stderr?: string; success?: boolean; error?: string };
+
+  async function answered(tool: string, printed: Printed, args: Record<string, unknown> = {}) {
+    const world = await boot([
+      { grantId: 'g_a', teamId: 'team-a', configId: 'cfg-a', machine: 'machine-a' },
+    ]);
+    const { stdout = '', stderr = '', success = true, error } = printed;
+    dispatchStub.run = () => ({
+      stdout,
+      stderr,
+      result: {
+        success,
+        exitCode: success ? 0 : 1,
+        durationMs: 1,
+        stdout,
+        ...(error ? { error } : {}),
+      },
+    });
+    const response = await call(world, world.grants.g_a as Grant, {
+      tool,
+      args: { ...GRAND, ...args },
+    });
+    return await response.text();
+  }
+  const isClean = (text: string) => {
+    expect(text).not.toContain(TYPED);
+    expect(text).not.toContain(KNOWN);
+  };
+
+  it.each([
+    ['repo_cat', { remote_file: '.env' }],
+    ['repo_logs', {}],
+    ['repo_status', {}],
+    ['repo_diff', { content: true }],
+    ['machine_status', { ref: undefined, name: 'machine-a' }],
+  ])(
+    '%s: no value of a secret, neither one the config holds nor one behind a telling name',
+    async (tool, args) => {
+      const text = await answered(tool, { stdout: LEAKY }, args);
+      // The call ran and its output is there: an empty answer would be clean as well.
+      expect(text).toContain('PASSWORD_ADMIN');
+      isClean(text);
+    }
+  );
+
+  it('a value in an object that the command printed as JSON, by the name of its key', async () => {
+    const data = { app: { adminPassword: TYPED, note: `uses ${KNOWN}`, title: 'My site' } };
+    const stdout = JSON.stringify({
+      success: true,
+      command: 'repo status',
+      data,
+      errors: null,
+      warnings: [],
+      duration_ms: 1,
+    });
+    const text = await answered('repo_status', { stdout });
+    expect(text).toContain('My site');
+    isClean(text);
+  });
+
+  it.each([
+    ['its error output', { success: false, stderr: LEAKY }],
+    [
+      'the reason of its failure',
+      { success: false, error: `login failed, password: ${TYPED} key ${KNOWN}` },
+    ],
+    ['both beside what it printed before', { success: false, stdout: LEAKY, stderr: LEAKY }],
+  ])('a command that failed: %s', async (_, printed) => {
+    const text = await answered('repo_status', printed);
+    expect(text).toContain('"isError":true');
+    isClean(text);
+  });
+
+  it('a value that a page would cut in two', async () => {
+    const line = `PASSWORD_ADMIN=${TYPED}\n`;
+    const pages = await Promise.all(
+      [1, 2, 3].map((page) => answered('repo_logs', { stdout: line.repeat(6000) }, { page }))
+    );
+    for (const text of pages) {
+      // Not even the half of one at the edge of a page.
+      expect(text).not.toContain(TYPED.slice(0, 8));
+      expect(text).not.toContain(TYPED.slice(-8));
+    }
+  });
+
+  it('an error that nobody expected', async () => {
+    const world = await boot([
+      { grantId: 'g_a', teamId: 'team-a', configId: 'cfg-a', machine: 'machine-a' },
+    ]);
+    dispatchStub.run = () => {
+      throw new Error(`cannot open: password=${TYPED}, key ${KNOWN}`);
+    };
+    isClean(
+      await (
+        await call(world, world.grants.g_a as Grant, { tool: 'repo_status', args: GRAND })
+      ).text()
+    );
+  });
+});
+
 describe('POST /v1/mcp/call', () => {
   it('runs the tool against the grant session config and answers the tool result', async () => {
     const world = await boot([
