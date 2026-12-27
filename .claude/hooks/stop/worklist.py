@@ -599,6 +599,25 @@ def one_reading():
         yield
 
 
+# Set by the command of a side session (`claude_command` in .ci/config/side-areas.json). Its stop is as at `effort: off`: no check, no line, no block, wherever the session stands (operator request 2026-12-27). Every other hook runs there as anywhere.
+SIDE_SESSION_ENV = "REDIACC_SIDE_SESSION"
+
+
+def _record_last_event(event):
+    """Write the liveness record `.lastevent-<me8>.json` of this stop; return "" or the note that says why it was not written."""
+    side = _local_worklist_path(_local_project_start(event)).with_suffix(
+        ".lastevent-%s.json" % str(event["session_id"])[:8]
+    )
+    try:
+        side.write_text(
+            json.dumps({k: v for k, v in event.items() if k != "transcript"}, indent=2),
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        return " (the liveness record %s was not written: %s: %s)" % (side, type(exc).__name__, exc)
+    return ""
+
+
 def _peer_exit(event, event_ok):
     """Exit with no block when this stop's session is not the one the Stop hook drives (operator ruling R61, ASKED:2026-12-07T07:45Z; wl_master holds the design); return otherwise.
 
@@ -606,25 +625,21 @@ def _peer_exit(event, event_ok):
 
     A stop carrying `agent_id` is decided on its `session_id`, the session that owns the agent, so an agent of a peer session exits unblocked too (review 61ff0ae5.1). Not decided, so the full battery runs as before: an unparseable payload (the battery names it), a payload with no session id, and any broken sibling module (wl_master and wl_core included), where `_BROKEN` blocks with the module named for a peer as for the master (review 18aaa924.1). A decision that raises reaches the crash handler, which blocks; a start with no git repository is undecidable and runs the battery (wl_master.decide): an undecidable role is never a pass.
     """
+    side_session = bool(os.environ.get(SIDE_SESSION_ENV))
     if not event_ok or not event.get("session_id"):
+        if side_session:
+            sys.exit(0)
         return
+    if side_session:
+        _record_last_event(event)
+        sys.exit(0)
     if _BROKEN:
         return
     sid = str(event["session_id"])
     verdict = MS.decide(sid, C.project_start(event), transcript=event.get("transcript_path"))
     if verdict.role != MS.PEER:
         return
-    me8 = sid[:8]
-    note = ""
-    side = _local_worklist_path(_local_project_start(event)).with_suffix(".lastevent-%s.json" % me8)
-    try:
-        side.write_text(
-            json.dumps({k: v for k, v in event.items() if k != "transcript"}, indent=2),
-            encoding="utf-8",
-        )
-    except OSError as exc:
-        note = " (the liveness record %s was not written: %s: %s)" % (side, type(exc).__name__, exc)
-    _emit({"systemMessage": MS.peer_line(verdict, me8) + note})
+    _emit({"systemMessage": MS.peer_line(verdict, sid[:8]) + _record_last_event(event)})
 
 
 def main():

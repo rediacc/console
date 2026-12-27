@@ -1,6 +1,6 @@
 {
   "_doc": "Per-area build and check commands for the rules file `./run.sh side start` writes (.ci/rediacc_ci/dev/side_session.py). A key is an area glob; a side session's area glob takes the first key that covers it. An area with no entry gets `fallback`. Every block also ends with the landing's own check, `npx tsx scripts/ci-runner/verify-changed.ts --changed`. Commands run from the lease root. `claude_command` is the command the tmux window runs.",
-  "claude_command": "claude --dangerously-skip-permissions --safe-mode --chrome",
+  "claude_command": "env REDIACC_SIDE_SESSION=1 ONBOARD_NOTICE=off claude --dangerously-skip-permissions --chrome",
   "fallback": {
     "description": "",
     "install": ["npm ci && npm run install:natives"],

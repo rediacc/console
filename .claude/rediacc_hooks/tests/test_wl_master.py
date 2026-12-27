@@ -60,6 +60,19 @@ def test_a_peer_stop_exits_with_no_block_while_the_master_is_still_blocked(wl):
     )
 
 
+def test_the_stop_of_a_side_session_says_nothing_even_where_it_would_be_the_master(wl):
+    """Operator request 2026-12-27: side sessions run with hooks on, and the Stop hook is as at `effort: off` for them. Its environment says so, wherever it stands: a clone of its own has no marker, and there it would become the default master. CONTROL: the same stop without the variable is blocked."""
+    wl.add_item("- [ ] (%s) open work" % wlfix.ME)
+    side = wl.run({"REDIACC_SIDE_SESSION": "1"})
+    assert side.rc == 0
+    assert side.out.strip() == "", side.out[:1500]
+    assert not (wl.proj / ".git" / "rediacc-master.json").exists(), (
+        "a side session claimed the role"
+    )
+    assert wl.stem(".lastevent-%s.json" % wlfix.ME[:8]).is_file(), "no liveness record"
+    assert wl.run().decision == "block"
+
+
 def test_with_no_marker_the_first_development_tree_session_is_the_default_master(wl):
     """No marker: the development-tree session that stops first claims the role (how `default`) and runs the battery; a second session then reads the marker and is a peer. The control is the first stop itself: it must be blocked, not exited."""
     assert not (wl.proj / ".git" / "rediacc-master.json").exists()

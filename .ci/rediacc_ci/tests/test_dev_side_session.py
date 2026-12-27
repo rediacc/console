@@ -169,7 +169,14 @@ def test_start_opens_the_window_and_types_the_first_prompt(root, tmp_path):
     assert "-n" in new
     assert new[new.index("-n") + 1] == "cyber"
     assert new[new.index("-c") + 1] == claim["lease_path"]
-    assert new[-4:] == ("claude", "--dangerously-skip-permissions", "--safe-mode", "--chrome")
+    assert new[-6:] == (
+        "env",
+        "REDIACC_SIDE_SESSION=1",
+        "ONBOARD_NOTICE=off",
+        "claude",
+        "--dangerously-skip-permissions",
+        "--chrome",
+    )
     sent = [c[1] for c in fake.calls if c[0] == "tmux" and c[1][0] == "send-keys"]
     assert any(claim["rules"] in " ".join(s) for s in sent)
     assert sent[-1][-1] == "Enter"
@@ -309,9 +316,11 @@ def test_main_parses_start_and_refuses_a_bad_name(root, monkeypatch):
 
 def test_the_claude_command_comes_from_the_config_with_the_chrome_default(root, tmp_path):
     assert ss.claude_command({}) == [
+        "env",
+        "REDIACC_SIDE_SESSION=1",
+        "ONBOARD_NOTICE=off",
         "claude",
         "--dangerously-skip-permissions",
-        "--safe-mode",
         "--chrome",
     ]
     assert ss.claude_command({"claude_command": "claude --x 'a b'"}) == ["claude", "--x", "a b"]

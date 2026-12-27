@@ -1,6 +1,6 @@
 """`./run.sh side start|finish|resume|end|status`: a second AI session working one area in its own lease.
 
-A side session is a `claude --dangerously-skip-permissions --safe-mode --chrome` run in a tmux window (the command is `claude_command` in `.ci/config/side-areas.json` when set), so no hook fires there. Its rules travel as a file instead: `start` cuts a lease, renders `.ci/config/side-sessions.template.md` (per-area build and check commands from `.ci/config/side-areas.json`) into `<lease git dir>/side/SIDE.md`, records the claim in `<git common dir>/rediacc-side-sessions.json`, opens the window at the lease and types the first prompt once Claude's prompt is ready. The rules file sits in the git dir so it never shows as untracked work, which would make the land queue set the lease aside.
+A side session is a `claude --dangerously-skip-permissions --chrome` run in a tmux window (the command is `claude_command` in `.ci/config/side-areas.json` when set). Every guard and commit hook runs there as in any session; `REDIACC_SIDE_SESSION=1` in its environment turns the Stop hook off for it alone, and `ONBOARD_NOTICE=off` the notice that lists the main session's open items, since those duties are the main session's (operator request 2026-12-27). Its own rules travel as a file: `start` cuts a lease, renders `.ci/config/side-sessions.template.md` (per-area build and check commands from `.ci/config/side-areas.json`) into `<lease git dir>/side/SIDE.md`, records the claim in `<git common dir>/rediacc-side-sessions.json`, opens the window at the lease and types the first prompt once Claude's prompt is ready. The rules file sits in the git dir so it never shows as untracked work, which would make the land queue set the lease aside.
 
 `finish <name>` runs the landing's own check (`verify-changed.ts --changed`) in the lease, refuses a red floor or a dirty tree, queues the lease with `./run.sh worktree land --queue <id> --me <me>` and marks the claim `queued`: one side session holds exactly one lease for its whole life (operator order 2026-12-13), so the claim outlives the finish. `resume <name> --item <id>` holds the claimed lease out of the land queue (`worktree hold`), marks the claim `working` and prints the lease path; it never cuts a lease. `end <name>` drops the claim and refuses while the lease holds unlanded commits. `start` refuses a name that has a claim in any state. `status` lists the claims with their state, unlanded count, window and age.
 
@@ -40,7 +40,14 @@ NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 FLOOR = ["npx", "tsx", "scripts/ci-runner/verify-changed.ts", "--changed"]
 # `finish` runs the floor in the lease's memory-capped heavy scope, as the rules file asks of every heavy command; the scope also sets REDIACC_LEASE_WEIGHTED, so a `./run.sh` a test spawns in the lease does not re-exec and print to stderr.
 HEAVY = ["python3", ".ci/rediacc_ci/dev/lease_weight.py", "--heavy", "."]
-CLAUDE = ["claude", "--dangerously-skip-permissions", "--safe-mode", "--chrome"]
+CLAUDE = [
+    "env",
+    "REDIACC_SIDE_SESSION=1",
+    "ONBOARD_NOTICE=off",
+    "claude",
+    "--dangerously-skip-permissions",
+    "--chrome",
+]
 # Text Claude Code's input footer shows once the prompt takes keys; bypass mode labels the footer with the second.
 READY_MARKS = ("? for shortcuts", "bypass permissions on")
 READY_TIMEOUT_S = 90

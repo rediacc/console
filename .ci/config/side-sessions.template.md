@@ -13,7 +13,7 @@
 
 - This is the session's lease: `{{LEASE_PATH}}`. Work only inside it.
 - The session's area is {{AREAS}}. The main session holds its own writers off this area while the side session works, so no one else races it there.
-- Hooks are off in this session (`--safe-mode`), so none of the usual guards run. The rules below are therefore this session's to keep. They are hard limits, not preferences.
+- The guards run here as everywhere: a refused command is answered or reported to the main session, never reached by another spelling. The Stop hook is off for this session (`REDIACC_SIDE_SESSION=1`): the worklist, the plans, landing and pushing are the main session's duties, also where CLAUDE.md gives them to "the session". Where the two differ, the rules below win.
 
 - One side session, one lease: this lease is the session's for its whole life. Follow-up plans continue here (the main session runs `./run.sh side resume {{NAME}} --item <worklist id>`); nothing cuts a second lease for it.
 
