@@ -3,7 +3,7 @@
 
 WHY (operator 2026-11-08T19:27Z, renamed /r-afk on 2026-12-09 after the first spelling proved a typo): "make a new custom command called /awk (away from keyboard). So, it should avoid asking questions until the operator writes a messages." and "For some questions, of course [?] is still usable." The command is reusable, night after night. An AskUserQuestion put to an absent operator blocks the turn until morning, so the pre-ask guard `block_away_questions` refuses it while the flag stands, and the session parks a genuine decision as a `[?]` with its DEFAULT instead.
 
-ONE FLAG PER CHECKOUT, NOT PER SESSION. A long night crosses compactions, and a compaction can hand the conversation a new session id; a flag keyed on the id would drop silently at the first one. The operator is away from the keyboard, not from one session, so every session in this tree honours it. It lives in `.claude/hooks/context/state/`, which is gitignored.
+ONE FLAG FOR THE MAIN CHECKOUT AND ALL ITS WORKTREES, NOT PER SESSION. A long night crosses compactions, and a compaction can hand the conversation a new session id; a flag keyed on the id would drop silently at the first one. The operator is away from the keyboard, not from one session, so every session in this tree honours it. It lives in `.claude/hooks/context/state/`, which is gitignored.
 
 IT CLEARS ITSELF ON THE OPERATOR'S NEXT MESSAGE. `operator_since` walks the asking session's transcript for a record after the flag's `since` that is the operator: a typed turn or an interrupt (`wl_admit._is_operator_turn`, which leaves out tool results, hook feedback, task notifications and the compaction summary), or a message typed while a turn runs, which the harness records as an `attachment` of type `queued_command`. The `/r-afk` invocation itself is written after the flag and is skipped. The first such record clears the flag, and the guard lets the question through.
 
@@ -16,9 +16,30 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import sys
 
-DEFAULT_STATE = pathlib.Path(__file__).resolve().parents[1] / "context" / "state" / "away.json"
+
+def main_root(tree: pathlib.Path) -> pathlib.Path:
+    """The main checkout of `tree`. In a linked worktree `.git` is a file that names `<main>/.git/worktrees/<id>`; anything else is the tree itself."""
+    try:
+        text = (tree / ".git").read_text().strip()
+    except OSError:
+        return tree
+    git_dir = pathlib.Path(text.removeprefix("gitdir:").strip())
+    if git_dir.parent.name != "worktrees" or git_dir.parent.parent.name != ".git":
+        return tree
+    return git_dir.parent.parent.parent
+
+
+# A side session runs in a lease with its own copy of this file. The operator is away from the keyboard, not from one tree, so every tree reads the flag of the main checkout (2026-12-27: side sessions went on asking, since each lease had a flag of its own that nobody set).
+MAIN_ROOT = main_root(pathlib.Path(__file__).resolve().parents[3])
+DEFAULT_STATE = MAIN_ROOT / ".claude" / "hooks" / "context" / "state" / "away.json"
+
+
+def project_slug(tree: pathlib.Path) -> str:
+    """The folder name Claude Code keeps the transcripts of `tree` under."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(tree))
 
 
 def state_path() -> pathlib.Path:
@@ -30,6 +51,8 @@ def state_path() -> pathlib.Path:
 # A night of work writes far more than the 3 MB other readers keep, and a sibling session may write a lot after the operator answered it; records before the flag's `since` are skipped. Every transcript, the asking one and each sibling, is read with the same 64 MB tail: the read runs only when a question is asked, which away mode makes rare.
 TAIL_BYTES = 64 * 1024 * 1024
 AFK_COMMAND = "<command-name>/r-afk</command-name>"
+# `./run.sh side start` types the first prompt of a side session into its window, so the harness records it as a person's turn.
+SIDE_START = "[side session start]"
 
 
 def _now() -> str:
@@ -91,6 +114,10 @@ def operator_message(rec: dict) -> str | None:
         att = rec.get("attachment")
         if not isinstance(att, dict) or att.get("type") != "queued_command":
             return None
+        # A message of another session is queued the same way and names its author (2026-12-27: each one ended the mode).
+        origin = att.get("origin")
+        if att.get("isMeta") or (isinstance(origin, dict) and origin.get("kind") != "human"):
+            return None
         prompt = str(att.get("prompt") or "")
         if (
             not prompt.strip()
@@ -102,7 +129,9 @@ def operator_message(rec: dict) -> str | None:
     if not isinstance(rec.get("message", {}), dict) or not wl_admit._is_operator_turn(rec):
         return None
     text = _text(rec)
-    return None if _is_afk(text) else (text or "(operator turn)")
+    if _is_afk(text) or text.lstrip().startswith(SIDE_START):
+        return None
+    return text or "(operator turn)"
 
 
 def operator_since(transcript_path: str, since: str, tail: int = TAIL_BYTES) -> str | None:
@@ -142,15 +171,16 @@ def _since_epoch(since: str) -> float:
         return 0.0
 
 
-def _transcripts(transcript_path: str, since: str) -> list[str]:
-    """The asking session's transcript first, then every other transcript of this project written after the flag. The operator may answer a different session than the one that asks, and the flag is per checkout, so a word to any of them ends it."""
+def _transcripts(transcript_path: str, since: str, root: pathlib.Path) -> list[str]:
+    """The asking session's transcript first, then every other transcript written after the flag, of this project and of every tree of the same main checkout. The operator may answer a different session than the one that asks, so a word to any of them ends the mode."""
     if not transcript_path:
         return []
     paths = [transcript_path]
     here = pathlib.Path(transcript_path)
     floor = _since_epoch(since)
     try:
-        siblings = sorted(here.parent.glob("*.jsonl"))
+        folders = {here.parent, *here.parent.parent.glob(project_slug(root) + "*")}
+        siblings = sorted(path for folder in folders for path in folder.glob("*.jsonl"))
     except OSError:
         return paths
     for sib in siblings:
@@ -162,13 +192,15 @@ def _transcripts(transcript_path: str, since: str) -> list[str]:
     return paths
 
 
-def away(transcript_path: str, state: pathlib.Path | None = None) -> dict | None:
+def away(
+    transcript_path: str, state: pathlib.Path | None = None, root: pathlib.Path = MAIN_ROOT
+) -> dict | None:
     """The live flag when the operator is still away, else None. A flag the operator has spoken after, in this session or any sibling session of this project, is cleared here."""
     state = state or state_path()
     doc = read(state)
     if doc is None:
         return None
-    for path in _transcripts(transcript_path, doc["since"]):
+    for path in _transcripts(transcript_path, doc["since"], root):
         if operator_since(path, doc["since"], TAIL_BYTES) is not None:
             clear(state)
             return None

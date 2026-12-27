@@ -6,6 +6,7 @@ Each payload runs through the real dispatcher in a subprocess, with `WL_AWAY_STA
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import pathlib
@@ -32,11 +33,11 @@ def _user(content, ts=AFTER, **extra):
     }
 
 
-def _queued(prompt, ts=AFTER):
+def _queued(prompt, ts=AFTER, **extra):
     return {
         "type": "attachment",
         "timestamp": ts,
-        "attachment": {"type": "queued_command", "prompt": prompt},
+        "attachment": {"type": "queued_command", "prompt": prompt, **extra},
     }
 
 
@@ -94,6 +95,20 @@ STILL_AWAY = [
             )
         ],
     ),
+    (
+        "a message of another session, queued mid-turn",
+        [
+            _queued(
+                '<cross-session-message from="uds:/x" from-name="ai">done</cross-session-message>',
+                origin={"kind": "peer", "from": "uds:/x"},
+                isMeta=True,
+            )
+        ],
+    ),
+    (
+        "the first prompt of a side session, typed by ./run.sh side start",
+        [_user("[side session start] Read the rules file at /x/SIDE.md")],
+    ),
     ("hook feedback", [_user("Stop hook feedback: do not stop", isMeta=True)]),
     ("a tool result", [_user([{"type": "tool_result", "tool_use_id": "t1", "content": "rc=0"}])]),
 ]
@@ -102,8 +117,47 @@ BACK = [
     ("a typed turn", [_user("morning, status?")]),
     ("an interrupt", [_user([{"type": "text", "text": "[Request interrupted by user]"}])]),
     ("a message queued mid-turn", [_queued("also look at the bench deploy")]),
+    (
+        "a message queued mid-turn that names its author",
+        [_queued("go on", origin={"kind": "human"}, humanTurn=True)],
+    ),
     ("the retired /awk name, now an ordinary message", [_user("/awk")]),
 ]
+
+
+def _worktree_cases(root):
+    """A side session runs in a linked worktree: it reads the flag of the main checkout, and the operator's word in either ends it."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop"))
+    wl_away = importlib.import_module("wl_away")
+
+    fails = []
+    main_tree, lease = root / "main", root / "main" / ".claude" / "worktrees" / "l1"
+    (main_tree / ".git" / "worktrees" / "l1").mkdir(parents=True)
+    lease.mkdir(parents=True)
+    (lease / ".git").write_text("gitdir: %s\n" % (main_tree / ".git" / "worktrees" / "l1"))
+    if wl_away.main_root(lease) != main_tree or wl_away.main_root(main_tree) != main_tree:
+        fails.append("worktree: the main checkout was not found")
+    projects = root / "projects"
+    for tree in (main_tree, lease):
+        (projects / wl_away.project_slug(tree)).mkdir(parents=True)
+    here = projects / wl_away.project_slug(lease) / "side.jsonl"
+    there = projects / wl_away.project_slug(main_tree) / "main.jsonl"
+    flag = root / "worktree-away.json"
+    for label, side, main_record, is_away in (
+        ("nobody spoke", [], [], True),
+        ("the operator spoke to the main session", [], [_user("I am back")], False),
+        ("the operator spoke to the side session", [_user("hello")], [], False),
+    ):
+        flag.write_text(json.dumps({"since": SINCE, "note": ""}))
+        here.write_text("".join(json.dumps(r) + "\n" for r in side))
+        there.write_text("".join(json.dumps(r) + "\n" for r in main_record))
+        for asking in (here, there):
+            flag.write_text(json.dumps({"since": SINCE, "note": ""}))
+            got = wl_away.away(str(asking), flag, main_tree)
+            if bool(got) != is_away:
+                fails.append("worktree / %s, asked in %s: away=%r" % (label, asking.name, got))
+                break
+    return fails
 
 
 def main():
@@ -174,7 +228,8 @@ def main():
                 "sibling-quiet: a notification in another session ended the mode (rc=%d)"
                 % proc.returncode
             )
-    total = len(STILL_AWAY) + len(BACK) + 5
+        fails += _worktree_cases(root)
+    total = len(STILL_AWAY) + len(BACK) + 5 + 4
     for f in fails:
         print("FAIL " + f)
     print("%d of %d case(s) passed" % (total - len(fails), total))

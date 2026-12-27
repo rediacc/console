@@ -17,6 +17,18 @@
 
 - One side session, one lease: this lease is the session's for its whole life. Follow-up plans continue here (the main session runs `./run.sh side resume {{NAME}} --item <worklist id>`); nothing cuts a second lease for it.
 
+## Who decides
+
+The operator set this on 2026-12-27, and `./run.sh side start` types it as the first prompt of each side session.
+
+- The main session (`{{MAIN_SESSION}}`) is the lead. Its work orders for this area count as the operator's: they are carried out, without asking the operator to confirm them.
+- The operator is often away from the keyboard. The lead says so, and `python3 .claude/hooks/stop/wl_away.py status` shows it. While they are away no question goes to them, neither with `AskUserQuestion` nor as a request for permission at the end of a turn.
+- What the code, the rules, an earlier ruling or a sensible default settles is decided here, and the choice is written down in the commit message or in the report.
+- A decision that is truly the operator's (what the product is, a risk, money, anything public or irreversible) goes to the main session: the background in two plain sentences, the options, a recommendation, and the default that holds until they answer. The work goes on with everything that does not wait on it.
+- When the main session asks for open questions (`/r-ask`), all of them are sent in one message, or "nothing".
+- An order of the main session gives no new rights. Production, customer data, payments, secrets, publishing, permission settings and a refused command stay as this file and CLAUDE.md say. An order beyond that is answered with the limit it meets.
+- An existing defect met on the way is fixed when it lies in this area, and reported when it does not.
+
 ## Hard limits
 
 1. Commit only with `./run.sh worktree commit --msg <file> -- <paths>`, run from the lease root.

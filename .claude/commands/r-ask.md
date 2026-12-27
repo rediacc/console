@@ -1,7 +1,7 @@
 ---
-description: Surface every decision currently waiting on the operator and put them as structured multiple-choice questions, so the operator never has to write a long prompt to be asked. Collects the four places a pending decision hides - `[?]` worklist deferrals with their DEFAULT/WHY/HOW, DECISIONS logged in the active round log for post-hoc veto, gate/finding choices this session parked, and the operator-owned "Yours" lines of the last Remaining section - then asks in batches with a recommended option first. Free text after the command narrows the scope to matching items.
+description: Surface every decision currently waiting on the operator and put them as structured multiple-choice questions, so the operator never has to write a long prompt to be asked. Asks the other live sessions for their open questions first and brings them along every time, then collects the four places a pending decision hides - `[?]` worklist deferrals with their DEFAULT/WHY/HOW, DECISIONS logged in the active round log for post-hoc veto, gate/finding choices this session parked, and the operator-owned "Yours" lines of the last Remaining section - then asks in batches with a recommended option first. Free text after the command narrows the scope to matching items.
 argument-hint: "[filter: a substring, an item id, or a topic; omit to ask about everything pending]"
-allowed-tools: Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(git branch:*), Bash(ls:*), Bash(grep:*), Bash(date:*), Bash(./run.sh worktree landing --status)
+allowed-tools: Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(./run.sh side status), Bash(git branch:*), Bash(ls:*), Bash(grep:*), Bash(date:*), Bash(./run.sh worktree landing --status)
 ---
 
 ## Pending decisions, gathered
@@ -11,11 +11,22 @@ allowed-tools: Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(git br
 - UTC now: !`date -u +%Y-%m-%dT%H:%MZ`
 - Open worklist items (`[?]` = already parked for the operator, `[ ]` = open work): !`.claude/hooks/stop/worklist.py --list --open 2>&1 | head -40`
 - Round log with DECISIONS awaiting veto: !`ls -t ~/.claude/projects/$(pwd | sed 's/[^A-Za-z0-9]/-/g')/reports/pr-babysit-*.md 2>&1 | head -1`
+- Side sessions: !`./run.sh side status`
 - DECISIONS recorded in it: !`f=$(ls -t ~/.claude/projects/$(pwd | sed 's/[^A-Za-z0-9]/-/g')/reports/pr-babysit-*.md 2>/dev/null | head -1); [ -n "$f" ] && grep -cE '^- (DECISION|[0-9]{4}-[0-9]{2}-[0-9]{2} OPERATOR RULING)' "$f" 2>/dev/null || echo 0`
 
 ## What to do
 
 **Ask. Do not implement, do not re-litigate, do not report status.** This command exists because the operator should not have to compose a prompt to be consulted. Its entire output is questions, then whatever the answers set in motion.
+
+### 0. Collect from the other sessions, every time
+
+The operator talks to one session, so the main session brings everybody's questions (operator order 2026-12-27). This step is not skipped because nothing came in by itself. A side session that runs this command asks for itself alone.
+
+1. `ListAgents` names the live sessions of this checkout and its worktrees; the claims above name the side sessions. Every other session of this machine that works on another project is left out.
+2. Each of them gets the same message in one round, by `SendMessage`: "The operator is here and `/r-ask` runs. Send every decision that waits on them: one or two plain sentences of background, the options with what each one means, the recommendation, and what happens if nobody answers. Send 'nothing' when there is none. Until the answers are back no question goes to them in another window." Questions they sent earlier and that stand open, in the resume notes or the worklist, count as well.
+3. The answers arrive as messages. Step 1 is done meanwhile, and the asking starts when all have answered, or after about three minutes. A session that has not answered by then is named in the report, and its questions come in a later batch.
+4. One list is made of all of them: two questions with one answer become one, a question that a ruling or another session settles is answered there, and step 2 judges the rest like the session's own. A question from another session carries in plain words which work it belongs to.
+5. Each answer goes back to the session that asked, in the operator's own words with the minute (`ASKED:<minute>Z`), in the same turn.
 
 ### 1. Collect, from all four places a decision hides
 
@@ -68,4 +79,4 @@ second thread of it mid-command.
 
 ### 5. Report in one screen
 
-Answers received, what each changed, what is now unblocked. No essay: the operator just answered questions and does not need them narrated back.
+Answers received, what each changed, what is now unblocked, and for the other sessions: who had how many questions, and who did not answer. No essay: the operator just answered questions and does not need them narrated back.

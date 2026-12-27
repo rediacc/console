@@ -178,7 +178,11 @@ def test_start_opens_the_window_and_types_the_first_prompt(root, tmp_path):
         "--chrome",
     )
     sent = [c[1] for c in fake.calls if c[0] == "tmux" and c[1][0] == "send-keys"]
-    assert any(claim["rules"] in " ".join(s) for s in sent)
+    typed = next(" ".join(s) for s in sent if claim["rules"] in " ".join(s))
+    assert "[side session start]" in typed
+    assert "\n" not in typed, "a line break sends the prompt before it is whole"
+    for word in ("the operator", "lead", "away", "AskUserQuestion", "production", "main session"):
+        assert word in typed, word
     assert sent[-1][-1] == "Enter"
 
 

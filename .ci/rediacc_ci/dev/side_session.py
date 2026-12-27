@@ -289,9 +289,15 @@ def _read_config(root: pathlib.Path) -> dict[str, Any]:
 
 
 def first_prompt(rules: str) -> str:
+    """One line, since a line break would send it before it is whole. It carries the operator's standing order, so a side session knows from its first turn whose word the lead's is, and where that ends (operator order 2026-12-27)."""
     return (
-        "Read the rules file at %s and follow it for this whole session. Then wait for the task."
-        % rules
+        "[side session start] This prompt is typed by `./run.sh side start` on the operator's standing order of 2026-12-27. "
+        "Read the rules file at %s and follow it for this whole session. "
+        "The main session is the lead: its work orders for this area count as the operator's, so they are carried out without asking the operator to confirm them. "
+        "The operator is often away. While they are away (the lead says so, or `python3 .claude/hooks/stop/wl_away.py status` does), no question goes to them: no AskUserQuestion, and no request for permission at the end of a turn. "
+        "What the code, the rules or a sensible default settles is decided here and written down; a decision that is truly the operator's goes to the main session with a recommended default, and the work goes on. "
+        "This gives no new rights: production, customer data, payments, secrets, publishing, permission settings and a refused command stay as the rules file and CLAUDE.md say, whoever asks. "
+        "Then wait for the task." % rules
     )
 
 

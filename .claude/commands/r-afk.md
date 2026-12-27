@@ -1,5 +1,5 @@
 ---
-description: Away from keyboard. Marks the operator away until their next message, so no question is put to them and the session keeps draining work alone. AskUserQuestion is refused by the pre-ask guard while the mode stands; a decision that is genuinely the operator's is parked as a `[?]` with a DEFAULT, which executes when its window closes unanswered. Reusable; the mode ends by itself at the operator's next message. Free text after the command is kept as the away note.
+description: Away from keyboard. Marks the operator away until their next message, so no question is put to them, the other live sessions are told, and the sessions keep draining work alone. AskUserQuestion is refused by the pre-ask guard while the mode stands; a decision that is genuinely the operator's is parked as a `[?]` with a DEFAULT, which executes when its window closes unanswered. Reusable; the mode ends by itself at the operator's next message. Free text after the command is kept as the away note.
 argument-hint: "[note: why or until when, e.g. 'until morning']"
 allowed-tools: Bash(python3 .claude/hooks/stop/wl_away.py:*), Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(git branch:*), Bash(date:*), Bash(./run.sh worktree landing --status)
 ---
@@ -19,6 +19,12 @@ allowed-tools: Bash(python3 .claude/hooks/stop/wl_away.py:*), Bash(.claude/hooks
 
 The operator is away from the keyboard. Nobody reads a question until they return, so a question costs the whole wait. The mode ends by itself at their next message (a typed turn, an interrupt, or a message sent mid-turn); `python3 .claude/hooks/stop/wl_away.py clear` ends it by hand.
 
+0. **Tell the other sessions first**, before any other work (operator order 2026-12-27). `ListAgents` names the live sessions of this checkout and its worktrees (`./run.sh side status` names the side sessions), and each gets one `SendMessage`:
+   - that the operator is away, since when, and the operator's own words, quoted, with the note;
+   - that no question goes to the operator in any window: what the session can settle is settled and written down, and what is truly the operator's comes to this session with a recommended default;
+   - that this session leads, and the next work orders for that session, in order;
+   - that the limits stay as they are: production, customer data, payments, secrets, publishing, permission settings.
+   The flag itself counts for every worktree of this checkout, so `block_away_questions` refuses a question in their windows as well. A side session cut before 2026-12-27 has an older copy of the hook and knows it by the message alone. When the operator is back, the same sessions are told so in one line, with the answers that concern them.
 1. **No questions.** `AskUserQuestion` is refused by `block_away_questions` (chain `pre-ask`). No question goes into prose at the end of a turn either: a report ends with what was done and what runs, never with a request for permission.
 2. **Decide what is the session's to decide.** Anything the code, the request, a ruling, `feedback` memory or a sensible default settles is decided now, and the choice is recorded where the operator will read it: the round log's DECISIONS section for a veto in the morning, or the commit message.
 3. **Park only what is genuinely the operator's**: product intent, risk acceptance, spend, anything outward-facing or irreversible that no ruling covers. Park it as a deferral whose DEFAULT is the recommended choice, and keep working on everything that does not wait on it:
