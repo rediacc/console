@@ -371,9 +371,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 63 of 215.
-- Boxes done: 2936 of 3590 (81%).
-- Boxes open: 654.
+- Plans done: 63 of 216.
+- Boxes done: 2936 of 3623 (81%).
+- Boxes open: 687.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -592,6 +592,7 @@ Promoted, from the plan files:
 | 213 | PLAN-comparison-import.md | 6/8 | 2 open |
 | 214 | PLAN-license-machines.md | 15/23 | 8 open |
 | 215 | PLAN-advisory-watch.md | 5/9 | 4 open |
+| 216 | PLAN-chat-app-installs.md | 0/33 | 33 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -809,6 +810,7 @@ Promoted, from the plan files:
 213. agent/plans/PLAN-comparison-import.md -- P1, operator answers ASKED:2026-12-22T10:10Z, worked by the cyber session in the held lease d778be9d-1776
 214. agent/plans/PLAN-license-machines.md -- operator order 2026-12-23, passed on by the lead: build it and implement them all here
 215. agent/plans/PLAN-advisory-watch.md -- operator ruling ASKED:2026-12-23T10:30Z, an AI session watches the public lists every 12 hours
+216. agent/plans/PLAN-chat-app-installs.md -- operator ruling ASKED:2026-12-27T09:12Z, apps from the AI chat, all of it before 5.0.0
 
 ## Generated
 
