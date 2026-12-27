@@ -1853,6 +1853,8 @@
         "hint": "Press Ctrl+C to close the tunnel",
         "closed": "Tunnel closed",
         "noContainers": "No running containers found for repository \"{{repository}}\"",
+        "forksRun": "\"{{repository}}\" does not run there. A fork of it does, with data of its own:",
+        "toFork": "Open a tunnel to the fork \"{{name}}\"",
         "multipleContainers": "Multiple running containers found. Specify one with --container (-c):\n{{list}}",
         "containerNotFound": "Container \"{{name}}\" not found in repository \"{{repository}}\"",
         "noPorts": "No exposed ports found on container \"{{container}}\". Specify --port",

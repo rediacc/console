@@ -3,10 +3,12 @@ import type {
   ListResult,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { getContainers } from '@rediacc/shared/renet-contract/data/list-types.generated';
+import { isValidGuid } from '@rediacc/shared/validation';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { testSSHConnectivity } from '../remote/ssh/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { isForkConfig } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { fetchMachineStatus } from '../services/machine/machine-status.js';
 import { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
@@ -14,8 +16,8 @@ import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-executio
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
 import { openRepoTunnel } from '../services/repo/repo-ssh-tunnel.js';
+import { stateMismatch } from '../utils/cli-exit-error.js';
 import { handleError, ValidationError } from '../utils/errors.js';
-import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 
@@ -33,39 +35,65 @@ interface TunnelTarget {
   localPort: number;
 }
 
+/** The app of the tunnel: its key in the config, and the name as it was typed. */
+interface TunnelApp {
+  typed: string;
+  key: string;
+  guid: string;
+}
+
 /**
- * Filter running containers belonging to the target repository.
+ * The running containers of one app. renet says of which one a container is by its GUID, and then nothing else counts: a bare name and
+ * a fork under `latest` read the same. A name decides only for a container that comes with none.
  */
-function filterRepoContainers(
-  listResult: ListResult,
-  repoName: string,
-  guidMap: Record<string, string>,
-  repoGuidOverride: string | undefined
+function runningOf(
+  { typed, key, guid }: TunnelApp,
+  all: readonly ContainerInfo[]
 ): ContainerInfo[] {
-  const allContainers = getContainers(listResult);
-  const resolve = createGuidResolver(guidMap);
-
-  // Build reverse map: friendly name → GUID
-  const nameToGuid = new Map<string, string>();
-  for (const [guid, name] of Object.entries(guidMap)) {
-    const friendly = name.endsWith(':latest') ? name.slice(0, -7) : name;
-    nameToGuid.set(friendly, guid);
-    nameToGuid.set(guid, guid); // allow direct GUID lookup
-  }
-  const repoGuid = repoGuidOverride ?? nameToGuid.get(repoName);
-
-  // The container's "repository" field may be a GUID, a resolved name, or a name with duplicated tag (e.g. "repo:tag:tag" from renet fork labeling).
-  return allContainers.filter((c) => {
-    const repo = c.repository;
-    const resolvedName = resolve(repo);
-    return (
-      (resolvedName === repoName ||
-        repo === repoGuid ||
-        repo === repoName ||
-        repo.startsWith(`${repoName}:`)) &&
-      c.state === 'running'
-    );
+  // A fork's name can come with its tag twice ("shop:qa:qa").
+  const names = new Set([typed, key, `${key}:${key.split(':')[1]}`]);
+  return all.filter(({ repository, state }) => {
+    if (state !== 'running') return false;
+    return isValidGuid(repository) ? repository === guid : names.has(repository);
   });
+}
+
+/** Refuse a tunnel to an app that does not run. Where it is an original and forks of it run, each is named with its own command. */
+async function nothingRuns(
+  app: TunnelApp,
+  all: readonly ContainerInfo[],
+  options: TunnelOptions
+): Promise<Error> {
+  const said = t('commands.repo.tunnel.noContainers', { repository: app.typed });
+  const family = app.key.split(':')[0];
+  const entries = await configService.listRepositories();
+  const own = entries.find(({ name }) => name === app.key);
+  if (!own || isForkConfig(own.config)) return new Error(said);
+  const forks = entries.flatMap(({ name, config }) => {
+    if (name.split(':')[0] !== family || !isForkConfig(config)) return [];
+    const running = runningOf({ typed: name, key: name, guid: config.repositoryGuid }, all);
+    return running.length > 0 ? [{ name, running }] : [];
+  });
+  if (forks.length === 0) return new Error(said);
+  return stateMismatch(said, {
+    next: {
+      summary: t('commands.repo.tunnel.forksRun', { repository: app.key }),
+      options: forks.map(({ name, running }) => ({
+        description: t('commands.repo.tunnel.toFork', { name }),
+        run: `rdc repo tunnel ${name}${typedAgain(options, running)}`,
+      })),
+    },
+  });
+}
+
+/** The options as they were typed. The container only where the fork has one of that name. */
+function typedAgain({ container, port, local, urlOnly }: TunnelOptions, running: ContainerInfo[]) {
+  return [
+    ...(container && running.some(({ name }) => name === container) ? [` -c ${container}`] : []),
+    ...(port ? [` --port ${port}`] : []),
+    ...(local ? [` --local ${local}`] : []),
+    ...(urlOnly ? [' --url-only'] : []),
+  ].join('');
 }
 
 /**
@@ -121,19 +149,16 @@ function resolvePort(container: ContainerInfo, portOption?: string): number {
  * Resolve which container and port to tunnel to.
  * Auto-detects container (if only one running) and port (if only one exposed).
  */
-function resolveContainerTarget(
+async function resolveContainerTarget(
   listResult: ListResult,
-  repoName: string,
-  guidMap: Record<string, string>,
-  repoGuidOverride: string | undefined,
-  options: { container?: string; port?: string; local?: string }
-): TunnelTarget {
-  const repoContainers = filterRepoContainers(listResult, repoName, guidMap, repoGuidOverride);
-  if (repoContainers.length === 0) {
-    throw new Error(t('commands.repo.tunnel.noContainers', { repository: repoName }));
-  }
+  app: TunnelApp,
+  options: TunnelOptions
+): Promise<TunnelTarget> {
+  const all = getContainers(listResult);
+  const repoContainers = runningOf(app, all);
+  if (repoContainers.length === 0) throw await nothingRuns(app, all, options);
 
-  const container = selectContainer(repoContainers, repoName, options.container);
+  const container = selectContainer(repoContainers, app.typed, options.container);
 
   const remoteIP = container.labels?.['rediacc.service_ip'];
   if (!remoteIP) {
@@ -144,6 +169,16 @@ function resolveContainerTarget(
   const localPort = options.local ? Number.parseInt(options.local, 10) : remotePort;
 
   return { containerName: container.name, remoteIP, remotePort, localPort };
+}
+
+/** The entry that a ref means, read once: its key and its GUID are of the same one. */
+async function appOf(typed: string): Promise<TunnelApp> {
+  const key = (await configService.getRepositoryKey(typed)) ?? typed;
+  const guid = (await configService.getRepository(key))?.repositoryGuid;
+  if (guid === undefined) {
+    throw new ValidationError(t('commands.repo.tunnel.noContainers', { repository: typed }));
+  }
+  return { typed, key, guid };
 }
 
 async function tunnelConnect(ref: string, options: TunnelOptions): Promise<void> {
@@ -157,13 +192,8 @@ async function tunnelConnect(ref: string, options: TunnelOptions): Promise<void>
   const repoName = repoKey;
   const teamName = '';
 
-  // Resolve repo name → GUID (configService handles fork name:tag correctly)
-  const repoConfig = await configService.getRepository(repoName);
-  const repoGuidOverride = repoConfig?.repositoryGuid;
-
-  if (repoGuidOverride) {
-    await assertRepoMountedOnMachine(repoName, repoGuidOverride, machineName);
-  }
+  const app = await appOf(repoName);
+  await assertRepoMountedOnMachine(repoName, app.guid, machineName);
 
   // Fetch container info from remote machine
   const listResult = await withSpinner(
@@ -171,14 +201,8 @@ async function tunnelConnect(ref: string, options: TunnelOptions): Promise<void>
     () => fetchMachineStatus(machineName, { sections: ['containers'] })
   );
 
-  const guidMap = await loadGuidMap();
-
   // Find the target container, IP, and port
-  const target = resolveContainerTarget(listResult, repoName, guidMap, repoGuidOverride, {
-    container: options.container,
-    port: options.port,
-    local: options.local,
-  });
+  const target = await resolveContainerTarget(listResult, app, options);
 
   // Get SSH connection details
   const connectionDetails = await withSpinner(t('commands.term.fetchingDetails'), () =>
