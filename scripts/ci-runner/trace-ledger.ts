@@ -453,6 +453,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.2,
     seconds: 1.1,
   },
+  'check:ci-blueprint-manifests': {
+    tracedAt: '2026-12-27T17:03Z',
+    tree: 'ac068c4593f47d4b1fff8ca5f4d96466b2591bd8',
+    verdict: 'paths',
+    reads: 19,
+    listed: 11,
+    coveragePct: 0.1,
+    seconds: 1.9,
+  },
   'check:ci-bootstrap-idempotency': {
     tracedAt: '2026-11-24T08:53Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
