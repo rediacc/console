@@ -1,0 +1,23 @@
+services:
+  mail:
+    image: "mailserver/docker-mailserver:15.1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    environment:
+      OVERRIDE_HOSTNAME: "mail.example.com"
+      FIRST_MAILBOX: "me@example.com"
+      FIRST_PASSWORD: "${PASSWORD_MAILBOX}"
+    volumes:
+      - "./data/mail:/var/mail"
+      - "./data/config:/tmp/docker-mailserver"
+    restart: "unless-stopped"
+    labels:
+      rediacc.tcp_ports: "25,465,993"
+    healthcheck:
+      test:
+        - "CMD"
+        - "sh"
+        - "-c"
+        - "nc -z \"$$SERVICE_IP\" 25"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "300s"

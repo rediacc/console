@@ -31,6 +31,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./blueprint": {
+      "types": "./dist/blueprint/index.d.ts",
+      "default": "./dist/blueprint/index.js"
+    },
     "./regions": {
       "types": "./dist/regions/index.d.ts",
       "default": "./dist/regions/index.js"

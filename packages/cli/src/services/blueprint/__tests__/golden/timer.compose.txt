@@ -1,0 +1,30 @@
+services:
+  app:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    volumes:
+      - "./data/app:/srv/app"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "true"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "60s"
+  cron:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "300"
+      - "app"
+      - "cron"
+      - "it's $$HOME"
+    volumes:
+      - "./data/app:/srv/app"
+    restart: "unless-stopped"
+    entrypoint:
+      - "sh"
+      - "-c"
+      - "trap \"exit 0\" TERM; while :; do sleep \"$$0\" & wait $$!; \"$$@\" || echo \"The command of the timer failed.\" >&2; done"

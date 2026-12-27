@@ -1,0 +1,29 @@
+services:
+  app:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    environment:
+      MODE: "web"
+    volumes:
+      - "./data/app:/srv/app"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "true"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "60s"
+  worker:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "worker"
+      - "--queue"
+      - "mail"
+    environment:
+      MODE: "worker"
+    volumes:
+      - "./data/app:/srv/app"
+    restart: "unless-stopped"

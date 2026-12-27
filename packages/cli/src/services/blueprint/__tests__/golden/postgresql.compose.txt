@@ -1,0 +1,45 @@
+services:
+  db:
+    image: "postgres:18.1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    environment:
+      POSTGRES_DB: "app"
+      POSTGRES_USER: "app"
+      POSTGRES_PASSWORD: "${PASSWORD_DB}"
+    healthcheck:
+      test:
+        - "CMD"
+        - "pg_isready"
+        - "-h"
+        - "127.0.0.1"
+        - "-U"
+        - "app"
+        - "-d"
+        - "app"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "120s"
+    volumes:
+      - "./data/db:/var/lib/postgresql"
+    restart: "unless-stopped"
+    stop_grace_period: "1m"
+  app:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    environment:
+      DATABASE_URL: "postgresql://app:${PASSWORD_DB}@db:5432/app"
+    volumes:
+      - "./data/app:/srv/app"
+    depends_on:
+      db:
+        condition: "service_healthy"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "true"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "60s"

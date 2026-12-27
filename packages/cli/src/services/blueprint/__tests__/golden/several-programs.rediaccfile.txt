@@ -1,0 +1,60 @@
+#!/bin/bash
+# rediacc:timeout up=23m
+
+# Makes each password once and never prints one.
+make_passwords() {
+  local name value
+  if [[ ! -e .env ]]; then
+    (umask 077 && : > .env) || return 1
+  fi
+  chmod 600 .env || return 1
+  for name in "$@"; do
+    grep -q "^${name}=." .env && continue
+    value=$(openssl rand -hex 24)
+    if [[ ${#value} -ne 48 ]]; then
+      echo "The password ${name} could not be made." >&2
+      return 1
+    fi
+    printf '%s=%s\n' "$name" "$value" >> .env || return 1
+  done
+}
+
+# Gives a folder to the user a program runs as.
+set_owner() {
+  local folder=$1 owner=$2 service=$3 target=$4
+  [[ "$(stat -c '%u:%g' "$folder")" == "$owner" ]] && return 0
+  renet compose -- run --rm -T --no-deps --user 0 --entrypoint chown "$service" -R "$owner" "$target"
+}
+
+up() {
+  mkdir -p 'data/prometheus' 'data/loki' 'data/grafana' || return 1
+  make_passwords 'PASSWORD_ADMIN' || return 1
+  set_owner 'data/prometheus' '65534:65534' 'prometheus' '/prometheus' || return 1
+  set_owner 'data/loki' '10001:10001' 'loki' '/loki' || return 1
+  set_owner 'data/grafana' '472:472' 'grafana' '/var/lib/grafana' || return 1
+  renet compose -- up -d
+}
+
+down() {
+  renet compose -- down
+}
+
+info() {
+  renet compose -- ps
+}
+
+health() {
+  local services=('prometheus' 'loki' 'collector' 'grafana')
+  local service state level=0
+  for service in "${services[@]}"; do
+    state=$(docker ps --filter "label=rediacc.service_name=${service}" --format '{{.Status}}')
+    case "$state" in
+      *'(unhealthy)'*) level=2 ;;
+      *'(health: starting)'*) [[ $level -eq 2 ]] || level=75 ;;
+      Up*) continue ;;
+      *) level=2 ;;
+    esac
+    echo "${service}: ${state:-not running}"
+  done
+  return "$level"
+}

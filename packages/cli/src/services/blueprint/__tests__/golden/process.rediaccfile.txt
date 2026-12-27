@@ -1,0 +1,31 @@
+#!/bin/bash
+# rediacc:timeout up=22m
+
+up() {
+  mkdir -p 'data/app' || return 1
+  renet compose -- up -d
+}
+
+down() {
+  renet compose -- down
+}
+
+info() {
+  renet compose -- ps
+}
+
+health() {
+  local services=('app' 'worker')
+  local service state level=0
+  for service in "${services[@]}"; do
+    state=$(docker ps --filter "label=rediacc.service_name=${service}" --format '{{.Status}}')
+    case "$state" in
+      *'(unhealthy)'*) level=2 ;;
+      *'(health: starting)'*) [[ $level -eq 2 ]] || level=75 ;;
+      Up*) continue ;;
+      *) level=2 ;;
+    esac
+    echo "${service}: ${state:-not running}"
+  done
+  return "$level"
+}

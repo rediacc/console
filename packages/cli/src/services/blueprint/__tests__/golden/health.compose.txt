@@ -1,0 +1,20 @@
+services:
+  app:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    volumes:
+      - "./data/app:/srv/app"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/health?full=1"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "90s"

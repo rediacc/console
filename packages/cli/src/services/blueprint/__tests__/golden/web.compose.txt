@@ -1,0 +1,21 @@
+services:
+  app:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    user: "1000:1000"
+    environment:
+      TITLE: "Hello"
+      URL: "https://app.example.com"
+    volumes:
+      - "./data/app:/srv/app"
+      - "./files/app.conf:/etc/app.conf:ro"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "true"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "60s"

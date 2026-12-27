@@ -1,0 +1,38 @@
+services:
+  cache:
+    image: "redis:8.2@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "redis-server"
+      - "--appendonly"
+      - "yes"
+      - "--requirepass"
+      - "${PASSWORD_CACHE}"
+    environment:
+      REDISCLI_AUTH: "${PASSWORD_CACHE}"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "redis-cli ping | grep -q PONG"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "60s"
+    volumes:
+      - "./data/cache:/data"
+    restart: "unless-stopped"
+    stop_grace_period: "1m"
+  app:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    volumes:
+      - "./data/app:/srv/app"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "true"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "60s"
