@@ -135,7 +135,7 @@
         "at": "2026-12-25",
         "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
-      "sourcesHash": "2b83a3dba8b1176fd0758a043a018369e0f2e61ecc95c0376480d6f8bd766386"
+      "sourcesHash": "51cacdf711775de174dfa1dd1ce8f2d44eb48d027ca0c21b962820e529762b6c"
     },
     "backup check": {
       "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
@@ -388,7 +388,7 @@
         "at": "2026-12-25",
         "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
-      "sourcesHash": "6a8595dac183a1a884f18567808dc2d1a5c26b66631de6ed3d1b433afd350747"
+      "sourcesHash": "087c9b777473928b430a61874aa7b31ed75ed20092a0c4f6f938f50ef40dbd05"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
@@ -415,7 +415,7 @@
         "at": "2026-12-25",
         "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
-      "sourcesHash": "6f54f7dc1aa9067f3b8b8c4fa73d8553546c162d12d88fe00db953562a67c9e9"
+      "sourcesHash": "37b07b643381b62fa2891fd23c1ed4732fd8e10ce9c7ed92121ee762932f2a9f"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -469,7 +469,7 @@
         "at": "2026-12-25",
         "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
-      "sourcesHash": "85757aedc5af6cba537671fe10801d676f863758d92c6a32313aa7c866d8b613"
+      "sourcesHash": "9ade7d1a0d538187d1c6910995e174adf598a2cf9461f8c8f131fa9e6439d21f"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",

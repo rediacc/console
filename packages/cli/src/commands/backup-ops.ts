@@ -24,7 +24,6 @@ import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { str } from '../services/jobs/steps-support.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
-import { parseRepoRef } from '../utils/config-schema.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import {
@@ -110,12 +109,12 @@ async function runBackupNow(
   }
 
   // `--repo` runs one repository: resolved before anything touches the machine, so an unknown name fails here.
-  const repo = repoRef === undefined ? undefined : await configService.getRepository(repoRef);
+  // Its unit has the tag it is stored under in its name, and a bare name can mean another tag than `latest`: so one key for both.
+  const repoKey = repoRef === undefined ? undefined : await configService.getRepositoryKey(repoRef);
+  const repo = repoKey === undefined ? undefined : await configService.getRepository(repoKey);
   if (repoRef !== undefined && !repo) {
     throw new Error(`Repository "${repoRef}" not found in config`);
   }
-  const repoKey = repoRef === undefined ? undefined : parseRepoRef(repoRef);
-  const repoFullRef = repoKey === undefined ? undefined : `${repoKey.name}:${repoKey.tag}`;
 
   await seedStrategyRetention(toTrigger, machineName, true);
 
@@ -142,8 +141,8 @@ async function runBackupNow(
         name,
         await strategyUnitNames(machineName, name)
       );
-      if (repo && repoFullRef) {
-        const own = repoUnitOf(deployed, repoFullRef);
+      if (repo && repoKey) {
+        const own = repoUnitOf(deployed, repoKey);
         if (own) {
           units.push(`${UNIT_PREFIX}${own}`);
           continue;

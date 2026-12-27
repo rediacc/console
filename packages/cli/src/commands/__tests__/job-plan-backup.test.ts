@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resolveRepoKey } from '../../services/config/config-resources-resolve.js';
 
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
@@ -48,8 +49,20 @@ vi.mock('../../services/backup/backup-schedule-deployed.js', async (original) =>
   ...(await original<object>()),
   readDeployedSnapshots: deployed.read,
 }));
+/** A family whose original is under `live`, with a fork under `latest`. */
+const DESK = {
+  'desk:live': { repositoryGuid: 'APP', placement: { machine: 'm1' } },
+  'desk:latest': { repositoryGuid: 'COPY', grandGuid: 'APP', placement: { machine: 'm1' } },
+};
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    getRepositoryKey: (ref: string) =>
+      Promise.resolve(
+        resolveRepoKey({ 'gitlab:latest': { repositoryGuid: 'G1' }, ...DESK }, ref, {
+          gitlab: 'latest',
+          desk: 'live',
+        })
+      ),
     getLocalConfig: () =>
       Promise.resolve({
         machines: { m1: { ip: '10.0.0.1', user: 'root', backupStrategies: ['nightly'] } },
@@ -67,7 +80,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
       Promise.resolve(
         ref === 'gitlab' || ref === 'gitlab:latest'
           ? { repositoryGuid: 'G1', placement: { machine: 'm1' } }
-          : undefined
+          : DESK[ref as keyof typeof DESK]
       ),
     listRepositories: () =>
       Promise.resolve([
@@ -451,6 +464,34 @@ describe('backup run --repo (one repository on demand)', () => {
     );
     expect(executed).toHaveLength(1);
     expect(executed[0].commandKind?.args?.units).toEqual(['rediacc-backup-nightly-adhoc']);
+  });
+
+  describe('in a family whose original is not under `latest`', () => {
+    it.each([
+      ['desk', 'live'],
+      ['desk:live', 'live'],
+      ['desk:latest', 'latest'],
+    ])('%s starts the unit of its own and names it at the end', async (ref, tag) => {
+      const { outputService } = await import('../../services/core/output.js');
+      for (const unit of ['nightly', 'nightly.repo.desk.latest', 'nightly.repo.desk.live']) {
+        machine.deployed.add(unit);
+      }
+
+      await rdcBackup('run', 'nightly', '--repo', ref, '-m', 'm1');
+
+      const unit = `rediacc-backup-nightly.repo.desk.${tag}`;
+      expect(executed.map((job) => job.commandKind?.args?.units)).toEqual([[unit]]);
+      expect(outputService.success).toHaveBeenLastCalledWith(`Backup finished: ${unit}`);
+    });
+
+    it('stages a unit for the original while only the fork has one of its own', async () => {
+      machine.deployed.add('nightly.repo.desk.latest');
+
+      await rdcBackup('run', 'nightly', '--repo', 'desk', '-m', 'm1');
+
+      expect(schedule.buildStrategyCommandsForMachine.mock.calls[0].at(-1)).toBe('APP');
+      expect(executed[0].commandKind?.args?.units).toEqual(['rediacc-backup-nightly-adhoc']);
+    });
   });
 
   it('refuses an unknown repository before any job or staged unit', async () => {
