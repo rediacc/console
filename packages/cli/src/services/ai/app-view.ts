@@ -15,7 +15,8 @@ export interface AppForAi {
   notOffered?: string;
   command?: string;
   fields?: Record<string, string>;
-  onlyThePerson?: string[];
+  /** What the form asks besides, in a sentence and not under a name: a small model wrote that name into the form. */
+  note?: string;
   takesMinutes?: number;
   line?: string;
 }
@@ -45,15 +46,13 @@ export function appForAi(view: BlueprintShowView): AppForAi {
   };
   if (notOffered || !app) return { ...about, ...(notOffered ? { notOffered } : {}) };
   const open = asks.filter(({ secret }) => !secret);
+  const hidden = asks.filter(({ secret }) => secret).map(({ label }) => label);
   const answers = open.map((ask) => [askFieldName(ask), questionOf(ask)] as const);
   return {
     ...about,
     command: INSTALL_PATH,
     fields: { [APP_FIELD]: app, ...PLACE, ...Object.fromEntries(answers) },
-    onlyThePerson: [
-      ...asks.filter(({ secret }) => secret).map(({ label }) => label),
-      reachAsk().label,
-    ],
+    note: `The form itself asks the person: ${[...hidden, reachAsk().label].join(' ')} Leave that out.`,
     ...(takesMinutes ? { takesMinutes } : {}),
     line: [
       `rdc ${INSTALL_PATH} ${app} --machine <machine> --repo <name>`,

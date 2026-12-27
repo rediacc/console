@@ -21,7 +21,7 @@ const APP = {
 };
 
 describe('appForAi', () => {
-  it('names the fields as the form takes them, and the secret question only among those of the person', () => {
+  it('names the fields as the form takes them, and the secret question only as one that the form asks itself', () => {
     const view = appForAi(APP);
     expect(Object.keys(view.fields ?? {})).toEqual([
       ...['app', 'machine', 'repo', 'size', 'answer-title', 'answer-kind'],
@@ -31,7 +31,9 @@ describe('appForAi', () => {
       'answer-title': 'What is the title? (without an answer: My shop)',
       'answer-kind': 'Which kind? (one of: small, large)',
     });
-    expect(view.onlyThePerson).toEqual(['What is the mail password?', 'Who will use this app?']);
+    expect(view.note).toBe(
+      'The form itself asks the person: What is the mail password? Who will use this app? Leave that out.'
+    );
     expect(view.line).not.toContain('smtp');
   });
 

@@ -53,6 +53,15 @@ describe('meantForm', () => {
     expect(meantForm(form([{ pathKey: 'repo_create', values: {} }]))).toEqual(
       form([{ pathKey: 'repo create', values: {} }])
     );
+    for (const pathKey of ['blueprint install wordpress', 'blueprint_install wordpress']) {
+      expect(meantForm(form([{ pathKey, values: { machine: 'm1' } }]))).toEqual(
+        form([install({ machine: 'm1', app: 'wordpress' })])
+      );
+    }
+    // The field says which app when both are there; the check judges it.
+    expect(
+      meantForm(form([{ pathKey: 'blueprint install mail', values: { app: 'gitlab' } }]))
+    ).toEqual(form([install({ app: 'gitlab' })]));
     // No command, in either spelling: the check says so, with the names there are.
     const unknown = form([{ pathKey: 'make_coffee', values: { answer_x: 'y' } }]);
     expect(meantForm(unknown)).toEqual(unknown);
