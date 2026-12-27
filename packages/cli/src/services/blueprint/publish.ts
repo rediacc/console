@@ -15,8 +15,8 @@ import {
   RECORD_FILE,
   readRecord,
 } from './install-plan.js';
-import { BlueprintRefusal, causeCode, NOT_PUBLIC, say } from './install-texts.js';
-import type { InstallDeps, RepoTarget } from './install-types.js';
+import { BlueprintRefusal, causeCode, certificateCause, NOT_PUBLIC, say } from './install-texts.js';
+import type { HoldAnswer, InstallDeps, RepoTarget } from './install-types.js';
 import { startLimitSeconds, waitFor } from './wait.js';
 
 export interface PublishResult {
@@ -25,6 +25,8 @@ export interface PublishResult {
   public: true;
   /** Absent for an app that is reached by its ports only. */
   address?: string;
+  /** A browser may warn: the certificate is of an authority that the machine does not know. */
+  browserMayWarn?: true;
 }
 
 const noSuchApp = (): BlueprintRefusal =>
@@ -78,6 +80,7 @@ async function failure(
   if (await isPrivate(target, deps)) {
     return new BlueprintRefusal('PUBLISH_FAILED', say('publish.failed'), {
       as: 'INFRA_FAILED',
+      details: certificateCause(error),
       data: { ...data, public: false },
       next: { key: 'next.status', run: `rdc repo status ${target.repo}` },
     });
@@ -113,9 +116,11 @@ async function publishHeld(
   };
   const composed = composeApp(app, { ...input, publicHost: host });
 
+  let ordered: HoldAnswer | undefined;
   if (host) {
     await machine.makeDns(target);
-    await engine.routeHold(target, 'certificate', [host]);
+    // Once and never again by itself: the authority counts the failed orders of a name.
+    ordered = await engine.routeHold(target, 'certificate', [host]);
   }
   await machine.applyFiles(target, appFiles(app, composed, input, record.reach));
   await machine.start(target);
@@ -130,6 +135,7 @@ async function publishHeld(
     machine: target.machine,
     public: true,
     ...(host ? { address: `https://${host}` } : {}),
+    ...(ordered?.certificate ? { browserMayWarn: true as const } : {}),
   };
 }
 

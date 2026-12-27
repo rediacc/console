@@ -63,3 +63,25 @@ export function causeCode(error: unknown): string | undefined {
     (value): value is string => typeof value === 'string' && /^[A-Z][A-Z0-9_]{2,59}$/.test(value)
   );
 }
+
+const CERTIFICATE_CAUSES = [
+  'CERT_NAME_ELSEWHERE',
+  'CERT_LIMIT',
+  'CERT_NO_ANSWER',
+  'CERT_DNS_TOKEN',
+  'CERT_HOST_TAKEN',
+  'CERT_UNKNOWN',
+] as const;
+
+/** Why no certificate came, in one sentence, and that nothing orders it again by itself. Empty for any other failure. */
+export function certificateCause(error: unknown): string[] {
+  const code = causeCode(error);
+  const cause = CERTIFICATE_CAUSES.find((one) => one === code);
+  if (!cause) return [];
+  const { retryAfter } = error as { retryAfter?: string };
+  return [
+    say(`publish.${cause}`),
+    ...(retryAfter ? [say('publish.nextOrder', { time: retryAfter })] : []),
+    say('publish.tryAgain'),
+  ];
+}

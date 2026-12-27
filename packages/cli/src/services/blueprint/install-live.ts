@@ -365,7 +365,11 @@ function quiet(loud: InstallMachine): InstallMachine {
   return Object.fromEntries(entries) as InstallMachine;
 }
 
-const holdAnswer = z.object({ held: z.boolean(), reason: z.string().optional() });
+const holdAnswer = z.object({
+  held: z.boolean(),
+  reason: z.string().optional(),
+  certificate: z.literal('unknown_authority').optional().catch(undefined),
+});
 /** The functions that the machine has to know. */
 const CALLS = [ROUTE_HOLD, INSTALL, INSTALL_STATUS];
 const engineFunctions = z.object({ functions: z.array(z.string()) });

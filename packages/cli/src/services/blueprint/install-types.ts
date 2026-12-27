@@ -87,6 +87,14 @@ export interface InstallMachine {
   makeDns(target: RepoTarget): Promise<void>;
 }
 
+/** The state of the hold after a call. */
+export interface HoldAnswer {
+  held: boolean;
+  reason?: string;
+  /** Said by `certificate` when the certificate is there and a browser may still warn. */
+  certificate?: 'unknown_authority';
+}
+
 /** What the engine of a machine has to know. */
 export interface BlueprintEngine {
   /** Whether rdc and the engine of this machine know the install and the hold. */
@@ -98,7 +106,7 @@ export interface BlueprintEngine {
     target: RepoTarget,
     action: 'set' | 'status' | 'certificate' | 'lift',
     hosts?: string[]
-  ): Promise<{ held: boolean; reason?: string }>;
+  ): Promise<HoldAnswer>;
 }
 
 export interface InstallDeps {

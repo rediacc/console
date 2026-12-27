@@ -16,12 +16,14 @@ import { type CatalogueEntry, readPackages } from '../catalogue.js';
 import { installBlueprint } from '../install.js';
 import type {
   BlueprintEngine,
+  HoldAnswer,
   InstallDeps,
   InstallEnd,
   InstallMachine,
   InstallOrder,
   InstallRequest,
 } from '../install-types.js';
+import { MachineCallError, retryAfterOf } from '../machine-call.js';
 import { publishBlueprint } from '../publish.js';
 
 const GIB = 1024 ** 3;
@@ -75,7 +77,7 @@ class World {
   orders: InstallOrder[] = [];
   time = 0;
 
-  private at(call: string) {
+  at(call: string) {
     this.calls.push(call);
     if (this.failAt === call) throw new Error(NOISE);
   }
@@ -549,6 +551,61 @@ describe('publish', () => {
       expect(world.left).toEqual({ repos: ['web'], records: ['web'], holds: ['web'], routes: [] });
     }
   );
+
+  const certificateAnswers = (answer: () => Promise<HoldAnswer>) => {
+    const hold = world.engine.routeHold;
+    world.engine.routeHold = (target, action, hosts) => {
+      if (action !== 'certificate') return hold(target, action, hosts);
+      world.at('order');
+      return answer();
+    };
+  };
+
+  it.each([
+    ['CERT_NAME_ELSEWHERE', 'does not lead to this machine'],
+    ['CERT_LIMIT', 'takes no more orders'],
+    ['CERT_NO_ANSWER', 'did not answer'],
+    ['CERT_DNS_TOKEN', 'token for the DNS zone'],
+    ['CERT_HOST_TAKEN', 'Another app'],
+    ['CERT_UNKNOWN', 'the reason is not known'],
+  ])('says why no certificate came (%s), orders once and stays closed', async (code, words) => {
+    certificateAnswers(() => Promise.reject(new MachineCallError('repository_route_hold', code)));
+    const refusal = await refusalOf(publish());
+    expect(refusal).toMatchObject({ code: 'BLUEPRINT_PUBLISH_FAILED', data: { cause: code } });
+    expect(refusal.details?.[0]).toContain(words);
+    expect(refusal.details?.at(-1)).toContain('Nothing is ordered again by itself');
+    expect(world.calls.filter((one) => one === 'order')).toHaveLength(1);
+    expect(world.left).toMatchObject({ holds: ['web'], routes: [] });
+  });
+
+  it('names the time of the next order when the authority named one', async () => {
+    const time = '2026-12-28T09:00:00Z';
+    const limit = new MachineCallError('repository_route_hold', 'CERT_LIMIT', time);
+    certificateAnswers(() => Promise.reject(limit));
+    expect((await refusalOf(publish())).details?.join(' ')).toContain(`from ${time} on`);
+  });
+
+  it('gives no reason for a code of a wrong call, only the code', async () => {
+    certificateAnswers(() =>
+      Promise.reject(new MachineCallError('repository_route_hold', 'HOLD_CALL'))
+    );
+    const refusal = await refusalOf(publish());
+    expect(refusal.data).toMatchObject({ cause: 'HOLD_CALL' });
+    expect(refusal.details).toBeUndefined();
+  });
+
+  it('tells that a browser may warn, and only then', async () => {
+    certificateAnswers(() => Promise.resolve({ held: true, certificate: 'unknown_authority' }));
+    await expect(publish()).resolves.toMatchObject({ public: true, browserMayWarn: true });
+  });
+
+  it('reads a time from a failed call and nothing else', () => {
+    expect(retryAfterOf('{"held":true,"retry_after":"2026-12-28T09:00:00Z"}')).toBe(
+      '2026-12-28T09:00:00Z'
+    );
+    for (const output of [undefined, '', '{"held":true}', '{"retry_after":"PASSWORD=x"}'])
+      expect(retryAfterOf(output)).toBeUndefined();
+  });
 
   it('sets the hold again when it was lifted and the answer was lost', async () => {
     const hold = world.engine.routeHold;
