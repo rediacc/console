@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '0d2a94713e3e7bff';
+export const CLI_CONTRACT_VERSION = '47c2672a74af7353';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "0d2a94713e3e7bff",
+  "version": "47c2672a74af7353",
   "languages": [
     "en"
   ],
@@ -11135,10 +11135,10 @@ export const CLI_CONTRACT: CliContract = {
         "class": "U",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.",
@@ -11263,10 +11263,10 @@ export const CLI_CONTRACT: CliContract = {
         "class": "R",
         "touches": "machine",
         "needsRecoveryPoint": false,
-        "aiAccess": "handoff",
+        "aiAccess": "permit",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.",

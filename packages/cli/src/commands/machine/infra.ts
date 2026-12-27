@@ -3,6 +3,7 @@ import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
+import { checkTokenScope } from '../../services/provision/cloudflare-token-scope.js';
 import type { InfraConfig, OutputFormat } from '../../types/index.js';
 import {
   InfraConfigSchema,
@@ -89,6 +90,9 @@ function registerInfraCore(infra: Command, program: Command): void {
             t('errors.config.invalidEmail', { value: configLevel.certEmail })
           );
         }
+
+        // Before anything is saved, so a refused token leaves the config as it was.
+        if (configLevel.cfDnsApiToken) await checkTokenScope(configLevel.cfDnsApiToken);
 
         if (Object.keys(infraOpts).length > 0) {
           await configService.setMachineInfra(machineName, infraOpts);

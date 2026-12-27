@@ -2382,9 +2382,9 @@
       "review": {
         "by": "d778be9d",
         "at": "2026-12-27",
-        "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
+        "sourceHash": "5f7edc3b728c14c791d27e66dd57c6e21c38d681d22a8f90fa6c66f0c48b9da7"
       },
-      "sourcesHash": "27dd640f69665397ae97262c3b0489084665cfb34f2c7c8db5a2e027d87d14eb"
+      "sourcesHash": "8c49471ba69825153f18d2bfbe927216b5a245613d0d153c56650c5101e47f3a"
     },
     "machine infra set": {
       "purpose": "Sets the infrastructure configuration of a machine.",
@@ -2409,9 +2409,9 @@
       "review": {
         "by": "d778be9d",
         "at": "2026-12-27",
-        "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
+        "sourceHash": "5f7edc3b728c14c791d27e66dd57c6e21c38d681d22a8f90fa6c66f0c48b9da7"
       },
-      "sourcesHash": "ceff86bf6e5676d99f05ecbcb79415a7cdb119a9d6e78788e8d9c88c9222956e"
+      "sourcesHash": "e895cb1d6254fae0a16fe83d83ef47fd87ccf23d5c0519dbc58d1c54199aa213"
     },
     "machine infra show": {
       "purpose": "Shows the infrastructure configuration of a machine.",
@@ -2436,9 +2436,9 @@
       "review": {
         "by": "d778be9d",
         "at": "2026-12-27",
-        "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
+        "sourceHash": "5f7edc3b728c14c791d27e66dd57c6e21c38d681d22a8f90fa6c66f0c48b9da7"
       },
-      "sourcesHash": "ac67d9e90b3c1a3f9ca72a266025e9dae6c72117a0952ef2d462538e0a4cf204"
+      "sourcesHash": "b0f3faf82a47cb24d3fde644804d20269b6fc5d2593993cad4cdeadf69f4bb16"
     },
     "machine infra tls clear": {
       "purpose": "Removes the cached TLS certificates.",
@@ -2463,9 +2463,9 @@
       "review": {
         "by": "d778be9d",
         "at": "2026-12-27",
-        "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
+        "sourceHash": "5f7edc3b728c14c791d27e66dd57c6e21c38d681d22a8f90fa6c66f0c48b9da7"
       },
-      "sourcesHash": "cb4a7bc78b15213edc76cced2db80af0c18742b1677c592240993518a83e5fc5"
+      "sourcesHash": "e56f5121335b2762b3db2b0c34b569f6f1de2ba676f43386d3af1d7bac16640e"
     },
     "machine infra tls push": {
       "purpose": "Uploads the cached TLS certificates to a machine.",
@@ -2490,9 +2490,9 @@
       "review": {
         "by": "d778be9d",
         "at": "2026-12-27",
-        "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
+        "sourceHash": "5f7edc3b728c14c791d27e66dd57c6e21c38d681d22a8f90fa6c66f0c48b9da7"
       },
-      "sourcesHash": "8ece2ff4eab0c007d6b389e23758555f8780109051597b1a92eac996a60240f3"
+      "sourcesHash": "64152608fd6796fe682bbc37b5772ed88749f1d113154bca43c7f5755dd090a5"
     },
     "machine infra tls status": {
       "purpose": "Shows the inventory of cached certificates.",
@@ -2517,9 +2517,9 @@
       "review": {
         "by": "d778be9d",
         "at": "2026-12-27",
-        "sourceHash": "48df6a7bd922f61170cd2084eec9f3593e0436ddf04c6571db1bc39b6fa4b038"
+        "sourceHash": "5f7edc3b728c14c791d27e66dd57c6e21c38d681d22a8f90fa6c66f0c48b9da7"
       },
-      "sourcesHash": "bab9f1e73952885877fe4e1ddda5ecd160d402b0ee39cc71f0c4330ae533cfd3"
+      "sourcesHash": "1c682dd9cc934134c5b5f0abdda6220d309b38948ac072c16a6df1c7d67eea26"
     },
     "machine list": {
       "purpose": "Lists the machines in the config.",

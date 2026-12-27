@@ -905,7 +905,13 @@
           "optionPublicIPv6": "Public IPv6 address (per-machine)",
           "optionTcpPorts": "TCP ports to forward (comma-separated, e.g., 25,143,465)",
           "optionUdpPorts": "UDP ports to forward (comma-separated, e.g., 53)",
-          "success": "Infrastructure config updated for \"{{name}}\""
+          "success": "Infrastructure config updated for \"{{name}}\"",
+          "cfToken": {
+            "none": "This Cloudflare token sees no domain. Make one with the rights Zone Read and DNS Edit for your domain.",
+            "several": "This Cloudflare token sees more than one domain. Make one that is limited to the domain of this machine: in Cloudflare under \"Zone Resources\" choose \"Include, Specific zone\".",
+            "refused": "Cloudflare does not accept this token: {{message}}.",
+            "notAsked": "Cloudflare could not be asked about this token: {{message}}."
+          }
         },
         "show": {
           "descriptionShort": "Show infrastructure configuration for a machine",

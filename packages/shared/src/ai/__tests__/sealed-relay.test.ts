@@ -196,7 +196,7 @@ describe('aiSummaryOf', () => {
           digest: await stepDigest(masked),
           preview: false,
           firstLogin: false,
-          tier: 'click',
+          tier: 'tap',
           target: { machine: 'web1' },
           skipped: false,
         },

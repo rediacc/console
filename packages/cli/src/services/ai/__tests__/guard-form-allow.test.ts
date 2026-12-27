@@ -74,8 +74,7 @@ const HOST_ACCESS = [
 
 /** Infrastructure commands: cloud resources, storage pools, clusters, disks. */
 const INFRASTRUCTURE = [
-  { pathKey: 'machine infra set', values: { machine: 'm1' } },
-  { pathKey: 'machine infra push', values: { machine: 'm1' } },
+  { pathKey: 'machine infra tls clear', values: { machine: 'm1' } },
   { pathKey: 'datastore create', values: { machine: 'm1' } },
   { pathKey: 'datastore delete', values: { machine: 'm1' } },
   { pathKey: 'cluster create' },
@@ -92,7 +91,7 @@ const ALL_EXCLUDED_PROXYABLE = CLI_CONTRACT.commands
   .map((c) => c.pathKey);
 
 describe('ask_form refuses an MCP-excluded command (GR18, M3)', () => {
-  it('takes its permit list from the signed table: a backup schedule, and the install and the publish of an app', () => {
+  it('takes its permit list from the signed table: a backup schedule, and the install and the publish of an app, and its domain', () => {
     expect([...FORM_PERMIT_LIST]).toEqual([
       'backup schedule',
       'backup strategy bind',
@@ -100,6 +99,8 @@ describe('ask_form refuses an MCP-excluded command (GR18, M3)', () => {
       'backup strategy unbind',
       'blueprint install',
       'blueprint publish',
+      'machine infra push',
+      'machine infra set',
     ]);
     expect([...FORM_PERMIT_LIST]).toEqual(permitRows());
   });
@@ -164,7 +165,7 @@ describe('ask_form refuses an MCP-excluded command (GR18, M3)', () => {
       title: 'A form',
       commands: [
         { pathKey: 'machine add', values: { name: 'web1', ip: '10.0.0.5' } },
-        { pathKey: 'machine infra set', values: { machine: 'web1' } },
+        { pathKey: 'machine access set', values: { machine: 'web1' } },
       ],
       links: [
         [
@@ -237,7 +238,8 @@ describe('a permit-list command is accepted and marked for the permit card', () 
       { pathKey: 'machine infra set', values: { machine: 'm1' } }
     );
     expect(askFormPermits(form, PERMIT)).toEqual([1]);
-    expect(askFormPermits(form, FORM_PERMIT_LIST)).toEqual([]);
+    expect(askFormPermits(form, FORM_PERMIT_LIST)).toEqual([1]);
+    expect(askFormPermits(form, new Set())).toEqual([]);
   });
 
   it('the tool answers form_shown with the permit commands named', async () => {

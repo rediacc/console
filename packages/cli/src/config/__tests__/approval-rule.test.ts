@@ -81,6 +81,8 @@ describe('the one rule against the question before it', () => {
       'config master-password change',
       'config master-password set',
       'machine access push',
+      'machine infra push',
+      'machine infra set',
       'repo merge',
       'repo policy set',
       'repo policy set (copy)',

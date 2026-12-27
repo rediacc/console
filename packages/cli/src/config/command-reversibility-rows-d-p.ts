@@ -191,13 +191,13 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
     'Check machine health for CI/CD pipelines. Reads only.'
   ),
   'machine infra push': row(
-    'U machine handoff',
-    CLICK,
+    'U machine permit',
+    TAP,
     'Push infrastructure config to machine. Changes the machine in place.'
   ),
   'machine infra set': row(
-    'R machine handoff',
-    CLICK,
+    'R machine permit',
+    TAP,
     'Set infrastructure configuration for a machine. Changes state that its inverse command restores.'
   ),
   'machine infra show': row(

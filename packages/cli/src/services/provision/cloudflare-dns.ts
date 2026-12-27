@@ -85,6 +85,18 @@ export class CloudflareDnsClient {
     return (await this.findZoneOf(domain)) !== undefined;
   }
 
+  /** How many zones the token sees: none, one, or more than one. A token for one domain can do no harm to another. */
+  async zonesSeen(): Promise<'none' | 'one' | 'several'> {
+    const res = await this.request<{ id: string }[]>(
+      'GET',
+      '/zones?per_page=5',
+      'the list of zones'
+    );
+    const seen = res.result?.length ?? 0;
+    if (seen === 0) return 'none';
+    return seen === 1 ? 'one' : 'several';
+  }
+
   /** The closest zone that is `domain` or lies above it, down to names of two labels. */
   private async findZoneOf(domain: string): Promise<string | undefined> {
     const labels = domain.split('.');

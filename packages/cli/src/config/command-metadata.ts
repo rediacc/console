@@ -613,6 +613,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   // ★ OPERATOR-RULED (unmapped by spec §5; ruled 2026-07-13): EXCLUDE both. `infra push` changes the machine's proxy and the public DNS records, and `infra set` writes what `push` applies, so an agent must not be able to do either.
+  // Narrowed for the chat (ASKED:2026-12-27T09:12Z, R4 of PLAN-chat-app-installs.md): a person fills in a form and approves it with the passkey, and the model never reads the token. Programs over MCP stay out.
   'machine infra set': {
     mcpExcludeReason:
       'Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.',
