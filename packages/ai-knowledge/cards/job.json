@@ -20,9 +20,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
+      "by": "job-limits-1227",
+      "at": "2026-12-27",
+      "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
     }
   },
   "job dismiss": {
@@ -46,13 +46,13 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
+      "by": "job-limits-1227",
+      "at": "2026-12-27",
+      "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
     }
   },
   "job gc": {
-    "purpose": "Removes finished jobs and their logs.",
+    "purpose": "Removes finished jobs and their logs, of every app on the machine. A connection with a limit does not run it.",
     "for": ["clean up old jobs", "remove finished jobs"],
     "notFor": [],
     "questions": [
@@ -63,7 +63,7 @@
       "free space from finished jobs"
     ],
     "heldOut": [4],
-    "aiDescription": "Removes finished jobs and their logs.",
+    "aiDescription": "Removes finished jobs and their logs, of every app on the machine. A connection with a limit does not run it.",
     "cliOnly": null,
     "sources": [
       {
@@ -72,13 +72,13 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
+      "by": "job-limits-1227",
+      "at": "2026-12-27",
+      "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
     }
   },
   "job list": {
-    "purpose": "Lists the detached jobs on a machine, newest first. Without a machine, lists the pending job tickets of this config.",
+    "purpose": "Lists the detached jobs on a machine, newest first. A connection with a limit gets those of its apps and those it started. Without a machine, lists the pending job tickets of this config.",
     "for": ["what jobs are running", "list jobs"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "latest jobs on a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Lists the detached jobs on a machine, newest first. Without machine, lists the pending job tickets of this config.",
+    "aiDescription": "Lists the detached jobs on a machine, newest first. A connection with a limit gets those of its apps and those it started. Without machine, lists the pending job tickets of this config.",
     "cliOnly": null,
     "sources": [
       {
@@ -98,13 +98,13 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
+      "by": "job-limits-1227",
+      "at": "2026-12-27",
+      "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
     }
   },
   "job logs": {
-    "purpose": "Replays or follows the event log of a detached job.",
+    "purpose": "Replays or follows the event log of a detached job. For a job of the whole machine, a connection with a limit reads job status instead.",
     "for": ["show job logs", "follow a job log"],
     "notFor": [],
     "questions": [
@@ -115,7 +115,7 @@
       "tail a background job"
     ],
     "heldOut": [4],
-    "aiDescription": "Replays or follows the event log of a detached job.",
+    "aiDescription": "Replays or follows the event log of a detached job. For a job of the whole machine, a connection with a limit reads job status instead.",
     "cliOnly": null,
     "sources": [
       {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
+      "by": "job-limits-1227",
+      "at": "2026-12-27",
+      "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
     }
   },
   "job status": {
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
+      "by": "job-limits-1227",
+      "at": "2026-12-27",
+      "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
     }
   },
   "job wait": {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
+      "by": "job-limits-1227",
+      "at": "2026-12-27",
+      "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
     }
   }
 }

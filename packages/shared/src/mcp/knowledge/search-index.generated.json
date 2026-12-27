@@ -2037,7 +2037,7 @@
     },
     {
       "path": "job gc",
-      "purpose": "Removes finished jobs and their logs.",
+      "purpose": "Removes finished jobs and their logs, of every app on the machine. A connection with a limit does not run it.",
       "notFor": [],
       "signature": "--machine <name>",
       "example": "rdc job gc --machine <name>",
@@ -2057,7 +2057,7 @@
     },
     {
       "path": "job list",
-      "purpose": "Lists the detached jobs on a machine, newest first. Without a machine, lists the pending job tickets of this config.",
+      "purpose": "Lists the detached jobs on a machine, newest first. A connection with a limit gets those of its apps and those it started. Without a machine, lists the pending job tickets of this config.",
       "notFor": [],
       "signature": "[--machine <name>]",
       "example": "rdc job list -m prod-1",
@@ -2077,7 +2077,7 @@
     },
     {
       "path": "job logs",
-      "purpose": "Replays or follows the event log of a detached job.",
+      "purpose": "Replays or follows the event log of a detached job. For a job of the whole machine, a connection with a limit reads job status instead.",
       "notFor": [],
       "signature": "<job-id> [--machine <name>] [--follow]",
       "example": "rdc job logs 12345 -m prod-1",
