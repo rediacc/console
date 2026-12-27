@@ -38,8 +38,12 @@ describe('appForAi', () => {
   });
 
   it('gives an app that is not offered neither fields nor a line', () => {
-    const { command: _none, app: _app, ...rest } = APP;
-    const view = appForAi({ ...rest, notOffered: 'Its maker has stopped.' });
+    const view = appForAi({
+      ...APP,
+      command: undefined,
+      app: undefined,
+      notOffered: 'Its maker has stopped.',
+    });
     expect(view).toEqual({
       ...{ name: 'Shop', does: 'Sells things', notOffered: 'Its maker has stopped.' },
       needs: '1 GB of memory, 5 GB of disk, an own domain is useful',

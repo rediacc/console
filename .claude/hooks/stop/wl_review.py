@@ -334,7 +334,7 @@ def repo_from_label(console_root, label):
 
 def one_label_per_repo(console_root, labels):
     """[(label, repository)] with each repository once, under its own label rather than that of a lease. Records of collected leases all resolve to the main checkout's submodule, and one commit there was asked for once per lease (2026-12-27: 24 times)."""
-    out = {}
+    out: dict[pathlib.Path, tuple[str, pathlib.Path]] = {}
     for label in sorted(labels, key=lambda name: (".claude" in pathlib.Path(name).parts, name)):
         repo = repo_from_label(console_root, label)
         out.setdefault(repo.resolve(), (label, repo))
