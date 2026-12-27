@@ -2,8 +2,7 @@
  * The files of a repository that hold passwords and keys and little else. An assistant is not handed their text: a value
  * that stands alone, or under a name nobody knows, cannot be told from any other text.
  *
- * The same list as `IsSecretPath` of renet (private/renet/pkg/repodiff/secret_path.go), which withholds these files
- * from a diff and refuses a link that leads to one under another name.
+ * renet has a list of its own for a diff (`IsSecretPath`, private/renet/pkg/repodiff), which holds the same names.
  */
 
 /** Patterns of file names, in lower case; `*` stands for any text. */
@@ -13,11 +12,15 @@ const FILES = [
   ...['*.p12', '*.pfx', '*.jks', '*.keystore', 'credentials', 'credentials.json'],
   ...['secrets.*', '*.secret', '*.secrets', 'service-account*.json', 'kubeconfig'],
   ...['.envrc', '.pgpass', '.my.cnf', 'acme.json', '*.kdbx', '*[._-]password'],
-  '*[._-]password.txt',
+  ...['*[._-]password.txt', '.env-*', '*.env-*', 'password', 'passwords', 'password.txt'],
+  ...['passwords.*', 'token', 'tokens', 'secret', '.vault_pass*', '.vault-pass*'],
 ].map((name) => new RegExp(`^${name.replaceAll('.', '\\.').replaceAll('*', '.*')}$`));
 
 /** Folders whose whole content is secret. */
-const FOLDERS = new Set(['.ssh', '.gnupg', 'secrets', '.aws', '.kube']);
+const FOLDERS = new Set(['.ssh', '.gnupg', 'secrets', '.aws', '.kube', '.docker']);
+
+/** What an editor or a person adds to the name of a copy: `.env~`, `server.key.bak`, `.env.old`. */
+const COPY = /(?:~|\.(?:bak|backup|old|orig|save|swp|tmp|\d{1,8}))+$/;
 
 /** A sample that ships with an app holds no value of anybody. */
 const SAMPLE = /\.(?:example|sample|template|dist)$/;
@@ -31,7 +34,8 @@ export function isSettingsFile(path: string): boolean {
   }
   const file = parts.pop() ?? '';
   if (parts.some((folder) => FOLDERS.has(folder))) return true;
-  return !SAMPLE.test(file) && FILES.some((name) => name.test(file));
+  const original = file.replace(COPY, '');
+  return !SAMPLE.test(original) && FILES.some((name) => name.test(file) || name.test(original));
 }
 
 /**

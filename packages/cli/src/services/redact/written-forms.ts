@@ -5,7 +5,13 @@
  * Every pattern bounds what it reads between a name and its value, so a long text costs a pass and not a pass for
  * each start.
  */
-import { type Candidate, isKeptValue, keyNamesSecret, PRIORITY_CONTEXT } from './rules.js';
+import {
+  type Candidate,
+  holdsSecrets,
+  isKeptValue,
+  keyNamesSecret,
+  PRIORITY_CONTEXT,
+} from './rules.js';
 
 const NAME = String.raw`[A-Za-z_][A-Za-z0-9_.-]{0,127}`;
 /** A quoted text up to its own closing quote: an escaped quote inside belongs to it. */
@@ -26,9 +32,12 @@ const form = (source: string, flags = 'dg'): WrittenForm => ({
 const PROSE =
   /^\d{4}-\d{2}-\d{2}|:\/\/|^[\w.-]+\.[a-z]{2,4}(?::\d+)?$|^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$|^[(<[{`]/;
 
+/** The name of a container or a version: `nextcloud-db-1`, `v1.2.3beta`. */
+const NAMED_THING = /^[a-z]+(?:[-_][a-z]+)*[-_]\d{1,3}$|^v?\d+(?:\.\d+)+[a-z0-9.-]*$/;
+
 /** Whether a word of a sentence was generated and not written: letters and digits, and none of {@link PROSE}. */
 const looksGenerated = (value: string) =>
-  /^(?=.*\d)(?=.*[A-Za-z]).{8,}$/.test(value) && !PROSE.test(value);
+  /^(?=.*\d)(?=.*[A-Za-z]).{8,}$/.test(value) && !PROSE.test(value) && !NAMED_THING.test(value);
 
 const FORMS: readonly WrittenForm[] = [
   // 'dbpassword' => 'x', :password => "x", password := "x"
@@ -61,6 +70,20 @@ const FORMS: readonly WrittenForm[] = [
     ),
     accept: looksGenerated,
   },
+  // PASSWORD=ab,c&d in a settings file: the value goes on to the end of the word
+  form(
+    `^[ \\t]*(?:export[ \\t]+)?(?<name>[A-Z][A-Z0-9_]{0,127})=(?<value>[^\\s"'\\\\[{]\\S*)`,
+    'dgm'
+  ),
+  // password: | and the value on the lines below
+  form(
+    `^(?<pad>[ \\t]{0,64})(?:- )?["']?(?<name>${NAME})["']?:[ \\t]*[|>][+-]?[ \\t]*\\r?\\n(?<value>(?:\\k<pad>[ \\t]+\\S[^\\n]*(?:\\n|$)){1,200})`,
+    'dgm'
+  ),
+  // ["DB_PASSWORD", "x"]
+  form(
+    `\\[\\s{0,16}"(?<name>${NAME})"\\s{0,16},\\s{0,16}(?<value>"(?:\\\\.|[^"\\\\\\n])*")\\s{0,16}\\]`
+  ),
   // with password 'x', PASSWORD 'x' of SQL
   form(
     `\\b(?:password|passwd|passphrase|passcode)(?:[ \\t]+(?:is|was|now|set|to|as)){0,3}[ \\t]+(?<value>"[^\\s"]{4,}"|'[^\\s']{4,}')`,
@@ -69,6 +92,9 @@ const FORMS: readonly WrittenForm[] = [
   form(`\\bidentified[ \\t]+by[ \\t]+(?<value>${QUOTED})`, 'dgi'),
   form(
     `\\b(?:mysql|mysqldump|mysqladmin|mariadb|mariadb-dump|mariadb-admin)\\b(?:[ \\t]+(?!-p)[^\\s|;]+){0,24}[ \\t]+-p(?<value>${QUOTED}|[^\\s"'|;]+)`
+  ),
+  form(
+    `\\b(?:(?:docker|podman|helm registry)[ \\t]+login|mongosh?|mongodump|mongorestore)\\b(?:[ \\t]+(?!-p)[^\\s|;]+){0,24}[ \\t]+-p[ \\t]*(?<value>${QUOTED}|[^\\s"'|;]+)`
   ),
   form(`\\bsshpass[ \\t]+-p[ \\t]*(?<value>${QUOTED}|[^\\s"'|;]+)`),
   form(
@@ -86,7 +112,16 @@ function isSecret(
   secretNames: ReadonlySet<string>
 ): boolean {
   if (value.trim() === '' || isKeptValue(value, secretNames, name)) return false;
-  return name === undefined || keyNamesSecret(name, value, secretNames);
+  if (name === undefined) return true;
+  // "key" names a column or a cache entry as often as a secret; those are plain words.
+  if (
+    !holdsSecrets(name) &&
+    /^[a-z_-]{1,24}$/i.test(value) &&
+    !secretNames.has(name.toLowerCase())
+  ) {
+    return false;
+  }
+  return keyNamesSecret(name, value, secretNames);
 }
 
 function candidateOf(

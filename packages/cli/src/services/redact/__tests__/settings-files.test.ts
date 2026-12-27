@@ -7,7 +7,15 @@ describe('a file of passwords and keys', () => {
     ...['/.env', '/app/.env.production', '/db/prod.env', '/home/.ssh/config', '/certs/server.key'],
     ...['/x/tls.pem', '/id_ed25519', '/app/secrets/db', '/.npmrc', '/.netrc', '/app/../.env'],
     ...['/.ENV', '/data/.pgpass', '/letsencrypt/acme.json', '/run/db_password'],
-    '/run/db-password.txt',
+    ...['/run/db-password.txt', '.env~', '.env-prod', 'prod.env.bak', 'server.key.bak', 'password'],
+    ...[
+      'passwords.txt',
+      'token',
+      '.docker/config.json',
+      '.vault_pass',
+      '.env.old',
+      '.swp/.env.swp',
+    ],
   ])('is %s', (path) => {
     expect(isSettingsFile(path)).toBe(true);
   });
@@ -21,7 +29,16 @@ describe('a file of passwords and keys', () => {
 
   it.each([
     ...['/app/main.go', '/.env.example', '/README.md', '/docs/environment.md', '/config/app.yaml'],
-    ...['/secretary.txt', 'docker-compose.yml', 'secrets/../notes.txt', 'Rediaccfile', ''],
+    ...[
+      '/secretary.txt',
+      'docker-compose.yml',
+      'tokens.ts',
+      'password.ts',
+      '.env.example.bak',
+      'secrets/../notes.txt',
+      'Rediaccfile',
+      '',
+    ],
   ])('is not %s', (path) => {
     expect(isSettingsFile(path)).toBe(false);
   });

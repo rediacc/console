@@ -10,10 +10,13 @@
  */
 import { randomBytes } from 'node:crypto';
 import { Automaton } from './automaton.js';
+import { isInnerSecret } from './containers.js';
 import {
   type Candidate,
   flagCandidates,
+  isPairSecret,
   keyValueCandidates,
+  NON_VALUES,
   PRIORITY_EXACT,
   shapeCandidates,
   userinfoCandidates,
@@ -50,6 +53,9 @@ export interface RedactorInput {
 
 /** A value shorter than this is masked only as the whole value of a `KEY=value` pair. */
 export const MIN_EXACT_LENGTH = 6;
+
+/** A value shorter than this is no secret. */
+const MIN_KNOWN_LENGTH = 3;
 
 /** The rule passes over the masked copy; each pass masks only new regions, so a few suffice. */
 const MAX_RULE_ROUNDS = 8;
@@ -137,6 +143,9 @@ function applied(text: string, spans: readonly Candidate[]): RedactedText {
   return { text: out, spans: spans.map(({ start, end, label }) => ({ start, end, label })) };
 }
 
+const saysNothing = (value: string): boolean =>
+  value.length < MIN_KNOWN_LENGTH || NON_VALUES.has(value.toLowerCase());
+
 export class SecretRedactor {
   readonly #spellings: string[] = [];
   readonly #spellingLabels: string[] = [];
@@ -162,7 +171,8 @@ export class SecretRedactor {
   /** Learn more values; a value once learned is masked for the redactor's whole life. */
   addSecrets(secrets: readonly KnownSecret[]): void {
     for (const { value, label } of secrets) {
-      if (value === '') continue;
+      // `true`, `on` or `1` as the value of a setting says nothing, and hiding it would hide half an answer.
+      if (saysNothing(value)) continue;
       if (value.length < MIN_EXACT_LENGTH) {
         this.#shortValues.add(value);
         continue;
@@ -180,6 +190,16 @@ export class SecretRedactor {
   /** Learn more registered secret names. */
   addSecretNames(names: readonly string[]): void {
     for (const name of names) if (name !== '') this.#secretNames.add(name.toLowerCase());
+  }
+
+  /** Whether `value` under the name `key` is a secret, as in a pair of a text. */
+  holdsPair(key: string, value: string): boolean {
+    return this.#shortValues.has(value) || isPairSecret(key, value, this.#secretNames);
+  }
+
+  /** Whether `value` is one, below the name of a secret (containers.ts). */
+  holdsInner(value: string, key: string | undefined, named: boolean): boolean {
+    return isInnerSecret(value, key, named, this.#secretNames);
   }
 
   /** `text` with every secret masked. */

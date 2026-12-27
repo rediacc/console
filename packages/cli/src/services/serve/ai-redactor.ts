@@ -21,6 +21,7 @@ import {
   type RedactedText,
   type SecretRedactor,
 } from '../redact/redactor.js';
+import { holdsSecrets } from '../redact/rules.js';
 
 /** The fixed message of every failure inside the session redactor. */
 export const SESSION_REDACTION_FAILED = 'secret redaction failed';
@@ -134,6 +135,13 @@ function withoutSuffix(redacted: RedactedText): RedactedText {
   return { ...redacted, text: stripFingerprintSuffix(redacted.text) };
 }
 
+/** Where a leaf stands: its key, whether it is below the name of a secret, and whether its object has a name. */
+interface Place {
+  key?: string;
+  below?: boolean;
+  named?: boolean;
+}
+
 export class SessionRedactor {
   readonly #redactor: SecretRedactor;
   /**
@@ -201,19 +209,70 @@ export class SessionRedactor {
     return this.#guard(() => withoutSuffix(this.#redactor.redactKnown(text)));
   }
 
-  /** `value` with every string it holds masked; objects and arrays are copied, other leaves kept. */
+  /**
+   * `value` with every secret it holds masked; objects and arrays are copied. A key judges what stands under it, also
+   * in a list or an object below, so the result can be written as JSON and read again.
+   */
   scrub<T>(value: T): T {
-    return this.#guard(() => this.#walk(value, new WeakSet()) as T);
+    return this.#guard(() => this.#walk(value, new WeakSet(), {}) as T);
   }
 
-  #walk(inner: unknown, open: WeakSet<object>): unknown {
-    if (typeof inner === 'string') return this.redactWithSpans(inner).text;
+  /** {@link scrub} for the result of a tool: a text that is JSON itself is cleaned as an object and written again. */
+  scrubResult<T extends object>(result: T): T {
+    const { content, ...rest } = result as T & { content?: unknown };
+    if (!Array.isArray(content)) return this.scrub(result);
+    return { ...this.scrub(rest), content: content.map((part) => this.#part(part)) } as T;
+  }
+
+  #part(part: unknown): unknown {
+    const text = (part as { text?: unknown } | null)?.text;
+    if (typeof text !== 'string' || !/^\s*[[{]/.test(text)) return this.scrub(part);
+    try {
+      const written = JSON.stringify(this.scrub(JSON.parse(text)), null, 2);
+      return { ...(part as object), text: this.redactKnown(written).text };
+    } catch {
+      return this.scrub(part);
+    }
+  }
+
+  /** One leaf masked as a whole, under the name a masked pair of a text gets. */
+  #hidden(value: string): string {
+    const label = this.placeholders.labelOf('key-value', value);
+    this.placeholders.learn([{ value, label }]);
+    return withoutSuffix({ text: placeholderOf(label), spans: [] }).text;
+  }
+
+  #leaf(text: string, { key, below, named }: Place): string | undefined {
+    const secret =
+      (key !== undefined && this.#redactor.holdsPair(key, text)) ||
+      (below === true && this.#redactor.holdsInner(text, key, named === true));
+    return secret ? this.#hidden(text) : undefined;
+  }
+
+  #number(value: number, place: Place): number | string {
+    const text = String(value);
+    if (place.key !== undefined && this.#redactor.holdsPair(place.key, text)) {
+      return this.#hidden(text);
+    }
+    const known = this.#redactor.redactKnown(text).text;
+    return known === text ? value : withoutSuffix({ text: known, spans: [] }).text;
+  }
+
+  #walk(inner: unknown, open: WeakSet<object>, place: Place): unknown {
+    if (typeof inner === 'string') {
+      return this.#leaf(inner, place) ?? this.redactWithSpans(inner).text;
+    }
+    if (typeof inner === 'number') return this.#number(inner, place);
     if (inner === null || typeof inner !== 'object') return inner;
     if (open.has(inner)) throw new Error(SESSION_REDACTION_FAILED);
     open.add(inner);
+    const below = place.below === true || (place.key !== undefined && holdsSecrets(place.key));
+    const named = 'name' in inner;
     const out = Array.isArray(inner)
-      ? inner.map((item) => this.#walk(item, open))
-      : Object.fromEntries(Object.entries(inner).map(([k, v]) => [k, this.#walk(v, open)]));
+      ? inner.map((item) => this.#walk(item, open, { below }))
+      : Object.fromEntries(
+          Object.entries(inner).map(([key, v]) => [key, this.#walk(v, open, { key, below, named })])
+        );
     open.delete(inner);
     return out;
   }

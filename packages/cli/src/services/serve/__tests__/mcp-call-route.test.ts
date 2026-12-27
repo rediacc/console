@@ -259,6 +259,31 @@ describe('what a tool printed, in the answer', () => {
     isClean(text);
   });
 
+  it('is still JSON where an answer holds lists, empty values and numbers under the names of secrets', async () => {
+    const data = {
+      secrets: [{ name: 'DB_PASSWORD', mode: 'env' }],
+      credentials: {},
+      password: 12345678,
+      tokens: [TYPED],
+      line: 'DB_PASSWORD=""',
+    };
+    const stdout = JSON.stringify({
+      ...{ success: true, command: 'repo status', data, errors: null, warnings: [] },
+      duration_ms: 1,
+    });
+    const { result } = JSON.parse(await answered('repo_status', { stdout }));
+    const read = JSON.parse(result.content.at(-1).text);
+    expect(read.data).toMatchObject({ secrets: data.secrets, credentials: {}, line: data.line });
+    isClean(JSON.stringify(read));
+  });
+
+  it('a piece of a file leaves out the line that was cut', async () => {
+    const stdout = `${TYPED.slice(3)}\nB=2\n`;
+    const text = await answered('repo_cat', { stdout }, { remote_file: 'compose.yml', offset: 9 });
+    expect(text).toContain('B=2');
+    expect(text).not.toContain(TYPED.slice(5));
+  });
+
   it('a value that a page would cut in two', async () => {
     const line = `PASSWORD_ADMIN=${TYPED}\n`;
     const pages = await Promise.all(

@@ -102,8 +102,8 @@ describe('a tool result through the fence', () => {
 
   it('redacts before the cut, so a secret across the 16 KiB boundary leaves no half', () => {
     // The head keeps about half of the limit; the secret straddles that point.
-    const head = 'a'.repeat(UNTRUSTED_OUTPUT_LIMIT_BYTES / 2 - 70);
-    const text = `${head}${SECRET}${'b'.repeat(UNTRUSTED_OUTPUT_LIMIT_BYTES * 2)}`;
+    const head = 'a '.repeat(UNTRUSTED_OUTPUT_LIMIT_BYTES / 4 - 35);
+    const text = `${head}${SECRET} ${'b '.repeat(UNTRUSTED_OUTPUT_LIMIT_BYTES)}`;
     const fenced = fenceUntrusted(text, session()).text;
     expectNoValue(fenced);
     // Control: the same cut over a redactor that knows nothing keeps a piece of it.

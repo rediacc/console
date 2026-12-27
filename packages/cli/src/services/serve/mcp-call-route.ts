@@ -47,6 +47,7 @@ import { argvHashOf } from '../ai/approvals.js';
 import { unknownRefProblem } from '../ai/config-refs.js';
 import { type AiToolGate, MCP_GATE } from '../ai/guards/pipeline.js';
 import { callTargetRef, requestOf, runAiTool } from '../ai/tools.js';
+import { pieceFor } from '../redact/window.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
 import {
@@ -194,8 +195,10 @@ async function guarded(
         redactor,
         placeholders: redactor.placeholders,
         run: async (run) => {
-          captured = await dispatch(run);
-          return captured;
+          const outcome = await dispatch(run);
+          const stdout = pieceFor(command.pathKey, request.params, outcome.stdout);
+          captured = { ...outcome, stdout };
+          return outcome;
         },
       },
       entry,
@@ -346,9 +349,9 @@ function jobOf(outcome: DispatchOutcome): Answer | undefined {
 /** What cleans an answer of this call: the values its config holds now, and the shapes and names of secrets. */
 const redactorOf = ({ handle }: CallContext) => createSessionRedactor({ config: handle.config });
 
-/** The answer as it may leave: every text of a result once more, a refusal and a note included. */
+/** A refusal or another answer that no command printed, as it may leave; {@link resultOf} cleans what one printed. */
 function cleaned(answer: Answer, call: CallContext): Answer {
-  return 'result' in answer ? { result: redactorOf(call).scrub(answer.result) } : answer;
+  return 'result' in answer ? { result: redactorOf(call).scrubResult(answer.result) } : answer;
 }
 
 /** The same error with its words cleaned, for the answer of an unforeseen failure. */
@@ -372,10 +375,10 @@ function resultOf(
   const foreign = handsOnForeignText(call.entry.name);
   const about = foreign ? { about: FOREIGN_TEXT_NOTE } : {};
   const envelope = { ...about, ...envelopeOf(outcome, command), ...extra };
-  // Cleaned before it is cut into pages, where half a value would pass; first each string with its own line breaks,
-  // then the whole text, where a key stands beside its value.
+  // Cleaned as an object, so that it is still JSON, and before it is cut into pages, where half a value would pass.
+  // Over the finished text only the known values go, for one that stands in a key or across two fields.
   const redactor = redactorOf(call);
-  const text = redactor.redact(JSON.stringify(redactor.scrub(envelope), null, 2));
+  const text = redactor.redactKnown(JSON.stringify(redactor.scrub(envelope), null, 2)).text;
   const result = pageOf(text, page, isPageable(call.entry), !envelope.success);
   // A later page starts in the middle of the text, so the note stands before it.
   if (!foreign || page === 1) return result;
@@ -393,7 +396,7 @@ async function waitForJob(call: CallContext, args: Record<string, unknown>): Pro
   const interval = jobWaitIntervalMs();
   for (;;) {
     const ran = await runTool(call, args);
-    if (!('outcome' in ran)) return ran;
+    if (!('outcome' in ran)) return cleaned(ran, call);
     const { outcome, command } = ran;
     const waited = Date.now() - started;
     const envelope = envelopeOf(outcome, command);
@@ -412,7 +415,7 @@ async function waitForJob(call: CallContext, args: Record<string, unknown>): Pro
 async function answerCall(call: CallContext, args: Record<string, unknown>): Promise<Answer> {
   if (call.entry.name === 'job_wait') return await waitForJob(call, args);
   const ran = await runTool(call, args);
-  if (!('outcome' in ran)) return ran;
+  if (!('outcome' in ran)) return cleaned(ran, call);
   return jobOf(ran.outcome) ?? { result: resultOf(call, args, ran.outcome, ran.command) };
 }
 
@@ -502,12 +505,9 @@ export function registerMcpCallRoute(
       secret,
       startedAt,
     };
-    const answer = await answerCall(call, args).then(
-      (raw) => cleaned(raw, call),
-      (error: unknown) => {
-        throw cleanedError(error, call);
-      }
-    );
+    const answer = await answerCall(call, args).catch((error: unknown) => {
+      throw cleanedError(error, call);
+    });
     // A grant run changes only its own copy of the document. The change never leaves in clear: it is sealed under the
     // grant's intent key and waits on the account server for its person's approval, or is dropped, and the call says which.
     const configIntents = sliceRecorderOf(call.handle.config)?.intents();

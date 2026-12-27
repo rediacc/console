@@ -15,6 +15,7 @@ import {
   settingsFileOf,
   settingsFileReason,
 } from '../../services/redact/settings-files.js';
+import { pieceFor } from '../../services/redact/window.js';
 import { createSessionRedactor } from '../../services/serve/ai-redactor.js';
 import { pageOf, RESULT_PAGE_CHARS } from '../../services/serve/result-page.js';
 import { CUSTOM_TOOLS } from './custom-tools.js';
@@ -178,12 +179,14 @@ async function executeTool(
       // The yes stands for this call alone; the child takes it as its `--yes`, not as a `--confirm-grand` value.
       return confirm === undefined ? Promise.resolve(personRefusal(call, argv)) : run(timeoutMs);
     });
-    if ('answer' in outcome) return createSessionRedactor().scrub(outcome.answer);
+    if ('answer' in outcome) return createSessionRedactor().scrubResult(outcome.answer);
     result = outcome.result;
   }
   const page = tool.pageable && typeof args.page === 'number' ? args.page : 1;
-  const redactor = createSessionRedactor();
-  const text = redactor.redact(JSON.stringify(redactor.scrub(result), null, 2));
+  if (typeof result.data === 'string') {
+    result = { ...result, data: pieceFor(tool.commandPath, args, result.data) };
+  }
+  const text = JSON.stringify(createSessionRedactor().scrub(result), null, 2);
   return pageOf(text, page, tool.pageable === true, !result.success);
 }
 

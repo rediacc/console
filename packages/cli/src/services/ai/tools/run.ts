@@ -5,6 +5,7 @@ import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { DecisionTarget } from '@rediacc/shared/policy';
+import { pieceFor } from '../../redact/window.js';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import {
   type AgentGrantOverrides,
@@ -322,7 +323,8 @@ export async function runAiTool(
     });
     const { result } = outcome;
     const status = runStatusOf(outcome);
-    const printed = printedOutput(outcome, status);
+    const { entry, command } = decided.call;
+    const printed = pieceFor(entry.pathKey, command.params, printedOutput(outcome, status));
     const shaped = shapeOutput(printed, {
       tool: spec.name,
       input,
