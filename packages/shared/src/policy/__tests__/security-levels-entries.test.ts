@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_UP_METHODS } from '../../auth/step-up.js';
+import { ISO27001_CONTROLS, SOC2_CONTROLS } from '../security-controls.js';
 import {
   computePosture,
   getSecuritySetting,
-  ISO27001_CONTROLS,
   SECURITY_SETTINGS,
   type SecuritySetting,
-  SOC2_CONTROLS,
 } from '../security-levels.js';
 import { stricterOrEqual } from '../setting-strictness.js';
 

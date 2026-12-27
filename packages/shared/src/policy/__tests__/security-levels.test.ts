@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_UP_METHODS } from '../../auth/step-up.js';
 import { AI_DISABLEABLE_MODES } from '../schema.js';
+import { ISO27001_CONTROLS, SOC2_CONTROLS } from '../security-controls.js';
 import {
   computePosture,
   getSecuritySetting,
-  ISO27001_CONTROLS,
   planLevel,
   SECURITY_LEVELS,
   SECURITY_SETTINGS,
   type SecuritySetting,
   type SecuritySettingKey,
-  SOC2_CONTROLS,
   tightenOnly,
 } from '../security-levels.js';
 import {

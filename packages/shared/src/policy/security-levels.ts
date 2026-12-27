@@ -18,6 +18,7 @@
 import { STEP_UP_METHODS } from '../auth/step-up.js';
 import { EXPOSURE_STATES } from '../exposure/state.js';
 import type { PolicyRuleKey } from './schema.js';
+import type { Iso27001Control, Soc2Control } from './security-controls.js';
 import {
   invalidSettingValue,
   SecurityLevelError,
@@ -32,33 +33,6 @@ export type SecurityLevel = (typeof SECURITY_LEVELS)[number];
 /** A computed or stamped posture: a preset, or `custom` once any floor of the applied one is unmet. */
 export type PostureLabel = SecurityLevel | 'custom';
 const CUSTOM_LABEL: PostureLabel = 'custom';
-
-/** SOC 2 Trust Services Criteria the registry may cite (closed; checked against legal-soc2.md by X3). */
-export const SOC2_CONTROLS = [
-  'CC6.1',
-  'CC6.2',
-  'CC6.3',
-  'CC6.6',
-  'CC6.7',
-  'CC7.2',
-  'CC7.3',
-  'CC8.1',
-] as const;
-export type Soc2Control = (typeof SOC2_CONTROLS)[number];
-
-/** ISO/IEC 27001:2022 Annex A controls the registry may cite (closed; checked against legal-iso27001.md by X3). */
-export const ISO27001_CONTROLS = [
-  'A.5.15',
-  'A.5.16',
-  'A.5.17',
-  'A.5.18',
-  'A.5.24',
-  'A.8.2',
-  'A.8.5',
-  'A.8.15',
-  'A.8.16',
-] as const;
-export type Iso27001Control = (typeof ISO27001_CONTROLS)[number];
 
 /**
  * Where a setting lives. A column setting names its table and every column its value spans (the

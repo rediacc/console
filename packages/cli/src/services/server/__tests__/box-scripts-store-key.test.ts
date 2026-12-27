@@ -14,12 +14,17 @@ vi.mock('../../../i18n/index.js', () => ({
   t: (key: string, vars?: Record<string, unknown>) =>
     vars ? `${key} ${JSON.stringify(vars)}` : key,
 }));
-vi.mock('../../config/config-resources.js', () => ({
-  configService: {
-    getRepository: vi.fn().mockResolvedValue({ repositoryGuid: 'guid-1', networkId: 64 }),
-    getLocalMachine: vi.fn().mockResolvedValue({ ip: '203.0.113.10', datastore: '/mnt/rediacc' }),
-  },
-}));
+vi.mock('../../config/config-resources.js', async () => {
+  const { WK_DATASTORE_PATH } = await import('@rediacc/shared/config/well-known.generated');
+  return {
+    configService: {
+      getRepository: vi.fn().mockResolvedValue({ repositoryGuid: 'guid-1', networkId: 64 }),
+      getLocalMachine: vi
+        .fn()
+        .mockResolvedValue({ ip: '203.0.113.10', datastore: WK_DATASTORE_PATH }),
+    },
+  };
+});
 vi.mock('../../../utils/repo-executor.js', () => ({
   recordedDatastoreMount: vi.fn().mockResolvedValue(undefined),
 }));

@@ -68,12 +68,8 @@ import {
   type SecurityLevelsControlPlant,
 } from '../../packages/shared/src/policy/__fixtures__/security-levels-control.js';
 import { POLICY_RULE_KEYS } from '../../packages/shared/src/policy/schema.js';
-import {
-  ISO27001_CONTROLS,
-  SECURITY_SETTINGS,
-  type SecuritySetting,
-  SOC2_CONTROLS,
-} from '../../packages/shared/src/policy/security-levels.js';
+import { ISO27001_CONTROLS, SOC2_CONTROLS } from '../../packages/shared/src/policy/security-controls.js';
+import { SECURITY_SETTINGS, type SecuritySetting } from '../../packages/shared/src/policy/security-levels.js';
 import {
   type SettingDirection,
   stricterOrEqual,

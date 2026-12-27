@@ -9,12 +9,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import {
-  ISO27001_CONTROLS,
-  SECURITY_SETTINGS,
-  type SecuritySetting,
-  SOC2_CONTROLS,
-} from '../security-levels.js';
+import { ISO27001_CONTROLS, SOC2_CONTROLS } from '../security-controls.js';
+import { SECURITY_SETTINGS, type SecuritySetting } from '../security-levels.js';
 
 const DOCS = fileURLToPath(new URL('../../../../www/src/content/docs/', import.meta.url));
 const LOCALES = readdirSync(DOCS, { withFileTypes: true })
