@@ -398,5 +398,7 @@ describe('the list for a chat', () => {
     expect(findBlueprint([web, mail], '')).toBeUndefined();
     expect(findBlueprint([twin, mail], mail.saidAs[0])).toBeUndefined();
     expect(findBlueprint([twin, mail], mail.name)).toBe(mail);
+    const near = blueprintSchema.parse({ ...webSource(), name: mail.name.replaceAll(' ', '') });
+    expect(findBlueprint([near, mail], mail.name)).toBeUndefined();
   });
 });

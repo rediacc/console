@@ -50,6 +50,8 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       S.www('machinesBand.figureLabel', 'perLicense'),
       S.www('without.price.rediacc', 'perLicense'),
       S.www('sizeIt.licenses.one', 'perLicense'),
+      S.www('payFor.paid.rule', 'perLicense'),
+      S.www('payFor.switchedOff', 'perLicense'),
       S.www('faq.items.#shop.answer', 'perLicense'),
       ...[
         'forCtos.techDiff.rows.0.rediacc',
@@ -123,6 +125,7 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       S.www('machinesBand.newMachine', 'newDays'),
       S.www('machinesBand.figureLabel', 'newDays'),
       S.www('sizeIt.machines.helper', 'newDays'),
+      S.www('payFor.not.newMachine', 'newDays'),
       S.docsTwoKinds,
       S.docsMachines,
       S.docsRemove,

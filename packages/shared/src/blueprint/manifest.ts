@@ -353,8 +353,8 @@ export function findBlueprint(
   const letters = (text: string) => blueprintSlug(text).replaceAll('-', '');
   const wanted = letters(word);
   if (wanted === '') return undefined;
-  const named = blueprints.find((blueprint) => letters(blueprint.name) === wanted);
-  if (named) return named;
+  const named = blueprints.filter((blueprint) => letters(blueprint.name) === wanted);
+  if (named.length > 0) return named.length === 1 ? named[0] : undefined;
   const said = blueprints.filter((blueprint) =>
     blueprint.saidAs.some((phrase) => letters(phrase) === wanted)
   );
