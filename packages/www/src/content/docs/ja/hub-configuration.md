@@ -1,6 +1,6 @@
 ---
 title: "Hubの設定"
-description: "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、チェックポイント、エフェメラルモード。"
+description: "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、アイドルのタイムアウト、エフェメラルモード。"
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: ja
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hubの設定
@@ -43,7 +43,7 @@ labels:
 
 ## ユーザーごとのDocker
 
-`rediacc.hub.docker=per-user`にすると、各ユーザーに専用の`dockerd`が割り当てられ、そのユーザーのコンテナー内で`/var/run/docker.sock`として利用できます。ユーザーは、特権コンテナーやDocker-in-Dockerなしで、`docker build`や`docker run`を実行でき、ほかのユーザーのコンテナーやイメージは見えません。data-rootはセッション間で保持されるため、キャッシュされたイメージは、アイドル時のチェックポイントを越えて残ります。
+`rediacc.hub.docker=per-user`にすると、各ユーザーに専用の`dockerd`が割り当てられ、そのユーザーのコンテナー内で`/var/run/docker.sock`として利用できます。ユーザーは、特権コンテナーやDocker-in-Dockerなしで、`docker build`や`docker run`を実行でき、ほかのユーザーのコンテナーやイメージは見えません。data-rootはセッション間で保持されるため、キャッシュされたイメージは、アイドルのタイムアウトの後も残っています。
 
 ## 制限
 
@@ -73,17 +73,19 @@ labels:
 
 | ラベル | 実行されるタイミング |
 |---|---|
-| `rediacc.hub.hook.on_create` | コンテナーが最初に作成された後 |
-| `rediacc.hub.hook.checkpoint.pre_dump` | チェックポイントの前。チェックポイントできないプロセス（Xサーバー、dbus）を停止するため |
-| `rediacc.hub.hook.checkpoint.post_restore` | リストアの後。それらを再起動するため |
+| `rediacc.hub.hook.on_create` | コンテナーが作成された後。アイドルのタイムアウトの後も含みます |
+| `rediacc.hub.hook.checkpoint.pre_dump` | このバージョンでは呼び出されません |
+| `rediacc.hub.hook.checkpoint.post_restore` | このバージョンでは呼び出されません |
 
-## チェックポイントとアイドルのタイムアウト
+## アイドルのタイムアウト
 
-Hubを、`--checkpoint`と、0以外の`--idle-timeout`で起動します。すると、アイドル状態のコンテナーがチェックポイントされ、ユーザーのデーモンが停止します。次回のサインインで、開いていたファイル、プロセス、ターミナルのセッションが数秒で復元されます。1人のユーザーでチェックポイントが3回連続で失敗すると、Hubは、そのユーザーのコンテナーを停止して再作成する方法に切り替えます。`--idle-timeout=0`にすると、コンテナーは無期限に動き続けます。
+コンテナーが`--idle-timeout`より長くアイドル状態になると、Hubはそのコンテナーを削除し、ユーザーのデーモンを停止します。エフェメラルモードを除き、ワークスペースとホームフォルダーは残ります。次にアクセスすると新しいコンテナーが作成されます。ワークスペースとホームフォルダー内のファイルはそのままあります。実行中だったプログラム、ターミナルのセッション、コンテナー内のそれ以外の場所にインストールしたものは、残っていません。`--idle-timeout=0`にすると、コンテナーは無期限に動き続けます。
+
+`--checkpoint`とラベル`rediacc.hub.checkpoint`は、このバージョンでは効果がありません。
 
 ## エフェメラルモード
 
-`rediacc.hub.mode=ephemeral`にすると、デモ、トレーニング、CI向けに、サインインのたびにクリーンな環境が得られます。ワークスペースはRAM上にあり、停止するとコンテナーは削除されます。既定の`persistent`は、ワークスペースを保持します。
+`rediacc.hub.mode=ephemeral`にすると、デモ、トレーニング、CI向けに、新しいコンテナーが作成されるたびにクリーンな環境が得られます。ワークスペースはRAM上にあり、永続するホームフォルダーはなく、すべてのファイルはコンテナーとともに消えます。既定の`persistent`は、ワークスペースとホームフォルダーを保持します。
 
 ## 関連ページ
 

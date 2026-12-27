@@ -7689,7 +7689,7 @@
   {
     "id": "search-33357",
     "content": "Konfigurasi Hub",
-    "excerpt": "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, checkpoint, dan mode sementara.",
+    "excerpt": "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, batas waktu tidak aktif, dan mode sementara.",
     "category": "Documentation",
     "page": "/id/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-33358",
-    "content": "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, checkpoint, dan mode sementara.",
-    "excerpt": "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, checkpoint, dan mode sementara.",
+    "content": "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, batas waktu tidak aktif, dan mode sementara.",
+    "excerpt": "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, batas waktu tidak aktif, dan mode sementara.",
     "category": "Documentation",
     "page": "/id/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-33364",
     "content": "Docker per pengguna",
-    "body": "Dengan rediacc.hub.docker=per-user, setiap pengguna mendapat dockerd khusus, tersedia sebagai /var/run/docker.sock di kontainernya. Pengguna menjalankan docker build dan docker run tanpa kontainer privileged atau Docker-in-Docker, dan tidak dapat melihat kontainer atau image pengguna lain. Data-root bertahan antarsesi, sehingga image dalam cache tetap ada setelah kontainer yang tidak aktif di-checkpoint.",
+    "body": "Dengan rediacc.hub.docker=per-user, setiap pengguna mendapat dockerd khusus, tersedia sebagai /var/run/docker.sock di kontainernya. Pengguna menjalankan docker build dan docker run tanpa kontainer privileged atau Docker-in-Docker, dan tidak dapat melihat kontainer atau image pengguna lain. Data-root bertahan antarsesi, sehingga image dalam cache masih ada setelah batas waktu tidak aktif.",
     "excerpt": "Dengan rediacc.hub.docker=per-user, setiap pengguna mendapat dockerd khusus, tersedia sebagai /var/run/docker.sock di kontainernya. Pengguna menjalank...",
     "category": "Documentation",
     "page": "/id/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-33367",
     "content": "Hook siklus hidup",
-    "body": "Hook berjalan di kontainer sebagai pengguna kontainer. | Label | Dijalankan | |---|---| | rediacc.hub.hook.on_create | Setelah kontainer pertama kali dibuat | | rediacc.hub.hook.checkpoint.pre_dump | Sebelum checkpoint, untuk menghentikan proses yang tidak dapat di-checkpoint (server X, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Setelah pemulihan, untuk memulai ulang proses tersebut |",
-    "excerpt": "Hook berjalan di kontainer sebagai pengguna kontainer. | Label | Dijalankan | |---|---| | rediacc.hub.hook.on_create | Setelah kontainer pertama kali...",
+    "body": "Hook berjalan di kontainer sebagai pengguna kontainer. | Label | Dijalankan | |---|---| | rediacc.hub.hook.on_create | Setelah kontainer dibuat, juga setelah batas waktu tidak aktif | | rediacc.hub.hook.checkpoint.pre_dump | Tidak dipanggil di versi ini | | rediacc.hub.hook.checkpoint.post_restore | Tidak dipanggil di versi ini |",
+    "excerpt": "Hook berjalan di kontainer sebagai pengguna kontainer. | Label | Dijalankan | |---|---| | rediacc.hub.hook.on_create | Setelah kontainer dibuat, juga...",
     "category": "Documentation",
     "page": "/id/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-33368",
-    "content": "Checkpoint dan batas waktu tidak aktif",
-    "body": "Jalankan Hub dengan --checkpoint dan --idle-timeout yang bukan nol. Setelah itu, kontainer yang tidak aktif di-checkpoint dan daemon pengguna berhenti. Saat pengguna masuk lagi, file yang terbuka, proses, dan sesi terminal dipulihkan dalam hitungan detik. Setelah tiga kegagalan checkpoint berturut-turut untuk seorang pengguna, Hub menghentikan dan membuat ulang kontainer pengguna itu sebagai gantinya. --idle-timeout=0 membiarkan kontainer berjalan tanpa batas waktu.",
-    "excerpt": "Jalankan Hub dengan --checkpoint dan --idle-timeout yang bukan nol. Setelah itu, kontainer yang tidak aktif di-checkpoint dan daemon pengguna berhenti...",
+    "content": "Batas waktu tidak aktif",
+    "body": "Ketika kontainer tidak aktif lebih lama dari --idle-timeout, Hub menghapusnya dan menghentikan daemon pengguna. Ruang kerja dan folder home tetap ada, kecuali dalam mode sementara. Saat halaman dibuka lagi, kontainer baru dibuat. File di ruang kerja dan di folder home tetap ada. Program yang sedang berjalan, sesi terminal, dan apa pun yang dipasang di tempat lain dalam kontainer tidak ada lagi. --idle-timeout=0 membiarkan kontainer berjalan tanpa batas waktu. --checkpoint dan label rediacc.hub.checkpoint tidak berpengaruh di versi ini.",
+    "excerpt": "Ketika kontainer tidak aktif lebih lama dari --idle-timeout, Hub menghapusnya dan menghentikan daemon pengguna. Ruang kerja dan folder home tetap ada,...",
     "category": "Documentation",
     "page": "/id/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "id"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-33369",
     "content": "Mode sementara",
-    "body": "rediacc.hub.mode=ephemeral memberi lingkungan bersih setiap kali pengguna masuk, untuk demo, pelatihan, atau CI. Ruang kerja disimpan di RAM dan kontainer dihapus saat dihentikan. Nilai default-nya, persistent, mempertahankan ruang kerja.",
-    "excerpt": "rediacc.hub.mode=ephemeral memberi lingkungan bersih setiap kali pengguna masuk, untuk demo, pelatihan, atau CI. Ruang kerja disimpan di RAM dan konta...",
+    "body": "rediacc.hub.mode=ephemeral memberi lingkungan bersih pada setiap kontainer baru, untuk demo, pelatihan, atau CI. Ruang kerja disimpan di RAM, tidak ada folder home yang permanen, dan semua file hilang bersama kontainer. Nilai default-nya, persistent, mempertahankan ruang kerja dan folder home.",
+    "excerpt": "rediacc.hub.mode=ephemeral memberi lingkungan bersih pada setiap kontainer baru, untuk demo, pelatihan, atau CI. Ruang kerja disimpan di RAM, tidak ad...",
     "category": "Documentation",
     "page": "/id/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-33385",
     "content": "Log audit",
-    "body": "Setiap peristiwa kontainer atau image yang dipicu pengguna pada daemon per pengguna (create, start, stop, destroy, kill, pull, push) ditambahkan sebagai satu baris JSON ke /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Log ini tetap berlanjut melewati checkpoint dan restore. Batasi ukurannya dengan logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Setiap peristiwa kontainer atau image yang dipicu pengguna pada daemon per pengguna (create, start, stop, destroy, kill, pull, push) ditambahkan sebagai satu baris JSON ke /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Log ini tetap berlanjut ketika kontainer dihapus dan kontainer baru dibuat. Batasi ukurannya dengan logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Setiap peristiwa kontainer atau image yang dipicu pengguna pada daemon per pengguna (create, start, stop, destroy, kill, pull, push) ditambahkan sebag...",
     "category": "Documentation",
     "page": "/id/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-33386",
     "content": "Membersihkan data terbengkalai",
-    "body": "Data-root per pengguna menumpuk di host yang berjalan lama. Lihat pratinjaunya, lalu hapus data-root yang daemonnya sudah tidak ada dan yang lebih tua dari ambang batas (default 30 hari): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Agar berjalan setiap hari, jadwalkan perintah kedua dengan penjadwal di host, misalnya cron. --max-age menerima jam, hari, atau minggu, seperti 12h, 30d, atau 2w, tetapi tidak 0.",
+    "body": "Data-root per pengguna menumpuk di host yang berjalan lama. Lihat pratinjaunya, lalu hapus data-root yang daemonnya sudah tidak ada dan yang lebih tua dari ambang batas (default 30 hari). Image di dalamnya ikut terhapus: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Agar berjalan setiap hari, jadwalkan perintah kedua dengan penjadwal di host, misalnya cron. --max-age menerima jam, hari, atau minggu, seperti 12h, 30d, atau 2w, tetapi tidak 0.",
     "excerpt": "Data-root per pengguna menumpuk di host yang berjalan lama. Lihat pratinjaunya, lalu hapus data-root yang daemonnya sudah tidak ada dan yang lebih tua...",
     "category": "Documentation",
     "page": "/id/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-33389",
     "content": "Hub",
-    "excerpt": "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan di-checkpoint saat idle.",
+    "excerpt": "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan dihapus saat idle, sementara ruang kerjanya tetap ada.",
     "category": "Documentation",
     "page": "/id/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-33390",
-    "content": "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan di-checkpoint saat idle.",
-    "excerpt": "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan di-checkpoint saa...",
+    "content": "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan dihapus saat idle, sementara ruang kerjanya tetap ada.",
+    "excerpt": "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan dihapus saat idle...",
     "category": "Documentation",
     "page": "/id/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-33393",
     "content": "Hub",
-    "body": "# Hub Hub menyediakan lingkungan berbasis kontainer per pengguna di balik proses masuk OAuth2. Pengguna membuka satu URL, melakukan autentikasi dengan penyedia OAuth2 apa pun, lalu masuk ke kontainer pribadinya. Kontainer dijalankan saat diperlukan, setiap pengguna mendapat daemon Docker yang terisolasi, dan sesi idle di-checkpoint dengan CRIU sehingga dapat dilanjutkan dalam hitungan detik. Hub dikonfigurasi sepenuhnya melalui label pada satu layanan di docker-compose.yml sebuah repositori. Hub berjalan sebagai layanan di host, diinstal di mesin dengan sudo renet hub install, sebuah perintah agen Rediacc di mesin.",
+    "body": "# Hub Hub menyediakan lingkungan berbasis kontainer per pengguna di balik proses masuk OAuth2. Pengguna membuka satu URL, melakukan autentikasi dengan penyedia OAuth2 apa pun, lalu masuk ke kontainer pribadinya. Kontainer dijalankan saat diperlukan, setiap pengguna mendapat daemon Docker yang terisolasi, dan kontainer yang idle dihapus sementara ruang kerjanya tetap ada. Hub dikonfigurasi sepenuhnya melalui label pada satu layanan di docker-compose.yml sebuah repositori. Hub berjalan sebagai layanan di host, diinstal di mesin dengan sudo renet hub install, sebuah perintah agen Rediacc di mesin.",
     "excerpt": "# Hub Hub menyediakan lingkungan berbasis kontainer per pengguna di balik proses masuk OAuth2. Pengguna membuka satu URL, melakukan autentikasi dengan...",
     "category": "Documentation",
     "page": "/id/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-33394",
     "content": "Cara kerjanya",
-    "body": "Pengguna membuka code.example.com, atau awalan lain yang dikonfigurasi. Tanpa cookie sesi, Hub mengalihkan ke penyedia OAuth2. Setelah masuk, Hub mencari kontainer pengguna. Jika belum ada, Hub membuat daemon Docker khusus dan menjalankan kontainer. Permintaan diteruskan (proxy) ke kontainer tersebut. Setelah batas waktu idle, kontainer di-checkpoint dan daemon pengguna dihentikan untuk membebaskan memori. Saat pengguna masuk berikutnya, keduanya dipulihkan.",
+    "body": "Pengguna membuka code.example.com, atau awalan lain yang dikonfigurasi. Tanpa cookie sesi, Hub mengalihkan ke penyedia OAuth2. Setelah masuk, Hub mencari kontainer pengguna. Jika belum ada, Hub membuat daemon Docker khusus dan menjalankan kontainer. Permintaan diteruskan (proxy) ke kontainer tersebut. Setelah batas waktu idle, kontainer dihapus dan daemon pengguna dihentikan untuk membebaskan memori. Ruang kerja dan folder home tetap ada. Saat halaman dibuka lagi, kontainer baru dibuat. File di ruang kerja dan di folder home tetap ada. Program yang sedang berjalan, sesi terminal, dan apa pun yang dipasang di tempat lain dalam kontainer tidak ada lagi.",
     "excerpt": "Pengguna membuka code.example.com, atau awalan lain yang dikonfigurasi. Tanpa cookie sesi, Hub mengalihkan ke penyedia OAuth2. Setelah masuk, Hub menc...",
     "category": "Documentation",
     "page": "/id/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-33395",
     "content": "Menyiapkan Hub",
-    "body": "Tambahkan layanan Hub ke docker-compose.yml repositori. Label rediacc.install_as=systemd menjalankannya sebagai layanan host, yang diperlukan oleh daemon per pengguna: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Setiap rute memerlukan router Traefik sendiri yang mengarah ke port Hub, 7112. Taruh pengaturan OAuth2 dan HUB_DOMAIN di hub/.env (lihat Hub OAuth). Di file yang sama, isi juga HUB_ALLOWED_GROUPS dengan grup yang anggotanya boleh masuk, dipisahkan koma: tanpa itu, Hub menolak setiap upaya masuk. Jalankan repositori satu kali dengan rdc repo up. Lalu instal layanan host di mesin, sebagai root. Jalankan perintah di folder file compose, karena perintah ini membaca pengaturan repositori dari sana: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env membawa serta pengaturan yang sudah ada di shell, karena sudo` saja membuangnya. Jika pengaturan yang wajib agar Hub dapat dimulai belum ada, perintah ini menyebutkan namanya dan tidak menulis apa pun. Jika semuanya ada, perintah ini juga memulai Hub.",
+    "body": "Tambahkan layanan Hub ke docker-compose.yml repositori. Label rediacc.install_as=systemd menjalankannya sebagai layanan host, yang diperlukan oleh daemon per pengguna: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Setiap rute memerlukan router Traefik sendiri yang mengarah ke port Hub, 7112. Taruh pengaturan OAuth2 dan HUB_DOMAIN di hub/.env (lihat Hub OAuth). Di file yang sama, isi juga HUB_ALLOWED_GROUPS dengan grup yang anggotanya boleh masuk, dipisahkan koma: tanpa itu, Hub menolak setiap upaya masuk. Jalankan repositori satu kali dengan rdc repo up. Lalu instal layanan host di mesin, sebagai root. Jalankan perintah di folder file compose, karena perintah ini membaca pengaturan repositori dari sana: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env membawa serta pengaturan yang sudah ada di shell, karena sudo` saja membuangnya. Jika pengaturan yang wajib agar Hub dapat dimulai belum ada, perintah ini menyebutkan namanya dan tidak menulis apa pun. Jika semuanya ada, perintah ini juga memulai Hub.",
     "excerpt": "Tambahkan layanan Hub ke docker-compose.yml repositori. Label rediacc.install_as=systemd menjalankannya sebagai layanan host, yang diperlukan oleh dae...",
     "category": "Documentation",
     "page": "/id/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-33397",
     "content": "Flag saat menjalankan",
-    "body": "| Flag | Default | Arti | |---|---|---| | --idle-timeout | 30m | Checkpoint atau hentikan kontainer yang idle lebih lama dari ini | | --max-containers | 30 | Jumlah maksimum kontainer bersamaan | | --checkpoint | off | Checkpoint kontainer idle dengan CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image yang dipakai jika tidak ada label yang menetapkannya | | --port | 7112 | Port yang didengarkan Hub |",
-    "excerpt": "| Flag | Default | Arti | |---|---|---| | --idle-timeout | 30m | Checkpoint atau hentikan kontainer yang idle lebih lama dari ini | | --max-containers...",
+    "body": "| Flag | Default | Arti | |---|---|---| | --idle-timeout | 30m | Hapus kontainer yang idle lebih lama dari ini. Ruang kerja dan folder home-nya tetap ada. | | --max-containers | 30 | Jumlah maksimum kontainer bersamaan | | --checkpoint | off | Tidak berpengaruh di versi ini: kontainer yang idle dihapus, dan ruang kerjanya tetap ada | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image yang dipakai jika tidak ada label yang menetapkannya | | --port | 7112 | Port yang didengarkan Hub |",
+    "excerpt": "| Flag | Default | Arti | |---|---|---| | --idle-timeout | 30m | Hapus kontainer yang idle lebih lama dari ini. Ruang kerja dan folder home-nya tetap...",
     "category": "Documentation",
     "page": "/id/docs/hub",
     "fragment": "start-flags",

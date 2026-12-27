@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și salvat într-un punct de control când este inactiv."
+description: "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și eliminat când este inactiv, iar spațiul de lucru rămâne."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: ro
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub oferă medii containerizate pentru fiecare utilizator, în spatele unei conectări OAuth2. Utilizatorii deschid un singur URL, se autentifică la orice furnizor OAuth2 și ajung într-un container personal. Containerele pornesc la cerere, fiecare utilizator primește un daemon Docker izolat, iar sesiunile inactive sunt salvate printr-un punct de control CRIU, ca să fie reluate în câteva secunde.
+Hub oferă medii containerizate pentru fiecare utilizator, în spatele unei conectări OAuth2. Utilizatorii deschid un singur URL, se autentifică la orice furnizor OAuth2 și ajung într-un container personal. Containerele pornesc la cerere, fiecare utilizator primește un daemon Docker izolat, iar un container inactiv este eliminat, în timp ce spațiul lui de lucru rămâne.
 
 Hub se configurează în întregime prin etichete pe un singur serviciu din fișierul `docker-compose.yml` al unui depozit. Rulează ca serviciu pe gazdă, instalat pe sistem cu `sudo renet hub install`, o comandă a agentului Rediacc de pe sistem.
 
@@ -23,7 +24,7 @@ Hub se configurează în întregime prin etichete pe un singur serviciu din fiș
 2. Fără un cookie de sesiune, Hub redirecționează către furnizorul OAuth2.
 3. După conectare, Hub găsește containerul utilizatorului. Dacă nu există, creează un daemon Docker dedicat și pornește containerul.
 4. Cererile sunt transmise prin proxy către acel container.
-5. După expirarea intervalului de inactivitate, containerul este salvat într-un punct de control, iar daemonul utilizatorului se oprește ca să elibereze memorie. La următoarea conectare sunt restaurate amândouă.
+5. După expirarea intervalului de inactivitate, containerul este eliminat, iar daemonul utilizatorului se oprește ca să elibereze memorie. Spațiul de lucru și folderul personal rămân. La următoarea vizită se creează un container nou. Fișierele din spațiul de lucru și din folderul personal sunt acolo. Programele care rulau, sesiunile de terminal și tot ce a fost instalat în altă parte în container nu mai sunt.
 
 ## Configurarea unui Hub
 
@@ -42,7 +43,6 @@ Hub se configurează în întregime prin etichete pe un singur serviciu din fiș
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub se configurează în întregime prin etichete pe un singur serviciu din fiș
 
 | Opțiune | Implicit | Semnificație |
 |---|---|---|
-| `--idle-timeout` | `30m` | Salvează într-un punct de control sau oprește containerele inactive mai mult de atât |
+| `--idle-timeout` | `30m` | Elimină containerele inactive mai mult de atât. Spațiul lor de lucru și folderul personal rămân. |
 | `--max-containers` | `30` | Numărul maxim de containere simultane |
-| `--checkpoint` | off | Salvează containerele inactive într-un punct de control cu CRIU |
+| `--checkpoint` | off | Nu are niciun efect în această versiune: un container inactiv este eliminat, iar spațiul lui de lucru rămâne |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Imaginea folosită când nicio etichetă nu stabilește una |
 | `--port` | `7112` | Portul pe care ascultă Hub |
 

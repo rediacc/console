@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: tr
-sourceHash: "8ae9c34690d36135"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub İşletimi
@@ -28,7 +28,7 @@ Kullanıcı başına bir daemon'daki kullanıcı kaynaklı her konteyner veya im
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Günlük, kontrol noktası ve geri yükleme boyunca devam eder. Boyutunu `logrotate` ile sınırlayın:
+Bir konteyner kaldırılıp yenisi oluşturulduğunda günlük devam eder. Boyutunu `logrotate` ile sınırlayın:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -43,7 +43,7 @@ Günlük, kontrol noktası ve geri yükleme boyunca devam eder. Boyutunu `logrot
 
 ## Terk edilmiş verileri temizleme
 
-Kullanıcı başına veri kökleri uzun süre çalışan ana makinelerde birikir. Daemon'u kalmamış ve eşikten (varsayılan olarak 30 gün) eski olanları önce önizleyin, ardından kaldırın:
+Kullanıcı başına veri kökleri uzun süre çalışan ana makinelerde birikir. Daemon'u kalmamış ve eşikten (varsayılan olarak 30 gün) eski olanları önce önizleyin, ardından kaldırın. İçlerindeki imajlar da silinir:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: fi
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hubin ylläpito
@@ -27,7 +28,7 @@ Jokainen käyttäjän käynnistämä kontti- tai levykuvatapahtuma käyttäjäko
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Loki jatkuu tarkistuspisteen tallennuksen ja palautuksen yli. Rajoita sen kokoa `logrotate`-työkalulla:
+Loki jatkuu, kun kontti poistetaan ja uusi luodaan. Rajoita sen kokoa `logrotate`-työkalulla:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Loki jatkuu tarkistuspisteen tallennuksen ja palautuksen yli. Rajoita sen kokoa 
 
 ## Hylättyjen tietojen siivous
 
-Käyttäjäkohtaisia datahakemistoja kertyy pitkään käynnissä oleville isäntäkoneille. Esikatsele ja poista sitten ne, joiden daemon on poissa ja jotka ovat kynnysarvoa vanhempia (oletuksena 30 päivää):
+Käyttäjäkohtaisia datahakemistoja kertyy pitkään käynnissä oleville isäntäkoneille. Esikatsele ja poista sitten ne, joiden daemon on poissa ja jotka ovat kynnysarvoa vanhempia (oletuksena 30 päivää). Myös niissä olevat levykuvat poistuvat:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

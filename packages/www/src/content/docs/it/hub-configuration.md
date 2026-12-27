@@ -1,6 +1,6 @@
 ---
 title: "Configurazione dell'Hub"
-description: "Configura gli ambienti dell'Hub con le etichette: route, template di container, Docker per utente, limiti, hook, checkpoint e modalità effimera."
+description: "Configura gli ambienti dell'Hub con le etichette: route, template di container, Docker per utente, limiti, hook, timeout di inattività e modalità effimera."
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: it
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Configurazione dell'Hub
@@ -43,7 +43,7 @@ Il comando può usare `__SERVICE_IP__` (o `${SERVICE_IP}`) per l'indirizzo propr
 
 ## Docker per utente
 
-Con `rediacc.hub.docker=per-user`, ogni utente ottiene un `dockerd` dedicato, disponibile come `/var/run/docker.sock` nel proprio container. Gli utenti eseguono `docker build` e `docker run` senza container privilegiati né Docker-in-Docker, e non vedono i container o le immagini degli altri utenti. La data-root persiste tra le sessioni, quindi le immagini in cache sopravvivono ai checkpoint di inattività.
+Con `rediacc.hub.docker=per-user`, ogni utente ottiene un `dockerd` dedicato, disponibile come `/var/run/docker.sock` nel proprio container. Gli utenti eseguono `docker build` e `docker run` senza container privilegiati né Docker-in-Docker, e non vedono i container o le immagini degli altri utenti. La data-root persiste tra le sessioni, quindi le immagini in cache ci sono ancora dopo un timeout di inattività.
 
 ## Limiti
 
@@ -73,17 +73,19 @@ Gli hook vengono eseguiti nel container con l'utente del container.
 
 | Etichetta | Viene eseguito |
 |---|---|
-| `rediacc.hub.hook.on_create` | Dopo la prima creazione del container |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Prima di un checkpoint, per fermare i processi che non si possono sottoporre a checkpoint (server X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Dopo un ripristino, per riavviarli |
+| `rediacc.hub.hook.on_create` | Dopo la creazione di un container, anche dopo un timeout di inattività |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Non viene chiamato in questa versione |
+| `rediacc.hub.hook.checkpoint.post_restore` | Non viene chiamato in questa versione |
 
-## Checkpoint e timeout di inattività
+## Timeout di inattività
 
-Avvia l'Hub con `--checkpoint` e un `--idle-timeout` diverso da zero. Allora i container inattivi vengono sottoposti a checkpoint e il daemon dell'utente si ferma. Il successivo accesso ripristina in pochi secondi file aperti, processi e sessioni di terminale. Dopo tre errori consecutivi di checkpoint per un utente, l'Hub ripiega sull'arresto e la ricreazione del container di quell'utente. `--idle-timeout=0` mantiene i container in esecuzione a tempo indefinito.
+Quando un container è inattivo da più di `--idle-timeout`, l'Hub lo rimuove e ferma il daemon dell'utente. Il workspace e la cartella home restano, tranne in modalità effimera. La visita successiva crea un nuovo container. I file nel workspace e nella cartella home ci sono. I programmi in esecuzione, le sessioni di terminale e tutto ciò che è stato installato altrove nel container non ci sono più. `--idle-timeout=0` mantiene i container in esecuzione a tempo indefinito.
+
+`--checkpoint` e l'etichetta `rediacc.hub.checkpoint` non hanno alcun effetto in questa versione.
 
 ## Modalità effimera
 
-`rediacc.hub.mode=ephemeral` offre un ambiente pulito a ogni accesso, per demo, formazione o CI. Il workspace risiede in RAM e il container viene rimosso all'arresto. La modalità predefinita, `persistent`, conserva il workspace.
+`rediacc.hub.mode=ephemeral` offre un ambiente pulito con ogni nuovo container, per demo, formazione o CI. Il workspace risiede in RAM, non c'è una cartella home duratura e tutti i file spariscono con il container. La modalità predefinita, `persistent`, conserva il workspace e la cartella home.
 
 ## Correlati
 

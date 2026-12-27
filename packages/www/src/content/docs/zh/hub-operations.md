@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: zh
-sourceHash: "8ae9c34690d36135"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub 运维
@@ -28,7 +28,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-日志在检查点和恢复之间持续写入。用 `logrotate` 限制其大小：
+容器被移除并创建新容器后，日志会接续写入。用 `logrotate` 限制其大小：
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -43,7 +43,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 ## 清理被遗弃的数据
 
-在长期运行的主机上，每用户的 data-root 会不断累积。先预览，再移除那些守护进程已不存在且早于阈值（默认 30 天）的 data-root：
+在长期运行的主机上，每用户的 data-root 会不断累积。先预览，再移除那些守护进程已不存在且早于阈值（默认 30 天）的 data-root。其中的镜像也会一并删除：
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

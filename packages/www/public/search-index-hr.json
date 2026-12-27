@@ -7689,7 +7689,7 @@
   {
     "id": "search-29097",
     "content": "Konfiguracija usluge Hub",
-    "excerpt": "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, kontrolne točke i efemerni način rada.",
+    "excerpt": "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, istek neaktivnosti i efemerni način rada.",
     "category": "Documentation",
     "page": "/hr/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-29098",
-    "content": "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, kontrolne točke i efemerni način rada.",
-    "excerpt": "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, kontrolne točke i efemerni način rada.",
+    "content": "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, istek neaktivnosti i efemerni način rada.",
+    "excerpt": "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, istek neaktivnosti i efemerni način rada.",
     "category": "Documentation",
     "page": "/hr/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-29104",
     "content": "Docker po korisniku",
-    "body": "Uz rediacc.hub.docker=per-user svaki korisnik dobiva zaseban dockerd, dostupan kao /var/run/docker.sock u njegovu spremniku. Korisnici pokreću docker build i docker run bez povlaštenih spremnika i bez postupka Docker-in-Docker, a ne vide spremnike ni slike drugih korisnika. Data-root ostaje sačuvan između sesija, pa predmemorirane slike preživljavaju kontrolne točke zbog neaktivnosti.",
+    "body": "Uz rediacc.hub.docker=per-user svaki korisnik dobiva zaseban dockerd, dostupan kao /var/run/docker.sock u njegovu spremniku. Korisnici pokreću docker build i docker run bez povlaštenih spremnika i bez postupka Docker-in-Docker, a ne vide spremnike ni slike drugih korisnika. Data-root ostaje sačuvan između sesija, pa su predmemorirane slike i dalje ondje nakon isteka vremena neaktivnosti.",
     "excerpt": "Uz rediacc.hub.docker=per-user svaki korisnik dobiva zaseban dockerd, dostupan kao /var/run/docker.sock u njegovu spremniku. Korisnici pokreću docker...",
     "category": "Documentation",
     "page": "/hr/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-29107",
     "content": "Kuke životnog ciklusa",
-    "body": "Kuke se izvode u spremniku kao korisnik spremnika. | Oznaka | Izvodi se | |---|---| | rediacc.hub.hook.on_create | Nakon prvog stvaranja spremnika | | rediacc.hub.hook.checkpoint.pre_dump | Prije kontrolne točke, radi zaustavljanja procesa za koje se ne može napraviti kontrolna točka (X poslužitelj, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Nakon obnove, radi njihova ponovnog pokretanja |",
-    "excerpt": "Kuke se izvode u spremniku kao korisnik spremnika. | Oznaka | Izvodi se | |---|---| | rediacc.hub.hook.on_create | Nakon prvog stvaranja spremnika | |...",
+    "body": "Kuke se izvode u spremniku kao korisnik spremnika. | Oznaka | Izvodi se | |---|---| | rediacc.hub.hook.on_create | Nakon stvaranja spremnika, također nakon isteka vremena neaktivnosti | | rediacc.hub.hook.checkpoint.pre_dump | U ovoj se verziji ne poziva | | rediacc.hub.hook.checkpoint.post_restore | U ovoj se verziji ne poziva |",
+    "excerpt": "Kuke se izvode u spremniku kao korisnik spremnika. | Oznaka | Izvodi se | |---|---| | rediacc.hub.hook.on_create | Nakon stvaranja spremnika, također...",
     "category": "Documentation",
     "page": "/hr/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-29108",
-    "content": "Kontrolna točka i istek neaktivnosti",
-    "body": "Pokrenite Hub s --checkpoint i vrijednošću --idle-timeout različitom od nule. Tada se za neaktivne spremnike stvara kontrolna točka, a korisnikov se daemon zaustavlja. Sljedeća prijava u nekoliko sekundi obnavlja otvorene datoteke, procese i terminalske sesije. Nakon tri uzastopna neuspjeha kontrolne točke za nekog korisnika Hub umjesto toga zaustavlja i ponovno stvara spremnik tog korisnika. --idle-timeout=0 ostavlja spremnike pokrenutima neograničeno.",
-    "excerpt": "Pokrenite Hub s --checkpoint i vrijednošću --idle-timeout različitom od nule. Tada se za neaktivne spremnike stvara kontrolna točka, a korisnikov se d...",
+    "content": "Istek neaktivnosti",
+    "body": "Kada je spremnik neaktivan dulje od --idle-timeout, Hub ga uklanja i zaustavlja korisnikov daemon. Radni prostor i početna mapa ostaju, osim u efemernom načinu rada. Sljedeći posjet stvara novi spremnik. Datoteke u radnom prostoru i u početnoj mapi su ondje. Pokrenuti programi, terminalske sesije i sve što je instalirano drugdje u spremniku više nisu ondje. --idle-timeout=0 ostavlja spremnike pokrenutima neograničeno. --checkpoint i oznaka rediacc.hub.checkpoint nemaju učinka u ovoj verziji.",
+    "excerpt": "Kada je spremnik neaktivan dulje od --idle-timeout, Hub ga uklanja i zaustavlja korisnikov daemon. Radni prostor i početna mapa ostaju, osim u efemern...",
     "category": "Documentation",
     "page": "/hr/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "hr"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-29109",
     "content": "Efemerni način rada",
-    "body": "rediacc.hub.mode=ephemeral daje čisto okruženje pri svakoj prijavi, za demonstracije, obuke ili CI. Radni prostor nalazi se u RAM-u, a spremnik se uklanja pri zaustavljanju. Zadani način, persistent, čuva radni prostor.",
-    "excerpt": "rediacc.hub.mode=ephemeral daje čisto okruženje pri svakoj prijavi, za demonstracije, obuke ili CI. Radni prostor nalazi se u RAM-u, a spremnik se ukl...",
+    "body": "rediacc.hub.mode=ephemeral daje čisto okruženje sa svakim novim spremnikom, za demonstracije, obuke ili CI. Radni prostor nalazi se u RAM-u, trajne početne mape nema, a sve datoteke nestaju zajedno sa spremnikom. Zadani način, persistent, čuva radni prostor i početnu mapu.",
+    "excerpt": "rediacc.hub.mode=ephemeral daje čisto okruženje sa svakim novim spremnikom, za demonstracije, obuke ili CI. Radni prostor nalazi se u RAM-u, trajne po...",
     "category": "Documentation",
     "page": "/hr/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-29125",
     "content": "Revizijski dnevnik",
-    "body": "Svaki događaj spremnika ili slike koji korisnik pokrene na svom daemonu (create, start, stop, destroy, kill, pull, push) dodaje se kao jedan JSON redak u /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Dnevnik se nastavlja i nakon kontrolne točke i obnove. Ograničite mu veličinu pomoću logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Svaki događaj spremnika ili slike koji korisnik pokrene na svom daemonu (create, start, stop, destroy, kill, pull, push) dodaje se kao jedan JSON redak u /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Dnevnik se nastavlja i kada se spremnik ukloni i stvori novi. Ograničite mu veličinu pomoću logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Svaki događaj spremnika ili slike koji korisnik pokrene na svom daemonu (create, start, stop, destroy, kill, pull, push) dodaje se kao jedan JSON reda...",
     "category": "Documentation",
     "page": "/hr/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-29126",
     "content": "Čišćenje napuštenih podataka",
-    "body": "Na poslužiteljima koji dugo rade gomilaju se korijenski direktoriji podataka po korisniku. Najprije pregledajte, a zatim uklonite one čiji daemon više ne postoji i koji su stariji od praga (zadano 30 dana): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Za svakodnevno pokretanje zakažite drugu naredbu raspoređivačem poslužitelja, na primjer cronom. --max-age prima sate, dane ili tjedne, na primjer 12h, 30d ili 2w, ali ne 0.",
+    "body": "Na poslužiteljima koji dugo rade gomilaju se korijenski direktoriji podataka po korisniku. Najprije pregledajte, a zatim uklonite one čiji daemon više ne postoji i koji su stariji od praga (zadano 30 dana). Uklanjaju se i slike u njima: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Za svakodnevno pokretanje zakažite drugu naredbu raspoređivačem poslužitelja, na primjer cronom. --max-age prima sate, dane ili tjedne, na primjer 12h, 30d ili 2w, ali ne 0.",
     "excerpt": "Na poslužiteljima koji dugo rade gomilaju se korijenski direktoriji podataka po korisniku. Najprije pregledajte, a zatim uklonite one čiji daemon više...",
     "category": "Documentation",
     "page": "/hr/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-29129",
     "content": "Hub",
-    "excerpt": "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i sprema u kontrolnu točku kada miruje.",
+    "excerpt": "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i uklanja kada miruje, dok radni prostor ostaje.",
     "category": "Documentation",
     "page": "/hr/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-29130",
-    "content": "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i sprema u kontrolnu točku kada miruje.",
-    "excerpt": "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i sprema u kontrolnu t...",
+    "content": "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i uklanja kada miruje, dok radni prostor ostaje.",
+    "excerpt": "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i uklanja kada miruje,...",
     "category": "Documentation",
     "page": "/hr/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-29133",
     "content": "Hub",
-    "body": "# Hub Hub pruža okruženja u spremnicima za svakog korisnika, iza prijave putem OAuth2. Korisnik otvori jedan URL, prijavi se kod bilo kojeg OAuth2 pružatelja i dospije u svoj osobni spremnik. Spremnici se pokreću na zahtjev, svaki korisnik dobiva izolirani Docker daemon, a neaktivne se sesije CRIU-om spremaju u kontrolnu točku pa se nastavljaju za nekoliko sekundi. Hub se u cijelosti konfigurira oznakama na jednoj usluzi u datoteci docker-compose.yml repozitorija. Radi kao usluga na poslužitelju, a na stroj se instalira pomoću sudo renet hub install, naredbe Rediacc agenta na stroju.",
+    "body": "# Hub Hub pruža okruženja u spremnicima za svakog korisnika, iza prijave putem OAuth2. Korisnik otvori jedan URL, prijavi se kod bilo kojeg OAuth2 pružatelja i dospije u svoj osobni spremnik. Spremnici se pokreću na zahtjev, svaki korisnik dobiva izolirani Docker daemon, a neaktivni se spremnik uklanja, dok njegov radni prostor ostaje. Hub se u cijelosti konfigurira oznakama na jednoj usluzi u datoteci docker-compose.yml repozitorija. Radi kao usluga na poslužitelju, a na stroj se instalira pomoću sudo renet hub install, naredbe Rediacc agenta na stroju.",
     "excerpt": "# Hub Hub pruža okruženja u spremnicima za svakog korisnika, iza prijave putem OAuth2. Korisnik otvori jedan URL, prijavi se kod bilo kojeg OAuth2 pru...",
     "category": "Documentation",
     "page": "/hr/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-29134",
     "content": "Kako radi",
-    "body": "Korisnik otvori code.example.com ili bilo koji drugi konfigurirani prefiks. Bez kolačića sesije Hub ga preusmjerava na OAuth2 pružatelja. Nakon prijave Hub pronalazi korisnikov spremnik. Ako ga nema, stvara namjenski Docker daemon i pokreće spremnik. Zahtjevi se prosljeđuju tom spremniku. Nakon isteka vremena neaktivnosti spremnik se sprema u kontrolnu točku, a korisnikov daemon zaustavlja se kako bi se oslobodila memorija. Sljedeća prijava obnavlja oboje.",
+    "body": "Korisnik otvori code.example.com ili bilo koji drugi konfigurirani prefiks. Bez kolačića sesije Hub ga preusmjerava na OAuth2 pružatelja. Nakon prijave Hub pronalazi korisnikov spremnik. Ako ga nema, stvara namjenski Docker daemon i pokreće spremnik. Zahtjevi se prosljeđuju tom spremniku. Nakon isteka vremena neaktivnosti spremnik se uklanja, a korisnikov daemon zaustavlja se kako bi se oslobodila memorija. Radni prostor i početna mapa ostaju. Sljedeći posjet stvara novi spremnik. Datoteke u radnom prostoru i u početnoj mapi su ondje. Pokrenuti programi, terminalske sesije i sve što je instalirano drugdje u spremniku više nisu ondje.",
     "excerpt": "Korisnik otvori code.example.com ili bilo koji drugi konfigurirani prefiks. Bez kolačića sesije Hub ga preusmjerava na OAuth2 pružatelja. Nakon prijav...",
     "category": "Documentation",
     "page": "/hr/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-29135",
     "content": "Postavljanje usluge Hub",
-    "body": "Dodajte uslugu Hub u docker-compose.yml repozitorija. Oznaka rediacc.install_as=systemd pokreće je kao uslugu na poslužitelju, što daemoni po korisniku zahtijevaju: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Svaka ruta treba vlastiti Traefik usmjerivač koji pokazuje na port usluge Hub, 7112. Upišite OAuth2 postavke i HUB_DOMAIN u hub/.env (pogledajte Hub OAuth). Ondje u HUB_ALLOWED_GROUPS navedite i grupe čiji se članovi smiju prijaviti, odvojene zarezima: bez toga Hub odbija svaku prijavu. Jednom pokrenite repozitorij naredbom rdc repo up. Zatim na stroju, kao root, instalirajte uslugu na poslužitelju. Naredbu pokrenite u mapi compose datoteke jer odande čita postavke repozitorija: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env prenosi postavke koje ljuska već ima, jer ih sam sudo` odbacuje. Kad nedostaje postavka bez koje se Hub ne može pokrenuti, naredba je navede i ništa ne zapisuje. U suprotnom ujedno pokreće Hub.",
+    "body": "Dodajte uslugu Hub u docker-compose.yml repozitorija. Oznaka rediacc.install_as=systemd pokreće je kao uslugu na poslužitelju, što daemoni po korisniku zahtijevaju: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Svaka ruta treba vlastiti Traefik usmjerivač koji pokazuje na port usluge Hub, 7112. Upišite OAuth2 postavke i HUB_DOMAIN u hub/.env (pogledajte Hub OAuth). Ondje u HUB_ALLOWED_GROUPS navedite i grupe čiji se članovi smiju prijaviti, odvojene zarezima: bez toga Hub odbija svaku prijavu. Jednom pokrenite repozitorij naredbom rdc repo up. Zatim na stroju, kao root, instalirajte uslugu na poslužitelju. Naredbu pokrenite u mapi compose datoteke jer odande čita postavke repozitorija: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env prenosi postavke koje ljuska već ima, jer ih sam sudo` odbacuje. Kad nedostaje postavka bez koje se Hub ne može pokrenuti, naredba je navede i ništa ne zapisuje. U suprotnom ujedno pokreće Hub.",
     "excerpt": "Dodajte uslugu Hub u docker-compose.yml repozitorija. Oznaka rediacc.install_as=systemd pokreće je kao uslugu na poslužitelju, što daemoni po korisnik...",
     "category": "Documentation",
     "page": "/hr/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-29137",
     "content": "Zastavice pri pokretanju",
-    "body": "| Zastavica | Zadano | Značenje | |---|---|---| | --idle-timeout | 30m | Spremnike neaktivne dulje od toga sprema u kontrolnu točku ili zaustavlja | | --max-containers | 30 | Najveći broj istodobnih spremnika | | --checkpoint | isključeno | Neaktivne spremnike CRIU-om sprema u kontrolnu točku | | --container-image | ghcr.io/rediacc/devcontainer:latest | Slika koja se koristi kada je nijedna oznaka ne određuje | | --port | 7112 | Port na kojem Hub sluša |",
-    "excerpt": "| Zastavica | Zadano | Značenje | |---|---|---| | --idle-timeout | 30m | Spremnike neaktivne dulje od toga sprema u kontrolnu točku ili zaustavlja | |...",
+    "body": "| Zastavica | Zadano | Značenje | |---|---|---| | --idle-timeout | 30m | Uklanja spremnike neaktivne dulje od toga. Njihov radni prostor i početna mapa ostaju. | | --max-containers | 30 | Najveći broj istodobnih spremnika | | --checkpoint | isključeno | U ovoj verziji nema učinka: neaktivni se spremnik uklanja, a njegov radni prostor ostaje | | --container-image | ghcr.io/rediacc/devcontainer:latest | Slika koja se koristi kada je nijedna oznaka ne određuje | | --port | 7112 | Port na kojem Hub sluša |",
+    "excerpt": "| Zastavica | Zadano | Značenje | |---|---|---| | --idle-timeout | 30m | Uklanja spremnike neaktivne dulje od toga. Njihov radni prostor i početna map...",
     "category": "Documentation",
     "page": "/hr/docs/hub",
     "fragment": "start-flags",

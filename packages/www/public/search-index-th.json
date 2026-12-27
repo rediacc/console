@@ -7689,7 +7689,7 @@
   {
     "id": "search-63177",
     "content": "การกำหนดค่า Hub",
-    "excerpt": "กำหนดค่าสภาพแวดล้อมของ Hub ด้วยเลเบล ได้แก่เส้นทาง เทมเพลตคอนเทนเนอร์ Docker แยกต่อผู้ใช้ ขีดจำกัด ฮุก เช็กพอยต์ และโหมดชั่วคราว",
+    "excerpt": "กำหนดค่าสภาพแวดล้อมของ Hub ด้วยเลเบล ได้แก่เส้นทาง เทมเพลตคอนเทนเนอร์ Docker แยกต่อผู้ใช้ ขีดจำกัด ฮุก การหมดเวลาเมื่อไม่ได้ใช้งาน และโหมดชั่วคราว",
     "category": "Documentation",
     "page": "/th/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-63178",
-    "content": "กำหนดค่าสภาพแวดล้อมของ Hub ด้วยเลเบล ได้แก่เส้นทาง เทมเพลตคอนเทนเนอร์ Docker แยกต่อผู้ใช้ ขีดจำกัด ฮุก เช็กพอยต์ และโหมดชั่วคราว",
-    "excerpt": "กำหนดค่าสภาพแวดล้อมของ Hub ด้วยเลเบล ได้แก่เส้นทาง เทมเพลตคอนเทนเนอร์ Docker แยกต่อผู้ใช้ ขีดจำกัด ฮุก เช็กพอยต์ และโหมดชั่วคราว",
+    "content": "กำหนดค่าสภาพแวดล้อมของ Hub ด้วยเลเบล ได้แก่เส้นทาง เทมเพลตคอนเทนเนอร์ Docker แยกต่อผู้ใช้ ขีดจำกัด ฮุก การหมดเวลาเมื่อไม่ได้ใช้งาน และโหมดชั่วคราว",
+    "excerpt": "กำหนดค่าสภาพแวดล้อมของ Hub ด้วยเลเบล ได้แก่เส้นทาง เทมเพลตคอนเทนเนอร์ Docker แยกต่อผู้ใช้ ขีดจำกัด ฮุก การหมดเวลาเมื่อไม่ได้ใช้งาน และโหมดชั่วคราว",
     "category": "Documentation",
     "page": "/th/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-63184",
     "content": "Docker แยกต่อผู้ใช้",
-    "body": "เมื่อตั้ง rediacc.hub.docker=per-user ผู้ใช้แต่ละคนจะได้ dockerd เฉพาะของตัวเอง ใช้งานได้ที่ /var/run/docker.sock ในคอนเทนเนอร์ของตน ผู้ใช้รัน docker build และ docker run ได้โดยไม่ต้องใช้คอนเทนเนอร์แบบ privileged หรือ Docker-in-Docker และมองไม่เห็นคอนเทนเนอร์หรืออิมเมจของผู้ใช้อื่น data-root คงอยู่ข้ามเซสชัน อิมเมจที่แคชไว้จึงยังอยู่หลังการทำเช็กพอยต์ตอนไม่ได้ใช้งาน",
+    "body": "เมื่อตั้ง rediacc.hub.docker=per-user ผู้ใช้แต่ละคนจะได้ dockerd เฉพาะของตัวเอง ใช้งานได้ที่ /var/run/docker.sock ในคอนเทนเนอร์ของตน ผู้ใช้รัน docker build และ docker run ได้โดยไม่ต้องใช้คอนเทนเนอร์แบบ privileged หรือ Docker-in-Docker และมองไม่เห็นคอนเทนเนอร์หรืออิมเมจของผู้ใช้อื่น data-root คงอยู่ข้ามเซสชัน อิมเมจที่แคชไว้จึงยังอยู่หลังหมดเวลาเมื่อไม่ได้ใช้งาน",
     "excerpt": "เมื่อตั้ง rediacc.hub.docker=per-user ผู้ใช้แต่ละคนจะได้ dockerd เฉพาะของตัวเอง ใช้งานได้ที่ /var/run/docker.sock ในคอนเทนเนอร์ของตน ผู้ใช้รัน docker...",
     "category": "Documentation",
     "page": "/th/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-63187",
     "content": "ฮุกตามวงจรการทำงาน",
-    "body": "ฮุกรันในคอนเทนเนอร์ในฐานะผู้ใช้ของคอนเทนเนอร์ | เลเบล | รันเมื่อ | |---|---| | rediacc.hub.hook.on_create | หลังสร้างคอนเทนเนอร์ครั้งแรก | | rediacc.hub.hook.checkpoint.pre_dump | ก่อนทำเช็กพอยต์ เพื่อหยุดโปรเซสที่ทำเช็กพอยต์ไม่ได้ (X server, dbus) | | rediacc.hub.hook.checkpoint.post_restore | หลังกู้คืน เพื่อเริ่มโปรเซสเหล่านั้นใหม่ |",
-    "excerpt": "ฮุกรันในคอนเทนเนอร์ในฐานะผู้ใช้ของคอนเทนเนอร์ | เลเบล | รันเมื่อ | |---|---| | rediacc.hub.hook.on_create | หลังสร้างคอนเทนเนอร์ครั้งแรก | | rediacc.h...",
+    "body": "ฮุกรันในคอนเทนเนอร์ในฐานะผู้ใช้ของคอนเทนเนอร์ | เลเบล | รันเมื่อ | |---|---| | rediacc.hub.hook.on_create | หลังสร้างคอนเทนเนอร์ รวมถึงหลังหมดเวลาเมื่อไม่ได้ใช้งาน | | rediacc.hub.hook.checkpoint.pre_dump | ไม่ถูกเรียกในเวอร์ชันนี้ | | rediacc.hub.hook.checkpoint.post_restore | ไม่ถูกเรียกในเวอร์ชันนี้ |",
+    "excerpt": "ฮุกรันในคอนเทนเนอร์ในฐานะผู้ใช้ของคอนเทนเนอร์ | เลเบล | รันเมื่อ | |---|---| | rediacc.hub.hook.on_create | หลังสร้างคอนเทนเนอร์ รวมถึงหลังหมดเวลาเมื่...",
     "category": "Documentation",
     "page": "/th/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-63188",
-    "content": "เช็กพอยต์และการหมดเวลาเมื่อไม่ได้ใช้งาน",
-    "body": "เริ่ม Hub ด้วย --checkpoint และ --idle-timeout ที่ไม่เป็นศูนย์ คอนเทนเนอร์ที่ไม่ได้ใช้งานจะถูกทำเช็กพอยต์ และ daemon ของผู้ใช้จะหยุด การลงชื่อเข้าใช้ครั้งถัดไปจะกู้คืนไฟล์ที่เปิดอยู่ โปรเซส และเซสชันเทอร์มินัลภายในไม่กี่วินาที หากการทำเช็กพอยต์ของผู้ใช้คนใดล้มเหลวติดต่อกันสามครั้ง Hub จะเปลี่ยนไปใช้วิธีหยุดและสร้างคอนเทนเนอร์ของผู้ใช้คนนั้นใหม่แทน --idle-timeout=0 ให้คอนเทนเนอร์รันต่อไปโดยไม่จำกัดเวลา",
-    "excerpt": "เริ่ม Hub ด้วย --checkpoint และ --idle-timeout ที่ไม่เป็นศูนย์ คอนเทนเนอร์ที่ไม่ได้ใช้งานจะถูกทำเช็กพอยต์ และ daemon ของผู้ใช้จะหยุด การลงชื่อเข้าใช้ค...",
+    "content": "การหมดเวลาเมื่อไม่ได้ใช้งาน",
+    "body": "เมื่อคอนเทนเนอร์ไม่ได้ใช้งานนานกว่า --idle-timeout Hub จะนำคอนเทนเนอร์นั้นออกและหยุด daemon ของผู้ใช้ เวิร์กสเปซและโฟลเดอร์โฮมยังคงอยู่ ยกเว้นในโหมดชั่วคราว การเข้าใช้งานครั้งถัดไปจะสร้างคอนเทนเนอร์ใหม่ ไฟล์ในเวิร์กสเปซและในโฟลเดอร์โฮมยังอยู่ครบ แต่โปรแกรมที่กำลังรัน เซสชันเทอร์มินัล และสิ่งใดก็ตามที่ติดตั้งไว้ที่อื่นในคอนเทนเนอร์จะไม่มีแล้ว --idle-timeout=0 ให้คอนเทนเนอร์รันต่อไปโดยไม่จำกัดเวลา --checkpoint และเลเบล rediacc.hub.checkpoint ไม่มีผลในเวอร์ชันนี้",
+    "excerpt": "เมื่อคอนเทนเนอร์ไม่ได้ใช้งานนานกว่า --idle-timeout Hub จะนำคอนเทนเนอร์นั้นออกและหยุด daemon ของผู้ใช้ เวิร์กสเปซและโฟลเดอร์โฮมยังคงอยู่ ยกเว้นในโหมดชั...",
     "category": "Documentation",
     "page": "/th/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "th"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-63189",
     "content": "โหมดชั่วคราว",
-    "body": "rediacc.hub.mode=ephemeral ให้สภาพแวดล้อมที่สะอาดทุกครั้งที่ลงชื่อเข้าใช้ เหมาะกับการสาธิต การฝึกอบรม หรือ CI เวิร์กสเปซอยู่บน RAM และคอนเทนเนอร์จะถูกนำออกเมื่อหยุด ค่าเริ่มต้นคือ persistent ซึ่งเก็บเวิร์กสเปซไว้",
-    "excerpt": "rediacc.hub.mode=ephemeral ให้สภาพแวดล้อมที่สะอาดทุกครั้งที่ลงชื่อเข้าใช้ เหมาะกับการสาธิต การฝึกอบรม หรือ CI เวิร์กสเปซอยู่บน RAM และคอนเทนเนอร์จะถูก...",
+    "body": "rediacc.hub.mode=ephemeral ให้สภาพแวดล้อมที่สะอาดกับคอนเทนเนอร์ใหม่ทุกครั้ง เหมาะกับการสาธิต การฝึกอบรม หรือ CI เวิร์กสเปซอยู่บน RAM ไม่มีโฟลเดอร์โฮมที่คงอยู่ถาวร และไฟล์ทั้งหมดจะหายไปพร้อมกับคอนเทนเนอร์ ค่าเริ่มต้นคือ persistent ซึ่งเก็บเวิร์กสเปซและโฟลเดอร์โฮมไว้",
+    "excerpt": "rediacc.hub.mode=ephemeral ให้สภาพแวดล้อมที่สะอาดกับคอนเทนเนอร์ใหม่ทุกครั้ง เหมาะกับการสาธิต การฝึกอบรม หรือ CI เวิร์กสเปซอยู่บน RAM ไม่มีโฟลเดอร์โฮมท...",
     "category": "Documentation",
     "page": "/th/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-63205",
     "content": "บันทึกการตรวจสอบ",
-    "body": "ทุกเหตุการณ์ของคอนเทนเนอร์หรืออิมเมจที่ผู้ใช้เป็นผู้สั่งบน daemon รายผู้ใช้ (create, start, stop, destroy, kill, pull, push) จะถูกเพิ่มเป็น JSON หนึ่งบรรทัดใน /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} บันทึกต่อเนื่องผ่านการเช็กพอยต์และการกู้คืน จำกัดขนาดด้วย logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "ทุกเหตุการณ์ของคอนเทนเนอร์หรืออิมเมจที่ผู้ใช้เป็นผู้สั่งบน daemon รายผู้ใช้ (create, start, stop, destroy, kill, pull, push) จะถูกเพิ่มเป็น JSON หนึ่งบรรทัดใน /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} บันทึกต่อเนื่องเมื่อคอนเทนเนอร์ถูกนำออกและมีการสร้างคอนเทนเนอร์ใหม่ จำกัดขนาดด้วย logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "ทุกเหตุการณ์ของคอนเทนเนอร์หรืออิมเมจที่ผู้ใช้เป็นผู้สั่งบน daemon รายผู้ใช้ (create, start, stop, destroy, kill, pull, push) จะถูกเพิ่มเป็น JSON หนึ่ง...",
     "category": "Documentation",
     "page": "/th/docs/hub-operations",
@@ -8010,8 +8010,8 @@
   {
     "id": "search-63206",
     "content": "ล้างข้อมูลที่ถูกทิ้งไว้",
-    "body": "data-root รายผู้ใช้จะสะสมบนโฮสต์ที่ทำงานต่อเนื่องนานๆ ให้ดูตัวอย่างก่อน แล้วจึงลบรายการที่ daemon หายไปแล้วและเก่ากว่าเกณฑ์ (30 วันโดยค่าเริ่มต้น): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d หากต้องการรันทุกวัน ให้ตั้งเวลาคำสั่งที่สองด้วยตัวตั้งเวลาของโฮสต์ เช่น cron ส่วน --max-age รับค่าเป็นชั่วโมง วัน หรือสัปดาห์ เช่น 12h, 30d หรือ 2w แต่ไม่รับ 0",
-    "excerpt": "data-root รายผู้ใช้จะสะสมบนโฮสต์ที่ทำงานต่อเนื่องนานๆ ให้ดูตัวอย่างก่อน แล้วจึงลบรายการที่ daemon หายไปแล้วและเก่ากว่าเกณฑ์ (30 วันโดยค่าเริ่มต้น): su...",
+    "body": "data-root รายผู้ใช้จะสะสมบนโฮสต์ที่ทำงานต่อเนื่องนานๆ ให้ดูตัวอย่างก่อน แล้วจึงลบรายการที่ daemon หายไปแล้วและเก่ากว่าเกณฑ์ (30 วันโดยค่าเริ่มต้น) อิมเมจที่อยู่ในรายการเหล่านั้นจะถูกลบไปด้วย: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d หากต้องการรันทุกวัน ให้ตั้งเวลาคำสั่งที่สองด้วยตัวตั้งเวลาของโฮสต์ เช่น cron ส่วน --max-age รับค่าเป็นชั่วโมง วัน หรือสัปดาห์ เช่น 12h, 30d หรือ 2w แต่ไม่รับ 0",
+    "excerpt": "data-root รายผู้ใช้จะสะสมบนโฮสต์ที่ทำงานต่อเนื่องนานๆ ให้ดูตัวอย่างก่อน แล้วจึงลบรายการที่ daemon หายไปแล้วและเก่ากว่าเกณฑ์ (30 วันโดยค่าเริ่มต้น) อิม...",
     "category": "Documentation",
     "page": "/th/docs/hub-operations",
     "fragment": "clean-up-abandoned-data",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-63209",
     "content": "Hub",
-    "excerpt": "ให้ผู้ใช้แต่ละคนมีสภาพแวดล้อมคอนเทนเนอร์ที่ยืนยันตัวตนและแยกจากกัน พร้อม Docker daemon ของตัวเอง เริ่มเมื่อต้องการและเช็กพอยต์เมื่อไม่ใช้งาน",
+    "excerpt": "ให้ผู้ใช้แต่ละคนมีสภาพแวดล้อมคอนเทนเนอร์ที่ยืนยันตัวตนและแยกจากกัน พร้อม Docker daemon ของตัวเอง เริ่มเมื่อต้องการและนำออกเมื่อไม่ใช้งาน โดยเวิร์กสเปซยังคงอยู่",
     "category": "Documentation",
     "page": "/th/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-63210",
-    "content": "ให้ผู้ใช้แต่ละคนมีสภาพแวดล้อมคอนเทนเนอร์ที่ยืนยันตัวตนและแยกจากกัน พร้อม Docker daemon ของตัวเอง เริ่มเมื่อต้องการและเช็กพอยต์เมื่อไม่ใช้งาน",
-    "excerpt": "ให้ผู้ใช้แต่ละคนมีสภาพแวดล้อมคอนเทนเนอร์ที่ยืนยันตัวตนและแยกจากกัน พร้อม Docker daemon ของตัวเอง เริ่มเมื่อต้องการและเช็กพอยต์เมื่อไม่ใช้งาน",
+    "content": "ให้ผู้ใช้แต่ละคนมีสภาพแวดล้อมคอนเทนเนอร์ที่ยืนยันตัวตนและแยกจากกัน พร้อม Docker daemon ของตัวเอง เริ่มเมื่อต้องการและนำออกเมื่อไม่ใช้งาน โดยเวิร์กสเปซยังคงอยู่",
+    "excerpt": "ให้ผู้ใช้แต่ละคนมีสภาพแวดล้อมคอนเทนเนอร์ที่ยืนยันตัวตนและแยกจากกัน พร้อม Docker daemon ของตัวเอง เริ่มเมื่อต้องการและนำออกเมื่อไม่ใช้งาน โดยเวิร์กสเปซ...",
     "category": "Documentation",
     "page": "/th/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-63213",
     "content": "Hub",
-    "body": "# Hub Hub ให้สภาพแวดล้อมแบบคอนเทนเนอร์แยกรายผู้ใช้หลังการลงชื่อเข้าใช้ด้วย OAuth2 ผู้ใช้เปิด URL เดียว ยืนยันตัวตนกับผู้ให้บริการ OAuth2 ใดก็ได้ แล้วเข้าสู่คอนเทนเนอร์ส่วนตัว คอนเทนเนอร์เริ่มเมื่อต้องการ ผู้ใช้แต่ละคนได้ Docker daemon ที่แยกจากกัน และเซสชันที่ไม่ใช้งานจะถูกเช็กพอยต์ด้วย CRIU จึงกลับมาทำงานต่อได้ในไม่กี่วินาที Hub กำหนดค่าทั้งหมดผ่านเลเบลบนบริการหนึ่งใน docker-compose.yml ของรีโพซิทอรี และทำงานเป็นบริการบนโฮสต์ ติดตั้งบนเครื่องด้วย sudo renet hub install ซึ่งเป็นคำสั่งของเอเจนต์ Rediacc บนเครื่อง",
+    "body": "# Hub Hub ให้สภาพแวดล้อมแบบคอนเทนเนอร์แยกรายผู้ใช้หลังการลงชื่อเข้าใช้ด้วย OAuth2 ผู้ใช้เปิด URL เดียว ยืนยันตัวตนกับผู้ให้บริการ OAuth2 ใดก็ได้ แล้วเข้าสู่คอนเทนเนอร์ส่วนตัว คอนเทนเนอร์เริ่มเมื่อต้องการ ผู้ใช้แต่ละคนได้ Docker daemon ที่แยกจากกัน และคอนเทนเนอร์ที่ไม่ใช้งานจะถูกนำออก ส่วนเวิร์กสเปซของคอนเทนเนอร์นั้นยังคงอยู่ Hub กำหนดค่าทั้งหมดผ่านเลเบลบนบริการหนึ่งใน docker-compose.yml ของรีโพซิทอรี และทำงานเป็นบริการบนโฮสต์ ติดตั้งบนเครื่องด้วย sudo renet hub install ซึ่งเป็นคำสั่งของเอเจนต์ Rediacc บนเครื่อง",
     "excerpt": "# Hub Hub ให้สภาพแวดล้อมแบบคอนเทนเนอร์แยกรายผู้ใช้หลังการลงชื่อเข้าใช้ด้วย OAuth2 ผู้ใช้เปิด URL เดียว ยืนยันตัวตนกับผู้ให้บริการ OAuth2 ใดก็ได้ แล้วเ...",
     "category": "Documentation",
     "page": "/th/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-63214",
     "content": "วิธีทำงาน",
-    "body": "ผู้ใช้เปิด code.example.com หรือคำนำหน้าอื่นใดที่กำหนดไว้ หากไม่มีคุกกี้เซสชัน Hub จะส่งต่อไปยังผู้ให้บริการ OAuth2 หลังลงชื่อเข้าใช้ Hub จะหาคอนเทนเนอร์ของผู้ใช้ หากยังไม่มี จะสร้าง Docker daemon เฉพาะและเริ่มคอนเทนเนอร์ คำขอจะถูกส่งผ่านพร็อกซีไปยังคอนเทนเนอร์นั้น เมื่อพ้นเวลาที่ไม่ใช้งาน คอนเทนเนอร์จะถูกเช็กพอยต์และ daemon ของผู้ใช้จะหยุดเพื่อคืนหน่วยความจำ การลงชื่อเข้าใช้ครั้งถัดไปจะกู้คืนทั้งสองอย่าง",
+    "body": "ผู้ใช้เปิด code.example.com หรือคำนำหน้าอื่นใดที่กำหนดไว้ หากไม่มีคุกกี้เซสชัน Hub จะส่งต่อไปยังผู้ให้บริการ OAuth2 หลังลงชื่อเข้าใช้ Hub จะหาคอนเทนเนอร์ของผู้ใช้ หากยังไม่มี จะสร้าง Docker daemon เฉพาะและเริ่มคอนเทนเนอร์ คำขอจะถูกส่งผ่านพร็อกซีไปยังคอนเทนเนอร์นั้น เมื่อพ้นเวลาที่ไม่ใช้งาน คอนเทนเนอร์จะถูกนำออกและ daemon ของผู้ใช้จะหยุดเพื่อคืนหน่วยความจำ เวิร์กสเปซและโฟลเดอร์โฮมยังคงอยู่ การเข้าใช้งานครั้งถัดไปจะสร้างคอนเทนเนอร์ใหม่ ไฟล์ในเวิร์กสเปซและในโฟลเดอร์โฮมยังอยู่ครบ แต่โปรแกรมที่กำลังรัน เซสชันเทอร์มินัล และสิ่งใดก็ตามที่ติดตั้งไว้ที่อื่นในคอนเทนเนอร์จะไม่มีแล้ว",
     "excerpt": "ผู้ใช้เปิด code.example.com หรือคำนำหน้าอื่นใดที่กำหนดไว้ หากไม่มีคุกกี้เซสชัน Hub จะส่งต่อไปยังผู้ให้บริการ OAuth2 หลังลงชื่อเข้าใช้ Hub จะหาคอนเทนเน...",
     "category": "Documentation",
     "page": "/th/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-63215",
     "content": "ตั้งค่า Hub",
-    "body": "เพิ่มบริการ Hub ลงใน docker-compose.yml ของรีโพซิทอรี เลเบล rediacc.install_as=systemd ทำให้รันเป็นบริการบนโฮสต์ ซึ่ง daemon รายผู้ใช้ต้องการ: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` แต่ละเส้นทางต้องมี Traefik router ของตัวเองที่ชี้ไปยังพอร์ตของ Hub คือ 7112 ใส่การตั้งค่า OAuth2 และ HUB_DOMAIN ลงใน hub/.env (ดู OAuth ของ Hub) ตั้ง HUB_ALLOWED_GROUPS ในไฟล์เดียวกันเป็นกลุ่มที่สมาชิกลงชื่อเข้าใช้ได้ คั่นด้วยจุลภาค หากไม่ตั้ง Hub จะปฏิเสธการลงชื่อเข้าใช้ทุกครั้ง เริ่มรีโพซิทอรีหนึ่งครั้งด้วย rdc repo up จากนั้นติดตั้งบริการบนโฮสต์บนเครื่องในฐานะ root ให้รันคำสั่งในโฟลเดอร์ของไฟล์ compose เพราะคำสั่งอ่านการตั้งค่าของรีโพซิทอรีจากที่นั่น: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env นำการตั้งค่าที่เชลล์มีอยู่แล้วไปด้วย เพราะ sudo` อย่างเดียวจะทิ้งค่าเหล่านั้น เมื่อขาดการตั้งค่าที่ Hub จำเป็นต้องมีจึงจะเริ่มได้ คำสั่งจะระบุชื่อการตั้งค่านั้นและไม่เขียนอะไรเลย มิฉะนั้นคำสั่งจะเริ่ม Hub ด้วย",
+    "body": "เพิ่มบริการ Hub ลงใน docker-compose.yml ของรีโพซิทอรี เลเบล rediacc.install_as=systemd ทำให้รันเป็นบริการบนโฮสต์ ซึ่ง daemon รายผู้ใช้ต้องการ: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` แต่ละเส้นทางต้องมี Traefik router ของตัวเองที่ชี้ไปยังพอร์ตของ Hub คือ 7112 ใส่การตั้งค่า OAuth2 และ HUB_DOMAIN ลงใน hub/.env (ดู OAuth ของ Hub) ตั้ง HUB_ALLOWED_GROUPS ในไฟล์เดียวกันเป็นกลุ่มที่สมาชิกลงชื่อเข้าใช้ได้ คั่นด้วยจุลภาค หากไม่ตั้ง Hub จะปฏิเสธการลงชื่อเข้าใช้ทุกครั้ง เริ่มรีโพซิทอรีหนึ่งครั้งด้วย rdc repo up จากนั้นติดตั้งบริการบนโฮสต์บนเครื่องในฐานะ root ให้รันคำสั่งในโฟลเดอร์ของไฟล์ compose เพราะคำสั่งอ่านการตั้งค่าของรีโพซิทอรีจากที่นั่น: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env นำการตั้งค่าที่เชลล์มีอยู่แล้วไปด้วย เพราะ sudo` อย่างเดียวจะทิ้งค่าเหล่านั้น เมื่อขาดการตั้งค่าที่ Hub จำเป็นต้องมีจึงจะเริ่มได้ คำสั่งจะระบุชื่อการตั้งค่านั้นและไม่เขียนอะไรเลย มิฉะนั้นคำสั่งจะเริ่ม Hub ด้วย",
     "excerpt": "เพิ่มบริการ Hub ลงใน docker-compose.yml ของรีโพซิทอรี เลเบล rediacc.install_as=systemd ทำให้รันเป็นบริการบนโฮสต์ ซึ่ง daemon รายผู้ใช้ต้องการ: ``yaml...",
     "category": "Documentation",
     "page": "/th/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-63217",
     "content": "แฟล็กตอนเริ่ม",
-    "body": "| แฟล็ก | ค่าเริ่มต้น | ความหมาย | |---|---|---| | --idle-timeout | 30m | เช็กพอยต์หรือหยุดคอนเทนเนอร์ที่ไม่ใช้งานนานกว่านี้ | | --max-containers | 30 | จำนวนคอนเทนเนอร์พร้อมกันสูงสุด | | --checkpoint | ปิด | เช็กพอยต์คอนเทนเนอร์ที่ไม่ใช้งานด้วย CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | อิมเมจที่ใช้เมื่อไม่มีเลเบลกำหนด | | --port | 7112 | พอร์ตที่ Hub ฟัง |",
-    "excerpt": "| แฟล็ก | ค่าเริ่มต้น | ความหมาย | |---|---|---| | --idle-timeout | 30m | เช็กพอยต์หรือหยุดคอนเทนเนอร์ที่ไม่ใช้งานนานกว่านี้ | | --max-containers | 30...",
+    "body": "| แฟล็ก | ค่าเริ่มต้น | ความหมาย | |---|---|---| | --idle-timeout | 30m | นำคอนเทนเนอร์ที่ไม่ใช้งานนานกว่านี้ออก เวิร์กสเปซและโฟลเดอร์โฮมยังคงอยู่ | | --max-containers | 30 | จำนวนคอนเทนเนอร์พร้อมกันสูงสุด | | --checkpoint | ปิด | ไม่มีผลในเวอร์ชันนี้ คอนเทนเนอร์ที่ไม่ใช้งานจะถูกนำออก และเวิร์กสเปซยังคงอยู่ | | --container-image | ghcr.io/rediacc/devcontainer:latest | อิมเมจที่ใช้เมื่อไม่มีเลเบลกำหนด | | --port | 7112 | พอร์ตที่ Hub ฟัง |",
+    "excerpt": "| แฟล็ก | ค่าเริ่มต้น | ความหมาย | |---|---|---| | --idle-timeout | 30m | นำคอนเทนเนอร์ที่ไม่ใช้งานนานกว่านี้ออก เวิร์กสเปซและโฟลเดอร์โฮมยังคงอยู่ | |...",
     "category": "Documentation",
     "page": "/th/docs/hub",
     "fragment": "start-flags",

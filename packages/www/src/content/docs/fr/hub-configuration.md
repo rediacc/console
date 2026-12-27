@@ -1,6 +1,6 @@
 ---
 title: "Configuration du Hub"
-description: "Configurez les environnements du Hub avec des labels : routes, modèles de conteneur, Docker par utilisateur, limites, hooks, points de contrôle et mode éphémère."
+description: "Configurez les environnements du Hub avec des labels : routes, modèles de conteneur, Docker par utilisateur, limites, hooks, délai d'inactivité et mode éphémère."
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: fr
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Configuration du Hub
@@ -43,7 +43,7 @@ La commande peut utiliser `__SERVICE_IP__` (ou `${SERVICE_IP}`) pour l'adresse p
 
 ## Docker par utilisateur
 
-Avec `rediacc.hub.docker=per-user`, chaque utilisateur obtient un `dockerd` dédié, disponible sous `/var/run/docker.sock` dans son conteneur. Les utilisateurs exécutent `docker build` et `docker run` sans conteneurs privilégiés ni Docker-in-Docker, et ne voient ni les conteneurs ni les images des autres utilisateurs. La racine des données persiste entre les sessions : les images en cache survivent donc aux points de contrôle d'inactivité.
+Avec `rediacc.hub.docker=per-user`, chaque utilisateur obtient un `dockerd` dédié, disponible sous `/var/run/docker.sock` dans son conteneur. Les utilisateurs exécutent `docker build` et `docker run` sans conteneurs privilégiés ni Docker-in-Docker, et ne voient ni les conteneurs ni les images des autres utilisateurs. La racine des données persiste entre les sessions : les images en cache sont donc toujours là après un délai d'inactivité.
 
 ## Limites
 
@@ -73,17 +73,19 @@ Les hooks s'exécutent dans le conteneur sous l'utilisateur du conteneur.
 
 | Label | S'exécute |
 |---|---|
-| `rediacc.hub.hook.on_create` | Après la première création du conteneur |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Avant un point de contrôle, pour arrêter les processus qui ne peuvent pas en faire l'objet (serveur X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Après une restauration, pour les redémarrer |
+| `rediacc.hub.hook.on_create` | Après la création d'un conteneur, également après un délai d'inactivité |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Non appelé dans cette version |
+| `rediacc.hub.hook.checkpoint.post_restore` | Non appelé dans cette version |
 
-## Point de contrôle et délai d'inactivité
+## Délai d'inactivité
 
-Démarrez le Hub avec `--checkpoint` et un `--idle-timeout` non nul. Les conteneurs inactifs font alors l'objet d'un point de contrôle et le daemon de l'utilisateur s'arrête. La connexion suivante restaure en quelques secondes les fichiers ouverts, les processus et les sessions de terminal. Après trois échecs consécutifs de point de contrôle pour un utilisateur, le Hub se replie sur l'arrêt et la recréation du conteneur de cet utilisateur. `--idle-timeout=0` garde les conteneurs en marche indéfiniment.
+Lorsqu'un conteneur est inactif depuis plus longtemps que `--idle-timeout`, le Hub le supprime et arrête le daemon de l'utilisateur. L'espace de travail et le dossier personnel sont conservés, sauf en mode éphémère. La visite suivante crée un nouveau conteneur. Les fichiers de l'espace de travail et du dossier personnel sont là. Les programmes en cours, les sessions de terminal et tout ce qui a été installé ailleurs dans le conteneur ne sont plus là. `--idle-timeout=0` garde les conteneurs en marche indéfiniment.
+
+`--checkpoint` et le label `rediacc.hub.checkpoint` n'ont aucun effet dans cette version.
 
 ## Mode éphémère
 
-`rediacc.hub.mode=ephemeral` donne un environnement propre à chaque connexion, pour des démonstrations, de la formation ou de la CI. L'espace de travail est en RAM et le conteneur est supprimé à l'arrêt. Le mode par défaut, `persistent`, conserve l'espace de travail.
+`rediacc.hub.mode=ephemeral` donne un environnement propre avec chaque nouveau conteneur, pour des démonstrations, de la formation ou de la CI. L'espace de travail est en RAM, il n'y a pas de dossier personnel durable, et tous les fichiers disparaissent avec le conteneur. Le mode par défaut, `persistent`, conserve l'espace de travail et le dossier personnel.
 
 ## Voir aussi
 

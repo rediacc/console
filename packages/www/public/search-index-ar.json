@@ -11086,7 +11086,7 @@
   {
     "id": "search-5953",
     "content": "إعداد Hub",
-    "excerpt": "اضبط بيئات Hub بالتسميات: المسارات وقوالب الحاويات وDocker لكل مستخدم والحدود والخطّافات ونقاط التفتيش والوضع المؤقت.",
+    "excerpt": "اضبط بيئات Hub بالتسميات: المسارات وقوالب الحاويات وDocker لكل مستخدم والحدود والخطّافات ومهلة الخمول والوضع المؤقت.",
     "category": "Documentation",
     "page": "/ar/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -11095,8 +11095,8 @@
   },
   {
     "id": "search-5954",
-    "content": "اضبط بيئات Hub بالتسميات: المسارات وقوالب الحاويات وDocker لكل مستخدم والحدود والخطّافات ونقاط التفتيش والوضع المؤقت.",
-    "excerpt": "اضبط بيئات Hub بالتسميات: المسارات وقوالب الحاويات وDocker لكل مستخدم والحدود والخطّافات ونقاط التفتيش والوضع المؤقت.",
+    "content": "اضبط بيئات Hub بالتسميات: المسارات وقوالب الحاويات وDocker لكل مستخدم والحدود والخطّافات ومهلة الخمول والوضع المؤقت.",
+    "excerpt": "اضبط بيئات Hub بالتسميات: المسارات وقوالب الحاويات وDocker لكل مستخدم والحدود والخطّافات ومهلة الخمول والوضع المؤقت.",
     "category": "Documentation",
     "page": "/ar/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -11161,7 +11161,7 @@
   {
     "id": "search-5960",
     "content": "Docker لكل مستخدم",
-    "body": "مع rediacc.hub.docker=per-user، يحصل كل مستخدم على dockerd مخصص، متاح باسم /var/run/docker.sock في حاويته. يشغّل المستخدمون docker build وdocker run دون حاويات ممتازة أو Docker داخل Docker، ولا يرون حاويات الآخرين ولا صورهم. يبقى جذر البيانات بين الجلسات، فتنجو الصور المخزّنة مؤقتاً من نقاط التفتيش عند الخمول.",
+    "body": "مع rediacc.hub.docker=per-user، يحصل كل مستخدم على dockerd مخصص، متاح باسم /var/run/docker.sock في حاويته. يشغّل المستخدمون docker build وdocker run دون حاويات ممتازة أو Docker داخل Docker، ولا يرون حاويات الآخرين ولا صورهم. يبقى جذر البيانات بين الجلسات، فتظل الصور المخزّنة مؤقتاً موجودة بعد مهلة الخمول.",
     "excerpt": "مع rediacc.hub.docker=per-user، يحصل كل مستخدم على dockerd مخصص، متاح باسم /var/run/docker.sock في حاويته. يشغّل المستخدمون docker build وdocker run د...",
     "category": "Documentation",
     "page": "/ar/docs/hub-configuration",
@@ -11197,8 +11197,8 @@
   {
     "id": "search-5963",
     "content": "خطّافات دورة الحياة",
-    "body": "تعمل الخطّافات في الحاوية بصفة مستخدم الحاوية. | التسمية | تعمل | |---|---| | rediacc.hub.hook.on_create | بعد إنشاء الحاوية أول مرة | | rediacc.hub.hook.checkpoint.pre_dump | قبل نقطة التفتيش، لإيقاف العمليات التي لا يمكن أخذ نقطة تفتيش لها (خادم X وdbus) | | rediacc.hub.hook.checkpoint.post_restore | بعد الاستعادة، لإعادة تشغيلها |",
-    "excerpt": "تعمل الخطّافات في الحاوية بصفة مستخدم الحاوية. | التسمية | تعمل | |---|---| | rediacc.hub.hook.on_create | بعد إنشاء الحاوية أول مرة | | rediacc.hub.h...",
+    "body": "تعمل الخطّافات في الحاوية بصفة مستخدم الحاوية. | التسمية | تعمل | |---|---| | rediacc.hub.hook.on_create | بعد إنشاء حاوية، وكذلك بعد مهلة الخمول | | rediacc.hub.hook.checkpoint.pre_dump | لا يُستدعى في هذا الإصدار | | rediacc.hub.hook.checkpoint.post_restore | لا يُستدعى في هذا الإصدار |",
+    "excerpt": "تعمل الخطّافات في الحاوية بصفة مستخدم الحاوية. | التسمية | تعمل | |---|---| | rediacc.hub.hook.on_create | بعد إنشاء حاوية، وكذلك بعد مهلة الخمول | |...",
     "category": "Documentation",
     "page": "/ar/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -11208,12 +11208,12 @@
   },
   {
     "id": "search-5964",
-    "content": "نقطة التفتيش ومهلة الخمول",
-    "body": "شغّل Hub مع --checkpoint و--idle-timeout غير صفرية. تُؤخذ نقطة تفتيش للحاويات الخاملة عندئذٍ وتتوقف خدمة المستخدم. ويستعيد تسجيل الدخول التالي الملفات المفتوحة والعمليات وجلسات الطرفية في ثوانٍ. بعد ثلاثة إخفاقات متتالية لنقطة التفتيش لمستخدم، يعود Hub إلى إيقاف حاوية ذلك المستخدم وإعادة إنشائها. ويُبقي --idle-timeout=0 الحاويات تعمل إلى أجل غير مسمّى.",
-    "excerpt": "شغّل Hub مع --checkpoint و--idle-timeout غير صفرية. تُؤخذ نقطة تفتيش للحاويات الخاملة عندئذٍ وتتوقف خدمة المستخدم. ويستعيد تسجيل الدخول التالي الملفات...",
+    "content": "مهلة الخمول",
+    "body": "عندما تظل حاوية خاملة مدة أطول من --idle-timeout، يزيلها Hub ويوقف خدمة المستخدم. وتبقى مساحة العمل والمجلد الرئيسي، إلا في الوضع المؤقت. وتُنشئ الزيارة التالية حاوية جديدة. الملفات الموجودة في مساحة العمل وفي المجلد الرئيسي تظل موجودة. أما البرامج التي كانت تعمل وجلسات الطرفية وكل ما ثُبّت في مكان آخر داخل الحاوية فلا. ويُبقي --idle-timeout=0 الحاويات تعمل إلى أجل غير مسمّى. لا تأثير لـ --checkpoint ولا للتسمية rediacc.hub.checkpoint في هذا الإصدار.",
+    "excerpt": "عندما تظل حاوية خاملة مدة أطول من --idle-timeout، يزيلها Hub ويوقف خدمة المستخدم. وتبقى مساحة العمل والمجلد الرئيسي، إلا في الوضع المؤقت. وتُنشئ الزيا...",
     "category": "Documentation",
     "page": "/ar/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "ar"
@@ -11221,8 +11221,8 @@
   {
     "id": "search-5965",
     "content": "الوضع المؤقت",
-    "body": "يمنح rediacc.hub.mode=ephemeral بيئة نظيفة عند كل تسجيل دخول، للعروض التوضيحية أو التدريب أو CI. مساحة العمل مدعومة بالذاكرة وتُزال الحاوية عند الإيقاف. والافتراضي persistent يحتفظ بمساحة العمل.",
-    "excerpt": "يمنح rediacc.hub.mode=ephemeral بيئة نظيفة عند كل تسجيل دخول، للعروض التوضيحية أو التدريب أو CI. مساحة العمل مدعومة بالذاكرة وتُزال الحاوية عند الإيقا...",
+    "body": "يمنح rediacc.hub.mode=ephemeral بيئة نظيفة مع كل حاوية جديدة، للعروض التوضيحية أو التدريب أو CI. مساحة العمل مدعومة بالذاكرة، ولا يوجد مجلد رئيسي دائم، وتزول كل الملفات مع الحاوية. والافتراضي persistent يحتفظ بمساحة العمل والمجلد الرئيسي.",
+    "excerpt": "يمنح rediacc.hub.mode=ephemeral بيئة نظيفة مع كل حاوية جديدة، للعروض التوضيحية أو التدريب أو CI. مساحة العمل مدعومة بالذاكرة، ولا يوجد مجلد رئيسي دائم...",
     "category": "Documentation",
     "page": "/ar/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -11395,7 +11395,7 @@
   {
     "id": "search-5981",
     "content": "سجل التدقيق",
-    "body": "يُلحق كل حدث حاوية أو صورة يبدأه المستخدم على خدمة لكل مستخدم (إنشاء، بدء، إيقاف، تدمير، قتل، سحب، دفع) كسطر JSON واحد إلى /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} يستمر السجل عبر نقطة التفتيش والاستعادة. حدّد حجمه بـ logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "يُلحق كل حدث حاوية أو صورة يبدأه المستخدم على خدمة لكل مستخدم (إنشاء، بدء، إيقاف، تدمير، قتل، سحب، دفع) كسطر JSON واحد إلى /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} يستمر السجل عند إزالة حاوية وإنشاء حاوية جديدة. حدّد حجمه بـ logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "يُلحق كل حدث حاوية أو صورة يبدأه المستخدم على خدمة لكل مستخدم (إنشاء، بدء، إيقاف، تدمير، قتل، سحب، دفع) كسطر JSON واحد إلى /var/log/rediacc/hub/<user>...",
     "category": "Documentation",
     "page": "/ar/docs/hub-operations",
@@ -11407,8 +11407,8 @@
   {
     "id": "search-5982",
     "content": "تنظيف البيانات المهجورة",
-    "body": "تتراكم جذور بيانات المستخدمين على المضيفين طويلي التشغيل. عاين ثم أزل تلك التي اختفت خدمتها والأقدم من العتبة (30 يوماً افتراضياً): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d لتشغيله يومياً، جدول الأمر الثاني بمجدول المضيف، مثل cron. يقبل --max-age ساعات أو أياماً أو أسابيع، مثل 12h أو 30d أو 2w، لكنه لا يقبل 0.",
-    "excerpt": "تتراكم جذور بيانات المستخدمين على المضيفين طويلي التشغيل. عاين ثم أزل تلك التي اختفت خدمتها والأقدم من العتبة (30 يوماً افتراضياً): sudo renet hub gc...",
+    "body": "تتراكم جذور بيانات المستخدمين على المضيفين طويلي التشغيل. عاين ثم أزل تلك التي اختفت خدمتها والأقدم من العتبة (30 يوماً افتراضياً). وتُحذف الصور الموجودة فيها أيضاً: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d لتشغيله يومياً، جدول الأمر الثاني بمجدول المضيف، مثل cron. يقبل --max-age ساعات أو أياماً أو أسابيع، مثل 12h أو 30d أو 2w، لكنه لا يقبل 0.",
+    "excerpt": "تتراكم جذور بيانات المستخدمين على المضيفين طويلي التشغيل. عاين ثم أزل تلك التي اختفت خدمتها والأقدم من العتبة (30 يوماً افتراضياً). وتُحذف الصور الموج...",
     "category": "Documentation",
     "page": "/ar/docs/hub-operations",
     "fragment": "clean-up-abandoned-data",
@@ -11443,7 +11443,7 @@
   {
     "id": "search-5985",
     "content": "Hub",
-    "excerpt": "امنح كل مستخدم بيئة حاويات مصادَقاً عليها ومعزولة بخدمة Docker خاصة به، تبدأ عند الطلب وتُحفَظ نقطة تفتيش لها عند الخمول.",
+    "excerpt": "امنح كل مستخدم بيئة حاويات مصادَقاً عليها ومعزولة بخدمة Docker خاصة به، تبدأ عند الطلب وتُزال عند الخمول، بينما تبقى مساحة العمل.",
     "category": "Documentation",
     "page": "/ar/docs/hub",
     "path": "docs.hub.title",
@@ -11452,8 +11452,8 @@
   },
   {
     "id": "search-5986",
-    "content": "امنح كل مستخدم بيئة حاويات مصادَقاً عليها ومعزولة بخدمة Docker خاصة به، تبدأ عند الطلب وتُحفَظ نقطة تفتيش لها عند الخمول.",
-    "excerpt": "امنح كل مستخدم بيئة حاويات مصادَقاً عليها ومعزولة بخدمة Docker خاصة به، تبدأ عند الطلب وتُحفَظ نقطة تفتيش لها عند الخمول.",
+    "content": "امنح كل مستخدم بيئة حاويات مصادَقاً عليها ومعزولة بخدمة Docker خاصة به، تبدأ عند الطلب وتُزال عند الخمول، بينما تبقى مساحة العمل.",
+    "excerpt": "امنح كل مستخدم بيئة حاويات مصادَقاً عليها ومعزولة بخدمة Docker خاصة به، تبدأ عند الطلب وتُزال عند الخمول، بينما تبقى مساحة العمل.",
     "category": "Documentation",
     "page": "/ar/docs/hub",
     "path": "docs.hub.description",
@@ -11483,7 +11483,7 @@
   {
     "id": "search-5989",
     "content": "Hub",
-    "body": "# Hub يوفّر Hub بيئات حاويات لكل مستخدم خلف تسجيل دخول OAuth2. يفتح المستخدمون عنواناً واحداً، ويصادقون عبر أي مزوّد OAuth2، ويصلون إلى حاوية شخصية. تبدأ الحاويات عند الطلب، ويحصل كل مستخدم على خدمة Docker معزولة، وتؤخذ نقطة تفتيش للجلسات الخاملة بـ CRIU فتُستأنف في ثوانٍ. يُضبط Hub بالكامل عبر تسميات على خدمة واحدة في docker-compose.yml الخاص بالمستودع. ويعمل كخدمة على المضيف، تُثبَّت على الجهاز بالأمر sudo renet hub install، وهو أمر من أوامر وكيل Rediacc على الجهاز.",
+    "body": "# Hub يوفّر Hub بيئات حاويات لكل مستخدم خلف تسجيل دخول OAuth2. يفتح المستخدمون عنواناً واحداً، ويصادقون عبر أي مزوّد OAuth2، ويصلون إلى حاوية شخصية. تبدأ الحاويات عند الطلب، ويحصل كل مستخدم على خدمة Docker معزولة، وتُزال الحاوية الخاملة بينما تبقى مساحة عملها. يُضبط Hub بالكامل عبر تسميات على خدمة واحدة في docker-compose.yml الخاص بالمستودع. ويعمل كخدمة على المضيف، تُثبَّت على الجهاز بالأمر sudo renet hub install، وهو أمر من أوامر وكيل Rediacc على الجهاز.",
     "excerpt": "# Hub يوفّر Hub بيئات حاويات لكل مستخدم خلف تسجيل دخول OAuth2. يفتح المستخدمون عنواناً واحداً، ويصادقون عبر أي مزوّد OAuth2، ويصلون إلى حاوية شخصية. ت...",
     "category": "Documentation",
     "page": "/ar/docs/hub",
@@ -11494,7 +11494,7 @@
   {
     "id": "search-5990",
     "content": "كيف يعمل",
-    "body": "يفتح المستخدم code.example.com أو أي بادئة أخرى مضبوطة. بلا ملف تعريف ارتباط للجلسة، يحوّل Hub إلى مزوّد OAuth2. بعد تسجيل الدخول، يجد Hub حاوية المستخدم. وإن لم توجد، ينشئ خدمة Docker مخصصة ويشغّل الحاوية. تُمرَّر الطلبات عبر وكيل إلى تلك الحاوية. بعد مهلة الخمول، تؤخذ نقطة تفتيش للحاوية وتتوقف خدمة المستخدم لتحرير الذاكرة. ويستعيد تسجيل الدخول التالي كليهما.",
+    "body": "يفتح المستخدم code.example.com أو أي بادئة أخرى مضبوطة. بلا ملف تعريف ارتباط للجلسة، يحوّل Hub إلى مزوّد OAuth2. بعد تسجيل الدخول، يجد Hub حاوية المستخدم. وإن لم توجد، ينشئ خدمة Docker مخصصة ويشغّل الحاوية. تُمرَّر الطلبات عبر وكيل إلى تلك الحاوية. بعد مهلة الخمول، تُزال الحاوية وتتوقف خدمة المستخدم لتحرير الذاكرة. وتبقى مساحة العمل والمجلد الرئيسي. وتُنشئ الزيارة التالية حاوية جديدة. الملفات الموجودة في مساحة العمل وفي المجلد الرئيسي تظل موجودة. أما البرامج التي كانت تعمل وجلسات الطرفية وكل ما ثُبّت في مكان آخر داخل الحاوية فلا.",
     "excerpt": "يفتح المستخدم code.example.com أو أي بادئة أخرى مضبوطة. بلا ملف تعريف ارتباط للجلسة، يحوّل Hub إلى مزوّد OAuth2. بعد تسجيل الدخول، يجد Hub حاوية المست...",
     "category": "Documentation",
     "page": "/ar/docs/hub",
@@ -11506,7 +11506,7 @@
   {
     "id": "search-5991",
     "content": "إعداد Hub",
-    "body": "أضف خدمة Hub إلى docker-compose.yml الخاص بالمستودع. تشغّلها التسمية rediacc.install_as=systemd كخدمة على المضيف، وهو ما تتطلبه خدمات المستخدمين: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` يحتاج كل مسار إلى موجّه Traefik خاص به يشير إلى منفذ Hub، وهو 7112. ضع إعدادات OAuth2 وHUB_DOMAIN في hub/.env (راجع Hub OAuth). واضبط فيه أيضاً HUB_ALLOWED_GROUPS على المجموعات التي يجوز لأعضائها تسجيل الدخول، مفصولة بفواصل: فبدونه يرفض Hub كل تسجيل دخول. شغّل المستودع مرة واحدة بالأمر rdc repo up. ثم ثبّت خدمة المضيف على الجهاز بصفة الجذر. شغّل الأمر في مجلد ملف compose، لأنه يقرأ إعدادات المستودع من هناك: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` ينقل sudo env معه الإعدادات الموجودة فعلاً في الصدفة، لأن sudo` وحده يسقطها. وعند غياب إعداد لا يستطيع Hub أن يبدأ بدونه، يذكره الأمر ولا يكتب شيئاً. وإلا فإنه يشغّل Hub أيضاً.",
+    "body": "أضف خدمة Hub إلى docker-compose.yml الخاص بالمستودع. تشغّلها التسمية rediacc.install_as=systemd كخدمة على المضيف، وهو ما تتطلبه خدمات المستخدمين: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` يحتاج كل مسار إلى موجّه Traefik خاص به يشير إلى منفذ Hub، وهو 7112. ضع إعدادات OAuth2 وHUB_DOMAIN في hub/.env (راجع Hub OAuth). واضبط فيه أيضاً HUB_ALLOWED_GROUPS على المجموعات التي يجوز لأعضائها تسجيل الدخول، مفصولة بفواصل: فبدونه يرفض Hub كل تسجيل دخول. شغّل المستودع مرة واحدة بالأمر rdc repo up. ثم ثبّت خدمة المضيف على الجهاز بصفة الجذر. شغّل الأمر في مجلد ملف compose، لأنه يقرأ إعدادات المستودع من هناك: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` ينقل sudo env معه الإعدادات الموجودة فعلاً في الصدفة، لأن sudo` وحده يسقطها. وعند غياب إعداد لا يستطيع Hub أن يبدأ بدونه، يذكره الأمر ولا يكتب شيئاً. وإلا فإنه يشغّل Hub أيضاً.",
     "excerpt": "أضف خدمة Hub إلى docker-compose.yml الخاص بالمستودع. تشغّلها التسمية rediacc.install_as=systemd كخدمة على المضيف، وهو ما تتطلبه خدمات المستخدمين: ``ya...",
     "category": "Documentation",
     "page": "/ar/docs/hub",
@@ -11530,8 +11530,8 @@
   {
     "id": "search-5993",
     "content": "خيارات البدء",
-    "body": "| الخيار | الافتراضي | المعنى | |---|---|---| | --idle-timeout | 30m | يأخذ نقطة تفتيش للحاويات الخاملة أكثر من هذه المدة أو يوقفها | | --max-containers | 30 | الحد الأقصى للحاويات المتزامنة | | --checkpoint | معطّل | يأخذ نقطة تفتيش للحاويات الخاملة بـ CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | الصورة المستخدمة عندما لا تحدد تسمية واحدة | | --port | 7112 | منفذ استماع Hub |",
-    "excerpt": "| الخيار | الافتراضي | المعنى | |---|---|---| | --idle-timeout | 30m | يأخذ نقطة تفتيش للحاويات الخاملة أكثر من هذه المدة أو يوقفها | | --max-containe...",
+    "body": "| الخيار | الافتراضي | المعنى | |---|---|---| | --idle-timeout | 30m | يزيل الحاويات الخاملة أكثر من هذه المدة. وتبقى مساحة عملها ومجلدها الرئيسي. | | --max-containers | 30 | الحد الأقصى للحاويات المتزامنة | | --checkpoint | معطّل | لا تأثير له في هذا الإصدار: تُزال الحاوية الخاملة وتبقى مساحة عملها | | --container-image | ghcr.io/rediacc/devcontainer:latest | الصورة المستخدمة عندما لا تحدد تسمية واحدة | | --port | 7112 | منفذ استماع Hub |",
+    "excerpt": "| الخيار | الافتراضي | المعنى | |---|---|---| | --idle-timeout | 30m | يزيل الحاويات الخاملة أكثر من هذه المدة. وتبقى مساحة عملها ومجلدها الرئيسي. | |...",
     "category": "Documentation",
     "page": "/ar/docs/hub",
     "fragment": "start-flags",

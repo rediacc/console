@@ -1,6 +1,6 @@
 ---
 title: "Hub configureren"
-description: "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, checkpoints en de tijdelijke modus."
+description: "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, inactiviteitstime-out en de tijdelijke modus."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: nl
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub configureren
@@ -42,7 +43,7 @@ De opdracht mag `__SERVICE_IP__` (of `${SERVICE_IP}`) gebruiken voor het eigen a
 
 ## Docker per gebruiker
 
-Met `rediacc.hub.docker=per-user` krijgt elke gebruiker een eigen `dockerd`, beschikbaar als `/var/run/docker.sock` in zijn container. Gebruikers voeren `docker build` en `docker run` uit zonder geprivilegieerde containers of Docker-in-Docker, en kunnen de containers en images van andere gebruikers niet zien. De data-root blijft tussen sessies bestaan, zodat images in de cache bewaard blijven na een checkpoint bij inactiviteit.
+Met `rediacc.hub.docker=per-user` krijgt elke gebruiker een eigen `dockerd`, beschikbaar als `/var/run/docker.sock` in zijn container. Gebruikers voeren `docker build` en `docker run` uit zonder geprivilegieerde containers of Docker-in-Docker, en kunnen de containers en images van andere gebruikers niet zien. De data-root blijft tussen sessies bestaan, zodat images in de cache er na een time-out voor inactiviteit nog zijn.
 
 ## Limieten
 
@@ -72,17 +73,19 @@ Hooks draaien in de container als de containergebruiker.
 
 | Label | Wordt uitgevoerd |
 |---|---|
-| `rediacc.hub.hook.on_create` | Nadat de container voor het eerst is aangemaakt |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Vóór een checkpoint, om processen te stoppen die niet in een checkpoint kunnen (X-server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Na een herstel, om ze opnieuw te starten |
+| `rediacc.hub.hook.on_create` | Nadat een container is aangemaakt, ook na een time-out voor inactiviteit |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Wordt in deze versie niet aangeroepen |
+| `rediacc.hub.hook.checkpoint.post_restore` | Wordt in deze versie niet aangeroepen |
 
-## Checkpoint en inactiviteitstime-out
+## Inactiviteitstime-out
 
-Start Hub met `--checkpoint` en een `--idle-timeout` die niet nul is. Van inactieve containers wordt dan een checkpoint gemaakt en de daemon van de gebruiker stopt. Bij de volgende login zijn geopende bestanden, processen en terminalsessies binnen seconden hersteld. Na drie mislukte checkpoints achter elkaar voor een gebruiker valt Hub terug op het stoppen en opnieuw aanmaken van de container van die gebruiker. `--idle-timeout=0` houdt containers onbeperkt actief.
+Wanneer een container langer dan `--idle-timeout` inactief is, verwijdert Hub hem en stopt de daemon van de gebruiker. De werkruimte en de thuismap blijven bestaan, behalve in de tijdelijke modus. Bij het volgende bezoek wordt een nieuwe container aangemaakt. De bestanden in de werkruimte en in de thuismap zijn er. Draaiende programma's, terminalsessies en alles wat elders in de container is geïnstalleerd, zijn er niet meer. `--idle-timeout=0` houdt containers onbeperkt actief.
+
+`--checkpoint` en het label `rediacc.hub.checkpoint` hebben in deze versie geen effect.
 
 ## Tijdelijke modus
 
-`rediacc.hub.mode=ephemeral` geeft bij elke login een schone omgeving, voor demo's, training of CI. De werkruimte staat in het RAM en de container wordt bij het stoppen verwijderd. De standaard, `persistent`, bewaart de werkruimte.
+`rediacc.hub.mode=ephemeral` geeft bij elke nieuwe container een schone omgeving, voor demo's, training of CI. De werkruimte staat in het RAM, er is geen blijvende thuismap, en alle bestanden verdwijnen met de container. De standaard, `persistent`, bewaart de werkruimte en de thuismap.
 
 ## Gerelateerd
 

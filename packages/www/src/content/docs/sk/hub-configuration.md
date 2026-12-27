@@ -1,6 +1,6 @@
 ---
 title: "Konfigurácia Hubu"
-description: "Nakonfigurujte prostredia Hubu pomocou štítkov: trasy, šablóny kontajnerov, Docker pre každého používateľa, limity, hooky, kontrolné body a efemérny režim."
+description: "Nakonfigurujte prostredia Hubu pomocou štítkov: trasy, šablóny kontajnerov, Docker pre každého používateľa, limity, hooky, časový limit nečinnosti a efemérny režim."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: sk
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfigurácia Hubu
@@ -42,7 +43,7 @@ Príkaz môže použiť `__SERVICE_IP__` (alebo `${SERVICE_IP}`) ako vlastnú ad
 
 ## Docker pre každého používateľa
 
-S nastavením `rediacc.hub.docker=per-user` dostane každý používateľ vlastný `dockerd`, dostupný v jeho kontajneri ako `/var/run/docker.sock`. Používatelia spúšťajú `docker build` a `docker run` bez privilegovaných kontajnerov aj bez Docker-in-Docker a nevidia kontajnery ani obrazy iných používateľov. Dátový priečinok (data-root) pretrváva medzi reláciami, takže uložené obrazy prežijú aj kontrolné body pri nečinnosti.
+S nastavením `rediacc.hub.docker=per-user` dostane každý používateľ vlastný `dockerd`, dostupný v jeho kontajneri ako `/var/run/docker.sock`. Používatelia spúšťajú `docker build` a `docker run` bez privilegovaných kontajnerov aj bez Docker-in-Docker a nevidia kontajnery ani obrazy iných používateľov. Dátový priečinok (data-root) pretrváva medzi reláciami, takže uložené obrazy sú k dispozícii aj po uplynutí časového limitu nečinnosti.
 
 ## Limity
 
@@ -72,17 +73,19 @@ Hooky sa spúšťajú v kontajneri pod používateľom kontajnera.
 
 | Štítok | Spúšťa sa |
 |---|---|
-| `rediacc.hub.hook.on_create` | Po prvom vytvorení kontajnera |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Pred kontrolným bodom, na zastavenie procesov, ktoré sa do neho nedajú uložiť (X server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Po obnovení, na ich opätovné spustenie |
+| `rediacc.hub.hook.on_create` | Po vytvorení kontajnera, aj po uplynutí časového limitu nečinnosti |
+| `rediacc.hub.hook.checkpoint.pre_dump` | V tejto verzii sa nevolá |
+| `rediacc.hub.hook.checkpoint.post_restore` | V tejto verzii sa nevolá |
 
-## Kontrolné body a časový limit nečinnosti
+## Časový limit nečinnosti
 
-Spustite Hub s prepínačom `--checkpoint` a s nenulovým `--idle-timeout`. Pre nečinné kontajnery sa potom vytvorí kontrolný bod a démon používateľa sa zastaví. Pri ďalšom prihlásení sa otvorené súbory, procesy a relácie terminálu obnovia za niekoľko sekúnd. Po troch neúspešných kontrolných bodoch za sebou u jedného používateľa Hub prejde na zastavenie a opätovné vytvorenie jeho kontajnera. `--idle-timeout=0` necháva kontajnery bežať neobmedzene.
+Keď je kontajner nečinný dlhšie než `--idle-timeout`, Hub ho odstráni a zastaví démona používateľa. Pracovný priestor a domovský priečinok zostávajú, okrem efemérneho režimu. Ďalšia návšteva vytvorí nový kontajner. Súbory v pracovnom priestore a v domovskom priečinku sú na mieste. Spustené programy, relácie terminálu a všetko, čo bolo nainštalované inde v kontajneri, tam už nie sú. `--idle-timeout=0` necháva kontajnery bežať neobmedzene.
+
+`--checkpoint` a štítok `rediacc.hub.checkpoint` nemajú v tejto verzii žiadny účinok.
 
 ## Efemérny režim
 
-`rediacc.hub.mode=ephemeral` poskytne pri každom prihlásení čisté prostredie, napríklad na ukážky, školenia alebo CI. Pracovný priestor je v pamäti RAM a kontajner sa po zastavení odstráni. Predvolený režim `persistent` pracovný priestor zachováva.
+`rediacc.hub.mode=ephemeral` poskytne s každým novým kontajnerom čisté prostredie, napríklad na ukážky, školenia alebo CI. Pracovný priestor je v pamäti RAM, trvalý domovský priečinok neexistuje a všetky súbory zmiznú spolu s kontajnerom. Predvolený režim `persistent` zachováva pracovný priestor a domovský priečinok.
 
 ## Súvisiace
 

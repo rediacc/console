@@ -7689,7 +7689,7 @@
   {
     "id": "search-41877",
     "content": "Hub konfigūracija",
-    "excerpt": "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, kontroliniai taškai ir laikinasis režimas.",
+    "excerpt": "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, neveikos laiko riba ir laikinasis režimas.",
     "category": "Documentation",
     "page": "/lt/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-41878",
-    "content": "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, kontroliniai taškai ir laikinasis režimas.",
-    "excerpt": "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, kontroliniai taškai ir la...",
+    "content": "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, neveikos laiko riba ir laikinasis režimas.",
+    "excerpt": "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, neveikos laiko riba ir la...",
     "category": "Documentation",
     "page": "/lt/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-41884",
     "content": "Atskiras Docker kiekvienam naudotojui",
-    "body": "Nustačius rediacc.hub.docker=per-user, kiekvienas naudotojas gauna atskirą dockerd, pasiekiamą jo konteineryje kaip /var/run/docker.sock. Naudotojai vykdo docker build ir docker run be privilegijuotų konteinerių ar Docker-in-Docker ir nemato kitų naudotojų konteinerių ar atvaizdžių. Duomenų šakninis katalogas išlieka tarp seansų, todėl podėlyje laikomi atvaizdžiai išsaugomi po neveikos kontrolinių taškų.",
+    "body": "Nustačius rediacc.hub.docker=per-user, kiekvienas naudotojas gauna atskirą dockerd, pasiekiamą jo konteineryje kaip /var/run/docker.sock. Naudotojai vykdo docker build ir docker run be privilegijuotų konteinerių ar Docker-in-Docker ir nemato kitų naudotojų konteinerių ar atvaizdžių. Duomenų šakninis katalogas išlieka tarp seansų, todėl podėlyje laikomi atvaizdžiai išlieka ir praėjus neveikos laiko ribai.",
     "excerpt": "Nustačius rediacc.hub.docker=per-user, kiekvienas naudotojas gauna atskirą dockerd, pasiekiamą jo konteineryje kaip /var/run/docker.sock. Naudotojai v...",
     "category": "Documentation",
     "page": "/lt/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-41887",
     "content": "Gyvavimo ciklo kabliai",
-    "body": "Kabliai vykdomi konteineryje konteinerio naudotojo vardu. | Žyma | Kada vykdoma | |---|---| | rediacc.hub.hook.on_create | Pirmą kartą sukūrus konteinerį | | rediacc.hub.hook.checkpoint.pre_dump | Prieš kontrolinį tašką, kad būtų sustabdyti procesai, kurių į kontrolinį tašką įrašyti negalima (X serveris, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Po atkūrimo, kad jie būtų paleisti iš naujo |",
-    "excerpt": "Kabliai vykdomi konteineryje konteinerio naudotojo vardu. | Žyma | Kada vykdoma | |---|---| | rediacc.hub.hook.on_create | Pirmą kartą sukūrus kontein...",
+    "body": "Kabliai vykdomi konteineryje konteinerio naudotojo vardu. | Žyma | Kada vykdoma | |---|---| | rediacc.hub.hook.on_create | Sukūrus konteinerį, taip pat ir praėjus neveikos laiko ribai | | rediacc.hub.hook.checkpoint.pre_dump | Šioje versijoje nekviečiamas | | rediacc.hub.hook.checkpoint.post_restore | Šioje versijoje nekviečiamas |",
+    "excerpt": "Kabliai vykdomi konteineryje konteinerio naudotojo vardu. | Žyma | Kada vykdoma | |---|---| | rediacc.hub.hook.on_create | Sukūrus konteinerį, taip pa...",
     "category": "Documentation",
     "page": "/lt/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-41888",
-    "content": "Kontrolinis taškas ir neveikos laiko riba",
-    "body": "Paleiskite Hub su --checkpoint ir nenuline --idle-timeout reikšme. Tada neveiksniems konteineriams sukuriamas kontrolinis taškas, o naudotojo demonas sustabdomas. Kitas prisijungimas per kelias sekundes atkuria atvertus failus, procesus ir terminalo seansus. Po trijų iš eilės nepavykusių naudotojo kontrolinių taškų Hub pereina prie to naudotojo konteinerio sustabdymo ir sukūrimo iš naujo. --idle-timeout=0 palieka konteinerius veikti neribotą laiką.",
-    "excerpt": "Paleiskite Hub su --checkpoint ir nenuline --idle-timeout reikšme. Tada neveiksniems konteineriams sukuriamas kontrolinis taškas, o naudotojo demonas...",
+    "content": "Neveikos laiko riba",
+    "body": "Kai konteineris neveiklus ilgiau nei --idle-timeout, Hub jį pašalina ir sustabdo naudotojo demoną. Darbo aplinka ir namų aplankas išlieka, išskyrus laikinąjį režimą. Kitą kartą apsilankius sukuriamas naujas konteineris. Darbo aplinkoje ir namų aplanke esantys failai yra vietoje. Veikusių programų, terminalo seansų ir visko, kas įdiegta kitur konteineryje, nebėra. --idle-timeout=0 palieka konteinerius veikti neribotą laiką. --checkpoint ir žyma rediacc.hub.checkpoint šioje versijoje neturi poveikio.",
+    "excerpt": "Kai konteineris neveiklus ilgiau nei --idle-timeout, Hub jį pašalina ir sustabdo naudotojo demoną. Darbo aplinka ir namų aplankas išlieka, išskyrus la...",
     "category": "Documentation",
     "page": "/lt/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "lt"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-41889",
     "content": "Laikinasis režimas",
-    "body": "rediacc.hub.mode=ephemeral kiekvieną kartą prisijungus suteikia švarią aplinką, tinkamą demonstracijoms, mokymams ar CI. Darbo aplinka laikoma operatyviojoje atmintyje, o sustabdžius konteineris pašalinamas. Numatytasis režimas persistent darbo aplinką išsaugo.",
-    "excerpt": "rediacc.hub.mode=ephemeral kiekvieną kartą prisijungus suteikia švarią aplinką, tinkamą demonstracijoms, mokymams ar CI. Darbo aplinka laikoma operaty...",
+    "body": "rediacc.hub.mode=ephemeral su kiekvienu nauju konteineriu suteikia švarią aplinką, tinkamą demonstracijoms, mokymams ar CI. Darbo aplinka laikoma operatyviojoje atmintyje, išliekančio namų aplanko nėra, o visi failai dingsta kartu su konteineriu. Numatytasis režimas persistent išsaugo darbo aplinką ir namų aplanką.",
+    "excerpt": "rediacc.hub.mode=ephemeral su kiekvienu nauju konteineriu suteikia švarią aplinką, tinkamą demonstracijoms, mokymams ar CI. Darbo aplinka laikoma oper...",
     "category": "Documentation",
     "page": "/lt/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-41905",
     "content": "Audito žurnalas",
-    "body": "Kiekvienas naudotojo sukeltas konteinerio ar atvaizdo įvykis jo atskirame Docker demone (create, start, stop, destroy, kill, pull, push) įrašomas viena JSON eilute į /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Žurnalas tęsiamas ir po kontrolinio taško bei atkūrimo. Jo dydį apribokite su logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Kiekvienas naudotojo sukeltas konteinerio ar atvaizdo įvykis jo atskirame Docker demone (create, start, stop, destroy, kill, pull, push) įrašomas viena JSON eilute į /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Žurnalas tęsiamas, kai konteineris pašalinamas ir sukuriamas naujas. Jo dydį apribokite su logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Kiekvienas naudotojo sukeltas konteinerio ar atvaizdo įvykis jo atskirame Docker demone (create, start, stop, destroy, kill, pull, push) įrašomas vien...",
     "category": "Documentation",
     "page": "/lt/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-41906",
     "content": "Apleistų duomenų valymas",
-    "body": "Ilgai veikiančiuose serveriuose kaupiasi naudotojų duomenų šakniniai katalogai. Pirmiausia peržiūrėkite, o tada pašalinkite tuos, kurių Docker demono nebėra ir kurie senesni už slenkstį (pagal numatytuosius nustatymus 30 dienų): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Norėdami vykdyti kasdien, antrą komandą įtraukite į serverio planuoklę, pavyzdžiui, cron. --max-age priima valandas, dienas arba savaites, pavyzdžiui, 12h, 30d ar 2w, bet ne 0.",
+    "body": "Ilgai veikiančiuose serveriuose kaupiasi naudotojų duomenų šakniniai katalogai. Pirmiausia peržiūrėkite, o tada pašalinkite tuos, kurių Docker demono nebėra ir kurie senesni už slenkstį (pagal numatytuosius nustatymus 30 dienų). Juose esantys atvaizdai taip pat pašalinami: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Norėdami vykdyti kasdien, antrą komandą įtraukite į serverio planuoklę, pavyzdžiui, cron. --max-age priima valandas, dienas arba savaites, pavyzdžiui, 12h, 30d ar 2w, bet ne 0.",
     "excerpt": "Ilgai veikiančiuose serveriuose kaupiasi naudotojų duomenų šakniniai katalogai. Pirmiausia peržiūrėkite, o tada pašalinkite tuos, kurių Docker demono...",
     "category": "Documentation",
     "page": "/lt/docs/hub-operations",
@@ -8022,7 +8022,7 @@
   {
     "id": "search-41907",
     "content": "Naudotojo aplinkos sustabdymas",
-    "body": "Apžvalgos puslapyje prie kiekvienos aplinkos yra mygtukas Stop. Naudotojai sustabdo savo aplinkas. Administratorius mato visas aplinkas ir gali sustabdyti bet kurią. Sustabdžius nutraukiami veikiantys procesai. Darbo sritis ir namų aplankas išlieka, išskyrus laikinąjį režimą. Norėdami paskirti administratorius, jų naudotojų vardus, atskirtus kableliais, įrašykite į HUB_ADMIN_USERS faile hub/.env ir iš naujo paleiskite Hub įrenginyje: sudo systemctl restart rediacc-hub Paleidus iš naujo, aplinkos nesustabdomos, o naudotojai lieka prisijungę. Root naudotojas gali dirbti ir įrenginyje, kuriame veikia Hub, neprisijungęs prie Hub. Kai Hub klausosi ne 7112, o kito prievado, pridėkite --port <port>: sudo renet hub status # all containers, as JSON sudo renet hub stop alice # stop one user's container sudo renet hub signout alice # end one user's sign-in, --all for everyone Naudotojo pašalinimas pas teikėją įsigalioja kito prisijungimo metu. signout nutraukia prieigą iš karto ir uždaro atvertus terminalus, tačiau aplinka veikia toliau, kol įvykdoma stop arba praeina neveiklumo laikas. Prieš sustabdydami atjunkite naudotoją, nes kita prisijungusio naudotojo užklausa vėl paleidžia aplinką. HUB_ADMIN_USERS, trims komandoms ir --max-age dienomis ar savaitėmis reikia naujesnio nei 4.0.1 Rediacc agento. Jį atnaujina rdc machine setup <machine>.",
+    "body": "Apžvalgos puslapyje prie kiekvienos aplinkos yra mygtukas Stop. Naudotojai sustabdo savo aplinkas. Administratorius mato visas aplinkas ir gali sustabdyti bet kurią. Sustabdžius nutraukiami veikiantys procesai. Darbo aplinka ir namų aplankas išlieka, išskyrus laikinąjį režimą. Norėdami paskirti administratorius, jų naudotojų vardus, atskirtus kableliais, įrašykite į HUB_ADMIN_USERS faile hub/.env ir iš naujo paleiskite Hub įrenginyje: sudo systemctl restart rediacc-hub Paleidus iš naujo, aplinkos nesustabdomos, o naudotojai lieka prisijungę. Root naudotojas gali dirbti ir įrenginyje, kuriame veikia Hub, neprisijungęs prie Hub. Kai Hub klausosi ne 7112, o kito prievado, pridėkite --port <port>: sudo renet hub status # all containers, as JSON sudo renet hub stop alice # stop one user's container sudo renet hub signout alice # end one user's sign-in, --all for everyone Naudotojo pašalinimas pas teikėją įsigalioja kito prisijungimo metu. signout nutraukia prieigą iš karto ir uždaro atvertus terminalus, tačiau aplinka veikia toliau, kol įvykdoma stop arba praeina neveiklumo laikas. Prieš sustabdydami atjunkite naudotoją, nes kita prisijungusio naudotojo užklausa vėl paleidžia aplinką. HUB_ADMIN_USERS, trims komandoms ir --max-age dienomis ar savaitėmis reikia naujesnio nei 4.0.1 Rediacc agento. Jį atnaujina rdc machine setup <machine>.",
     "excerpt": "Apžvalgos puslapyje prie kiekvienos aplinkos yra mygtukas Stop. Naudotojai sustabdo savo aplinkas. Administratorius mato visas aplinkas ir gali sustab...",
     "category": "Documentation",
     "page": "/lt/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-41909",
     "content": "Hub",
-    "excerpt": "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu išsaugomą kontroliniu tašku.",
+    "excerpt": "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu pašalinamą, o darbo aplinka išlieka.",
     "category": "Documentation",
     "page": "/lt/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-41910",
-    "content": "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu išsaugomą kontroliniu tašku.",
-    "excerpt": "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu i...",
+    "content": "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu pašalinamą, o darbo aplinka išlieka.",
+    "excerpt": "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu p...",
     "category": "Documentation",
     "page": "/lt/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-41913",
     "content": "Hub",
-    "body": "# Hub Hub teikia kiekvienam naudotojui atskirą konteinerio aplinką, apsaugotą OAuth2 prisijungimu. Naudotojai atveria vieną URL, autentifikuojasi pas bet kurį OAuth2 teikėją ir patenka į asmeninį konteinerį. Konteineriai paleidžiami pagal poreikį, kiekvienas naudotojas gauna izoliuotą Docker demoną, o neveiklūs seansai išsaugomi CRIU kontroliniu tašku, todėl pratęsiami per kelias sekundes. Hub konfigūruojamas vien žymomis (label) prie vienos paslaugos saugyklos faile docker-compose.yml. Jis veikia kaip paslauga serveryje ir įdiegiamas įrenginyje su sudo renet hub install; tai įrenginyje veikiančio Rediacc agento komanda.",
+    "body": "# Hub Hub teikia kiekvienam naudotojui atskirą konteinerio aplinką, apsaugotą OAuth2 prisijungimu. Naudotojai atveria vieną URL, autentifikuojasi pas bet kurį OAuth2 teikėją ir patenka į asmeninį konteinerį. Konteineriai paleidžiami pagal poreikį, kiekvienas naudotojas gauna izoliuotą Docker demoną, o neveiklus konteineris pašalinamas, bet jo darbo aplinka išlieka. Hub konfigūruojamas vien žymomis (label) prie vienos paslaugos saugyklos faile docker-compose.yml. Jis veikia kaip paslauga serveryje ir įdiegiamas įrenginyje su sudo renet hub install; tai įrenginyje veikiančio Rediacc agento komanda.",
     "excerpt": "# Hub Hub teikia kiekvienam naudotojui atskirą konteinerio aplinką, apsaugotą OAuth2 prisijungimu. Naudotojai atveria vieną URL, autentifikuojasi pas...",
     "category": "Documentation",
     "page": "/lt/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-41914",
     "content": "Kaip tai veikia",
-    "body": "Naudotojas atveria code.example.com arba kitą sukonfigūruotą priešdėlį. Jei seanso slapuko nėra, Hub nukreipia pas OAuth2 teikėją. Po prisijungimo Hub randa naudotojo konteinerį. Jei jo nėra, sukuria atskirą Docker demoną ir paleidžia konteinerį. Užklausos persiunčiamos į tą konteinerį. Praėjus neveiklumo laikui, išsaugomas konteinerio kontrolinis taškas, o naudotojo Docker demonas sustabdomas, kad atsilaisvintų atmintis. Kitą kartą prisijungus abu atkuriami.",
+    "body": "Naudotojas atveria code.example.com arba kitą sukonfigūruotą priešdėlį. Jei seanso slapuko nėra, Hub nukreipia pas OAuth2 teikėją. Po prisijungimo Hub randa naudotojo konteinerį. Jei jo nėra, sukuria atskirą Docker demoną ir paleidžia konteinerį. Užklausos persiunčiamos į tą konteinerį. Praėjus neveiklumo laikui, konteineris pašalinamas, o naudotojo Docker demonas sustabdomas, kad atsilaisvintų atmintis. Darbo aplinka ir namų aplankas išlieka. Kitą kartą apsilankius sukuriamas naujas konteineris. Darbo aplinkoje ir namų aplanke esantys failai yra vietoje. Veikusių programų, terminalo seansų ir visko, kas įdiegta kitur konteineryje, nebėra.",
     "excerpt": "Naudotojas atveria code.example.com arba kitą sukonfigūruotą priešdėlį. Jei seanso slapuko nėra, Hub nukreipia pas OAuth2 teikėją. Po prisijungimo Hub...",
     "category": "Documentation",
     "page": "/lt/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-41915",
     "content": "Hub sąranka",
-    "body": "Pridėkite Hub paslaugą į saugyklos docker-compose.yml. Žyma rediacc.install_as=systemd paleidžia ją kaip serverio paslaugą, o to reikia atskiriems naudotojų Docker demonams: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Kiekvienam maršrutui reikia atskiro Traefik maršrutizatoriaus, nukreipto į Hub prievadą 7112. OAuth2 nustatymus ir HUB_DOMAIN įrašykite į hub/.env (žr. Hub OAuth). Ten pat, kintamajame HUB_ALLOWED_GROUPS, nurodykite grupes, kurių nariai gali prisijungti, atskirtas kableliais: jei jų nenurodysite, Hub atmes kiekvieną prisijungimą. Vieną kartą paleiskite saugyklą su rdc repo up. Tada įrenginyje root teisėmis įdiekite serverio paslaugą. Komandą vykdykite compose failo aplanke, nes iš ten ji skaito saugyklos nustatymus: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env perduoda nustatymus, kuriuos apvalkalas jau turi, nes vien sudo` juos atmeta. Kai trūksta nustatymo, be kurio Hub negali pasileisti, komanda jį nurodo ir nieko neįrašo. Kitu atveju ji taip pat paleidžia Hub.",
+    "body": "Pridėkite Hub paslaugą į saugyklos docker-compose.yml. Žyma rediacc.install_as=systemd paleidžia ją kaip serverio paslaugą, o to reikia atskiriems naudotojų Docker demonams: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Kiekvienam maršrutui reikia atskiro Traefik maršrutizatoriaus, nukreipto į Hub prievadą 7112. OAuth2 nustatymus ir HUB_DOMAIN įrašykite į hub/.env (žr. Hub OAuth). Ten pat, kintamajame HUB_ALLOWED_GROUPS, nurodykite grupes, kurių nariai gali prisijungti, atskirtas kableliais: jei jų nenurodysite, Hub atmes kiekvieną prisijungimą. Vieną kartą paleiskite saugyklą su rdc repo up. Tada įrenginyje root teisėmis įdiekite serverio paslaugą. Komandą vykdykite compose failo aplanke, nes iš ten ji skaito saugyklos nustatymus: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env perduoda nustatymus, kuriuos apvalkalas jau turi, nes vien sudo` juos atmeta. Kai trūksta nustatymo, be kurio Hub negali pasileisti, komanda jį nurodo ir nieko neįrašo. Kitu atveju ji taip pat paleidžia Hub.",
     "excerpt": "Pridėkite Hub paslaugą į saugyklos docker-compose.yml. Žyma rediacc.install_as=systemd paleidžia ją kaip serverio paslaugą, o to reikia atskiriems nau...",
     "category": "Documentation",
     "page": "/lt/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-41917",
     "content": "Paleidimo parinktys",
-    "body": "| Parinktis | Numatytoji reikšmė | Reikšmė | |---|---|---| | --idle-timeout | 30m | Ilgiau neveiklius konteinerius išsaugoti kontroliniu tašku arba sustabdyti | | --max-containers | 30 | Didžiausias vienu metu veikiančių konteinerių skaičius | | --checkpoint | išjungta | Neveiklius konteinerius išsaugoti CRIU kontroliniu tašku | | --container-image | ghcr.io/rediacc/devcontainer:latest | Atvaizdas, naudojamas, kai jo nenurodo jokia žyma | | --port | 7112 | Prievadas, kurio klausosi Hub |",
-    "excerpt": "| Parinktis | Numatytoji reikšmė | Reikšmė | |---|---|---| | --idle-timeout | 30m | Ilgiau neveiklius konteinerius išsaugoti kontroliniu tašku arba su...",
+    "body": "| Parinktis | Numatytoji reikšmė | Reikšmė | |---|---|---| | --idle-timeout | 30m | Pašalinti ilgiau neveiklius konteinerius. Jų darbo aplinka ir namų aplankas išlieka. | | --max-containers | 30 | Didžiausias vienu metu veikiančių konteinerių skaičius | | --checkpoint | išjungta | Šioje versijoje neturi poveikio: neveiklus konteineris pašalinamas, o jo darbo aplinka išlieka | | --container-image | ghcr.io/rediacc/devcontainer:latest | Atvaizdas, naudojamas, kai jo nenurodo jokia žyma | | --port | 7112 | Prievadas, kurio klausosi Hub |",
+    "excerpt": "| Parinktis | Numatytoji reikšmė | Reikšmė | |---|---|---| | --idle-timeout | 30m | Pašalinti ilgiau neveiklius konteinerius. Jų darbo aplinka ir namų...",
     "category": "Documentation",
     "page": "/lt/docs/hub",
     "fragment": "start-flags",

@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i zapisywane w punkcie kontrolnym podczas bezczynności."
+description: "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i usuwane podczas bezczynności, przy czym przestrzeń robocza pozostaje."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: pl
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub zapewnia każdemu użytkownikowi osobne środowisko w kontenerze, dostępne po zalogowaniu przez OAuth2. Użytkownik otwiera jeden adres URL, loguje się u dowolnego dostawcy OAuth2 i trafia do własnego kontenera. Kontenery startują na żądanie, każdy użytkownik dostaje odizolowanego demona Docker, a bezczynne sesje są zapisywane w punkcie kontrolnym za pomocą CRIU, więc wznawiają się w kilka sekund.
+Hub zapewnia każdemu użytkownikowi osobne środowisko w kontenerze, dostępne po zalogowaniu przez OAuth2. Użytkownik otwiera jeden adres URL, loguje się u dowolnego dostawcy OAuth2 i trafia do własnego kontenera. Kontenery startują na żądanie, każdy użytkownik dostaje odizolowanego demona Docker, a bezczynny kontener jest usuwany, przy czym jego przestrzeń robocza pozostaje.
 
 Hub konfiguruje się w całości etykietami jednej usługi w pliku `docker-compose.yml` repozytorium. Działa jako usługa na hoście, instalowana na maszynie przez `sudo renet hub install`, polecenie agenta Rediacc na maszynie.
 
@@ -23,7 +24,7 @@ Hub konfiguruje się w całości etykietami jednej usługi w pliku `docker-compo
 2. Bez pliku cookie sesji Hub przekierowuje do dostawcy OAuth2.
 3. Po zalogowaniu Hub szuka kontenera użytkownika. Jeśli go nie ma, tworzy dedykowanego demona Docker i uruchamia kontener.
 4. Żądania są przekazywane przez proxy do tego kontenera.
-5. Po upływie limitu bezczynności powstaje punkt kontrolny kontenera, a demon użytkownika zatrzymuje się, aby zwolnić pamięć. Następne logowanie przywraca jedno i drugie.
+5. Po upływie limitu bezczynności kontener jest usuwany, a demon użytkownika zatrzymuje się, aby zwolnić pamięć. Przestrzeń robocza i katalog domowy pozostają. Następne wejście na stronę tworzy nowy kontener. Pliki w przestrzeni roboczej i w katalogu domowym są na miejscu. Uruchomionych programów, sesji terminala i wszystkiego, co zainstalowano w innym miejscu kontenera, już nie ma.
 
 ## Konfiguracja Hub
 
@@ -42,7 +43,6 @@ Hub konfiguruje się w całości etykietami jednej usługi w pliku `docker-compo
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub konfiguruje się w całości etykietami jednej usługi w pliku `docker-compo
 
 | Opcja | Domyślnie | Znaczenie |
 |---|---|---|
-| `--idle-timeout` | `30m` | Zapisuje w punkcie kontrolnym lub zatrzymuje kontenery bezczynne dłużej niż ten czas |
+| `--idle-timeout` | `30m` | Usuwa kontenery bezczynne dłużej niż ten czas. Ich przestrzeń robocza i katalog domowy pozostają. |
 | `--max-containers` | `30` | Maksymalna liczba jednoczesnych kontenerów |
-| `--checkpoint` | wyłączone | Tworzy punkty kontrolne bezczynnych kontenerów za pomocą CRIU |
+| `--checkpoint` | wyłączone | Nie ma efektu w tej wersji: bezczynny kontener jest usuwany, a jego przestrzeń robocza pozostaje |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Obraz używany, gdy żadna etykieta go nie określa |
 | `--port` | `7112` | Port nasłuchu Hub |
 

@@ -7689,7 +7689,7 @@
   {
     "id": "search-58917",
     "content": "Konfiguracija Hub",
-    "excerpt": "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, kontrolne točke in efemerni način.",
+    "excerpt": "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, časovna omejitev nedejavnosti in efemerni način.",
     "category": "Documentation",
     "page": "/sl/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-58918",
-    "content": "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, kontrolne točke in efemerni način.",
-    "excerpt": "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, kontrolne točke in efemerni način.",
+    "content": "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, časovna omejitev nedejavnosti in efemerni način.",
+    "excerpt": "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, časovna omejitev nedejavnosti in efemerni n...",
     "category": "Documentation",
     "page": "/sl/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-58924",
     "content": "Docker za vsakega uporabnika",
-    "body": "Z rediacc.hub.docker=per-user dobi vsak uporabnik lasten dockerd, ki je v njegovem vsebniku na voljo kot /var/run/docker.sock. Uporabniki poganjajo docker build in docker run brez privilegiranih vsebnikov ali Docker-in-Docker in ne vidijo vsebnikov ali slik drugih uporabnikov. Podatkovna mapa (data-root) se ohrani med sejami, zato predpomnjene slike preživijo kontrolne točke ob nedejavnosti.",
+    "body": "Z rediacc.hub.docker=per-user dobi vsak uporabnik lasten dockerd, ki je v njegovem vsebniku na voljo kot /var/run/docker.sock. Uporabniki poganjajo docker build in docker run brez privilegiranih vsebnikov ali Docker-in-Docker in ne vidijo vsebnikov ali slik drugih uporabnikov. Podatkovna mapa (data-root) se ohrani med sejami, zato so predpomnjene slike še vedno tam tudi po izteku časa nedejavnosti.",
     "excerpt": "Z rediacc.hub.docker=per-user dobi vsak uporabnik lasten dockerd, ki je v njegovem vsebniku na voljo kot /var/run/docker.sock. Uporabniki poganjajo do...",
     "category": "Documentation",
     "page": "/sl/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-58927",
     "content": "Kljuke življenjskega cikla",
-    "body": "Kljuke se v vsebniku izvajajo kot uporabnik vsebnika. | Oznaka | Kdaj se izvede | |---|---| | rediacc.hub.hook.on_create | Po prvi izdelavi vsebnika | | rediacc.hub.hook.checkpoint.pre_dump | Pred kontrolno točko, da se ustavijo procesi, ki jih ni mogoče zajeti (strežnik X, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Po obnovitvi, da se znova zaženejo |",
-    "excerpt": "Kljuke se v vsebniku izvajajo kot uporabnik vsebnika. | Oznaka | Kdaj se izvede | |---|---| | rediacc.hub.hook.on_create | Po prvi izdelavi vsebnika |...",
+    "body": "Kljuke se v vsebniku izvajajo kot uporabnik vsebnika. | Oznaka | Kdaj se izvede | |---|---| | rediacc.hub.hook.on_create | Po izdelavi vsebnika, tudi po izteku časa nedejavnosti | | rediacc.hub.hook.checkpoint.pre_dump | V tej različici se ne kliče | | rediacc.hub.hook.checkpoint.post_restore | V tej različici se ne kliče |",
+    "excerpt": "Kljuke se v vsebniku izvajajo kot uporabnik vsebnika. | Oznaka | Kdaj se izvede | |---|---| | rediacc.hub.hook.on_create | Po izdelavi vsebnika, tudi...",
     "category": "Documentation",
     "page": "/sl/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-58928",
-    "content": "Kontrolne točke in časovna omejitev nedejavnosti",
-    "body": "Hub zaženite z --checkpoint in neničelnim --idle-timeout. Nedejavni vsebniki se nato shranijo v kontrolno točko, uporabnikov demon pa se ustavi. Naslednja prijava v nekaj sekundah obnovi odprte datoteke, procese in terminalske seje. Po treh zaporednih neuspelih kontrolnih točkah za uporabnika Hub ta vsebnik namesto tega ustavi in znova ustvari. --idle-timeout=0 pusti vsebnike teči neomejeno.",
-    "excerpt": "Hub zaženite z --checkpoint in neničelnim --idle-timeout. Nedejavni vsebniki se nato shranijo v kontrolno točko, uporabnikov demon pa se ustavi. Nasle...",
+    "content": "Časovna omejitev nedejavnosti",
+    "body": "Ko je vsebnik nedejaven dlje od --idle-timeout, ga Hub odstrani in ustavi uporabnikov demon. Delovni prostor in domača mapa ostaneta, razen v efemernem načinu. Ob naslednjem obisku se ustvari nov vsebnik. Datoteke v delovnem prostoru in domači mapi so tam. Zagnanih programov, terminalskih sej in vsega, kar je bilo nameščeno drugje v vsebniku, pa ni več. --idle-timeout=0 pusti vsebnike teči neomejeno. --checkpoint in oznaka rediacc.hub.checkpoint v tej različici nimata učinka.",
+    "excerpt": "Ko je vsebnik nedejaven dlje od --idle-timeout, ga Hub odstrani in ustavi uporabnikov demon. Delovni prostor in domača mapa ostaneta, razen v efemerne...",
     "category": "Documentation",
     "page": "/sl/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "sl"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-58929",
     "content": "Efemerni način",
-    "body": "rediacc.hub.mode=ephemeral ob vsaki prijavi da čisto okolje, za predstavitve, usposabljanje ali CI. Delovni prostor je v pomnilniku RAM, vsebnik pa se ob ustavitvi odstrani. Privzeti način persistent delovni prostor ohrani.",
-    "excerpt": "rediacc.hub.mode=ephemeral ob vsaki prijavi da čisto okolje, za predstavitve, usposabljanje ali CI. Delovni prostor je v pomnilniku RAM, vsebnik pa se...",
+    "body": "rediacc.hub.mode=ephemeral z vsakim novim vsebnikom da čisto okolje, za predstavitve, usposabljanje ali CI. Delovni prostor je v pomnilniku RAM, trajne domače mape ni, vse datoteke pa izginejo skupaj z vsebnikom. Privzeti način persistent ohrani delovni prostor in domačo mapo.",
+    "excerpt": "rediacc.hub.mode=ephemeral z vsakim novim vsebnikom da čisto okolje, za predstavitve, usposabljanje ali CI. Delovni prostor je v pomnilniku RAM, trajn...",
     "category": "Documentation",
     "page": "/sl/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-58945",
     "content": "Revizijski dnevnik",
-    "body": "Vsak dogodek vsebnika ali slike, ki ga sproži uporabnik na demonu posameznega uporabnika (ustvarjanje, zagon, ustavitev, uničenje, prisilna zaustavitev, prenos s strežnika, prenos na strežnik), se doda kot ena vrstica JSON v /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Dnevnik se nadaljuje tudi po kontrolni točki in obnovitvi. Njegovo velikost omejite z logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Vsak dogodek vsebnika ali slike, ki ga sproži uporabnik na demonu posameznega uporabnika (ustvarjanje, zagon, ustavitev, uničenje, prisilna zaustavitev, prenos s strežnika, prenos na strežnik), se doda kot ena vrstica JSON v /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Dnevnik se nadaljuje, ko se vsebnik odstrani in ustvari nov. Njegovo velikost omejite z logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Vsak dogodek vsebnika ali slike, ki ga sproži uporabnik na demonu posameznega uporabnika (ustvarjanje, zagon, ustavitev, uničenje, prisilna zaustavite...",
     "category": "Documentation",
     "page": "/sl/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-58946",
     "content": "Čiščenje zapuščenih podatkov",
-    "body": "Na gostiteljih, ki dolgo tečejo, se kopičijo podatkovni koreni posameznih uporabnikov. Najprej si oglejte in nato odstranite tiste, katerih demona ni več in so starejši od praga (privzeto 30 dni): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Za vsakodnevno izvajanje drugi ukaz dodajte v razporejevalnik gostitelja, na primer cron. --max-age sprejme ure, dneve ali tedne, na primer 12h, 30d ali 2w, ne pa 0.",
+    "body": "Na gostiteljih, ki dolgo tečejo, se kopičijo podatkovni koreni posameznih uporabnikov. Najprej si oglejte in nato odstranite tiste, katerih demona ni več in so starejši od praga (privzeto 30 dni). Odstranijo se tudi slike v njih: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Za vsakodnevno izvajanje drugi ukaz dodajte v razporejevalnik gostitelja, na primer cron. --max-age sprejme ure, dneve ali tedne, na primer 12h, 30d ali 2w, ne pa 0.",
     "excerpt": "Na gostiteljih, ki dolgo tečejo, se kopičijo podatkovni koreni posameznih uporabnikov. Najprej si oglejte in nato odstranite tiste, katerih demona ni...",
     "category": "Documentation",
     "page": "/sl/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-58949",
     "content": "Hub",
-    "excerpt": "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti shrani v kontrolno točko.",
+    "excerpt": "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti odstrani, delovni prostor pa ostane.",
     "category": "Documentation",
     "page": "/sl/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-58950",
-    "content": "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti shrani v kontrolno točko.",
-    "excerpt": "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti shrani v kontr...",
+    "content": "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti odstrani, delovni prostor pa ostane.",
+    "excerpt": "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti odstrani, delo...",
     "category": "Documentation",
     "page": "/sl/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-58953",
     "content": "Hub",
-    "body": "# Hub Hub vsakemu uporabniku zagotavlja lastno okolje v vsebniku, dostopno po prijavi OAuth2. Uporabniki odprejo en naslov URL, se prijavijo pri katerem koli ponudniku OAuth2 in pristanejo v osebnem vsebniku. Vsebniki se zaženejo na zahtevo, vsak uporabnik dobi izoliran demon Docker, nedejavne seje pa se shranijo v kontrolno točko s CRIU, zato se nadaljujejo v nekaj sekundah. Hub v celoti nastavite z oznakami na eni storitvi v datoteki docker-compose.yml repozitorija. Teče kot storitev na gostitelju, ki jo na stroj namestite s sudo renet hub install, ukazom agenta Rediacc na stroju.",
+    "body": "# Hub Hub vsakemu uporabniku zagotavlja lastno okolje v vsebniku, dostopno po prijavi OAuth2. Uporabniki odprejo en naslov URL, se prijavijo pri katerem koli ponudniku OAuth2 in pristanejo v osebnem vsebniku. Vsebniki se zaženejo na zahtevo, vsak uporabnik dobi izoliran demon Docker, nedejaven vsebnik pa se odstrani, njegov delovni prostor pa ostane. Hub v celoti nastavite z oznakami na eni storitvi v datoteki docker-compose.yml repozitorija. Teče kot storitev na gostitelju, ki jo na stroj namestite s sudo renet hub install, ukazom agenta Rediacc na stroju.",
     "excerpt": "# Hub Hub vsakemu uporabniku zagotavlja lastno okolje v vsebniku, dostopno po prijavi OAuth2. Uporabniki odprejo en naslov URL, se prijavijo pri kater...",
     "category": "Documentation",
     "page": "/sl/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-58954",
     "content": "Kako deluje",
-    "body": "Uporabnik odpre code.example.com ali katero koli drugo nastavljeno predpono. Brez sejnega piškotka ga Hub preusmeri k ponudniku OAuth2. Po prijavi Hub poišče uporabnikov vsebnik. Če ga ni, ustvari namenski demon Docker in zažene vsebnik. Zahteve se posredujejo temu vsebniku. Po izteku časa nedejavnosti se vsebnik shrani v kontrolno točko, uporabnikov demon pa se ustavi in sprosti pomnilnik. Ob naslednji prijavi se obnovita oba.",
+    "body": "Uporabnik odpre code.example.com ali katero koli drugo nastavljeno predpono. Brez sejnega piškotka ga Hub preusmeri k ponudniku OAuth2. Po prijavi Hub poišče uporabnikov vsebnik. Če ga ni, ustvari namenski demon Docker in zažene vsebnik. Zahteve se posredujejo temu vsebniku. Po izteku časa nedejavnosti se vsebnik odstrani, uporabnikov demon pa se ustavi in sprosti pomnilnik. Delovni prostor in domača mapa ostaneta. Ob naslednjem obisku se ustvari nov vsebnik. Datoteke v delovnem prostoru in domači mapi so tam. Zagnanih programov, terminalskih sej in vsega, kar je bilo nameščeno drugje v vsebniku, pa ni več.",
     "excerpt": "Uporabnik odpre code.example.com ali katero koli drugo nastavljeno predpono. Brez sejnega piškotka ga Hub preusmeri k ponudniku OAuth2. Po prijavi Hub...",
     "category": "Documentation",
     "page": "/sl/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-58955",
     "content": "Postavitev Hub",
-    "body": "V datoteko docker-compose.yml repozitorija dodajte storitev Hub. Oznaka rediacc.install_as=systemd jo zažene kot storitev gostitelja, kar demoni posameznih uporabnikov zahtevajo: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Vsaka pot potrebuje lasten usmerjevalnik Traefik, ki kaže na vrata Hub, 7112. Nastavitve OAuth2 in HUB_DOMAIN vpišite v hub/.env (glejte Hub OAuth). Tam v HUB_ALLOWED_GROUPS navedite tudi skupine, katerih člani se smejo prijaviti, ločene z vejicami: brez tega Hub zavrne vsako prijavo. Repozitorij enkrat zaženite z rdc repo up. Nato na stroju kot root namestite storitev na gostitelju. Ukaz zaženite v mapi z datoteko compose, ker od tam prebere nastavitve repozitorija: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env prenese nastavitve, ki jih lupina že ima, ker jih sam sudo` zavrže. Kadar manjka nastavitev, brez katere se Hub ne more zagnati, jo ukaz navede in ne zapiše ničesar. Sicer Hub tudi zažene.",
+    "body": "V datoteko docker-compose.yml repozitorija dodajte storitev Hub. Oznaka rediacc.install_as=systemd jo zažene kot storitev gostitelja, kar demoni posameznih uporabnikov zahtevajo: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Vsaka pot potrebuje lasten usmerjevalnik Traefik, ki kaže na vrata Hub, 7112. Nastavitve OAuth2 in HUB_DOMAIN vpišite v hub/.env (glejte Hub OAuth). Tam v HUB_ALLOWED_GROUPS navedite tudi skupine, katerih člani se smejo prijaviti, ločene z vejicami: brez tega Hub zavrne vsako prijavo. Repozitorij enkrat zaženite z rdc repo up. Nato na stroju kot root namestite storitev na gostitelju. Ukaz zaženite v mapi z datoteko compose, ker od tam prebere nastavitve repozitorija: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env prenese nastavitve, ki jih lupina že ima, ker jih sam sudo` zavrže. Kadar manjka nastavitev, brez katere se Hub ne more zagnati, jo ukaz navede in ne zapiše ničesar. Sicer Hub tudi zažene.",
     "excerpt": "V datoteko docker-compose.yml repozitorija dodajte storitev Hub. Oznaka rediacc.install_as=systemd jo zažene kot storitev gostitelja, kar demoni posam...",
     "category": "Documentation",
     "page": "/sl/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-58957",
     "content": "Zastavice ob zagonu",
-    "body": "| Zastavica | Privzeto | Pomen | |---|---|---| | --idle-timeout | 30m | Vsebnike, nedejavne dlje od tega, shrani v kontrolno točko ali ustavi | | --max-containers | 30 | Največje število sočasnih vsebnikov | | --checkpoint | izklopljeno | Nedejavne vsebnike shrani v kontrolno točko s CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Slika, ki se uporabi, če je ne določa nobena oznaka | | --port | 7112 | Vrata, na katerih posluša Hub |",
-    "excerpt": "| Zastavica | Privzeto | Pomen | |---|---|---| | --idle-timeout | 30m | Vsebnike, nedejavne dlje od tega, shrani v kontrolno točko ali ustavi | | --ma...",
+    "body": "| Zastavica | Privzeto | Pomen | |---|---|---| | --idle-timeout | 30m | Vsebnike, nedejavne dlje od tega, odstrani. Njihov delovni prostor in domača mapa ostaneta. | | --max-containers | 30 | Največje število sočasnih vsebnikov | | --checkpoint | izklopljeno | V tej različici nima učinka: nedejaven vsebnik se odstrani, njegov delovni prostor pa ostane | | --container-image | ghcr.io/rediacc/devcontainer:latest | Slika, ki se uporabi, če je ne določa nobena oznaka | | --port | 7112 | Vrata, na katerih posluša Hub |",
+    "excerpt": "| Zastavica | Privzeto | Pomen | |---|---|---| | --idle-timeout | 30m | Vsebnike, nedejavne dlje od tega, odstrani. Njihov delovni prostor in domača m...",
     "category": "Documentation",
     "page": "/sl/docs/hub",
     "fragment": "start-flags",

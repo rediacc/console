@@ -7689,7 +7689,7 @@
   {
     "id": "search-52527",
     "content": "Configurarea Hub",
-    "excerpt": "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, puncte de control și modul efemer.",
+    "excerpt": "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, expirare la inactivitate și modul efemer.",
     "category": "Documentation",
     "page": "/ro/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-52528",
-    "content": "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, puncte de control și modul efemer.",
-    "excerpt": "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, puncte de control și modul efemer.",
+    "content": "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, expirare la inactivitate și modul efemer.",
+    "excerpt": "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, expirare la inactivitate și modul efemer.",
     "category": "Documentation",
     "page": "/ro/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-52534",
     "content": "Docker pe utilizator",
-    "body": "Cu rediacc.hub.docker=per-user, fiecare utilizator primește un dockerd dedicat, disponibil ca /var/run/docker.sock în containerul lui. Utilizatorii rulează docker build și docker run fără containere privilegiate și fără Docker-in-Docker și nu pot vedea containerele sau imaginile altor utilizatori. Directorul data-root se păstrează între sesiuni, deci imaginile din cache rămân și după punctele de control făcute la inactivitate.",
+    "body": "Cu rediacc.hub.docker=per-user, fiecare utilizator primește un dockerd dedicat, disponibil ca /var/run/docker.sock în containerul lui. Utilizatorii rulează docker build și docker run fără containere privilegiate și fără Docker-in-Docker și nu pot vedea containerele sau imaginile altor utilizatori. Directorul data-root se păstrează între sesiuni, deci imaginile din cache sunt tot acolo și după expirarea la inactivitate.",
     "excerpt": "Cu rediacc.hub.docker=per-user, fiecare utilizator primește un dockerd dedicat, disponibil ca /var/run/docker.sock în containerul lui. Utilizatorii ru...",
     "category": "Documentation",
     "page": "/ro/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-52537",
     "content": "Hook-uri de ciclu de viață",
-    "body": "Hook-urile rulează în container, ca utilizatorul containerului. | Etichetă | Rulează | |---|---| | rediacc.hub.hook.on_create | După prima creare a containerului | | rediacc.hub.hook.checkpoint.pre_dump | Înaintea unui punct de control, pentru a opri procesele care nu pot fi incluse în el (serverul X, dbus) | | rediacc.hub.hook.checkpoint.post_restore | După o restaurare, pentru a le reporni |",
-    "excerpt": "Hook-urile rulează în container, ca utilizatorul containerului. | Etichetă | Rulează | |---|---| | rediacc.hub.hook.on_create | După prima creare a co...",
+    "body": "Hook-urile rulează în container, ca utilizatorul containerului. | Etichetă | Rulează | |---|---| | rediacc.hub.hook.on_create | După crearea unui container, inclusiv după o expirare la inactivitate | | rediacc.hub.hook.checkpoint.pre_dump | Nu este apelat în această versiune | | rediacc.hub.hook.checkpoint.post_restore | Nu este apelat în această versiune |",
+    "excerpt": "Hook-urile rulează în container, ca utilizatorul containerului. | Etichetă | Rulează | |---|---| | rediacc.hub.hook.on_create | După crearea unui cont...",
     "category": "Documentation",
     "page": "/ro/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-52538",
-    "content": "Punct de control și expirare la inactivitate",
-    "body": "Porniți Hub cu --checkpoint și cu o valoare --idle-timeout diferită de zero. Pentru containerele inactive se creează atunci un punct de control, iar daemonul utilizatorului se oprește. La următoarea conectare, fișierele deschise, procesele și sesiunile de terminal sunt restaurate în câteva secunde. După trei eșecuri consecutive ale punctului de control pentru un utilizator, Hub trece la oprirea și recrearea containerului acelui utilizator. --idle-timeout=0 păstrează containerele pornite pe termen nelimitat.",
-    "excerpt": "Porniți Hub cu --checkpoint și cu o valoare --idle-timeout diferită de zero. Pentru containerele inactive se creează atunci un punct de control, iar d...",
+    "content": "Expirare la inactivitate",
+    "body": "Când un container este inactiv mai mult decât --idle-timeout, Hub îl elimină și oprește daemonul utilizatorului. Spațiul de lucru și folderul personal rămân, cu excepția modului efemer. La următoarea vizită se creează un container nou. Fișierele din spațiul de lucru și din folderul personal sunt acolo. Programele care rulau, sesiunile de terminal și tot ce a fost instalat în altă parte în container nu mai sunt. --idle-timeout=0 păstrează containerele pornite pe termen nelimitat. --checkpoint și eticheta rediacc.hub.checkpoint nu au niciun efect în această versiune.",
+    "excerpt": "Când un container este inactiv mai mult decât --idle-timeout, Hub îl elimină și oprește daemonul utilizatorului. Spațiul de lucru și folderul personal...",
     "category": "Documentation",
     "page": "/ro/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "ro"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-52539",
     "content": "Modul efemer",
-    "body": "rediacc.hub.mode=ephemeral oferă un mediu curat la fiecare conectare, pentru demonstrații, instruire sau CI. Spațiul de lucru este ținut în RAM, iar containerul este eliminat la oprire. Modul implicit, persistent, păstrează spațiul de lucru.",
-    "excerpt": "rediacc.hub.mode=ephemeral oferă un mediu curat la fiecare conectare, pentru demonstrații, instruire sau CI. Spațiul de lucru este ținut în RAM, iar c...",
+    "body": "rediacc.hub.mode=ephemeral oferă un mediu curat cu fiecare container nou, pentru demonstrații, instruire sau CI. Spațiul de lucru este ținut în RAM, nu există un folder personal care să se păstreze, iar toate fișierele dispar odată cu containerul. Modul implicit, persistent, păstrează spațiul de lucru și folderul personal.",
+    "excerpt": "rediacc.hub.mode=ephemeral oferă un mediu curat cu fiecare container nou, pentru demonstrații, instruire sau CI. Spațiul de lucru este ținut în RAM, n...",
     "category": "Documentation",
     "page": "/ro/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-52555",
     "content": "Jurnal de audit",
-    "body": "Fiecare eveniment de container sau de imagine inițiat de utilizator pe un daemon propriu (create, start, stop, destroy, kill, pull, push) se adaugă ca un rând JSON în /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Jurnalul continuă și după un punct de control și o restaurare. Limitați-i dimensiunea cu logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Fiecare eveniment de container sau de imagine inițiat de utilizator pe un daemon propriu (create, start, stop, destroy, kill, pull, push) se adaugă ca un rând JSON în /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Jurnalul continuă și când un container este eliminat și se creează unul nou. Limitați-i dimensiunea cu logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Fiecare eveniment de container sau de imagine inițiat de utilizator pe un daemon propriu (create, start, stop, destroy, kill, pull, push) se adaugă ca...",
     "category": "Documentation",
     "page": "/ro/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-52556",
     "content": "Curățarea datelor abandonate",
-    "body": "Pe gazdele care rulează mult timp se adună directoarele de date ale utilizatorilor. Previzualizați, apoi eliminați pe cele al căror daemon nu mai există și care sunt mai vechi decât pragul (implicit 30 de zile): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Ca să rulați curățarea zilnic, programați a doua comandă cu planificatorul gazdei, de exemplu cron. --max-age acceptă ore, zile sau săptămâni, cum ar fi 12h, 30d sau 2w, dar nu 0.",
+    "body": "Pe gazdele care rulează mult timp se adună directoarele de date ale utilizatorilor. Previzualizați, apoi eliminați pe cele al căror daemon nu mai există și care sunt mai vechi decât pragul (implicit 30 de zile). Se șterg și imaginile din ele: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Ca să rulați curățarea zilnic, programați a doua comandă cu planificatorul gazdei, de exemplu cron. --max-age acceptă ore, zile sau săptămâni, cum ar fi 12h, 30d sau 2w, dar nu 0.",
     "excerpt": "Pe gazdele care rulează mult timp se adună directoarele de date ale utilizatorilor. Previzualizați, apoi eliminați pe cele al căror daemon nu mai exis...",
     "category": "Documentation",
     "page": "/ro/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-52559",
     "content": "Hub",
-    "excerpt": "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și salvat într-un punct de control când este inactiv.",
+    "excerpt": "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și eliminat când este inactiv, iar spațiul de lucru rămâne.",
     "category": "Documentation",
     "page": "/ro/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-52560",
-    "content": "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și salvat într-un punct de control când este inactiv.",
-    "excerpt": "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și salvat într-un punct de control...",
+    "content": "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și eliminat când este inactiv, iar spațiul de lucru rămâne.",
+    "excerpt": "Dați fiecărui utilizator un mediu de containere autentificat și izolat, cu propriul daemon Docker, pornit la cerere și eliminat când este inactiv, iar...",
     "category": "Documentation",
     "page": "/ro/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-52563",
     "content": "Hub",
-    "body": "# Hub Hub oferă medii containerizate pentru fiecare utilizator, în spatele unei conectări OAuth2. Utilizatorii deschid un singur URL, se autentifică la orice furnizor OAuth2 și ajung într-un container personal. Containerele pornesc la cerere, fiecare utilizator primește un daemon Docker izolat, iar sesiunile inactive sunt salvate printr-un punct de control CRIU, ca să fie reluate în câteva secunde. Hub se configurează în întregime prin etichete pe un singur serviciu din fișierul docker-compose.yml al unui depozit. Rulează ca serviciu pe gazdă, instalat pe sistem cu sudo renet hub install, o comandă a agentului Rediacc de pe sistem.",
+    "body": "# Hub Hub oferă medii containerizate pentru fiecare utilizator, în spatele unei conectări OAuth2. Utilizatorii deschid un singur URL, se autentifică la orice furnizor OAuth2 și ajung într-un container personal. Containerele pornesc la cerere, fiecare utilizator primește un daemon Docker izolat, iar un container inactiv este eliminat, în timp ce spațiul lui de lucru rămâne. Hub se configurează în întregime prin etichete pe un singur serviciu din fișierul docker-compose.yml al unui depozit. Rulează ca serviciu pe gazdă, instalat pe sistem cu sudo renet hub install, o comandă a agentului Rediacc de pe sistem.",
     "excerpt": "# Hub Hub oferă medii containerizate pentru fiecare utilizator, în spatele unei conectări OAuth2. Utilizatorii deschid un singur URL, se autentifică l...",
     "category": "Documentation",
     "page": "/ro/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-52564",
     "content": "Cum funcționează",
-    "body": "Un utilizator deschide code.example.com sau orice alt prefix configurat. Fără un cookie de sesiune, Hub redirecționează către furnizorul OAuth2. După conectare, Hub găsește containerul utilizatorului. Dacă nu există, creează un daemon Docker dedicat și pornește containerul. Cererile sunt transmise prin proxy către acel container. După expirarea intervalului de inactivitate, containerul este salvat într-un punct de control, iar daemonul utilizatorului se oprește ca să elibereze memorie. La următoarea conectare sunt restaurate amândouă.",
+    "body": "Un utilizator deschide code.example.com sau orice alt prefix configurat. Fără un cookie de sesiune, Hub redirecționează către furnizorul OAuth2. După conectare, Hub găsește containerul utilizatorului. Dacă nu există, creează un daemon Docker dedicat și pornește containerul. Cererile sunt transmise prin proxy către acel container. După expirarea intervalului de inactivitate, containerul este eliminat, iar daemonul utilizatorului se oprește ca să elibereze memorie. Spațiul de lucru și folderul personal rămân. La următoarea vizită se creează un container nou. Fișierele din spațiul de lucru și din folderul personal sunt acolo. Programele care rulau, sesiunile de terminal și tot ce a fost instalat în altă parte în container nu mai sunt.",
     "excerpt": "Un utilizator deschide code.example.com sau orice alt prefix configurat. Fără un cookie de sesiune, Hub redirecționează către furnizorul OAuth2. După...",
     "category": "Documentation",
     "page": "/ro/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-52565",
     "content": "Configurarea unui Hub",
-    "body": "Adăugați serviciul Hub în docker-compose.yml din depozit. Eticheta rediacc.install_as=systemd îl rulează ca serviciu al gazdei, ceea ce este necesar pentru daemonii fiecărui utilizator: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Fiecare rută are nevoie de propriul router Traefik care trimite către portul Hub, 7112. Puneți setările OAuth2 și HUB_DOMAIN în hub/.env (consultați OAuth pentru Hub). Setați tot acolo și HUB_ALLOWED_GROUPS, cu grupurile ai căror membri se pot conecta, separate prin virgule: fără această variabilă, Hub refuză orice conectare. Porniți depozitul o dată cu rdc repo up. Apoi instalați pe sistem serviciul gazdei, ca root. Rulați comanda în folderul fișierului compose, deoarece de acolo citește setările depozitului: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env preia setările pe care shell-ul le are deja, deoarece sudo` singur le elimină. Când lipsește o setare fără de care Hub nu poate porni, comanda o numește și nu scrie nimic. Altfel, pornește și Hub.",
+    "body": "Adăugați serviciul Hub în docker-compose.yml din depozit. Eticheta rediacc.install_as=systemd îl rulează ca serviciu al gazdei, ceea ce este necesar pentru daemonii fiecărui utilizator: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Fiecare rută are nevoie de propriul router Traefik care trimite către portul Hub, 7112. Puneți setările OAuth2 și HUB_DOMAIN în hub/.env (consultați OAuth pentru Hub). Setați tot acolo și HUB_ALLOWED_GROUPS, cu grupurile ai căror membri se pot conecta, separate prin virgule: fără această variabilă, Hub refuză orice conectare. Porniți depozitul o dată cu rdc repo up. Apoi instalați pe sistem serviciul gazdei, ca root. Rulați comanda în folderul fișierului compose, deoarece de acolo citește setările depozitului: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env preia setările pe care shell-ul le are deja, deoarece sudo` singur le elimină. Când lipsește o setare fără de care Hub nu poate porni, comanda o numește și nu scrie nimic. Altfel, pornește și Hub.",
     "excerpt": "Adăugați serviciul Hub în docker-compose.yml din depozit. Eticheta rediacc.install_as=systemd îl rulează ca serviciu al gazdei, ceea ce este necesar p...",
     "category": "Documentation",
     "page": "/ro/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-52567",
     "content": "Opțiuni de pornire",
-    "body": "| Opțiune | Implicit | Semnificație | |---|---|---| | --idle-timeout | 30m | Salvează într-un punct de control sau oprește containerele inactive mai mult de atât | | --max-containers | 30 | Numărul maxim de containere simultane | | --checkpoint | off | Salvează containerele inactive într-un punct de control cu CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Imaginea folosită când nicio etichetă nu stabilește una | | --port | 7112 | Portul pe care ascultă Hub |",
-    "excerpt": "| Opțiune | Implicit | Semnificație | |---|---|---| | --idle-timeout | 30m | Salvează într-un punct de control sau oprește containerele inactive mai m...",
+    "body": "| Opțiune | Implicit | Semnificație | |---|---|---| | --idle-timeout | 30m | Elimină containerele inactive mai mult de atât. Spațiul lor de lucru și folderul personal rămân. | | --max-containers | 30 | Numărul maxim de containere simultane | | --checkpoint | off | Nu are niciun efect în această versiune: un container inactiv este eliminat, iar spațiul lui de lucru rămâne | | --container-image | ghcr.io/rediacc/devcontainer:latest | Imaginea folosită când nicio etichetă nu stabilește una | | --port | 7112 | Portul pe care ascultă Hub |",
+    "excerpt": "| Opțiune | Implicit | Semnificație | |---|---|---| | --idle-timeout | 30m | Elimină containerele inactive mai mult de atât. Spațiul lor de lucru și f...",
     "category": "Documentation",
     "page": "/ro/docs/hub",
     "fragment": "start-flags",

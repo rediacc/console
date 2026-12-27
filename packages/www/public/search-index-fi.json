@@ -7689,7 +7689,7 @@
   {
     "id": "search-24837",
     "content": "Hubin konfigurointi",
-    "excerpt": "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, tarkistuspisteet ja kertakäyttötila.",
+    "excerpt": "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, toimettomuuden aikakatkaisu ja kertakäyttötila.",
     "category": "Documentation",
     "page": "/fi/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-24838",
-    "content": "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, tarkistuspisteet ja kertakäyttötila.",
-    "excerpt": "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, tarkistuspisteet ja kertakäyttötila.",
+    "content": "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, toimettomuuden aikakatkaisu ja kertakäyttötila.",
+    "excerpt": "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, toimettomuuden aikakatkaisu ja kertakäytt...",
     "category": "Documentation",
     "page": "/fi/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-24844",
     "content": "Käyttäjäkohtainen Docker",
-    "body": "Asetuksella rediacc.hub.docker=per-user jokainen käyttäjä saa oman dockerd-prosessin, joka on käytettävissä tiedostona /var/run/docker.sock hänen kontissaan. Käyttäjät ajavat docker build- ja docker run -komentoja ilman etuoikeutettuja kontteja tai Docker-in-Dockeria eivätkä näe muiden käyttäjien kontteja tai levykuvia. Datahakemisto säilyy istuntojen välillä, joten välimuistissa olevat levykuvat säilyvät, vaikka joutilaasta kontista otetaan tarkistuspiste.",
+    "body": "Asetuksella rediacc.hub.docker=per-user jokainen käyttäjä saa oman dockerd-prosessin, joka on käytettävissä tiedostona /var/run/docker.sock hänen kontissaan. Käyttäjät ajavat docker build- ja docker run -komentoja ilman etuoikeutettuja kontteja tai Docker-in-Dockeria eivätkä näe muiden käyttäjien kontteja tai levykuvia. Datahakemisto säilyy istuntojen välillä, joten välimuistissa olevat levykuvat ovat yhä tallella toimettomuuden aikakatkaisun jälkeen.",
     "excerpt": "Asetuksella rediacc.hub.docker=per-user jokainen käyttäjä saa oman dockerd-prosessin, joka on käytettävissä tiedostona /var/run/docker.sock hänen kont...",
     "category": "Documentation",
     "page": "/fi/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-24847",
     "content": "Elinkaarikoukut",
-    "body": "Koukut ajetaan kontissa kontin käyttäjänä. | Label | Ajetaan | |---|---| | rediacc.hub.hook.on_create | Kun kontti on luotu ensimmäisen kerran | | rediacc.hub.hook.checkpoint.pre_dump | Ennen tarkistuspistettä: pysäyttää prosessit, joista ei voi ottaa tarkistuspistettä (X-palvelin, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Palautuksen jälkeen: käynnistää ne uudelleen |",
-    "excerpt": "Koukut ajetaan kontissa kontin käyttäjänä. | Label | Ajetaan | |---|---| | rediacc.hub.hook.on_create | Kun kontti on luotu ensimmäisen kerran | | red...",
+    "body": "Koukut ajetaan kontissa kontin käyttäjänä. | Label | Ajetaan | |---|---| | rediacc.hub.hook.on_create | Kun kontti on luotu, myös toimettomuuden aikakatkaisun jälkeen | | rediacc.hub.hook.checkpoint.pre_dump | Ei kutsuta tässä versiossa | | rediacc.hub.hook.checkpoint.post_restore | Ei kutsuta tässä versiossa |",
+    "excerpt": "Koukut ajetaan kontissa kontin käyttäjänä. | Label | Ajetaan | |---|---| | rediacc.hub.hook.on_create | Kun kontti on luotu, myös toimettomuuden aikak...",
     "category": "Documentation",
     "page": "/fi/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-24848",
-    "content": "Tarkistuspiste ja joutilasaikakatkaisu",
-    "body": "Käynnistä Hub valitsimella --checkpoint ja nollasta poikkeavalla --idle-timeout-arvolla. Joutilaista konteista otetaan silloin tarkistuspiste ja käyttäjän daemon pysäytetään. Seuraava kirjautuminen palauttaa avoimet tiedostot, prosessit ja pääteistunnot sekunneissa. Kun käyttäjän tarkistuspiste epäonnistuu kolme kertaa peräkkäin, Hub vain pysäyttää kyseisen käyttäjän kontin ja luo sen uudelleen. --idle-timeout=0 pitää kontit käynnissä rajattomasti.",
-    "excerpt": "Käynnistä Hub valitsimella --checkpoint ja nollasta poikkeavalla --idle-timeout-arvolla. Joutilaista konteista otetaan silloin tarkistuspiste ja käytt...",
+    "content": "Toimettomuuden aikakatkaisu",
+    "body": "Kun kontti on ollut toimettomana pidempään kuin --idle-timeout, Hub poistaa sen ja pysäyttää käyttäjän daemonin. Työtila ja kotikansio säilyvät, paitsi kertakäyttötilassa. Seuraava käynti sivulla luo uuden kontin. Työtilassa ja kotikansiossa olevat tiedostot ovat tallella. Käynnissä olleet ohjelmat, pääteistunnot ja kaikki muualle konttiin asennettu eivät ole tallella. --idle-timeout=0 pitää kontit käynnissä rajattomasti. Valitsimella --checkpoint ja labelilla rediacc.hub.checkpoint ei ole vaikutusta tässä versiossa.",
+    "excerpt": "Kun kontti on ollut toimettomana pidempään kuin --idle-timeout, Hub poistaa sen ja pysäyttää käyttäjän daemonin. Työtila ja kotikansio säilyvät, paits...",
     "category": "Documentation",
     "page": "/fi/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "fi"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-24849",
     "content": "Kertakäyttötila",
-    "body": "rediacc.hub.mode=ephemeral antaa puhtaan ympäristön jokaisella kirjautumisella esittelyihin, koulutukseen tai CI:hin. Työtila on RAM-muistissa, ja kontti poistetaan pysäytettäessä. Oletus persistent säilyttää työtilan.",
-    "excerpt": "rediacc.hub.mode=ephemeral antaa puhtaan ympäristön jokaisella kirjautumisella esittelyihin, koulutukseen tai CI:hin. Työtila on RAM-muistissa, ja kon...",
+    "body": "rediacc.hub.mode=ephemeral antaa puhtaan ympäristön jokaisen uuden kontin myötä esittelyihin, koulutukseen tai CI:hin. Työtila on RAM-muistissa, pysyvää kotikansiota ei ole, ja kaikki tiedostot häviävät kontin mukana. Oletus persistent säilyttää työtilan ja kotikansion.",
+    "excerpt": "rediacc.hub.mode=ephemeral antaa puhtaan ympäristön jokaisen uuden kontin myötä esittelyihin, koulutukseen tai CI:hin. Työtila on RAM-muistissa, pysyv...",
     "category": "Documentation",
     "page": "/fi/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-24865",
     "content": "Auditointiloki",
-    "body": "Jokainen käyttäjän käynnistämä kontti- tai levykuvatapahtuma käyttäjäkohtaisessa daemonissa (create, start, stop, destroy, kill, pull, push) lisätään yhtenä JSON-rivinä tiedostoon /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Loki jatkuu tarkistuspisteen tallennuksen ja palautuksen yli. Rajoita sen kokoa logrotate-työkalulla: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Jokainen käyttäjän käynnistämä kontti- tai levykuvatapahtuma käyttäjäkohtaisessa daemonissa (create, start, stop, destroy, kill, pull, push) lisätään yhtenä JSON-rivinä tiedostoon /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Loki jatkuu, kun kontti poistetaan ja uusi luodaan. Rajoita sen kokoa logrotate-työkalulla: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Jokainen käyttäjän käynnistämä kontti- tai levykuvatapahtuma käyttäjäkohtaisessa daemonissa (create, start, stop, destroy, kill, pull, push) lisätään...",
     "category": "Documentation",
     "page": "/fi/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-24866",
     "content": "Hylättyjen tietojen siivous",
-    "body": "Käyttäjäkohtaisia datahakemistoja kertyy pitkään käynnissä oleville isäntäkoneille. Esikatsele ja poista sitten ne, joiden daemon on poissa ja jotka ovat kynnysarvoa vanhempia (oletuksena 30 päivää): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Jos haluat ajaa sen päivittäin, ajasta toinen komento isäntäkoneen ajastimella, esimerkiksi cronilla. --max-age hyväksyy tunnit, päivät tai viikot, kuten 12h, 30d tai 2w, mutta ei arvoa 0.",
+    "body": "Käyttäjäkohtaisia datahakemistoja kertyy pitkään käynnissä oleville isäntäkoneille. Esikatsele ja poista sitten ne, joiden daemon on poissa ja jotka ovat kynnysarvoa vanhempia (oletuksena 30 päivää). Myös niissä olevat levykuvat poistuvat: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Jos haluat ajaa sen päivittäin, ajasta toinen komento isäntäkoneen ajastimella, esimerkiksi cronilla. --max-age hyväksyy tunnit, päivät tai viikot, kuten 12h, 30d tai 2w, mutta ei arvoa 0.",
     "excerpt": "Käyttäjäkohtaisia datahakemistoja kertyy pitkään käynnissä oleville isäntäkoneille. Esikatsele ja poista sitten ne, joiden daemon on poissa ja jotka o...",
     "category": "Documentation",
     "page": "/fi/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-24869",
     "content": "Hub",
-    "excerpt": "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja tallennetaan tarkistuspisteeseen, kun sitä ei käytetä.",
+    "excerpt": "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja poistetaan, kun sitä ei käytetä, mutta työtila säilyy.",
     "category": "Documentation",
     "page": "/fi/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-24870",
-    "content": "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja tallennetaan tarkistuspisteeseen, kun sitä ei käytetä.",
-    "excerpt": "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja tallennetaan tarkistusp...",
+    "content": "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja poistetaan, kun sitä ei käytetä, mutta työtila säilyy.",
+    "excerpt": "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja poistetaan, kun sitä ei...",
     "category": "Documentation",
     "page": "/fi/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-24873",
     "content": "Hub",
-    "body": "# Hub Hub tarjoaa käyttäjäkohtaiset konttiympäristöt OAuth2-kirjautumisen takana. Käyttäjät avaavat yhden URL-osoitteen, todentautuvat millä tahansa OAuth2-palveluntarjoajalla ja päätyvät henkilökohtaiseen konttiin. Kontit käynnistetään tarvittaessa, jokaisella käyttäjällä on eristetty Docker-daemon, ja käyttämättömät istunnot tallennetaan tarkistuspisteeseen CRIU:lla, joten niitä voi jatkaa sekunneissa. Hub määritetään kokonaan yhden palvelun labeleilla säilön docker-compose.yml-tiedostossa. Se toimii isäntäkoneen palveluna, joka asennetaan koneelle koneen Rediacc-agentin komennolla sudo renet hub install.",
+    "body": "# Hub Hub tarjoaa käyttäjäkohtaiset konttiympäristöt OAuth2-kirjautumisen takana. Käyttäjät avaavat yhden URL-osoitteen, todentautuvat millä tahansa OAuth2-palveluntarjoajalla ja päätyvät henkilökohtaiseen konttiin. Kontit käynnistetään tarvittaessa, jokaisella käyttäjällä on eristetty Docker-daemon, ja käyttämätön kontti poistetaan, mutta sen työtila säilyy. Hub määritetään kokonaan yhden palvelun labeleilla säilön docker-compose.yml-tiedostossa. Se toimii isäntäkoneen palveluna, joka asennetaan koneelle koneen Rediacc-agentin komennolla sudo renet hub install.",
     "excerpt": "# Hub Hub tarjoaa käyttäjäkohtaiset konttiympäristöt OAuth2-kirjautumisen takana. Käyttäjät avaavat yhden URL-osoitteen, todentautuvat millä tahansa O...",
     "category": "Documentation",
     "page": "/fi/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-24874",
     "content": "Näin se toimii",
-    "body": "Käyttäjä avaa osoitteen code.example.com tai osoitteen, jossa on jokin muu määritetty etuliite. Ilman istuntoevästettä Hub ohjaa OAuth2-palveluntarjoajalle. Kirjautumisen jälkeen Hub etsii käyttäjän kontin. Jos sitä ei ole, se luo oman Docker-daemonin ja käynnistää kontin. Pyynnöt välitetään tuohon konttiin. Toimettomuuden aikakatkaisun jälkeen kontti tallennetaan tarkistuspisteeseen ja käyttäjän daemon pysähtyy muistin vapauttamiseksi. Seuraava kirjautuminen palauttaa molemmat.",
+    "body": "Käyttäjä avaa osoitteen code.example.com tai osoitteen, jossa on jokin muu määritetty etuliite. Ilman istuntoevästettä Hub ohjaa OAuth2-palveluntarjoajalle. Kirjautumisen jälkeen Hub etsii käyttäjän kontin. Jos sitä ei ole, se luo oman Docker-daemonin ja käynnistää kontin. Pyynnöt välitetään tuohon konttiin. Toimettomuuden aikakatkaisun jälkeen kontti poistetaan ja käyttäjän daemon pysähtyy muistin vapauttamiseksi. Työtila ja kotikansio säilyvät. Seuraava käynti sivulla luo uuden kontin. Työtilassa ja kotikansiossa olevat tiedostot ovat tallella. Käynnissä olleet ohjelmat, pääteistunnot ja kaikki muualle konttiin asennettu eivät ole tallella.",
     "excerpt": "Käyttäjä avaa osoitteen code.example.com tai osoitteen, jossa on jokin muu määritetty etuliite. Ilman istuntoevästettä Hub ohjaa OAuth2-palveluntarjoa...",
     "category": "Documentation",
     "page": "/fi/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-24875",
     "content": "Hubin käyttöönotto",
-    "body": "Lisää Hub-palvelu säilön docker-compose.yml-tiedostoon. Label rediacc.install_as=systemd ajaa sen isäntäkoneen palveluna, mitä käyttäjäkohtaiset daemonit edellyttävät: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Jokainen reitti tarvitsee oman Traefik-reitittimensä, joka osoittaa Hubin porttiin 7112. Lisää OAuth2-asetukset ja HUB_DOMAIN tiedostoon hub/.env (katso Hubin OAuth). Aseta samaan tiedostoon myös HUB_ALLOWED_GROUPS eli ryhmät, joiden jäsenet saavat kirjautua, pilkuilla erotettuina: ilman sitä Hub hylkää jokaisen kirjautumisen. Käynnistä säilö kerran komennolla rdc repo up. Asenna sitten isäntäkoneen palvelu koneelle root-käyttäjänä. Aja komento compose-tiedoston kansiossa, koska se lukee säilön asetukset sieltä: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env ottaa mukaan asetukset, jotka komentotulkilla jo on, koska pelkkä sudo` pudottaa ne pois. Kun puuttuu asetus, jota ilman Hub ei voi käynnistyä, komento nimeää sen eikä kirjoita mitään. Muuten se myös käynnistää Hubin.",
+    "body": "Lisää Hub-palvelu säilön docker-compose.yml-tiedostoon. Label rediacc.install_as=systemd ajaa sen isäntäkoneen palveluna, mitä käyttäjäkohtaiset daemonit edellyttävät: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Jokainen reitti tarvitsee oman Traefik-reitittimensä, joka osoittaa Hubin porttiin 7112. Lisää OAuth2-asetukset ja HUB_DOMAIN tiedostoon hub/.env (katso Hubin OAuth). Aseta samaan tiedostoon myös HUB_ALLOWED_GROUPS eli ryhmät, joiden jäsenet saavat kirjautua, pilkuilla erotettuina: ilman sitä Hub hylkää jokaisen kirjautumisen. Käynnistä säilö kerran komennolla rdc repo up. Asenna sitten isäntäkoneen palvelu koneelle root-käyttäjänä. Aja komento compose-tiedoston kansiossa, koska se lukee säilön asetukset sieltä: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env ottaa mukaan asetukset, jotka komentotulkilla jo on, koska pelkkä sudo` pudottaa ne pois. Kun puuttuu asetus, jota ilman Hub ei voi käynnistyä, komento nimeää sen eikä kirjoita mitään. Muuten se myös käynnistää Hubin.",
     "excerpt": "Lisää Hub-palvelu säilön docker-compose.yml-tiedostoon. Label rediacc.install_as=systemd ajaa sen isäntäkoneen palveluna, mitä käyttäjäkohtaiset daemo...",
     "category": "Documentation",
     "page": "/fi/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-24877",
     "content": "Käynnistysvalitsimet",
-    "body": "| Valitsin | Oletus | Merkitys | |---|---|---| | --idle-timeout | 30m | Tallenna tarkistuspisteeseen tai pysäytä kontit, jotka ovat olleet käyttämättä tätä pidempään | | --max-containers | 30 | Samanaikaisten konttien enimmäismäärä | | --checkpoint | off | Tallenna käyttämättömät kontit tarkistuspisteeseen CRIU:lla | | --container-image | ghcr.io/rediacc/devcontainer:latest | Levykuva, jota käytetään, kun mikään label ei määrää sitä | | --port | 7112 | Hubin kuunteluportti |",
-    "excerpt": "| Valitsin | Oletus | Merkitys | |---|---|---| | --idle-timeout | 30m | Tallenna tarkistuspisteeseen tai pysäytä kontit, jotka ovat olleet käyttämättä...",
+    "body": "| Valitsin | Oletus | Merkitys | |---|---|---| | --idle-timeout | 30m | Poista kontit, jotka ovat olleet käyttämättä tätä pidempään. Niiden työtila ja kotikansio säilyvät. | | --max-containers | 30 | Samanaikaisten konttien enimmäismäärä | | --checkpoint | off | Ei vaikutusta tässä versiossa: käyttämätön kontti poistetaan ja sen työtila säilyy | | --container-image | ghcr.io/rediacc/devcontainer:latest | Levykuva, jota käytetään, kun mikään label ei määrää sitä | | --port | 7112 | Hubin kuunteluportti |",
+    "excerpt": "| Valitsin | Oletus | Merkitys | |---|---|---| | --idle-timeout | 30m | Poista kontit, jotka ovat olleet käyttämättä tätä pidempään. Niiden työtila ja...",
     "category": "Documentation",
     "page": "/fi/docs/hub",
     "fragment": "start-flags",

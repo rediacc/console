@@ -1,6 +1,6 @@
 ---
 title: "Konfiguracija Hub"
-description: "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, kontrolne točke in efemerni način."
+description: "Nastavite okolja Hub z oznakami: poti, predloge vsebnikov, Docker za vsakega uporabnika, omejitve, kljuke, časovna omejitev nedejavnosti in efemerni način."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: sl
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfiguracija Hub
@@ -42,7 +43,7 @@ Ukaz lahko uporabi `__SERVICE_IP__` (ali `${SERVICE_IP}`) za naslov samega vsebn
 
 ## Docker za vsakega uporabnika
 
-Z `rediacc.hub.docker=per-user` dobi vsak uporabnik lasten `dockerd`, ki je v njegovem vsebniku na voljo kot `/var/run/docker.sock`. Uporabniki poganjajo `docker build` in `docker run` brez privilegiranih vsebnikov ali Docker-in-Docker in ne vidijo vsebnikov ali slik drugih uporabnikov. Podatkovna mapa (data-root) se ohrani med sejami, zato predpomnjene slike preživijo kontrolne točke ob nedejavnosti.
+Z `rediacc.hub.docker=per-user` dobi vsak uporabnik lasten `dockerd`, ki je v njegovem vsebniku na voljo kot `/var/run/docker.sock`. Uporabniki poganjajo `docker build` in `docker run` brez privilegiranih vsebnikov ali Docker-in-Docker in ne vidijo vsebnikov ali slik drugih uporabnikov. Podatkovna mapa (data-root) se ohrani med sejami, zato so predpomnjene slike še vedno tam tudi po izteku časa nedejavnosti.
 
 ## Omejitve
 
@@ -72,17 +73,19 @@ Kljuke se v vsebniku izvajajo kot uporabnik vsebnika.
 
 | Oznaka | Kdaj se izvede |
 |---|---|
-| `rediacc.hub.hook.on_create` | Po prvi izdelavi vsebnika |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Pred kontrolno točko, da se ustavijo procesi, ki jih ni mogoče zajeti (strežnik X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Po obnovitvi, da se znova zaženejo |
+| `rediacc.hub.hook.on_create` | Po izdelavi vsebnika, tudi po izteku časa nedejavnosti |
+| `rediacc.hub.hook.checkpoint.pre_dump` | V tej različici se ne kliče |
+| `rediacc.hub.hook.checkpoint.post_restore` | V tej različici se ne kliče |
 
-## Kontrolne točke in časovna omejitev nedejavnosti
+## Časovna omejitev nedejavnosti
 
-Hub zaženite z `--checkpoint` in neničelnim `--idle-timeout`. Nedejavni vsebniki se nato shranijo v kontrolno točko, uporabnikov demon pa se ustavi. Naslednja prijava v nekaj sekundah obnovi odprte datoteke, procese in terminalske seje. Po treh zaporednih neuspelih kontrolnih točkah za uporabnika Hub ta vsebnik namesto tega ustavi in znova ustvari. `--idle-timeout=0` pusti vsebnike teči neomejeno.
+Ko je vsebnik nedejaven dlje od `--idle-timeout`, ga Hub odstrani in ustavi uporabnikov demon. Delovni prostor in domača mapa ostaneta, razen v efemernem načinu. Ob naslednjem obisku se ustvari nov vsebnik. Datoteke v delovnem prostoru in domači mapi so tam. Zagnanih programov, terminalskih sej in vsega, kar je bilo nameščeno drugje v vsebniku, pa ni več. `--idle-timeout=0` pusti vsebnike teči neomejeno.
+
+`--checkpoint` in oznaka `rediacc.hub.checkpoint` v tej različici nimata učinka.
 
 ## Efemerni način
 
-`rediacc.hub.mode=ephemeral` ob vsaki prijavi da čisto okolje, za predstavitve, usposabljanje ali CI. Delovni prostor je v pomnilniku RAM, vsebnik pa se ob ustavitvi odstrani. Privzeti način `persistent` delovni prostor ohrani.
+`rediacc.hub.mode=ephemeral` z vsakim novim vsebnikom da čisto okolje, za predstavitve, usposabljanje ali CI. Delovni prostor je v pomnilniku RAM, trajne domače mape ni, vse datoteke pa izginejo skupaj z vsebnikom. Privzeti način `persistent` ohrani delovni prostor in domačo mapo.
 
 ## Povezane strani
 

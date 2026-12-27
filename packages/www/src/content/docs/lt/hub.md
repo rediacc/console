@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu išsaugomą kontroliniu tašku."
+description: "Suteikite kiekvienam naudotojui autentifikuotą, izoliuotą konteinerio aplinką su atskiru Docker demonu, paleidžiamą pagal poreikį ir neveiklumo metu pašalinamą, o darbo aplinka išlieka."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: lt
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub teikia kiekvienam naudotojui atskirą konteinerio aplinką, apsaugotą OAuth2 prisijungimu. Naudotojai atveria vieną URL, autentifikuojasi pas bet kurį OAuth2 teikėją ir patenka į asmeninį konteinerį. Konteineriai paleidžiami pagal poreikį, kiekvienas naudotojas gauna izoliuotą Docker demoną, o neveiklūs seansai išsaugomi CRIU kontroliniu tašku, todėl pratęsiami per kelias sekundes.
+Hub teikia kiekvienam naudotojui atskirą konteinerio aplinką, apsaugotą OAuth2 prisijungimu. Naudotojai atveria vieną URL, autentifikuojasi pas bet kurį OAuth2 teikėją ir patenka į asmeninį konteinerį. Konteineriai paleidžiami pagal poreikį, kiekvienas naudotojas gauna izoliuotą Docker demoną, o neveiklus konteineris pašalinamas, bet jo darbo aplinka išlieka.
 
 Hub konfigūruojamas vien žymomis (label) prie vienos paslaugos saugyklos faile `docker-compose.yml`. Jis veikia kaip paslauga serveryje ir įdiegiamas įrenginyje su `sudo renet hub install`; tai įrenginyje veikiančio Rediacc agento komanda.
 
@@ -23,7 +24,7 @@ Hub konfigūruojamas vien žymomis (label) prie vienos paslaugos saugyklos faile
 2. Jei seanso slapuko nėra, Hub nukreipia pas OAuth2 teikėją.
 3. Po prisijungimo Hub randa naudotojo konteinerį. Jei jo nėra, sukuria atskirą Docker demoną ir paleidžia konteinerį.
 4. Užklausos persiunčiamos į tą konteinerį.
-5. Praėjus neveiklumo laikui, išsaugomas konteinerio kontrolinis taškas, o naudotojo Docker demonas sustabdomas, kad atsilaisvintų atmintis. Kitą kartą prisijungus abu atkuriami.
+5. Praėjus neveiklumo laikui, konteineris pašalinamas, o naudotojo Docker demonas sustabdomas, kad atsilaisvintų atmintis. Darbo aplinka ir namų aplankas išlieka. Kitą kartą apsilankius sukuriamas naujas konteineris. Darbo aplinkoje ir namų aplanke esantys failai yra vietoje. Veikusių programų, terminalo seansų ir visko, kas įdiegta kitur konteineryje, nebėra.
 
 ## Hub sąranka
 
@@ -42,7 +43,6 @@ Hub konfigūruojamas vien žymomis (label) prie vienos paslaugos saugyklos faile
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub konfigūruojamas vien žymomis (label) prie vienos paslaugos saugyklos faile
 
 | Parinktis | Numatytoji reikšmė | Reikšmė |
 |---|---|---|
-| `--idle-timeout` | `30m` | Ilgiau neveiklius konteinerius išsaugoti kontroliniu tašku arba sustabdyti |
+| `--idle-timeout` | `30m` | Pašalinti ilgiau neveiklius konteinerius. Jų darbo aplinka ir namų aplankas išlieka. |
 | `--max-containers` | `30` | Didžiausias vienu metu veikiančių konteinerių skaičius |
-| `--checkpoint` | išjungta | Neveiklius konteinerius išsaugoti CRIU kontroliniu tašku |
+| `--checkpoint` | išjungta | Šioje versijoje neturi poveikio: neveiklus konteineris pašalinamas, o jo darbo aplinka išlieka |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Atvaizdas, naudojamas, kai jo nenurodo jokia žyma |
 | `--port` | `7112` | Prievadas, kurio klausosi Hub |
 

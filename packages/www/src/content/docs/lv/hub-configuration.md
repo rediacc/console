@@ -1,6 +1,6 @@
 ---
 title: "Hub konfigurēšana"
-description: "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, kontrolpunkti un īslaicīgais režīms."
+description: "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, dīkstāves noildze un īslaicīgais režīms."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: lv
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub konfigurēšana
@@ -42,7 +43,7 @@ Komandā konteinera paša adresei var izmantot `__SERVICE_IP__` (vai `${SERVICE_
 
 ## Docker katram lietotājam
 
-Ar `rediacc.hub.docker=per-user` katrs lietotājs saņem atsevišķu `dockerd`, kas viņa konteinerā pieejams kā `/var/run/docker.sock`. Lietotāji izpilda `docker build` un `docker run` bez priviliģētiem konteineriem un bez Docker-in-Docker, un neredz citu lietotāju konteinerus vai attēlus. Datu saknes direktorijs saglabājas starp sesijām, tāpēc kešotie attēli saglabājas arī pēc dīkstāves kontrolpunkta.
+Ar `rediacc.hub.docker=per-user` katrs lietotājs saņem atsevišķu `dockerd`, kas viņa konteinerā pieejams kā `/var/run/docker.sock`. Lietotāji izpilda `docker build` un `docker run` bez priviliģētiem konteineriem un bez Docker-in-Docker, un neredz citu lietotāju konteinerus vai attēlus. Datu saknes direktorijs saglabājas starp sesijām, tāpēc kešotie attēli ir uz vietas arī pēc dīkstāves noildzes.
 
 ## Ierobežojumi
 
@@ -72,17 +73,19 @@ Etiķetes bez veidnes nosaukuma, `rediacc.hub.image` un `rediacc.hub.command`, d
 
 | Etiķete | Izpildās |
 |---|---|
-| `rediacc.hub.hook.on_create` | Pēc tam, kad konteiners pirmo reizi izveidots |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Pirms kontrolpunkta, lai apturētu procesus, kurus nevar iekļaut kontrolpunktā (X serveris, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Pēc atjaunošanas, lai tos restartētu |
+| `rediacc.hub.hook.on_create` | Pēc tam, kad konteiners izveidots, arī pēc dīkstāves noildzes |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Šajā versijā netiek izsaukts |
+| `rediacc.hub.hook.checkpoint.post_restore` | Šajā versijā netiek izsaukts |
 
-## Kontrolpunkts un dīkstāves noildze
+## Dīkstāves noildze
 
-Palaidiet Hub ar `--checkpoint` un `--idle-timeout`, kas nav nulle. Tad dīkstāvē esošiem konteineriem izveido kontrolpunktu, un lietotāja dēmons apstājas. Nākamā pierakstīšanās dažās sekundēs atjauno atvērtos failus, procesus un termināļa sesijas. Ja lietotājam trīs reizes pēc kārtas neizdodas kontrolpunkts, Hub pāriet uz šī lietotāja konteinera apturēšanu un izveidošanu no jauna. `--idle-timeout=0` atstāj konteinerus darboties bez laika ierobežojuma.
+Kad konteiners ir dīkstāvē ilgāk par `--idle-timeout`, Hub to noņem un aptur lietotāja dēmonu. Darbvieta un mājas mape saglabājas, izņemot īslaicīgajā režīmā. Nākamajā apmeklējuma reizē izveido jaunu konteineru. Faili darbvietā un mājas mapē ir uz vietas. Darbojušos programmu, termināļa sesiju un visa, kas instalēts citur konteinerā, vairs nav. `--idle-timeout=0` atstāj konteinerus darboties bez laika ierobežojuma.
+
+`--checkpoint` un etiķetei `rediacc.hub.checkpoint` šajā versijā nav ietekmes.
 
 ## Īslaicīgais režīms
 
-`rediacc.hub.mode=ephemeral` katrā pierakstīšanās reizē dod tīru vidi demonstrācijām, apmācībām vai CI. Darbvieta atrodas RAM, un, apturot konteineru, to noņem. Noklusējums `persistent` darbvietu saglabā.
+`rediacc.hub.mode=ephemeral` ar katru jaunu konteineru dod tīru vidi demonstrācijām, apmācībām vai CI. Darbvieta atrodas RAM, paliekošas mājas mapes nav, un visi faili pazūd līdz ar konteineru. Noklusējums `persistent` saglabā darbvietu un mājas mapi.
 
 ## Saistītās lapas
 

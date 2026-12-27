@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "사용자마다 자체 Docker 데몬을 가진 인증된 격리 컨테이너 환경을 제공하며, 필요할 때 시작하고 유휴 상태에서는 체크포인트합니다."
+description: "사용자마다 자체 Docker 데몬을 가진 인증된 격리 컨테이너 환경을 제공하며, 필요할 때 시작하고 유휴 상태에서는 제거합니다. 워크스페이스는 남습니다."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: ko
-sourceHash: "2daf3b35477632b8"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub는 OAuth2 로그인 뒤에서 사용자별 컨테이너 환경을 제공합니다. 사용자는 URL 하나를 열고, 아무 OAuth2 공급자로 인증하고, 개인 컨테이너에 들어갑니다. 컨테이너는 필요할 때 시작되고, 사용자마다 격리된 Docker 데몬을 받으며, 유휴 세션은 CRIU로 체크포인트되어 몇 초 만에 재개됩니다.
+Hub는 OAuth2 로그인 뒤에서 사용자별 컨테이너 환경을 제공합니다. 사용자는 URL 하나를 열고, 아무 OAuth2 공급자로 인증하고, 개인 컨테이너에 들어갑니다. 컨테이너는 필요할 때 시작되고, 사용자마다 격리된 Docker 데몬을 받으며, 유휴 컨테이너는 제거되고 워크스페이스는 남습니다.
 
 Hub는 리포지터리의 `docker-compose.yml`에 있는 서비스 하나의 레이블만으로 구성됩니다. 호스트의 서비스로 실행되며, 머신의 Rediacc 에이전트 명령인 `sudo renet hub install`로 머신에 설치합니다.
 
@@ -24,7 +24,7 @@ Hub는 리포지터리의 `docker-compose.yml`에 있는 서비스 하나의 레
 2. 세션 쿠키가 없으면 Hub는 OAuth2 공급자로 리다이렉트합니다.
 3. 로그인한 뒤 Hub는 사용자의 컨테이너를 찾습니다. 없으면 전용 Docker 데몬을 만들고 컨테이너를 시작합니다.
 4. 요청은 그 컨테이너로 프록시됩니다.
-5. 유휴 제한 시간이 지나면 컨테이너가 체크포인트되고 사용자의 데몬이 멈춰 메모리를 비웁니다. 다음 로그인에서는 둘 다 복원됩니다.
+5. 유휴 제한 시간이 지나면 컨테이너가 제거되고 사용자의 데몬이 멈춰 메모리를 비웁니다. 워크스페이스와 홈 폴더는 남습니다. 다음에 방문하면 새 컨테이너가 만들어집니다. 워크스페이스와 홈 폴더의 파일은 그대로 있습니다. 실행 중이던 프로그램, 터미널 세션, 컨테이너의 다른 위치에 설치한 것은 남아 있지 않습니다.
 
 ## Hub 설정
 
@@ -43,7 +43,6 @@ Hub는 리포지터리의 `docker-compose.yml`에 있는 서비스 하나의 레
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -83,9 +82,9 @@ Hub는 리포지터리의 `docker-compose.yml`에 있는 서비스 하나의 레
 
 | 플래그 | 기본값 | 의미 |
 |---|---|---|
-| `--idle-timeout` | `30m` | 이보다 오래 유휴인 컨테이너를 체크포인트하거나 중지 |
+| `--idle-timeout` | `30m` | 이보다 오래 유휴인 컨테이너를 제거합니다. 워크스페이스와 홈 폴더는 남습니다. |
 | `--max-containers` | `30` | 동시 컨테이너 최대 수 |
-| `--checkpoint` | 꺼짐 | 유휴 컨테이너를 CRIU로 체크포인트 |
+| `--checkpoint` | 꺼짐 | 이 버전에서는 효과가 없습니다. 유휴 컨테이너는 제거되고 워크스페이스는 남습니다 |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | 레이블이 이미지를 지정하지 않을 때 사용하는 이미지 |
 | `--port` | `7112` | Hub 수신 포트 |
 

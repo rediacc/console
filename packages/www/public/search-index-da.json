@@ -7689,7 +7689,7 @@
   {
     "id": "search-12057",
     "content": "Konfiguration af Hub",
-    "excerpt": "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, checkpoints og flygtig tilstand.",
+    "excerpt": "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, tidsgrænse ved inaktivitet og flygtig tilstand.",
     "category": "Documentation",
     "page": "/da/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-12058",
-    "content": "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, checkpoints og flygtig tilstand.",
-    "excerpt": "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, checkpoints og flygtig tilstand.",
+    "content": "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, tidsgrænse ved inaktivitet og flygtig tilstand.",
+    "excerpt": "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, tidsgrænse ved inaktivitet og flygtig tilstand.",
     "category": "Documentation",
     "page": "/da/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-12064",
     "content": "Docker pr. bruger",
-    "body": "Med rediacc.hub.docker=per-user får hver bruger sin egen dockerd, der er tilgængelig som /var/run/docker.sock i brugerens container. Brugerne kører docker build og docker run uden privilegerede containere eller Docker-in-Docker og kan ikke se andre brugeres containere eller images. Data-root bevares mellem sessioner, så cachede images overlever checkpoints ved inaktivitet.",
+    "body": "Med rediacc.hub.docker=per-user får hver bruger sin egen dockerd, der er tilgængelig som /var/run/docker.sock i brugerens container. Brugerne kører docker build og docker run uden privilegerede containere eller Docker-in-Docker og kan ikke se andre brugeres containere eller images. Data-root bevares mellem sessioner, så cachede images stadig er der efter en timeout ved inaktivitet.",
     "excerpt": "Med rediacc.hub.docker=per-user får hver bruger sin egen dockerd, der er tilgængelig som /var/run/docker.sock i brugerens container. Brugerne kører do...",
     "category": "Documentation",
     "page": "/da/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-12067",
     "content": "Livscyklus-hooks",
-    "body": "Hooks kører i containeren som containerbrugeren. | Label | Kører | |---|---| | rediacc.hub.hook.on_create | Når containeren er oprettet første gang | | rediacc.hub.hook.checkpoint.pre_dump | Før et checkpoint, for at stoppe processer, der ikke kan checkpointes (X-server, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Efter en gendannelse, for at starte dem igen |",
-    "excerpt": "Hooks kører i containeren som containerbrugeren. | Label | Kører | |---|---| | rediacc.hub.hook.on_create | Når containeren er oprettet første gang |...",
+    "body": "Hooks kører i containeren som containerbrugeren. | Label | Kører | |---|---| | rediacc.hub.hook.on_create | Når en container er oprettet, også efter en timeout ved inaktivitet | | rediacc.hub.hook.checkpoint.pre_dump | Kaldes ikke i denne version | | rediacc.hub.hook.checkpoint.post_restore | Kaldes ikke i denne version |",
+    "excerpt": "Hooks kører i containeren som containerbrugeren. | Label | Kører | |---|---| | rediacc.hub.hook.on_create | Når en container er oprettet, også efter e...",
     "category": "Documentation",
     "page": "/da/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-12068",
-    "content": "Checkpoint og tidsgrænse ved inaktivitet",
-    "body": "Start Hub med --checkpoint og en --idle-timeout, der ikke er nul. Så får inaktive containere et checkpoint, og brugerens daemon stopper. Ved næste login gendannes åbne filer, processer og terminalsessioner på få sekunder. Efter tre mislykkede checkpoints i træk for en bruger går Hub over til at stoppe og genskabe den brugers container. --idle-timeout=0 lader containerne køre på ubestemt tid.",
-    "excerpt": "Start Hub med --checkpoint og en --idle-timeout, der ikke er nul. Så får inaktive containere et checkpoint, og brugerens daemon stopper. Ved næste log...",
+    "content": "Tidsgrænse ved inaktivitet",
+    "body": "Når en container har været inaktiv længere end --idle-timeout, fjerner Hub den og stopper brugerens daemon. Arbejdsområdet og hjemmemappen bevares, undtagen i flygtig tilstand. Næste besøg opretter en ny container. Filerne i arbejdsområdet og i hjemmemappen er der. Kørende programmer, terminalsessioner og alt, der er installeret andre steder i containeren, er der ikke. --idle-timeout=0 lader containerne køre på ubestemt tid. --checkpoint og labelen rediacc.hub.checkpoint har ingen virkning i denne version.",
+    "excerpt": "Når en container har været inaktiv længere end --idle-timeout, fjerner Hub den og stopper brugerens daemon. Arbejdsområdet og hjemmemappen bevares, un...",
     "category": "Documentation",
     "page": "/da/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "da"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-12069",
     "content": "Flygtig tilstand",
-    "body": "rediacc.hub.mode=ephemeral giver et rent miljø ved hvert login, til demoer, undervisning eller CI. Arbejdsområdet ligger i RAM, og containeren fjernes ved stop. Standarden, persistent, bevarer arbejdsområdet.",
-    "excerpt": "rediacc.hub.mode=ephemeral giver et rent miljø ved hvert login, til demoer, undervisning eller CI. Arbejdsområdet ligger i RAM, og containeren fjernes...",
+    "body": "rediacc.hub.mode=ephemeral giver et rent miljø med hver ny container, til demoer, undervisning eller CI. Arbejdsområdet ligger i RAM, der er ingen blivende hjemmemappe, og alle filer forsvinder med containeren. Standarden, persistent, bevarer arbejdsområdet og hjemmemappen.",
+    "excerpt": "rediacc.hub.mode=ephemeral giver et rent miljø med hver ny container, til demoer, undervisning eller CI. Arbejdsområdet ligger i RAM, der er ingen bli...",
     "category": "Documentation",
     "page": "/da/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-12085",
     "content": "Revisionslog",
-    "body": "Hver brugerinitieret container- eller imagehændelse på en brugers daemon (create, start, stop, destroy, kill, pull, push) føjes som én JSON-linje til /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Loggen fortsætter på tværs af checkpoint og gendannelse. Begræns dens størrelse med logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Hver brugerinitieret container- eller imagehændelse på en brugers daemon (create, start, stop, destroy, kill, pull, push) føjes som én JSON-linje til /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Loggen fortsætter, når en container fjernes og en ny oprettes. Begræns dens størrelse med logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Hver brugerinitieret container- eller imagehændelse på en brugers daemon (create, start, stop, destroy, kill, pull, push) føjes som én JSON-linje til...",
     "category": "Documentation",
     "page": "/da/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-12086",
     "content": "Ryd op i forladte data",
-    "body": "Brugernes data-roots hober sig op på værter, der har kørt længe. Se først en forhåndsvisning, og fjern derefter dem, hvis daemon er væk, og som er ældre end grænsen (30 dage som standard): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Vil du køre det dagligt, så planlæg den anden kommando med værtens planlægger, for eksempel cron. --max-age tager timer, dage eller uger, såsom 12h, 30d eller 2w, men ikke 0.",
+    "body": "Brugernes data-roots hober sig op på værter, der har kørt længe. Se først en forhåndsvisning, og fjern derefter dem, hvis daemon er væk, og som er ældre end grænsen (30 dage som standard). De images, de indeholder, fjernes også: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Vil du køre det dagligt, så planlæg den anden kommando med værtens planlægger, for eksempel cron. --max-age tager timer, dage eller uger, såsom 12h, 30d eller 2w, men ikke 0.",
     "excerpt": "Brugernes data-roots hober sig op på værter, der har kørt længe. Se først en forhåndsvisning, og fjern derefter dem, hvis daemon er væk, og som er æld...",
     "category": "Documentation",
     "page": "/da/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-12089",
     "content": "Hub",
-    "excerpt": "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og checkpointes ved inaktivitet.",
+    "excerpt": "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og fjernes ved inaktivitet, mens arbejdsområdet bevares.",
     "category": "Documentation",
     "page": "/da/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-12090",
-    "content": "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og checkpointes ved inaktivitet.",
-    "excerpt": "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og checkpointes ved inaktivitet.",
+    "content": "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og fjernes ved inaktivitet, mens arbejdsområdet bevares.",
+    "excerpt": "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og fjernes ved inaktivitet, mens arbejdsområdet be...",
     "category": "Documentation",
     "page": "/da/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-12093",
     "content": "Hub",
-    "body": "# Hub Hub giver hver bruger sit eget containeriserede miljø bag OAuth2-login. Brugerne åbner én URL, logger ind hos en hvilken som helst OAuth2-udbyder og lander i en personlig container. Containerne startes efter behov, hver bruger får en isoleret Docker-daemon, og inaktive sessioner checkpointes med CRIU, så de genoptages på få sekunder. Hub konfigureres udelukkende med labels på én tjeneste i et repositorys docker-compose.yml. Den kører som en tjeneste på værten, installeret på maskinen med sudo renet hub install, en kommando i Rediacc-agenten på maskinen.",
+    "body": "# Hub Hub giver hver bruger sit eget containeriserede miljø bag OAuth2-login. Brugerne åbner én URL, logger ind hos en hvilken som helst OAuth2-udbyder og lander i en personlig container. Containerne startes efter behov, hver bruger får en isoleret Docker-daemon, og en inaktiv container fjernes, mens dens arbejdsområde bevares. Hub konfigureres udelukkende med labels på én tjeneste i et repositorys docker-compose.yml. Den kører som en tjeneste på værten, installeret på maskinen med sudo renet hub install, en kommando i Rediacc-agenten på maskinen.",
     "excerpt": "# Hub Hub giver hver bruger sit eget containeriserede miljø bag OAuth2-login. Brugerne åbner én URL, logger ind hos en hvilken som helst OAuth2-udbyde...",
     "category": "Documentation",
     "page": "/da/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-12094",
     "content": "Sådan virker det",
-    "body": "En bruger åbner code.example.com eller et andet konfigureret præfiks. Uden en sessionscookie omdirigerer Hub til OAuth2-udbyderen. Efter login finder Hub brugerens container. Findes der ingen, opretter den en dedikeret Docker-daemon og starter containeren. Anmodningerne videresendes til den container. Efter timeout ved inaktivitet checkpointes containeren, og brugerens daemon stopper for at frigøre hukommelse. Næste login gendanner begge dele.",
+    "body": "En bruger åbner code.example.com eller et andet konfigureret præfiks. Uden en sessionscookie omdirigerer Hub til OAuth2-udbyderen. Efter login finder Hub brugerens container. Findes der ingen, opretter den en dedikeret Docker-daemon og starter containeren. Anmodningerne videresendes til den container. Efter timeout ved inaktivitet fjernes containeren, og brugerens daemon stopper for at frigøre hukommelse. Arbejdsområdet og hjemmemappen bevares. Næste besøg opretter en ny container. Filerne i arbejdsområdet og i hjemmemappen er der. Kørende programmer, terminalsessioner og alt, der er installeret andre steder i containeren, er der ikke.",
     "excerpt": "En bruger åbner code.example.com eller et andet konfigureret præfiks. Uden en sessionscookie omdirigerer Hub til OAuth2-udbyderen. Efter login finder...",
     "category": "Documentation",
     "page": "/da/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-12095",
     "content": "Opsæt en Hub",
-    "body": "Føj Hub-tjenesten til repositoryets docker-compose.yml. Labelen rediacc.install_as=systemd kører den som en tjeneste på værten, hvilket daemons pr. bruger kræver: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Hver rute skal have sin egen Traefik-router, der peger på Hub-porten 7112. Læg OAuth2-indstillingerne og HUB_DOMAIN i hub/.env (se OAuth i Hub). Sæt også HUB_ALLOWED_GROUPS der til de grupper, hvis medlemmer må logge ind, adskilt af kommaer: uden den afviser Hub alle logins. Start repositoryet én gang med rdc repo up. Installer derefter værtstjenesten på maskinen som root. Kør kommandoen i mappen med compose-filen, fordi den læser repositoryets indstillinger derfra: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env tager de indstillinger med, som shellen allerede har, fordi sudo` alene smider dem væk. Mangler der en indstilling, som Hub ikke kan starte uden, nævner kommandoen den og skriver ingenting. Ellers starter den også Hub.",
+    "body": "Føj Hub-tjenesten til repositoryets docker-compose.yml. Labelen rediacc.install_as=systemd kører den som en tjeneste på værten, hvilket daemons pr. bruger kræver: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Hver rute skal have sin egen Traefik-router, der peger på Hub-porten 7112. Læg OAuth2-indstillingerne og HUB_DOMAIN i hub/.env (se OAuth i Hub). Sæt også HUB_ALLOWED_GROUPS der til de grupper, hvis medlemmer må logge ind, adskilt af kommaer: uden den afviser Hub alle logins. Start repositoryet én gang med rdc repo up. Installer derefter værtstjenesten på maskinen som root. Kør kommandoen i mappen med compose-filen, fordi den læser repositoryets indstillinger derfra: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env tager de indstillinger med, som shellen allerede har, fordi sudo` alene smider dem væk. Mangler der en indstilling, som Hub ikke kan starte uden, nævner kommandoen den og skriver ingenting. Ellers starter den også Hub.",
     "excerpt": "Føj Hub-tjenesten til repositoryets docker-compose.yml. Labelen rediacc.install_as=systemd kører den som en tjeneste på værten, hvilket daemons pr. br...",
     "category": "Documentation",
     "page": "/da/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-12097",
     "content": "Startflag",
-    "body": "| Flag | Standard | Betydning | |---|---|---| | --idle-timeout | 30m | Checkpoint eller stop containere, der har været inaktive længere end dette | | --max-containers | 30 | Maksimalt antal samtidige containere | | --checkpoint | fra | Checkpoint inaktive containere med CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image, der bruges, når ingen label angiver et | | --port | 7112 | Porten, Hub lytter på |",
-    "excerpt": "| Flag | Standard | Betydning | |---|---|---| | --idle-timeout | 30m | Checkpoint eller stop containere, der har været inaktive længere end dette | |...",
+    "body": "| Flag | Standard | Betydning | |---|---|---| | --idle-timeout | 30m | Fjern containere, der har været inaktive længere end dette. Deres arbejdsområde og hjemmemappe bevares. | | --max-containers | 30 | Maksimalt antal samtidige containere | | --checkpoint | fra | Ingen virkning i denne version: en inaktiv container fjernes, og dens arbejdsområde bevares | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image, der bruges, når ingen label angiver et | | --port | 7112 | Porten, Hub lytter på |",
+    "excerpt": "| Flag | Standard | Betydning | |---|---|---| | --idle-timeout | 30m | Fjern containere, der har været inaktive længere end dette. Deres arbejdsområde...",
     "category": "Documentation",
     "page": "/da/docs/hub",
     "fragment": "start-flags",

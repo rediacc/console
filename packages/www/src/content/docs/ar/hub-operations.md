@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ar
-sourceHash: "8ae9c34690d36135"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # عمليات Hub
@@ -28,7 +28,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-يستمر السجل عبر نقطة التفتيش والاستعادة. حدّد حجمه بـ `logrotate`:
+يستمر السجل عند إزالة حاوية وإنشاء حاوية جديدة. حدّد حجمه بـ `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -43,7 +43,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 ## تنظيف البيانات المهجورة
 
-تتراكم جذور بيانات المستخدمين على المضيفين طويلي التشغيل. عاين ثم أزل تلك التي اختفت خدمتها والأقدم من العتبة (30 يوماً افتراضياً):
+تتراكم جذور بيانات المستخدمين على المضيفين طويلي التشغيل. عاين ثم أزل تلك التي اختفت خدمتها والأقدم من العتبة (30 يوماً افتراضياً). وتُحذف الصور الموجودة فيها أيضاً:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

@@ -1,6 +1,6 @@
 ---
 title: "Configuração do Hub"
-description: "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, checkpoints e modo efémero."
+description: "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, tempo limite de inatividade e modo efémero."
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: pt
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Configuração do Hub
@@ -43,7 +43,7 @@ O comando pode usar `__SERVICE_IP__` (ou `${SERVICE_IP}`) para o endereço do pr
 
 ## Docker por utilizador
 
-Com `rediacc.hub.docker=per-user`, cada utilizador tem um `dockerd` dedicado, disponível como `/var/run/docker.sock` no seu contentor. Os utilizadores executam `docker build` e `docker run` sem contentores privilegiados nem Docker-in-Docker, e não veem os contentores nem as imagens de outros utilizadores. O data-root persiste entre sessões, pelo que as imagens em cache sobrevivem aos checkpoints por inatividade.
+Com `rediacc.hub.docker=per-user`, cada utilizador tem um `dockerd` dedicado, disponível como `/var/run/docker.sock` no seu contentor. Os utilizadores executam `docker build` e `docker run` sem contentores privilegiados nem Docker-in-Docker, e não veem os contentores nem as imagens de outros utilizadores. O data-root persiste entre sessões, pelo que as imagens em cache continuam lá depois de um tempo limite de inatividade.
 
 ## Limites
 
@@ -73,17 +73,19 @@ Os hooks correm no contentor como o utilizador do contentor.
 
 | Etiqueta | Corre |
 |---|---|
-| `rediacc.hub.hook.on_create` | Depois de o contentor ser criado pela primeira vez |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Antes de um checkpoint, para parar os processos que não podem ter checkpoint (servidor X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Depois de um restauro, para os reiniciar |
+| `rediacc.hub.hook.on_create` | Depois de um contentor ser criado, também após um tempo limite de inatividade |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Não é chamado nesta versão |
+| `rediacc.hub.hook.checkpoint.post_restore` | Não é chamado nesta versão |
 
-## Checkpoint e tempo limite de inatividade
+## Tempo limite de inatividade
 
-Inicie o Hub com `--checkpoint` e um `--idle-timeout` diferente de zero. Os contentores inativos passam então por um checkpoint e o daemon do utilizador pára. O início de sessão seguinte restaura em segundos os ficheiros abertos, os processos e as sessões de terminal. Após três falhas consecutivas de checkpoint de um utilizador, o Hub recorre a parar e recriar o contentor desse utilizador. O `--idle-timeout=0` mantém os contentores em execução indefinidamente.
+Quando um contentor fica inativo mais tempo do que `--idle-timeout`, o Hub remove-o e pára o daemon do utilizador. O espaço de trabalho e a pasta pessoal mantêm-se, exceto no modo efémero. A visita seguinte cria um contentor novo. Os ficheiros do espaço de trabalho e da pasta pessoal estão lá. Os programas em execução, as sessões de terminal e tudo o que foi instalado noutro local do contentor já não estão lá. O `--idle-timeout=0` mantém os contentores em execução indefinidamente.
+
+O `--checkpoint` e a etiqueta `rediacc.hub.checkpoint` não têm efeito nesta versão.
 
 ## Modo efémero
 
-O `rediacc.hub.mode=ephemeral` dá um ambiente limpo em cada início de sessão, para demonstrações, formação ou CI. O espaço de trabalho assenta em RAM e o contentor é removido ao parar. O predefinido, `persistent`, mantém o espaço de trabalho.
+O `rediacc.hub.mode=ephemeral` dá um ambiente limpo com cada contentor novo, para demonstrações, formação ou CI. O espaço de trabalho assenta em RAM, não há uma pasta pessoal duradoura e todos os ficheiros desaparecem com o contentor. O predefinido, `persistent`, mantém o espaço de trabalho e a pasta pessoal.
 
 ## Relacionado
 

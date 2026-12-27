@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Jedem Benutzer eine authentifizierte, isolierte Container-Umgebung mit eigenem Docker-Daemon geben, bei Bedarf gestartet und im Leerlauf per Checkpoint gesichert."
+description: "Jedem Benutzer eine authentifizierte, isolierte Container-Umgebung mit eigenem Docker-Daemon geben, bei Bedarf gestartet und im Leerlauf entfernt, während der Workspace erhalten bleibt."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: de
-sourceHash: "2daf3b35477632b8"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Der Hub stellt Container-Umgebungen pro Benutzer hinter einer OAuth2-Anmeldung bereit. Benutzer öffnen eine URL, authentifizieren sich bei einem beliebigen OAuth2-Anbieter und landen in einem persönlichen Container. Container starten bei Bedarf, jeder Benutzer erhält einen isolierten Docker-Daemon, und Sitzungen im Leerlauf werden mit CRIU per Checkpoint gesichert, sodass sie in Sekunden fortgesetzt werden.
+Der Hub stellt Container-Umgebungen pro Benutzer hinter einer OAuth2-Anmeldung bereit. Benutzer öffnen eine URL, authentifizieren sich bei einem beliebigen OAuth2-Anbieter und landen in einem persönlichen Container. Container starten bei Bedarf, jeder Benutzer erhält einen isolierten Docker-Daemon, und ein Container im Leerlauf wird entfernt, während sein Workspace erhalten bleibt.
 
 Der Hub wird vollständig über Labels an einem Dienst in der `docker-compose.yml` eines Repositorys konfiguriert. Er läuft als Dienst auf dem Host und wird auf der Maschine mit `sudo renet hub install` installiert, einem Befehl des Rediacc-Agenten auf der Maschine.
 
@@ -24,7 +24,7 @@ Der Hub wird vollständig über Labels an einem Dienst in der `docker-compose.ym
 2. Ohne Sitzungs-Cookie leitet der Hub zum OAuth2-Anbieter weiter.
 3. Nach der Anmeldung sucht der Hub den Container des Benutzers. Existiert keiner, legt er einen eigenen Docker-Daemon an und startet den Container.
 4. Anfragen werden an diesen Container weitergeleitet.
-5. Nach dem Leerlauf-Timeout wird der Container per Checkpoint gesichert, und der Daemon des Benutzers stoppt, um Speicher freizugeben. Die nächste Anmeldung stellt beides wieder her.
+5. Nach dem Leerlauf-Timeout wird der Container entfernt, und der Daemon des Benutzers stoppt, um Speicher freizugeben. Der Workspace und der Home-Ordner bleiben erhalten. Der nächste Aufruf legt einen neuen Container an. Die Dateien im Workspace und im Home-Ordner sind da. Laufende Programme, Terminalsitzungen und alles, was an anderer Stelle im Container installiert wurde, sind nicht mehr da.
 
 ## Einen Hub einrichten
 
@@ -43,7 +43,6 @@ Der Hub wird vollständig über Labels an einem Dienst in der `docker-compose.ym
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -83,9 +82,9 @@ Der Hub wird vollständig über Labels an einem Dienst in der `docker-compose.ym
 
 | Flag | Standard | Bedeutung |
 |---|---|---|
-| `--idle-timeout` | `30m` | Container, die länger im Leerlauf sind, per Checkpoint sichern oder stoppen |
+| `--idle-timeout` | `30m` | Container entfernen, die länger im Leerlauf sind. Ihr Workspace und ihr Home-Ordner bleiben erhalten. |
 | `--max-containers` | `30` | Maximale Zahl gleichzeitiger Container |
-| `--checkpoint` | aus | Leerlaufende Container mit CRIU per Checkpoint sichern |
+| `--checkpoint` | aus | Ohne Wirkung in dieser Version: Ein Container im Leerlauf wird entfernt, und sein Workspace bleibt erhalten |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image, das verwendet wird, wenn kein Label eines setzt |
 | `--port` | `7112` | Listen-Port des Hubs |
 

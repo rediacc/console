@@ -7689,7 +7689,7 @@
   {
     "id": "search-46137",
     "content": "Hub configureren",
-    "excerpt": "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, checkpoints en de tijdelijke modus.",
+    "excerpt": "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, inactiviteitstime-out en de tijdelijke modus.",
     "category": "Documentation",
     "page": "/nl/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-46138",
-    "content": "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, checkpoints en de tijdelijke modus.",
-    "excerpt": "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, checkpoints en de tijdelijke modus.",
+    "content": "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, inactiviteitstime-out en de tijdelijke modus.",
+    "excerpt": "Configureer Hub-omgevingen met labels: routes, containersjablonen, Docker per gebruiker, limieten, hooks, inactiviteitstime-out en de tijdelijke modus...",
     "category": "Documentation",
     "page": "/nl/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-46144",
     "content": "Docker per gebruiker",
-    "body": "Met rediacc.hub.docker=per-user krijgt elke gebruiker een eigen dockerd, beschikbaar als /var/run/docker.sock in zijn container. Gebruikers voeren docker build en docker run uit zonder geprivilegieerde containers of Docker-in-Docker, en kunnen de containers en images van andere gebruikers niet zien. De data-root blijft tussen sessies bestaan, zodat images in de cache bewaard blijven na een checkpoint bij inactiviteit.",
+    "body": "Met rediacc.hub.docker=per-user krijgt elke gebruiker een eigen dockerd, beschikbaar als /var/run/docker.sock in zijn container. Gebruikers voeren docker build en docker run uit zonder geprivilegieerde containers of Docker-in-Docker, en kunnen de containers en images van andere gebruikers niet zien. De data-root blijft tussen sessies bestaan, zodat images in de cache er na een time-out voor inactiviteit nog zijn.",
     "excerpt": "Met rediacc.hub.docker=per-user krijgt elke gebruiker een eigen dockerd, beschikbaar als /var/run/docker.sock in zijn container. Gebruikers voeren doc...",
     "category": "Documentation",
     "page": "/nl/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-46147",
     "content": "Lifecycle-hooks",
-    "body": "Hooks draaien in de container als de containergebruiker. | Label | Wordt uitgevoerd | |---|---| | rediacc.hub.hook.on_create | Nadat de container voor het eerst is aangemaakt | | rediacc.hub.hook.checkpoint.pre_dump | Vóór een checkpoint, om processen te stoppen die niet in een checkpoint kunnen (X-server, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Na een herstel, om ze opnieuw te starten |",
-    "excerpt": "Hooks draaien in de container als de containergebruiker. | Label | Wordt uitgevoerd | |---|---| | rediacc.hub.hook.on_create | Nadat de container voor...",
+    "body": "Hooks draaien in de container als de containergebruiker. | Label | Wordt uitgevoerd | |---|---| | rediacc.hub.hook.on_create | Nadat een container is aangemaakt, ook na een time-out voor inactiviteit | | rediacc.hub.hook.checkpoint.pre_dump | Wordt in deze versie niet aangeroepen | | rediacc.hub.hook.checkpoint.post_restore | Wordt in deze versie niet aangeroepen |",
+    "excerpt": "Hooks draaien in de container als de containergebruiker. | Label | Wordt uitgevoerd | |---|---| | rediacc.hub.hook.on_create | Nadat een container is...",
     "category": "Documentation",
     "page": "/nl/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-46148",
-    "content": "Checkpoint en inactiviteitstime-out",
-    "body": "Start Hub met --checkpoint en een --idle-timeout die niet nul is. Van inactieve containers wordt dan een checkpoint gemaakt en de daemon van de gebruiker stopt. Bij de volgende login zijn geopende bestanden, processen en terminalsessies binnen seconden hersteld. Na drie mislukte checkpoints achter elkaar voor een gebruiker valt Hub terug op het stoppen en opnieuw aanmaken van de container van die gebruiker. --idle-timeout=0 houdt containers onbeperkt actief.",
-    "excerpt": "Start Hub met --checkpoint en een --idle-timeout die niet nul is. Van inactieve containers wordt dan een checkpoint gemaakt en de daemon van de gebrui...",
+    "content": "Inactiviteitstime-out",
+    "body": "Wanneer een container langer dan --idle-timeout inactief is, verwijdert Hub hem en stopt de daemon van de gebruiker. De werkruimte en de thuismap blijven bestaan, behalve in de tijdelijke modus. Bij het volgende bezoek wordt een nieuwe container aangemaakt. De bestanden in de werkruimte en in de thuismap zijn er. Draaiende programma's, terminalsessies en alles wat elders in de container is geïnstalleerd, zijn er niet meer. --idle-timeout=0 houdt containers onbeperkt actief. --checkpoint en het label rediacc.hub.checkpoint hebben in deze versie geen effect.",
+    "excerpt": "Wanneer een container langer dan --idle-timeout inactief is, verwijdert Hub hem en stopt de daemon van de gebruiker. De werkruimte en de thuismap blij...",
     "category": "Documentation",
     "page": "/nl/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "nl"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-46149",
     "content": "Tijdelijke modus",
-    "body": "rediacc.hub.mode=ephemeral geeft bij elke login een schone omgeving, voor demo's, training of CI. De werkruimte staat in het RAM en de container wordt bij het stoppen verwijderd. De standaard, persistent, bewaart de werkruimte.",
-    "excerpt": "rediacc.hub.mode=ephemeral geeft bij elke login een schone omgeving, voor demo's, training of CI. De werkruimte staat in het RAM en de container wordt...",
+    "body": "rediacc.hub.mode=ephemeral geeft bij elke nieuwe container een schone omgeving, voor demo's, training of CI. De werkruimte staat in het RAM, er is geen blijvende thuismap, en alle bestanden verdwijnen met de container. De standaard, persistent, bewaart de werkruimte en de thuismap.",
+    "excerpt": "rediacc.hub.mode=ephemeral geeft bij elke nieuwe container een schone omgeving, voor demo's, training of CI. De werkruimte staat in het RAM, er is gee...",
     "category": "Documentation",
     "page": "/nl/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-46165",
     "content": "Auditlogboek",
-    "body": "Elke door een gebruiker gestarte container- of imagegebeurtenis op een daemon per gebruiker (create, start, stop, destroy, kill, pull, push) wordt als één JSON-regel toegevoegd aan /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Het logboek loopt door na een checkpoint en herstel. Begrens de grootte met logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Elke door een gebruiker gestarte container- of imagegebeurtenis op een daemon per gebruiker (create, start, stop, destroy, kill, pull, push) wordt als één JSON-regel toegevoegd aan /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Het logboek loopt door wanneer een container wordt verwijderd en een nieuwe wordt aangemaakt. Begrens de grootte met logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Elke door een gebruiker gestarte container- of imagegebeurtenis op een daemon per gebruiker (create, start, stop, destroy, kill, pull, push) wordt als...",
     "category": "Documentation",
     "page": "/nl/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-46166",
     "content": "Achtergebleven gegevens opruimen",
-    "body": "Op hosts die lang draaien, stapelen de data-roots per gebruiker zich op. Bekijk eerst en verwijder daarna de data-roots waarvan de daemon weg is en die ouder zijn dan de drempel (standaard 30 dagen): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Wilt u dit dagelijks uitvoeren, plan dan de tweede opdracht in met de planner van de host, zoals cron. --max-age accepteert uren, dagen of weken, zoals 12h, 30d of 2w, maar niet 0.",
+    "body": "Op hosts die lang draaien, stapelen de data-roots per gebruiker zich op. Bekijk eerst en verwijder daarna de data-roots waarvan de daemon weg is en die ouder zijn dan de drempel (standaard 30 dagen). De images daarin verdwijnen ook: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Wilt u dit dagelijks uitvoeren, plan dan de tweede opdracht in met de planner van de host, zoals cron. --max-age accepteert uren, dagen of weken, zoals 12h, 30d of 2w, maar niet 0.",
     "excerpt": "Op hosts die lang draaien, stapelen de data-roots per gebruiker zich op. Bekijk eerst en verwijder daarna de data-roots waarvan de daemon weg is en di...",
     "category": "Documentation",
     "page": "/nl/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-46169",
     "content": "Hub",
-    "excerpt": "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit een checkpoint krijgt.",
+    "excerpt": "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit wordt verwijderd, terwijl de werkruimte blijft bestaan.",
     "category": "Documentation",
     "page": "/nl/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-46170",
-    "content": "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit een checkpoint krijgt.",
-    "excerpt": "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit een chec...",
+    "content": "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit wordt verwijderd, terwijl de werkruimte blijft bestaan.",
+    "excerpt": "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit wordt ve...",
     "category": "Documentation",
     "page": "/nl/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-46173",
     "content": "Hub",
-    "body": "# Hub De Hub biedt per gebruiker een omgeving in een container achter een OAuth2-login. Gebruikers openen één URL, loggen in bij een willekeurige OAuth2-provider en komen in een persoonlijke container. Containers starten op verzoek, elke gebruiker krijgt een geïsoleerde Docker-daemon, en inactieve sessies krijgen met CRIU een checkpoint, zodat ze binnen enkele seconden weer verdergaan. De Hub wordt volledig geconfigureerd met labels op één dienst in het docker-compose.yml-bestand van een repository. De Hub draait als dienst op de host en wordt op de machine geïnstalleerd met sudo renet hub install, een opdracht van de Rediacc-agent op de machine.",
+    "body": "# Hub De Hub biedt per gebruiker een omgeving in een container achter een OAuth2-login. Gebruikers openen één URL, loggen in bij een willekeurige OAuth2-provider en komen in een persoonlijke container. Containers starten op verzoek, elke gebruiker krijgt een geïsoleerde Docker-daemon, en een inactieve container wordt verwijderd, terwijl de werkruimte blijft bestaan. De Hub wordt volledig geconfigureerd met labels op één dienst in het docker-compose.yml-bestand van een repository. De Hub draait als dienst op de host en wordt op de machine geïnstalleerd met sudo renet hub install, een opdracht van de Rediacc-agent op de machine.",
     "excerpt": "# Hub De Hub biedt per gebruiker een omgeving in een container achter een OAuth2-login. Gebruikers openen één URL, loggen in bij een willekeurige OAut...",
     "category": "Documentation",
     "page": "/nl/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-46174",
     "content": "Hoe het werkt",
-    "body": "Een gebruiker opent code.example.com, of een ander geconfigureerd voorvoegsel. Zonder sessiecookie stuurt de Hub door naar de OAuth2-provider. Na de login zoekt de Hub de container van de gebruiker. Is er geen, dan maakt de Hub een eigen Docker-daemon aan en start de container. Verzoeken worden via een proxy naar die container gestuurd. Na de time-out voor inactiviteit krijgt de container een checkpoint en stopt de daemon van de gebruiker om geheugen vrij te maken. Bij de volgende login worden beide hersteld.",
+    "body": "Een gebruiker opent code.example.com, of een ander geconfigureerd voorvoegsel. Zonder sessiecookie stuurt de Hub door naar de OAuth2-provider. Na de login zoekt de Hub de container van de gebruiker. Is er geen, dan maakt de Hub een eigen Docker-daemon aan en start de container. Verzoeken worden via een proxy naar die container gestuurd. Na de time-out voor inactiviteit wordt de container verwijderd en stopt de daemon van de gebruiker om geheugen vrij te maken. De werkruimte en de thuismap blijven bestaan. Bij het volgende bezoek wordt een nieuwe container aangemaakt. De bestanden in de werkruimte en in de thuismap zijn er. Draaiende programma's, terminalsessies en alles wat elders in de container is geïnstalleerd, zijn er niet meer.",
     "excerpt": "Een gebruiker opent code.example.com, of een ander geconfigureerd voorvoegsel. Zonder sessiecookie stuurt de Hub door naar de OAuth2-provider. Na de l...",
     "category": "Documentation",
     "page": "/nl/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-46175",
     "content": "Een Hub instellen",
-    "body": "Voeg de Hub-dienst toe aan het docker-compose.yml-bestand van de repository. Het label rediacc.install_as=systemd laat de Hub als hostdienst draaien, wat nodig is voor daemons per gebruiker: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Elke route heeft een eigen Traefik-router nodig die naar poort 7112 van de Hub wijst. Zet de OAuth2-instellingen en HUB_DOMAIN in hub/.env (zie Hub OAuth). Stel daar ook HUB_ALLOWED_GROUPS in op de groepen waarvan de leden mogen inloggen, gescheiden door komma's: zonder deze variabele weigert de Hub elke login. Start de repository eenmaal met rdc repo up. Installeer daarna als root de hostdienst op de machine. Voer de opdracht uit in de map van het compose-bestand, omdat die daar de instellingen van de repository leest: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env neemt de instellingen mee die de shell al heeft, omdat sudo` alleen ze weglaat. Ontbreekt een instelling zonder welke de Hub niet kan starten, dan noemt de opdracht die en schrijft niets weg. Anders start de opdracht ook de Hub.",
+    "body": "Voeg de Hub-dienst toe aan het docker-compose.yml-bestand van de repository. Het label rediacc.install_as=systemd laat de Hub als hostdienst draaien, wat nodig is voor daemons per gebruiker: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Elke route heeft een eigen Traefik-router nodig die naar poort 7112 van de Hub wijst. Zet de OAuth2-instellingen en HUB_DOMAIN in hub/.env (zie Hub OAuth). Stel daar ook HUB_ALLOWED_GROUPS in op de groepen waarvan de leden mogen inloggen, gescheiden door komma's: zonder deze variabele weigert de Hub elke login. Start de repository eenmaal met rdc repo up. Installeer daarna als root de hostdienst op de machine. Voer de opdracht uit in de map van het compose-bestand, omdat die daar de instellingen van de repository leest: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env neemt de instellingen mee die de shell al heeft, omdat sudo` alleen ze weglaat. Ontbreekt een instelling zonder welke de Hub niet kan starten, dan noemt de opdracht die en schrijft niets weg. Anders start de opdracht ook de Hub.",
     "excerpt": "Voeg de Hub-dienst toe aan het docker-compose.yml-bestand van de repository. Het label rediacc.install_as=systemd laat de Hub als hostdienst draaien,...",
     "category": "Documentation",
     "page": "/nl/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-46177",
     "content": "Startopties",
-    "body": "| Optie | Standaard | Betekenis | |---|---|---| | --idle-timeout | 30m | Containers die langer dan dit inactief zijn een checkpoint geven of stoppen | | --max-containers | 30 | Maximum aantal gelijktijdige containers | | --checkpoint | off | Inactieve containers met CRIU een checkpoint geven | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image die wordt gebruikt als geen label er een instelt | | --port | 7112 | Poort waarop de Hub luistert |",
-    "excerpt": "| Optie | Standaard | Betekenis | |---|---|---| | --idle-timeout | 30m | Containers die langer dan dit inactief zijn een checkpoint geven of stoppen |...",
+    "body": "| Optie | Standaard | Betekenis | |---|---|---| | --idle-timeout | 30m | Containers verwijderen die langer dan dit inactief zijn. Hun werkruimte en thuismap blijven bestaan. | | --max-containers | 30 | Maximum aantal gelijktijdige containers | | --checkpoint | off | Geen effect in deze versie: een inactieve container wordt verwijderd en de werkruimte blijft bestaan | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image die wordt gebruikt als geen label er een instelt | | --port | 7112 | Poort waarop de Hub luistert |",
+    "excerpt": "| Optie | Standaard | Betekenis | |---|---|---| | --idle-timeout | 30m | Containers verwijderen die langer dan dit inactief zijn. Hun werkruimte en th...",
     "category": "Documentation",
     "page": "/nl/docs/hub",
     "fragment": "start-flags",

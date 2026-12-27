@@ -1,6 +1,6 @@
 ---
 title: "Hub konfigūracija"
-description: "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, kontroliniai taškai ir laikinasis režimas."
+description: "Konfigūruokite Hub aplinkas žymomis: maršrutai, konteinerių šablonai, atskiras Docker kiekvienam naudotojui, ribos, kabliai, neveikos laiko riba ir laikinasis režimas."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: lt
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub konfigūracija
@@ -42,7 +43,7 @@ Komandoje galima naudoti `__SERVICE_IP__` (arba `${SERVICE_IP}`) konteinerio adr
 
 ## Atskiras Docker kiekvienam naudotojui
 
-Nustačius `rediacc.hub.docker=per-user`, kiekvienas naudotojas gauna atskirą `dockerd`, pasiekiamą jo konteineryje kaip `/var/run/docker.sock`. Naudotojai vykdo `docker build` ir `docker run` be privilegijuotų konteinerių ar Docker-in-Docker ir nemato kitų naudotojų konteinerių ar atvaizdžių. Duomenų šakninis katalogas išlieka tarp seansų, todėl podėlyje laikomi atvaizdžiai išsaugomi po neveikos kontrolinių taškų.
+Nustačius `rediacc.hub.docker=per-user`, kiekvienas naudotojas gauna atskirą `dockerd`, pasiekiamą jo konteineryje kaip `/var/run/docker.sock`. Naudotojai vykdo `docker build` ir `docker run` be privilegijuotų konteinerių ar Docker-in-Docker ir nemato kitų naudotojų konteinerių ar atvaizdžių. Duomenų šakninis katalogas išlieka tarp seansų, todėl podėlyje laikomi atvaizdžiai išlieka ir praėjus neveikos laiko ribai.
 
 ## Ribos
 
@@ -72,17 +73,19 @@ Kabliai vykdomi konteineryje konteinerio naudotojo vardu.
 
 | Žyma | Kada vykdoma |
 |---|---|
-| `rediacc.hub.hook.on_create` | Pirmą kartą sukūrus konteinerį |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Prieš kontrolinį tašką, kad būtų sustabdyti procesai, kurių į kontrolinį tašką įrašyti negalima (X serveris, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Po atkūrimo, kad jie būtų paleisti iš naujo |
+| `rediacc.hub.hook.on_create` | Sukūrus konteinerį, taip pat ir praėjus neveikos laiko ribai |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Šioje versijoje nekviečiamas |
+| `rediacc.hub.hook.checkpoint.post_restore` | Šioje versijoje nekviečiamas |
 
-## Kontrolinis taškas ir neveikos laiko riba
+## Neveikos laiko riba
 
-Paleiskite Hub su `--checkpoint` ir nenuline `--idle-timeout` reikšme. Tada neveiksniems konteineriams sukuriamas kontrolinis taškas, o naudotojo demonas sustabdomas. Kitas prisijungimas per kelias sekundes atkuria atvertus failus, procesus ir terminalo seansus. Po trijų iš eilės nepavykusių naudotojo kontrolinių taškų Hub pereina prie to naudotojo konteinerio sustabdymo ir sukūrimo iš naujo. `--idle-timeout=0` palieka konteinerius veikti neribotą laiką.
+Kai konteineris neveiklus ilgiau nei `--idle-timeout`, Hub jį pašalina ir sustabdo naudotojo demoną. Darbo aplinka ir namų aplankas išlieka, išskyrus laikinąjį režimą. Kitą kartą apsilankius sukuriamas naujas konteineris. Darbo aplinkoje ir namų aplanke esantys failai yra vietoje. Veikusių programų, terminalo seansų ir visko, kas įdiegta kitur konteineryje, nebėra. `--idle-timeout=0` palieka konteinerius veikti neribotą laiką.
+
+`--checkpoint` ir žyma `rediacc.hub.checkpoint` šioje versijoje neturi poveikio.
 
 ## Laikinasis režimas
 
-`rediacc.hub.mode=ephemeral` kiekvieną kartą prisijungus suteikia švarią aplinką, tinkamą demonstracijoms, mokymams ar CI. Darbo aplinka laikoma operatyviojoje atmintyje, o sustabdžius konteineris pašalinamas. Numatytasis režimas `persistent` darbo aplinką išsaugo.
+`rediacc.hub.mode=ephemeral` su kiekvienu nauju konteineriu suteikia švarią aplinką, tinkamą demonstracijoms, mokymams ar CI. Darbo aplinka laikoma operatyviojoje atmintyje, išliekančio namų aplanko nėra, o visi failai dingsta kartu su konteineriu. Numatytasis režimas `persistent` išsaugo darbo aplinką ir namų aplanką.
 
 ## Susiję puslapiai
 

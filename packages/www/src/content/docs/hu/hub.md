@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig ellenőrzőpontba kerül."
+description: "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig eltávolításra kerül, miközben a munkaterület megmarad."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: hu
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-A Hub felhasználónkénti konténeres környezeteket biztosít OAuth2-bejelentkezés mögött. A felhasználók egyetlen URL-t nyitnak meg, hitelesítik magukat bármely OAuth2-szolgáltatóval, és egy személyes konténerbe érkeznek. A konténerek igény szerint indulnak, minden felhasználó elszigetelt Docker-démont kap, a tétlen munkameneteket pedig a CRIU ellenőrzőpontba menti, így másodpercek alatt folytatódnak.
+A Hub felhasználónkénti konténeres környezeteket biztosít OAuth2-bejelentkezés mögött. A felhasználók egyetlen URL-t nyitnak meg, hitelesítik magukat bármely OAuth2-szolgáltatóval, és egy személyes konténerbe érkeznek. A konténerek igény szerint indulnak, minden felhasználó elszigetelt Docker-démont kap, a tétlen konténer pedig eltávolításra kerül, miközben a munkaterülete megmarad.
 
 A Hub teljes egészében egy adattár `docker-compose.yml` fájljának egy szolgáltatásán lévő címkékkel konfigurálható. Gazdagépes szolgáltatásként fut, amelyet a gépen a `sudo renet hub install` paranccsal telepíthet; ez a gépen futó Rediacc-ügynök parancsa.
 
@@ -23,7 +24,7 @@ A Hub teljes egészében egy adattár `docker-compose.yml` fájljának egy szolg
 2. Munkamenet-süti nélkül a Hub az OAuth2-szolgáltatóhoz irányít át.
 3. A bejelentkezés után a Hub megkeresi a felhasználó konténerét. Ha nincs ilyen, létrehoz egy dedikált Docker-démont, és elindítja a konténert.
 4. A kérések proxyn keresztül ehhez a konténerhez jutnak.
-5. A tétlenségi időkorlát után a konténer állapota ellenőrzőpontba kerül, a felhasználó démonja pedig leáll, hogy memória szabaduljon fel. A következő bejelentkezés mindkettőt visszaállítja.
+5. A tétlenségi időkorlát után a konténer eltávolításra kerül, a felhasználó démonja pedig leáll, hogy memória szabaduljon fel. A munkaterület és a kezdőkönyvtár megmarad. A következő látogatás új konténert hoz létre. A munkaterületen és a kezdőkönyvtárban lévő fájlok megvannak. A futó programok, a terminálmunkamenetek és a konténerben máshová telepített programok nincsenek meg.
 
 ## Hub beállítása
 
@@ -42,7 +43,6 @@ A Hub teljes egészében egy adattár `docker-compose.yml` fájljának egy szolg
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ A Hub teljes egészében egy adattár `docker-compose.yml` fájljának egy szolg
 
 | Kapcsoló | Alapértelmezés | Jelentés |
 |---|---|---|
-| `--idle-timeout` | `30m` | Az ennél hosszabb ideje tétlen konténerek ellenőrzőpontba mentése vagy leállítása |
+| `--idle-timeout` | `30m` | Az ennél hosszabb ideje tétlen konténerek eltávolítása. A munkaterületük és a kezdőkönyvtáruk megmarad. |
 | `--max-containers` | `30` | Az egyidejűleg futó konténerek maximális száma |
-| `--checkpoint` | kikapcsolva | A tétlen konténerek ellenőrzőpontba mentése CRIU-val |
+| `--checkpoint` | kikapcsolva | Ebben a verzióban nincs hatása: a tétlen konténer eltávolításra kerül, a munkaterülete pedig megmarad |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | A használt lemezkép, ha egyik címke sem ad meg mást |
 | `--port` | `7112` | A Hub figyelőportja |
 

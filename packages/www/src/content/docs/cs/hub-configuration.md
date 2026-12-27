@@ -1,6 +1,6 @@
 ---
 title: "Konfigurace Hubu"
-description: "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, checkpointy a dočasný režim."
+description: "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, limit nečinnosti a dočasný režim."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: cs
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfigurace Hubu
@@ -42,7 +43,7 @@ Příkaz může použít `__SERVICE_IP__` (nebo `${SERVICE_IP}`) pro vlastní ad
 
 ## Docker pro každého uživatele
 
-S `rediacc.hub.docker=per-user` dostane každý uživatel vlastní `dockerd`, v kontejneru dostupný jako `/var/run/docker.sock`. Uživatelé spouštějí `docker build` a `docker run` bez privilegovaných kontejnerů a bez Dockeru v Dockeru a nevidí kontejnery ani obrazy ostatních uživatelů. Datový kořenový adresář přetrvává mezi relacemi, takže obrazy v mezipaměti přežijí i checkpointy po nečinnosti.
+S `rediacc.hub.docker=per-user` dostane každý uživatel vlastní `dockerd`, v kontejneru dostupný jako `/var/run/docker.sock`. Uživatelé spouštějí `docker build` a `docker run` bez privilegovaných kontejnerů a bez Dockeru v Dockeru a nevidí kontejnery ani obrazy ostatních uživatelů. Datový kořenový adresář přetrvává mezi relacemi, takže obrazy v mezipaměti tam zůstanou i po uplynutí limitu nečinnosti.
 
 ## Limity
 
@@ -72,17 +73,19 @@ Hooky běží v kontejneru pod uživatelem kontejneru.
 
 | Štítek | Spouští se |
 |---|---|
-| `rediacc.hub.hook.on_create` | Po prvním vytvoření kontejneru |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Před checkpointem, k zastavení procesů, které checkpoint neumožňují (X server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Po obnovení, k jejich opětovnému spuštění |
+| `rediacc.hub.hook.on_create` | Po vytvoření kontejneru, také po uplynutí limitu nečinnosti |
+| `rediacc.hub.hook.checkpoint.pre_dump` | V této verzi se nevolá |
+| `rediacc.hub.hook.checkpoint.post_restore` | V této verzi se nevolá |
 
-## Checkpoint a časový limit nečinnosti
+## Časový limit nečinnosti
 
-Spusťte Hub s `--checkpoint` a nenulovým `--idle-timeout`. U nečinných kontejnerů se pak vytvoří checkpoint a démon uživatele se zastaví. Při dalším přihlášení se během několika sekund obnoví otevřené soubory, procesy a relace terminálu. Po třech neúspěšných checkpointech za sebou u jednoho uživatele Hub přejde na zastavování a opětovné vytváření jeho kontejneru. `--idle-timeout=0` nechá kontejnery běžet bez časového omezení.
+Když je kontejner nečinný déle než `--idle-timeout`, Hub ho odstraní a zastaví démona uživatele. Pracovní prostor a domovská složka zůstanou, s výjimkou dočasného režimu. Další návštěva vytvoří nový kontejner. Soubory v pracovním prostoru a v domovské složce tam jsou. Spuštěné programy, relace terminálu a vše, co bylo nainstalováno jinde v kontejneru, tam už nejsou. `--idle-timeout=0` nechá kontejnery běžet bez časového omezení.
+
+`--checkpoint` a štítek `rediacc.hub.checkpoint` nemají v této verzi žádný účinek.
 
 ## Dočasný režim
 
-`rediacc.hub.mode=ephemeral` poskytne při každém přihlášení čisté prostředí, například pro ukázky, školení nebo CI. Pracovní prostor leží v paměti RAM a kontejner se při zastavení odstraní. Výchozí režim `persistent` pracovní prostor zachovává.
+`rediacc.hub.mode=ephemeral` poskytne s každým novým kontejnerem čisté prostředí, například pro ukázky, školení nebo CI. Pracovní prostor leží v paměti RAM, trvalá domovská složka neexistuje a všechny soubory zmizí spolu s kontejnerem. Výchozí režim `persistent` zachovává pracovní prostor a domovskou složku.
 
 ## Související
 

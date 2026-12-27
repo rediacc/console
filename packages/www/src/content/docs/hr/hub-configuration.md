@@ -1,6 +1,6 @@
 ---
 title: "Konfiguracija usluge Hub"
-description: "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, kontrolne točke i efemerni način rada."
+description: "Konfigurirajte Hub okruženja oznakama: rute, predloške spremnika, Docker po korisniku, ograničenja, kuke, istek neaktivnosti i efemerni način rada."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: hr
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfiguracija usluge Hub
@@ -42,7 +43,7 @@ Naredba može koristiti `__SERVICE_IP__` (ili `${SERVICE_IP}`) za vlastitu adres
 
 ## Docker po korisniku
 
-Uz `rediacc.hub.docker=per-user` svaki korisnik dobiva zaseban `dockerd`, dostupan kao `/var/run/docker.sock` u njegovu spremniku. Korisnici pokreću `docker build` i `docker run` bez povlaštenih spremnika i bez postupka Docker-in-Docker, a ne vide spremnike ni slike drugih korisnika. Data-root ostaje sačuvan između sesija, pa predmemorirane slike preživljavaju kontrolne točke zbog neaktivnosti.
+Uz `rediacc.hub.docker=per-user` svaki korisnik dobiva zaseban `dockerd`, dostupan kao `/var/run/docker.sock` u njegovu spremniku. Korisnici pokreću `docker build` i `docker run` bez povlaštenih spremnika i bez postupka Docker-in-Docker, a ne vide spremnike ni slike drugih korisnika. Data-root ostaje sačuvan između sesija, pa su predmemorirane slike i dalje ondje nakon isteka vremena neaktivnosti.
 
 ## Ograničenja
 
@@ -72,17 +73,19 @@ Kuke se izvode u spremniku kao korisnik spremnika.
 
 | Oznaka | Izvodi se |
 |---|---|
-| `rediacc.hub.hook.on_create` | Nakon prvog stvaranja spremnika |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Prije kontrolne točke, radi zaustavljanja procesa za koje se ne može napraviti kontrolna točka (X poslužitelj, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Nakon obnove, radi njihova ponovnog pokretanja |
+| `rediacc.hub.hook.on_create` | Nakon stvaranja spremnika, također nakon isteka vremena neaktivnosti |
+| `rediacc.hub.hook.checkpoint.pre_dump` | U ovoj se verziji ne poziva |
+| `rediacc.hub.hook.checkpoint.post_restore` | U ovoj se verziji ne poziva |
 
-## Kontrolna točka i istek neaktivnosti
+## Istek neaktivnosti
 
-Pokrenite Hub s `--checkpoint` i vrijednošću `--idle-timeout` različitom od nule. Tada se za neaktivne spremnike stvara kontrolna točka, a korisnikov se daemon zaustavlja. Sljedeća prijava u nekoliko sekundi obnavlja otvorene datoteke, procese i terminalske sesije. Nakon tri uzastopna neuspjeha kontrolne točke za nekog korisnika Hub umjesto toga zaustavlja i ponovno stvara spremnik tog korisnika. `--idle-timeout=0` ostavlja spremnike pokrenutima neograničeno.
+Kada je spremnik neaktivan dulje od `--idle-timeout`, Hub ga uklanja i zaustavlja korisnikov daemon. Radni prostor i početna mapa ostaju, osim u efemernom načinu rada. Sljedeći posjet stvara novi spremnik. Datoteke u radnom prostoru i u početnoj mapi su ondje. Pokrenuti programi, terminalske sesije i sve što je instalirano drugdje u spremniku više nisu ondje. `--idle-timeout=0` ostavlja spremnike pokrenutima neograničeno.
+
+`--checkpoint` i oznaka `rediacc.hub.checkpoint` nemaju učinka u ovoj verziji.
 
 ## Efemerni način rada
 
-`rediacc.hub.mode=ephemeral` daje čisto okruženje pri svakoj prijavi, za demonstracije, obuke ili CI. Radni prostor nalazi se u RAM-u, a spremnik se uklanja pri zaustavljanju. Zadani način, `persistent`, čuva radni prostor.
+`rediacc.hub.mode=ephemeral` daje čisto okruženje sa svakim novim spremnikom, za demonstracije, obuke ili CI. Radni prostor nalazi se u RAM-u, trajne početne mape nema, a sve datoteke nestaju zajedno sa spremnikom. Zadani način, `persistent`, čuva radni prostor i početnu mapu.
 
 ## Povezano
 

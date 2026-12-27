@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Offri a ogni utente un ambiente container autenticato e isolato con il proprio daemon Docker, avviato su richiesta e sottoposto a checkpoint quando è inattivo."
+description: "Offri a ogni utente un ambiente container autenticato e isolato con il proprio daemon Docker, avviato su richiesta e rimosso quando è inattivo, mentre il workspace resta."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: it
-sourceHash: "2daf3b35477632b8"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-L'Hub offre ambienti containerizzati per utente dietro un accesso OAuth2. Gli utenti aprono un unico URL, si autenticano con un qualsiasi provider OAuth2 e arrivano in un container personale. Ogni container si avvia su richiesta, ogni utente ottiene un daemon Docker isolato, e le sessioni inattive vengono sottoposte a checkpoint con CRIU in modo da riprendere in pochi secondi.
+L'Hub offre ambienti containerizzati per utente dietro un accesso OAuth2. Gli utenti aprono un unico URL, si autenticano con un qualsiasi provider OAuth2 e arrivano in un container personale. Ogni container si avvia su richiesta, ogni utente ottiene un daemon Docker isolato, e un container inattivo viene rimosso mentre il suo workspace resta.
 
 L'Hub si configura interamente con le etichette su un servizio del `docker-compose.yml` di un repository. Gira come servizio sull'host, installato sulla macchina con `sudo renet hub install`, un comando dell'agente Rediacc sulla macchina.
 
@@ -24,7 +24,7 @@ L'Hub si configura interamente con le etichette su un servizio del `docker-compo
 2. Senza un cookie di sessione, l'Hub reindirizza al provider OAuth2.
 3. Dopo l'accesso, l'Hub cerca il container dell'utente. Se non esiste, crea un daemon Docker dedicato e avvia il container.
 4. Le richieste vengono inoltrate in proxy a quel container.
-5. Dopo il timeout di inattività, il container viene sottoposto a checkpoint e il daemon dell'utente si ferma per liberare memoria. Il successivo accesso ripristina entrambi.
+5. Dopo il timeout di inattività, il container viene rimosso e il daemon dell'utente si ferma per liberare memoria. Il workspace e la cartella home restano. La visita successiva crea un nuovo container. I file nel workspace e nella cartella home ci sono. I programmi in esecuzione, le sessioni di terminale e tutto ciò che è stato installato altrove nel container non ci sono più.
 
 ## Configurare un Hub
 
@@ -43,7 +43,6 @@ L'Hub si configura interamente con le etichette su un servizio del `docker-compo
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -83,9 +82,9 @@ L'Hub si configura interamente con le etichette su un servizio del `docker-compo
 
 | Flag | Predefinito | Significato |
 |---|---|---|
-| `--idle-timeout` | `30m` | Sottopone a checkpoint o ferma i container inattivi da più di questo tempo |
+| `--idle-timeout` | `30m` | Rimuove i container inattivi da più di questo tempo. Il loro workspace e la cartella home restano. |
 | `--max-containers` | `30` | Numero massimo di container simultanei |
-| `--checkpoint` | disattivato | Sottopone a checkpoint con CRIU i container inattivi |
+| `--checkpoint` | disattivato | Nessun effetto in questa versione: un container inattivo viene rimosso e il suo workspace resta |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Immagine usata quando nessuna etichetta ne imposta una |
 | `--port` | `7112` | Porta di ascolto dell'Hub |
 

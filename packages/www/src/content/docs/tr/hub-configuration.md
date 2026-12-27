@@ -1,6 +1,6 @@
 ---
 title: "Hub Yapılandırması"
-description: "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, kontrol noktaları ve geçici mod."
+description: "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, boşta zaman aşımı ve geçici mod."
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: tr
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub Yapılandırması
@@ -43,7 +43,7 @@ Komut, konteynerin kendi adresi için `__SERVICE_IP__` (veya `${SERVICE_IP}`) ku
 
 ## Kullanıcı başına Docker
 
-`rediacc.hub.docker=per-user` ile her kullanıcı, konteynerinde `/var/run/docker.sock` olarak bulunan özel bir `dockerd` alır. Kullanıcılar ayrıcalıklı konteyner veya Docker-in-Docker olmadan `docker build` ve `docker run` çalıştırır; diğer kullanıcıların konteynerlerini veya imajlarını göremez. Veri kökü oturumlar arasında kalıcıdır; bu yüzden önbelleğe alınmış imajlar boşta kontrol noktalarından sağ çıkar.
+`rediacc.hub.docker=per-user` ile her kullanıcı, konteynerinde `/var/run/docker.sock` olarak bulunan özel bir `dockerd` alır. Kullanıcılar ayrıcalıklı konteyner veya Docker-in-Docker olmadan `docker build` ve `docker run` çalıştırır; diğer kullanıcıların konteynerlerini veya imajlarını göremez. Veri kökü oturumlar arasında kalıcıdır; bu yüzden önbelleğe alınmış imajlar boşta zaman aşımından sonra da yerindedir.
 
 ## Limitler
 
@@ -73,17 +73,19 @@ Kancalar konteynerde, konteyner kullanıcısı olarak çalışır.
 
 | Etiket | Ne zaman çalışır |
 |---|---|
-| `rediacc.hub.hook.on_create` | Konteyner ilk oluşturulduktan sonra |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Bir kontrol noktasından önce, kontrol noktasına alınamayan süreçleri (X sunucusu, dbus) durdurmak için |
-| `rediacc.hub.hook.checkpoint.post_restore` | Bir geri yüklemeden sonra, onları yeniden başlatmak için |
+| `rediacc.hub.hook.on_create` | Bir konteyner oluşturulduktan sonra, boşta zaman aşımından sonra da |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Bu sürümde çağrılmaz |
+| `rediacc.hub.hook.checkpoint.post_restore` | Bu sürümde çağrılmaz |
 
-## Kontrol noktası ve boşta zaman aşımı
+## Boşta zaman aşımı
 
-Hub'ı `--checkpoint` ve sıfırdan farklı bir `--idle-timeout` ile başlatın. Boştaki konteynerler bu durumda kontrol noktasına alınır ve kullanıcının daemon'u durur. Bir sonraki oturum açma, açık dosyaları, süreçleri ve terminal oturumlarını saniyeler içinde geri yükler. Bir kullanıcı için art arda üç kontrol noktası hatasından sonra Hub, o kullanıcının konteynerini durdurup yeniden oluşturmaya geri döner. `--idle-timeout=0` konteynerleri süresiz çalışır tutar.
+Bir konteyner `--idle-timeout` süresinden uzun boşta kaldığında Hub onu kaldırır ve kullanıcının daemon'unu durdurur. Geçici mod dışında çalışma alanı ve ana dizin kalır. Bir sonraki ziyaret yeni bir konteyner oluşturur. Çalışma alanındaki ve ana dizindeki dosyalar yerindedir. Çalışan programlar, terminal oturumları ve konteynerde başka yere kurulanlar ise yoktur. `--idle-timeout=0` konteynerleri süresiz çalışır tutar.
+
+`--checkpoint` ve `rediacc.hub.checkpoint` etiketinin bu sürümde etkisi yoktur.
 
 ## Geçici mod
 
-`rediacc.hub.mode=ephemeral`, demolar, eğitim veya CI için her oturum açmada temiz bir ortam verir. Çalışma alanı RAM destekli olur ve konteyner durdurulunca kaldırılır. Varsayılan `persistent`, çalışma alanını korur.
+`rediacc.hub.mode=ephemeral`, demolar, eğitim veya CI için her yeni konteynerle temiz bir ortam verir. Çalışma alanı RAM destekli olur, kalıcı bir ana dizin yoktur ve tüm dosyalar konteynerle birlikte yok olur. Varsayılan `persistent`, çalışma alanını ve ana dizini korur.
 
 ## İlgili sayfalar
 

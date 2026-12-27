@@ -11086,7 +11086,7 @@
   {
     "id": "search-65593",
     "content": "Hub Yapılandırması",
-    "excerpt": "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, kontrol noktaları ve geçici mod.",
+    "excerpt": "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, boşta zaman aşımı ve geçici mod.",
     "category": "Documentation",
     "page": "/tr/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -11095,8 +11095,8 @@
   },
   {
     "id": "search-65594",
-    "content": "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, kontrol noktaları ve geçici mod.",
-    "excerpt": "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, kontrol noktaları ve geçici mod.",
+    "content": "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, boşta zaman aşımı ve geçici mod.",
+    "excerpt": "Hub ortamlarını etiketlerle yapılandırın: rotalar, konteyner şablonları, kullanıcı başına Docker, limitler, kancalar, boşta zaman aşımı ve geçici mod.",
     "category": "Documentation",
     "page": "/tr/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -11161,7 +11161,7 @@
   {
     "id": "search-65600",
     "content": "Kullanıcı başına Docker",
-    "body": "rediacc.hub.docker=per-user ile her kullanıcı, konteynerinde /var/run/docker.sock olarak bulunan özel bir dockerd alır. Kullanıcılar ayrıcalıklı konteyner veya Docker-in-Docker olmadan docker build ve docker run çalıştırır; diğer kullanıcıların konteynerlerini veya imajlarını göremez. Veri kökü oturumlar arasında kalıcıdır; bu yüzden önbelleğe alınmış imajlar boşta kontrol noktalarından sağ çıkar.",
+    "body": "rediacc.hub.docker=per-user ile her kullanıcı, konteynerinde /var/run/docker.sock olarak bulunan özel bir dockerd alır. Kullanıcılar ayrıcalıklı konteyner veya Docker-in-Docker olmadan docker build ve docker run çalıştırır; diğer kullanıcıların konteynerlerini veya imajlarını göremez. Veri kökü oturumlar arasında kalıcıdır; bu yüzden önbelleğe alınmış imajlar boşta zaman aşımından sonra da yerindedir.",
     "excerpt": "rediacc.hub.docker=per-user ile her kullanıcı, konteynerinde /var/run/docker.sock olarak bulunan özel bir dockerd alır. Kullanıcılar ayrıcalıklı konte...",
     "category": "Documentation",
     "page": "/tr/docs/hub-configuration",
@@ -11197,8 +11197,8 @@
   {
     "id": "search-65603",
     "content": "Yaşam döngüsü kancaları",
-    "body": "Kancalar konteynerde, konteyner kullanıcısı olarak çalışır. | Etiket | Ne zaman çalışır | |---|---| | rediacc.hub.hook.on_create | Konteyner ilk oluşturulduktan sonra | | rediacc.hub.hook.checkpoint.pre_dump | Bir kontrol noktasından önce, kontrol noktasına alınamayan süreçleri (X sunucusu, dbus) durdurmak için | | rediacc.hub.hook.checkpoint.post_restore | Bir geri yüklemeden sonra, onları yeniden başlatmak için |",
-    "excerpt": "Kancalar konteynerde, konteyner kullanıcısı olarak çalışır. | Etiket | Ne zaman çalışır | |---|---| | rediacc.hub.hook.on_create | Konteyner ilk oluşt...",
+    "body": "Kancalar konteynerde, konteyner kullanıcısı olarak çalışır. | Etiket | Ne zaman çalışır | |---|---| | rediacc.hub.hook.on_create | Bir konteyner oluşturulduktan sonra, boşta zaman aşımından sonra da | | rediacc.hub.hook.checkpoint.pre_dump | Bu sürümde çağrılmaz | | rediacc.hub.hook.checkpoint.post_restore | Bu sürümde çağrılmaz |",
+    "excerpt": "Kancalar konteynerde, konteyner kullanıcısı olarak çalışır. | Etiket | Ne zaman çalışır | |---|---| | rediacc.hub.hook.on_create | Bir konteyner oluşt...",
     "category": "Documentation",
     "page": "/tr/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -11208,12 +11208,12 @@
   },
   {
     "id": "search-65604",
-    "content": "Kontrol noktası ve boşta zaman aşımı",
-    "body": "Hub'ı --checkpoint ve sıfırdan farklı bir --idle-timeout ile başlatın. Boştaki konteynerler bu durumda kontrol noktasına alınır ve kullanıcının daemon'u durur. Bir sonraki oturum açma, açık dosyaları, süreçleri ve terminal oturumlarını saniyeler içinde geri yükler. Bir kullanıcı için art arda üç kontrol noktası hatasından sonra Hub, o kullanıcının konteynerini durdurup yeniden oluşturmaya geri döner. --idle-timeout=0 konteynerleri süresiz çalışır tutar.",
-    "excerpt": "Hub'ı --checkpoint ve sıfırdan farklı bir --idle-timeout ile başlatın. Boştaki konteynerler bu durumda kontrol noktasına alınır ve kullanıcının daemon...",
+    "content": "Boşta zaman aşımı",
+    "body": "Bir konteyner --idle-timeout süresinden uzun boşta kaldığında Hub onu kaldırır ve kullanıcının daemon'unu durdurur. Geçici mod dışında çalışma alanı ve ana dizin kalır. Bir sonraki ziyaret yeni bir konteyner oluşturur. Çalışma alanındaki ve ana dizindeki dosyalar yerindedir. Çalışan programlar, terminal oturumları ve konteynerde başka yere kurulanlar ise yoktur. --idle-timeout=0 konteynerleri süresiz çalışır tutar. --checkpoint ve rediacc.hub.checkpoint etiketinin bu sürümde etkisi yoktur.",
+    "excerpt": "Bir konteyner --idle-timeout süresinden uzun boşta kaldığında Hub onu kaldırır ve kullanıcının daemon'unu durdurur. Geçici mod dışında çalışma alanı v...",
     "category": "Documentation",
     "page": "/tr/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "tr"
@@ -11221,8 +11221,8 @@
   {
     "id": "search-65605",
     "content": "Geçici mod",
-    "body": "rediacc.hub.mode=ephemeral, demolar, eğitim veya CI için her oturum açmada temiz bir ortam verir. Çalışma alanı RAM destekli olur ve konteyner durdurulunca kaldırılır. Varsayılan persistent, çalışma alanını korur.",
-    "excerpt": "rediacc.hub.mode=ephemeral, demolar, eğitim veya CI için her oturum açmada temiz bir ortam verir. Çalışma alanı RAM destekli olur ve konteyner durduru...",
+    "body": "rediacc.hub.mode=ephemeral, demolar, eğitim veya CI için her yeni konteynerle temiz bir ortam verir. Çalışma alanı RAM destekli olur, kalıcı bir ana dizin yoktur ve tüm dosyalar konteynerle birlikte yok olur. Varsayılan persistent, çalışma alanını ve ana dizini korur.",
+    "excerpt": "rediacc.hub.mode=ephemeral, demolar, eğitim veya CI için her yeni konteynerle temiz bir ortam verir. Çalışma alanı RAM destekli olur, kalıcı bir ana d...",
     "category": "Documentation",
     "page": "/tr/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -11395,7 +11395,7 @@
   {
     "id": "search-65621",
     "content": "Denetim günlüğü",
-    "body": "Kullanıcı başına bir daemon'daki kullanıcı kaynaklı her konteyner veya imaj olayı (create, start, stop, destroy, kill, pull, push), /var/log/rediacc/hub/<user>.log dosyasına tek bir JSON satırı olarak eklenir: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Günlük, kontrol noktası ve geri yükleme boyunca devam eder. Boyutunu logrotate ile sınırlayın: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Kullanıcı başına bir daemon'daki kullanıcı kaynaklı her konteyner veya imaj olayı (create, start, stop, destroy, kill, pull, push), /var/log/rediacc/hub/<user>.log dosyasına tek bir JSON satırı olarak eklenir: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Bir konteyner kaldırılıp yenisi oluşturulduğunda günlük devam eder. Boyutunu logrotate ile sınırlayın: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Kullanıcı başına bir daemon'daki kullanıcı kaynaklı her konteyner veya imaj olayı (create, start, stop, destroy, kill, pull, push), /var/log/rediacc/h...",
     "category": "Documentation",
     "page": "/tr/docs/hub-operations",
@@ -11407,7 +11407,7 @@
   {
     "id": "search-65622",
     "content": "Terk edilmiş verileri temizleme",
-    "body": "Kullanıcı başına veri kökleri uzun süre çalışan ana makinelerde birikir. Daemon'u kalmamış ve eşikten (varsayılan olarak 30 gün) eski olanları önce önizleyin, ardından kaldırın: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Günlük çalıştırmak için ikinci komutu ana makinenin zamanlayıcısıyla, örneğin cron ile zamanlayın. --max-age, 12h, 30d veya 2w gibi saat, gün veya hafta değerleri alır, ancak 0 almaz.",
+    "body": "Kullanıcı başına veri kökleri uzun süre çalışan ana makinelerde birikir. Daemon'u kalmamış ve eşikten (varsayılan olarak 30 gün) eski olanları önce önizleyin, ardından kaldırın. İçlerindeki imajlar da silinir: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Günlük çalıştırmak için ikinci komutu ana makinenin zamanlayıcısıyla, örneğin cron ile zamanlayın. --max-age, 12h, 30d veya 2w gibi saat, gün veya hafta değerleri alır, ancak 0 almaz.",
     "excerpt": "Kullanıcı başına veri kökleri uzun süre çalışan ana makinelerde birikir. Daemon'u kalmamış ve eşikten (varsayılan olarak 30 gün) eski olanları önce ön...",
     "category": "Documentation",
     "page": "/tr/docs/hub-operations",
@@ -11443,7 +11443,7 @@
   {
     "id": "search-65625",
     "content": "Hub",
-    "excerpt": "Her kullanıcıya kendi Docker daemon'u olan, isteğe bağlı başlatılan ve boştayken kontrol noktasına alınan, kimliği doğrulanmış ve yalıtılmış bir konteyner ortamı verin.",
+    "excerpt": "Her kullanıcıya kendi Docker daemon'u olan, kimliği doğrulanmış ve yalıtılmış bir konteyner ortamı verin: isteğe bağlı başlatılır, boştayken kaldırılır, çalışma alanı ise kalır.",
     "category": "Documentation",
     "page": "/tr/docs/hub",
     "path": "docs.hub.title",
@@ -11452,8 +11452,8 @@
   },
   {
     "id": "search-65626",
-    "content": "Her kullanıcıya kendi Docker daemon'u olan, isteğe bağlı başlatılan ve boştayken kontrol noktasına alınan, kimliği doğrulanmış ve yalıtılmış bir konteyner ortamı verin.",
-    "excerpt": "Her kullanıcıya kendi Docker daemon'u olan, isteğe bağlı başlatılan ve boştayken kontrol noktasına alınan, kimliği doğrulanmış ve yalıtılmış bir konte...",
+    "content": "Her kullanıcıya kendi Docker daemon'u olan, kimliği doğrulanmış ve yalıtılmış bir konteyner ortamı verin: isteğe bağlı başlatılır, boştayken kaldırılır, çalışma alanı ise kalır.",
+    "excerpt": "Her kullanıcıya kendi Docker daemon'u olan, kimliği doğrulanmış ve yalıtılmış bir konteyner ortamı verin: isteğe bağlı başlatılır, boştayken kaldırılı...",
     "category": "Documentation",
     "page": "/tr/docs/hub",
     "path": "docs.hub.description",
@@ -11483,7 +11483,7 @@
   {
     "id": "search-65629",
     "content": "Hub",
-    "body": "# Hub Hub, OAuth2 ile oturum açmanın arkasında kullanıcı başına konteynerli ortamlar sağlar. Kullanıcılar tek bir URL açar, herhangi bir OAuth2 sağlayıcısıyla kimlik doğrular ve kişisel bir konteynere ulaşır. Konteynerler isteğe bağlı başlar, her kullanıcı yalıtılmış bir Docker daemon'u alır ve boştaki oturumlar CRIU ile kontrol noktasına alınır; böylece saniyeler içinde devam eder. Hub tamamen, bir deponun docker-compose.yml dosyasındaki tek bir servisin etiketleriyle yapılandırılır. Ana makinede bir servis olarak çalışır ve makineye, makinedeki Rediacc ajanının bir komutu olan sudo renet hub install ile kurulur.",
+    "body": "# Hub Hub, OAuth2 ile oturum açmanın arkasında kullanıcı başına konteynerli ortamlar sağlar. Kullanıcılar tek bir URL açar, herhangi bir OAuth2 sağlayıcısıyla kimlik doğrular ve kişisel bir konteynere ulaşır. Konteynerler isteğe bağlı başlar, her kullanıcı yalıtılmış bir Docker daemon'u alır ve boştaki konteyner kaldırılır, çalışma alanı ise kalır. Hub tamamen, bir deponun docker-compose.yml dosyasındaki tek bir servisin etiketleriyle yapılandırılır. Ana makinede bir servis olarak çalışır ve makineye, makinedeki Rediacc ajanının bir komutu olan sudo renet hub install ile kurulur.",
     "excerpt": "# Hub Hub, OAuth2 ile oturum açmanın arkasında kullanıcı başına konteynerli ortamlar sağlar. Kullanıcılar tek bir URL açar, herhangi bir OAuth2 sağlay...",
     "category": "Documentation",
     "page": "/tr/docs/hub",
@@ -11494,7 +11494,7 @@
   {
     "id": "search-65630",
     "content": "Nasıl çalışır",
-    "body": "Bir kullanıcı code.example.com adresini ya da yapılandırılmış başka bir öneki açar. Oturum çerezi yoksa Hub, OAuth2 sağlayıcısına yönlendirir. Oturum açıldıktan sonra Hub kullanıcının konteynerini bulur. Yoksa özel bir Docker daemon'u oluşturur ve konteyneri başlatır. İstekler o konteynere vekil edilir. Boşta zaman aşımından sonra konteyner kontrol noktasına alınır ve bellek boşaltmak için kullanıcının daemon'u durur. Bir sonraki oturum açma ikisini de geri yükler.",
+    "body": "Bir kullanıcı code.example.com adresini ya da yapılandırılmış başka bir öneki açar. Oturum çerezi yoksa Hub, OAuth2 sağlayıcısına yönlendirir. Oturum açıldıktan sonra Hub kullanıcının konteynerini bulur. Yoksa özel bir Docker daemon'u oluşturur ve konteyneri başlatır. İstekler o konteynere vekil edilir. Boşta zaman aşımından sonra konteyner kaldırılır ve bellek boşaltmak için kullanıcının daemon'u durur. Çalışma alanı ve ana dizin kalır. Bir sonraki ziyaret yeni bir konteyner oluşturur. Çalışma alanındaki ve ana dizindeki dosyalar yerindedir. Çalışan programlar, terminal oturumları ve konteynerde başka yere kurulanlar ise yoktur.",
     "excerpt": "Bir kullanıcı code.example.com adresini ya da yapılandırılmış başka bir öneki açar. Oturum çerezi yoksa Hub, OAuth2 sağlayıcısına yönlendirir. Oturum...",
     "category": "Documentation",
     "page": "/tr/docs/hub",
@@ -11506,7 +11506,7 @@
   {
     "id": "search-65631",
     "content": "Hub kurulumu",
-    "body": "Hub servisini deponun docker-compose.yml dosyasına ekleyin. rediacc.install_as=systemd etiketi, kullanıcı başına daemon'ların gerektirdiği şekilde onu bir ana makine servisi olarak çalıştırır: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Her rota, Hub'ın 7112 numaralı bağlantı noktasına işaret eden kendi Traefik yönlendiricisini gerektirir. OAuth2 ayarlarını ve HUB_DOMAIN değişkenini hub/.env içine koyun (bkz. Hub OAuth). Orada HUB_ALLOWED_GROUPS değişkenini de üyeleri oturum açabilen gruplara, virgülle ayırarak ayarlayın: bu olmadan Hub her oturum açmayı reddeder. Depoyu rdc repo up ile bir kez başlatın. Ardından ana makine servisini makineye root olarak kurun. Komutu compose dosyasının bulunduğu klasörde çalıştırın, çünkü deponun ayarlarını oradan okur: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env, kabukta zaten bulunan ayarları beraberinde taşır, çünkü sudo` tek başına bunları atar. Hub'ın onsuz başlayamayacağı bir ayar eksikse komut o ayarın adını söyler ve hiçbir şey yazmaz. Aksi halde Hub'ı da başlatır.",
+    "body": "Hub servisini deponun docker-compose.yml dosyasına ekleyin. rediacc.install_as=systemd etiketi, kullanıcı başına daemon'ların gerektirdiği şekilde onu bir ana makine servisi olarak çalıştırır: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Her rota, Hub'ın 7112 numaralı bağlantı noktasına işaret eden kendi Traefik yönlendiricisini gerektirir. OAuth2 ayarlarını ve HUB_DOMAIN değişkenini hub/.env içine koyun (bkz. Hub OAuth). Orada HUB_ALLOWED_GROUPS değişkenini de üyeleri oturum açabilen gruplara, virgülle ayırarak ayarlayın: bu olmadan Hub her oturum açmayı reddeder. Depoyu rdc repo up ile bir kez başlatın. Ardından ana makine servisini makineye root olarak kurun. Komutu compose dosyasının bulunduğu klasörde çalıştırın, çünkü deponun ayarlarını oradan okur: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env, kabukta zaten bulunan ayarları beraberinde taşır, çünkü sudo` tek başına bunları atar. Hub'ın onsuz başlayamayacağı bir ayar eksikse komut o ayarın adını söyler ve hiçbir şey yazmaz. Aksi halde Hub'ı da başlatır.",
     "excerpt": "Hub servisini deponun docker-compose.yml dosyasına ekleyin. rediacc.install_as=systemd etiketi, kullanıcı başına daemon'ların gerektirdiği şekilde onu...",
     "category": "Documentation",
     "page": "/tr/docs/hub",
@@ -11530,8 +11530,8 @@
   {
     "id": "search-65633",
     "content": "Başlatma bayrakları",
-    "body": "| Bayrak | Varsayılan | Anlamı | |---|---|---| | --idle-timeout | 30m | Bundan uzun süre boşta kalan konteynerleri kontrol noktasına alır veya durdurur | | --max-containers | 30 | Eşzamanlı en fazla konteyner | | --checkpoint | kapalı | Boştaki konteynerleri CRIU ile kontrol noktasına alır | | --container-image | ghcr.io/rediacc/devcontainer:latest | Hiçbir etiket belirlemediğinde kullanılan imaj | | --port | 7112 | Hub dinleme bağlantı noktası |",
-    "excerpt": "| Bayrak | Varsayılan | Anlamı | |---|---|---| | --idle-timeout | 30m | Bundan uzun süre boşta kalan konteynerleri kontrol noktasına alır veya durduru...",
+    "body": "| Bayrak | Varsayılan | Anlamı | |---|---|---| | --idle-timeout | 30m | Bundan uzun süre boşta kalan konteynerleri kaldırır. Çalışma alanları ve ana dizinleri kalır. | | --max-containers | 30 | Eşzamanlı en fazla konteyner | | --checkpoint | kapalı | Bu sürümde etkisi yoktur: boştaki konteyner kaldırılır, çalışma alanı kalır | | --container-image | ghcr.io/rediacc/devcontainer:latest | Hiçbir etiket belirlemediğinde kullanılan imaj | | --port | 7112 | Hub dinleme bağlantı noktası |",
+    "excerpt": "| Bayrak | Varsayılan | Anlamı | |---|---|---| | --idle-timeout | 30m | Bundan uzun süre boşta kalan konteynerleri kaldırır. Çalışma alanları ve ana d...",
     "category": "Documentation",
     "page": "/tr/docs/hub",
     "fragment": "start-flags",

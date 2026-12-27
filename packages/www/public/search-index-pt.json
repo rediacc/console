@@ -11086,7 +11086,7 @@
   {
     "id": "search-50683",
     "content": "Configuração do Hub",
-    "excerpt": "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, checkpoints e modo efémero.",
+    "excerpt": "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, tempo limite de inatividade e modo efémero.",
     "category": "Documentation",
     "page": "/pt/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -11095,8 +11095,8 @@
   },
   {
     "id": "search-50684",
-    "content": "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, checkpoints e modo efémero.",
-    "excerpt": "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, checkpoints e modo efémero.",
+    "content": "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, tempo limite de inatividade e modo efémero.",
+    "excerpt": "Configure os ambientes do Hub com etiquetas: rotas, modelos de contentor, Docker por utilizador, limites, hooks, tempo limite de inatividade e modo ef...",
     "category": "Documentation",
     "page": "/pt/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -11161,7 +11161,7 @@
   {
     "id": "search-50690",
     "content": "Docker por utilizador",
-    "body": "Com rediacc.hub.docker=per-user, cada utilizador tem um dockerd dedicado, disponível como /var/run/docker.sock no seu contentor. Os utilizadores executam docker build e docker run sem contentores privilegiados nem Docker-in-Docker, e não veem os contentores nem as imagens de outros utilizadores. O data-root persiste entre sessões, pelo que as imagens em cache sobrevivem aos checkpoints por inatividade.",
+    "body": "Com rediacc.hub.docker=per-user, cada utilizador tem um dockerd dedicado, disponível como /var/run/docker.sock no seu contentor. Os utilizadores executam docker build e docker run sem contentores privilegiados nem Docker-in-Docker, e não veem os contentores nem as imagens de outros utilizadores. O data-root persiste entre sessões, pelo que as imagens em cache continuam lá depois de um tempo limite de inatividade.",
     "excerpt": "Com rediacc.hub.docker=per-user, cada utilizador tem um dockerd dedicado, disponível como /var/run/docker.sock no seu contentor. Os utilizadores execu...",
     "category": "Documentation",
     "page": "/pt/docs/hub-configuration",
@@ -11197,8 +11197,8 @@
   {
     "id": "search-50693",
     "content": "Hooks de ciclo de vida",
-    "body": "Os hooks correm no contentor como o utilizador do contentor. | Etiqueta | Corre | |---|---| | rediacc.hub.hook.on_create | Depois de o contentor ser criado pela primeira vez | | rediacc.hub.hook.checkpoint.pre_dump | Antes de um checkpoint, para parar os processos que não podem ter checkpoint (servidor X, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Depois de um restauro, para os reiniciar |",
-    "excerpt": "Os hooks correm no contentor como o utilizador do contentor. | Etiqueta | Corre | |---|---| | rediacc.hub.hook.on_create | Depois de o contentor ser c...",
+    "body": "Os hooks correm no contentor como o utilizador do contentor. | Etiqueta | Corre | |---|---| | rediacc.hub.hook.on_create | Depois de um contentor ser criado, também após um tempo limite de inatividade | | rediacc.hub.hook.checkpoint.pre_dump | Não é chamado nesta versão | | rediacc.hub.hook.checkpoint.post_restore | Não é chamado nesta versão |",
+    "excerpt": "Os hooks correm no contentor como o utilizador do contentor. | Etiqueta | Corre | |---|---| | rediacc.hub.hook.on_create | Depois de um contentor ser...",
     "category": "Documentation",
     "page": "/pt/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -11208,12 +11208,12 @@
   },
   {
     "id": "search-50694",
-    "content": "Checkpoint e tempo limite de inatividade",
-    "body": "Inicie o Hub com --checkpoint e um --idle-timeout diferente de zero. Os contentores inativos passam então por um checkpoint e o daemon do utilizador pára. O início de sessão seguinte restaura em segundos os ficheiros abertos, os processos e as sessões de terminal. Após três falhas consecutivas de checkpoint de um utilizador, o Hub recorre a parar e recriar o contentor desse utilizador. O --idle-timeout=0 mantém os contentores em execução indefinidamente.",
-    "excerpt": "Inicie o Hub com --checkpoint e um --idle-timeout diferente de zero. Os contentores inativos passam então por um checkpoint e o daemon do utilizador p...",
+    "content": "Tempo limite de inatividade",
+    "body": "Quando um contentor fica inativo mais tempo do que --idle-timeout, o Hub remove-o e pára o daemon do utilizador. O espaço de trabalho e a pasta pessoal mantêm-se, exceto no modo efémero. A visita seguinte cria um contentor novo. Os ficheiros do espaço de trabalho e da pasta pessoal estão lá. Os programas em execução, as sessões de terminal e tudo o que foi instalado noutro local do contentor já não estão lá. O --idle-timeout=0 mantém os contentores em execução indefinidamente. O --checkpoint e a etiqueta rediacc.hub.checkpoint não têm efeito nesta versão.",
+    "excerpt": "Quando um contentor fica inativo mais tempo do que --idle-timeout, o Hub remove-o e pára o daemon do utilizador. O espaço de trabalho e a pasta pessoa...",
     "category": "Documentation",
     "page": "/pt/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "pt"
@@ -11221,8 +11221,8 @@
   {
     "id": "search-50695",
     "content": "Modo efémero",
-    "body": "O rediacc.hub.mode=ephemeral dá um ambiente limpo em cada início de sessão, para demonstrações, formação ou CI. O espaço de trabalho assenta em RAM e o contentor é removido ao parar. O predefinido, persistent, mantém o espaço de trabalho.",
-    "excerpt": "O rediacc.hub.mode=ephemeral dá um ambiente limpo em cada início de sessão, para demonstrações, formação ou CI. O espaço de trabalho assenta em RAM e...",
+    "body": "O rediacc.hub.mode=ephemeral dá um ambiente limpo com cada contentor novo, para demonstrações, formação ou CI. O espaço de trabalho assenta em RAM, não há uma pasta pessoal duradoura e todos os ficheiros desaparecem com o contentor. O predefinido, persistent, mantém o espaço de trabalho e a pasta pessoal.",
+    "excerpt": "O rediacc.hub.mode=ephemeral dá um ambiente limpo com cada contentor novo, para demonstrações, formação ou CI. O espaço de trabalho assenta em RAM, nã...",
     "category": "Documentation",
     "page": "/pt/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -11395,7 +11395,7 @@
   {
     "id": "search-50711",
     "content": "Registo de auditoria",
-    "body": "Cada evento de contentor ou de imagem iniciado por um utilizador num daemon por utilizador (create, start, stop, destroy, kill, pull, push) é acrescentado como uma linha JSON em /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} O registo continua através do checkpoint e do restauro. Limite o seu tamanho com o logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Cada evento de contentor ou de imagem iniciado por um utilizador num daemon por utilizador (create, start, stop, destroy, kill, pull, push) é acrescentado como uma linha JSON em /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} O registo continua quando um contentor é removido e é criado um novo. Limite o seu tamanho com o logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Cada evento de contentor ou de imagem iniciado por um utilizador num daemon por utilizador (create, start, stop, destroy, kill, pull, push) é acrescen...",
     "category": "Documentation",
     "page": "/pt/docs/hub-operations",
@@ -11407,7 +11407,7 @@
   {
     "id": "search-50712",
     "content": "Limpar dados abandonados",
-    "body": "Os data-roots por utilizador acumulam-se em anfitriões de longa duração. Pré-visualize e depois remova aqueles cujo daemon já não existe e que são mais antigos do que o limiar (30 dias por omissão): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Para o executar diariamente, agende o segundo comando com o agendador do anfitrião, como o cron. --max-age aceita horas, dias ou semanas, como 12h, 30d ou 2w, mas não 0.",
+    "body": "Os data-roots por utilizador acumulam-se em anfitriões de longa duração. Pré-visualize e depois remova aqueles cujo daemon já não existe e que são mais antigos do que o limiar (30 dias por omissão). As imagens que contêm também são removidas: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Para o executar diariamente, agende o segundo comando com o agendador do anfitrião, como o cron. --max-age aceita horas, dias ou semanas, como 12h, 30d ou 2w, mas não 0.",
     "excerpt": "Os data-roots por utilizador acumulam-se em anfitriões de longa duração. Pré-visualize e depois remova aqueles cujo daemon já não existe e que são mai...",
     "category": "Documentation",
     "page": "/pt/docs/hub-operations",
@@ -11443,7 +11443,7 @@
   {
     "id": "search-50715",
     "content": "Hub",
-    "excerpt": "Dê a cada utilizador um ambiente de contentores autenticado e isolado, com o seu próprio daemon Docker, iniciado a pedido e com checkpoint quando está inativo.",
+    "excerpt": "Dê a cada utilizador um ambiente de contentores autenticado e isolado, com o seu próprio daemon Docker, iniciado a pedido e removido quando está inativo, enquanto o espaço de trabalho se mantém.",
     "category": "Documentation",
     "page": "/pt/docs/hub",
     "path": "docs.hub.title",
@@ -11452,8 +11452,8 @@
   },
   {
     "id": "search-50716",
-    "content": "Dê a cada utilizador um ambiente de contentores autenticado e isolado, com o seu próprio daemon Docker, iniciado a pedido e com checkpoint quando está inativo.",
-    "excerpt": "Dê a cada utilizador um ambiente de contentores autenticado e isolado, com o seu próprio daemon Docker, iniciado a pedido e com checkpoint quando está...",
+    "content": "Dê a cada utilizador um ambiente de contentores autenticado e isolado, com o seu próprio daemon Docker, iniciado a pedido e removido quando está inativo, enquanto o espaço de trabalho se mantém.",
+    "excerpt": "Dê a cada utilizador um ambiente de contentores autenticado e isolado, com o seu próprio daemon Docker, iniciado a pedido e removido quando está inati...",
     "category": "Documentation",
     "page": "/pt/docs/hub",
     "path": "docs.hub.description",
@@ -11483,7 +11483,7 @@
   {
     "id": "search-50719",
     "content": "Hub",
-    "body": "# Hub O Hub oferece ambientes em contentores por utilizador, atrás de um início de sessão OAuth2. Os utilizadores abrem um URL, autenticam-se em qualquer fornecedor OAuth2 e entram num contentor pessoal. Os contentores arrancam a pedido, cada utilizador tem um daemon Docker isolado e as sessões inativas passam por um checkpoint CRIU, para retomarem em segundos. O Hub é configurado inteiramente através de etiquetas num serviço do docker-compose.yml de um repositório. Corre como serviço no anfitrião, instalado na máquina com sudo renet hub install, um comando do agente Rediacc na máquina.",
+    "body": "# Hub O Hub oferece ambientes em contentores por utilizador, atrás de um início de sessão OAuth2. Os utilizadores abrem um URL, autenticam-se em qualquer fornecedor OAuth2 e entram num contentor pessoal. Os contentores arrancam a pedido, cada utilizador tem um daemon Docker isolado e um contentor inativo é removido, enquanto o seu espaço de trabalho se mantém. O Hub é configurado inteiramente através de etiquetas num serviço do docker-compose.yml de um repositório. Corre como serviço no anfitrião, instalado na máquina com sudo renet hub install, um comando do agente Rediacc na máquina.",
     "excerpt": "# Hub O Hub oferece ambientes em contentores por utilizador, atrás de um início de sessão OAuth2. Os utilizadores abrem um URL, autenticam-se em qualq...",
     "category": "Documentation",
     "page": "/pt/docs/hub",
@@ -11494,7 +11494,7 @@
   {
     "id": "search-50720",
     "content": "Como funciona",
-    "body": "Um utilizador abre code.example.com, ou qualquer outro prefixo configurado. Sem cookie de sessão, o Hub redireciona para o fornecedor OAuth2. Após o início de sessão, o Hub procura o contentor do utilizador. Se não existir, cria um daemon Docker dedicado e inicia o contentor. Os pedidos são encaminhados por proxy para esse contentor. Depois do tempo limite de inatividade, o contentor passa por um checkpoint e o daemon do utilizador pára para libertar memória. O início de sessão seguinte restaura ambos.",
+    "body": "Um utilizador abre code.example.com, ou qualquer outro prefixo configurado. Sem cookie de sessão, o Hub redireciona para o fornecedor OAuth2. Após o início de sessão, o Hub procura o contentor do utilizador. Se não existir, cria um daemon Docker dedicado e inicia o contentor. Os pedidos são encaminhados por proxy para esse contentor. Depois do tempo limite de inatividade, o contentor é removido e o daemon do utilizador pára para libertar memória. O espaço de trabalho e a pasta pessoal mantêm-se. A visita seguinte cria um contentor novo. Os ficheiros do espaço de trabalho e da pasta pessoal estão lá. Os programas em execução, as sessões de terminal e tudo o que foi instalado noutro local do contentor já não estão lá.",
     "excerpt": "Um utilizador abre code.example.com, ou qualquer outro prefixo configurado. Sem cookie de sessão, o Hub redireciona para o fornecedor OAuth2. Após o i...",
     "category": "Documentation",
     "page": "/pt/docs/hub",
@@ -11506,7 +11506,7 @@
   {
     "id": "search-50721",
     "content": "Configurar um Hub",
-    "body": "Adicione o serviço do Hub ao docker-compose.yml do repositório. A etiqueta rediacc.install_as=systemd executa-o como serviço do anfitrião, o que os daemons por utilizador exigem: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Cada rota precisa do seu próprio router Traefik a apontar para a porta do Hub, 7112. Coloque as definições OAuth2 e HUB_DOMAIN em hub/.env (consulte OAuth do Hub). Defina aí também HUB_ALLOWED_GROUPS com os grupos cujos membros podem iniciar sessão, separados por vírgulas: sem isso, o Hub recusa todos os inícios de sessão. Inicie o repositório uma vez com rdc repo up. Depois instale o serviço do anfitrião na máquina, como root. Execute o comando na pasta do ficheiro compose, porque é daí que ele lê as definições do repositório: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` O sudo env leva consigo as definições que a shell já tem, porque o sudo` sozinho as descarta. Quando falta uma definição sem a qual o Hub não consegue arrancar, o comando indica qual é e não escreve nada. Caso contrário, também arranca o Hub.",
+    "body": "Adicione o serviço do Hub ao docker-compose.yml do repositório. A etiqueta rediacc.install_as=systemd executa-o como serviço do anfitrião, o que os daemons por utilizador exigem: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Cada rota precisa do seu próprio router Traefik a apontar para a porta do Hub, 7112. Coloque as definições OAuth2 e HUB_DOMAIN em hub/.env (consulte OAuth do Hub). Defina aí também HUB_ALLOWED_GROUPS com os grupos cujos membros podem iniciar sessão, separados por vírgulas: sem isso, o Hub recusa todos os inícios de sessão. Inicie o repositório uma vez com rdc repo up. Depois instale o serviço do anfitrião na máquina, como root. Execute o comando na pasta do ficheiro compose, porque é daí que ele lê as definições do repositório: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` O sudo env leva consigo as definições que a shell já tem, porque o sudo` sozinho as descarta. Quando falta uma definição sem a qual o Hub não consegue arrancar, o comando indica qual é e não escreve nada. Caso contrário, também arranca o Hub.",
     "excerpt": "Adicione o serviço do Hub ao docker-compose.yml do repositório. A etiqueta rediacc.install_as=systemd executa-o como serviço do anfitrião, o que os da...",
     "category": "Documentation",
     "page": "/pt/docs/hub",
@@ -11530,8 +11530,8 @@
   {
     "id": "search-50723",
     "content": "Opções de arranque",
-    "body": "| Opção | Predefinição | Significado | |---|---|---| | --idle-timeout | 30m | Faz checkpoint ou pára os contentores inativos há mais do que isto | | --max-containers | 30 | Máximo de contentores em simultâneo | | --checkpoint | off | Faz checkpoint dos contentores inativos com CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Imagem usada quando nenhuma etiqueta define uma | | --port | 7112 | Porta de escuta do Hub |",
-    "excerpt": "| Opção | Predefinição | Significado | |---|---|---| | --idle-timeout | 30m | Faz checkpoint ou pára os contentores inativos há mais do que isto | | -...",
+    "body": "| Opção | Predefinição | Significado | |---|---|---| | --idle-timeout | 30m | Remove os contentores inativos há mais do que isto. O respetivo espaço de trabalho e a pasta pessoal mantêm-se. | | --max-containers | 30 | Máximo de contentores em simultâneo | | --checkpoint | off | Sem efeito nesta versão: um contentor inativo é removido e o seu espaço de trabalho mantém-se | | --container-image | ghcr.io/rediacc/devcontainer:latest | Imagem usada quando nenhuma etiqueta define uma | | --port | 7112 | Porta de escuta do Hub |",
+    "excerpt": "| Opção | Predefinição | Significado | |---|---|---| | --idle-timeout | 30m | Remove os contentores inativos há mais do que isto. O respetivo espaço d...",
     "category": "Documentation",
     "page": "/pt/docs/hub",
     "fragment": "start-flags",

@@ -1,6 +1,6 @@
 ---
 title: "Hub-Konfiguration"
-description: "Hub-Umgebungen mit Labels konfigurieren: Routen, Container-Vorlagen, Docker pro Benutzer, Limits, Hooks, Checkpoints und der flüchtige Modus."
+description: "Hub-Umgebungen mit Labels konfigurieren: Routen, Container-Vorlagen, Docker pro Benutzer, Limits, Hooks, Leerlauf-Timeout und der flüchtige Modus."
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: de
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub-Konfiguration
@@ -43,7 +43,7 @@ Der Befehl kann `__SERVICE_IP__` (oder `${SERVICE_IP}`) für die eigene Adresse 
 
 ## Docker pro Benutzer
 
-Mit `rediacc.hub.docker=per-user` erhält jeder Benutzer einen eigenen `dockerd`, der in seinem Container als `/var/run/docker.sock` verfügbar ist. Benutzer führen `docker build` und `docker run` ohne privilegierte Container oder Docker-in-Docker aus und sehen weder Container noch Images anderer Benutzer. Das Data-Root bleibt zwischen Sitzungen erhalten, sodass zwischengespeicherte Images Leerlauf-Checkpoints überstehen.
+Mit `rediacc.hub.docker=per-user` erhält jeder Benutzer einen eigenen `dockerd`, der in seinem Container als `/var/run/docker.sock` verfügbar ist. Benutzer führen `docker build` und `docker run` ohne privilegierte Container oder Docker-in-Docker aus und sehen weder Container noch Images anderer Benutzer. Das Data-Root bleibt zwischen Sitzungen erhalten, sodass zwischengespeicherte Images nach einem Leerlauf-Timeout weiterhin vorhanden sind.
 
 ## Limits
 
@@ -73,17 +73,19 @@ Hooks laufen im Container als Container-Benutzer.
 
 | Label | Läuft |
 |---|---|
-| `rediacc.hub.hook.on_create` | Nachdem der Container erstmals angelegt wurde |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Vor einem Checkpoint, um Prozesse zu stoppen, die sich nicht per Checkpoint sichern lassen (X-Server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Nach einer Wiederherstellung, um sie neu zu starten |
+| `rediacc.hub.hook.on_create` | Nachdem ein Container angelegt wurde, auch nach einem Leerlauf-Timeout |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Wird in dieser Version nicht aufgerufen |
+| `rediacc.hub.hook.checkpoint.post_restore` | Wird in dieser Version nicht aufgerufen |
 
-## Checkpoint und Leerlauf-Timeout
+## Leerlauf-Timeout
 
-Starten Sie den Hub mit `--checkpoint` und einem `--idle-timeout` ungleich null. Leerlaufende Container werden dann per Checkpoint gesichert, und der Daemon des Benutzers stoppt. Die nächste Anmeldung stellt offene Dateien, Prozesse und Terminalsitzungen in Sekunden wieder her. Nach drei aufeinanderfolgenden Checkpoint-Fehlern bei einem Benutzer fällt der Hub darauf zurück, den Container dieses Benutzers zu stoppen und neu anzulegen. `--idle-timeout=0` lässt Container unbegrenzt laufen.
+Ist ein Container länger als `--idle-timeout` im Leerlauf, entfernt der Hub ihn und stoppt den Daemon des Benutzers. Der Workspace und der Home-Ordner bleiben erhalten, außer im flüchtigen Modus. Der nächste Aufruf legt einen neuen Container an. Die Dateien im Workspace und im Home-Ordner sind da. Laufende Programme, Terminalsitzungen und alles, was an anderer Stelle im Container installiert wurde, sind nicht mehr da. `--idle-timeout=0` lässt Container unbegrenzt laufen.
+
+`--checkpoint` und das Label `rediacc.hub.checkpoint` haben in dieser Version keine Wirkung.
 
 ## Flüchtiger Modus
 
-`rediacc.hub.mode=ephemeral` liefert bei jeder Anmeldung eine saubere Umgebung, für Demos, Schulungen oder CI. Der Workspace liegt im RAM, und der Container wird beim Stoppen entfernt. Der Standard, `persistent`, behält den Workspace.
+`rediacc.hub.mode=ephemeral` liefert mit jedem neuen Container eine saubere Umgebung, für Demos, Schulungen oder CI. Der Workspace liegt im RAM, es gibt keinen dauerhaften Home-Ordner, und alle Dateien verschwinden mit dem Container. Der Standard, `persistent`, behält den Workspace und den Home-Ordner.
 
 ## Verwandte Themen
 

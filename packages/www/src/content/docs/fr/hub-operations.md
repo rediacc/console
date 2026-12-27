@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: fr
-sourceHash: "8ae9c34690d36135"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Exploitation du Hub
@@ -28,7 +28,7 @@ Chaque événement de conteneur ou d'image déclenché par un utilisateur sur un
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Le journal continue à travers le point de contrôle et la restauration. Limitez sa taille avec `logrotate` :
+Le journal continue lorsqu'un conteneur est supprimé et qu'un nouveau est créé. Limitez sa taille avec `logrotate` :
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -43,7 +43,7 @@ Le journal continue à travers le point de contrôle et la restauration. Limitez
 
 ## Nettoyer les données abandonnées
 
-Les racines de données par utilisateur s'accumulent sur les hôtes qui tournent longtemps. Prévisualisez, puis supprimez, celles dont le daemon a disparu et qui sont plus anciennes que le seuil (30 jours par défaut) :
+Les racines de données par utilisateur s'accumulent sur les hôtes qui tournent longtemps. Prévisualisez, puis supprimez, celles dont le daemon a disparu et qui sont plus anciennes que le seuil (30 jours par défaut). Les images qu'elles contiennent sont supprimées aussi :
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

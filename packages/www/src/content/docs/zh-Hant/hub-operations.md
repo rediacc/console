@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: zh-Hant
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub 維運
@@ -27,7 +28,7 @@ sourceHash: "8ae9c34690d36135"
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-建立檢查點與還原之後，紀錄會接續寫入。可用 `logrotate` 限制其大小：
+容器被移除並建立新容器後，紀錄會接續寫入。可用 `logrotate` 限制其大小：
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ sourceHash: "8ae9c34690d36135"
 
 ## 清理遭棄置的資料
 
-長時間運作的主機上會累積個人使用者的資料根目錄。先預覽，再移除常駐程式已不存在且超過門檻時間（預設 30 天）的目錄：
+長時間運作的主機上會累積個人使用者的資料根目錄。先預覽，再移除常駐程式已不存在且超過門檻時間（預設 30 天）的目錄。其中的映像檔也會一併刪除：
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

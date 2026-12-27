@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og checkpointes ved inaktivitet."
+description: "Giv hver bruger et isoleret containermiljø med login og egen Docker-daemon, som startes efter behov og fjernes ved inaktivitet, mens arbejdsområdet bevares."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: da
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub giver hver bruger sit eget containeriserede miljø bag OAuth2-login. Brugerne åbner én URL, logger ind hos en hvilken som helst OAuth2-udbyder og lander i en personlig container. Containerne startes efter behov, hver bruger får en isoleret Docker-daemon, og inaktive sessioner checkpointes med CRIU, så de genoptages på få sekunder.
+Hub giver hver bruger sit eget containeriserede miljø bag OAuth2-login. Brugerne åbner én URL, logger ind hos en hvilken som helst OAuth2-udbyder og lander i en personlig container. Containerne startes efter behov, hver bruger får en isoleret Docker-daemon, og en inaktiv container fjernes, mens dens arbejdsområde bevares.
 
 Hub konfigureres udelukkende med labels på én tjeneste i et repositorys `docker-compose.yml`. Den kører som en tjeneste på værten, installeret på maskinen med `sudo renet hub install`, en kommando i Rediacc-agenten på maskinen.
 
@@ -23,7 +24,7 @@ Hub konfigureres udelukkende med labels på én tjeneste i et repositorys `docke
 2. Uden en sessionscookie omdirigerer Hub til OAuth2-udbyderen.
 3. Efter login finder Hub brugerens container. Findes der ingen, opretter den en dedikeret Docker-daemon og starter containeren.
 4. Anmodningerne videresendes til den container.
-5. Efter timeout ved inaktivitet checkpointes containeren, og brugerens daemon stopper for at frigøre hukommelse. Næste login gendanner begge dele.
+5. Efter timeout ved inaktivitet fjernes containeren, og brugerens daemon stopper for at frigøre hukommelse. Arbejdsområdet og hjemmemappen bevares. Næste besøg opretter en ny container. Filerne i arbejdsområdet og i hjemmemappen er der. Kørende programmer, terminalsessioner og alt, der er installeret andre steder i containeren, er der ikke.
 
 ## Opsæt en Hub
 
@@ -42,7 +43,6 @@ Hub konfigureres udelukkende med labels på én tjeneste i et repositorys `docke
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub konfigureres udelukkende med labels på én tjeneste i et repositorys `docke
 
 | Flag | Standard | Betydning |
 |---|---|---|
-| `--idle-timeout` | `30m` | Checkpoint eller stop containere, der har været inaktive længere end dette |
+| `--idle-timeout` | `30m` | Fjern containere, der har været inaktive længere end dette. Deres arbejdsområde og hjemmemappe bevares. |
 | `--max-containers` | `30` | Maksimalt antal samtidige containere |
-| `--checkpoint` | fra | Checkpoint inaktive containere med CRIU |
+| `--checkpoint` | fra | Ingen virkning i denne version: en inaktiv container fjernes, og dens arbejdsområde bevares |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image, der bruges, når ingen label angiver et |
 | `--port` | `7112` | Porten, Hub lytter på |
 

@@ -1,6 +1,6 @@
 ---
 title: "A Hub konfigurálása"
-description: "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, ellenőrzőpontok és ideiglenes mód."
+description: "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, tétlenségi időkorlát és ideiglenes mód."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: hu
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # A Hub konfigurálása
@@ -42,7 +43,7 @@ A parancsban a konténer saját címére a `__SERVICE_IP__` (vagy a `${SERVICE_I
 
 ## Felhasználónkénti Docker
 
-A `rediacc.hub.docker=per-user` beállítással minden felhasználó saját `dockerd` démont kap, amely a konténerében `/var/run/docker.sock` néven érhető el. A felhasználók privilegizált konténerek és Docker-in-Docker nélkül futtathatják a `docker build` és `docker run` parancsot, és nem látják más felhasználók konténereit vagy lemezképeit. Az adatgyökér a munkamenetek között megmarad, ezért a gyorsítótárazott lemezképek túlélik a tétlenség miatti ellenőrzőpontokat.
+A `rediacc.hub.docker=per-user` beállítással minden felhasználó saját `dockerd` démont kap, amely a konténerében `/var/run/docker.sock` néven érhető el. A felhasználók privilegizált konténerek és Docker-in-Docker nélkül futtathatják a `docker build` és `docker run` parancsot, és nem látják más felhasználók konténereit vagy lemezképeit. Az adatgyökér a munkamenetek között megmarad, ezért a gyorsítótárazott lemezképek a tétlenségi időkorlát után is megvannak.
 
 ## Korlátok
 
@@ -72,17 +73,19 @@ A hookok a konténerben, a konténerfelhasználó nevében futnak.
 
 | Címke | Mikor fut |
 |---|---|
-| `rediacc.hub.hook.on_create` | A konténer első létrehozása után |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Ellenőrzőpont előtt, az ellenőrzőpontba nem menthető folyamatok leállítására (X-kiszolgáló, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Visszaállítás után, azok újraindítására |
+| `rediacc.hub.hook.on_create` | Egy konténer létrehozása után, a tétlenségi időkorlát után is |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Ebben a verzióban nem hívódik meg |
+| `rediacc.hub.hook.checkpoint.post_restore` | Ebben a verzióban nem hívódik meg |
 
-## Ellenőrzőpont és tétlenségi időkorlát
+## Tétlenségi időkorlát
 
-Indítsa a Hubot a `--checkpoint` kapcsolóval és nem nulla `--idle-timeout` értékkel. Ekkor a tétlen konténerekről ellenőrzőpont készül, és a felhasználó démona leáll. A következő bejelentkezés másodpercek alatt visszaállítja a megnyitott fájlokat, folyamatokat és terminálmunkameneteket. Ha egy felhasználónál háromszor egymás után sikertelen az ellenőrzőpont, a Hub inkább leállítja és újra létrehozza az adott felhasználó konténerét. Az `--idle-timeout=0` korlátlan ideig futva tartja a konténereket.
+Ha egy konténer az `--idle-timeout` értéknél hosszabb ideig tétlen, a Hub eltávolítja, és leállítja a felhasználó démonát. A munkaterület és a kezdőkönyvtár megmarad, kivéve ideiglenes módban. A következő látogatás új konténert hoz létre. A munkaterületen és a kezdőkönyvtárban lévő fájlok megvannak. A futó programok, a terminálmunkamenetek és a konténerben máshová telepített programok nincsenek meg. Az `--idle-timeout=0` korlátlan ideig futva tartja a konténereket.
+
+A `--checkpoint` kapcsolónak és a `rediacc.hub.checkpoint` címkének ebben a verzióban nincs hatása.
 
 ## Ideiglenes mód
 
-A `rediacc.hub.mode=ephemeral` minden bejelentkezéskor tiszta környezetet ad, bemutatókhoz, oktatáshoz vagy CI-hez. A munkaterület RAM-ban van, és a konténer leállításkor törlődik. Az alapértelmezett `persistent` mód megtartja a munkaterületet.
+A `rediacc.hub.mode=ephemeral` minden új konténerrel tiszta környezetet ad, bemutatókhoz, oktatáshoz vagy CI-hez. A munkaterület RAM-ban van, nincs tartós kezdőkönyvtár, és a konténerrel együtt minden fájl elvész. Az alapértelmezett `persistent` mód megtartja a munkaterületet és a kezdőkönyvtárat.
 
 ## Kapcsolódó oldalak
 

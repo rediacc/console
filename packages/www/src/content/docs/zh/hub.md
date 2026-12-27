@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "为每个用户提供经过认证的隔离容器环境，拥有自己的 Docker 守护进程，按需启动，空闲时做检查点。"
+description: "为每个用户提供经过认证的隔离容器环境，拥有自己的 Docker 守护进程，按需启动，空闲时移除，工作区则保留。"
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: zh
-sourceHash: "2daf3b35477632b8"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub 在 OAuth2 登录之后，为每个用户提供容器化的环境。用户打开一个 URL，用任意 OAuth2 提供商完成认证，就进入属于自己的容器。容器按需启动，每个用户都有隔离的 Docker 守护进程，空闲会话会通过 CRIU 做检查点，几秒钟就能恢复。
+Hub 在 OAuth2 登录之后，为每个用户提供容器化的环境。用户打开一个 URL，用任意 OAuth2 提供商完成认证，就进入属于自己的容器。容器按需启动，每个用户都有隔离的 Docker 守护进程，空闲的容器会被移除，其工作区则保留。
 
 Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置。它作为主机上的服务运行，用机器上的 Rediacc 代理的命令 `sudo renet hub install` 安装在机器上。
 
@@ -24,7 +24,7 @@ Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置
 2. 没有会话 cookie 时，Hub 会重定向到 OAuth2 提供商。
 3. 登录之后，Hub 查找该用户的容器。如果不存在，就创建一个专用的 Docker 守护进程并启动容器。
 4. 请求被代理到该容器。
-5. 空闲超时之后，容器会做检查点，用户的守护进程会停止以释放内存。下次登录会恢复两者。
+5. 空闲超时之后，容器会被移除，用户的守护进程会停止以释放内存。工作区和主文件夹保留。下次访问会创建一个新容器。工作区和主文件夹中的文件还在。正在运行的程序、终端会话以及安装在容器其他位置的任何内容则不在了。
 
 ## 设置 Hub
 
@@ -43,7 +43,6 @@ Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -83,9 +82,9 @@ Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置
 
 | 参数 | 默认值 | 含义 |
 |---|---|---|
-| `--idle-timeout` | `30m` | 空闲超过该时间的容器会做检查点或被停止 |
+| `--idle-timeout` | `30m` | 移除空闲超过该时间的容器。其工作区和主文件夹保留。 |
 | `--max-containers` | `30` | 并发容器的最大数量 |
-| `--checkpoint` | 关闭 | 用 CRIU 对空闲容器做检查点 |
+| `--checkpoint` | 关闭 | 在此版本中不起作用：空闲容器会被移除，其工作区保留 |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | 没有标签指定镜像时使用的镜像 |
 | `--port` | `7112` | Hub 监听端口 |
 

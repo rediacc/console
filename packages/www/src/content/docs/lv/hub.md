@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē saglabā kontrolpunktā."
+description: "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē noņem, bet darbvieta saglabājas."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: lv
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub nodrošina katram lietotājam konteinerizētu vidi aiz OAuth2 pierakstīšanās. Lietotāji atver vienu URL, autentificējas ar jebkuru OAuth2 sniedzēju un nonāk personīgā konteinerā. Konteineri iedarbojas pēc pieprasījuma, katrs lietotājs saņem izolētu Docker dēmonu, un dīkstāvošas sesijas saglabā kontrolpunktā ar CRIU, tāpēc tās atsākas dažās sekundēs.
+Hub nodrošina katram lietotājam konteinerizētu vidi aiz OAuth2 pierakstīšanās. Lietotāji atver vienu URL, autentificējas ar jebkuru OAuth2 sniedzēju un nonāk personīgā konteinerā. Konteineri iedarbojas pēc pieprasījuma, katrs lietotājs saņem izolētu Docker dēmonu, un dīkstāvošu konteineru noņem, bet tā darbvieta saglabājas.
 
 Hub konfigurē tikai ar viena pakalpojuma etiķetēm repozitorija failā `docker-compose.yml`. Tas darbojas kā pakalpojums resursdatorā, un ierīcē to instalē ar `sudo renet hub install`, kas ir Rediacc aģenta komanda ierīcē.
 
@@ -23,7 +24,7 @@ Hub konfigurē tikai ar viena pakalpojuma etiķetēm repozitorija failā `docker
 2. Ja nav sesijas sīkfaila, Hub pāradresē uz OAuth2 sniedzēju.
 3. Pēc pierakstīšanās Hub sameklē lietotāja konteineru. Ja tāda nav, tas izveido atsevišķu Docker dēmonu un iedarbina konteineru.
 4. Pieprasījumus caur starpniekserveri pārsūta uz šo konteineru.
-5. Pēc dīkstāves noildzes konteinera stāvokli saglabā kontrolpunktā un lietotāja dēmonu aptur, lai atbrīvotu atmiņu. Nākamā pierakstīšanās atjauno abus.
+5. Pēc dīkstāves noildzes konteineru noņem un lietotāja dēmonu aptur, lai atbrīvotu atmiņu. Darbvieta un mājas mape saglabājas. Nākamajā apmeklējuma reizē izveido jaunu konteineru. Faili darbvietā un mājas mapē ir uz vietas. Darbojušos programmu, termināļa sesiju un visa, kas instalēts citur konteinerā, vairs nav.
 
 ## Hub iestatīšana
 
@@ -42,7 +43,6 @@ Hub konfigurē tikai ar viena pakalpojuma etiķetēm repozitorija failā `docker
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub konfigurē tikai ar viena pakalpojuma etiķetēm repozitorija failā `docker
 
 | Karodziņš | Noklusējums | Nozīme |
 |---|---|---|
-| `--idle-timeout` | `30m` | Saglabā kontrolpunktā vai aptur konteinerus, kas dīkstāvē ilgāk par šo |
+| `--idle-timeout` | `30m` | Noņem konteinerus, kas dīkstāvē ilgāk par šo. To darbvieta un mājas mape saglabājas. |
 | `--max-containers` | `30` | Maksimālais vienlaicīgo konteineru skaits |
-| `--checkpoint` | izslēgts | Saglabā dīkstāvošos konteinerus kontrolpunktā ar CRIU |
+| `--checkpoint` | izslēgts | Šajā versijā nav ietekmes: dīkstāvošu konteineru noņem, un tā darbvieta saglabājas |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Attēls, ko izmanto, ja neviena etiķete to nenorāda |
 | `--port` | `7112` | Hub klausīšanās ports |
 

@@ -11086,7 +11086,7 @@
   {
     "id": "search-37903",
     "content": "Hubの設定",
-    "excerpt": "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、チェックポイント、エフェメラルモード。",
+    "excerpt": "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、アイドルのタイムアウト、エフェメラルモード。",
     "category": "Documentation",
     "page": "/ja/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -11095,8 +11095,8 @@
   },
   {
     "id": "search-37904",
-    "content": "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、チェックポイント、エフェメラルモード。",
-    "excerpt": "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、チェックポイント、エフェメラルモード。",
+    "content": "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、アイドルのタイムアウト、エフェメラルモード。",
+    "excerpt": "ラベルでHub環境を設定します。ルート、コンテナーテンプレート、ユーザーごとのDocker、制限、フック、アイドルのタイムアウト、エフェメラルモード。",
     "category": "Documentation",
     "page": "/ja/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -11161,7 +11161,7 @@
   {
     "id": "search-37910",
     "content": "ユーザーごとのDocker",
-    "body": "rediacc.hub.docker=per-userにすると、各ユーザーに専用のdockerdが割り当てられ、そのユーザーのコンテナー内で/var/run/docker.sockとして利用できます。ユーザーは、特権コンテナーやDocker-in-Dockerなしで、docker buildやdocker runを実行でき、ほかのユーザーのコンテナーやイメージは見えません。data-rootはセッション間で保持されるため、キャッシュされたイメージは、アイドル時のチェックポイントを越えて残ります。",
+    "body": "rediacc.hub.docker=per-userにすると、各ユーザーに専用のdockerdが割り当てられ、そのユーザーのコンテナー内で/var/run/docker.sockとして利用できます。ユーザーは、特権コンテナーやDocker-in-Dockerなしで、docker buildやdocker runを実行でき、ほかのユーザーのコンテナーやイメージは見えません。data-rootはセッション間で保持されるため、キャッシュされたイメージは、アイドルのタイムアウトの後も残っています。",
     "excerpt": "rediacc.hub.docker=per-userにすると、各ユーザーに専用のdockerdが割り当てられ、そのユーザーのコンテナー内で/var/run/docker.sockとして利用できます。ユーザーは、特権コンテナーやDocker-in-Dockerなしで、docker buildやdoc...",
     "category": "Documentation",
     "page": "/ja/docs/hub-configuration",
@@ -11197,8 +11197,8 @@
   {
     "id": "search-37913",
     "content": "ライフサイクルフック",
-    "body": "フックは、コンテナーの中で、コンテナーのユーザーとして実行されます。 | ラベル | 実行されるタイミング | |---|---| | rediacc.hub.hook.on_create | コンテナーが最初に作成された後 | | rediacc.hub.hook.checkpoint.pre_dump | チェックポイントの前。チェックポイントできないプロセス（Xサーバー、dbus）を停止するため | | rediacc.hub.hook.checkpoint.post_restore | リストアの後。それらを再起動するため |",
-    "excerpt": "フックは、コンテナーの中で、コンテナーのユーザーとして実行されます。 | ラベル | 実行されるタイミング | |---|---| | rediacc.hub.hook.on_create | コンテナーが最初に作成された後 | | rediacc.hub.hook.checkpoint.pre_d...",
+    "body": "フックは、コンテナーの中で、コンテナーのユーザーとして実行されます。 | ラベル | 実行されるタイミング | |---|---| | rediacc.hub.hook.on_create | コンテナーが作成された後。アイドルのタイムアウトの後も含みます | | rediacc.hub.hook.checkpoint.pre_dump | このバージョンでは呼び出されません | | rediacc.hub.hook.checkpoint.post_restore | このバージョンでは呼び出されません |",
+    "excerpt": "フックは、コンテナーの中で、コンテナーのユーザーとして実行されます。 | ラベル | 実行されるタイミング | |---|---| | rediacc.hub.hook.on_create | コンテナーが作成された後。アイドルのタイムアウトの後も含みます | | rediacc.hub.hook....",
     "category": "Documentation",
     "page": "/ja/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -11208,12 +11208,12 @@
   },
   {
     "id": "search-37914",
-    "content": "チェックポイントとアイドルのタイムアウト",
-    "body": "Hubを、--checkpointと、0以外の--idle-timeoutで起動します。すると、アイドル状態のコンテナーがチェックポイントされ、ユーザーのデーモンが停止します。次回のサインインで、開いていたファイル、プロセス、ターミナルのセッションが数秒で復元されます。1人のユーザーでチェックポイントが3回連続で失敗すると、Hubは、そのユーザーのコンテナーを停止して再作成する方法に切り替えます。--idle-timeout=0にすると、コンテナーは無期限に動き続けます。",
-    "excerpt": "Hubを、--checkpointと、0以外の--idle-timeoutで起動します。すると、アイドル状態のコンテナーがチェックポイントされ、ユーザーのデーモンが停止します。次回のサインインで、開いていたファイル、プロセス、ターミナルのセッションが数秒で復元されます。1人のユーザーでチェックポイン...",
+    "content": "アイドルのタイムアウト",
+    "body": "コンテナーが--idle-timeoutより長くアイドル状態になると、Hubはそのコンテナーを削除し、ユーザーのデーモンを停止します。エフェメラルモードを除き、ワークスペースとホームフォルダーは残ります。次にアクセスすると新しいコンテナーが作成されます。ワークスペースとホームフォルダー内のファイルはそのままあります。実行中だったプログラム、ターミナルのセッション、コンテナー内のそれ以外の場所にインストールしたものは、残っていません。--idle-timeout=0にすると、コンテナーは無期限に動き続けます。 --checkpointとラベルrediacc.hub.checkpointは、このバージョンでは効果がありません。",
+    "excerpt": "コンテナーが--idle-timeoutより長くアイドル状態になると、Hubはそのコンテナーを削除し、ユーザーのデーモンを停止します。エフェメラルモードを除き、ワークスペースとホームフォルダーは残ります。次にアクセスすると新しいコンテナーが作成されます。ワークスペースとホームフォルダー内のファイルは...",
     "category": "Documentation",
     "page": "/ja/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "ja"
@@ -11221,8 +11221,8 @@
   {
     "id": "search-37915",
     "content": "エフェメラルモード",
-    "body": "rediacc.hub.mode=ephemeralにすると、デモ、トレーニング、CI向けに、サインインのたびにクリーンな環境が得られます。ワークスペースはRAM上にあり、停止するとコンテナーは削除されます。既定のpersistentは、ワークスペースを保持します。",
-    "excerpt": "rediacc.hub.mode=ephemeralにすると、デモ、トレーニング、CI向けに、サインインのたびにクリーンな環境が得られます。ワークスペースはRAM上にあり、停止するとコンテナーは削除されます。既定のpersistentは、ワークスペースを保持します。",
+    "body": "rediacc.hub.mode=ephemeralにすると、デモ、トレーニング、CI向けに、新しいコンテナーが作成されるたびにクリーンな環境が得られます。ワークスペースはRAM上にあり、永続するホームフォルダーはなく、すべてのファイルはコンテナーとともに消えます。既定のpersistentは、ワークスペースとホームフォルダーを保持します。",
+    "excerpt": "rediacc.hub.mode=ephemeralにすると、デモ、トレーニング、CI向けに、新しいコンテナーが作成されるたびにクリーンな環境が得られます。ワークスペースはRAM上にあり、永続するホームフォルダーはなく、すべてのファイルはコンテナーとともに消えます。既定のpersistentは、ワー...",
     "category": "Documentation",
     "page": "/ja/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -11395,7 +11395,7 @@
   {
     "id": "search-37931",
     "content": "監査ログ",
-    "body": "ユーザーごとのデーモンで、ユーザーが起こしたコンテナーまたはイメージのイベント（create、start、stop、destroy、kill、pull、push）は、すべて1行のJSONとして/var/log/rediacc/hub/<user>.logに追記されます。 {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} ログは、チェックポイントとリストアをまたいで継続します。サイズはlogrotateで制限します。 /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "ユーザーごとのデーモンで、ユーザーが起こしたコンテナーまたはイメージのイベント（create、start、stop、destroy、kill、pull、push）は、すべて1行のJSONとして/var/log/rediacc/hub/<user>.logに追記されます。 {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} ログは、コンテナーが削除されて新しいコンテナーが作成されても継続します。サイズはlogrotateで制限します。 /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "ユーザーごとのデーモンで、ユーザーが起こしたコンテナーまたはイメージのイベント（create、start、stop、destroy、kill、pull、push）は、すべて1行のJSONとして/var/log/rediacc/hub/<user>.logに追記されます。 {\"ts\":\"2026-04...",
     "category": "Documentation",
     "page": "/ja/docs/hub-operations",
@@ -11407,8 +11407,8 @@
   {
     "id": "search-37932",
     "content": "放置されたデータを整理する",
-    "body": "長期間稼働しているホストには、ユーザーごとのdata-rootがたまっていきます。デーモンがすでになく、しきい値（既定は30日）より古いものを、先にプレビューしてから削除します。 sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d 毎日実行するには、2つ目のコマンドを、cronなどホストのスケジューラーでスケジュールします。--max-ageには、12h、30d、2wのように時間、日、週を指定できますが、0は指定できません。",
-    "excerpt": "長期間稼働しているホストには、ユーザーごとのdata-rootがたまっていきます。デーモンがすでになく、しきい値（既定は30日）より古いものを、先にプレビューしてから削除します。 sudo renet hub gc <workspace-dir> --dry-run sudo renet hub g...",
+    "body": "長期間稼働しているホストには、ユーザーごとのdata-rootがたまっていきます。デーモンがすでになく、しきい値（既定は30日）より古いものを、先にプレビューしてから削除します。その中のイメージも削除されます。 sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d 毎日実行するには、2つ目のコマンドを、cronなどホストのスケジューラーでスケジュールします。--max-ageには、12h、30d、2wのように時間、日、週を指定できますが、0は指定できません。",
+    "excerpt": "長期間稼働しているホストには、ユーザーごとのdata-rootがたまっていきます。デーモンがすでになく、しきい値（既定は30日）より古いものを、先にプレビューしてから削除します。その中のイメージも削除されます。 sudo renet hub gc <workspace-dir> --dry-run...",
     "category": "Documentation",
     "page": "/ja/docs/hub-operations",
     "fragment": "clean-up-abandoned-data",
@@ -11443,7 +11443,7 @@
   {
     "id": "search-37935",
     "content": "Hub",
-    "excerpt": "各ユーザーに、認証済みで分離されたコンテナー環境を提供します。専用のDockerデーモンを持ち、必要に応じて起動し、アイドル時にはチェックポイントされます。",
+    "excerpt": "各ユーザーに、認証済みで分離されたコンテナー環境を提供します。専用のDockerデーモンを持ち、必要に応じて起動し、アイドル時には削除されますが、ワークスペースは残ります。",
     "category": "Documentation",
     "page": "/ja/docs/hub",
     "path": "docs.hub.title",
@@ -11452,8 +11452,8 @@
   },
   {
     "id": "search-37936",
-    "content": "各ユーザーに、認証済みで分離されたコンテナー環境を提供します。専用のDockerデーモンを持ち、必要に応じて起動し、アイドル時にはチェックポイントされます。",
-    "excerpt": "各ユーザーに、認証済みで分離されたコンテナー環境を提供します。専用のDockerデーモンを持ち、必要に応じて起動し、アイドル時にはチェックポイントされます。",
+    "content": "各ユーザーに、認証済みで分離されたコンテナー環境を提供します。専用のDockerデーモンを持ち、必要に応じて起動し、アイドル時には削除されますが、ワークスペースは残ります。",
+    "excerpt": "各ユーザーに、認証済みで分離されたコンテナー環境を提供します。専用のDockerデーモンを持ち、必要に応じて起動し、アイドル時には削除されますが、ワークスペースは残ります。",
     "category": "Documentation",
     "page": "/ja/docs/hub",
     "path": "docs.hub.description",
@@ -11483,7 +11483,7 @@
   {
     "id": "search-37939",
     "content": "Hub",
-    "body": "# Hub Hubは、OAuth2サインインの背後で、ユーザーごとのコンテナー環境を提供します。ユーザーは1つのURLを開き、任意のOAuth2プロバイダーで認証して、自分専用のコンテナーに入ります。コンテナーは必要に応じて起動し、各ユーザーには分離されたDockerデーモンが割り当てられ、アイドル状態のセッションはCRIUでチェックポイントされるため、数秒で再開できます。 Hubは、リポジトリのdocker-compose.ymlにある1つのサービスのラベルだけで設定します。ホスト上のサービスとして動作し、マシン上でsudo renet hub installを使ってインストールします。これは、マシン上のRediaccエージェントのコマンドです。",
+    "body": "# Hub Hubは、OAuth2サインインの背後で、ユーザーごとのコンテナー環境を提供します。ユーザーは1つのURLを開き、任意のOAuth2プロバイダーで認証して、自分専用のコンテナーに入ります。コンテナーは必要に応じて起動し、各ユーザーには分離されたDockerデーモンが割り当てられ、アイドル状態のコンテナーは削除されますが、そのワークスペースは残ります。 Hubは、リポジトリのdocker-compose.ymlにある1つのサービスのラベルだけで設定します。ホスト上のサービスとして動作し、マシン上でsudo renet hub installを使ってインストールします。これは、マシン上のRediaccエージェントのコマンドです。",
     "excerpt": "# Hub Hubは、OAuth2サインインの背後で、ユーザーごとのコンテナー環境を提供します。ユーザーは1つのURLを開き、任意のOAuth2プロバイダーで認証して、自分専用のコンテナーに入ります。コンテナーは必要に応じて起動し、各ユーザーには分離されたDockerデーモンが割り当てられ、アイドル...",
     "category": "Documentation",
     "page": "/ja/docs/hub",
@@ -11494,7 +11494,7 @@
   {
     "id": "search-37940",
     "content": "仕組み",
-    "body": "ユーザーが、code.example.comまたは設定された別のプレフィックスを開きます。 セッションCookieがなければ、HubはOAuth2プロバイダーにリダイレクトします。 サインイン後、Hubはユーザーのコンテナーを探します。なければ、専用のDockerデーモンを作成して、コンテナーを起動します。 リクエストは、そのコンテナーへプロキシされます。 アイドルのタイムアウトの後、コンテナーはチェックポイントされ、メモリを解放するためにユーザーのデーモンが停止します。次回のサインインで、両方が復元されます。",
+    "body": "ユーザーが、code.example.comまたは設定された別のプレフィックスを開きます。 セッションCookieがなければ、HubはOAuth2プロバイダーにリダイレクトします。 サインイン後、Hubはユーザーのコンテナーを探します。なければ、専用のDockerデーモンを作成して、コンテナーを起動します。 リクエストは、そのコンテナーへプロキシされます。 アイドルのタイムアウトの後、コンテナーは削除され、メモリを解放するためにユーザーのデーモンが停止します。ワークスペースとホームフォルダーは残ります。次にアクセスすると新しいコンテナーが作成されます。ワークスペースとホームフォルダー内のファイルはそのままあります。実行中だったプログラム、ターミナルのセッション、コンテナー内のそれ以外の場所にインストールしたものは、残っていません。",
     "excerpt": "ユーザーが、code.example.comまたは設定された別のプレフィックスを開きます。 セッションCookieがなければ、HubはOAuth2プロバイダーにリダイレクトします。 サインイン後、Hubはユーザーのコンテナーを探します。なければ、専用のDockerデーモンを作成して、コンテナーを起動...",
     "category": "Documentation",
     "page": "/ja/docs/hub",
@@ -11506,7 +11506,7 @@
   {
     "id": "search-37941",
     "content": "Hubをセットアップする",
-    "body": "リポジトリのdocker-compose.ymlに、Hubサービスを追加します。rediacc.install_as=systemdラベルにより、ホストのサービスとして動作します。ユーザーごとのデーモンには、これが必要です。 ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` 各ルートには、Hubのポート（7112）を指す、専用のTraefikルーターが必要です。 OAuth2の設定とHUB_DOMAINを、hub/.envに記述します（Hub OAuthを参照）。同じファイルでHUB_ALLOWED_GROUPSにも、メンバーがサインインできるグループをカンマ区切りで設定します。これがないと、Hubはすべてのサインインを拒否します。 rdc repo upでリポジトリを一度起動します。次に、マシン上でホストのサービスをrootとしてインストールします。コマンドはcomposeファイルのあるフォルダーで実行してください。リポジトリの設定をそこから読み取るためです。 `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudoだけではシェルの設定が引き継がれないため、sudo env`で、シェルにすでにある設定を引き継ぎます。Hubの起動に欠かせない設定が足りない場合、コマンドはその設定名を示し、何も書き込みません。そうでなければ、Hubの起動も行います。",
+    "body": "リポジトリのdocker-compose.ymlに、Hubサービスを追加します。rediacc.install_as=systemdラベルにより、ホストのサービスとして動作します。ユーザーごとのデーモンには、これが必要です。 ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` 各ルートには、Hubのポート（7112）を指す、専用のTraefikルーターが必要です。 OAuth2の設定とHUB_DOMAINを、hub/.envに記述します（Hub OAuthを参照）。同じファイルでHUB_ALLOWED_GROUPSにも、メンバーがサインインできるグループをカンマ区切りで設定します。これがないと、Hubはすべてのサインインを拒否します。 rdc repo upでリポジトリを一度起動します。次に、マシン上でホストのサービスをrootとしてインストールします。コマンドはcomposeファイルのあるフォルダーで実行してください。リポジトリの設定をそこから読み取るためです。 `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudoだけではシェルの設定が引き継がれないため、sudo env`で、シェルにすでにある設定を引き継ぎます。Hubの起動に欠かせない設定が足りない場合、コマンドはその設定名を示し、何も書き込みません。そうでなければ、Hubの起動も行います。",
     "excerpt": "リポジトリのdocker-compose.ymlに、Hubサービスを追加します。rediacc.install_as=systemdラベルにより、ホストのサービスとして動作します。ユーザーごとのデーモンには、これが必要です。 ``yaml services: hub: env_file: ./hub...",
     "category": "Documentation",
     "page": "/ja/docs/hub",
@@ -11530,8 +11530,8 @@
   {
     "id": "search-37943",
     "content": "起動フラグ",
-    "body": "| フラグ | 既定値 | 意味 | |---|---|---| | --idle-timeout | 30m | これより長くアイドル状態のコンテナーを、チェックポイントまたは停止します | | --max-containers | 30 | 同時に動作するコンテナーの最大数 | | --checkpoint | オフ | アイドル状態のコンテナーを、CRIUでチェックポイントします | | --container-image | ghcr.io/rediacc/devcontainer:latest | ラベルで指定がないときに使うイメージ | | --port | 7112 | Hubのリッスンポート |",
-    "excerpt": "| フラグ | 既定値 | 意味 | |---|---|---| | --idle-timeout | 30m | これより長くアイドル状態のコンテナーを、チェックポイントまたは停止します | | --max-containers | 30 | 同時に動作するコンテナーの最大数 | | --chec...",
+    "body": "| フラグ | 既定値 | 意味 | |---|---|---| | --idle-timeout | 30m | これより長くアイドル状態のコンテナーを削除します。そのワークスペースとホームフォルダーは残ります。 | | --max-containers | 30 | 同時に動作するコンテナーの最大数 | | --checkpoint | オフ | このバージョンでは効果がありません。アイドル状態のコンテナーは削除され、そのワークスペースは残ります | | --container-image | ghcr.io/rediacc/devcontainer:latest | ラベルで指定がないときに使うイメージ | | --port | 7112 | Hubのリッスンポート |",
+    "excerpt": "| フラグ | 既定値 | 意味 | |---|---|---| | --idle-timeout | 30m | これより長くアイドル状態のコンテナーを削除します。そのワークスペースとホームフォルダーは残ります。 | | --max-containers | 30 | 同時に動作するコンテナーの最...",
     "category": "Documentation",
     "page": "/ja/docs/hub",
     "fragment": "start-flags",

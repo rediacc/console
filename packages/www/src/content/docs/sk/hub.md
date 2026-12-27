@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Dajte každému používateľovi overené, izolované kontajnerové prostredie s vlastným démonom Docker, spúšťané na požiadanie a pri nečinnosti uložené do kontrolného bodu."
+description: "Dajte každému používateľovi overené, izolované kontajnerové prostredie s vlastným démonom Docker, spúšťané na požiadanie a pri nečinnosti odstránené, pričom pracovný priestor zostáva."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: sk
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub poskytuje kontajnerové prostredia pre jednotlivých používateľov za prihlásením cez OAuth2. Používatelia otvoria jednu adresu URL, overia sa u ľubovoľného poskytovateľa OAuth2 a dostanú sa do osobného kontajnera. Kontajnery sa spúšťajú na požiadanie, každý používateľ má izolovaného démona Docker a nečinné relácie sa ukladajú do kontrolného bodu cez CRIU, takže sa obnovia za niekoľko sekúnd.
+Hub poskytuje kontajnerové prostredia pre jednotlivých používateľov za prihlásením cez OAuth2. Používatelia otvoria jednu adresu URL, overia sa u ľubovoľného poskytovateľa OAuth2 a dostanú sa do osobného kontajnera. Kontajnery sa spúšťajú na požiadanie, každý používateľ má izolovaného démona Docker a nečinný kontajner sa odstráni, pričom jeho pracovný priestor zostáva.
 
 Hub sa konfiguruje výlučne štítkami na jednej službe v súbore `docker-compose.yml` repozitára. Beží ako služba na hostiteľovi a na stroj sa inštaluje príkazom `sudo renet hub install`, čo je príkaz agenta Rediacc na stroji.
 
@@ -23,7 +24,7 @@ Hub sa konfiguruje výlučne štítkami na jednej službe v súbore `docker-comp
 2. Ak nemá cookie relácie, Hub ho presmeruje k poskytovateľovi OAuth2.
 3. Po prihlásení Hub vyhľadá kontajner používateľa. Ak žiadny neexistuje, vytvorí vyhradeného démona Docker a spustí kontajner.
 4. Požiadavky sa cez proxy posielajú do tohto kontajnera.
-5. Po uplynutí časového limitu nečinnosti sa kontajner uloží do kontrolného bodu a démon používateľa sa zastaví, aby uvoľnil pamäť. Ďalšie prihlásenie obnoví oboje.
+5. Po uplynutí časového limitu nečinnosti sa kontajner odstráni a démon používateľa sa zastaví, aby uvoľnil pamäť. Pracovný priestor a domovský priečinok zostávajú. Ďalšia návšteva vytvorí nový kontajner. Súbory v pracovnom priestore a v domovskom priečinku sú na mieste. Spustené programy, relácie terminálu a všetko, čo bolo nainštalované inde v kontajneri, tam už nie sú.
 
 ## Nastavenie Hubu
 
@@ -42,7 +43,6 @@ Hub sa konfiguruje výlučne štítkami na jednej službe v súbore `docker-comp
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub sa konfiguruje výlučne štítkami na jednej službe v súbore `docker-comp
 
 | Prepínač | Predvolene | Význam |
 |---|---|---|
-| `--idle-timeout` | `30m` | Kontajnery nečinné dlhšie sa uložia do kontrolného bodu alebo zastavia |
+| `--idle-timeout` | `30m` | Kontajnery nečinné dlhšie sa odstránia. Ich pracovný priestor a domovský priečinok zostávajú. |
 | `--max-containers` | `30` | Najvyšší počet súčasne bežiacich kontajnerov |
-| `--checkpoint` | vypnuté | Nečinné kontajnery ukladať do kontrolného bodu cez CRIU |
+| `--checkpoint` | vypnuté | V tejto verzii nemá žiadny účinok: nečinný kontajner sa odstráni a jeho pracovný priestor zostáva |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Obraz, ktorý sa použije, ak ho neurčuje žiadny štítok |
 | `--port` | `7112` | Port, na ktorom Hub počúva |
 

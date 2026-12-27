@@ -1,6 +1,6 @@
 ---
 title: "Konfiguration af Hub"
-description: "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, checkpoints og flygtig tilstand."
+description: "Konfigurer Hub-miljøer med labels: ruter, containerskabeloner, Docker pr. bruger, grænser, hooks, tidsgrænse ved inaktivitet og flygtig tilstand."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: da
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfiguration af Hub
@@ -42,7 +43,7 @@ Kommandoen kan bruge `__SERVICE_IP__` (eller `${SERVICE_IP}`) til containerens e
 
 ## Docker pr. bruger
 
-Med `rediacc.hub.docker=per-user` får hver bruger sin egen `dockerd`, der er tilgængelig som `/var/run/docker.sock` i brugerens container. Brugerne kører `docker build` og `docker run` uden privilegerede containere eller Docker-in-Docker og kan ikke se andre brugeres containere eller images. Data-root bevares mellem sessioner, så cachede images overlever checkpoints ved inaktivitet.
+Med `rediacc.hub.docker=per-user` får hver bruger sin egen `dockerd`, der er tilgængelig som `/var/run/docker.sock` i brugerens container. Brugerne kører `docker build` og `docker run` uden privilegerede containere eller Docker-in-Docker og kan ikke se andre brugeres containere eller images. Data-root bevares mellem sessioner, så cachede images stadig er der efter en timeout ved inaktivitet.
 
 ## Grænser
 
@@ -72,17 +73,19 @@ Hooks kører i containeren som containerbrugeren.
 
 | Label | Kører |
 |---|---|
-| `rediacc.hub.hook.on_create` | Når containeren er oprettet første gang |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Før et checkpoint, for at stoppe processer, der ikke kan checkpointes (X-server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Efter en gendannelse, for at starte dem igen |
+| `rediacc.hub.hook.on_create` | Når en container er oprettet, også efter en timeout ved inaktivitet |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Kaldes ikke i denne version |
+| `rediacc.hub.hook.checkpoint.post_restore` | Kaldes ikke i denne version |
 
-## Checkpoint og tidsgrænse ved inaktivitet
+## Tidsgrænse ved inaktivitet
 
-Start Hub med `--checkpoint` og en `--idle-timeout`, der ikke er nul. Så får inaktive containere et checkpoint, og brugerens daemon stopper. Ved næste login gendannes åbne filer, processer og terminalsessioner på få sekunder. Efter tre mislykkede checkpoints i træk for en bruger går Hub over til at stoppe og genskabe den brugers container. `--idle-timeout=0` lader containerne køre på ubestemt tid.
+Når en container har været inaktiv længere end `--idle-timeout`, fjerner Hub den og stopper brugerens daemon. Arbejdsområdet og hjemmemappen bevares, undtagen i flygtig tilstand. Næste besøg opretter en ny container. Filerne i arbejdsområdet og i hjemmemappen er der. Kørende programmer, terminalsessioner og alt, der er installeret andre steder i containeren, er der ikke. `--idle-timeout=0` lader containerne køre på ubestemt tid.
+
+`--checkpoint` og labelen `rediacc.hub.checkpoint` har ingen virkning i denne version.
 
 ## Flygtig tilstand
 
-`rediacc.hub.mode=ephemeral` giver et rent miljø ved hvert login, til demoer, undervisning eller CI. Arbejdsområdet ligger i RAM, og containeren fjernes ved stop. Standarden, `persistent`, bevarer arbejdsområdet.
+`rediacc.hub.mode=ephemeral` giver et rent miljø med hver ny container, til demoer, undervisning eller CI. Arbejdsområdet ligger i RAM, der er ingen blivende hjemmemappe, og alle filer forsvinder med containeren. Standarden, `persistent`, bevarer arbejdsområdet og hjemmemappen.
 
 ## Relateret
 

@@ -1,6 +1,6 @@
 ---
 title: "Hub 設定"
-description: "使用標籤設定 Hub 環境：路由、容器範本、每位使用者的 Docker、限制、掛鉤、檢查點與暫時模式。"
+description: "使用標籤設定 Hub 環境：路由、容器範本、每位使用者的 Docker、限制、掛鉤、閒置逾時與暫時模式。"
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: zh-Hant
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub 設定
@@ -42,7 +43,7 @@ labels:
 
 ## 每位使用者的 Docker
 
-設定 `rediacc.hub.docker=per-user` 後，每位使用者都有專屬的 `dockerd`，在其容器中以 `/var/run/docker.sock` 提供。使用者可以執行 `docker build` 與 `docker run`，不需要特權容器或 Docker-in-Docker，也看不到其他使用者的容器或映像檔。data-root 會在工作階段之間保留，因此快取的映像檔在閒置檢查點之後仍然存在。
+設定 `rediacc.hub.docker=per-user` 後，每位使用者都有專屬的 `dockerd`，在其容器中以 `/var/run/docker.sock` 提供。使用者可以執行 `docker build` 與 `docker run`，不需要特權容器或 Docker-in-Docker，也看不到其他使用者的容器或映像檔。data-root 會在工作階段之間保留，因此快取的映像檔在閒置逾時之後仍然存在。
 
 ## 限制
 
@@ -72,17 +73,19 @@ labels:
 
 | 標籤 | 執行時機 |
 |---|---|
-| `rediacc.hub.hook.on_create` | 容器首次建立之後 |
-| `rediacc.hub.hook.checkpoint.pre_dump` | 建立檢查點之前，用來停止無法建立檢查點的處理程序（X server、dbus） |
-| `rediacc.hub.hook.checkpoint.post_restore` | 還原之後，用來重新啟動這些處理程序 |
+| `rediacc.hub.hook.on_create` | 容器建立之後（閒置逾時後重新建立時亦同） |
+| `rediacc.hub.hook.checkpoint.pre_dump` | 此版本中不會呼叫 |
+| `rediacc.hub.hook.checkpoint.post_restore` | 此版本中不會呼叫 |
 
-## 檢查點與閒置逾時
+## 閒置逾時
 
-以 `--checkpoint` 和非零的 `--idle-timeout` 啟動 Hub。系統隨後會為閒置的容器建立檢查點，並停止該使用者的常駐程式。下次登入時，開啟的檔案、處理程序與終端機工作階段會在數秒內還原。若某位使用者的檢查點連續失敗三次，Hub 會改為停止並重新建立該使用者的容器。`--idle-timeout=0` 讓容器無限期持續執行。
+當容器閒置超過 `--idle-timeout` 時，Hub 會移除該容器，並停止使用者的常駐程式。工作區與家資料夾保留，暫時模式除外。下次造訪時會建立新的容器。工作區與家資料夾中的檔案仍在。執行中的程式、終端機工作階段，以及安裝在容器其他位置的任何內容則已不在。`--idle-timeout=0` 讓容器無限期持續執行。
+
+`--checkpoint` 與標籤 `rediacc.hub.checkpoint` 在此版本中沒有作用。
 
 ## 暫時模式
 
-`rediacc.hub.mode=ephemeral` 讓每次登入都得到乾淨的環境，適用於展示、教育訓練或 CI。工作區存放在 RAM 中，容器停止時即移除。預設值 `persistent` 會保留工作區。
+`rediacc.hub.mode=ephemeral` 讓每個新容器都是乾淨的環境，適用於展示、教育訓練或 CI。工作區存放在 RAM 中，沒有可長久保留的家資料夾，所有檔案都會隨容器一起消失。預設值 `persistent` 會保留工作區與家資料夾。
 
 ## 相關內容
 

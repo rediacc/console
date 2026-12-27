@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: hr
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Rad s uslugom Hub
@@ -27,7 +28,7 @@ Svaki događaj spremnika ili slike koji korisnik pokrene na svom daemonu (create
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Dnevnik se nastavlja i nakon kontrolne točke i obnove. Ograničite mu veličinu pomoću `logrotate`:
+Dnevnik se nastavlja i kada se spremnik ukloni i stvori novi. Ograničite mu veličinu pomoću `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Dnevnik se nastavlja i nakon kontrolne točke i obnove. Ograničite mu veličinu
 
 ## Čišćenje napuštenih podataka
 
-Na poslužiteljima koji dugo rade gomilaju se korijenski direktoriji podataka po korisniku. Najprije pregledajte, a zatim uklonite one čiji daemon više ne postoji i koji su stariji od praga (zadano 30 dana):
+Na poslužiteljima koji dugo rade gomilaju se korijenski direktoriji podataka po korisniku. Najprije pregledajte, a zatim uklonite one čiji daemon više ne postoji i koji su stariji od praga (zadano 30 dana). Uklanjaju se i slike u njima:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: sk
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Prevádzka Hubu
@@ -27,7 +28,7 @@ Každá udalosť s kontajnerom alebo obrazom, ktorú vyvolal používateľ na sv
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Záznam pokračuje aj po kontrolnom bode a obnovení. Jeho veľkosť obmedzte pomocou `logrotate`:
+Záznam pokračuje, keď sa kontajner odstráni a vytvorí sa nový. Jeho veľkosť obmedzte pomocou `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Záznam pokračuje aj po kontrolnom bode a obnovení. Jeho veľkosť obmedzte po
 
 ## Vyčistenie opustených údajov
 
-Na dlho bežiacich hostiteľoch sa hromadia dátové priečinky (data-root) používateľov. Najprv si zobrazte a potom odstráňte tie, ktorých démon už neexistuje a sú staršie ako hraničná hodnota (predvolene 30 dní):
+Na dlho bežiacich hostiteľoch sa hromadia dátové priečinky (data-root) používateľov. Najprv si zobrazte a potom odstráňte tie, ktorých démon už neexistuje a sú staršie ako hraničná hodnota (predvolene 30 dní). Odstránia sa aj obrazy, ktoré sú v nich:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

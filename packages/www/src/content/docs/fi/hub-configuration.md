@@ -1,6 +1,6 @@
 ---
 title: "Hubin konfigurointi"
-description: "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, tarkistuspisteet ja kertakäyttötila."
+description: "Konfiguroi Hub-ympäristöt labeleilla: reitit, konttien mallipohjat, käyttäjäkohtainen Docker, rajat, koukut, toimettomuuden aikakatkaisu ja kertakäyttötila."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: fi
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hubin konfigurointi
@@ -42,7 +43,7 @@ Komennossa voi käyttää merkintää `__SERVICE_IP__` (tai `${SERVICE_IP}`) kon
 
 ## Käyttäjäkohtainen Docker
 
-Asetuksella `rediacc.hub.docker=per-user` jokainen käyttäjä saa oman `dockerd`-prosessin, joka on käytettävissä tiedostona `/var/run/docker.sock` hänen kontissaan. Käyttäjät ajavat `docker build`- ja `docker run` -komentoja ilman etuoikeutettuja kontteja tai Docker-in-Dockeria eivätkä näe muiden käyttäjien kontteja tai levykuvia. Datahakemisto säilyy istuntojen välillä, joten välimuistissa olevat levykuvat säilyvät, vaikka joutilaasta kontista otetaan tarkistuspiste.
+Asetuksella `rediacc.hub.docker=per-user` jokainen käyttäjä saa oman `dockerd`-prosessin, joka on käytettävissä tiedostona `/var/run/docker.sock` hänen kontissaan. Käyttäjät ajavat `docker build`- ja `docker run` -komentoja ilman etuoikeutettuja kontteja tai Docker-in-Dockeria eivätkä näe muiden käyttäjien kontteja tai levykuvia. Datahakemisto säilyy istuntojen välillä, joten välimuistissa olevat levykuvat ovat yhä tallella toimettomuuden aikakatkaisun jälkeen.
 
 ## Rajat
 
@@ -72,17 +73,19 @@ Koukut ajetaan kontissa kontin käyttäjänä.
 
 | Label | Ajetaan |
 |---|---|
-| `rediacc.hub.hook.on_create` | Kun kontti on luotu ensimmäisen kerran |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Ennen tarkistuspistettä: pysäyttää prosessit, joista ei voi ottaa tarkistuspistettä (X-palvelin, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Palautuksen jälkeen: käynnistää ne uudelleen |
+| `rediacc.hub.hook.on_create` | Kun kontti on luotu, myös toimettomuuden aikakatkaisun jälkeen |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Ei kutsuta tässä versiossa |
+| `rediacc.hub.hook.checkpoint.post_restore` | Ei kutsuta tässä versiossa |
 
-## Tarkistuspiste ja joutilasaikakatkaisu
+## Toimettomuuden aikakatkaisu
 
-Käynnistä Hub valitsimella `--checkpoint` ja nollasta poikkeavalla `--idle-timeout`-arvolla. Joutilaista konteista otetaan silloin tarkistuspiste ja käyttäjän daemon pysäytetään. Seuraava kirjautuminen palauttaa avoimet tiedostot, prosessit ja pääteistunnot sekunneissa. Kun käyttäjän tarkistuspiste epäonnistuu kolme kertaa peräkkäin, Hub vain pysäyttää kyseisen käyttäjän kontin ja luo sen uudelleen. `--idle-timeout=0` pitää kontit käynnissä rajattomasti.
+Kun kontti on ollut toimettomana pidempään kuin `--idle-timeout`, Hub poistaa sen ja pysäyttää käyttäjän daemonin. Työtila ja kotikansio säilyvät, paitsi kertakäyttötilassa. Seuraava käynti sivulla luo uuden kontin. Työtilassa ja kotikansiossa olevat tiedostot ovat tallella. Käynnissä olleet ohjelmat, pääteistunnot ja kaikki muualle konttiin asennettu eivät ole tallella. `--idle-timeout=0` pitää kontit käynnissä rajattomasti.
+
+Valitsimella `--checkpoint` ja labelilla `rediacc.hub.checkpoint` ei ole vaikutusta tässä versiossa.
 
 ## Kertakäyttötila
 
-`rediacc.hub.mode=ephemeral` antaa puhtaan ympäristön jokaisella kirjautumisella esittelyihin, koulutukseen tai CI:hin. Työtila on RAM-muistissa, ja kontti poistetaan pysäytettäessä. Oletus `persistent` säilyttää työtilan.
+`rediacc.hub.mode=ephemeral` antaa puhtaan ympäristön jokaisen uuden kontin myötä esittelyihin, koulutukseen tai CI:hin. Työtila on RAM-muistissa, pysyvää kotikansiota ei ole, ja kaikki tiedostot häviävät kontin mukana. Oletus `persistent` säilyttää työtilan ja kotikansion.
 
 ## Aiheeseen liittyvää
 

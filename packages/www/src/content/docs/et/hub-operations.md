@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: et
-sourceHash: "8ae9c34690d36135"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hubi tegevus
@@ -28,7 +28,7 @@ Iga kasutaja algatatud konteineri- või tõmmisesündmus kasutajapõhisel deemon
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Logi jätkub üle kontrollpunkti ja taastamise. Piira selle suurust käsuga `logrotate`:
+Logi jätkub, kui konteiner eemaldatakse ja luuakse uus. Piira selle suurust käsuga `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -43,7 +43,7 @@ Logi jätkub üle kontrollpunkti ja taastamise. Piira selle suurust käsuga `log
 
 ## Maha jäetud andmete puhastamine
 
-Kasutajapõhised andmejuured kogunevad pikalt töötavatele hostidele. Vaata eelvaates ja seejärel eemalda need, mille deemon on kadunud ja mis on lävendist (vaikimisi 30 päeva) vanemad:
+Kasutajapõhised andmejuured kogunevad pikalt töötavatele hostidele. Vaata eelvaates ja seejärel eemalda need, mille deemon on kadunud ja mis on lävendist (vaikimisi 30 päeva) vanemad. Ka neis olevad tõmmised eemaldatakse:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

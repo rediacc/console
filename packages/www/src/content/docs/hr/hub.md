@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i sprema u kontrolnu točku kada miruje."
+description: "Dajte svakom korisniku autentificirano, izolirano okruženje u spremniku s vlastitim Docker daemonom, koje se pokreće na zahtjev i uklanja kada miruje, dok radni prostor ostaje."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: hr
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub pruža okruženja u spremnicima za svakog korisnika, iza prijave putem OAuth2. Korisnik otvori jedan URL, prijavi se kod bilo kojeg OAuth2 pružatelja i dospije u svoj osobni spremnik. Spremnici se pokreću na zahtjev, svaki korisnik dobiva izolirani Docker daemon, a neaktivne se sesije CRIU-om spremaju u kontrolnu točku pa se nastavljaju za nekoliko sekundi.
+Hub pruža okruženja u spremnicima za svakog korisnika, iza prijave putem OAuth2. Korisnik otvori jedan URL, prijavi se kod bilo kojeg OAuth2 pružatelja i dospije u svoj osobni spremnik. Spremnici se pokreću na zahtjev, svaki korisnik dobiva izolirani Docker daemon, a neaktivni se spremnik uklanja, dok njegov radni prostor ostaje.
 
 Hub se u cijelosti konfigurira oznakama na jednoj usluzi u datoteci `docker-compose.yml` repozitorija. Radi kao usluga na poslužitelju, a na stroj se instalira pomoću `sudo renet hub install`, naredbe Rediacc agenta na stroju.
 
@@ -23,7 +24,7 @@ Hub se u cijelosti konfigurira oznakama na jednoj usluzi u datoteci `docker-comp
 2. Bez kolačića sesije Hub ga preusmjerava na OAuth2 pružatelja.
 3. Nakon prijave Hub pronalazi korisnikov spremnik. Ako ga nema, stvara namjenski Docker daemon i pokreće spremnik.
 4. Zahtjevi se prosljeđuju tom spremniku.
-5. Nakon isteka vremena neaktivnosti spremnik se sprema u kontrolnu točku, a korisnikov daemon zaustavlja se kako bi se oslobodila memorija. Sljedeća prijava obnavlja oboje.
+5. Nakon isteka vremena neaktivnosti spremnik se uklanja, a korisnikov daemon zaustavlja se kako bi se oslobodila memorija. Radni prostor i početna mapa ostaju. Sljedeći posjet stvara novi spremnik. Datoteke u radnom prostoru i u početnoj mapi su ondje. Pokrenuti programi, terminalske sesije i sve što je instalirano drugdje u spremniku više nisu ondje.
 
 ## Postavljanje usluge Hub
 
@@ -42,7 +43,6 @@ Hub se u cijelosti konfigurira oznakama na jednoj usluzi u datoteci `docker-comp
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub se u cijelosti konfigurira oznakama na jednoj usluzi u datoteci `docker-comp
 
 | Zastavica | Zadano | Značenje |
 |---|---|---|
-| `--idle-timeout` | `30m` | Spremnike neaktivne dulje od toga sprema u kontrolnu točku ili zaustavlja |
+| `--idle-timeout` | `30m` | Uklanja spremnike neaktivne dulje od toga. Njihov radni prostor i početna mapa ostaju. |
 | `--max-containers` | `30` | Najveći broj istodobnih spremnika |
-| `--checkpoint` | isključeno | Neaktivne spremnike CRIU-om sprema u kontrolnu točku |
+| `--checkpoint` | isključeno | U ovoj verziji nema učinka: neaktivni se spremnik uklanja, a njegov radni prostor ostaje |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Slika koja se koristi kada je nijedna oznaka ne određuje |
 | `--port` | `7112` | Port na kojem Hub sluša |
 

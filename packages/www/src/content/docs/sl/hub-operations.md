@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: sl
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Upravljanje Hub
@@ -27,7 +28,7 @@ Vsak dogodek vsebnika ali slike, ki ga sproži uporabnik na demonu posameznega u
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Dnevnik se nadaljuje tudi po kontrolni točki in obnovitvi. Njegovo velikost omejite z `logrotate`:
+Dnevnik se nadaljuje, ko se vsebnik odstrani in ustvari nov. Njegovo velikost omejite z `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Dnevnik se nadaljuje tudi po kontrolni točki in obnovitvi. Njegovo velikost ome
 
 ## Čiščenje zapuščenih podatkov
 
-Na gostiteljih, ki dolgo tečejo, se kopičijo podatkovni koreni posameznih uporabnikov. Najprej si oglejte in nato odstranite tiste, katerih demona ni več in so starejši od praga (privzeto 30 dni):
+Na gostiteljih, ki dolgo tečejo, se kopičijo podatkovni koreni posameznih uporabnikov. Najprej si oglejte in nato odstranite tiste, katerih demona ni več in so starejši od praga (privzeto 30 dni). Odstranijo se tudi slike v njih:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

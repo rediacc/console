@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Her kullanıcıya kendi Docker daemon'u olan, isteğe bağlı başlatılan ve boştayken kontrol noktasına alınan, kimliği doğrulanmış ve yalıtılmış bir konteyner ortamı verin."
+description: "Her kullanıcıya kendi Docker daemon'u olan, kimliği doğrulanmış ve yalıtılmış bir konteyner ortamı verin: isteğe bağlı başlatılır, boştayken kaldırılır, çalışma alanı ise kalır."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: tr
-sourceHash: "2daf3b35477632b8"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub, OAuth2 ile oturum açmanın arkasında kullanıcı başına konteynerli ortamlar sağlar. Kullanıcılar tek bir URL açar, herhangi bir OAuth2 sağlayıcısıyla kimlik doğrular ve kişisel bir konteynere ulaşır. Konteynerler isteğe bağlı başlar, her kullanıcı yalıtılmış bir Docker daemon'u alır ve boştaki oturumlar CRIU ile kontrol noktasına alınır; böylece saniyeler içinde devam eder.
+Hub, OAuth2 ile oturum açmanın arkasında kullanıcı başına konteynerli ortamlar sağlar. Kullanıcılar tek bir URL açar, herhangi bir OAuth2 sağlayıcısıyla kimlik doğrular ve kişisel bir konteynere ulaşır. Konteynerler isteğe bağlı başlar, her kullanıcı yalıtılmış bir Docker daemon'u alır ve boştaki konteyner kaldırılır, çalışma alanı ise kalır.
 
 Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin etiketleriyle yapılandırılır. Ana makinede bir servis olarak çalışır ve makineye, makinedeki Rediacc ajanının bir komutu olan `sudo renet hub install` ile kurulur.
 
@@ -24,7 +24,7 @@ Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin eti
 2. Oturum çerezi yoksa Hub, OAuth2 sağlayıcısına yönlendirir.
 3. Oturum açıldıktan sonra Hub kullanıcının konteynerini bulur. Yoksa özel bir Docker daemon'u oluşturur ve konteyneri başlatır.
 4. İstekler o konteynere vekil edilir.
-5. Boşta zaman aşımından sonra konteyner kontrol noktasına alınır ve bellek boşaltmak için kullanıcının daemon'u durur. Bir sonraki oturum açma ikisini de geri yükler.
+5. Boşta zaman aşımından sonra konteyner kaldırılır ve bellek boşaltmak için kullanıcının daemon'u durur. Çalışma alanı ve ana dizin kalır. Bir sonraki ziyaret yeni bir konteyner oluşturur. Çalışma alanındaki ve ana dizindeki dosyalar yerindedir. Çalışan programlar, terminal oturumları ve konteynerde başka yere kurulanlar ise yoktur.
 
 ## Hub kurulumu
 
@@ -43,7 +43,6 @@ Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin eti
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -83,9 +82,9 @@ Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin eti
 
 | Bayrak | Varsayılan | Anlamı |
 |---|---|---|
-| `--idle-timeout` | `30m` | Bundan uzun süre boşta kalan konteynerleri kontrol noktasına alır veya durdurur |
+| `--idle-timeout` | `30m` | Bundan uzun süre boşta kalan konteynerleri kaldırır. Çalışma alanları ve ana dizinleri kalır. |
 | `--max-containers` | `30` | Eşzamanlı en fazla konteyner |
-| `--checkpoint` | kapalı | Boştaki konteynerleri CRIU ile kontrol noktasına alır |
+| `--checkpoint` | kapalı | Bu sürümde etkisi yoktur: boştaki konteyner kaldırılır, çalışma alanı kalır |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Hiçbir etiket belirlemediğinde kullanılan imaj |
 | `--port` | `7112` | Hub dinleme bağlantı noktası |
 

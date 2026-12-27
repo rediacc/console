@@ -1,6 +1,6 @@
 ---
 title: "Konfiguration av Hub"
-description: "Konfigurera Hub-miljöer med etiketter: rutter, containermallar, Docker per användare, gränser, hooks, kontrollpunkter och efemärt läge."
+description: "Konfigurera Hub-miljöer med etiketter: rutter, containermallar, Docker per användare, gränser, hooks, tidsgräns för inaktivitet och efemärt läge."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: sv
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfiguration av Hub
@@ -42,7 +43,7 @@ Kommandot kan använda `__SERVICE_IP__` (eller `${SERVICE_IP}`) för containerns
 
 ## Docker per användare
 
-Med `rediacc.hub.docker=per-user` får varje användare en egen `dockerd`, tillgänglig som `/var/run/docker.sock` i sin container. Användarna kör `docker build` och `docker run` utan privilegierade containrar eller Docker-in-Docker, och kan inte se andra användares containrar eller avbildningar. Data-root finns kvar mellan sessionerna, så cachade avbildningar överlever kontrollpunkter vid inaktivitet.
+Med `rediacc.hub.docker=per-user` får varje användare en egen `dockerd`, tillgänglig som `/var/run/docker.sock` i sin container. Användarna kör `docker build` och `docker run` utan privilegierade containrar eller Docker-in-Docker, och kan inte se andra användares containrar eller avbildningar. Data-root finns kvar mellan sessionerna, så cachade avbildningar finns kvar även efter att tidsgränsen för inaktivitet har passerat.
 
 ## Gränser
 
@@ -72,17 +73,19 @@ Hooks körs i containern som containerns användare.
 
 | Etikett | Körs |
 |---|---|
-| `rediacc.hub.hook.on_create` | Efter att containern har skapats första gången |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Före en kontrollpunkt, för att stoppa processer som inte kan tas med i en kontrollpunkt (X-server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Efter en återställning, för att starta om dem |
+| `rediacc.hub.hook.on_create` | Efter att en container har skapats, även efter att tidsgränsen för inaktivitet har passerat |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Anropas inte i den här versionen |
+| `rediacc.hub.hook.checkpoint.post_restore` | Anropas inte i den här versionen |
 
-## Kontrollpunkter och tidsgräns för inaktivitet
+## Tidsgräns för inaktivitet
 
-Starta Hub med `--checkpoint` och en `--idle-timeout` som inte är noll. Då görs en kontrollpunkt av inaktiva containrar och användarens daemon stoppas. Nästa inloggning återställer öppna filer, processer och terminalsessioner på några sekunder. Efter tre misslyckade kontrollpunkter i rad för en användare går Hub över till att stoppa och återskapa användarens container. `--idle-timeout=0` håller containrarna igång utan tidsgräns.
+När en container har varit inaktiv längre än `--idle-timeout` tar Hub bort den och stoppar användarens daemon. Arbetsytan och hemmappen finns kvar, utom i efemärt läge. Nästa besök skapar en ny container. Filerna i arbetsytan och i hemmappen finns där. Program som kördes, terminalsessioner och allt som har installerats på andra ställen i containern finns inte kvar. `--idle-timeout=0` håller containrarna igång utan tidsgräns.
+
+`--checkpoint` och etiketten `rediacc.hub.checkpoint` har ingen effekt i den här versionen.
 
 ## Efemärt läge
 
-`rediacc.hub.mode=ephemeral` ger en ren miljö vid varje inloggning, för demonstrationer, utbildning eller CI. Arbetsytan ligger i RAM, och containern tas bort när den stoppas. Standardläget, `persistent`, behåller arbetsytan.
+`rediacc.hub.mode=ephemeral` ger en ren miljö med varje ny container, för demonstrationer, utbildning eller CI. Arbetsytan ligger i RAM, det finns ingen bestående hemmapp, och alla filer försvinner med containern. Standardläget, `persistent`, behåller arbetsytan och hemmappen.
 
 ## Relaterat
 

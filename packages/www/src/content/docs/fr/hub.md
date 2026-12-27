@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Donnez à chaque utilisateur un environnement de conteneur authentifié et isolé avec son propre daemon Docker, démarré à la demande et mis en point de contrôle lorsqu'il est inactif."
+description: "Donnez à chaque utilisateur un environnement de conteneur authentifié et isolé avec son propre daemon Docker, démarré à la demande et supprimé lorsqu'il est inactif, tandis que l'espace de travail reste."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: fr
-sourceHash: "2daf3b35477632b8"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Le Hub fournit des environnements conteneurisés par utilisateur derrière une connexion OAuth2. Les utilisateurs ouvrent une seule URL, s'authentifient auprès de n'importe quel fournisseur OAuth2 et arrivent dans un conteneur personnel. Les conteneurs démarrent à la demande, chaque utilisateur obtient un daemon Docker isolé, et les sessions inactives font l'objet d'un point de contrôle CRIU pour reprendre en quelques secondes.
+Le Hub fournit des environnements conteneurisés par utilisateur derrière une connexion OAuth2. Les utilisateurs ouvrent une seule URL, s'authentifient auprès de n'importe quel fournisseur OAuth2 et arrivent dans un conteneur personnel. Les conteneurs démarrent à la demande, chaque utilisateur obtient un daemon Docker isolé, et un conteneur inactif est supprimé tandis que son espace de travail reste.
 
 Le Hub se configure entièrement par des labels sur un service du `docker-compose.yml` d'un dépôt. Il s'exécute comme service sur l'hôte, installé sur la machine avec `sudo renet hub install`, une commande de l'agent Rediacc sur la machine.
 
@@ -24,7 +24,7 @@ Le Hub se configure entièrement par des labels sur un service du `docker-compos
 2. Sans cookie de session, le Hub redirige vers le fournisseur OAuth2.
 3. Après la connexion, le Hub cherche le conteneur de l'utilisateur. S'il n'en existe aucun, il crée un daemon Docker dédié et démarre le conteneur.
 4. Les requêtes sont transmises par proxy à ce conteneur.
-5. Après le délai d'inactivité, le conteneur fait l'objet d'un point de contrôle et le daemon de l'utilisateur s'arrête pour libérer de la mémoire. La connexion suivante restaure les deux.
+5. Après le délai d'inactivité, le conteneur est supprimé et le daemon de l'utilisateur s'arrête pour libérer de la mémoire. L'espace de travail et le dossier personnel sont conservés. La visite suivante crée un nouveau conteneur. Les fichiers de l'espace de travail et du dossier personnel sont là. Les programmes en cours, les sessions de terminal et tout ce qui a été installé ailleurs dans le conteneur ne sont plus là.
 
 ## Mettre en place un Hub
 
@@ -43,7 +43,6 @@ Le Hub se configure entièrement par des labels sur un service du `docker-compos
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -83,9 +82,9 @@ Le Hub se configure entièrement par des labels sur un service du `docker-compos
 
 | Option | Par défaut | Signification |
 |---|---|---|
-| `--idle-timeout` | `30m` | Mettre en point de contrôle ou arrêter les conteneurs inactifs depuis plus longtemps |
+| `--idle-timeout` | `30m` | Supprimer les conteneurs inactifs depuis plus longtemps. Leur espace de travail et leur dossier personnel sont conservés. |
 | `--max-containers` | `30` | Nombre maximal de conteneurs simultanés |
-| `--checkpoint` | désactivé | Mettre les conteneurs inactifs en point de contrôle avec CRIU |
+| `--checkpoint` | désactivé | Sans effet dans cette version : un conteneur inactif est supprimé et son espace de travail reste |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image utilisée lorsqu'aucun label n'en définit une |
 | `--port` | `7112` | Port d'écoute du Hub |
 

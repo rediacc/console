@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: lv
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub ekspluatācija
@@ -27,7 +28,7 @@ Katru lietotāja izraisītu konteinera vai attēla notikumu lietotāja dēmonā 
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Žurnāls turpinās arī pēc kontrolpunkta izveides un atjaunošanas. Tā lielumu ierobežojiet ar `logrotate`:
+Žurnāls turpinās, kad konteineru noņem un izveido jaunu. Tā lielumu ierobežojiet ar `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Katru lietotāja izraisītu konteinera vai attēla notikumu lietotāja dēmonā 
 
 ## Pamesto datu tīrīšana
 
-Resursdatoros, kas darbojas ilgi, uzkrājas lietotāju datu saknes direktoriji. Vispirms apskatiet, pēc tam noņemiet tos, kuru dēmona vairs nav un kas ir vecāki par slieksni (pēc noklusējuma 30 dienas):
+Resursdatoros, kas darbojas ilgi, uzkrājas lietotāju datu saknes direktoriji. Vispirms apskatiet, pēc tam noņemiet tos, kuru dēmona vairs nav un kas ir vecāki par slieksni (pēc noklusējuma 30 dienas). Tiek noņemti arī tajos esošie attēli:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

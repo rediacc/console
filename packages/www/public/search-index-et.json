@@ -11086,7 +11086,7 @@
   {
     "id": "search-22993",
     "content": "Hubi konfiguratsioon",
-    "excerpt": "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, kontrollpunktid ja ajutine režiim.",
+    "excerpt": "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, jõudeoleku ajalõpp ja ajutine režiim.",
     "category": "Documentation",
     "page": "/et/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -11095,8 +11095,8 @@
   },
   {
     "id": "search-22994",
-    "content": "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, kontrollpunktid ja ajutine režiim.",
-    "excerpt": "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, kontrollpunktid ja ajutine režiim.",
+    "content": "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, jõudeoleku ajalõpp ja ajutine režiim.",
+    "excerpt": "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, jõudeoleku ajalõpp ja ajutine režiim.",
     "category": "Documentation",
     "page": "/et/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -11161,7 +11161,7 @@
   {
     "id": "search-23000",
     "content": "Kasutajapõhine Docker",
-    "body": "Sildiga rediacc.hub.docker=per-user saab iga kasutaja oma dockerd-i, mis on nende konteineris saadaval kui /var/run/docker.sock. Kasutajad käivitavad docker build ja docker run ilma privilegeeritud konteinerite või Docker-in-Dockerita ega näe teiste kasutajate konteinereid ega tõmmiseid. Andmejuur säilib seansside vahel, seega vahemällu salvestatud tõmmised elavad jõudeoleku kontrollpunktid üle.",
+    "body": "Sildiga rediacc.hub.docker=per-user saab iga kasutaja oma dockerd-i, mis on nende konteineris saadaval kui /var/run/docker.sock. Kasutajad käivitavad docker build ja docker run ilma privilegeeritud konteinerite või Docker-in-Dockerita ega näe teiste kasutajate konteinereid ega tõmmiseid. Andmejuur säilib seansside vahel, seega on vahemällu salvestatud tõmmised pärast jõudeoleku ajalõppu endiselt olemas.",
     "excerpt": "Sildiga rediacc.hub.docker=per-user saab iga kasutaja oma dockerd-i, mis on nende konteineris saadaval kui /var/run/docker.sock. Kasutajad käivitavad...",
     "category": "Documentation",
     "page": "/et/docs/hub-configuration",
@@ -11197,8 +11197,8 @@
   {
     "id": "search-23003",
     "content": "Elutsükli konksud",
-    "body": "Konksud töötavad konteineris konteineri kasutajana. | Silt | Töötab | |---|---| | rediacc.hub.hook.on_create | Pärast konteineri esmast loomist | | rediacc.hub.hook.checkpoint.pre_dump | Enne kontrollpunkti, et peatada protsessid, mille kontrollpunkti ei saa teha (X server, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Pärast taastamist, et need uuesti käivitada |",
-    "excerpt": "Konksud töötavad konteineris konteineri kasutajana. | Silt | Töötab | |---|---| | rediacc.hub.hook.on_create | Pärast konteineri esmast loomist | | re...",
+    "body": "Konksud töötavad konteineris konteineri kasutajana. | Silt | Töötab | |---|---| | rediacc.hub.hook.on_create | Pärast konteineri loomist, ka pärast jõudeoleku ajalõppu | | rediacc.hub.hook.checkpoint.pre_dump | Selles versioonis ei kutsuta | | rediacc.hub.hook.checkpoint.post_restore | Selles versioonis ei kutsuta |",
+    "excerpt": "Konksud töötavad konteineris konteineri kasutajana. | Silt | Töötab | |---|---| | rediacc.hub.hook.on_create | Pärast konteineri loomist, ka pärast jõ...",
     "category": "Documentation",
     "page": "/et/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -11208,12 +11208,12 @@
   },
   {
     "id": "search-23004",
-    "content": "Kontrollpunkt ja jõudeoleku ajalõpp",
-    "body": "Käivita Hub lipuga --checkpoint ja nullist erineva --idle-timeout. Jõudeolevatest konteineritest tehakse siis kontrollpunkt ja kasutaja deemon peatub. Järgmine sisselogimine taastab avatud failid, protsessid ja terminaliseansid sekunditega. Pärast kolme järjestikust kontrollpunkti tõrget kasutaja puhul taandub Hub selle kasutaja konteineri peatamisele ja uuesti loomisele. --idle-timeout=0 hoiab konteinereid piiramatult töös.",
-    "excerpt": "Käivita Hub lipuga --checkpoint ja nullist erineva --idle-timeout. Jõudeolevatest konteineritest tehakse siis kontrollpunkt ja kasutaja deemon peatub....",
+    "content": "Jõudeoleku ajalõpp",
+    "body": "Kui konteiner on jõude olnud kauem kui --idle-timeout, eemaldab Hub selle ja peatab kasutaja deemoni. Tööruum ja kodukaust jäävad alles, välja arvatud ajutises režiimis. Järgmine külastus loob uue konteineri. Tööruumis ja kodukaustas olevad failid on olemas. Töötanud programme, terminaliseansse ega midagi mujale konteinerisse paigaldatut aga pole. --idle-timeout=0 hoiab konteinereid piiramatult töös. --checkpoint ja silt rediacc.hub.checkpoint ei avalda selles versioonis mõju.",
+    "excerpt": "Kui konteiner on jõude olnud kauem kui --idle-timeout, eemaldab Hub selle ja peatab kasutaja deemoni. Tööruum ja kodukaust jäävad alles, välja arvatud...",
     "category": "Documentation",
     "page": "/et/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "et"
@@ -11221,8 +11221,8 @@
   {
     "id": "search-23005",
     "content": "Ajutine režiim",
-    "body": "rediacc.hub.mode=ephemeral annab puhta keskkonna igal sisselogimisel, demode, koolituse või CI jaoks. Tööruum on RAM-põhine ja konteiner eemaldatakse peatamisel. Vaikimisi persistent säilitab tööruumi.",
-    "excerpt": "rediacc.hub.mode=ephemeral annab puhta keskkonna igal sisselogimisel, demode, koolituse või CI jaoks. Tööruum on RAM-põhine ja konteiner eemaldatakse...",
+    "body": "rediacc.hub.mode=ephemeral annab iga uue konteineriga puhta keskkonna, demode, koolituse või CI jaoks. Tööruum on RAM-põhine, püsivat kodukausta pole ja kõik failid kaovad koos konteineriga. Vaikimisi persistent säilitab tööruumi ja kodukausta.",
+    "excerpt": "rediacc.hub.mode=ephemeral annab iga uue konteineriga puhta keskkonna, demode, koolituse või CI jaoks. Tööruum on RAM-põhine, püsivat kodukausta pole...",
     "category": "Documentation",
     "page": "/et/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -11395,7 +11395,7 @@
   {
     "id": "search-23021",
     "content": "Auditilogi",
-    "body": "Iga kasutaja algatatud konteineri- või tõmmisesündmus kasutajapõhisel deemonil (create, start, stop, destroy, kill, pull, push) lisatakse ühe JSON-reana faili /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Logi jätkub üle kontrollpunkti ja taastamise. Piira selle suurust käsuga logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Iga kasutaja algatatud konteineri- või tõmmisesündmus kasutajapõhisel deemonil (create, start, stop, destroy, kill, pull, push) lisatakse ühe JSON-reana faili /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Logi jätkub, kui konteiner eemaldatakse ja luuakse uus. Piira selle suurust käsuga logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Iga kasutaja algatatud konteineri- või tõmmisesündmus kasutajapõhisel deemonil (create, start, stop, destroy, kill, pull, push) lisatakse ühe JSON-rea...",
     "category": "Documentation",
     "page": "/et/docs/hub-operations",
@@ -11407,7 +11407,7 @@
   {
     "id": "search-23022",
     "content": "Maha jäetud andmete puhastamine",
-    "body": "Kasutajapõhised andmejuured kogunevad pikalt töötavatele hostidele. Vaata eelvaates ja seejärel eemalda need, mille deemon on kadunud ja mis on lävendist (vaikimisi 30 päeva) vanemad: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Igapäevaseks käivitamiseks ajasta teine käsk hosti ajastajaga, näiteks cron. --max-age võtab tunde, päevi või nädalaid, näiteks 12h, 30d või 2w, kuid mitte 0.",
+    "body": "Kasutajapõhised andmejuured kogunevad pikalt töötavatele hostidele. Vaata eelvaates ja seejärel eemalda need, mille deemon on kadunud ja mis on lävendist (vaikimisi 30 päeva) vanemad. Ka neis olevad tõmmised eemaldatakse: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Igapäevaseks käivitamiseks ajasta teine käsk hosti ajastajaga, näiteks cron. --max-age võtab tunde, päevi või nädalaid, näiteks 12h, 30d või 2w, kuid mitte 0.",
     "excerpt": "Kasutajapõhised andmejuured kogunevad pikalt töötavatele hostidele. Vaata eelvaates ja seejärel eemalda need, mille deemon on kadunud ja mis on lävend...",
     "category": "Documentation",
     "page": "/et/docs/hub-operations",
@@ -11443,7 +11443,7 @@
   {
     "id": "search-23025",
     "content": "Hub",
-    "excerpt": "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja millest tehakse jõudeolekus kontrollpunkt.",
+    "excerpt": "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja mis jõudeolekus eemaldatakse, tööruum aga jääb alles.",
     "category": "Documentation",
     "page": "/et/docs/hub",
     "path": "docs.hub.title",
@@ -11452,8 +11452,8 @@
   },
   {
     "id": "search-23026",
-    "content": "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja millest tehakse jõudeolekus kontrollpunkt.",
-    "excerpt": "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja millest tehakse jõudeolekus kontrollpu...",
+    "content": "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja mis jõudeolekus eemaldatakse, tööruum aga jääb alles.",
+    "excerpt": "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja mis jõudeolekus eemaldatakse, tööruum...",
     "category": "Documentation",
     "page": "/et/docs/hub",
     "path": "docs.hub.description",
@@ -11483,7 +11483,7 @@
   {
     "id": "search-23029",
     "content": "Hub",
-    "body": "# Hub Hub pakub kasutajapõhiseid konteineriseeritud keskkondi OAuth2 sisselogimise taga. Kasutajad avavad ühe URL-i, autentivad mis tahes OAuth2 pakkujaga ja jõuavad isiklikku konteinerisse. Konteinerid käivituvad nõudmisel, iga kasutaja saab eraldatud Dockeri deemoni ning jõudeolevatest seanssidest tehakse CRIU-ga kontrollpunkt, et need jätkuksid sekunditega. Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis docker-compose.yml. See töötab hostis teenusena ja paigaldatakse masinasse käsuga sudo renet hub install, mis on masinas töötava Rediacci agendi käsk.",
+    "body": "# Hub Hub pakub kasutajapõhiseid konteineriseeritud keskkondi OAuth2 sisselogimise taga. Kasutajad avavad ühe URL-i, autentivad mis tahes OAuth2 pakkujaga ja jõuavad isiklikku konteinerisse. Konteinerid käivituvad nõudmisel, iga kasutaja saab eraldatud Dockeri deemoni ning jõudeolev konteiner eemaldatakse, kuid selle tööruum jääb alles. Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis docker-compose.yml. See töötab hostis teenusena ja paigaldatakse masinasse käsuga sudo renet hub install, mis on masinas töötava Rediacci agendi käsk.",
     "excerpt": "# Hub Hub pakub kasutajapõhiseid konteineriseeritud keskkondi OAuth2 sisselogimise taga. Kasutajad avavad ühe URL-i, autentivad mis tahes OAuth2 pakku...",
     "category": "Documentation",
     "page": "/et/docs/hub",
@@ -11494,7 +11494,7 @@
   {
     "id": "search-23030",
     "content": "Kuidas see töötab",
-    "body": "Kasutaja avab code.example.com või mõne muu seadistatud eesliite. Ilma seansiküpsiseta suunab Hub OAuth2 pakkuja juurde. Pärast sisselogimist leiab Hub kasutaja konteineri. Kui seda pole, loob see pühendatud Dockeri deemoni ja käivitab konteineri. Päringud proksitakse sellesse konteinerisse. Pärast jõudeoleku ajalõppu tehakse konteinerist kontrollpunkt ja kasutaja deemon peatub, et mälu vabastada. Järgmine sisselogimine taastab mõlemad.",
+    "body": "Kasutaja avab code.example.com või mõne muu seadistatud eesliite. Ilma seansiküpsiseta suunab Hub OAuth2 pakkuja juurde. Pärast sisselogimist leiab Hub kasutaja konteineri. Kui seda pole, loob see pühendatud Dockeri deemoni ja käivitab konteineri. Päringud proksitakse sellesse konteinerisse. Pärast jõudeoleku ajalõppu konteiner eemaldatakse ja kasutaja deemon peatub, et mälu vabastada. Tööruum ja kodukaust jäävad alles. Järgmine külastus loob uue konteineri. Tööruumis ja kodukaustas olevad failid on olemas. Töötanud programme, terminaliseansse ega midagi mujale konteinerisse paigaldatut aga pole.",
     "excerpt": "Kasutaja avab code.example.com või mõne muu seadistatud eesliite. Ilma seansiküpsiseta suunab Hub OAuth2 pakkuja juurde. Pärast sisselogimist leiab Hu...",
     "category": "Documentation",
     "page": "/et/docs/hub",
@@ -11506,7 +11506,7 @@
   {
     "id": "search-23031",
     "content": "Hubi seadistamine",
-    "body": "Lisa Hubi teenus hoidla faili docker-compose.yml. Silt rediacc.install_as=systemd käivitab selle hosti teenusena, mida kasutajapõhised deemonid nõuavad: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Iga marsruut vajab oma Traefiki ruuterit, mis osutab Hubi pordile 7112. Pane OAuth2 seaded ja HUB_DOMAIN faili hub/.env (vt Hubi OAuth). Pane seal muutujasse HUB_ALLOWED_GROUPS ka rühmad, mille liikmed võivad sisse logida, komadega eraldatud: ilma selleta keeldub Hub igast sisselogimisest. Käivita hoidla üks kord käsuga rdc repo up. Seejärel paigalda masinasse hosti teenus, juurena. Käivita käsk compose-faili kaustas, sest see loeb hoidla seaded sealt: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env võtab kaasa seaded, mis kestal juba on, sest sudo` üksinda jätab need kõrvale. Kui puudub seade, ilma milleta Hub käivituda ei saa, nimetab käsk selle ega kirjuta midagi. Muul juhul käivitab see ka Hubi.",
+    "body": "Lisa Hubi teenus hoidla faili docker-compose.yml. Silt rediacc.install_as=systemd käivitab selle hosti teenusena, mida kasutajapõhised deemonid nõuavad: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Iga marsruut vajab oma Traefiki ruuterit, mis osutab Hubi pordile 7112. Pane OAuth2 seaded ja HUB_DOMAIN faili hub/.env (vt Hubi OAuth). Pane seal muutujasse HUB_ALLOWED_GROUPS ka rühmad, mille liikmed võivad sisse logida, komadega eraldatud: ilma selleta keeldub Hub igast sisselogimisest. Käivita hoidla üks kord käsuga rdc repo up. Seejärel paigalda masinasse hosti teenus, juurena. Käivita käsk compose-faili kaustas, sest see loeb hoidla seaded sealt: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env võtab kaasa seaded, mis kestal juba on, sest sudo` üksinda jätab need kõrvale. Kui puudub seade, ilma milleta Hub käivituda ei saa, nimetab käsk selle ega kirjuta midagi. Muul juhul käivitab see ka Hubi.",
     "excerpt": "Lisa Hubi teenus hoidla faili docker-compose.yml. Silt rediacc.install_as=systemd käivitab selle hosti teenusena, mida kasutajapõhised deemonid nõuava...",
     "category": "Documentation",
     "page": "/et/docs/hub",
@@ -11530,8 +11530,8 @@
   {
     "id": "search-23033",
     "content": "Käivituslipud",
-    "body": "| Lipp | Vaikimisi | Tähendus | |---|---|---| | --idle-timeout | 30m | Tee kontrollpunkt või peata konteinerid, mis on sellest kauem jõude olnud | | --max-containers | 30 | Samaaegsete konteinerite maksimum | | --checkpoint | väljas | Tee jõudeolevatest konteineritest CRIU-ga kontrollpunkt | | --container-image | ghcr.io/rediacc/devcontainer:latest | Tõmmis, mida kasutatakse, kui ükski silt seda ei sea | | --port | 7112 | Hubi kuulamisport |",
-    "excerpt": "| Lipp | Vaikimisi | Tähendus | |---|---|---| | --idle-timeout | 30m | Tee kontrollpunkt või peata konteinerid, mis on sellest kauem jõude olnud | | -...",
+    "body": "| Lipp | Vaikimisi | Tähendus | |---|---|---| | --idle-timeout | 30m | Eemalda konteinerid, mis on sellest kauem jõude olnud. Nende tööruum ja kodukaust jäävad alles. | | --max-containers | 30 | Samaaegsete konteinerite maksimum | | --checkpoint | väljas | Selles versioonis mõju puudub: jõudeolev konteiner eemaldatakse ja selle tööruum jääb alles | | --container-image | ghcr.io/rediacc/devcontainer:latest | Tõmmis, mida kasutatakse, kui ükski silt seda ei sea | | --port | 7112 | Hubi kuulamisport |",
+    "excerpt": "| Lipp | Vaikimisi | Tähendus | |---|---|---| | --idle-timeout | 30m | Eemalda konteinerid, mis on sellest kauem jõude olnud. Nende tööruum ja kodukau...",
     "category": "Documentation",
     "page": "/et/docs/hub",
     "fragment": "start-flags",

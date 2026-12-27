@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se uloží jako checkpoint."
+description: "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se odstraní, zatímco pracovní prostor zůstane."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: cs
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub poskytuje každému uživateli vlastní kontejnerové prostředí za přihlášením OAuth2. Uživatel otevře jednu adresu URL, ověří se u libovolného poskytovatele OAuth2 a ocitne se ve svém osobním kontejneru. Kontejnery se spouštějí na vyžádání, každý uživatel má izolovaného démona Dockeru a nečinné relace se pomocí CRIU uloží jako checkpoint, takže se obnoví během sekund.
+Hub poskytuje každému uživateli vlastní kontejnerové prostředí za přihlášením OAuth2. Uživatel otevře jednu adresu URL, ověří se u libovolného poskytovatele OAuth2 a ocitne se ve svém osobním kontejneru. Kontejnery se spouštějí na vyžádání, každý uživatel má izolovaného démona Dockeru a nečinný kontejner se odstraní, zatímco jeho pracovní prostor zůstane.
 
 Hub se celý konfiguruje pomocí štítků (labels) u jedné služby v `docker-compose.yml` repozitáře. Běží jako služba na hostiteli, kterou na stroj nainstalujete pomocí `sudo renet hub install`, příkazu agenta Rediacc na stroji.
 
@@ -23,7 +24,7 @@ Hub se celý konfiguruje pomocí štítků (labels) u jedné služby v `docker-c
 2. Bez cookie relace ho Hub přesměruje na poskytovatele OAuth2.
 3. Po přihlášení Hub vyhledá uživatelův kontejner. Pokud žádný neexistuje, vytvoří vyhrazeného démona Dockeru a kontejner spustí.
 4. Požadavky se přeposílají (proxy) do tohoto kontejneru.
-5. Po uplynutí limitu nečinnosti se kontejner uloží jako checkpoint a uživatelův démon se zastaví, aby se uvolnila paměť. Při dalším přihlášení se obojí obnoví.
+5. Po uplynutí limitu nečinnosti se kontejner odstraní a uživatelův démon se zastaví, aby se uvolnila paměť. Pracovní prostor a domovská složka zůstanou. Další návštěva vytvoří nový kontejner. Soubory v pracovním prostoru a v domovské složce tam jsou. Spuštěné programy, relace terminálu a vše, co bylo nainstalováno jinde v kontejneru, tam už nejsou.
 
 ## Nastavení Hubu
 
@@ -42,7 +43,6 @@ Hub se celý konfiguruje pomocí štítků (labels) u jedné služby v `docker-c
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub se celý konfiguruje pomocí štítků (labels) u jedné služby v `docker-c
 
 | Přepínač | Výchozí | Význam |
 |---|---|---|
-| `--idle-timeout` | `30m` | Kontejnery nečinné déle než tato doba uloží jako checkpoint nebo zastaví |
+| `--idle-timeout` | `30m` | Odstraní kontejnery nečinné déle než tato doba. Jejich pracovní prostor a domovská složka zůstanou. |
 | `--max-containers` | `30` | Maximální počet souběžně běžících kontejnerů |
-| `--checkpoint` | vypnuto | Ukládá nečinné kontejnery jako checkpoint pomocí CRIU |
+| `--checkpoint` | vypnuto | V této verzi nemá žádný účinek: nečinný kontejner se odstraní a jeho pracovní prostor zůstane |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Obraz, který se použije, když ho neurčí žádný štítek |
 | `--port` | `7112` | Port, na kterém Hub naslouchá |
 

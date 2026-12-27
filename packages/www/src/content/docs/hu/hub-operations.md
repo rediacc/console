@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: hu
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # A Hub üzemeltetése
@@ -27,7 +28,7 @@ A felhasználónkénti démonon a felhasználó által kezdeményezett minden ko
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-A napló az ellenőrzőpont mentése és visszaállítása után is folytatódik. A méretét a `logrotate` eszközzel korlátozza:
+A napló akkor is folytatódik, amikor egy konténert eltávolítanak, és újat hoznak létre. A méretét a `logrotate` eszközzel korlátozza:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ A napló az ellenőrzőpont mentése és visszaállítása után is folytatódik
 
 ## Elhagyott adatok takarítása
 
-A hosszan futó gazdagépeken felgyűlnek a felhasználónkénti adatgyökerek. Tekintse meg előnézetben, majd távolítsa el azokat, amelyek démonja már nincs meg, és régebbiek a küszöbértéknél (alapértelmezés szerint 30 nap):
+A hosszan futó gazdagépeken felgyűlnek a felhasználónkénti adatgyökerek. Tekintse meg előnézetben, majd távolítsa el azokat, amelyek démonja már nincs meg, és régebbiek a küszöbértéknél (alapértelmezés szerint 30 nap). A bennük lévő lemezképek is törlődnek:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

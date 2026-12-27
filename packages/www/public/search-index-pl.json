@@ -7689,7 +7689,7 @@
   {
     "id": "search-48267",
     "content": "Konfiguracja Hub",
-    "excerpt": "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, punkty kontrolne i tryb efemeryczny.",
+    "excerpt": "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, limit bezczynności i tryb efemeryczny.",
     "category": "Documentation",
     "page": "/pl/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-48268",
-    "content": "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, punkty kontrolne i tryb efemeryczny.",
-    "excerpt": "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, punkty kontrolne i tryb efemery...",
+    "content": "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, limit bezczynności i tryb efemeryczny.",
+    "excerpt": "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, limit bezczynności i tryb efeme...",
     "category": "Documentation",
     "page": "/pl/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-48274",
     "content": "Docker dla każdego użytkownika",
-    "body": "Przy rediacc.hub.docker=per-user każdy użytkownik dostaje osobny dockerd, dostępny w jego kontenerze jako /var/run/docker.sock. Użytkownicy uruchamiają docker build i docker run bez uprzywilejowanych kontenerów i bez Docker-in-Docker i nie widzą kontenerów ani obrazów innych użytkowników. Katalog danych (data-root) zachowuje się między sesjami, więc obrazy z pamięci podręcznej przetrwają punkty kontrolne wykonywane po bezczynności.",
+    "body": "Przy rediacc.hub.docker=per-user każdy użytkownik dostaje osobny dockerd, dostępny w jego kontenerze jako /var/run/docker.sock. Użytkownicy uruchamiają docker build i docker run bez uprzywilejowanych kontenerów i bez Docker-in-Docker i nie widzą kontenerów ani obrazów innych użytkowników. Katalog danych (data-root) zachowuje się między sesjami, więc obrazy z pamięci podręcznej są nadal dostępne po upływie limitu bezczynności.",
     "excerpt": "Przy rediacc.hub.docker=per-user każdy użytkownik dostaje osobny dockerd, dostępny w jego kontenerze jako /var/run/docker.sock. Użytkownicy uruchamiaj...",
     "category": "Documentation",
     "page": "/pl/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-48277",
     "content": "Haki cyklu życia",
-    "body": "Haki działają w kontenerze jako użytkownik kontenera. | Etykieta | Kiedy się uruchamia | |---|---| | rediacc.hub.hook.on_create | Po pierwszym utworzeniu kontenera | | rediacc.hub.hook.checkpoint.pre_dump | Przed punktem kontrolnym, aby zatrzymać procesy, których nie da się w nim zapisać (serwer X, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Po przywróceniu, aby uruchomić je ponownie |",
-    "excerpt": "Haki działają w kontenerze jako użytkownik kontenera. | Etykieta | Kiedy się uruchamia | |---|---| | rediacc.hub.hook.on_create | Po pierwszym utworze...",
+    "body": "Haki działają w kontenerze jako użytkownik kontenera. | Etykieta | Kiedy się uruchamia | |---|---| | rediacc.hub.hook.on_create | Po utworzeniu kontenera, także po upływie limitu bezczynności | | rediacc.hub.hook.checkpoint.pre_dump | Nie jest wywoływany w tej wersji | | rediacc.hub.hook.checkpoint.post_restore | Nie jest wywoływany w tej wersji |",
+    "excerpt": "Haki działają w kontenerze jako użytkownik kontenera. | Etykieta | Kiedy się uruchamia | |---|---| | rediacc.hub.hook.on_create | Po utworzeniu konten...",
     "category": "Documentation",
     "page": "/pl/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-48278",
-    "content": "Punkt kontrolny i limit bezczynności",
-    "body": "Uruchom Hub z --checkpoint i niezerowym --idle-timeout. Dla bezczynnych kontenerów tworzony jest wtedy punkt kontrolny, a demon użytkownika się zatrzymuje. Następne logowanie przywraca otwarte pliki, procesy i sesje terminala w kilka sekund. Po trzech kolejnych nieudanych punktach kontrolnych u jednego użytkownika Hub wraca do zatrzymywania i ponownego tworzenia jego kontenera. --idle-timeout=0 utrzymuje kontenery uruchomione bezterminowo.",
-    "excerpt": "Uruchom Hub z --checkpoint i niezerowym --idle-timeout. Dla bezczynnych kontenerów tworzony jest wtedy punkt kontrolny, a demon użytkownika się zatrzy...",
+    "content": "Limit bezczynności",
+    "body": "Gdy kontener jest bezczynny dłużej niż --idle-timeout, Hub go usuwa i zatrzymuje demona użytkownika. Przestrzeń robocza i katalog domowy pozostają, z wyjątkiem trybu efemerycznego. Następne wejście na stronę tworzy nowy kontener. Pliki w przestrzeni roboczej i w katalogu domowym są na miejscu. Uruchomionych programów, sesji terminala i wszystkiego, co zainstalowano w innym miejscu kontenera, już nie ma. --idle-timeout=0 utrzymuje kontenery uruchomione bezterminowo. --checkpoint i etykieta rediacc.hub.checkpoint nie mają efektu w tej wersji.",
+    "excerpt": "Gdy kontener jest bezczynny dłużej niż --idle-timeout, Hub go usuwa i zatrzymuje demona użytkownika. Przestrzeń robocza i katalog domowy pozostają, z...",
     "category": "Documentation",
     "page": "/pl/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "pl"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-48279",
     "content": "Tryb efemeryczny",
-    "body": "rediacc.hub.mode=ephemeral daje czyste środowisko przy każdym logowaniu, do demonstracji, szkoleń lub CI. Przestrzeń robocza znajduje się w pamięci RAM, a kontener jest usuwany po zatrzymaniu. Domyślny tryb persistent zachowuje przestrzeń roboczą.",
-    "excerpt": "rediacc.hub.mode=ephemeral daje czyste środowisko przy każdym logowaniu, do demonstracji, szkoleń lub CI. Przestrzeń robocza znajduje się w pamięci RA...",
+    "body": "rediacc.hub.mode=ephemeral daje czyste środowisko z każdym nowym kontenerem, do demonstracji, szkoleń lub CI. Przestrzeń robocza znajduje się w pamięci RAM, nie ma trwałego katalogu domowego, a wszystkie pliki znikają razem z kontenerem. Domyślny tryb persistent zachowuje przestrzeń roboczą i katalog domowy.",
+    "excerpt": "rediacc.hub.mode=ephemeral daje czyste środowisko z każdym nowym kontenerem, do demonstracji, szkoleń lub CI. Przestrzeń robocza znajduje się w pamięc...",
     "category": "Documentation",
     "page": "/pl/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-48295",
     "content": "Dziennik audytu",
-    "body": "Każde zdarzenie dotyczące kontenera lub obrazu wywołane przez użytkownika na demonie tego użytkownika (create, start, stop, destroy, kill, pull, push) jest dopisywane jako jeden wiersz JSON do /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Dziennik jest ciągły mimo tworzenia i przywracania punktów kontrolnych. Jego rozmiar ogranicz za pomocą logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Każde zdarzenie dotyczące kontenera lub obrazu wywołane przez użytkownika na demonie tego użytkownika (create, start, stop, destroy, kill, pull, push) jest dopisywane jako jeden wiersz JSON do /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Dziennik jest ciągły, gdy kontener zostaje usunięty i powstaje nowy. Jego rozmiar ogranicz za pomocą logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Każde zdarzenie dotyczące kontenera lub obrazu wywołane przez użytkownika na demonie tego użytkownika (create, start, stop, destroy, kill, pull, push)...",
     "category": "Documentation",
     "page": "/pl/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-48296",
     "content": "Usuwanie porzuconych danych",
-    "body": "Na długo działających hostach gromadzą się katalogi danych (data-root) poszczególnych użytkowników. Najpierw wyświetl podgląd, a potem usuń te katalogi, których demon już nie istnieje i które są starsze niż próg (domyślnie 30 dni): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Aby robić to codziennie, zaplanuj drugie polecenie w harmonogramie hosta, na przykład w cron. --max-age przyjmuje godziny, dni lub tygodnie, na przykład 12h, 30d lub 2w, ale nie 0.",
+    "body": "Na długo działających hostach gromadzą się katalogi danych (data-root) poszczególnych użytkowników. Najpierw wyświetl podgląd, a potem usuń te katalogi, których demon już nie istnieje i które są starsze niż próg (domyślnie 30 dni). Obrazy w nich też zostaną usunięte: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Aby robić to codziennie, zaplanuj drugie polecenie w harmonogramie hosta, na przykład w cron. --max-age przyjmuje godziny, dni lub tygodnie, na przykład 12h, 30d lub 2w, ale nie 0.",
     "excerpt": "Na długo działających hostach gromadzą się katalogi danych (data-root) poszczególnych użytkowników. Najpierw wyświetl podgląd, a potem usuń te katalog...",
     "category": "Documentation",
     "page": "/pl/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-48299",
     "content": "Hub",
-    "excerpt": "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i zapisywane w punkcie kontrolnym podczas bezczynności.",
+    "excerpt": "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i usuwane podczas bezczynności, przy czym przestrzeń robocza pozostaje.",
     "category": "Documentation",
     "page": "/pl/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-48300",
-    "content": "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i zapisywane w punkcie kontrolnym podczas bezczynności.",
-    "excerpt": "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i zapisywane w punkcie...",
+    "content": "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i usuwane podczas bezczynności, przy czym przestrzeń robocza pozostaje.",
+    "excerpt": "Daj każdemu użytkownikowi uwierzytelnione, odizolowane środowisko kontenerowe z własnym demonem Docker, uruchamiane na żądanie i usuwane podczas bezcz...",
     "category": "Documentation",
     "page": "/pl/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-48303",
     "content": "Hub",
-    "body": "# Hub Hub zapewnia każdemu użytkownikowi osobne środowisko w kontenerze, dostępne po zalogowaniu przez OAuth2. Użytkownik otwiera jeden adres URL, loguje się u dowolnego dostawcy OAuth2 i trafia do własnego kontenera. Kontenery startują na żądanie, każdy użytkownik dostaje odizolowanego demona Docker, a bezczynne sesje są zapisywane w punkcie kontrolnym za pomocą CRIU, więc wznawiają się w kilka sekund. Hub konfiguruje się w całości etykietami jednej usługi w pliku docker-compose.yml repozytorium. Działa jako usługa na hoście, instalowana na maszynie przez sudo renet hub install, polecenie agenta Rediacc na maszynie.",
+    "body": "# Hub Hub zapewnia każdemu użytkownikowi osobne środowisko w kontenerze, dostępne po zalogowaniu przez OAuth2. Użytkownik otwiera jeden adres URL, loguje się u dowolnego dostawcy OAuth2 i trafia do własnego kontenera. Kontenery startują na żądanie, każdy użytkownik dostaje odizolowanego demona Docker, a bezczynny kontener jest usuwany, przy czym jego przestrzeń robocza pozostaje. Hub konfiguruje się w całości etykietami jednej usługi w pliku docker-compose.yml repozytorium. Działa jako usługa na hoście, instalowana na maszynie przez sudo renet hub install, polecenie agenta Rediacc na maszynie.",
     "excerpt": "# Hub Hub zapewnia każdemu użytkownikowi osobne środowisko w kontenerze, dostępne po zalogowaniu przez OAuth2. Użytkownik otwiera jeden adres URL, log...",
     "category": "Documentation",
     "page": "/pl/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-48304",
     "content": "Jak to działa",
-    "body": "Użytkownik otwiera code.example.com lub adres z innym skonfigurowanym prefiksem. Bez pliku cookie sesji Hub przekierowuje do dostawcy OAuth2. Po zalogowaniu Hub szuka kontenera użytkownika. Jeśli go nie ma, tworzy dedykowanego demona Docker i uruchamia kontener. Żądania są przekazywane przez proxy do tego kontenera. Po upływie limitu bezczynności powstaje punkt kontrolny kontenera, a demon użytkownika zatrzymuje się, aby zwolnić pamięć. Następne logowanie przywraca jedno i drugie.",
+    "body": "Użytkownik otwiera code.example.com lub adres z innym skonfigurowanym prefiksem. Bez pliku cookie sesji Hub przekierowuje do dostawcy OAuth2. Po zalogowaniu Hub szuka kontenera użytkownika. Jeśli go nie ma, tworzy dedykowanego demona Docker i uruchamia kontener. Żądania są przekazywane przez proxy do tego kontenera. Po upływie limitu bezczynności kontener jest usuwany, a demon użytkownika zatrzymuje się, aby zwolnić pamięć. Przestrzeń robocza i katalog domowy pozostają. Następne wejście na stronę tworzy nowy kontener. Pliki w przestrzeni roboczej i w katalogu domowym są na miejscu. Uruchomionych programów, sesji terminala i wszystkiego, co zainstalowano w innym miejscu kontenera, już nie ma.",
     "excerpt": "Użytkownik otwiera code.example.com lub adres z innym skonfigurowanym prefiksem. Bez pliku cookie sesji Hub przekierowuje do dostawcy OAuth2. Po zalog...",
     "category": "Documentation",
     "page": "/pl/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-48305",
     "content": "Konfiguracja Hub",
-    "body": "Dodaj usługę Hub do pliku docker-compose.yml repozytorium. Etykieta rediacc.install_as=systemd uruchamia ją jako usługę hosta, czego wymagają demony poszczególnych użytkowników: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Każda trasa potrzebuje własnego routera Traefik wskazującego port Hub, 7112. Umieść ustawienia OAuth2 i HUB_DOMAIN w hub/.env (zobacz OAuth w Hub). Ustaw tam również HUB_ALLOWED_GROUPS na grupy, których członkowie mogą się logować, rozdzielone przecinkami: bez tego Hub odrzuca każde logowanie. Uruchom raz repozytorium poleceniem rdc repo up. Następnie zainstaluj na maszynie usługę hosta, jako root. Uruchom polecenie w folderze z plikiem compose, ponieważ stamtąd odczytuje ono ustawienia repozytorium: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env zabiera ze sobą ustawienia, które powłoka już ma, ponieważ samo sudo` je odrzuca. Gdy brakuje ustawienia, bez którego Hub nie może się uruchomić, polecenie podaje jego nazwę i niczego nie zapisuje. W przeciwnym razie uruchamia też Hub.",
+    "body": "Dodaj usługę Hub do pliku docker-compose.yml repozytorium. Etykieta rediacc.install_as=systemd uruchamia ją jako usługę hosta, czego wymagają demony poszczególnych użytkowników: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Każda trasa potrzebuje własnego routera Traefik wskazującego port Hub, 7112. Umieść ustawienia OAuth2 i HUB_DOMAIN w hub/.env (zobacz OAuth w Hub). Ustaw tam również HUB_ALLOWED_GROUPS na grupy, których członkowie mogą się logować, rozdzielone przecinkami: bez tego Hub odrzuca każde logowanie. Uruchom raz repozytorium poleceniem rdc repo up. Następnie zainstaluj na maszynie usługę hosta, jako root. Uruchom polecenie w folderze z plikiem compose, ponieważ stamtąd odczytuje ono ustawienia repozytorium: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env zabiera ze sobą ustawienia, które powłoka już ma, ponieważ samo sudo` je odrzuca. Gdy brakuje ustawienia, bez którego Hub nie może się uruchomić, polecenie podaje jego nazwę i niczego nie zapisuje. W przeciwnym razie uruchamia też Hub.",
     "excerpt": "Dodaj usługę Hub do pliku docker-compose.yml repozytorium. Etykieta rediacc.install_as=systemd uruchamia ją jako usługę hosta, czego wymagają demony p...",
     "category": "Documentation",
     "page": "/pl/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-48307",
     "content": "Opcje uruchomienia",
-    "body": "| Opcja | Domyślnie | Znaczenie | |---|---|---| | --idle-timeout | 30m | Zapisuje w punkcie kontrolnym lub zatrzymuje kontenery bezczynne dłużej niż ten czas | | --max-containers | 30 | Maksymalna liczba jednoczesnych kontenerów | | --checkpoint | wyłączone | Tworzy punkty kontrolne bezczynnych kontenerów za pomocą CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Obraz używany, gdy żadna etykieta go nie określa | | --port | 7112 | Port nasłuchu Hub |",
-    "excerpt": "| Opcja | Domyślnie | Znaczenie | |---|---|---| | --idle-timeout | 30m | Zapisuje w punkcie kontrolnym lub zatrzymuje kontenery bezczynne dłużej niż t...",
+    "body": "| Opcja | Domyślnie | Znaczenie | |---|---|---| | --idle-timeout | 30m | Usuwa kontenery bezczynne dłużej niż ten czas. Ich przestrzeń robocza i katalog domowy pozostają. | | --max-containers | 30 | Maksymalna liczba jednoczesnych kontenerów | | --checkpoint | wyłączone | Nie ma efektu w tej wersji: bezczynny kontener jest usuwany, a jego przestrzeń robocza pozostaje | | --container-image | ghcr.io/rediacc/devcontainer:latest | Obraz używany, gdy żadna etykieta go nie określa | | --port | 7112 | Port nasłuchu Hub |",
+    "excerpt": "| Opcja | Domyślnie | Znaczenie | |---|---|---| | --idle-timeout | 30m | Usuwa kontenery bezczynne dłużej niż ten czas. Ich przestrzeń robocza i katal...",
     "category": "Documentation",
     "page": "/pl/docs/hub",
     "fragment": "start-flags",

@@ -1,6 +1,6 @@
 ---
 title: "Konfiguracja Hub"
-description: "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, punkty kontrolne i tryb efemeryczny."
+description: "Konfiguruj środowiska Hub za pomocą etykiet: trasy, szablony kontenerów, Docker dla każdego użytkownika, limity, haki, limit bezczynności i tryb efemeryczny."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: pl
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfiguracja Hub
@@ -42,7 +43,7 @@ W poleceniu można użyć `__SERVICE_IP__` (lub `${SERVICE_IP}`) jako adresu sam
 
 ## Docker dla każdego użytkownika
 
-Przy `rediacc.hub.docker=per-user` każdy użytkownik dostaje osobny `dockerd`, dostępny w jego kontenerze jako `/var/run/docker.sock`. Użytkownicy uruchamiają `docker build` i `docker run` bez uprzywilejowanych kontenerów i bez Docker-in-Docker i nie widzą kontenerów ani obrazów innych użytkowników. Katalog danych (data-root) zachowuje się między sesjami, więc obrazy z pamięci podręcznej przetrwają punkty kontrolne wykonywane po bezczynności.
+Przy `rediacc.hub.docker=per-user` każdy użytkownik dostaje osobny `dockerd`, dostępny w jego kontenerze jako `/var/run/docker.sock`. Użytkownicy uruchamiają `docker build` i `docker run` bez uprzywilejowanych kontenerów i bez Docker-in-Docker i nie widzą kontenerów ani obrazów innych użytkowników. Katalog danych (data-root) zachowuje się między sesjami, więc obrazy z pamięci podręcznej są nadal dostępne po upływie limitu bezczynności.
 
 ## Limity
 
@@ -72,17 +73,19 @@ Haki działają w kontenerze jako użytkownik kontenera.
 
 | Etykieta | Kiedy się uruchamia |
 |---|---|
-| `rediacc.hub.hook.on_create` | Po pierwszym utworzeniu kontenera |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Przed punktem kontrolnym, aby zatrzymać procesy, których nie da się w nim zapisać (serwer X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Po przywróceniu, aby uruchomić je ponownie |
+| `rediacc.hub.hook.on_create` | Po utworzeniu kontenera, także po upływie limitu bezczynności |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Nie jest wywoływany w tej wersji |
+| `rediacc.hub.hook.checkpoint.post_restore` | Nie jest wywoływany w tej wersji |
 
-## Punkt kontrolny i limit bezczynności
+## Limit bezczynności
 
-Uruchom Hub z `--checkpoint` i niezerowym `--idle-timeout`. Dla bezczynnych kontenerów tworzony jest wtedy punkt kontrolny, a demon użytkownika się zatrzymuje. Następne logowanie przywraca otwarte pliki, procesy i sesje terminala w kilka sekund. Po trzech kolejnych nieudanych punktach kontrolnych u jednego użytkownika Hub wraca do zatrzymywania i ponownego tworzenia jego kontenera. `--idle-timeout=0` utrzymuje kontenery uruchomione bezterminowo.
+Gdy kontener jest bezczynny dłużej niż `--idle-timeout`, Hub go usuwa i zatrzymuje demona użytkownika. Przestrzeń robocza i katalog domowy pozostają, z wyjątkiem trybu efemerycznego. Następne wejście na stronę tworzy nowy kontener. Pliki w przestrzeni roboczej i w katalogu domowym są na miejscu. Uruchomionych programów, sesji terminala i wszystkiego, co zainstalowano w innym miejscu kontenera, już nie ma. `--idle-timeout=0` utrzymuje kontenery uruchomione bezterminowo.
+
+`--checkpoint` i etykieta `rediacc.hub.checkpoint` nie mają efektu w tej wersji.
 
 ## Tryb efemeryczny
 
-`rediacc.hub.mode=ephemeral` daje czyste środowisko przy każdym logowaniu, do demonstracji, szkoleń lub CI. Przestrzeń robocza znajduje się w pamięci RAM, a kontener jest usuwany po zatrzymaniu. Domyślny tryb `persistent` zachowuje przestrzeń roboczą.
+`rediacc.hub.mode=ephemeral` daje czyste środowisko z każdym nowym kontenerem, do demonstracji, szkoleń lub CI. Przestrzeń robocza znajduje się w pamięci RAM, nie ma trwałego katalogu domowego, a wszystkie pliki znikają razem z kontenerem. Domyślny tryb `persistent` zachowuje przestrzeń roboczą i katalog domowy.
 
 ## Powiązane
 

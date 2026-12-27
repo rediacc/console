@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ro
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Operarea Hub
@@ -27,7 +28,7 @@ Fiecare eveniment de container sau de imagine inițiat de utilizator pe un daemo
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Jurnalul continuă și după un punct de control și o restaurare. Limitați-i dimensiunea cu `logrotate`:
+Jurnalul continuă și când un container este eliminat și se creează unul nou. Limitați-i dimensiunea cu `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Jurnalul continuă și după un punct de control și o restaurare. Limitați-i d
 
 ## Curățarea datelor abandonate
 
-Pe gazdele care rulează mult timp se adună directoarele de date ale utilizatorilor. Previzualizați, apoi eliminați pe cele al căror daemon nu mai există și care sunt mai vechi decât pragul (implicit 30 de zile):
+Pe gazdele care rulează mult timp se adună directoarele de date ale utilizatorilor. Previzualizați, apoi eliminați pe cele al căror daemon nu mai există și care sunt mai vechi decât pragul (implicit 30 de zile). Se șterg și imaginile din ele:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

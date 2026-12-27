@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: id
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Operasional Hub
@@ -27,7 +28,7 @@ Setiap peristiwa kontainer atau image yang dipicu pengguna pada daemon per pengg
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Log ini tetap berlanjut melewati checkpoint dan restore. Batasi ukurannya dengan `logrotate`:
+Log ini tetap berlanjut ketika kontainer dihapus dan kontainer baru dibuat. Batasi ukurannya dengan `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Log ini tetap berlanjut melewati checkpoint dan restore. Batasi ukurannya dengan
 
 ## Membersihkan data terbengkalai
 
-Data-root per pengguna menumpuk di host yang berjalan lama. Lihat pratinjaunya, lalu hapus data-root yang daemonnya sudah tidak ada dan yang lebih tua dari ambang batas (default 30 hari):
+Data-root per pengguna menumpuk di host yang berjalan lama. Lihat pratinjaunya, lalu hapus data-root yang daemonnya sudah tidak ada dan yang lebih tua dari ambang batas (default 30 hari). Image di dalamnya ikut terhapus:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

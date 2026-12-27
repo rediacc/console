@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: es
-sourceHash: "8ae9c34690d36135"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Operaciones del Hub
@@ -28,7 +28,7 @@ Cada evento de contenedor o imagen iniciado por un usuario en un daemon por usua
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-El registro continúa a través del punto de control y la restauración. Limita su tamaño con `logrotate`:
+El registro continúa cuando se elimina un contenedor y se crea uno nuevo. Limita su tamaño con `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -43,7 +43,7 @@ El registro continúa a través del punto de control y la restauración. Limita 
 
 ## Limpiar los datos abandonados
 
-Los data-roots por usuario se acumulan en hosts de larga duración. Previsualiza y después elimina aquellos cuyo daemon ya no existe y que son más antiguos que el umbral (30 días por defecto):
+Los data-roots por usuario se acumulan en hosts de larga duración. Previsualiza y después elimina aquellos cuyo daemon ya no existe y que son más antiguos que el umbral (30 días por defecto). Las imágenes que contienen también se eliminan:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

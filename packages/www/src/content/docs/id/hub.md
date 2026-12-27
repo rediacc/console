@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan di-checkpoint saat idle."
+description: "Beri setiap pengguna lingkungan kontainer terisolasi dan terautentikasi dengan daemon Docker sendiri, dijalankan saat diperlukan dan dihapus saat idle, sementara ruang kerjanya tetap ada."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: id
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub menyediakan lingkungan berbasis kontainer per pengguna di balik proses masuk OAuth2. Pengguna membuka satu URL, melakukan autentikasi dengan penyedia OAuth2 apa pun, lalu masuk ke kontainer pribadinya. Kontainer dijalankan saat diperlukan, setiap pengguna mendapat daemon Docker yang terisolasi, dan sesi idle di-checkpoint dengan CRIU sehingga dapat dilanjutkan dalam hitungan detik.
+Hub menyediakan lingkungan berbasis kontainer per pengguna di balik proses masuk OAuth2. Pengguna membuka satu URL, melakukan autentikasi dengan penyedia OAuth2 apa pun, lalu masuk ke kontainer pribadinya. Kontainer dijalankan saat diperlukan, setiap pengguna mendapat daemon Docker yang terisolasi, dan kontainer yang idle dihapus sementara ruang kerjanya tetap ada.
 
 Hub dikonfigurasi sepenuhnya melalui label pada satu layanan di `docker-compose.yml` sebuah repositori. Hub berjalan sebagai layanan di host, diinstal di mesin dengan `sudo renet hub install`, sebuah perintah agen Rediacc di mesin.
 
@@ -23,7 +24,7 @@ Hub dikonfigurasi sepenuhnya melalui label pada satu layanan di `docker-compose.
 2. Tanpa cookie sesi, Hub mengalihkan ke penyedia OAuth2.
 3. Setelah masuk, Hub mencari kontainer pengguna. Jika belum ada, Hub membuat daemon Docker khusus dan menjalankan kontainer.
 4. Permintaan diteruskan (proxy) ke kontainer tersebut.
-5. Setelah batas waktu idle, kontainer di-checkpoint dan daemon pengguna dihentikan untuk membebaskan memori. Saat pengguna masuk berikutnya, keduanya dipulihkan.
+5. Setelah batas waktu idle, kontainer dihapus dan daemon pengguna dihentikan untuk membebaskan memori. Ruang kerja dan folder home tetap ada. Saat halaman dibuka lagi, kontainer baru dibuat. File di ruang kerja dan di folder home tetap ada. Program yang sedang berjalan, sesi terminal, dan apa pun yang dipasang di tempat lain dalam kontainer tidak ada lagi.
 
 ## Menyiapkan Hub
 
@@ -42,7 +43,6 @@ Hub dikonfigurasi sepenuhnya melalui label pada satu layanan di `docker-compose.
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub dikonfigurasi sepenuhnya melalui label pada satu layanan di `docker-compose.
 
 | Flag | Default | Arti |
 |---|---|---|
-| `--idle-timeout` | `30m` | Checkpoint atau hentikan kontainer yang idle lebih lama dari ini |
+| `--idle-timeout` | `30m` | Hapus kontainer yang idle lebih lama dari ini. Ruang kerja dan folder home-nya tetap ada. |
 | `--max-containers` | `30` | Jumlah maksimum kontainer bersamaan |
-| `--checkpoint` | off | Checkpoint kontainer idle dengan CRIU |
+| `--checkpoint` | off | Tidak berpengaruh di versi ini: kontainer yang idle dihapus, dan ruang kerjanya tetap ada |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image yang dipakai jika tidak ada label yang menetapkannya |
 | `--port` | `7112` | Port yang didengarkan Hub |
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ko
-sourceHash: "8ae9c34690d36135"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub 운영
@@ -28,7 +28,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-로그는 체크포인트와 복원을 거쳐도 이어집니다. 크기는 `logrotate`로 제한하세요.
+컨테이너가 제거되고 새 컨테이너가 만들어져도 로그는 이어집니다. 크기는 `logrotate`로 제한하세요.
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -43,7 +43,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 ## 방치된 데이터 정리
 
-오래 가동한 호스트에는 사용자별 데이터 루트가 쌓입니다. 데몬이 사라졌고 기준(기본 30일)보다 오래된 것을 먼저 미리 보고 나서 삭제하세요.
+오래 가동한 호스트에는 사용자별 데이터 루트가 쌓입니다. 데몬이 사라졌고 기준(기본 30일)보다 오래된 것을 먼저 미리 보고 나서 삭제하세요. 그 안의 이미지도 함께 삭제됩니다.
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

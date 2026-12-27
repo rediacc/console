@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: pl
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Obsługa Hub
@@ -27,7 +28,7 @@ Każde zdarzenie dotyczące kontenera lub obrazu wywołane przez użytkownika na
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Dziennik jest ciągły mimo tworzenia i przywracania punktów kontrolnych. Jego rozmiar ogranicz za pomocą `logrotate`:
+Dziennik jest ciągły, gdy kontener zostaje usunięty i powstaje nowy. Jego rozmiar ogranicz za pomocą `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Dziennik jest ciągły mimo tworzenia i przywracania punktów kontrolnych. Jego 
 
 ## Usuwanie porzuconych danych
 
-Na długo działających hostach gromadzą się katalogi danych (data-root) poszczególnych użytkowników. Najpierw wyświetl podgląd, a potem usuń te katalogi, których demon już nie istnieje i które są starsze niż próg (domyślnie 30 dni):
+Na długo działających hostach gromadzą się katalogi danych (data-root) poszczególnych użytkowników. Najpierw wyświetl podgląd, a potem usuń te katalogi, których demon już nie istnieje i które są starsze niż próg (domyślnie 30 dni). Obrazy w nich też zostaną usunięte:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

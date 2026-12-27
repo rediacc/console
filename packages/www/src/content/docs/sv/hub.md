@@ -1,6 +1,6 @@
 ---
 title: Hub
-description: Ge varje användare en autentiserad, isolerad containermiljö med en egen Docker-daemon, som startas vid behov och får en kontrollpunkt när den är inaktiv.
+description: Ge varje användare en autentiserad, isolerad containermiljö med en egen Docker-daemon, som startas vid behov och tas bort när den är inaktiv, medan arbetsytan finns kvar.
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: sv
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub ger varje användare en egen containermiljö bakom inloggning med OAuth2. Användarna öppnar en URL, autentiserar sig hos valfri OAuth2-leverantör och hamnar i en personlig container. Containrar startas vid behov, varje användare får en isolerad Docker-daemon, och för inaktiva sessioner skapas en kontrollpunkt med CRIU så att de återupptas på några sekunder.
+Hub ger varje användare en egen containermiljö bakom inloggning med OAuth2. Användarna öppnar en URL, autentiserar sig hos valfri OAuth2-leverantör och hamnar i en personlig container. Containrar startas vid behov, varje användare får en isolerad Docker-daemon, och en inaktiv container tas bort medan dess arbetsyta finns kvar.
 
 Hub konfigureras helt med etiketter på en tjänst i ett repositorys `docker-compose.yml`. Den körs som en tjänst på värden och installeras på maskinen med `sudo renet hub install`, ett kommando i Rediacc-agenten på maskinen.
 
@@ -23,7 +24,7 @@ Hub konfigureras helt med etiketter på en tjänst i ett repositorys `docker-com
 2. Utan sessionskaka skickar Hub vidare till OAuth2-leverantören.
 3. Efter inloggningen letar Hub upp användarens container. Om ingen finns skapar den en egen Docker-daemon och startar containern.
 4. Förfrågningar skickas vidare till den containern.
-5. När tidsgränsen för inaktivitet har passerat skapas en kontrollpunkt för containern och användarens daemon stoppas för att frigöra minne. Nästa inloggning återställer båda.
+5. När tidsgränsen för inaktivitet har passerat tas containern bort och användarens daemon stoppas för att frigöra minne. Arbetsytan och hemmappen finns kvar. Nästa besök skapar en ny container. Filerna i arbetsytan och i hemmappen finns där. Program som kördes, terminalsessioner och allt som har installerats på andra ställen i containern finns inte kvar.
 
 ## Sätt upp en Hub
 
@@ -42,7 +43,6 @@ Hub konfigureras helt med etiketter på en tjänst i ett repositorys `docker-com
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub konfigureras helt med etiketter på en tjänst i ett repositorys `docker-com
 
 | Flagga | Standard | Betydelse |
 |---|---|---|
-| `--idle-timeout` | `30m` | Skapa kontrollpunkt för eller stoppa containrar som varit inaktiva längre än så |
+| `--idle-timeout` | `30m` | Ta bort containrar som varit inaktiva längre än så. Deras arbetsyta och hemmapp finns kvar. |
 | `--max-containers` | `30` | Högsta antal samtidiga containrar |
-| `--checkpoint` | av | Skapa kontrollpunkter för inaktiva containrar med CRIU |
+| `--checkpoint` | av | Ingen effekt i den här versionen: en inaktiv container tas bort och dess arbetsyta finns kvar |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Avbildning som används när ingen etikett anger någon |
 | `--port` | `7112` | Port som Hub lyssnar på |
 

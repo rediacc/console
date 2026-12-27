@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: lt
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub priežiūra
@@ -27,7 +28,7 @@ Kiekvienas naudotojo sukeltas konteinerio ar atvaizdo įvykis jo atskirame Docke
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Žurnalas tęsiamas ir po kontrolinio taško bei atkūrimo. Jo dydį apribokite su `logrotate`:
+Žurnalas tęsiamas, kai konteineris pašalinamas ir sukuriamas naujas. Jo dydį apribokite su `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Kiekvienas naudotojo sukeltas konteinerio ar atvaizdo įvykis jo atskirame Docke
 
 ## Apleistų duomenų valymas
 
-Ilgai veikiančiuose serveriuose kaupiasi naudotojų duomenų šakniniai katalogai. Pirmiausia peržiūrėkite, o tada pašalinkite tuos, kurių Docker demono nebėra ir kurie senesni už slenkstį (pagal numatytuosius nustatymus 30 dienų):
+Ilgai veikiančiuose serveriuose kaupiasi naudotojų duomenų šakniniai katalogai. Pirmiausia peržiūrėkite, o tada pašalinkite tuos, kurių Docker demono nebėra ir kurie senesni už slenkstį (pagal numatytuosius nustatymus 30 dienų). Juose esantys atvaizdai taip pat pašalinami:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run
@@ -53,7 +54,7 @@ Norėdami vykdyti kasdien, antrą komandą įtraukite į serverio planuoklę, pa
 
 ## Naudotojo aplinkos sustabdymas
 
-[Apžvalgos puslapyje](#dashboard) prie kiekvienos aplinkos yra mygtukas **Stop**. Naudotojai sustabdo savo aplinkas. Administratorius mato visas aplinkas ir gali sustabdyti bet kurią. Sustabdžius nutraukiami veikiantys procesai. Darbo sritis ir namų aplankas išlieka, išskyrus [laikinąjį režimą](/lt/docs/hub-configuration#ephemeral-mode).
+[Apžvalgos puslapyje](#dashboard) prie kiekvienos aplinkos yra mygtukas **Stop**. Naudotojai sustabdo savo aplinkas. Administratorius mato visas aplinkas ir gali sustabdyti bet kurią. Sustabdžius nutraukiami veikiantys procesai. Darbo aplinka ir namų aplankas išlieka, išskyrus [laikinąjį režimą](/lt/docs/hub-configuration#ephemeral-mode).
 
 Norėdami paskirti administratorius, jų naudotojų vardus, atskirtus kableliais, įrašykite į `HUB_ADMIN_USERS` faile `hub/.env` ir iš naujo paleiskite Hub įrenginyje:
 

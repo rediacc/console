@@ -1,6 +1,6 @@
 ---
 title: "Hub 配置"
-description: "用标签配置 Hub 环境：路由、容器模板、每用户 Docker、限制、钩子、检查点和临时模式。"
+description: "用标签配置 Hub 环境：路由、容器模板、每用户 Docker、限制、钩子、空闲超时和临时模式。"
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: zh
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub 配置
@@ -43,7 +43,7 @@ labels:
 
 ## 每用户 Docker
 
-设置 `rediacc.hub.docker=per-user` 后，每个用户都有一个专用的 `dockerd`，在其容器中以 `/var/run/docker.sock` 提供。用户可以运行 `docker build` 和 `docker run`，无需特权容器或 Docker-in-Docker，也看不到其他用户的容器或镜像。data-root 在会话之间保持不变，所以缓存的镜像在空闲检查点之后依然保留。
+设置 `rediacc.hub.docker=per-user` 后，每个用户都有一个专用的 `dockerd`，在其容器中以 `/var/run/docker.sock` 提供。用户可以运行 `docker build` 和 `docker run`，无需特权容器或 Docker-in-Docker，也看不到其他用户的容器或镜像。data-root 在会话之间保持不变，所以缓存的镜像在空闲超时之后依然还在。
 
 ## 限制
 
@@ -73,17 +73,19 @@ labels:
 
 | 标签 | 运行时机 |
 |---|---|
-| `rediacc.hub.hook.on_create` | 容器首次创建之后 |
-| `rediacc.hub.hook.checkpoint.pre_dump` | 检查点之前，用于停止无法做检查点的进程（X server、dbus） |
-| `rediacc.hub.hook.checkpoint.post_restore` | 恢复之后，用于重新启动它们 |
+| `rediacc.hub.hook.on_create` | 容器创建之后（空闲超时后重新创建时也一样） |
+| `rediacc.hub.hook.checkpoint.pre_dump` | 在此版本中不会调用 |
+| `rediacc.hub.hook.checkpoint.post_restore` | 在此版本中不会调用 |
 
-## 检查点与空闲超时
+## 空闲超时
 
-用 `--checkpoint` 和非零的 `--idle-timeout` 启动 Hub。此后空闲的容器会做检查点，用户的守护进程停止。下次登录会在几秒内恢复打开的文件、进程和终端会话。某个用户连续三次检查点失败后，Hub 会退回到停止并重建该用户的容器。`--idle-timeout=0` 会让容器无限期运行。
+当容器空闲时间超过 `--idle-timeout` 时，Hub 会移除该容器并停止用户的守护进程。工作区和主文件夹保留，临时模式除外。下次访问会创建一个新容器。工作区和主文件夹中的文件还在。正在运行的程序、终端会话以及安装在容器其他位置的任何内容则不在了。`--idle-timeout=0` 会让容器无限期运行。
+
+`--checkpoint` 和标签 `rediacc.hub.checkpoint` 在此版本中不起作用。
 
 ## 临时模式
 
-`rediacc.hub.mode=ephemeral` 让每次登录都得到一个干净的环境，适用于演示、培训或 CI。工作区由内存支撑，容器在停止时被移除。默认的 `persistent` 会保留工作区。
+`rediacc.hub.mode=ephemeral` 让每个新容器都提供一个干净的环境，适用于演示、培训或 CI。工作区由内存支撑，没有持久保留的主文件夹，所有文件都会随容器一起消失。默认的 `persistent` 会保留工作区和主文件夹。
 
 ## 相关内容
 

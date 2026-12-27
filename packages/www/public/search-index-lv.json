@@ -7689,7 +7689,7 @@
   {
     "id": "search-44007",
     "content": "Hub konfigurēšana",
-    "excerpt": "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, kontrolpunkti un īslaicīgais režīms.",
+    "excerpt": "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, dīkstāves noildze un īslaicīgais režīms.",
     "category": "Documentation",
     "page": "/lv/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-44008",
-    "content": "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, kontrolpunkti un īslaicīgais režīms.",
-    "excerpt": "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, kontrolpunkti un īslaicīgais režīms.",
+    "content": "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, dīkstāves noildze un īslaicīgais režīms.",
+    "excerpt": "Konfigurējiet Hub vides ar etiķetēm: maršruti, konteineru veidnes, Docker katram lietotājam, ierobežojumi, āķi, dīkstāves noildze un īslaicīgais režīm...",
     "category": "Documentation",
     "page": "/lv/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-44014",
     "content": "Docker katram lietotājam",
-    "body": "Ar rediacc.hub.docker=per-user katrs lietotājs saņem atsevišķu dockerd, kas viņa konteinerā pieejams kā /var/run/docker.sock. Lietotāji izpilda docker build un docker run bez priviliģētiem konteineriem un bez Docker-in-Docker, un neredz citu lietotāju konteinerus vai attēlus. Datu saknes direktorijs saglabājas starp sesijām, tāpēc kešotie attēli saglabājas arī pēc dīkstāves kontrolpunkta.",
+    "body": "Ar rediacc.hub.docker=per-user katrs lietotājs saņem atsevišķu dockerd, kas viņa konteinerā pieejams kā /var/run/docker.sock. Lietotāji izpilda docker build un docker run bez priviliģētiem konteineriem un bez Docker-in-Docker, un neredz citu lietotāju konteinerus vai attēlus. Datu saknes direktorijs saglabājas starp sesijām, tāpēc kešotie attēli ir uz vietas arī pēc dīkstāves noildzes.",
     "excerpt": "Ar rediacc.hub.docker=per-user katrs lietotājs saņem atsevišķu dockerd, kas viņa konteinerā pieejams kā /var/run/docker.sock. Lietotāji izpilda docker...",
     "category": "Documentation",
     "page": "/lv/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-44017",
     "content": "Dzīves cikla āķi",
-    "body": "Āķi izpildās konteinerā ar konteinera lietotāju. | Etiķete | Izpildās | |---|---| | rediacc.hub.hook.on_create | Pēc tam, kad konteiners pirmo reizi izveidots | | rediacc.hub.hook.checkpoint.pre_dump | Pirms kontrolpunkta, lai apturētu procesus, kurus nevar iekļaut kontrolpunktā (X serveris, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Pēc atjaunošanas, lai tos restartētu |",
-    "excerpt": "Āķi izpildās konteinerā ar konteinera lietotāju. | Etiķete | Izpildās | |---|---| | rediacc.hub.hook.on_create | Pēc tam, kad konteiners pirmo reizi i...",
+    "body": "Āķi izpildās konteinerā ar konteinera lietotāju. | Etiķete | Izpildās | |---|---| | rediacc.hub.hook.on_create | Pēc tam, kad konteiners izveidots, arī pēc dīkstāves noildzes | | rediacc.hub.hook.checkpoint.pre_dump | Šajā versijā netiek izsaukts | | rediacc.hub.hook.checkpoint.post_restore | Šajā versijā netiek izsaukts |",
+    "excerpt": "Āķi izpildās konteinerā ar konteinera lietotāju. | Etiķete | Izpildās | |---|---| | rediacc.hub.hook.on_create | Pēc tam, kad konteiners izveidots, ar...",
     "category": "Documentation",
     "page": "/lv/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-44018",
-    "content": "Kontrolpunkts un dīkstāves noildze",
-    "body": "Palaidiet Hub ar --checkpoint un --idle-timeout, kas nav nulle. Tad dīkstāvē esošiem konteineriem izveido kontrolpunktu, un lietotāja dēmons apstājas. Nākamā pierakstīšanās dažās sekundēs atjauno atvērtos failus, procesus un termināļa sesijas. Ja lietotājam trīs reizes pēc kārtas neizdodas kontrolpunkts, Hub pāriet uz šī lietotāja konteinera apturēšanu un izveidošanu no jauna. --idle-timeout=0 atstāj konteinerus darboties bez laika ierobežojuma.",
-    "excerpt": "Palaidiet Hub ar --checkpoint un --idle-timeout, kas nav nulle. Tad dīkstāvē esošiem konteineriem izveido kontrolpunktu, un lietotāja dēmons apstājas....",
+    "content": "Dīkstāves noildze",
+    "body": "Kad konteiners ir dīkstāvē ilgāk par --idle-timeout, Hub to noņem un aptur lietotāja dēmonu. Darbvieta un mājas mape saglabājas, izņemot īslaicīgajā režīmā. Nākamajā apmeklējuma reizē izveido jaunu konteineru. Faili darbvietā un mājas mapē ir uz vietas. Darbojušos programmu, termināļa sesiju un visa, kas instalēts citur konteinerā, vairs nav. --idle-timeout=0 atstāj konteinerus darboties bez laika ierobežojuma. --checkpoint un etiķetei rediacc.hub.checkpoint šajā versijā nav ietekmes.",
+    "excerpt": "Kad konteiners ir dīkstāvē ilgāk par --idle-timeout, Hub to noņem un aptur lietotāja dēmonu. Darbvieta un mājas mape saglabājas, izņemot īslaicīgajā r...",
     "category": "Documentation",
     "page": "/lv/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "lv"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-44019",
     "content": "Īslaicīgais režīms",
-    "body": "rediacc.hub.mode=ephemeral katrā pierakstīšanās reizē dod tīru vidi demonstrācijām, apmācībām vai CI. Darbvieta atrodas RAM, un, apturot konteineru, to noņem. Noklusējums persistent darbvietu saglabā.",
-    "excerpt": "rediacc.hub.mode=ephemeral katrā pierakstīšanās reizē dod tīru vidi demonstrācijām, apmācībām vai CI. Darbvieta atrodas RAM, un, apturot konteineru, t...",
+    "body": "rediacc.hub.mode=ephemeral ar katru jaunu konteineru dod tīru vidi demonstrācijām, apmācībām vai CI. Darbvieta atrodas RAM, paliekošas mājas mapes nav, un visi faili pazūd līdz ar konteineru. Noklusējums persistent saglabā darbvietu un mājas mapi.",
+    "excerpt": "rediacc.hub.mode=ephemeral ar katru jaunu konteineru dod tīru vidi demonstrācijām, apmācībām vai CI. Darbvieta atrodas RAM, paliekošas mājas mapes nav...",
     "category": "Documentation",
     "page": "/lv/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-44035",
     "content": "Audita žurnāls",
-    "body": "Katru lietotāja izraisītu konteinera vai attēla notikumu lietotāja dēmonā (create, start, stop, destroy, kill, pull, push) pievieno kā vienu JSON rindu failā /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Žurnāls turpinās arī pēc kontrolpunkta izveides un atjaunošanas. Tā lielumu ierobežojiet ar logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Katru lietotāja izraisītu konteinera vai attēla notikumu lietotāja dēmonā (create, start, stop, destroy, kill, pull, push) pievieno kā vienu JSON rindu failā /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Žurnāls turpinās, kad konteineru noņem un izveido jaunu. Tā lielumu ierobežojiet ar logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Katru lietotāja izraisītu konteinera vai attēla notikumu lietotāja dēmonā (create, start, stop, destroy, kill, pull, push) pievieno kā vienu JSON rind...",
     "category": "Documentation",
     "page": "/lv/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-44036",
     "content": "Pamesto datu tīrīšana",
-    "body": "Resursdatoros, kas darbojas ilgi, uzkrājas lietotāju datu saknes direktoriji. Vispirms apskatiet, pēc tam noņemiet tos, kuru dēmona vairs nav un kas ir vecāki par slieksni (pēc noklusējuma 30 dienas): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Lai to darītu katru dienu, otro komandu ieplānojiet resursdatora plānotājā, piemēram, cron. --max-age pieņem stundas, dienas vai nedēļas, piemēram, 12h, 30d vai 2w, bet ne 0.",
+    "body": "Resursdatoros, kas darbojas ilgi, uzkrājas lietotāju datu saknes direktoriji. Vispirms apskatiet, pēc tam noņemiet tos, kuru dēmona vairs nav un kas ir vecāki par slieksni (pēc noklusējuma 30 dienas). Tiek noņemti arī tajos esošie attēli: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Lai to darītu katru dienu, otro komandu ieplānojiet resursdatora plānotājā, piemēram, cron. --max-age pieņem stundas, dienas vai nedēļas, piemēram, 12h, 30d vai 2w, bet ne 0.",
     "excerpt": "Resursdatoros, kas darbojas ilgi, uzkrājas lietotāju datu saknes direktoriji. Vispirms apskatiet, pēc tam noņemiet tos, kuru dēmona vairs nav un kas i...",
     "category": "Documentation",
     "page": "/lv/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-44039",
     "content": "Hub",
-    "excerpt": "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē saglabā kontrolpunktā.",
+    "excerpt": "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē noņem, bet darbvieta saglabājas.",
     "category": "Documentation",
     "page": "/lv/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-44040",
-    "content": "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē saglabā kontrolpunktā.",
-    "excerpt": "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē saglabā kontrolpu...",
+    "content": "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē noņem, bet darbvieta saglabājas.",
+    "excerpt": "Piešķiriet katram lietotājam autentificētu, izolētu konteineru vidi ar savu Docker dēmonu, ko iedarbina pēc pieprasījuma un dīkstāvē noņem, bet darbvi...",
     "category": "Documentation",
     "page": "/lv/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-44043",
     "content": "Hub",
-    "body": "# Hub Hub nodrošina katram lietotājam konteinerizētu vidi aiz OAuth2 pierakstīšanās. Lietotāji atver vienu URL, autentificējas ar jebkuru OAuth2 sniedzēju un nonāk personīgā konteinerā. Konteineri iedarbojas pēc pieprasījuma, katrs lietotājs saņem izolētu Docker dēmonu, un dīkstāvošas sesijas saglabā kontrolpunktā ar CRIU, tāpēc tās atsākas dažās sekundēs. Hub konfigurē tikai ar viena pakalpojuma etiķetēm repozitorija failā docker-compose.yml. Tas darbojas kā pakalpojums resursdatorā, un ierīcē to instalē ar sudo renet hub install, kas ir Rediacc aģenta komanda ierīcē.",
+    "body": "# Hub Hub nodrošina katram lietotājam konteinerizētu vidi aiz OAuth2 pierakstīšanās. Lietotāji atver vienu URL, autentificējas ar jebkuru OAuth2 sniedzēju un nonāk personīgā konteinerā. Konteineri iedarbojas pēc pieprasījuma, katrs lietotājs saņem izolētu Docker dēmonu, un dīkstāvošu konteineru noņem, bet tā darbvieta saglabājas. Hub konfigurē tikai ar viena pakalpojuma etiķetēm repozitorija failā docker-compose.yml. Tas darbojas kā pakalpojums resursdatorā, un ierīcē to instalē ar sudo renet hub install, kas ir Rediacc aģenta komanda ierīcē.",
     "excerpt": "# Hub Hub nodrošina katram lietotājam konteinerizētu vidi aiz OAuth2 pierakstīšanās. Lietotāji atver vienu URL, autentificējas ar jebkuru OAuth2 snied...",
     "category": "Documentation",
     "page": "/lv/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-44044",
     "content": "Kā tas darbojas",
-    "body": "Lietotājs atver code.example.com vai jebkuru citu konfigurētu prefiksu. Ja nav sesijas sīkfaila, Hub pāradresē uz OAuth2 sniedzēju. Pēc pierakstīšanās Hub sameklē lietotāja konteineru. Ja tāda nav, tas izveido atsevišķu Docker dēmonu un iedarbina konteineru. Pieprasījumus caur starpniekserveri pārsūta uz šo konteineru. Pēc dīkstāves noildzes konteinera stāvokli saglabā kontrolpunktā un lietotāja dēmonu aptur, lai atbrīvotu atmiņu. Nākamā pierakstīšanās atjauno abus.",
+    "body": "Lietotājs atver code.example.com vai jebkuru citu konfigurētu prefiksu. Ja nav sesijas sīkfaila, Hub pāradresē uz OAuth2 sniedzēju. Pēc pierakstīšanās Hub sameklē lietotāja konteineru. Ja tāda nav, tas izveido atsevišķu Docker dēmonu un iedarbina konteineru. Pieprasījumus caur starpniekserveri pārsūta uz šo konteineru. Pēc dīkstāves noildzes konteineru noņem un lietotāja dēmonu aptur, lai atbrīvotu atmiņu. Darbvieta un mājas mape saglabājas. Nākamajā apmeklējuma reizē izveido jaunu konteineru. Faili darbvietā un mājas mapē ir uz vietas. Darbojušos programmu, termināļa sesiju un visa, kas instalēts citur konteinerā, vairs nav.",
     "excerpt": "Lietotājs atver code.example.com vai jebkuru citu konfigurētu prefiksu. Ja nav sesijas sīkfaila, Hub pāradresē uz OAuth2 sniedzēju. Pēc pierakstīšanās...",
     "category": "Documentation",
     "page": "/lv/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-44045",
     "content": "Hub iestatīšana",
-    "body": "Pievienojiet Hub pakalpojumu repozitorija failā docker-compose.yml. Etiķete rediacc.install_as=systemd to palaiž kā resursdatora pakalpojumu, ko prasa lietotāju dēmoni: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Katram maršrutam vajag savu Traefik maršrutētāju, kas norāda uz Hub portu 7112. Ierakstiet OAuth2 iestatījumus un HUB_DOMAIN failā hub/.env (skatiet Hub OAuth). Turpat mainīgajā HUB_ALLOWED_GROUPS norādiet arī grupas, kuru dalībnieki drīkst pierakstīties, atdalītas ar komatiem: bez tā Hub noraida ikvienu pierakstīšanos. Vienreiz palaidiet repozitoriju ar rdc repo up. Pēc tam ierīcē ar root tiesībām instalējiet resursdatora pakalpojumu. Izpildiet komandu compose faila mapē, jo no turienes tā nolasa repozitorija iestatījumus: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env paņem līdzi iestatījumus, kas čaulā jau ir, jo sudo` viens pats tos atmet. Ja trūkst iestatījuma, bez kura Hub nevar startēt, komanda to nosauc un neko neieraksta. Citādi tā arī startē Hub.",
+    "body": "Pievienojiet Hub pakalpojumu repozitorija failā docker-compose.yml. Etiķete rediacc.install_as=systemd to palaiž kā resursdatora pakalpojumu, ko prasa lietotāju dēmoni: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Katram maršrutam vajag savu Traefik maršrutētāju, kas norāda uz Hub portu 7112. Ierakstiet OAuth2 iestatījumus un HUB_DOMAIN failā hub/.env (skatiet Hub OAuth). Turpat mainīgajā HUB_ALLOWED_GROUPS norādiet arī grupas, kuru dalībnieki drīkst pierakstīties, atdalītas ar komatiem: bez tā Hub noraida ikvienu pierakstīšanos. Vienreiz palaidiet repozitoriju ar rdc repo up. Pēc tam ierīcē ar root tiesībām instalējiet resursdatora pakalpojumu. Izpildiet komandu compose faila mapē, jo no turienes tā nolasa repozitorija iestatījumus: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env paņem līdzi iestatījumus, kas čaulā jau ir, jo sudo` viens pats tos atmet. Ja trūkst iestatījuma, bez kura Hub nevar startēt, komanda to nosauc un neko neieraksta. Citādi tā arī startē Hub.",
     "excerpt": "Pievienojiet Hub pakalpojumu repozitorija failā docker-compose.yml. Etiķete rediacc.install_as=systemd to palaiž kā resursdatora pakalpojumu, ko prasa...",
     "category": "Documentation",
     "page": "/lv/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-44047",
     "content": "Palaišanas karodziņi",
-    "body": "| Karodziņš | Noklusējums | Nozīme | |---|---|---| | --idle-timeout | 30m | Saglabā kontrolpunktā vai aptur konteinerus, kas dīkstāvē ilgāk par šo | | --max-containers | 30 | Maksimālais vienlaicīgo konteineru skaits | | --checkpoint | izslēgts | Saglabā dīkstāvošos konteinerus kontrolpunktā ar CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Attēls, ko izmanto, ja neviena etiķete to nenorāda | | --port | 7112 | Hub klausīšanās ports |",
-    "excerpt": "| Karodziņš | Noklusējums | Nozīme | |---|---|---| | --idle-timeout | 30m | Saglabā kontrolpunktā vai aptur konteinerus, kas dīkstāvē ilgāk par šo | |...",
+    "body": "| Karodziņš | Noklusējums | Nozīme | |---|---|---| | --idle-timeout | 30m | Noņem konteinerus, kas dīkstāvē ilgāk par šo. To darbvieta un mājas mape saglabājas. | | --max-containers | 30 | Maksimālais vienlaicīgo konteineru skaits | | --checkpoint | izslēgts | Šajā versijā nav ietekmes: dīkstāvošu konteineru noņem, un tā darbvieta saglabājas | | --container-image | ghcr.io/rediacc/devcontainer:latest | Attēls, ko izmanto, ja neviena etiķete to nenorāda | | --port | 7112 | Hub klausīšanās ports |",
+    "excerpt": "| Karodziņš | Noklusējums | Nozīme | |---|---|---| | --idle-timeout | 30m | Noņem konteinerus, kas dīkstāvē ilgāk par šo. To darbvieta un mājas mape s...",
     "category": "Documentation",
     "page": "/lv/docs/hub",
     "fragment": "start-flags",

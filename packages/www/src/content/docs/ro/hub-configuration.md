@@ -1,6 +1,6 @@
 ---
 title: "Configurarea Hub"
-description: "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, puncte de control și modul efemer."
+description: "Configurați mediile Hub cu etichete: rute, șabloane de containere, Docker pe utilizator, limite, hook-uri, expirare la inactivitate și modul efemer."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: ro
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Configurarea Hub
@@ -42,7 +43,7 @@ Comanda poate folosi `__SERVICE_IP__` (sau `${SERVICE_IP}`) pentru adresa contai
 
 ## Docker pe utilizator
 
-Cu `rediacc.hub.docker=per-user`, fiecare utilizator primește un `dockerd` dedicat, disponibil ca `/var/run/docker.sock` în containerul lui. Utilizatorii rulează `docker build` și `docker run` fără containere privilegiate și fără Docker-in-Docker și nu pot vedea containerele sau imaginile altor utilizatori. Directorul data-root se păstrează între sesiuni, deci imaginile din cache rămân și după punctele de control făcute la inactivitate.
+Cu `rediacc.hub.docker=per-user`, fiecare utilizator primește un `dockerd` dedicat, disponibil ca `/var/run/docker.sock` în containerul lui. Utilizatorii rulează `docker build` și `docker run` fără containere privilegiate și fără Docker-in-Docker și nu pot vedea containerele sau imaginile altor utilizatori. Directorul data-root se păstrează între sesiuni, deci imaginile din cache sunt tot acolo și după expirarea la inactivitate.
 
 ## Limite
 
@@ -72,17 +73,19 @@ Hook-urile rulează în container, ca utilizatorul containerului.
 
 | Etichetă | Rulează |
 |---|---|
-| `rediacc.hub.hook.on_create` | După prima creare a containerului |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Înaintea unui punct de control, pentru a opri procesele care nu pot fi incluse în el (serverul X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | După o restaurare, pentru a le reporni |
+| `rediacc.hub.hook.on_create` | După crearea unui container, inclusiv după o expirare la inactivitate |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Nu este apelat în această versiune |
+| `rediacc.hub.hook.checkpoint.post_restore` | Nu este apelat în această versiune |
 
-## Punct de control și expirare la inactivitate
+## Expirare la inactivitate
 
-Porniți Hub cu `--checkpoint` și cu o valoare `--idle-timeout` diferită de zero. Pentru containerele inactive se creează atunci un punct de control, iar daemonul utilizatorului se oprește. La următoarea conectare, fișierele deschise, procesele și sesiunile de terminal sunt restaurate în câteva secunde. După trei eșecuri consecutive ale punctului de control pentru un utilizator, Hub trece la oprirea și recrearea containerului acelui utilizator. `--idle-timeout=0` păstrează containerele pornite pe termen nelimitat.
+Când un container este inactiv mai mult decât `--idle-timeout`, Hub îl elimină și oprește daemonul utilizatorului. Spațiul de lucru și folderul personal rămân, cu excepția modului efemer. La următoarea vizită se creează un container nou. Fișierele din spațiul de lucru și din folderul personal sunt acolo. Programele care rulau, sesiunile de terminal și tot ce a fost instalat în altă parte în container nu mai sunt. `--idle-timeout=0` păstrează containerele pornite pe termen nelimitat.
+
+`--checkpoint` și eticheta `rediacc.hub.checkpoint` nu au niciun efect în această versiune.
 
 ## Modul efemer
 
-`rediacc.hub.mode=ephemeral` oferă un mediu curat la fiecare conectare, pentru demonstrații, instruire sau CI. Spațiul de lucru este ținut în RAM, iar containerul este eliminat la oprire. Modul implicit, `persistent`, păstrează spațiul de lucru.
+`rediacc.hub.mode=ephemeral` oferă un mediu curat cu fiecare container nou, pentru demonstrații, instruire sau CI. Spațiul de lucru este ținut în RAM, nu există un folder personal care să se păstreze, iar toate fișierele dispar odată cu containerul. Modul implicit, `persistent`, păstrează spațiul de lucru și folderul personal.
 
 ## Pagini conexe
 

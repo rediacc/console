@@ -7689,7 +7689,7 @@
   {
     "id": "search-9927",
     "content": "Konfigurace Hubu",
-    "excerpt": "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, checkpointy a dočasný režim.",
+    "excerpt": "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, limit nečinnosti a dočasný režim.",
     "category": "Documentation",
     "page": "/cs/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-9928",
-    "content": "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, checkpointy a dočasný režim.",
-    "excerpt": "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, checkpointy a dočasný režim.",
+    "content": "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, limit nečinnosti a dočasný režim.",
+    "excerpt": "Nastavte prostředí Hubu pomocí štítků: trasy, šablony kontejnerů, Docker pro každého uživatele, limity, hooky, limit nečinnosti a dočasný režim.",
     "category": "Documentation",
     "page": "/cs/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-9934",
     "content": "Docker pro každého uživatele",
-    "body": "S rediacc.hub.docker=per-user dostane každý uživatel vlastní dockerd, v kontejneru dostupný jako /var/run/docker.sock. Uživatelé spouštějí docker build a docker run bez privilegovaných kontejnerů a bez Dockeru v Dockeru a nevidí kontejnery ani obrazy ostatních uživatelů. Datový kořenový adresář přetrvává mezi relacemi, takže obrazy v mezipaměti přežijí i checkpointy po nečinnosti.",
+    "body": "S rediacc.hub.docker=per-user dostane každý uživatel vlastní dockerd, v kontejneru dostupný jako /var/run/docker.sock. Uživatelé spouštějí docker build a docker run bez privilegovaných kontejnerů a bez Dockeru v Dockeru a nevidí kontejnery ani obrazy ostatních uživatelů. Datový kořenový adresář přetrvává mezi relacemi, takže obrazy v mezipaměti tam zůstanou i po uplynutí limitu nečinnosti.",
     "excerpt": "S rediacc.hub.docker=per-user dostane každý uživatel vlastní dockerd, v kontejneru dostupný jako /var/run/docker.sock. Uživatelé spouštějí docker buil...",
     "category": "Documentation",
     "page": "/cs/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-9937",
     "content": "Hooky životního cyklu",
-    "body": "Hooky běží v kontejneru pod uživatelem kontejneru. | Štítek | Spouští se | |---|---| | rediacc.hub.hook.on_create | Po prvním vytvoření kontejneru | | rediacc.hub.hook.checkpoint.pre_dump | Před checkpointem, k zastavení procesů, které checkpoint neumožňují (X server, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Po obnovení, k jejich opětovnému spuštění |",
-    "excerpt": "Hooky běží v kontejneru pod uživatelem kontejneru. | Štítek | Spouští se | |---|---| | rediacc.hub.hook.on_create | Po prvním vytvoření kontejneru | |...",
+    "body": "Hooky běží v kontejneru pod uživatelem kontejneru. | Štítek | Spouští se | |---|---| | rediacc.hub.hook.on_create | Po vytvoření kontejneru, také po uplynutí limitu nečinnosti | | rediacc.hub.hook.checkpoint.pre_dump | V této verzi se nevolá | | rediacc.hub.hook.checkpoint.post_restore | V této verzi se nevolá |",
+    "excerpt": "Hooky běží v kontejneru pod uživatelem kontejneru. | Štítek | Spouští se | |---|---| | rediacc.hub.hook.on_create | Po vytvoření kontejneru, také po u...",
     "category": "Documentation",
     "page": "/cs/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-9938",
-    "content": "Checkpoint a časový limit nečinnosti",
-    "body": "Spusťte Hub s --checkpoint a nenulovým --idle-timeout. U nečinných kontejnerů se pak vytvoří checkpoint a démon uživatele se zastaví. Při dalším přihlášení se během několika sekund obnoví otevřené soubory, procesy a relace terminálu. Po třech neúspěšných checkpointech za sebou u jednoho uživatele Hub přejde na zastavování a opětovné vytváření jeho kontejneru. --idle-timeout=0 nechá kontejnery běžet bez časového omezení.",
-    "excerpt": "Spusťte Hub s --checkpoint a nenulovým --idle-timeout. U nečinných kontejnerů se pak vytvoří checkpoint a démon uživatele se zastaví. Při dalším přihl...",
+    "content": "Časový limit nečinnosti",
+    "body": "Když je kontejner nečinný déle než --idle-timeout, Hub ho odstraní a zastaví démona uživatele. Pracovní prostor a domovská složka zůstanou, s výjimkou dočasného režimu. Další návštěva vytvoří nový kontejner. Soubory v pracovním prostoru a v domovské složce tam jsou. Spuštěné programy, relace terminálu a vše, co bylo nainstalováno jinde v kontejneru, tam už nejsou. --idle-timeout=0 nechá kontejnery běžet bez časového omezení. --checkpoint a štítek rediacc.hub.checkpoint nemají v této verzi žádný účinek.",
+    "excerpt": "Když je kontejner nečinný déle než --idle-timeout, Hub ho odstraní a zastaví démona uživatele. Pracovní prostor a domovská složka zůstanou, s výjimkou...",
     "category": "Documentation",
     "page": "/cs/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "cs"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-9939",
     "content": "Dočasný režim",
-    "body": "rediacc.hub.mode=ephemeral poskytne při každém přihlášení čisté prostředí, například pro ukázky, školení nebo CI. Pracovní prostor leží v paměti RAM a kontejner se při zastavení odstraní. Výchozí režim persistent pracovní prostor zachovává.",
-    "excerpt": "rediacc.hub.mode=ephemeral poskytne při každém přihlášení čisté prostředí, například pro ukázky, školení nebo CI. Pracovní prostor leží v paměti RAM a...",
+    "body": "rediacc.hub.mode=ephemeral poskytne s každým novým kontejnerem čisté prostředí, například pro ukázky, školení nebo CI. Pracovní prostor leží v paměti RAM, trvalá domovská složka neexistuje a všechny soubory zmizí spolu s kontejnerem. Výchozí režim persistent zachovává pracovní prostor a domovskou složku.",
+    "excerpt": "rediacc.hub.mode=ephemeral poskytne s každým novým kontejnerem čisté prostředí, například pro ukázky, školení nebo CI. Pracovní prostor leží v paměti...",
     "category": "Documentation",
     "page": "/cs/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-9955",
     "content": "Auditní log",
-    "body": "Každá událost kontejneru nebo obrazu vyvolaná uživatelem na démonovi daného uživatele (create, start, stop, destroy, kill, pull, push) se přidá jako jeden řádek JSON do /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Log pokračuje i přes checkpoint a obnovení. Jeho velikost omezte pomocí logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Každá událost kontejneru nebo obrazu vyvolaná uživatelem na démonovi daného uživatele (create, start, stop, destroy, kill, pull, push) se přidá jako jeden řádek JSON do /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Log pokračuje, i když se kontejner odstraní a vytvoří se nový. Jeho velikost omezte pomocí logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Každá událost kontejneru nebo obrazu vyvolaná uživatelem na démonovi daného uživatele (create, start, stop, destroy, kill, pull, push) se přidá jako j...",
     "category": "Documentation",
     "page": "/cs/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-9956",
     "content": "Úklid opuštěných dat",
-    "body": "Na dlouho běžících hostitelích se hromadí datové adresáře (data-root) jednotlivých uživatelů. Ty, jejichž démon už neexistuje a které jsou starší než daná hranice (ve výchozím nastavení 30 dnů), si nejprve vypište a potom odstraňte: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Chcete-li úklid spouštět denně, naplánujte druhý příkaz plánovačem hostitele, například cronem. --max-age přijímá hodiny, dny nebo týdny, například 12h, 30d nebo 2w, ale ne 0.",
+    "body": "Na dlouho běžících hostitelích se hromadí datové adresáře (data-root) jednotlivých uživatelů. Ty, jejichž démon už neexistuje a které jsou starší než daná hranice (ve výchozím nastavení 30 dnů), si nejprve vypište a potom odstraňte. Odstraní se i obrazy v nich: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Chcete-li úklid spouštět denně, naplánujte druhý příkaz plánovačem hostitele, například cronem. --max-age přijímá hodiny, dny nebo týdny, například 12h, 30d nebo 2w, ale ne 0.",
     "excerpt": "Na dlouho běžících hostitelích se hromadí datové adresáře (data-root) jednotlivých uživatelů. Ty, jejichž démon už neexistuje a které jsou starší než...",
     "category": "Documentation",
     "page": "/cs/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-9959",
     "content": "Hub",
-    "excerpt": "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se uloží jako checkpoint.",
+    "excerpt": "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se odstraní, zatímco pracovní prostor zůstane.",
     "category": "Documentation",
     "page": "/cs/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-9960",
-    "content": "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se uloží jako checkpoint.",
-    "excerpt": "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se ul...",
+    "content": "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se odstraní, zatímco pracovní prostor zůstane.",
+    "excerpt": "Dejte každému uživateli izolované kontejnerové prostředí s přihlášením a vlastním démonem Dockeru, které se spouští na vyžádání a při nečinnosti se od...",
     "category": "Documentation",
     "page": "/cs/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-9963",
     "content": "Hub",
-    "body": "# Hub Hub poskytuje každému uživateli vlastní kontejnerové prostředí za přihlášením OAuth2. Uživatel otevře jednu adresu URL, ověří se u libovolného poskytovatele OAuth2 a ocitne se ve svém osobním kontejneru. Kontejnery se spouštějí na vyžádání, každý uživatel má izolovaného démona Dockeru a nečinné relace se pomocí CRIU uloží jako checkpoint, takže se obnoví během sekund. Hub se celý konfiguruje pomocí štítků (labels) u jedné služby v docker-compose.yml repozitáře. Běží jako služba na hostiteli, kterou na stroj nainstalujete pomocí sudo renet hub install, příkazu agenta Rediacc na stroji.",
+    "body": "# Hub Hub poskytuje každému uživateli vlastní kontejnerové prostředí za přihlášením OAuth2. Uživatel otevře jednu adresu URL, ověří se u libovolného poskytovatele OAuth2 a ocitne se ve svém osobním kontejneru. Kontejnery se spouštějí na vyžádání, každý uživatel má izolovaného démona Dockeru a nečinný kontejner se odstraní, zatímco jeho pracovní prostor zůstane. Hub se celý konfiguruje pomocí štítků (labels) u jedné služby v docker-compose.yml repozitáře. Běží jako služba na hostiteli, kterou na stroj nainstalujete pomocí sudo renet hub install, příkazu agenta Rediacc na stroji.",
     "excerpt": "# Hub Hub poskytuje každému uživateli vlastní kontejnerové prostředí za přihlášením OAuth2. Uživatel otevře jednu adresu URL, ověří se u libovolného p...",
     "category": "Documentation",
     "page": "/cs/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-9964",
     "content": "Jak to funguje",
-    "body": "Uživatel otevře code.example.com nebo jinou nakonfigurovanou předponu. Bez cookie relace ho Hub přesměruje na poskytovatele OAuth2. Po přihlášení Hub vyhledá uživatelův kontejner. Pokud žádný neexistuje, vytvoří vyhrazeného démona Dockeru a kontejner spustí. Požadavky se přeposílají (proxy) do tohoto kontejneru. Po uplynutí limitu nečinnosti se kontejner uloží jako checkpoint a uživatelův démon se zastaví, aby se uvolnila paměť. Při dalším přihlášení se obojí obnoví.",
+    "body": "Uživatel otevře code.example.com nebo jinou nakonfigurovanou předponu. Bez cookie relace ho Hub přesměruje na poskytovatele OAuth2. Po přihlášení Hub vyhledá uživatelův kontejner. Pokud žádný neexistuje, vytvoří vyhrazeného démona Dockeru a kontejner spustí. Požadavky se přeposílají (proxy) do tohoto kontejneru. Po uplynutí limitu nečinnosti se kontejner odstraní a uživatelův démon se zastaví, aby se uvolnila paměť. Pracovní prostor a domovská složka zůstanou. Další návštěva vytvoří nový kontejner. Soubory v pracovním prostoru a v domovské složce tam jsou. Spuštěné programy, relace terminálu a vše, co bylo nainstalováno jinde v kontejneru, tam už nejsou.",
     "excerpt": "Uživatel otevře code.example.com nebo jinou nakonfigurovanou předponu. Bez cookie relace ho Hub přesměruje na poskytovatele OAuth2. Po přihlášení Hub...",
     "category": "Documentation",
     "page": "/cs/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-9965",
     "content": "Nastavení Hubu",
-    "body": "Přidejte službu Hub do docker-compose.yml repozitáře. Štítek rediacc.install_as=systemd ji spustí jako službu hostitele, což démoni jednotlivých uživatelů vyžadují: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Každá trasa potřebuje vlastní router Traefik, který míří na port Hubu 7112. Nastavení OAuth2 a HUB_DOMAIN uložte do hub/.env (viz OAuth v Hubu). Nastavte tam také HUB_ALLOWED_GROUPS na skupiny, jejichž členové se smějí přihlásit, oddělené čárkami: bez této proměnné Hub odmítne každé přihlášení. Jednou spusťte repozitář pomocí rdc repo up. Potom na stroji jako root nainstalujte službu hostitele. Příkaz spusťte ve složce se souborem compose, protože odtud čte nastavení repozitáře: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env s sebou vezme nastavení, která už shell má, protože samotné sudo` je zahodí. Když chybí nastavení, bez kterého se Hub nemůže spustit, příkaz uvede jeho název a nic nezapíše. Jinak Hub také spustí.",
+    "body": "Přidejte službu Hub do docker-compose.yml repozitáře. Štítek rediacc.install_as=systemd ji spustí jako službu hostitele, což démoni jednotlivých uživatelů vyžadují: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Každá trasa potřebuje vlastní router Traefik, který míří na port Hubu 7112. Nastavení OAuth2 a HUB_DOMAIN uložte do hub/.env (viz OAuth v Hubu). Nastavte tam také HUB_ALLOWED_GROUPS na skupiny, jejichž členové se smějí přihlásit, oddělené čárkami: bez této proměnné Hub odmítne každé přihlášení. Jednou spusťte repozitář pomocí rdc repo up. Potom na stroji jako root nainstalujte službu hostitele. Příkaz spusťte ve složce se souborem compose, protože odtud čte nastavení repozitáře: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env s sebou vezme nastavení, která už shell má, protože samotné sudo` je zahodí. Když chybí nastavení, bez kterého se Hub nemůže spustit, příkaz uvede jeho název a nic nezapíše. Jinak Hub také spustí.",
     "excerpt": "Přidejte službu Hub do docker-compose.yml repozitáře. Štítek rediacc.install_as=systemd ji spustí jako službu hostitele, což démoni jednotlivých uživa...",
     "category": "Documentation",
     "page": "/cs/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-9967",
     "content": "Přepínače při spuštění",
-    "body": "| Přepínač | Výchozí | Význam | |---|---|---| | --idle-timeout | 30m | Kontejnery nečinné déle než tato doba uloží jako checkpoint nebo zastaví | | --max-containers | 30 | Maximální počet souběžně běžících kontejnerů | | --checkpoint | vypnuto | Ukládá nečinné kontejnery jako checkpoint pomocí CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Obraz, který se použije, když ho neurčí žádný štítek | | --port | 7112 | Port, na kterém Hub naslouchá |",
-    "excerpt": "| Přepínač | Výchozí | Význam | |---|---|---| | --idle-timeout | 30m | Kontejnery nečinné déle než tato doba uloží jako checkpoint nebo zastaví | | --...",
+    "body": "| Přepínač | Výchozí | Význam | |---|---|---| | --idle-timeout | 30m | Odstraní kontejnery nečinné déle než tato doba. Jejich pracovní prostor a domovská složka zůstanou. | | --max-containers | 30 | Maximální počet souběžně běžících kontejnerů | | --checkpoint | vypnuto | V této verzi nemá žádný účinek: nečinný kontejner se odstraní a jeho pracovní prostor zůstane | | --container-image | ghcr.io/rediacc/devcontainer:latest | Obraz, který se použije, když ho neurčí žádný štítek | | --port | 7112 | Port, na kterém Hub naslouchá |",
+    "excerpt": "| Přepínač | Výchozí | Význam | |---|---|---| | --idle-timeout | 30m | Odstraní kontejnery nečinné déle než tato doba. Jejich pracovní prostor a domov...",
     "category": "Documentation",
     "page": "/cs/docs/hub",
     "fragment": "start-flags",

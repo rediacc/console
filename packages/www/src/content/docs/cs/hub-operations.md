@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: cs
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Provoz Hubu
@@ -27,7 +28,7 @@ Každá událost kontejneru nebo obrazu vyvolaná uživatelem na démonovi dané
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Log pokračuje i přes checkpoint a obnovení. Jeho velikost omezte pomocí `logrotate`:
+Log pokračuje, i když se kontejner odstraní a vytvoří se nový. Jeho velikost omezte pomocí `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Log pokračuje i přes checkpoint a obnovení. Jeho velikost omezte pomocí `log
 
 ## Úklid opuštěných dat
 
-Na dlouho běžících hostitelích se hromadí datové adresáře (data-root) jednotlivých uživatelů. Ty, jejichž démon už neexistuje a které jsou starší než daná hranice (ve výchozím nastavení 30 dnů), si nejprve vypište a potom odstraňte:
+Na dlouho běžících hostitelích se hromadí datové adresáře (data-root) jednotlivých uživatelů. Ty, jejichž démon už neexistuje a které jsou starší než daná hranice (ve výchozím nastavení 30 dnů), si nejprve vypište a potom odstraňte. Odstraní se i obrazy v nich:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

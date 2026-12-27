@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: nl
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Beheer van de Hub
@@ -27,7 +28,7 @@ Elke door een gebruiker gestarte container- of imagegebeurtenis op een daemon pe
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Het logboek loopt door na een checkpoint en herstel. Begrens de grootte met `logrotate`:
+Het logboek loopt door wanneer een container wordt verwijderd en een nieuwe wordt aangemaakt. Begrens de grootte met `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Het logboek loopt door na een checkpoint en herstel. Begrens de grootte met `log
 
 ## Achtergebleven gegevens opruimen
 
-Op hosts die lang draaien, stapelen de data-roots per gebruiker zich op. Bekijk eerst en verwijder daarna de data-roots waarvan de daemon weg is en die ouder zijn dan de drempel (standaard 30 dagen):
+Op hosts die lang draaien, stapelen de data-roots per gebruiker zich op. Bekijk eerst en verwijder daarna de data-roots waarvan de daemon weg is en die ouder zijn dan de drempel (standaard 30 dagen). De images daarin verdwijnen ook:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: sv
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Drift av Hub
@@ -27,7 +28,7 @@ Varje händelse för en container eller avbildning som en användare startar i s
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-Loggen fortsätter även efter en kontrollpunkt och en återställning. Begränsa dess storlek med `logrotate`:
+Loggen fortsätter när en container tas bort och en ny skapas. Begränsa dess storlek med `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ Loggen fortsätter även efter en kontrollpunkt och en återställning. Begräns
 
 ## Rensa övergivna data
 
-Användarnas datarötter blir allt fler på värdar som körs länge. Förhandsgranska och ta sedan bort dem vars daemon är borta och som är äldre än gränsen (30 dagar som standard):
+Användarnas datarötter blir allt fler på värdar som körs länge. Förhandsgranska och ta sedan bort dem vars daemon är borta och som är äldre än gränsen (30 dagar som standard). Avbildningarna i dem tas också bort:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

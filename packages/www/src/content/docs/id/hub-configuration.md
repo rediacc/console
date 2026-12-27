@@ -1,6 +1,6 @@
 ---
 title: "Konfigurasi Hub"
-description: "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, checkpoint, dan mode sementara."
+description: "Konfigurasikan lingkungan Hub dengan label: rute, templat kontainer, Docker per pengguna, batas, hook, batas waktu tidak aktif, dan mode sementara."
 category: "Guides"
 tags:
   - containers
@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: id
-sourceHash: "9f048aa92252b14f"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Konfigurasi Hub
@@ -42,7 +43,7 @@ Perintah dapat memakai `__SERVICE_IP__` (atau `${SERVICE_IP}`) untuk alamat kont
 
 ## Docker per pengguna
 
-Dengan `rediacc.hub.docker=per-user`, setiap pengguna mendapat `dockerd` khusus, tersedia sebagai `/var/run/docker.sock` di kontainernya. Pengguna menjalankan `docker build` dan `docker run` tanpa kontainer privileged atau Docker-in-Docker, dan tidak dapat melihat kontainer atau image pengguna lain. Data-root bertahan antarsesi, sehingga image dalam cache tetap ada setelah kontainer yang tidak aktif di-checkpoint.
+Dengan `rediacc.hub.docker=per-user`, setiap pengguna mendapat `dockerd` khusus, tersedia sebagai `/var/run/docker.sock` di kontainernya. Pengguna menjalankan `docker build` dan `docker run` tanpa kontainer privileged atau Docker-in-Docker, dan tidak dapat melihat kontainer atau image pengguna lain. Data-root bertahan antarsesi, sehingga image dalam cache masih ada setelah batas waktu tidak aktif.
 
 ## Batas
 
@@ -72,17 +73,19 @@ Hook berjalan di kontainer sebagai pengguna kontainer.
 
 | Label | Dijalankan |
 |---|---|
-| `rediacc.hub.hook.on_create` | Setelah kontainer pertama kali dibuat |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Sebelum checkpoint, untuk menghentikan proses yang tidak dapat di-checkpoint (server X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Setelah pemulihan, untuk memulai ulang proses tersebut |
+| `rediacc.hub.hook.on_create` | Setelah kontainer dibuat, juga setelah batas waktu tidak aktif |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Tidak dipanggil di versi ini |
+| `rediacc.hub.hook.checkpoint.post_restore` | Tidak dipanggil di versi ini |
 
-## Checkpoint dan batas waktu tidak aktif
+## Batas waktu tidak aktif
 
-Jalankan Hub dengan `--checkpoint` dan `--idle-timeout` yang bukan nol. Setelah itu, kontainer yang tidak aktif di-checkpoint dan daemon pengguna berhenti. Saat pengguna masuk lagi, file yang terbuka, proses, dan sesi terminal dipulihkan dalam hitungan detik. Setelah tiga kegagalan checkpoint berturut-turut untuk seorang pengguna, Hub menghentikan dan membuat ulang kontainer pengguna itu sebagai gantinya. `--idle-timeout=0` membiarkan kontainer berjalan tanpa batas waktu.
+Ketika kontainer tidak aktif lebih lama dari `--idle-timeout`, Hub menghapusnya dan menghentikan daemon pengguna. Ruang kerja dan folder home tetap ada, kecuali dalam mode sementara. Saat halaman dibuka lagi, kontainer baru dibuat. File di ruang kerja dan di folder home tetap ada. Program yang sedang berjalan, sesi terminal, dan apa pun yang dipasang di tempat lain dalam kontainer tidak ada lagi. `--idle-timeout=0` membiarkan kontainer berjalan tanpa batas waktu.
+
+`--checkpoint` dan label `rediacc.hub.checkpoint` tidak berpengaruh di versi ini.
 
 ## Mode sementara
 
-`rediacc.hub.mode=ephemeral` memberi lingkungan bersih setiap kali pengguna masuk, untuk demo, pelatihan, atau CI. Ruang kerja disimpan di RAM dan kontainer dihapus saat dihentikan. Nilai default-nya, `persistent`, mempertahankan ruang kerja.
+`rediacc.hub.mode=ephemeral` memberi lingkungan bersih pada setiap kontainer baru, untuk demo, pelatihan, atau CI. Ruang kerja disimpan di RAM, tidak ada folder home yang permanen, dan semua file hilang bersama kontainer. Nilai default-nya, `persistent`, mempertahankan ruang kerja dan folder home.
 
 ## Terkait
 

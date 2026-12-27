@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja tallennetaan tarkistuspisteeseen, kun sitä ei käytetä."
+description: "Anna jokaiselle käyttäjälle todennettu, eristetty konttiympäristö omalla Docker-daemonilla, joka käynnistetään tarvittaessa ja poistetaan, kun sitä ei käytetä, mutta työtila säilyy."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: fi
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub tarjoaa käyttäjäkohtaiset konttiympäristöt OAuth2-kirjautumisen takana. Käyttäjät avaavat yhden URL-osoitteen, todentautuvat millä tahansa OAuth2-palveluntarjoajalla ja päätyvät henkilökohtaiseen konttiin. Kontit käynnistetään tarvittaessa, jokaisella käyttäjällä on eristetty Docker-daemon, ja käyttämättömät istunnot tallennetaan tarkistuspisteeseen CRIU:lla, joten niitä voi jatkaa sekunneissa.
+Hub tarjoaa käyttäjäkohtaiset konttiympäristöt OAuth2-kirjautumisen takana. Käyttäjät avaavat yhden URL-osoitteen, todentautuvat millä tahansa OAuth2-palveluntarjoajalla ja päätyvät henkilökohtaiseen konttiin. Kontit käynnistetään tarvittaessa, jokaisella käyttäjällä on eristetty Docker-daemon, ja käyttämätön kontti poistetaan, mutta sen työtila säilyy.
 
 Hub määritetään kokonaan yhden palvelun labeleilla säilön `docker-compose.yml`-tiedostossa. Se toimii isäntäkoneen palveluna, joka asennetaan koneelle koneen Rediacc-agentin komennolla `sudo renet hub install`.
 
@@ -23,7 +24,7 @@ Hub määritetään kokonaan yhden palvelun labeleilla säilön `docker-compose.
 2. Ilman istuntoevästettä Hub ohjaa OAuth2-palveluntarjoajalle.
 3. Kirjautumisen jälkeen Hub etsii käyttäjän kontin. Jos sitä ei ole, se luo oman Docker-daemonin ja käynnistää kontin.
 4. Pyynnöt välitetään tuohon konttiin.
-5. Toimettomuuden aikakatkaisun jälkeen kontti tallennetaan tarkistuspisteeseen ja käyttäjän daemon pysähtyy muistin vapauttamiseksi. Seuraava kirjautuminen palauttaa molemmat.
+5. Toimettomuuden aikakatkaisun jälkeen kontti poistetaan ja käyttäjän daemon pysähtyy muistin vapauttamiseksi. Työtila ja kotikansio säilyvät. Seuraava käynti sivulla luo uuden kontin. Työtilassa ja kotikansiossa olevat tiedostot ovat tallella. Käynnissä olleet ohjelmat, pääteistunnot ja kaikki muualle konttiin asennettu eivät ole tallella.
 
 ## Hubin käyttöönotto
 
@@ -42,7 +43,6 @@ Hub määritetään kokonaan yhden palvelun labeleilla säilön `docker-compose.
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub määritetään kokonaan yhden palvelun labeleilla säilön `docker-compose.
 
 | Valitsin | Oletus | Merkitys |
 |---|---|---|
-| `--idle-timeout` | `30m` | Tallenna tarkistuspisteeseen tai pysäytä kontit, jotka ovat olleet käyttämättä tätä pidempään |
+| `--idle-timeout` | `30m` | Poista kontit, jotka ovat olleet käyttämättä tätä pidempään. Niiden työtila ja kotikansio säilyvät. |
 | `--max-containers` | `30` | Samanaikaisten konttien enimmäismäärä |
-| `--checkpoint` | off | Tallenna käyttämättömät kontit tarkistuspisteeseen CRIU:lla |
+| `--checkpoint` | off | Ei vaikutusta tässä versiossa: käyttämätön kontti poistetaan ja sen työtila säilyy |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Levykuva, jota käytetään, kun mikään label ei määrää sitä |
 | `--port` | `7112` | Hubin kuunteluportti |
 

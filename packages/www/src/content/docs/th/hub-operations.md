@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: th
-sourceHash: "8ae9c34690d36135"
+sourceHash: "8207245f4d8e46db"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # การดูแลระบบ Hub
@@ -27,7 +28,7 @@ sourceHash: "8ae9c34690d36135"
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-บันทึกต่อเนื่องผ่านการเช็กพอยต์และการกู้คืน จำกัดขนาดด้วย `logrotate`:
+บันทึกต่อเนื่องเมื่อคอนเทนเนอร์ถูกนำออกและมีการสร้างคอนเทนเนอร์ใหม่ จำกัดขนาดด้วย `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -42,7 +43,7 @@ sourceHash: "8ae9c34690d36135"
 
 ## ล้างข้อมูลที่ถูกทิ้งไว้
 
-data-root รายผู้ใช้จะสะสมบนโฮสต์ที่ทำงานต่อเนื่องนานๆ ให้ดูตัวอย่างก่อน แล้วจึงลบรายการที่ daemon หายไปแล้วและเก่ากว่าเกณฑ์ (30 วันโดยค่าเริ่มต้น):
+data-root รายผู้ใช้จะสะสมบนโฮสต์ที่ทำงานต่อเนื่องนานๆ ให้ดูตัวอย่างก่อน แล้วจึงลบรายการที่ daemon หายไปแล้วและเก่ากว่าเกณฑ์ (30 วันโดยค่าเริ่มต้น) อิมเมจที่อยู่ในรายการเหล่านั้นจะถูกลบไปด้วย:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run

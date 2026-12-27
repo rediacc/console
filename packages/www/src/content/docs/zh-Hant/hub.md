@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "為每位使用者提供經過驗證、彼此隔離的容器環境，各有自己的 Docker 常駐程式，依需求啟動，閒置時建立檢查點。"
+description: "為每位使用者提供經過驗證、彼此隔離的容器環境，各有自己的 Docker 常駐程式，依需求啟動，閒置時移除，工作區則保留。"
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: zh-Hant
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub 透過 OAuth2 登入提供以使用者為單位的容器化環境。使用者開啟一個網址，以任何 OAuth2 提供者驗證身分後，即進入個人容器。容器依需求啟動，每位使用者有隔離的 Docker 常駐程式，閒置的工作階段會以 CRIU 建立檢查點，因此幾秒即可恢復。
+Hub 透過 OAuth2 登入提供以使用者為單位的容器化環境。使用者開啟一個網址，以任何 OAuth2 提供者驗證身分後，即進入個人容器。容器依需求啟動，每位使用者有隔離的 Docker 常駐程式，閒置的容器會被移除，其工作區則保留。
 
 Hub 完全透過儲存庫 `docker-compose.yml` 中某一服務的標籤設定。它以主機上的服務形式執行，使用 `sudo renet hub install`（機器上 Rediacc 代理程式的指令）安裝在機器上。
 
@@ -23,7 +24,7 @@ Hub 完全透過儲存庫 `docker-compose.yml` 中某一服務的標籤設定。
 2. 沒有工作階段 Cookie 時，Hub 會重新導向至 OAuth2 提供者。
 3. 登入後，Hub 尋找使用者的容器。若不存在，就建立專屬的 Docker 常駐程式並啟動容器。
 4. 請求會由 Hub 轉送到該容器。
-5. 閒置逾時後，容器會建立檢查點，使用者的常駐程式停止以釋放記憶體。下次登入時兩者都會還原。
+5. 閒置逾時後，容器會被移除，使用者的常駐程式停止以釋放記憶體。工作區與家資料夾保留。下次造訪時會建立新的容器。工作區與家資料夾中的檔案仍在。執行中的程式、終端機工作階段，以及安裝在容器其他位置的任何內容則已不在。
 
 ## 建置 Hub
 
@@ -42,7 +43,6 @@ Hub 完全透過儲存庫 `docker-compose.yml` 中某一服務的標籤設定。
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub 完全透過儲存庫 `docker-compose.yml` 中某一服務的標籤設定。
 
 | 旗標 | 預設值 | 意義 |
 |---|---|---|
-| `--idle-timeout` | `30m` | 閒置超過此時間的容器會建立檢查點或停止 |
+| `--idle-timeout` | `30m` | 移除閒置超過此時間的容器。其工作區與家資料夾保留。 |
 | `--max-containers` | `30` | 同時執行的容器上限 |
-| `--checkpoint` | 關閉 | 以 CRIU 為閒置容器建立檢查點 |
+| `--checkpoint` | 關閉 | 此版本中沒有作用：閒置的容器會被移除，其工作區保留 |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | 沒有標籤指定映像檔時使用的映像檔 |
 | `--port` | `7112` | Hub 監聽連接埠 |
 

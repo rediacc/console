@@ -11086,7 +11086,7 @@
   {
     "id": "search-18733",
     "content": "Hub Configuration",
-    "excerpt": "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, checkpoints and ephemeral mode.",
+    "excerpt": "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, idle timeout and ephemeral mode.",
     "category": "Documentation",
     "page": "/en/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -11095,8 +11095,8 @@
   },
   {
     "id": "search-18734",
-    "content": "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, checkpoints and ephemeral mode.",
-    "excerpt": "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, checkpoints and ephemeral mode.",
+    "content": "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, idle timeout and ephemeral mode.",
+    "excerpt": "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, idle timeout and ephemeral mode.",
     "category": "Documentation",
     "page": "/en/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -11161,7 +11161,7 @@
   {
     "id": "search-18740",
     "content": "Per-user Docker",
-    "body": "With rediacc.hub.docker=per-user, each user gets a dedicated dockerd, available as /var/run/docker.sock in their container. Users run docker build and docker run without privileged containers or Docker-in-Docker, and cannot see other users' containers or images. The data-root persists between sessions, so cached images survive idle checkpoints.",
+    "body": "With rediacc.hub.docker=per-user, each user gets a dedicated dockerd, available as /var/run/docker.sock in their container. Users run docker build and docker run without privileged containers or Docker-in-Docker, and cannot see other users' containers or images. The data-root persists between sessions, so cached images are still there after an idle timeout.",
     "excerpt": "With rediacc.hub.docker=per-user, each user gets a dedicated dockerd, available as /var/run/docker.sock in their container. Users run docker build and...",
     "category": "Documentation",
     "page": "/en/docs/hub-configuration",
@@ -11197,8 +11197,8 @@
   {
     "id": "search-18743",
     "content": "Lifecycle hooks",
-    "body": "Hooks run in the container as the container user. | Label | Runs | |---|---| | rediacc.hub.hook.on_create | After the container is first created | | rediacc.hub.hook.checkpoint.pre_dump | Before a checkpoint, to stop processes that cannot be checkpointed (X server, dbus) | | rediacc.hub.hook.checkpoint.post_restore | After a restore, to restart them |",
-    "excerpt": "Hooks run in the container as the container user. | Label | Runs | |---|---| | rediacc.hub.hook.on_create | After the container is first created | | r...",
+    "body": "Hooks run in the container as the container user. | Label | Runs | |---|---| | rediacc.hub.hook.on_create | After a container is created, also after an idle timeout | | rediacc.hub.hook.checkpoint.pre_dump | Not called in this version | | rediacc.hub.hook.checkpoint.post_restore | Not called in this version |",
+    "excerpt": "Hooks run in the container as the container user. | Label | Runs | |---|---| | rediacc.hub.hook.on_create | After a container is created, also after a...",
     "category": "Documentation",
     "page": "/en/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -11208,12 +11208,12 @@
   },
   {
     "id": "search-18744",
-    "content": "Checkpoint and idle timeout",
-    "body": "Start the Hub with --checkpoint and a non-zero --idle-timeout. Idle containers are then checkpointed and the user's daemon stops. The next sign-in restores open files, processes and terminal sessions in seconds. After three consecutive checkpoint failures for a user, the Hub falls back to stopping and recreating that user's container. --idle-timeout=0 keeps containers running indefinitely.",
-    "excerpt": "Start the Hub with --checkpoint and a non-zero --idle-timeout. Idle containers are then checkpointed and the user's daemon stops. The next sign-in res...",
+    "content": "Idle timeout",
+    "body": "When a container is idle longer than --idle-timeout, the Hub removes it and stops the user's daemon. The workspace and the home folder stay, except in ephemeral mode. The next visit creates a new container. Files in the workspace and in the home folder are there. Running programs, terminal sessions and anything installed elsewhere in the container are not. --idle-timeout=0 keeps containers running indefinitely. --checkpoint and the label rediacc.hub.checkpoint have no effect in this version.",
+    "excerpt": "When a container is idle longer than --idle-timeout, the Hub removes it and stops the user's daemon. The workspace and the home folder stay, except in...",
     "category": "Documentation",
     "page": "/en/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "en"
@@ -11221,8 +11221,8 @@
   {
     "id": "search-18745",
     "content": "Ephemeral mode",
-    "body": "rediacc.hub.mode=ephemeral gives a clean environment at every sign-in, for demos, training or CI. The workspace is RAM-backed and the container is removed on stop. The default, persistent, keeps the workspace.",
-    "excerpt": "rediacc.hub.mode=ephemeral gives a clean environment at every sign-in, for demos, training or CI. The workspace is RAM-backed and the container is rem...",
+    "body": "rediacc.hub.mode=ephemeral gives a clean environment with every new container, for demos, training or CI. The workspace is RAM-backed, there is no lasting home folder, and all files are gone with the container. The default, persistent, keeps the workspace and the home folder.",
+    "excerpt": "rediacc.hub.mode=ephemeral gives a clean environment with every new container, for demos, training or CI. The workspace is RAM-backed, there is no las...",
     "category": "Documentation",
     "page": "/en/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -11395,7 +11395,7 @@
   {
     "id": "search-18761",
     "content": "Audit log",
-    "body": "Every user-initiated container or image event on a per-user daemon (create, start, stop, destroy, kill, pull, push) is appended as one JSON line to /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} The log continues across checkpoint and restore. Cap its size with logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Every user-initiated container or image event on a per-user daemon (create, start, stop, destroy, kill, pull, push) is appended as one JSON line to /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} The log continues when a container is removed and a new one is created. Cap its size with logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Every user-initiated container or image event on a per-user daemon (create, start, stop, destroy, kill, pull, push) is appended as one JSON line to /v...",
     "category": "Documentation",
     "page": "/en/docs/hub-operations",
@@ -11407,7 +11407,7 @@
   {
     "id": "search-18762",
     "content": "Clean up abandoned data",
-    "body": "Per-user data-roots accumulate on long-running hosts. Preview, then remove, those whose daemon is gone and that are older than the threshold (30 days by default): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d To run it daily, schedule the second command with the host's scheduler, such as cron. --max-age takes hours, days or weeks, such as 12h, 30d or 2w, but not 0.",
+    "body": "Per-user data-roots accumulate on long-running hosts. Preview, then remove, those whose daemon is gone and that are older than the threshold (30 days by default). The images in them go too: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d To run it daily, schedule the second command with the host's scheduler, such as cron. --max-age takes hours, days or weeks, such as 12h, 30d or 2w, but not 0.",
     "excerpt": "Per-user data-roots accumulate on long-running hosts. Preview, then remove, those whose daemon is gone and that are older than the threshold (30 days...",
     "category": "Documentation",
     "page": "/en/docs/hub-operations",
@@ -11443,7 +11443,7 @@
   {
     "id": "search-18765",
     "content": "Hub",
-    "excerpt": "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and checkpointed when idle.",
+    "excerpt": "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and removed when idle, while the workspace stays.",
     "category": "Documentation",
     "page": "/en/docs/hub",
     "path": "docs.hub.title",
@@ -11452,8 +11452,8 @@
   },
   {
     "id": "search-18766",
-    "content": "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and checkpointed when idle.",
-    "excerpt": "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and checkpointed when idle.",
+    "content": "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and removed when idle, while the workspace stays.",
+    "excerpt": "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and removed when idle, while the workspa...",
     "category": "Documentation",
     "page": "/en/docs/hub",
     "path": "docs.hub.description",
@@ -11483,7 +11483,7 @@
   {
     "id": "search-18769",
     "content": "Hub",
-    "body": "# Hub The Hub provides per-user containerized environments behind OAuth2 sign-in. Users open one URL, authenticate with any OAuth2 provider and land in a personal container. Containers start on demand, each user gets an isolated Docker daemon, and idle sessions are checkpointed with CRIU so they resume in seconds. The Hub is configured entirely through labels on one service in a repository's docker-compose.yml. It runs as a service on the host, installed on the machine with sudo renet hub install, a command of the Rediacc agent on the machine.",
+    "body": "# Hub The Hub provides per-user containerized environments behind OAuth2 sign-in. Users open one URL, authenticate with any OAuth2 provider and land in a personal container. Containers start on demand, each user gets an isolated Docker daemon, and an idle container is removed while its workspace stays. The Hub is configured entirely through labels on one service in a repository's docker-compose.yml. It runs as a service on the host, installed on the machine with sudo renet hub install, a command of the Rediacc agent on the machine.",
     "excerpt": "# Hub The Hub provides per-user containerized environments behind OAuth2 sign-in. Users open one URL, authenticate with any OAuth2 provider and land i...",
     "category": "Documentation",
     "page": "/en/docs/hub",
@@ -11494,7 +11494,7 @@
   {
     "id": "search-18770",
     "content": "How it works",
-    "body": "A user opens code.example.com, or any other configured prefix. Without a session cookie, the Hub redirects to the OAuth2 provider. After sign-in, the Hub finds the user's container. If none exists, it creates a dedicated Docker daemon and starts the container. Requests are proxied to that container. After the idle timeout, the container is checkpointed and the user's daemon stops to free memory. The next sign-in restores both.",
+    "body": "A user opens code.example.com, or any other configured prefix. Without a session cookie, the Hub redirects to the OAuth2 provider. After sign-in, the Hub finds the user's container. If none exists, it creates a dedicated Docker daemon and starts the container. Requests are proxied to that container. After the idle timeout, the container is removed and the user's daemon stops to free memory. The workspace and the home folder stay. The next visit creates a new container. Files in the workspace and in the home folder are there. Running programs, terminal sessions and anything installed elsewhere in the container are not.",
     "excerpt": "A user opens code.example.com, or any other configured prefix. Without a session cookie, the Hub redirects to the OAuth2 provider. After sign-in, the...",
     "category": "Documentation",
     "page": "/en/docs/hub",
@@ -11506,7 +11506,7 @@
   {
     "id": "search-18771",
     "content": "Set up a Hub",
-    "body": "Add the Hub service to the repository's docker-compose.yml. The label rediacc.install_as=systemd runs it as a host service, which per-user daemons require: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Each route needs its own Traefik router pointing at the Hub's port, 7112. Put the OAuth2 settings and HUB_DOMAIN in hub/.env (see Hub OAuth). Set HUB_ALLOWED_GROUPS there as well, to the groups whose members may sign in, separated by commas: without it the Hub refuses every sign-in. Start the repository once with rdc repo up. Then install the host service on the machine, as root. Run the command in the folder of the compose file, because it reads the repository's settings from there: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env takes along the settings that the shell already has, because sudo` alone drops them. When a setting is missing without which the Hub cannot start, the command names it and writes nothing. Otherwise it also starts the Hub.",
+    "body": "Add the Hub service to the repository's docker-compose.yml. The label rediacc.install_as=systemd runs it as a host service, which per-user daemons require: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Each route needs its own Traefik router pointing at the Hub's port, 7112. Put the OAuth2 settings and HUB_DOMAIN in hub/.env (see Hub OAuth). Set HUB_ALLOWED_GROUPS there as well, to the groups whose members may sign in, separated by commas: without it the Hub refuses every sign-in. Start the repository once with rdc repo up. Then install the host service on the machine, as root. Run the command in the folder of the compose file, because it reads the repository's settings from there: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` sudo env takes along the settings that the shell already has, because sudo` alone drops them. When a setting is missing without which the Hub cannot start, the command names it and writes nothing. Otherwise it also starts the Hub.",
     "excerpt": "Add the Hub service to the repository's docker-compose.yml. The label rediacc.install_as=systemd runs it as a host service, which per-user daemons req...",
     "category": "Documentation",
     "page": "/en/docs/hub",
@@ -11530,8 +11530,8 @@
   {
     "id": "search-18773",
     "content": "Start flags",
-    "body": "| Flag | Default | Meaning | |---|---|---| | --idle-timeout | 30m | Checkpoint or stop containers idle longer than this | | --max-containers | 30 | Maximum concurrent containers | | --checkpoint | off | Checkpoint idle containers with CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image used when no label sets one | | --port | 7112 | Hub listen port |",
-    "excerpt": "| Flag | Default | Meaning | |---|---|---| | --idle-timeout | 30m | Checkpoint or stop containers idle longer than this | | --max-containers | 30 | Ma...",
+    "body": "| Flag | Default | Meaning | |---|---|---| | --idle-timeout | 30m | Remove containers idle longer than this. Their workspace and home folder stay. | | --max-containers | 30 | Maximum concurrent containers | | --checkpoint | off | No effect in this version: an idle container is removed, and its workspace stays | | --container-image | ghcr.io/rediacc/devcontainer:latest | Image used when no label sets one | | --port | 7112 | Hub listen port |",
+    "excerpt": "| Flag | Default | Meaning | |---|---|---| | --idle-timeout | 30m | Remove containers idle longer than this. Their workspace and home folder stay. | |...",
     "category": "Documentation",
     "page": "/en/docs/hub",
     "fragment": "start-flags",

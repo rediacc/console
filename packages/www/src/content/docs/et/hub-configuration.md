@@ -1,6 +1,6 @@
 ---
 title: "Hubi konfiguratsioon"
-description: "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, kontrollpunktid ja ajutine režiim."
+description: "Seadista Hubi keskkonnad siltidega: marsruudid, konteineri mallid, kasutajapõhine Docker, piirangud, konksud, jõudeoleku ajalõpp ja ajutine režiim."
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: et
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hubi konfiguratsioon
@@ -43,7 +43,7 @@ Käsk võib kasutada `__SERVICE_IP__` (või `${SERVICE_IP}`) konteineri enda aad
 
 ## Kasutajapõhine Docker
 
-Sildiga `rediacc.hub.docker=per-user` saab iga kasutaja oma `dockerd`-i, mis on nende konteineris saadaval kui `/var/run/docker.sock`. Kasutajad käivitavad `docker build` ja `docker run` ilma privilegeeritud konteinerite või Docker-in-Dockerita ega näe teiste kasutajate konteinereid ega tõmmiseid. Andmejuur säilib seansside vahel, seega vahemällu salvestatud tõmmised elavad jõudeoleku kontrollpunktid üle.
+Sildiga `rediacc.hub.docker=per-user` saab iga kasutaja oma `dockerd`-i, mis on nende konteineris saadaval kui `/var/run/docker.sock`. Kasutajad käivitavad `docker build` ja `docker run` ilma privilegeeritud konteinerite või Docker-in-Dockerita ega näe teiste kasutajate konteinereid ega tõmmiseid. Andmejuur säilib seansside vahel, seega on vahemällu salvestatud tõmmised pärast jõudeoleku ajalõppu endiselt olemas.
 
 ## Piirangud
 
@@ -73,17 +73,19 @@ Konksud töötavad konteineris konteineri kasutajana.
 
 | Silt | Töötab |
 |---|---|
-| `rediacc.hub.hook.on_create` | Pärast konteineri esmast loomist |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Enne kontrollpunkti, et peatada protsessid, mille kontrollpunkti ei saa teha (X server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Pärast taastamist, et need uuesti käivitada |
+| `rediacc.hub.hook.on_create` | Pärast konteineri loomist, ka pärast jõudeoleku ajalõppu |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Selles versioonis ei kutsuta |
+| `rediacc.hub.hook.checkpoint.post_restore` | Selles versioonis ei kutsuta |
 
-## Kontrollpunkt ja jõudeoleku ajalõpp
+## Jõudeoleku ajalõpp
 
-Käivita Hub lipuga `--checkpoint` ja nullist erineva `--idle-timeout`. Jõudeolevatest konteineritest tehakse siis kontrollpunkt ja kasutaja deemon peatub. Järgmine sisselogimine taastab avatud failid, protsessid ja terminaliseansid sekunditega. Pärast kolme järjestikust kontrollpunkti tõrget kasutaja puhul taandub Hub selle kasutaja konteineri peatamisele ja uuesti loomisele. `--idle-timeout=0` hoiab konteinereid piiramatult töös.
+Kui konteiner on jõude olnud kauem kui `--idle-timeout`, eemaldab Hub selle ja peatab kasutaja deemoni. Tööruum ja kodukaust jäävad alles, välja arvatud ajutises režiimis. Järgmine külastus loob uue konteineri. Tööruumis ja kodukaustas olevad failid on olemas. Töötanud programme, terminaliseansse ega midagi mujale konteinerisse paigaldatut aga pole. `--idle-timeout=0` hoiab konteinereid piiramatult töös.
+
+`--checkpoint` ja silt `rediacc.hub.checkpoint` ei avalda selles versioonis mõju.
 
 ## Ajutine režiim
 
-`rediacc.hub.mode=ephemeral` annab puhta keskkonna igal sisselogimisel, demode, koolituse või CI jaoks. Tööruum on RAM-põhine ja konteiner eemaldatakse peatamisel. Vaikimisi `persistent` säilitab tööruumi.
+`rediacc.hub.mode=ephemeral` annab iga uue konteineriga puhta keskkonna, demode, koolituse või CI jaoks. Tööruum on RAM-põhine, püsivat kodukausta pole ja kõik failid kaovad koos konteineriga. Vaikimisi `persistent` säilitab tööruumi ja kodukausta.
 
 ## Seotud
 

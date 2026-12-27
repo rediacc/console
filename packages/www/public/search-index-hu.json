@@ -7689,7 +7689,7 @@
   {
     "id": "search-31227",
     "content": "A Hub konfigurálása",
-    "excerpt": "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, ellenőrzőpontok és ideiglenes mód.",
+    "excerpt": "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, tétlenségi időkorlát és ideiglenes mód.",
     "category": "Documentation",
     "page": "/hu/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-31228",
-    "content": "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, ellenőrzőpontok és ideiglenes mód.",
-    "excerpt": "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, ellenőrzőpontok és ideiglenes mód.",
+    "content": "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, tétlenségi időkorlát és ideiglenes mód.",
+    "excerpt": "Hub-környezetek beállítása címkékkel: útvonalak, konténersablonok, felhasználónkénti Docker, korlátok, hookok, tétlenségi időkorlát és ideiglenes mód.",
     "category": "Documentation",
     "page": "/hu/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-31234",
     "content": "Felhasználónkénti Docker",
-    "body": "A rediacc.hub.docker=per-user beállítással minden felhasználó saját dockerd démont kap, amely a konténerében /var/run/docker.sock néven érhető el. A felhasználók privilegizált konténerek és Docker-in-Docker nélkül futtathatják a docker build és docker run parancsot, és nem látják más felhasználók konténereit vagy lemezképeit. Az adatgyökér a munkamenetek között megmarad, ezért a gyorsítótárazott lemezképek túlélik a tétlenség miatti ellenőrzőpontokat.",
+    "body": "A rediacc.hub.docker=per-user beállítással minden felhasználó saját dockerd démont kap, amely a konténerében /var/run/docker.sock néven érhető el. A felhasználók privilegizált konténerek és Docker-in-Docker nélkül futtathatják a docker build és docker run parancsot, és nem látják más felhasználók konténereit vagy lemezképeit. Az adatgyökér a munkamenetek között megmarad, ezért a gyorsítótárazott lemezképek a tétlenségi időkorlát után is megvannak.",
     "excerpt": "A rediacc.hub.docker=per-user beállítással minden felhasználó saját dockerd démont kap, amely a konténerében /var/run/docker.sock néven érhető el. A f...",
     "category": "Documentation",
     "page": "/hu/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-31237",
     "content": "Életciklus-hookok",
-    "body": "A hookok a konténerben, a konténerfelhasználó nevében futnak. | Címke | Mikor fut | |---|---| | rediacc.hub.hook.on_create | A konténer első létrehozása után | | rediacc.hub.hook.checkpoint.pre_dump | Ellenőrzőpont előtt, az ellenőrzőpontba nem menthető folyamatok leállítására (X-kiszolgáló, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Visszaállítás után, azok újraindítására |",
-    "excerpt": "A hookok a konténerben, a konténerfelhasználó nevében futnak. | Címke | Mikor fut | |---|---| | rediacc.hub.hook.on_create | A konténer első létrehozá...",
+    "body": "A hookok a konténerben, a konténerfelhasználó nevében futnak. | Címke | Mikor fut | |---|---| | rediacc.hub.hook.on_create | Egy konténer létrehozása után, a tétlenségi időkorlát után is | | rediacc.hub.hook.checkpoint.pre_dump | Ebben a verzióban nem hívódik meg | | rediacc.hub.hook.checkpoint.post_restore | Ebben a verzióban nem hívódik meg |",
+    "excerpt": "A hookok a konténerben, a konténerfelhasználó nevében futnak. | Címke | Mikor fut | |---|---| | rediacc.hub.hook.on_create | Egy konténer létrehozása...",
     "category": "Documentation",
     "page": "/hu/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-31238",
-    "content": "Ellenőrzőpont és tétlenségi időkorlát",
-    "body": "Indítsa a Hubot a --checkpoint kapcsolóval és nem nulla --idle-timeout értékkel. Ekkor a tétlen konténerekről ellenőrzőpont készül, és a felhasználó démona leáll. A következő bejelentkezés másodpercek alatt visszaállítja a megnyitott fájlokat, folyamatokat és terminálmunkameneteket. Ha egy felhasználónál háromszor egymás után sikertelen az ellenőrzőpont, a Hub inkább leállítja és újra létrehozza az adott felhasználó konténerét. Az --idle-timeout=0 korlátlan ideig futva tartja a konténereket.",
-    "excerpt": "Indítsa a Hubot a --checkpoint kapcsolóval és nem nulla --idle-timeout értékkel. Ekkor a tétlen konténerekről ellenőrzőpont készül, és a felhasználó d...",
+    "content": "Tétlenségi időkorlát",
+    "body": "Ha egy konténer az --idle-timeout értéknél hosszabb ideig tétlen, a Hub eltávolítja, és leállítja a felhasználó démonát. A munkaterület és a kezdőkönyvtár megmarad, kivéve ideiglenes módban. A következő látogatás új konténert hoz létre. A munkaterületen és a kezdőkönyvtárban lévő fájlok megvannak. A futó programok, a terminálmunkamenetek és a konténerben máshová telepített programok nincsenek meg. Az --idle-timeout=0 korlátlan ideig futva tartja a konténereket. A --checkpoint kapcsolónak és a rediacc.hub.checkpoint címkének ebben a verzióban nincs hatása.",
+    "excerpt": "Ha egy konténer az --idle-timeout értéknél hosszabb ideig tétlen, a Hub eltávolítja, és leállítja a felhasználó démonát. A munkaterület és a kezdőköny...",
     "category": "Documentation",
     "page": "/hu/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "hu"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-31239",
     "content": "Ideiglenes mód",
-    "body": "A rediacc.hub.mode=ephemeral minden bejelentkezéskor tiszta környezetet ad, bemutatókhoz, oktatáshoz vagy CI-hez. A munkaterület RAM-ban van, és a konténer leállításkor törlődik. Az alapértelmezett persistent mód megtartja a munkaterületet.",
-    "excerpt": "A rediacc.hub.mode=ephemeral minden bejelentkezéskor tiszta környezetet ad, bemutatókhoz, oktatáshoz vagy CI-hez. A munkaterület RAM-ban van, és a kon...",
+    "body": "A rediacc.hub.mode=ephemeral minden új konténerrel tiszta környezetet ad, bemutatókhoz, oktatáshoz vagy CI-hez. A munkaterület RAM-ban van, nincs tartós kezdőkönyvtár, és a konténerrel együtt minden fájl elvész. Az alapértelmezett persistent mód megtartja a munkaterületet és a kezdőkönyvtárat.",
+    "excerpt": "A rediacc.hub.mode=ephemeral minden új konténerrel tiszta környezetet ad, bemutatókhoz, oktatáshoz vagy CI-hez. A munkaterület RAM-ban van, nincs tart...",
     "category": "Documentation",
     "page": "/hu/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-31255",
     "content": "Auditnapló",
-    "body": "A felhasználónkénti démonon a felhasználó által kezdeményezett minden konténer- vagy lemezkép-esemény (create, start, stop, destroy, kill, pull, push) egy-egy JSON-sorként bekerül a /var/log/rediacc/hub/<user>.log fájlba: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} A napló az ellenőrzőpont mentése és visszaállítása után is folytatódik. A méretét a logrotate eszközzel korlátozza: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "A felhasználónkénti démonon a felhasználó által kezdeményezett minden konténer- vagy lemezkép-esemény (create, start, stop, destroy, kill, pull, push) egy-egy JSON-sorként bekerül a /var/log/rediacc/hub/<user>.log fájlba: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} A napló akkor is folytatódik, amikor egy konténert eltávolítanak, és újat hoznak létre. A méretét a logrotate eszközzel korlátozza: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "A felhasználónkénti démonon a felhasználó által kezdeményezett minden konténer- vagy lemezkép-esemény (create, start, stop, destroy, kill, pull, push)...",
     "category": "Documentation",
     "page": "/hu/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-31256",
     "content": "Elhagyott adatok takarítása",
-    "body": "A hosszan futó gazdagépeken felgyűlnek a felhasználónkénti adatgyökerek. Tekintse meg előnézetben, majd távolítsa el azokat, amelyek démonja már nincs meg, és régebbiek a küszöbértéknél (alapértelmezés szerint 30 nap): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d A napi futtatáshoz ütemezze a második parancsot a gazdagép ütemezőjével, például a cronnal. A --max-age órákat, napokat vagy heteket fogad el, például 12h, 30d vagy 2w, de 0 értéket nem.",
+    "body": "A hosszan futó gazdagépeken felgyűlnek a felhasználónkénti adatgyökerek. Tekintse meg előnézetben, majd távolítsa el azokat, amelyek démonja már nincs meg, és régebbiek a küszöbértéknél (alapértelmezés szerint 30 nap). A bennük lévő lemezképek is törlődnek: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d A napi futtatáshoz ütemezze a második parancsot a gazdagép ütemezőjével, például a cronnal. A --max-age órákat, napokat vagy heteket fogad el, például 12h, 30d vagy 2w, de 0 értéket nem.",
     "excerpt": "A hosszan futó gazdagépeken felgyűlnek a felhasználónkénti adatgyökerek. Tekintse meg előnézetben, majd távolítsa el azokat, amelyek démonja már nincs...",
     "category": "Documentation",
     "page": "/hu/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-31259",
     "content": "Hub",
-    "excerpt": "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig ellenőrzőpontba kerül.",
+    "excerpt": "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig eltávolításra kerül, miközben a munkaterület megmarad.",
     "category": "Documentation",
     "page": "/hu/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-31260",
-    "content": "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig ellenőrzőpontba kerül.",
-    "excerpt": "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig ell...",
+    "content": "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig eltávolításra kerül, miközben a munkaterület megmarad.",
+    "excerpt": "Adjon minden felhasználónak hitelesített, elszigetelt konténerkörnyezetet saját Docker-démonnal, amely igény szerint indul, tétlenség esetén pedig elt...",
     "category": "Documentation",
     "page": "/hu/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-31263",
     "content": "Hub",
-    "body": "# Hub A Hub felhasználónkénti konténeres környezeteket biztosít OAuth2-bejelentkezés mögött. A felhasználók egyetlen URL-t nyitnak meg, hitelesítik magukat bármely OAuth2-szolgáltatóval, és egy személyes konténerbe érkeznek. A konténerek igény szerint indulnak, minden felhasználó elszigetelt Docker-démont kap, a tétlen munkameneteket pedig a CRIU ellenőrzőpontba menti, így másodpercek alatt folytatódnak. A Hub teljes egészében egy adattár docker-compose.yml fájljának egy szolgáltatásán lévő címkékkel konfigurálható. Gazdagépes szolgáltatásként fut, amelyet a gépen a sudo renet hub install paranccsal telepíthet; ez a gépen futó Rediacc-ügynök parancsa.",
+    "body": "# Hub A Hub felhasználónkénti konténeres környezeteket biztosít OAuth2-bejelentkezés mögött. A felhasználók egyetlen URL-t nyitnak meg, hitelesítik magukat bármely OAuth2-szolgáltatóval, és egy személyes konténerbe érkeznek. A konténerek igény szerint indulnak, minden felhasználó elszigetelt Docker-démont kap, a tétlen konténer pedig eltávolításra kerül, miközben a munkaterülete megmarad. A Hub teljes egészében egy adattár docker-compose.yml fájljának egy szolgáltatásán lévő címkékkel konfigurálható. Gazdagépes szolgáltatásként fut, amelyet a gépen a sudo renet hub install paranccsal telepíthet; ez a gépen futó Rediacc-ügynök parancsa.",
     "excerpt": "# Hub A Hub felhasználónkénti konténeres környezeteket biztosít OAuth2-bejelentkezés mögött. A felhasználók egyetlen URL-t nyitnak meg, hitelesítik ma...",
     "category": "Documentation",
     "page": "/hu/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-31264",
     "content": "Hogyan működik",
-    "body": "A felhasználó megnyitja a code.example.com címet, vagy bármely más beállított előtagot. Munkamenet-süti nélkül a Hub az OAuth2-szolgáltatóhoz irányít át. A bejelentkezés után a Hub megkeresi a felhasználó konténerét. Ha nincs ilyen, létrehoz egy dedikált Docker-démont, és elindítja a konténert. A kérések proxyn keresztül ehhez a konténerhez jutnak. A tétlenségi időkorlát után a konténer állapota ellenőrzőpontba kerül, a felhasználó démonja pedig leáll, hogy memória szabaduljon fel. A következő bejelentkezés mindkettőt visszaállítja.",
+    "body": "A felhasználó megnyitja a code.example.com címet, vagy bármely más beállított előtagot. Munkamenet-süti nélkül a Hub az OAuth2-szolgáltatóhoz irányít át. A bejelentkezés után a Hub megkeresi a felhasználó konténerét. Ha nincs ilyen, létrehoz egy dedikált Docker-démont, és elindítja a konténert. A kérések proxyn keresztül ehhez a konténerhez jutnak. A tétlenségi időkorlát után a konténer eltávolításra kerül, a felhasználó démonja pedig leáll, hogy memória szabaduljon fel. A munkaterület és a kezdőkönyvtár megmarad. A következő látogatás új konténert hoz létre. A munkaterületen és a kezdőkönyvtárban lévő fájlok megvannak. A futó programok, a terminálmunkamenetek és a konténerben máshová telepített programok nincsenek meg.",
     "excerpt": "A felhasználó megnyitja a code.example.com címet, vagy bármely más beállított előtagot. Munkamenet-süti nélkül a Hub az OAuth2-szolgáltatóhoz irányít...",
     "category": "Documentation",
     "page": "/hu/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-31265",
     "content": "Hub beállítása",
-    "body": "Adja hozzá a Hub szolgáltatást az adattár docker-compose.yml fájljához. A rediacc.install_as=systemd címke gazdagépes szolgáltatásként futtatja, amit a felhasználónkénti démonok megkövetelnek: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Minden útvonalnak saját Traefik routerre van szüksége, amely a Hub portjára, a 7112-esre mutat. Tegye az OAuth2-beállításokat és a HUB_DOMAIN változót a hub/.env fájlba (lásd: Hub OAuth). Ugyanitt, a HUB_ALLOWED_GROUPS változóban adja meg vesszővel elválasztva azokat a csoportokat is, amelyek tagjai bejelentkezhetnek: enélkül a Hub minden bejelentkezést elutasít. Indítsa el egyszer az adattárat az rdc repo up paranccsal. Ezután telepítse a gazdagépes szolgáltatást a gépen, root felhasználóként. A parancsot a compose-fájl mappájában futtassa, mert onnan olvassa be az adattár beállításait: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` A sudo env magával viszi a shellben már meglévő beállításokat, mert a sudo` önmagában elhagyja őket. Ha hiányzik egy olyan beállítás, amely nélkül a Hub nem tud elindulni, a parancs megnevezi, és semmit sem ír. Ellenkező esetben a Hubot is elindítja.",
+    "body": "Adja hozzá a Hub szolgáltatást az adattár docker-compose.yml fájljához. A rediacc.install_as=systemd címke gazdagépes szolgáltatásként futtatja, amit a felhasználónkénti démonok megkövetelnek: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Minden útvonalnak saját Traefik routerre van szüksége, amely a Hub portjára, a 7112-esre mutat. Tegye az OAuth2-beállításokat és a HUB_DOMAIN változót a hub/.env fájlba (lásd: Hub OAuth). Ugyanitt, a HUB_ALLOWED_GROUPS változóban adja meg vesszővel elválasztva azokat a csoportokat is, amelyek tagjai bejelentkezhetnek: enélkül a Hub minden bejelentkezést elutasít. Indítsa el egyszer az adattárat az rdc repo up paranccsal. Ezután telepítse a gazdagépes szolgáltatást a gépen, root felhasználóként. A parancsot a compose-fájl mappájában futtassa, mert onnan olvassa be az adattár beállításait: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` A sudo env magával viszi a shellben már meglévő beállításokat, mert a sudo` önmagában elhagyja őket. Ha hiányzik egy olyan beállítás, amely nélkül a Hub nem tud elindulni, a parancs megnevezi, és semmit sem ír. Ellenkező esetben a Hubot is elindítja.",
     "excerpt": "Adja hozzá a Hub szolgáltatást az adattár docker-compose.yml fájljához. A rediacc.install_as=systemd címke gazdagépes szolgáltatásként futtatja, amit...",
     "category": "Documentation",
     "page": "/hu/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-31267",
     "content": "Indítási kapcsolók",
-    "body": "| Kapcsoló | Alapértelmezés | Jelentés | |---|---|---| | --idle-timeout | 30m | Az ennél hosszabb ideje tétlen konténerek ellenőrzőpontba mentése vagy leállítása | | --max-containers | 30 | Az egyidejűleg futó konténerek maximális száma | | --checkpoint | kikapcsolva | A tétlen konténerek ellenőrzőpontba mentése CRIU-val | | --container-image | ghcr.io/rediacc/devcontainer:latest | A használt lemezkép, ha egyik címke sem ad meg mást | | --port | 7112 | A Hub figyelőportja |",
-    "excerpt": "| Kapcsoló | Alapértelmezés | Jelentés | |---|---|---| | --idle-timeout | 30m | Az ennél hosszabb ideje tétlen konténerek ellenőrzőpontba mentése vagy...",
+    "body": "| Kapcsoló | Alapértelmezés | Jelentés | |---|---|---| | --idle-timeout | 30m | Az ennél hosszabb ideje tétlen konténerek eltávolítása. A munkaterületük és a kezdőkönyvtáruk megmarad. | | --max-containers | 30 | Az egyidejűleg futó konténerek maximális száma | | --checkpoint | kikapcsolva | Ebben a verzióban nincs hatása: a tétlen konténer eltávolításra kerül, a munkaterülete pedig megmarad | | --container-image | ghcr.io/rediacc/devcontainer:latest | A használt lemezkép, ha egyik címke sem ad meg mást | | --port | 7112 | A Hub figyelőportja |",
+    "excerpt": "| Kapcsoló | Alapértelmezés | Jelentés | |---|---|---| | --idle-timeout | 30m | Az ennél hosszabb ideje tétlen konténerek eltávolítása. A munkaterület...",
     "category": "Documentation",
     "page": "/hu/docs/hub",
     "fragment": "start-flags",

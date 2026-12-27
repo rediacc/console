@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit een checkpoint krijgt."
+description: "Geef elke gebruiker een geauthenticeerde, geïsoleerde containeromgeving met een eigen Docker-daemon, die op verzoek start en bij inactiviteit wordt verwijderd, terwijl de werkruimte blijft bestaan."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: nl
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-De Hub biedt per gebruiker een omgeving in een container achter een OAuth2-login. Gebruikers openen één URL, loggen in bij een willekeurige OAuth2-provider en komen in een persoonlijke container. Containers starten op verzoek, elke gebruiker krijgt een geïsoleerde Docker-daemon, en inactieve sessies krijgen met CRIU een checkpoint, zodat ze binnen enkele seconden weer verdergaan.
+De Hub biedt per gebruiker een omgeving in een container achter een OAuth2-login. Gebruikers openen één URL, loggen in bij een willekeurige OAuth2-provider en komen in een persoonlijke container. Containers starten op verzoek, elke gebruiker krijgt een geïsoleerde Docker-daemon, en een inactieve container wordt verwijderd, terwijl de werkruimte blijft bestaan.
 
 De Hub wordt volledig geconfigureerd met labels op één dienst in het `docker-compose.yml`-bestand van een repository. De Hub draait als dienst op de host en wordt op de machine geïnstalleerd met `sudo renet hub install`, een opdracht van de Rediacc-agent op de machine.
 
@@ -23,7 +24,7 @@ De Hub wordt volledig geconfigureerd met labels op één dienst in het `docker-c
 2. Zonder sessiecookie stuurt de Hub door naar de OAuth2-provider.
 3. Na de login zoekt de Hub de container van de gebruiker. Is er geen, dan maakt de Hub een eigen Docker-daemon aan en start de container.
 4. Verzoeken worden via een proxy naar die container gestuurd.
-5. Na de time-out voor inactiviteit krijgt de container een checkpoint en stopt de daemon van de gebruiker om geheugen vrij te maken. Bij de volgende login worden beide hersteld.
+5. Na de time-out voor inactiviteit wordt de container verwijderd en stopt de daemon van de gebruiker om geheugen vrij te maken. De werkruimte en de thuismap blijven bestaan. Bij het volgende bezoek wordt een nieuwe container aangemaakt. De bestanden in de werkruimte en in de thuismap zijn er. Draaiende programma's, terminalsessies en alles wat elders in de container is geïnstalleerd, zijn er niet meer.
 
 ## Een Hub instellen
 
@@ -42,7 +43,6 @@ De Hub wordt volledig geconfigureerd met labels op één dienst in het `docker-c
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ De Hub wordt volledig geconfigureerd met labels op één dienst in het `docker-c
 
 | Optie | Standaard | Betekenis |
 |---|---|---|
-| `--idle-timeout` | `30m` | Containers die langer dan dit inactief zijn een checkpoint geven of stoppen |
+| `--idle-timeout` | `30m` | Containers verwijderen die langer dan dit inactief zijn. Hun werkruimte en thuismap blijven bestaan. |
 | `--max-containers` | `30` | Maximum aantal gelijktijdige containers |
-| `--checkpoint` | off | Inactieve containers met CRIU een checkpoint geven |
+| `--checkpoint` | off | Geen effect in deze versie: een inactieve container wordt verwijderd en de werkruimte blijft bestaan |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image die wordt gebruikt als geen label er een instelt |
 | `--port` | `7112` | Poort waarop de Hub luistert |
 

@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja millest tehakse jõudeolekus kontrollpunkt."
+description: "Anna igale kasutajale autenditud, eraldatud konteinerikeskkond oma Dockeri deemoniga, mis käivitub nõudmisel ja mis jõudeolekus eemaldatakse, tööruum aga jääb alles."
 category: "Guides"
 tags:
   - containers
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: et
-sourceHash: "2daf3b35477632b8"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub pakub kasutajapõhiseid konteineriseeritud keskkondi OAuth2 sisselogimise taga. Kasutajad avavad ühe URL-i, autentivad mis tahes OAuth2 pakkujaga ja jõuavad isiklikku konteinerisse. Konteinerid käivituvad nõudmisel, iga kasutaja saab eraldatud Dockeri deemoni ning jõudeolevatest seanssidest tehakse CRIU-ga kontrollpunkt, et need jätkuksid sekunditega.
+Hub pakub kasutajapõhiseid konteineriseeritud keskkondi OAuth2 sisselogimise taga. Kasutajad avavad ühe URL-i, autentivad mis tahes OAuth2 pakkujaga ja jõuavad isiklikku konteinerisse. Konteinerid käivituvad nõudmisel, iga kasutaja saab eraldatud Dockeri deemoni ning jõudeolev konteiner eemaldatakse, kuid selle tööruum jääb alles.
 
 Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-compose.yml`. See töötab hostis teenusena ja paigaldatakse masinasse käsuga `sudo renet hub install`, mis on masinas töötava Rediacci agendi käsk.
 
@@ -24,7 +24,7 @@ Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-com
 2. Ilma seansiküpsiseta suunab Hub OAuth2 pakkuja juurde.
 3. Pärast sisselogimist leiab Hub kasutaja konteineri. Kui seda pole, loob see pühendatud Dockeri deemoni ja käivitab konteineri.
 4. Päringud proksitakse sellesse konteinerisse.
-5. Pärast jõudeoleku ajalõppu tehakse konteinerist kontrollpunkt ja kasutaja deemon peatub, et mälu vabastada. Järgmine sisselogimine taastab mõlemad.
+5. Pärast jõudeoleku ajalõppu konteiner eemaldatakse ja kasutaja deemon peatub, et mälu vabastada. Tööruum ja kodukaust jäävad alles. Järgmine külastus loob uue konteineri. Tööruumis ja kodukaustas olevad failid on olemas. Töötanud programme, terminaliseansse ega midagi mujale konteinerisse paigaldatut aga pole.
 
 ## Hubi seadistamine
 
@@ -43,7 +43,6 @@ Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-com
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -83,9 +82,9 @@ Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-com
 
 | Lipp | Vaikimisi | Tähendus |
 |---|---|---|
-| `--idle-timeout` | `30m` | Tee kontrollpunkt või peata konteinerid, mis on sellest kauem jõude olnud |
+| `--idle-timeout` | `30m` | Eemalda konteinerid, mis on sellest kauem jõude olnud. Nende tööruum ja kodukaust jäävad alles. |
 | `--max-containers` | `30` | Samaaegsete konteinerite maksimum |
-| `--checkpoint` | väljas | Tee jõudeolevatest konteineritest CRIU-ga kontrollpunkt |
+| `--checkpoint` | väljas | Selles versioonis mõju puudub: jõudeolev konteiner eemaldatakse ja selle tööruum jääb alles |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Tõmmis, mida kasutatakse, kui ükski silt seda ei sea |
 | `--port` | `7112` | Hubi kuulamisport |
 

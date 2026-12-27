@@ -7689,7 +7689,7 @@
   {
     "id": "search-16317",
     "content": "Διαμόρφωση του Hub",
-    "excerpt": "Διαμορφώστε περιβάλλοντα Hub με ετικέτες: διαδρομές, πρότυπα κοντέινερ, Docker ανά χρήστη, όρια, hook, σημεία ελέγχου και εφήμερη λειτουργία.",
+    "excerpt": "Διαμορφώστε περιβάλλοντα Hub με ετικέτες: διαδρομές, πρότυπα κοντέινερ, Docker ανά χρήστη, όρια, hook, χρονικό όριο αδράνειας και εφήμερη λειτουργία.",
     "category": "Documentation",
     "page": "/el/docs/hub-configuration",
     "path": "docs.hub-configuration.title",
@@ -7698,8 +7698,8 @@
   },
   {
     "id": "search-16318",
-    "content": "Διαμορφώστε περιβάλλοντα Hub με ετικέτες: διαδρομές, πρότυπα κοντέινερ, Docker ανά χρήστη, όρια, hook, σημεία ελέγχου και εφήμερη λειτουργία.",
-    "excerpt": "Διαμορφώστε περιβάλλοντα Hub με ετικέτες: διαδρομές, πρότυπα κοντέινερ, Docker ανά χρήστη, όρια, hook, σημεία ελέγχου και εφήμερη λειτουργία.",
+    "content": "Διαμορφώστε περιβάλλοντα Hub με ετικέτες: διαδρομές, πρότυπα κοντέινερ, Docker ανά χρήστη, όρια, hook, χρονικό όριο αδράνειας και εφήμερη λειτουργία.",
+    "excerpt": "Διαμορφώστε περιβάλλοντα Hub με ετικέτες: διαδρομές, πρότυπα κοντέινερ, Docker ανά χρήστη, όρια, hook, χρονικό όριο αδράνειας και εφήμερη λειτουργία.",
     "category": "Documentation",
     "page": "/el/docs/hub-configuration",
     "path": "docs.hub-configuration.description",
@@ -7764,7 +7764,7 @@
   {
     "id": "search-16324",
     "content": "Docker ανά χρήστη",
-    "body": "Με rediacc.hub.docker=per-user, κάθε χρήστης αποκτά δικό του dockerd, διαθέσιμο ως /var/run/docker.sock στο κοντέινερ του. Οι χρήστες εκτελούν docker build και docker run χωρίς προνομιούχα κοντέινερ ή Docker-in-Docker και δεν βλέπουν τα κοντέινερ ή τις εικόνες άλλων χρηστών. Το data-root διατηρείται μεταξύ συνεδριών, οπότε οι εικόνες στην cache διατηρούνται και μετά τα σημεία ελέγχου αδράνειας.",
+    "body": "Με rediacc.hub.docker=per-user, κάθε χρήστης αποκτά δικό του dockerd, διαθέσιμο ως /var/run/docker.sock στο κοντέινερ του. Οι χρήστες εκτελούν docker build και docker run χωρίς προνομιούχα κοντέινερ ή Docker-in-Docker και δεν βλέπουν τα κοντέινερ ή τις εικόνες άλλων χρηστών. Το data-root διατηρείται μεταξύ συνεδριών, οπότε οι εικόνες στην cache υπάρχουν ακόμη μετά από ένα χρονικό όριο αδράνειας.",
     "excerpt": "Με rediacc.hub.docker=per-user, κάθε χρήστης αποκτά δικό του dockerd, διαθέσιμο ως /var/run/docker.sock στο κοντέινερ του. Οι χρήστες εκτελούν docker...",
     "category": "Documentation",
     "page": "/el/docs/hub-configuration",
@@ -7800,8 +7800,8 @@
   {
     "id": "search-16327",
     "content": "Hooks κύκλου ζωής",
-    "body": "Τα hook εκτελούνται μέσα στο κοντέινερ ως ο χρήστης του κοντέινερ. | Ετικέτα | Εκτελείται | |---|---| | rediacc.hub.hook.on_create | Μετά την πρώτη δημιουργία του κοντέινερ | | rediacc.hub.hook.checkpoint.pre_dump | Πριν από ένα σημείο ελέγχου, για τη διακοπή διεργασιών που δεν μπορούν να μπουν σε σημείο ελέγχου (διακομιστής X, dbus) | | rediacc.hub.hook.checkpoint.post_restore | Μετά από μια επαναφορά, για την επανεκκίνησή τους |",
-    "excerpt": "Τα hook εκτελούνται μέσα στο κοντέινερ ως ο χρήστης του κοντέινερ. | Ετικέτα | Εκτελείται | |---|---| | rediacc.hub.hook.on_create | Μετά την πρώτη δη...",
+    "body": "Τα hook εκτελούνται μέσα στο κοντέινερ ως ο χρήστης του κοντέινερ. | Ετικέτα | Εκτελείται | |---|---| | rediacc.hub.hook.on_create | Μετά τη δημιουργία ενός κοντέινερ, επίσης μετά από χρονικό όριο αδράνειας | | rediacc.hub.hook.checkpoint.pre_dump | Δεν καλείται σε αυτή την έκδοση | | rediacc.hub.hook.checkpoint.post_restore | Δεν καλείται σε αυτή την έκδοση |",
+    "excerpt": "Τα hook εκτελούνται μέσα στο κοντέινερ ως ο χρήστης του κοντέινερ. | Ετικέτα | Εκτελείται | |---|---| | rediacc.hub.hook.on_create | Μετά τη δημιουργί...",
     "category": "Documentation",
     "page": "/el/docs/hub-configuration",
     "fragment": "lifecycle-hooks",
@@ -7811,12 +7811,12 @@
   },
   {
     "id": "search-16328",
-    "content": "Σημείο ελέγχου και χρονικό όριο αδράνειας",
-    "body": "Ξεκινήστε το Hub με --checkpoint και μη μηδενικό --idle-timeout. Τότε για τα αδρανή κοντέινερ δημιουργείται σημείο ελέγχου και ο daemon του χρήστη σταματά. Η επόμενη σύνδεση επαναφέρει τα ανοιχτά αρχεία, τις διεργασίες και τις συνεδρίες τερματικού μέσα σε δευτερόλεπτα. Μετά από τρεις συνεχόμενες αποτυχίες σημείου ελέγχου για έναν χρήστη, το Hub καταφεύγει στη διακοπή και την εκ νέου δημιουργία του κοντέινερ αυτού του χρήστη. Με --idle-timeout=0 τα κοντέινερ εκτελούνται επ' αόριστον.",
-    "excerpt": "Ξεκινήστε το Hub με --checkpoint και μη μηδενικό --idle-timeout. Τότε για τα αδρανή κοντέινερ δημιουργείται σημείο ελέγχου και ο daemon του χρήστη στα...",
+    "content": "Χρονικό όριο αδράνειας",
+    "body": "Όταν ένα κοντέινερ αδρανεί περισσότερο από το --idle-timeout, το Hub το αφαιρεί και σταματά τον daemon του χρήστη. Ο χώρος εργασίας και ο προσωπικός φάκελος παραμένουν, εκτός από την εφήμερη λειτουργία. Η επόμενη επίσκεψη δημιουργεί νέο κοντέινερ. Τα αρχεία στον χώρο εργασίας και στον προσωπικό φάκελο είναι εκεί. Τα προγράμματα που εκτελούνταν, οι συνεδρίες τερματικού και οτιδήποτε εγκαταστάθηκε αλλού στο κοντέινερ δεν υπάρχουν πια. Με --idle-timeout=0 τα κοντέινερ εκτελούνται επ' αόριστον. Το --checkpoint και η ετικέτα rediacc.hub.checkpoint δεν έχουν καμία επίδραση σε αυτή την έκδοση.",
+    "excerpt": "Όταν ένα κοντέινερ αδρανεί περισσότερο από το --idle-timeout, το Hub το αφαιρεί και σταματά τον daemon του χρήστη. Ο χώρος εργασίας και ο προσωπικός φ...",
     "category": "Documentation",
     "page": "/el/docs/hub-configuration",
-    "fragment": "checkpoint-and-idle-timeout",
+    "fragment": "idle-timeout",
     "path": "docs.hub-configuration.content",
     "priority": 2,
     "language": "el"
@@ -7824,8 +7824,8 @@
   {
     "id": "search-16329",
     "content": "Εφήμερη λειτουργία",
-    "body": "Η ετικέτα rediacc.hub.mode=ephemeral δίνει καθαρό περιβάλλον σε κάθε σύνδεση, για επιδείξεις, εκπαίδευση ή CI. Ο χώρος εργασίας βρίσκεται στη RAM και το κοντέινερ καταργείται όταν σταματά. Η προεπιλογή, persistent, διατηρεί τον χώρο εργασίας.",
-    "excerpt": "Η ετικέτα rediacc.hub.mode=ephemeral δίνει καθαρό περιβάλλον σε κάθε σύνδεση, για επιδείξεις, εκπαίδευση ή CI. Ο χώρος εργασίας βρίσκεται στη RAM και...",
+    "body": "Η ετικέτα rediacc.hub.mode=ephemeral δίνει καθαρό περιβάλλον με κάθε νέο κοντέινερ, για επιδείξεις, εκπαίδευση ή CI. Ο χώρος εργασίας βρίσκεται στη RAM, δεν υπάρχει μόνιμος προσωπικός φάκελος και όλα τα αρχεία χάνονται μαζί με το κοντέινερ. Η προεπιλογή, persistent, διατηρεί τον χώρο εργασίας και τον προσωπικό φάκελο.",
+    "excerpt": "Η ετικέτα rediacc.hub.mode=ephemeral δίνει καθαρό περιβάλλον με κάθε νέο κοντέινερ, για επιδείξεις, εκπαίδευση ή CI. Ο χώρος εργασίας βρίσκεται στη RA...",
     "category": "Documentation",
     "page": "/el/docs/hub-configuration",
     "fragment": "ephemeral-mode",
@@ -7998,7 +7998,7 @@
   {
     "id": "search-16345",
     "content": "Αρχείο ελέγχου",
-    "body": "Κάθε συμβάν κοντέινερ ή εικόνας που προκαλεί ο χρήστης στον δικό του daemon (create, start, stop, destroy, kill, pull, push) προστίθεται ως μία γραμμή JSON στο /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Το αρχείο συνεχίζεται μετά από δημιουργία σημείου ελέγχου και επαναφορά. Περιορίστε το μέγεθός του με το logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
+    "body": "Κάθε συμβάν κοντέινερ ή εικόνας που προκαλεί ο χρήστης στον δικό του daemon (create, start, stop, destroy, kill, pull, push) προστίθεται ως μία γραμμή JSON στο /var/log/rediacc/hub/<user>.log: {\"ts\":\"2026-04-16T05:53:12Z\",\"user\":\"alice\",\"type\":\"container\",\"action\":\"start\",\"resource\":\"abc123...\",\"attrs\":{\"image\":\"hello-world:latest\"}} Το αρχείο συνεχίζεται όταν ένα κοντέινερ αφαιρείται και δημιουργείται νέο. Περιορίστε το μέγεθός του με το logrotate: /var/log/rediacc/hub/*.log { daily rotate 30 compress missingok notifempty copytruncate }",
     "excerpt": "Κάθε συμβάν κοντέινερ ή εικόνας που προκαλεί ο χρήστης στον δικό του daemon (create, start, stop, destroy, kill, pull, push) προστίθεται ως μία γραμμή...",
     "category": "Documentation",
     "page": "/el/docs/hub-operations",
@@ -8010,7 +8010,7 @@
   {
     "id": "search-16346",
     "content": "Καθαρισμός εγκαταλελειμμένων δεδομένων",
-    "body": "Σε host που λειτουργούν για μεγάλο διάστημα συσσωρεύονται τα data-root ανά χρήστη. Κάντε πρώτα προεπισκόπηση και στη συνέχεια αφαιρέστε όσα δεν έχουν πλέον daemon και είναι παλαιότερα από το όριο (30 ημέρες από προεπιλογή): sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Για να εκτελείται καθημερινά, προγραμματίστε τη δεύτερη εντολή με τον χρονοπρογραμματιστή του host, όπως το cron. Το --max-age δέχεται ώρες, ημέρες ή εβδομάδες, όπως 12h, 30d ή 2w, αλλά όχι 0.",
+    "body": "Σε host που λειτουργούν για μεγάλο διάστημα συσσωρεύονται τα data-root ανά χρήστη. Κάντε πρώτα προεπισκόπηση και στη συνέχεια αφαιρέστε όσα δεν έχουν πλέον daemon και είναι παλαιότερα από το όριο (30 ημέρες από προεπιλογή). Μαζί διαγράφονται και οι εικόνες που περιέχουν: sudo renet hub gc <workspace-dir> --dry-run sudo renet hub gc <workspace-dir> --max-age=30d Για να εκτελείται καθημερινά, προγραμματίστε τη δεύτερη εντολή με τον χρονοπρογραμματιστή του host, όπως το cron. Το --max-age δέχεται ώρες, ημέρες ή εβδομάδες, όπως 12h, 30d ή 2w, αλλά όχι 0.",
     "excerpt": "Σε host που λειτουργούν για μεγάλο διάστημα συσσωρεύονται τα data-root ανά χρήστη. Κάντε πρώτα προεπισκόπηση και στη συνέχεια αφαιρέστε όσα δεν έχουν...",
     "category": "Documentation",
     "page": "/el/docs/hub-operations",
@@ -8046,7 +8046,7 @@
   {
     "id": "search-16349",
     "content": "Hub",
-    "excerpt": "Δώστε σε κάθε χρήστη ένα απομονωμένο περιβάλλον κοντέινερ με έλεγχο ταυτότητας και δικό του Docker daemon, που ξεκινά κατ' απαίτηση και αποθηκεύεται σε σημείο ελέγχου όταν αδρανεί.",
+    "excerpt": "Δώστε σε κάθε χρήστη ένα απομονωμένο περιβάλλον κοντέινερ με έλεγχο ταυτότητας και δικό του Docker daemon, που ξεκινά κατ' απαίτηση και αφαιρείται όταν αδρανεί, ενώ ο χώρος εργασίας παραμένει.",
     "category": "Documentation",
     "page": "/el/docs/hub",
     "path": "docs.hub.title",
@@ -8055,8 +8055,8 @@
   },
   {
     "id": "search-16350",
-    "content": "Δώστε σε κάθε χρήστη ένα απομονωμένο περιβάλλον κοντέινερ με έλεγχο ταυτότητας και δικό του Docker daemon, που ξεκινά κατ' απαίτηση και αποθηκεύεται σε σημείο ελέγχου όταν αδρανεί.",
-    "excerpt": "Δώστε σε κάθε χρήστη ένα απομονωμένο περιβάλλον κοντέινερ με έλεγχο ταυτότητας και δικό του Docker daemon, που ξεκινά κατ' απαίτηση και αποθηκεύεται σ...",
+    "content": "Δώστε σε κάθε χρήστη ένα απομονωμένο περιβάλλον κοντέινερ με έλεγχο ταυτότητας και δικό του Docker daemon, που ξεκινά κατ' απαίτηση και αφαιρείται όταν αδρανεί, ενώ ο χώρος εργασίας παραμένει.",
+    "excerpt": "Δώστε σε κάθε χρήστη ένα απομονωμένο περιβάλλον κοντέινερ με έλεγχο ταυτότητας και δικό του Docker daemon, που ξεκινά κατ' απαίτηση και αφαιρείται ότα...",
     "category": "Documentation",
     "page": "/el/docs/hub",
     "path": "docs.hub.description",
@@ -8086,7 +8086,7 @@
   {
     "id": "search-16353",
     "content": "Hub",
-    "body": "# Hub Το Hub παρέχει περιβάλλοντα σε κοντέινερ ανά χρήστη πίσω από σύνδεση OAuth2. Οι χρήστες ανοίγουν ένα URL, συνδέονται με οποιονδήποτε πάροχο OAuth2 και μπαίνουν σε ένα προσωπικό κοντέινερ. Τα κοντέινερ ξεκινούν κατ' απαίτηση, κάθε χρήστης αποκτά έναν απομονωμένο Docker daemon, και οι αδρανείς συνεδρίες αποθηκεύονται σε σημείο ελέγχου με το CRIU, ώστε να συνεχίζουν σε δευτερόλεπτα. Το Hub διαμορφώνεται εξ ολοκλήρου μέσω ετικετών σε μία υπηρεσία του docker-compose.yml ενός αποθετηρίου. Εκτελείται ως υπηρεσία στον host και εγκαθίσταται στο μηχάνημα με sudo renet hub install, μια εντολή του πράκτορα Rediacc στο μηχάνημα.",
+    "body": "# Hub Το Hub παρέχει περιβάλλοντα σε κοντέινερ ανά χρήστη πίσω από σύνδεση OAuth2. Οι χρήστες ανοίγουν ένα URL, συνδέονται με οποιονδήποτε πάροχο OAuth2 και μπαίνουν σε ένα προσωπικό κοντέινερ. Τα κοντέινερ ξεκινούν κατ' απαίτηση, κάθε χρήστης αποκτά έναν απομονωμένο Docker daemon, και ένα αδρανές κοντέινερ αφαιρείται, ενώ ο χώρος εργασίας του παραμένει. Το Hub διαμορφώνεται εξ ολοκλήρου μέσω ετικετών σε μία υπηρεσία του docker-compose.yml ενός αποθετηρίου. Εκτελείται ως υπηρεσία στον host και εγκαθίσταται στο μηχάνημα με sudo renet hub install, μια εντολή του πράκτορα Rediacc στο μηχάνημα.",
     "excerpt": "# Hub Το Hub παρέχει περιβάλλοντα σε κοντέινερ ανά χρήστη πίσω από σύνδεση OAuth2. Οι χρήστες ανοίγουν ένα URL, συνδέονται με οποιονδήποτε πάροχο OAut...",
     "category": "Documentation",
     "page": "/el/docs/hub",
@@ -8097,7 +8097,7 @@
   {
     "id": "search-16354",
     "content": "Πώς λειτουργεί",
-    "body": "Ένας χρήστης ανοίγει το code.example.com ή οποιοδήποτε άλλο διαμορφωμένο πρόθεμα. Χωρίς cookie συνεδρίας, το Hub τον ανακατευθύνει στον πάροχο OAuth2. Μετά τη σύνδεση, το Hub βρίσκει το κοντέινερ του χρήστη. Αν δεν υπάρχει, δημιουργεί έναν αποκλειστικό Docker daemon και ξεκινά το κοντέινερ. Τα αιτήματα προωθούνται μέσω proxy σε αυτό το κοντέινερ. Μετά το χρονικό όριο αδράνειας, το κοντέινερ αποθηκεύεται σε σημείο ελέγχου και ο daemon του χρήστη σταματά για να απελευθερωθεί μνήμη. Η επόμενη σύνδεση επαναφέρει και τα δύο.",
+    "body": "Ένας χρήστης ανοίγει το code.example.com ή οποιοδήποτε άλλο διαμορφωμένο πρόθεμα. Χωρίς cookie συνεδρίας, το Hub τον ανακατευθύνει στον πάροχο OAuth2. Μετά τη σύνδεση, το Hub βρίσκει το κοντέινερ του χρήστη. Αν δεν υπάρχει, δημιουργεί έναν αποκλειστικό Docker daemon και ξεκινά το κοντέινερ. Τα αιτήματα προωθούνται μέσω proxy σε αυτό το κοντέινερ. Μετά το χρονικό όριο αδράνειας, το κοντέινερ αφαιρείται και ο daemon του χρήστη σταματά για να απελευθερωθεί μνήμη. Ο χώρος εργασίας και ο προσωπικός φάκελος παραμένουν. Η επόμενη επίσκεψη δημιουργεί νέο κοντέινερ. Τα αρχεία στον χώρο εργασίας και στον προσωπικό φάκελο είναι εκεί. Τα προγράμματα που εκτελούνταν, οι συνεδρίες τερματικού και οτιδήποτε εγκαταστάθηκε αλλού στο κοντέινερ δεν υπάρχουν πια.",
     "excerpt": "Ένας χρήστης ανοίγει το code.example.com ή οποιοδήποτε άλλο διαμορφωμένο πρόθεμα. Χωρίς cookie συνεδρίας, το Hub τον ανακατευθύνει στον πάροχο OAuth2....",
     "category": "Documentation",
     "page": "/el/docs/hub",
@@ -8109,7 +8109,7 @@
   {
     "id": "search-16355",
     "content": "Ρύθμιση ενός Hub",
-    "body": "Προσθέστε την υπηρεσία του Hub στο docker-compose.yml του αποθετηρίου. Η ετικέτα rediacc.install_as=systemd την εκτελεί ως υπηρεσία του host, κάτι που απαιτούν οι daemon ανά χρήστη: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m --checkpoint labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Κάθε διαδρομή χρειάζεται τον δικό της router του Traefik που δείχνει στη θύρα του Hub, 7112. Βάλτε τις ρυθμίσεις OAuth2 και τη HUB_DOMAIN στο hub/.env (δείτε Hub OAuth). Ορίστε εκεί και τη HUB_ALLOWED_GROUPS με τις ομάδες των οποίων τα μέλη επιτρέπεται να συνδεθούν, χωρισμένες με κόμμα: χωρίς αυτήν το Hub απορρίπτει κάθε σύνδεση. Ξεκινήστε το αποθετήριο μία φορά με rdc repo up. Έπειτα εγκαταστήστε την υπηρεσία του host στο μηχάνημα, ως root. Εκτελέστε την εντολή στον φάκελο του αρχείου compose, επειδή από εκεί διαβάζει τις ρυθμίσεις του αποθετηρίου: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` Το sudo env παίρνει μαζί του τις ρυθμίσεις που έχει ήδη το shell, επειδή το sudo` από μόνο του τις απορρίπτει. Όταν λείπει μια ρύθμιση χωρίς την οποία το Hub δεν μπορεί να ξεκινήσει, η εντολή την κατονομάζει και δεν γράφει τίποτα. Διαφορετικά ξεκινά και το Hub.",
+    "body": "Προσθέστε την υπηρεσία του Hub στο docker-compose.yml του αποθετηρίου. Η ετικέτα rediacc.install_as=systemd την εκτελεί ως υπηρεσία του host, κάτι που απαιτούν οι daemon ανά χρήστη: ``yaml services: hub: env_file: ./hub/.env command: hub start --docker-socket=${DOCKER_SOCKET} --network-id=${REDIACC_NETWORK_ID} --base-domain=${HUB_DOMAIN} --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces --idle-timeout=30m labels: \"rediacc.install_as=systemd\" \"rediacc.hub.route.code=8080\" \"rediacc.hub.image=ghcr.io/your-org/devcontainer:latest\" \"rediacc.hub.command=exec openvscode-server --host __SERVICE_IP__ --port 8080\" \"rediacc.hub.docker=per-user\" \"traefik.http.routers.hub-code.rule=Host(code.${HUB_DOMAIN})\" \"traefik.http.routers.hub-code.entrypoints=websecure\" \"traefik.http.routers.hub-code.tls.certresolver=letsencrypt\" \"traefik.http.services.hub-code.loadbalancer.server.port=7112\" ` Κάθε διαδρομή χρειάζεται τον δικό της router του Traefik που δείχνει στη θύρα του Hub, 7112. Βάλτε τις ρυθμίσεις OAuth2 και τη HUB_DOMAIN στο hub/.env (δείτε Hub OAuth). Ορίστε εκεί και τη HUB_ALLOWED_GROUPS με τις ομάδες των οποίων τα μέλη επιτρέπεται να συνδεθούν, χωρισμένες με κόμμα: χωρίς αυτήν το Hub απορρίπτει κάθε σύνδεση. Ξεκινήστε το αποθετήριο μία φορά με rdc repo up. Έπειτα εγκαταστήστε την υπηρεσία του host στο μηχάνημα, ως root. Εκτελέστε την εντολή στον φάκελο του αρχείου compose, επειδή από εκεί διαβάζει τις ρυθμίσεις του αποθετηρίου: `bash cd <folder of docker-compose.yml> sudo env DOCKER_SOCKET=\"$DOCKER_SOCKET\" REDIACC_NETWORK_ID=\"$REDIACC_NETWORK_ID\" REDIACC_WORKING_DIR=\"$REDIACC_WORKING_DIR\" renet hub install docker-compose.yml ` Το sudo env παίρνει μαζί του τις ρυθμίσεις που έχει ήδη το shell, επειδή το sudo` από μόνο του τις απορρίπτει. Όταν λείπει μια ρύθμιση χωρίς την οποία το Hub δεν μπορεί να ξεκινήσει, η εντολή την κατονομάζει και δεν γράφει τίποτα. Διαφορετικά ξεκινά και το Hub.",
     "excerpt": "Προσθέστε την υπηρεσία του Hub στο docker-compose.yml του αποθετηρίου. Η ετικέτα rediacc.install_as=systemd την εκτελεί ως υπηρεσία του host, κάτι που...",
     "category": "Documentation",
     "page": "/el/docs/hub",
@@ -8133,8 +8133,8 @@
   {
     "id": "search-16357",
     "content": "Flags εκκίνησης",
-    "body": "| Flag | Προεπιλογή | Σημασία | |---|---|---| | --idle-timeout | 30m | Δημιουργία σημείου ελέγχου ή διακοπή των κοντέινερ που αδρανούν περισσότερο από αυτό | | --max-containers | 30 | Μέγιστο πλήθος ταυτόχρονων κοντέινερ | | --checkpoint | ανενεργό | Αποθήκευση των αδρανών κοντέινερ σε σημείο ελέγχου με το CRIU | | --container-image | ghcr.io/rediacc/devcontainer:latest | Εικόνα που χρησιμοποιείται όταν καμία ετικέτα δεν ορίζει άλλη | | --port | 7112 | Θύρα ακρόασης του Hub |",
-    "excerpt": "| Flag | Προεπιλογή | Σημασία | |---|---|---| | --idle-timeout | 30m | Δημιουργία σημείου ελέγχου ή διακοπή των κοντέινερ που αδρανούν περισσότερο από...",
+    "body": "| Flag | Προεπιλογή | Σημασία | |---|---|---| | --idle-timeout | 30m | Αφαίρεση των κοντέινερ που αδρανούν περισσότερο από αυτό. Ο χώρος εργασίας και ο προσωπικός φάκελός τους παραμένουν. | | --max-containers | 30 | Μέγιστο πλήθος ταυτόχρονων κοντέινερ | | --checkpoint | ανενεργό | Δεν έχει καμία επίδραση σε αυτή την έκδοση: ένα αδρανές κοντέινερ αφαιρείται και ο χώρος εργασίας του παραμένει | | --container-image | ghcr.io/rediacc/devcontainer:latest | Εικόνα που χρησιμοποιείται όταν καμία ετικέτα δεν ορίζει άλλη | | --port | 7112 | Θύρα ακρόασης του Hub |",
+    "excerpt": "| Flag | Προεπιλογή | Σημασία | |---|---|---| | --idle-timeout | 30m | Αφαίρεση των κοντέινερ που αδρανούν περισσότερο από αυτό. Ο χώρος εργασίας και...",
     "category": "Documentation",
     "page": "/el/docs/hub",
     "fragment": "start-flags",

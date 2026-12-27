@@ -1,6 +1,6 @@
 ---
 title: "Hub 구성"
-description: "레이블로 Hub 환경을 구성합니다: 라우트, 컨테이너 템플릿, 사용자별 Docker, 한도, 훅, 체크포인트, 임시 모드."
+description: "레이블로 Hub 환경을 구성합니다: 라우트, 컨테이너 템플릿, 사용자별 Docker, 한도, 훅, 유휴 제한 시간, 임시 모드."
 category: "Guides"
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: ko
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub 구성
@@ -43,7 +43,7 @@ labels:
 
 ## 사용자별 Docker
 
-`rediacc.hub.docker=per-user`를 쓰면 각 사용자는 컨테이너 안에서 `/var/run/docker.sock`으로 보이는 전용 `dockerd`를 갖습니다. 사용자는 권한 있는 컨테이너나 Docker-in-Docker 없이 `docker build`와 `docker run`을 실행하며, 다른 사용자의 컨테이너나 이미지는 볼 수 없습니다. 데이터 루트는 세션 사이에 유지되므로 캐시된 이미지는 유휴 체크포인트 뒤에도 남습니다.
+`rediacc.hub.docker=per-user`를 쓰면 각 사용자는 컨테이너 안에서 `/var/run/docker.sock`으로 보이는 전용 `dockerd`를 갖습니다. 사용자는 권한 있는 컨테이너나 Docker-in-Docker 없이 `docker build`와 `docker run`을 실행하며, 다른 사용자의 컨테이너나 이미지는 볼 수 없습니다. 데이터 루트는 세션 사이에 유지되므로 캐시된 이미지는 유휴 제한 시간이 지난 뒤에도 남아 있습니다.
 
 ## 한도
 
@@ -73,17 +73,19 @@ labels:
 
 | 레이블 | 실행 시점 |
 |---|---|
-| `rediacc.hub.hook.on_create` | 컨테이너가 처음 만들어진 뒤 |
-| `rediacc.hub.hook.checkpoint.pre_dump` | 체크포인트 전. 체크포인트할 수 없는 프로세스(X 서버, dbus)를 멈추기 위함 |
-| `rediacc.hub.hook.checkpoint.post_restore` | 복원 후. 그 프로세스를 다시 시작하기 위함 |
+| `rediacc.hub.hook.on_create` | 컨테이너가 만들어진 뒤. 유휴 제한 시간이 지난 뒤에 만들어질 때도 포함 |
+| `rediacc.hub.hook.checkpoint.pre_dump` | 이 버전에서는 호출되지 않습니다 |
+| `rediacc.hub.hook.checkpoint.post_restore` | 이 버전에서는 호출되지 않습니다 |
 
-## 체크포인트와 유휴 제한 시간
+## 유휴 제한 시간
 
-Hub를 `--checkpoint`와 0이 아닌 `--idle-timeout`으로 시작하세요. 그러면 유휴 컨테이너가 체크포인트되고 사용자의 데몬이 멈춥니다. 다음 로그인에서는 열려 있던 파일, 프로세스, 터미널 세션이 몇 초 만에 복원됩니다. 한 사용자에 대해 체크포인트가 연속 세 번 실패하면 Hub는 그 사용자의 컨테이너를 멈추고 다시 만드는 방식으로 돌아갑니다. `--idle-timeout=0`은 컨테이너를 무기한 실행합니다.
+컨테이너가 `--idle-timeout`보다 오래 유휴 상태이면 Hub는 그 컨테이너를 제거하고 사용자의 데몬을 멈춥니다. 임시 모드를 제외하면 워크스페이스와 홈 폴더는 남습니다. 다음에 방문하면 새 컨테이너가 만들어집니다. 워크스페이스와 홈 폴더의 파일은 그대로 있습니다. 실행 중이던 프로그램, 터미널 세션, 컨테이너의 다른 위치에 설치한 것은 남아 있지 않습니다. `--idle-timeout=0`은 컨테이너를 무기한 실행합니다.
+
+`--checkpoint`와 레이블 `rediacc.hub.checkpoint`는 이 버전에서 효과가 없습니다.
 
 ## 임시 모드
 
-`rediacc.hub.mode=ephemeral`은 데모, 교육, CI를 위해 로그인할 때마다 깨끗한 환경을 제공합니다. 워크스페이스는 RAM 기반이며 컨테이너는 중지될 때 제거됩니다. 기본값인 `persistent`는 워크스페이스를 유지합니다.
+`rediacc.hub.mode=ephemeral`은 데모, 교육, CI를 위해 새 컨테이너마다 깨끗한 환경을 제공합니다. 워크스페이스는 RAM 기반이고, 계속 유지되는 홈 폴더는 없으며, 모든 파일은 컨테이너와 함께 사라집니다. 기본값인 `persistent`는 워크스페이스와 홈 폴더를 유지합니다.
 
 ## 관련 문서
 

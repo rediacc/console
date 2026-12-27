@@ -1,6 +1,6 @@
 ---
 title: Configuración del Hub
-description: "Configura los entornos del Hub con etiquetas: rutas, plantillas de contenedor, Docker por usuario, límites, hooks, puntos de control y modo efímero."
+description: "Configura los entornos del Hub con etiquetas: rutas, plantillas de contenedor, Docker por usuario, límites, hooks, tiempo de inactividad y modo efímero."
 category: Guides
 tags:
   - containers
@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.1
 language: es
-sourceHash: "9f048aa92252b14f"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "612072087601eda5"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Configuración del Hub
@@ -43,7 +43,7 @@ El comando puede usar `__SERVICE_IP__` (o `${SERVICE_IP}`) para la dirección pr
 
 ## Docker por usuario
 
-Con `rediacc.hub.docker=per-user`, cada usuario obtiene un `dockerd` dedicado, disponible como `/var/run/docker.sock` en su contenedor. Los usuarios ejecutan `docker build` y `docker run` sin contenedores privilegiados ni Docker-in-Docker, y no pueden ver los contenedores ni las imágenes de otros usuarios. El data-root persiste entre sesiones, de modo que las imágenes en caché sobreviven a los puntos de control por inactividad.
+Con `rediacc.hub.docker=per-user`, cada usuario obtiene un `dockerd` dedicado, disponible como `/var/run/docker.sock` en su contenedor. Los usuarios ejecutan `docker build` y `docker run` sin contenedores privilegiados ni Docker-in-Docker, y no pueden ver los contenedores ni las imágenes de otros usuarios. El data-root persiste entre sesiones, de modo que las imágenes en caché siguen ahí tras superarse el tiempo de inactividad.
 
 ## Límites
 
@@ -73,17 +73,19 @@ Los hooks se ejecutan en el contenedor como el usuario del contenedor.
 
 | Etiqueta | Se ejecuta |
 |---|---|
-| `rediacc.hub.hook.on_create` | Tras crear el contenedor por primera vez |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Antes de un punto de control, para detener procesos que no admiten puntos de control (servidor X, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | Tras una restauración, para reiniciarlos |
+| `rediacc.hub.hook.on_create` | Tras crear un contenedor, también después de superarse el tiempo de inactividad |
+| `rediacc.hub.hook.checkpoint.pre_dump` | No se llama en esta versión |
+| `rediacc.hub.hook.checkpoint.post_restore` | No se llama en esta versión |
 
-## Punto de control y tiempo de inactividad
+## Tiempo de inactividad
 
-Inicia el Hub con `--checkpoint` y un `--idle-timeout` distinto de cero. Los contenedores inactivos reciben entonces un punto de control y el daemon del usuario se detiene. El siguiente inicio de sesión restaura en segundos los archivos abiertos, los procesos y las sesiones de terminal. Tras tres fallos consecutivos de punto de control de un usuario, el Hub recurre a detener y volver a crear el contenedor de ese usuario. `--idle-timeout=0` mantiene los contenedores en ejecución indefinidamente.
+Cuando un contenedor está inactivo durante más que `--idle-timeout`, el Hub lo elimina y detiene el daemon del usuario. El espacio de trabajo y la carpeta personal se conservan, salvo en el modo efímero. La siguiente visita crea un contenedor nuevo. Los archivos del espacio de trabajo y de la carpeta personal están ahí. Los programas en ejecución, las sesiones de terminal y todo lo instalado en otro lugar del contenedor ya no están. `--idle-timeout=0` mantiene los contenedores en ejecución indefinidamente.
+
+`--checkpoint` y la etiqueta `rediacc.hub.checkpoint` no tienen efecto en esta versión.
 
 ## Modo efímero
 
-`rediacc.hub.mode=ephemeral` da un entorno limpio en cada inicio de sesión, para demostraciones, formación o CI. El espacio de trabajo está respaldado en RAM y el contenedor se elimina al detenerse. El valor predeterminado, `persistent`, conserva el espacio de trabajo.
+`rediacc.hub.mode=ephemeral` da un entorno limpio con cada contenedor nuevo, para demostraciones, formación o CI. El espacio de trabajo está respaldado en RAM, no hay una carpeta personal duradera y todos los archivos desaparecen con el contenedor. El valor predeterminado, `persistent`, conserva el espacio de trabajo y la carpeta personal.
 
 ## Relacionado
 

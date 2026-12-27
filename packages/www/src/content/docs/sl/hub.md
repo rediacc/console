@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti shrani v kontrolno točko."
+description: "Vsakemu uporabniku dajte izolirano okolje v vsebniku s prijavo in lastnim demonom Docker, ki se zažene na zahtevo in se ob nedejavnosti odstrani, delovni prostor pa ostane."
 category: "Guides"
 tags:
   - containers
@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 14
 language: sl
-sourceHash: "2daf3b35477632b8"
+sourceHash: "8c1e52ffb2d03e7e"
+sourceCommit: "9cebff837d5360aba50bc00c0bc44c2db97a84df"
 ---
 
 # Hub
 
-Hub vsakemu uporabniku zagotavlja lastno okolje v vsebniku, dostopno po prijavi OAuth2. Uporabniki odprejo en naslov URL, se prijavijo pri katerem koli ponudniku OAuth2 in pristanejo v osebnem vsebniku. Vsebniki se zaženejo na zahtevo, vsak uporabnik dobi izoliran demon Docker, nedejavne seje pa se shranijo v kontrolno točko s CRIU, zato se nadaljujejo v nekaj sekundah.
+Hub vsakemu uporabniku zagotavlja lastno okolje v vsebniku, dostopno po prijavi OAuth2. Uporabniki odprejo en naslov URL, se prijavijo pri katerem koli ponudniku OAuth2 in pristanejo v osebnem vsebniku. Vsebniki se zaženejo na zahtevo, vsak uporabnik dobi izoliran demon Docker, nedejaven vsebnik pa se odstrani, njegov delovni prostor pa ostane.
 
 Hub v celoti nastavite z oznakami na eni storitvi v datoteki `docker-compose.yml` repozitorija. Teče kot storitev na gostitelju, ki jo na stroj namestite s `sudo renet hub install`, ukazom agenta Rediacc na stroju.
 
@@ -23,7 +24,7 @@ Hub v celoti nastavite z oznakami na eni storitvi v datoteki `docker-compose.yml
 2. Brez sejnega piškotka ga Hub preusmeri k ponudniku OAuth2.
 3. Po prijavi Hub poišče uporabnikov vsebnik. Če ga ni, ustvari namenski demon Docker in zažene vsebnik.
 4. Zahteve se posredujejo temu vsebniku.
-5. Po izteku časa nedejavnosti se vsebnik shrani v kontrolno točko, uporabnikov demon pa se ustavi in sprosti pomnilnik. Ob naslednji prijavi se obnovita oba.
+5. Po izteku časa nedejavnosti se vsebnik odstrani, uporabnikov demon pa se ustavi in sprosti pomnilnik. Delovni prostor in domača mapa ostaneta. Ob naslednjem obisku se ustvari nov vsebnik. Datoteke v delovnem prostoru in domači mapi so tam. Zagnanih programov, terminalskih sej in vsega, kar je bilo nameščeno drugje v vsebniku, pa ni več.
 
 ## Postavitev Hub
 
@@ -42,7 +43,6 @@ Hub v celoti nastavite z oznakami na eni storitvi v datoteki `docker-compose.yml
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -82,9 +82,9 @@ Hub v celoti nastavite z oznakami na eni storitvi v datoteki `docker-compose.yml
 
 | Zastavica | Privzeto | Pomen |
 |---|---|---|
-| `--idle-timeout` | `30m` | Vsebnike, nedejavne dlje od tega, shrani v kontrolno točko ali ustavi |
+| `--idle-timeout` | `30m` | Vsebnike, nedejavne dlje od tega, odstrani. Njihov delovni prostor in domača mapa ostaneta. |
 | `--max-containers` | `30` | Največje število sočasnih vsebnikov |
-| `--checkpoint` | izklopljeno | Nedejavne vsebnike shrani v kontrolno točko s CRIU |
+| `--checkpoint` | izklopljeno | V tej različici nima učinka: nedejaven vsebnik se odstrani, njegov delovni prostor pa ostane |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Slika, ki se uporabi, če je ne določa nobena oznaka |
 | `--port` | `7112` | Vrata, na katerih posluša Hub |
 
