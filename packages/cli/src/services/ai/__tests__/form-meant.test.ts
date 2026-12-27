@@ -41,6 +41,23 @@ describe('meantForm', () => {
     expect(meantForm(asked)).toEqual(asked);
   });
 
+  it('reads a command by the name of its tool, and an answer with the wrong stroke', () => {
+    const written = { app: 'wordpress', answer_site_title: 'My blog', answer_reach: 'Nobody yet' };
+    const asked = form([{ pathKey: 'blueprint_install', values: written }]);
+    const values = {
+      app: 'wordpress',
+      'answer-site_title': 'My blog',
+      'answer-reach': 'Nobody yet',
+    };
+    expect(meantForm(asked)).toEqual(form([install(values)]));
+    expect(meantForm(form([{ pathKey: 'repo_create', values: {} }]))).toEqual(
+      form([{ pathKey: 'repo create', values: {} }])
+    );
+    // No command, in either spelling: the check says so, with the names there are.
+    const unknown = form([{ pathKey: 'make_coffee', values: { answer_x: 'y' } }]);
+    expect(meantForm(unknown)).toEqual(unknown);
+  });
+
   it.each([[null], ['text'], [{ title: 'x' }], [{ commands: [null, null] }]])(
     'gives %j back as it is',
     (input) => {
