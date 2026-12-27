@@ -89,6 +89,12 @@ def _derived(root):
     return _DERIVED[str(root)]
 
 
+@pytest.fixture(scope="module")
+def clean_run():
+    """The clean run as a fixture, so its time is counted as shared setup and not against whichever of its three readers comes first."""
+    return _run(paths.repo_root())
+
+
 @contextlib.contextmanager
 def planted(mutate, whole_gate=False):
     """Mutate a TMP COPY of the whole registry document, run the check against it, yield the run.
@@ -110,8 +116,8 @@ def planted(mutate, whole_gate=False):
 # ---- T0: the one gate, both directions, every section ----
 
 
-def test_the_one_gate_is_green_on_the_real_tree_and_prints_each_section():
-    proc = _run(paths.repo_root())
+def test_the_one_gate_is_green_on_the_real_tree_and_prints_each_section(clean_run):
+    proc = clean_run
     assert proc.returncode == 0, proc.stdout + proc.stderr
     text = proc.stdout + proc.stderr
     for section in ("shards", "python_reads", "worklist"):
@@ -198,8 +204,8 @@ def test_an_orphan_row_reds_the_one_gate_in_every_section():
         assert "shards rc 1, python_reads rc 1, worklist rc 1" in proc.stderr, proc.stderr
 
 
-def test_entry_point_is_green_on_the_real_tree():
-    proc = _run(paths.repo_root())
+def test_entry_point_is_green_on_the_real_tree(clean_run):
+    proc = clean_run
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "the four clauses hold" in proc.stderr, proc.stderr
     # The shape is printed, not just the verdict.
@@ -331,7 +337,7 @@ def test_collision_authority_is_word_bounded_not_a_substring():
         assert "no longer mentions it" in proc.stderr, proc.stderr
 
 
-def test_a_deleted_manifest_is_a_refusal_not_a_pass():
+def test_a_deleted_manifest_is_a_refusal_not_a_pass(clean_run):
     """rc 2, not rc 0. An instrument with nothing to compare against has no verdict.
 
     This case used to `unlink` the real tracked manifest and copy it back in a `finally` -- the worst member of the plant class, because a kill in that window leaves no truncated file to notice, just an absence. The override points at a path inside a temp directory that is deliberately never created, which is the same input (a manifest that is not there) with nothing real at risk.
@@ -345,7 +351,7 @@ def test_a_deleted_manifest_is_a_refusal_not_a_pass():
     assert proc.returncode == 2, proc.stdout + proc.stderr
     assert "is missing" in proc.stderr, proc.stderr
     assert live.read_bytes() == before, "the real manifest must never be touched at all"
-    assert _run(root).returncode == 0, "the real tree is still green with no override set"
+    assert clean_run.returncode == 0, "the real tree is still green with no override set"
 
 
 def test_a_deleted_document_refuses_through_the_whole_gate():

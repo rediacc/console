@@ -31,6 +31,12 @@ def _gate(*args):
     return harness.run([sys.executable, str(GATE), *args], cwd=ROOT, timeout=600)
 
 
+@pytest.fixture(scope="module")
+def bare_run():
+    """The no-argument run on the real tree, as package.json drives it. It costs about 18 s of processor time, so the tests that only read its verdict share one."""
+    return _gate()
+
+
 def test_the_selftest_passes_and_is_not_vacuous():
     result = _gate("--selftest")
     assert result.rc == 0, harness.render_output(result)
@@ -38,8 +44,9 @@ def test_the_selftest_passes_and_is_not_vacuous():
     assert count >= 40, "only %d selftest control(s) ran:\n%s" % (count, result.out)
 
 
-def test_the_real_record_policy_matches_the_derivation():
-    result = _gate("--records-only")
+@pytest.mark.xdist_group("record-paths-bare-run")
+def test_the_real_record_policy_matches_the_derivation(bare_run):
+    result = bare_run
     assert result.rc == 0, harness.render_output(result)
     line = next(ln for ln in result.out.splitlines() if ln.startswith("record-paths: OK"))
     # The shape, not just the verdict: a derivation that stopped seeing the tree would collapse these numbers.
@@ -633,11 +640,13 @@ def test_an_unknown_or_incomplete_argument_is_refused_by_name(args):
     assert "record-paths: OK" not in result.out, harness.render_output(result)
 
 
-def test_the_bare_run_still_passes_on_the_real_tree():
+@pytest.mark.xdist_group("record-paths-bare-run")
+def test_the_bare_run_still_passes_on_the_real_tree(bare_run):
     """The silent control for the refusal above: the no-argument run, as package.json drives it, judges both modes and passes."""
-    result = _gate()
+    result = bare_run
     assert result.rc == 0, harness.render_output(result)
     assert "record-paths: OK" in result.out, harness.render_output(result)
+    assert "fixed-widths: OK" in result.out, harness.render_output(result)
 
 
 def test_a_planted_literal_pool_width_in_unblock_facts_is_unlisted():
