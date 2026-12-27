@@ -44,7 +44,7 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/wire';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { z } from 'zod';
-import { formBlueprints } from './form-blueprints.js';
+import { formAsksOf } from './form-blueprints.js';
 import { type EmptiedField, isFormShown } from './form-tool.js';
 import {
   SUGGEST_DESCRIPTION,
@@ -310,8 +310,8 @@ function formEventOf(
     formToken: issueForm({ toolCallId: part.toolCallId, form }),
     form,
     layout: {
-      ...formLayoutOf(form, entryOfForm(form, getCommand, formBlueprints.asksOf)),
-      ...layoutAsks(form, formBlueprints.asksOf),
+      ...formLayoutOf(form, entryOfForm(form, getCommand, formAsksOf)),
+      ...layoutAsks(form, formAsksOf),
     },
   };
 }

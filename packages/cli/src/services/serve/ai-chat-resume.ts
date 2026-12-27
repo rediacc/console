@@ -31,11 +31,13 @@ import {
   formLayoutOf,
   formToolResult,
 } from '@rediacc/shared/ai/form';
+import { layoutAsks } from '@rediacc/shared/ai/form-asks';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand, AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { ModelMessage, ToolSet } from 'ai';
 import type { AiApprovals } from '../ai/approvals.js';
+import { formAsksOf } from '../ai/form-blueprints.js';
 import type { AiForms } from '../ai/form-ledger.js';
 import { modelOutputOf } from '../ai/tool-results.js';
 import {
@@ -53,6 +55,7 @@ import { formSubCallId } from './ai-chat-history-runs.js';
 import { type ChatToolHost, judgeArgvOf, runFormCommand } from './ai-chat-tools.js';
 import type { AiFormAnswers, PlannedCommand } from './ai-form-routes.js';
 import { createSessionRedactor, scrubSecrets } from './ai-redactor.js';
+import { entriesOfForm, secretAnswers } from './form-install.js';
 import type { SessionPrincipal } from './sessions.js';
 
 /** The code of a resumed call whose approval grant is gone, so nothing ran. */
@@ -308,6 +311,8 @@ async function runWithSecrets(
   let result: AiToolResult;
   try {
     const filled = filledCommandOf(masked, values);
+    const answers = secretAnswers(masked.pathKey, values);
+    const proof = planned.proof && { ...planned.proof, ...(answers ? { secrets: answers } : {}) };
     result = scrub(
       readable(
         await host.run(
@@ -317,7 +322,7 @@ async function runWithSecrets(
             toolCallId: subId,
             ...(host.abortSignal ? { abortSignal: host.abortSignal } : {}),
           },
-          { store: secrets.length === 0, scrub, ...(planned.proof ? { proof: planned.proof } : {}) }
+          { store: secrets.length === 0, scrub, ...(proof ? { proof } : {}) }
         )
       )
     );
@@ -402,7 +407,10 @@ export async function runFormResume(
   const answered = host.answers.take(host.principal, host.conversationId, toolCallId);
   let output: unknown = NOT_ANSWERED;
   if (answered) {
-    const layout = formLayoutOf(answered.asked, getCommand);
+    const layout = {
+      ...formLayoutOf(answered.asked, entriesOfForm(answered.asked)),
+      ...layoutAsks(answered.asked, formAsksOf),
+    };
     host.onAnswered?.({ toolCallId, form: answered.asked, layout });
     output = formToolResult(answered.record, await runAnswered(host, toolCallId, answered.plan));
   }

@@ -56,7 +56,7 @@ export const AiFormLayoutSchema = z.strictObject({
   shared: z.array(AiFormSharedFieldSchema).max(AI_FORM_COMMANDS_MAX * 4),
   sections: z.array(AiFormSectionSchema).min(1).max(AI_FORM_COMMANDS_MAX),
   /** The questions of the app that an install names; only a page that says it knows them gets a form with some. */
-  asks: z.array(AiFormAskSchema).max(5).optional(),
+  asks: z.array(AiFormAskSchema).max(6).optional(),
 });
 
 type AiFormLayout = z.infer<typeof AiFormLayoutSchema>;

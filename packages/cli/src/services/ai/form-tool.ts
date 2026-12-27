@@ -47,7 +47,7 @@ import { isOpsVmAddress } from '../../utils/ops-vm.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../serve/policy.js';
 import { deletesWhole } from './approval-card.js';
 import { unknownRefProblem } from './config-refs.js';
-import { formBlueprints } from './form-blueprints.js';
+import { formAsksOf, formBlueprints } from './form-blueprints.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
 import { type AiConversationFacts, NO_CONVERSATION_FACTS } from './guards/pipeline.js';
 import { isNamedIn } from './guards/provenance.js';
@@ -387,7 +387,8 @@ function contractProblems(
   input: AskFormInput,
   permit: ReadonlySet<string>
 ): string[] {
-  const { asksOf, offered } = formBlueprints;
+  const { offered } = formBlueprints;
+  const asksOf = formAsksOf;
   const isTooOld = ctx.knowsAsks !== true && layoutAsks(input, asksOf).asks !== undefined;
   return [
     ...formInputProblems(input, entryOfForm(input, entryOf, asksOf), [...CHAT_COMMANDS, ...permit]),

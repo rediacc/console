@@ -75,6 +75,8 @@ export interface RequestProof {
   sealed: boolean;
   /** A person approved this exact run: a tap bound to its digest, or a step-up on its section of a form. */
   approved: boolean;
+  /** The answers to an app's secret questions by their id, for the one install they were typed for (serve/form-install.ts). */
+  secrets?: Readonly<Record<string, string>>;
 }
 
 export interface CommandRequestContext {

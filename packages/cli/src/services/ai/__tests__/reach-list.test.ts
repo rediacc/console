@@ -87,6 +87,11 @@ describe('the answer', () => {
     expect(JSON.stringify(addresses)).not.toContain('half-open');
   });
 
+  it('a port that says it stands behind a login counts as closed', () => {
+    const { addresses } = read([row({ kind: 'tcp', address: '25/tcp', state: 'login' })]);
+    expect(addresses[0]).toMatchObject({ state: 'closed' });
+  });
+
   it('tells an AI that only the person opens, and names what a login breaks', () => {
     expect(read(ROWS).note).toMatch(/user alone.*never offer/);
     expect(read(ROWS).note).toContain('phone apps');

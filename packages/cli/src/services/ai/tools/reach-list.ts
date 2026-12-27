@@ -82,15 +82,19 @@ export function rowsWithin(rows: readonly ReachRow[], limits: Limits): ReachRow[
     );
 }
 
-const openness = ({ state }: ReachRow): number => {
-  const at = [...STATES.keys()].indexOf(state);
+/** Whether this version knows the state, and the address can have it: a sign-in stands only in front of a web address. */
+const isKnown = ({ state, kind }: ReachRow): boolean =>
+  STATES.has(state) && !(state === 'login' && (kind === 'tcp' || kind === 'udp'));
+
+const openness = (row: ReachRow): number => {
+  const at = isKnown(row) ? [...STATES.keys()].indexOf(row.state) : -1;
   return at === -1 ? STATES.size : at;
 };
 
 /** One row in words; what is ordinary is left out, since a small model reads every field as a finding. */
 function shown(row: ReachRow): Record<string, unknown> {
   const { repository, machine, address, kind, state, source, until, stillPublic, advisories } = row;
-  const known = STATES.has(state);
+  const known = isKnown(row);
   return {
     ...{ app: repository, machine, address },
     ...(kind === 'http' ? {} : { kind }),
@@ -118,7 +122,7 @@ export function reachText(rows: readonly ReachRow[], limits: Limits): string {
     return JSON.stringify({ addresses: [], note: 'No app here has an address or an open port.' });
   }
   const count = (state: string) =>
-    seen.filter((row) => (STATES.has(row.state) ? row.state : 'closed') === state).length;
+    seen.filter((row) => (isKnown(row) ? row.state : 'closed') === state).length;
   const states = [...STATES].filter(([state]) => count(state) > 0);
   return JSON.stringify({
     total: Object.fromEntries(states.map(([state]) => [state, count(state)])),

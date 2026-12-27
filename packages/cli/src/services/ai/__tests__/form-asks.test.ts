@@ -71,8 +71,8 @@ const problemsOf = async (values: Record<string, string>, knowsAsks = true) =>
 it('gives an old page no form with questions, but a sentence with the way on', async () => {
   expect(await problemsOf({ app: 'wordpress' }, false)).toContain(OLD_PAGE);
   expect(await problemsOf({ app: 'wordpress' }, true)).not.toContain(OLD_PAGE);
-  // An app without questions has nothing that an old page could draw wrongly.
-  expect(await problemsOf({ app: 'uptime-kuma' }, false)).not.toContain(OLD_PAGE);
+  // Every install asks who will use the app, so an old page gets none.
+  expect(await problemsOf({ app: 'uptime-kuma' }, false)).toContain(OLD_PAGE);
 });
 
 it('refuses an install without a known app, and names the words that exist', async () => {
@@ -102,9 +102,12 @@ it('hands the page each question with its words, and no value for a secret one',
   const { layout } = event as unknown as {
     layout: { sections: { fields: string[] }[]; asks: object[] };
   };
-  expect(layout.sections[0]?.fields.slice(-2)).toEqual(['answer-site_title', 'secret-smtp']);
+  expect(layout.sections[0]?.fields.slice(-3)).toEqual([
+    ...['answer-site_title', 'secret-smtp', 'answer-reach'],
+  ]);
   expect(layout.asks).toEqual([
     { field: 'answer-site_title', label: ASKS[0]?.label, default: 'My site' },
     { field: 'secret-smtp', label: ASKS[1]?.label },
+    expect.objectContaining({ field: 'answer-reach', default: expect.any(String) }),
   ]);
 });

@@ -41,7 +41,7 @@ import {
   maskedFormCommand,
 } from '@rediacc/shared/ai/form';
 import { isStepUpMethod, STEP_UP_METHODS, type StepUpMethod } from '@rediacc/shared/auth';
-import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
+import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
@@ -61,6 +61,7 @@ import { AI_FIELD_NOT_ATTESTED } from './ai-request-schemas.js';
 import type { AiRouteDeps, ApprovalRequest } from './ai-route-types.js';
 import { formSecretsOf } from './ai-sealed-relay.js';
 import type { ServeDeps } from './deps.js';
+import { commandToRun, entriesOfForm, installRefusal } from './form-install.js';
 import type { JobRouteHelpers } from './job-routes.js';
 import { sealedContextOf } from './sealed-channel.js';
 import type { SessionPrincipal } from './sessions.js';
@@ -234,10 +235,11 @@ async function recheck(
   asked: AskFormInput,
   body: FormRequest
 ): Promise<{ of: (index: number) => string[]; formWide: string[] }> {
+  const entryOf = entriesOfForm(asked);
   const input: AskFormInput = {
     title: asked.title,
     commands: body.commands.map((command) => {
-      const entry = getCommand(command.pathKey);
+      const entry = entryOf(command.pathKey);
       const plain = (bag: (typeof command)['params']) =>
         kept(bag, (field) => isSecretField(entry, field));
       return {
@@ -369,6 +371,19 @@ async function approve(
   return { masked, secrets, proof: { sealed: sc.sealed, approved: isStepUpMethod(stepUpMethod) } };
 }
 
+/** Why a field has no place in the command: a hidden option, or a secret the command does not take. */
+function foreignField(
+  entry: ContractCommand,
+  asked: AskFormInput['commands'][number] | undefined,
+  submitted: FormRequest['commands'][number],
+  typed: ReadonlyMap<string, string>
+): string | undefined {
+  const hidden = hiddenField(asked, submitted);
+  if (hidden) return `a form never sets --${hidden}`;
+  const stray = [...typed.keys()].find((field) => !isSecretField(entry, field));
+  return stray && `${stray} is not a secret field of "rdc ${entry.pathKey}"`;
+}
+
 /** How one submitted command is answered: settled now, or approved for the resume. */
 async function planCommand(
   sc: SubmitContext,
@@ -377,37 +392,38 @@ async function planCommand(
   problems: readonly string[]
 ): Promise<PlannedCommand> {
   const submitted = sc.body.commands[index] as FormRequest['commands'][number];
-  const entry = getCommand(submitted.pathKey);
+  const entry = entriesOfForm(asked)(submitted.pathKey);
   const refuse = (why: string) => refused(sc.redactor.redact(why));
   if (submitted.skipped) return notRun('skipped by the user');
   if (!entry) return refuse(`"rdc ${submitted.pathKey}" is not a command of the CLI`);
-  const hidden = hiddenField(asked.commands[index], submitted);
-  if (hidden) return refuse(`a form never sets --${hidden}`);
   const typed = new Map(
     sc.secrets.filter((s) => s.command === index).map((s) => [s.field, s.value] as const)
   );
-  const stray = [...typed.keys()].find((field) => !isSecretField(entry, field));
-  if (stray) return refuse(`${stray} is not a secret field of "rdc ${entry.pathKey}"`);
+  const foreign = foreignField(entry, asked.commands[index], submitted, typed);
+  if (foreign) return refuse(foreign);
   const masked = maskedCommandOf(entry, submitted, typed);
   const missing = missingFields(entry, masked);
   if (missing.length > 0)
     return notRun(`needs ${missing.join(', ')} to run; the field was left empty`);
-  if (problems.length > 0) return refuse(problems.join('; '));
+  const why = problems.length > 0 ? problems.join('; ') : installRefusal(asked, masked, typed);
+  if (why) return refuse(why);
+  // From here on the command is the one that runs: judged, approved and hashed without the fields of an app's questions.
+  const run = commandToRun(masked);
   try {
     const judged = await judgeApproval(
-      { ...approvalLike(sc.body, index, masked), command: filledCommandOf(masked, typed) },
+      { ...approvalLike(sc.body, index, run), command: filledCommandOf(run, typed) },
       currentRunConfig(sc.config)
     );
     if ('refusal' in judged) {
       await recordRefusal(
         sc.deps.audit,
         sc.principal,
-        approvalLike(sc.body, index, masked),
+        approvalLike(sc.body, index, run),
         judged.refusal
       );
       return refuse(String(judged.refusal.error));
     }
-    return await approve(sc, index, masked, judged, typed);
+    return await approve(sc, index, run, judged, typed);
   } catch (error) {
     return refuse(error instanceof Error ? error.message : String(error));
   }
@@ -565,7 +581,7 @@ export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
       record: formAnswerRecord(
         { toolCallId: body.toolCallId, form: asked },
         { ...body, secrets },
-        getCommand
+        entriesOfForm(asked)
       ),
       plan,
     });
