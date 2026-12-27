@@ -373,9 +373,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 63 of 217.
-- Boxes done: 2946 of 3661 (80%).
-- Boxes open: 715.
+- Plans done: 63 of 218.
+- Boxes done: 2946 of 3694 (79%).
+- Boxes open: 748.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -596,6 +596,7 @@ Promoted, from the plan files:
 | 215 | PLAN-advisory-watch.md | 5/9 | 4 open |
 | 216 | PLAN-chat-app-installs.md | 10/51 | 41 open |
 | 217 | PLAN-own-storage-cleanup.md | 0/20 | 20 open |
+| 218 | PLAN-apps-on-the-internet.md | 0/33 | 33 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -815,6 +816,7 @@ Promoted, from the plan files:
 215. agent/plans/PLAN-advisory-watch.md -- operator ruling ASKED:2026-12-23T10:30Z, an AI session watches the public lists every 12 hours
 216. agent/plans/PLAN-chat-app-installs.md -- operator ruling ASKED:2026-12-27T09:12Z, apps from the AI chat, all of it before 5.0.0
 217. agent/plans/PLAN-own-storage-cleanup.md -- operator ruling ASKED:2026-12-27T13:42Z, own storage without a delete right, clean-up after the passkey, all before 5.0.0
+218. agent/plans/PLAN-apps-on-the-internet.md -- operator ruling ASKED:2026-12-27T14:10Z, all of it for 5.0.0
 
 ## Generated
 

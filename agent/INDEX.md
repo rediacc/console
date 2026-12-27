@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 405 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 406 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -479,6 +479,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 81 | 0 | 13 | 23340 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 380 | 4 | 57 | 91060 |
 | `agent/plans/PLAN-app-chrome.md` | approved | 105 | 0 | 10 | 27439 |
+| `agent/plans/PLAN-apps-on-the-internet.md` | approved | 179 | 33 | 0 | 29214 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 802 | 2 | 49 | 116600 |
 | `agent/plans/PLAN-backup-integrity.md` | approved | 517 | 0 | 56 | 84447 |
@@ -870,7 +871,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-405 plan(s), 343 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+406 plan(s), 344 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 
