@@ -42,9 +42,13 @@ export function withLookBehind(pathKey: string, params: Params): Params | undefi
   return { ...rest, offset: String(offset - back), 'max-bytes': String(max + back) };
 }
 
-/** Lines counted from either end are whole already, and `--stat` reads no file. */
+/**
+ * Whether the answer holds whole lines counted from either end, or no line at all (`--stat`). renet counts lines from a
+ * number above 0 on and reads bytes for anything else, so `head: "0"` is a piece like any other.
+ */
 const isByLines = (params: Params): boolean =>
-  params.stat === true || params.head !== undefined || params.tail !== undefined;
+  params.stat === true ||
+  [params.head, params.tail].some((count) => /^[1-9]\d*$/.test(String(count ?? '').trim()));
 
 /** Where the whole lines of a piece start and end; `goesOn` when the file may hold more behind it. */
 function linesIn(piece: Buffer, isInside: boolean, max: number) {

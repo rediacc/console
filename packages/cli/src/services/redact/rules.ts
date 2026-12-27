@@ -353,7 +353,8 @@ const SCHEME_WORD = /^(?:Bearer|Basic|Digest|Token|Negotiate)$/i;
 const REFERENCE_AHEAD = /\$\{(?:\{[^{}\n]{1,200}\}\}|[A-Za-z_]\w{0,127}\})(?=[,;]?(?:\s|$))/y;
 const STUCK_VALUE = /\$\{[^\s"']*/y;
 /** A list or an object, whose brackets are no part of a value. */
-const CONTAINER = /[[{]\s*(?:["'[\]{}\d-]|$)/y;
+// A part that is hidden already is blank (redactor.ts), so a comma can come first.
+const CONTAINER = /[[{]\s*(?:["'[\]{},\d-]|$)/y;
 
 /** A pair's value as masking sees it: quotes and an auth scheme word stripped. */
 interface PairValue {

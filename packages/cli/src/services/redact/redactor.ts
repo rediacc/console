@@ -133,12 +133,22 @@ function holesOf(text: string): [number, number][] {
   return [...text.matchAll(PLACEHOLDER)].map((m) => [m.index, m.index + m[0].length]);
 }
 
+/** The placeholder of one region as it goes into the text: in quotes where a number of JSON stood, which had none. */
+export function placedIn(text: string, { start, end, label }: RedactionSpan): string {
+  const isNumber = /^-?\d+(?:\.\d+)?$/.test(text.slice(start, end));
+  const isJson =
+    isNumber &&
+    /(?:"\s{0,8}:|[[,])\s{0,8}$/.test(text.slice(Math.max(0, start - 20), start)) &&
+    /^\s{0,8}[,}\]]/.test(text.slice(end, end + 10));
+  return isJson ? `"${placeholderOf(label)}"` : placeholderOf(label);
+}
+
 /** `text` with each span (ascending, disjoint) replaced by its placeholder, and the spans. */
 function applied(text: string, spans: readonly Candidate[]): RedactedText {
   let out = '';
   let at = 0;
   for (const span of spans) {
-    out += text.slice(at, span.start) + placeholderOf(span.label);
+    out += text.slice(at, span.start) + placedIn(text, span);
     at = span.end;
   }
   out += text.slice(at);

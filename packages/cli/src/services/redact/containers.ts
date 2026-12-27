@@ -124,14 +124,17 @@ const DEPTH_MAX = 200;
 
 /** The values of an object that a name in the same object announces, whatever stands between them and in any order. */
 function announced(text: string, { entries }: Frame, isPair: IsPair): Text[] {
-  const textOf = ({ start, end }: Text) => text.slice(start, end);
+  // What stood before an escaped quote is blank by now (atDepth).
+  const textOf = ({ start, end }: Text) => text.slice(start, end).trimEnd();
   const names = entries.flatMap(({ key, at }) =>
-    key !== undefined && SAYS_NAME.test(key) && !at.bare ? [textOf(at)] : []
+    key !== undefined && SAYS_NAME.test(key.trimEnd()) && !at.bare ? [textOf(at)] : []
   );
   if (names.length === 0) return [];
   return entries.flatMap(({ key, at }) =>
-    key !== undefined && HOLDS_VALUE.test(key) && names.some((name) => isPair(name, textOf(at)))
-      ? [at]
+    key !== undefined &&
+    HOLDS_VALUE.test(key.trimEnd()) &&
+    names.some((name) => isPair(name, textOf(at)))
+      ? [{ start: at.start, end: at.start + textOf(at).length }]
       : []
   );
 }
@@ -145,6 +148,43 @@ type IsPair = (name: string, value: string) => boolean;
  */
 export function announcedSecrets(text: string, isPair: IsPair): Text[] {
   if (!text.includes('{')) return [];
+  return [
+    ...announcedIn(text, isPair),
+    ...ESCAPES.filter((depth) => text.includes(`${'\\'.repeat(depth)}"`)).flatMap((depth) =>
+      announcedIn(atDepth(text, depth), isPair)
+    ),
+    ...afterStrayQuote(text, isPair),
+  ];
+}
+
+/** How many backslashes stand before a quote of JSON that is a text in JSON, once, twice and three times over. */
+const ESCAPES = [1, 3, 7];
+
+/** `text` as the JSON at one depth of escaping reads it, every sign at its place: the quotes of other depths are blanks. */
+const atDepth = (text: string, depth: number): string =>
+  text.replace(/(\\*)"/g, (all: string, before: string) =>
+    before.length === depth ? `${' '.repeat(depth)}"` : ' '.repeat(all.length)
+  );
+
+/** A single quote mark in a sentence turns inside and outside around, so its line is read again from its first object. */
+function afterStrayQuote(text: string, isPair: IsPair): Text[] {
+  const found: Text[] = [];
+  let at = 0;
+  for (const line of text.split('\n')) {
+    const first = line.indexOf('{');
+    const quotes = first > 0 ? line.slice(0, first).split('"').length - 1 : 0;
+    if (quotes % 2 === 1) {
+      const from = at + first;
+      for (const { start, end } of announcedIn(line.slice(first), isPair)) {
+        found.push({ start: from + start, end: from + end });
+      }
+    }
+    at += line.length + 1;
+  }
+  return found;
+}
+
+function announcedIn(text: string, isPair: IsPair): Text[] {
   const found: Text[] = [];
   const open: Frame[] = [];
   const close = () => {

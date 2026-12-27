@@ -104,6 +104,16 @@ describe('any other file', () => {
     return JSON.parse(result.content[0]?.text ?? '').data as string;
   };
 
+  it('is read with what stands before it also beside `head: "0"`', async () => {
+    const before = 'tokens:\n  - first\n';
+    const text = await read(
+      { offset: String(before.length - 1), head: '0' },
+      `${before}  - ${VALUE}\nport: 1\n`
+    );
+    expect(text).toContain('port: 1');
+    expect(text).not.toContain(VALUE);
+  });
+
   it('is text, with its letters as they are and its secrets hidden', async () => {
     expect(await read({}, 'title: Café 日本\n')).toBe('title: Café 日本\n');
     expect(await read({}, `DB_PASSWORD=${VALUE}\n`)).not.toContain(VALUE);

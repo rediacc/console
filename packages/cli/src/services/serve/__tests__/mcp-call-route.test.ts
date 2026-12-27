@@ -298,6 +298,16 @@ describe('what a tool printed, in the answer', () => {
     expect(JSON.parse(await read(json))).toEqual(JSON.parse(json));
   });
 
+  it('a piece of a file is read with what stands before it, also beside `tail: "0"`', async () => {
+    const file = `tokens:\n  - ${TYPED}\nend: 2\n`;
+    for (const lines of [{}, { tail: '0' }, { head: '-1' }]) {
+      const args = { remote_file: 'compose.yml', offset: '7', ...lines };
+      const text = await answered('repo_cat', { stdout: file }, args);
+      expect(text).toContain('end: 2');
+      expect(text).not.toContain(TYPED);
+    }
+  });
+
   it('a piece of a file leaves out the line that was cut', async () => {
     const stdout = `${TYPED.slice(3)}\nB=2\n`;
     const text = await answered('repo_cat', { stdout }, { remote_file: 'compose.yml', offset: 9 });

@@ -18,6 +18,7 @@ import {
   createRedactor,
   type KnownSecret,
   MIN_EXACT_LENGTH,
+  placedIn,
   placeholderOf,
   type RedactedText,
   type SecretRedactor,
@@ -122,7 +123,7 @@ function respanned(text: string, spans: readonly RedactedText['spans'][number][]
   let out = '';
   let at = 0;
   for (const span of spans) {
-    out += text.slice(at, span.start) + placeholderOf(span.label);
+    out += text.slice(at, span.start) + placedIn(text, span);
     at = span.end;
   }
   return out + text.slice(at);

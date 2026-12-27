@@ -84,6 +84,17 @@ describe('a text that holds JSON', () => {
       `{"at":1766847600123456789,"env":[{"name":"PASSWORD","value":"${VALUE}"}]}`,
     ],
     ['under two equal keys', `{"env":[{"name":"PASSWORD","value":"${VALUE}"}],"env":[]}`],
+    [
+      'as a text in JSON',
+      JSON.stringify({ log: JSON.stringify({ name: 'PASSWORD', value: VALUE }) }),
+    ],
+    [
+      'as a text in JSON twice over, value first',
+      JSON.stringify({
+        a: JSON.stringify({ b: JSON.stringify({ value: VALUE, key: 'PASSWORD' }) }),
+      }),
+    ],
+    ['behind a single quote mark', `size 3" then {"value":"${VALUE}","name":"DB_PASSWORD"}`],
     ['in the middle of a line', `12:01 started with {"key":"DB_PASSWORD","value":"${VALUE}"} ok`],
   ])('hides a value beside its name, %s, as a text and in an object', (_, text) => {
     expect(redact(text)).not.toContain(VALUE);
@@ -108,6 +119,17 @@ describe('a text that holds JSON', () => {
     if (text.includes('1766847600123456789')) {
       expect(createSessionRedactor().scrub({ log: text }).log).toContain('1766847600123456789');
     }
+  });
+
+  it.each([
+    '{"password":12345678,"port":5432}',
+    '{"port":5432, "password": 12345678 }',
+    '{"passwords":[12345678,87654321],"port":5432}',
+  ])('is still JSON where a number is hidden: %s', (text) => {
+    const clean = redact(text);
+    expect(clean).not.toMatch(/12345678|87654321/);
+    expect(JSON.parse(clean).port).toBe(5432);
+    expect(redact(clean)).toBe(clean);
   });
 
   it('keeps a list of names', () => {
@@ -198,6 +220,19 @@ describe('a piece of a file', () => {
     expect(readFile(long, { offset: 1, 'max-bytes': 50 })).toContain('larger max-bytes');
     expect(readFile(file, { offset: 900 })).toContain('ends before');
   });
+
+  it.each(['0', '-1', 'x', '', 0])(
+    'is read with what stands before it also beside a number of lines that counts none: %j',
+    (count) => {
+      const whole = `port: 1\ntokens:\n  - ${VALUE}\nend: 2\n`;
+      const offset = whole.indexOf('tokens:') + 7;
+      for (const field of ['head', 'tail']) {
+        const text = readFile(whole, { offset, [field]: count });
+        expect(text).toContain('end: 2');
+        expect(text).not.toContain(VALUE);
+      }
+    }
+  );
 
   it('counted by lines it is asked for as it is, and other commands and failures are left alone', () => {
     expect(withLookBehind('repo cat', { offset: 9000, tail: 3 })).toBeUndefined();

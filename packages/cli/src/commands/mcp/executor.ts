@@ -252,7 +252,8 @@ export async function executeRdcCommand(
     });
 
     const trimmed = stdout.trim();
-    const ticket = ticketOf(trimmed);
+    // A line of a file can look like a ticket; only a call that asked for one gets one of those.
+    const ticket = isFile && !options.background ? undefined : ticketOf(trimmed);
     if (ticket) return ticketResult(argv, ticket);
     if (!trimmed) {
       return {
