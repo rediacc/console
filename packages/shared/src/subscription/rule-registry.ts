@@ -223,12 +223,12 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
   {
     id: 'machine-id-grace-days',
     summary:
-      'A license stays valid this many days after its machine id stops matching (a VM moved to new hardware), and the moved machine counts as the same machine.',
+      'A license is accepted for this many days from the day it was issued, also when its machine id no longer matches (a VM moved to new hardware), and after a refresh the moved machine counts as the same machine.',
     value: MACHINE_ID_GRACE_PERIOD_DAYS,
     unit: 'days',
     source: 'constants.ts MACHINE_ID_GRACE_PERIOD_DAYS (renet MachineIDGracePeriod, held equal)',
     topic: {
-      en: /\b(?:40|forty|\{\{graceDays\}\})[- ]day grace\b|\bkeep working for (?:\d+|\{\{graceDays\}\}) days\b|\baccepted for \d+ days after its machine ID\b|\bwithin those \d+ days\b/i,
+      en: /\b(?:40|forty|\{\{graceDays\}\})[- ]day grace\b|\bkeep working for (?:\d+|\{\{graceDays\}\}) days\b|\baccepted for \d+ days from the day it was issued\b/i,
       placeholders: ['graceDays'],
       app: [],
     },

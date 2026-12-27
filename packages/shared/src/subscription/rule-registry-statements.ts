@@ -230,11 +230,7 @@ export const S = {
     mode: 'literal',
     file: 'subscription-licensing-operations.md',
     anchor: 'Moving a VM',
-    expect: [
-      MACHINE_ID_GRACE_PERIOD_DAYS,
-      LICENSE_RULE_VALUES.freeMachineIdGraceHours,
-      MACHINE_ID_GRACE_PERIOD_DAYS,
-    ],
+    expect: [MACHINE_ID_GRACE_PERIOD_DAYS, LICENSE_RULE_VALUES.freeMachineIdGraceHours],
   } satisfies DocsStatement,
 } as const;
 
