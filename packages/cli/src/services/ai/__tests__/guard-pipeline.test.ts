@@ -441,6 +441,7 @@ describe('the registry', () => {
   it('lists the slots of Design 1 in order, and every slot that is not a core step has its module', () => {
     expect(GUARD_SLOTS).toEqual([
       'target',
+      'settings-file',
       'named-targets',
       'repeat',
       'decide',

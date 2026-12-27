@@ -5,10 +5,17 @@ import type {
   ServerContext,
 } from '@modelcontextprotocol/server';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { shellQuote } from '@rediacc/shared/command-line/contract-index';
 import { answerHelp, HELP_KINDS, HELP_TOOL_WIRE, HELP_USAGE } from '@rediacc/shared/mcp/help';
 import { publicKnowledge } from '@rediacc/shared/mcp/knowledge/source';
 import { wireDescription, wireFieldDescription, wireTitle } from '@rediacc/shared/mcp/wire';
 import { z } from 'zod';
+import {
+  SETTINGS_FILE,
+  settingsFileOf,
+  settingsFileReason,
+} from '../../services/redact/settings-files.js';
+import { createSessionRedactor } from '../../services/serve/ai-redactor.js';
 import { pageOf, RESULT_PAGE_CHARS } from '../../services/serve/result-page.js';
 import { CUSTOM_TOOLS } from './custom-tools.js';
 import {
@@ -110,6 +117,26 @@ function hinted(result: ExecutionResult, poll: ToolPoll, waited: number): Polled
   };
 }
 
+/** The refusal of a call that would print a file of passwords (services/redact/settings-files.ts); undefined for any other call. */
+function settingsFileRefusal(
+  tool: ToolDef,
+  args: Record<string, unknown>
+): CallToolResult | undefined {
+  const file = settingsFileOf(tool.commandPath, args);
+  if (file === undefined) return undefined;
+  const argv = tool.command(args);
+  const line = ['rdc', ...argv].map(shellQuote).join(' ');
+  const refusal: ExecutionResult = {
+    success: false,
+    command: argv.join(' '),
+    data: null,
+    errors: [{ code: SETTINGS_FILE, message: settingsFileReason(file, line) }],
+    warnings: [],
+    duration_ms: 0,
+  };
+  return { content: [{ type: 'text', text: JSON.stringify(refusal, null, 2) }], isError: true };
+}
+
 /**
  * Execute a tool call via the rdc child process and format the MCP response.
  *
@@ -117,6 +144,9 @@ function hinted(result: ExecutionResult, poll: ToolPoll, waited: number): Polled
  * `REDIACC_AGENT=1` (executor.ts) and meets the CLI's own command-policy check, so an MCP call and
  * the same command typed by an agent get one check and one answer. A polling tool (job_wait) runs
  * the same child call each time.
+ *
+ * What the child printed is cleaned by the shapes and the names of secrets, before it is cut into pages. This process
+ * opens no config, so a value that only the config knows is recognised by its shape or its name and not by itself.
  */
 async function executeTool(
   server: McpServer,
@@ -125,6 +155,8 @@ async function executeTool(
   ctx: ServerContext,
   options: McpServerOptions
 ): Promise<CallToolResult | InputRequiredResult> {
+  const refused = settingsFileRefusal(tool, args);
+  if (refused) return refused;
   const argv = tool.command(args);
   const run = (timeoutMs: number, confirm?: string) =>
     executeRdcCommand(argv, {
@@ -146,11 +178,13 @@ async function executeTool(
       // The yes stands for this call alone; the child takes it as its `--yes`, not as a `--confirm-grand` value.
       return confirm === undefined ? Promise.resolve(personRefusal(call, argv)) : run(timeoutMs);
     });
-    if ('answer' in outcome) return outcome.answer;
+    if ('answer' in outcome) return createSessionRedactor().scrub(outcome.answer);
     result = outcome.result;
   }
   const page = tool.pageable && typeof args.page === 'number' ? args.page : 1;
-  return pageOf(JSON.stringify(result, null, 2), page, tool.pageable === true, !result.success);
+  const redactor = createSessionRedactor();
+  const text = redactor.redact(JSON.stringify(redactor.scrub(result), null, 2));
+  return pageOf(text, page, tool.pageable === true, !result.success);
 }
 
 /** A field with the short words both servers use (shared mcp/wire.ts); an optional one carries its text inside. */

@@ -205,7 +205,7 @@ describe('what a tool printed, in the answer', () => {
   };
 
   it.each([
-    ['repo_cat', { remote_file: '.env' }],
+    ['repo_cat', { remote_file: 'compose.yml' }],
     ['repo_logs', {}],
     ['repo_status', {}],
     ['repo_diff', { content: true }],
@@ -219,6 +219,17 @@ describe('what a tool printed, in the answer', () => {
       isClean(text);
     }
   );
+
+  it.each(['.env', 'app/../.env', 'secrets/db'])('%s is not read at all', async (file) => {
+    const text = await answered(
+      'repo_cat',
+      { stdout: 'THE TEXT OF THE FILE' },
+      { remote_file: file }
+    );
+    expect(text).toContain('SETTINGS_FILE');
+    expect(text).toContain('rdc repo cat demo');
+    expect(text).not.toContain('THE TEXT');
+  });
 
   it('a value in an object that the command printed as JSON, by the name of its key', async () => {
     const data = { app: { adminPassword: TYPED, note: `uses ${KNOWN}`, title: 'My site' } };

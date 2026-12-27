@@ -15,6 +15,7 @@ import type { GuardModule } from './pipeline.js';
 import { plantedGuard } from './planted.js';
 import { provenanceGuard } from './provenance.js';
 import { secretsGuard } from './secrets.js';
+import { settingsFileGuard } from './settings-file.js';
 import { classHoldSlot } from './slots/class-hold.js';
 import { offsiteCopySlot } from './slots/offsite-copy.js';
 import { recoveryPointSlot } from './slots/recovery-point.js';
@@ -26,6 +27,8 @@ import { targetGuard } from './target.js';
 export const GUARD_SLOTS = [
   /** Fail-closed target resolution (GR3). */
   'target',
+  /** The text of a settings file is for the person only (settings-file.ts). */
+  'settings-file',
   /** Named targets, chat only (GR4). */
   'named-targets',
   /** The repeat guard (GR6). */
@@ -67,6 +70,7 @@ export type CoreGuardSlot = (typeof CORE_GUARD_SLOTS)[number];
  */
 export const GUARD_MODULES = Object.freeze({
   target: targetGuard,
+  'settings-file': settingsFileGuard,
   'named-targets': provenanceGuard,
   repeat: repeatGuard,
   'mcp-irreversible': mcpIrreversibleGuard,
