@@ -53,6 +53,9 @@ function askedStep(error: unknown) {
   return isBackupDeletePath(step.data.pathKey) ? { step: step.data, stepDigest } : undefined;
 }
 
+/** A line for the person who is about to get a link, on the stream of the link. */
+export const sayBeforeAsking = (line: string): void => seam.write(line);
+
 /** Raise the step, wait for the person, and answer the id of the request and its receipt as the header carries it. */
 async function approvedReceipt({ step, stepDigest }: NonNullable<ReturnType<typeof askedStep>>) {
   const { announceTap, awaitTap } = await import('../approval/tap.js');
@@ -86,10 +89,11 @@ async function approvedReceipt({ step, stepDigest }: NonNullable<ReturnType<type
   return { requestId: tap.requestId, header };
 }
 
-/** `accountServerFetch` for a request that deletes backups or shortens how long they are kept. */
+/** `accountServerFetch` for a request that deletes backups or shortens how long they are kept. `onAsk` runs before a person is asked. */
 export async function fetchWithDeleteApproval<T>(
   path: string,
-  options: AccountFetchOptions
+  options: AccountFetchOptions,
+  onAsk?: () => void
 ): Promise<T> {
   let asked: ReturnType<typeof askedStep>;
   try {
@@ -98,6 +102,7 @@ export async function fetchWithDeleteApproval<T>(
     asked = askedStep(error);
     if (!asked) throw error;
   }
+  onAsk?.();
   const { requestId, header } = await approvedReceipt(asked);
   try {
     const headers = { ...options.headers, [KEY_CHANGE_RECEIPT_HEADER]: header };

@@ -378,10 +378,13 @@ describe('inside a container dispatch: each served backup caller', () => {
     expectExecutorRequest(sent(), 'DELETE', `backups/lineages/${LINEAGE}`);
   });
 
-  it('repo delete orphans the lineage (settleCloudBackups)', async () => {
-    answers.push(json({ orphanExpiresAt: '2026-12-27T00:00:00Z' }));
+  it('repo delete marks nothing where no person can approve, and looks whether there are backups', async () => {
+    answers.push(json({ manifests: [], total: 0 }));
     await inDispatch(() => settleCloudBackups('repo', { repositoryGuid: LINEAGE } as never, false));
-    expectExecutorRequest(sent(), 'POST', `backups/lineages/${LINEAGE}/orphan`);
+    expectExecutorRequest(sent(), 'GET', 'backups/manifests', {
+      lineage: LINEAGE,
+      limit: '1',
+    });
   });
 
   it('every command above surfaced no error from the request itself', () => {

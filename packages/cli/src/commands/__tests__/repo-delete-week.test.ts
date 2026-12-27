@@ -111,6 +111,11 @@ vi.mock('../../remote/vscode/index.js', () => ({
 vi.mock('../../services/backup/repo-change-hook.js', () => ({
   reconcileBackupSchedules: () => Promise.resolve(void (h.reconciled += 1)),
 }));
+// The mark and the purge take the passkey of a person, so one is here; without one: backup-delete-approval.test.ts.
+vi.mock('../../utils/person-here.js', async (original) => ({
+  ...(await original<object>()),
+  personIsHere: () => true,
+}));
 vi.mock('../../services/account/account-client.js', () => ({
   accountServerFetch: (path: string, init?: { body?: unknown }) => {
     h.fetched.push(path);

@@ -23,6 +23,9 @@ const state = vi.hoisted(() => ({
   retryRefusal: null as { code: string; reason?: string } | null,
   answer: {} as unknown,
   agent: false,
+  person: true,
+  marks: [] as string[],
+  backups: 3,
 }));
 const fetchMock = vi.hoisted(() => vi.fn());
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: fetchMock }));
@@ -39,6 +42,8 @@ vi.mock('../../utils/agent-guard.js', async (original) => ({
   ...(await original<object>()),
   isAgentEnvironment: () => state.agent,
 }));
+vi.mock('../../utils/person-here.js', () => ({ personIsHere: () => state.person }));
+vi.mock('../../services/backup/open-mark-cancels.js', () => ({ dropOpenCancel: vi.fn() }));
 vi.mock('../../utils/errors.js', async (original) => ({
   ...(await original<object>()),
   getOutputFormat: () => 'table',
@@ -93,6 +98,7 @@ const { registerBackupSnapshots, registerBackupRetention } = await import(
 );
 const { registerBackupImmutability } = await import('../backup-immutability.js');
 const { purgeLineageRounds } = await import('../backup-purge.js');
+const { settleCloudBackups } = await import('../repo-delete-settle.js');
 const { applyRetentionNow } = await import('../backup-strategy-apply.js');
 const { pushStrategyRetention } = await import('../../services/backup/backup-retention.js');
 const { setDeleteApprovalSeam } = await import('../../services/account/delete-approval.js');
@@ -127,6 +133,27 @@ function raise(body: unknown) {
   return { request, approveUrl: 'https://portal.example/account/approve/req-1' };
 }
 
+/** What the account answers without a receipt: the reads, and the way back of a mark. */
+function answerWithoutReceipt(path: string, options: Options): object | undefined {
+  if (path.includes('/manifests')) return { manifests: [], total: state.backups };
+  if (path.endsWith('/orphan/cancel')) return {};
+  return options.method === undefined ? { policies: [], immutableDays: 7 } : undefined;
+}
+
+async function refuseWithoutReceipt({ headers }: Options): Promise<void> {
+  if (headers?.['X-Console-Receipt'] === undefined) {
+    const slots = { subscription: 'sub-1', lineage: LINEAGE };
+    const asked = await backupDeleteStep('account backup purge', slots);
+    throw refusal('BACKUP_DELETE_APPROVAL_REQUIRED', asked);
+  }
+  if (state.retryRefusal) throw refusal(state.retryRefusal.code, state.retryRefusal);
+}
+
+const nextMark = () => ({
+  orphanedAt: state.marks.shift() ?? '2027-01-10T00:00:00Z',
+  orphanExpiresAt: '2027-04-10T00:00:00Z',
+});
+
 beforeEach(() => {
   Object.assign(state, {
     calls: [],
@@ -134,6 +161,9 @@ beforeEach(() => {
     retryRefusal: null,
     answer: { deleted: ['s1'], policies: [], immutableDays: 3, pendingDays: null, done: true },
     agent: false,
+    person: true,
+    marks: [],
+    backups: 3,
   });
   state.answers = [
     () => Promise.resolve({ status: 'pending' }),
@@ -148,16 +178,10 @@ beforeEach(() => {
     state.calls.push({ path, options });
     if (path.endsWith('/poll')) return state.answers.shift()?.(state.raised[0]);
     if (path.endsWith('/action-requests')) return raise(options.body);
-    if (options.method === undefined) return { policies: [], immutableDays: 7 };
-    if (options.headers?.['X-Console-Receipt'] === undefined) {
-      const asked = await backupDeleteStep('account backup purge', {
-        subscription: 'sub-1',
-        lineage: LINEAGE,
-      });
-      throw refusal('BACKUP_DELETE_APPROVAL_REQUIRED', asked);
-    }
-    if (state.retryRefusal) throw refusal(state.retryRefusal.code, state.retryRefusal);
-    return state.answer;
+    const read = answerWithoutReceipt(path, options);
+    if (read) return read;
+    await refuseWithoutReceipt(options);
+    return path.endsWith('/orphan') ? nextMark() : state.answer;
   });
   const previous = setDeleteApprovalSeam({
     write: (line) => written.push(line),
@@ -268,6 +292,68 @@ describe('a delete of backups that the account asks a passkey for', () => {
     const said = JSON.stringify([written, out.info.mock.calls, out.success.mock.calls]);
     expect(said).toContain('/account/approve/req-1');
     expect(said).not.toContain('challenge');
+  });
+});
+
+describe('the backups of an app that is deleted', () => {
+  const RECORD = { repositoryGuid: LINEAGE };
+  const UNTIL = '2027-01-05T00:00:00Z';
+  const settle = (purge: boolean, until?: string) =>
+    settleCloudBackups('shop', RECORD, purge, until);
+  const warned = () => out.warn.mock.calls.join('\n');
+
+  it.each([
+    ['the mark', false, undefined],
+    ['the mark for later', false, UNTIL],
+    ['the purge', true, undefined],
+  ])('%s asks a person once', async (_n, purge, until) => {
+    await settle(purge, until);
+    expect(changes()).toHaveLength(2);
+    expect(state.raised).toHaveLength(1);
+  });
+
+  it('asks once also where the mark is sent twice', async () => {
+    state.marks = ['2026-12-28T00:00:00Z'];
+    await settle(false, UNTIL);
+    expect(state.raised).toHaveLength(1);
+  });
+
+  it.each([
+    ['no mark', false, undefined],
+    ['no mark for later', false, UNTIL],
+    ['no purge', true, undefined],
+  ])('without a person: %s, no wait, and the command is named', async (_n, purge, until) => {
+    state.person = false;
+    await settle(purge, until);
+    expect(changes()).toEqual([]);
+    expect(state.raised).toEqual([]);
+    expect(warned()).toMatch(/cloud backups of "shop" stay/);
+    expect(warned()).toContain('rdc backup purge');
+  });
+
+  it('without a person and without backups nothing is said', async () => {
+    Object.assign(state, { person: false, backups: 0 });
+    await settle(false);
+    expect(warned()).toBe('');
+  });
+
+  it.each([false, true])('a decline does not fail the delete (purge %s)', async (purge) => {
+    state.answers = [() => Promise.resolve({ status: 'declined' })];
+    await settle(purge);
+    expect(warned()).toContain('declined');
+    expect(warned()).toContain('rdc backup purge');
+  });
+});
+
+describe('a rule for several apps', () => {
+  it('says before the first link that each one is asked for', async () => {
+    const { sendRule } = await import('../../services/backup/backup-retention.js');
+    state.answers.push(...state.answers);
+    await sendRule({ keepLast: 1 }, [LINEAGE, LINEAGE], {} as never, true);
+    expect(state.raised).toHaveLength(2);
+    const said = written.join('\n');
+    expect(said.split('once for each of the 2 apps')).toHaveLength(2);
+    expect(said.indexOf('once for each')).toBeLessThan(said.indexOf('/approve/'));
   });
 });
 

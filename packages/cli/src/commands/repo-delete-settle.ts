@@ -4,15 +4,21 @@
  */
 
 import { t } from '../i18n/index.js';
-import { accountServerFetch } from '../services/account/account-client.js';
+import {
+  type AccountFetchOptions,
+  accountServerFetch,
+} from '../services/account/account-client.js';
+import { fetchWithDeleteApproval } from '../services/account/delete-approval.js';
 import { settleDeletedRepoLicense } from '../services/account/license-retire.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { dropOpenCancel } from '../services/backup/open-mark-cancels.js';
 import { configService } from '../services/config/config-resources.js';
 import { carriesOtherLineage } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
+import { personIsHere } from '../utils/person-here.js';
 import { purgeLineageRounds } from './backup-purge.js';
-import { sayWhatStays, sayWhoStays } from './repo-delete-backups-left.js';
+import type { BackupManifestsResponse } from './backup-storage.js';
+import { purgeCommand, sayWhatStays, sayWhoStays } from './repo-delete-backups-left.js';
 
 export type DeletedRepoConfig = {
   repositoryGuid: string;
@@ -75,6 +81,9 @@ export async function settleConfigEntry(
  * counts from now. `--purge-backups` deletes them now. A fork shares its
  * parent's lineage, and so does an app that an older rdc restored: a delete leaves the lineage
  * alone, a purge is refused before anything is deleted, and it is said what stays.
+ *
+ * Both take the passkey of a person. Without one at a terminal neither is sent, and nobody is waited for; without the passkey the
+ * backups stay, which is said and does not fail the delete.
  */
 export async function settleCloudBackups(
   name: string,
@@ -88,11 +97,20 @@ export async function settleCloudBackups(
   }
   const lineage = repoConfig.grandGuid ?? repoConfig.repositoryGuid;
   const path = `/account/api/v1/backups/lineages/${encodeURIComponent(lineage)}`;
+  // Before an open cancel is dropped: with no new mark, an earlier one still has to be taken back.
+  if (!personIsHere()) {
+    await sayNeedsPerson(name, lineage, keptUntil);
+    return;
+  }
   // Deleted again, the mark is right again: an open request to take it back must not be sent any more.
   await dropOpenCancel(lineage);
   if (purgeBackups) {
     const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
-    const purged = await purgeLineageRounds(name, lineage, formatSizeBytes);
+    const purged = await purgeLineageRounds(name, lineage, formatSizeBytes).catch(async (error) => {
+      if (await isNotApproved(error, name, lineage, keptUntil)) return undefined;
+      throw error;
+    });
+    if (!purged) return;
     if (purged.delayed) {
       // The repository is gone from the config once this delete settles, so the cancel names the lineage.
       outputService.warn(
@@ -116,10 +134,62 @@ export async function settleCloudBackups(
   await markOrphaned(name, lineage, `${path}/orphan`, keptUntil);
 }
 
+/** The command that deletes the backups later. An app whose disk is kept leaves the config, so its id is named. */
+const laterCommand = async (lineage: string, keptUntil: string | undefined): Promise<string> =>
+  keptUntil === undefined
+    ? (await purgeCommand(lineage)).command
+    : `rdc backup purge --lineage ${lineage}`;
+
+/** Nobody is here to approve, so nothing is sent. Without an account token or without backups there is nothing to say. */
+async function sayNeedsPerson(
+  name: string,
+  lineage: string,
+  keptUntil: string | undefined
+): Promise<void> {
+  if (getSubscriptionTokenState().kind !== 'ready') return;
+  try {
+    const { total, manifests } = await accountServerFetch<BackupManifestsResponse>(
+      `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
+    );
+    if ((total ?? manifests.length) === 0) return;
+  } catch {
+    // Whether there are any cannot be read, so the sentence is said: it is true of none as well.
+  }
+  const command = await laterCommand(lineage, keptUntil);
+  outputService.warn(t('commands.repo.delete.backupsNeedPerson', { repository: name, command }));
+}
+
+/** Whether the error is a person who did not approve, which is said then. */
+async function isNotApproved(
+  error: unknown,
+  name: string,
+  lineage: string,
+  keptUntil: string | undefined
+): Promise<boolean> {
+  const { TapRefusedError } = await import('../services/approval/tap.js');
+  if (!(error instanceof TapRefusedError)) return false;
+  const command = await laterCommand(lineage, keptUntil);
+  const reason = error.message.replace(/\.$/, '');
+  outputService.warn(
+    t('commands.repo.delete.backupsNotApproved', { repository: name, reason, command })
+  );
+  return true;
+}
+
 interface LineageMark {
   /** When the mark takes effect. */
   orphanedAt: string;
   orphanExpiresAt: string;
+}
+
+/** A person is asked once at most, also where the mark is sent twice. */
+function askingOnce(): (path: string, request: AccountFetchOptions) => Promise<LineageMark> {
+  let isAsked = false;
+  const onAsk = () => {
+    isAsked = true;
+  };
+  return (path, request) =>
+    isAsked ? accountServerFetch(path, request) : fetchWithDeleteApproval(path, request, onAsk);
 }
 
 /**
@@ -131,13 +201,11 @@ async function sendMark(
   path: string,
   keptUntil: string | undefined
 ): Promise<LineageMark | undefined> {
-  if (keptUntil === undefined) return await accountServerFetch(path, { method: 'POST' });
+  if (keptUntil === undefined) return await fetchWithDeleteApproval(path, { method: 'POST' });
+  const send = askingOnce();
   // Twice: a mark of an earlier delete stays when it is sent again, and is too early when the end has moved since.
   for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const mark = await accountServerFetch<LineageMark>(path, {
-      method: 'POST',
-      body: { keptUntil },
-    });
+    const mark = await send(path, { method: 'POST', body: { keptUntil } });
     if (Date.parse(mark.orphanedAt) >= Date.parse(keptUntil)) return mark;
     try {
       await accountServerFetch(`${path}/cancel`, { method: 'POST' });
@@ -179,6 +247,7 @@ async function markOrphaned(
   } catch (error) {
     // It has no cloud backups.
     if ((error as { status?: unknown } | null)?.status === 404) return;
+    if (await isNotApproved(error, name, lineage, keptUntil)) return;
     outputService.warn(
       t('commands.repo.delete.backupsOrphanFailed', {
         repository: name,

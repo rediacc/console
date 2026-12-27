@@ -36,6 +36,7 @@ const RETENTION_KNOBS = [
 const BACKUP_DELETE_SLOTS = {
   'account backup snapshot delete': ['subscription', 'lineage', 'snapshot'],
   'account backup purge': ['subscription', 'lineage'],
+  'account backup orphan': ['subscription', 'lineage', 'keptUntil'],
   'account backup retention set': ['subscription', 'lineage', 'stream', ...RETENTION_KNOBS],
   'account backup retention clear': ['subscription', 'lineage', 'stream'],
   'account backup window shorten': ['subscription', 'days'],

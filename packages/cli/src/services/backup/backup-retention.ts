@@ -11,9 +11,10 @@
 
 import { formatDuration, parseDurationSeconds } from '@rediacc/shared/backup/duration';
 import type { RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
+import { t } from '../../i18n/index.js';
 import type { BackupStrategyConfig } from '../../types/index.js';
-import { accountServerFetch } from '../account/account-client.js';
-import { fetchWithDeleteApproval } from '../account/delete-approval.js';
+import { type AccountFetchOptions, accountServerFetch } from '../account/account-client.js';
+import { fetchWithDeleteApproval, sayBeforeAsking } from '../account/delete-approval.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
@@ -274,13 +275,20 @@ function saysHowFar(error: unknown, done: string[], open: string[], config: RdcC
 }
 
 /** `asks`: a person set the rule by hand, so the passkey the account wants is waited for. */
-async function sendRule(
+export async function sendRule(
   rule: RetentionSpec,
   lineages: string[],
   config: RdcConfig,
   asks: boolean
 ): Promise<void> {
-  const send = asks ? fetchWithDeleteApproval : accountServerFetch;
+  const count = lineages.length;
+  let isSaid = count < 2;
+  const sayOften = () => {
+    if (!isSaid) sayBeforeAsking(t('commands.backup.strategy.set.retentionAsksEach', { count }));
+    isSaid = true;
+  };
+  const send = (path: string, options: AccountFetchOptions) =>
+    asks ? fetchWithDeleteApproval(path, options, sayOften) : accountServerFetch(path, options);
   for (const [index, lineageGuid] of lineages.entries()) {
     try {
       await send('/account/api/v1/backups/retention', {

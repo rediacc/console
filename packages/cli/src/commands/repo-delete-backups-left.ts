@@ -16,7 +16,7 @@ const reasonOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /** The command that deletes the lineage whole: by the name of its app, or by the id once that is not in the config. */
-async function purgeCommand(
+export async function purgeCommand(
   lineage: string
 ): Promise<{ command: string; app: string | undefined }> {
   const all = await configService.listRepositories();

@@ -25,6 +25,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
 }));
 
 const mockFetch = vi.hoisted(() => vi.fn());
+// The mark and the purge take the passkey of a person, so one is here; without one: backup-delete-approval.test.ts.
+vi.mock('../../utils/person-here.js', async (original) => ({
+  ...(await original<object>()),
+  personIsHere: () => true,
+}));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 const mockTokenState = vi.hoisted(() => ({ kind: 'ready' as 'ready' | 'missing' }));
 vi.mock('../../services/account/subscription-auth.js', () => ({
