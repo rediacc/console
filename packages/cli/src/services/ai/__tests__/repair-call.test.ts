@@ -1,7 +1,10 @@
 /** A refused tool call is repaired where nothing has to be guessed; the inputs are those a small model really wrote. */
 import { AskFormInputSchema } from '@rediacc/shared/ai/form';
+import { asSchema } from 'ai';
 import { describe, expect, it } from 'vitest';
+import { createRedactor } from '../../redact/redactor.js';
 import { repairCall, repairedInput } from '../repair-call.js';
+import { searchTool } from '../search/tool.js';
 
 const form = (values: Record<string, unknown>) =>
   JSON.stringify({ title: 'Install', commands: [{ pathKey: 'blueprint install', values }] });
@@ -35,6 +38,17 @@ describe('a search', () => {
   it('for a kind that exists stays', () => {
     expect(repairedInput('search', JSON.stringify({ kind: 'docs', query: 'x' }))).toBeUndefined();
   });
+});
+
+it('hands back the whole call with the repaired input, which the tool then takes', async () => {
+  const input = JSON.stringify({ kind: 'blueprint', query: 'monitoring' });
+  const toolCall = { type: 'tool-call', toolCallId: 'c', toolName: 'search', input };
+  const repaired = await repairCall({ toolCall } as never);
+  expect(repaired).toEqual({ ...toolCall, input: '{"query":"monitoring"}' });
+  const schema = asSchema(searchTool(createRedactor()).search?.inputSchema as never);
+  const isTaken = async (text: string) => (await schema.validate?.(JSON.parse(text)))?.success;
+  expect(await isTaken(input)).toBe(false);
+  expect(await isTaken(repaired?.input ?? '{}')).toBe(true);
 });
 
 it('leaves every other tool, and what is no JSON, to the refusal', async () => {

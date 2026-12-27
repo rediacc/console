@@ -321,7 +321,8 @@ describe('what a tool printed, in the answer', () => {
       [1, 2, 3].map((page) => answered('repo_logs', { stdout: line.repeat(6000) }, { page }))
     );
     for (const text of pages) {
-      // Not even the half of one at the edge of a page.
+      // There is a page, and not even the half of a value at its edge.
+      expect(text).toContain('PASSWORD_ADMIN');
       expect(text).not.toContain(TYPED.slice(0, 8));
       expect(text).not.toContain(TYPED.slice(-8));
     }
@@ -331,14 +332,18 @@ describe('what a tool printed, in the answer', () => {
     const world = await boot([
       { grantId: 'g_a', teamId: 'team-a', configId: 'cfg-a', machine: 'machine-a' },
     ]);
+    let thrown = 0;
     dispatchStub.run = () => {
+      thrown += 1;
       throw new Error(`cannot open: password=${TYPED}, key ${KNOWN}`);
     };
-    isClean(
-      await (
-        await call(world, world.grants.g_a as Grant, { tool: 'repo_status', args: GRAND })
-      ).text()
-    );
+    const response = await call(world, world.grants.g_a as Grant, {
+      ...{ tool: 'repo_status', args: GRAND },
+    });
+    const text = await response.text();
+    expect(thrown).toBe(1);
+    expect(text).toContain('cannot open');
+    isClean(text);
   });
 });
 

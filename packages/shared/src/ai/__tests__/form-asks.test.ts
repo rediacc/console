@@ -2,6 +2,7 @@
  * The questions of a blueprint as fields of the form card (BP34 of agent/plans/PLAN-chat-app-installs.md). What must hold
  * first: a secret question is masked by its NAME, for every reader, also one that has never heard of the blueprint.
  */
+
 import { describe, expect, it } from 'vitest';
 import type { StepKey } from '../../advisory/index.js';
 import { CLI_CONTRACT } from '../../cli-contract/index.js';
@@ -22,8 +23,10 @@ import {
   entryOfLayout,
   INSTALL_PATH,
   installProblems,
+  layoutAsks,
   SECRET_PREFIX,
 } from '../form-asks.js';
+import { AiFormLayoutSchema } from '../form-layout.js';
 import { AI_SEALED_ROUTES, aiSummaryOf } from '../sealed-relay.js';
 
 const TYPED = 'winter-Morning-7!';
@@ -178,6 +181,22 @@ it('a form with two installs has the questions of neither app', () => {
     entryOfForm(form, contract, asksOf)(INSTALL_PATH)?.options.map(({ long }) => long) ?? [];
   expect(names(good).some((name) => name.startsWith('answer-'))).toBe(true);
   expect(names(two).some((name) => /^(?:answer|secret)-/.test(name))).toBe(false);
+});
+
+it('the hints of a question reach the layout, each a sentence, and a label is short', () => {
+  const layoutOf = (ask: object) =>
+    layoutAsks(good, () => [{ id: 'reach', label: 'Who?', ...ask }]).asks ?? [];
+  const isLayout = (asks: object[]) =>
+    AiFormLayoutSchema.shape.asks.safeParse(JSON.parse(JSON.stringify(asks))).success;
+  const hinted = layoutOf({ hints: ['No git.', 'No phones.'] });
+  expect(hinted).toEqual([
+    { field: 'answer-reach', label: 'Who?', hints: ['No git.', 'No phones.'] },
+  ]);
+  expect(isLayout(hinted)).toBe(true);
+  expect(layoutOf({})[0]).not.toHaveProperty('hints');
+  // 120 is also the most a question of a package may have (blueprint/manifest.ts).
+  expect(isLayout(layoutOf({ label: 'x'.repeat(120) }))).toBe(true);
+  expect(isLayout(layoutOf({ label: 'x'.repeat(121) }))).toBe(false);
 });
 
 describe('an install that cannot go on a form', () => {

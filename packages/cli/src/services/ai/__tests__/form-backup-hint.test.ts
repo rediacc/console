@@ -30,7 +30,8 @@ const hintFor = async (values: Record<string, string>): Promise<string> =>
     })
   );
 
-it('says that the Free plan has no hosted store, how to see it, and what to do instead', async () => {
+// The executor does not know the plan (form-tool.ts), so the hint is the same for everybody and names the tool that shows it.
+it('says that the store depends on the plan, how to see it, and what to do without it', async () => {
   expect(getPlanLimits('COMMUNITY').storageQuotaBytes).toBe(0);
   const hint = await hintFor({ cron: '0 3 * * *' });
   expect(hint).toContain('needs destination');

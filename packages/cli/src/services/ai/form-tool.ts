@@ -253,7 +253,7 @@ function withheldOptionProblem(input: AskFormInput, index: number): string | nul
  * no hosted storage, and a strategy for it would back up nothing (docs/en/limits-backups.md).
  */
 const STORE_HINT =
-  'The destination "hosted" is the Rediacc backup store, which the Free plan does not have: call backup_usage first. With a quota of 0 the person needs an own S3 or R2 store, registered in the portal; its id goes into target';
+  'The destination "hosted" is the Rediacc backup store, and whether the person has one depends on their plan (the Free plan does not have it): call backup_usage first. With a quota of 0 they need an own S3 or R2 store, registered in the portal; its id goes into target';
 
 /**
  * Why a new backup strategy is refused for what it leaves out. The command saves one without a schedule
