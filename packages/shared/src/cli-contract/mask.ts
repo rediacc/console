@@ -7,8 +7,9 @@
  * positional of that name `sensitive` (the command source declares it, so a secret positional with
  * an innocuous name such as `ref` is masked by contract), or when the contract does not know the
  * key as an option and its name looks sensitive (the fail-closed fallback, which also covers every
- * positional that declares nothing). A known non-sensitive option keeps its value. Nested objects
- * and arrays are scanned for sensitive key names.
+ * positional that declares nothing). A known non-sensitive option keeps its value, except that a key
+ * beginning with `secret-` is masked always: it is a secret question of an app (ask-names.ts), and no
+ * option of a command begins so. Nested objects and arrays are scanned for sensitive key names.
  *
  * A caller that knows the secret values of its session hands them in: each is also masked where it stands inside any
  * other value, such as a password typed into a free-text command. The rest of that text stays.

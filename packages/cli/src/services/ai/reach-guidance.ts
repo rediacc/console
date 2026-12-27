@@ -12,8 +12,10 @@ import type { ExposureState } from '@rediacc/shared/exposure';
 export interface AppReach {
   proposes: ExposureState;
   /** What does not work when a login stands in front of this app. */
-  breaks?: readonly ('phone apps' | 'git' | 'webhooks')[];
+  breaks?: readonly Breakable[];
 }
+
+type Breakable = 'phone apps' | 'git' | 'webhooks';
 
 /** The id of the question; no question of an app may have it. */
 export const REACH_ID = 'reach';
@@ -30,19 +32,20 @@ const ANSWERS: Readonly<Record<ExposureState, string>> = {
 /** Without a word of the app: behind a login, never open. */
 const DEFAULT_REACH: AppReach = { proposes: 'login' };
 
-const listed = (words: readonly string[]): string =>
-  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+/** One sentence for each, so that the page finds the translation of every one (private/account, lib/ai/app-texts.ts). */
+const BREAKS: Readonly<Record<Breakable, string>> = {
+  'phone apps': 'Phone apps do not work with a sign-in.',
+  git: 'Git does not work with a sign-in.',
+  webhooks: 'Webhooks do not work with a sign-in.',
+};
 
 /** The question for one app. */
 export function reachAsk({ proposes, breaks = [] }: AppReach = DEFAULT_REACH): BlueprintAsk {
   const states = Object.keys(ANSWERS) as ExposureState[];
   const ordered = [proposes, ...states.filter((state) => state !== proposes)];
-  const [first = '', ...rest] = listed(breaks);
-  const warning =
-    breaks.length > 0 ? ` ${first.toUpperCase()}${rest.join('')} do not work with a sign-in.` : '';
   return {
     id: REACH_ID,
-    label: `Who will use this app?${warning}`,
+    label: ['Who will use this app?', ...breaks.map((one) => BREAKS[one])].join(' '),
     choices: ordered.map((state) => ANSWERS[state]),
     ...(proposes === 'public' ? {} : { default: ANSWERS[proposes] }),
   };

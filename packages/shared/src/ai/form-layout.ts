@@ -47,7 +47,7 @@ export const AiFormSectionSchema = z.strictObject({
 /** What a question of a blueprint shows beside its field: the page knows no blueprints, so the layout says it. */
 export const AiFormAskSchema = z.strictObject({
   field: FieldNameSchema,
-  label: z.string().min(1).max(120),
+  label: z.string().min(1).max(200),
   choices: z.array(z.string().max(60)).max(8).optional(),
   default: z.string().max(200).optional(),
 });

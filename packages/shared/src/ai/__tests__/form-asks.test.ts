@@ -19,6 +19,7 @@ import {
   askFieldName,
   askValueProblem,
   entryOfForm,
+  entryOfLayout,
   INSTALL_PATH,
   installProblems,
   SECRET_PREFIX,
@@ -143,6 +144,40 @@ describe('the fields of an install', () => {
     const other = { ...INSTALL, pathKey: 'machine add' } as ContractCommand;
     expect(entryOfForm(good, () => other, asksOf)('machine add')).toBe(other);
   });
+});
+
+describe('the questions a layout brought along', () => {
+  const ASKED = [
+    { field: 'answer-title', label: 'Title?', default: 'My site' },
+    { field: 'answer-kind', label: 'Kind?', choices: ['a', 'b'] },
+    { field: 'secret-mail', label: 'Password?', default: 'never' },
+  ];
+  const read = entryOfLayout({ asks: ASKED }, contract)(INSTALL_PATH);
+  const optionOf = (long: string) => read?.options.find((option) => option.long === long);
+
+  it('are options with their words, choices and start value, and a secret one has none', () => {
+    expect(optionOf('answer-title')).toMatchObject({
+      ...{ label: 'Title?', defaultValue: 'My site', mandatory: false, tier: 'common' },
+    });
+    expect(optionOf('answer-kind')).toMatchObject({ choices: ['a', 'b'], mandatory: true });
+    expect(optionOf('secret-mail')).toMatchObject({ sensitive: true, defaultValue: null });
+    expect(optionOf('answer-title')).not.toHaveProperty('sensitive');
+  });
+
+  it('change no other command, and nothing where the layout has none', () => {
+    const other = { pathKey: 'machine add' } as never;
+    expect(entryOfLayout({ asks: ASKED }, () => other)('machine add')).toBe(other);
+    expect(entryOfLayout({}, contract)).toBe(contract);
+  });
+});
+
+it('a form with two installs has the questions of neither app', () => {
+  const [install] = good.commands;
+  const two = { ...good, commands: [install, install] } as typeof good;
+  const names = (form: typeof good) =>
+    entryOfForm(form, contract, asksOf)(INSTALL_PATH)?.options.map(({ long }) => long) ?? [];
+  expect(names(good).some((name) => name.startsWith('answer-'))).toBe(true);
+  expect(names(two).some((name) => /^(?:answer|secret)-/.test(name))).toBe(false);
 });
 
 describe('an install that cannot go on a form', () => {

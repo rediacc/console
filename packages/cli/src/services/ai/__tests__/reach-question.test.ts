@@ -1,4 +1,5 @@
 /** The question who will use an app: the app's proposal first, plain words, and never open without somebody saying so. */
+import { readFileSync } from 'node:fs';
 import { answerProblems, askFieldName } from '@rediacc/shared/ai/form-asks';
 import type { ExposureState } from '@rediacc/shared/exposure';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -63,8 +64,25 @@ describe('the question', () => {
   });
 
   it('says what a sign-in breaks, where it breaks something', () => {
-    expect(question('gitlab')?.label).toContain('Phone apps and git do not work with a sign-in.');
+    expect(question('gitlab')?.label).toBe(
+      'Who will use this app? Phone apps do not work with a sign-in. Git does not work with a sign-in.'
+    );
     expect(question('uptime-kuma')?.label).toBe('Who will use this app?');
+  });
+
+  it('has every sentence and answer in the catalog the page translates from', () => {
+    const file = new URL(
+      '../../../../../../private/account/web/src/i18n/locales/en/appAsks.json',
+      import.meta.url
+    );
+    const { reach } = JSON.parse(readFileSync(file, 'utf8')) as { reach: Record<string, string> };
+    const { label, choices = [] } = reachAsk({
+      proposes: 'login',
+      breaks: ['phone apps', 'git', 'webhooks'],
+    });
+    expect(new Set([...label.split(/(?<=[.?])\s/), ...choices])).toEqual(
+      new Set(Object.values(reach))
+    );
   });
 
   it('is asked of no app that is not offered', () => {
@@ -76,7 +94,7 @@ describe('the question', () => {
       proposes: 'closed',
       breaks: ['phone apps', 'git', 'webhooks'],
     });
-    expect(label.length).toBeLessThanOrEqual(120);
+    expect(label.length).toBeLessThanOrEqual(200);
     for (const choice of choices) expect(choice.length).toBeLessThanOrEqual(60);
   });
 });

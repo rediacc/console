@@ -42,13 +42,23 @@ interface AskedField {
 
 /** A question as the option that the form reads. Its name says whether it is secret. */
 function optionOf({ field, label, choices, default: start }: AskedField): ContractOption {
+  const isSecret = field.startsWith(SECRET_PREFIX);
   return {
-    ...{ flags: `--${field} <value>`, long: field, valueTaking: true, variadic: false },
-    ...{ label, descriptionKey: null, defaultValue: null, tier: 'common' },
+    // The shape of an option, for the form alone: no command takes it. The answers go to the install in an option of
+    // its own, and a secret one beside the command (packages/cli/src/services/serve/form-install.ts).
+    flags: `--${field} <value>`,
+    long: field,
+    valueTaking: true,
+    variadic: false,
     mandatory: start === undefined,
+    // A secret has no value to start from, whatever a manifest says.
+    defaultValue: isSecret ? null : (start ?? null),
+    label,
+    descriptionKey: null,
+    tier: 'common',
     ...(choices ? { choices: [...choices] } : {}),
-    ...(field.startsWith(SECRET_PREFIX) ? { sensitive: true } : {}),
-  } as unknown as ContractOption;
+    ...(isSecret ? { sensitive: true } : {}),
+  };
 }
 
 const askedField = (ask: BlueprintAsk): AskedField => ({ ...ask, field: askFieldName(ask) });
@@ -80,14 +90,15 @@ export function appOf(form: Pick<AskFormInput, 'commands'>): string {
 
 /**
  * The commands as one form reads them: the contract's, and behind the options of an install the questions of the app that
- * this form names. A form has one install at most ({@link installProblems}), so the path is enough to find them.
+ * this form names. A form has one install at most ({@link installProblems}); one with two has no questions at all, so that
+ * the second app is never judged by those of the first.
  */
 export function entryOfForm<E extends FormCommandEntry>(
   form: Pick<AskFormInput, 'commands'>,
   entryOf: (pathKey: string) => E | undefined,
   asksOf: AsksOf
 ): (pathKey: string) => E | undefined {
-  const asks = asksOf(appOf(form)) ?? [];
+  const asks = (installsOf(form).length === 1 ? asksOf(appOf(form)) : undefined) ?? [];
   return (pathKey) => {
     const entry = entryOf(pathKey);
     if (!entry || pathKey !== INSTALL_PATH || asks.length === 0) return entry;
