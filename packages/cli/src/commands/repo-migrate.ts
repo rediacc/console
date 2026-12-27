@@ -1,34 +1,27 @@
 /**
  * Repository live migration command.
  *
- * Two-phase rsync with minimal downtime:
- *   Phase 1: Hot pre-copy (source stays running, bulk transfer)
- *   Phase 2: Cutover (stop source, delta rsync, unmount)
- *   Phase 3: Start on target + DNS switch
+ * The first copy is made while the app runs. Then the machine that it leaves stops it, sends the last changes, puts its own disk
+ * aside and gives the copy its name, and the app starts on the target. Nothing is deleted. How far a move has come is written
+ * on that machine and nowhere else (services/repo/move.ts), so the same command goes on after a break.
  *
  * --checkpoint is refused (utils/no-checkpoint.ts).
  * Optional --provision to auto-create the target machine via cloud provider.
  */
 
-import { DEFAULTS } from '@rediacc/shared/config';
 import { type RepoFamily } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
-import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js';
 import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { storedGrandTag } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor, isBackgroundRequested } from '../services/executor/executor-factory.js';
-import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
-import { planStep } from '../services/jobs/steps.js';
+import type { Moving, SourceSays } from '../services/repo/move.js';
 import { planFamilyMigration } from '../services/repo/repo-family-migrate.js';
-import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
-import {
-  assertTargetTakesRepo,
-  ensureTargetRepoLicense,
-} from '../services/repo-migrate-license.js';
+import { assertTargetTakesRepo } from '../services/repo-migrate-license.js';
+import type { RepositoryConfig } from '../types/index.js';
+import { excludes, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
@@ -37,11 +30,15 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 import { formatStepDuration } from '../utils/timeline.js';
 import { assertBwlimit, bwlimitParam } from './bwlimit-param.js';
-import { autoProvisionTarget, buildPushParams, confirmContactOfNewTarget } from './repo-backup.js';
-import { postRepoUpTasks } from './repo-batch-utils.js';
+import { autoProvisionTarget, confirmContactOfNewTarget } from './repo-backup.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
-import { runMigrateJob } from './repo-migrate-job.js';
-import { carryForkSettings } from './repo-migrate-settings.js';
+import { giveUpMove } from './repo-migrate-abandon.js';
+import { withAwayAsData } from './repo-migrate-away.js';
+import { findUnfinished, howFar, mayMoveForks } from './repo-migrate-before.js';
+import { arrive, reconcileBoth } from './repo-migrate-finish.js';
+import { copyFirst, type MigrateTask, runMigrateJob } from './repo-migrate-job.js';
+import type { MoveOf } from './repo-migrate-said.js';
+import { readForkSettings } from './repo-migrate-settings.js';
 import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
 export { migrateJobSteps } from './repo-migrate-job.js';
@@ -67,6 +64,8 @@ export function registerRepoMigrateCommand(repoCommand: Command): void {
     )
     .option('--skip-dns', t('commands.repo.migrate.optionSkipDns'))
     .option('--keep-source', t('commands.repo.migrate.optionKeepSource'))
+    .option('--abandon', t('commands.repo.migrate.optionAbandon'))
+    .option('-y, --yes', t('options.yes'))
     // --health-window / --health-timeout (spec §5.4) are intentionally NOT registered: the current migrate is a two-phase rsync with no post-cutover health-gate path, so advertising them would render dead console fields and promise behavior that does not run. They return with the gate (as-built §12).
     .option('--debug', t('options.debug'))
     .action(async (ref: string, options: MigrateOptions) => {
@@ -76,6 +75,12 @@ export function registerRepoMigrateCommand(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repoCommand, 'migrate', [
+    excludes('abandon', [
+      ...['provision', 'bwlimit', 'checkpoint', 'delta-base', 'strategy', 'skip-dns'],
+      'keep-source',
+    ]),
+  ]);
 }
 
 export interface MigrateOptions {
@@ -87,28 +92,11 @@ export interface MigrateOptions {
   strategy?: string;
   skipDns?: boolean;
   keepSource?: boolean;
+  /** Give up a move that broke off (repo-migrate-abandon.ts). */
+  abandon?: boolean;
+  yes?: boolean;
   debug?: boolean;
 }
-
-/**
- * The SOURCE datastore every leg of a migration runs against (#74).
- *
- * renet resolves a repo's datastore from the MACHINE VAULT, never from the params
- * bag, so an execution that declares nothing is dispatched against the machine's
- * default docker datastore. Migrate declared nothing on any of its source-side
- * legs, so a repo living in a NAMED datastore failed at the first one with
- * `stat /mnt/rediacc/repositories/<guid>: no such file or directory`, renet
- * looking for the image where the repo has never been.
- *
- * It is captured ONCE, before finalizeCutover rewrites placement to `{machine: to}`,
- * because after that rewrite the derivation answers for the TARGET and the last
- * source-side leg (deleteSourceImage) would go looking on the wrong machine's
- * default. The target side is deliberately left undefined: `buildExtraMachines`
- * gives a peer with no recorded datastore the default mount, so the pushed image
- * lands in the target's DEFAULT datastore, which is exactly what the rewritten
- * `{machine: to}` placement then describes.
- */
-export type SourceDatastore = string | undefined;
 
 /** Check that the repo is not already mounted on the target machine. */
 async function assertNotMountedOnTarget(
@@ -146,69 +134,28 @@ async function assertNotMountedOnTarget(
 }
 
 /**
- * The params of the `repository_migrate` source job: the hot push retains `retainBase` on both machines, the cutover
- * push deltas against `deltaBase` (an explicit `--delta-base`, never pruned) or that base, and prunes it. The seeds
- * pre-seed the destination with the closest relatives first.
+ * The params of the `repository_migrate` source job: the first copy retains `retainBase` on both machines, the last one deltas
+ * against `deltaBase` (an explicit `--delta-base`, never pruned) or that base, and prunes it. The seeds pre-seed the
+ * destination with the closest relatives first. `family` names everything that moves together, the app first, and goes along
+ * also for one alone: a call without it is refused as one of an older rdc.
  */
 export function migrateParams(
-  repoKey: string,
-  repoConfig: {
-    repositoryGuid: string;
-    parentGuid?: string;
-    grandGuid?: string;
-  },
-  to: string,
-  retainBase: string,
-  options: MigrateOptions
+  { move, member, seeds, options }: MigrateTask,
+  { retainBase, firstCopyOnly }: { retainBase: string; firstCopyOnly: boolean }
 ): Record<string, unknown> {
-  const seeds = [
-    ...new Set(
-      [repoConfig.repositoryGuid, repoConfig.parentGuid, repoConfig.grandGuid].filter(
-        (g): g is string => !!g
-      )
-    ),
-  ];
+  const family = move.members.map(({ guid, name }) => ({ guid, name }));
   return {
-    repository: repoKey,
-    to,
+    repository: member.name,
+    to: move.to,
+    family: JSON.stringify(family),
     retainBase,
+    ...(move.keepSource ? { keepSource: true } : {}),
+    ...(firstCopyOnly ? { firstCopyOnly: true } : {}),
     ...(options.deltaBase ? { deltaBase: options.deltaBase } : {}),
     ...(seeds.length > 0 ? { seed: seeds.join(',') } : {}),
     ...(options.strategy ? { strategy: options.strategy } : {}),
-    ...(options.checkpoint ? { checkpoint: true } : {}),
     ...(options.bwlimit === undefined ? {} : { bwlimit: bwlimitParam(options.bwlimit) }),
   };
-}
-
-/** Phase 3: start on the target and switch DNS. Throws when the target does not come up. */
-async function startOnTarget(
-  repoKey: string,
-  to: string,
-  skipDns: boolean,
-  debug: boolean
-): Promise<void> {
-  outputService.info(`  ${t('commands.repo.migrate.startingTarget')}`);
-  await deployRepoKeyIfNeeded(repoKey, to);
-  // The target's licence store holds nothing for this GUID (a licence is bound to its machine, and the push carries none), and renet licenses every `repository_up`. See ensureTargetRepoLicense.
-  await ensureTargetRepoLicense(repoKey, to);
-  // Target side: the push landed the image in the TARGET's default datastore (buildExtraMachines gives a peer with no recorded datastore the default
-  // mount), and placement has already been rewritten to `{machine: to}` to
-  // match. So this leg declares no datastore ON PURPOSE, the source's named mount does not exist here.
-  const result = await getExecutor().execute({
-    functionName: 'repository_up',
-    machineName: to,
-    params: { repository: repoKey },
-    debug,
-    quietSpinners: true,
-  });
-  if (!result.success) {
-    throw new Error(`repository_up failed: ${result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`);
-  }
-  outputService.info(`  ${t('commands.repo.migrate.targetStarted')}`);
-  if (!skipDns) {
-    outputService.info(`  ${t('commands.repo.migrate.switchingDns')}`);
-    await postRepoUpTasks(repoKey, to);
-  }
 }
 
 /**
@@ -227,52 +174,6 @@ async function resolveMigrateEndpoint(name: string): Promise<string> {
     return machineName;
   }
   return name;
-}
-
-/**
- * R3 source disposition: delete the migrated image on the source machine after
- * a fully successful phase 3. Fails SAFE, the move already succeeded, so a
- * failed cleanup NEVER fails the migrate: it warns, leaves the image in place,
- * and names `machine prune` as the sweep. renet deletes an unmounted repo by
- * `name:tag` on the source (the `.interim` state mirror still resolves it after
- * phase 2's unmount).
- */
-async function deleteSourceImage(
-  repoKey: string,
-  from: string,
-  datastore: SourceDatastore,
-  debug: boolean | undefined
-): Promise<void> {
-  outputService.info(`  ${t('commands.repo.migrate.deletingSource', { machine: from })}`);
-  let ok = false;
-  let error: string = DEFAULTS.CLOUD.UNKNOWN_ERROR;
-  try {
-    const result = await getExecutor().execute({
-      functionName: 'repository_delete',
-      machineName: from,
-      datastore,
-      params: { repository: repoKey },
-      debug,
-      quietSpinners: true,
-    });
-    ok = result.success;
-    if (!ok) error = result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR;
-  } catch (err) {
-    error = err instanceof Error ? err.message : String(err);
-  }
-  if (ok) {
-    outputService.info(
-      `  ${t('commands.repo.migrate.sourceDeleted', { name: repoKey, machine: from })}`
-    );
-  } else {
-    outputService.warn(
-      t('commands.repo.migrate.sourceDeleteFailed', {
-        name: repoKey,
-        machine: from,
-        error,
-      })
-    );
-  }
 }
 
 /**
@@ -303,50 +204,162 @@ function hasForks(name: string, family: RepoFamily | undefined): family is RepoF
   return Object.keys(family.tags).some((tg) => tg !== grand);
 }
 
+async function assertMachinesKnown(names: readonly string[]): Promise<void> {
+  const { machines } = await configService.getLocalConfig();
+  const unknown = names.find((name) => !machines[name]);
+  if (unknown !== undefined) {
+    throw new ValidationError(t('errors.machineNotFound', { name: unknown }));
+  }
+}
+
+async function provisionTarget(
+  machine: string,
+  provider: string,
+  from: string,
+  debug: boolean
+): Promise<void> {
+  await confirmContactOfNewTarget(machine);
+  const label = t('commands.repo.migrate.provisioning', { machine, provider });
+  await withSpinner(label, () => autoProvisionTarget(machine, provider, from, debug), label);
+}
+
+/** Everything that moves, the app first, with the relatives that its data can come from. */
+type Planned = Moving & { seeds: string[] };
+
+function planMembers(
+  app: { name: string; repoKey: string; config: RepositoryConfig },
+  family: RepoFamily | undefined,
+  { from, to, datastore, debug }: Pick<Moving, 'from' | 'to' | 'datastore' | 'debug'>
+): Planned[] {
+  const way = { from, to, datastore, debug };
+  if (hasForks(app.name, family)) {
+    return planFamilyMigration(app.name, family).members.map(({ repoKey, guid, seeds }) => ({
+      ...way,
+      guid,
+      name: repoKey,
+      seeds: [guid, ...seeds],
+    }));
+  }
+  const { repositoryGuid: guid, parentGuid, grandGuid } = app.config;
+  const seeds = [guid, parentGuid, grandGuid].filter((one): one is string => !!one);
+  return [{ ...way, guid, name: app.repoKey, seeds: [...new Set(seeds)] }];
+}
+
+type PlannedMove = Omit<MoveOf, 'members'> & { members: readonly Planned[] };
+
 /**
- * The successor of the source job, once it succeeded (PLAN-detached-jobs J4): start on the target and switch DNS,
- * then dispose of the source (R3), strictly in that order and in one step, so a target that did not come up never
- * loses the source copy. The placement rewrite (R1) already ran on the `cutover_complete` marker: after the final
- * delta and the source unmount the target holds the single authoritative copy, so the operator's natural recovery
- * (`rdc repo up <name>`) lands there, and a failure here says so and keeps the source images as recovery material.
- *
- * R3: migrate is a MOVE. Only after the target is up is the source image a nameless orphan, so it is deleted here,
- * strictly LAST. `--keep-source` opts out and warns the leftover is a stray reconcile will flag. The delete fails SAFE:
- * a failed cleanup warns and names `machine prune` as the sweep, and never fails the migrate.
+ * Every question about the two machines, before a byte is copied. The way of each member that has not gone yet, or undefined when a
+ * person says no.
  */
-export async function completeOnTarget(params: {
-  name: string;
-  repoKey: string;
+async function mayStart(
+  move: PlannedMove,
+  yes: boolean | undefined
+): Promise<SourceSays[] | undefined> {
+  const { members, to } = move;
+  const said = await howFar(members);
+  const staying = members.filter((_, i) => said[i].is === 'here');
+  if (staying.length === 0) return said;
+  for (const { name, guid } of staying) await assertNotMountedOnTarget(name, guid, to);
+  const [app, ...forks] = members;
+  // With the app over there already, this run only goes on, and its question has been answered.
+  if (said[0].is !== 'here') return said;
+  await assertTargetTakesRepo(to, app.guid);
+  return (await mayMoveForks(forks, { ...move, yes })) ? said : undefined;
+}
+
+/**
+ * Move an app, and its forks after it. First every member is copied while it runs. Then each one goes by itself, the app first:
+ * its last copy, its start on the target, the word to the source. So each is in one place at any time, and a move that breaks off
+ * goes on with the same command, from what the source says.
+ */
+async function moveAll(
+  move: PlannedMove,
+  said: readonly SourceSays[],
+  options: MigrateOptions,
+  onLastCopy: () => void
+): Promise<'done' | 'pending'> {
+  const tasks = move.members.map(
+    (member): MigrateTask => ({ move, member, seeds: member.seeds, options })
+  );
+  const alone = tasks.length === 1;
+  outputService.info(`\n${t('commands.repo.migrate.phase1')}`);
+  if (!alone && (await copyAll(tasks.filter((_, i) => said[i].is === 'here'))) === 'pending') {
+    return 'pending';
+  }
+  for (const [i, task] of tasks.entries()) {
+    if (!alone) outputService.info(`  ${task.member.name} (${i + 1}/${tasks.length})`);
+    // A refusal at the first one has changed nothing yet, which `isUntouched` reads from it.
+    onLastCopy();
+    if (said[i].is !== 'here') await goOn(task, said[i]);
+    else if ((await runMigrateJob(task, { alone })) === 'pending') return 'pending';
+  }
+  return 'done';
+}
+
+async function copyAll(tasks: readonly MigrateTask[]): Promise<'done' | 'pending'> {
+  for (const task of tasks) {
+    outputService.info(`  ${task.member.name}`);
+    if ((await copyFirst(task)) === 'pending') return 'pending';
+  }
+  return 'done';
+}
+
+/** Whether the machine says that the app is where it was, so that no schedule has anything new to learn. */
+function isUntouched(error: unknown): boolean {
+  const { source } = ((error as { data?: object }).data ?? {}) as { source?: unknown };
+  return source === 'untouched' || source === 'restored';
+}
+
+/** Finish the move of one that an earlier run has left on its way. */
+async function goOn({ move, member, options }: MigrateTask, says: SourceSays): Promise<void> {
+  // What the interrupted run had read is lost. The settings lie beside the disk, so they are asked for once more.
+  const settings = says.is === 'started' ? undefined : await readForkSettings(member);
+  const skipDns = options.skipDns === true;
+  await arrive({ move, member, skipDns, person: isPersonAtTerminal(), settings });
+}
+
+/** The machine that the app leaves, and the datastore it lies in there. */
+interface Way {
   from: string;
-  to: string;
-  skipDns: boolean;
-  keepSource: boolean;
-  sourceDatastore: SourceDatastore;
-  /** Somebody at a terminal ordered the migrate ({@link carryForkSettings}). */
-  person: boolean;
-  debug: boolean;
-}): Promise<void> {
-  const { name, repoKey, from, to } = params;
-  outputService.info(`\n${t('commands.repo.migrate.phase3')}`);
-  await carryForkSettings(params);
+  datastore?: string;
+}
+
+/**
+ * The way of a move to the home that the config names already. The config has the new place as soon as the app is there, so what is
+ * left of that move is on the machine that it left. Undefined when nothing is left.
+ */
+async function wayOfUnfinished(
+  members: readonly Planned[],
+  { name, to }: { name: string; to: string }
+): Promise<Way | undefined> {
+  const unfinished = await findUnfinished(members, { name, to });
+  outputService.info(
+    unfinished
+      ? t('commands.repo.migrate.goesOn', { name, to, from: unfinished.from })
+      : t('commands.repo.migrate.noOpSameHome', { name, machine: to })
+  );
+  return unfinished;
+}
+
+/** The move, and after it the backup units of both machines, unless a job does that or nothing has moved. */
+async function moveAndSchedule(
+  move: PlannedMove,
+  said: readonly SourceSays[],
+  options: MigrateOptions,
+  isJobOnly: boolean
+): Promise<'done' | 'pending'> {
+  let begun = 0;
+  let isUnmoved = false;
   try {
-    await startOnTarget(repoKey, to, params.skipDns, params.debug);
-  } catch (err) {
-    outputService.warn(t('commands.repo.migrate.placementRetryHint', { name, machine: to }));
-    throw err;
+    return await moveAll(move, said, options, () => void begun++);
+  } catch (error) {
+    const isFirst = begun === 0 || (begun === 1 && isUntouched(error));
+    isUnmoved = isFirst && said.every(({ is }) => is === 'here');
+    throw error;
+  } finally {
+    // Also after a break: the members that have gone are backed up from their new home.
+    if (!isJobOnly && !isUnmoved) await reconcileBoth(move);
   }
-  if (from !== to) {
-    if (params.keepSource) {
-      outputService.warn(t('commands.repo.migrate.sourceRetained', { name, machine: from }));
-    } else {
-      await deleteSourceImage(repoKey, from, params.sourceDatastore, params.debug);
-    }
-    // G4: the repo left `from`, so its backup units re-render (the hook warns, never throws).
-    await reconcileBackupSchedules(from);
-  }
-  // G4: the repo joined `to`, so its backup units re-render.
-  await reconcileBackupSchedules(to);
-  outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
 }
 
 export async function migrateRepo(ref: string, options: MigrateOptions): Promise<void> {
@@ -357,233 +370,57 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
 
   // Source is DERIVED from the repo's config placement (spec/03 §2.3): `machineName` is the ref's home machine (a cluster repo's home is its control node). Migrate's data plane (CoW images + rsync/FIEMAP) is runtime-agnostic, so it operates machine<->machine and does not thread kubeCluster (see resolveMigrateEndpoint).
   // `repoKey` (name or name:tag) drives config + renet; `name` is for messages.
-  const { name, repoKey, machineName: from, tag } = await resolveRepoRef(ref);
+  // Whether the app is in its place there is no question for the general check: after the decision of a move it lies aside on
+  // purpose, and this command goes on from there. `howFar` asks both machines, and refuses an app that is really not there.
+  const {
+    name,
+    repoKey,
+    machineName: home,
+    tag,
+  } = await resolveRepoRef(ref, { verifyMount: () => Promise.resolve(true) });
 
   // With --provision the target machine is created below, so it is not yet a
   // known machine/cluster name to resolve; use it verbatim.
   const to = provision ? options.to : await resolveMigrateEndpoint(options.to);
   const migrationStart = Date.now();
 
-  const repoConfig = await configService.getRepository(repoKey);
-  if (!repoConfig) {
+  const config = await configService.getRepository(repoKey);
+  if (!config) {
     throw new ValidationError(t('errors.repositoryNotFound', { name }));
   }
 
   const currentConfig = await configService.getCurrent();
   const family = currentConfig?.resources?.repositories?.[name];
   assertFamilyMigratable(name, tag, family);
-
-  // Same-home no-op: migrating to where the repo already lives is a 0-cost win, not a full self-transfer. --provision always targets a fresh, distinct host.
-  if (!provision && to === from) {
-    outputService.info(t('commands.repo.migrate.noOpSameHome', { name, machine: from }));
+  const membersOf = (way: Way) =>
+    planMembers({ name, repoKey, config }, family, { ...way, to, debug });
+  if (options.abandon) {
+    const members = membersOf({ from: home, datastore: await recordedDatastoreMount(repoKey) });
+    await giveUpMove({ name, from: home, to, keepSource: false, members }, options);
     return;
   }
+  const way =
+    !provision && to === home
+      ? await wayOfUnfinished(membersOf({ from: home }), { name, to })
+      : { from: home, datastore: await recordedDatastoreMount(repoKey) };
+  if (!way) return;
+  const { from } = way;
+  if (provision) await provisionTarget(to, provision, from, !!debug);
 
-  if (provision) {
-    await confirmContactOfNewTarget(to);
-    await withSpinner(
-      t('commands.repo.migrate.provisioning', {
-        machine: to,
-        provider: provision,
-      }),
-      () => autoProvisionTarget(to, provision, from, !!debug),
-      t('commands.repo.migrate.provisioning', {
-        machine: to,
-        provider: provision,
-      })
-    );
-  }
+  await assertMachinesKnown([from, to]);
 
-  const localConfig = await configService.getLocalConfig();
-  if (!localConfig.machines[from]) {
-    throw new ValidationError(t('errors.machineNotFound', { name: from }));
-  }
-  if (!localConfig.machines[to]) {
-    throw new ValidationError(t('errors.machineNotFound', { name: to }));
-  }
+  const move = { name, from, to, keepSource: options.keepSource === true, members: membersOf(way) };
+  const said = await mayStart(move, options.yes);
+  if (!said) return;
 
-  if (from !== to) {
-    await assertNotMountedOnTarget(repoKey, repoConfig.repositoryGuid, to);
-    await assertTargetTakesRepo(to, repoConfig.repositoryGuid);
-  }
-
-  if (hasForks(name, family)) {
-    await migrateFamily({ name, family, from, to, options, migrationStart });
-    return;
-  }
-  await runMigrateJob({
-    name,
-    repoKey,
-    repoConfig,
-    from,
-    to,
-    options,
-    migrationStart,
+  await withAwayAsData({ name, from, to }, async () => {
+    // A lone app in the background ends its move in the step of its job, which writes the backup units itself.
+    const isJobOnly = move.members.length === 1 && said[0].is === 'here';
+    const ended = await moveAndSchedule(move, said, options, isJobOnly);
+    if (ended === 'pending') return;
+    if (!isJobOnly) {
+      outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
+    }
+    outputService.info(`  Total: ${formatStepDuration(Date.now() - migrationStart)}`);
   });
-}
-
-/** What a member job of a family migrate leaves for the loop: the placement flip rides the final member only. */
-export interface FamilyMemberMode {
-  finalMember: boolean;
-}
-
-/**
- * Move a grand with its forks (PLAN-family-loop-migrate Design). Pass 1 pre-seeds every member to the destination
- * with `backup_push`, seeded by its relatives, so each member holds an image under its own GUID there. Pass 2 runs
- * one `repository_migrate` job per member in family order; each bulk push is a delta over the pass-1 copy, so a
- * member's downtime is its cutover. Placement is single-valued per family, so only the final member's job flips it.
- * The members start on the destination after the flip, and the source images go last, only once every member is up.
- * A failure before the final flip leaves placement on the source, and one after it leaves placement on the destination;
- * the source images stay intact either way, and a re-run resumes.
- */
-async function migrateFamily(args: {
-  name: string;
-  family: RepoFamily;
-  from: string;
-  to: string;
-  options: MigrateOptions;
-  migrationStart: number;
-}): Promise<void> {
-  const { name, family, from, to, options } = args;
-  const plan = planFamilyMigration(name, family);
-  if (from !== to) {
-    for (const member of plan.members) {
-      await assertNotMountedOnTarget(member.repoKey, member.guid, to);
-    }
-  }
-  // Captured BEFORE the flip: every source-side leg dispatches against the datastore the family lives in.
-  const sourceDatastore = await recordedDatastoreMount(plan.members[0].repoKey);
-
-  outputService.info(`\n${t('commands.repo.migrate.phase1')}`);
-  for (const seeded of plan.pass1) {
-    const pushed = await preseedMember(seeded, from, to, sourceDatastore, options);
-    if (pushed === 'pending') return;
-  }
-
-  const settled = await runFamilyJobs(plan.pass2, {
-    name,
-    from,
-    to,
-    options,
-    migrationStart: args.migrationStart,
-  });
-  if (settled === 'pending') return;
-  await completeFamilyOnTarget({
-    name,
-    repoKeys: plan.members.map((m) => m.repoKey),
-    from,
-    to,
-    skipDns: options.skipDns === true,
-    keepSource: options.keepSource === true,
-    sourceDatastore,
-    person: isPersonAtTerminal(),
-    debug: options.debug === true,
-  });
-  outputService.info(`  Total: ${formatStepDuration(Date.now() - args.migrationStart)}`);
-}
-
-/** Pass 2: one migrate job per member in family order; only the final member's job flips placement. */
-async function runFamilyJobs(
-  steps: { repoKey: string; finalMember: boolean }[],
-  ctx: {
-    name: string;
-    from: string;
-    to: string;
-    options: MigrateOptions;
-    migrationStart: number;
-  }
-): Promise<'done' | 'pending'> {
-  for (const [index, step] of steps.entries()) {
-    const repoConfig = await configService.getRepository(step.repoKey);
-    if (!repoConfig) {
-      throw new ValidationError(t('errors.repositoryNotFound', { name: step.repoKey }));
-    }
-    outputService.info(`  ${step.repoKey} (${index + 1}/${steps.length})`);
-    const settled = await runMigrateJob(
-      { ...ctx, repoKey: step.repoKey, repoConfig },
-      { finalMember: step.finalMember }
-    );
-    if (settled === 'pending') return 'pending';
-  }
-  return 'done';
-}
-
-/** Pass 1 for one member: a plain seeded `backup_push` of its image to the destination. */
-async function preseedMember(
-  member: { repoKey: string; guid: string; seeds: string[] },
-  from: string,
-  to: string,
-  datastore: SourceDatastore,
-  options: MigrateOptions
-): Promise<'done' | 'pending'> {
-  await deployRepoKeyIfNeeded(member.repoKey, to);
-  // Forced: a copy already on the target under a member's guid is this family's own pre-seed from an interrupted run, since the guid is the family member's alone. migrateFamily's assertNotMountedOnTarget refuses a member mounted there before pass 1, and placement is still on the source. renet refuses a seeded push onto an existing image without --force, so a re-run could never resume; renet's validateRemoteRepoSafety (backup_push.go) runs before the --force test, so a mounted or in-use image is refused under --force too.
-  const { params } = buildPushParams(member.repoKey, member.guid, 'machine', to, { force: true });
-  if (member.seeds.length > 0) params.seed = member.seeds.join(',');
-  if (options.bwlimit !== undefined) params.bwlimit = bwlimitParam(options.bwlimit);
-  const outcome = await runCommandJob(
-    'repo push',
-    {
-      functionName: 'backup_push',
-      machineName: from,
-      datastore,
-      params,
-      ...(options.debug === undefined ? {} : { debug: options.debug }),
-    },
-    [planStep('reportTransfer', { repo: member.repoKey, target: to })]
-  );
-  if (outcome.kind === 'pending') {
-    const code = pendingExitCode(outcome);
-    if (code !== undefined) setExitCode(code);
-    return 'pending';
-  }
-  if (!outcome.result.success) {
-    throw new Error(
-      `backup_push of ${member.repoKey} failed: ${outcome.result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`
-    );
-  }
-  return 'done';
-}
-
-/** The family's last phase: every member starts on the destination, then every source image goes, strictly last. */
-async function completeFamilyOnTarget(params: {
-  name: string;
-  repoKeys: string[];
-  from: string;
-  to: string;
-  skipDns: boolean;
-  keepSource: boolean;
-  sourceDatastore: SourceDatastore;
-  /** Somebody at a terminal ordered the migrate ({@link carryForkSettings}). */
-  person: boolean;
-  debug: boolean;
-}): Promise<void> {
-  const { name, repoKeys, from, to } = params;
-  outputService.info(`\n${t('commands.repo.migrate.phase3')}`);
-  try {
-    for (const repoKey of repoKeys) {
-      await carryForkSettings({ ...params, repoKey });
-      await startOnTarget(repoKey, to, params.skipDns, params.debug);
-    }
-  } catch (err) {
-    outputService.warn(t('commands.repo.migrate.placementRetryHint', { name, machine: to }));
-    throw err;
-  }
-  if (from !== to) {
-    for (const repoKey of repoKeys) {
-      if (params.keepSource) {
-        outputService.warn(
-          t('commands.repo.migrate.sourceRetained', {
-            name: repoKey,
-            machine: from,
-          })
-        );
-      } else {
-        await deleteSourceImage(repoKey, from, params.sourceDatastore, params.debug);
-      }
-    }
-    await reconcileBackupSchedules(from);
-  }
-  await reconcileBackupSchedules(to);
-  outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
 }

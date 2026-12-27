@@ -49,6 +49,7 @@ async function buildReconcileDeps(
   dryRun: boolean | undefined,
   listings: Map<string, ScratchRecord>
 ): Promise<ReconcileDeps> {
+  const { listDeleted } = await import('../services/repo/deleted-week.js');
   const { parseMachineStatus } = await import('../services/machine/machine-status.js');
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const { updateSyncedConfig } = await import('../services/config/synced-write.js');
@@ -63,6 +64,7 @@ async function buildReconcileDeps(
       if (!record.ok) return Promise.reject(new Error(record.error));
       return Promise.resolve(parseMachineStatus(record.value));
     },
+    fetchDeleted: (m) => listDeleted(m, { asIs: true, olderHasNone: true }),
     writeState: dryRun
       ? noop
       : async (updater) => {

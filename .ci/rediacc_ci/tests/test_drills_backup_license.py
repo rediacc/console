@@ -1349,7 +1349,7 @@ def test_the_seeded_repo_is_deleted_and_only_its_guid_purged() -> None:
         lic.ensure_repo_present()
         lic.remove_seeded_repo()
         deletes = [a for a in drill.argvs if a[1:3] == ["repo", "delete"]]
-        assert [a[1:] for a in deletes] == [["repo", "delete", "drill-repo", "-y"]]
+        assert [a[1:] for a in deletes] == [["repo", "delete", "drill-repo", "--now", "-y"]]
         purges = [stdin for cmd, stdin in lic.ssh_calls if cmd == "bash -s"]
         assert len(purges) == 1
         assert purges[0] is not None

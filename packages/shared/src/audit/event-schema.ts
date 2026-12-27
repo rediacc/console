@@ -39,6 +39,7 @@ const machineEventTypes = [
 ] as const;
 
 const repoEventTypes = [
+  'cli.repo.arriving_drop',
   'cli.repo.autostart_disable',
   'cli.repo.autostart_disable_all',
   'cli.repo.autostart_enable',
@@ -49,6 +50,10 @@ const repoEventTypes = [
   'cli.repo.commit_meta',
   'cli.repo.create',
   'cli.repo.delete',
+  'cli.repo.delete_check',
+  'cli.repo.delete_end',
+  'cli.repo.delete_keep',
+  'cli.repo.deleted_list',
   'cli.repo.diff',
   'cli.repo.docker_prune',
   'cli.repo.down',
@@ -72,6 +77,7 @@ const repoEventTypes = [
   'cli.repo.migrate',
   'cli.repo.mismatch',
   'cli.repo.mount',
+  'cli.repo.own_port',
   'cli.repo.ownership',
   'cli.repo.policy_get',
   'cli.repo.policy_set',
@@ -82,6 +88,7 @@ const repoEventTypes = [
   'cli.repo.status',
   'cli.repo.template_apply',
   'cli.repo.trim',
+  'cli.repo.undelete',
   'cli.repo.unmount',
   'cli.repo.up',
   'cli.repo.up_all',

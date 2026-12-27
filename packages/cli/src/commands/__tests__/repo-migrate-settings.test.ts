@@ -22,12 +22,14 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 
 const { VERSION } = await import('../../version.js');
-const { carryForkSettings } = await import('../repo-migrate-settings.js');
+const { applyForkSettings, readForkSettings } = await import('../repo-migrate-settings.js');
 
 const FORK = { repositoryGuid: 'f', grandGuid: 'g', parentGuid: 'g' };
 const ALLOWED = { egress: { mode: 'open' }, workers: { run: true, by: 'person' } };
-const carry = (person: boolean, to = 'm2') =>
-  carryForkSettings({ repoKey: 'shop:try', from: 'm1', to, sourceDatastore: '/data', person });
+const member = { guid: 'f', name: 'shop:try', from: 'm1', to: 'm2', datastore: '/data' };
+/** As a move does it: read before the disk goes aside, and given to the new machine before the first start. */
+const carry = async (person: boolean) =>
+  applyForkSettings({ member, person, settings: await readForkSettings(member) });
 const answers = (...list: unknown[]) => {
   for (const one of list) {
     m.execute.mockResolvedValueOnce({ success: true, stdout: JSON.stringify(one) });
@@ -95,12 +97,11 @@ describe('the settings of a fork that is migrated', () => {
     expect(m.warn).toHaveBeenCalledWith('settingsNotCarried|shop:try|m1|gone');
   });
 
-  it('are no question for an app, nor on the same machine, and a fork without any has none', async () => {
+  it('are no question for an app, and a fork without any has none', async () => {
     m.record = { repositoryGuid: 'a' };
     await carry(true);
-    m.record = FORK;
-    await carry(true, 'm1');
     expect(m.execute).not.toHaveBeenCalled();
+    m.record = FORK;
     answers({});
     await carry(true);
     expect(m.execute).toHaveBeenCalledTimes(1);

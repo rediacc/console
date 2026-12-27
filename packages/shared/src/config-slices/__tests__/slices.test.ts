@@ -4,6 +4,7 @@
  * intents reach only its slice and leaves that did not exist.
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { CLI_CONTRACT } from '../../cli-contract/index.js';
 import {
@@ -328,6 +329,37 @@ describe('write intents', () => {
     );
     // Control: the one spelling, carried by the slice.
     checkWriteIntents(set('/machines/a~0b'), new Set(['/machines/a~0b']), cut);
+  });
+
+  it('an archived record keeps where a machine keeps its disk, and nothing else that a run says', () => {
+    const secrets = { TOKEN: { mode: 'env', value: 'sealed-1' } };
+    const live = { repositoryGuid: 'guid-1', credential: 'key-1', secrets };
+    const cut = { repositories: { shop: { grand: 'latest', tags: { latest: live } } } };
+    const aside = {
+      asideUntil: '2027-01-01T20:15:00Z',
+      asideOn: 'm1',
+      asideIn: WK_DATASTORE_PATH,
+    };
+    const deletedAt = new Date().toISOString();
+    const record = { ...live, name: 'shop', tag: 'latest', deletedAt, ...aside };
+    const intents = diffSections(cut, { deletedRepositories: [record] });
+    expect(intents).toEqual([expect.objectContaining({ op: 'archive', aside })]);
+    expect(JSON.stringify(intents)).not.toMatch(/key-1|sealed-1/);
+    const raw = { v: 1, storeId: 's', configId: 'c', teamId: null, baseVersion: 1, intents };
+    const parsed = parseWriteIntents(JSON.parse(JSON.stringify(raw))).intents;
+    expect(applyWriteIntents(cut, parsed)).toEqual({ deletedRepositories: [record] });
+    // Without a kept disk the deploy secrets stay behind.
+    const plain = applyWriteIntents(cut, [{ ...parsed[0], aside: undefined } as never]);
+    expect(JSON.stringify(plain)).toContain('key-1');
+    expect(JSON.stringify(plain)).not.toContain('sealed-1');
+    for (const bad of [
+      { asideUntil: 'soon', asideOn: 'm1' },
+      { asideUntil: aside.asideUntil },
+      7,
+    ]) {
+      const forged = { ...raw, intents: [{ ...intents[0], aside: bad }] };
+      expect(() => parseWriteIntents(forged)).toThrow('A kept disk names');
+    }
   });
 
   it('drops archive records one by one, so one archived meanwhile keeps its disk key', () => {

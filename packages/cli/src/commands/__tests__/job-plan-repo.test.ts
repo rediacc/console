@@ -33,6 +33,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
     removeRepository: mockRemoveRepository,
     archiveRepository: mockArchiveRepository,
     listRepositories: mockListRepositories,
+    // Whether another machine keeps a disk of it too.
+    listArchivedRepositories: () => Promise.resolve([]),
+    setArchivedAside: vi.fn().mockResolvedValue(undefined),
     applyDefaults: () => Promise.resolve({ team: 't' }),
     resolveDestructiveTarget: (key: string) =>
       Promise.resolve({ key, config: { repositoryGuid: 'g-shop', parentGuid: 'g-grand' } }),
@@ -330,12 +333,15 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
     const del = (repo: CommandT) => registerRepoCreateDeleteCommands(repo);
 
     it('makes one job with the settlement as its success step, and runs it when followed', async () => {
+      const until = '2027-01-01T20:15:00Z';
+      const kept = { guid: 'g-shop', until, earliestEnd: until, sizeOnlyHere: null };
+      answer = { ...FINISHED, stdout: JSON.stringify(kept) };
       await runVerb(del, 'delete', 'shop:latest', '-y');
 
-      expect(executed.map((o) => o.functionName)).toEqual(['repository_delete']);
+      expect(executed.map((o) => o.functionName)).toEqual(['repository_delete_keep']);
       expect(executed[0].machineName).toBe('m1');
       expect(stepNames(executed[0])).toEqual(['settleRepoDelete-guarded']);
-      expect(settle.entry).toHaveBeenCalledTimes(1);
+      expect(settle.license).toHaveBeenCalledTimes(1);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
     });
 

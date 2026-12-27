@@ -33,7 +33,7 @@ rdc machine setup "$M" --yes
 rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
 
 rdc repo delete my-app:test --yes 2>/dev/null || true
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true
 rdc repo create my-app --machine "$M" --size 2G
 # Stage the compose that consumes BOTH secret modes (env interpolation +
 # /run/secrets file mount) so the on-camera `repo up` has something real
@@ -107,4 +107,4 @@ end_recording
 # Cleanup
 rdc repo delete my-app:test --yes --archive-config -y 2>/dev/null || true
 rdc repo down my-app --unmount 2>/dev/null || true
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true

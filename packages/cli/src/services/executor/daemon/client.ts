@@ -20,6 +20,7 @@ import { formatStepDuration, getDoneLine } from '../../../utils/timeline.js';
 import { hearNotice } from '../../core/notices.js';
 import { outputService } from '../../core/output.js';
 import { currentRequestContext, writeStderr } from '../../core/request-context.js';
+import { createAnswerFilter } from '../coded-answer.js';
 import { renderJobEvent, renderJobEventDebug } from '../job-remote.js';
 import { shouldEchoRelayLive, writeWrappedToStderr } from '../output-lines.js';
 import type { ExecuteOptions, ExecuteResult, Executor, RenetEvent } from '../types.js';
@@ -42,6 +43,7 @@ import {
   type StopFrame,
   toWireOptions,
 } from './protocol.js';
+import { errorFromWire } from './wire-error.js';
 
 /** Injectable seams so the client is testable against a fake server on a temp socket. */
 export interface DaemonClientDeps {
@@ -245,7 +247,9 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
       deferredLogs.push(line);
       if (deferredLogs.length > DEFERRED_LOG_LIMIT) deferredLogs.shift();
     };
+    const answers = createAnswerFilter();
     const flushDeferredLogs = (): void => {
+      if (answers.found) return;
       // WRAPPED, via the same helper the direct path uses. These were dumped raw and a 115-column logrus line reached a recorded tutorial through this branch while the other buffer was already fixed.
       for (const line of deferredLogs) writeWrappedToStderr(line);
       deferredLogs.length = 0;
@@ -281,7 +285,9 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
               renderJobEventDebug(frame.event);
               return;
             }
-            routeLogEvent(frame.event, rememberLog, shouldEchoRelayLive(options));
+            const echoAll = shouldEchoRelayLive(options);
+            if (!echoAll && answers.hides(frame.event.msg ?? '')) return;
+            routeLogEvent(frame.event, rememberLog, echoAll);
           }
           return;
         case 'notice':
@@ -301,7 +307,7 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
         case 'error':
           finish(() => {
             flushDeferredLogs();
-            reject(accepted ? new Error(frame.message) : new DaemonUnavailable(frame.message));
+            reject(accepted ? errorFromWire(frame) : new DaemonUnavailable(frame.message));
           });
           return;
         default:

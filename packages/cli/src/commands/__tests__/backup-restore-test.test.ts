@@ -394,7 +394,7 @@ describe('backup verify --restore-test', () => {
     };
     const expectOnlyCopyDeleted = () => {
       expect(deletes()).toHaveLength(1);
-      expect(deletes()[0].params).toEqual({ repository: copyName() });
+      expect(deletes()[0].params).toEqual({ repository: copyName(), now: true });
       expect(deletes()[0].params.repository).not.toBe('shop');
       const removed = mocks.removeRepository.mock.calls.map((c) => String(c[0]));
       expect(removed).toHaveLength(1);

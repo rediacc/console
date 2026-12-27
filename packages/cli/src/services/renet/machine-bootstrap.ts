@@ -15,7 +15,7 @@ import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { writeStdout } from '../core/request-context.js';
-import { createQuietStderrPump } from '../executor/output-lines.js';
+import { createQuietStderrPump } from '../executor/stderr-pump.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from './renet-execution.js';
 

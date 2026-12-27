@@ -141,11 +141,21 @@ const RepoFamilySchema = z.object({
   tags: z.record(TagName, RepoRecordSchema),
 });
 
-// A repository that was deleted is archived without its deploy secrets; one that nobody has deleted (`config prune`) keeps them, sealed like those of a live one. `tag` splits out of the v2 composite `name` string (migration transform 9).
+// A repository that was deleted is archived without its deploy secrets, unless a machine still keeps its disk (`asideUntil`): then the app can come back as it was. One that nobody has deleted (`config prune`) keeps them too, sealed like those of a live one. `tag` splits out of the v2 composite `name` string (migration transform 9).
 const ArchivedRepositorySchema = RepoRecordSchema.extend({
   name: z.string(),
   tag: z.string(),
   deletedAt: z.string(),
+  // Where it lived. Plain names: the machine or the datastore can have left the config since.
+  placement: z
+    .union([z.object({ machine: z.string() }), z.object({ datastore: z.string() })])
+    .optional(),
+  // The machine keeps the deleted disk for a while: until when at the earliest, which machine, and the mount of the datastore it lies in. The machine's own list decides (renet `repository_deleted_list`); these three only say where to ask.
+  asideUntil: z.string().optional(),
+  asideOn: z.string().optional(),
+  asideIn: z.string().optional(),
+  // Why the disk could not be set aside after a move: it still lies in its old place on `asideOn`, and a delete with that machine tries again.
+  asideLeft: z.string().optional(),
 });
 
 // =============================================================================

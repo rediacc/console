@@ -34,6 +34,8 @@ export interface PushResultStats {
   transferMs: number;
   /** The copy at the destination that was put aside, because nothing proved it older (services/repo/put-aside.ts). */
   putAside?: unknown;
+  /** The base for the next push that is on both machines now; an empty `guid` when there is none. Only when one was asked for. */
+  base?: { guid?: unknown; new?: unknown; why?: unknown };
 }
 
 /**

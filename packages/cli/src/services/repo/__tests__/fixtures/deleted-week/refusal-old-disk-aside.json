@@ -1,0 +1,13 @@
+{
+  "code": "old_disk_aside",
+  "message": "shop lives here, and an older disk of it is aside until 2027-01-01T20:15:00Z at the earliest. Nothing was stopped or changed. What becomes of the older one is decided first, by a person",
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "appStopped": false,
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "earliestEnd": "2027-01-01T20:15:00Z",
+  "movedTo": "box2",
+  "unknown": [],
+  "lastWriteHere": "2026-12-26T09:12:44Z",
+  "lastWriteAside": "2026-12-25T20:14:51Z"
+}

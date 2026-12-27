@@ -180,7 +180,10 @@ describe('CLI contract', () => {
     // 160 -> 161: `repo canary status` (PLAN-canary-on-clusters C7) joins EXECUTOR_SERVED, read-only against the session config.
     // 161 -> 162: `machine fingerprint` joins EXECUTOR_SERVED, a read of one address.
     // 162 -> 165: `repo exact-browse enable`, `disable` and `status` (PLAN-backup-toc-exact-opt-in X2) run the repository_exact_browse_* renet functions on the repository's machine, non-interactive once --yes answers, so proxy-capable.
-    expect(proxyCapableCommands().length).toBe(165);
+    // 165 -> 166: `repo deleted list` asks the machines which deleted repositories they still keep; non-interactive, so proxy-capable.
+    // 166 -> 167: `repo undelete` brings one of them back.
+    // 167 -> 168: `repo own-port` gives an app a port of the machine under its own number, or takes it back.
+    expect(proxyCapableCommands().length).toBe(168);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -385,7 +388,7 @@ describe('CLI contract', () => {
   });
 
   it('pins the detachable set to the J0b machine-plane job audit', () => {
-    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these twelve, each with its reason in DETACH_EXCLUSIONS (`stack propose`, PLAN-ai-security-fixes-mobile SL2, runs two fixed listings per container from the operator side). A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
+    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these, each with its reason in DETACH_EXCLUSIONS (`stack propose`, PLAN-ai-security-fixes-mobile SL2, runs two fixed listings per container from the operator side). A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
     const exceptions = CLI_CONTRACT.commands
       .filter((c) => c.proxyCapable && c.plane === 'machine' && c.domain !== 'job' && !c.detachable)
       .map((c) => c.pathKey)
@@ -400,6 +403,9 @@ describe('CLI contract', () => {
       'machine deprovision',
       'machine infra tls push',
       'machine scan-keys',
+      'repo deleted list',
+      'repo own-port',
+      'repo undelete',
       'stack propose',
       'vscode serve status',
       'vscode serve stop',

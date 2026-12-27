@@ -14,7 +14,10 @@ vi.mock('../../../utils/guid-resolver.js', () => ({
 }));
 vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
 vi.mock('../../../services/config/config-resources.js', () => ({
-  configService: { getLocalConfig: () => Promise.reject(new Error('no config in this test')) },
+  configService: {
+    listArchivedRepositories: () => Promise.resolve([]),
+    getLocalConfig: () => Promise.reject(new Error('no config in this test')),
+  },
 }));
 vi.mock('../../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({ execute: () => Promise.reject(new Error('no executor in this test')) }),

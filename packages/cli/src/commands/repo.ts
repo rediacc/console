@@ -24,6 +24,7 @@ import { registerRepoCanaryCommands } from './repo-canary.js';
 import { registerRepoCatCommand } from './repo-cat.js';
 import { registerRepoContainerCommands } from './repo-container.js';
 import { registerRepoCreateDeleteCommands } from './repo-create-delete.js';
+import { registerRepoDeletedCommands } from './repo-deleted.js';
 import { registerRepoDiffCommand } from './repo-diff.js';
 import { registerRepoExactBrowseCommand } from './repo-exact-browse.js';
 import { registerExtendedRepoCommands } from './repo-extended.js';
@@ -42,6 +43,7 @@ import { registerRepoImportCheckCommand } from './repo-import-check.js';
 import { printRepoResult } from './repo-job-outcome.js';
 import { registerRepoMaintenanceCommands } from './repo-maintenance.js';
 import { registerRepoMigrateCommand } from './repo-migrate.js';
+import { registerRepoOwnPortCommand } from './repo-own-port.js';
 import { registerRepoPermissionCommands } from './repo-permission.js';
 import { refOfGuid } from './repo-policy-lineage.js';
 import { registerRepoRepairCommand } from './repo-repair.js';
@@ -49,6 +51,7 @@ import { registerRepoReplicateCommands } from './repo-replicate.js';
 import { registerRepoSecretCommands } from './repo-secret.js';
 import { registerRepoSyncCommands } from './repo-sync.js';
 import { registerRepoTunnelCommand } from './repo-tunnel.js';
+import { registerRepoUndeleteCommand } from './repo-undelete.js';
 import { takeBackParams } from './repo-up-take-back.js';
 
 interface RepoUpSingleOptions {
@@ -211,6 +214,9 @@ export function registerRepoCommands(program: Command): void {
 
   registerRepoImportCheckCommand(repo);
   registerRepoCreateDeleteCommands(repo);
+  registerRepoDeletedCommands(repo);
+  registerRepoUndeleteCommand(repo);
+  registerRepoOwnPortCommand(repo);
 
   // repo up [ref], positional ref (single), or --all --machine <m> (batch).
   repo

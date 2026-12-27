@@ -25,7 +25,8 @@ Every server task has an `rdc` command that runs from the workstation, handles c
 | Stop (`down()`) | `rdc repo down my-app` |
 | Fork (ready in seconds, whatever the size) | `rdc repo fork my-app --tag {tag}` |
 | Grow while running | `rdc repo expand my-app --size 4G` |
-| Delete with all data | `rdc repo delete my-app` |
+| Delete, with the disk kept for at least 7 days | `rdc repo delete my-app` |
+| Bring back a deleted app | `rdc repo undelete my-app` |
 
 ## Compose and Docker
 

@@ -31,6 +31,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
     resolveDestructiveTarget: (key: string) =>
       Promise.resolve({ key, config: { repositoryGuid: 'g1' } }),
     getRepository: () => Promise.resolve({ repositoryGuid: 'g1' }),
+    getLiveGrand: () => Promise.resolve({ repositoryGuid: 'g1' }),
+    listRepositories: () => Promise.resolve([]),
+    listArchivedRepositories: () => Promise.resolve([]),
     // No readable config: the gone-machine probe answers undefined and the machine-side path runs.
     getCurrent: () => Promise.resolve(undefined),
   },
@@ -51,6 +54,11 @@ vi.mock('../../remote/vscode/index.js', () => ({
 const reconcile = vi.hoisted(() => ({ fn: vi.fn() }));
 vi.mock('../../services/backup/repo-change-hook.js', () => ({
   reconcileBackupSchedules: reconcile.fn,
+}));
+// The suite can itself run under an agent, and only a person may pass --now.
+vi.mock('../../utils/agent-guard.js', async (orig) => ({
+  ...(await orig<object>()),
+  isAgentEnvironment: () => false,
 }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
@@ -112,6 +120,9 @@ const run = async (...args: string[]) => {
   await repo.parseAsync(['node', 'x', 'delete', ...args]);
 };
 
+const calledFunctions = () =>
+  resolve.exec.mock.calls.map(([call]) => (call as { functionName: string }).functionName);
+
 const base = { name: 'mautic', repoKey: 'mautic:readcap', machineName: 'hostinger' };
 
 /** A repository of a cluster cannot be deleted by itself. renet refuses it as well; an older one said that all was done. */
@@ -152,10 +163,8 @@ describe('repo delete of a Kubernetes repository', () => {
   it('settles nothing either when only renet knows that it is one', async () => {
     resolve.ref.mockResolvedValue(base);
     resolve.exec.mockResolvedValue({ success: false, exitCode: 1, error: 'is a Kubernetes one' });
-    const exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
     await run('mautic:readcap', '-y');
-    expect(exit).toHaveBeenCalledWith(1);
-    exit.mockRestore();
+    expect(process.exitCode).toBe(1);
     for (const step of [settle.entry, settle.backups, settle.license, reconcile.fn]) {
       expect(step).not.toHaveBeenCalled();
     }
@@ -171,9 +180,18 @@ describe('repo delete converges after a partial failure', () => {
     settle.backups.mockReset().mockResolvedValue(undefined);
     settle.license.mockReset().mockResolvedValue(undefined);
     reconcile.fn.mockReset().mockResolvedValue(undefined);
-    resolve.exec
-      .mockReset()
-      .mockResolvedValue({ success: true, stdout: '', stderr: '', exitCode: 0 });
+    // Nothing lies aside on this machine, and a delete at once says nothing more than that it is done.
+    resolve.exec.mockReset().mockImplementation(({ functionName }: { functionName: string }) =>
+      Promise.resolve({
+        success: true,
+        stdout:
+          functionName === 'repository_deleted_list'
+            ? '{"deleted":[],"error":null,"lives":false}'
+            : '',
+        stderr: '',
+        exitCode: 0,
+      })
+    );
     resolve.ref.mockReset().mockResolvedValue(base);
   });
 
@@ -181,10 +199,10 @@ describe('repo delete converges after a partial failure', () => {
     settle.entry.mockRejectedValue(
       new RemoteWriteFailedClosedError('rediacc', WK_ACCOUNT_DEFAULT_ORIGIN, new Error('down'))
     );
-    await run('mautic:readcap', '-y');
-    expect(resolve.exec).toHaveBeenCalledTimes(1);
+    await run('mautic:readcap', '--now', '-y');
+    expect(calledFunctions()).toEqual(['repository_deleted_list', 'repository_delete']);
     expect(warnings[0]).toContain('commands.repo.delete.configSaveFailed');
-    expect(warnings[0]).toContain('rdc repo delete mautic:readcap -y');
+    expect(warnings[0]).toContain('rdc repo delete mautic:readcap --now -y');
     // The step failed, so the command does not exit 0.
     expect(process.exitCode).toBe(1);
     // The steps after the config save are deferred to the retry (see handleDeleteSuccess).
@@ -196,7 +214,7 @@ describe('repo delete converges after a partial failure', () => {
   it('a retry whose image is already gone skips the machine and still settles the config, rc 0', async () => {
     resolve.ref.mockResolvedValue({ ...base, imageAbsent: true });
     await run('mautic:readcap', '-y');
-    expect(resolve.exec).not.toHaveBeenCalled();
+    expect(calledFunctions()).toEqual(['repository_deleted_list']);
     expect(settle.entry).toHaveBeenCalledWith(
       'mautic:readcap',
       'hostinger',
@@ -211,8 +229,8 @@ describe('repo delete converges after a partial failure', () => {
   });
 
   it('the normal path deletes on the machine, then settles the config', async () => {
-    await run('mautic:readcap', '-y');
-    expect(resolve.exec).toHaveBeenCalledTimes(1);
+    await run('mautic:readcap', '--now', '-y');
+    expect(calledFunctions()).toEqual(['repository_deleted_list', 'repository_delete']);
     expect(settle.entry).toHaveBeenCalledTimes(1);
     expect(failures.handled).toHaveLength(0);
   });

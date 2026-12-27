@@ -22,8 +22,8 @@ proofs:
     ref: agent:repository_migrate.go#runMigrate
     hash: 'a74d0995cd45'
   - id: move-start
-    ref: packages/cli/src/commands/repo-migrate.ts#startOnTarget
-    hash: '84a2ef9773e0'
+    ref: packages/cli/src/commands/repo-migrate-finish.ts#startThere
+    hash: 'fdedc0a4d73b'
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -66,7 +66,7 @@ On the target, `pulse` is mounted, Docker is up, containers running.
 
 <TutorialStep number={4} />
 
-Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next [delta transfer](/en/docs/tutorial-delta-transfer), so a later push back is cheap.
+Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row in the recording with a GUID for a name is not the app. It is a frozen copy that the transfer used. The source also keeps the old disk for at least 7 days, and `rdc repo deleted list` shows it. [The way back](/en/docs/repositories-migrate#the-old-disk) starts from that disk.
 
 ## Step 5: The app on the new machine
 {/* proof: memory-counter, heartbeat-beat */}

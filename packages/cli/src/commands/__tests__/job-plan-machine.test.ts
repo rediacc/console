@@ -54,6 +54,7 @@ vi.mock('../../services/account/license-contact.js', () => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listArchivedRepositories: () => Promise.resolve([]),
     // m1 is registered with a datastore for every test in this file: machine health reads it into the list-all args
     // (see the health test), and setup and provision only need the machine to exist.
     getLocalConfig: async () => ({
@@ -521,7 +522,10 @@ describe('machine health', () => {
     expect(mocks.print).toHaveBeenCalledTimes(1);
     expect(mocks.print.mock.calls[0][0]).toHaveProperty('healthy');
     // The repo health read ran once, scoped to every repo in monitoring mode, and its answer was folded (not a failed read).
-    expect(repoHealthCalls).toHaveLength(1);
+    // Beside it, one question about the deleted repositories, which takes the renet that the machine has.
+    expect(repoHealthCalls.slice(1)).toMatchObject([
+      { functionName: 'repository_deleted_list', machineName: 'm1', probe: true, asIs: true },
+    ]);
     expect(repoHealthCalls[0]).toMatchObject({
       functionName: 'repository_health',
       machineName: 'm1',

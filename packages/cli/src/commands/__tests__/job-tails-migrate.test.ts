@@ -1,8 +1,8 @@
 /**
  * PLAN-detached-jobs J4, the compound class: `repo migrate` runs `repository_migrate` as its one source job, and the
- * rest (the placement rewrite on the cutover marker, the report, the target up with DNS, the source delete and the
- * backup-unit re-render) is the plan on the ticket. Under `--background` the command returns at the job start with the
- * three steps recorded and no second machine call; followed, the target is brought up once and the source deleted once.
+ * rest (the placement rewrite on the cutover marker, the report, the target up with DNS, the word to the source and
+ * the backup-unit re-render) is the plan on the ticket. Under `--background` the command returns at the job start with the
+ * three steps recorded and no second machine call; followed, the target is brought up once and the source told once.
  *
  * The source job is a recording fake behind the runCommandJob seam; the plain executor, which a step's own calls go
  * through, is a second recorder, so a client second leg shows up as a call in it.
@@ -29,6 +29,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
       machines: { 'src-machine': { ip: '10.0.0.1' }, 'dst-machine': { ip: '10.0.0.2' } },
     }),
     setRepositoryPlacement: mockSetRepositoryPlacement,
+    listArchivedRepositories: () => Promise.resolve([]),
+    listRepositories: () => Promise.resolve([]),
+    setArchivedAside: vi.fn().mockResolvedValue(undefined),
   },
 }));
 vi.mock('../../services/config/network-id-discovery.js', async (importOriginal) => ({
@@ -80,12 +83,14 @@ vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn() },
 }));
 
+const { MovingMachines } = await import('./moving-machines.js');
 const { setCommandJobDeps } = await import('../../services/jobs/command-job.js');
 const { TicketStore } = await import('../../services/jobs/ticket-store.js');
 const { migrateRepo } = await import('../repo-migrate.js');
 
 type Executed = Record<string, unknown> & { functionName: string; jobSteps?: { name: string }[] };
 
+const GUID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const MARKER = [{ name: 'cutover_complete', duration_ms: 1 }];
 const FINISHED = {
   success: true,
@@ -111,6 +116,7 @@ let dir: string;
 let store: InstanceType<typeof TicketStore>;
 let jobCalls: Executed[];
 let answer: Record<string, unknown>;
+let machines: InstanceType<typeof MovingMachines>;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -118,18 +124,26 @@ beforeEach(() => {
   store = new TicketStore('test', dir);
   jobCalls = [];
   answer = FINISHED;
+  machines = new MovingMachines('src-machine', () => GUID);
   mockGetRepository.mockResolvedValue({
-    repositoryGuid: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    repositoryGuid: GUID,
     tag: 'latest',
     networkId: 100,
   });
-  mockSetRepositoryPlacement.mockResolvedValue(undefined);
-  mockPlainExecute.mockResolvedValue({ success: true, stdout: '' });
+  mockSetRepositoryPlacement.mockImplementation((_name: string, placement: object) => {
+    mockGetRepository.mockResolvedValue({ repositoryGuid: GUID, tag: 'latest', placement });
+    return Promise.resolve();
+  });
+  mockPlainExecute.mockImplementation((call: Executed) =>
+    Promise.resolve({ success: true, exitCode: 0, stdout: machines.answer(call) ?? '' })
+  );
   setCommandJobDeps({
     executor: () => ({
       execute: (options) => {
         jobCalls.push(options as unknown as Executed);
-        return Promise.resolve(answer as never);
+        const isDone = answer === FINISHED;
+        const said = isDone && { stdout: machines.answer(options as unknown as Executed) };
+        return Promise.resolve({ ...answer, ...said } as never);
       },
     }),
     store: () => store,
@@ -149,11 +163,13 @@ afterEach(() => {
   process.exitCode = 0;
 });
 
-/** The step's own machine calls; only the read-only `repository_list` mounted-on-target probe before the job is not a second leg, so a real leg that happened to set `probe` still shows. */
+const QUESTIONS: ReadonlySet<string> = new Set(['repository_list', 'repository_deleted_list']);
+
+/** The step's own machine calls; the read-only questions before the job are no second leg; a real leg that happened to set `probe` still shows. */
 const plainCalls = () =>
   mockPlainExecute.mock.calls
     .map((c) => c[0] as { functionName: string; machineName: string; probe?: boolean })
-    .filter((c) => !(c.probe === true && c.functionName === 'repository_list'));
+    .filter((c) => !(c.probe === true && QUESTIONS.has(c.functionName)));
 
 describe('repo migrate (the compound class: one repository_migrate job and a plan)', () => {
   it('under --background returns at the one job start, with the plan on the ticket and no second leg', async () => {
@@ -163,10 +179,10 @@ describe('repo migrate (the compound class: one repository_migrate job and a pla
     expect(jobCalls.map((o) => o.functionName)).toEqual(['repository_migrate']);
     expect(jobCalls[0].machineName).toBe('src-machine');
     expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
-      'migratePlacement-guarded',
+      'moveArrived',
       'reportMigrateResult',
       'reportTransfer',
-      'migrateComplete-guarded',
+      'moveComplete',
     ]);
     expect(plainCalls()).toEqual([]);
     expect(mockSetRepositoryPlacement).not.toHaveBeenCalled();
@@ -176,36 +192,35 @@ describe('repo migrate (the compound class: one repository_migrate job and a pla
     expect(ticket.stepsDone).toEqual([]);
   });
 
-  it('control: followed, the target comes up once, the source is deleted once and placement moves once', async () => {
+  it('control: followed, the target comes up once, the source is told once and placement moves once', async () => {
     await migrateRepo('app', { to: 'dst-machine', skipDns: true });
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['repository_migrate']);
     expect(plainCalls().map((c) => [c.functionName, c.machineName])).toEqual([
       ['repository_up', 'dst-machine'],
-      ['repository_delete', 'src-machine'],
+      ['repository_move_confirm', 'src-machine'],
     ]);
     expect(mockSetRepositoryPlacement).toHaveBeenCalledExactlyOnceWith('app', {
       machine: 'dst-machine',
     });
     expect(mockReconcile.mock.calls.map((c) => c[0])).toEqual(['src-machine', 'dst-machine']);
     expect(store.tickets()[0].stepsDone).toEqual([
-      'migratePlacement-guarded',
+      'moveArrived',
       'reportMigrateResult',
       'reportTransfer',
-      'migrateComplete-guarded',
+      'moveComplete',
     ]);
   });
 
-  it('control: --keep-source followed leaves the source image in place', async () => {
+  it('control: --keep-source goes to the machine that keeps it', async () => {
     await migrateRepo('app', { to: 'dst-machine', skipDns: true, keepSource: true });
-
-    expect(plainCalls().map((c) => c.functionName)).toEqual(['repository_up']);
+    expect(jobCalls[0].params).toMatchObject({ keepSource: true });
   });
 
   it('a failed job before the cutover runs no step and leaves placement on the source', async () => {
     answer = FAILED;
     await expect(migrateRepo('app', { to: 'dst-machine', skipDns: true })).rejects.toThrow(
-      /repository_migrate failed/
+      /noAnswer/
     );
 
     expect(plainCalls()).toEqual([]);

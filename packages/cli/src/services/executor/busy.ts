@@ -1,0 +1,166 @@
+/**
+ * What rdc says when something else has the app. Two sides can find that out: the start of a job, which meets another job of rdc,
+ * and the engine, which meets a lock (a backup of the machine's own schedule, for one). A person reads the same words for both.
+ */
+
+import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
+import { t } from '../../i18n/index.js';
+import type { NextAction } from '../../types/errors.js';
+import { busy, type CliExitError, type CliExitErrorOptions } from '../../utils/cli-exit-error.js';
+import { utcTime } from '../../utils/utc-time.js';
+import { codedAnswerIn } from './coded-answer.js';
+import type { ExecuteOptions, ExecuteResult } from './types.js';
+
+/** What has the app, as far as the machine says it. */
+export interface BusyWith {
+  /** The function of the job, or the command of the process. */
+  work?: string;
+  /** The name of the app, or its GUID where the config is not at hand. */
+  app?: string;
+  machine: string;
+  since?: string;
+  jobId?: string;
+  /** The whole text of the engine, where its answer has a code. */
+  said?: string;
+  /** What the engine adds: how long it can take, and how to end it. */
+  advice?: string;
+}
+
+type Kind = 'backup' | 'start' | 'stop' | 'copy' | 'move' | 'restore' | 'delete';
+
+/** A function of a job (`repository_up`) or the words of a command (`renet repository up`), in one spelling. */
+const KINDS: Readonly<Record<string, Kind>> = {
+  backup_snapshot: 'backup',
+  backup_unit: 'backup',
+  backup_push: 'copy',
+  backup_pull: 'restore',
+  backup_restore: 'restore',
+  backup_restore_path: 'restore',
+  repository_up: 'start',
+  repository_mount: 'start',
+  repository_down: 'stop',
+  repository_unmount: 'stop',
+  repository_fork: 'copy',
+  repository_migrate: 'move',
+  repository_delete: 'delete',
+};
+
+const WORDS: Readonly<Record<Kind, () => string>> = {
+  backup: () => t('errors.jobs.work.backup'),
+  start: () => t('errors.jobs.work.start'),
+  stop: () => t('errors.jobs.work.stop'),
+  copy: () => t('errors.jobs.work.copy'),
+  move: () => t('errors.jobs.work.move'),
+  restore: () => t('errors.jobs.work.restore'),
+  delete: () => t('errors.jobs.work.delete'),
+};
+
+const kindOf = (work: string | undefined): Kind | undefined => {
+  const name = (work ?? '').replace(/^renet /, '').replaceAll(/[ -]/g, '_');
+  return Object.hasOwn(KINDS, name) ? KINDS[name] : undefined;
+};
+
+/**
+ * Work that can have the app stopped, so that ending it is no advice. A cold backup and a move start the app again when they are
+ * ended, but systemd gives the unit of a job 90 seconds for that and then kills it. Neither says in its record whether it has
+ * stopped the app.
+ */
+const canHaveItStopped = (work: string | undefined): boolean => {
+  const kind = kindOf(work);
+  return kind === 'backup' || kind === 'move';
+};
+
+/** "Refused: a backup of shop has been running on r401a since ... (job ...). Nothing was started." */
+export function busyMessage({ work, app, machine, since, jobId, said }: BusyWith): string {
+  if (said !== undefined) return said;
+  const kind = kindOf(work);
+  const what = kind ? WORDS[kind]() : (work ?? t('errors.jobs.work.other'));
+  return t('errors.jobs.refused', {
+    what: app ? t('errors.jobs.work.of', { what, app: app.replace(/:latest$/, '') }) : what,
+    machine,
+    since: since ? t('errors.jobs.since', { when: utcTime(since) }) : '',
+    job: jobId ? t('errors.jobs.holderJob', { id: jobId }) : '',
+  });
+}
+
+function nextOf({ work, machine, jobId }: BusyWith): NextAction {
+  const isBackup = kindOf(work) === 'backup';
+  if (!jobId) {
+    return {
+      summary: t('errors.jobs.waitThenAgain'),
+      options: isBackup
+        ? [{ description: t('errors.jobs.seeBackups'), run: `rdc backup status -m ${machine}` }]
+        : [],
+    };
+  }
+  const wait = { description: t('errors.jobs.wait'), run: `rdc job wait ${jobId} -m ${machine}` };
+  const cancel = {
+    description: t('errors.jobs.orStopIt'),
+    run: `rdc job cancel ${jobId} -m ${machine}`,
+  };
+  return {
+    summary: t('errors.jobs.waitThenAgain'),
+    options: canHaveItStopped(work) ? [wait] : [wait, cancel],
+  };
+}
+
+/** The options of the refusal (exit 15): the same command can succeed later as it is. */
+export const busyOptions = (by: BusyWith): CliExitErrorOptions => ({
+  retryable: true,
+  next: nextOf(by),
+  ...(by.advice && by.said === undefined ? { details: [by.advice] } : {}),
+});
+
+export const busyError = (by: BusyWith): CliExitError => busy(busyMessage(by), busyOptions(by));
+
+/** The other job of a refused start. Jobs of one repository meet only on the same one, so it is the one the command names. */
+export function busyWithJob(
+  overlap: JobOverlap | undefined,
+  { machineName, params }: Pick<ExecuteOptions, 'machineName' | 'params'>
+): BusyWith {
+  if (!overlap) return { machine: machineName };
+  const own = typeof params?.repository === 'string' ? params.repository : undefined;
+  const isSame = overlap.repoGuid !== undefined && overlap.lockClass?.startsWith('repo-') === true;
+  return {
+    work: overlap.function ?? overlap.command,
+    app: overlap.repo ?? (isSame ? own : undefined) ?? overlap.repoGuid,
+    machine: machineName,
+    since: overlap.startedAt,
+    jobId: overlap.jobId,
+  };
+}
+
+/** `repository '<guid>': another operation is in progress: renet backup snapshot (process 813, since <time>). <advice>` */
+const ENGINE =
+  /repository '([^']+)': another operation is in progress(?:: ([^(\n]+?) \(process \d+(?:, since ([^)\s]+))?\)([^\n]*))?/;
+
+/** What has the app by the words of a call that failed on a lock, or undefined for every other failure. */
+export function busyInAnswer(
+  result: Pick<ExecuteResult, 'success' | 'error' | 'stderr' | 'stdout'>,
+  { machineName, params }: Pick<ExecuteOptions, 'machineName' | 'params'>
+): BusyWith | undefined {
+  if (result.success) return undefined;
+  const found = [result.error, result.stderr, result.stdout]
+    .map((text) => (text ? ENGINE.exec(text) : null))
+    .find((match) => match !== null);
+  if (!found) return undefined;
+  const answer = codedAnswerIn([result.stderr, result.stdout].filter(Boolean).join('\n'));
+  // Another refusal can name the lock in passing.
+  if (answer && answer.code !== 'busy') return undefined;
+  const [, guid, work, since, rest] = found;
+  // The text can stand in a line of JSON, which goes on after it.
+  const advice = rest?.split(/\\n|\\"|"/)[0].replace(/^[.,\s]+/, '');
+  return {
+    // A job of rdc is a process `renet job run`, which does not say what it does.
+    ...(work && work !== 'renet job run' ? { work } : {}),
+    app: typeof params?.repository === 'string' ? params.repository : guid,
+    machine: machineName,
+    ...(answer ? { said: answer.message } : {}),
+    ...(since ? { since } : {}),
+    ...(advice ? { advice } : {}),
+  };
+}
+
+/** The error of a call that failed: the refusal while something else has the app, or `words`. */
+export const callFailed = (result: Pick<ExecuteResult, 'busyWith'>, words: string): Error =>
+  result.busyWith ? busyError(result.busyWith) : new Error(words);

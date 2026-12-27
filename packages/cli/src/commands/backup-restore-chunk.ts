@@ -20,6 +20,7 @@ import {
   runCommandJob,
 } from '../services/jobs/command-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
+import { notRunningYet } from '../services/repo/never-started.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -32,7 +33,7 @@ import {
   parseVerifyVerdict,
   type RestoreStats,
 } from './backup-storage-parser.js';
-import { dropRegistrationAfterFailure } from './registration-cleanup.js';
+import { dropRegistrationAfterFailure, startOrDrop } from './registration-cleanup.js';
 
 /**
  * A snapshot id as `MintSnapshotID` writes it: RFC3339-basic UTC, a dash, and
@@ -299,41 +300,49 @@ export async function runChunkRestore(args: {
     await dropRegistrationAfterFailure(targetName, args.registered);
     throw error;
   }
-  const outcome = await runCommandJob(
-    'backup restore',
-    {
-      functionName: 'backup_restore',
-      machineName: targetMachine,
-      datastore,
-      params: {
-        repository: targetName,
-        lineage,
-        at: snapshotId,
-        dry_run: false,
-        no_seed: noSeed,
-        ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
-        ...(args.salvage ? { salvage: true } : {}),
-        ...(args.copy ? { fork: true } : {}),
-        ...storeParam(args.store ?? HOME_STORE),
+  const entry = { name: targetName, guid: args.registered };
+  const outcome = await startOrDrop(entry, () =>
+    runCommandJob(
+      'backup restore',
+      {
+        functionName: 'backup_restore',
+        machineName: targetMachine,
+        datastore,
+        params: {
+          repository: targetName,
+          lineage,
+          at: snapshotId,
+          dry_run: false,
+          no_seed: noSeed,
+          ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
+          ...(args.salvage ? { salvage: true } : {}),
+          ...(args.copy ? { fork: true } : {}),
+          ...storeParam(args.store ?? HOME_STORE),
+        },
+        debug,
+        // The record on stdout carries the restore's measurements; without capture they are dropped.
+        captureOutput: true,
       },
-      debug,
-      // The record on stdout carries the restore's measurements; without capture they are dropped.
-      captureOutput: true,
-    },
-    [
-      planStep('recordBackupRun', { repo: targetName, kind: 'restore', status: 'ok', snapshotId }),
-      planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore', snapshotId }),
-      ...args.after,
-    ]
+      [
+        planStep('recordBackupRun', {
+          repo: targetName,
+          kind: 'restore',
+          status: 'ok',
+          snapshotId,
+        }),
+        planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore', snapshotId }),
+        ...args.after,
+      ]
+    )
   );
   if (outcome.kind === 'finished' && !outcome.result.success) {
-    const { exitCode, error, errorCode, stdout, stderr } = outcome.result;
-    const failure = { exitCode, error, errorCode, stdout, stderr };
+    const { exitCode, error, errorCode, stdout, stderr, busyWith } = outcome.result;
+    const failure = { exitCode, error, errorCode, stdout, stderr, busyWith };
     if (await args.deferIf?.(failure)) return { ok: false, failure, rendered: false };
-    settleRestore(outcome, targetName, targetMachine);
+    settleRestore(outcome, targetName, targetMachine, args.after);
     return { ok: false, failure, rendered: true };
   }
-  settleRestore(outcome, targetName, targetMachine);
+  settleRestore(outcome, targetName, targetMachine, args.after);
   return { ok: true };
 }
 
@@ -453,7 +462,9 @@ bindStepHandler('restoreDeploy', async ({ machine, params }) => {
 export function settleRestore(
   outcome: CommandJobOutcome,
   targetName: string,
-  targetMachine: string
+  targetMachine: string,
+  /** The steps after the restore; one of them starts it with `--up`. */
+  after: readonly PlannedStep[]
 ): void {
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);
@@ -470,6 +481,9 @@ export function settleRestore(
   outputService.success(
     t('commands.backup.restore.restored', { name: targetName, machine: targetMachine })
   );
+  if (!after.some(({ name }) => name === 'restoreDeploy')) {
+    outputService.info(notRunningYet(targetName));
+  }
 }
 
 /** Deploy a restored repo (`--up`), rendering the health-gate outcome. */

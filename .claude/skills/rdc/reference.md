@@ -1200,16 +1200,53 @@ Create a new repository. State its home once: a machine or a datastore.
 
 ### rdc repo delete <ref>
 
-Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.
+Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. Then its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.
 
 **Options:**
 
 - `--archive-config`: Move config entry to deletedRepositories for later recovery
 - `--purge-backups`: Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire
+- `--now`: Delete an original at once, without the seven days in which it can come back (a person only)
+- `--old-disk`: End only the older disk that is kept beside the app in use on the same machine (a person at a terminal only)
 - `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 - `--skip-router-restart`: Skip restarting the route server after binary update
 - `--dry-run`: Show what would be done without making changes
+
+> MCP tool | agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc repo deleted list
+
+List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. Every machine of the config is asked, or one with --machine. A machine that cannot answer is named, and the command then ends with exit code 1.
+
+**Options:**
+
+- `-m, --machine <name>`: Ask this machine only
+- `--debug`: Enable debug output
+
+> MCP tool
+
+### rdc repo undelete <name>
+
+Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. It comes back stopped, under its GUID, with its data, its settings and its secrets. Its config entry, its autostart and the backup schedule of the machine come back too, and its cloud backups are no longer marked for deletion. A machine keeps a deleted original for at least seven days. The command 'rdc repo deleted list' shows until when.
+
+**Options:**
+
+- `--as <name>`: The name it gets, when another repository has its old one by now
+- `-y, --yes`: Skip confirmation prompt
+- `--debug`: Enable debug output
+
+> MCP tool
+
+### rdc repo own-port <ref>
+
+Give a port of an app its own number on the machine. An app that starts while another one has that number is served at another one, and this gives it its own once it is free. Nothing is stopped; the change comes some seconds later. A number that a deleted app keeps goes only after a person has agreed, since that app then comes back at another port.
+
+**Options:**
+
+- `--port <port>`: The port of the app, as in its rediacc.tcp_ports or rediacc.udp_ports label
+- `--udp`: It is a UDP port (default: TCP)
+- `--debug`: Enable debug output
 
 > MCP tool | agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
@@ -1238,7 +1275,7 @@ Deploy or update a repository (mount, then run the Rediaccfile's up). The machin
 
 ### rdc repo down [ref]
 
-Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.
+Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. An app with autostart is started again by its machine within a few minutes, and 'repo admin autostart disable <ref>' keeps it stopped. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.
 
 **Options:**
 
@@ -1490,6 +1527,7 @@ Permanently delete the archived record of one repository, named by name, name:ta
 **Options:**
 
 - `--all`: Delete every archived record with its disk key
+- `--kept-disks`: Also delete the keys of disks that a machine still keeps after a delete, or that no machine could be asked about. Those disks can then never be opened again
 - `-y, --yes`: Skip confirmation prompt
 
 ### rdc repo admin fsck
@@ -1767,7 +1805,7 @@ Pull repository from another machine. Storage sources are retired; use `rdc back
 
 ### rdc repo migrate <ref>
 
-Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version
+Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Its forks move with it, one after the other. Nothing is deleted: the old machine keeps each old disk for at least seven days after the start on the new one, and with --keep-source until a person deletes it. A move that broke off goes on with the same command, which first asks both machines how far it has come. Both machines need the renet of this rdc. --checkpoint is not accepted in this version
 
 **Options:**
 
@@ -1778,7 +1816,9 @@ Move a repository from one machine to another with a short stop. The data is cop
 - `--delta-base <guid>`: Immutable base GUID for the cutover delta (advanced; defaults to the Phase-1 base)
 - `--strategy <strategy>`: Block-delta strategy for the cutover: auto, physical, or shared
 - `--skip-dns`: Skip DNS record switching after migration
-- `--keep-source`: Keep the source images after a successful move (by default they are deleted; leftover copies are not addressable by any config record and reconcile flags them as strays)
+- `--keep-source`: Keep the old disks on the source machine until a person deletes them. Without it they are kept for at least seven days. They are set aside in both cases and do not start there
+- `--abandon`: Give up a move that broke off before the app left its machine. The copy that waits on the target goes, and the app stays where it is. A move that is further is refused
+- `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 
 > MCP tool | agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
@@ -2196,6 +2236,7 @@ Remove dead weight from the local config file at ~/.config/rediacc/<config>.json
 - `--archives-only`: Restrict to expired-archive purging. Skips cert-cache and cross-reference cleanup. Mutually exclusive with --certs-only and --refs-only.
 - `--refs-only`: Restrict to dangling cross-references (machine→strategy, strategy→repo excludes/includes). Skips cert-cache and archives. Mutually exclusive with --certs-only and --archives-only.
 - `--purge-archived`: Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all': only a person can do it, who sees every record and types their number.
+- `--kept-disks`: Also delete the keys of disks that a machine still keeps after a delete, or that no machine could be asked about. Those disks can then never be opened again
 - `--orphan-repos`: Move repository entries that are placed on no machine into the archive. Each keeps its disk key and its deploy secrets there and can be restored with 'rdc repo admin archive restore'. An AI does this only with a person's approval. Run 'rdc config reconcile' first so placement reflects the machines.
 - `--gone-machine-repos`: Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its disk key and its deploy secrets and can be restored. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given.
 

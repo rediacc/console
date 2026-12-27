@@ -39,7 +39,12 @@ vi.mock('../../../utils/errors.js', async (original) => ({
 vi.mock('../../_validate.js', () => ({ assertMachineExists: () => Promise.resolve() }));
 vi.mock('../../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
-    execute: (call: { params: { repository: string } }) => {
+    execute: (call: { functionName: string; params: { repository: string } }) => {
+      // To this renet they are copies, which get no week.
+      if (call.functionName === 'repository_delete_keep') {
+        const refusal = { code: 'is_a_copy', message: 'a copy', guid: 'g', appStopped: false };
+        return Promise.resolve({ success: false, exitCode: 1, stderr: JSON.stringify(refusal) });
+      }
       mocks.deletes.push(call.params.repository);
       mocks.afterDelete();
       return Promise.resolve({ success: true });
@@ -70,7 +75,7 @@ vi.mock('../../../services/config/config-resources.js', () => ({
     applyDefaults: () => Promise.resolve({}),
     listRepositories: () => mocks.repos(),
     listArchivedRepositories: () => Promise.resolve(mocks.archived),
-    purgeExpiredArchives: () => {
+    expiredArchives: () => {
       mocks.purged += 1;
       return Promise.resolve({ expired: [], lastKeys: [] });
     },
@@ -286,6 +291,7 @@ describe('right before each delete', () => {
     const written = vi.mocked(process.stdout.write).mock.calls.map((call) => String(call[0]));
     expect(JSON.parse(written.join('')).data).toMatchObject({
       deleted_repos: [EXPIRED],
+      set_aside_repos: [],
       skipped_repos: [{ guid: FOREIGN, reason: expect.stringContaining('broken (bad)') }],
     });
     expect(process.exitCode).toBe(1);
@@ -337,6 +343,7 @@ describe('the json document', () => {
     expect(JSON.parse(written.join('')).data).toMatchObject({
       orphaned_repos: [{ guid: EXPIRED }, { guid: FOREIGN }],
       deleted_repos: [EXPIRED],
+      set_aside_repos: [],
       skipped_repos: [{ guid: FOREIGN, reason: 'mounted or running' }],
     });
   });

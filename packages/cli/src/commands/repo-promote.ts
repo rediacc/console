@@ -7,8 +7,11 @@ import { choosePrePromoteKey, keepReplacedData } from '../services/config/pre-pr
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
+import { notWhereExpected } from '../services/repo/not-where-expected.js';
+import { listRepoGuids } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
-import { CliExitError } from '../utils/cli-exit-error.js';
+import type { RepositoryConfig } from '../types/index.js';
+import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -100,6 +103,26 @@ bindStepHandler('settlePromote', async ({ params }) => {
   await reconcileBackupSchedules(machineName);
 });
 
+/** A promote swaps two disks of one datastore. Refuse with that reason while the machine says that it does not have both. */
+async function assertTogether(
+  machine: string,
+  ...[fork, grand]: { name: string; config: RepositoryConfig }[]
+): Promise<void> {
+  const datastore = await recordedDatastoreMount(grand.name);
+  const here = await listRepoGuids(machine, { datastore }).catch(() => undefined);
+  // A machine that cannot say it is not asked again here: the job itself refuses then.
+  const missing = [fork, grand].filter(
+    ({ config }) => here && !here.has(config.repositoryGuid.toLowerCase())
+  );
+  if (missing.length === 0) return;
+  const { config } = missing[0];
+  const known = await notWhereExpected({ guid: config.repositoryGuid, machine, datastore });
+  if (known) throw known;
+  const about = { fork: fork.name, grand: grand.name, machine };
+  const names = missing.map((one) => one.name).join(', ');
+  throw stateMismatch(t('commands.repo.promote.notTogether', { ...about, missing: names }));
+}
+
 async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<void> {
   try {
     const { machineName, repoKey, kubeCluster } = await resolveRepoRef(ref);
@@ -126,6 +149,7 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
     }
 
     await enforceResolvedTarget(CMD.REPO_PROMOTE, { ref: grandEntry.name });
+    await assertTogether(machineName, { name: forkRef, config: forkConfig }, grandEntry);
 
     if (!options.yes) {
       const { askConfirm } = await import('../utils/prompt.js');

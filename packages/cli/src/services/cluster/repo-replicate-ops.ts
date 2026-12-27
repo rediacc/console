@@ -23,6 +23,7 @@
 
 import type { ReplicaSet } from '@rediacc/shared/config-schema';
 import { t } from '../../i18n/index.js';
+import { reworded } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
@@ -118,13 +119,14 @@ function partialPlacementGuidance(input: {
 function placementFailure(error: unknown, set: ReplicaSet, placed: string[]): unknown {
   if (error instanceof ClusterPhasePendingError) return error;
   const machines = [...new Set(set.replicas.map((r) => r.node))];
-  return new Error(
-    `${error instanceof Error ? error.message : String(error)}\n\n${partialPlacementGuidance({
-      placed,
-      remaining: machines.filter((m) => !placed.includes(m)),
-      command: `rdc repo replicate ${set.repo} --replicas ${set.replicas.length}`,
-    })}`,
-    { cause: error }
+  const guidance = partialPlacementGuidance({
+    placed,
+    remaining: machines.filter((m) => !placed.includes(m)),
+    command: `rdc repo replicate ${set.repo} --replicas ${set.replicas.length}`,
+  });
+  return reworded(
+    error,
+    `${error instanceof Error ? error.message : String(error)}\n\n${guidance}`
   );
 }
 

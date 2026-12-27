@@ -448,7 +448,7 @@ def cleanup(state: _State) -> None:
     for repo in (FORK_REPO, PARENT_REPO):
         _lenient(["rdc", "repo", "down", state.ref(repo)])
     for repo in (FORK_REPO, PARENT_REPO):
-        _lenient(["rdc", "repo", "delete", state.ref(repo), "--yes"])
+        _lenient(["rdc", "repo", "delete", state.ref(repo), "--now", "--yes"])
 
 
 def _phase_0(state: _State) -> None:

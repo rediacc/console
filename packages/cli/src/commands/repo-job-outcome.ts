@@ -47,8 +47,11 @@ export function printRepoResult(result: {
   repositoryGuid: string | undefined;
   machine: string;
   action: 'up' | 'mount' | 'down' | 'unmount' | 'delete';
+  /** The fields of renet's own answer, under its names. */
+  answer?: object;
 }): void {
   const format = getOutputFormat();
   if (!isMachineReadable(format)) return;
-  outputService.print(result, format);
+  const { answer, ...known } = result;
+  outputService.print({ ...answer, ...known }, format);
 }

@@ -255,6 +255,16 @@ async function scanAllMachines(format: OutputFormat): Promise<void> {
   }
 }
 
+/** Say which deleted apps the machine still keeps: without it in the config nobody can bring them back from here, or end them. */
+async function nameKeptDisks(machine: string): Promise<void> {
+  const kept = (await configService.listArchivedRepositories()).filter(
+    (r) => r.asideOn === machine
+  );
+  if (kept.length === 0) return;
+  const disks = kept.map((r) => `${r.name} (${r.repositoryGuid})`).join(', ');
+  outputService.warn(t('commands.machine.remove.keptDisks', { machine, disks }));
+}
+
 /** `machine remove <name>`, deregister a machine from the config. */
 function registerRemove(machine: Command): void {
   machine
@@ -272,6 +282,7 @@ function registerRemove(machine: Command): void {
           const repoKeys = await reposOn(name);
           // Refuse (exit 12) if repositories are still placed on this machine, unless --force or --archive-repos. Runs before the confirm so we fail fast and teaching.
           await guardMachineRemoval(name, options.force, options.archiveRepos === true);
+          await nameKeptDisks(name);
           if (!options.yes) {
             const { askConfirm } = await import('../../utils/prompt.js');
             const confirmed = await askConfirm(

@@ -67,9 +67,12 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     // `repo delete`: SSH-config cleanup, config-entry settlement, schedule reconcile, cloud backups and license (handleDeleteSuccess).
     name: 'settleRepoDelete',
     on: 'success',
-    params: ['repo', 'machine', 'originalRef', 'archiveConfig', 'purgeBackups'],
+    // The answer of an original names the end of its week; without it nothing is settled.
+    needsOutput: true,
+    needsLog: true,
+    params: ['repo', 'machine', 'originalRef', 'archiveConfig', 'purgeBackups', 'keeps', 'now'],
     load: async () => {
-      const [{ handleDeleteSuccess }, { configService }] = await Promise.all([
+      const [{ settleDelete }, { configService }] = await Promise.all([
         import('../../commands/repo-create-delete.js'),
         import('../config/config-resources.js'),
       ]);
@@ -82,15 +85,17 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
         if (meant !== undefined && guidOf(meant) !== cfg.repositoryGuid) {
           throw new Error(`"${repo}" in the config is another repository now`);
         }
-        await handleDeleteSuccess(
-          repo,
-          optStr(ctx.params, 'machine') ?? ctx.machine,
-          cfg,
-          ctx.params.archiveConfig === true,
-          { success: true, stdout: '', stderr: '', exitCode: 0, durationMs: 0 },
-          optStr(ctx.params, 'originalRef'),
-          ctx.params.purgeBackups === true
-        );
+        await settleDelete({
+          name: repo,
+          machineName: optStr(ctx.params, 'machine') ?? ctx.machine,
+          repoConfig: cfg,
+          archiveConfig: ctx.params.archiveConfig === true,
+          originalRef: optStr(ctx.params, 'originalRef'),
+          purgeBackups: ctx.params.purgeBackups === true,
+          keeps: ctx.params.keeps === true,
+          now: ctx.params.now === true,
+          output: ctx.output,
+        });
       };
     },
   },

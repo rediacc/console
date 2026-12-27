@@ -127,7 +127,7 @@ describe('the audit events carry the command request id', () => {
   // Review 123777d6.2: the observed call's params reach the outcome event, which is where the audit takes the repository identity from.
   it('the outcome event carries the function and params the command actually called', async () => {
     const events = await run('repo delete', { yes: true }, { ref: 'shop' }, REQUEST_ID, ok);
-    const outcome = events.find((event) => event.functionName === 'repository_delete');
+    const outcome = events.find((event) => event.functionName === 'repository_delete_keep');
     expect(outcome?.functionParams).toMatchObject({ repository: 'shop:latest' });
   });
 

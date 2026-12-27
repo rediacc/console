@@ -22,6 +22,7 @@
 
 import type { Notice } from '../../core/notices.js';
 import type { ExecuteOptions, ExecuteResult, RenetEvent } from '../types.js';
+import type { WireError } from './wire-error.js';
 
 /**
  * The serializable subset of ExecuteOptions that crosses the socket. The two
@@ -109,10 +110,9 @@ interface ResultFrame {
 }
 
 /** A per-execute failure (thrown from execute() on the server). */
-interface ErrorFrame {
+interface ErrorFrame extends WireError {
   type: 'error';
   id: string;
-  message: string;
 }
 
 /** The client's identity does not match the running daemon: it will exit; retry fresh. */

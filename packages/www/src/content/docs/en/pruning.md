@@ -85,7 +85,7 @@ Active resources, credentials, the account block and known hosts are never touch
 - **Several configs.** Both flags read every config file on the computer, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.
 - **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>`. After 90 days both prune commands delete the entry, unless it holds the only copy of its disk key. Such an entry goes only when a person purges it with `rdc repo admin archive purge <guid>`.
 - **Grace period for images.** Both flags leave the image of an archived repository on the machine for 7 days, unless `--force` is given. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days. When the clocks of the computer and the machine differ, the earlier one counts.
-- **Whole machines and datastores.** `rdc machine deprovision` and `rdc datastore delete` are refused while an image inside is not named by the current config, or when the images cannot be listed. `--force` does not change that. A machine that is gone or no longer answers leaves the config with `rdc machine remove`, which destroys nothing.
+- **Whole machines and datastores.** `rdc machine deprovision` and `rdc datastore delete` are refused while an image inside is not named by the current config, while a deleted app is still kept there, or when the images cannot be listed. `--force` does not change that. A machine that is gone or no longer answers leaves the config with `rdc machine remove`, which destroys nothing.
 
 ## Related
 

@@ -248,7 +248,7 @@ export function registerExactBrowseTests(host: {
       test.afterAll(async () => {
         await cli.run(['repo', 'exact-browse', 'disable', `${REPO_NAME}@${M1}`]).catch(() => null);
         for (const name of [...restoredNames, REPO_NAME]) {
-          await cli.run(['repo', 'delete', name, '-y']).catch(() => undefined);
+          await cli.run(['repo', 'delete', name, '--now', '-y']).catch(() => undefined);
         }
       });
 

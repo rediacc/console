@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { JobDispatchedError } from '../services/jobs/command-job.js';
 import { compositeKey, parseRepoRef } from '../utils/config-schema.js';
 
 /**
@@ -43,5 +44,18 @@ export async function dropRegistrationAfterFailure(name: string, guid: string): 
         error: error instanceof Error ? error.message : String(error),
       })
     );
+  }
+}
+
+/** Start the job of a restore. One that was refused never runs its rollback step, so the registration goes here. */
+export async function startOrDrop<T>(
+  { name, guid }: { name: string; guid: string },
+  start: () => Promise<T>
+): Promise<T> {
+  try {
+    return await start();
+  } catch (error) {
+    if (!(error instanceof JobDispatchedError)) await dropRegistrationAfterFailure(name, guid);
+    throw error;
   }
 }

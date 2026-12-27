@@ -26,7 +26,14 @@
 
 import { leafPointer, leafSegments } from '../config-crypto/leaf-keys.js';
 import type { ArchivedRepository } from '../config-schema/schemas.js';
-import { archivedRecordOf, archiveKeyOf, boundArchive, liveKeyHolders } from './archive.js';
+import {
+  type AsideFields,
+  archivedRecordOf,
+  archiveKeyOf,
+  asideFieldsOf,
+  boundArchive,
+  liveKeyHolders,
+} from './archive.js';
 import { leafPointersOf } from './resolve.js';
 
 /** Move one tag of a repository family into the archive. */
@@ -38,6 +45,8 @@ export interface ArchiveIntent {
   /** The GUID the tag held in the run's document; a tag that holds another one now is not archived. */
   repositoryGuid: string;
   deletedAt: string;
+  /** The machine keeps the disk; the one thing a run may add to the record. */
+  aside?: AsideFields;
 }
 
 /** Drop one record of the archive; a record it no longer holds is no change. */
@@ -164,12 +173,14 @@ function archiveIntents(
     const pointer = leafPointer(REPOSITORIES_SECTION, record.name);
     const live = familyTags(before, pointer)?.[record.tag];
     if (!isPlainObject(live) || live.repositoryGuid !== record.repositoryGuid) return undefined;
+    const aside = asideFieldsOf(record);
     intents.push({
       op: 'archive',
       pointer,
       tag: record.tag,
       repositoryGuid: record.repositoryGuid,
       deletedAt: record.deletedAt,
+      ...(aside && { aside }),
     });
   }
   const purges = [...was]
@@ -339,7 +350,7 @@ function boundTheArchive(out: Record<string, unknown>): void {
  * runtime. A family's last tag takes the family along.
  */
 function applyArchive(out: Record<string, unknown>, intent: ArchiveIntent): void {
-  const { pointer, tag, repositoryGuid, deletedAt } = intent;
+  const { pointer, tag, repositoryGuid, deletedAt, aside } = intent;
   const [section, name] = segmentsOf(pointer);
   if (section !== REPOSITORIES_SECTION || name === undefined) {
     throw new WriteIntentRefusedError(pointer);
@@ -360,11 +371,12 @@ function applyArchive(out: Record<string, unknown>, intent: ArchiveIntent): void
   const flat = {
     ...live,
     repositoryGuid,
-    ...(family.placement ? { placement: family.placement } : {}),
+    ...(family.placement ? { placement: family.placement as ArchivedRepository['placement'] } : {}),
     ...takeRuntime(out, name, tag),
   };
+  const record = archivedRecordOf(flat, name, tag, deletedAt, { aside });
   putOrDelete(out, pointer, withoutKey(tags, tag), (rest) => ({ ...family, tags: rest }));
-  out[ARCHIVE_SECTION] = [...archive, archivedRecordOf(flat, name, tag, deletedAt)];
+  out[ARCHIVE_SECTION] = [...archive, record];
 }
 
 /** Remove the runtime of one tag from these sections, in place, and answer it. */
@@ -510,5 +522,16 @@ function parseArchive(pointer: string, raw: Record<string, unknown>): ArchiveInt
   if (typeof deletedAt !== 'string' || Number.isNaN(Date.parse(deletedAt))) {
     throw new Error('An archive intent names the time of the delete.');
   }
-  return { op: 'archive', pointer, tag, repositoryGuid, deletedAt };
+  const aside = raw.aside === undefined ? undefined : parseAside(raw.aside);
+  return { op: 'archive', pointer, tag, repositoryGuid, deletedAt, ...(aside && { aside }) };
+}
+
+function parseAside(raw: unknown): AsideFields {
+  const { asideUntil, asideOn, asideIn } = isPlainObject(raw) ? raw : {};
+  const named =
+    typeof asideOn === 'string' && (asideIn === undefined || typeof asideIn === 'string');
+  if (typeof asideUntil !== 'string' || Number.isNaN(Date.parse(asideUntil)) || !named) {
+    throw new Error('A kept disk names its time and its machine.');
+  }
+  return { asideUntil, asideOn, ...(asideIn === undefined ? {} : { asideIn }) };
 }

@@ -8,8 +8,11 @@ const mocks = vi.hoisted(() => ({
   questions: [] as string[],
   applied: 0,
   analyzed: 0,
-  mayGo: undefined as string[] | undefined,
+  /** The GUIDs whose record may go. */
+  goes: [] as string[],
   said: [] as string[],
+  asked: 0,
+  list: undefined as object | undefined,
 }));
 const analysis = {
   staleCerts: [],
@@ -42,21 +45,36 @@ const RECORDS = [
     deletedAt: '2026-12-25T00:00:00Z',
   },
 ];
+// Nothing of them lives on a machine.
+vi.mock('../../services/repo/repo-mount-check.js', () => ({
+  listRepoGuids: () => Promise.resolve(new Set()),
+}));
+vi.mock('../../services/repo/deleted-week.js', async (orig) => ({
+  ...(await orig<object>()),
+  listDeleted: () => {
+    mocks.asked += 1;
+    return mocks.list ? Promise.resolve(mocks.list) : Promise.reject(new Error('no route'));
+  },
+}));
 vi.mock('../../services/config/config-prune.js', () => ({
-  analyzeConfigPrune: () => {
+  analyzeConfigPrune: (options: { mayGo?: ReadonlySet<string> }) => {
+    mocks.goes = [...(options.mayGo ?? [])].map((key) => key.split('\u0000')[0]);
     mocks.analyzed += 1;
     return Promise.resolve(analysis);
   },
   applyConfigPrune: (options: { mayGo?: ReadonlySet<string> }) => {
+    mocks.goes = [...(options.mayGo ?? [])].map((key) => key.split('\u0000')[0]);
     mocks.applied += 1;
-    mocks.mayGo = options.mayGo && [...options.mayGo];
     return Promise.resolve(analysis);
   },
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     listArchivedRepositories: () => Promise.resolve(RECORDS),
+    expiredArchives: () => Promise.resolve({ expired: [], lastKeys: [] }),
     listRepositories: () => Promise.resolve([{ name: 'x', config: { credential: 'k-blog' } }]),
+    getCurrent: () => Promise.resolve({ resources: { machines: { m1: {} } } }),
+    setArchivedAside: () => Promise.resolve(),
   },
 }));
 vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => mocks.agent }));
@@ -96,7 +114,9 @@ beforeEach(() => {
     questions: [],
     applied: 0,
     analyzed: 0,
-    mayGo: undefined,
+    goes: [],
+    asked: 0,
+    list: { deleted: [], error: null },
   });
 });
 
@@ -142,13 +162,6 @@ describe('config prune --purge-archived', () => {
     expect(mocks.applied).toBe(0);
   });
 
-  it('hands on the records that were listed, by GUID and time, and none for another run', async () => {
-    await prune('--purge-archived');
-    expect(mocks.mayGo).toEqual(['g-shop', 'g-blog'].map((g) => `${g}\u00002026-12-25T00:00:00Z`));
-    await prune();
-    expect(mocks.mayGo).toBeUndefined();
-  });
-
   it('lists every record by name and GUID, and marks the last holder of a key', async () => {
     await prune('--purge-archived');
     const line = (guid: string) => mocks.said.find((text) => text.includes(guid));
@@ -182,5 +195,39 @@ describe('config prune --purge-archived', () => {
     await prune();
     expect(mocks.questions).toEqual([]);
     expect([mocks.analyzed, mocks.applied]).toEqual([1, 1]);
+  });
+
+  const SHOP_KEPT = { deleted: [{ guid: 'g-shop', until: null, earliestEnd: null }], error: null };
+
+  it('leaves the key of a disk that a machine keeps, and counts only the others', async () => {
+    mocks.list = SHOP_KEPT;
+    mocks.typed = '1';
+    await prune('--purge-archived');
+    expect(mocks.goes).toEqual(['g-blog']);
+    expect(mocks.questions[0]).toContain('1');
+    await prune('--purge-archived', '--dry-run');
+    expect(mocks.goes).toEqual(['g-blog']);
+  });
+
+  it('leaves every key that a machine could not be asked about', async () => {
+    mocks.list = undefined;
+    await prune('--purge-archived');
+    expect(mocks.goes).toEqual([]);
+    expect(mocks.questions).toEqual([]);
+  });
+
+  it('--kept-disks is the word that lets them go, and goes only with --purge-archived', async () => {
+    mocks.list = SHOP_KEPT;
+    await prune('--purge-archived', '--kept-disks');
+    expect(mocks.goes).toEqual(['g-shop', 'g-blog']);
+    expect(mocks.asked).toBe(0);
+    expect(mocks.questions[0]).toMatch(/can then never be opened again/);
+  });
+
+  it('control: without --purge-archived no machine is asked, nor for one who is refused anyway', async () => {
+    await prune();
+    mocks.agent = true;
+    await expect(prune('--purge-archived')).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+    expect(mocks.asked).toBe(0);
   });
 });

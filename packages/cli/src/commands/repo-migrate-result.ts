@@ -4,7 +4,6 @@ import { bindStepHandler } from '../services/jobs/steps.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
 import { formatBytes } from '../utils/format.js';
 import { formatStepDuration } from '../utils/timeline.js';
-import { completeOnTarget } from './repo-migrate.js';
 
 /** One transfer of the migrate as renet recorded it in the job's `migrate_result` line. */
 interface MigratePhaseResult {
@@ -13,7 +12,7 @@ interface MigratePhaseResult {
   transferMs: number;
 }
 
-interface MigrateJobResult {
+export interface MigrateJobResult {
   phases: MigratePhaseResult[];
   /** Undefined when renet's value is missing or invalid; the Downtime line is then omitted, the phase lines still print. */
   downtimeMs?: number;
@@ -78,7 +77,7 @@ function phaseStatsLine(key: string, phase: MigratePhaseResult | undefined): str
  * of finished work. renet prints the result after the cutover marker, so it cannot run earlier than the job's success
  * step. It runs there so the same lines appear when the migrate finished in the foreground and when
  * `rdc job wait <id>` reads the result later. An observer that has no output prints nothing. A rendering failure
- * never aborts the migrate: the report is informational and the steps after it switch DNS and delete the source.
+ * never aborts the migrate: the report is informational, and the step after it starts the app at its new home.
  */
 export function renderMigrateResult(output: string | undefined): void {
   try {
@@ -93,7 +92,9 @@ export function renderMigrateResult(output: string | undefined): void {
         'commands.repo.migrate.phase2Stats',
         result.phases.find((p) => p.name === 'cutover')
       ),
-      result.downtimeMs === undefined
+      // Without a last copy nothing was stopped: this was the first copy of one of several, and its time is 0.
+      result.downtimeMs === undefined ||
+      (result.downtimeMs === 0 && !result.phases.some((p) => p.name === 'cutover'))
         ? undefined
         : `  ${t('commands.repo.migrate.downtime', { duration: formatStepDuration(result.downtimeMs) })}`,
     ];
@@ -109,25 +110,4 @@ export function renderMigrateResult(output: string | undefined): void {
 bindStepHandler('reportMigrateResult', ({ output }) => {
   renderMigrateResult(output);
   return Promise.resolve();
-});
-
-bindStepHandler('migrateComplete', async ({ params, own }) => {
-  const text = (key: string) =>
-    typeof params[key] === 'string' && params[key] !== '' ? String(params[key]) : undefined;
-  const [name, repoKey, from, to] = ['repo', 'ref', 'source', 'target'].map(text);
-  if (!name || !repoKey || !from || !to) {
-    throw new Error('step param "repo", "ref", "source" or "target" is missing');
-  }
-  await completeOnTarget({
-    name,
-    repoKey,
-    from,
-    to,
-    skipDns: params.skipDns === true,
-    // Whoever finds this step later does not know what has happened to the source since, so it stays.
-    keepSource: params.keepSource === true || own !== true,
-    sourceDatastore: text('datastore'),
-    person: params.person === true,
-    debug: params.debug === true,
-  });
 });

@@ -87,7 +87,7 @@ A fork holds the real data and passwords of the app, so who may open its network
 
 An agent can also name the address of a real mail service. `rdc repo policy get shop:test` and `rdc machine status <machine>` show who named which address, and when.
 
-A single name must be one: `com`, `github.io` or `127.1` are refused for an agent. A name an agent gave opens at most 32 public addresses, and is looked up again every few minutes. The policy works by address. A name behind a shared front end, such as a CDN, also opens the other sites there.
+A name must be the name of one host: `com`, `github.io` or `127.1` are refused for an agent. A name an agent gave opens at most 32 public addresses, and is looked up again every few minutes. The policy works by address. A name behind a shared front end, such as a CDN, also opens the other sites there.
 
 A fork does not reach the rest of its own machine either: not another repository, not the router, not a mail server of the host. An app that calls its own public name, for example a login page at `auth-test.example.com`, needs that name in the policy. If the name leads to this machine and an agent gave it, only ports 80 and 443 open. A machine behind a router of its own (NAT) does not know its public address, so there every port of that address opens. The fork can then use whatever any app on this machine offers to the public on the web, the real app included.
 
@@ -104,7 +104,7 @@ A fork holds back the services that send mail, run schedules or work through a q
 - It has the `rediacc.park` label.
 - Its name contains one of these as a whole word: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. A plural or a number behind the word counts too, as in `mail-worker-2` or `webhooks`. So does `mail` followed by another word, as in `mail-sender`. Part of a word does not count: `micronaut` keeps running.
 
-A service that is not recognized is not held back, even when it sends mail by itself. Give it the label `rediacc.park` to name it. The other way round, a service that only has the name of a worker, such as a message broker called `queue`, gets `rediacc.park: none` and starts.
+A service that is not recognized is not held back, even when it sends mail by itself. Give it the label `rediacc.park` to name it. The other way round, a service that only has the name of a worker, such as a message broker called `queue`, needs the label `rediacc.park: none` to start.
 
 `rdc repo policy set shop:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.
 
@@ -113,7 +113,7 @@ On a Kubernetes cluster, the next start resumes the CronJobs and workers that Re
 | What happens to the fork | Its network policy and its workers |
 |---|---|
 | Forked again, or pushed to another machine | The new copy starts with `registry` and `held` |
-| Moved with `rdc repo migrate` | Both go with it. If it was on that machine before and a person set both, the narrower one counts |
+| Moved with `rdc repo migrate` | Both go with it. If a person has set one of them on each of the two machines, the narrower setting counts |
 | Promoted | The app is an original and runs its workers. Its old data becomes a fork with `registry` and `held` |
 
 ## Forks made with an older version

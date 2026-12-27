@@ -16,6 +16,7 @@ const mockRemove = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockArchive = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    getCurrent: () => Promise.resolve(null),
     removeRepository: mockRemove,
     archiveRepository: mockArchive,
     listRepositories: () => Promise.resolve(repos.list),

@@ -314,6 +314,9 @@ class World(vm_check.Host):
         self.config_has_parent = over.pop("config_has_parent", False)
         self.forget_rc = over.pop("forget_rc", 0)
         self.forget_keeps = over.pop("forget_keeps", False)
+        # The archive of the config, and the refusal of a purge in it.
+        self.archive: list[dict[str, str]] = list(over.pop("archive", ()))
+        self.purge_err = over.pop("purge_err", "")
         # Stale fork entries sharing the grand's name: a bare forget is refused as ambiguous while any remains, and finds nothing ("is not in this config") once the family is gone.
         self.stale_fork_refs = list(over.pop("stale_fork_refs", ()))
         # True: the ambiguity refusal lists no refs at all.
@@ -651,6 +654,13 @@ class World(vm_check.Host):
                 else "guid-" + args[4]
             )
             self.forked.append(args[4])
+            return ok
+        if list(args[:3]) == ["repo", "admin", "archive"]:
+            if args[3] == "list":
+                return vm_check.Result(0, json.dumps(self.archive))
+            if self.purge_err:
+                return vm_check.Result(1, "", self.purge_err)
+            self.archive = [r for r in self.archive if r["guid"] != args[4]]
             return ok
         if head == ("repo", "delete") and "--archive-config" in args:
             if self.forget_rc:
@@ -3397,6 +3407,44 @@ def test_a_grand_only_in_config_is_forgotten_then_created(tmp_path: pathlib.Path
     assert "stale config entry forgotten" in row["evidence"], row
 
 
+ARCHIVED = (
+    {"name": PARENT, "tag": "latest", "guid": "g-ours", "deletedAt": "2999-01-01T00:00:00.000Z"},
+    {"name": PARENT, "tag": "latest", "guid": "g-older", "deletedAt": "2020-01-01T00:00:00.000Z"},
+    {"name": "other", "tag": "latest", "guid": "g-other", "deletedAt": "2999-01-01T00:00:00.000Z"},
+)
+
+
+def _purges(world: World) -> list[list[str]]:
+    return [c for c in world.rdc_calls() if c[:4] == ["repo", "admin", "archive", "purge"]]
+
+
+def test_the_record_of_a_forgotten_grand_is_purged_again_and_no_other(
+    tmp_path: pathlib.Path,
+) -> None:
+    """2026-12-25: every rebuilt fleet left one more archived record with a disk key of its own in the config."""
+    world = make_world(tmp_path, grands=(), config_has_parent=True, archive=ARCHIVED)
+    rc, out, _receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _purges(world) == [["repo", "admin", "archive", "purge", "g-ours", "-y"]]
+    assert [r["guid"] for r in world.archive] == ["g-older", "g-other"]
+
+
+def test_a_refused_purge_is_said_and_costs_no_verdict(tmp_path: pathlib.Path) -> None:
+    world = make_world(
+        tmp_path, grands=(), config_has_parent=True, archive=ARCHIVED, purge_err="only a person"
+    )
+    rc, out, _receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "g-ours" in out
+    assert "only a person" in out
+
+
+def test_a_run_that_archived_nothing_reads_no_archive(tmp_path: pathlib.Path) -> None:
+    world = make_world(tmp_path, archive=ARCHIVED)
+    run_check(tmp_path, world)
+    assert not [c for c in world.rdc_calls() if c[:3] == ["repo", "admin", "archive"]]
+
+
 def test_every_rdc_call_lifts_the_development_renet_hold(tmp_path: pathlib.Path) -> None:
     """2026-11-11: a development CLI holds the machine's renet, so `repo fork --up` left the worker on an older build and V1.1 failed; the run lifts the hold for its own calls."""
     world = make_world(tmp_path)
@@ -3469,7 +3517,7 @@ def test_a_grand_licensed_by_another_gateway_is_replaced_before_any_fork(
     rc, out, receipt = run_check(tmp_path, world)
     assert rc == vm_check.EXIT_VERIFIED, out
     calls = world.rdc_calls()
-    delete = calls.index(["repo", "delete", PARENT, "-y"])
+    delete = calls.index(["repo", "delete", PARENT, "--now", "-y"])
     create = calls.index(["repo", "create", PARENT, "-m", vm_check.OPS_WORKER_NAME, "--size", "2G"])
     first_fork = next(i for i, c in enumerate(calls) if c[:2] == ["repo", "fork"])
     assert delete < create < first_fork, calls
@@ -3497,7 +3545,7 @@ def test_a_grand_licensed_by_this_run_or_unread_is_kept(
     rc, out, _receipt = run_check(tmp_path, world)
     assert rc == vm_check.EXIT_VERIFIED, out
     assert world.license_scans == 1
-    assert ["repo", "delete", PARENT, "-y"] not in world.rdc_calls()
+    assert ["repo", "delete", PARENT, "--now", "-y"] not in world.rdc_calls()
     assert _creates(world) == []
     if over.get("license_scan_rc"):
         assert "the grand's licence origin is unread" in out, out
@@ -3513,8 +3561,8 @@ def test_a_foreign_licensed_grand_off_the_ops_network_is_the_operators(
     rc, out, receipt = run_check(tmp_path, world, "--machine", "prod-1")
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert receipt["reason"]["class"] == "parent-grand-foreign-licence", receipt["reason"]
-    assert "./rdc.sh repo delete %s -y" % PARENT in receipt["reason"]["detail"]
-    assert ["repo", "delete", PARENT, "-y"] not in world.rdc_calls()
+    assert "./rdc.sh repo delete %s --now -y" % PARENT in receipt["reason"]["detail"]
+    assert ["repo", "delete", PARENT, "--now", "-y"] not in world.rdc_calls()
 
 
 def test_a_failed_delete_of_a_foreign_licensed_grand_is_not_verified(

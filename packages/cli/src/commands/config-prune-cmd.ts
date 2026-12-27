@@ -18,14 +18,22 @@ import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import { sayLastKeys } from '../services/repo/prune.js';
 import { ERROR_CODES } from '../types/errors.js';
+import type { ArchivedRepository } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
-import { oneOf, rulesOn } from '../utils/command-rules.js';
+import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { personConfirms, personIsHere } from '../utils/person-here.js';
-import { assertPersonPurgesAll, confirmPurgeAll, purgeRefusal } from './repo-archive-purge.js';
+import {
+  assertPersonPurgesAll,
+  confirmPurgeAll,
+  passOverKept,
+  purgeRefusal,
+} from './repo-archive-purge.js';
 
 interface PruneCommandOptions extends ConfigPruneOptions {
+  /** A person gives up the disks that machines still keep. */
+  keptDisks?: boolean;
   dryRun?: boolean;
   /** The root program's `-y, --yes`, handed down by cli.ts. */
   yes?: boolean;
@@ -194,20 +202,13 @@ function renderAnalysis(
 
 /**
  * `--purge-archived` destroys the disk keys of the whole archive, so it is held like `repo admin archive purge --all`: refused
- * to an AI, and a person types the number of the records (`confirmPurgeAll`). The answer is the records that were listed, the
- * only ones that go; undefined when the person said no. Inside an executor request it is refused for everyone: `config prune`
- * takes a click there, while a disk key takes a security-key tap.
+ * to an AI before any machine is asked, and a person types the number of the records (`confirmPurgeAll`). Inside an executor
+ * request it is refused for everyone: `config prune` takes a click there, while a disk key takes a security-key tap.
  */
-async function recordsToPurge(
-  options: PruneCommandOptions
-): Promise<ReadonlySet<string> | undefined> {
+function assertMayPurge(): void {
   assertPersonPurgesAll();
-  if (currentRequestContext() !== undefined) {
-    throw purgeRefusal('rdc repo admin archive purge --all');
-  }
-  const archive = await configService.listArchivedRepositories();
-  if (archive.length > 0 && !(await confirmPurgeAll(archive, options))) return undefined;
-  return new Set(archive.map(archiveKeyOf));
+  if (currentRequestContext() === undefined) return;
+  throw purgeRefusal('rdc repo admin archive purge --all');
 }
 
 /** An app that nobody can find leaves its backup strategy only when a person says so. Without one it stays, and that is said. */
@@ -229,6 +230,15 @@ async function mayDropIncludes(options: PruneCommandOptions): Promise<boolean> {
   return answer === true;
 }
 
+/** The records that a run drops. One that it would drop and leaves is named: a machine keeps its disk, or nobody was asked. */
+async function goingRecords(options: PruneCommandOptions): Promise<ArchivedRepository[]> {
+  // Without the flag only the expired ones go, and then no machine is asked for the others.
+  const all = options.purgeArchived
+    ? await configService.listArchivedRepositories()
+    : (await configService.expiredArchives()).expired;
+  return options.keptDisks ? all : await passOverKept(all, options.purgeArchived);
+}
+
 /**
  * An entry of an app leaves the config with a person's yes alone. An agent at a terminal is refused, whatever it passes; the tool
  * of an assistant runs in a request, and there a person has approved this very run with a click (command-reversibility).
@@ -247,22 +257,18 @@ async function handlePrune(options: PruneCommandOptions): Promise<void> {
   if (onlyFlags.length > 1) {
     throw new ValidationError(t('commands.config.prune.tooManyOnlyFlags'));
   }
-
   const dryRun = Boolean(options.dryRun);
   if (options.orphanRepos && !dryRun) assertPersonArchives();
   const purges = Boolean(options.purgeArchived) && !dryRun;
-  const mayGo = purges ? await recordsToPurge(options) : undefined;
-  if (purges && !mayGo) return;
+  if (purges) assertMayPurge();
+  const going = await goingRecords(options);
+  if (purges && going.length > 0 && !(await confirmPurgeAll(going, options))) return;
   outputService.info(t('commands.config.prune.scanning'));
 
+  const run = { ...options, mayGo: new Set(going.map(archiveKeyOf)) };
   const analysis = dryRun
-    ? await analyzeConfigPrune(options)
-    : await applyConfigPrune({
-        ...options,
-        mayGo,
-        dropIncludes: await mayDropIncludes(options),
-      });
-
+    ? await analyzeConfigPrune(run)
+    : await applyConfigPrune({ ...run, dropIncludes: await mayDropIncludes(options) });
   renderAnalysis(analysis, dryRun, Boolean(options.orphanRepos), Boolean(options.goneMachineRepos));
 }
 
@@ -276,6 +282,7 @@ export function registerPruneCommand(config: Command): void {
     .option('--archives-only', t('commands.config.prune.archivesOnlyOption'))
     .option('--refs-only', t('commands.config.prune.refsOnlyOption'))
     .option('--purge-archived', t('commands.config.prune.purgeArchivedOption'))
+    .option('--kept-disks', t('commands.repo.admin.archive.purge.keptDisksOption'))
     .option('--orphan-repos', t('commands.config.prune.orphanReposOption'))
     .option('--gone-machine-repos', t('commands.config.prune.goneMachineReposOption'))
     .action(async (options: PruneCommandOptions) => {
@@ -285,5 +292,8 @@ export function registerPruneCommand(config: Command): void {
         handleError(error);
       }
     });
-  rulesOn(config, 'prune', [oneOf(['certs-only', 'archives-only', 'refs-only'])]);
+  rulesOn(config, 'prune', [
+    oneOf(['certs-only', 'archives-only', 'refs-only']),
+    requires('kept-disks', 'purge-archived'),
+  ]);
 }

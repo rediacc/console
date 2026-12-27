@@ -93,7 +93,7 @@ The copy appears under its own name. A second row with a raw GUID is the retaine
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass `--keep-source` to retain them. Push leaves the source untouched.
+Migration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository: nothing runs on the old machine afterwards. Its disk is kept there for at least 7 days, or with `--keep-source` until a person deletes it. See [the old disk](/en/docs/repositories-migrate#the-old-disk). Push leaves the source untouched.
 
 | Option | Effect |
 |--------|--------|

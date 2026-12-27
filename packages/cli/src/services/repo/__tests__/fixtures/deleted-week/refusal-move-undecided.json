@@ -1,0 +1,13 @@
+{
+  "code": "move_undecided",
+  "message": "shop was given away here for its move to box2, and that move has not come to its end. A second one of it here could run on both machines. Nothing was changed. This goes on with it: rdc repo migrate shop --to box2",
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "appStopped": false,
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "earliestEnd": null,
+  "movedTo": "box2",
+  "unknown": [],
+  "lastWriteHere": null,
+  "lastWriteAside": null
+}

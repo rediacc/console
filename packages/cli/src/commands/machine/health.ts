@@ -22,14 +22,19 @@ import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import { machineStatusJob, parseMachineStatus } from '../../services/machine/machine-status.js';
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
+import type { DeletedEntry } from '../../services/repo/deleted-contract.js';
+import { listDeleted } from '../../services/repo/deleted-week.js';
+import { leftOn } from '../../services/repo/kept-disks.js';
+import { startWayOf } from '../../services/repo/never-started.js';
 import type { OutputFormat } from '../../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
-import { loadGuidMap } from '../../utils/guid-resolver.js';
+import { createGuidResolver, loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import type { RepoHealthLevel } from '../repo-health.js';
 import {
   applyCertificates,
+  applyDeleted,
   applyOutdatedSchedule,
   applyRepoHealth,
   applyTransfers,
@@ -302,6 +307,18 @@ export async function fetchRepoHealth(machineName: string): Promise<RepoHealthFo
   }
 }
 
+/** One line for each copy that starts only by its name. It is no finding: that is how a copy waits. */
+async function sayNeverStarted(fold: RepoHealthFold, machine: string): Promise<void> {
+  if (fold.status !== 'ok' || !fold.neverStarted) return;
+  const nameOf = createGuidResolver(await loadGuidMap());
+  for (const guid of fold.neverStarted) {
+    const way = await startWayOf(guid, machine);
+    outputService.info(
+      t('commands.machine.health.neverStarted', { name: nameOf(guid), machine, way })
+    );
+  }
+}
+
 function displayRepoHealthSection(fold: RepoHealthFold): void {
   if (fold.status !== 'ok' || fold.repositories.length === 0) return;
   outputService.info(t('commands.machine.health.repoHealthSection'));
@@ -335,6 +352,18 @@ function listedRepositories(
   const repos = (listResult as { repositories?: unknown } | null)?.repositories;
   return Array.isArray(repos) ? (repos as { name?: string; repo_name?: string }[]) : [];
 }
+
+/**
+ * The deleted repositories that the machine still keeps. A check changes nothing, so the machine's own renet is asked: one
+ * that does not know of them keeps none, and a machine that does not answer is said by the other checks.
+ */
+const deletedOn = async (name: string): Promise<DeletedEntry[]> => {
+  const kept = await listDeleted(name, { asIs: true }).then(
+    ({ deleted }) => deleted,
+    () => []
+  );
+  return [...kept, ...(await leftOn(name))];
+};
 
 /** The outdated backup units, or why they could not be compared. */
 const outdatedOn = async (name: string): Promise<ScheduleComparison> => {
@@ -384,7 +413,11 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const transferred = listResult
     ? applyInterrupted(applyTransfers(verdict, transfersOf(listResult), name), listResult)
     : verdict;
-  const judged = applyOutdatedSchedule(transferred, await outdatedOn(name), name);
+  const judged = applyOutdatedSchedule(
+    applyDeleted(transferred, await deletedOn(name), name),
+    await outdatedOn(name),
+    name
+  );
   const health = nameRepoGuids(judged, nameOf);
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }
@@ -411,11 +444,14 @@ async function renderHealthFromJob(
         verify_failures: failedVerifies,
         repo_health: repoHealth.repositories,
         repo_health_status: repoHealth.status,
+        ...(repoHealth.status === 'ok' &&
+          repoHealth.neverStarted && { never_started: repoHealth.neverStarted }),
       },
       format
     );
   } else {
     displayHealthReport(health, name, repoHealth);
+    await sayNeverStarted(repoHealth, name);
   }
 }
 

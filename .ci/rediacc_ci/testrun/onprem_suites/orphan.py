@@ -157,11 +157,11 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
     listed = ctx.rdc("--output", "json", "repo", "list", "--machine", machine)
     guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
     if guid is None:
-        ctx.rdc("repo", "delete", name, "--yes")
+        ctx.rdc("repo", "delete", name, "--now", "--yes")
         return failed(_no_guid(listed, name), listed.returncode)
     dropped = ctx.rdc("config", "field", "unset", "--pointer", entry_pointer(name))
     if dropped.returncode != 0:
-        ctx.rdc("repo", "delete", name, "--yes")
+        ctx.rdc("repo", "delete", name, "--now", "--yes")
         return failed(
             "planting: dropping the config entry exited %d: %s"
             % (dropped.returncode, _tail(dropped)),

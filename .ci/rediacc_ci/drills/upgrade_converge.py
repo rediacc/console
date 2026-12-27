@@ -695,7 +695,7 @@ class _LiveU1:
             purge = self._purge([self.guids.get(self.tag_a, ""), self.guids.get(self.tag_b, "")])
             if purge:
                 left.append(purge)
-            gone = self.crdc("repo", "delete", self.parent, "--archive-config", "-y")
+            gone = self.crdc("repo", "delete", self.parent, "--now", "--archive-config", "-y")
             if gone.rc != 0:
                 left.append("U1 grand %s not deleted (rc=%d)" % (self.parent, gone.rc))
         revert = self.ctx.rdc(

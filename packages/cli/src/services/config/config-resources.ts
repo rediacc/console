@@ -5,7 +5,7 @@
  */
 
 import { DEFAULTS } from '@rediacc/shared/config';
-import type { AccessConfig, RdcState } from '@rediacc/shared/config-schema';
+import type { AccessConfig, Placement, RdcState } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
 import {
@@ -45,10 +45,14 @@ import {
 } from './config-cluster-logic.js';
 import { allocateNetworkIdInStore } from './config-network-id.js';
 import {
+  type AsideFields,
+  type AsideNews,
   archiveKeyOf,
   boundArchive,
   expiredRecords,
   takeArchivedRepository,
+  untakeArchivedRepository,
+  withAsides,
 } from './config-resources-archive.js';
 import {
   assertNoCredentialCollision,
@@ -61,6 +65,7 @@ import {
   withGpuDevices,
   withLifecycleGrant,
 } from './config-resources-resolve.js';
+import { assertFamilyPlace } from './family-place.js';
 import { machineNotFoundError, noMachinesError } from './machine-lookup.js';
 import type { ResourceState } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
@@ -365,8 +370,24 @@ class ConfigService extends ConfigAccessService {
     const state = await this.getResourceState();
     const repos = state.getRepositories();
     assertNoCredentialCollision(repos, repoName, config);
+    await this.placeFamily(repos, repoName, config.placement);
     repos[repoName] = config;
     await state.setRepositories(repos);
+  }
+
+  /** Refuse an entry whose family is elsewhere. Where the family's place is not in the config any more, all of it gets the new one. Mutates `repos`. */
+  private async placeFamily(
+    repos: Record<string, RepositoryConfig>,
+    key: string,
+    place: Placement | undefined,
+    command?: (name: string) => string
+  ): Promise<void> {
+    const config = (await this.getCurrent()) ?? {};
+    if (!assertFamilyPlace(config, repos, { key, place }, command)) return;
+    const [family] = key.split(':');
+    for (const [name, record] of Object.entries(repos)) {
+      if (name.split(':')[0] === family) repos[name] = { ...record, placement: place };
+    }
   }
 
   /** Self-hosted guard, then the ref's config key, the state and the repo map for a mutation that edits one repo in place; throws when the ref names no repo. */
@@ -468,16 +489,10 @@ class ConfigService extends ConfigAccessService {
   // Repository Archive (credential preservation on delete)
   // ============================================================================
 
-  async archiveRepository(repoName: string): Promise<void> {
-    await this.requireSelfHosted();
-    const state = await this.getResourceState();
-    const repos = state.getRepositories();
-    if (!(repoName in repos)) throw new Error(`Repository "${repoName}" not found`);
-
-    const deletedRepos = state.getDeletedRepositories();
-    deletedRepos.push(buildArchivedRecord(repoName, repos[repoName]));
-    delete repos[repoName];
-    await state.setRepositoriesAndArchive(repos, boundArchive(deletedRepos, Object.values(repos)));
+  /** `aside`: the machine keeps the disk of it, there and until then. */
+  async archiveRepository(repoName: string, aside?: AsideFields): Promise<void> {
+    const [archived] = await this.archiveRepositories([repoName], aside);
+    if (archived === undefined) throw new Error(`Repository "${repoName}" not found`);
   }
 
   /**
@@ -485,37 +500,77 @@ class ConfigService extends ConfigAccessService {
    * each keeps its GUID and credential in the archive, restorable with `config repository restore`.
    * Keys not in the config are skipped; the archived keys are returned.
    */
-  async archiveRepositories(repoKeys: string[]): Promise<string[]> {
+  async archiveRepositories(repoKeys: string[], aside?: AsideFields): Promise<string[]> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
     const repos = state.getRepositories();
-    const archived = repoKeys.filter((key) => key in repos);
+    const grands = grandTagsOf((await this.getCurrent())?.resources?.repositories);
+    // The store has every entry under its tag. A bare name is the original, and never a fork that is left alone in the family.
+    const archived = repoKeys.flatMap(
+      (key) => (key in repos ? key : resolveLiveGrandKey(repos, key, grands)) ?? []
+    );
     if (archived.length === 0) return [];
 
     const deletedRepos = state.getDeletedRepositories();
-    for (const key of archived) deletedRepos.push(buildArchivedRecord(key, repos[key]));
-    for (const key of archived) delete repos[key];
+    for (const key of archived) {
+      deletedRepos.push(buildArchivedRecord(key, repos[key], { aside }));
+      delete repos[key];
+    }
     await state.setRepositoriesAndArchive(repos, boundArchive(deletedRepos, Object.values(repos)));
     return archived;
   }
 
-  async restoreArchivedRepository(guid: string, name?: string): Promise<string> {
+  /**
+   * `at`: the time of the delete, which tells two records of one GUID apart. `apart`: the caller has said that others of the family
+   * live elsewhere, and settles it (`repo undelete`); anyone else is refused then.
+   */
+  async restoreArchivedRepository(
+    guid: string,
+    name?: string,
+    at?: string,
+    apart = false
+  ): Promise<string> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
     const deletedRepos = state.getDeletedRepositories();
     const repos = state.getRepositories();
-    const restoredName = takeArchivedRepository(repos, deletedRepos, guid, name);
+    const restoredName = takeArchivedRepository(repos, deletedRepos, guid, name, at);
+    if (!apart) {
+      await this.placeFamily(
+        repos,
+        restoredName,
+        repos[restoredName].placement,
+        (other) => `rdc repo admin archive restore ${guid} --new-name ${other}`
+      );
+    }
     await state.setRepositoriesAndArchive(repos, deletedRepos);
     return restoredName;
   }
 
-  async listArchivedRepositories(): Promise<ArchivedRepository[]> {
+  /** Take back a {@link restoreArchivedRepository}: `record` as it was before. */
+  async undoRestore(record: ArchivedRepository): Promise<void> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
-    return state.getDeletedRepositories();
+    const [repos, deletedRepos] = [state.getRepositories(), state.getDeletedRepositories()];
+    untakeArchivedRepository(repos, deletedRepos, record);
+    await state.setRepositoriesAndArchive(repos, deletedRepos);
   }
 
-  /** Delete the archived records of exactly these repositories, disk keys included; returns how many records went. */
+  async listArchivedRepositories(): Promise<ArchivedRepository[]> {
+    await this.requireSelfHosted();
+    return (await this.getResourceState()).getDeletedRepositories();
+  }
+
+  /** Write into the archive what machines say of deleted repositories (`withAsides`). */
+  async setArchivedAside(news: readonly AsideNews[]): Promise<void> {
+    await this.requireSelfHosted();
+    const state = await this.getResourceState();
+    const all = state.getDeletedRepositories();
+    const next = withAsides(all, news, state.getRepositories());
+    if (JSON.stringify(next) !== JSON.stringify(all)) await state.setDeletedRepositories(next);
+  }
+
+  /** Delete exactly these archived records, disk keys included; returns how many went. */
   async purgeArchivedRepositories(records: readonly ArchivedRepository[]): Promise<number> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
@@ -526,15 +581,10 @@ class ConfigService extends ConfigAccessService {
     return all.length - kept.length;
   }
 
-  /** Drop the archived records older than ARCHIVE_RETENTION_DAYS, save the last holder of a disk key; returns both. */
-  async purgeExpiredArchives(): Promise<ReturnType<typeof expiredRecords>> {
-    await this.requireSelfHosted();
-    const state = await this.getResourceState();
-    const all = state.getDeletedRepositories();
-    const old = expiredRecords(all, Object.values(state.getRepositories()));
-    const kept = all.filter((r) => !old.expired.includes(r));
-    if (old.expired.length > 0) await state.setDeletedRepositories(kept);
-    return old;
+  /** What age would drop of the archive, and the last holders of a disk key, which stay. Nothing is written. */
+  async expiredArchives(): Promise<ReturnType<typeof expiredRecords>> {
+    const all = await this.listArchivedRepositories();
+    return expiredRecords(all, Object.values((await this.getResourceState()).getRepositories()));
   }
 
   // ============================================================================

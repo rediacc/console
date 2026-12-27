@@ -30,6 +30,7 @@ import { z } from 'zod';
 import { t } from '../../i18n/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { writeStdout } from '../core/request-context.js';
+import { codedAnswer } from './coded-answer.js';
 import { failedJobStderr, type JobOutputCollector } from './job-output-collector.js';
 import { type RenetEnv, type RenetLaunch, sudoRenet } from './renet-launch.js';
 import { createLineSplitter } from './stream-lines.js';
@@ -397,7 +398,7 @@ function overlapSubject(overlap: JobOverlap): string {
 }
 
 /** "started by <user> via <client> (config <name>)", or the older-renet fallback. */
-function originLabel(origin: JobOverlap['origin']): string {
+export function originLabel(origin: JobOverlap['origin']): string {
   if (!origin) return t('errors.jobs.overlap.originUnknown');
   return t('errors.jobs.overlap.originStarted', {
     user: origin.sshUser ?? UNKNOWN_ORIGIN,
@@ -796,7 +797,10 @@ function jobStderr(success: boolean, output: { stderr: string; tail?: string }):
 export function jobStatusToExecuteResult(
   status: JobStatus,
   wallMs: number,
-  output?: Pick<JobOutputCollector, 'stdout' | 'stderr' | 'steps'> & { tail?: string }
+  output?: Pick<JobOutputCollector, 'stdout' | 'stderr' | 'steps'> & {
+    tail?: string;
+    refusal?: string;
+  }
 ): ExecuteResult {
   const success = status.state === 'succeeded';
   const operationDurationMs = jobDurationMs(status) ?? wallMs;
@@ -804,19 +808,27 @@ export function jobStatusToExecuteResult(
   return {
     success,
     exitCode: status.exit_code ?? (success ? EXIT_SUCCESS : EXIT_FAILURE),
-    error: success ? undefined : (status.error ?? `job ${status.state}`),
+    error: success ? undefined : failureWords(status, output?.refusal),
     durationMs: wallMs,
     operationDurationMs,
     // A detached run reconstructs its output from the event stream (the spool is always NDJSON), so every parseCapturedJson caller sees the same stdout a synchronous run would have handed back.
     ...(output
       ? {
           stdout: output.stdout,
-          stderr: jobStderr(success, output),
+          stderr: withRefusal(success ? undefined : output.refusal, jobStderr(success, output)),
           ...(output.steps.length > 0 ? { steps: output.steps } : {}),
         }
       : {}),
   };
 }
+
+/** The text of the engine is whole; the error in the status of the job is cut. */
+const failureWords = ({ error, state }: JobStatus, refusal = ''): string =>
+  codedAnswer(refusal)?.message ?? error ?? `job ${state}`;
+
+/** The refusal goes first and whole: the lines after it are the last ones of the log, and cut. */
+const withRefusal = (refusal: string | undefined, stderr: string): string =>
+  refusal === undefined ? stderr : `${refusal}\n${stderr}`;
 
 /** Duration between the job's own start and finish stamps, or null if unusable. */
 export function jobDurationMs(status: JobStatus): number | null {

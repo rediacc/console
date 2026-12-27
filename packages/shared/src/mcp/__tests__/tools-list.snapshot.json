@@ -2217,7 +2217,7 @@
   {
     "name": "repo_delete",
     "title": "Repo delete",
-    "description": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+    "description": "Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. Then its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2249,6 +2249,27 @@
       "readOnlyHint": false,
       "destructiveHint": true,
       "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "repo_deleted_list",
+    "title": "Repo deleted list",
+    "description": "List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. Every machine of the config is asked, or one with --machine. A machine that cannot answer is named, and the command then ends with exit code 1.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "machine": {
+          "type": "string",
+          "description": "Ask this machine only"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
       "openWorldHint": true
     }
   },
@@ -2695,7 +2716,7 @@
         },
         "keep_source": {
           "type": "boolean",
-          "description": "Keep the source images after a successful move (by default they are deleted; leftover copies are not addressable by any config record and reconcile flags them as strays)"
+          "description": "Keep the old disks on the source machine until a person ends them. Without it they are kept for at least seven days. They are set aside in both cases and do not start there"
         },
         "background": {
           "description": "Return the job id at once",
@@ -2740,6 +2761,36 @@
     },
     "annotations": {
       "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "repo_own-port",
+    "title": "Repo own-port",
+    "description": "Give a port of an app its own number on the machine. An app that starts while another one has that number is served at another one, and this gives it its own once it is free. Nothing is stopped; the change comes some seconds later. A number that a deleted app keeps goes only after a person has agreed, since that app then comes back at another port.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "description": "Repository: name or name:tag, @machine optional"
+        },
+        "port": {
+          "type": "string",
+          "description": "The port of the app, as in its rediacc.tcp_ports or rediacc.udp_ports label"
+        },
+        "udp": {
+          "type": "boolean",
+          "description": "It is a UDP port (default: TCP)"
+        }
+      },
+      "required": ["ref", "port"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
@@ -3073,6 +3124,32 @@
     "annotations": {
       "readOnlyHint": false,
       "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "repo_undelete",
+    "title": "Repo undelete",
+    "description": "Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. It comes back stopped, under its GUID, with its data, its settings and its secrets. Its config entry, its autostart and the backup schedule of the machine come back too, and its cloud backups are no longer marked for deletion. A machine keeps a deleted original for at least seven days. The command 'rdc repo deleted list' shows until when.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name, name:tag or GUID of the deleted repository, with @machine when more than one machine keeps it"
+        },
+        "as": {
+          "type": "string",
+          "description": "The name it gets, when another repository has its old one by now"
+        }
+      },
+      "required": ["name"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
     }

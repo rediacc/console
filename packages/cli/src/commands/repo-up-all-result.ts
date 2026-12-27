@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
+import { startWayOf } from '../services/repo/never-started.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 
 interface UpAllResult {
@@ -27,9 +28,16 @@ function resultsIn(stdout: string | undefined): UpAllResult[] | undefined {
   }
 }
 
+/** Brought here and never started: it starts only by its name. */
+const NEVER_STARTED = 'skipped_never_started_here';
+
 /** Why the engine has left one alone. A reason that a newer engine gives is said in the engine's own words. */
-function leftAlone(status: string): string {
+async function leftAlone({ name, status }: UpAllResult, machine: string): Promise<string> {
   switch (status) {
+    case NEVER_STARTED:
+      return t('commands.repo.upAll.leftAlone.neverStarted', {
+        way: await startWayOf(name, machine),
+      });
     case 'already_running':
       return t('commands.repo.upAll.leftAlone.alreadyMounted');
     case 'skipped_busy':
@@ -47,10 +55,17 @@ function outcomeOf({ status, error }: UpAllResult): Outcome {
   return WOULD_START.has(status) ? 'planned' : 'skipped';
 }
 
-function sayOne(outcome: Outcome, name: string, { status, error }: UpAllResult): void {
+async function sayOne(
+  outcome: Outcome,
+  name: string,
+  machine: string,
+  result: UpAllResult
+): Promise<void> {
+  const { status, error } = result;
   if (outcome === 'planned') outputService.info(t('commands.repo.upAll.wouldStart', { name }));
   if (outcome === 'skipped') {
-    outputService.info(t('commands.repo.upAll.skipped', { name, reason: leftAlone(status) }));
+    const reason = await leftAlone(result, machine);
+    outputService.info(t('commands.repo.upAll.skipped', { name, reason }));
   }
   if (outcome === 'failed') {
     outputService.warn(t('commands.repo.upAll.notStarted', { name, reason: error ?? status }));
@@ -58,7 +73,7 @@ function sayOne(outcome: Outcome, name: string, { status, error }: UpAllResult):
 }
 
 /** Says what became of the batch, and fails the command when a repository did not start. False when the engine did not say. */
-export async function reportUpAll(stdout: string | undefined): Promise<boolean> {
+export async function reportUpAll(stdout: string | undefined, machine: string): Promise<boolean> {
   const results = resultsIn(stdout);
   if (!results) return false;
   const nameOf = createGuidResolver(await loadGuidMap());
@@ -66,7 +81,7 @@ export async function reportUpAll(stdout: string | undefined): Promise<boolean> 
   for (const result of results) {
     const outcome = outcomeOf(result);
     count[outcome]++;
-    sayOne(outcome, nameOf(result.name), result);
+    await sayOne(outcome, nameOf(result.name), machine, result);
   }
   const total =
     count.planned > 0

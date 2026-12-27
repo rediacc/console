@@ -1,120 +1,146 @@
 import { randomUUID } from 'node:crypto';
-import { DEFAULTS } from '@rediacc/shared/config';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
-import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
+import { withPassword } from '../services/executor/vault-inputs.js';
+import {
+  type CommandJobOutcome,
+  pendingExitCode,
+  runCommandJob,
+} from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
 import { type PlannedStep, planStep } from '../services/jobs/steps.js';
+import { readRefusal } from '../services/repo/deleted-week.js';
+import type { Moving } from '../services/repo/move.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
-import { recordedDatastoreMount } from '../utils/repo-executor.js';
-import { formatStepDuration } from '../utils/timeline.js';
-import {
-  type FamilyMemberMode,
-  type MigrateOptions,
-  migrateParams,
-  type SourceDatastore,
-} from './repo-migrate.js';
+import { ERROR_CODES } from '../types/errors.js';
+import { CliExitError } from '../utils/cli-exit-error.js';
+import { type MigrateOptions, migrateParams } from './repo-migrate.js';
+import { type MoveOf, moveFailed, moveRefused } from './repo-migrate-said.js';
+import { readForkSettings } from './repo-migrate-settings.js';
 import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
-/** Run the source job with its steps and settle what it answers: the ticket, a pre-cutover failure, or the summary. */
-export async function runMigrateJob(
-  args: {
-    name: string;
-    repoKey: string;
-    repoConfig: {
-      repositoryGuid: string;
-      parentGuid?: string;
-      grandGuid?: string;
-    };
-    from: string;
-    to: string;
-    options: MigrateOptions;
-    migrationStart: number;
-  },
-  member?: FamilyMemberMode
-): Promise<'done' | 'pending'> {
-  const { name, repoKey, repoConfig, from, to, options } = args;
-  const { debug } = options;
-  // Captured BEFORE the cutover rewrites placement to `{machine: to}`: every source-side leg (both pushes, both downs, the source delete) must dispatch against the datastore the repo actually lives in. See SourceDatastore.
-  const sourceDatastore = await recordedDatastoreMount(repoKey);
+/** One member of a move, with the relatives that the target can take data from. */
+export interface MigrateTask {
+  move: MoveOf;
+  member: Moving;
+  seeds: readonly string[];
+  options: MigrateOptions;
+}
 
-  // The source job (renet repository_migrate): the hot push retaining a fresh base, the source stop (or the CRIU checkpoint), the delta push against that base, the source unmount, then the `cutover_complete` marker. The placement rewrite fires on the marker; the target up, DNS and the source delete run once the job succeeded.
-  await deployRepoKeyIfNeeded(repoKey, to);
-  outputService.info(`\n${t('commands.repo.migrate.phase1')}`);
-  const outcome = await runCommandJob(
-    'repo migrate',
-    {
-      functionName: 'repository_migrate',
-      machineName: from,
-      datastore: sourceDatastore,
-      params: migrateParams(repoKey, repoConfig, to, randomUUID(), options),
-      ...(debug === undefined ? {} : { debug }),
-    },
-    migrateJobSteps({ name, repoKey, from, to, options, sourceDatastore }, member)
-  );
+const PASSWORD_CODES: ReadonlySet<string> = new Set(['password_needed', 'password_wrong']);
+
+/**
+ * Run a job of the move. The password comes from the config. When the config has none, or a wrong one, the machine refuses before
+ * the first byte, and a person at the terminal is asked for it; it is used for this run and not written down.
+ */
+async function withKey(
+  { member }: MigrateTask,
+  run: () => Promise<CommandJobOutcome>
+): Promise<CommandJobOutcome> {
+  let outcome = await run();
+  while (outcome.kind !== 'pending' && !outcome.result.success) {
+    const code = readRefusal(outcome.result)?.code;
+    if (code === undefined || !PASSWORD_CODES.has(code) || !isPersonAtTerminal()) break;
+    const { askPassword } = await import('../utils/prompt.js');
+    const about = { name: member.name, from: member.from };
+    if (code === 'password_wrong') {
+      outputService.warn(t('commands.repo.migrate.passwordWrong', about));
+    }
+    outputService.info(t('commands.repo.migrate.passwordWhy', about));
+    const password = await askPassword(t('commands.repo.migrate.passwordPrompt', about));
+    if (password === '') break;
+    outcome = await withPassword(member.guid, password, run);
+  }
+  return outcome;
+}
+
+async function runJob(
+  task: MigrateTask,
+  { firstCopyOnly, steps }: { firstCopyOnly: boolean; steps: PlannedStep[] }
+): Promise<'done' | 'pending'> {
+  const { move, member } = task;
+  const { name, from, to, datastore, debug } = member;
+  await deployRepoKeyIfNeeded(name, to);
+  const outcome = await withKey(task, () =>
+    runCommandJob(
+      'repo migrate',
+      {
+        functionName: 'repository_migrate',
+        machineName: from,
+        datastore,
+        params: migrateParams(task, { retainBase: randomUUID(), firstCopyOnly }),
+        ...(debug === undefined ? {} : { debug }),
+      },
+      steps
+    )
+  ).catch(async (error: unknown) => {
+    const isBusy = error instanceof CliExitError && error.code === ERROR_CODES.BUSY;
+    throw isBusy ? await moveRefused(move, member, error) : error;
+  });
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);
     if (code !== undefined) setExitCode(code);
     return 'pending';
   }
-  if (!outcome.result.success) {
-    // A pre-cutover failure never reaches the marker, so placement still names the source (spec/03 §5.4 exit-14 row).
-    throw new Error(
-      `repository_migrate failed: ${outcome.result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`
-    );
-  }
-  // A step that failed (the target did not come up) already said why and kept the source; the migrate did not complete.
+  if (!outcome.result.success) throw await moveFailed(move, member, outcome.result);
+  // A step that failed (the target did not come up) has said why; the source stays aside and nothing is lost.
   const unfinished = outstandingSteps(outcome.steps);
   if (unfinished.length > 0) {
     throw new Error(`repo migrate did not complete: ${unfinished.join(', ')} failed`);
   }
-  if (!member) {
-    outputService.info(`  Total: ${formatStepDuration(Date.now() - args.migrationStart)}`);
-  }
   return 'done';
 }
 
+/** The first copy of a member of a family, while it runs. It waits on the target under a name that no engine starts. */
+export function copyFirst(task: MigrateTask): Promise<'done' | 'pending'> {
+  const steps = [
+    planStep('reportMigrateResult'),
+    planStep('reportTransfer', { repo: task.move.name, target: task.move.to }),
+  ];
+  return runJob(task, { firstCopyOnly: true, steps });
+}
+
+/** The source job of one app: the last copy, the stop, the disk aside, the name of the copy. Its steps then bring it up. */
+export async function runMigrateJob(
+  task: MigrateTask,
+  { alone }: { alone: boolean }
+): Promise<'done' | 'pending'> {
+  const settings = await readForkSettings(task.member);
+  return await runJob(task, {
+    firstCopyOnly: false,
+    steps: migrateJobSteps(task, { alone, settings }),
+  });
+}
+
 /**
- * The steps a source job owes. A lone repo gets the placement rewrite, the result report and the target start. A
- * family member gets the report and the placement step, which flips only for the final member (`finalMember`): the family is
- * single-valued, so the flip happens once, and the starts and source deletes follow in the loop.
+ * The steps after a source job. `moveArrived` rides the marker that the machine gives once the copy has its name, and from then on
+ * the app can start on the target. `alone`: no loop comes after it that writes the backup units of both machines.
  */
 export function migrateJobSteps(
-  ctx: {
-    name: string;
-    repoKey: string;
-    from: string;
-    to: string;
-    options: MigrateOptions;
-    sourceDatastore: SourceDatastore;
-  },
-  member: FamilyMemberMode | undefined
+  { move, member, options }: Pick<MigrateTask, 'move' | 'member' | 'options'>,
+  { alone, settings }: { alone: boolean; settings?: string }
 ): PlannedStep[] {
-  const { name, repoKey, from, to, options, sourceDatastore } = ctx;
-  const placement = planStep('migratePlacement', {
-    repo: name,
-    machine: to,
-    ...(member ? { finalMember: member.finalMember } : {}),
-  });
-  const reports = [
-    planStep('reportMigrateResult'),
-    planStep('reportTransfer', { repo: name, target: to }),
-  ];
-  if (member) return [placement, ...reports];
+  const app = {
+    repo: move.name,
+    ref: member.name,
+    guid: member.guid,
+    source: member.from,
+    target: member.to,
+    ...(member.datastore === undefined ? {} : { datastore: member.datastore }),
+  };
   return [
-    placement,
-    ...reports,
-    planStep('migrateComplete', {
-      repo: name,
-      ref: repoKey,
-      source: from,
-      target: to,
+    planStep('moveArrived', app),
+    planStep('reportMigrateResult'),
+    planStep('reportTransfer', { repo: move.name, target: move.to }),
+    planStep('moveComplete', {
+      ...app,
+      alone,
       skipDns: options.skipDns === true,
-      keepSource: options.keepSource === true,
+      keepSource: move.keepSource,
       // The one who waits for the job later can be somebody else.
       person: isPersonAtTerminal(),
-      ...(sourceDatastore === undefined ? {} : { datastore: sourceDatastore }),
+      ...(settings === undefined ? {} : { settings }),
       debug: options.debug === true,
     }),
   ];

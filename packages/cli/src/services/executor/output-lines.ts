@@ -48,7 +48,7 @@ export function isLogrusLine(line: string): boolean {
  * every explanatory line was info-level. Callers withhold these and flush them
  * only when the job actually fails.
  */
-function isQuietLogrusLine(line: string): boolean {
+export function isQuietLogrusLine(line: string): boolean {
   return isLogrusLine(line) && !LOGRUS_LOUD_RE.test(line);
 }
 
@@ -65,11 +65,6 @@ export function cleanRelayLine(line: string): string | undefined {
   if (isLogrusLine(line)) return undefined;
   return stripRelayPrefix(line);
 }
-
-/** Cap on withheld lines: a failing command's tail is what explains it. */
-const WITHHELD_LIMIT = 200;
-/** A chunk starting with this may be a logrus line split across two reads. */
-const LOGRUS_PARTIAL_PREFIX = 'time="';
 
 /**
  * Write one diagnostic to stderr, wrapped to the terminal.
@@ -89,21 +84,6 @@ export function writeWrappedToStderr(line: string): void {
 }
 
 /**
- * A stderr pump that WITHHOLDS renet's info/debug chatter and replays it only if
- * the operation failed.
- *
- * Every place the CLI streams renet's stderr live used to be a raw byte pump
- * (`process.stderr.write(data)`), and there are seven of them. That put
- * 227-358 column logrus lines on the terminal and into every tutorial
- * recording. Dropping the lines outright is NOT the fix and was tried: a renet
- * child exited 1 and every explanatory line was info-level, so the failure
- * became unreadable. Hence withhold-and-replay, in one place so the seven
- * cannot drift apart.
- *
- * Spinner and progress repaints carry no newline, so a tail without one is
- * passed straight through -- holding it would freeze the animation on screen.
- */
-/**
  * Should renet's relayed stderr be echoed LIVE rather than withheld?
  *
  * TRUE for the env var OR the `--debug` flag. Extracted from the call site
@@ -120,45 +100,6 @@ export function writeWrappedToStderr(line: string): void {
  */
 export function shouldEchoRelayLive(options: { debug?: boolean } = {}): boolean {
   return debugEnabled() || Boolean(options.debug);
-}
-
-export function createQuietStderrPump(options: { echoAll?: boolean } = {}) {
-  const echoAll = options.echoAll ?? false;
-  const withheld: string[] = [];
-  let pending = '';
-
-  return {
-    write(chunk: string): void {
-      pending += chunk;
-      let nl = pending.indexOf('\n');
-      while (nl !== -1) {
-        const line = pending.slice(0, nl);
-        pending = pending.slice(nl + 1);
-        if (!echoAll && isQuietLogrusLine(line)) {
-          withheld.push(line);
-          if (withheld.length > WITHHELD_LIMIT) withheld.shift();
-        } else {
-          writeStderr(`${line}\n`);
-        }
-        nl = pending.indexOf('\n');
-      }
-      if (pending && !pending.startsWith(LOGRUS_PARTIAL_PREFIX)) {
-        writeStderr(pending);
-        pending = '';
-      }
-    },
-    /** Call once the outcome is known. On failure the withheld lines are replayed. */
-    flush(failed: boolean): void {
-      if (pending) {
-        if (echoAll || !isQuietLogrusLine(pending)) writeStderr(pending);
-        pending = '';
-      }
-      // WRAPPED on replay. These are 115-358 columns wide, and the moment they are replayed a human is reading them: an unwrapped line is wrapped by the TERMINAL instead, which interleaves it with the row below and shreds the layout. `run_cmd_expect_fail` demos in the tutorials are exactly this path - there the failure IS the demo, so the diagnostic is on camera and has to be
-      // legible.
-      if (failed) for (const line of withheld) writeWrappedToStderr(line);
-      withheld.length = 0;
-    },
-  };
 }
 
 /**

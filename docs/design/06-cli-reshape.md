@@ -33,7 +33,7 @@ rdc machine:    add remove list status setup scan-keys health repair prune conve
                 gpu {list}
                 infra {set show push  tls {pull push status clear}}
 rdc datastore:  create list status attach detach fork snapshot {create list} resize delete
-rdc repo:       create up down status list delete fork push pull migrate promote prune
+rdc repo:       create up down status list delete undelete deleted {list} own-port fork push pull migrate promote prune
                 secret {get list set unset}    sync {upload download status}
                 cat diff logs exec tunnel health repair flows opens import-check
                 replicate {status remove refresh}          (the parent also runs: `replicate <ref>`)
@@ -71,7 +71,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Sixty differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Sixty-two differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
@@ -135,6 +135,8 @@ Sixty differences. The first thirteen are deliberate and each is traceable to a 
 | `machine` with no `fingerprint` | `machine fingerprint --ip <address> [--port <port>]` | Shows the SSH host key fingerprints of a server before it is added, for a person to compare with the ones the provider shows. It logs in nowhere, changes nothing and needs no entry in the config, so it is other-plane, and an AI cannot run it. |
 | `repo` with no `exact-browse` | `repo exact-browse {enable disable status}` | PLAN-backup-toc-exact-opt-in X2: the file list of a backup is exact only while a second copy of the repository's encryption key stays in the machine's kernel memory, so it is off by default and a choice per repository. `enable` shows what that means and asks, `disable` turns it off and removes the key at once (for every repository of a machine with `-m` and no repository), and `status` shows the setting, the key and where the next file list will come from. |
 | `repo admin orphan {list delete}` | `repo admin orphan {list delete adopt}` | `adopt <guid>@<machine> --key-of <repository>` makes a config entry for a disk that no config names any more, with the disk key of another repository, for an app that lost its entry while a fork still has the same key. Only a person at a terminal can run it, and it leaves the machine as it is. |
+| `repo delete` with no way back | `repo undelete` + `repo deleted list` | A deleted original stays on its machine for at least seven days. `deleted list` shows what the machines keep and until when, and `undelete` brings one back by its name or its GUID. |
+| `repo` with no `own-port` | `repo own-port` | Gives a port of an app its own number on the machine, for an app that shares a machine with another copy of itself. |
 | no `telemetry` noun | `telemetry {on off status}` | Usage data leaves a device only after a yes, so the answer needs a command that gives it, takes it back and shows it. |
 
 Four families were built by operator commits AFTER this tree was drawn. They exist in the live CLI today, so P4 recontracts them; it does not invent them. **All four were ruled on 2026-07-13** (spec/03 §9) and are folded into the §1 tree above:

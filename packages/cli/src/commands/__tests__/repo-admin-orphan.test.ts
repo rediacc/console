@@ -37,6 +37,11 @@ vi.mock('../../services/account/account-client.js', () => ({
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (req: { functionName: string; params?: { repository?: string } }) => {
+      // To this renet they are copies, which get no week.
+      if (req.functionName === 'repository_delete_keep') {
+        const refusal = { code: 'is_a_copy', message: 'a copy', guid: 'g', appStopped: false };
+        return Promise.resolve({ success: false, exitCode: 1, stderr: JSON.stringify(refusal) });
+      }
       mocks.calls.push({ functionName: req.functionName, repository: req.params?.repository });
       if (mocks.deleteFails) return Promise.resolve({ success: false, error: 'renet refused' });
       return Promise.resolve({ success: true, stdout: '', stderr: '', exitCode: 0 });

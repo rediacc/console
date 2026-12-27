@@ -281,7 +281,7 @@ test.describe
         await restoreLedger(cli, subscriptionId);
         // Test 2c enables autostart on its own; this is the net for a failure between its enable and its own disable.
         await disableAutostart().catch(() => undefined);
-        await cli.run(['repo', 'delete', REPO_NAME, '-y']).catch(() => undefined);
+        await cli.run(['repo', 'delete', REPO_NAME, '--now', '-y']).catch(() => undefined);
       });
 
       test('1. a snapshot taken before the key exists answers exit 18 NO_LISTING', async () => {

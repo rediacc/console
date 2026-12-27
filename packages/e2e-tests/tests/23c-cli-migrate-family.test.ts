@@ -48,7 +48,7 @@ test.describe
       expect(await s.placementOf(APP_MOVE)).toBe(M1);
 
       const beforeMigrate = await s.dataUsedBytes(s.w2);
-      const mig = await s.cli.run(['repo', 'migrate', `${APP_MOVE}@${M1}`, '--to', M2]);
+      const mig = await s.cli.run(['repo', 'migrate', `${APP_MOVE}@${M1}`, '--to', M2, '-y']);
       expect(mig.code, `family migrate: ${(mig.stdout + mig.stderr).slice(-1000)}`).toBe(0);
 
       // One flip for the whole family, and every member on machine-12 only.
@@ -70,11 +70,11 @@ test.describe
       );
     });
 
-    test('2. a migrate killed after the grand cutover leaves placement on the source and a re-run completes', async () => {
+    test('2. a migrate killed after the grand cutover leaves the app on the target and a re-run brings its forks', async () => {
       const { grand, forks } = await buildFamily(APP_KILL, '1G', 64, 16);
 
       // The progress line of the second member means the grand's job finished its cutover; the process dies there.
-      const child = s.cli.spawn(['repo', 'migrate', `${APP_KILL}@${M1}`, '--to', M2]);
+      const child = s.cli.spawn(['repo', 'migrate', `${APP_KILL}@${M1}`, '--to', M2, '-y']);
       let seen = '';
       const exited = new Promise<void>((resolve) => child.on('close', () => resolve()));
       const killed = new Promise<boolean>((resolve) => {
@@ -94,12 +94,12 @@ test.describe
         `the migrate ended before the second member began:\n${seen.slice(-800)}`
       ).toBe(true);
       await exited;
-      expect(await s.placementOf(APP_KILL), 'placement moved before the final member').toBe(M1);
-      expect(await s.imageExists(s.w1, grand), 'the source copy of the grand was deleted').toBe(
-        true
-      );
+      // The app goes first and runs on the target already; its old disk is kept, and the forks are still at home.
+      expect(await s.placementOf(APP_KILL), 'the app did not move first').toBe(M2);
+      expect(await s.keptOn(M1, grand), 'the old disk of the grand is gone').toBeDefined();
+      expect(await s.imageExists(s.w2, grand)).toBe(true);
 
-      const rerun = await s.cli.run(['repo', 'migrate', `${APP_KILL}@${M1}`, '--to', M2]);
+      const rerun = await s.cli.run(['repo', 'migrate', `${APP_KILL}@${M1}`, '--to', M2, '-y']);
       expect(rerun.code, `re-run: ${(rerun.stdout + rerun.stderr).slice(-1000)}`).toBe(0);
       expect(await s.placementOf(APP_KILL)).toBe(M2);
       for (const guid of [grand, ...forks]) {

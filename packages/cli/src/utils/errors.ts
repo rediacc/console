@@ -2,13 +2,18 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { closedOutputSignal } from '../services/core/closed-output.js';
 import { outputService } from '../services/core/output.js';
 import { currentOutputFormat, setCurrentOutputFormat } from '../services/core/output-format.js';
+import { answerWithinLimits } from '../services/core/outside-names.js';
 import {
   currentRequestContext,
   DispatchExit,
   exitProcess,
   writeStdout,
 } from '../services/core/request-context.js';
-import { printFeedbackHint, withFeedbackOption } from '../services/feedback/hint.js';
+import {
+  type HintContext,
+  printFeedbackHint,
+  withFeedbackOption,
+} from '../services/feedback/hint.js';
 import { recordCommand } from '../services/feedback/ring.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
 import { errorOrigin } from '../types/error-origins.js';
@@ -143,7 +148,7 @@ function outputJsonError(cliError: CliError): void {
   };
   // writeStdout, not process.stdout: inside an executor dispatch the envelope belongs to the
   // request that failed, and the client reads it from there.
-  writeStdout(`${JSON.stringify(envelope, null, 2)}\n`);
+  writeStdout(`${JSON.stringify(answerWithinLimits(envelope), null, 2)}\n`);
 }
 
 /** Output error in text format */
@@ -166,6 +171,28 @@ function outputTextError(cliError: CliError): void {
   }
 }
 
+/** A refusal with a way on is no failure to report. */
+const explainsItself = ({ exitCode, next }: CliError): boolean =>
+  (exitCode === EXIT_CODES.BUSY || exitCode === EXIT_CODES.STATE_MISMATCH) &&
+  (next?.options?.length ?? 0) > 0;
+
+function withHint(cliError: CliError, context: HintContext): CliError {
+  if (explainsItself(cliError)) return cliError;
+  const next = withFeedbackOption(cliError.next, context);
+  return next ? { ...cliError, next } : cliError;
+}
+
+function hintAfter(cliError: CliError, context: HintContext): void {
+  if (!explainsItself(cliError)) printFeedbackHint(context);
+}
+
+/** Show a refusal in the format of the command, and leave the exit to the caller. */
+export function showError(error: CliExitError): void {
+  const cliError = normalizeError(error);
+  if (currentOutputFormat() === 'json') outputJsonError(cliError);
+  else outputTextError(cliError);
+}
+
 /**
  * Handle errors with format-aware output.
  *
@@ -186,8 +213,7 @@ export function handleError(error: unknown): never {
   const hintContext = { argv, exitCode: cliError.exitCode };
   const json = currentOutputFormat() === 'json';
   if (json) {
-    const next = withFeedbackOption(cliError.next, hintContext);
-    outputJsonError(next ? { ...cliError, next } : cliError);
+    outputJsonError(withHint(cliError, hintContext));
     // The reader of the envelope has gone, so the error is said where it can still be read.
     if (closedOutputSignal('stdout').aborted) outputTextError(cliError);
   } else {
@@ -201,7 +227,7 @@ export function handleError(error: unknown): never {
     errorMessage: cliError.message,
   });
   // JSON mode carries the hint in the envelope's `next`; text mode prints it after the error.
-  if (!json) printFeedbackHint(hintContext);
+  if (!json) hintAfter(cliError, hintContext);
 
   // Fire-and-forget telemetry shutdown (don't block exit). Inside an executor dispatch the process keeps serving other callers, and a shut-down SDK cannot be restarted, so one failed request would silence telemetry for all of them.
   if (!currentRequestContext()) {

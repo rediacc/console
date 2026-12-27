@@ -210,7 +210,7 @@ describe('config prune --orphan-repos', () => {
     expect(stored[0].secrets).toEqual(secrets);
     const live = {} as Record<string, RepositoryConfig>;
     takeArchivedRepository(live, [...stored], stored[0].repositoryGuid, 'shop');
-    expect(live.shop.secrets).toEqual(secrets);
+    expect(live['shop:latest'].secrets).toEqual(secrets);
     // Its network number is free again.
     expect(cfg.state?.repos).toEqual({});
   });

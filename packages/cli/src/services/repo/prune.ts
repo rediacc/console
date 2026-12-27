@@ -12,10 +12,12 @@ import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
 import type { ArchivedRepository, RdcConfig } from '../../types/index.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { currentRequestConfig, currentRequestContext } from '../core/request-context.js';
+import { purgeExpiredRecords } from './kept-disks.js';
 
 const DEFAULT_GRACE_DAYS = 7;
 const MS_PER_DAY = 86400000;
@@ -312,6 +314,8 @@ export interface PruneReport {
   protected_repos: PruneCandidate[];
   /** The GUIDs the run deleted. */
   deleted_repos: string[];
+  /** The originals that the machine keeps for a while, each until then at the earliest. */
+  set_aside_repos: { guid: string; until: string }[];
   /** The orphans the run left, each with the reason. */
   skipped_repos: PruneCandidate[];
 }
@@ -326,6 +330,7 @@ export function buildPruneReport(
     orphaned_repos: analysis.orphaned,
     protected_repos: analysis.protected,
     deleted_repos: [],
+    set_aside_repos: [],
     skipped_repos: [],
   };
 }
@@ -355,24 +360,26 @@ export function printPruneAnalysis(analysis: PruneAnalysis, dryRun: boolean): vo
   }
 }
 
-/** Name the old records that stay for their disk key, each with the command by which a person deletes it for good. */
+/** Name the old records that stay for their disk key; for a person each with the command that deletes it for good. */
 export function sayLastKeys(records: readonly ArchivedRepository[]): void {
   if (records.length === 0) return;
+  const isAi = isAiAsking();
   outputService.info(t('services.prune.lastKeysKept', { count: records.length }));
+  if (!isAi) outputService.info(t('services.prune.lastKeysPurge'));
   for (const record of records) {
     const name = record.tag === 'latest' ? record.name : `${record.name}:${record.tag}`;
-    const command = `rdc repo admin archive purge ${record.repositoryGuid}`;
-    outputService.info(`  ${name} (${record.deletedAt.slice(0, 10)}): ${command}`);
+    const guid = record.repositoryGuid;
+    const last = isAi ? guid : `rdc repo admin archive purge ${guid}`;
+    outputService.info(`  ${name} (${record.deletedAt.slice(0, 10)}): ${last}`);
   }
 }
 
 /**
- * Drop archived records older than ARCHIVE_RETENTION_DAYS and return them; the last holder of a disk key stays and is named. The grace of `machine prune` (7 days, or
- * --grace-days) decides about images on the machine only: a record holds the disk key of its backups, which the server
- * keeps far longer.
+ * Drop archived records older than ARCHIVE_RETENTION_DAYS and return them; the last holder of a disk key stays and is named.
+ * The grace of `machine prune` (7 days, or --grace-days) decides about images on the machine only.
  */
 export async function purgeExpiredArchives(): Promise<ArchivedRepository[]> {
-  const { expired, lastKeys } = await configService.purgeExpiredArchives();
+  const { expired, lastKeys } = await purgeExpiredRecords();
   if (expired.length > 0) {
     outputService.info(`Purged ${expired.length} expired archived repositories`);
   }

@@ -151,8 +151,27 @@ export class CliMigrateSuite {
   readonly imageExists = async (runner: RenetFunctionsTestRunner, guid: string): Promise<boolean> =>
     (await runner.executeViaBridge(`sudo test -e ${imagePath(guid)}`)).code === 0;
 
+  // What a machine keeps of an app that has left it or was deleted: `until` is null for a disk without an end, and undefined means that nothing is kept there.
+  readonly keptOn = async (
+    machine: string,
+    guid: string
+  ): Promise<{ until: string | null; movedTo: string | null } | undefined> => {
+    const { result, json } = await this.cli.runJson<{
+      data: { deleted: { guid: string; until: string | null; movedTo: string | null }[] };
+    }>(['repo', 'deleted', 'list', '-m', machine]);
+    expect(result.code, `repo deleted list on ${machine}: ${result.stderr.slice(-400)}`).toBe(0);
+    return json?.data.deleted.find((entry) => entry.guid === guid);
+  };
+
+  // A disk that a move left behind goes first, while the config still knows its name. Nothing is kept there in most cases, and then the first two deletes are refused.
   readonly deleteAppQuietly = async (name: string): Promise<void> => {
-    await this.cli.run(['repo', 'delete', name, '-y']).catch(() => undefined);
+    const home = await this.placementOf(name).catch(() => undefined);
+    for (const machine of [M1, M2].filter((one) => home !== undefined && one !== home)) {
+      await this.cli
+        .run(['repo', 'delete', `${name}@${machine}`, '--now', '-y'])
+        .catch(() => undefined);
+    }
+    await this.cli.run(['repo', 'delete', name, '--now', '-y']).catch(() => undefined);
   };
 
   // Deletes in parallel across the machines the config places the repos on, and one at a time on any one machine. Config writes are safe either way (the CLI's config store takes a file lock around each read-modify-write); keeping each machine's deletes serial means no two deletes on one machine contend for its repositories or its router.

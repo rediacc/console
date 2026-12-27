@@ -45,6 +45,12 @@ const NO_RENET =
 export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'advisory check':
     'one inspect and up to sixteen probe commands per container across every repository named, driven from the operator side, so there is no single machine job (section 24)',
+  'repo deleted list':
+    'one probe for each machine of the config, driven from the operator side, so there is no single machine job (section 24)',
+  'repo own-port':
+    'one short call whose refusal decides whether a person is asked, so the answer is awaited (section 24)',
+  'repo undelete':
+    'the config entry comes back before the renames on the machine and goes again when they are refused, so the answer is awaited (section 24)',
   'stack propose':
     'read-only container calls per running container of one repository, driven from the operator side and changing nothing, so there is no single machine job (section 24)',
   'job cancel': SPOOL,
@@ -90,7 +96,7 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'datastore list': 'reads config and state only, with no machine call',
   // Not proxyable (PROXY_EXCLUSIONS): the verdict reads every config the caller can read, which a job unit on the machine cannot.
   'repo admin orphan adopt':
-    'reads the list of the machine and writes the config of the caller; the machine is not changed (not proxyable)',
+    'reads two lists of the machine and writes the config of the caller; the machine is not changed (not proxyable)',
   'repo admin orphan delete':
     "judges the GUID against the caller's configs before its one delete call (not proxyable)",
   'repo admin orphan list':

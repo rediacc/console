@@ -316,6 +316,7 @@ async function pushRepo(ref: string, options: Record<string, unknown>): Promise<
         target: targetName,
         targetType: resolvedType,
         format: getOutputFormat(),
+        entry: repoKey,
       }),
       // retainBase is set only for machine targets; the commit-meta successor syncs an immutable commit's mirror to the target.
       ...(resolvedType === 'machine'
@@ -450,7 +451,16 @@ async function pullRepo(ref: string, options: Record<string, unknown>): Promise<
   await executeFunction('backup_pull', params, execOptions, {
     verb: 'repo pull',
     steps: [
-      planStep('reportTransfer', { repo: ref, format: getOutputFormat() }),
+      planStep('reportTransfer', {
+        repo: ref,
+        format: getOutputFormat(),
+        // Without `--up` what arrived waits for a start by its name even where the app started by itself before.
+        ...(!execOptions.up && {
+          isLeftStopped: true,
+          entry: repoKey,
+          ...(datastore !== undefined && { datastore }),
+        }),
+      }),
       ...(execOptions.up
         ? [
             planStep('pullDeploy', {

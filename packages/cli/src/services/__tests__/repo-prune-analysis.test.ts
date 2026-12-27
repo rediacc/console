@@ -28,7 +28,8 @@ vi.mock('../../adapters/config-file-storage.js', () => ({
   },
 }));
 
-vi.mock('../core/request-context.js', () => ({
+vi.mock('../core/request-context.js', async (original) => ({
+  ...(await original<typeof import('../core/request-context.js')>()),
   currentRequestContext: () => (mocks.inRequest ? {} : undefined),
   currentRequestConfig: () => undefined,
 }));
@@ -224,6 +225,7 @@ describe('buildPruneReport', () => {
       orphaned_repos: [{ guid: ORPHAN, reason: 'not in any config' }],
       protected_repos: [{ guid: KNOWN, reason: 'active in dev' }],
       deleted_repos: [],
+      set_aside_repos: [],
       skipped_repos: [],
     });
   });

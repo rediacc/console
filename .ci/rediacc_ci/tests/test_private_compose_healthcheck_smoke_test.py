@@ -597,7 +597,7 @@ def test_every_external_is_reached_in_the_same_order():
         ["machine", "setup", "worker-1"],
         # The hand-called pre-clean, which is the SAME function as the trap.
         ["repo", "down", "healthcheck-smoke@worker-1"],
-        ["repo", "delete", "healthcheck-smoke@worker-1", "--yes"],
+        ["repo", "delete", "healthcheck-smoke@worker-1", "--now", "--yes"],
         ["repo", "create", "healthcheck-smoke", "-m", "worker-1", "--size", "2G"],
         [
             "repo",
@@ -611,7 +611,7 @@ def test_every_external_is_reached_in_the_same_order():
         ["repo", "up", "healthcheck-smoke@worker-1"],
         # And the EXIT trap, on the healthy path.
         ["repo", "down", "healthcheck-smoke@worker-1"],
-        ["repo", "delete", "healthcheck-smoke@worker-1", "--yes"],
+        ["repo", "delete", "healthcheck-smoke@worker-1", "--now", "--yes"],
     ], rdc
 
     assert [call[1:] for call in out["calls"] if call[0] == "sleep"] == [["5"], ["5"]]

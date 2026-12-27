@@ -400,7 +400,7 @@ def _cleanup(machine: str) -> None:
     log.step("Cleanup (best-effort)")
     target = "%s@%s" % (REPO_NAME, machine)
     _quiet(["rdc", "repo", "down", target])
-    _quiet(["rdc", "repo", "delete", target, "--yes"])
+    _quiet(["rdc", "repo", "delete", target, "--now", "--yes"])
 
 
 def _resolve_ssh_user() -> str:

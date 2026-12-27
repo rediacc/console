@@ -30,6 +30,7 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { setExitCode } from '../services/core/request-context.js';
+import { callFailed } from '../services/executor/busy.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import type { ExecuteOptions, ExecuteResult } from '../services/executor/types.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
@@ -217,7 +218,7 @@ export function registerRepoContainerCommands(repo: Command): void {
           const result = await runBoundedOrStream('repo logs', call, options.follow === true);
           if (!result) return;
           if (!result.success) {
-            throw new Error(result.error ?? t('errors.container.logsFailed'));
+            throw callFailed(result, result.error ?? t('errors.container.logsFailed'));
           }
         } catch (error) {
           handleError(error);
@@ -282,7 +283,7 @@ export function registerRepoContainerCommands(repo: Command): void {
               setExitCode(result.exitCode);
               return;
             }
-            throw new Error(result.error ?? t('errors.container.execFailed'));
+            throw callFailed(result, result.error ?? t('errors.container.execFailed'));
           }
         } catch (error) {
           handleError(error);

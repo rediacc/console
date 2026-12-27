@@ -86,7 +86,7 @@ const deleteFamilies = async (
       (a, b) => Number(a === family.grand) - Number(b === family.grand)
     );
     for (const ref of tags.map((tag) => `${family.name}:${tag}`)) {
-      const out = await cli.run(['repo', 'delete', ref, '-y']);
+      const out = await cli.run(['repo', 'delete', ref, '--now', '-y']);
       if (out.code !== 0) failures.push(`repo delete ${ref}: ${bothChannels(out).slice(-400)}`);
     }
   }

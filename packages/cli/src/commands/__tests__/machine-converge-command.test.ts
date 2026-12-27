@@ -36,7 +36,8 @@ vi.mock('../../services/machine/machine-remove-guard.js', () => ({ guardMachineR
 vi.mock('../../services/provision/infra-provision.js', () => ({ pushInfraConfig: vi.fn() }));
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({ deployAllRepoKeys: vi.fn() }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn() }));
-vi.mock('../../utils/errors.js', () => ({
+vi.mock('../../utils/errors.js', async (original) => ({
+  ...(await original<typeof import('../../utils/errors.js')>()),
   getOutputFormat: () => 'table',
   handleError: (e: unknown) => {
     throw e;

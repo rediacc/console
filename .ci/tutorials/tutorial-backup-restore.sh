@@ -76,8 +76,8 @@ rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-m
 
 # Restored repo first: it and my-app share one GUID, and deleting the source
 # row first would leave nothing addressing the copy on $M2.
-rdc repo delete my-app-restored --yes 2>/dev/null || true
-rdc repo delete my-app --yes --archive-config -y 2>/dev/null || true
+rdc repo delete my-app-restored --now --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes --archive-config -y 2>/dev/null || true
 rdc repo create my-app --machine "$M" --size 2G
 rdc repo admin template apply my-app --template app-postgres
 rdc repo up my-app --no-start
@@ -159,7 +159,7 @@ end_recording
 # then the source. Archiving my-app's config row drops it from the config, which
 # makes any leftover image on $M2 orphaned for the GUID sweep below.
 rdc repo down my-app-restored --unmount 2>/dev/null || true
-rdc repo delete my-app-restored --yes 2>/dev/null || true
+rdc repo delete my-app-restored --now --yes 2>/dev/null || true
 # my-app is already down and unmounted (step 3 did it on camera); this is only
 # the guard for a run that aborted before reaching that step. Observed on a live
 # run: this teardown leaves an empty /mnt/rediacc/mounts/<guid>/ holding .envrc
@@ -167,5 +167,5 @@ rdc repo delete my-app-restored --yes 2>/dev/null || true
 # (the setup prune above sweeps the images), reported as a product defect rather
 # than papered over with an rm here.
 rdc repo down my-app --unmount 2>/dev/null || true
-rdc repo delete my-app --yes --archive-config -y 2>/dev/null || true
+rdc repo delete my-app --now --yes --archive-config -y 2>/dev/null || true
 rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true

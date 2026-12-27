@@ -242,7 +242,7 @@ test.describe
 
       test.afterAll(async () => {
         await restoreLedger(cli, subscriptionId);
-        await cli.run(['repo', 'delete', REPO_NAME, '-y']).catch(() => undefined);
+        await cli.run(['repo', 'delete', REPO_NAME, '--now', '-y']).catch(() => undefined);
       });
 
       test('1. preflight: the account quota and the worker disk admit the seed', async () => {

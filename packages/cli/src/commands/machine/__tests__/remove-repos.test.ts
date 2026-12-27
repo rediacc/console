@@ -30,6 +30,7 @@ vi.mock('../../../i18n/index.js', () => ({
 }));
 vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {
+    listArchivedRepositories: () => Promise.resolve([]),
     getCurrent: () => Promise.resolve(h.config),
     listRepositories: () => {
       const repos = (h.config as { resources: { repositories: Record<string, unknown> } }).resources

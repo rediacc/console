@@ -39,6 +39,7 @@ import { overlapsWithinLimits } from '../jobs/covered-jobs.js';
 import { type TicketInput, type TicketKind, TicketStore } from '../jobs/ticket-store.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { agentTelemetry } from '../telemetry/otlp-credentials.js';
+import { createAnswerFilter } from './coded-answer.js';
 import {
   type AttachRun,
   type AttachState,
@@ -347,7 +348,7 @@ class JobRun {
     switch (outcome.kind) {
       case 'refused':
         this.ticket.append('acknowledged', { state: 'unknown' });
-        throw new JobOverlapRefusedError(outcome.overlaps, this.options.machineName);
+        throw new JobOverlapRefusedError(outcome.overlaps, this.options);
       case 'precondition':
         this.ticket.append('acknowledged', { state: 'unknown' });
         throw new JobPreconditionRefusedError(outcome.refusal, this.options.machineName);
@@ -518,7 +519,9 @@ function defaultRenderer(options: ExecuteOptions): ((event: RenetEvent) => void)
   if (options.passthroughOutput) return passthroughJobRenderer(!options.quietSpinners);
   if (options.debug) return renderJobEventDebug;
   // Renet's own output lines are chatter for every verb that did not ask for them, as on the `renet execute` path: steps and problems render, output does not.
+  const answers = createAnswerFilter();
   return (event) => {
+    if (event.type === 'log' && answers.hides(event.msg ?? '')) return;
     if (event.type !== 'output') renderJobEvent(event);
   };
 }

@@ -136,6 +136,11 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
     TAP,
     'Delete a repository and its data. Changes repo data in place; an original needs a recovery point first (R14).'
   ),
+  'repo deleted list': row(
+    'R machine tool',
+    FREE,
+    'List the deleted repositories that machines still keep, and until when. Reads only.'
+  ),
   'repo diff': row(
     'R target tool',
     FREE,
@@ -227,6 +232,11 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
     PROVISIONS
   ),
   'repo opens': row('R local tool', FREE, "List a repository's recorded file opens. Reads only."),
+  'repo own-port': row(
+    'R target tool',
+    CLICK,
+    'Give a port of an app its own number on the machine. Who connects at the old number has to change it.'
+  ),
   'repo policy get': row(
     'R target handoff',
     FREE,
@@ -388,6 +398,11 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
     'R target handoff',
     CLICK,
     'SSH tunnel to a container port. Changes state that its inverse command restores.'
+  ),
+  'repo undelete': row(
+    'R target tool',
+    CLICK,
+    'Bring back a deleted repository that its machine still keeps. Changes state that its inverse command restores.'
   ),
   'repo up': row(
     'U target tool',

@@ -142,7 +142,7 @@ export class ProxyRunSlicing {
 
   /**
    * What an unsaved `repo delete` left behind. A delete changes the machine first, so a run that
-   * succeeded there removed the image, and the entry stays; a second delete finds no image and only
+   * succeeded there removed the image or set it aside, and the entry stays; a second delete only
    * settles the entry. Empty for a run that failed on its own: nothing says the image is gone.
    */
   private deletedImageNote(outcome: ProxyCommandOutcome): string {
@@ -150,6 +150,6 @@ export class ProxyRunSlicing {
     if (this.request.pathKey !== 'repo delete' || !outcome.success || typeof ref !== 'string') {
       return '';
     }
-    return ` The image of "${ref}" is gone from the machine and its entry is still in the config. Run \`rdc repo delete ${ref} --yes\` without --proxy to settle the entry.`;
+    return ` The machine has deleted "${ref}" or set it aside, and its entry is still in the config. Run \`rdc repo delete ${ref} --yes\` without --proxy to settle the entry.`;
   }
 }

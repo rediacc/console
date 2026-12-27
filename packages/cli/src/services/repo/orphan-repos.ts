@@ -18,10 +18,14 @@ import {
   type RepositoryInfo,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { t } from '../../i18n/index.js';
+import { logForAi } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
+import { utcTime } from '../../utils/utc-time.js';
 import { settleDeletedRepoLicense } from '../account/license-retire.js';
 import { configService } from '../config/config-resources.js';
+import { outputService } from '../core/output.js';
 import { currentRequestContext } from '../core/request-context.js';
+import { callFailed } from '../executor/busy.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import { parseCapturedJson } from '../executor/renet-output.js';
 import type { ExecuteResult } from '../executor/types.js';
@@ -30,6 +34,20 @@ import {
   machineStatusJob,
   parseMachineStatus,
 } from '../machine/machine-status.js';
+import {
+  earliestEnd,
+  IS_A_COPY,
+  readKeepAnswer,
+  readRefusal,
+  saysWeekUnknown,
+  weekUnknown,
+} from './deleted-week.js';
+import {
+  describeDeleted,
+  describeLying,
+  type LyingRepository,
+  waysFor,
+} from './destroy-guard-words.js';
 import { type AnalyzeOptions, analyzePrune, machineClock } from './prune.js';
 import { type AsideCopy, describeCopy, putAsideCommand, readTransferState } from './put-aside.js';
 
@@ -52,7 +70,7 @@ export interface MachineRepoVerdict {
 const NOT_JUDGED = 'not judged';
 
 /** The repository's Docker daemon answers, or it has containers: deleting it would stop live work. */
-function isRepoRunning(repo: RepositoryInfo): boolean {
+export function isRepoRunning(repo: RepositoryInfo): boolean {
   return (
     Boolean(repo.docker_running) || Boolean(repo.containers_running) || repo.container_count > 0
   );
@@ -112,26 +130,48 @@ export async function classifyMachineRepos(
   });
 }
 
+/** `keptUntil`: the machine keeps it, until then at the earliest. */
+type ImageDeleteResult = ExecuteResult & { keptUntil?: string };
+
 /**
- * Delete one repository image by GUID through renet `repository_delete` (it stops the repository's Docker daemon,
+ * Delete one repository image by GUID through renet `repository_delete_keep`, or `repository_delete` for a copy (it stops the repository's Docker daemon,
  * unmounts, closes LUKS and removes the image, its grants, licence blobs and backup state), then retire its licence
- * on the account server so the licence summary stops counting a repository that no longer exists. The one delete
+ * on the account server so the licence summary stops counting a repository that no longer exists. Nobody is asked whose it
+ * is, and another person's config can have its disk key, so an original gets its week as every other one. The one delete
  * call of every GUID-addressed path, so `machine prune` and `repo admin orphan delete` cannot drift apart.
  */
 export async function deleteRepoImageByGuid(
   machineName: string,
   guid: string,
   options: { debug?: boolean; quietSpinners?: boolean } = {}
-): Promise<ExecuteResult> {
-  const result = await getExecutor().execute({
-    functionName: 'repository_delete',
-    machineName,
-    params: { repository: guid },
-    debug: options.debug,
-    ...(options.quietSpinners ? { quietSpinners: true } : {}),
-  });
-  if (result.success) await settleDeletedRepoLicense(guid, guid);
-  return result;
+): Promise<ImageDeleteResult> {
+  const call = (functionName: string): Promise<ExecuteResult> =>
+    getExecutor().execute({
+      functionName,
+      machineName,
+      params: { repository: guid },
+      ...logForAi(),
+      debug: options.debug,
+      ...(options.quietSpinners ? { quietSpinners: true } : {}),
+    });
+  // An older renet does not know this function and deletes nothing. Only one that knows it can say that this is a copy.
+  let result = await call('repository_delete_keep');
+  if (saysWeekUnknown(result.error, result.stderr, result.stdout)) throw weekUnknown(machineName);
+  if (!result.success && readRefusal(result)?.code === IS_A_COPY) {
+    result = await call('repository_delete');
+  }
+  if (!result.success) return result;
+  await settleDeletedRepoLicense(guid, guid);
+  const kept = readKeepAnswer(result.stdout, guid);
+  if (kept === undefined) return result;
+  const keptUntil = utcTime(earliestEnd(kept));
+  // Its record can be an old one of this config, which would else expire while the disk lies there.
+  if (currentRequestContext() === undefined) {
+    const aside = { asideUntil: keptUntil, asideOn: machineName, asideIn: kept.datastore };
+    await configService.setArchivedAside([{ guid, machine: machineName, aside }]);
+  }
+  outputService.info(t('services.prune.setAside', { guid, machine: machineName, when: keptUntil }));
+  return { ...result, keptUntil };
 }
 
 /** How a caller judged an image, so the same judgement is made again before the delete. */
@@ -186,7 +226,7 @@ export async function deleteJudgedImage(
   guid: string,
   judgement: DeleteJudgement,
   options: { debug?: boolean; quietSpinners?: boolean } = {}
-): Promise<ExecuteResult | { skipped: string }> {
+): Promise<ImageDeleteResult | { skipped: string }> {
   const skipped = await whyKeep(machineName, guid, judgement, options.debug);
   return skipped === undefined
     ? await deleteRepoImageByGuid(machineName, guid, options)
@@ -221,7 +261,7 @@ async function readListing(
     probe: true,
   });
   if (!result.success) {
-    throw new Error(result.error ?? result.stderr ?? `exit ${result.exitCode}`);
+    throw callFailed(result, result.error ?? result.stderr ?? `exit ${result.exitCode}`);
   }
   return parseMachineStatus(result.stdout);
 }
@@ -262,7 +302,7 @@ async function readJson<T>(
     captureOutput: true,
     probe: true,
   });
-  if (!result.success) throw new Error(result.error ?? `exit ${result.exitCode}`);
+  if (!result.success) throw callFailed(result, result.error ?? `exit ${result.exitCode}`);
   return parseCapturedJson<T>(result.stdout);
 }
 
@@ -363,14 +403,6 @@ async function listAside(
   );
 }
 
-/** A repository on a datastore, from the `all-repositories` section of renet's listing. */
-interface LyingRepository {
-  guid: string;
-  repo_name?: string;
-  kubernetes: boolean;
-  cluster?: string;
-}
-
 /**
  * Every repository in the datastore at `mount`. The image listing has no Kubernetes one, since those are folders beside the
  * images. Asked after `listAside`, which has brought the renet that knows this section; an answer without it is an error.
@@ -393,20 +425,14 @@ async function listEverything(
   return all.repositories as LyingRepository[];
 }
 
-/** `<guid> (shop, cluster c1)`, with what is known of it. */
-function describeLying({ guid, repo_name, cluster }: LyingRepository): string {
-  const known = [repo_name, cluster && t('services.destroyGuard.onCluster', { cluster })].filter(
-    Boolean
-  );
-  return known.length > 0 ? `${guid} (${known.join(', ')})` : guid;
-}
-
 /** What a command that destroys images says when it refuses. */
 export interface DestroyRefusal {
   /** Images the current config does not name. */
   unnamed: (count: number, images: string) => string;
   /** Kubernetes repositories the current config does not name. */
   unnamedKube: (count: number, apps: string) => string;
+  /** Deleted apps that can still be brought back. */
+  deleted: (count: number, apps: string) => string;
   /** Copies that a transfer put aside, and the command that shows them. */
   putAside: (count: number, copies: string, command: string) => string;
   /** The images, or the copies aside, could not be listed. */
@@ -457,6 +483,18 @@ export async function assertImagesNamed(
   const everything: LyingRepository[] = [];
   for (const mount of found.mounts) {
     everything.push(...(await listed(listEverything(machineName, mount, options.debug))));
+  }
+  // Whether the config names it says nothing about a deleted one: its record is in the archive, and it can be brought back.
+  const deleted = everything.filter((one) => one.deleted);
+  if (deleted.length > 0) {
+    const lines = deleted.map(describeDeleted);
+    const options = deleted.flatMap((one) =>
+      waysFor(one, machineName, names.has(one.guid.toLowerCase()))
+    );
+    throw stateMismatch(refusal.deleted(deleted.length, lines.join('; ')), {
+      details: lines,
+      next: { summary: t('services.destroyGuard.deletedNext'), options },
+    });
   }
   // An image can be here and not in the first list: one that a killed operation has left under another name.
   refuseUnnamed(

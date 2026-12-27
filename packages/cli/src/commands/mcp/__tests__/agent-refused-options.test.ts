@@ -58,18 +58,53 @@ const CLASSIFIED: Record<string, Site> = {
   },
   // `repo admin archive purge` is refused to an agent whole and is no MCP tool; `config prune` is one.
   'repo-archive-purge.ts': {
-    sites: 2,
+    sites: 3,
     refuses: [{ command: 'config prune', option: 'purge-archived' }],
-  },
-  'repo-orphan-adopt.ts': {
-    sites: 1,
-    refuses: [],
-    none: 'is refused to an agent whole, and is no MCP tool',
   },
   'backup-restore-lineage.ts': {
     sites: 1,
     refuses: [],
     none: 'refuses one choice of --lineage, that a copy is the app itself, and leaves the option to an agent for a copy',
+  },
+  'repo-own-port.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'asks a person before a kept number goes, and lets an agent hear the refusal, no option',
+  },
+  'repo-delete-old-disk.ts': {
+    sites: 1,
+    refuses: [{ command: 'repo delete', option: 'old-disk' }],
+  },
+  'repo-delete-week.ts': { sites: 8, refuses: [{ command: 'repo delete', option: 'now' }] },
+  'repo-deleted.ts': {
+    sites: 3,
+    refuses: [],
+    none: 'leaves the words of a machine and the way to end a week out of the list, no option',
+  },
+  'repo-migrate-before.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'leaves the way to give an old disk up out of a refusal, no option',
+  },
+  'repo-migrate-said.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'leaves the way to give an old disk up out of a refusal, no option',
+  },
+  'repo-undelete.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'takes back an app that may run elsewhere only from a person who types its name, no option',
+  },
+  'repo-migrate-source.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'leaves the way to end the old disk at once out of the answer, no option',
+  },
+  'repo-orphan-adopt.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'is refused to an agent whole, and is no MCP tool',
   },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
   'datastore.ts': {

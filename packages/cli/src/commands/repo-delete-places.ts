@@ -1,0 +1,114 @@
+/**
+ * The other places that have a disk of the same GUID, after a move: where the app lives, and which machines keep an old one.
+ * While there is one, the key, the license and the cloud backups belong to it as well.
+ *
+ * One rule for the backups, whichever of the disks is deleted:
+ *   - `--purge-backups` is refused while another place has a disk.
+ *   - The mark waits for the last of the disks. While one of them has no end, no mark is sent: the delete of that disk sends it.
+ */
+
+import { t } from '../i18n/index.js';
+import { configService } from '../services/config/config-resources.js';
+import { outputService } from '../services/core/output.js';
+import { machineOf } from '../services/repo/machine-of.js';
+import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
+import { type DeletedRepoConfig, isFork, settleCloudBackups } from './repo-delete-settle.js';
+
+/** An old disk that a machine keeps. `until` is absent while nothing ends it by itself. */
+interface KeptPlace {
+  machine: string;
+  until?: string;
+}
+
+interface OtherPlaces {
+  /** Where the config has the app, or `-` when its datastore is attached nowhere. */
+  live?: string;
+  kept: KeptPlace[];
+}
+
+export async function otherPlaces(guid: string, machine: string): Promise<OtherPlaces> {
+  const isSame = (r: { repositoryGuid: string }) =>
+    r.repositoryGuid.toLowerCase() === guid.toLowerCase();
+  const live = (await configService.listRepositories()).find((r) => isSame(r.config))?.config;
+  const home = live && ((await machineOf(live.placement)) ?? '-');
+  const kept = (await configService.listArchivedRepositories())
+    .filter(isSame)
+    .flatMap(({ asideOn, asideUntil, asideLeft }): KeptPlace[] => {
+      if (asideOn === undefined || asideOn === machine) return [];
+      // One that could not be set aside still lies in its old place, whatever time its record has.
+      const isDated = asideLeft === undefined && !Number.isNaN(Date.parse(asideUntil ?? ''));
+      return [{ machine: asideOn, ...(isDated && { until: asideUntil }) }];
+    });
+  return { ...(home !== undefined && home !== machine && { live: home }), kept };
+}
+
+export const hasOther = ({ live, kept }: OtherPlaces): boolean =>
+  live !== undefined || kept.length > 0;
+
+/** Refuse `--purge-backups` for the app in use while a machine keeps an old disk of it. */
+export async function assertPurgeHitsNoOther(
+  repository: string,
+  machine: string,
+  guid: string
+): Promise<void> {
+  const { kept } = await otherPlaces(guid, machine);
+  if (kept.length === 0) return;
+  const places = kept.map((one) => one.machine).join(', ');
+  throw purgeRefused(repository, machine, places);
+}
+
+function purgeRefused(repository: string, machine: string, places: string): CliExitError {
+  return stateMismatch(
+    t('commands.repo.delete.purgeKeptElsewhere', { repository, machine, places }),
+    {
+      next: {
+        summary: t('commands.repo.delete.purgeKeptElsewhereNext'),
+        options: [
+          { description: t('commands.repo.undelete.seeList'), run: 'rdc repo deleted list' },
+        ],
+      },
+    }
+  );
+}
+
+interface EndedDisk {
+  repository: string;
+  record: DeletedRepoConfig;
+  machine: string;
+  purgeBackups: boolean;
+  /** When this disk is gone, while the machine still keeps it. */
+  until?: string;
+  /** It is the app in use, so its own entry in the config is no other place. */
+  isInUse: boolean;
+}
+
+/** Purge or mark the cloud backups after a delete, by the rule above. */
+export async function settleBackupsOf(ended: EndedDisk): Promise<void> {
+  const { repository, record, machine, purgeBackups, until, isInUse } = ended;
+  // The backups of a fork are its parent's, and nothing happens to them.
+  if (isFork(record)) {
+    await settleCloudBackups(repository, record, purgeBackups, until);
+    return;
+  }
+  const { live, kept } = await otherPlaces(record.repositoryGuid, machine);
+  const endless = kept.filter((one) => one.until === undefined).map((one) => one.machine);
+  const staying = live === undefined || isInUse ? endless : [live, ...endless];
+  if (staying.length > 0) {
+    const places = staying.join(', ');
+    outputService.info(t('commands.repo.delete.backupsBelongElsewhere', { repository, places }));
+    return;
+  }
+  // The step of a delete can run days later, when a machine keeps a disk that nobody knew of before.
+  const mayPurge = purgeBackups && kept.length === 0;
+  await settleCloudBackups(repository, record, mayPurge, lastEnd(until, kept));
+}
+
+/** The last of the ends that is still to come. */
+function lastEnd(own: string | undefined, kept: readonly KeptPlace[]): string | undefined {
+  const others = kept.flatMap(({ until }) =>
+    until !== undefined && Date.parse(until) > Date.now() ? [until] : []
+  );
+  return [...(own === undefined ? [] : [own]), ...others]
+    .sort((a, b) => Date.parse(a) - Date.parse(b))
+    .at(-1);
+}

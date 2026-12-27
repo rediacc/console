@@ -12,14 +12,13 @@ function family(tags: Record<string, Record<string, string>>): RepoFamily {
 }
 
 describe('planFamilyMigration', () => {
-  it('plans a grand alone as one member that is final', () => {
+  it('plans a grand alone as one member', () => {
     const plan = planFamilyMigration('shop', family({ latest: { repositoryGuid: G } }));
     expect(plan.members.map((m) => m.repoKey)).toEqual(['shop']);
-    expect(plan.pass1).toEqual([{ repoKey: 'shop', guid: G, seeds: [] }]);
-    expect(plan.pass2).toEqual([{ repoKey: 'shop', guid: G, finalMember: true }]);
+    expect(plan.members[0]).toMatchObject({ guid: G, seeds: [] });
   });
 
-  it('orders the grand first, then forks, and flags only the last member', () => {
+  it('orders the grand first, then forks', () => {
     const plan = planFamilyMigration(
       'shop',
       family({
@@ -29,8 +28,7 @@ describe('planFamilyMigration', () => {
       })
     );
     expect(plan.members.map((m) => m.repoKey)).toEqual(['shop', 'shop:alpha', 'shop:zed']);
-    expect(plan.pass1[1]).toEqual({ repoKey: 'shop:alpha', guid: A, seeds: [G] });
-    expect(plan.pass2.map((p) => p.finalMember)).toEqual([false, false, true]);
+    expect(plan.members[1]).toMatchObject({ guid: A, seeds: [G] });
   });
 
   it('puts a fork of a fork after its parent whatever the tag names', () => {
@@ -44,7 +42,7 @@ describe('planFamilyMigration', () => {
     );
     expect(plan.members.map((m) => m.tag)).toEqual(['latest', 'zzz', 'aaa']);
     expect(plan.members[2].depth).toBe(2);
-    expect(plan.pass1[2].seeds).toEqual([B, G]);
+    expect(plan.members[2].seeds).toEqual([B, G]);
   });
 
   it('refuses a cycle of parents', () => {

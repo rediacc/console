@@ -54,6 +54,8 @@ export async function assertDatastoreDeletable(
     {
       unnamed: (count, images) =>
         t('errors.datastore.deleteUnnamedImages', { ref, count, images, machine: host }),
+      deleted: (count, apps) =>
+        t('errors.datastore.deleteDeletedApps', { ref, count, apps, machine: host }),
       unnamedKube: (count, apps) =>
         t('errors.datastore.deleteUnnamedKube', { ref, count, apps, machine: host }),
       putAside: (count, copies, command) =>

@@ -94,7 +94,19 @@ function storedConfig(): RdcConfig {
   } as unknown as RdcConfig;
 }
 
-const OK = () => ({ success: true, exitCode: 0, durationMs: 1, stdout: '{"repositories":[]}' });
+/** What a delete of `shop` answers: it is kept until then. */
+const KEPT = JSON.stringify({
+  guid: '11111111-1111-4111-8111-111111111111',
+  until: '2027-01-01T20:15:00Z',
+  earliestEnd: '2027-01-01T20:15:00Z',
+  sizeOnlyHere: null,
+});
+const OK = ({ functionName }: ExecuteOptions) => ({
+  success: true,
+  exitCode: 0,
+  durationMs: 1,
+  stdout: functionName === 'repository_delete_keep' ? KEPT : '{"repositories":[]}',
+});
 
 interface Sealed {
   executor: ContainerExecutor;

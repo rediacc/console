@@ -66,6 +66,7 @@ function registerArchive(admin: Command, program: Command): void {
     .summary(t('commands.repo.admin.archive.purge.descriptionShort'))
     .description(t('commands.repo.admin.archive.purge.description'))
     .option('--all', t('commands.repo.admin.archive.purge.allOption'))
+    .option('--kept-disks', t('commands.repo.admin.archive.purge.keptDisksOption'))
     .option('-y, --yes', t('options.yes'))
     .action(async (name: string | undefined, options: ArchivePurgeOptions) => {
       try {

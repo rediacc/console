@@ -20,7 +20,7 @@ CCPA focuses on consumer rights related to personal information. Rediacc is a se
 | CCPA Right | Requirement | Rediacc Capability |
 |-----------|-------------|-------------------|
 | Right to know (1798.100) | Disclose categories and purposes of data collected | Audit logs track all data operations. Self-hosted: your organization retains full visibility into what data exists in each repository. |
-| Right to delete (1798.105) | Delete consumer's personal information on request | `rdc repo delete` cryptographically erases the encrypted repository. Fork deletion removes cloned copies. |
+| Right to delete (1798.105) | Delete consumer's personal information on request | `rdc repo delete` stops an app and removes its encrypted volume after at least 7 days. To erase it without this wait, a person adds `--now` at a terminal. A deleted fork is removed at once. [Erasure](/en/docs/legal-gdpr#erasure) names the copies that stay until they are handled. |
 | Right to opt-out (1798.120) | Do not sell or share personal information | Repository data stays on the customer's servers. Rediacc receives it only as encrypted backups, if the customer uses its hosted backup storage, and as what the hosted command service and the AI chat read, if the customer uses them. Rediacc does not sell personal information. The config store is encrypted on the client, so its server cannot read it. |
 | Data security (1798.150) | Implement reasonable security measures | Per-repository AES-256 encryption at rest, network isolation, SSH-only access, isolated Docker daemons, audit logging. The config store is encrypted on the client. |
 

@@ -1,4 +1,5 @@
 import i18n from 'i18next';
+import { sayable } from '../services/core/outside-names.js';
 import enCli from './locales/en/cli.json' with { type: 'json' };
 
 const ENGLISH = 'en';
@@ -11,7 +12,9 @@ void i18n.init({
   defaultNS: 'cli',
   resources: { en: { cli: enCli } },
   interpolation: {
-    escapeValue: false, // Not needed for CLI output
+    // A connection with limits hears no name from outside of them. For anybody else a value stays as it is.
+    escapeValue: true,
+    escape: sayable,
   },
   initAsync: false, // Synchronous initialization
 });

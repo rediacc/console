@@ -35,6 +35,7 @@ import {
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
+import { callFailed } from '../services/executor/busy.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../services/executor/local-executor.js';
 import {
@@ -59,6 +60,7 @@ import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { askConfirm, askInPerson } from '../utils/prompt.js';
 import { assertMachineExists } from './_validate.js';
+import { deleteMeant } from './datastore-delete-meant.js';
 
 interface DebugOpt {
   debug?: boolean;
@@ -79,7 +81,10 @@ async function dispatch(
     captureOutput: opts.capture,
   });
   if (!res.success) {
-    throw new Error(`Datastore step "${functionName}" failed on ${machineName}: ${res.error}`);
+    throw callFailed(
+      res,
+      `Datastore step "${functionName}" failed on ${machineName}: ${res.error}`
+    );
   }
   return res.stdout ?? '';
 }
@@ -491,12 +496,13 @@ bindStepHandler('deleteDatastoreTail', async ({ params, machine }) => {
   const { datastoreId } = JSON.parse(typeof params.meant === 'string' ? params.meant : '{}') as {
     datastoreId?: string;
   };
-  await dispatch(
-    'datastore_delete',
-    machine,
-    { name: ref, ...(datastoreId ? { datastore_id: datastoreId } : {}) },
-    { debug: boolParam(params.debug) }
-  );
+  const ended = await deleteMeant(ref, machine, { datastoreId, debug: boolParam(params.debug) });
+  if (ended === 'another') {
+    // The step is over: the one that was meant has no name here any more, and trying again would find the same.
+    outputService.warn(t('commands.datastore.delete.anotherOne', { ref, machine }));
+    setExitCode(1);
+    return;
+  }
   await forgetDatastore(ref);
   outputService.success(t('commands.datastore.delete.deleted', { ref }));
 });

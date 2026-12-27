@@ -43,6 +43,7 @@ import {
   type ServerFrame,
   type WireExecuteOptions,
 } from './protocol.js';
+import { errorToWire } from './wire-error.js';
 
 /** Injectable seams so the server is exercisable without SSH or fixed paths. */
 export interface DaemonServerDeps {
@@ -268,9 +269,7 @@ function runExecute(
       })
   )
     .then((result) => send({ type: 'result', id, result }))
-    .catch((error: unknown) =>
-      send({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })
-    )
+    .catch((error: unknown) => send({ type: 'error', id, ...errorToWire(error) }))
     .finally(() => ctx.inFlight.delete(promise));
   ctx.inFlight.add(promise);
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { JOB_PLANS } from '../plans.js';
 import {
   dueSteps,
@@ -12,11 +12,6 @@ import {
   triggerOf,
 } from '../steps.js';
 
-const setRepositoryPlacement = vi.fn();
-vi.mock('../../config/config-resources.js', () => ({
-  configService: { setRepositoryPlacement: (...a: unknown[]) => setRepositoryPlacement(...a) },
-}));
-
 describe('step registry', () => {
   it('registers the existing client-side steps by name', () => {
     expect(listStepNames()).toEqual(
@@ -26,7 +21,8 @@ describe('step registry', () => {
         'recordPushBase',
         'recordBackupRun',
         'recordBackupRunFailed',
-        'migratePlacement',
+        'moveArrived',
+        'moveComplete',
         'rollbackCreate',
         'rollbackFork',
         'rollbackRestoreRegistration',
@@ -57,14 +53,14 @@ describe('step registry', () => {
 
   it('writes the spool form renet parses, and the trigger is the registry one', () => {
     const steps = [
-      planStep('migratePlacement', { repo: 'web', machine: 'm2' }),
+      planStep('moveArrived', { repo: 'web', target: 'm2' }),
       planStep('reportPushStats', { repo: 'web', target: 'm2', format: 'json' }),
     ];
     expect(toSpoolSteps(steps)).toEqual([
       {
-        name: 'migratePlacement',
+        name: 'moveArrived',
         on: 'marker:cutover_complete',
-        params: { repo: 'web', machine: 'm2' },
+        params: { repo: 'web', target: 'm2' },
       },
       {
         name: 'reportPushStats',
@@ -127,7 +123,7 @@ describe('pending steps', () => {
   });
 
   it('dueSteps uses the markers it is given', () => {
-    const migrate = toTicketSteps([planStep('migratePlacement', { repo: 'web', machine: 'm2' })]);
+    const migrate = toTicketSteps([planStep('moveArrived', { repo: 'web', target: 'm2' })]);
     expect(
       dueSteps({ steps: migrate, stepsDone: [] }, 'running', ['cutover_complete'])
     ).toHaveLength(1);
@@ -146,91 +142,36 @@ describe('pending steps', () => {
   });
 });
 
-describe('migratePlacement family flag', () => {
-  async function runPlacement(params: Record<string, unknown>) {
-    setRepositoryPlacement.mockClear();
-    const handler = await resolveStepHandler('migratePlacement');
-    const step = planStep('migratePlacement', params);
-    await handler({ params: step.params } as Parameters<typeof handler>[0]);
-  }
-
-  it('keeps finalMember as a declared param', () => {
-    expect(
-      planStep('migratePlacement', { repo: 'web', machine: 'm2', finalMember: false }).params
-    ).toEqual({
-      repo: 'web',
-      machine: 'm2',
-      finalMember: false,
-    });
-  });
-
-  it('a non-final member marker leaves placement unchanged', async () => {
-    await runPlacement({ repo: 'web', machine: 'm2', finalMember: false });
-    expect(setRepositoryPlacement).not.toHaveBeenCalled();
-  });
-
-  it('the final member and a lone repo flip placement once', async () => {
-    await runPlacement({ repo: 'web', machine: 'm2', finalMember: true });
-    expect(setRepositoryPlacement).toHaveBeenCalledTimes(1);
-    expect(setRepositoryPlacement).toHaveBeenCalledWith('web', { machine: 'm2' });
-    await runPlacement({ repo: 'web', machine: 'm2' });
-    expect(setRepositoryPlacement).toHaveBeenCalledWith('web', { machine: 'm2' });
+describe('the steps of a move by an older rdc', () => {
+  // Its source was deleted at the end, so nobody can say what either machine has by now.
+  it.each(['migratePlacement', 'migrateComplete'])('%s does nothing', async (name) => {
+    const handler = await resolveStepHandler(name);
+    const { params } = planStep(name, { repo: 'web', ref: 'web', source: 'm1', target: 'm2' });
+    await expect(handler({ params } as Parameters<typeof handler>[0])).rejects.toThrow('older rdc');
   });
 });
 
-describe('migrateJobSteps plan (review bde64817.1)', () => {
-  const ctx = {
-    name: 'web',
-    repoKey: 'web',
-    from: 'm1',
-    to: 'm2',
-    options: { to: 'm2' },
-    sourceDatastore: undefined,
-    before: { mounted: true, containers: ['web-1'] },
-    run: 'r1',
-    home: undefined,
-  };
+describe('migrateJobSteps', () => {
+  const member = { guid: 'g', name: 'web', from: 'm1', to: 'm2', datastore: '/data' };
+  const move = { name: 'web', from: 'm1', to: 'm2', keepSource: true, members: [member] };
 
-  async function plan(member: { finalMember: boolean } | undefined) {
+  it('gives every step the app by its GUID, and both machines', async () => {
     const { migrateJobSteps } = await import('../../../commands/repo-migrate.js');
-    // The plan reads only the names and the member flag; options and the datastore are never touched.
-    return migrateJobSteps(ctx, member);
-  }
-
-  it('plans the placement step for a non-final family member, carrying finalMember false', async () => {
-    const steps = await plan({ finalMember: false });
+    const steps = migrateJobSteps({ move, member, options: { to: 'm2' } }, { alone: true });
     expect(steps.map((s) => s.name)).toEqual([
-      'migratePlacement',
+      'moveArrived',
       'reportMigrateResult',
       'reportTransfer',
+      'moveComplete',
     ]);
-    expect(steps[0]?.params).toMatchObject({ repo: 'web', machine: 'm2', finalMember: false });
-  });
-
-  it('plans the placement step for the final member, carrying finalMember true', async () => {
-    const steps = await plan({ finalMember: true });
-    expect(steps.map((s) => s.name)).toEqual([
-      'migratePlacement',
-      'reportMigrateResult',
-      'reportTransfer',
-    ]);
-    expect(steps[0]?.params).toMatchObject({ finalMember: true });
-  });
-
-  it('plans a lone repo with no finalMember flag and the complete step after the report', async () => {
-    const steps = await plan(undefined);
-    expect(steps.map((s) => s.name)).toEqual([
-      'migratePlacement',
-      'reportMigrateResult',
-      'reportTransfer',
-      'migrateComplete',
-    ]);
-    expect(steps[0]?.params).not.toHaveProperty('finalMember');
+    const app = { repo: 'web', ref: 'web', guid: 'g', source: 'm1', target: 'm2' };
+    expect(steps[0].params).toEqual({ ...app, datastore: '/data' });
+    expect(steps[3].params).toMatchObject({ ...app, alone: true, keepSource: true });
   });
 });
 
 it('the target of a move is started when the job is over, not when its marker is seen', () => {
-  const names = ['migratePlacement-guarded', 'migrateComplete-guarded'];
+  const names = ['moveArrived', 'moveComplete'];
   const steps = names.map((name) => ({ name, on: 'success' as const, params: {} }));
   const due = (state: 'running' | 'succeeded', markers: string[]) =>
     dueSteps({ steps, stepsDone: [] }, state, markers).map((step) => step.name);

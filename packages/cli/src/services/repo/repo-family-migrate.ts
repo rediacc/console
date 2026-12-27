@@ -18,10 +18,6 @@ export interface FamilyMember {
 export interface FamilyMigrationPlan {
   /** Grand first, then forks in parent-depth order, ties broken by tag. */
   members: FamilyMember[];
-  /** Pass 1 (hot): pre-seed each member to the destination, seeded by relatives already placed there. */
-  pass1: { repoKey: string; guid: string; seeds: string[] }[];
-  /** Pass 2: one migrate job per member in family order; only the last carries `finalMember`, the one that flips placement. */
-  pass2: { repoKey: string; guid: string; finalMember: boolean }[];
 }
 
 type RepoRecord = RepoFamily['tags'][string];
@@ -111,10 +107,5 @@ export function planFamilyMigration(name: string, family: RepoFamily): FamilyMig
       depth: depths.get(tag) ?? 0,
     }))
     .sort((a, b) => a.depth - b.depth || compareTags(a.tag, b.tag));
-  const last = members.length - 1;
-  return {
-    members,
-    pass1: members.map((m) => ({ repoKey: m.repoKey, guid: m.guid, seeds: m.seeds })),
-    pass2: members.map((m, i) => ({ repoKey: m.repoKey, guid: m.guid, finalMember: i === last })),
-  };
+  return { members };
 }

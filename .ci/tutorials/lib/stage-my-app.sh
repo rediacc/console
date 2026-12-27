@@ -24,7 +24,7 @@ fi
 # machine, so any existing config rows for it are stale by definition.
 # `repo delete --archive-config` drops the row; the machine-side delete is
 # idempotent, so an already-absent image is not an error.
-rdc repo delete my-app --archive-config -y >/dev/null 2>&1 || true
+rdc repo delete my-app --now --archive-config -y >/dev/null 2>&1 || true
 rdc repo create my-app --machine "$M" --size 2G
 rdc repo admin template apply my-app --template app-postgres
 rdc repo up my-app

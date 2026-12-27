@@ -281,6 +281,12 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
     message: 'Pass at most one of --password, --password-env, --ask-password.',
   },
   {
+    path: 'config prune',
+    rule: 1,
+    argv: ['--kept-disks'],
+    message: '--kept-disks needs --purge-archived.',
+  },
+  {
     path: 'machine restart-services',
     rule: 0,
     argv: ['m', '--repo', 'shop'],

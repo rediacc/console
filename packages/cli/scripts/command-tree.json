@@ -2731,6 +2731,18 @@
               "defaultValue": null
             },
             {
+              "flags": "--now",
+              "descriptionKey": "commands.repo.delete.nowOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--old-disk",
+              "descriptionKey": "commands.repo.delete.oldDisk.option",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "-y, --yes",
               "descriptionKey": "options.yes",
               "mandatory": false,
@@ -2751,6 +2763,100 @@
             {
               "flags": "--dry-run",
               "descriptionKey": "options.dryRun",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "deleted",
+          "descriptionKey": "commands.repo.deleted.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "list",
+              "descriptionKey": "commands.repo.deleted.list.description",
+              "options": [
+                {
+                  "flags": "-m, --machine <name>",
+                  "descriptionKey": "commands.repo.deleted.list.machineOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [],
+              "subcommands": []
+            }
+          ]
+        },
+        {
+          "name": "undelete",
+          "descriptionKey": "commands.repo.undelete.description",
+          "options": [
+            {
+              "flags": "--as <name>",
+              "descriptionKey": "commands.repo.undelete.asOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "-y, --yes",
+              "descriptionKey": "options.yes",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "own-port",
+          "descriptionKey": "commands.repo.ownPort.description",
+          "options": [
+            {
+              "flags": "--port <port>",
+              "descriptionKey": "commands.repo.ownPort.portOption",
+              "mandatory": true,
+              "defaultValue": null
+            },
+            {
+              "flags": "--udp",
+              "descriptionKey": "commands.repo.ownPort.udpOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
               "mandatory": false,
               "defaultValue": null
             }
@@ -3632,6 +3738,12 @@
                     {
                       "flags": "--all",
                       "descriptionKey": "commands.repo.admin.archive.purge.allOption",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
+                    {
+                      "flags": "--kept-disks",
+                      "descriptionKey": "commands.repo.admin.archive.purge.keptDisksOption",
                       "mandatory": false,
                       "defaultValue": null
                     },
@@ -4605,6 +4717,18 @@
             {
               "flags": "--keep-source",
               "descriptionKey": "commands.repo.migrate.optionKeepSource",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--abandon",
+              "descriptionKey": "commands.repo.migrate.optionAbandon",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "-y, --yes",
+              "descriptionKey": "options.yes",
               "mandatory": false,
               "defaultValue": null
             },
@@ -5876,6 +6000,12 @@
             {
               "flags": "--purge-archived",
               "descriptionKey": "commands.config.prune.purgeArchivedOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--kept-disks",
+              "descriptionKey": "commands.repo.admin.archive.purge.keptDisksOption",
               "mandatory": false,
               "defaultValue": null
             },

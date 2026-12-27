@@ -183,6 +183,13 @@ describe('MCP tool definitions', () => {
       expect(TOOLS.filter((t) => t.name.startsWith('repo_sync'))).toEqual([]);
     });
 
+    it('repo_delete does not offer a delete at once', () => {
+      const tool = TOOLS.find((t) => t.name === 'repo_delete')!;
+      expect(Object.keys(tool.schema)).toContain('purge_backups');
+      expect(Object.keys(tool.schema)).not.toContain('now');
+      expect(tool.description).not.toContain('--now');
+    });
+
     it('machine_deprovision neither appends --force nor offers it, and waits for the person', () => {
       const tool = TOOLS.find((t) => t.name === 'machine_deprovision')!;
       // The reshape gave `machine deprovision` a positional <name>. The builder derives argv from the live Commander tree, so it followed on its own, this assertion is what had to catch up.

@@ -38,7 +38,10 @@ vi.mock('../../../services/core/request-context.js', async (orig) => ({
   setExitCode: vi.fn(),
 }));
 vi.mock('../../../services/config/config-resources.js', () => ({
-  configService: { getLocalConfig: () => Promise.resolve({ machines: {} }) },
+  configService: {
+    getLocalConfig: () => Promise.resolve({ machines: {} }),
+    listArchivedRepositories: () => Promise.resolve([]),
+  },
 }));
 vi.mock('../../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({

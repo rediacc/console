@@ -445,7 +445,7 @@ class MachineLegs:
         )
         self.made[self.restored_guid] = (
             o.vm2_ip,
-            [lic.rdc, "repo", "delete", RESTORED, "-y"],
+            [lic.rdc, "repo", "delete", RESTORED, "--now", "-y"],
             d.cli_env(),
         )
         d.note("restored in %d s with its machine off" % (time.monotonic() - begun))

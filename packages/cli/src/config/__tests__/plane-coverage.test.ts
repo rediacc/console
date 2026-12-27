@@ -178,8 +178,11 @@ describe('command plane coverage', () => {
     // 268 -> 269, machine 135 -> 136: `repo admin orphan adopt` reads the list of a machine for a disk without an entry.
     // 269 -> 270, other 69 -> 70: `machine fingerprint` reads the host keys of an address that is in no config, so no machine of the config is reached.
     // 270 -> 273, machine 136 -> 139: `repo exact-browse enable|disable|status` run the repository_exact_browse_* renet functions on the repository's machine (PLAN-backup-toc-exact-opt-in X2).
-    expect(COMMANDS.length).toBe(273);
-    expect(counts).toEqual({ config: 64, machine: 139, other: 70 });
+    // 273 -> 274, machine 139 -> 140: `repo deleted list` asks each machine which deleted repositories it still keeps.
+    // 274 -> 275, machine 140 -> 141: `repo undelete` brings one of them back.
+    // 275 -> 276, machine 141 -> 142: `repo own-port` gives an app its own number for a port.
+    expect(COMMANDS.length).toBe(276);
+    expect(counts).toEqual({ config: 64, machine: 142, other: 70 });
   });
 
   it('records the interactive commands', () => {
@@ -249,7 +252,8 @@ describe('command plane coverage', () => {
     // 128 -> 129: `repo import-check` is machine-plane and non-interactive, and PROXY_EXCLUSIONS keeps it off the proxy (CM4).
     // 129 -> 130: `repo admin orphan adopt`, which PROXY_EXCLUSIONS keeps off the proxy.
     // 130 -> 133: `repo exact-browse enable|disable|status` are machine-plane and non-interactive (PLAN-backup-toc-exact-opt-in X2).
-    expect(machineNonInteractive.length).toBe(133);
+    // 133 -> 136: `repo deleted list`, `repo undelete` and `repo own-port` are machine-plane and non-interactive.
+    expect(machineNonInteractive.length).toBe(136);
   });
 
   it('plane and interactive entries all point at real commands', () => {

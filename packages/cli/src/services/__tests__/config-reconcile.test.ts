@@ -7,6 +7,7 @@ import {
   reconcileState,
   verifyRoutingHint,
 } from '../config/config-reconcile.js';
+import type { DeletedEntry } from '../repo/deleted-contract.js';
 
 const GRAND = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const FORK = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -49,7 +50,7 @@ function emptyList(): ListResult {
 function makeDeps(
   config: RdcConfig,
   statuses: Record<string, ListResult | Error | undefined>,
-  opts: { dryRunResources?: boolean } = {}
+  opts: { dryRunResources?: boolean; deleted?: Record<string, DeletedEntry[] | Error> } = {}
 ): {
   deps: ReconcileDeps;
   written: () => RdcConfig;
@@ -63,6 +64,12 @@ function makeDeps(
       const s = statuses[m];
       if (s instanceof Error) return Promise.reject(s);
       return Promise.resolve(s ?? emptyList());
+    },
+    fetchDeleted: (m) => {
+      const kept = opts.deleted?.[m] ?? [];
+      return kept instanceof Error
+        ? Promise.reject(kept)
+        : Promise.resolve({ deleted: kept, error: null });
     },
     writeState: (updater) => {
       calls.writeState++;
@@ -154,6 +161,8 @@ describe('reconcileState', () => {
   });
 });
 
+const FORK_GUID = '44444444-4444-4444-8444-444444444444';
+
 describe('reconcileState — --accept-observed (R5)', () => {
   it('rewrites unambiguous machine-arm drift via writeResources, never writeState', async () => {
     const config = baseConfig();
@@ -187,6 +196,25 @@ describe('reconcileState — --accept-observed (R5)', () => {
     expect(calls.writeResources).toBe(0);
   });
 
+  it.each([
+    ['lives on the machine that the config names', { 'web-1': FORK_GUID }, 'web-1'],
+    ['can be on a machine that does not answer', {}, 'not every machine answered'],
+  ])('a fork that %s holds the whole family back, and is named', async (_what, on, words) => {
+    const config = baseConfig();
+    const shop = config.resources!.repositories!.shop;
+    shop.placement = { machine: 'web-1' };
+    shop.tags.apart = { repositoryGuid: FORK_GUID, grandGuid: GRAND, parentGuid: GRAND };
+    const { deps, calls } = makeDeps(config, {
+      'web-1': 'web-1' in on ? listWithRepo(FORK_GUID) : new Error('no route to host'),
+      'web-2': listWithRepo(GRAND),
+    });
+    const report = await reconcileState(deps, { acceptObserved: true });
+    expect(report.placementsAccepted).toEqual([]);
+    expect(calls.writeResources).toBe(0);
+    expect(report.conflicts).toHaveLength(1);
+    expect(report.conflicts[0].message).toContain(`shop:apart (${words})`);
+  });
+
   it('dry-run reports placementsAccepted but writes nothing', async () => {
     const config = baseConfig();
     config.resources!.repositories!.shop.placement = { machine: 'web-1' };
@@ -217,6 +245,102 @@ describe('reconcileState — --accept-observed (R5)', () => {
     expect(report.conflicts[0].kind).toBe('placement');
     expect(calls.writeResources).toBe(0);
     expect(written().resources?.repositories?.shop.placement).toEqual({ machine: 'web-1' });
+  });
+});
+
+describe('reconcileState while a move is not complete', () => {
+  type Place = 'here' | 'between' | 'there';
+  /** The notes on web-1 of a move to web-2, for each member that lies aside there. */
+  const notes = (step: string, app: Place, fork: Place): DeletedEntry[] => {
+    const family = [
+      { guid: GRAND, name: 'shop:main', place: app, command: null },
+      { guid: FORK, name: 'shop:test', place: fork, command: null },
+    ];
+    const move = { to: 'web-2', step, keepSource: false, family, needs: [] };
+    return family
+      .filter(({ place }) => place !== 'here')
+      .map(({ guid }) => ({ guid, move, movedTo: 'web-2' }) as unknown as DeletedEntry);
+  };
+  const having = (...guids: string[]): ListResult =>
+    ({ repositories: guids.map((name) => ({ name, mounted: true })) }) as unknown as ListResult;
+  const placed = (machine: string) => {
+    const config = baseConfig();
+    config.resources!.repositories!.shop.placement = { machine };
+    return config;
+  };
+  const GO_ON = 'rdc repo migrate shop --to web-2';
+
+  it.each([
+    ['aside here, waits there', 'web-1', notes('decided', 'between', 'here'), [FORK], [], GO_ON],
+    [
+      'aside here, lives there',
+      'web-1',
+      notes('released', 'there', 'here'),
+      [FORK],
+      [GRAND],
+      GO_ON,
+    ],
+    [
+      'the config has the new place',
+      'web-2',
+      notes('started', 'there', 'here'),
+      [FORK],
+      [GRAND],
+      GO_ON,
+    ],
+    ['the fork waits there', 'web-2', notes('decided', 'there', 'between'), [], [GRAND], GO_ON],
+    [
+      'the app was brought back alone',
+      'web-1',
+      notes('started', 'here', 'there'),
+      [GRAND],
+      [FORK],
+      'rdc repo delete shop:test@web-2',
+    ],
+  ])(
+    '%s: names the command, and changes no place',
+    async (_what, place, kept, old, now, command) => {
+      for (const acceptObserved of [false, true]) {
+        const { deps, written, calls } = makeDeps(
+          placed(place),
+          { 'web-1': having(...old), 'web-2': having(...now) },
+          { deleted: { 'web-1': kept } }
+        );
+        const report = await reconcileState(deps, { acceptObserved });
+        expect(report.conflicts).toHaveLength(1);
+        expect(report.conflicts[0]).toMatchObject({ kind: 'move', repository: 'shop' });
+        expect(report.conflicts[0].message).toContain(command);
+        expect(report.placementsAccepted).toEqual([]);
+        expect(calls.writeResources).toBe(0);
+        const { placement, tags } = written().resources!.repositories!.shop;
+        expect(placement).toEqual({ machine: place });
+        expect(Object.keys(tags)).toEqual(['main', 'test']);
+        expect(written().resources).not.toHaveProperty('deletedRepositories');
+      }
+    }
+  );
+
+  it('a list that cannot be read changes nothing of what was said before', async () => {
+    const { deps } = makeDeps(
+      placed('web-1'),
+      { 'web-1': emptyList(), 'web-2': listWithRepo(GRAND) },
+      { deleted: { 'web-1': new Error('no route') } }
+    );
+    expect((await reconcileState(deps)).conflicts).toMatchObject([{ kind: 'placement' }]);
+  });
+
+  it('control: with everything in its place no machine is asked for what it keeps', async () => {
+    const { deps } = makeDeps(placed('web-1'), {
+      'web-1': having(GRAND, FORK),
+      'web-2': emptyList(),
+    });
+    let asked = 0;
+    deps.fetchDeleted = () => {
+      asked += 1;
+      return Promise.resolve({ deleted: [], error: null });
+    };
+    expect((await reconcileState(deps)).conflicts).toEqual([]);
+    expect(asked).toBe(0);
   });
 });
 

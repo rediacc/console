@@ -1,13 +1,14 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { handleRepoDelete, renderTimelineTotal } from './repo-create-delete-teardown.js';
 
-export { handleDeleteSuccess } from './repo-create-delete-teardown.js';
+export { handleDeleteSuccess, settleDelete } from './repo-create-delete-teardown.js';
 
 import type { Placement } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
+import { assertPlaceInConfig } from '../services/config/family-place.js';
 import {
   allocateNetworkIdWithFloor,
   type NetworkIdTarget,
@@ -29,7 +30,7 @@ import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
-import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
+import { excludes, oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { generateSSHKeyPair } from '../utils/ssh-keygen.js';
@@ -278,6 +279,13 @@ export async function registerNewRepo(
   if (existing) {
     throw new Error(t('commands.repo.create.alreadyExists', { name }));
   }
+  const where =
+    'machine' in placement ? `-m ${placement.machine}` : `--datastore ${placement.datastore}`;
+  assertPlaceInConfig(
+    await configService.getCurrent(),
+    { key: compositeKey(name, 'latest'), place: placement },
+    (other) => `rdc repo create ${other} ${where}${size === undefined ? '' : ` --size ${size}`}`
+  );
   const repositoryGuid = servedGuid ?? randomUUID();
   // D3(a): the floor is the target machine's used set, so a lagging counter skips IDs other devices placed there.
   const networkId = networkIdAuto
@@ -546,6 +554,8 @@ export function registerRepoCreateDeleteCommands(repo: Command): void {
     .argument('<ref>', t('options.repoRef'))
     .option('--archive-config', t('commands.repo.delete.archiveOption'))
     .option('--purge-backups', t('commands.repo.delete.purgeBackupsOption'))
+    .option('--now', t('commands.repo.delete.nowOption'))
+    .option('--old-disk', t('commands.repo.delete.oldDisk.option'))
     .option('-y, --yes', t('options.yes'))
     .option('--debug', t('options.debug'))
     .option('--skip-router-restart', t('options.skipRouterRestart'))
@@ -553,4 +563,5 @@ export function registerRepoCreateDeleteCommands(repo: Command): void {
     .action(async (ref: string, options) => {
       await handleRepoDelete(ref, options);
     });
+  rulesOn(repo, 'delete', [excludes('old-disk', ['now', 'archive-config', 'purge-backups'])]);
 }

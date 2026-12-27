@@ -4,32 +4,24 @@
  */
 
 import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
-import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
-import { overlapWarningLines, type PreconditionRefusal } from './job-client.js';
-
-const UNKNOWN_JOB_ID = '?';
+import { imageMissingText } from '../repo/image-missing.js';
+import { busyMessage, busyOptions, busyWithJob } from './busy.js';
+import { originLabel, type PreconditionRefusal } from './job-client.js';
+import type { ExecuteOptions } from './types.js';
 
 /** The overlap refusal (section 19): exit 15, the other jobs as structured data. */
 export class JobOverlapRefusedError extends CliExitError {
   constructor(
     readonly overlaps: JobOverlap[],
-    machineName: string
+    call: Pick<ExecuteOptions, 'machineName' | 'params'>
   ) {
-    const refusing = overlaps.filter((o) => o.action === 'refuse');
-    const first = refusing[0];
-    const holder = first
-      ? t('errors.jobs.holderJob', { id: first.jobId ?? first.unit ?? UNKNOWN_JOB_ID })
-      : t('errors.jobs.holderOther');
-    super(ERROR_CODES.BUSY, t('errors.jobs.refused', { machine: machineName, holder }), {
-      retryable: true,
-      details: [
-        ...refusing.flatMap(overlapWarningLines),
-        ...(first?.jobId
-          ? [t('errors.jobs.orStopIt', { id: first.jobId, machine: machineName })]
-          : []),
-      ],
+    const first = overlaps.find((one) => one.action === 'refuse');
+    const by = busyWithJob(first, call);
+    super(ERROR_CODES.BUSY, busyMessage(by), {
+      ...busyOptions(by),
+      ...(first?.origin && { details: [originLabel(first.origin)] }),
     });
     this.name = 'JobOverlapRefusedError';
   }
@@ -50,7 +42,7 @@ export class JobPreconditionRefusedError extends CliExitError {
     super(
       ERROR_CODES.STATE_MISMATCH,
       refusal.expect === 'repo_present'
-        ? `config places ${refusal.repository} on ${machine}, but ${machine} does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health ${machine}" says so. Otherwise run "rdc config reconcile", then retry.`
+        ? imageMissingText(refusal.repository, machine)
         : refusal.message
     );
     this.name = 'JobPreconditionRefusedError';

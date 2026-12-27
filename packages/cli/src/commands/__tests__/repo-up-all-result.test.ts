@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const w = vi.hoisted(() => ({
   said: [] as string[],
   exit: vi.fn(),
+  /** Where the config has the app. */
+  home: 'm1',
   answer: {} as Record<string, unknown>,
 }));
 vi.mock('../../services/core/output.js', () => {
@@ -20,6 +22,13 @@ vi.mock('../../services/core/request-context.js', async (original) => ({
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getRepositoryGuidMap: () => Promise.resolve({ [guid(2)]: 'shop:latest', [guid(3)]: 'shop:qa' }),
+    listRepositories: () =>
+      Promise.resolve([
+        {
+          name: 'shop:latest',
+          config: { repositoryGuid: guid(2), placement: { machine: w.home } },
+        },
+      ]),
   },
 }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
@@ -72,6 +81,21 @@ describe('repo up --all says what became of each repository', () => {
       'info: Skipped "shop:qa": former data',
       'success: 1 started, 2 skipped, 0 failed',
     ]);
+    expect(w.exit).not.toHaveBeenCalled();
+  });
+
+  it('a copy that nobody has started here: no failure, and only a command that works', async () => {
+    const here = await upAll([2, 'skipped_never_started_here']);
+    expect(here[0]).toMatch(/^info: Skipped "shop": .*nobody has started it.*rdc repo up shop$/);
+    expect(here.at(-1)).toBe('success: 0 started, 1 skipped, 0 failed');
+    w.said = [];
+    w.home = 'm9';
+    const [elsewhere] = await upAll([2, 'skipped_never_started_here']);
+    expect(elsewhere).toMatch(/on "m9".*rdc config reconcile --accept-observed.*rdc repo up shop$/);
+    w.home = 'm1';
+    w.said = [];
+    const [unknown] = await upAll([1, 'skipped_never_started_here']);
+    expect(unknown).not.toContain('rdc repo up');
     expect(w.exit).not.toHaveBeenCalled();
   });
 

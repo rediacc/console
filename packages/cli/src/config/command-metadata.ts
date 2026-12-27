@@ -403,8 +403,27 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       requiredArgs: ['ref'],
-      excludeOptions: ['debug', 'skip-router-restart', 'dry-run'],
+      // A delete at once is a person's word alone, so no tool offers it.
+      excludeOptions: ['debug', 'skip-router-restart', 'dry-run', 'now'],
     },
+  },
+
+  'repo deleted list': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
+  },
+
+  // Brings a deleted repository back and starts nothing. It destroys nothing: what lies there by now is never written over.
+  'repo undelete': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'write', excludeOptions: ['debug'] },
+  },
+
+  // It stops nothing and leaves a wish; a number that a deleted app keeps is a person's to give away.
+  'repo own-port': {
+    grandGuard: true,
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'write', excludeOptions: ['debug'] },
   },
 
   // Reads the parent and writes a new fork; the parent is never changed (operator ruling 2026-11-30: forking a grand repo needs no approval).
@@ -753,7 +772,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       destructive: true,
       idempotent: true,
       timeout: 'write',
-      excludeOptions: ['purge-archived'],
+      excludeOptions: ['purge-archived', 'kept-disks'],
     },
   },
   'config edit': {

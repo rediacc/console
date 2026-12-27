@@ -86,6 +86,15 @@ describe('applyRepoHealth', () => {
     expect(h.issues).toEqual([]);
   });
 
+  it('a copy that nobody has started there is no finding, and an older renet names none', () => {
+    const waiting = { name: '0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', status: 'never_started' };
+    const stdout = JSON.stringify({ repositories: [], never_started: [waiting] });
+    const fold = foldRepoHealthResult({ success: true, stdout });
+    expect(fold).toEqual({ status: 'ok', repositories: [], neverStarted: [waiting.name] });
+    expect(applyRepoHealth(clean, fold, 'm1')).toMatchObject({ exitCode: 0, findings: [] });
+    expect(foldRepoHealthResult(answer([]))).toEqual({ status: 'ok', repositories: [] });
+  });
+
   it('an "unknown flag" answer (older renet) gives exit 1 with renet.repo-health.unsupported', () => {
     const fold = foldRepoHealthResult({
       success: false,

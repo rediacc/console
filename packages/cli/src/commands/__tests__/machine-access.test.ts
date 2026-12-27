@@ -89,6 +89,7 @@ vi.mock('../../services/core/request-context.js', () => ({
   setExitCode: vi.fn(),
   writeStdout: vi.fn((chunk: string) => h.stdout.push(chunk)),
   currentRequestContext: vi.fn(() => undefined),
+  requestLimits: () => undefined,
   DispatchExit: class extends Error {},
   exitProcess: vi.fn((code: number) => {
     throw new Error(`exit ${code}`);

@@ -26,6 +26,9 @@ vi.mock('../config-base.js', () => ({
       return 'test';
     }
     requireSelfHosted() {}
+    getCurrent() {
+      return Promise.resolve(null);
+    }
   },
 }));
 

@@ -3,6 +3,7 @@
  * VS Code SSH cleanup. The verbs are registered in repo-create-delete.ts.
  */
 
+import type { AsideFields } from '@rediacc/shared/config-slices';
 import { findUnreachable, RemoteWriteFailedClosedError } from '../adapters/remote-config-errors.js';
 import { t } from '../i18n/index.js';
 import {
@@ -10,27 +11,57 @@ import {
   removePersistedKeys,
   removeSSHConfigEntry,
 } from '../remote/vscode/index.js';
+import { parseRef } from '../services/addressing/ref-parser.js';
 import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js';
 import { configService } from '../services/config/config-resources.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
 import { writeProgress } from '../services/core/progress-output.js';
+import { currentRequestConfig } from '../services/core/request-context.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { planStep } from '../services/jobs/steps.js';
+import type { DeleteKeepAnswer } from '../services/repo/deleted-contract.js';
+import {
+  earliestEnd,
+  entryOf,
+  listDeleted,
+  readKeepAnswer,
+  readNowAnswer,
+  saysWeekUnknown,
+  weekUnknown,
+} from '../services/repo/deleted-week.js';
 import { ERROR_CODES } from '../types/errors.js';
+import { logForAi } from '../utils/ai-asking.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { formatStepDuration } from '../utils/timeline.js';
+import { utcTime } from '../utils/utc-time.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
+import { assertPurgeHitsNoOther, otherPlaces, settleBackupsOf } from './repo-delete-places.js';
 import {
   type DeletedRepoConfig,
   isFork,
-  settleCloudBackups,
   settleConfigEntry,
   settleRepoLicense,
 } from './repo-delete-settle.js';
+import {
+  answerFor,
+  assertPersonDeletesNow,
+  COPY_AT_ONCE,
+  copyDeleteCall,
+  type DeleteCall,
+  eraseKeyNext,
+  isCopyAfterAll,
+  kindOf,
+  noEndOfWeek,
+  originalDeleteCall,
+  purgeNeedsNow,
+  renderDeleteRefusal,
+  sayEraseKey,
+  sayKeptAside,
+} from './repo-delete-week.js';
 import { printRepoResult, settleRepoJob } from './repo-job-outcome.js';
 
 /** Clean up local VS Code SSH artifacts after a repo delete. Non-fatal. */
@@ -39,6 +70,13 @@ async function cleanupDeletedRepoSSH(machineName: string, repoName: string): Pro
   const connectionName = generateConnectionName(teamName, machineName, repoName);
   removeSSHConfigEntry(connectionName);
   removePersistedKeys(teamName, machineName, repoName);
+}
+
+/** The same for every name the repository was addressed by: `repo delete app` resolves to `app:latest`, and artifacts kept under the bare name would survive. */
+async function cleanupSSH(machineName: string, name: string, originalRef?: string): Promise<void> {
+  for (const ref of new Set([name, originalRef ?? name])) {
+    await cleanupDeletedRepoSSH(machineName, ref).catch(() => {});
+  }
 }
 
 /** Log total step duration and mark timeline as rendered. */
@@ -56,13 +94,10 @@ export async function handleDeleteSuccess(
   archiveConfig: boolean,
   result: import('../services/executor/local-executor.js').ExecuteResult,
   originalRef?: string,
-  purgeBackups = false
+  purgeBackups = false,
+  now = false
 ): Promise<void> {
-  await cleanupDeletedRepoSSH(machineName, name).catch(() => {});
-  // When the user invoked `repo delete --name app` and the resolver returned `app:latest`, VS Code SSH artifacts persisted under the original bare alias survive the cleanup above. Sweep that name too.
-  if (originalRef && originalRef !== name) {
-    await cleanupDeletedRepoSSH(machineName, originalRef).catch(() => {});
-  }
+  await cleanupSSH(machineName, name, originalRef);
 
   if (result.allSteps && result.allSteps.length > 0) {
     renderTimelineTotal(result.allSteps);
@@ -79,6 +114,7 @@ export async function handleDeleteSuccess(
       name,
       archiveConfig && '--archive-config',
       purgeBackups && '--purge-backups',
+      now && '--now',
       '-y',
     ]
       .filter(Boolean)
@@ -96,12 +132,145 @@ export async function handleDeleteSuccess(
     );
   }
   await reconcileBackupSchedules(machineName);
-  await settleCloudBackups(name, repoConfig, purgeBackups);
+  await settleBackupsOf({
+    repository: name,
+    record: repoConfig,
+    machine: machineName,
+    purgeBackups,
+    isInUse: true,
+  });
   await settleRepoLicense(name, repoConfig);
+  if (now) sayEraseKey(name, repoConfig.repositoryGuid, archiveConfig);
   // --purge-backups just freed them: the hint that they outlive the repository would contradict that.
   if (!purgeBackups) {
     outputService.info(t('commands.repo.delete.cloudBackupHint', { machine: machineName }));
   }
+}
+
+/** What the settlement of a delete knows: the ticket carries it, so another process can settle it later. */
+interface DeleteSettlement {
+  name: string;
+  machineName: string;
+  repoConfig: DeletedRepoConfig;
+  archiveConfig: boolean;
+  originalRef?: string;
+  purgeBackups: boolean;
+  /** The call was to keep the repository for a week. */
+  keeps: boolean;
+  now: boolean;
+  /** What the machine answered. */
+  output?: string;
+}
+
+/**
+ * Settle a delete by what the machine answered. An end of the week in it means that the repository lies aside, whatever
+ * was asked. A call that should have kept it and names no end settles nothing, neither record nor licence nor backups.
+ */
+export async function settleDelete(s: DeleteSettlement): Promise<void> {
+  const { name, machineName, repoConfig } = s;
+  const guid = repoConfig.repositoryGuid;
+  const kept = readKeepAnswer(s.output, guid);
+  if (kept) return await settleKeptAside(s, kept);
+  if (s.keeps) throw await noEndOfWeek(name, machineName, guid);
+  // A success alone says nothing: without --now the machine decides what is an original, and keeps it.
+  if (s.output === undefined && !s.now) {
+    const aside = await askWhetherKept(s);
+    if (aside) return await settleKeptAside(s, aside);
+  }
+  await handleDeleteSuccess(
+    name,
+    machineName,
+    repoConfig,
+    s.archiveConfig,
+    { success: true, stdout: '', stderr: '', exitCode: 0, durationMs: 0 },
+    s.originalRef,
+    s.purgeBackups,
+    s.now
+  );
+}
+
+/** Nobody has the answer of the delete any more, so the machine is asked whether it keeps the disk. */
+async function askWhetherKept({
+  name,
+  machineName,
+  repoConfig,
+}: DeleteSettlement): Promise<DeleteKeepAnswer | undefined> {
+  const guid = repoConfig.repositoryGuid;
+  const datastore = await recordedDatastoreMount(name);
+  const list = await listDeleted(machineName, { repository: guid, datastore, olderHasNone: true });
+  // An older disk can lie aside beside the app in use. The delete has not taken place then, and nothing is settled.
+  if (list.lives === true) throw await noEndOfWeek(name, machineName, guid, datastore);
+  const entry = entryOf(list, guid);
+  if (!entry) {
+    // An older renet keeps nothing. Any other has to say that it is gone.
+    const isGone = list.older === true || (list.error === null && list.lives === false);
+    if (!isGone) throw await noEndOfWeek(name, machineName, guid, datastore);
+    return undefined;
+  }
+  const until = entry.until ?? new Date().toISOString();
+  return {
+    ...entry,
+    until,
+    earliestEnd: entry.earliestEnd ?? until,
+    sizeOnlyHere: null,
+    freeBytes: null,
+    alreadyAside: true,
+    resumed: false,
+  };
+}
+
+/**
+ * The repository lies aside: its licence is retired, and the mark of its cloud backups waits until the disk is gone. The
+ * machine's part is done, so a mark that cannot be set is named and changes nothing else.
+ */
+async function settleKeptAside(s: DeleteSettlement, answer: DeleteKeepAnswer): Promise<void> {
+  const { name, machineName, repoConfig } = s;
+  await cleanupSSH(machineName, name, s.originalRef);
+  sayKeptAside(name, machineName, answer);
+  await settleBackupsOf({
+    repository: name,
+    record: repoConfig,
+    machine: machineName,
+    purgeBackups: false,
+    until: utcTime(earliestEnd(answer)),
+    isInUse: true,
+  });
+  await settleRepoLicense(name, repoConfig);
+  // Last, since a repeated delete does all of this again until the entry is in the archive.
+  await keepRecord(name, machineName, {
+    asideUntil: utcTime(earliestEnd(answer)),
+    asideOn: machineName,
+    asideIn: answer.datastore,
+  });
+  await reconcileBackupSchedules(machineName);
+}
+
+/**
+ * Move the config entry to the archive, which keeps the only key of the disk. A served run without a store to save to
+ * leaves the entry where it is: the disk can be found by its GUID all the same.
+ */
+async function keepRecord(name: string, machine: string, aside: AsideFields): Promise<void> {
+  const served = currentRequestConfig();
+  if (served && served.writeback === undefined) {
+    outputService.info(t('commands.repo.delete.keptRecordStays', { repository: name }));
+    return;
+  }
+  try {
+    await configService.archiveRepository(name, aside);
+  } catch (error) {
+    const networkDown = error instanceof RemoteWriteFailedClosedError || !!findUnreachable(error);
+    throw new CliExitError(
+      networkDown ? ERROR_CODES.NETWORK_ERROR : ERROR_CODES.GENERAL_ERROR,
+      t('commands.repo.delete.keptSaveFailed', {
+        repository: name,
+        machine,
+        reason: error instanceof Error ? error.message : String(error),
+        command: `rdc repo delete ${name} -y`,
+      }),
+      { retryable: true }
+    );
+  }
+  outputService.info(t('commands.repo.delete.keptRecord'));
 }
 
 /**
@@ -133,6 +302,8 @@ export async function handleRepoDelete(
   options: {
     archiveConfig?: boolean;
     purgeBackups?: boolean;
+    now?: boolean;
+    oldDisk?: boolean;
     yes?: boolean;
     debug?: boolean;
     skipRouterRestart?: boolean;
@@ -140,6 +311,20 @@ export async function handleRepoDelete(
   }
 ): Promise<void> {
   try {
+    if (options.oldDisk) {
+      const { deleteOldDisk } = await import('./repo-delete-old-disk.js');
+      await deleteOldDisk(ref, options);
+      return;
+    }
+    // One that lies aside already is found by its record in the archive.
+    const { assertOnePlace, deleteArchivedAside, findArchivedAside } = await import(
+      './repo-delete-aside.js'
+    );
+    const aside = await findArchivedAside(ref);
+    if (aside !== undefined) {
+      await deleteArchivedAside(aside, options);
+      return;
+    }
     // A repo whose machine left the config has nothing to reach: its delete is config-only (#80f7476a).
     const { deleteOnGoneMachine, goneMachineOf } = await import('./repo-delete-machine-gone.js');
     const goneMachine = await goneMachineOf(ref);
@@ -158,7 +343,18 @@ export async function handleRepoDelete(
     if (options.purgeBackups && isFork(repoConfig)) {
       throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));
     }
-    if (options.purgeBackups) warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
+    const kind = await kindOf(repoConfig);
+    const now = !!options.now;
+    if (kind !== 'copy' && now) await assertPersonDeletesNow(target, machineName, options.dryRun);
+    if (kind === 'original' && !now && !imageAbsent && options.purgeBackups)
+      throw purgeNeedsNow(target);
+    if (now && parseRef(ref).place === undefined) {
+      await assertOnePlace(target, machineName, repoConfig.repositoryGuid);
+    }
+    if (options.purgeBackups) {
+      await assertPurgeHitsNoOther(target, machineName, repoConfig.repositoryGuid);
+      warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
+    }
 
     // A definite absence skips the machine dispatch, so the ID is only needed when the image is there.
     if (!imageAbsent) {
@@ -179,6 +375,8 @@ export async function handleRepoDelete(
           guid: repoConfig.repositoryGuid,
           archiveConfig: !!options.archiveConfig,
           purgeBackups: !!options.purgeBackups,
+          // null: only the machine can tell whether this one gets the week.
+          now: kind === 'unsure' && !now ? null : now || kind === 'copy',
         },
         getOutputFormat()
       );
@@ -187,8 +385,16 @@ export async function handleRepoDelete(
 
     if (!options.yes) {
       const { askConfirm } = await import('../utils/prompt.js');
+      const about = { repository: target, machine: machineName };
+      const question =
+        kind === 'original' && !now
+          ? t('commands.repo.delete.confirmWeek', about)
+          : t('commands.repo.delete.confirm', about);
+      // A copy gets no week, and after a move its old disk on the other machine does not have what came since.
+      const { kept } = await otherPlaces(repoConfig.repositoryGuid, machineName);
+      const isCopy = kind !== 'original' && kept.length > 0;
       const confirmed = await askConfirm(
-        t('commands.repo.delete.confirm', { repository: target, machine: machineName })
+        isCopy ? `${t('commands.repo.delete.copyLoses', about)} ${question}` : question
       );
       if (!confirmed) {
         outputService.info(t('status.cancelled'));
@@ -200,16 +406,29 @@ export async function handleRepoDelete(
       t('commands.repo.delete.starting', { repository: target, machine: machineName })
     );
 
-    const printResult = () =>
+    const printResult = (answer?: object) =>
       printRepoResult({
+        answer,
         repository: target,
         repositoryGuid: repoConfig.repositoryGuid,
         machine: machineName,
         action: 'delete',
       });
 
-    // Definite machine-arm absence: the image is already gone, converge straight to the config-side completion (retention/archive messaging).
-    if (imageAbsent) {
+    const about = {
+      repository: target,
+      guid: repoConfig.repositoryGuid,
+      machine: machineName,
+      imageAbsent: !!imageAbsent,
+      isOriginal: kind === 'original',
+      debug: options.debug,
+    };
+    let call =
+      kind === 'copy' ? await copyDeleteCall(about) : await originalDeleteCall({ ...about, now });
+    if (call?.keeps && options.purgeBackups) throw purgeNeedsNow(target);
+
+    // The image is really gone, neither in its place nor aside: converge straight to the config-side completion (retention/archive messaging).
+    if (call === undefined) {
       await handleDeleteSuccess(
         target,
         machineName,
@@ -217,36 +436,62 @@ export async function handleRepoDelete(
         !!options.archiveConfig,
         { success: true, stdout: '', stderr: '', exitCode: 0, durationMs: 0 },
         name,
-        !!options.purgeBackups
+        !!options.purgeBackups,
+        now
       );
       printResult();
       return;
     }
 
     // One job; the settlement (SSH cleanup, config entry, schedules, cloud backups, licence) is its success step, so a ticket handed back early records nothing that has not happened.
-    const outcome = await runCommandJob(
-      'repo delete',
-      {
-        functionName: 'repository_delete',
-        machineName,
-        ...(kubeCluster !== undefined && { kubeCluster }),
-        // #74, the asymmetric half: `repository_create` above already declares the datastore it recorded, and delete said nothing, so a repo created on a named datastore could not be deleted from it, renet looking for the image on the machine's default.
-        datastore: await recordedDatastoreMount(target),
-        params: { repository: target },
-        debug: options.debug,
-        skipRouterRestart: options.skipRouterRestart,
-      },
-      [
-        planStep('settleRepoDelete', {
-          repo: target,
-          machine: machineName,
-          originalRef: name,
-          archiveConfig: !!options.archiveConfig,
-          purgeBackups: !!options.purgeBackups,
-        }),
-      ]
-    );
-    if (settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'))) printResult();
+    const datastore = await recordedDatastoreMount(target);
+    const runDelete = (call: DeleteCall) =>
+      runCommandJob(
+        'repo delete',
+        {
+          functionName: call.functionName,
+          ...(kind !== 'copy' && logForAi()),
+          machineName,
+          ...(kubeCluster !== undefined && { kubeCluster }),
+          // #74, the asymmetric half: `repository_create` above already declares the datastore it recorded, and delete said nothing, so a repo created on a named datastore could not be deleted from it, renet looking for the image on the machine's default.
+          datastore,
+          params: { repository: target, ...(call.now && { now: true }) },
+          debug: options.debug,
+          skipRouterRestart: options.skipRouterRestart,
+        },
+        [
+          planStep('settleRepoDelete', {
+            repo: target,
+            machine: machineName,
+            originalRef: name,
+            archiveConfig: !!options.archiveConfig,
+            purgeBackups: !!options.purgeBackups,
+            keeps: call.keeps,
+            now: call.now,
+          }),
+        ]
+      ).catch((error: unknown) => {
+        if (saysWeekUnknown(error instanceof Error ? error.message : String(error))) {
+          throw weekUnknown(machineName);
+        }
+        throw error;
+      });
+    let outcome = await runDelete(call);
+    if (outcome.kind === 'finished' && isCopyAfterAll(kind, outcome.result)) {
+      call = COPY_AT_ONCE;
+      outcome = await runDelete(call);
+    }
+    if (outcome.kind === 'finished' && !outcome.result.success) {
+      if (renderDeleteRefusal(target, machineName, outcome.result)) return;
+    }
+    if (settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'))) {
+      const { stdout } = outcome.result;
+      const next = call.now && {
+        next: eraseKeyNext(target, repoConfig.repositoryGuid, !!options.archiveConfig),
+      };
+      const kept = readKeepAnswer(stdout, repoConfig.repositoryGuid);
+      printResult(kept ? answerFor(kept) : { ...readNowAnswer(stdout), ...next });
+    }
   } catch (error) {
     handleError(error);
   }

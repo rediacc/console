@@ -13,6 +13,8 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CliExitError, stateMismatch } from '../../../utils/cli-exit-error.js';
+import { ValidationError } from '../../../utils/errors.js';
 import { notify, warnOnce } from '../../core/notices.js';
 import { outputService } from '../../core/output.js';
 import { setCurrentOutputFormat } from '../../core/output-format.js';
@@ -24,6 +26,7 @@ import {
 } from '../daemon/client.js';
 import { isDaemonPlatform, tokenPathFor } from '../daemon/lifecycle.js';
 import { type DaemonHandle, startExecutorDaemon } from '../daemon/server.js';
+import { JobOverlapRefusedError, JobPreconditionRefusedError } from '../job-refusals.js';
 import type { ExecuteOptions, ExecuteResult, Executor, RenetEvent } from '../types.js';
 
 const SERVER_IDENTITY = 'daemon-test-identity';
@@ -588,4 +591,58 @@ suite('daemon control frames', () => {
     );
     expect(reply).toBeNull();
   });
+});
+
+describe('a refusal on its way through the daemon', () => {
+  const overlap = {
+    action: 'refuse',
+    jobId: 'j1-abcdef01',
+    function: 'backup_snapshot',
+    attach: 'x',
+  };
+  const REFUSALS: [string, () => Error][] = [
+    ['another job', () => new JobOverlapRefusedError([overlap as never], { machineName: 'm1' })],
+    [
+      'a state',
+      () =>
+        stateMismatch('not here', {
+          ...{ details: ['why'], guidance: 'look', data: { place: 'there' } },
+          next: { summary: 'then', options: [{ description: 'do', run: 'rdc repo list' }] },
+        }),
+    ],
+    [
+      'an expectation',
+      () =>
+        new JobPreconditionRefusedError(
+          {
+            expect: 'ceph_datastores_exist',
+            message: 'none',
+            repository: '',
+            machine: 'm1',
+          } as never,
+          'm1'
+        ),
+    ],
+    ['a wrong argument', () => new ValidationError('no such size')],
+  ];
+
+  it.runIf(isDaemonPlatform()).each(REFUSALS)(
+    '%s arrives as it was thrown',
+    async (_what, make) => {
+      const socketPath = tmpSocket();
+      await startServer(socketPath, { execute: () => Promise.reject(make()) });
+      const { executor: fallback, calls } = fallbackExecutor();
+      const client = daemonClient(fallback, { socketPath, identity: SERVER_IDENTITY });
+      const error = await client
+        .execute({ functionName: 'repository_up', machineName: 'm1' })
+        .catch((thrown: unknown) => thrown);
+      const sent = make();
+      expect(calls).toEqual([]);
+      expect(error).toBeInstanceOf(
+        sent instanceof ValidationError ? ValidationError : CliExitError
+      );
+      expect((error as Error).message).toBe(sent.message);
+      expect({ ...(error as object), name: '' }).toEqual({ ...sent, name: '' });
+    }
+  );
 });

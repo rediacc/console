@@ -128,6 +128,7 @@ describe('config maintenance', () => {
       loadConfig: () => Promise.resolve(config),
       fetchStatus: () =>
         Promise.resolve({ repositories: [{ name: COMMIT }, { name: APP }] } as never),
+      fetchDeleted: () => Promise.resolve({ deleted: [], error: null }),
       writeState: () => Promise.resolve(),
       writeResources: () => Promise.resolve(),
     });

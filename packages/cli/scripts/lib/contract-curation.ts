@@ -95,6 +95,12 @@ export const DETACH_EXCLUSIONS: Record<string, string> = {
     'Runs the container listing and two fixed listings per container from the operator side, so there is no single machine job to detach. Run it without --background.',
   'advisory check':
     'Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.',
+  'repo own-port':
+    'The answer of the machine decides whether a person is asked, so it is awaited. Run it without --background.',
+  'repo undelete':
+    'Brings the config entry back before the machine moves the disk, and takes it out again when that is refused, so the answer is awaited. Run it without --background.',
+  'repo deleted list':
+    'Asks every machine of the config, one probe for each, so there is no single machine job to detach. Run it without --background.',
   'backup check':
     'Drives several renet calls from the operator side with a credential the config holds, so there is no single machine job to detach. Run it without --background.',
   'backup repair':

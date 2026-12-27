@@ -339,6 +339,24 @@ describe('machine deprovision is refused', () => {
       await refused(why);
     });
 
+    it('for a deleted app that can still be brought back, named by this config or not', async () => {
+      const gone = {
+        guid: OWN,
+        repo_name: 'shop',
+        kubernetes: false,
+        deleted: true,
+        deleted_at: '2026-12-25T20:00:00Z',
+        earliest_end: '2027-01-01T20:00:00Z',
+      };
+      const unknown = { guid: APP, kubernetes: false, deleted: true };
+      h.all = { [WK_DATASTORE_PATH]: { repositories: [gone, unknown] } };
+      await refused(
+        new RegExp(
+          `2 app\\(s\\) that were deleted.*${OWN} \\(shop\\), deleted 2026-12-25T20:00:00Z, stays at least until 2027-01-01T20:00:00Z; ${APP}\\.`
+        )
+      );
+    });
+
     it('and for an image that a killed operation has left under another name', async () => {
       h.all = { [WK_DATASTORE_PATH]: { repositories: [{ guid: FOREIGN, kubernetes: false }] } };
       await refused(new RegExp(`1 repository image.*${FOREIGN}`));

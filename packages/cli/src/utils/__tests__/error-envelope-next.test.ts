@@ -24,6 +24,7 @@ vi.mock('../../services/telemetry/telemetry.js', () => ({
 }));
 
 const { handleError, setOutputFormat, PreconditionValidationError } = await import('../errors.js');
+const { busy, stateMismatch } = await import('../cli-exit-error.js');
 const { ERROR_CODES } = await import('../../types/errors.js');
 
 import type { NextAction } from '../../types/errors.js';
@@ -100,6 +101,21 @@ describe('error envelope — next field', () => {
     expect(env.errors[0].next.options.map((o: { run: string }) => o.run)).toEqual([
       'rdc feedback report --last',
     ]);
+  });
+
+  it('a refusal that says what to do next offers no feedback report', () => {
+    const runs = (options: { run: string }[]) => options.map(({ run }) => run);
+    const envelopeOf = (error: Error) => {
+      stdoutChunks.length = 0;
+      expect(() => handleError(error)).toThrow(/process\.exit/);
+      return JSON.parse(stdoutChunks.join('')).errors[0];
+    };
+    setOutputFormat('json');
+    for (const make of [busy, stateMismatch]) {
+      expect(envelopeOf(make('held', { next: sampleNext })).next).toEqual(sampleNext);
+      // Control: without a way on the report is one.
+      expect(runs(envelopeOf(make('held')).next.options)).toEqual(['rdc feedback report --last']);
+    }
   });
 
   it('TTY output renders "What to do:" with bulleted options', () => {

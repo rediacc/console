@@ -1,0 +1,152 @@
+/**
+ * What `repo migrate` finds out and asks before a byte is copied: whether both machines know this move, how far an earlier run has
+ * come, an old disk of the app that one of them still keeps, and the forks that move along.
+ */
+
+import { t } from '../i18n/index.js';
+import { outputService } from '../services/core/output.js';
+import { nowCommand } from '../services/repo/deleted-refusal.js';
+import { earliestEnd, entryOf } from '../services/repo/deleted-week.js';
+import { askSource, listForMove, type Moving, type SourceSays } from '../services/repo/move.js';
+import { olderDiskOf, twoDisks } from '../services/repo/two-disks.js';
+import { askUnfinished, type Unfinished } from '../services/repo/unfinished-move.js';
+import { isAiAsking } from '../utils/ai-asking.js';
+import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
+import { utcTime } from '../utils/utc-time.js';
+import { movedElsewhere, oldDiskHere, writtenAfterwards } from './repo-migrate-said.js';
+
+/** The name of an app as a person types it. */
+const bare = (repoKey: string): string => repoKey.replace(/:latest$/, '');
+
+/** Two ways on from an old disk at the target: take that one back, or give it up and move again. */
+function oldDiskThere(
+  repoKey: string,
+  from: string,
+  to: string,
+  until: string | null
+): CliExitError {
+  const name = bare(repoKey);
+  const when = until ?? t('commands.repo.admin.archive.purge.noEnd');
+  const takeBack = [
+    {
+      description: t('commands.repo.migrate.oldThereDelete', { from }),
+      // The whole name: with a live fork beside it, a delete of the bare one is refused.
+      run: `rdc repo delete ${repoKey}@${from}`,
+    },
+    {
+      description: t('commands.repo.migrate.oldThereUndelete', { to }),
+      run: `rdc repo undelete ${name}@${to}`,
+    },
+  ];
+  const giveUp = isAiAsking()
+    ? []
+    : [{ description: t('commands.repo.migrate.oldThereEnd', { to }), run: nowCommand(name, to) }];
+  return stateMismatch(t('commands.repo.migrate.oldThere', { name, to, when }), {
+    next: { summary: t('commands.repo.migrate.oldThereNext'), options: [...takeBack, ...giveUp] },
+  });
+}
+
+/** Refuse a move to a machine that keeps a deleted disk of the same app, or whose renet does not know this move. */
+async function assertRoomThere({ guid, name, from, to, debug }: Moving): Promise<void> {
+  const list = await listForMove(to, { guid, debug });
+  if (olderDiskOf(list, guid)) {
+    throw stateMismatch(t('commands.repo.migrate.bothThere', { name: bare(name), to }), {
+      next: {
+        summary: t('commands.repo.undelete.notFoundNext'),
+        options: [
+          {
+            description: t('commands.repo.undelete.seeList'),
+            run: `rdc repo deleted list -m ${to}`,
+          },
+        ],
+      },
+    });
+  }
+  const entry = entryOf(list, guid);
+  if (entry) {
+    const { until } = entry;
+    throw oldDiskThere(
+      name,
+      from,
+      to,
+      until && utcTime(earliestEnd({ until, earliestEnd: entry.earliestEnd ?? until }))
+    );
+  }
+  if (list.error !== null) {
+    outputService.warn(t('commands.repo.migrate.oldThereUnknown', { name: bare(name), to }));
+  }
+}
+
+/** The reason why the move of `member` cannot go on, or undefined. */
+function stopOf(member: Moving, says: SourceSays): CliExitError | undefined {
+  const { name, from, to } = member;
+  const unknown = (reason: string) =>
+    stateMismatch(t('commands.repo.migrate.sourceUnknown', { name, from, to, reason }));
+  switch (says.is) {
+    case 'here':
+      return undefined;
+    case 'both':
+      return twoDisks({ repository: name, machine: from }, says.entry, {
+        description: t('commands.repo.migrate.next.again'),
+        run: `rdc repo migrate ${name.split(':')[0]} --to ${to}`,
+      });
+    case 'deleted':
+      return oldDiskHere(member, says.entry);
+    case 'gone':
+      return unknown(t('commands.repo.migrate.sourceGone'));
+    case 'unknown':
+      return unknown(says.reason);
+    default:
+      if (says.is === 'written') return writtenAfterwards(member, says.entry.problemText);
+      return says.move.to === to ? undefined : movedElsewhere(member, says.move);
+  }
+}
+
+/**
+ * How far the move of each member is, by the source. Every reason to stop is found here, before anything is copied or stopped:
+ * the members move one by one, so a later one must not be the first to say no.
+ */
+export async function howFar(members: readonly Moving[]): Promise<SourceSays[]> {
+  const said: SourceSays[] = [];
+  for (const member of members) {
+    const says = await askSource(member);
+    const stop = stopOf(member, says);
+    if (stop) throw stop;
+    if (says.is === 'here') await assertRoomThere(member);
+    said.push(says);
+  }
+  return said;
+}
+
+/** Where the family of an unfinished move to `to` came from. A machine that does not answer is named when none knows of a move. */
+export async function findUnfinished(
+  members: readonly { guid: string }[],
+  { name, to }: { name: string; to: string }
+): Promise<Unfinished | undefined> {
+  const guids = members.map(({ guid }) => guid);
+  const { unfinished, silent } = await askUnfinished(guids, to);
+  if (!unfinished && silent.length > 0) {
+    const machinesSilent = silent.join(', ');
+    outputService.warn(t('commands.repo.migrate.unfinishedUnknown', { name, machinesSilent }));
+  }
+  return unfinished;
+}
+
+/** Name the forks that move along and what that means. False when the answer is no. */
+export async function mayMoveForks(
+  forks: readonly Moving[],
+  { name, from, to, yes }: { name: string; from: string; to: string; yes?: boolean }
+): Promise<boolean> {
+  if (forks.length === 0) return true;
+  const names = forks.map((fork) => fork.name).join(', ');
+  const about = { name, from, to, forks: names, count: forks.length };
+  if (yes) {
+    outputService.warn(t('commands.repo.migrate.forksMove', about));
+    return true;
+  }
+  const { askConfirm } = await import('../utils/prompt.js');
+  const question = `${t('commands.repo.migrate.forksMove', about)} ${t('commands.repo.migrate.forksConfirm')}`;
+  if (await askConfirm(question)) return true;
+  outputService.info(t('status.cancelled'));
+  return false;
+}

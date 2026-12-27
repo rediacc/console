@@ -6,9 +6,11 @@ import {
   writeStderr,
   writeStdout,
 } from '../services/core/request-context.js';
+import { busyError } from '../services/executor/busy.js';
 import type { ExecuteResult } from '../services/executor/local-executor.js';
 import { isAgentEnvironment } from './agent-guard.js';
-import { getOutputFormat } from './errors.js';
+import type { CliExitError } from './cli-exit-error.js';
+import { getOutputFormat, showError } from './errors.js';
 
 const LOCAL_EXECUTION_FAILED_CODE = 'LOCAL_EXECUTION_FAILED';
 
@@ -51,28 +53,41 @@ function failureExitCode(exitCode: number | undefined): number {
     : 1;
 }
 
+/** Undefined when the executor already echoed the full output (non-capture failure path). */
+const tailOf = (
+  { outputEchoed, stderr, stdout }: Pick<ExecuteResult, 'outputEchoed' | 'stderr' | 'stdout'>,
+  message: string
+): string | undefined => (outputEchoed ? undefined : failureOutputTail(message, stderr, stdout));
+
+/** Something else has the app: said with its code and its next step. Like every rendered failure it does not end a batch. */
+function renderBusy(error: CliExitError): void {
+  showError(error);
+  if (isAgentEnvironment()) exitProcess(error.exitCode);
+  setExitCode(error.exitCode);
+}
+
 export function renderLocalExecutionFailure(
   result: Pick<
     ExecuteResult,
-    'error' | 'errorCode' | 'errorGuidance' | 'stderr' | 'stdout' | 'outputEchoed'
+    'error' | 'errorCode' | 'errorGuidance' | 'stderr' | 'stdout' | 'outputEchoed' | 'busyWith'
   > & {
     exitCode?: number;
+    /** The machine's own answer to a refused call, for `data` of the JSON envelope. */
+    data?: object;
   },
   fallbackMessage: string
 ): void {
+  if (result.busyWith) return renderBusy(busyError(result.busyWith));
   const message = result.error ?? fallbackMessage;
   const code = result.errorCode ?? LOCAL_EXECUTION_FAILED_CODE;
   const exitCode = failureExitCode(result.exitCode);
-  // Skip the tail when the executor already echoed the full output (non-capture failure path).
-  const outputTail = result.outputEchoed
-    ? undefined
-    : failureOutputTail(message, result.stderr, result.stdout);
+  const outputTail = tailOf(result, message);
 
   if (getOutputFormat() === 'json') {
     const envelope = {
       success: false,
       command: outputService.getCommandName() ?? DEFAULTS.TELEMETRY.UNKNOWN,
-      data: null,
+      data: result.data ?? null,
       errors: [
         {
           code,

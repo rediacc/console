@@ -458,7 +458,7 @@ describe('refusals make no further call', () => {
     expect(result.error).toContain('Upgrade it: rdc machine setup hostinger');
   });
 
-  it('exits 15 on an overlap refusal, names the attach command, and exposes the overlaps', async () => {
+  it('exits 15 on an overlap refusal, names the command that waits, and exposes the overlaps', async () => {
     const overlap = {
       job_id: OTHER_JOB,
       function: 'repository_up',
@@ -476,10 +476,10 @@ describe('refusals make no further call', () => {
     expect(commands()).toHaveLength(1);
     expect(error).toMatchObject({ exitCode: 15, code: 'BUSY' });
     const refused = error as {
-      details: string[];
+      next: { options: { run: string }[] };
       overlaps: { jobId?: string; sshUser?: string }[];
     };
-    expect(refused.details.join('\n')).toContain(`rdc job logs ${OTHER_JOB} -m hostinger --follow`);
+    expect(refused.next.options[0].run).toBe(`rdc job wait ${OTHER_JOB} -m hostinger`);
     expect(refused.overlaps[0]).toMatchObject({ jobId: OTHER_JOB, action: 'refuse' });
   });
 
@@ -544,7 +544,7 @@ describe('refusals make no further call', () => {
       expect((await within(SHOP, 'refuse')).text).toContain('the-other-work');
       const { said, text } = await within(undefined, 'refuse');
       expect(said).toMatchObject({ exitCode: 15, code: 'BUSY', retryable: true });
-      expect(text).toContain('another job holds the same scope');
+      expect(text).toContain('another command has been running on hostinger');
       for (const word of ['the-other-work', OTHER_JOB, 'ops']) expect(text).not.toContain(word);
     });
   });

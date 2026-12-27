@@ -21,6 +21,7 @@ import type { RepositoryConfig } from '../../types/index.js';
 import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { strangersOn } from '../repo/family-apart.js';
 
 /** Names of the repositories whose placement DIRECTLY names `machineName`. */
 export function reposPlacedOnMachine(
@@ -149,6 +150,36 @@ function strategyBoundError(machineName: string, strategies: string[]): CliExitE
   );
 }
 
+/** What lives there and has another place in the config. A machine that is gone for good cannot say it, and can be removed all the same. */
+async function strangersToName(machineName: string): Promise<string[]> {
+  try {
+    return await strangersOn(machineName);
+  } catch {
+    outputService.warn(t('commands.machine.remove.strangersUnknown', { name: machineName }));
+    return [];
+  }
+}
+
+function strangersError(machineName: string, strangers: string[]): CliExitError {
+  const repos = strangers.join(', ');
+  return stateMismatch(t('commands.machine.remove.strangers', { name: machineName, repos }), {
+    details: strangers,
+    next: {
+      summary: t('commands.machine.remove.placementConflictNext'),
+      options: [
+        ...strangers.map((repo) => ({
+          description: t('commands.machine.remove.nextDelete'),
+          run: `rdc repo delete ${repo}@${machineName}`,
+        })),
+        {
+          description: t('commands.machine.remove.nextForce'),
+          run: `rdc machine remove ${machineName} --force`,
+        },
+      ],
+    },
+  });
+}
+
 /**
  * Refuse `machine remove` (exit 12) while anything still references the machine: a cluster
  * membership (never forceable, `cluster evict` owns that), repos placed on it directly or on a
@@ -166,12 +197,22 @@ export async function guardMachineRemoval(
     throw clusterMemberError(machineName, cluster.cluster);
   }
   const placed = archiveRepos ? [] : await placedRepoNames(machineName, cfg?.state?.datastores);
+  const strangers = await strangersToName(machineName);
   const strategies = cfg?.resources?.machines?.[machineName]?.backupStrategies ?? [];
   if (!force) {
     if (placed.length > 0) throw machineRemovePlacementError(machineName, placed);
+    if (strangers.length > 0) throw strangersError(machineName, strangers);
     if (strategies.length > 0) throw strategyBoundError(machineName, strategies);
     return;
   }
+  warnForced(machineName, { placed, strangers, strategies });
+}
+
+/** `--force`: name what is left behind, one line for each kind. */
+function warnForced(
+  machineName: string,
+  { placed, strangers, strategies }: Record<'placed' | 'strangers' | 'strategies', string[]>
+): void {
   if (placed.length > 0) {
     outputService.warn(
       t('commands.machine.remove.forceDangling', {
@@ -180,6 +221,10 @@ export async function guardMachineRemoval(
         repos: placed.join(', '),
       })
     );
+  }
+  if (strangers.length > 0) {
+    const repos = strangers.join(', ');
+    outputService.warn(t('commands.machine.remove.strangersForce', { name: machineName, repos }));
   }
   if (strategies.length > 0) {
     outputService.warn(

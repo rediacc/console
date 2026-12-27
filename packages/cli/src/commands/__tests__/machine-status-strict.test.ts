@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   listResult: {} as unknown,
   setExitCode: vi.fn(),
   print: vi.fn(),
+  elsewhere: vi.fn(),
 }));
 
 vi.mock('../../i18n/index.js', () => ({ t: (k: string) => k }));
@@ -36,6 +37,7 @@ vi.mock('../../services/jobs/steps.js', () => ({
   },
   planStep: vi.fn(),
 }));
+vi.mock('../runs-elsewhere.js', () => ({ reportRunsElsewhere: m.elsewhere }));
 vi.mock('../../services/machine/machine-status.js', () => ({
   parseMachineStatus: () => m.listResult,
 }));
@@ -64,6 +66,12 @@ function render(strict: boolean): Promise<void> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+it('looks for apps that the config has on another machine', async () => {
+  m.listResult = { repositories: [] } as unknown as ListResult;
+  await render(false);
+  expect(m.elsewhere).toHaveBeenCalledWith('m1', []);
 });
 
 describe('machine status --strict', () => {

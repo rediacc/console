@@ -7,7 +7,7 @@ order: 2
 language: zh
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "62c4eec3a70e3dce"
+sourceHash: "d16acaf06b8c6583"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -67,6 +67,7 @@ rdc config prune [options]
 | `--archives-only` | {{t:cli.commands.config.prune.archivesOnlyOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--refs-only` | {{t:cli.commands.config.prune.refsOnlyOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--purge-archived` | {{t:cli.commands.config.prune.purgeArchivedOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--kept-disks` | {{t:cli.commands.repo.admin.archive.purge.keptDisksOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--orphan-repos` | {{t:cli.commands.config.prune.orphanReposOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--gone-machine-repos` | {{t:cli.commands.config.prune.goneMachineReposOption}} | {{t:cliReference.optionLabels.no}} | - |
 
@@ -2501,6 +2502,8 @@ rdc repo delete <ref> [options]
 |------|-------------|----------|---------|
 | `--archive-config` | {{t:cli.commands.repo.delete.archiveOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--purge-backups` | {{t:cli.commands.repo.delete.purgeBackupsOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--now` | {{t:cli.commands.repo.delete.nowOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--old-disk` | {{t:cli.commands.repo.delete.oldDisk.option}} | {{t:cliReference.optionLabels.no}} | - |
 | `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-router-restart` | {{t:cli.options.skipRouterRestart}} | {{t:cliReference.optionLabels.no}} | - |
@@ -3271,6 +3274,8 @@ rdc repo migrate <ref> [options]
 | `--strategy <strategy>` | {{t:cli.commands.repo.migrate.optionStrategy}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-dns` | {{t:cli.commands.repo.migrate.optionSkipDns}} | {{t:cliReference.optionLabels.no}} | - |
 | `--keep-source` | {{t:cli.commands.repo.migrate.optionKeepSource}} | {{t:cliReference.optionLabels.no}} | - |
+| `--abandon` | {{t:cli.commands.repo.migrate.optionAbandon}} | {{t:cliReference.optionLabels.no}} | - |
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-repo-migrate-card"></a>
@@ -3494,6 +3499,7 @@ rdc repo admin archive purge [name] [options]
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--all` | {{t:cli.commands.repo.admin.archive.purge.allOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--kept-disks` | {{t:cli.commands.repo.admin.archive.purge.keptDisksOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 
 
@@ -4356,6 +4362,58 @@ rdc repo exact-browse status [ref] [options]
 
 - is exact browse on
 - is the disk key still in memory
+
+
+<a id="cli-local-repo-undelete"></a>
+### 6.44 undelete
+
+{{t:cli.commands.repo.undelete.description}}
+
+```bash
+rdc repo undelete <name> [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--as <name>` | {{t:cli.commands.repo.undelete.asOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+
+
+<a id="cli-local-repo-deleted"></a>
+### 6.45 deleted
+
+{{t:cli.commands.repo.deleted.description}}
+
+<a id="cli-local-repo-deleted-list"></a>
+#### list
+
+{{t:cli.commands.repo.deleted.list.description}}
+
+```bash
+rdc repo deleted list [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-m, --machine <name>` | {{t:cli.commands.repo.deleted.list.machineOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+
+
+<a id="cli-local-repo-own-port"></a>
+### 6.46 own-port
+
+{{t:cli.commands.repo.ownPort.description}}
+
+```bash
+rdc repo own-port <ref> [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--port <port>` | {{t:cli.commands.repo.ownPort.portOption}} | {{t:cliReference.optionLabels.yes}} | - |
+| `--udp` | {{t:cli.commands.repo.ownPort.udpOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 
 ---

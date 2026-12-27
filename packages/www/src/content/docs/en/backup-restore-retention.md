@@ -56,7 +56,7 @@ A single snapshot goes with `rdc backup snapshots delete my-app <snapshot-id>`, 
 
 | Deleted | Its cloud backups |
 |---------|-------------------|
-| An app | After the [delay for deletions](#delayed-destruction), the newest snapshots are kept for 90 days, then they expire. With `rdc repo delete my-app --purge-backups`, all of them are deleted when the delay ends |
+| An app | While its machine keeps the disk, at least 7 days, they stay as they are. After that and the [delay for deletions](#delayed-destruction), the newest snapshots are kept for 90 days, then they expire. With `rdc repo delete my-app --now --purge-backups`, all of them are deleted when the delay ends |
 | A fork | They stay and count against the plan quota until they are deleted |
 
 The snapshots of a deleted fork are stored with those of its app. A person deletes them one by one, as above. `rdc backup purge my-app` deletes all of them together, with every backup of the app, when the delay for deletions ends.

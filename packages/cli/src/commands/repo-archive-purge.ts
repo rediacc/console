@@ -2,8 +2,9 @@
  * `repo admin archive purge [ref] [--all]`: delete archived records for good.
  *
  * An archived record holds the disk key of a deleted repository, often the only copy, and a backup opens with that key
- * alone. So a purge deletes exactly the record it was given, `--all` is the only way to delete more than one, the
- * question says what is lost, and an agent is refused whatever flags it passes: only a person may destroy a key.
+ * alone. So a purge deletes exactly the record it was given, `--all` is the only way to delete more than one, and the
+ * question says what is lost. Only a person may destroy a key. An agent is refused whatever flags it passes, except for one
+ * named record of a test config (`isTestRecord`), so that a check can clean up behind itself.
  * `config prune --purge-archived` deletes the same records as `--all` and goes through the same refusal and question.
  */
 
@@ -16,15 +17,20 @@ import {
 } from '../services/config/config-resources-archive.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
+import { findKeptDisks, type KeptDisk } from '../services/repo/kept-disks.js';
 import { ERROR_CODES } from '../types/errors.js';
 import type { ArchivedRepository } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { isAiAsking } from '../utils/ai-asking.js';
-import { ambiguous, CliExitError, notFound } from '../utils/cli-exit-error.js';
+import { ambiguous, CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
+import { isOpsVmAddress, isOpsVmMachine, isOpsVmPlacement } from '../utils/ops-vm.js';
+import { machineWords } from './repo-delete-week.js';
 
 export interface ArchivePurgeOptions {
   all?: boolean;
+  /** A person gives up the disks that machines still keep, or that nobody could be asked about. */
+  keptDisks?: boolean;
   yes?: boolean;
 }
 
@@ -62,6 +68,26 @@ export function assertPersonPurgesAll(): void {
   );
 }
 
+/** Whether an account server runs on this computer or in the network of the ops VMs, so neither production nor the bench. */
+function isTestServer(server: string | undefined): boolean {
+  if (server === undefined || !URL.canParse(server)) return false;
+  const { hostname } = new URL(server);
+  return LOOPBACK.has(hostname) || isOpsVmAddress(hostname);
+}
+const LOOPBACK: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * Whether the record is one of a test config: this config names a test account server, and every machine of the record is an
+ * ops VM by the address that this config gives it. A record without a machine, or with one that left the config, has no
+ * address and is none.
+ */
+async function isTestRecord({ placement, asideOn }: ArchivedRepository): Promise<boolean> {
+  const config = await configService.getCurrent();
+  if (!isTestServer(config?.account?.accountServer)) return false;
+  if (!(await isOpsVmPlacement(placement))) return false;
+  return asideOn === undefined || (await isOpsVmMachine(asideOn));
+}
+
 /** Those of `going` whose disk key nothing else holds, neither a live repository nor a record that stays. */
 async function lastKeyHolders(
   going: readonly ArchivedRepository[]
@@ -80,7 +106,7 @@ async function lastKeyHolders(
  */
 export async function confirmPurgeAll(
   going: readonly ArchivedRepository[],
-  options: Pick<ArchivePurgeOptions, 'yes'>
+  options: Pick<ArchivePurgeOptions, 'yes' | 'keptDisks'>
 ): Promise<boolean> {
   const last = await lastKeyHolders(going);
   for (const record of going) {
@@ -103,9 +129,75 @@ export async function confirmPurgeAll(
   const count = going.length;
   const question = t('commands.repo.admin.archive.purge.confirmAll', { count });
   const { askTyped } = await import('../utils/prompt.js');
-  if ((await askTyped(question)) === String(count)) return true;
+  if ((await askTyped(withKeptDisks(question, options.keptDisks === true))) === String(count)) {
+    return true;
+  }
   outputService.info(t('status.cancelled'));
   return false;
+}
+
+/** What a person gives up with `--kept-disks`, after the question. */
+const withKeptDisks = (question: string, keptDisks: boolean): string =>
+  keptDisks ? `${question} ${t('commands.repo.admin.archive.purge.keptDisksLost')}` : question;
+
+/** Why the key of one record has to stay. */
+function whyKept({ record, machine, until, reason, lives, isUnasked }: KeptDisk): string {
+  const about = { name: archivedRef(record), guid: record.repositoryGuid, machine };
+  if (isUnasked && reason !== undefined) {
+    return t('commands.repo.admin.archive.purge.keptUnasked', { ...about, reason });
+  }
+  if (lives && record.asideLeft !== undefined) {
+    return t('commands.repo.admin.archive.purge.neverAside', about);
+  }
+  if (lives) return t('commands.repo.admin.archive.purge.livesAgain', about);
+  if (reason !== undefined) {
+    return t('commands.repo.admin.archive.purge.keptUnknown', {
+      ...about,
+      reason: machineWords(reason),
+    });
+  }
+  const when = until ?? t('commands.repo.admin.archive.purge.noEnd');
+  return t('commands.repo.admin.archive.purge.kept', { ...about, until: when });
+}
+
+/**
+ * The records whose key may go. Each one that stays is named: a machine keeps its disk, or could not say. `isPurge`: a person
+ * asked for a purge, and hears of the way to insist.
+ */
+export async function passOverKept(
+  records: readonly ArchivedRepository[],
+  isPurge = true
+): Promise<ArchivedRepository[]> {
+  const kept = await findKeptDisks(records);
+  for (const disk of kept) outputService.warn(whyKept(disk));
+  if (isPurge && kept.length > 0)
+    outputService.info(t('commands.repo.admin.archive.purge.keptPassed'));
+  const stays = new Set(kept.map((disk) => archiveKeyOf(disk.record)));
+  return records.filter((record) => !stays.has(archiveKeyOf(record)));
+}
+
+/** Refuse the purge of a record whose disk a machine keeps, or may keep. */
+async function assertNotKept(records: readonly ArchivedRepository[]): Promise<void> {
+  const [disk] = await findKeptDisks(records);
+  if (!disk) return;
+  const anyway = {
+    description: t('commands.repo.admin.archive.purge.keptNextAnyway'),
+    run: `rdc repo admin archive purge ${disk.record.repositoryGuid} --kept-disks`,
+  };
+  throw stateMismatch(whyKept(disk), {
+    next: {
+      summary: t('commands.repo.admin.archive.purge.keptNext'),
+      options: [
+        {
+          description: t('commands.repo.admin.archive.purge.keptNextList'),
+          run: disk.isUnasked
+            ? 'rdc repo deleted list'
+            : `rdc repo deleted list --machine ${disk.machine}`,
+        },
+        ...(isAiAsking() ? [] : [anyway]),
+      ],
+    },
+  });
 }
 
 /** Another record, live or archived, that holds the same disk key: its ref, or undefined. */
@@ -171,8 +263,11 @@ async function confirmed(question: string, options: ArchivePurgeOptions): Promis
   return false;
 }
 
-/** The one archived repository `ref` names; none or several are refused before anything is asked. */
-function selectOne(ref: string, archive: readonly ArchivedRepository[]): ArchivedRepository {
+/** The records of the one archived repository `ref` names, one for each machine that keeps a disk of it; none or several are refused before anything is asked. */
+function selectOne(
+  ref: string,
+  archive: readonly ArchivedRepository[]
+): [ArchivedRepository, ...ArchivedRepository[]] {
   const matches = findArchivedRepositories(archive, ref);
   const guids = new Set(matches.map((r) => r.repositoryGuid.toLowerCase()));
   if (guids.size === 0) {
@@ -186,15 +281,21 @@ function selectOne(ref: string, archive: readonly ArchivedRepository[]): Archive
       t('commands.repo.admin.archive.purge.ambiguous', { ref, count: guids.size, list })
     );
   }
-  return matches[0];
+  return [matches[0], ...matches.slice(1)];
 }
 
 async function purgeOne(ref: string, options: ArchivePurgeOptions): Promise<void> {
   const archive = await configService.listArchivedRepositories();
-  const record = selectOne(ref, archive);
-  if (!(await confirmed(await purgeOneQuestion(record, archive), options))) return;
-  const same = archive.filter((r) => r.repositoryGuid === record.repositoryGuid);
-  await configService.purgeArchivedRepositories(same);
+  const records = selectOne(ref, archive);
+  const [record] = records;
+  const areTests = await Promise.all(records.map(isTestRecord));
+  if (options.keptDisks || areTests.includes(false)) {
+    assertPersonPurges(`rdc repo admin archive purge ${ref}`);
+  }
+  if (!options.keptDisks) await assertNotKept(records);
+  const question = await purgeOneQuestion(record, archive);
+  if (!(await confirmed(withKeptDisks(question, options.keptDisks === true), options))) return;
+  await configService.purgeArchivedRepositories(records);
   outputService.success(
     t('commands.repo.admin.archive.purge.success', {
       name: archivedRef(record),
@@ -209,9 +310,11 @@ async function purgeAll(options: ArchivePurgeOptions): Promise<void> {
     outputService.info(t('commands.repo.admin.archive.purge.noArchived'));
     return;
   }
-  if (!(await confirmPurgeAll(archive, options))) return;
+  const going = options.keptDisks ? archive : await passOverKept(archive);
+  if (going.length === 0) return;
+  if (!(await confirmPurgeAll(going, options))) return;
   // Only the records the question counted: one archived meanwhile stays.
-  const count = await configService.purgeArchivedRepositories(archive);
+  const count = await configService.purgeArchivedRepositories(going);
   outputService.success(t('commands.repo.admin.archive.purge.successAll', { count }));
 }
 
@@ -220,7 +323,6 @@ export async function handleArchivePurge(
   options: ArchivePurgeOptions
 ): Promise<void> {
   if (options.all) assertPersonPurgesAll();
-  assertPersonPurges(`rdc repo admin archive purge ${ref ?? ''}`.trimEnd());
   if (ref && options.all) {
     throw new ValidationError(t('commands.repo.admin.archive.purge.refAndAll'));
   }

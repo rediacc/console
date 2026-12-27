@@ -18,6 +18,7 @@ import {
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
+import type { DeletedEntry } from '../../services/repo/deleted-contract.js';
 import {
   describeCopy,
   putAsideCommand,
@@ -45,7 +46,7 @@ export interface RepoHealthEntry {
  * remote renet predates `--all --strict`, `failed` when the read itself failed.
  */
 export type RepoHealthFold =
-  | { status: 'ok'; repositories: RepoHealthEntry[] }
+  | { status: 'ok'; repositories: RepoHealthEntry[]; neverStarted?: string[] }
   | { status: 'unsupported'; repositories: [] }
   | { status: 'failed'; repositories: []; error: string };
 
@@ -60,6 +61,12 @@ function isRepoHealthAllUnsupported(output: string): boolean {
   return isRenetFlagUnsupported(output) || /Repository name is required/.test(output);
 }
 
+/** The copies that nobody has started there yet. An older renet does not know of them. */
+const neverStartedIn = (value: unknown): { neverStarted?: string[] } =>
+  Array.isArray(value) && value.length > 0
+    ? { neverStarted: value.map(({ name }: { name: unknown }) => String(name)) }
+    : {};
+
 /** Read the `repository_health --all --strict` result. Pure: the caller runs the call. */
 export function foldRepoHealthResult(
   result: Pick<ExecuteResult, 'success' | 'error' | 'stdout' | 'stderr'>
@@ -73,9 +80,9 @@ export function foldRepoHealthResult(
       error: result.error ?? REPO_HEALTH_READ_FAILED,
     };
   }
-  let parsed: { repositories?: unknown };
+  let parsed: { repositories?: unknown; never_started?: unknown };
   try {
-    parsed = parseCapturedJson<{ repositories?: unknown }>(result.stdout);
+    parsed = parseCapturedJson<typeof parsed>(result.stdout);
   } catch (error) {
     return {
       status: 'failed',
@@ -89,7 +96,7 @@ export function foldRepoHealthResult(
     // A level renet did not send (or one this CLI does not know) is never read as healthy.
     LEVELS.has(r.level) ? r : { ...r, level: 'error' as const }
   );
-  return { status: 'ok', repositories };
+  return { status: 'ok', repositories, ...neverStartedIn(parsed.never_started) };
 }
 
 const repoLabel = (r: RepoHealthEntry): string => r.name ?? r.guid;
@@ -308,6 +315,28 @@ function withFindings(health: MachineHealthResult, added: HealthFinding[]): Mach
     healthy: exitCode === 0 && health.healthy,
     message: exitCode === health.exitCode ? health.message : 'System has warnings',
   };
+}
+
+/** Deleted repositories whose week never ends by itself: a warning each, exit code at least 1, until a person has ended it. */
+export function applyDeleted(
+  health: MachineHealthResult,
+  deleted: readonly DeletedEntry[],
+  machineName: string
+): MachineHealthResult {
+  const added = deleted
+    .filter((entry) => entry.problem !== null)
+    .map(({ guid, problem }) =>
+      withFix({
+        code: 'deleted.never-ends',
+        severity: 'warning',
+        subject: guid,
+        detail:
+          problem === 'not_set_aside'
+            ? `The old disk of the moved repository ${guid} could not be set aside, and still lies there. See: rdc repo deleted list --machine ${machineName}`
+            : `Deleted repository ${guid} is kept and does not end by itself (${problem}), so its space is not freed. See: rdc repo deleted list --machine ${machineName}`,
+      })
+    );
+  return withFindings(health, added);
 }
 
 /** The names of the units that differ, or the reason why nobody could compare them. */

@@ -29,7 +29,8 @@ The commands that come up on every deployment, grouped by task. A repository is 
 | `rdc repo fork <repo> --tag <tag>` | Near-instant fork that shares unchanged data; `--up` starts it |
 | `rdc repo promote <repo>:<tag>` | Promote a validated fork to production |
 | `rdc repo resize <repo> --size <size>` | Resize a stopped repository; `repo expand` grows a running one |
-| `rdc repo delete <repo>` | Delete a repository |
+| `rdc repo delete <repo>` | Delete a repository. The disk of an app is kept for at least 7 days |
+| `rdc repo undelete <repo>` | Bring back a deleted app |
 
 ## Exact file lists for backups
 <!-- proof: exact-browse-commands -->

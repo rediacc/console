@@ -45,7 +45,7 @@ import {
   resolveLicenseFailure,
 } from './license-recovery.js';
 import { provisionAndVerify } from './local-executor-provision.js';
-import { createQuietStderrPump, shouldEchoRelayLive } from './output-lines.js';
+import { shouldEchoRelayLive } from './output-lines.js';
 import {
   buildRemoteRenetCommand,
   detectEnvironment,
@@ -61,6 +61,7 @@ import {
 } from './renet-output.js';
 import { settleRenetRun } from './renet-settle.js';
 import { prepareSessionVault, sessionConvergeDeps } from './session-converge.js';
+import { createQuietStderrPump } from './stderr-pump.js';
 import { timedStep } from './timed-step.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
 import { applyVaultDirectives, asksNetworkId } from './vault-directives.js';

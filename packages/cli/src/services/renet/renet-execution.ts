@@ -23,6 +23,7 @@ import { outputService } from '../core/output.js';
 import type { ExtraMachine } from '../executor/types.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { previewTouchOption } from '../preview/touch.js';
+import { deletedFunction } from '../repo/deleted-contract.js';
 import { isSetupVerifiedFresh, recordSetupVerified } from './provision-state.js';
 import {
   assertRenetSourceClean,
@@ -336,6 +337,7 @@ export async function acquireRemoteRenet(
 
 /** Check whether a renet function requires the BTRFS datastore. */
 function functionRequiresDatastore(functionName: string): boolean {
+  if (deletedFunction(functionName)?.repository) return true;
   if (!(functionName in FUNCTION_REQUIREMENTS)) return false;
   const reqs = FUNCTION_REQUIREMENTS[functionName as RenetFunctionName];
   return reqs.requirements.repository === true;

@@ -29,9 +29,9 @@ export interface StepGuard {
   identity(params: Record<string, Scalar>, machine: string): Promise<string>;
   /**
    * The command or commands that do it now, for a refusal that has found the same object still there. Never for another one of
-   * the same name: following the advice would then harm that one.
+   * the same name: following the advice would then harm that one. Undefined when whoever reads it may not run it.
    */
-  repeat?(params: Record<string, Scalar>, machine: string): string;
+  repeat?(params: Record<string, Scalar>, machine: string): string | undefined;
   /** For a record: the command that shows what it says now. */
   look?(params: Record<string, Scalar>): string;
   /** The command does no harm to whatever has the name by now: it starts it. Then an older rdc's ticket gets the advice too. */

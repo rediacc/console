@@ -214,6 +214,10 @@ describe('datastore delete is refused', () => {
       )
     );
     expect(new Set(m.mounts)).toEqual(new Set(['/mnt/rediacc-ds/pg-t1']));
+    m.all = {
+      repositories: [{ guid: OWN, repo_name: 'old', kubernetes: false, deleted: true }],
+    };
+    await refused(/pg:t1" on m1 holds 1 app\(s\) that were deleted.*\(old\).*Nothing was deleted/);
     m.all = { repositories: [], error: 'repos: EIO' };
     await refused(/repos: EIO/);
     m.all = undefined;

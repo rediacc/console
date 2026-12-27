@@ -59,10 +59,10 @@
       "internal": []
     },
     {
-      "id": "cleanup",
-      "titleKey": "console.animations.repoMigrate.steps.cleanup.title",
-      "detailKey": "console.animations.repoMigrate.steps.cleanup.detail",
-      "emits": ["repo_delete"],
+      "id": "confirm",
+      "titleKey": "console.animations.repoMigrate.steps.confirm.title",
+      "detailKey": "console.animations.repoMigrate.steps.confirm.detail",
+      "emits": [],
       "internal": []
     }
   ],
@@ -135,13 +135,13 @@
   "backendGaps": [
     "The bulk and delta pushes emit the same step keys: backup_push.go starts `snapshot` and `transfer` in both (backup_push.go:270, :297) and nothing tags the phase, so the reducer cannot tell bulk from delta except by order; needs a phase or parent field on step events.",
     "repository_migrate does not emit run_planned, so only the CLI fallback plan can know the planned step list.",
-    "The `cutover_complete` marker is a step_done with no step_start (StepTimer.Record, repository_migrate.go:292), carrying the downtime as duration_ms and the destination host as detail; the downtime window can be drawn only after it has ended.",
-    "Byte totals of the two pushes exist as step_progress on each push's transfer step, but the migrate_result line (repository_migrate.go:112) with the per-phase bytes and downtime is output text printed after the marker, not a run_data event.",
-    "The start and cleanup steps run in a second CLI job (migrateComplete successor, steps.ts:324, repo-migrate.ts:441): their step events come from separate repository_up and repository_delete calls and are not in the migrate job run; the dns, cert_sync and service_urls legs are CLI timeline steps (repo-batch-utils.ts:126), not renet events.",
+    "The `cutover_complete` marker is a step_done with no step_start (StepTimer.Record, repository_migrate.go:275), carrying the downtime as duration_ms and the destination host as detail; the downtime window can be drawn only after it has ended.",
+    "Byte totals of the two pushes exist as step_progress on each push's transfer step, but the migrate_result line (repository_migrate.go:108) with the per-phase bytes and downtime is output text printed after the marker, not a run_data event.",
+    "The start and confirm steps run after the job, in the command itself or in a later one (moveComplete, repo-migrate-finish.ts): their step events come from a separate repository_up call and are not in the migrate job run, and repository_move_confirm emits none; the dns, cert_sync and service_urls legs are CLI timeline steps (repo-batch-utils.ts), not renet events.",
     "The repo, source and target names are command arguments and config, and no run_data event carries them, so the family draws generic Source and Target boxes until a run_data emitter names them.",
-    "A migrate of a grand with forks runs a pre-seed push per member and one migrate job per member: the run is a chain of jobs with repeated step keys and no family-level run_planned.",
-    "No left_behind event for the migrate job itself: a failure before the marker leaves a partial image on the target (reported only inside the failed push's own left_behind) and the source intact; a failed target start leaves both copies, and a failed source delete only warns (`machine prune`).",
-    "Cancel is `job cancel` on the source job only; a cancel after the cutover marker leaves the placement rewritten and the target not started, with no cancelled event."
+    "A migrate of an app with forks runs a first copy per member and then one migrate job per member: the run is a chain of jobs with repeated step keys and no family-level run_planned.",
+    "No left_behind event for the migrate job itself: a failure before the marker leaves a partial image on the target (reported only inside the failed push's own left_behind) and the source intact; after it the source keeps its disk aside, and the same command goes on.",
+    "Cancel is `job cancel` on the source job only; a cancel after the cutover marker leaves the app stopped with its data complete, and the same command goes on, with no cancelled event."
   ],
   "source": {
     "files": [
@@ -150,28 +150,30 @@
       "private/renet/cmd/renet/repository_migrate.go:278",
       "private/renet/cmd/renet/repository_migrate.go:292",
       "private/renet/cmd/renet/ceph_root.go:19",
-      "private/renet/cmd/renet/backup_push.go:270",
-      "private/renet/cmd/renet/backup_push.go:310",
-      "private/renet/pkg/orchestration/up_down_workflows.go:402",
-      "private/renet/pkg/orchestration/up_down_workflows.go:252",
-      "private/renet/pkg/orchestration/workflows.go:559",
-      "private/renet/pkg/orchestration/workflows.go:538",
-      "private/renet/pkg/orchestration/workflows.go:90",
-      "private/renet/pkg/orchestration/workflows.go:193",
-      "private/renet/pkg/orchestration/workflows.go:973",
-      "packages/cli/src/commands/repo-migrate.ts:437",
-      "packages/cli/src/services/jobs/steps.ts:125",
+      "private/renet/cmd/renet/backup_push.go:259",
+      "private/renet/cmd/renet/backup_push.go:297",
+      "private/renet/pkg/orchestration/up_down_workflows.go:422",
+      "private/renet/pkg/orchestration/up_down_workflows.go:257",
+      "private/renet/pkg/orchestration/workflows.go:540",
+      "private/renet/pkg/orchestration/workflows.go:519",
+      "private/renet/pkg/orchestration/workflows.go:80",
+      "private/renet/pkg/orchestration/workflows.go:176",
+      "private/renet/pkg/orchestration/workflows.go:949",
+      "packages/cli/src/services/jobs/steps.ts:132",
       "packages/cli/src/services/jobs/steps.ts:328",
-      "packages/cli/src/commands/repo-batch-utils.ts:119",
-      "packages/cli/src/commands/repo-batch-utils.ts:122",
-      "packages/cli/src/commands/repo-batch-utils.ts:136",
       "packages/cli/src/services/executor/local-executor.ts:352",
       "packages/cli/src/services/executor/local-executor.ts:478",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/local-executor-provision.ts:100",
       "packages/cli/src/services/serve/server.ts:363",
-      "private/account/src/routes/console.ts:1437"
+      "private/account/src/routes/console.ts:1437",
+      "packages/cli/src/commands/repo-migrate-job.ts:67",
+      "packages/cli/src/commands/repo-migrate-finish.ts:147",
+      "packages/cli/src/commands/repo-migrate-finish.ts:271",
+      "packages/cli/src/commands/repo-batch-utils.ts:119",
+      "packages/cli/src/commands/repo-batch-utils.ts:122",
+      "packages/cli/src/commands/repo-batch-utils.ts:136"
     ]
   }
 }

@@ -2767,7 +2767,7 @@
     {
       "name": "repo_delete",
       "command": "repo delete",
-      "description": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. Then its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2782,6 +2782,10 @@
           "purge_backups": {
             "type": "boolean",
             "description": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire"
+          },
+          "old_disk": {
+            "type": "boolean",
+            "description": "End only the older disk that is kept beside the app in use on the same machine (a person at a terminal only)"
           },
           "background": {
             "description": "Start the job and return its job id at once instead of waiting for it.",
@@ -2806,6 +2810,32 @@
       "localReason": null,
       "timeoutClass": "write",
       "attachWindow": true
+    },
+    {
+      "name": "repo_deleted_list",
+      "command": "repo deleted list",
+      "description": "List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. Every machine of the config is asked, or one with --machine. A machine that cannot answer is named, and the command then ends with exit code 1.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "machine": {
+            "type": "string",
+            "description": "Ask this machine only"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
     },
     {
       "name": "repo_diff",
@@ -3304,7 +3334,11 @@
           },
           "keep_source": {
             "type": "boolean",
-            "description": "Keep the source images after a successful move (by default they are deleted; leftover copies are not addressable by any config record and reconcile flags them as strays)"
+            "description": "Keep the old disks on the source machine until a person deletes them. Without it they are kept for at least seven days. They are set aside in both cases and do not start there"
+          },
+          "abandon": {
+            "type": "boolean",
+            "description": "Give up a move that broke off before the app left its machine. The copy that waits on the target goes, and the app stays where it is. A move that is further is refused"
           },
           "background": {
             "description": "Start the job and return its job id at once instead of waiting for it.",
@@ -3363,6 +3397,41 @@
       "localBasis": null,
       "localReason": null,
       "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
+      "name": "repo_own-port",
+      "command": "repo own-port",
+      "description": "Give a port of an app its own number on the machine. An app that starts while another one has that number is served at another one, and this gives it its own once it is free. Nothing is stopped; the change comes some seconds later. A number that a deleted app keeps goes only after a person has agreed, since that app then comes back at another port.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+          },
+          "port": {
+            "type": "string",
+            "description": "The port of the app, as in its rediacc.tcp_ports or rediacc.udp_ports label"
+          },
+          "udp": {
+            "type": "boolean",
+            "description": "It is a UDP port (default: TCP)"
+          }
+        },
+        "required": ["ref", "port"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "write",
       "attachWindow": false
     },
     {
@@ -3741,6 +3810,37 @@
       "localReason": null,
       "timeoutClass": "write",
       "attachWindow": true
+    },
+    {
+      "name": "repo_undelete",
+      "command": "repo undelete",
+      "description": "Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. It comes back stopped, under its GUID, with its data, its settings and its secrets. Its config entry, its autostart and the backup schedule of the machine come back too, and its cloud backups are no longer marked for deletion. A machine keeps a deleted original for at least seven days. The command 'rdc repo deleted list' shows until when.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name, name:tag or GUID of the deleted repository, with @machine when more than one machine keeps it"
+          },
+          "as": {
+            "type": "string",
+            "description": "The name it gets, when another repository has its old one by now"
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "write",
+      "attachWindow": false
     },
     {
       "name": "repo_up",

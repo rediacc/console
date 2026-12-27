@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { extractMigrateResult, renderMigrateResult } from '../../commands/repo-migrate.js';
+import { awayOf, sayAway } from '../../commands/repo-migrate-away.js';
 import { outputService } from '../core/output.js';
 import type { JobStatus } from '../executor/job-client.js';
 import type { RenetEvent } from '../executor/types.js';
@@ -57,10 +58,20 @@ describe('renderMigrateResult', () => {
   it('prints both transfers and the downtime with real numbers', () => {
     renderMigrateResult(RESULT_LINE);
     const lines = printed();
-    expect(lines[0]).toBe('  Transferred 1.0 GB in 41.0s, source stayed online');
+    expect(lines[0]).toBe('  Transferred 1.0 GB in 41.0s, and the app kept running');
     expect(lines[1]).toBe('  Cutover (DOWNTIME): 50.0 MB in 6.2s');
-    expect(lines[2]).toBe('  Downtime: 9.5s');
+    expect(lines[2]).toBe(
+      '  Stop and last copy: 9.5s, and the app is away until it has started on the new machine'
+    );
     expect(lines.some((l) => l.includes('...'))).toBe(false);
+  });
+
+  it('says nothing of a stop after a first copy: nothing was stopped', () => {
+    const phases = [{ name: 'bulk', transferredBytes: 1024, transferMs: 5 }];
+    renderMigrateResult(
+      JSON.stringify({ migrate_result: { phases, downtimeMs: 0, firstCopyOnly: true } })
+    );
+    expect(printed()).toEqual(['  Transferred 1.0 KB in 5ms, and the app kept running']);
   });
 
   it('omits a transfer whose bytes renet could not measure, and prints nothing without a result', () => {
@@ -76,11 +87,42 @@ describe('renderMigrateResult', () => {
       })
     );
     expect(printed().some((l) => l.includes('Transferred'))).toBe(false);
-    expect(printed()).toContain('  Downtime: 2.0s');
+    expect(printed().join()).toContain('Stop and last copy: 2.0s');
 
     info.mockClear();
     renderMigrateResult('no result here');
     expect(info).not.toHaveBeenCalled();
+  });
+});
+
+describe('the time an app was away', () => {
+  const at = (startBegan: number, started: number) => ({ copied: 1000, startBegan, started });
+  const result = extractMigrateResult(RESULT_LINE);
+
+  it('is the stop, the last copy and the start, and the parts add up', () => {
+    const away = awayOf('shop', result, at(1400, 21_000));
+    expect(away).toEqual({
+      ...{ repository: 'shop', downtimeMs: 9_500, awayMs: 29_500 },
+      ...{ stopMs: 3_300, lastCopyMs: 6_200, waitedMs: 0, startMs: 20_000 },
+    });
+    sayAway(away);
+    expect(printed()).toEqual([
+      '  "shop" was away for 29.5s: stopping 3.3s, last copy 6.2s, start 20.0s',
+    ]);
+  });
+
+  it('names the time in which nobody started it', () => {
+    const away = awayOf('shop', result, at(31_000, 51_000));
+    expect(away).toMatchObject({ awayMs: 59_500, waitedMs: 30_000, startMs: 20_000 });
+    sayAway(away);
+    expect(printed()[0]).toContain('waiting for the start 30.0s, start 20.0s');
+  });
+
+  it('is never below zero by a clock that runs ahead, and is not said without a measured stop', () => {
+    expect(awayOf('shop', result, at(500, 2500))).toMatchObject({ waitedMs: 0, startMs: 2000 });
+    expect(awayOf('shop', undefined, at(1000, 2000))).toBeUndefined();
+    sayAway(undefined);
+    expect(printed()).toEqual([]);
   });
 });
 
@@ -121,7 +163,9 @@ describe('malformed phase entries', () => {
       renderMigrateResult(wrap([{ name: 'bulk', transferredBytes: null, transferMs: null }]))
     ).not.toThrow();
     expect(printed().some((l) => l.includes('NaN') || l.includes('Transferred'))).toBe(false);
-    expect(printed()).toContain('  Downtime: 1.0s');
+    expect(printed()).toContain(
+      '  Stop and last copy: 1.0s, and the app is away until it has started on the new machine'
+    );
   });
 
   it('never throws out of the report step when the output sink fails', () => {
@@ -188,7 +232,9 @@ describe('rdc job wait reads the result later', () => {
 
     expect(outcome.kind === 'finished' && outcome.steps.ran).toEqual(['reportMigrateResult']);
     expect(replay).toHaveBeenCalledTimes(1);
-    expect(printed()).toContain('  Downtime: 9.5s');
+    expect(printed()).toContain(
+      '  Stop and last copy: 9.5s, and the app is away until it has started on the new machine'
+    );
     expect(printed()).toContain('  Cutover (DOWNTIME): 50.0 MB in 6.2s');
   });
 });

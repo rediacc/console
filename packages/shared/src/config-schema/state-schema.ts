@@ -265,6 +265,13 @@ export const StateSchema = z.object({
       })
     )
     .optional(),
+  /**
+   * Marks on cloud backups that still have to be taken back, by lineage GUID: `repo undelete` did not reach the account server.
+   * Later commands send them (packages/cli/src/services/backup/open-mark-cancels.ts). `tried` is the last try without an answer.
+   */
+  openMarkCancels: z
+    .record(z.string(), z.object({ since: z.string(), tried: z.string().optional() }))
+    .optional(),
   /** Managed read-replica sets keyed by set name (spec 05 §1, R2-F17). */
   replicaSets: z.record(z.string(), ReplicaSetSchema).optional(),
   /** Managed canary sets keyed by set name (spec 05 §2, R2-F17). */

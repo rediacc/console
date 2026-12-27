@@ -63,6 +63,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'transfer.refused',
     'transfer.unreadable',
     'transfer.unsupported',
+    'deleted.never-ends',
     'license.refresh-due',
     'license.untracked',
     'license.not-started',

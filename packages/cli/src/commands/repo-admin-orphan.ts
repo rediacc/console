@@ -30,6 +30,7 @@ import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { assertMachineExists } from './_validate.js';
+import { failureFor } from './repo-delete-week.js';
 import { registerRepoOrphanAdopt } from './repo-orphan-adopt.js';
 
 interface OrphanDeleteOptions {
@@ -152,9 +153,12 @@ async function deleteOrphan(
     );
   }
   if (!result.success) {
-    renderLocalExecutionFailure(result, t('commands.repo.admin.orphan.delete.failed', { guid }));
+    const failure = failureFor(guid, machine, result);
+    renderLocalExecutionFailure(failure, t('commands.repo.admin.orphan.delete.failed', { guid }));
     return;
   }
+  // One that gets its week is said already, with its end.
+  if (result.keptUntil !== undefined) return;
   outputService.success(t('commands.repo.admin.orphan.delete.completed', { guid, machine }));
 }
 

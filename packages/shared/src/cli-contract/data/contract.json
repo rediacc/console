@@ -1,5 +1,5 @@
 {
-  "version": "fdd01c3d77c89e17",
+  "version": "4f97a454c2d1ff31",
   "languages": [
     "en"
   ],
@@ -6543,6 +6543,17 @@
           "label": "Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all': only a person can do it, who sees every record and types their number."
         },
         {
+          "flags": "--kept-disks",
+          "long": "kept-disks",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.admin.archive.purge.keptDisksOption",
+          "label": "Also delete the keys of disks that a machine still keeps after a delete, or that no machine could be asked about. Those disks can then never be opened again"
+        },
+        {
           "flags": "--orphan-repos",
           "long": "orphan-repos",
           "valueTaking": false,
@@ -6576,6 +6587,13 @@
             "refs-only"
           ],
           "required": false
+        },
+        {
+          "kind": "requires",
+          "name": "kept-disks",
+          "needs": [
+            "purge-archived"
+          ]
         }
       ],
       "destructive": true,
@@ -13819,6 +13837,17 @@
           "label": "Delete every archived record with its disk key"
         },
         {
+          "flags": "--kept-disks",
+          "long": "kept-disks",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.admin.archive.purge.keptDisksOption",
+          "label": "Also delete the keys of disks that a machine still keeps after a delete, or that no machine could be asked about. Those disks can then never be opened again"
+        },
+        {
           "flags": "-y, --yes",
           "long": "yes",
           "short": "y",
@@ -15708,9 +15737,9 @@
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.delete.description",
-      "label": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+      "label": "Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. Then its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
       "summaryKey": "commands.repo.delete.descriptionShort",
-      "summary": "Delete a repository and its data",
+      "summary": "Delete a repository; an original is kept for at least seven days",
       "severity": "destructive",
       "preview": {
         "flag": "dry-run",
@@ -15738,6 +15767,28 @@
           "tier": "advanced",
           "descriptionKey": "commands.repo.delete.purgeBackupsOption",
           "label": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire"
+        },
+        {
+          "flags": "--now",
+          "long": "now",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.delete.nowOption",
+          "label": "Delete an original at once, without the seven days in which it can come back (a person only)"
+        },
+        {
+          "flags": "--old-disk",
+          "long": "old-disk",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.delete.oldDisk.option",
+          "label": "End only the older disk that is kept beside the app in use on the same machine (a person at a terminal only)"
         },
         {
           "flags": "-y, --yes",
@@ -15796,6 +15847,17 @@
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "old-disk",
+          "conflicts": [
+            "now",
+            "archive-config",
+            "purge-backups"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo delete shop",
@@ -15843,6 +15905,85 @@
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "deleted",
+        "list"
+      ],
+      "pathKey": "repo deleted list",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.deleted.list.description",
+      "label": "List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. Every machine of the config is asked, or one with --machine. A machine that cannot answer is named, and the command then ends with exit code 1.",
+      "summaryKey": "commands.repo.deleted.list.descriptionShort",
+      "summary": "List the deleted repositories that machines still keep",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.deleted.list.machineOption",
+          "label": "Ask this machine only"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "output": {
+        "primaryKey": "guid",
+        "columns": [
+          "machine",
+          "name",
+          "guid",
+          "size",
+          "ends",
+          "problem"
+        ]
+      },
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Asks every machine of the config, one probe for each, so there is no single machine job to detach. Run it without --background.",
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
     },
     {
       "path": [
@@ -16000,7 +16141,7 @@
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.down.description",
-      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
+      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. An app with autostart is started again by its machine within a few minutes, and 'repo admin autostart disable <ref>' keeps it stopped. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
       "summaryKey": "commands.repo.down.descriptionShort",
       "summary": "Stop repository Docker containers",
       "severity": "destructive",
@@ -17919,7 +18060,7 @@
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.migrate.description",
-      "label": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version",
+      "label": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Its forks move with it, one after the other. Nothing is deleted: the old machine keeps each old disk for at least seven days after the start on the new one, and with --keep-source until a person deletes it. A move that broke off goes on with the same command, which first asks both machines how far it has come. Both machines need the renet of this rdc. --checkpoint is not accepted in this version",
       "summaryKey": "commands.repo.migrate.descriptionShort",
       "summary": "Move a repository to another machine with a short stop",
       "severity": "caution",
@@ -18024,7 +18165,30 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.migrate.optionKeepSource",
-          "label": "Keep the source images after a successful move (by default they are deleted; leftover copies are not addressable by any config record and reconcile flags them as strays)"
+          "label": "Keep the old disks on the source machine until a person deletes them. Without it they are kept for at least seven days. They are set aside in both cases and do not start there"
+        },
+        {
+          "flags": "--abandon",
+          "long": "abandon",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.migrate.optionAbandon",
+          "label": "Give up a move that broke off before the app left its machine. The copy that waits on the target goes, and the app stays where it is. A move that is further is refused"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
         },
         {
           "flags": "--debug",
@@ -18049,6 +18213,21 @@
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "abandon",
+          "conflicts": [
+            "provision",
+            "bwlimit",
+            "checkpoint",
+            "delta-base",
+            "strategy",
+            "skip-dns",
+            "keep-source"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo migrate shop --to server-1",
@@ -18180,6 +18359,91 @@
       "proxyCapable": true,
       "detachable": false,
       "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "own-port"
+      ],
+      "pathKey": "repo own-port",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.ownPort.description",
+      "label": "Give a port of an app its own number on the machine. An app that starts while another one has that number is served at another one, and this gives it its own once it is free. Nothing is stopped; the change comes some seconds later. A number that a deleted app keeps goes only after a person has agreed, since that app then comes back at another port.",
+      "summaryKey": "commands.repo.ownPort.descriptionShort",
+      "summary": "Give an app its own number for a port",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--port <port>",
+          "long": "port",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "format": "port",
+          "tier": "common",
+          "descriptionKey": "commands.repo.ownPort.portOption",
+          "label": "The port of the app, as in its rediacc.tcp_ports or rediacc.udp_ports label"
+        },
+        {
+          "flags": "--udp",
+          "long": "udp",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.ownPort.udpOption",
+          "label": "It is a UDP port (default: TCP)"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "timeout": "write",
+      "timeoutMs": 300000,
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "The answer of the machine decides whether a person is asked, so it is awaited. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -21421,6 +21685,90 @@
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "undelete"
+      ],
+      "pathKey": "repo undelete",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.undelete.description",
+      "label": "Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. It comes back stopped, under its GUID, with its data, its settings and its secrets. Its config entry, its autostart and the backup schedule of the machine come back too, and its cloud backups are no longer marked for deletion. A machine keeps a deleted original for at least seven days. The command 'rdc repo deleted list' shows until when.",
+      "summaryKey": "commands.repo.undelete.descriptionShort",
+      "summary": "Bring back a deleted repository that a machine still keeps",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--as <name>",
+          "long": "as",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.undelete.asOption",
+          "label": "The name it gets, when another repository has its old one by now"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.repo.undelete.nameArgument",
+          "label": "Name, name:tag or GUID of the deleted repository, with @machine when more than one machine keeps it"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "timeout": "write",
+      "timeoutMs": 300000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Brings the config entry back before the machine moves the disk, and takes it out again when that is refused, so the answer is awaited. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
     },
     {
       "path": [

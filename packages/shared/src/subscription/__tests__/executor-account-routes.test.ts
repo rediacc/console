@@ -233,6 +233,12 @@ const SERVED: [string, string, string, string][] = [
     'backups/lineages/:lineage/orphan',
   ],
   [
+    'repo undelete',
+    'POST',
+    `/account/api/v1/backups/lineages/${LINEAGE}/orphan/cancel`,
+    'backups/lineages/:lineage/orphan/cancel',
+  ],
+  [
     'machine remove and deprovision',
     'POST',
     `/account/api/v1/licenses/machines/${MACHINE}/remove`,

@@ -27,6 +27,7 @@ import {
   countPrunedResources,
   parseDatastorePruneOutput,
 } from '../datastore-prune-parser.js';
+import { failureFor } from '../repo-delete-week.js';
 
 interface PruneOptions {
   dryRun?: boolean;
@@ -153,12 +154,15 @@ async function deleteOrphanedItems(
     if ('skipped' in result) {
       outputService.warn(`Skipping ${guid.slice(0, 8)}…: ${result.skipped}`);
       report.skipped_repos.push({ guid, reason: result.skipped });
+    } else if (result.keptUntil !== undefined) {
+      report.set_aside_repos.push({ guid, until: result.keptUntil });
     } else if (result.success) {
       deleted += 1;
       report.deleted_repos.push(guid);
     } else {
-      outputService.error(`Failed to delete ${guid}: ${result.error}`);
-      report.skipped_repos.push({ guid, reason: `delete failed: ${result.error}` });
+      const { error } = failureFor(guid, machineName, result);
+      outputService.error(`Failed to delete ${guid}: ${error}`);
+      report.skipped_repos.push({ guid, reason: `delete failed: ${error}` });
       // A failed delete leaves the image on the machine, so the run must not exit 0.
       setExitCode(1);
     }
@@ -489,7 +493,11 @@ async function runPruneJob(machineName: string, options: PruneOptions): Promise<
 /** A run that broke after its first delete: say what is gone, what was left and why, and exit 1. The document is still printed. */
 function reportStopped({ report }: PruneOutcome, error: unknown): void {
   const reason = error instanceof Error ? error.message : String(error);
-  const settled = new Set([...report.deleted_repos, ...report.skipped_repos.map((r) => r.guid)]);
+  const settled = new Set([
+    ...report.deleted_repos,
+    ...report.set_aside_repos.map((r) => r.guid),
+    ...report.skipped_repos.map((r) => r.guid),
+  ]);
   const left = report.orphaned_repos.filter((r) => !settled.has(r.guid));
   report.skipped_repos.push(...left.map(({ guid }) => ({ guid, reason })));
   outputService.error(
@@ -516,8 +524,9 @@ async function handlePrune(machineName: string, options: PruneOptions): Promise<
     if (options.pruneUnknown) await pruneUnknownRepos(machineName, options, outcome);
     outputService.success(t('commands.machine.prune.completed'));
   } catch (error) {
-    // With nothing deleted the refusal is the whole answer, under its own exit code.
-    if (outcome.report.deleted_repos.length === 0) throw error;
+    // With nothing done the refusal is the whole answer, under its own exit code.
+    const { deleted_repos, set_aside_repos } = outcome.report;
+    if (deleted_repos.length + set_aside_repos.length === 0) throw error;
     reportStopped(outcome, error);
   }
   if (hasOrphanForm(options)) printPruneOutcome(outcome);

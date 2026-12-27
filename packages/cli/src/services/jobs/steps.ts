@@ -59,6 +59,13 @@ const STEP_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 /** A param name that looks like a secret; planStep refuses it. */
 export const SECRET_KEY = /secret|vault|password|passwd|token|credential|env|private|key/i;
 
+/** The app of a move and its way, as the steps of `repo migrate` carry it. */
+const MOVING_APP = ['repo', 'ref', 'guid', 'source', 'target', 'datastore'] as const;
+
+/** A step that no command plans any more. */
+const retiredStep = (name: string) => () =>
+  Promise.reject(new Error(`the step ${name} is of an older rdc and does nothing in this one`));
+
 const DEFINITIONS: StepDefinition[] = [
   {
     name: 'postRepoUpTasks',
@@ -124,33 +131,27 @@ const DEFINITIONS: StepDefinition[] = [
     {
       name: 'recordPushBase',
       on: 'success',
+      needsOutput: true,
       params: ['repo', 'machine', 'method', 'verifiedBase'],
     },
     () => import('../../commands/repo-delta.js')
   ),
   {
-    // Config registration that follows the job: repo migrate's placement rewrite, on the source job's cutover marker (J0 Surprise 4).
+    // On a ticket of an older rdc only, whose move ended in a delete of the source. step-guards.ts refuses it.
     name: 'migratePlacement',
     on: 'marker:cutover_complete',
-    // `finalMember: false` marks a non-final member of a family migrate: placement is single-valued per family, so only the final member's marker flips it. Absent means a lone repo.
     params: ['repo', 'machine', 'finalMember'],
-    load: async () => {
-      const [{ configService }, { outputService }, { t }] = await Promise.all([
-        import('../config/config-resources.js'),
-        import('../core/output.js'),
-        import('../../i18n/index.js'),
-      ]);
-      return async (ctx) => {
-        if (ctx.params.finalMember === false) return;
-        const name = str(ctx.params, 'repo');
-        const to = str(ctx.params, 'machine');
-        await configService.setRepositoryPlacement(name, { machine: to });
-        outputService.info(
-          `  ${t('commands.repo.migrate.placementUpdated', { name, machine: to })}`
-        );
-      };
-    },
+    load: () => Promise.resolve(retiredStep('migratePlacement')),
   },
+  boundStep(
+    {
+      // `repo migrate`: the new place in the config, as soon as the source gave the copy its name.
+      name: 'moveArrived',
+      on: 'marker:cutover_complete',
+      params: MOVING_APP,
+    },
+    () => import('../../commands/repo-migrate-finish.js')
+  ),
   boundStep(
     { name: 'rollbackCreate', on: 'failure', params: ['repo', 'guid'] },
     () => import('../../commands/repo-create-delete.js')
@@ -241,10 +242,12 @@ const DEFINITIONS: StepDefinition[] = [
     name: 'reportPushStats',
     on: 'success',
     needsOutput: true,
-    params: ['repo', 'target', 'targetType', 'format'],
+    params: ['repo', 'target', 'targetType', 'format', 'entry'],
     load: async () => {
+      const { afterPush } = await import('../repo/never-started.js');
+      const { outputService } = await import('../core/output.js');
       const { reportPushStats } = await import('../../commands/repo-push-stats.js');
-      return (ctx) => {
+      return async (ctx) => {
         const targetType = ctx.params.targetType === 'storage' ? 'storage' : 'machine';
         const local = { success: true, exitCode: 0, durationMs: 0, stdout: ctx.output };
         reportPushStats(
@@ -254,7 +257,10 @@ const DEFINITIONS: StepDefinition[] = [
           local,
           (optStr(ctx.params, 'format') ?? DEFAULTS.CONTEXT.OUTPUT_FORMAT) as OutputFormat
         );
-        return Promise.resolve();
+        const entry = optStr(ctx.params, 'entry');
+        if (entry !== undefined && targetType === 'machine') {
+          outputService.info(await afterPush(entry, str(ctx.params, 'target')));
+        }
       };
     },
   },
@@ -367,28 +373,26 @@ const DEFINITIONS: StepDefinition[] = [
       name: 'reportTransfer',
       on: 'success',
       needsOutput: true,
-      params: ['repo', 'target', 'format'],
+      params: ['repo', 'target', 'format', 'isLeftStopped', 'entry', 'datastore'],
     },
     () => import('../../commands/repo-put-aside.js')
   ),
+  {
+    // On a ticket of an older rdc only, as migratePlacement.
+    name: 'migrateComplete',
+    on: 'success',
+    params: ['repo', 'ref', 'source', 'target'],
+    load: () => Promise.resolve(retiredStep('migrateComplete')),
+  },
   boundStep(
     {
-      // `repo migrate`: the target up, DNS, the source delete and both unit re-renders, in order, once the source job succeeded.
-      name: 'migrateComplete',
+      // `repo migrate`: the start at the new home, DNS, and the word to the source, which keeps its disk.
+      name: 'moveComplete',
       on: 'success',
-      params: [
-        'repo',
-        'ref',
-        'source',
-        'target',
-        'skipDns',
-        'keepSource',
-        'person',
-        'datastore',
-        'debug',
-      ],
+      needsOutput: true,
+      params: [...MOVING_APP, 'alone', 'skipDns', 'keepSource', 'person', 'settings', 'debug'],
     },
-    () => import('../../commands/repo-migrate.js')
+    () => import('../../commands/repo-migrate-finish.js')
   ),
   boundStep(
     {

@@ -6,7 +6,7 @@
 import type { ArchivedRepository, RdcConfig } from '@rediacc/shared/config-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ disk: undefined as unknown, said: [] as string[] }));
+const h = vi.hoisted(() => ({ disk: undefined as unknown, said: [] as string[], agent: false }));
 const clone = <T>(v: T): T => structuredClone(v);
 
 vi.mock('../config/synced-write.js', () => ({
@@ -15,6 +15,15 @@ vi.mock('../config/synced-write.js', () => ({
     return Promise.resolve();
   },
 }));
+// The one machine keeps no deleted disk and has nothing living.
+vi.mock('../repo/deleted-week.js', async (orig) => ({
+  ...(await orig<object>()),
+  listDeleted: () => Promise.resolve({ deleted: [], error: null }),
+}));
+vi.mock('../repo/repo-mount-check.js', () => ({
+  listRepoGuids: () => Promise.resolve(new Set()),
+}));
+vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => h.agent }));
 vi.mock('../../adapters/config-file-storage.js', () => ({ configFileStorage: {} }));
 vi.mock('../core/output.js', () => {
   const say = (line: string) => void h.said.push(line);
@@ -61,12 +70,14 @@ const keys = () =>
 
 beforeEach(() => {
   h.said = [];
+  h.agent = false;
   h.disk = {
     schemaVersion: 3,
     id: '00000000-0000-0000-0000-000000000000',
     version: 1,
     defaults: { pruneGraceDays: 1 },
     resources: {
+      machines: { m1: { ip: '192.0.2.1', user: 'root' } },
       deletedRepositories: [
         archived('week', 8, 1),
         archived('last-day', 89, 2),
@@ -114,7 +125,7 @@ describe.each([
     const again = archived('gone', 2, 3);
     h.disk = {
       ...cfg,
-      resources: { deletedRepositories: [archived('gone', 91, 3), again] },
+      resources: { ...cfg.resources, deletedRepositories: [archived('gone', 91, 3), again] },
     };
     await prune();
     expect((h.disk as RdcConfig).resources?.deletedRepositories).toEqual([again]);
@@ -137,29 +148,10 @@ it('machine prune names what it keeps for its key, with the command of a person'
   const said = h.said.join('\n');
   expect(said).toContain('rdc repo admin archive purge 00000000-0000-4000-8000-000000000003');
   expect(said).not.toContain('000000000001');
-});
-
-describe('config prune --orphan-repos', () => {
-  const withLive = (placement: object) => {
-    const cfg = h.disk as RdcConfig;
-    const latest = {
-      repositoryGuid: '00000000-0000-4000-8000-000000000009',
-      credential: 'key-gone',
-    };
-    const shop = { grand: 'latest', ...placement, tags: { latest } };
-    h.disk = { ...cfg, resources: { ...cfg.resources, repositories: { shop } } } as RdcConfig;
-  };
-
-  it('keeps the old record whose key only an entry has that goes in the same run', async () => {
-    withLive({});
-    await applyConfigPrune({ orphanRepos: true });
-    expect((h.disk as RdcConfig).resources?.repositories).toEqual({});
-    expect(keys()).toEqual(['key-week', 'key-last-day', 'key-gone']);
-  });
-
-  it('control: an entry that stays holds the key, so the old record goes', async () => {
-    withLive({ placement: { machine: 'm1' } });
-    await applyConfigPrune({ orphanRepos: true });
-    expect(keys()).toEqual(['key-week', 'key-last-day']);
-  });
+  // An AI hears that it stays, and no command that destroys a key.
+  h.said = [];
+  h.agent = true;
+  await purgeExpiredArchives();
+  expect(h.said.join()).toContain('000000000003');
+  expect(h.said.join()).not.toContain('purge');
 });

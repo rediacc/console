@@ -293,9 +293,19 @@ const WRITES: Record<string, { args: Args; write: () => Promise<unknown> }> = {
     args: { positionals: { name: 'fresh' } },
     write: () => configService.addMachine('fresh', { ip: '10.0.0.8', user: 'rediacc' }),
   },
+  'repo undelete': {
+    args: { positionals: { name: 'old' } },
+    write: async () => {
+      const [record] = await configService.listArchivedRepositories();
+      await configService.restoreArchivedRepository(record.repositoryGuid, 'old');
+    },
+  },
   'machine prune': {
     args: { positionals: { name: 'prod' } },
-    write: () => configService.purgeExpiredArchives(),
+    write: async () => {
+      const { expired } = await configService.expiredArchives();
+      return configService.purgeArchivedRepositories(expired);
+    },
   },
   'machine repair': {
     args: { positionals: { name: 'prod' } },
@@ -422,6 +432,7 @@ const WRITES_NO_ENTRY = [
   'repo canary remove',
   'repo canary weight',
   'repo cat',
+  'repo deleted list',
   'repo diff',
   'repo down',
   'repo exact-browse disable',
@@ -435,15 +446,16 @@ const WRITES_NO_ENTRY = [
   'repo list',
   'repo log',
   'repo logs',
+  'repo own-port',
   'repo policy get',
   'repo policy set',
   'repo privilege show',
   'repo prune',
   'repo pull',
   'repo repair',
-  'repo replicate',
   'repo replicate refresh',
   'repo replicate remove',
+  'repo replicate',
   'repo resize',
   'repo route reset',
   'repo route switch',

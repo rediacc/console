@@ -33,7 +33,7 @@ rdc machine setup "$M" --yes
 rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
 
 rdc repo delete demo-pgadmin:experiment --yes 2>/dev/null || true
-rdc repo delete demo-pgadmin --yes 2>/dev/null || true
+rdc repo delete demo-pgadmin --now --yes 2>/dev/null || true
 rdc repo create demo-pgadmin --machine "$M" --size 2G
 rdc repo sync upload demo-pgadmin --local "$APP_DIR/"
 rdc repo up demo-pgadmin

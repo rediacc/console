@@ -16,7 +16,8 @@ import { machineExists } from '../services/config/machine-gone-repos.js';
 import { outputService } from '../services/core/output.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
-import { isFork, settleCloudBackups, settleRepoLicense } from './repo-delete-settle.js';
+import { assertPurgeHitsNoOther, settleBackupsOf } from './repo-delete-places.js';
+import { isFork, settleRepoLicense } from './repo-delete-settle.js';
 import { printRepoResult } from './repo-job-outcome.js';
 
 /**
@@ -47,7 +48,10 @@ export async function deleteOnGoneMachine(
   if (options.purgeBackups && isFork(repoConfig)) {
     throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));
   }
-  if (options.purgeBackups) warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
+  if (options.purgeBackups) {
+    await assertPurgeHitsNoOther(target, machine, repoConfig.repositoryGuid);
+    warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
+  }
 
   if (options.dryRun) {
     outputService.print(
@@ -81,7 +85,13 @@ export async function deleteOnGoneMachine(
     t('commands.repo.delete.machineGoneArchived', { repository: target, machine })
   );
   outputService.info(t('commands.repo.delete.restoreHint', { guid: repoConfig.repositoryGuid }));
-  await settleCloudBackups(target, repoConfig, !!options.purgeBackups);
+  await settleBackupsOf({
+    repository: target,
+    record: repoConfig,
+    machine,
+    purgeBackups: !!options.purgeBackups,
+    isInUse: true,
+  });
   await settleRepoLicense(target, repoConfig);
   printRepoResult({
     repository: target,

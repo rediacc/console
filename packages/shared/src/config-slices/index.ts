@@ -8,12 +8,16 @@
 export {
   ARCHIVE_RETENTION_DAYS,
   ARCHIVED_FORKS_PER_NAME,
+  type ArchiveReason,
+  type AsideFields,
   archivedRecordOf,
   archiveKeyOf,
+  asideFieldsOf,
   boundArchive,
   expiredRecords,
   type KeyHolder,
   liveKeyHolders,
+  withAside,
 } from './archive.js';
 export { documentFromSections, wireSections } from './document.js';
 export {

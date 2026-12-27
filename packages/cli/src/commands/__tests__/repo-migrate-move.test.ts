@@ -1,0 +1,742 @@
+/**
+ * `repo migrate` against two machines that remember, as the real ones do: the source puts a disk aside and notes how far its move
+ * is, the target has a copy waiting or living. What rdc does is judged by what it asked of them, and in which order.
+ */
+
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const APP = '0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+const FORK = '33333333-3333-4333-8333-333333333333';
+
+type Step = 'decided' | 'written' | 'released' | 'started';
+
+const h = vi.hoisted(() => ({
+  /** By GUID: `here`, or the step of a move, or `deleted`. */
+  source: new Map<string, string>(),
+  needs: [] as string[],
+  /** The engine of each machine: it knows the move, only the week before it, or neither; or it is silent. */
+  engine: {} as Record<string, 'move' | 'week' | 'old' | 'silent'>,
+  /** Machine and GUID of what a machine keeps as a deleted one. */
+  kept: [] as string[],
+  /** How the next `repository_migrate` of a GUID ends. */
+  ends: new Map<string, { stdout?: string; stderr?: string; error: string; leaves?: string }>(),
+  fails: new Set<string>(),
+  noPassword: false,
+  typed: undefined as string | undefined,
+  person: false,
+  /** What the start of a `repository_migrate` throws. */
+  throws: undefined as ((params: Record<string, unknown>) => Error | undefined) | undefined,
+  calls: [] as { fn: string; machine: string; params: Record<string, unknown> }[],
+  place: 'box1',
+  marks: [] as { guid: string; machine: string }[],
+  family: {} as Record<string, object>,
+  answer: true,
+  passwords: {} as Record<string, string | undefined>,
+}));
+
+const nameOf = (guid: string) => (guid === APP ? 'shop' : 'shop:test');
+const guidOf = (name: string) => (name === 'shop' ? APP : FORK);
+const isMoved = (guid: string) => ['released', 'started'].includes(h.source.get(guid) ?? '');
+
+const placeOf = (guid: string, state: string) => {
+  if (state === 'here') return 'here';
+  return isMoved(guid) ? 'there' : 'between';
+};
+const familyNow = () =>
+  [...h.source].map(([guid, state]) => ({
+    guid,
+    name: nameOf(guid),
+    place: placeOf(guid, state),
+    command: state === 'started' ? null : 'rdc repo migrate shop --to box2',
+  }));
+const moveNow = (guid: string) => ({
+  to: 'box2',
+  step: h.source.get(guid) as Step,
+  keepSource: false,
+  family: familyNow(),
+  needs: h.needs,
+});
+const movedNow = (guid: string) => ({
+  state: 'aside',
+  kept: {
+    guid,
+    datastore: WK_DATASTORE_PATH,
+    until: h.source.get(guid) === 'started' ? '2027-01-01T20:15:00Z' : null,
+    earliestEnd: null,
+    endless: false,
+  },
+  move: moveNow(guid),
+});
+
+const ok = (value: unknown) => ({ success: true, exitCode: 0, stdout: JSON.stringify(value) });
+const no = (error: string, stderr = '') => ({ success: false, exitCode: 1, error, stderr });
+const refusal = (code: string, message: string, guid = APP, more = {}) =>
+  JSON.stringify({ code, message, guid, appStopped: false, ...more });
+
+function listOf(machine: string, guid: string) {
+  const engine = h.engine[machine] ?? 'move';
+  if (engine === 'silent') return no('no route to host');
+  if (engine === 'old') return no('unknown function: repository_deleted_list');
+  const aside = machine === 'box1' ? [...h.source].filter(([, s]) => s !== 'here') : [];
+  const deleted = aside.map(([one, state]) => ({
+    guid: one,
+    name: nameOf(one),
+    datastore: WK_DATASTORE_PATH,
+    until: '2027-01-01T20:15:00Z',
+    earliestEnd: null,
+    move: state === 'deleted' ? null : moveNow(one),
+    problemText: state === 'written' ? 'No data are lost. This brings it back' : null,
+  }));
+  for (const one of h.kept.filter((k) => k.startsWith(`${machine}/`))) {
+    deleted.push({ guid: one.split('/')[1], until: '2027-01-01T20:15:00Z' } as never);
+  }
+  const lives = machine === 'box1' ? h.source.get(guid) === 'here' : isMoved(guid);
+  return ok({ deleted, error: null, lives, ...(engine === 'move' && { arriving: [] }) });
+}
+
+function migrate(guid: string, params: Record<string, unknown>) {
+  if (h.noPassword && h.passwords[guid] !== 'right') {
+    const code = h.passwords[guid] === undefined ? 'password_needed' : 'password_wrong';
+    return no('password', refusal(code, 'the password is needed', guid));
+  }
+  const phases = [{ name: 'bulk', transferredBytes: 1, transferMs: 1 }];
+  if (params.firstCopyOnly) return ok({ migrate_result: { phases, firstCopyOnly: true } });
+  const end = h.ends.get(guid);
+  if (end) {
+    h.ends.delete(guid);
+    if (end.leaves) h.source.set(guid, end.leaves);
+    return { ...no(end.error, end.stderr), stdout: end.stdout ?? '' };
+  }
+  h.source.set(guid, 'released');
+  return {
+    ...ok({ migrate_result: { phases, downtimeMs: 4100, source: movedNow(guid) } }),
+    steps: [{ name: 'cutover_complete', duration_ms: 1 }],
+  };
+}
+
+function answer(fn: string, machine: string, params: Record<string, unknown>) {
+  const guid = String(params.repository).includes('-')
+    ? String(params.repository)
+    : guidOf(String(params.repository));
+  if (fn !== 'repository_deleted_list' && h.fails.has(fn)) return no(`${fn} broke`);
+  switch (fn) {
+    case 'repository_deleted_list':
+      return listOf(machine, guid);
+    case 'repository_migrate':
+      return migrate(guid, params);
+    case 'repository_move_finish':
+      h.source.set(guid, 'released');
+      return ok(movedNow(guid));
+    case 'repository_move_confirm':
+      h.source.set(guid, 'started');
+      return ok(movedNow(guid));
+    case 'repository_move_abandon':
+      return ok({
+        guid,
+        target: { dropped: true, lives: false, bases: 0, freedBytes: 0 },
+        source: { bases: 0, freedBytes: 0 },
+      });
+    case 'repository_list':
+      return { success: true, stdout: '[]' };
+    default:
+      return { success: true, stdout: '' };
+  }
+}
+
+vi.mock('../../services/executor/executor-factory.js', () => ({
+  isBackgroundRequested: () => false,
+  getExecutor: () => ({
+    execute: async (req: {
+      functionName: string;
+      machineName: string;
+      params?: Record<string, unknown>;
+    }) => {
+      const { loadContextRepositories } = await import('../../services/executor/vault-inputs.js');
+      h.passwords = (await loadContextRepositories()).credentials ?? {};
+      const params = req.params ?? {};
+      h.calls.push({ fn: req.functionName, machine: req.machineName, params });
+      const thrown = req.functionName === 'repository_migrate' && h.throws?.(params);
+      if (thrown) throw thrown;
+      const result = answer(req.functionName, req.machineName, params);
+      const { busyInAnswer } = await import('../../services/executor/busy.js');
+      return {
+        ...result,
+        busyWith: busyInAnswer(result, { machineName: req.machineName, params }),
+      };
+    },
+  }),
+}));
+vi.mock('../../services/config/config-resources.js', () => ({
+  configService: {
+    getCurrent: () =>
+      Promise.resolve({
+        resources: {
+          repositories: {
+            shop: { grand: 'latest', tags: h.family, placement: { machine: h.place } },
+          },
+          machines: { box1: {}, box2: {}, box3: {} },
+        },
+      }),
+    getRepository: (key: string) =>
+      Promise.resolve({ repositoryGuid: guidOf(key), placement: { machine: h.place } }),
+    listRepositories: () => Promise.resolve([{ name: 'shop', config: { repositoryGuid: APP } }]),
+    listArchivedRepositories: () => Promise.resolve([]),
+    setArchivedAside: (news: []) => Promise.resolve(void h.marks.push(...news)),
+    getLocalConfig: () => Promise.resolve({ machines: { box1: {}, box2: {}, box3: {} } }),
+    setRepositoryPlacement: (_name: string, { machine }: { machine: string }) => {
+      h.place = machine;
+      return Promise.resolve();
+    },
+  },
+}));
+vi.mock('../../services/repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: () => Promise.resolve(),
+  ensureTargetRepoLicense: () => Promise.resolve(),
+}));
+vi.mock('../../services/repo/repo-key-deployment.js', () => ({
+  deployRepoKeyIfNeeded: () => Promise.resolve(),
+}));
+vi.mock('../../services/config/network-id-discovery.js', () => ({
+  rerunAfterNetworkIdConflict: () => Promise.resolve(undefined),
+}));
+vi.mock('../../services/backup/repo-change-hook.js', () => ({
+  reconcileBackupSchedules: (machine: string) => {
+    h.calls.push({ fn: 'reconcile', machine, params: {} });
+    return Promise.resolve();
+  },
+}));
+vi.mock('../repo-batch-utils.js', () => ({ postRepoUpTasks: () => Promise.resolve() }));
+vi.mock('../repo-policy-lineage.js', () => ({ isPersonAtTerminal: () => h.person }));
+vi.mock('../../utils/prompt.js', () => ({
+  askConfirm: () => Promise.resolve(h.answer),
+  askPassword: () => Promise.resolve(h.typed ?? ''),
+}));
+vi.mock('../../utils/remote-resolve.js', () => ({
+  resolveRemoteName: (name: string) => Promise.resolve({ type: 'machine', name }),
+}));
+vi.mock('../../utils/repo-target.js', () => ({
+  resolveRepoRef: () =>
+    Promise.resolve({ name: 'shop', repoKey: 'shop', machineName: h.place, tag: 'latest' }),
+}));
+vi.mock('../../services/core/output.js', () => ({
+  outputService: {
+    ...{ info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn() },
+    print: vi.fn(),
+  },
+}));
+
+import { outputService } from '../../services/core/output.js';
+import { JobOverlapRefusedError } from '../../services/executor/job-refusals.js';
+import { resolveStepHandler } from '../../services/jobs/steps.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
+import { stateMismatch } from '../../utils/cli-exit-error.js';
+import { migrateRepo } from '../repo-migrate.js';
+
+const run = (options = {}) => migrateRepo('shop', { to: 'box2', yes: true, ...options });
+const done = (...only: string[]) =>
+  h.calls
+    .filter(({ fn }) => only.length === 0 || only.includes(fn))
+    .map(({ fn, machine, params }) =>
+      [fn.replace('repository_', ''), params.repository, params.firstCopyOnly && 'first', machine]
+        .filter(Boolean)
+        .join(' ')
+    );
+const MOVING = [
+  'repository_migrate',
+  'repository_up',
+  'repository_move_finish',
+  'repository_move_confirm',
+  'repository_autostart_enable',
+] as const;
+const warned = () => vi.mocked(outputService.warn).mock.calls.map(([line]) => String(line));
+const withFork = () => {
+  h.source.set(FORK, 'here');
+  h.family = {
+    latest: { repositoryGuid: APP },
+    test: { repositoryGuid: FORK, parentGuid: APP, grandGuid: APP },
+  };
+};
+const nothingTouched = () => expect(done(...MOVING)).toEqual([]);
+
+beforeEach(() => {
+  h.source = new Map([[APP, 'here']]);
+  h.ends = new Map();
+  h.fails = new Set();
+  h.throws = undefined;
+  Object.assign(h, { needs: [], engine: {}, kept: [], calls: [], place: 'box1', marks: [] });
+  Object.assign(h, { noPassword: false, typed: undefined, person: false, answer: true });
+  h.family = { latest: { repositoryGuid: APP } };
+});
+
+afterEach(() => {
+  // Whatever happened in a test: a move never deletes anything, and never pushes to a live name.
+  expect(done().filter((call) => /delete_keep|^delete |delete_end|backup_push/.test(call))).toEqual(
+    []
+  );
+  vi.clearAllMocks();
+});
+
+describe('one app', () => {
+  it('goes, starts, and the source is told, in this order', async () => {
+    await run();
+    expect(done(...MOVING)).toEqual([
+      'migrate shop box1',
+      'up shop box2',
+      'move_confirm shop box1',
+    ]);
+    expect(h.place).toBe('box2');
+    expect(h.marks.at(-1)).toMatchObject({
+      guid: APP,
+      machine: 'box1',
+      aside: { asideUntil: '2027-01-01T20:15:00Z', asideOn: 'box1' },
+    });
+  });
+
+  it('with --abandon nothing is copied, stopped or started, and the config stays', async () => {
+    await run({ abandon: true });
+    nothingTouched();
+    expect(done('repository_move_abandon')).toEqual(['move_abandon shop box1']);
+    expect([h.place, h.source.get(APP)]).toEqual(['box1', 'here']);
+  });
+
+  it('names its family also when it is alone, and never without', async () => {
+    await run();
+    const [{ params }] = h.calls.filter(({ fn }) => fn === 'repository_migrate');
+    expect(JSON.parse(String(params.family))).toEqual([{ guid: APP, name: 'shop' }]);
+  });
+
+  it('gets its autostart on the target before the source is told, and docker rights are only named', async () => {
+    h.needs = ['autostart', 'docker_grants'];
+    await run();
+    expect(done(...MOVING).slice(1)).toEqual([
+      'up shop box2',
+      'autostart_enable shop box2',
+      'move_confirm shop box1',
+    ]);
+    expect(warned().join()).toContain('had extra Docker rights on "box1"');
+    expect(done('repository_policy_set')).toEqual([]);
+  });
+
+  it('an autostart that cannot be switched on is a warning with its command, and the move is done', async () => {
+    h.needs = ['autostart'];
+    h.fails.add('repository_autostart_enable');
+    await run();
+    expect(warned().join()).toContain('rdc repo admin autostart enable shop');
+    expect(h.source.get(APP)).toBe('started');
+  });
+
+  it('does not start there: the source is not told, and the same command starts it', async () => {
+    h.fails.add('repository_up');
+    await expect(run()).rejects.toThrow('did not complete');
+    expect(h.source.get(APP)).toBe('released');
+    expect(warned().join()).toContain('rdc repo migrate shop --to box2');
+    h.fails.clear();
+    h.calls = [];
+    await run();
+    expect(done(...MOVING)).toEqual(['up shop box2', 'move_confirm shop box1']);
+  });
+
+  it('a word that is lost is said with its command, and the move stands', async () => {
+    h.fails.add('repository_move_confirm');
+    await run();
+    expect(warned().join()).toMatch(/does not know that yet.*rdc repo migrate shop --to box2/);
+    expect(h.place).toBe('box2');
+  });
+
+  it('--keep-source goes to the machine', async () => {
+    await run({ keepSource: true });
+    const [{ params }] = h.calls.filter(({ fn }) => fn === 'repository_migrate');
+    expect(params.keepSource).toBe(true);
+  });
+});
+
+describe('an older renet', () => {
+  it.each([
+    ['source', 'box1', 'old'],
+    ['source', 'box1', 'week'],
+    ['target', 'box2', 'old'],
+    ['target', 'box2', 'week'],
+  ] as const)('on the %s stops the move before anything (%s, %s)', async (_, machine, engine) => {
+    h.engine[machine] = engine;
+    await expect(run()).rejects.toThrow(`first: rdc machine setup ${machine}`);
+    nothingTouched();
+    expect(h.place).toBe('box1');
+  });
+
+  it('no option gets around it', async () => {
+    h.engine.box1 = 'old';
+    await expect(run({ keepSource: true, yes: true, skipDns: true })).rejects.toThrow('too old');
+    nothingTouched();
+  });
+});
+
+describe('a move that broke off', () => {
+  it('`decided`: it gets its name, starts, and the source is told', async () => {
+    h.source.set(APP, 'decided');
+    await run();
+    expect(done(...MOVING)).toEqual([
+      'move_finish shop box1',
+      'up shop box2',
+      'move_confirm shop box1',
+    ]);
+    expect(h.place).toBe('box2');
+  });
+
+  it('`written`: nothing is started or finished, and the one command is the way back', async () => {
+    h.source.set(APP, 'written');
+    await expect(run()).rejects.toMatchObject({
+      message: expect.stringContaining('No data are lost'),
+      next: { options: [{ run: 'rdc repo undelete shop@box1' }] },
+    });
+    nothingTouched();
+  });
+
+  it('`released`, and the config has the new place already: the machine that it left is found', async () => {
+    h.source.set(APP, 'released');
+    h.place = 'box2';
+    await run();
+    expect(done(...MOVING)).toEqual(['up shop box2', 'move_confirm shop box1']);
+  });
+
+  it('`started`: nothing is left to do', async () => {
+    h.source.set(APP, 'started');
+    h.place = 'box2';
+    await run();
+    nothingTouched();
+  });
+
+  it('nobody can say: nothing is started on either side', async () => {
+    h.engine.box1 = 'silent';
+    await expect(run()).rejects.toThrow('no route to host');
+    nothingTouched();
+    h.place = 'box2';
+    await run();
+    nothingTouched();
+    expect(warned().join()).toMatch(/did not say.*box1/);
+  });
+
+  it('a deleted disk of it on either machine stops it', async () => {
+    h.source.set(APP, 'deleted');
+    await expect(run()).rejects.toThrow('"box1" keeps a deleted disk');
+    h.source.set(APP, 'here');
+    h.kept = [`box2/${APP}`];
+    await expect(run()).rejects.toThrow('"box2" still keeps an older disk');
+    nothingTouched();
+  });
+});
+
+describe('a job that fails', () => {
+  const failed = (source: string) =>
+    JSON.stringify({ migrate_failed: { source, family: familyNow() } });
+
+  it.each([
+    ['untouched', 'was not stopped'],
+    ['restored', 'is on "box1" again as it was before'],
+    ['stopped', 'rdc repo up shop'],
+  ])('%s is said', async (source, words) => {
+    h.ends.set(APP, { error: 'the line broke', stdout: failed(source) });
+    await expect(run()).rejects.toThrow(words);
+    expect(done('repository_up')).toEqual([]);
+    expect(h.place).toBe('box1');
+  });
+
+  it('`unsettled` after the decision: it runs nowhere, and the way back is the only command', async () => {
+    const stderr = refusal(
+      'unsettled',
+      'No data are lost. It runs nowhere. rdc repo undelete shop'
+    );
+    h.ends.set(APP, { error: 'failed', stderr, stdout: failed('aside'), leaves: 'written' });
+    await expect(run()).rejects.toMatchObject({
+      message: expect.stringContaining('No data are lost. It runs nowhere'),
+      next: { options: [{ run: 'rdc repo undelete shop@box1' }] },
+      data: { code: 'unsettled', source: 'aside' },
+    });
+  });
+
+  it('the same code before it has stopped anything offers the move again', async () => {
+    const stderr = refusal('unsettled', 'a promote is not finished');
+    h.ends.set(APP, { error: 'failed', stderr, stdout: failed('untouched') });
+    await expect(run()).rejects.toMatchObject({
+      next: { options: [{ run: 'rdc repo migrate shop --to box2' }] },
+    });
+  });
+
+  it.each(['busy', 'still_open'])('`%s` has the same command again', async (code) => {
+    h.ends.set(APP, {
+      error: 'failed',
+      stderr: refusal(code, 'words'),
+      stdout: failed('untouched'),
+    });
+    await expect(run()).rejects.toMatchObject({
+      next: { options: [{ run: 'rdc repo migrate shop --to box2' }] },
+    });
+  });
+
+  it('a killed job left no line: the source is asked where the app is', async () => {
+    h.ends.set(APP, { error: 'killed', leaves: 'decided' });
+    await expect(run()).rejects.toThrow('runs nowhere now');
+    expect(warned().join()).toContain('"shop" is stopped on "box1" and on "box2"');
+  });
+
+  it('words that begin in the middle of a sentence are left out, and what became of the app is said', async () => {
+    const fragment = 'command failed: exit status 1: ). This goes on from here and copies nothing';
+    h.ends.set(APP, { error: fragment, stdout: failed('restored') });
+    const error = await run().then(
+      () => undefined,
+      (thrown: Error) => thrown
+    );
+    expect(error?.message).toContain('is on "box1" again as it was before');
+    expect(error?.message).not.toContain('This goes on from here');
+  });
+
+  it('a copy that the config does not know is named with its GUID and a way for a person', async () => {
+    const stderr = refusal('unknown_family', 'Copies are here', APP, {
+      unknown: [{ guid: FORK, name: 'shop:test' }],
+    });
+    h.ends.set(APP, { error: 'failed', stderr, stdout: failed('untouched') });
+    await expect(run()).rejects.toMatchObject({
+      next: {
+        summary: expect.stringContaining(`shop:test (${FORK})`),
+        options: [
+          { run: `rdc repo admin orphan adopt ${FORK}@box1 --key-of shop` },
+          { run: 'rdc repo migrate shop --to box2' },
+        ],
+      },
+    });
+  });
+});
+
+describe('something else has the app, or the engine refuses', () => {
+  const HELD = {
+    ...{ action: 'refuse', jobId: 'j1-abcdef01', function: 'backup_snapshot' },
+    ...{ repoGuid: APP, lockClass: 'repo-shared', startedAt: '2026-12-26T13:26:00Z' },
+  };
+  const overlap = () =>
+    new JobOverlapRefusedError([HELD as never], {
+      machineName: 'box1',
+      params: { repository: 'shop' },
+    });
+  const WAIT = 'rdc job wait j1-abcdef01 -m box1';
+  const AGAIN = 'rdc repo migrate shop --to box2';
+  const schedules = () => h.calls.filter(({ fn }) => fn === 'reconcile');
+  const commandsOf = (error: unknown) =>
+    (error as { next: { options: { run: string }[] } }).next.options.map((one) => one.run);
+
+  it.each([
+    ['the first copy', 'first'],
+    ['the last copy', 'last'],
+  ])('another job at %s: the refusal as it is, and where the app runs', async (_what, at) => {
+    withFork();
+    h.throws = (params) =>
+      (at === 'first') === (params.firstCopyOnly === true) ? overlap() : undefined;
+    const error = await run().catch((thrown: unknown) => thrown);
+    expect(error).toMatchObject({
+      ...{ code: 'BUSY', exitCode: 15, retryable: true, overlaps: [HELD] },
+      message: expect.stringMatching(
+        /^Refused: a backup of shop has been running on box1.*was not stopped on "box1"/
+      ),
+    });
+    expect(commandsOf(error)).toEqual([WAIT, AGAIN]);
+    expect(h.place).toBe('box1');
+    expect(schedules()).toEqual([]);
+  });
+
+  it('a fork at its last copy, with the app over there: only then the schedules are written', async () => {
+    withFork();
+    h.throws = (params) =>
+      params.repository === 'shop:test' && !params.firstCopyOnly ? overlap() : undefined;
+    await expect(run()).rejects.toMatchObject({ code: 'BUSY' });
+    expect(warned().join('\n')).toContain('"shop" is on "box2"');
+    expect(schedules()).toHaveLength(2);
+  });
+
+  it('control: another coded refusal of a start goes through untouched', async () => {
+    const refused = stateMismatch('not here');
+    h.throws = () => refused;
+    await expect(run()).rejects.toBe(refused);
+  });
+
+  const LONG = `No move. ${'What the engine knows of it stands here in full. '.repeat(20)}The last word`;
+  const CODES = [
+    ...['busy', 'still_open', 'unsettled', 'not_the_copy', 'no_copy_there', 'deleted_apps_there'],
+    ...['other_target', 'another_there', 'move_undecided', 'old_disk_aside', 'old_disk_undecided'],
+    ...['unknown_family', 'not_released', 'not_as_expected', 'already_aside', 'moved', 'not_found'],
+  ];
+  it.each(CODES)('`%s`: the whole text of the engine, once, and no schedule', async (code) => {
+    withFork();
+    const text =
+      code === 'busy'
+        ? `${LONG}. repository '${APP}': another operation is in progress: renet backup snapshot (process 8, since 2026-12-26T13:30:04Z)`
+        : LONG;
+    h.ends.set(APP, {
+      error: `command failed: exit status 1: ${text.slice(0, 200)}...`,
+      stderr: refusal(code, text),
+      stdout: JSON.stringify({ migrate_failed: { source: 'untouched', family: familyNow() } }),
+    });
+    const error = await run().catch((thrown: unknown) => thrown);
+    expect((error as Error).message).toBe(text);
+    const all = JSON.stringify([(error as Error).message, warned(), { ...(error as object) }]);
+    expect(all.split('The last word')).toHaveLength(2);
+    expect(error).toMatchObject(
+      code === 'busy'
+        ? { code: 'BUSY', exitCode: 15, retryable: true }
+        : { code: 'STATE_MISMATCH', exitCode: 12 }
+    );
+    // The two disks are for a person at a terminal, which this run has not.
+    const isForPerson = code.startsWith('old_disk_') && isAiAsking();
+    const isOther = ['other_target', 'move_undecided'].includes(code);
+    const look = 'rdc repo list --machine box2';
+    const last = isForPerson || isOther ? 'rdc repo deleted list -m box1' : AGAIN;
+    expect(commandsOf(error).at(-1)).toBe(code === 'another_there' ? look : last);
+    expect(schedules()).toEqual([]);
+  });
+});
+
+describe('the target says no for good, and the app runs nowhere', () => {
+  it.each([
+    ['not_the_copy', {}, 'rdc repo undelete shop@box1'],
+    ['no_copy_there', {}, 'rdc repo undelete shop@box1'],
+    ['another_there', {}, 'rdc repo list --machine box2'],
+    ['other_target', { movedTo: 'box3' }, 'rdc repo migrate shop --to box3'],
+    ['other_target', { movedTo: null }, 'rdc repo deleted list -m box1'],
+    ['move_undecided', { movedTo: 'box3' }, 'rdc repo migrate shop --to box3'],
+  ])('`%s` %j: one command, and none that is refused again', async (code, more, command) => {
+    h.ends.set(APP, {
+      error: 'failed',
+      stderr: refusal(code, 'the target says no', APP, more),
+      stdout: JSON.stringify({ migrate_failed: { source: 'aside', family: [] } }),
+      leaves: 'decided',
+    });
+    const error = (await run().catch((thrown: unknown) => thrown)) as {
+      next: { options: { run: string }[] };
+      message: string;
+    };
+    expect(error.message).toMatch(/the target says no\. "shop" runs nowhere now/);
+    expect(error.next.options.map((one) => one.run)).toEqual([command]);
+  });
+});
+
+describe('a step of the move that runs later, from another command', () => {
+  const params = {
+    repo: 'shop',
+    ref: 'shop',
+    guid: APP,
+    source: 'box1',
+    target: 'box2',
+    alone: true,
+  };
+  const late = async (name: 'moveArrived' | 'moveComplete', own = false) => {
+    const handler = await resolveStepHandler(name);
+    await handler({ params, own, machine: 'box1', jobId: 'j1' } as never);
+  };
+
+  it('goes on from what the source says now', async () => {
+    h.source.set(APP, 'released');
+    await late('moveArrived');
+    expect(h.place).toBe('box2');
+    await late('moveComplete');
+    expect(done(...MOVING)).toEqual(['up shop box2', 'move_confirm shop box1']);
+  });
+
+  it('taken back since: nothing is started, and the config stays', async () => {
+    await late('moveArrived');
+    await expect(late('moveComplete')).rejects.toThrow('box1');
+    nothingTouched();
+    expect(h.place).toBe('box1');
+  });
+
+  it.each(['silent', 'old'] as const)('the source is %s: nothing is started', async (engine) => {
+    h.source.set(APP, 'released');
+    h.engine.box1 = engine;
+    await expect(late('moveArrived')).rejects.toThrow();
+    await expect(late('moveComplete')).rejects.toThrow();
+    nothingTouched();
+    expect(h.place).toBe('box1');
+  });
+
+  it('another app has the name by now: neither that one nor this one is touched', async () => {
+    h.source.set(APP, 'released');
+    params.guid = FORK;
+    await expect(late('moveArrived')).rejects.toThrow('shop');
+    await expect(late('moveComplete')).rejects.toThrow('shop');
+    params.guid = APP;
+    expect(h.calls).toEqual([]);
+  });
+});
+
+describe('the password', () => {
+  beforeEach(() => void (h.noPassword = true));
+
+  it('is asked of a person with a reason first, and used for this run alone', async () => {
+    Object.assign(h, { person: true, typed: 'right' });
+    await run();
+    const said = vi.mocked(outputService.info).mock.calls.map(([line]) => String(line));
+    expect(said.join()).toContain('is needed for the move: if it fails, "shop" is started again');
+    expect(h.source.get(APP)).toBe('started');
+    expect(JSON.stringify(h.calls)).not.toContain('right');
+  });
+
+  it('nobody to ask: the words of the machine, and nothing has moved', async () => {
+    await expect(run()).rejects.toThrow('the password is needed');
+    expect(h.source.get(APP)).toBe('here');
+  });
+});
+
+describe('a family', () => {
+  beforeEach(withFork);
+
+  it('is copied first, and then each one goes by itself, the app first', async () => {
+    await run();
+    expect(done(...MOVING)).toEqual([
+      'migrate shop first box1',
+      'migrate shop:test first box1',
+      'migrate shop box1',
+      'up shop box2',
+      'move_confirm shop box1',
+      'migrate shop:test box1',
+      'up shop:test box2',
+      'move_confirm shop:test box1',
+    ]);
+    const families = h.calls
+      .filter(({ fn }) => fn === 'repository_migrate')
+      .map(({ params }) => params.family);
+    expect(new Set(families).size).toBe(1);
+    expect(JSON.parse(String(families[0]))).toEqual([
+      { guid: APP, name: 'shop' },
+      { guid: FORK, name: 'shop:test' },
+    ]);
+  });
+
+  it('that breaks off names every member with its place and its command, and goes on from there', async () => {
+    h.ends.set(FORK, { error: 'the line broke', leaves: 'decided' });
+    await expect(run()).rejects.toThrow('the line broke');
+    expect(warned().join('\n')).toContain('"shop" is on "box2"');
+    expect(warned().join('\n')).toMatch(
+      /"shop:test" is stopped on "box1" and on "box2".*rdc repo migrate shop --to box2/
+    );
+    expect(h.calls.filter(({ fn }) => fn === 'reconcile').map(({ machine }) => machine)).toEqual([
+      'box1',
+      'box2',
+    ]);
+    h.calls = [];
+    await run();
+    expect(done(...MOVING)).toEqual([
+      'move_finish shop:test box1',
+      'up shop:test box2',
+      'move_confirm shop:test box1',
+    ]);
+  });
+
+  it('a no of a person moves nothing', async () => {
+    h.answer = false;
+    await run({ yes: false });
+    nothingTouched();
+  });
+
+  it('a reason against one member stops all of them before the first copy', async () => {
+    h.source.set(FORK, 'deleted');
+    await expect(run()).rejects.toThrow('"box1" keeps a deleted disk of "shop:test"');
+    nothingTouched();
+  });
+});

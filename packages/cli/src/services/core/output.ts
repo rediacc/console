@@ -7,6 +7,7 @@ import { stringify as yamlStringify } from 'yaml';
 import { exitCodeName, isRetryableExitCode } from '../../types/errors.js';
 import type { OutputFormat } from '../../types/index.js';
 import { isMachineReadable } from './output-format.js';
+import { answerWithinLimits } from './outside-names.js';
 import {
   createOutputState,
   currentExitCode,
@@ -323,7 +324,7 @@ class OutputService {
         }),
       },
     };
-    return JSON.stringify(envelope, null, 2);
+    return JSON.stringify(answerWithinLimits(envelope), null, 2);
   }
 
   formatYaml<T>(data: T): string {

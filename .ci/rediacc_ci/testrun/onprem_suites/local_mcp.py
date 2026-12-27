@@ -208,7 +208,7 @@ def _create(ctx: Context, name: str):
 
 
 def _delete(ctx: Context, ref: str):
-    return ctx.rdc("repo", "delete", ref, "--yes", token=ctx.token("executor"))
+    return ctx.rdc("repo", "delete", ref, "--now", "--yes", token=ctx.token("executor"))
 
 
 def _with_grand(ctx: Context, prefix: str, body: Callable[[str], Result]) -> Result:

@@ -15,6 +15,7 @@ vi.mock('../../../utils/guid-resolver.js', () => ({ loadGuidMap: () => Promise.r
 vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
 vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {
+    listArchivedRepositories: () => Promise.resolve([]),
     getLocalConfig: () => Promise.reject(new Error('no machine in this test')),
     getCurrent: () =>
       Promise.resolve({

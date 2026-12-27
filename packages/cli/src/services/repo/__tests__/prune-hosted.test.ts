@@ -160,17 +160,23 @@ describe('what the configs of a computer say', () => {
 
   it('a fast clock on this computer does not end the grace time: the clock of the machine counts', async () => {
     const day = 86400000;
+    // A minute more, so that a tick between the two readings of the clock does not make it a day less.
+    const minute = 60000;
     const archivedAgo = (days: number) => {
       // Read once, before the clocks below: a later reading makes the archive some milliseconds younger than its day.
       const deletedAt = daysAgo(days);
       mocks.archived = () => Promise.resolve([{ repositoryGuid: EXPIRED, deletedAt }]);
     };
     archivedAgo(30);
-    expect(await reasonOf(EXPIRED, { machineNow: Date.now() - 29 * day })).toContain('archived 1d');
+    expect(await reasonOf(EXPIRED, { machineNow: Date.now() - 29 * day + minute })).toContain(
+      'archived 1d'
+    );
     // Controls: clocks that agree, and a machine clock that is fast itself.
     expect(await reasonOf(EXPIRED, { machineNow: Date.now() })).toBeUndefined();
     archivedAgo(1);
-    expect(await reasonOf(EXPIRED, { machineNow: Date.now() + 29 * day })).toContain('archived 1d');
+    expect(await reasonOf(EXPIRED, { machineNow: Date.now() + 29 * day + minute })).toContain(
+      'archived 1d'
+    );
   });
 
   it('a delete date in the future is not expired', async () => {

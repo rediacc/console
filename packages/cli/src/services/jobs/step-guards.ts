@@ -19,7 +19,9 @@
  * a name that an rdc without guards does not know (guardedName).
  */
 
+import { isAiAsking } from '../../utils/ai-asking.js';
 import { setExitCode } from '../core/request-context.js';
+import { nowCommand } from '../repo/deleted-refusal.js';
 import {
   datastoreHint,
   datastoreIdentity,
@@ -49,6 +51,8 @@ import type { OpenReason } from './ticket-store.js';
 /** The step param that says what exactly was meant. */
 const MEANT = 'meant';
 
+const OLD_MOVE = 'the move was one of an older rdc, and this one moves in another way';
+
 const GUARDS: Record<string, StepGuard> = {
   ...LATER_GUARDS,
 
@@ -56,15 +60,19 @@ const GUARDS: Record<string, StepGuard> = {
     what: (p) =>
       `the config entry and the cloud backups of the deleted repository "${str(p, 'repo')}"`,
     identity: (p) => repoIdentity(str(p, 'repo')),
-    repeat: (p) =>
-      [
-        'rdc repo delete',
-        str(p, 'repo'),
+    repeat(p, machine) {
+      const isNow = p.now === true;
+      // Only a person deletes an original at once, so nobody else is given the command.
+      if (isNow && isAiAsking()) return undefined;
+      const repo = str(p, 'repo');
+      return [
+        isNow ? nowCommand(repo, optStr(p, 'machine') ?? machine) : `rdc repo delete ${repo}`,
         p.archiveConfig === true && '--archive-config',
         p.purgeBackups === true && '--purge-backups',
       ]
         .filter(Boolean)
-        .join(' '),
+        .join(' ');
+    },
     async check(ctx, meant) {
       const repo = str(ctx.params, 'repo');
       const repeat = repeatOf(this, ctx);
@@ -97,45 +105,22 @@ const GUARDS: Record<string, StepGuard> = {
     },
   },
 
+  // The move of an older rdc ended in a delete of the source, and these two were its end. Nothing does their part any more, since
+  // nobody can say what has become of either machine: the config stays as it is, and nothing is started, moved or deleted.
   migratePlacement: {
     what: (p) => `the new place of repository "${str(p, 'repo')}"`,
     identity: (p) => repoIdentity(str(p, 'repo')),
     look: (p) => `rdc repo status ${str(p, 'repo')}`,
-    async check(ctx, meant) {
-      if (ctx.params.finalMember === false || ctx.own) return undefined;
-      const [repo, target] = [str(ctx.params, 'repo'), str(ctx.params, 'machine')];
-      const now = await repoIdentity(repo);
-      if (now === stable({ guid: guidOf(meant), placement: { machine: target } })) return undefined;
-      if (now !== meant) {
-        return { why: `"${repo}" in the config is another repository now, or has moved since` };
-      }
-      const source = ctx.machine;
-      // The source is complete, and somebody may have started it again and worked there. The copy would be the older one then.
-      const since = sinceTheCopy(source, target, await repoRow(repo, guidOf(meant), source));
-      return {
-        ask: `Repository "${repo}" was copied from "${source}" to "${target}", and the config still has it on "${source}". ${since} Use the copy on "${target}" from now on?`,
-      };
-    },
+    check: () => Promise.resolve({ why: OLD_MOVE }),
   },
-
-  // Late, it starts the repository at its new home and leaves the source alone (commands/repo-migrate-result.ts).
   migrateComplete: {
     what: (p) => `the start of the migrated repository "${str(p, 'ref')}" on "${str(p, 'target')}"`,
     identity: async (p) =>
       stable({ guid: (await repoRecord(str(p, 'ref')))?.repositoryGuid ?? null }),
     repeat: (p) => `rdc repo up ${str(p, 'ref')}`,
     repeatIsSafe: true,
-    async check(ctx, meant) {
-      if (ctx.own) return undefined;
-      const [ref, target] = [str(ctx.params, 'ref'), str(ctx.params, 'target')];
-      const repeat = repeatOf(this, ctx);
-      const record = await repoRecord(ref);
-      if (record?.repositoryGuid !== guidOf(meant)) {
-        return { why: `"${ref}" in the config is another repository now`, repeat };
-      }
-      return stable(record.placement ?? null) === stable({ machine: target })
-        ? undefined
-        : { why: `the config has "${ref}" at another place`, repeat };
+    check(ctx) {
+      return Promise.resolve({ why: OLD_MOVE, repeat: repeatOf(this, ctx) });
     },
   },
 
@@ -253,18 +238,6 @@ function aboutTheDeleted(
   return `Repository ${repo} was deleted on "${machine}". ${doubt}Settle its config entry and ${backups}?`;
 }
 
-/** For the question about the new place. None of these says that all is well: a stop leaves no trace of what ran before it. */
-function sinceTheCopy(source: string, target: string, { row, blind }: RepoSeen): string {
-  const lost = `what was written there since the copy is not on "${target}"`;
-  if (row?.mounted) return `IT WAS STARTED AGAIN ON "${source}": ${lost}.`;
-  const unknown = `Whether it ran there in between is not known; ${lost}.`;
-  if (row) return `It is stopped on "${source}" now. ${unknown}`;
-  if (row === null) return `"${source}" does not have it any more. ${unknown}`;
-  return blind
-    ? `this CLI cannot see it on "${source}": ${blind}. ${unknown}`
-    : `"${source}" does not say whether it was started there again. ${unknown}`;
-}
-
 async function repoRow(ref: string, guid: string, machine: string): Promise<RepoSeen> {
   const [{ recordedDatastoreMount }, { probeRepoRow }, { listDatastores }] = await Promise.all([
     import('../../utils/repo-executor.js'),
@@ -286,7 +259,20 @@ async function repoRow(ref: string, guid: string, machine: string): Promise<Repo
     }
   }
   const datastore = await recordedDatastoreMount(ref);
-  return { row: await probeRepoRow(guid, machine, { datastore }) };
+  const hasOthers = await othersAt(placement, guid);
+  return { row: await probeRepoRow(guid, machine, { datastore, hasOthers }) };
+}
+
+/** Whether the config has other repositories at the same place. */
+async function othersAt(placement: unknown, guid: string): Promise<boolean> {
+  const { configService } = await import('../config/config-resources.js');
+  const at = stable(placement ?? null);
+  return (await configService.listRepositories()).some(
+    ({ config }) =>
+      config.placement !== undefined &&
+      config.repositoryGuid !== guid &&
+      stable(config.placement) === at
+  );
 }
 
 /** The plan with what each guarded step is meant for. Read before the job starts, so it is what the person sees now. */

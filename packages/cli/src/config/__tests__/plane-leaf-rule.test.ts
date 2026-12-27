@@ -60,17 +60,23 @@ describe('per-leaf plane rule', () => {
   });
 
   it('reds when a config-only leaf claims the machine plane (bug #51, reconstructed)', () => {
-    // repo-admin.ts imports no executor and no SSH: the archive leaves only read and write the caller's config archive map. Claiming `machine` for one is precisely the relocation mistake, so the rule must refuse it.
+    // repo-secret.ts imports no executor and no SSH: a secret is read and written in the caller's config. Claiming `machine` for one is precisely the relocation mistake, so the rule must refuse it.
     const misPlaned = realClaims.map((claim) =>
-      claim.pathKey === 'repo admin archive purge' ? { ...claim, plane: 'machine' } : claim
+      claim.pathKey === 'repo secret set' ? { ...claim, plane: 'machine' } : claim
     );
 
     const violations = evaluateLeafPlanes(misPlaned, reachOf);
 
     expect(violations).toHaveLength(1);
-    expect(violations[0]).toContain('repo admin archive purge');
-    expect(violations[0]).toContain('commands/repo-admin.ts');
+    expect(violations[0]).toContain('repo secret set');
+    expect(violations[0]).toContain('commands/repo-secret.ts');
     expect(violations[0]).toContain('proxyCapable');
+  });
+
+  it('the archive commands stay on the config plane, which this rule cannot see any more', () => {
+    // A purge asks the machines whether they still keep a disk, so repo-admin.ts reaches them, and a `machine` claim would pass the rule. What it writes is the archive of the caller's config all the same.
+    const archive = realClaims.filter((c) => c.pathKey.startsWith('repo admin archive '));
+    expect(archive.map((c) => c.plane)).toEqual(['config', 'config', 'config']);
   });
 
   it('reds on a leaf it cannot attribute', () => {

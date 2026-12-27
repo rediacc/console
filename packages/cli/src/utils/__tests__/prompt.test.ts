@@ -6,7 +6,7 @@ import {
   runInRequestContext,
   yesGiven,
 } from '../../services/core/request-context.js';
-import { askConfirm } from '../prompt.js';
+import { askChoice, askConfirm, askInput, askPassword } from '../prompt.js';
 
 describe('utils/prompt askConfirm', () => {
   const originalYes = process.env.REDIACC_YES;
@@ -45,6 +45,24 @@ describe('utils/prompt askConfirm', () => {
     await expect(askConfirm('Delete?')).rejects.toThrow('process.exit called');
     expect(exitSpy).toHaveBeenCalledWith(2);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Use --yes to auto-confirm'));
+    // Whoever passes --yes next has read what for.
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Delete?'));
+  });
+
+  it.each([
+    ['a password', () => askPassword('Which one?')],
+    ['a value', () => askInput('Which one?', /./)],
+    ['a choice', () => askChoice('Which one?', [{ name: 'a', value: 'a' }])],
+  ])('says that %s is missing, and names no --yes, which does not give it', async (_what, ask) => {
+    Object.defineProperty(process.stdin, 'isTTY', { value: undefined, configurable: true });
+    vi.spyOn(process, 'exit').mockImplementation(() => {
+      throw new Error('process.exit called');
+    });
+    const write = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    await expect(ask()).rejects.toThrow('process.exit called');
+    const said = write.mock.calls.map(([text]) => String(text)).join('');
+    expect(said).toContain('required but stdin is not a TTY');
+    expect(said).not.toContain('--yes');
   });
 
   describe('inside a served request', () => {
@@ -71,7 +89,7 @@ describe('utils/prompt askConfirm', () => {
       await expect(runInRequestContext(context, () => askConfirm('Delete?'))).rejects.toMatchObject(
         {
           exitCode: 2,
-          message: expect.stringContaining('Use --yes to auto-confirm'),
+          message: expect.stringMatching(/Delete\?[\s\S]*Use --yes to auto-confirm/),
         }
       );
       expect(context.confirmQuestion).toBe('Delete?');

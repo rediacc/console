@@ -9,6 +9,7 @@ import { bindStepHandler } from '../services/jobs/steps.js';
 import { putAsideSentence } from '../services/repo/put-aside.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
 import type { OutputFormat } from '../types/index.js';
+import { sayLeftStopped } from './repo-pull-left.js';
 
 const RESULT_KEYS = ['push_result', 'pull_result', 'migrate_result'] as const;
 type ResultKey = (typeof RESULT_KEYS)[number];
@@ -43,11 +44,13 @@ export function reportPutAside(repo: string, machine: string, result: object | u
   if (putAside) outputService.warn(putAsideSentence(repo, machine, putAside));
 }
 
-bindStepHandler('reportTransfer', ({ machine, params, output }) => {
+bindStepHandler('reportTransfer', async ({ machine, params, output, own }) => {
+  const text = (name: string) => (typeof params[name] === 'string' ? params[name] : undefined);
+  let found: ReturnType<typeof extractTransferResult>;
   // A report never fails the transfer: the steps after it start the repository or delete a source.
   try {
-    const found = extractTransferResult(output);
-    if (!found) return Promise.resolve();
+    found = extractTransferResult(output);
+    if (!found) return;
     if (found.key === 'pull_result' && typeof params.format === 'string') {
       if (params.format !== 'table') {
         outputService.print(found.result, params.format as OutputFormat);
@@ -57,6 +60,16 @@ bindStepHandler('reportTransfer', ({ machine, params, output }) => {
     reportPutAside(String(params.repo), target, found.result);
   } catch (error) {
     telemetryService.trackError(error, { operation: 'repo.report_transfer' });
+    return;
   }
-  return Promise.resolve();
+  if (params.isLeftStopped !== true) return;
+  // Not under the guard above: a start that a person has asked for and that fails is said.
+  await sayLeftStopped({
+    repository: String(params.repo),
+    entry: text('entry'),
+    machine,
+    datastore: text('datastore'),
+    notStarted: found.result.notStarted,
+    canAsk: own === true && params.format === 'table',
+  });
 });

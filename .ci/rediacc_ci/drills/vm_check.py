@@ -2355,6 +2355,8 @@ class VmCheck:
         self.leftovers: list[str] = []
         # Licence state a P5 sweep could not purge: carried into the T row like a teardown purge, so the run cannot reach VERIFIED over a dead blob.
         self.sweep_leftovers: list[str] = []
+        # True once this run moved the config entry of an absent grand into the archive; teardown purges that record.
+        self.archived_parent = False
         # True once this run's forks and VS Code connection were torn down ahead of the external legs (`_release_forks`), whose e2e setup may recreate the VMs; T then only adds `release_leftovers`.
         self.forks_released = False
         self.release_leftovers: list[str] = []
@@ -4018,7 +4020,8 @@ class VmCheck:
         """Delete a grand another account server licensed, purge its licence state and create it again under this run's credential (ops VM workers only, operator ruling 2026-10-15); anywhere else it is `parent-grand-foreign-licence` naming the commands."""
         expected = self.run_licence_origin()
         ip = self._machine_ip()
-        delete_args = ("repo", "delete", self.opts.parent, "-y")
+        # At once: it is made again under the same name right after, and its week would only take the room.
+        delete_args = ("repo", "delete", self.opts.parent, "--now", "-y")
         why = (
             "grand %s (%s) on %s holds a licence from %s, not this run's account server %s, and renet "
             "refuses a fork licensed by another organization than the one its grand is bound to"
@@ -4184,6 +4187,7 @@ class VmCheck:
                         rdc_failure(first),
                     ),
                 )
+            self.archived_parent = True
             forgot = "stale config entry forgotten with ./rdc.sh %s rc=0" % " ".join(forget_args)
             res = self.rdc(*args, timeout=1800)
             if res.rc != 0 and NO_DATASTORE not in rdc_failure(res):
@@ -5339,11 +5343,30 @@ class VmCheck:
     def _teardown_steps(self) -> list[str]:
         leftovers: list[str] = list(self.release_leftovers)
         leftovers.extend(self._release_forks())
+        self._purge_archived_parent()
         if self.fleet_mode == COLD and self.fleet_started:
             res = self.rdc(*ops_argv("down"), refuse=False, timeout=600)
             if res.rc != 0:
                 leftovers.append("cold fleet still up (ops down rc=%d)" % res.rc)
         return leftovers
+
+    def _purge_archived_parent(self) -> None:
+        """Purge the archived records of the grand that this run made, each by its guid, so the archive of the config does not grow by one with every rebuilt fleet. The CLI allows an agent that for a record of a test config alone (an ops VM, a test account server); a refusal is said and is no leftover, since the record holds nothing on the worker."""
+        if not self.archived_parent:
+            return
+        since = _iso(self.started_at)[:19]
+        listed = self.rdc("repo", "admin", "archive", "list", "-o", "json", refuse=False)
+        for entry in _data_list(listed.out):
+            is_ours = str(entry.get("deletedAt") or "")[:19] >= since
+            guid = str(entry.get("guid") or "")
+            if entry.get("name") != self.opts.parent or not is_ours or not guid:
+                continue
+            res = self.rdc("repo", "admin", "archive", "purge", guid, "-y", refuse=False)
+            if res.rc != 0:
+                self.say(
+                    "        the archived record %s of %s stays in the config: %s"
+                    % (guid, self.opts.parent, rdc_failure(res))
+                )
 
     def _release_forks(self) -> list[str]:
         """Tear down this run's VS Code connection and forks and purge the forks' licence state; the leftover lines. Runs once: ahead of the external legs, or in T."""

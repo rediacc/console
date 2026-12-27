@@ -1,0 +1,50 @@
+{
+  "deleted": [
+    {
+      "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "shop",
+      "datastore": "/mnt/rediacc",
+      "size": 44023414784,
+      "deletedAt": "2026-12-25T20:15:00Z",
+      "until": null,
+      "earliestEnd": null,
+      "runs": 0,
+      "runsNeeded": 168,
+      "step": "aside",
+      "reason": null,
+      "movedTo": "box2",
+      "move": {
+        "to": "box2",
+        "step": "decided",
+        "keepSource": false,
+        "family": [
+          {
+            "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+            "name": "shop",
+            "place": "between",
+            "command": "rdc repo migrate shop --to box2"
+          },
+          {
+            "guid": "33333333-3333-4333-8333-333333333333",
+            "name": "shop:test",
+            "place": "here",
+            "command": "rdc repo migrate shop --to box2"
+          }
+        ],
+        "needs": ["autostart"]
+      },
+      "endless": true,
+      "livesHere": false,
+      "livesHereText": null,
+      "lastWriteHere": null,
+      "lastWriteAside": null,
+      "problem": "runs_nowhere",
+      "problemText": "No data are lost: the disk of shop is whole here. It runs nowhere now, because its move to box2 broke off after it was stopped. This goes on from there: rdc repo migrate shop --to box2",
+      "reservedPorts": [],
+      "reservedPortsText": null
+    }
+  ],
+  "arriving": [],
+  "error": null,
+  "lives": null
+}

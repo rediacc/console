@@ -41,7 +41,9 @@ vi.mock('../../services/config/config-base.js', () => ({
       return 'test';
     }
     getCurrent() {
-      return Promise.resolve({ version: 1, state: mocks.state });
+      // A machine that keeps no deleted disk and has nothing living, so nothing holds a key back.
+      const resources = { machines: { m1: {} } };
+      return Promise.resolve({ version: 1, state: mocks.state, resources });
     }
     getResourceState() {
       return Promise.resolve({
@@ -54,6 +56,13 @@ vi.mock('../../services/config/config-base.js', () => ({
       });
     }
   },
+}));
+vi.mock('../../services/repo/deleted-week.js', async (orig) => ({
+  ...(await orig<object>()),
+  listDeleted: () => Promise.resolve({ deleted: [], error: null }),
+}));
+vi.mock('../../services/repo/repo-mount-check.js', () => ({
+  listRepoGuids: () => Promise.resolve(new Set()),
 }));
 vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => mocks.agent }));
 vi.mock('../../utils/prompt.js', () => ({

@@ -26,6 +26,9 @@ function isForkRecord(record: ArchivedRepository): boolean {
   return repoLineageOf(record) === 'fork';
 }
 
+/** Whether a machine still keeps the disk of the record, as the record says it. */
+const isAside = (record: ArchivedRepository): boolean => record.asideUntil !== undefined;
+
 /** A live entry of the config, as far as the archive asks about it: which disk key it holds. */
 export interface KeyHolder {
   credential?: unknown;
@@ -80,7 +83,7 @@ export function expiredRecords(
   now: number = Date.now()
 ): { expired: ArchivedRepository[]; lastKeys: ArchivedRepository[] } {
   const cutoff = now - ARCHIVE_RETENTION_DAYS * MS_PER_DAY;
-  const old = records.filter((r) => Date.parse(r.deletedAt) < cutoff);
+  const old = records.filter((r) => !isAside(r) && Date.parse(r.deletedAt) < cutoff);
   const dropped = withoutLastKeys(old, records, live);
   return {
     expired: old.filter((r) => dropped.has(r)),
@@ -93,7 +96,8 @@ function forksPastTheCount(records: readonly ArchivedRepository[]): ArchivedRepo
   const forksByName = new Map<string, ArchivedRepository[]>();
   for (const record of records) {
     // An unparseable deletedAt has no age to rank by, so the record is kept rather than counted toward the cap.
-    if (!isForkRecord(record) || Number.isNaN(Date.parse(record.deletedAt))) continue;
+    if (isAside(record) || !isForkRecord(record) || Number.isNaN(Date.parse(record.deletedAt)))
+      continue;
     const list = forksByName.get(record.name) ?? [];
     list.push(record);
     forksByName.set(record.name, list);
@@ -116,6 +120,9 @@ function forksPastTheCount(records: readonly ArchivedRepository[]): ArchivedRepo
  * - Of the records older than ARCHIVE_RETENTION_DAYS, those go whose disk key a live entry or a record that stays holds.
  * - Of the fork records beyond the newest ARCHIVED_FORKS_PER_NAME per repository name, those go by the same condition. A fork's backups ride the parent's lineage (repo-delete-settle.ts settleCloudBackups). Grand records are never capped by count.
  *
+ * A record whose disk a machine still keeps (`asideUntil`) is never dropped. A disk can be kept without that mark as well,
+ * and a write cannot ask the machines; the disk key stays in the config even then.
+ *
  * `live` is every live entry of the same config, after the write. A record with an unparseable `deletedAt` is kept. Order is preserved. `rdc config prune --gone-machine-repos` does not apply this: its buckets are selected one by one, and archive expiry belongs to the archives bucket.
  */
 export function boundArchive(
@@ -132,18 +139,56 @@ export function boundArchive(
 /**
  * The archive record of tag `tag` of family `name`, from its live record with the family's placement
  * and the tag's runtime flattened in. A direct delete and an `archive` intent both build it here, so
- * the two leave the same record. The deploy secrets of a deleted repository are not archived; one that nobody has deleted
- * (`config prune`) keeps them (`isDeleted: false`).
+ * the two leave the same record. The deploy secrets of a deleted repository go along only while a machine keeps the disk
+ * (`aside`), so that the app can come back as it was. One that nobody has deleted (`config prune`) keeps them too.
  */
 export function archivedRecordOf(
   live: Omit<ArchivedRepository, 'name' | 'tag' | 'deletedAt'>,
   name: string,
   tag: string,
   deletedAt: string,
-  isDeleted = true
+  { aside, isDeleted = true }: ArchiveReason = {}
 ): ArchivedRepository {
   const { secrets, ...record } = live;
-  return { ...record, ...(!isDeleted && secrets && { secrets }), name, tag, deletedAt };
+  const keeps = aside !== undefined || !isDeleted;
+  return { ...record, ...(keeps && secrets && { secrets }), name, tag, deletedAt, ...aside };
+}
+
+/** Why a repository goes into the archive. */
+export interface ArchiveReason {
+  /** It was deleted, and a machine keeps its disk. */
+  aside?: AsideFields;
+  /** False: its entry was put away, and nobody has deleted the app. */
+  isDeleted?: boolean;
+}
+
+/** Where a machine keeps the disk of a deleted repository. */
+export interface AsideFields {
+  asideUntil: string;
+  asideOn: string;
+  asideIn?: string;
+  /** It could not be set aside after a move, and why. */
+  asideLeft?: string;
+}
+
+/** The record with its kept disk named by `aside`, or by none; with the disk the deploy secrets of a deleted one go. */
+export function withAside(record: ArchivedRepository, aside?: AsideFields): ArchivedRepository {
+  const { asideUntil, asideOn, asideIn, asideLeft, secrets, ...rest } = record;
+  void [asideOn, asideIn, asideLeft];
+  const keeps = aside !== undefined || asideUntil === undefined;
+  return { ...rest, ...(keeps && secrets && { secrets }), ...aside };
+}
+
+/** The fields of a record that say where its disk is kept, or undefined when none is. */
+export function asideFieldsOf(record: Partial<AsideFields>): AsideFields | undefined {
+  const { asideUntil, asideOn, asideIn, asideLeft } = record;
+  if (asideUntil === undefined || asideOn === undefined) return undefined;
+  return {
+    asideUntil,
+    asideOn,
+    ...(asideIn !== undefined && { asideIn }),
+    ...(asideLeft !== undefined && { asideLeft }),
+  };
 }
 
 /** The archive's identity of a record: one GUID can be archived, restored and archived again. */

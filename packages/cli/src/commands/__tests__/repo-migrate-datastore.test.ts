@@ -34,6 +34,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getCurrent: mockGetCurrent,
     getLocalConfig: mockGetLocalConfig,
     setRepositoryPlacement: mockSetRepositoryPlacement,
+    listArchivedRepositories: () => Promise.resolve([]),
+    listRepositories: () => Promise.resolve([]),
+    setArchivedAside: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
@@ -61,29 +64,8 @@ vi.mock('../repo-list-parser.js', () => ({
   parseRepositoryListOutput: () => [],
 }));
 
-vi.mock('../repo-push-stats.js', () => ({
-  extractPushResult: () => undefined,
-}));
-
 vi.mock('../repo-backup.js', () => ({
   autoProvisionTarget: vi.fn().mockResolvedValue(undefined),
-  // Mirrors the real mapping of the options (repo-backup.ts applyPushFlags: force becomes override).
-  buildPushParams: (
-    repo: string,
-    guid: string,
-    type: string,
-    to: string,
-    options: { force?: boolean } = {}
-  ) => ({
-    params: {
-      repository: repo,
-      dest: guid,
-      destinationType: type,
-      to,
-      ...(options.force ? { override: true } : {}),
-    },
-    dest: guid,
-  }),
 }));
 
 vi.mock('../../utils/command-policy.js', () => ({
@@ -113,12 +95,26 @@ vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn() },
 }));
 
+const { MovingMachines } = await import('./moving-machines.js');
 const { migrateRepo } = await import('../repo-migrate.js');
 
 const NAMED_MOUNT = '/mnt/rediacc-ds/tier1';
 
+const GUIDS: Record<string, string> = {
+  app: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  'app:qa': 'g-qa',
+  'app:dev': 'g-dev',
+};
+
+interface Call {
+  functionName: string;
+  machineName: string;
+  datastore?: string;
+  params?: { repository?: string; firstCopyOnly?: boolean };
+}
+
 /** Every ExecuteOptions the command produced, in call order. */
-function calls(): { functionName: string; machineName: string; datastore?: string }[] {
+function calls(): Call[] {
   return mockExecute.mock.calls.map((c) => c[0]);
 }
 
@@ -141,23 +137,22 @@ function placeOnNamedDatastore(): void {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockGetRepository.mockResolvedValue({
-    repositoryGuid: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-    tag: 'latest',
-    networkId: 100,
-  });
+  mockGetRepository.mockImplementation((key: string) =>
+    Promise.resolve({ repositoryGuid: GUIDS[key], tag: 'latest', networkId: 100 })
+  );
   mockGetLocalConfig.mockResolvedValue({
     machines: { 'src-machine': { ip: '10.0.0.1' }, 'dst-machine': { ip: '10.0.0.2' } },
   });
   mockSetRepositoryPlacement.mockResolvedValue(undefined);
-  mockExecute.mockImplementation((options: { functionName: string }) =>
+  const machines = new MovingMachines('src-machine', (name) => GUIDS[name] ?? name);
+  mockExecute.mockImplementation((call: Call) =>
     Promise.resolve({
       success: true,
-      stdout: '',
+      stdout: machines.answer(call) ?? '',
       allSteps: [],
       // The source job (PLAN-detached-jobs J4) ends with the cutover marker the placement rewrite waits on.
       steps:
-        options.functionName === 'repository_migrate'
+        call.functionName === 'repository_migrate'
           ? [{ name: 'cutover_complete', duration_ms: 1 }]
           : [],
     })
@@ -171,7 +166,7 @@ describe('repo migrate — source datastore declaration (#74)', () => {
   it('declares the named datastore on the SOURCE job', async () => {
     placeOnNamedDatastore();
 
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true, yes: true });
 
     // The push, the stop, the delta push and the unmount all run inside the one repository_migrate job on the source.
     const jobs = calls().filter((c) => c.functionName === 'repository_migrate');
@@ -184,7 +179,7 @@ describe('repo migrate — source datastore declaration (#74)', () => {
   it('leaves the TARGET-side start on the machine default', async () => {
     placeOnNamedDatastore();
 
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true, yes: true });
 
     // The push lands the image in the target's DEFAULT datastore, and placement is
     // rewritten to `{machine: to}` to match, so naming the source's mount here would
@@ -194,9 +189,9 @@ describe('repo migrate — source datastore declaration (#74)', () => {
     expect(up?.datastore).toBeUndefined();
   });
 
-  it('deletes the source image from the SOURCE datastore, after placement moved', async () => {
+  it('tells the source in the SOURCE datastore, after placement moved', async () => {
     placeOnNamedDatastore();
-    // finalizeCutover rewrites placement BEFORE phase 3, so a derivation done at delete time would answer for the target and hunt the image on the wrong mount.
+    // The config has the new place by then, so a derivation done at that time would look for the disk on the wrong mount.
     mockSetRepositoryPlacement.mockImplementation(() => {
       mockGetCurrent.mockResolvedValue({
         resources: {
@@ -205,20 +200,18 @@ describe('repo migrate — source datastore declaration (#74)', () => {
           },
         },
       });
-      // Stays thenable to match the mockResolvedValue baseline set in beforeEach.
       return Promise.resolve();
     });
 
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true, yes: true });
 
-    const del = callFor('repository_delete');
-    expect(del).toBeDefined();
-    expect(del?.machineName).toBe('src-machine');
-    expect(del?.datastore).toBe(NAMED_MOUNT);
+    const told = callFor('repository_move_confirm');
+    expect(told?.machineName).toBe('src-machine');
+    expect(told?.datastore).toBe(NAMED_MOUNT);
   });
 
   it('declares nothing when the repo lives on the machine default', async () => {
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true, yes: true });
 
     expect(calls().length).toBeGreaterThan(0);
     for (const call of calls()) {
@@ -235,9 +228,9 @@ function familyConfig(): void {
         app: {
           grand: 'latest',
           tags: {
-            latest: { repositoryGuid: 'g-grand' },
-            qa: { repositoryGuid: 'g-qa', parentGuid: 'g-grand', grandGuid: 'g-grand' },
-            dev: { repositoryGuid: 'g-dev', parentGuid: 'g-qa', grandGuid: 'g-grand' },
+            latest: { repositoryGuid: GUIDS.app },
+            qa: { repositoryGuid: 'g-qa', parentGuid: GUIDS.app, grandGuid: GUIDS.app },
+            dev: { repositoryGuid: 'g-dev', parentGuid: 'g-qa', grandGuid: GUIDS.app },
           },
         },
       },
@@ -251,74 +244,29 @@ describe('repo migrate: a family with forks (PLAN-family-loop-migrate F2)', () =
     familyConfig();
   });
 
-  it('pre-seeds every member, migrates each in family order, and flips placement once', async () => {
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
-
-    const pushes = calls().filter((c) => c.functionName === 'backup_push');
-    expect(
-      pushes.map((c) => (c as { params?: { repository: string } }).params?.repository)
-    ).toEqual(['app', 'app:qa', 'app:dev']);
-    const jobs = calls().filter((c) => c.functionName === 'repository_migrate');
-    expect(jobs.map((c) => (c as { params?: { repository: string } }).params?.repository)).toEqual([
-      'app',
-      'app:qa',
-      'app:dev',
-    ]);
-    expect(mockSetRepositoryPlacement).toHaveBeenCalledTimes(1);
-    expect(mockSetRepositoryPlacement).toHaveBeenCalledWith('app', { machine: 'dst-machine' });
-  });
-
-  it('pre-seeds with override, so a re-run replaces the copies an interrupted run left on the target', async () => {
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
-
-    // renet refuses a seeded push onto an existing image unless it is forced (backup_push.go "fork repository already exists on target"), and a killed family migrate leaves every pass-1 copy on the target: without override the re-run that is meant to resume fails on the first fork (vm:check suite 23c test 3, 2026-12-05).
-    const pushes = calls().filter((c) => c.functionName === 'backup_push');
-    expect(pushes).toHaveLength(3);
-    for (const push of pushes) {
-      expect((push as { params?: { override?: boolean } }).params?.override).toBe(true);
-    }
-  });
-
-  it('says it when a copy on the target was put aside for a member', async () => {
-    const { outputService } = await import('../../services/core/output.js');
-    const before = mockExecute.getMockImplementation();
-    mockExecute.mockImplementation(async (call: { functionName: string }) => {
-      const result = (await before?.(call)) ?? { success: true, exitCode: 0, durationMs: 1 };
-      const line = JSON.stringify({ push_result: { putAside: { name: 'x' } } });
-      return call.functionName === 'backup_push' ? { ...result, stdout: line } : result;
-    });
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
-    if (before) mockExecute.mockImplementation(before);
-    const said = vi.mocked(outputService.warn).mock.calls.map(([line]) => line);
-    for (const member of ['app', 'app:qa', 'app:dev']) {
-      expect(said).toContainEqual(
-        expect.stringMatching(new RegExp(`putAside.*"repo":"${member}","machine":"dst-machine"`))
-      );
-    }
-  });
-
-  it('starts every member on the target before deleting any source image', async () => {
-    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+  it('copies every member first and then moves each, a fork of a fork after its parent', async () => {
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true, yes: true });
 
     const order = calls()
-      .map((c) => c.functionName)
-      .filter((f) => f === 'repository_up' || f === 'repository_delete');
+      .filter((c) => /_(migrate|up)$/.test(c.functionName))
+      .map(
+        (c) => `${c.functionName}${c.params?.firstCopyOnly ? ' first' : ''} ${c.params?.repository}`
+      );
+    const names = ['app', 'app:qa', 'app:dev'];
     expect(order).toEqual([
-      'repository_up',
-      'repository_up',
-      'repository_up',
-      'repository_delete',
-      'repository_delete',
-      'repository_delete',
+      ...names.map((name) => `repository_migrate first ${name}`),
+      ...names.flatMap((name) => [`repository_migrate ${name}`, `repository_up ${name}`]),
     ]);
+    // A copy with a push would leave a live one on the target.
+    expect(callFor('backup_push')).toBeUndefined();
   });
 
   it('refuses --background for a family with forks before any transfer', async () => {
     mockBackground.mockReturnValue(true);
 
-    await expect(migrateRepo('app', { to: 'dst-machine', skipDns: true })).rejects.toThrow(
-      /familyBackground/
-    );
+    await expect(
+      migrateRepo('app', { to: 'dst-machine', skipDns: true, yes: true })
+    ).rejects.toThrow(/familyBackground/);
     expect(mockExecute).not.toHaveBeenCalled();
   });
 

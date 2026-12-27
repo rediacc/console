@@ -1,3 +1,4 @@
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +9,7 @@ const h = vi.hoisted(() => ({
   live: {} as Record<string, Record<string, unknown>>,
   archive: [] as Record<string, unknown>[],
   onMachine: [] as object[],
+  deleted: [] as object[],
   /** The configs of this computer that know the disk. */
   knownIn: [] as string[],
   asked: 0,
@@ -44,7 +46,9 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
       return Promise.resolve({
         success: true,
         exitCode: 0,
-        stdout: functionName === 'repository_list' ? JSON.stringify(h.onMachine) : '',
+        stdout: JSON.stringify(
+          functionName === 'repository_list' ? h.onMachine : { deleted: h.deleted, error: null }
+        ),
       });
     },
   }),
@@ -95,6 +99,7 @@ beforeEach(() => {
     knownIn: [],
     asked: 0,
     onMachine: [{ name: LOST, repo_name: 'shop', network_id: 11712 }],
+    deleted: [],
     agent: false,
     answer: true,
     questions: [],
@@ -117,6 +122,31 @@ describe('repo admin orphan adopt', () => {
     expect(h.live['shop:test']).toMatchObject({ credential: 'key' });
     expect(h.said.join()).toContain('rdc repo up shop');
     expect(h.said.join()).not.toContain('key"');
+  });
+
+  it('a deleted one that is kept gets a record in the archive, for undelete', async () => {
+    h.onMachine = [];
+    h.deleted = [
+      {
+        guid: LOST,
+        name: 'shop',
+        datastore: WK_DATASTORE_PATH,
+        until: '2027-01-01T20:15:00Z',
+        earliestEnd: null,
+      },
+    ];
+    await adopt(REF, '--key-of', 'shop:test');
+    expect(h.live).not.toHaveProperty('shop');
+    expect(h.archive).toMatchObject([
+      {
+        repositoryGuid: LOST,
+        name: 'shop',
+        credential: 'key',
+        asideOn: 'm1',
+        asideIn: WK_DATASTORE_PATH,
+      },
+    ]);
+    expect(h.said.join()).toContain(`rdc repo undelete ${LOST}@m1`);
   });
 
   it('a fork needs a tag, and keeps its original', async () => {

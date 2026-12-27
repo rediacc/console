@@ -269,6 +269,12 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/resources/deletedRepositories/*/name': { kind: 'public' },
   '/resources/deletedRepositories/*/tag': { kind: 'public' },
   '/resources/deletedRepositories/*/deletedAt': { kind: 'public' },
+  '/resources/deletedRepositories/*/placement/machine': { kind: 'public' },
+  '/resources/deletedRepositories/*/placement/datastore': { kind: 'public' },
+  '/resources/deletedRepositories/*/asideUntil': { kind: 'public' },
+  '/resources/deletedRepositories/*/asideOn': { kind: 'public' },
+  '/resources/deletedRepositories/*/asideIn': { kind: 'public' },
+  '/resources/deletedRepositories/*/asideLeft': { kind: 'public' },
 
   // ── Cloud providers ──────────────────────────────────────────────────────
   '/resources/cloudProviders/*/apiToken': { kind: 'secret' },
@@ -352,6 +358,9 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/state/backupRuns/*/storedBytes': { kind: 'public' },
   '/state/backupRuns/*/addedBytes': { kind: 'public' },
   '/state/backupRuns/*/error': { kind: 'public' },
+  // A request to the account server that is still open, by the GUID of a repository the config lists already.
+  '/state/openMarkCancels/*/since': { kind: 'public' },
+  '/state/openMarkCancels/*/tried': { kind: 'public' },
   // Per-machine epoch-ms of the last opportunistic licence-refresh attempt. Public: a rate-limiting timestamp keyed by a machine name the config already lists in the clear, carrying no credential and no repo identity.
   '/state/licenseRefresh/*': { kind: 'public' },
   // Per-machine renet provision/verify cache: version/hash/arch/timestamps of the last proven-current provision. Public: a binary hash and timestamps keyed by host:port the config already lists in the clear — no credential.

@@ -26,7 +26,9 @@ const analysis = (options: { dropIncludes?: boolean }) => ({
   keptRefs: options.dropIncludes ? [] : kept,
   warnings: [],
 });
-vi.mock('../../services/config/config-prune.js', () => ({
+vi.mock('../../services/config/config-prune.js', async (orig) => ({
+  classifyArchives: (await orig<typeof import('../../services/config/config-prune.js')>())
+    .classifyArchives,
   analyzeConfigPrune: (options: object) => Promise.resolve(analysis(options)),
   applyConfigPrune: (options: object) => {
     w.applied.push(options);

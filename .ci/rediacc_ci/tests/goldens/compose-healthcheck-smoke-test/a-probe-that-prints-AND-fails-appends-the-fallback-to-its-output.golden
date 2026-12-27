@@ -64,6 +64,7 @@ ssh-error|)
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ],
   [
@@ -228,6 +229,7 @@ ssh-error|)
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ]
 ]

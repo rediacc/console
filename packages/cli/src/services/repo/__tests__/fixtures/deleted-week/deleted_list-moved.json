@@ -1,0 +1,31 @@
+{
+  "deleted": [
+    {
+      "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "shop",
+      "datastore": "/mnt/rediacc",
+      "size": 44023414784,
+      "deletedAt": "2026-12-25T20:15:00Z",
+      "until": "2027-01-01T20:15:00Z",
+      "earliestEnd": "2027-01-03T09:15:00Z",
+      "runs": 12,
+      "runsNeeded": 168,
+      "step": "aside",
+      "reason": null,
+      "movedTo": "box2",
+      "move": null,
+      "endless": false,
+      "livesHere": false,
+      "livesHereText": null,
+      "lastWriteHere": null,
+      "lastWriteAside": null,
+      "problem": null,
+      "problemText": null,
+      "reservedPorts": [],
+      "reservedPortsText": null
+    }
+  ],
+  "arriving": [],
+  "error": null,
+  "lives": null
+}

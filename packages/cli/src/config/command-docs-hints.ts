@@ -109,6 +109,10 @@ export const COMMAND_OUTPUT_HINTS: Record<string, CommandOutputHintDef> = {
     primaryKey: 'name',
     columns: ['name', 'tag', 'guid', 'credential', 'deletedAt'],
   },
+  'repo deleted list': {
+    primaryKey: 'guid',
+    columns: ['machine', 'name', 'guid', 'size', 'ends', 'problem'],
+  },
   'repo admin orphan list': {
     primaryKey: 'guid',
     columns: [

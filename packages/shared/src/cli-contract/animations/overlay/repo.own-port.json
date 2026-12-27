@@ -1,0 +1,51 @@
+{
+  "command": "repo own-port",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-own-port.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-own-port.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "change-port",
+      "titleKey": "console.animations.cmd.repo-own-port.steps.change-port.title",
+      "detailKey": "console.animations.cmd.repo-own-port.steps.change-port.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-own-port.badge.set",
+      "summaryKey": "console.animations.cmd.repo-own-port.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-own-port.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet prints one JSON answer and no step events for this verb, so the machine leg has only the executor renet_run timing"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-own-port.ts:43",
+      "packages/cli/src/commands/repo-own-port.ts:102"
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routeLogEvent } from '../executor/daemon/client.js';
-import { createQuietStderrPump, shouldEchoRelayLive } from '../executor/output-lines.js';
+import { shouldEchoRelayLive } from '../executor/output-lines.js';
+import { createQuietStderrPump } from '../executor/stderr-pump.js';
 
 /**
  * A withheld logrus line is 115-358 columns wide. When the command fails it is

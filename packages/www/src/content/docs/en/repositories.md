@@ -96,7 +96,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Deleting destroys the repository and its data and cannot be undone. A fork's config entry is archived and can be restored with `rdc repo admin archive restore`. For a grand repository, `--archive-config` archives the entry too. Add `--dry-run` to preview, or `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire.
+An app is stopped, and its machine keeps the disk for at least 7 days. Until then it comes back with its data, its secrets and its cloud backups:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+A fork is deleted at once, and its data cannot be brought back. A person can delete an app at once as well, with `--now` at a terminal. An AI agent cannot.
+
+Add `--dry-run` to preview. With `--now`, add `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire.
 
 ## Related
 

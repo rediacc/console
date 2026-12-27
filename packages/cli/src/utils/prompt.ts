@@ -15,8 +15,8 @@ import { promptWhileSeen } from './seen-question.js';
  * Refuse a prompt nobody can answer. A served request never prompts, even in a daemon started on a
  * terminal: that terminal belongs to whoever runs the daemon, not to the caller.
  */
-function requireInteractive(context: string): void {
-  const refusal = promptRefusal(context);
+function requireInteractive(context: string, question?: string): void {
+  const refusal = promptRefusal(context, question);
   if (currentRequestContext()) throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, refusal);
   if (process.stdin.isTTY !== true) {
     writeStderr(`Error: ${refusal}\n`);
@@ -42,7 +42,7 @@ export async function askConfirm(message: string, defaultValue = false): Promise
   // The caller's client shows this question on its own terminal and sends the command again with the answer.
   const request = currentRequestContext();
   if (request) request.confirmQuestion = message;
-  requireInteractive(CONFIRM_CONTEXT);
+  requireInteractive(CONFIRM_CONTEXT, message);
   const { answer } = await promptWhileSeen<{ answer: boolean }>([
     {
       type: 'confirm',

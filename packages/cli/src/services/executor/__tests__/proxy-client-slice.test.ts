@@ -267,7 +267,7 @@ describe('a --proxy run on a config slice', () => {
     const deleted = await failed('repo delete');
     expect(deleted.exitCode).not.toBe(0);
     expect(deleted.error).toContain('the server is gone');
-    expect(deleted.error).toContain('The image of "mail:f1" is gone from the machine');
+    expect(deleted.error).toContain('The machine has deleted "mail:f1" or set it aside');
     expect(deleted.error).toContain('rdc repo delete mail:f1 --yes');
     // Control: another verb's unsaved change says nothing about an image.
     resetProxySessions();

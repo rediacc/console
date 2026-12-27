@@ -33,7 +33,7 @@ rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mo
 
 rdc repo delete app:rollback --yes 2>/dev/null || true
 rdc repo delete app:work --yes 2>/dev/null || true
-rdc repo delete app --yes 2>/dev/null || true
+rdc repo delete app --now --yes 2>/dev/null || true
 rdc repo create app --machine "$M" --size 2G
 rdc repo admin template apply app --template app-postgres
 # Commits are made from working FORKS; the grand stays pristine.

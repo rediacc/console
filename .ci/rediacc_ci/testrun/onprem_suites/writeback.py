@@ -145,6 +145,17 @@ def _delete(ctx: Context, ref: str) -> subprocess.CompletedProcess[str]:
     return ctx.rdc("repo", "delete", ref, "--yes", **_daemon(ctx))
 
 
+def _end_week(ctx: Context, name: str) -> subprocess.CompletedProcess[str]:
+    """End the seven days that the machine keeps the disk of a deleted app. The daemon refuses `--now`, which only a person may say, so this one call goes straight to the test VM. It writes a config version of its own, so it comes after every count."""
+    return ctx.rdc("repo", "delete", "%s@%s" % (name, _machine(ctx)), "--now", "--yes")
+
+
+def _remove(ctx: Context, ref: str) -> subprocess.CompletedProcess[str]:
+    """Delete through the daemon and leave no disk behind; a fork has no seven days. Returns the call that failed, else the last one."""
+    removed = _delete(ctx, ref)
+    return removed if removed.returncode != 0 or ":" in ref else _end_week(ctx, ref)
+
+
 @scenario("writeback", "create_pushes_one_version")
 def create_pushes_one_version(ctx: Context) -> Result:
     home, name = device2_home(ctx), _name("wb-create")
@@ -154,9 +165,9 @@ def create_pushes_one_version(ctx: Context) -> Result:
     if not result.ok:
         return result
     if name not in listed_repos(ctx, home):
-        _delete(ctx, name)
+        _remove(ctx, name)
         return failed("the second device's records do not show %s" % name, result.code)
-    removed = _delete(ctx, name)
+    removed = _remove(ctx, name)
     if removed.returncode != 0:
         return failed(
             "cleanup: repo delete exited %d: %s" % (removed.returncode, _tail(removed)),
@@ -178,6 +189,12 @@ def delete_pushes_one_version(ctx: Context) -> Result:
     )
     if result.ok and name in listed_repos(ctx, home):
         return failed("the second device's records still show %s" % name, result.code)
+    ended = _end_week(ctx, name)
+    if result.ok and ended.returncode != 0:
+        return failed(
+            "cleanup: repo delete --now exited %d: %s" % (ended.returncode, _tail(ended)),
+            ended.returncode,
+        )
     return result
 
 
@@ -199,7 +216,7 @@ def fork_pushes_one_version(ctx: Context) -> Result:
     if result.ok and "%s:%s" % (name, tag) not in listed_repos(ctx, home):
         result = failed("the second device's records do not show %s:%s" % (name, tag), result.code)
     for ref in ("%s:%s" % (name, tag), name):
-        removed = _delete(ctx, ref)
+        removed = _remove(ctx, ref)
         if removed.returncode != 0 and result.ok:
             result = failed(
                 "cleanup: repo delete %s exited %d: %s" % (ref, removed.returncode, _tail(removed)),
@@ -235,7 +252,7 @@ def racing_pushes_keep_both_edits(ctx: Context) -> Result:
     if name not in repos:
         problems.append("the served repo create was lost")
     unplugged = ctx.rdc("machine", "remove", laptop, "--yes", home=home)
-    removed = _delete(ctx, name)
+    removed = _remove(ctx, name)
     if unplugged.returncode != 0:
         problems.append(
             "cleanup: machine remove exited %d: %s" % (unplugged.returncode, _tail(unplugged))
@@ -281,7 +298,7 @@ def account_unreachable_fails_without_a_host_job(ctx: Context) -> Result:
     finally:
         resume()
     if done.returncode == 0:
-        _delete(ctx, name)
+        _remove(ctx, name)
         return failed("repo create succeeded while the account server could not be reached", 0)
     if name in listed_repos(ctx, home):
         return failed("a record of %s exists although the command failed" % name, done.returncode)

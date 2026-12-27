@@ -3,6 +3,7 @@
  * known hosts, and every repository's credential and vault entry.
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -48,6 +49,15 @@ function buildLoadedRepoEntry(name: string, config: RepositoryConfig): LoadedRep
   };
 }
 
+const typed = new AsyncLocalStorage<Readonly<Record<string, string>>>();
+
+/** Run something with the password that a person has just typed for the repository `guid`. It is kept in memory alone. */
+export const withPassword = <T>(
+  guid: string,
+  password: string,
+  run: () => Promise<T>
+): Promise<T> => typed.run({ ...typed.getStore(), [guid]: password }, run);
+
 export async function loadContextRepositories(): Promise<{
   credentials: Record<string, string> | undefined;
   configs: Record<string, LoadedRepoEntry> | undefined;
@@ -63,7 +73,7 @@ export async function loadContextRepositories(): Promise<{
       }
       configs[r.name] = buildLoadedRepoEntry(r.name, r.config);
     }
-    return { credentials, configs };
+    return { credentials: { ...credentials, ...typed.getStore() }, configs };
   } catch {
     return { credentials: undefined, configs: undefined };
   }

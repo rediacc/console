@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MovingMachines } from './moving-machines.js';
 
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
@@ -29,6 +30,8 @@ const mockGetBackupStrategy = vi.hoisted(() => vi.fn());
 const mockSetRepositoryPlacement = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listArchivedRepositories: () => Promise.resolve([]),
+    setArchivedAside: () => Promise.resolve(),
     listRepositories: vi.fn(() => Promise.resolve([])),
     getRepository: mockGetRepository,
     // The create's duplicate check reads the live grand; these tests drive it through getRepository.
@@ -222,10 +225,11 @@ describe('G4 wiring: the repo set changes, the schedule re-renders', () => {
 
   it('migrate reconciles both the target and the source after the cutover', async () => {
     // The source job (PLAN-detached-jobs J4) ends with the cutover marker the placement rewrite waits on.
+    const machines = new MovingMachines('src-machine', () => PARENT.repositoryGuid);
     mockExecute.mockImplementation((options: { functionName: string }) =>
       Promise.resolve({
         success: true,
-        stdout: '',
+        stdout: machines.answer(options) ?? '',
         allSteps: [],
         steps:
           options.functionName === 'repository_migrate'
@@ -245,10 +249,20 @@ describe('G4 wiring: the repo set changes, the schedule re-renders', () => {
   });
 
   it('migrate does not reconcile when the cutover throws before returning', async () => {
-    mockExecute.mockResolvedValue({ success: false, stdout: '', allSteps: [], steps: [] });
+    const machines = new MovingMachines('src-machine', () => PARENT.repositoryGuid);
+    mockExecute.mockImplementation((options: { functionName: string }) => {
+      const isAnswer = options.functionName === 'repository_deleted_list';
+      return Promise.resolve({
+        success: isAnswer,
+        ...(isAnswer ? {} : { error: 'no room for the copy' }),
+        stdout: isAnswer ? machines.answer(options) : '',
+        allSteps: [],
+        steps: [],
+      });
+    });
     // The failure must be the cutover's own, or the no-reconcile claim proves nothing.
     await expect(migrateRepo('app', { to: 'dst-machine', skipDns: true })).rejects.toThrow(
-      / failed: /
+      'no room for the copy'
     );
     expect(mockExecute).toHaveBeenCalled();
     expect(mockReconcile).not.toHaveBeenCalled();

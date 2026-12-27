@@ -561,7 +561,7 @@ class _LiveU2:
                     left.append(
                         "U2 licence state (%s) not purged (rc=%d)" % (", ".join(valid), purge.rc)
                     )
-            gone = self.crdc("repo", "delete", self.parent, "--archive-config", "-y")
+            gone = self.crdc("repo", "delete", self.parent, "--now", "--archive-config", "-y")
             if gone.rc != 0:
                 left.append("U2 grand %s not deleted (rc=%d)" % (self.parent, gone.rc))
         revert = self.ctx.rdc(

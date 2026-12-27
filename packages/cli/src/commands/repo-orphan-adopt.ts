@@ -10,10 +10,12 @@ import { isValidGuid } from '@rediacc/shared/validation';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
-import { findArchivedRepositories } from '../services/config/config-resources-archive.js';
+import { meantArchived } from '../services/config/config-resources-archive.js';
 import { liveNamed } from '../services/config/live-by-name.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
+import type { DeletedEntry } from '../services/repo/deleted-contract.js';
+import { entryOf, listDeleted } from '../services/repo/deleted-week.js';
 import { configsThatKnow } from '../services/repo/prune.js';
 import { type ListedRepo, listRepos } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
@@ -22,12 +24,19 @@ import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { ambiguous, CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { generateSSHKeyPair } from '../utils/ssh-keygen.js';
+import { utcTime } from '../utils/utc-time.js';
 import { assertMachineExists } from './_validate.js';
 
 interface AdoptOptions {
   keyOf: string;
   as?: string;
   debug?: boolean;
+}
+
+/** A disk on a machine: one that is in use there, or a deleted one that is kept for its week. */
+interface FoundDisk {
+  living?: ListedRepo;
+  kept?: DeletedEntry;
 }
 
 function parseDisk(ref: string): { guid: string; machine: string } {
@@ -39,12 +48,28 @@ function parseDisk(ref: string): { guid: string; machine: string } {
 }
 
 /** The live repository or the archived record whose key is meant, exactly one. */
-async function keyHolder(ref: string): Promise<RepositoryConfig & { credential: string }> {
+async function keyHolder(
+  ref: string,
+  disk: string
+): Promise<RepositoryConfig & { credential: string }> {
   const live = await liveNamed(ref);
-  const archived = findArchivedRepositories(await configService.listArchivedRepositories(), ref);
+  const archived = meantArchived(await configService.listArchivedRepositories(), ref);
   const holders = live ? [live] : archived;
   const keys = new Set(holders.map((holder) => holder.credential).filter(Boolean));
-  if (keys.size > 1) throw ambiguous(t('commands.repo.admin.orphan.adopt.keyAmbiguous', { ref }));
+  if (keys.size > 1) {
+    throw ambiguous(t('commands.repo.admin.orphan.adopt.keyAmbiguous', { ref }), {
+      next: {
+        summary: t('commands.repo.deleted.ambiguousNext'),
+        options: archived.map(({ name, tag, repositoryGuid, deletedAt }) => ({
+          description: t('commands.repo.admin.orphan.adopt.keyOfOne', {
+            name: `${name}:${tag}`,
+            deletedAt,
+          }),
+          run: `rdc repo admin orphan adopt ${disk} --key-of ${repositoryGuid}`,
+        })),
+      },
+    });
+  }
   const holder = holders.find((one) => one.credential);
   if (!holder?.credential) throw notFound(t('commands.repo.admin.orphan.adopt.noKey', { ref }));
   return { ...holder, credential: holder.credential };
@@ -80,17 +105,19 @@ async function assertUnknown(guid: string): Promise<void> {
   );
 }
 
-async function findDisk(guid: string, machine: string, debug?: boolean): Promise<ListedRepo> {
-  const disk = (await listRepos(machine, { debug })).find((r) => r.guid === guid);
-  if (disk) return disk;
+async function findDisk(guid: string, machine: string, debug?: boolean): Promise<FoundDisk> {
+  const living = (await listRepos(machine, { debug })).find((r) => r.guid === guid);
+  if (living) return { living };
+  const kept = entryOf(await listDeleted(machine, { debug, repository: guid }), guid);
+  if (kept) return { kept };
   throw notFound(t('commands.repo.admin.orphan.adopt.notThere', { guid, machine }));
 }
 
 /** The name of the entry: `--as`, else the name that the machine has. A fork needs a tag of its own. */
-function nameOf(guid: string, disk: ListedRepo, as: string | undefined): string {
-  const name = as ?? disk.repoName;
+function nameOf(guid: string, { living, kept }: FoundDisk, as: string | undefined): string {
+  const name = as ?? living?.repoName ?? kept?.name ?? undefined;
   if (!name) throw new ValidationError(t('commands.repo.admin.orphan.adopt.needsName', { guid }));
-  if (disk.isFork && !name.includes(':')) {
+  if (living?.isFork && !name.includes(':')) {
     throw new ValidationError(t('commands.repo.admin.orphan.adopt.needsTag', { name }));
   }
   return name;
@@ -127,8 +154,8 @@ function assertPersonHere(): void {
 
 type Holder = Awaited<ReturnType<typeof keyHolder>>;
 
-const liveEntry = (guid: string, machine: string, disk: ListedRepo, holder: Holder) => {
-  const { networkId, isFork, grandGuid } = disk;
+const liveEntry = (guid: string, machine: string, disk: FoundDisk, holder: Holder) => {
+  const { networkId, isFork, grandGuid } = disk.living ?? {};
   const { privateKey: sshPrivateKey, publicKey: sshPublicKey } = generateSSHKeyPair();
   const original = grandGuid ?? holder.grandGuid ?? holder.repositoryGuid;
   return {
@@ -140,12 +167,19 @@ const liveEntry = (guid: string, machine: string, disk: ListedRepo, holder: Hold
   };
 };
 
+/** Where a deleted one lies: its record belongs into the archive, from where an undelete takes it. */
+const asideOfKept = ({ earliestEnd, until, datastore }: DeletedEntry, asideOn: string) => {
+  const end = earliestEnd ?? until;
+  const asideUntil = end === null ? new Date().toISOString() : utcTime(end);
+  return { asideUntil, asideOn, asideIn: datastore };
+};
+
 async function handleAdopt(ref: string, options: AdoptOptions): Promise<void> {
   assertPersonHere();
   const { guid, machine } = parseDisk(ref);
   await assertMachineExists(machine);
   await assertUnknown(guid);
-  const holder = await keyHolder(options.keyOf);
+  const holder = await keyHolder(options.keyOf, `${guid}@${machine}`);
   const disk = await findDisk(guid, machine, options.debug);
   const name = nameOf(guid, disk, options.as);
   if (await liveNamed(name)) {
@@ -159,11 +193,13 @@ async function handleAdopt(ref: string, options: AdoptOptions): Promise<void> {
     outputService.info(t('status.cancelled'));
     return;
   }
+  const { kept } = disk;
   await configService.addRepository(name, liveEntry(guid, machine, disk, holder));
-  const command = `rdc repo up ${name}`;
+  if (kept) await configService.archiveRepository(name, asideOfKept(kept, machine));
+  const command = kept ? `rdc repo undelete ${guid}@${machine}` : `rdc repo up ${name}`;
   outputService.success(t('commands.repo.admin.orphan.adopt.completed', { ...about, command }));
   if (getOutputFormat() === 'table') return;
-  outputService.print({ guid, machine, name }, getOutputFormat());
+  outputService.print({ guid, machine, name, archived: kept !== undefined }, getOutputFormat());
 }
 
 export function registerRepoOrphanAdopt(orphan: Command): void {

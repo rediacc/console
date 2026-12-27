@@ -4,12 +4,12 @@ exit: 0
 rdc said this on stdout: machine add worker-1 --ip 192.168.111.11 --user labuser
 rdc said this on stdout: machine setup worker-1
 rdc said this on stdout: repo down healthcheck-smoke@worker-1
-rdc said this on stdout: repo delete healthcheck-smoke@worker-1 --yes
+rdc said this on stdout: repo delete healthcheck-smoke@worker-1 --now --yes
 rdc said this on stdout: repo create healthcheck-smoke -m worker-1 --size 2G
 rdc said this on stdout: repo admin template apply healthcheck-smoke@worker-1 --template app-postgres
 rdc said this on stdout: repo up healthcheck-smoke@worker-1
 rdc said this on stdout: repo down healthcheck-smoke@worker-1
-rdc said this on stdout: repo delete healthcheck-smoke@worker-1 --yes
+rdc said this on stdout: repo delete healthcheck-smoke@worker-1 --now --yes
 --- stderr ---
 → Registering worker 192.168.111.11 as machine 'worker-1'
 rdc said this on stderr: config ssh set --key <tmp>/.ssh/id_ed25519
@@ -66,6 +66,7 @@ rdc said this on stderr: repo up healthcheck-smoke@worker-1
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ],
   [
@@ -173,6 +174,7 @@ rdc said this on stderr: repo up healthcheck-smoke@worker-1
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ]
 ]

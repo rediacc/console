@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   settled: [] as string[],
   printed: [] as unknown[],
   machineCalls: 0,
+  /** The archived records of the config. */
+  kept: [] as object[],
 }));
 
 vi.mock('../../services/config/config-resources.js', () => ({
@@ -24,6 +26,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
         key: key.includes(':') ? key : `${key}:latest`,
         config: { repositoryGuid: '11111111-1111-4111-8111-111111111111' },
       }),
+    // Live under its name, so no archived record of it is looked for.
+    getRepository: () => Promise.resolve({}),
+    getLiveGrand: () => Promise.resolve({}),
+    listRepositories: () => Promise.resolve([]),
+    listArchivedRepositories: () => Promise.resolve(h.kept),
     archiveRepository: (key: string) => {
       h.archived.push(key);
       return Promise.resolve();
@@ -91,6 +98,7 @@ beforeEach(() => {
   h.settled = [];
   h.printed = [];
   h.machineCalls = 0;
+  h.kept = [];
 });
 
 describe('repo delete when the machine is gone', () => {
@@ -139,6 +147,19 @@ describe('repo delete when the machine is gone', () => {
         action: 'delete',
       },
     ]);
+  });
+
+  it('does not purge the backups while another machine keeps an old disk of it', async () => {
+    h.config = config(['hostinger']);
+    const repositoryGuid = '11111111-1111-4111-8111-111111111111';
+    h.kept = [{ repositoryGuid, asideOn: 'hostinger', asideUntil: '2099-01-01T00:00:00Z' }];
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await handleRepoDelete('obsram:latest', { yes: true, purgeBackups: true });
+    expect([h.archived, h.settled]).toEqual([[], []]);
+    h.kept = [];
+    await handleRepoDelete('obsram:latest', { yes: true, purgeBackups: true });
+    exit.mockRestore();
+    expect(h.archived).toEqual(['obsram:latest']);
   });
 
   it('writes nothing on --dry-run', async () => {

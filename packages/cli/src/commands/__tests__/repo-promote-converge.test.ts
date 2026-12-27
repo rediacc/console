@@ -101,6 +101,37 @@ const run = async () => {
   await repo.parseAsync(['node', 'x', 'promote', 'mautic:test', '-y']);
 };
 
+/** The calls that swap; the machine is asked before whether it has both. */
+const promotes = () =>
+  cfg.exec.mock.calls.filter(([call]) => call.functionName === 'repository_promote');
+
+describe('repo promote of a fork whose app is on another machine', () => {
+  beforeEach(() => {
+    failures.handled.length = 0;
+    installJob();
+  });
+  const has = (...guids: string[]) =>
+    cfg.exec.mockReset().mockImplementation(({ functionName }: { functionName: string }) =>
+      Promise.resolve({
+        ...{ success: true, stderr: '', exitCode: 0 },
+        stdout:
+          functionName === 'repository_list' ? JSON.stringify(guids.map((name) => ({ name }))) : '',
+      })
+    );
+
+  it('is refused with that reason, and nothing is swapped', async () => {
+    has('fork-guid');
+    await expect(run()).rejects.toThrow(/notTogether.*"missing":"mautic"/);
+    expect(promotes()).toEqual([]);
+  });
+
+  it('control: with both on the machine it goes on', async () => {
+    has('fork-guid', 'grand-guid');
+    await run();
+    expect(promotes()).toHaveLength(1);
+  });
+});
+
 describe('repo promote after a config save failure', () => {
   beforeEach(() => {
     failures.handled.length = 0;
@@ -117,7 +148,7 @@ describe('repo promote after a config save failure', () => {
       new RemoteWriteFailedClosedError('rediacc', WK_ACCOUNT_DEFAULT_ORIGIN, new Error('down'))
     );
     await run();
-    expect(cfg.exec).toHaveBeenCalledTimes(1);
+    expect(promotes()).toHaveLength(1);
     const text = warnings[0];
     expect(text).toContain('commands.repo.promote.configSaveFailed');
     expect(text).toContain('"fork":"mautic:test"');
@@ -140,7 +171,7 @@ describe('repo promote after a config save failure', () => {
 
   it('the normal path promotes, settles the config and reconciles, rc 0', async () => {
     await run();
-    expect(cfg.exec).toHaveBeenCalledTimes(1);
+    expect(promotes()).toHaveLength(1);
     expect(cfg.keep).toHaveBeenCalledExactlyOnceWith('mautic:test', 'fork-guid', PLANNED);
     expect(cfg.reconcile).toHaveBeenCalledWith('hostinger');
     expect(failures.handled).toHaveLength(0);

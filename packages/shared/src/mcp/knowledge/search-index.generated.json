@@ -3549,13 +3549,27 @@
         "tool": "repo_delete"
       },
       "terms": [
-        "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+        "Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. Then its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
         "delete a repository",
         "remove a repo and its data",
         "delete a repository",
         "remove a repo and its data",
         "destroy a repo",
         "get rid of this repository"
+      ]
+    },
+    {
+      "path": "repo deleted list",
+      "purpose": "List the deleted repositories that machines still keep",
+      "notFor": [],
+      "signature": "[--machine <name>]",
+      "example": "rdc repo deleted list [--machine <name>]",
+      "run": {
+        "kind": "tool",
+        "tool": "repo_deleted_list"
+      },
+      "terms": [
+        "List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. Every machine of the config is asked, or one with --machine. A machine that cannot answer is named, and the command then ends with exit code 1."
       ]
     },
     {
@@ -3589,7 +3603,7 @@
         "tool": "repo_down"
       },
       "terms": [
-        "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
+        "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. An app with autostart is started again by its machine within a few minutes, and 'repo admin autostart disable <ref>' keeps it stopped. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
         "stop a repository",
         "bring a repo down",
         "stop a repository",
@@ -3957,7 +3971,7 @@
         "tool": "repo_migrate"
       },
       "terms": [
-        "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version",
+        "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Its forks move with it, one after the other. Nothing is deleted: the old machine keeps each old disk for at least seven days after the start on the new one, and with --keep-source until a person deletes it. A move that broke off goes on with the same command, which first asks both machines how far it has come. Both machines need the renet of this rdc. --checkpoint is not accepted in this version",
         "migrate a repo",
         "move a repository to another machine",
         "migrate a repo",
@@ -3984,6 +3998,20 @@
         "which files did the repo open",
         "recorded file access",
         "list opened files"
+      ]
+    },
+    {
+      "path": "repo own-port",
+      "purpose": "Give an app its own number for a port",
+      "notFor": [],
+      "signature": "<ref> --port <port>",
+      "example": "rdc repo own-port <ref> --port <port>",
+      "run": {
+        "kind": "tool",
+        "tool": "repo_own-port"
+      },
+      "terms": [
+        "Give a port of an app its own number on the machine. An app that starts while another one has that number is served at another one, and this gives it its own once it is free. Nothing is stopped; the change comes some seconds later. A number that a deleted app keeps goes only after a person has agreed, since that app then comes back at another port."
       ]
     },
     {
@@ -4536,6 +4564,20 @@
         "reach a database from my computer",
         "port forwarding",
         "open a container port locally"
+      ]
+    },
+    {
+      "path": "repo undelete",
+      "purpose": "Bring back a deleted repository that a machine still keeps",
+      "notFor": [],
+      "signature": "<name> [--as <name>]",
+      "example": "rdc repo undelete <name> [--as <name>]",
+      "run": {
+        "kind": "tool",
+        "tool": "repo_undelete"
+      },
+      "terms": [
+        "Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more than one machine keeps it. It comes back stopped, under its GUID, with its data, its settings and its secrets. Its config entry, its autostart and the backup schedule of the machine come back too, and its cloud backups are no longer marked for deletion. A machine keeps a deleted original for at least seven days. The command 'rdc repo deleted list' shows until when."
       ]
     },
     {
@@ -5537,25 +5579,31 @@
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "es | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | yes | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository and its data: its containers, volumes and image on the machine are destroyed. |\n| `repo_diff` | no | Git-style file-level diff between two forked repositories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows recorded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with"
+      "text": "es | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | yes | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. |\n| `repo_deleted_list` | no | List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. |\n| `repo_diff` | no | Git-style file-level diff between two forked repositories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows rec"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": " a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. |\n| `repo_opens` | no | List the file opens recorded for a repository in a time window: time, process and path, with sensitive paths marked. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to anothe"
+      "text": "orded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. |\n| `repo_opens` | no | List the file opens recorded for a repository in a t"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "r machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes | Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | yes | Reclaim datastore pool space from mounted repositories (online, zero downtime). |\n| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). |"
+      "text": "ime window: time, process and path, with sensitive paths marked. |\n| `repo_own-port` | no | Give a port of an app its own number on the machine. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to another machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes | Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | yes | Reclaim datastore pool space from mounted repositories (online, zero downtime). |\n| `repo_undelete` | no | Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more t"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "96 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit."
+      "text": "han one machine keeps it. |\n| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). |"
+    },
+    {
+      "title": "MCP Tool Reference",
+      "heading": "Remote and local tools",
+      "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
+      "text": "99 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit."
     },
     {
       "title": "MCP Tool Reference",
@@ -6096,7 +6144,7 @@
       "title": "Machine-to-Machine Copies",
       "heading": "See what a push left",
       "url": "/en/docs/backup-restore-machine-copy#see-what-a-push-left",
-      "text": "```bash\nrdc repo list --machine server-1\n```\n\nThe copy appears under its own name. A second row with a raw GUID is the retained base that makes the next push incremental. `rdc backup list --machine <machine>` reads only the `hot/` and `cold/` folders of scheduled runs, so it does not show a pushed copy.\n\nMigrate: ```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nMigration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass `--keep-source` to retain them. Push leaves the source untouched.\n\n| Option | Effect |\n|--------|--------|\n| `--provision <provider>` | Create the target through a provider such as `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--skip-dns` | Skip updating DNS records |\n| `--bwlimit`, `--delta-base`, `--strategy` | As for push |"
+      "text": "```bash\nrdc repo list --machine server-1\n```\n\nThe copy appears under its own name. A second row with a raw GUID is the retained base that makes the next push incremental. `rdc backup list --machine <machine>` reads only the `hot/` and `cold/` folders of scheduled runs, so it does not show a pushed copy.\n\nMigrate: ```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nMigration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository: nothing runs on the old machine afterwards. Its disk is kept there for at least 7 days, or with `--keep-source` until a person deletes it. See [the old disk](/en/docs/repositories-migrate#the-old-disk). Push leaves the source untouched.\n\n| Option | Effect |\n|--------|--------|\n| `--provision <provider>` | Create the target through a provider such as `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--skip-dns` | Skip updating DNS records |\n| `--bwlimit`, `--delta-base`, `--strategy` | As for push |"
     },
     {
       "title": "Backup Retention and Storage",
@@ -6127,7 +6175,7 @@
       "title": "Backup Retention and Storage",
       "heading": "After a repository is deleted",
       "url": "/en/docs/backup-restore-retention#after-a-repository-is-deleted",
-      "text": "| Deleted | Its cloud backups |\n|---------|-------------------|\n| An app | After the [delay for deletions](#delayed-destruction), the newest snapshots are kept for 90 days, then they expire. With `rdc repo delete my-app --purge-backups`, all of them are deleted when the delay ends |\n| A fork | They stay and count against the plan quota until they are deleted |\n\nThe snapshots of a deleted fork are stored with those of its app. A person deletes them one by one, as above. `rdc backup purge my-app` deletes all of them together, with every backup of the app, when the delay for deletions ends."
+      "text": "| Deleted | Its cloud backups |\n|---------|-------------------|\n| An app | While its machine keeps the disk, at least 7 days, they stay as they are. After that and the [delay for deletions](#delayed-destruction), the newest snapshots are kept for 90 days, then they expire. With `rdc repo delete my-app --now --purge-backups`, all of them are deleted when the delay ends |\n| A fork | They stay and count against the plan quota until they are deleted |\n\nThe snapshots of a deleted fork are stored with those of its app. A person deletes them one by one, as above. `rdc backup purge my-app` deletes all of them together, with every backup of the app, when the delay for deletions ends."
     },
     {
       "title": "Backup Retention and Storage",
@@ -7249,7 +7297,13 @@
       "title": "CCPA Compliance",
       "heading": "Consumer Rights Mapping",
       "url": "/en/docs/legal-ccpa#consumer-rights-mapping",
-      "text": "| CCPA Right | Requirement | Rediacc Capability |\n|-----------|-------------|-------------------|\n| Right to know (1798.100) | Disclose categories and purposes of data collected | Audit logs track all data operations. Self-hosted: your organization retains full visibility into what data exists in each repository. |\n| Right to delete (1798.105) | Delete consumer's personal information on request | `rdc repo delete` cryptographically erases the encrypted repository. Fork deletion removes cloned copies. |\n| Right to opt-out (1798.120) | Do not sell or share personal information | Repository data stays on the customer's servers. Rediacc receives it only as encrypted backups, if the customer uses its hosted backup storage, and as what the hosted command service and the AI chat read, if the customer uses them. Rediacc does not sell personal information. The config store is encrypted on the client, so its server cannot read it. |\n| Data security (1798.150) | Implement reasonable security measures | Per-repository AES-256 encryption at rest, network isolation, SSH-only access, isolated Docker daemons, audit logging. The config store is encrypted on the client. |"
+      "text": "| CCPA Right | Requirement | Rediacc Capability |\n|-----------|-------------|-------------------|\n| Right to know (1798.100) | Disclose categories and purposes of data collected | Audit logs track all data operations. Self-hosted: your organization retains full visibility into what data exists in each repository. |\n| Right to delete (1798.105) | Delete consumer's personal information on request | `rdc repo delete` stops an app and removes its encrypted volume after at least 7 days. To erase it without this wait, a person adds `--now` at a terminal. A deleted fork is removed at once. [Erasure](/en/docs/legal-gdpr#erasure) names the copies that stay until they are handled. |\n| Right to opt-out (1798.120) | Do not sell or share personal information | Repository data stays on the customer's servers. Rediacc receives it only as encrypted backups, if the customer uses its hosted backup storage, and as what the hosted command service and the AI chat read, if the customer uses them. Rediacc does not sell personal information. The config store is encrypted on the client, so its server cannot read it. |\n| Data security (1798.150) | Implement reasonable security measures | Per-repository AES-"
+    },
+    {
+      "title": "CCPA Compliance",
+      "heading": "Consumer Rights Mapping",
+      "url": "/en/docs/legal-ccpa#consumer-rights-mapping",
+      "text": "256 encryption at rest, network isolation, SSH-only access, isolated Docker daemons, audit logging. The config store is encrypted on the client. |"
     },
     {
       "title": "CCPA Compliance",
@@ -7329,19 +7383,25 @@
       "title": "GDPR Compliance",
       "heading": "Article Mapping",
       "url": "/en/docs/legal-gdpr#article-mapping",
-      "text": "| Article | Requirement | Rediacc capability |\n|---------|-------------|--------------------|\n| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Each repository is encrypted at rest with its own key. |\n| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), erasure | Delete personal data on request | `rdc repo delete` removes a repository and its data from the machine. See Erasure below for backups. |\n| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), by design | Privacy by default | Encryption is always on. Repositories are isolated from each other. The config store is encrypted on the client. |\n| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), processor | Third-party processing | Forks and clones stay on the customer's machines. Backups go to destinations the customer chooses; Rediacc's hosted store runs at Cloudflare, a US company, and receives them encrypted. Rediacc is the processor of what the hosted command service and the AI chat read. |\n| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), records | Processing records | The audit log covers authentication, API tokens, config store "
+      "text": "| Article | Requirement | Rediacc capability |\n|---------|-------------|--------------------|\n| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Each repository is encrypted at rest with its own key. |\n| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), erasure | Delete personal data on request | `rdc repo delete` stops an app, and its machine removes the disk after at least 7 days, or at once when a person adds `--now`. See Erasure below. |\n| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), by design | Privacy by default | Encryption is always on. Repositories are isolated from each other. The config store is encrypted on the client. |\n| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), processor | Third-party processing | Forks and clones stay on the customer's machines. Backups go to destinations the customer chooses; Rediacc's hosted store runs at Cloudflare, a US company, and receives them encrypted. Rediacc is the processor of what the hosted command service and the AI chat read. |\n| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), records | Processing records | The audit log cov"
     },
     {
       "title": "GDPR Compliance",
       "heading": "Article Mapping",
       "url": "/en/docs/legal-gdpr#article-mapping",
-      "text": "operations, licensing and machine operations, with JSON export from the portal activity page. |\n| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), security | Appropriate technical measures | Encryption at rest, per-repository isolation, SSH-only machine access, scoped API tokens and optional two-factor authentication. |\n| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), breach notification | 72-hour notification | Incident clocks count 72 hours from awareness, and staged reports map their fields to Art. 33(3). |"
+      "text": "ers authentication, API tokens, config store operations, licensing and machine operations, with JSON export from the portal activity page. |\n| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), security | Appropriate technical measures | Encryption at rest, per-repository isolation, SSH-only machine access, scoped API tokens and optional two-factor authentication. |\n| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), breach notification | 72-hour notification | Incident clocks count 72 hours from awareness, and staged reports map their fields to Art. 33(3). |"
     },
     {
       "title": "GDPR Compliance",
       "heading": "Erasure",
       "url": "/en/docs/legal-gdpr#erasure",
-      "text": "`rdc repo delete` removes the repository volume on the machine. Two things outlive it unless handled:\n\n- **Cloud backups** expire on their own schedule. Add `--purge-backups` to have them deleted sooner: the deletion starts when the account's [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction) ends, after 7 days by default. With a delay of 0 it starts at once.\n- **Archived config entries.** A deleted fork's config entry stays restorable until it is purged with `rdc repo admin archive purge <name>`, which also deletes its disk key.\n\nCopies on other machines, backups at other destinations and exports remain the customer's to remove."
+      "text": "A request usually concerns one person. Delete the records of that person in the app itself. Copies made earlier still contain them: forks, backups and the disks listed below.\n\n`rdc repo delete` stops an app, and its machine keeps the encrypted volume for at least 7 days, so that a mistake can be undone. To erase an app without this wait, a person runs `rdc repo delete <repo>@<machine> --now` at a terminal. The same command ends the wait of an app that is already deleted. The volume of a fork is removed at once.\n\nThese outlive the volume unless handled:"
+    },
+    {
+      "title": "GDPR Compliance",
+      "heading": "Erasure",
+      "url": "/en/docs/legal-gdpr#erasure",
+      "text": "- **Cloud backups** expire on their own schedule. A person adds `--now --purge-backups` to have them deleted sooner: the deletion starts when the account's [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction) ends, after 7 days by default. With a delay of 0 it starts at once.\n- **Config entries.** The config entry of a deleted app or fork stays, with the disk key that opens its backups, until it is purged, for example with `rdc repo admin archive purge <name>`. After `--now`, the command shows how to erase the key as well.\n- **Old disks after a move.** `rdc repo migrate` leaves the old disk on the old machine for at least 7 days, and with `--keep-source` until a person deletes it. `rdc repo deleted list` shows every disk that is kept, with the earliest time of its removal.\n- **Copies that were put aside.** A copy that a push or a pull [put aside](/en/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) stays until a person deletes it.\n\nCopies on other machines, backups at other destinations and exports remain the customer's to remove."
     },
     {
       "title": "GDPR Compliance",
@@ -8635,13 +8695,13 @@
       "title": "Pruning",
       "heading": "Safety",
       "url": "/en/docs/pruning#safety",
-      "text": "- **Several configs.** Both flags read every config file on the computer, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.\n- **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>`. After 90 days both prune commands delete the entry, unless it holds the only copy of its disk key. Such an entry goes only when a person purges it with `rdc repo admin archive purge <guid>`.\n- **Grace period for images.** Both flags leave the image of an archived repository on the machine for 7 days, unless `--force` is given. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days. When the clocks of the computer and the machine differ, the earlier one counts.\n- **Whole machines and datastores.** `rdc machine deprovision` and `rdc datastore delete` are refused while an image inside is not named by the current config, or when the images cannot be listed. `--force` does not change that. A machine that is gone or no longer answers leav"
+      "text": "- **Several configs.** Both flags read every config file on the computer, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.\n- **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>`. After 90 days both prune commands delete the entry, unless it holds the only copy of its disk key. Such an entry goes only when a person purges it with `rdc repo admin archive purge <guid>`.\n- **Grace period for images.** Both flags leave the image of an archived repository on the machine for 7 days, unless `--force` is given. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days. When the clocks of the computer and the machine differ, the earlier one counts.\n- **Whole machines and datastores.** `rdc machine deprovision` and `rdc datastore delete` are refused while an image inside is not named by the current config, while a deleted app is still kept there, or when the images cannot be listed. `--force` does not change that. A machi"
     },
     {
       "title": "Pruning",
       "heading": "Safety",
       "url": "/en/docs/pruning#safety",
-      "text": "es the config with `rdc machine remove`, which destroys nothing."
+      "text": "ne that is gone or no longer answers leaves the config with `rdc machine remove`, which destroys nothing."
     },
     {
       "title": "Quick Start",
@@ -8692,7 +8752,7 @@
       "heading": "RDC CLI Cheat Sheet",
       "about": "Quick reference for the rdc commands used on every deployment. Add --help to any command for the full option set.",
       "url": "/en/docs/rdc-cheat-sheet",
-      "text": "The commands that come up on every deployment, grouped by task. A repository is named by a ref: `name`, `name:tag` for a fork, optionally `name@machine`. Backup and migration commands are on [Backup Cheat Sheet](/en/docs/rdc-cheat-sheet-backup). Run any command with `--help` for every option.\n\nRepository lifecycle: | Command | Description |\n|---------|-------------|\n| `rdc repo create <repo> -m <machine> --size <size>` | Create a repository |\n| `rdc repo up <repo>` | Mount and deploy a repository |\n| `rdc repo down <repo>` | Stop a repository; `--unmount` also locks it |\n| `rdc repo list [-m <machine>]` | List repositories |\n| `rdc repo fork <repo> --tag <tag>` | Near-instant fork that shares unchanged data; `--up` starts it |\n| `rdc repo promote <repo>:<tag>` | Promote a validated fork to production |\n| `rdc repo resize <repo> --size <size>` | Resize a stopped repository; `repo expand` grows a running one |\n| `rdc repo delete <repo>` | Delete a repository |"
+      "text": "The commands that come up on every deployment, grouped by task. A repository is named by a ref: `name`, `name:tag` for a fork, optionally `name@machine`. Backup and migration commands are on [Backup Cheat Sheet](/en/docs/rdc-cheat-sheet-backup). Run any command with `--help` for every option.\n\nRepository lifecycle: | Command | Description |\n|---------|-------------|\n| `rdc repo create <repo> -m <machine> --size <size>` | Create a repository |\n| `rdc repo up <repo>` | Mount and deploy a repository |\n| `rdc repo down <repo>` | Stop a repository; `--unmount` also locks it |\n| `rdc repo list [-m <machine>]` | List repositories |\n| `rdc repo fork <repo> --tag <tag>` | Near-instant fork that shares unchanged data; `--up` starts it |\n| `rdc repo promote <repo>:<tag>` | Promote a validated fork to production |\n| `rdc repo resize <repo> --size <size>` | Resize a stopped repository; `repo expand` grows a running one |\n| `rdc repo delete <repo>` | Delete a repository. The disk of an app is kept for at least 7 days |\n| `rdc repo undelete <repo>` | Bring back a deleted app |"
     },
     {
       "title": "RDC CLI Cheat Sheet",
@@ -8884,19 +8944,25 @@
       "title": "Repository resource limits",
       "heading": "Fork egress",
       "url": "/en/docs/repositories-limits#fork-egress",
-      "text": "A single name must be one: `com`, `github.io` or `127.1` are refused for an agent. A name an agent gave opens at most 32 public addresses, and is looked up again every few minutes. The policy works by address. A name behind a shared front end, such as a CDN, also opens the other sites there.\n\nA fork does not reach the rest of its own machine either: not another repository, not the router, not a mail server of the host. An app that calls its own public name, for example a login page at `auth-test.example.com`, needs that name in the policy. If the name leads to this machine and an agent gave it, only ports 80 and 443 open. A machine behind a router of its own (NAT) does not know its public address, so there every port of that address opens. The fork can then use whatever any app on this machine offers to the public on the web, the real app included.\n\nThe policy covers the containers. The terminal of the fork has a setting of its own: `--egress-shells bound`, which is the default, keeps it under the same policy. Leave it there when an AI agent works in the fork.\n\nA container in a fork uses `--network host` or `none`. Other Docker networks are refused while its network is limited."
+      "text": "A name must be the name of one host: `com`, `github.io` or `127.1` are refused for an agent. A name an agent gave opens at most 32 public addresses, and is looked up again every few minutes. The policy works by address. A name behind a shared front end, such as a CDN, also opens the other sites there.\n\nA fork does not reach the rest of its own machine either: not another repository, not the router, not a mail server of the host. An app that calls its own public name, for example a login page at `auth-test.example.com`, needs that name in the policy. If the name leads to this machine and an agent gave it, only ports 80 and 443 open. A machine behind a router of its own (NAT) does not know its public address, so there every port of that address opens. The fork can then use whatever any app on this machine offers to the public on the web, the real app included.\n\nThe policy covers the containers. The terminal of the fork has a setting of its own: `--egress-shells bound`, which is the default, keeps it under the same policy. Leave it there when an AI agent works in the fork."
+    },
+    {
+      "title": "Repository resource limits",
+      "heading": "Fork egress",
+      "url": "/en/docs/repositories-limits#fork-egress",
+      "text": "A container in a fork uses `--network host` or `none`. Other Docker networks are refused while its network is limited."
     },
     {
       "title": "Repository resource limits",
       "heading": "Fork workers",
       "url": "/en/docs/repositories-limits#fork-workers",
-      "text": "A fork holds back the services that send mail, run schedules or work through a queue. `renet compose up` leaves them out, and Docker refuses every other start of one. If an `up()` needs one of them, for example with `renet compose exec worker`, it fails and names the service. A command of its own still runs in the image of a worker, such as a migration: `renet compose run worker bin/migrate`. A service is recognized in two ways:\n\n- It has the `rediacc.park` label.\n- Its name contains one of these as a whole word: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. A plural or a number behind the word counts too, as in `mail-worker-2` or `webhooks`. So does `mail` followed by another word, as in `mail-sender`. Part of a word does not count: `micronaut` keeps running.\n\nA service that is not recognized is not held back, even when it sends mail by itself. Give it the label `rediacc.park` to name it. The other way round, a service that only has the name of a worker, such as a message broker called `queue`, gets `rediacc.park: none` and starts."
+      "text": "A fork holds back the services that send mail, run schedules or work through a queue. `renet compose up` leaves them out, and Docker refuses every other start of one. If an `up()` needs one of them, for example with `renet compose exec worker`, it fails and names the service. A command of its own still runs in the image of a worker, such as a migration: `renet compose run worker bin/migrate`. A service is recognized in two ways:\n\n- It has the `rediacc.park` label.\n- Its name contains one of these as a whole word: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. A plural or a number behind the word counts too, as in `mail-worker-2` or `webhooks`. So does `mail` followed by another word, as in `mail-sender`. Part of a word does not count: `micronaut` keeps running.\n\nA service that is not recognized is not held back, even when it sends mail by itself. Give it the label `rediacc.park` to name it. The other way round, a service that only has the name of a worker, such as a message broker called `queue`, needs the label `rediacc.park: none` to start."
     },
     {
       "title": "Repository resource limits",
       "heading": "Fork workers",
       "url": "/en/docs/repositories-limits#fork-workers",
-      "text": "`rdc repo policy set shop:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.\n\nOn a Kubernetes cluster, the next start resumes the CronJobs and workers that Rediacc had stopped. A CronJob that was suspended by somebody else stays suspended, and the command names it. The network policy of a fork does not cover a cluster: `--egress` has no effect on its pods.\n\n| What happens to the fork | Its network policy and its workers |\n|---|---|\n| Forked again, or pushed to another machine | The new copy starts with `registry` and `held` |\n| Moved with `rdc repo migrate` | Both go with it. If it was on that machine before and a person set both, the narrower one counts |\n| Promoted | The app is an original and runs its workers. Its old data becomes a fork with `registry` and `held` |"
+      "text": "`rdc repo policy set shop:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.\n\nOn a Kubernetes cluster, the next start resumes the CronJobs and workers that Rediacc had stopped. A CronJob that was suspended by somebody else stays suspended, and the command names it. The network policy of a fork does not cover a cluster: `--egress` has no effect on its pods.\n\n| What happens to the fork | Its network policy and its workers |\n|---|---|\n| Forked again, or pushed to another machine | The new copy starts with `registry` and `held` |\n| Moved with `rdc repo migrate` | Both go with it. If a person has set one of them on each of the two machines, the narrower setting counts |\n| Promoted | The app is an original and runs its workers. Its old data becomes a fork with `registry` and `held` |"
     },
     {
       "title": "Repository resource limits",
@@ -8921,19 +8987,31 @@
       "heading": "Migrate a repository",
       "about": "Move a repository to another machine with a short stop, and clean up leftovers after failed operations.",
       "url": "/en/docs/repositories-migrate",
-      "text": "`rdc repo migrate` moves a repository from one machine to another. The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes.\n\n```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nHow a migration runs: 1. **Pre-copy.** Data is transferred while the repository keeps running on the source.\n2. **Cutover.** The repository stops on the source, a final pass syncs the remaining changes, and the repository starts on the target.\n3. **Switch.** Routing points at the new machine and DNS is updated, unless `--skip-dns` is given.\n\nBy default the source images are deleted once the move succeeds. Pass `--keep-source` to keep them.\n\n![Repository Live Migration](/img/repo-migrate-flow.svg)"
+      "text": "`rdc repo migrate` moves a repository from one machine to another. The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes.\n\n```bash\nrdc repo migrate my-app@server-1 --to server-2\n```\n\nHow a migration runs: 1. **Pre-copy.** Data is transferred while the repository keeps running on the source.\n2. **Cutover.** The repository stops on the source, a final pass syncs the remaining changes, and the repository starts on the target.\n3. **Switch.** Routing points at the new machine and DNS is updated, unless `--skip-dns` is given.\n\nAn app moves together with its forks. All of them are copied first, while they run. Then each one stops, moves and starts by itself, the app first. When the disk is encrypted and the config has no password for it, the password is asked for before anything is copied.\n\nBoth machines need a version of Rediacc that knows this move. When one has an older version, nothing is copied, and the command names the machine to update: `rdc machine setup <machine>`."
+    },
+    {
+      "title": "Migrate a repository",
+      "heading": "The old disk",
+      "url": "/en/docs/repositories-migrate#the-old-disk",
+      "text": "The old machine keeps the disk of each app for at least 7 days after its start on the new machine, and longer when its last backup is not old enough. Nothing starts from it. `rdc repo deleted list` shows it with its end. With `--keep-source` it stays until a person deletes it, at a terminal: `rdc repo delete my-app@server-1 --now`.\n\nTo go back, delete the app on the new machine first, so that two of it never take new data, and then bring back the old disk:\n\n```bash\nrdc repo delete my-app@server-2\nrdc repo undelete my-app@server-1\n```\n\nWhat was written on the new machine is not on the old disk. To take the app back with that data, move it back with `rdc repo migrate`. That needs the old disk to be gone first, and copies everything again."
+    },
+    {
+      "title": "Migrate a repository",
+      "heading": "When a move breaks off",
+      "url": "/en/docs/repositories-migrate#when-a-move-breaks-off",
+      "text": "The command says where the app and each fork is: on the old machine, on the new one, or stopped in between with its data complete. Next to each stands the command that goes on. In most cases it is the same `rdc repo migrate` again, which asks both machines and continues where the move stopped.\n\nTo give up a move while the app is still on the old machine, name the same target with `--abandon`:\n\n```bash\nrdc repo migrate my-app --to server-2 --abandon\n```\n\nThe app stays where it is, and the copy that waits on the target is deleted. A move that is further is refused, with the command that finishes it.\n\n![Repository Live Migration](/img/repo-migrate-flow.svg)"
     },
     {
       "title": "Migrate a repository",
       "heading": "Options",
       "url": "/en/docs/repositories-migrate#options",
-      "text": "| Option | Description |\n|---|---|\n| `--to <place>` | Destination machine or cluster |\n| `--provision <provider>` | Provision the target through a cloud provider first, for example `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--bwlimit <limit>` | Transfer cap, for example `12.5M`, `12Mi` or `100Mbps` |\n| `--skip-dns` | Leave DNS records unchanged |\n| `--keep-source` | Keep the source images after a successful move |\n| `--delta-base <guid>`, `--strategy <strategy>` | Advanced control of the cutover delta. See [delta transfer](/en/docs/repo-branching-delta) |"
+      "text": "| Option | Description |\n|---|---|\n| `--to <place>` | Destination machine or cluster |\n| `--provision <provider>` | Provision the target through a cloud provider first, for example `hetzner` or `linode` |\n| `--checkpoint` | Not accepted in this version. The app starts from its disk |\n| `--bwlimit <limit>` | Transfer cap, for example `12.5M`, `12Mi` or `100Mbps` |\n| `--skip-dns` | Leave DNS records unchanged |\n| `--keep-source` | Keep the old disk until a person deletes it. Without this option it goes after at least 7 days |\n| `--abandon` | Give up a move that broke off, while the app is still on the old machine |\n| `--delta-base <guid>`, `--strategy <strategy>` | Advanced control of the cutover delta. See [delta transfer](/en/docs/repo-branching-delta) |"
     },
     {
       "title": "Migrate a repository",
       "heading": "Push or migrate",
       "url": "/en/docs/repositories-migrate#push-or-migrate",
-      "text": "| | `repo push` | `repo migrate` |\n|---|---|---|\n| Operation | Copy | Move |\n| Source afterwards | Unchanged | Removed unless `--keep-source` |\n| Downtime | None | Brief cutover |\n| DNS update | No | Yes, unless `--skip-dns` |\n| Typical use | Backup, staging clone | Machine replacement |\n\nClean up leftovers: After deleting repositories or recovering from failed operations, orphaned mount directories and lock files can remain. Preview, then remove them:\n\n```bash\nrdc machine prune server-1 --dry-run\nrdc machine prune server-1\n```\n\nOnly resources with no matching repository image are removed, and non-empty mount directories are never removed. See [Pruning](/en/docs/pruning) for the full set of options."
+      "text": "| | `repo push` | `repo migrate` |\n|---|---|---|\n| Operation | Copy | Move |\n| Source afterwards | Unchanged | Stopped, its disk kept for at least 7 days, or with `--keep-source` until a person deletes it |\n| Downtime | None | Brief cutover |\n| DNS update | No | Yes, unless `--skip-dns` |\n| Typical use | Backup, staging clone | Machine replacement |\n\nClean up leftovers: After deleting repositories or recovering from failed operations, orphaned mount directories and lock files can remain. Preview, then remove them:\n\n```bash\nrdc machine prune server-1 --dry-run\nrdc machine prune server-1\n```\n\nOnly resources with no matching repository image are removed, and non-empty mount directories are never removed. See [Pruning](/en/docs/pruning) for the full set of options."
     },
     {
       "title": "Repository secrets",
@@ -9014,7 +9092,7 @@
       "title": "Repositories",
       "heading": "Delete",
       "url": "/en/docs/repositories#delete",
-      "text": "```bash\nrdc repo delete my-app\n```\n\nDeleting destroys the repository and its data and cannot be undone. A fork's config entry is archived and can be restored with `rdc repo admin archive restore`. For a grand repository, `--archive-config` archives the entry too. Add `--dry-run` to preview, or `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire."
+      "text": "```bash\nrdc repo delete my-app\n```\n\nAn app is stopped, and its machine keeps the disk for at least 7 days. Until then it comes back with its data, its secrets and its cloud backups:\n\n```bash\nrdc repo deleted list\nrdc repo undelete my-app\n```\n\nA fork is deleted at once, and its data cannot be brought back. A person can delete an app at once as well, with `--now` at a terminal. An AI agent cannot.\n\nAdd `--dry-run` to preview. With `--now`, add `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire."
     },
     {
       "title": "Requirements",
@@ -9489,7 +9567,7 @@
       "heading": "Server Reference: Commands",
       "about": "The rdc commands for repositories, compose, daemons, proxy, status and maintenance on a server, and the few commands run on the server itself.",
       "url": "/en/docs/server-reference-commands",
-      "text": "Every server task has an `rdc` command that runs from the workstation, handles credentials and resolves the machine. A few commands run on the server itself, inside a Rediaccfile or in a root shell opened with `rdc term connect`. Run any command with `--help` for every flag. For workflows, see [Server Reference](/en/docs/server-reference).\n\nRepositories: | Task | Command |\n|---|---|\n| List | `rdc repo list -m server-1` |\n| Details | `rdc repo status my-app` |\n| Create | `rdc repo create my-app -m server-1 --size 2G` |\n| Start (mount, then `up()`) | `rdc repo up my-app` |\n| Stop (`down()`) | `rdc repo down my-app` |\n| Fork (ready in seconds, whatever the size) | `rdc repo fork my-app --tag {tag}` |\n| Grow while running | `rdc repo expand my-app --size 4G` |\n| Delete with all data | `rdc repo delete my-app` |"
+      "text": "Every server task has an `rdc` command that runs from the workstation, handles credentials and resolves the machine. A few commands run on the server itself, inside a Rediaccfile or in a root shell opened with `rdc term connect`. Run any command with `--help` for every flag. For workflows, see [Server Reference](/en/docs/server-reference).\n\nRepositories: | Task | Command |\n|---|---|\n| List | `rdc repo list -m server-1` |\n| Details | `rdc repo status my-app` |\n| Create | `rdc repo create my-app -m server-1 --size 2G` |\n| Start (mount, then `up()`) | `rdc repo up my-app` |\n| Stop (`down()`) | `rdc repo down my-app` |\n| Fork (ready in seconds, whatever the size) | `rdc repo fork my-app --tag {tag}` |\n| Grow while running | `rdc repo expand my-app --size 4G` |\n| Delete, with the disk kept for at least 7 days | `rdc repo delete my-app` |\n| Bring back a deleted app | `rdc repo undelete my-app` |"
     },
     {
       "title": "Server Reference: Commands",
@@ -10378,7 +10456,7 @@
       "title": "Live Migration",
       "heading": "Step 2: Migrate it",
       "url": "/en/docs/tutorial-live-migration#step-2-migrate-it",
-      "text": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running.\n\nStep 4: The source is stopped: Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next [delta transfer](/en/docs/tutorial-delta-transfer), so a later push back is cheap."
+      "text": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running.\n\nStep 4: The source is stopped: Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row in the recording with a GUID for a name is not the app. It is a frozen copy that the transfer used. The source also keeps the old disk for at least 7 days, and `rdc repo deleted list` shows it. [The way back](/en/docs/repositories-migrate#the-old-disk) starts from that disk."
     },
     {
       "title": "Live Migration",

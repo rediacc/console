@@ -22,7 +22,7 @@ RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in 
   6. CEPH IS ASKED OF THE WORKERS. The bash decided Ceph was available because VM .21 was running, which a default `ops up` satisfies with bare OS images that carry no client; leg a then died on `rbd: command not found`. `.21` running stays the first refusal, and `preflight_ceph` then requires `/etc/ceph/ceph.conf` and an `rbd` binary on each worker the selected legs use.
   7. LEGS C-E ASSERT ON A LICENCE THIS RUN ISSUED, AND `--seed-repo` ISSUES IT ON THE BASIC FLEET. Every run mints its own login and subscription, so a licence some earlier run left on the worker belongs to another (often deleted) subscription and was issued against whatever address that run used: suspending THIS run's subscription cannot refuse it, its machine never claims a slot on this subscription, and on 2026-10-20 every such blob carried `http://localhost:4800`, which the worker cannot reach (vm:check runs vmc-10201012-3423b9, vmc-10201020-c4d45a, vmc-10201024-439377: assertions 02, 05-07, 09, 10, 14, 16 and 17 failed on a reused grand). The bash reused "the licensed repo already on the machine"; the port never does. Leg a issues the licence in-run when it is selected; otherwise `--seed-repo` runs leg a's issuance step (`repo create drill-repo -m drill-lic-1 --size 1G`) against the bridge-advertised gateway and asserts exit 0. It acts only when `--vm` is on the ops VM network (`vm_check.is_ops_vm_ip`, development-only machines per .claude/agents/ops-vms.md); without either, legs c-e are refused by name.
   8. EVERY MACHINE-SIDE READ IS SCOPED TO THIS RUN'S REPOSITORY GUID. The guid is the one entry `repository license-status` gains across the issuing create. The bash read `find ... | head -1` (ANY blob in the store) for the renewalUrl and `results[*]` across every blob for the renewal outcomes, so a stale blob of a deleted repo decided the leg. The installed blob is read by its exact path (`<store>/repos/<guid>/` or `<store>/datastores/*/repos/<guid>/`), it must be issued to THIS run's subscription, and the renewal assertions read only this guid's result; the other blobs' outcomes are printed as a note.
-  9. THE DRILL REMOVES WHAT IT SEEDED. At the end the seeded repo is deleted (`repo delete drill-repo -y`) and its licence state purged with `lib.purge_license_state_script`, which proves the guid is gone from renet's own enumeration first; both are assertions. Nothing outside this run's guid is touched. The bash left the repo and, through renet keeping a deleted repo's blobs, a blob that every later renewal retried.
+  9. THE DRILL REMOVES WHAT IT SEEDED. At the end the seeded repo is deleted (`repo delete drill-repo --now -y`) and its licence state purged with `lib.purge_license_state_script`, which proves the guid is gone from renet's own enumeration first; both are assertions. Nothing outside this run's guid is touched. The bash left the repo and, through renet keeping a deleted repo's blobs, a blob that every later renewal retried.
  10. "NO RDC CONFIG" MEANS NO FILE. The bash tested `test ! -e ~/.config/rediacc`, so an empty directory (one sat on the ops worker since 2026-10-15) read as a config. The machine holds no config when no FILE exists under `/root/.config/rediacc` or `~/.config/rediacc`; the files found are printed.
 """
 
@@ -582,7 +582,7 @@ class License:
             return
         d.step("Removing the seeded repo and its licence state")
         self.seed_removed = True
-        d.run([self.rdc, "repo", "delete", REPO_NAME, "-y"])
+        d.run([self.rdc, "repo", "delete", REPO_NAME, "--now", "-y"])
         d.assert_exit(0, "the seeded repo is deleted")
         if not self.repo_guid:
             return
@@ -798,7 +798,7 @@ class License:
             # The run stopped before its own removal step; the fixture still goes, reported rather than asserted.
             self.seed_removed = True
             proc = subprocess.run(
-                [self.rdc, "repo", "delete", REPO_NAME, "-y"],
+                [self.rdc, "repo", "delete", REPO_NAME, "--now", "-y"],
                 capture_output=True,
                 text=True,
                 env=self.d.cli_env(),

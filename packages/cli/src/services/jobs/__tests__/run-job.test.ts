@@ -354,23 +354,23 @@ describe('the marker-triggered step', () => {
 
   it('runs on the cutover_complete marker while the job is still running', async () => {
     const machine = fakeMachine();
-    const h = handlers(['migratePlacement']);
+    const h = handlers(['moveArrived']);
     const result = await runJob(
       migrateCall(['push', 'cutover_complete']),
-      [planStep('migratePlacement', { repo: 'web', machine: 'm2' })],
+      [planStep('moveArrived', { repo: 'web', target: 'm2' })],
       { store, steps: stepDeps(machine.claim, h.resolve), mintRequestId: () => 'r1' }
     );
     expect(result.kind).toBe('pending');
-    expect(h.ran).toEqual(['migratePlacement']);
-    expect(store.find(JOB_ID)?.stepsDone).toEqual(['migratePlacement']);
+    expect(h.ran).toEqual(['moveArrived']);
+    expect(store.find(JOB_ID)?.stepsDone).toEqual(['moveArrived']);
   });
 
   it('does not run before the marker, and not on success-only grounds while running', async () => {
     const machine = fakeMachine();
-    const h = handlers(['migratePlacement', 'postRepoUpTasks']);
+    const h = handlers(['moveArrived', 'postRepoUpTasks']);
     await runJob(
       migrateCall(['push']),
-      [planStep('migratePlacement', { repo: 'web', machine: 'm2' }), UP()],
+      [planStep('moveArrived', { repo: 'web', target: 'm2' }), UP()],
       { store, steps: stepDeps(machine.claim, h.resolve), mintRequestId: () => 'r1' }
     );
     expect(h.ran).toEqual([]);

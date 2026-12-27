@@ -58,7 +58,7 @@ export interface ConfigPruneOptions {
   refsOnly?: boolean;
   /** Drop in-grace archives too (mirrors `config repository purge-archived`). */
   purgeArchived?: boolean;
-  /** The only records that may go, by `archiveKeyOf`: those a person has seen. One that was archived since then stays. */
+  /** The only records that may go, by `archiveKeyOf`, expired or with `purgeArchived`; of the others a machine keeps the disk, or nobody was asked. */
   mayGo?: ReadonlySet<string>;
   /**
    * Move repository entries that are placed on no machine into the archive. Never dropped: an entry
@@ -286,7 +286,8 @@ export function classifyArchives(
   const inGrace: ArchiveGraceEntry[] = [];
   for (const a of archives) {
     const ts = Date.parse(a.deletedAt);
-    if (Number.isNaN(ts)) continue;
+    // A record whose disk a machine still keeps never expires.
+    if (Number.isNaN(ts) || a.asideUntil !== undefined) continue;
     if (ts >= cutoffMs) {
       const daysAgo = Math.floor((now.getTime() - ts) / MS_PER_DAY);
       inGrace.push({
@@ -344,7 +345,7 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   const archive = [...(cfg.resources?.deletedRepositories ?? [])];
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
   const arch: ArchiveClasses = wantArchives
-    ? mutateAndExtractArchives(cfg, options, liveKeyHolders(cfg.resources?.repositories))
+    ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived), options.mayGo)
     : { expired: [], lastKeys: [], inGrace: [] };
 
   const goneMachineRepos = findGoneMachineRepos(cfg);
@@ -487,7 +488,9 @@ function archiveFamilies(cfg: RdcConfig, gone: readonly { name: string }[]): voi
   for (const { name } of gone) {
     const keys = Object.keys(families[name]?.tags ?? {}).map((tag) => `${name}:${tag}`);
     archived.push(
-      ...keys.filter((key) => key in flat).map((key) => buildArchivedRecord(key, flat[key], false))
+      ...keys
+        .filter((key) => key in flat)
+        .map((key) => buildArchivedRecord(key, flat[key], { isDeleted: false }))
     );
     delete families[name];
     if (cfg.state?.repos) delete cfg.state.repos[name];
@@ -546,15 +549,17 @@ function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix:
 /** Classify and remove expired archives from `cfg` in-place; return both lists. */
 function mutateAndExtractArchives(
   cfg: RdcConfig,
-  { purgeArchived, mayGo }: ConfigPruneOptions,
-  holders: readonly KeyHolder[]
+  purgeAll: boolean,
+  mayGo?: ReadonlySet<string>
 ): ArchiveClasses {
   const all = cfg.resources?.deletedRepositories ?? [];
-  const found: ArchiveClasses = purgeArchived
+  const found: ArchiveClasses = purgeAll
     ? { expired: all, lastKeys: [], inGrace: [] }
-    : classifyArchives(all, holders);
-  const expired = found.expired.filter((a) => mayGo?.has(archiveKeyOf(a)) ?? true);
-  const cls = { ...found, expired };
+    : classifyArchives(all, liveKeyHolders(cfg.resources?.repositories));
+  const cls = {
+    ...found,
+    expired: found.expired.filter((a) => mayGo?.has(archiveKeyOf(a)) ?? true),
+  };
   if (cfg.resources && cls.expired.length > 0) {
     // By record, not by GUID: a repository that was restored and deleted again has a second, younger one.
     cfg.resources.deletedRepositories = all.filter((a) => !cls.expired.includes(a));

@@ -90,6 +90,8 @@ function refusalFor(cluster: string, machine: string, gone: string | undefined):
   return {
     unnamed: (count, images) =>
       t('commands.cluster.destroy.unnamedImages', { cluster, machine, count, images }),
+    deleted: (count, apps) =>
+      t('commands.cluster.destroy.deletedApps', { cluster, machine, count, apps }),
     unnamedKube: (count, apps) =>
       t('commands.cluster.destroy.unnamedKube', { cluster, machine, count, apps }),
     putAside: (count, copies, command) =>

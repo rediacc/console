@@ -7,7 +7,11 @@ vi.mock('../../i18n/index.js', () => ({
     params ? `${key}:${JSON.stringify(params)}` : key,
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { applyDefaults: () => Promise.resolve({ team: 't' }) },
+  configService: {
+    applyDefaults: () => Promise.resolve({ team: 't' }),
+    listRepositories: () => Promise.resolve([]),
+    listArchivedRepositories: () => Promise.resolve([]),
+  },
 }));
 vi.mock('../../remote/vscode/index.js', () => ({
   generateConnectionName: () => 'c',

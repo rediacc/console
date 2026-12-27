@@ -13,6 +13,7 @@ import {
   type RenetFunctionName,
 } from '@rediacc/shared/renet-contract/data/functions.generated';
 import type { RenetAccess } from '../renet/renet-execution.js';
+import { deletedFunction } from '../repo/deleted-contract.js';
 
 export const RENET_FUNCTION_ACCESS: Record<RenetFunctionName, RenetAccess> = {
   backup_browse: 'read-only',
@@ -146,7 +147,10 @@ export function renetAccessFor(
   functionName: string | undefined,
   params?: Record<string, unknown>
 ): RenetAccess {
-  if (functionName === undefined || !KNOWN_FUNCTIONS.has(functionName)) return 'read-only';
+  if (functionName === undefined) return 'read-only';
+  const byHand = deletedFunction(functionName);
+  if (byHand) return byHand.access;
+  if (!KNOWN_FUNCTIONS.has(functionName)) return 'read-only';
   if (functionName === 'machine_converge_runtime' && params?.dry_run === true) return 'read-only';
   return RENET_FUNCTION_ACCESS[functionName as RenetFunctionName];
 }

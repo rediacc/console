@@ -162,6 +162,14 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     reason:
       'Tells the images of this config from the others by its repositories and its archive, and expires archive records.',
   },
+  'repo undelete': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories', 'deletedRepositories')],
+    resources: true,
+    required: sections('repositories', 'deletedRepositories'),
+    reason:
+      'Takes the record of the deleted repository out of the archive and makes it live again.',
+  },
   'machine deprovision': {
     kind: 'leaves',
     leaves: [...BASE_MACHINE, ...sections('repositories')],

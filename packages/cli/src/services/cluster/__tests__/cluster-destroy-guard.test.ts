@@ -260,6 +260,9 @@ describe.each(['kvm', 'cloud'])('cluster destroy on %s is refused', (provider) =
         `"prod-w-2".*1 Kubernetes.*: ${FOREIGN} \\(shop, cluster prod\\).*Nothing was destroyed`
       )
     );
+    const gone = { guid: OWN, repo_name: 'old', kubernetes: false, deleted: true };
+    h.all['prod-w-2'] = { repositories: [gone] };
+    await refused(/"prod-w-2".*1 app\(s\) that were deleted.*\(old\).*Nothing was destroyed/);
     h.all['prod-w-2'] = { repositories: [], error: 'repos: EACCES' };
     await refused(/"prod-w-2".*repos: EACCES/);
   });

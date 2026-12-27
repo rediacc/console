@@ -8,7 +8,7 @@
  * and `config-resources.ts` stays under its max-lines budget.
  */
 
-import { archivedRecordOf } from '@rediacc/shared/config-slices';
+import { type ArchiveReason, archivedRecordOf } from '@rediacc/shared/config-slices';
 import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import { RESERVED_TAG } from '@rediacc/shared/ref';
 import type { ArchivedRepository, RepositoryConfig } from '../../types/index.js';
@@ -126,27 +126,33 @@ export function buildGuidMap(repos: Record<string, RepositoryConfig>): Record<st
  *
  * Archives exist to preserve identity (`repositoryGuid` plus the LUKS
  * credential), so a backup taken before the delete stays decryptable. Deploy-time
- * `secrets` are out of scope and are scrubbed here so they cannot survive a
- * delete-then-restore cycle. An entry that nobody has deleted (`isDeleted: false`, `config prune`)
- * keeps them, and gets them back with a restore. Runtime status riding along is harmless: the archive
+ * `secrets` of a deleted one go along only while a machine keeps the disk (`aside`); an entry that nobody has deleted
+ * (`isDeleted: false`, `config prune`) keeps them. Runtime status riding along is harmless: the archive
  * schema strips it on reload.
  */
 export function buildArchivedRecord(
   repoKey: string,
   rec: RepositoryConfig,
-  isDeleted = true
+  reason?: ArchiveReason
 ): ArchivedRepository {
   const colon = repoKey.indexOf(':');
   const base = colon === -1 ? repoKey : repoKey.slice(0, colon);
   const tag = rec.tag ?? (colon === -1 ? RESERVED_GRAND_TAG : repoKey.slice(colon + 1));
-  return archivedRecordOf(rec, base, tag, new Date().toISOString(), isDeleted);
+  return archivedRecordOf(rec, base, tag, new Date().toISOString(), reason);
 }
 
-/** The live record an archived one restores to: the archive-only `name` and `deletedAt` fields dropped. */
+/** The live record an archived one restores to: the fields that only the archive has are dropped. */
 export function restoreArchivedRecord(archived: ArchivedRepository): RepositoryConfig {
-  const { name: originalName, deletedAt, ...repoConfig } = archived;
-  void originalName;
-  void deletedAt;
+  const {
+    name: originalName,
+    deletedAt,
+    asideUntil,
+    asideOn,
+    asideIn,
+    asideLeft,
+    ...repoConfig
+  } = archived;
+  void [originalName, deletedAt, asideUntil, asideOn, asideIn, asideLeft];
   return repoConfig;
 }
 

@@ -133,7 +133,7 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   // Resource-state reads; the rest of both families dispatch to the machine.
   'repo replicate status': { plane: 'config' },
   'repo canary status': { plane: 'config' },
-  // Archived-record bookkeeping: list/restore/purge read and write the config's archive map and nothing else (repo-admin.ts imports no executor or SSH). These
+  // Archived-record bookkeeping: list/restore/purge write the config's archive map and nothing else (a purge only asks the machines which disks they still keep). These
   // leaves were `config repository {list,restore,purge}-archived`, config-plane by
   // their old domain's default, and the §5.4 relocation into `repo` silently flipped them to repo's MACHINE default, which made them proxyCapable. Through the proxy that is a wrong-target bug in the §4.9 sense: the effect is the CALLER's config, so a remote `archive purge` would permanently delete the proxy host's archived records instead. The plane gate cannot see this, it
   // checks domains, not leaves, and `repo` plainly reaches machines.

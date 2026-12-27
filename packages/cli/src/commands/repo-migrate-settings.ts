@@ -2,8 +2,10 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { isKnownFork } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
+import { callFailed } from '../services/executor/busy.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
+import type { Moving } from '../services/repo/move.js';
 import { VERSION } from '../version.js';
 import { forkWarnings } from './repo-policy-egress.js';
 
@@ -13,41 +15,62 @@ interface PolicyAnswer extends Record<string, unknown> {
   carried?: string[];
 }
 
+/** What a fork may do on the machine that it leaves, as `repository_policy_set` takes it, or why nobody could read it. */
+interface Carried {
+  allowed?: Record<string, unknown>;
+  error?: string;
+}
+
 /**
- * Take what a fork may do along to its new machine: its network policy and whether its workers run lie beside its record
- * and not in its data. It has to happen after the push and before the first start there. `person` says that somebody at a
- * terminal ordered the migrate: only then the machine lets workers run that a person had let run before.
+ * What a fork may do lies beside its record and not in its data: its network policy, and whether its workers run. Read before the
+ * move, since its disk is aside after it. Undefined for an app of its own, which has none to take along.
+ */
+export async function readForkSettings(member: Moving): Promise<string | undefined> {
+  const repo = await configService.getRepository(member.name);
+  if (!repo || !isKnownFork(repo)) return undefined;
+  let carried: Carried;
+  try {
+    const params = { name: repo.repositoryGuid };
+    const { allowed } = await ask('repository_policy_get', member.from, params, member.datastore);
+    if (allowed?.error) throw new Error(allowed.error);
+    if (!allowed) return undefined;
+    carried = { allowed };
+  } catch (error) {
+    carried = { error: error instanceof Error ? error.message : String(error) };
+  }
+  return JSON.stringify(carried);
+}
+
+/**
+ * Give a fork the settings of {@link readForkSettings} on its new machine, before its first start there. `person` says that
+ * somebody at a terminal ordered the migrate: only then the machine lets workers run that a person had let run before.
  *
  * It never ends the migrate. A fork without its settings starts limited, and that is said with the command to look.
  */
-export async function carryForkSettings(args: {
-  repoKey: string;
-  from: string;
-  to: string;
-  sourceDatastore: string | undefined;
+export async function applyForkSettings(arrival: {
+  member: Moving;
   person: boolean;
+  settings?: string;
 }): Promise<void> {
-  const { repoKey, from, to } = args;
-  const repo = await configService.getRepository(repoKey);
-  if (from === to || !repo || !isKnownFork(repo)) return;
+  const { name, from, to } = arrival.member;
+  if (arrival.settings === undefined) return;
   try {
-    const name = repo.repositoryGuid;
-    const read = await ask('repository_policy_get', from, { name }, args.sourceDatastore);
-    if (read.allowed?.error) throw new Error(read.allowed.error);
-    if (!read.allowed) return;
+    const { allowed, error } = JSON.parse(arrival.settings) as Carried;
+    if (!allowed) throw new Error(error);
+    const repo = await configService.getRepository(name);
     const answer = await ask('repository_policy_set', to, {
-      name,
-      grand: repo.grandGuid,
+      name: arrival.member.guid,
+      grand: repo?.grandGuid,
       lineage_by: 'proven', // the machine judges it by that, and a word that a person gave there stays
-      allowed: JSON.stringify(read.allowed),
-      ...(args.person && { by: 'person' }),
+      allowed: JSON.stringify(allowed),
+      ...(arrival.person && { by: 'person' }),
       through: `rdc ${VERSION}`,
     });
-    sayCarried(repoKey, answer);
+    sayCarried(name, answer);
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
     outputService.warn(
-      t('commands.repo.migrate.settingsNotCarried', { name: repoKey, machine: from, error })
+      t('commands.repo.migrate.settingsNotCarried', { name, machine: from, error })
     );
   }
 }
@@ -81,6 +104,6 @@ async function ask(
     // Its answer decides what comes next, so `--background` must not hand back a ticket here.
     probe: true,
   });
-  if (!result.success || !result.stdout) throw new Error(result.error ?? functionName);
+  if (!result.success || !result.stdout) throw callFailed(result, result.error ?? functionName);
   return parseCapturedJson<PolicyAnswer>(result.stdout);
 }

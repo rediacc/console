@@ -22,6 +22,7 @@ import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
 import { lineageFacts, reportLineage, reportStartProblems } from './lost-fork-marks.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
 import { reportUpAll } from './repo-up-all-result.js';
+import { reportRunsElsewhere } from './runs-elsewhere.js';
 
 /**
  * Ensure DNS records exist for a repo's auto-route domain. Pure HTTP, needs
@@ -306,7 +307,7 @@ export async function handleUpAll(options: {
 
   if (settleHandedBack(result)) return;
   if (result.success) {
-    if (await reportUpAll(result.stdout)) return;
+    if (await reportUpAll(result.stdout, machineName)) return;
     outputService.warn(t('commands.repo.upAll.completed'));
   } else {
     renderLocalExecutionFailure(result, t('commands.repo.upAll.failed'));
@@ -443,7 +444,7 @@ function sayOldPrePromotes(rows: Record<string, unknown>[]): void {
 }
 
 /** The `renderRepoList` step: resolve each repo's display name and print the listing the job produced. */
-async function renderRepoListOutput(output: string | undefined): Promise<void> {
+async function renderRepoListOutput(output: string | undefined, machine: string): Promise<void> {
   const format = getOutputFormat();
   const repositories = parseRepositoryListOutput(output ?? '[]');
   const nameResolver = createRepoNameResolver(await loadGuidMap());
@@ -465,10 +466,14 @@ async function renderRepoListOutput(output: string | undefined): Promise<void> {
     repositories.map((r) => ({ ...r, name: String(r.name) })),
     (guid, serverName) => nameResolver(guid, serverName).name
   );
+  await reportRunsElsewhere(
+    machine,
+    repositories.map((r) => ({ ...r, name: String(r.name) }))
+  );
   outputService.success(t('commands.repo.list.completed'));
 }
 
-bindStepHandler('renderRepoList', ({ output }) => renderRepoListOutput(output));
+bindStepHandler('renderRepoList', ({ output, machine }) => renderRepoListOutput(output, machine));
 
 export async function handleRepoList(options: {
   machine?: string;

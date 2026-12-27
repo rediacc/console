@@ -7,6 +7,7 @@ import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { settleDeletedRepoLicense } from '../services/account/license-retire.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
+import { dropOpenCancel } from '../services/backup/open-mark-cancels.js';
 import { configService } from '../services/config/config-resources.js';
 import { carriesOtherLineage } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
@@ -69,14 +70,17 @@ export async function settleConfigEntry(
  * What `repo delete` does to the repository's cloud backups (plan F8).
  *
  * Default: the lineage is marked orphaned on the server, which keeps its newest snapshots for the
- * orphan window and then expires them. `--purge-backups` deletes them now. A fork shares its
+ * orphan window and then expires them. While the machine still keeps the disk (`keptUntil`), the mark
+ * takes effect only after that, by itself. Sent again, the first mark stays; without `keptUntil` it
+ * counts from now. `--purge-backups` deletes them now. A fork shares its
  * parent's lineage, and so does an app that an older rdc restored: a delete leaves the lineage
  * alone, a purge is refused before anything is deleted, and it is said what stays.
  */
 export async function settleCloudBackups(
   name: string,
   repoConfig: DeletedRepoConfig,
-  purgeBackups: boolean
+  purgeBackups: boolean,
+  keptUntil?: string
 ): Promise<void> {
   if (isFork(repoConfig)) {
     await sayWhatStays(name, repoConfig);
@@ -84,6 +88,8 @@ export async function settleCloudBackups(
   }
   const lineage = repoConfig.grandGuid ?? repoConfig.repositoryGuid;
   const path = `/account/api/v1/backups/lineages/${encodeURIComponent(lineage)}`;
+  // Deleted again, the mark is right again: an open request to take it back must not be sent any more.
+  await dropOpenCancel(lineage);
   if (purgeBackups) {
     const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
     const purged = await purgeLineageRounds(name, lineage, formatSizeBytes);
@@ -107,20 +113,72 @@ export async function settleCloudBackups(
     );
     return;
   }
+  await markOrphaned(name, lineage, `${path}/orphan`, keptUntil);
+}
+
+interface LineageMark {
+  /** When the mark takes effect. */
+  orphanedAt: string;
+  orphanExpiresAt: string;
+}
+
+/**
+ * Send the mark. An account server from before `keptUntil` ignores it and marks at once, which thins the backups while the
+ * app can still come back. So the answer is checked, and a mark that comes too early is taken back; undefined then, and said.
+ */
+async function sendMark(
+  name: string,
+  path: string,
+  keptUntil: string | undefined
+): Promise<LineageMark | undefined> {
+  if (keptUntil === undefined) return await accountServerFetch(path, { method: 'POST' });
+  // Twice: a mark of an earlier delete stays when it is sent again, and is too early when the end has moved since.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const mark = await accountServerFetch<LineageMark>(path, {
+      method: 'POST',
+      body: { keptUntil },
+    });
+    if (Date.parse(mark.orphanedAt) >= Date.parse(keptUntil)) return mark;
+    try {
+      await accountServerFetch(`${path}/cancel`, { method: 'POST' });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      outputService.warn(
+        t('commands.repo.delete.backupsMarkedTooEarly', { repository: name, reason })
+      );
+      return undefined;
+    }
+  }
+  outputService.warn(t('commands.repo.delete.backupsNotMarked', { repository: name }));
+  return undefined;
+}
+
+/** Tell the account server that the backups of `lineage` lost their app, now or once the machine lets the disk go. */
+async function markOrphaned(
+  name: string,
+  lineage: string,
+  path: string,
+  keptUntil: string | undefined
+): Promise<void> {
   // No account token means no cloud backups were ever possible from this config: nothing to orphan, nothing to say.
   if (getSubscriptionTokenState().kind !== 'ready') return;
   try {
-    const orphan = await accountServerFetch<{ orphanExpiresAt: string }>(`${path}/orphan`, {
-      method: 'POST',
-    });
+    const orphan = await sendMark(name, path, keptUntil);
+    if (orphan === undefined) return;
+    const expires = orphan.orphanExpiresAt.slice(0, 10);
     outputService.info(
-      t('commands.repo.delete.backupsOrphaned', {
-        repository: name,
-        expires: orphan.orphanExpiresAt.slice(0, 10),
-      })
+      keptUntil === undefined
+        ? t('commands.repo.delete.backupsOrphaned', { repository: name, expires })
+        : t('commands.repo.delete.backupsOrphanedLater', {
+            repository: name,
+            from: orphan.orphanedAt.slice(0, 10),
+            expires,
+          })
     );
     await sayWhoStays(name, lineage);
   } catch (error) {
+    // It has no cloud backups.
+    if ((error as { status?: unknown } | null)?.status === 404) return;
     outputService.warn(
       t('commands.repo.delete.backupsOrphanFailed', {
         repository: name,

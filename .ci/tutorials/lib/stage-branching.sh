@@ -56,9 +56,9 @@ fi
 # is not refused by a stale row. Machine-side delete is idempotent, so a ref
 # whose image is already gone still archives cleanly.
 for r in app:rollback app:work app; do
-    rdc repo delete "$r" --archive-config -y >/dev/null 2>&1 || true
+    rdc repo delete "$r" --now --archive-config -y >/dev/null 2>&1 || true
 done
-rdc repo delete app:latest --archive-config -y >/dev/null 2>&1 || true
+rdc repo delete app:latest --now --archive-config -y >/dev/null 2>&1 || true
 rdc repo create app --machine "$M" --size 2G
 rdc repo admin template apply app --template app-postgres
 

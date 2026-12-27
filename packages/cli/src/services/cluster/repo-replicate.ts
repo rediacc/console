@@ -33,6 +33,7 @@ import { issueFreeRepoLicense, resolveLicenseAuthority } from '../account/free-l
 import { readRuntimeRepoLicenseStatuses, refreshRepoLicenseIdentity } from '../account/license.js';
 import { authorizeSubscriptionViaDeviceCode } from '../account/subscription-device-auth.js';
 import { configService } from '../config/config-resources.js';
+import { callFailed } from '../executor/busy.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import { machineConnections } from '../machine/machine-connection.js';
 
@@ -213,7 +214,8 @@ export async function dispatch(
 ): Promise<void> {
   const res = await getExecutor().execute({ functionName, machineName, params, debug });
   if (!res.success) {
-    throw new Error(
+    throw callFailed(
+      res,
       `Replica step "${functionName}" failed on ${machineName}: ${res.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`
     );
   }

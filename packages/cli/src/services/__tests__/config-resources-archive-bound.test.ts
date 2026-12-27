@@ -41,10 +41,11 @@ vi.mock('../config/config-base.js', () => ({
 }));
 
 const { configService } = await import('../config/config-resources.js');
-const { boundArchive, ARCHIVED_FORKS_PER_NAME } = await import(
+const { ARCHIVE_RETENTION_DAYS, boundArchive, ARCHIVED_FORKS_PER_NAME } = await import(
   '../config/config-resources-archive.js'
 );
 
+const DAY = 24 * 60 * 60 * 1000;
 let seq = 0;
 const guid = () => `00000000-0000-0000-0000-${String(++seq).padStart(12, '0')}`;
 
@@ -183,5 +184,21 @@ describe('archive writes keep the archive bounded', () => {
     expect(out).toContain(odd);
     expect(out).toHaveLength(ARCHIVED_FORKS_PER_NAME + 1);
     expect(out).not.toContain(dated[0]);
+  });
+});
+
+describe('the record of a disk that a machine still keeps', () => {
+  it('is dropped by no bound, neither by its age nor by the number of forks', () => {
+    const aside = { asideUntil: '2027-01-01T20:15:00Z', asideOn: 'm1' };
+    const at = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+    const record = (tag: string, days: number, more: object = {}) =>
+      ({ ...fork('g', tag), name: 'shop', deletedAt: at(days), ...more }) as never;
+    const old = record('old', ARCHIVE_RETENTION_DAYS + 5, aside);
+    const many = Array.from({ length: ARCHIVED_FORKS_PER_NAME }, (_, i) => record(`t${i}`, 1));
+    const kept = record('kept', 2, aside);
+    expect(boundArchive([old, kept, ...many], [])).toEqual([old, kept, ...many]);
+    // Control: the same two without the fields go.
+    const plain = [record('old', ARCHIVE_RETENTION_DAYS + 5), record('kept', 2)];
+    expect(boundArchive([...plain, ...many], [])).toEqual(many);
   });
 });

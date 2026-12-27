@@ -26,7 +26,9 @@ vi.mock('../../services/telemetry/telemetry.js', () => ({
 }));
 
 const { handleError, setOutputFormat } = await import('../errors.js');
-const { CliExitError, ambiguous, stateMismatch, notFound } = await import('../cli-exit-error.js');
+const { CliExitError, ambiguous, busy, reworded, stateMismatch, notFound } = await import(
+  '../cli-exit-error.js'
+);
 const { ERROR_CODES, errorToExitCode } = await import('../../types/errors.js');
 const { EXIT_CODES } = await import('../../types/index.js');
 
@@ -167,4 +169,14 @@ describe('namedFailureOf', () => {
     const { namedFailureOf } = await import('../errors.js');
     expect(namedFailureOf(new CliExitError('BUSY', 'locked'))).toBeUndefined();
   });
+});
+
+it('reworded keeps all of a refusal but the words, and an unknown error stays one', () => {
+  const next = { summary: 'then', options: [{ description: 'do', run: 'rdc repo list' }] };
+  const refused = Object.assign(busy('held', { details: ['why'], next }), { overlaps: [1] });
+  const same = reworded(refused, 'held, and two are placed');
+  expect(same).toBeInstanceOf(CliExitError);
+  expect({ ...same }).toEqual({ ...refused });
+  expect(same.message).toBe('held, and two are placed');
+  expect(reworded(new Error('x'), 'y')).not.toBeInstanceOf(CliExitError);
 });

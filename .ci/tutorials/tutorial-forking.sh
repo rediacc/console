@@ -30,7 +30,7 @@ rdc machine setup "$M" --yes
 rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
 
 rdc repo delete my-app:experiment --yes 2>/dev/null || true
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true
 rdc repo create my-app --machine "$M" --size 2G
 rdc repo admin template apply my-app --template app-postgres
 rdc repo up my-app
@@ -76,4 +76,4 @@ end_recording
 # Final cleanup
 rdc repo down my-app 2>/dev/null || true
 rdc repo down my-app --unmount 2>/dev/null || true
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true

@@ -23,6 +23,7 @@
 import type { MachineConfig, RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import { notFound, stateMismatch } from '../../utils/cli-exit-error.js';
 import { storedGrandTag } from '../config/grand-tag.js';
+import { imageMissingText } from '../repo/image-missing.js';
 import { placeConflictError } from './place-rules.js';
 import { parseRef } from './ref-parser.js';
 
@@ -238,10 +239,7 @@ async function verifyBeforeExecuting(
   }
   // Converge-to-absent verbs (#45/#95) treat a definite absence as "already done" on the machine arm, the caller skips the dispatch.
   if (options.absentOk) return { imageAbsent: true };
-  throw stateMismatch(
-    `config places ${name} on ${candidate}, ` +
-      `but ${candidate} does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health ${candidate}" says so. Otherwise run "rdc config reconcile", then retry.`
-  );
+  throw stateMismatch(imageMissingText(name, candidate));
 }
 
 /**

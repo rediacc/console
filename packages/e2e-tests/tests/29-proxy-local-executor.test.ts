@@ -404,7 +404,7 @@ test.describe
       await stub?.close();
       // The fork goes first: a parent with a live fork is not the thing to delete.
       const forkGone = await cli.run(['repo', 'delete', FORK_REF, '-y']);
-      const grandGone = await cli.run(['repo', 'delete', GRAND, '-y']);
+      const grandGone = await cli.run(['repo', 'delete', GRAND, '--now', '-y']);
       await CliRunner.resetConfig(CONFIG_NAME);
       // The CLI keeps a backup beside the config, holding the deleted repos' credentials.
       rmSync(`${cli.configPath}.bak`, { force: true });

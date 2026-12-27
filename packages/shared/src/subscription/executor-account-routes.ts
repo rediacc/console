@@ -141,6 +141,12 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
     query: NONE,
     scope: 'backup:manage',
   },
+  {
+    method: 'POST',
+    inner: 'backups/lineages/:lineage/orphan/cancel',
+    query: NONE,
+    scope: 'backup:manage',
+  },
   { method: 'DELETE', inner: 'backups/lineages/:lineage', query: NONE, scope: 'backup:manage' },
   { method: 'GET', inner: 'licenses/report', query: NONE, scope: 'license:read' },
   {

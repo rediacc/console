@@ -61,6 +61,7 @@ type RepoNameResolver = (
 
 import { setExitCode, writeStderr, writeStdout } from '../../services/core/request-context.js';
 import { lineageFacts, reportLineage, reportStartProblems } from '../lost-fork-marks.js';
+import { reportRunsElsewhere } from '../runs-elsewhere.js';
 
 /** Parse size strings like "71.9G", "180.3G" into GB numbers. */
 function parseSizeToGb(size: string | undefined): number {
@@ -1059,6 +1060,7 @@ async function renderStatusFromJob(
     getRepositories(listResult),
     (guid, serverName) => repoName(guid, serverName).name
   );
+  await reportRunsElsewhere(machineName, getRepositories(listResult));
 
   // --strict: exit non-zero when any container has crossed the health-drift threshold. Lets CI scripts gate deploys on post-deploy convergence without hand-parsing the JSON.
   // Exit code 2 matches the precedent in machine/health.ts (0 = clean, 1 = warn, 2 = error). Set before the document prints, so its JSON envelope says success:false.

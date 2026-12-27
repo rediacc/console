@@ -41,6 +41,7 @@ import { t } from './i18n/index.js';
 import { setFreeLicenseRegion } from './services/account/free-license.js';
 import { getSubscriptionTokenState } from './services/account/subscription-auth.js';
 import { setAcceptTermsFlag } from './services/account/terms.js';
+import { repeatOpenCancels } from './services/backup/open-mark-cancels.js';
 import { configService } from './services/config/config-resources.js';
 import { setInvocationCommand } from './services/config/push-visibility.js';
 import { registerSealRecovery } from './services/config/seal-recovery.js';
@@ -450,6 +451,7 @@ export function createCli(): Command {
       // License auto-refresh is now handled per-operation in services/license.ts
     })
     .hook('postAction', async (_thisCommand, actionCommand) => {
+      if (currentRequestContext() === undefined) await repeatOpenCancels();
       // Timeline rendering handles timing display for executor commands. No additional "Completed in X (total: Y)" message needed.
 
       // The deferred telemetry chain from preAction must land before the command span is closed, for fast commands it may still be in flight.

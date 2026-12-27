@@ -22,6 +22,8 @@
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { attachWindowMs, clientKindFromEnv, invocationMinter } from '../jobs/attach.js';
+import { imageMissingText, saysImageMissing } from '../repo/image-missing.js';
+import { busyInAnswer } from './busy.js';
 import { createDaemonExecutor } from './daemon/client.js';
 import { runsOutsideJob } from './detached-execution.js';
 import { requestExecutor, tapExecutor } from './event-tap.js';
@@ -218,10 +220,18 @@ function withDirective(
 async function probePresentOutsideJob(machine: string, directive: VaultDirective): Promise<void> {
   const { probeRepoPresent } = await import('../repo/repo-mount-check.js');
   if ((await probeRepoPresent(directive.repoGuid, machine)) !== false) return;
-  throw stateMismatch(
-    `config places ${directive.repoName} on ${machine}, ` +
-      `but ${machine} does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health ${machine}" says so. Otherwise run "rdc config reconcile", then retry.`
-  );
+  throw await whyMissing(stateMismatch(imageMissingText(directive.repoName, machine)), directive);
+}
+
+/** `refusal`, or the one that knows why the repository is not there: a move that broke off, or a delete. */
+async function whyMissing(
+  refusal: unknown,
+  directive: VaultDirective | undefined
+): Promise<unknown> {
+  if (!directive || !saysImageMissing(refusal)) return refusal;
+  const { notWhereExpected } = await import('../repo/not-where-expected.js');
+  const { repoGuid: guid, machine, datastore } = directive;
+  return (await notWhereExpected({ guid, machine, datastore })) ?? refusal;
 }
 
 /** Record the network ID a `network_id: "auto"` start allocated, under the repo it ran for. */
@@ -273,13 +283,17 @@ export function attachDecorator(inner: Executor): Executor {
           : options.attachWindowMs;
       const directive = claimDirective(options);
       const stamped = await stampDirective(options, directive);
-      const result = await inner.execute({
+      const call = {
         ...stamped,
         attachWindowMs: window,
         requestId: options.requestId ?? invocationMinter().next(options.machineName),
+      };
+      const result = await inner.execute(call).catch(async (error: unknown) => {
+        throw await whyMissing(error, directive);
       });
       await recordAllocatedNetworkId(options, directive, result);
-      return result;
+      const busyWith = busyInAnswer(result, options);
+      return busyWith ? { ...result, busyWith } : result;
     },
   };
 }

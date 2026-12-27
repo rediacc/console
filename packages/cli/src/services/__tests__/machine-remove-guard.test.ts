@@ -19,6 +19,9 @@ vi.mock('../core/output.js', () => ({
   outputService: { warn: (...a: unknown[]) => mockWarn(...a) },
 }));
 
+const mockStrangers = vi.hoisted(() => vi.fn((_machine: string) => Promise.resolve<string[]>([])));
+vi.mock('../repo/family-apart.js', () => ({ strangersOn: mockStrangers }));
+
 import {
   guardMachineRemoval,
   machineRemovePlacementError,
@@ -131,5 +134,34 @@ describe('guardMachineRemoval', () => {
   it('teaches --archive-repos in the refusal', () => {
     const runs = machineRemovePlacementError('srv-1', ['web']).next?.options?.map((o) => o.run);
     expect(runs).toContain('rdc machine remove srv-1 --archive-repos');
+  });
+});
+
+describe('a repository that lives there while the config has it elsewhere', () => {
+  beforeEach(() => {
+    mockWarn.mockReset();
+    mockListRepositories.mockResolvedValue([]);
+    mockStrangers.mockReset().mockResolvedValue(['shop:test']);
+  });
+
+  it('refuses, and the first command names it with this machine', async () => {
+    const error = await guardMachineRemoval('r401b').catch((thrown: unknown) => thrown);
+    expect(error).toMatchObject({
+      exitCode: 12,
+      message: expect.stringContaining('strangers'),
+    });
+    const { next } = error as { next: { options: { run: string }[] } };
+    expect(next.options[0].run).toBe('rdc repo delete shop:test@r401b');
+  });
+
+  it('--force goes on and names it', async () => {
+    await guardMachineRemoval('r401b', true);
+    expect(mockWarn).toHaveBeenCalledWith(expect.stringMatching(/strangersForce.*shop:test/));
+  });
+
+  it('a machine that is gone for good can be removed, and says that it was not asked', async () => {
+    mockStrangers.mockRejectedValue(new Error('no route to host'));
+    await guardMachineRemoval('r401b');
+    expect(mockWarn).toHaveBeenCalledWith(expect.stringContaining('strangersUnknown'));
   });
 });

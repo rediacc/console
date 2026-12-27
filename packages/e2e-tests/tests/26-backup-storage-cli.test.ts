@@ -1364,7 +1364,7 @@ test.describe
       test('E2a. backup snapshot --cpu-limit 25 holds the scope at 0.25 x nproc seconds and records it', async () => {
         const nproc = await workerCpus();
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', CAP_NAME, '-y']);
+          await cli.run(['repo', 'delete', CAP_NAME, '--now', '-y']);
         });
         await provisionRepo(cli, w1, CAP_NAME, M1, `${CAP_IMAGE_MIB}M`);
         // A read cap keeps the run alive long enough for the poller to see the scope.
@@ -1444,7 +1444,7 @@ test.describe
         // E2a ran its snapshot under the cap on a 256 MiB image; a fresh repo holding real data (CAP_FILL_IMAGE_MIB) is the clean measurement.
         const name = `${CAP_NAME}-b`;
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', name, '-y']);
+          await cli.run(['repo', 'delete', name, '--now', '-y']);
         });
         // The uploader reads only the cells that hold data (a fresh image is mostly zero: 15 of 64 cells were read, which is 62.9 MB and 8 s at 8 MB/s), so the floor needs the image to HOLD more than 30 s x 8 MB/s of data.
         const repo = await provisionRepo(cli, w1, name, M1, `${CAP_FILL_IMAGE_MIB}M`);
@@ -1499,7 +1499,7 @@ test.describe
       test('E3a/b. an INT-interrupted download leaves no .snapshot-*; the rerun and an upload --as are byte-identical', async () => {
         const dir = mkdtempSync(path.join(os.tmpdir(), 'e2e-bdl-'));
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', IMG_NAME, '-y']);
+          await cli.run(['repo', 'delete', IMG_NAME, '--now', '-y']);
         });
         await provisionRepo(cli, w1, IMG_NAME, M1, '256M');
 
@@ -1547,7 +1547,7 @@ test.describe
         );
 
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', IMG_COPY, '-y']);
+          await cli.run(['repo', 'delete', IMG_COPY, '--now', '-y']);
         });
         // No --up here: mounting rewrites the btrfs superblock inside the LUKS image, so a hash taken after the repo came up differs from the source whatever the upload did (measured: the sha after `--up` differed). The copy is hashed as uploaded, then brought up.
         const up = await cli.run(['backup', 'upload', file, '--to', M1, '--as', IMG_COPY]);
@@ -1560,7 +1560,7 @@ test.describe
         // `repo up` cannot stand in for `--up`: the copy has no licence until the upload's own deploy step files one, so a second upload carries the "comes up" half.
         const IMG_UP = `${IMG_COPY}-up`;
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', IMG_UP, '-y']);
+          await cli.run(['repo', 'delete', IMG_UP, '--now', '-y']);
         });
         const upped = await cli.run(['backup', 'upload', file, '--to', M1, '--as', IMG_UP, '--up']);
         expect(upped.code, `upload --as --up: ${bothChannels(upped).slice(-3000)}`).toBe(0);

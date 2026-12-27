@@ -708,7 +708,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
       ? refused
       : {
           ...refused,
-          error: promptRefusal(CONFIRM_CONTEXT),
+          error: promptRefusal(CONFIRM_CONTEXT, question),
           errorCode: UNCONFIRMED_ERROR_CODE,
           confirmQuestion: question,
         };

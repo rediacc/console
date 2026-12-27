@@ -43,6 +43,8 @@ class FakeStore(onprem_stack.Runtime):
         self.versions = 1
         self.repos: set[str] = set()
         self.host_repos: set[str] = set()
+        # The disks that a machine keeps for seven days, as (name, machine).
+        self.kept: set[tuple[str, str]] = set()
         self.machines: set[str] = {"onprem-1"}
         self.paused = False
         self.signals: list[tuple[int, int]] = []
@@ -103,8 +105,15 @@ class FakeStore(onprem_stack.Runtime):
             self.push()
             return done(argv)
         if args[:2] == ["repo", "delete"]:
-            self.repos.discard(args[2])
-            self.host_repos.discard(args[2])
+            name, _, machine = args[2].partition("@")
+            if "--now" in args:
+                if proxied:
+                    return done(argv, 1, "", "only a person deletes at once")
+                self.kept.discard((name, machine))
+            elif name in self.host_repos and ":" not in name:
+                self.kept.add((name, "onprem-1"))
+            self.repos.discard(name)
+            self.host_repos.discard(name)
             self.push()
             return done(argv)
         if args[:2] == ["repo", "fork"]:
@@ -204,6 +213,26 @@ def test_every_scenario_passes_against_a_store_that_behaves(
     assert store.repos == set()
     assert store.host_repos == set()
     assert "wb-laptop" not in " ".join(store.machines)
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "create_pushes_one_version",
+        "delete_pushes_one_version",
+        "fork_pushes_one_version",
+        "racing_pushes_keep_both_edits",
+    ],
+)
+def test_no_disk_of_a_deleted_app_stays_on_the_machine(
+    store: FakeStore, home: pathlib.Path, scenario: str
+) -> None:
+    """The daemon keeps each one for seven days and refuses `--now`, so the suite ends them by a direct call."""
+    assert _run(_ctx(store, home), scenario)["ok"] is True
+    assert store.kept == set()
+    ended = [argv for argv in store.calls if "--now" in argv]
+    assert ended
+    assert all("--proxy" not in argv for argv in ended)
 
 
 def test_the_second_device_is_enrolled_once_with_the_machine_secret_in_its_environment(

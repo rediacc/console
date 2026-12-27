@@ -118,7 +118,10 @@ export async function probeRepoPresent(
 export async function probeRepoRow(
   repoGuid: string,
   machineName: string,
-  options: ProbeOptions = {}
+  options: ProbeOptions & {
+    /** The config has other repositories there. A list without any of them comes from a folder that could not be read. */
+    hasOthers?: boolean;
+  } = {}
 ): Promise<Record<string, unknown> | null | undefined> {
   const result = await getExecutor().execute({
     functionName: 'repository_list',
@@ -132,7 +135,9 @@ export async function probeRepoRow(
   });
   if (!result.success || !result.stdout) return undefined;
   try {
-    return parseRepositoryListOutput(result.stdout).find((r) => r.name === repoGuid) ?? null;
+    const rows = parseRepositoryListOutput(result.stdout);
+    if (rows.length === 0 && options.hasOthers) return undefined;
+    return rows.find((r) => r.name === repoGuid) ?? null;
   } catch {
     return undefined;
   }

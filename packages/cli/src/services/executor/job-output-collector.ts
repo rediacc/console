@@ -4,6 +4,7 @@
  * synchronous run.
  */
 
+import { codedAnswer } from './coded-answer.js';
 import type { RenetEvent } from './types.js';
 
 /**
@@ -31,6 +32,8 @@ export interface JobOutputCollector {
   readonly stderr: string;
   /** The last few log lines of ANY level, bounded, for a failed run's error details. */
   readonly tail: string;
+  /** The line of a refusal of the engine, whole, whatever its level and its length. */
+  readonly refusal: string | undefined;
   /** Step timings recovered from `step_done` events. */
   readonly steps: { name: string; duration_ms: number; detail?: string }[];
 }
@@ -103,6 +106,7 @@ function stepDoneEntry(
 export function createJobOutputCollector(): JobOutputCollector {
   let stdout = '';
   let stderr = '';
+  let refusal: string | undefined;
   const tailLines: string[] = [];
   const steps: { name: string; duration_ms: number; detail?: string }[] = [];
 
@@ -110,7 +114,8 @@ export function createJobOutputCollector(): JobOutputCollector {
     consume(event: RenetEvent): void {
       stdout += outputEventText(event);
       stderr += logEventText(event);
-      rememberLogLine(tailLines, event);
+      if (event.type === 'log' && event.msg && codedAnswer(event.msg)) refusal ??= event.msg;
+      else rememberLogLine(tailLines, event);
       const step = stepDoneEntry(event);
       if (step) steps.push(step);
     },
@@ -119,6 +124,9 @@ export function createJobOutputCollector(): JobOutputCollector {
     },
     get stderr() {
       return stderr;
+    },
+    get refusal() {
+      return refusal;
     },
     get tail() {
       return tailLines.join('\n');

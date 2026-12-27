@@ -26,6 +26,7 @@
  */
 
 import type { JobOverlap, JobState, WireEventType } from '@rediacc/shared/cli-contract/wire';
+import type { BusyWith } from './busy.js';
 
 /**
  * One step of a `job start --steps` plan, as renet keeps it in the spool. The
@@ -147,6 +148,11 @@ export interface ExecuteOptions {
   json?: boolean;
   /** Skip restarting the rediacc-router service after binary update */
   skipRouterRestart?: boolean;
+  /**
+   * Run the renet that the machine has, whatever the function, and never bring another one: for a question that must change
+   * nothing. An older renet then answers that it does not know the function.
+   */
+  asIs?: boolean;
   /** Capture stdout/stderr instead of streaming them directly */
   captureOutput?: boolean;
   /**
@@ -248,6 +254,8 @@ export interface ExecuteOptions {
 
 /** Result of an execution. Serializable: this is the proxy's response envelope. */
 export interface ExecuteResult {
+  /** What had the app, when the call failed on that. */
+  busyWith?: BusyWith;
   /** Whether execution succeeded */
   success: boolean;
   /** Exit code from renet */

@@ -171,6 +171,10 @@ export const FINDING_TABLE = {
     description: 'the machine’s renet cannot say whether a transfer put a copy aside',
     fix: fix('machine-setup', 'operator-only'),
   },
+  'deleted.never-ends': {
+    description:
+      'a deleted repository is kept on the machine and never ends by itself, so its space is not freed until a person ends it',
+  },
   'backup.coverage.absent': {
     description: 'no backup coverage is recorded for an autostart repository',
     fix: fix('bind-backup-strategy', 'operator-only'),

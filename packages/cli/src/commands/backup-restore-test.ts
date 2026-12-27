@@ -118,7 +118,8 @@ async function deleteCopy(
     const result = await getExecutor().execute({
       functionName: 'repository_delete',
       machineName,
-      params: { repository: name },
+      // A throwaway copy is an original to renet, and gets no week.
+      params: { repository: name, now: true },
     });
     ok = result.success;
   } catch {

@@ -8,6 +8,7 @@ import { pickStores } from '../services/backup/backup-store-pick.js';
 import { warnIfConfigStorageUnenrolled } from '../services/backup/dr-nudge.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
+import { assertPlaceInConfig } from '../services/config/family-place.js';
 import { targetFloor } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
@@ -36,7 +37,7 @@ import {
 import { restoreTailSteps } from './backup-restore-steps.js';
 import { registerBackupStorageCommands } from './backup-storage.js';
 import { registerBackupStrategyCommands } from './backup-strategy.js';
-import { dropRegistrationAfterFailure } from './registration-cleanup.js';
+import { dropRegistrationAfterFailure, startOrDrop } from './registration-cleanup.js';
 import { listBackups } from './repo-backup-list.js';
 
 /** `backup list [artifact-ref]`, list backup artifacts on a machine. */
@@ -133,6 +134,15 @@ function placementTarget(placement: Placement | undefined): {
   return 'machine' in placement
     ? { machine: placement.machine }
     : { datastore: placement.datastore };
+}
+
+/** The same restore under another name. */
+function restoreAs(artifactRef: string, name: string, options: RestoreOptions): string {
+  const { machine, datastore, at, from, lineage } = options;
+  const flags = Object.entries({ machine, datastore, at, from, lineage }).flatMap(
+    ([flag, value]) => (value === undefined ? [] : [`--${flag} ${value}`])
+  );
+  return ['rdc backup restore', artifactRef, `--as ${name}`, ...flags].join(' ');
 }
 
 /** Resolve which machine a restored repo lands on. */
@@ -239,6 +249,11 @@ function registerBackupRestore(backup: Command): void {
         // `--as name:tag` restores onto a fork tag; a bare name registers the grand (`latest`).
         const { name: targetBare, tag: targetTag } = parseRepoRef(targetName);
         assertResourceName(targetBare);
+        assertPlaceInConfig(
+          await configService.getCurrent(),
+          { key: compositeKey(targetBare, targetTag), place: placement },
+          (other) => restoreAs(artifactRef, other, options)
+        );
         // The snapshot is chosen BEFORE the target is registered: the stream probe and the index lookup are where a chunk restore is refused, and a refusal after the registration left a config entry with no image behind it (live 2026-11-05). The probe runs here; the index lookup runs per store inside restoreFromStores, before that store's attempt registers the target.
         const chunk = restoreAt
           ? {
@@ -525,28 +540,31 @@ async function runRestorePull(args: {
     throw error;
   }
   // No `at` here. `backup_pull` no longer declares the parameter, and the caller routes `--at` to `backup_restore` before reaching this function. Passing one anyway would fail schema validation, which is the honest outcome: a parameter wired to a verb that refuses it is how the next session concludes the path works.
-  const outcome = await runCommandJob(
-    'backup restore',
-    {
-      functionName: 'backup_pull',
-      machineName: targetMachine,
-      datastore,
-      params: {
-        repository: targetName,
-        sourceType,
-        from,
-        src: sourceGuid,
-        ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
+  const entry = { name: targetName, guid: args.registered };
+  const outcome = await startOrDrop(entry, () =>
+    runCommandJob(
+      'backup restore',
+      {
+        functionName: 'backup_pull',
+        machineName: targetMachine,
+        datastore,
+        params: {
+          repository: targetName,
+          sourceType,
+          from,
+          src: sourceGuid,
+          ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
+        },
+        debug,
       },
-      debug,
-    },
-    [
-      planStep('recordBackupRun', { repo: targetName, kind: 'restore', status: 'ok' }),
-      planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore' }),
-      ...args.after,
-    ]
+      [
+        planStep('recordBackupRun', { repo: targetName, kind: 'restore', status: 'ok' }),
+        planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore' }),
+        ...args.after,
+      ]
+    )
   );
-  settleRestore(outcome, targetName, targetMachine);
+  settleRestore(outcome, targetName, targetMachine, args.after);
 }
 
 /**

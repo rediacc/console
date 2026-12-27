@@ -3,9 +3,11 @@
  * finished, its step failed or its command died, the person went on, and up to a week later an unrelated rdc command ran the
  * step. The steps are the real ones from the registry; the config, the machines and the keyboard are fakes.
  */
+
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const w = vi.hoisted(() => ({
@@ -19,6 +21,12 @@ const w = vi.hoisted(() => ({
   calls: [] as string[],
   /** The log of the job; undefined when it cannot be read. */
   log: undefined as string | undefined,
+  /** What a machine keeps of its deleted ones. */
+  kept: [] as object[],
+  /** What it says of the one that was asked about: whether that one lives there. */
+  lives: false as boolean | null,
+  /** The refusal of a machine that compares the datastore itself. */
+  refusal: undefined as object | undefined,
   /** What happens while a question is open. */
   meanwhile: () => undefined as unknown,
   configs: {} as Record<string, unknown>,
@@ -40,6 +48,11 @@ vi.mock('../../config/config-resources.js', () => ({
     getLocalConfig: () =>
       Promise.resolve({ machines: { m1: { ip: '10.0.0.1' }, m2: { ip: '10.0.0.2' } } }),
     applyDefaults: () => Promise.resolve({}),
+    listRepositories: () =>
+      Promise.resolve(Object.entries(w.repos).map(([name, config]) => ({ name, config }))),
+    listArchivedRepositories: () => Promise.resolve([]),
+    archiveRepository: (name: string, aside: unknown) =>
+      Promise.resolve(void w.settled.push(['aside', name, aside])),
     setRepositoryPlacement: (ref: string, placement: unknown) => {
       w.repos[ref] = { ...w.repos[ref], placement };
       return Promise.resolve();
@@ -93,7 +106,14 @@ const answered = (rows: unknown[] | undefined, stdout: (rows: unknown[]) => stri
 function answerOf({ functionName: fn, machineName: machine, params }: Asked) {
   const list = { repository_list: w.images, datastore_list: w.datastores }[fn];
   if (list) return answered(list[machine], JSON.stringify);
+  if (fn === 'repository_deleted_list') {
+    return answered([{ deleted: w.kept, error: null, lives: w.lives }], ([all]) =>
+      JSON.stringify(all)
+    );
+  }
+  const refused = fn === 'datastore_delete' ? w.refusal : undefined;
   w.calls.push(`${fn}@${machine}${params?.datastore_id ? ` ${params.datastore_id}` : ''}`);
+  if (refused) return { success: false, exitCode: 1, stderr: JSON.stringify(refused) };
   return { success: true, exitCode: 0, stdout: '' };
 }
 const execute = (asked: Asked) => Promise.resolve(answerOf(asked));
@@ -171,6 +191,9 @@ beforeEach(() => {
       answer: true,
       configs: {},
       log: RESULT,
+      kept: [],
+      lives: false,
+      refusal: undefined,
     },
     meanwhile: () => undefined,
   });
@@ -309,6 +332,63 @@ describe('repo delete: its job deleted the repository, its step did not run', ()
     await later();
     expect(w.settled).toEqual([]);
     expect(said()).toContain(reason);
+  });
+
+  it('an empty list from a machine that has others in the config says nothing: it stays open', async () => {
+    w.repos.blog = { repositoryGuid: 'g5', placement: { machine: 'm1' } };
+    await command(PLAN, true);
+    await later();
+    expect([w.asked, w.claimed, w.settled]).toEqual([[], [], []]);
+    expect(pending()).toEqual(['settleRepoDelete-guarded']);
+    expect(said()).toContain('does not say whether the repository exists again');
+    // With one of the others in it the list was read, and with none in the config an empty one is right.
+    w.images.m1 = [{ name: 'g5' }];
+    await later();
+    expect(w.asked).toHaveLength(1);
+  });
+
+  it('the answer of the delete is lost, and the machine keeps the disk: its key and its backups stay', async () => {
+    w.log = undefined;
+    const until = '2027-01-01T20:15:00Z';
+    w.kept = [{ guid: 'g1', datastore: WK_DATASTORE_PATH, until, earliestEnd: null }];
+    await command(
+      [['settleRepoDelete', { repo: 'shop', machine: 'm1', purgeBackups: true }]],
+      true
+    );
+    await later();
+    expect(w.settled).toContainEqual(['aside', 'shop', expect.objectContaining({ asideOn: 'm1' })]);
+    expect(w.settled).toContainEqual(['backups', 'shop', false]);
+    expect(w.settled.filter((one) => (one as unknown[])[0] === 'entry')).toEqual([]);
+  });
+
+  it.each([[true], [null]])(
+    'the answer of the delete is lost, and the machine says of it "lives: %s": nothing is settled',
+    async (lives) => {
+      Object.assign(w, { log: undefined, lives });
+      await command(
+        [['settleRepoDelete', { repo: 'shop', machine: 'm1', purgeBackups: true }]],
+        true
+      );
+      await later();
+      expect(w.settled).toEqual([]);
+      expect(said()).toContain(lives ? 'has it in its place' : 'it did not say');
+    }
+  );
+
+  it('one that was to go at once: the command to repeat says so, with its machine', async () => {
+    const now: Plan = [[PLAN[0][0], { ...PLAN[0][1], now: true }]];
+    w.answer = false;
+    await command(now, true);
+    await later();
+    expect(said()).toContain('rdc repo delete shop@m1 --now --archive-config --purge-backups');
+  });
+
+  it('one that was to go at once: an AI hears that the step waits, and gets no command for it', async () => {
+    w.agent = true;
+    await command([[PLAN[0][0], { ...PLAN[0][1], now: true }]], true);
+    await later();
+    expect(said()).toContain('cloud backups of the deleted repository "shop"');
+    expect(said()).not.toContain('rdc repo delete');
   });
 
   it('nobody there, or a silent machine: it stays open, unclaimed, and a person settles it later', async () => {
@@ -504,6 +584,27 @@ describe('datastore delete: its job detached the datastore, its step did not run
     expect(w.hints.pool).toEqual({ attachedTo: 'm1' });
   });
 
+  it.each([['d2'], [null]])(
+    'the machine finds another one (%s) under its lock: said once, settled, and the record stays',
+    async (datastoreId) => {
+      const message = 'words of renet';
+      w.refusal = { code: 'not_as_expected', message, name: 'pool', datastoreId };
+      await command(PLAN);
+      expect(w.calls).toEqual(['datastore_delete@m1 d1']);
+      expect(said()).toContain('is not the one that was to be deleted');
+      expect(said()).not.toContain('not_as_expected');
+      expect(pending()).toEqual([]);
+      expect(process.exitCode).toBe(1);
+    }
+  );
+
+  it('any other failure of the delete is a failed step, and the record stays', async () => {
+    w.refusal = { code: 'busy', message: 'words of renet', name: 'pool', datastoreId: 'd1' };
+    await command(PLAN);
+    expect(w.calls).toEqual(['datastore_delete@m1 d1']);
+    expect(said()).toContain('The delete of the datastore failed on m1');
+  });
+
   it('control: the waiting command deletes it, and compares the id right before', async () => {
     await command(PLAN);
     expect(w.calls).toEqual(['datastore_delete@m1 d1', 'forget pool']);
@@ -522,120 +623,35 @@ describe('datastore delete: its job detached the datastore, its step did not run
   });
 });
 
-describe('repo migrate: its job copied the repository, its steps did not run', () => {
+describe('repo migrate: a ticket of an older rdc, whose move ended in a delete of the source', () => {
   const PLAN: Plan = [
     ['migratePlacement', { repo: 'shop', machine: 'm2' }],
     ['migrateComplete', { repo: 'shop', ref: 'shop', source: 'm1', target: 'm2', skipDns: true }],
   ];
-  const at = (machine: string) => ({ machine });
-  const late = async (change: () => void = () => undefined) => {
-    await command(PLAN, true);
-    change();
-    await later();
+  const nothing = () => {
+    expect(w.repos.shop.placement).toEqual({ machine: 'm1' });
+    expect([w.calls, w.asked, pending()]).toEqual([[], [], []]);
+    expect(said()).toMatch(/new place of repository "shop".*older rdc.*rdc repo status shop/);
+    expect(said()).toMatch(/start of the migrated repository "shop" on "m2".*rdc repo up shop/);
   };
 
-  it('a person is asked with both places, and a yes finishes the move: the target starts, the source stays', async () => {
-    w.images.m1 = [{ name: 'g1', mounted: false }];
-    await late();
-    expect(w.asked).toEqual([
-      'Repository "shop" was copied from "m1" to "m2", and the config still has it on "m1". It is stopped on "m1" now. Whether it ran there in between is not known; what was written there since the copy is not on "m2". Use the copy on "m2" from now on?',
-    ]);
-    expect(w.repos.shop.placement).toEqual(at('m2'));
-    expect(w.calls).toEqual(['repository_up@m2']);
-    expect(said()).toContain('Kept source images for shop on m1');
-  });
-
   it.each([
-    [
-      'runs there again',
-      () => void (w.images.m1 = [{ name: 'g1', mounted: true }]),
-      /IT WAS STARTED AGAIN ON "m1": what was written there since the copy is not on "m2"/,
-    ],
-    [
-      'cannot be seen',
-      () => void delete w.images.m1,
-      /"m1" does not say whether it was started there again/,
-    ],
-    ['is gone', () => void (w.images.m1 = []), /"m1" does not have it any more/],
-  ])('the question says when the source %s', async (_name, change, says) => {
-    w.answer = false;
-    await late(change);
-    expect(w.asked).toEqual([expect.stringMatching(says)]);
-    // Whatever it says, it never sounds as if nothing could have been written there.
-    expect(w.asked[0]).toContain('what was written there since the copy is not on "m2"');
-    expect(w.repos.shop.placement).toEqual(at('m1'));
-    expect(w.calls).toEqual([]);
-    expect(pending()).toEqual([]);
+    ['is stopped', () => void (w.images.m1 = [{ name: 'g1', mounted: false }])],
+    ['runs again', () => void (w.images.m1 = [{ name: 'g1', mounted: true }])],
+    ['is gone', () => void (w.images.m1 = [])],
+    ['cannot be seen', () => void delete w.images.m1],
+  ])('the source %s: nothing is moved, started or deleted, and nobody is asked', async (_, set) => {
+    set();
+    await command(PLAN, true);
+    await later();
+    nothing();
   });
 
-  it('the question says when no machine will ever answer for the source, and why', async () => {
-    w.answer = false;
-    w.repos.shop.placement = { datastore: 'kube' };
-    await late();
-    expect(w.asked).toEqual([
-      expect.stringMatching(
-        /this CLI cannot see it on "m1": the config has no record of datastore "kube"\. Whether it ran there in between is not known/
-      ),
-    ]);
-  });
-
-  it.each(NOBODY_THERE)(
-    'with %s nothing moves, and the whole rest stays open',
-    async (_name, away) => {
-      away();
-      await late();
-      expect(w.repos.shop.placement).toEqual(at('m1'));
-      expect([w.calls, w.asked, w.claimed]).toEqual([[], [], []]);
-      expect(pending()).toEqual(['migratePlacement-guarded', 'migrateComplete-guarded']);
-      expect(said()).toContain('A person finishes it at a terminal with: rdc job wait j1');
-    }
-  );
-
-  it('started again at the old place while the question is open: the yes was for another state, and nothing moves', async () => {
-    w.images.m1 = [{ name: 'g1', mounted: false }];
-    w.meanwhile = () => void (w.images.m1 = [{ name: 'g1', mounted: true }]);
-    await late();
-    expect(w.asked).toEqual([expect.stringContaining('It is stopped on "m1" now.')]);
-    expect(w.repos.shop.placement).toEqual(at('m1'));
-    expect(w.calls).toEqual([]);
-    expect(said()).toContain('something changed while the question was open');
-  });
-
-  it('the answer was no: the config is not changed, and nothing starts or goes', async () => {
-    w.answer = false;
-    await late();
-    expect(w.repos.shop.placement).toEqual(at('m1'));
-    expect(w.calls).toEqual([]);
-    expect(said()).toMatch(
-      /new place of repository "shop".*the answer was no.*rdc repo status shop/
-    );
-    expect(said()).toMatch(/start of the migrated repository "shop" on "m2".*at another place/);
-  });
-
-  it('the config was changed before the command died: the target starts, and the source stays', async () => {
-    await late(() => void (w.repos.shop.placement = at('m2')));
-    expect(w.calls).toEqual(['repository_up@m2']);
-    expect(said()).toContain('Kept source images for shop on m1');
-  });
-
-  it('another repository has the name by now: nothing', async () => {
-    await late(() => void (w.repos.shop = { repositoryGuid: 'g2', placement: at('m1') }));
-    expect(w.repos.shop.placement).toEqual(at('m1'));
-    expect(w.calls).toEqual([]);
-    expect(said()).toContain('is another repository now');
-  });
-
-  it('a ticket from an older rdc moves, starts and deletes nothing', async () => {
-    await laterFromOldRdc(PLAN);
-    expect(w.repos.shop.placement).toEqual(at('m1'));
-    expect(w.calls).toEqual([]);
-  });
-
-  it('control: the waiting command moves it, starts it and deletes the source', async () => {
+  it('nor by the command that waits for it, nor from a ticket without a note of what was meant', async () => {
     await command(PLAN);
-    expect(w.repos.shop.placement).toEqual(at('m2'));
-    expect(w.calls).toEqual(['repository_up@m2', 'repository_delete@m1']);
-    expect(w.asked).toEqual([]);
+    nothing();
+    await laterFromOldRdc(PLAN);
+    expect([w.calls, w.asked]).toEqual([[], []]);
   });
 });
 

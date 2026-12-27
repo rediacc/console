@@ -58,8 +58,8 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '24h',
     box: 'J4',
-    steps: ['migratePlacement', 'reportMigrateResult', 'reportTransfer', 'migrateComplete'],
-    note: 'the source job, then the migrateComplete step runs repository_up on the target and repository_delete on the source (J0b finding 1)',
+    steps: ['moveArrived', 'reportMigrateResult', 'reportTransfer', 'moveComplete'],
+    note: 'the source job, then the moveComplete step runs repository_up on the target and repository_move_confirm on the source (J0b finding 1)',
   },
   'backup snapshot': {
     form: 'single',
@@ -262,6 +262,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '10m',
     box: 'J16',
     steps: ['settleRepoDelete'],
+    note: 'an original goes through repository_delete_keep or, on a running week, repository_delete_end: the same lock',
   },
   'repo diff': {
     form: 'single',

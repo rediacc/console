@@ -1135,7 +1135,7 @@ class _LiveK1:
             if res.rc != 0:
                 left.append("K1 fork %s (delete rc=%d)" % (self.ref_b, res.rc))
         if self.created_grand:
-            res = self.rdc("repo", "delete", self.ref_a, "--archive-config", "-y")
+            res = self.rdc("repo", "delete", self.ref_a, "--now", "--archive-config", "-y")
             if res.rc != 0:
                 left.append("K1 grand %s (delete rc=%d)" % (self.ref_a, res.rc))
         if self.created_cfg:

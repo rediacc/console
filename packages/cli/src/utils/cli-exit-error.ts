@@ -92,3 +92,11 @@ export function authorizationExpired(message: string, rerun: string): CliExitErr
     guidance: `Run "${rerun}" again and approve it in the browser`,
   });
 }
+
+/** The same failure in other words: a refusal keeps its code, its details, its next step and the jobs that it met. */
+export function reworded(error: unknown, message: string): Error {
+  if (!(error instanceof CliExitError)) return new Error(message, { cause: error });
+  const { overlaps } = error as { overlaps?: unknown[] };
+  const same = new CliExitError(error.code, message, error);
+  return overlaps ? Object.assign(same, { overlaps }) : same;
+}
