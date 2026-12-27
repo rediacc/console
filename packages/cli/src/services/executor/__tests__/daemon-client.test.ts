@@ -626,23 +626,23 @@ describe('a refusal on its way through the daemon', () => {
     ['a wrong argument', () => new ValidationError('no such size')],
   ];
 
-  it.runIf(isDaemonPlatform()).each(REFUSALS)(
-    '%s arrives as it was thrown',
-    async (_what, make) => {
-      const socketPath = tmpSocket();
-      await startServer(socketPath, { execute: () => Promise.reject(make()) });
-      const { executor: fallback, calls } = fallbackExecutor();
-      const client = daemonClient(fallback, { socketPath, identity: SERVER_IDENTITY });
-      const error = await client
-        .execute({ functionName: 'repository_up', machineName: 'm1' })
-        .catch((thrown: unknown) => thrown);
-      const sent = make();
-      expect(calls).toEqual([]);
-      expect(error).toBeInstanceOf(
-        sent instanceof ValidationError ? ValidationError : CliExitError
-      );
-      expect((error as Error).message).toBe(sent.message);
-      expect({ ...(error as object), name: '' }).toEqual({ ...sent, name: '' });
-    }
-  );
+  // On a platform without the daemon the direct executor is the one that refuses, and the client hands that on too.
+  it.each(REFUSALS)('%s arrives as it was thrown', async (_what, make) => {
+    const socketPath = tmpSocket();
+    const refusing: Executor = { execute: () => Promise.reject(make()) };
+    const { executor: direct, calls } = fallbackExecutor();
+    if (isDaemonPlatform()) await startServer(socketPath, refusing);
+    const client = daemonClient(isDaemonPlatform() ? direct : refusing, {
+      socketPath,
+      identity: SERVER_IDENTITY,
+    });
+    const error = await client
+      .execute({ functionName: 'repository_up', machineName: 'm1' })
+      .catch((thrown: unknown) => thrown);
+    const sent = make();
+    expect(calls).toEqual([]);
+    expect(error).toBeInstanceOf(sent instanceof ValidationError ? ValidationError : CliExitError);
+    expect((error as Error).message).toBe(sent.message);
+    expect({ ...(error as object), name: '' }).toEqual({ ...sent, name: '' });
+  });
 });
