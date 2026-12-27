@@ -62,6 +62,7 @@ const SERVICE_FIELDS: ReadonlySet<string> = new Set<keyof ComposeService>([
   'user',
   'environment',
   'volumes',
+  'tmpfs',
   'depends_on',
   'profiles',
   'restart',
@@ -77,6 +78,8 @@ const LABELS: ReadonlySet<string> = new Set(['rediacc.service_port', PARK_LABEL,
 
 const OWN_VOLUME =
   /^\.\/(?:data|files)(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)+:\/[A-Za-z0-9._/-]+(?::ro)?$/;
+/** A small folder in memory, below another one and never a system folder as a whole. */
+const OWN_TMPFS = /^(?!\/(?:proc|sys|dev)\/)(?:\/[A-Za-z0-9][A-Za-z0-9._-]*){2,}:size=\d{1,3}m$/;
 const PINNED_IMAGE = /@sha256:[a-f0-9]{64}$/;
 
 function refuse(service: string, what: string): never {
@@ -110,6 +113,9 @@ function checkService(name: string, service: ComposeService): void {
   if (label) refuse(name, `may not set the label ${label}`);
   if (service.volumes?.some((volume) => !OWN_VOLUME.test(volume))) {
     refuse(name, 'uses a folder outside the repository');
+  }
+  if (service.tmpfs?.some((folder) => !OWN_TMPFS.test(folder))) {
+    refuse(name, 'names a folder in memory that no block may name');
   }
   if (!PINNED_IMAGE.test(service.image ?? '')) refuse(name, 'needs an image with a digest');
 }

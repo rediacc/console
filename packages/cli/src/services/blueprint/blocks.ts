@@ -23,6 +23,7 @@ export interface ComposeService {
   user?: string;
   environment?: Record<string, string>;
   volumes?: string[];
+  tmpfs?: string[];
   depends_on?: Record<string, { condition: 'service_healthy' | 'service_started' }>;
   profiles?: string[];
   restart?: 'unless-stopped' | 'no';
@@ -67,6 +68,9 @@ const password = (id: string): string => `\${${passwordVariable(id)}}`;
 
 export const keptVolume = (folder: string, target: string): string => `./data/${folder}:${target}`;
 
+/** Enough for a cache of names or a lock file; a program that needs more has something to keep. */
+const SCRATCH_SIZE = '16m';
+
 /** A program with what it takes over from the one it follows. */
 export function wholeProgram(blueprint: Blueprint, program: Program): Program {
   const followed = 'sameAs' in program ? program.sameAs : undefined;
@@ -83,6 +87,7 @@ export function wholeProgram(blueprint: Blueprint, program: Program): Program {
     user: program.user ?? base.user,
     kept: [...(base.kept ?? []), ...(program.kept ?? [])],
     files: [...(base.files ?? []), ...(program.files ?? [])],
+    scratch: [...new Set([...(base.scratch ?? []), ...(program.scratch ?? [])])],
     env: { ...base.env, ...program.env },
   } as Program;
 }
@@ -128,6 +133,7 @@ function programFragment(program: Program, ctx: BlockContext, extra: ComposeServ
           ...kept.map((folder) => keptVolume(folder.folder, folder.in)),
           ...(program.files ?? []).map((file) => `./files/${file.file}:${file.in}:ro`),
         ],
+        tmpfs: (program.scratch ?? []).map((folder) => `${folder}:size=${SCRATCH_SIZE}`),
         depends_on: Object.fromEntries(waits),
         restart: 'unless-stopped',
         ...extra,

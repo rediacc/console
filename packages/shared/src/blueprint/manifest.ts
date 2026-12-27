@@ -57,6 +57,17 @@ const image = z
 
 const SYSTEM_FOLDERS = /^\/(?:proc|sys|dev|run|var\/run)(?:\/|$)/;
 
+/** A folder below /run may be lost, never /run itself. */
+const scratchPath = z
+  .string()
+  .max(200)
+  .regex(/^(?:\/[A-Za-z0-9._-]+){2,}$/, 'A folder that may be lost has two names at least.')
+  .refine((path) => !/\/\.\.?(?:\/|$)/.test(path), 'A path in the container has no "." or "..".')
+  .refine(
+    (path) => !/^\/(?:proc|sys|dev)\//.test(path),
+    'A system folder of the container stays as it is.'
+  );
+
 const containerPath = z
   .string()
   .max(200)
@@ -183,6 +194,8 @@ const programFields = {
     .optional(),
   kept: z.array(keptFolder).min(1).max(10).optional(),
   files: z.array(fixedFile).min(1).max(20).optional(),
+  /** Folders whose content may be lost at any start, such as a cache of names. They lie in memory; everything else that a program writes outside its kept folders fails the test of an install. */
+  scratch: unique(scratchPath, 10).optional(),
 };
 
 /** A program with an image of its own, or one that takes image, settings and folders from another program. */

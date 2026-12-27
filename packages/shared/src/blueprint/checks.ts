@@ -53,6 +53,18 @@ const reachIsKept: Check = (b) =>
     ? ['The name "reach" is kept for the question who will use the app.']
     : [];
 
+/** A folder is kept or may be lost, and never lies in one of the other kind: what is in memory would hide what is kept. */
+const scratchIsApart: Check = (b) =>
+  programsOf(b).flatMap((program) =>
+    (program.scratch ?? []).flatMap((lost) =>
+      (program.kept ?? [])
+        .filter(
+          ({ in: path }) => `${path}/`.startsWith(`${lost}/`) || `${lost}/`.startsWith(`${path}/`)
+        )
+        .map(({ in: path }) => `The folder "${lost}" may be lost, and "${path}" is kept.`)
+    )
+  );
+
 /** Databases and Redis keep `data/<id>`, so a program cannot take a folder of that name. */
 const foldersAreUnique: Check = (b) => {
   const own = [...databasesOf(b), ...blocksOf(b, 'redis')].map((block) => block.id);
@@ -268,6 +280,7 @@ const CHECKS: Check[] = [
   namesAreUnique,
   reachIsKept,
   foldersAreUnique,
+  scratchIsApart,
   programsExist,
   orderIsClear,
   derivedProgramsFit,

@@ -530,3 +530,27 @@ describe('the address on which the stores listen', () => {
     expect(script.split('\n')).toContain('bind 0.0.0.0');
   });
 });
+
+describe('folders whose content may be lost', () => {
+  const withScratch = (scratch: string[]) => around([{ ...web, scratch } as Block]);
+
+  it('lie in memory, small, and not on the disk of the app', () => {
+    const app = service(compose(withScratch(['/run/nscd', '/var/cache/nscd'])).compose, 'app');
+    expect(app.tmpfs).toEqual(['/run/nscd:size=16m', '/var/cache/nscd:size=16m']);
+  });
+
+  it.each(['/run', '/proc/1', '/dev/shm', '/tmp/../etc', 'run/nscd', '/run/a:mode=777'])(
+    'refuses %s',
+    (folder) => {
+      expect(() => compose(withScratch([folder]))).toThrow();
+    }
+  );
+
+  it('refuses one that hides a kept folder or lies in it', () => {
+    const kept = [{ folder: 'app', in: '/srv/app/data' }];
+    for (const folder of ['/srv/app', '/srv/app/data', '/srv/app/data/cache']) {
+      const source = around([{ ...web, kept, scratch: [folder] } as Block]);
+      expect(() => compose(source), folder).toThrow(/may be lost/);
+    }
+  });
+});

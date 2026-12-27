@@ -43,7 +43,8 @@
       "port": 3001,
       "public": true,
       "env": { "UPTIME_KUMA_DB_TYPE": "sqlite", "UPTIME_KUMA_HOST": "0.0.0.0" },
-      "kept": [{ "folder": "app", "in": "/app/data" }]
+      "kept": [{ "folder": "app", "in": "/app/data" }],
+      "scratch": ["/run/nscd", "/var/cache/nscd"]
     },
     {
       "use": "process",
