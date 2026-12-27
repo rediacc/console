@@ -18,6 +18,7 @@ import { classifySshConnectFailure, SshConnectError } from './connect-error.js';
 import {
   AAAA_LOOKUP_TIMEOUT_MS,
   buildHostKeyMismatchMessage,
+  HostKeyMismatchError,
   resolveAaaa,
   resolveWithin,
 } from './connect-helpers.js';
@@ -276,7 +277,7 @@ export class SFTPClient {
 
       ssh.on('error', (err) => {
         if (offeredKey) {
-          reject(new Error(this.hostKeyMismatchMessage(offeredKey)));
+          reject(new HostKeyMismatchError(this.hostKeyMismatchMessage(offeredKey)));
           return;
         }
         const failure = err as Error & { level?: string; code?: string };

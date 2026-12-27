@@ -9,6 +9,7 @@ const { MockSFTPClient, mockGetLocalConfig, mockGetLocalMachine, mockReadSSHKey 
       username: string;
       privateKey: string;
       knownHosts?: string;
+      timeout?: number;
     }
     class MockSFTPClient {
       static instances: MockSFTPClient[] = [];
@@ -74,6 +75,15 @@ describe('machineConnections', () => {
     vi.clearAllMocks();
     MockSFTPClient.instances.length = 0;
     MockSFTPClient.nextConnectImpl = null;
+  });
+
+  it('waits for an answer as long as the caller says, else as long as the client does', async () => {
+    for (const withinMs of [3_000, undefined]) {
+      const machine = makeMachine();
+      const lease = await machineConnections.acquireFor(machine, 'KEY', 'm1', withinMs);
+      expect(instancesFor(machine.ip)[0].config.timeout).toBe(withinMs);
+      lease.release();
+    }
   });
 
   it('shares one connection across leases and closes at zero refcount', async () => {

@@ -17,6 +17,13 @@
  * finished ticket that still owes a step. A ticket that owes a step stays
  * unacknowledged, so `rdc job list` keeps showing it until the steps ran, it
  * is dismissed, or it expires by age.
+ *
+ * A step that only shows something (steps-that-show.ts) belongs to the command
+ * that asked. The notice never runs it, and its ticket is closed with the one
+ * line. A step that does work runs for any machine, but only the machine of the
+ * command itself may say that it cannot be reached: of another one the ticket
+ * keeps the reason, `rdc job list` keeps the ticket, and a later command tries
+ * again. The line that gives such a ticket up names the machine and the reason.
  */
 
 import { t } from '../../i18n/index.js';
@@ -26,21 +33,19 @@ import { uncut } from '../core/closed-output.js';
 import { writeStderr } from '../core/request-context.js';
 import { formatAge } from './duration.js';
 import { openEndOf } from './open-end.js';
-import {
-  abandonedLine,
-  runTicketSteps,
-  type StepRunnerDeps,
-  type StepRunReport,
-} from './run-job.js';
+import { runTicketSteps, type StepRunnerDeps, type StepRunReport } from './run-job.js';
 import { liveStepRunnerDeps } from './run-job-live.js';
-import { pendingStepNames } from './steps.js';
+import { owesWork, pendingStepNames } from './steps.js';
 import {
   type ExpiredReason,
   isTerminalTicketState,
+  mayReachAgain,
   mayRetrySteps,
   type Ticket,
   TicketStore,
+  type UnreachedReason,
 } from './ticket-store.js';
+import { abandonedLine } from './unreached.js';
 
 export const NOTICE_MAX_TICKETS = 5;
 const NOTICE_BUDGET_MS = 2_000;
@@ -79,6 +84,8 @@ export interface NoticeDeps {
   interactive?: boolean;
   /** Whether a ticket's repository is still in the config: false drops the ticket, undefined (could not tell) keeps it. Absent, nothing is dropped. */
   repoExists?(repo: string): Promise<boolean | undefined>;
+  /** The machine that the running command is about. Undefined counts every ticket as one of another machine. */
+  commandMachine?(): Promise<string | undefined>;
 }
 
 /**
@@ -140,8 +147,14 @@ function expire(
   reason: ExpiredReason
 ): void {
   deps.store.append('expired', ticket.requestId, { reason });
-  deps.write(abandonedLine(ticket.jobId ?? ticket.requestId, reason));
+  const unreached = ticket.unreached?.reason ?? (ticket.open?.reason === 'silent' && 'no-answer');
+  const last = unreached && ticket.machine ? { machine: ticket.machine, unreached } : undefined;
+  deps.write(abandonedLine(ticket.jobId ?? ticket.requestId, reason, last));
 }
+
+/** A finished ticket whose steps only show something: its one line is all that another command says of it. */
+const onlyToldOf = (ticket: Ticket): boolean =>
+  pendingStepNames(ticket).length > 0 && !owesWork(ticket);
 
 /** Resolve a ticket whose start was never confirmed. */
 async function resolveStartingTicket(deps: NoticeDeps, ticket: Ticket, now: number): Promise<void> {
@@ -213,9 +226,12 @@ function expiresByAge(ticket: Ticket): boolean {
 function expireOldTickets(deps: Pick<NoticeDeps, 'store' | 'write' | 'now'>): void {
   try {
     const now = (deps.now ?? Date.now)();
-    for (const ticket of deps.store.pending()) {
-      if (!expiresByAge(ticket)) continue;
-      if ((ageMs(ticket, now) ?? 0) >= TICKET_EXPIRE_AFTER_MS) expire(deps, ticket, 'age');
+    const old = deps.store
+      .pending()
+      .filter((tk) => expiresByAge(tk) && (ageMs(tk, now) ?? 0) >= TICKET_EXPIRE_AFTER_MS);
+    for (const ticket of old) {
+      if (onlyToldOf(ticket)) tellAndClose(deps, ticket, now);
+      else expire(deps, ticket, 'age');
     }
   } catch {
     // swallowed on purpose
@@ -223,10 +239,16 @@ function expireOldTickets(deps: Pick<NoticeDeps, 'store' | 'write' | 'now'>): vo
 }
 
 function finishedTickets(store: TicketStore): Ticket[] {
-  return store
-    .pending()
-    .filter((ticket) => ticket.jobId && isTerminalTicketState(ticket.state))
-    .slice(0, NOTICE_MAX_TICKETS);
+  return store.pending().filter((ticket) => ticket.jobId && isTerminalTicketState(ticket.state));
+}
+
+function tellAndClose(
+  deps: Pick<NoticeDeps, 'store' | 'write'>,
+  ticket: Ticket,
+  now: number
+): void {
+  if (!ticket.announced) deps.write(formatNotice(ticket, now));
+  deps.store.append('acknowledged', ticket.requestId);
 }
 
 function pendingLine(ticket: Ticket): string {
@@ -238,10 +260,8 @@ function pendingLine(ticket: Ticket): string {
  * shown that still owes a step has neither, so it never takes the place of a newer one.
  */
 function unannouncedOrSettled(store: TicketStore): Ticket[] {
-  return store
-    .pending()
-    .filter((ticket) => ticket.jobId && isTerminalTicketState(ticket.state))
-    .filter((ticket) => !ticket.announced || pendingStepNames(ticket).length === 0)
+  return finishedTickets(store)
+    .filter((ticket) => !ticket.announced || !owesWork(ticket))
     .slice(0, NOTICE_MAX_TICKETS);
 }
 
@@ -252,19 +272,23 @@ function unannouncedOrSettled(store: TicketStore): Ticket[] {
  * announced. Later runs print nothing for it (the same three lines on every
  * command of a session, 2026-11-20); an interactive run, `rdc job wait` or
  * `rdc job dismiss` settles it, `rdc job list` keeps showing it, and it
- * expires by age after a week.
+ * expires by age after a week. `unsaid` holds the tickets whose machine could
+ * not be reached and is not the command's own: they get no pending line.
  */
-export function printFinishedNotices(deps: Pick<NoticeDeps, 'store' | 'write' | 'now'>): void {
+export function printFinishedNotices(
+  deps: Pick<NoticeDeps, 'store' | 'write' | 'now'>,
+  unsaid: ReadonlySet<string> = new Set()
+): void {
   try {
     const now = (deps.now ?? Date.now)();
     for (const ticket of unannouncedOrSettled(deps.store)) {
-      if (!ticket.announced) deps.write(formatNotice(ticket, now));
-      if (pendingStepNames(ticket).length > 0) {
-        deps.write(pendingLine(ticket));
-        deps.store.append('announced', ticket.requestId);
+      if (!owesWork(ticket)) {
+        tellAndClose(deps, ticket, now);
         continue;
       }
-      deps.store.append('acknowledged', ticket.requestId);
+      if (!ticket.announced) deps.write(formatNotice(ticket, now));
+      if (!unsaid.has(ticket.requestId)) deps.write(pendingLine(ticket));
+      deps.store.append('announced', ticket.requestId);
     }
     deps.store.compactIfNeeded();
   } catch {
@@ -279,11 +303,7 @@ async function dropOrphanedTickets(deps: Pick<NoticeDeps, 'store' | 'repoExists'
   const repoExists = deps.repoExists;
   if (!repoExists) return;
   try {
-    const owing = deps.store
-      .pending()
-      .filter(
-        (tk) => tk.repo && isTerminalTicketState(tk.state) && pendingStepNames(tk).length > 0
-      );
+    const owing = deps.store.pending().filter((tk) => tk.repo && owesWork(tk));
     for (const ticket of owing) {
       const exists = await repoExists(ticket.repo as string).catch(() => undefined);
       if (exists === false) deps.store.append('acknowledged', ticket.requestId);
@@ -308,7 +328,7 @@ export async function liveRepoExists(repo: string): Promise<boolean | undefined>
 function printPendingSteps(deps: Pick<NoticeDeps, 'store' | 'write'>): void {
   try {
     for (const ticket of unannouncedOrSettled(deps.store)) {
-      if (ticket.announced || pendingStepNames(ticket).length === 0) continue;
+      if (ticket.announced || !owesWork(ticket)) continue;
       deps.write(pendingLine(ticket));
       deps.store.append('announced', ticket.requestId);
     }
@@ -322,6 +342,7 @@ function sayWhatIsLeft(
   ticket: Ticket,
   report: StepRunReport
 ): void {
+  if (report.unreached) return;
   if (ticket.open && report.open.length > 0) deps.write(pendingLine(ticket));
   if (report.gated.length > 0) {
     deps.write(
@@ -333,36 +354,75 @@ function sayWhatIsLeft(
   }
 }
 
+interface OwingTicket {
+  ticket: Ticket;
+  /** It is one of another machine than that of the command. */
+  elsewhere: boolean;
+}
+
+/** The tickets whose steps this command runs: those of its own machine first, then those of any other one that may be asked again. */
+async function owingTickets(
+  { store, commandMachine }: NoticeDeps,
+  now: number
+): Promise<OwingTicket[]> {
+  const due = finishedTickets(store).filter(
+    (tk) => owesWork(tk) && mayRetrySteps(tk, now, personIsHere())
+  );
+  if (due.length === 0) return [];
+  const own = await commandMachine?.().catch(() => undefined);
+  return due
+    .map((ticket) => ({ ticket, elsewhere: own === undefined || ticket.machine !== own }))
+    .filter(({ ticket, elsewhere }) => !elsewhere || mayReachAgain(ticket, now))
+    .sort((one, other) => Number(one.elsewhere) - Number(other.elsewhere))
+    .slice(0, NOTICE_MAX_TICKETS);
+}
+
 /**
  * Run the steps finished tickets owe, starting none after the budget. A step
- * already started runs to its end. Never rejects.
+ * already started runs to its end. Never rejects. Gives the tickets back whose
+ * machine could not be reached and of which nothing is said.
  */
 export async function runNoticeSteps(
   deps: NoticeDeps,
   budgetMs: number = NOTICE_STEPS_BUDGET_MS
-): Promise<void> {
+): Promise<Set<string>> {
+  const unsaid = new Set<string>();
+  /** Machines that did not answer just now: the wait for one is spent once, not for each of its tickets. */
+  const silent = new Map<string | undefined, UnreachedReason>();
   try {
     const now = deps.now ?? Date.now;
-    const owing = finishedTickets(deps.store).filter(
-      (tk) => pendingStepNames(tk).length > 0 && mayRetrySteps(tk, now(), personIsHere())
-    );
-    if (owing.length === 0) return;
+    const owing = await owingTickets(deps, now());
+    if (owing.length === 0) return unsaid;
     const deadline = now() + budgetMs;
-    const stepDeps = deps.steps ?? (await liveStepRunnerDeps(deps.store));
-    for (const ticket of owing) {
+    const stepDeps = { ...(deps.steps ?? (await liveStepRunnerDeps(deps.store))), now };
+    const run = async ({
+      ticket,
+      elsewhere,
+    }: OwingTicket): Promise<UnreachedReason | undefined> => {
+      const unreached = silent.get(ticket.machine);
+      if (unreached) {
+        deps.store.append('unreached', ticket.requestId, { unreached });
+        return unreached;
+      }
       const report = await runTicketSteps(
         deps.store,
         ticket,
         { state: ticket.state, exitCode: ticket.exitCode, finishedAt: ticket.finishedAt },
-        { ...stepDeps, now },
+        stepDeps,
         // Why a step stays open has been said in full once.
-        { deadline, brief: ticket.open !== undefined }
+        { deadline, brief: ticket.open !== undefined, workOnly: true, elsewhere }
       );
+      if (report.noAnswer && report.unreached) silent.set(ticket.machine, report.unreached);
       sayWhatIsLeft(deps, ticket, report);
+      return report.unreached;
+    };
+    for (const one of owing) {
+      if (await run(one)) unsaid.add(one.ticket.requestId);
     }
   } catch {
     // swallowed on purpose
   }
+  return unsaid;
 }
 
 function formatNotice(ticket: Ticket, now: number): string {
@@ -429,9 +489,10 @@ export async function finishNotice(
   await current.check;
   await dropOrphanedTickets(current.deps);
   expireOldTickets(current.deps);
+  let unsaid: Set<string> | undefined;
   if (current.deps.interactive ?? Boolean(process.stderr.isTTY)) {
     // The steps belong to an earlier change, so a reading command they ride on does not cut them.
-    await uncut(() => runNoticeSteps(current.deps));
+    unsaid = await uncut(() => runNoticeSteps(current.deps));
   }
-  printFinishedNotices(current.deps);
+  printFinishedNotices(current.deps, unsaid);
 }

@@ -54,10 +54,14 @@ export type TicketKind =
   | 'then-started'
   | 'step-done'
   | 'step-open'
+  | 'unreached'
   | 'expired';
 
 /** Why a step stays on its ticket undecided (step-guards.ts): `nobody` could be asked, or something was `silent`. */
 export type OpenReason = 'nobody' | 'silent';
+
+/** Why the machine of a ticket could not be reached for a step: its host key is not the one on record, or anything else. */
+export type UnreachedReason = 'host-key' | 'no-answer';
 
 /** How long a silent machine or config is left alone before a later command tries the step again. */
 const SILENT_RETRY_MS = 60 * 60_000;
@@ -124,6 +128,8 @@ export interface TicketEvent {
   reason?: ExpiredReason;
   /** Why a `step-open` event left its step undecided. */
   open?: OpenReason;
+  /** Why an `unreached` event could not reach the machine. */
+  unreached?: UnreachedReason;
 }
 
 /** The folded view of one request id. */
@@ -152,6 +158,8 @@ export interface Ticket {
   announced: boolean;
   /** The last step that was left undecided, until it is done. */
   open?: { step: string; reason: OpenReason; at: string };
+  /** The last time another command could not reach the machine for a step, until a step is done. */
+  unreached?: { reason: UnreachedReason; at: string };
   /** Timestamp of the last event that observed the job (seen or finished). */
   lastCheckedAt?: string;
 }
@@ -174,6 +182,10 @@ export function mayRetrySteps(
   if (!open) return true;
   return open.reason === 'nobody' ? personHere : now - Date.parse(open.at) >= SILENT_RETRY_MS;
 }
+
+/** Whether a machine that another command could not reach is tried again: not before an hour has passed. */
+export const mayReachAgain = ({ unreached }: Pick<Ticket, 'unreached'>, now: number): boolean =>
+  !unreached || now - Date.parse(unreached.at) >= SILENT_RETRY_MS;
 
 export interface TicketInput extends Partial<Omit<TicketEvent, 'v' | 'ts' | 'kind' | 'requestId'>> {
   [extra: string]: unknown;
@@ -232,6 +244,10 @@ function cleanSteps(raw: unknown): TicketStep[] | undefined {
     }));
 }
 
+function oneOf<T>(known: readonly T[], value: unknown): T | undefined {
+  return known.find((one) => one === value);
+}
+
 /** Copy only the schema's fields. Anything else (a vault, env, payload) is dropped. */
 export function sanitizeEvent(
   kind: TicketKind,
@@ -250,7 +266,8 @@ export function sanitizeEvent(
   if (EXPIRED_REASONS.includes(input.reason as ExpiredReason)) {
     event.reason = input.reason as ExpiredReason;
   }
-  if (input.open === 'nobody' || input.open === 'silent') event.open = input.open;
+  event.open = oneOf(['nobody', 'silent'], input.open);
+  event.unreached = oneOf(['host-key', 'no-answer'], input.unreached);
   event.via = cleanVia(input.via);
   event.then = cleanThen(input.then);
   event.steps = cleanSteps(input.steps);
@@ -343,9 +360,13 @@ const KIND_EFFECTS: Partial<Record<TicketKind, (t: Ticket, e: TicketEvent) => vo
   'step-done': (t, e) => {
     if (e.step && !t.stepsDone.includes(e.step)) t.stepsDone.push(e.step);
     if (t.open?.step === e.step) t.open = undefined;
+    t.unreached = undefined;
   },
   'step-open': (t, e) => {
     if (e.step && e.open) t.open = { step: e.step, reason: e.open, at: e.ts };
+  },
+  unreached: (t, e) => {
+    if (e.unreached) t.unreached = { reason: e.unreached, at: e.ts };
   },
 };
 

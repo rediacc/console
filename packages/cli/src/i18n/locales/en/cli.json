@@ -4195,6 +4195,10 @@
         "pending": "steps pending: rdc job wait {{jobId}} (drop them: rdc job dismiss {{jobId}})",
         "pendingForConfig": "{{count}} steps pending for config {{config}}",
         "abandoned": "job {{jobId}}: steps abandoned ({{reason}})",
+        "unreached": {
+          "host-key": "The host key of \"{{machine}}\" is not the one on record. Compare the two with: rdc machine scan-keys {{machine}} --dry-run",
+          "no-answer": "\"{{machine}}\" could not be reached"
+        },
         "reason": {
           "gone": "the job is gone from the machine",
           "never-started": "it never started",
@@ -5001,6 +5005,10 @@
     "useHelpAll": "Use --help-all for extended descriptions"
   },
   "errors": {
+    "machineAnswer": {
+      "empty": "The answer of the machine could not be read: it is empty. The same command asks the machine again.",
+      "unreadable": "The answer of the machine could not be read: it is not in the form that this rdc knows. The same command asks the machine again."
+    },
     "withoutApps": {
       "backupStatus": "This run holds no app of the config, so the backups of the single apps on {{machine}} were not looked at. In a terminal: rdc backup status -m {{machine}}",
       "machineSetup": "This run holds no app of the config, so no app on {{machine}} got its key line, and none was moved to the new renet. In a terminal: rdc machine setup {{machine}}",

@@ -627,9 +627,9 @@ describe('one pooled session per job', () => {
       >);
     try {
       const deps = await liveStepRunnerDeps(store);
-      const drop = await (deps.hold as NonNullable<typeof deps.hold>)('m1');
+      const drop = await (deps.hold as NonNullable<typeof deps.hold>)('m1', 3_000);
       expect(acquire).toHaveBeenCalledTimes(1);
-      expect(acquire).toHaveBeenCalledWith('m1');
+      expect(acquire).toHaveBeenCalledWith('m1', 3_000);
       expect(release).not.toHaveBeenCalled();
       drop();
       expect(release).toHaveBeenCalledTimes(1);

@@ -150,9 +150,9 @@ export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunner
       }
       return { markers: seen.markers, output: seen.output };
     },
-    hold: async (machine) => {
+    hold: async (machine, withinMs) => {
       const { machineConnections } = await import('../machine/machine-connection.js');
-      const lease = await machineConnections.acquire(machine);
+      const lease = await machineConnections.acquire(machine, withinMs);
       return () => lease.release();
     },
   };

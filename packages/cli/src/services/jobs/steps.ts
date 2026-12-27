@@ -37,7 +37,13 @@ import {
   stepNameOf,
   str,
 } from './steps-support.js';
-import { isTerminalTicketState, type TicketState, type TicketStep } from './ticket-store.js';
+import { onlyShows } from './steps-that-show.js';
+import {
+  isTerminalTicketState,
+  type Ticket,
+  type TicketState,
+  type TicketStep,
+} from './ticket-store.js';
 
 export {
   bindStepHandler,
@@ -561,4 +567,10 @@ export function pendingStepNames(ticket: {
 }): string[] {
   if (!isTerminalTicketState(ticket.state)) return [];
   return dueSteps(ticket, ticket.state).map((s) => stepNameOf(s.name));
+}
+
+/** Whether a finished ticket owes a step that does work, which a later command may run. One that only shows is no debt. */
+export function owesWork(ticket: Pick<Ticket, 'steps' | 'stepsDone' | 'state'>): boolean {
+  if (!isTerminalTicketState(ticket.state)) return false;
+  return dueSteps(ticket, ticket.state).some((step) => !onlyShows(step));
 }

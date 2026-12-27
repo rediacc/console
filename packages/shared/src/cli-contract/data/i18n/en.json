@@ -1223,6 +1223,8 @@
   "commands.job.steps.reason.dismissed": "dismissed",
   "commands.job.steps.reason.gone": "the job is gone from the machine",
   "commands.job.steps.reason.never-started": "it never started",
+  "commands.job.steps.unreached.host-key": "The host key of \"{{machine}}\" is not the one on record. Compare the two with: rdc machine scan-keys {{machine}} --dry-run",
+  "commands.job.steps.unreached.no-answer": "\"{{machine}}\" could not be reached",
   "commands.job.stepsUnfinished": "{{verb}}: the job finished, but the step(s) {{steps}} did not; rdc job wait settles them.",
   "commands.job.summary": "Manage detached jobs on a machine",
   "commands.job.textNotCovered": "Job {{jobId}} works on the whole machine, and this connection covers a part of it, so it hears the state of the job and not what the job wrote. A person can read that with rdc job logs in a terminal.",

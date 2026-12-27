@@ -19,16 +19,15 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { t } from '../../i18n/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { uncut } from '../core/closed-output.js';
 import { currentRequestContext } from '../core/request-context.js';
 import type { RenetEvent } from '../executor/types.js';
+import { withLog } from './observed-log.js';
 import { judgeStep, type Verdict } from './step-guards.js';
 import { CLAIM_TIMING, reportClaimLeg, type StepTiming, timed } from './step-timing.js';
 import {
   dueSteps,
-  getStepDefinition,
   type PlannedStep,
   resolveStepHandler,
   type SpoolStep,
@@ -38,15 +37,16 @@ import {
   toTicketSteps,
 } from './steps.js';
 import { stepNameOf } from './steps-support.js';
+import { onlyShows } from './steps-that-show.js';
 import type {
-  ExpiredReason,
   Ticket,
   TicketState,
   TicketStep,
   TicketStore,
   TicketVia,
+  UnreachedReason,
 } from './ticket-store.js';
-import { isTerminalTicketState } from './ticket-store.js';
+import { abandonedLine, noteUnreached, reachElsewhere, unreachedReason } from './unreached.js';
 
 // --- the observation ---------------------------------------------------------
 
@@ -100,19 +100,6 @@ interface ClaimRequest {
 /** `renet job claim` exits with this when the job is not in the spool: the steps it owes can never run. */
 export const JOB_NOT_FOUND_EXIT = 16;
 
-/** Each expiry reason's text, spelled as literal keys so the orphan check sees every one of them. */
-const REASON_TEXT: Record<ExpiredReason, () => string> = {
-  gone: () => t('commands.job.steps.reason.gone'),
-  'never-started': () => t('commands.job.steps.reason.never-started'),
-  age: () => t('commands.job.steps.reason.age'),
-  dismissed: () => t('commands.job.steps.reason.dismissed'),
-};
-
-/** The one line printed when a ticket is given up on: `job X: steps abandoned (reason)`. */
-export function abandonedLine(jobId: string, reason: ExpiredReason): string {
-  return t('commands.job.steps.abandoned', { jobId, reason: REASON_TEXT[reason]() });
-}
-
 /** The claim reached the machine and the job is gone from it. */
 export class JobGoneError extends Error {
   constructor(jobId: string) {
@@ -139,9 +126,9 @@ export interface StepRunnerDeps {
   /**
    * Keep the machine's pooled SSH session open until the returned release is called, so claims and the job's own
    * session share one connection instead of each reopening it (about 3 s apiece). Optional: without it each claim
-   * connects on its own. A hold never replaces a claim.
+   * connects on its own. A hold never replaces a claim. `withinMs` limits how long it waits for an answer.
    */
-  hold?: (machine: string) => Promise<() => void>;
+  hold?: (machine: string, withinMs?: number) => Promise<() => void>;
   /** Handler lookup; the registry by default. */
   resolve?: (name: string) => Promise<StepHandler>;
   /** The finished job's log, for a due step that cannot do without; undefined when it cannot be read. */
@@ -168,6 +155,10 @@ export interface StepRunReport {
   deferred: string[];
   /** Due, but nobody could be asked or a machine did not say, and the steps behind such a one. Not claimed. */
   open: string[];
+  /** Why a machine could not be reached, of which nothing was said (`elsewhere`). */
+  unreached?: UnreachedReason;
+  /** The machine of the job itself did not answer, so nothing was asked of it. */
+  noAnswer?: true;
   /** The job is gone from its machine, so what was still owed never runs. */
   abandoned?: true;
   /**
@@ -202,6 +193,13 @@ export interface StepRunOptions {
   own?: boolean;
   /** Why a step stays open is not said again. */
   brief?: boolean;
+  /** Steps that only show something are left out. */
+  workOnly?: boolean;
+  /**
+   * The running command is about another machine. That this one cannot be reached is no news of that command: it is noted on
+   * the ticket and not said, and the wait for an answer is short.
+   */
+  elsewhere?: boolean;
 }
 
 function stepContext(
@@ -260,10 +258,18 @@ function openStepSession(
   job: ObservedJob,
   deps: StepRunnerDeps,
   report: StepRunReport,
-  { own, brief }: StepRunOptions
+  { own, brief, elsewhere }: StepRunOptions
 ): StepSession {
   const { jobId, machine } = ticket;
   let gone = false;
+  const leaveUnsaid = (reason: UnreachedReason) => {
+    noteUnreached(store, ticket.requestId, report, reason);
+  };
+  /** Says an error, or notes it when it only says that the machine of another command was not reached. */
+  const tell = (error: unknown, unreached = unreachedReason(error)) => {
+    if (elsewhere && unreached) leaveUnsaid(unreached);
+    else deps.warn(errorText(error));
+  };
   const recordDone = (name: string) => store.append('step-done', ticket.requestId, { step: name });
 
   const context = (step: TicketStep, retried = false) =>
@@ -277,7 +283,7 @@ function openStepSession(
       report.open.push(stepNameOf(step.name));
       return false;
     } catch (error) {
-      deps.warn(errorText(error));
+      tell(error);
       report.failed.push(stepNameOf(step.name));
       if (error instanceof CliExitError) report.exitCode ??= error.exitCode;
       return false;
@@ -288,7 +294,8 @@ function openStepSession(
     async judge(step) {
       const verdict = await (deps.judge ?? judgeStep)(step.name, context(step));
       if (!verdict.open) return verdict;
-      if (verdict.refusal && !brief) deps.warn(verdict.refusal);
+      if (elsewhere && verdict.open === 'silent') leaveUnsaid('no-answer');
+      else if (verdict.refusal && !brief) deps.warn(verdict.refusal);
       store.append('step-open', ticket.requestId, { step: step.name, open: verdict.open });
       return undefined;
     },
@@ -310,7 +317,7 @@ function openStepSession(
           deps.warn(abandonedLine(jobId, 'gone'));
           return undefined;
         }
-        deps.warn(errorText(error));
+        tell(error, unreachedReason(error) ?? 'no-answer');
         report.failed.push(...names.map(stepNameOf));
         return undefined;
       }
@@ -332,7 +339,7 @@ function openStepSession(
         try {
           await deps.claim({ machine, jobId, steps: [step.name], done: true });
         } catch (error) {
-          deps.warn(errorText(error));
+          if (!elsewhere) deps.warn(errorText(error));
         }
         return true;
       });
@@ -356,9 +363,34 @@ export async function runTicketSteps(
   options: StepRunOptions = {}
 ): Promise<StepRunReport> {
   const report = emptyStepReport();
-  job = await withLog(ticket, job, deps);
-  const due = dueSteps(ticket, job.state, job.markers);
+  const reached = options.elsewhere ? await reachElsewhere(store, ticket, deps, report) : undefined;
+  if (report.unreached) return report;
+  try {
+    return await runDueSteps(
+      store,
+      ticket,
+      await withLog(ticket, job, deps),
+      deps,
+      options,
+      report
+    );
+  } finally {
+    reached?.();
+  }
+}
+
+async function runDueSteps(
+  store: TicketStore,
+  ticket: Ticket,
+  job: ObservedJob,
+  deps: StepRunnerDeps,
+  options: StepRunOptions,
+  report: StepRunReport
+): Promise<StepRunReport> {
   const { jobId, machine } = ticket;
+  const due = dueSteps(ticket, job.state, job.markers).filter(
+    (step) => !(options.workOnly && onlyShows(step))
+  );
   if (due.length === 0 || !jobId || !machine) return report;
 
   if (!configMatches(job.origin ?? { configName: ticket.config }, deps.observer)) {
@@ -376,30 +408,6 @@ export async function runTicketSteps(
     void held.then((release) => release());
   }
   return report;
-}
-
-/**
- * The observation, with the job's log when a step needs it and this observer has not seen it. A job that failed or was
- * cancelled may have passed the marker of a step, and only the log tells. Unread, the observation stays as it is, and the
- * step says that it cannot tell.
- */
-async function withLog(
-  ticket: Ticket,
-  job: ObservedJob,
-  deps: StepRunnerDeps
-): Promise<ObservedJob> {
-  const { jobId, machine } = ticket;
-  if (!deps.readLog || !jobId || !machine || ticket.via?.kind === 'proxy') return job;
-  if (!isTerminalTicketState(job.state) || (job.markers && job.output)) return job;
-  const open = ticket.steps.filter((step) => !ticket.stepsDone.includes(step.name));
-  if (!open.some((step) => getStepDefinition(step.name)?.needsLog)) return job;
-  const log = await deps.readLog(machine, jobId).catch(() => undefined);
-  if (!log) return job;
-  return {
-    ...job,
-    markers: job.markers ?? log.markers,
-    output: job.output ? job.output : log.output,
-  };
 }
 
 /** Claim every due step in one exec, then settle each. */

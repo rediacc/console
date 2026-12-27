@@ -132,9 +132,10 @@ class MachineConnectionManager {
 
   /**
    * Resolve the machine and team SSH key from the active config, then
-   * acquire a pooled connection lease for it.
+   * acquire a pooled connection lease for it. `withinMs` shortens the wait for an
+   * answer when this call is the one that connects.
    */
-  async acquire(machineName: string): Promise<MachineConnectionLease> {
+  async acquire(machineName: string, withinMs?: number): Promise<MachineConnectionLease> {
     const config = await configService.getLocalConfig();
     const machine = await configService.getLocalMachine(machineName);
     const sshPrivateKey = config.sshPrivateKey ?? (await readSSHKey(config.ssh.privateKeyPath));
@@ -143,18 +144,20 @@ class MachineConnectionManager {
         `No SSH key available for machine "${machineName}": config has neither sshPrivateKey nor a readable ssh.privateKeyPath`
       );
     }
-    return this.acquireFor(machine, sshPrivateKey, machineName);
+    return this.acquireFor(machine, sshPrivateKey, machineName, withinMs);
   }
 
   /** Acquire a pooled connection lease for an already-resolved machine. */
   async acquireFor(
     machine: MachineConfig,
     sshPrivateKey: string,
-    machineName?: string
+    machineName?: string,
+    withinMs?: number
   ): Promise<MachineConnectionLease> {
-    const entry = await this.acquireEntry(
-      sftpConfigForMachine(machine, sshPrivateKey, machineName)
-    );
+    const entry = await this.acquireEntry({
+      ...sftpConfigForMachine(machine, sshPrivateKey, machineName),
+      ...(withinMs === undefined ? {} : { timeout: withinMs }),
+    });
     const lease = this.createLease(entry);
     return {
       get sftp() {

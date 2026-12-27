@@ -71,6 +71,7 @@ import {
 } from './services/executor/proxy-command.js';
 import { printFeedbackHint } from './services/feedback/hint.js';
 import { recordCommand } from './services/feedback/ring.js';
+import { machineOfCommand } from './services/jobs/command-machine.js';
 import {
   finishNotice,
   shouldRunNotice,
@@ -349,7 +350,11 @@ export function createCli(): Command {
         })
       ) {
         try {
-          startNoticeCheck(liveNoticeDeps());
+          startNoticeCheck({
+            ...liveNoticeDeps(),
+            commandMachine: () =>
+              machineOfCommand(getCommand(commandPathOf(actionCommand)), actionCommand),
+          });
         } catch {
           // a config name the store rejects never blocks the command
         }

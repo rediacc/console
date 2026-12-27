@@ -373,6 +373,7 @@ describe('a step that is not decided', () => {
         observe: () => Promise.resolve(undefined),
         write: (line) => void said.push(line),
         interactive: true,
+        commandMachine: () => Promise.resolve('m1'),
         steps: {
           ...deps,
           warn: (line) => void said.push(line),

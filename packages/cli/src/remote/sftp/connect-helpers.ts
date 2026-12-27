@@ -18,6 +18,14 @@ export const resolveAaaa: Ipv6Resolver = async (hostname) => {
   }
 };
 
+/** The machine offers another host key than the one on record. */
+export class HostKeyMismatchError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'HostKeyMismatchError';
+  }
+}
+
 /** How long the AAAA lookup of the IPv6 retry may take before the original failure surfaces. */
 export const AAAA_LOOKUP_TIMEOUT_MS = 5_000;
 
