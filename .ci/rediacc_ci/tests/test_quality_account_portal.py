@@ -206,6 +206,7 @@ _IMPORTS = {
 
 
 def _real_tsc(tmp_path: pathlib.Path, names: list[str]) -> tuple[int, str]:
+    assert _TSC.exists(), "%s is missing, so phase 3c has no control: run npm ci in the repo" % _TSC
     account = tmp_path / "account"
     (account / "src").mkdir(parents=True)
     (account / "tests").mkdir()
@@ -226,7 +227,6 @@ def _real_tsc(tmp_path: pathlib.Path, names: list[str]) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
-@pytest.mark.skipif(not _TSC.exists(), reason="the root node_modules is not installed")
 def test_the_real_compiler_names_each_lost_import(tmp_path: pathlib.Path) -> None:
     """The control of phase 3c: the texts it looks for are the compiler's, so the compiler of the repo writes them here."""
     code, out = _real_tsc(tmp_path, list(_IMPORTS))
@@ -237,11 +237,76 @@ def test_the_real_compiler_names_each_lost_import(tmp_path: pathlib.Path) -> Non
     assert "tests/other.ts" in out  # it has an error, and it is not judged
 
 
-@pytest.mark.skipif(not _TSC.exists(), reason="the root node_modules is not installed")
 def test_the_real_compiler_without_a_file_is_no_verdict(tmp_path: pathlib.Path) -> None:
     code, out = _real_tsc(tmp_path, [])
     assert code != 0
     assert "configuration" in ap.lost_imports(out)[1], out
+
+
+# Errors that keep tsc from the imports, and errors of the same kind of number that do not.
+_SYNTAX = {
+    "expression.ts": "export const a = ;\n",
+    "zero.ts": "export const a = 08;\n",
+    "assignment.ts": "let a = {}; {a} = 1;\n",
+}
+_NO_SYNTAX = {
+    "modifier.ts": "export class A {\n  public public x = 1;\n}\n",
+    "outside.ts": "export const a = 1;\nbreak;\n",
+}
+
+
+@pytest.mark.parametrize("name", [*_SYNTAX, *_NO_SYNTAX])
+def test_the_real_compiler_and_a_number_that_says_nothing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """A syntax error anywhere hides a lost import, and the gate says that it did not judge. The others hide none."""
+    text = _SYNTAX.get(name) or _NO_SYNTAX[name]
+    monkeypatch.setitem(_IMPORTS, name, (text, False))
+    code, out = _real_tsc(tmp_path, ["name.ts", name])
+    lost, unjudged = ap.lost_imports(out)
+    assert code == 2, out
+    assert "tests/%s(" % name in out
+    assert (len(lost), unjudged == "") == ((0, False) if name in _SYNTAX else (1, True)), out
+
+
+OTHER = "tests/a.test.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'.\n"
+
+
+@pytest.mark.parametrize(
+    ("status", "out", "said"),
+    [
+        (0, "", ""),
+        (2, OTHER, ""),
+        (1, OTHER, ""),
+        (-9, OTHER, "SIGKILL"),
+        (-6, "", "SIGABRT"),
+        (-250, OTHER, "signal 250"),
+        (137, OTHER, "137"),
+        (127, "", "127"),
+        (2, "", "no error"),
+        (0, OTHER, "an error"),
+    ],
+)
+def test_an_end_that_is_no_verdict_says_what_happened(status: int, out: str, said: str) -> None:
+    answer = ap.no_verdict(status, out)
+    assert said in answer
+    assert (answer == "") == (said == "")
+
+
+def test_a_tsc_that_is_killed_after_some_output_reds_the_gate(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    ap.write_stubs(tmp_path / "bin")
+    monkeypatch.setenv("PATH", "%s:%s" % (tmp_path / "bin", os.environ["PATH"]))
+    monkeypatch.setenv("STUB_TESTS_OUT", OTHER)
+    assert ap.check_test_imports(tmp_path) == 1
+    monkeypatch.setenv("STUB_TESTS_RC", "2")
+    assert ap.check_test_imports(tmp_path) == 0
+    monkeypatch.setenv("STUB_TESTS_KILL", "1")
+    capfd.readouterr()
+    assert ap.check_test_imports(tmp_path) == 1
+    said = capfd.readouterr()
+    assert "ended by SIGKILL" in said.out + said.err
 
 
 # --------------------------------------------------------------------------- The exit-status conventions, against bash ---------------------------------------------------------------------------
