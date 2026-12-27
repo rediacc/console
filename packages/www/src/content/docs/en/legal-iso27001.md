@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: settings-controls
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: 76066bfd64d0
+    hash: 20dbf775dd17
 ---
 
 ISO/IEC 27001:2022 is the international standard for information security management systems (ISMS). Reference: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -83,6 +83,9 @@ Owners and admins set these controls for the whole organization on the Org secur
 | AI modes disabled | `console.aiModesDisabled` | A.8.2 |
 | SSH pass horizon (days) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Repository takeover by another organization | `repository.takeover` | A.5.15, A.5.18 |
+| Most open start of a copy of an app | `exposure.copiesStart` | A.5.15 |
+| Close every app by itself on a critical hole | `exposure.autoClose` | A.8.16 |
+| Most open state of an app (not offered yet) | `exposure.appState` | A.5.15 |
 | Require passkey to unlock | `config.requirePasskey` | A.8.5 |
 | Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |
 | Team isolation | `config.teamIsolation` | A.5.15 |

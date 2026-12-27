@@ -16,6 +16,7 @@
  */
 
 import { STEP_UP_METHODS } from '../auth/step-up.js';
+import { EXPOSURE_STATES } from '../exposure/state.js';
 import type { PolicyRuleKey } from './schema.js';
 import {
   invalidSettingValue,
@@ -88,7 +89,8 @@ export interface SecuritySetting {
     | 'notice'
     | 'config'
     | 'console'
-    | 'repository';
+    | 'repository'
+    | 'exposure';
   readonly scope: 'org' | 'store' | 'org-policy';
   readonly storage: SettingStorage;
   readonly apply: SettingApply;
@@ -121,6 +123,13 @@ export const REPOSITORY_TAKEOVER_POLICIES = [
   'possession-7d',
 ] as const;
 export type RepositoryTakeoverPolicy = (typeof REPOSITORY_TAKEOVER_POLICIES)[number];
+
+/**
+ * How a copy of an app may start at most (PLAN-apps-on-the-internet Design 7), strictest first: reached by nobody, behind a
+ * login, or in the state its original has. The last one is no limit. exposure/limit.ts judges a value under it.
+ */
+export const EXPOSURE_COPIES_START = ['closed', 'login', 'original'] as const;
+export type ExposureCopiesStart = (typeof EXPOSURE_COPIES_START)[number];
 
 export const SECURITY_SETTINGS = [
   {
@@ -293,6 +302,51 @@ export const SECURITY_SETTINGS = [
     tightenBy: 'none',
     weight: 5,
     controls: { soc2: ['CC6.2', 'CC6.3'], iso27001: ['A.5.15', 'A.5.18'] },
+  },
+  {
+    // The most open start of a copy, and the most open state it may get later. `recommend`, not `excluded`: only an entry
+    // with levels is held for a second person when it is loosened. No preset writes it.
+    key: 'exposure.copiesStart',
+    class: 'exposure',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['exposure_copies_start'] },
+    apply: {
+      mode: 'recommend',
+      reason: 'a login in front of a copy stops phone apps and webhooks',
+    },
+    direction: { order: EXPOSURE_COPIES_START },
+    levels: { standard: 'original', hardened: 'login', strict: 'login' },
+    tightenBy: 'team',
+    weight: 5,
+    controls: { soc2: ['CC6.1', 'CC6.6'], iso27001: ['A.5.15'] },
+  },
+  {
+    // On, every app closes by itself on a critical hole. Off, each app decides, and none has it on by default (ruling R2),
+    // so no level asks for it.
+    key: 'exposure.autoClose',
+    class: 'exposure',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['exposure_auto_close'] },
+    apply: { mode: 'recommend', reason: 'a closed app is down for its users, so a person decides' },
+    direction: 'true-stricter',
+    levels: { standard: false, hardened: false, strict: false },
+    tightenBy: 'team',
+    weight: 5,
+    controls: { soc2: ['CC6.6', 'CC7.3'], iso27001: ['A.8.16'] },
+  },
+  {
+    // Registered and not offered in 5.0.0: a limit of "no public apps" would take public sites off the web. The column stays
+    // null, which is no limit, and the server admits no value.
+    key: 'exposure.appState',
+    class: 'exposure',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['exposure_app_state'] },
+    apply: { mode: 'recommend', reason: 'not offered yet; it would take public sites off the web' },
+    direction: { order: EXPOSURE_STATES },
+    levels: { standard: 'public', hardened: 'public', strict: 'public' },
+    tightenBy: 'team',
+    weight: 5,
+    controls: { soc2: ['CC6.6'], iso27001: ['A.5.15'] },
   },
   {
     key: 'config.maxIdleLockMinutes',

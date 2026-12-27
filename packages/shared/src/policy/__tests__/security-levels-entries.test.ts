@@ -58,6 +58,10 @@ describe('registry entries of the existing knobs (R2)', () => {
         'notice.mandatorySecurityMails',
         // FB9 (PLAN-free-tier-org-binding R15): the repository takeover path, on org_security_settings
         'repository.takeover',
+        // AN14 (PLAN-apps-on-the-internet Design 7): the exposure limits, on org_security_settings
+        'exposure.copiesStart',
+        'exposure.autoClose',
+        'exposure.appState',
       ].sort(byText)
     );
   });
