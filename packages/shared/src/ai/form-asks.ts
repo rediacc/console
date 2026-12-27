@@ -32,14 +32,41 @@ export type AsksOf = (app: string) => readonly BlueprintAsk[] | undefined;
 export const askFieldName = ({ id, secret }: BlueprintAsk): string =>
   `${secret ? SECRET_PREFIX : ANSWER_PREFIX}${id}`;
 
-/** A question as the option that the form reads. */
-function optionOf(ask: BlueprintAsk): ContractOption {
-  const long = askFieldName(ask);
+/** A question as a form carries it: the field it fills, and what the card says and offers. */
+interface AskedField {
+  field: string;
+  label: string;
+  choices?: readonly string[];
+  default?: string;
+}
+
+/** A question as the option that the form reads. Its name says whether it is secret. */
+function optionOf({ field, label, choices, default: start }: AskedField): ContractOption {
   return {
-    ...{ flags: `--${long} <value>`, long, valueTaking: true, variadic: false },
-    ...(ask.choices ? { choices: ask.choices } : {}),
-    ...(ask.secret ? { sensitive: true } : {}),
-  } as ContractOption;
+    ...{ flags: `--${field} <value>`, long: field, valueTaking: true, variadic: false },
+    ...{ label, descriptionKey: null, defaultValue: null, tier: 'common' },
+    mandatory: start === undefined,
+    ...(choices ? { choices: [...choices] } : {}),
+    ...(field.startsWith(SECRET_PREFIX) ? { sensitive: true } : {}),
+  } as unknown as ContractOption;
+}
+
+const askedField = (ask: BlueprintAsk): AskedField => ({ ...ask, field: askFieldName(ask) });
+
+/**
+ * The commands as the page reads them for one asked form: the contract's, and behind the options of an install the
+ * questions the layout brought along. The page knows no blueprint itself.
+ */
+export function entryOfLayout<E extends FormCommandEntry>(
+  { asks = [] }: { asks?: readonly AskedField[] },
+  entryOf: (pathKey: string) => E | undefined
+): (pathKey: string) => E | undefined {
+  if (asks.length === 0) return entryOf;
+  return (pathKey) => {
+    const entry = entryOf(pathKey);
+    if (!entry || pathKey !== INSTALL_PATH) return entry;
+    return { ...entry, options: [...entry.options, ...asks.map(optionOf)] };
+  };
 }
 
 const installsOf = ({ commands }: Pick<AskFormInput, 'commands'>) =>
@@ -64,7 +91,10 @@ export function entryOfForm<E extends FormCommandEntry>(
   return (pathKey) => {
     const entry = entryOf(pathKey);
     if (!entry || pathKey !== INSTALL_PATH || asks.length === 0) return entry;
-    return { ...entry, options: [...entry.options, ...asks.map(optionOf)] };
+    return {
+      ...entry,
+      options: [...entry.options, ...asks.map((ask) => optionOf(askedField(ask)))],
+    };
   };
 }
 
