@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: lv
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 ir AICPA apliecinājuma ietvars. Auditors pārbauda, vai organizācijas kontroles darbojas attiecībā pret pieciem uzticamības pakalpojumu kritērijiem: drošība, pieejamība, apstrādes integritāte, konfidencialitāte un privātums. Atsauce: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Darbības ierīcēs audita žurnālā reģistrē ar laikzīmogu un izpildītāja
 | API pilnvaras maksimums (dienas) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API pilnvarām jābūt derīguma termiņam | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Aģenta atļaujas maksimums (dienas) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Pievienotie MI nedrīkst lūgt dzēst oriģinālus | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Darba bez uzraudzības loga maksimums (stundas) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Obligātie drošības e-pasti | `notice.mandatorySecurityMails` | CC7.2 |
 | Uzaicināmie domēni | `membership.inviteDomains` | CC6.2 |

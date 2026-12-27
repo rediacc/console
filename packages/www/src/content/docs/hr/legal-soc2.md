@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: hr
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 je okvir za atestaciju koji je izdao AICPA. Revizor ispituje funkcioniraju li kontrole organizacije prema pet kriterija Trust Services Criteria: sigurnosti, dostupnosti, cjelovitosti obrade, povjerljivosti i privatnosti. Referenca: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Vlasnici i administratori postavljaju ove kontrole za cijelu organizaciju na str
 | Najdulje trajanje API tokena (dani) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API tokeni moraju imati rok isteka | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Najdulje trajanje ovlaštenja agentu (dani) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Povezani AI-ji ne smiju tražiti brisanje izvornika | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Najdulje razdoblje rada bez nadzora (sati) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Obavezna sigurnosna e-pošta | `notice.mandatorySecurityMails` | CC7.2 |
 | Domene za pozivnice | `membership.inviteDomains` | CC6.2 |

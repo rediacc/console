@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: cs
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 je rámec pro atestaci od organizace AICPA. Auditor ověřuje, zda opatření organizace fungují vzhledem k pěti kritériím Trust Services Criteria: bezpečnost, dostupnost, integrita zpracování, důvěrnost a ochrana soukromí. Odkaz: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -67,6 +67,7 @@ Vlastníci a správci nastavují tato opatření pro celou organizaci na stránc
 | Max. platnost API tokenu (dny) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API tokeny musí mít konec platnosti | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Max. platnost oprávnění agenta (dny) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Připojené AI nesmějí žádat o odstranění originálů | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Max. okno bez dohledu (hodiny) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Povinné bezpečnostní e-maily | `notice.mandatorySecurityMails` | CC7.2 |
 | Domény pro pozvánky | `membership.inviteDomains` | CC6.2 |

@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: pl
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 to ramy atestacji AICPA. Audytor sprawdza, czy mechanizmy kontrolne organizacji działają w odniesieniu do pięciu kryteriów Trust Services Criteria: bezpieczeństwa, dostępności, integralności przetwarzania, poufności i prywatności. Źródło: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -67,6 +67,7 @@ Właściciele i administratorzy ustawiają te mechanizmy dla całej organizacji 
 | Maksymalna ważność tokenu API (dni) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Tokeny API muszą wygasać | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Maksymalny czas dostępu agenta (dni) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Połączone AI nie mogą prosić o usunięcie oryginałów | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Maksymalne okno pracy bez nadzoru (godziny) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Obowiązkowe maile o bezpieczeństwie | `notice.mandatorySecurityMails` | CC7.2 |
 | Domeny zaproszeń | `membership.inviteDomains` | CC6.2 |

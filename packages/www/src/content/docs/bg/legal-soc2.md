@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: bg
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 е рамка за удостоверяване на AICPA. Одиторът проверява дали контролите на организацията работят спрямо пет Trust Services Criteria: сигурност, достъпност, цялост на обработката, поверителност и неприкосновеност на личния живот. Източник: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Rediacc няма SOC 2 доклад за самостоятелно хоства
 | Максимум за API токен (дни) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API токените трябва да имат срок | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Максимум за достъп за агент (дни) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Свързаните AI нямат право да искат изтриване на оригинали | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Максимум за прозорец без надзор (часове) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Задължителни имейли по сигурността | `notice.mandatorySecurityMails` | CC7.2 |
 | Домейни за покани | `membership.inviteDomains` | CC6.2 |

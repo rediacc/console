@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: th
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 เป็นกรอบการรับรองของ AICPA ผู้ตรวจสอบจะทดสอบว่าการควบคุมขององค์กรได้ผลตาม Trust Services Criteria ห้าด้านหรือไม่ ได้แก่ความปลอดภัย ความพร้อมใช้งาน ความถูกต้องสมบูรณ์ของการประมวลผล การรักษาความลับ และความเป็นส่วนตัว อ้างอิง: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -67,6 +67,7 @@ Rediacc ไม่มีรายงาน SOC 2 สำหรับเครื�
 | อายุสูงสุดโทเค็น API (วัน) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | โทเค็น API ต้องหมดอายุ | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | อายุสูงสุดสิทธิ์เอเจนต์ (วัน) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| ห้าม AI ที่เชื่อมต่อขอลบต้นฉบับ | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | ช่วงเวลาแบบไม่มีคนดูแลสูงสุด (ชั่วโมง) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | อีเมลความปลอดภัยภาคบังคับ | `notice.mandatorySecurityMails` | CC7.2 |
 | โดเมนที่เชิญได้ | `membership.inviteDomains` | CC6.2 |

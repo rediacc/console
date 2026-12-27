@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh-Hant
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 是 AICPA 的一套聲明框架。稽核人員會依五項 Trust Services Criteria 測試組織的控制措施是否有效：安全性、可用性、處理完整性、機密性與隱私權。參考資料：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
@@ -67,6 +67,7 @@ Rediacc 未持有自架工具的 SOC 2 報告，也無法讓組織符合法規�
 | API 權杖最長期限（天） | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API 權杖必須設定到期日 | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | 代理程式授權最長期限（天） | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| 已連接的 AI 不得要求刪除原始應用程式 | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | 無人值守時段上限（小時） | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | 強制安全性郵件 | `notice.mandatorySecurityMails` | CC7.2 |
 | 邀請網域 | `membership.inviteDomains` | CC6.2 |

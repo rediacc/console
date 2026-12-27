@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: sv
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 är ett ramverk för intygande från AICPA. En revisor prövar om en organisations kontroller fungerar mot fem Trust Services Criteria: säkerhet, tillgänglighet, riktighet i behandlingen, konfidentialitet och integritet. Referens: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Maskinåtgärderna registreras i granskningsloggen med tidsstämpel och den iden
 | Längsta giltighet för API-token (dagar) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API-token måste ha slutdatum | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Längsta agentbehörighet (dagar) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Anslutna AI:er får inte be om att ta bort original | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Längsta obevakade fönster (timmar) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Obligatoriska säkerhetsmejl | `notice.mandatorySecurityMails` | CC7.2 |
 | Domäner för inbjudningar | `membership.inviteDomains` | CC6.2 |

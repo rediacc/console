@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: nl
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 is een attestatiekader van de AICPA. Een auditor toetst of de beheersmaatregelen van een organisatie werken ten opzichte van vijf Trust Services Criteria: beveiliging, beschikbaarheid, verwerkingsintegriteit, vertrouwelijkheid en privacy. Referentie: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -67,6 +67,7 @@ Eigenaren en beheerders stellen deze maatregelen voor de hele organisatie in op 
 | Maximum voor API-tokens (dagen) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API-tokens moeten verlopen | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Maximum voor agentmachtigingen (dagen) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Verbonden AI's mogen niet vragen om originelen te verwijderen | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Maximum voor tijdvenster zonder toezicht (uren) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Verplichte beveiligingsmails | `notice.mandatorySecurityMails` | CC7.2 |
 | Uitnodigingsdomeinen | `membership.inviteDomains` | CC6.2 |

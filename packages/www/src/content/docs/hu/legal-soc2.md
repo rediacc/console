@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: hu
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 A SOC 2 az AICPA tanúsítási keretrendszere. Az auditor azt vizsgálja, hogy egy szervezet kontrolljai működnek-e öt Trust Services kritérium szerint: biztonság, rendelkezésre állás, feldolgozási integritás, bizalmas kezelés és adatvédelem. Hivatkozás: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -65,6 +65,7 @@ A tulajdonosok és az adminisztrátorok ezeket a kontrollokat az egész szerveze
 | API-token maximuma (nap) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Az API-tokeneknek le kell járniuk | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Ügynökengedély maximuma (nap) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| A csatlakoztatott AI-k nem kérhetik eredetik törlését | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Felügyelet nélküli időablak maximuma (óra) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Kötelező biztonsági e-mailek | `notice.mandatorySecurityMails` | CC7.2 |
 | Meghívható domainek | `membership.inviteDomains` | CC6.2 |

@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: id
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 adalah kerangka atestasi dari AICPA. Auditor menguji apakah kontrol sebuah organisasi berfungsi terhadap lima Trust Services Criteria: keamanan, ketersediaan, integritas pemrosesan, kerahasiaan, dan privasi. Referensi: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Pemilik dan admin mengatur kontrol ini untuk seluruh organisasi di halaman Keama
 | Maksimum token API (hari) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Token API harus kedaluwarsa | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Maksimum izin agen (hari) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| AI yang terhubung tidak boleh meminta penghapusan aplikasi asli | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Maksimum jendela waktu tanpa pengawasan (jam) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Email keamanan wajib | `notice.mandatorySecurityMails` | CC7.2 |
 | Domain undangan | `membership.inviteDomains` | CC6.2 |

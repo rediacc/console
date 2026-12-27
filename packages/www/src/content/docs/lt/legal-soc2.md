@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: lt
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 yra AICPA patvirtinimo (attestation) sistema. Auditorius tikrina, ar organizacijos kontrolės priemonės veikia pagal penkis patikimų paslaugų kriterijus (Trust Services Criteria): saugumą, pasiekiamumą, tvarkymo vientisumą, konfidencialumą ir privatumą. Šaltinis: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Savininkai ir administratoriai šias kontrolės priemones visai organizacijai nu
 | API žetono maksimumas (dienos) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API žetonai turi turėti galiojimo pabaigą | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Agento leidimo maksimumas (dienos) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Prijungtiems DI neleidžiama prašyti ištrinti originalų | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Darbo be priežiūros laikotarpio maksimumas (valandos) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Privalomi saugumo laiškai | `notice.mandatorySecurityMails` | CC7.2 |
 | Pakvietimų domenai | `membership.inviteDomains` | CC6.2 |

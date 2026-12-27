@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: el
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 Το SOC 2 είναι ένα πλαίσιο βεβαίωσης του AICPA. Ένας ελεγκτής εξετάζει αν οι δικλίδες ελέγχου ενός οργανισμού λειτουργούν ως προς πέντε κριτήρια Trust Services: ασφάλεια, διαθεσιμότητα, ακεραιότητα επεξεργασίας, εμπιστευτικότητα και απόρρητο. Αναφορά: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ sourceHash: "7f531fdad77fda7b"
 | Μέγιστη διάρκεια token API (ημέρες) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Τα token API πρέπει να λήγουν | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Μέγιστη διάρκεια εξουσιοδότησης πράκτορα (ημέρες) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Τα συνδεδεμένα AI δεν επιτρέπεται να ζητούν διαγραφή πρωτοτύπων | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Μέγιστο παράθυρο χωρίς επίβλεψη (ώρες) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Υποχρεωτικά email ασφαλείας | `notice.mandatorySecurityMails` | CC7.2 |
 | Τομείς προσκλήσεων | `membership.inviteDomains` | CC6.2 |

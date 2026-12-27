@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: ro
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 este un cadru de atestare al AICPA. Un auditor testează dacă controalele unei organizații funcționează în raport cu cinci criterii Trust Services Criteria: securitate, disponibilitate, integritatea prelucrării, confidențialitate și protecția vieții private. Referință: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Proprietarii și administratorii stabilesc aceste controale pentru întreaga org
 | Maxim token API (zile) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Tokenurile API trebuie să expire | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Maxim autorizație de agent (zile) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| AI-urile conectate nu au voie să ceară ștergerea originalelor | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Maxim fereastră nesupravegheată (ore) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | E-mailuri de securitate obligatorii | `notice.mandatorySecurityMails` | CC7.2 |
 | Domenii de invitare | `membership.inviteDomains` | CC6.2 |

@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: sl
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 je okvir za potrjevanje združenja AICPA. Revizor preveri, ali kontrole organizacije delujejo glede na pet meril Trust Services Criteria: varnost, razpoložljivost, celovitost obdelave, zaupnost in zasebnost. Referenca: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -66,6 +66,7 @@ Lastniki in skrbniki te kontrole za celotno organizacijo nastavijo na strani Var
 | Najdaljša veljavnost žetona API (dni) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Žetoni API morajo poteči | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Najdaljše dovoljenje za agenta (dni) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Povezane UI ne smejo zahtevati izbrisa izvirnikov | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Najdaljše okno brez nadzora (ure) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Obvezna varnostna e-sporočila | `notice.mandatorySecurityMails` | CC7.2 |
 | Domene za povabila | `membership.inviteDomains` | CC6.2 |

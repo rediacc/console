@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: fi
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 on AICPA:n varmennuskehys. Tarkastaja testaa, toimivatko organisaation kontrollit viittä Trust Services Criteria -osa-aluetta vasten: turvallisuus, saatavuus, käsittelyn eheys, luottamuksellisuus ja tietosuoja. Viite: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -67,6 +67,7 @@ Omistajat ja ylläpitäjät asettavat nämä kontrollit koko organisaatiolle por
 | API-tunnuksen enimmäisaika (päivää) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API-tunnusten on vanhennuttava | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Agentin valtuutuksen enimmäisaika (päivää) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Yhdistetyt tekoälyt eivät saa pyytää alkuperäisten poistamista | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Valvomattoman aikaikkunan enimmäisaika (tuntia) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Pakolliset tietoturvaviestit | `notice.mandatorySecurityMails` | CC7.2 |
 | Kutsuttavat verkkotunnukset | `membership.inviteDomains` | CC6.2 |

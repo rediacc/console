@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: da
-sourceHash: "7f531fdad77fda7b"
+sourceHash: "c10f94882ac5cf14"
 ---
 
 SOC 2 er en erklæringsstandard fra AICPA. En revisor tester, om en organisations kontroller virker i forhold til fem Trust Services Criteria: sikkerhed, tilgængelighed, behandlingsintegritet, fortrolighed og privatliv. Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -67,6 +67,7 @@ Ejere og administratorer indstiller disse kontroller for hele organisationen på
 | Maksimum for API-token (dage) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API-tokens skal udløbe | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Maksimum for agenttilladelse (dage) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Forbundne AI'er må ikke bede om at slette originaler | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Maksimum for uovervåget tidsrum (timer) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Obligatoriske sikkerhedsmails | `notice.mandatorySecurityMails` | CC7.2 |
 | Domæner for invitationer | `membership.inviteDomains` | CC6.2 |
