@@ -31,7 +31,7 @@ import {
 export type { ComposeInput } from './values.js';
 
 /** The file in the repository that holds the passwords and the secret answers. */
-export const PASSWORD_FILE = '.env';
+const PASSWORD_FILE = '.env';
 
 export interface ComposedBlueprint {
   /** The text of `docker-compose.yml`. */
