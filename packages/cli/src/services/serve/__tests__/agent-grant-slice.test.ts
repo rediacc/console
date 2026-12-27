@@ -24,8 +24,9 @@ process.env.REDIACC_TELEMETRY_DISABLED = '1';
 const { dispatchStub } = vi.hoisted(() => ({
   dispatchStub: {
     writes: false,
-    /** Set, the run becomes a job, which goes on until this ends. */
+    /** Set, the run goes on until this ends, as a job unless `jobless`. */
     job: undefined as Promise<void> | undefined,
+    jobless: false,
   },
 }));
 vi.mock('../command-dispatch.js', async (original) => {
@@ -35,7 +36,7 @@ vi.mock('../command-dispatch.js', async (original) => {
     ...real,
     dispatchCommand: async (args: Parameters<typeof real.dispatchCommand>[0]) => {
       if (dispatchStub.job) {
-        args.onJobStarted?.('job-1', 'machine-a');
+        if (!dispatchStub.jobless) args.onJobStarted?.('job-1', 'machine-a');
         await dispatchStub.job;
       }
       if (dispatchStub.writes && args.config) {
@@ -65,6 +66,9 @@ import { SessionStore } from '../sessions.js';
 import { sliceRecorderOf } from '../sliced-config.js';
 import { EXECUTOR_TOKEN, fakeAccount, makeGrant, ORG_ID } from './agent-grant-harness.js';
 
+/** The audit's word for it (mcp-call-route.ts); an import of that file here would load it before the scripted dispatch. */
+const CONFIG_CHANGE_DROPPED = 'config_change_dropped';
+
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
@@ -72,6 +76,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   dispatchStub.writes = false;
   dispatchStub.job = undefined;
+  dispatchStub.jobless = false;
 });
 
 function sessionsOver(account: ReturnType<typeof fakeAccount>): AgentGrantSessions {
@@ -156,6 +161,7 @@ async function bootRoute(options: { intents?: boolean } = {}) {
   });
   const account = fakeAccount([grant]);
   const sessions = sessionsOver(account);
+  const audited: (string | undefined)[] = [];
   const deps: ServeDeps = {
     mode: 'container',
     auth: {
@@ -171,7 +177,10 @@ async function bootRoute(options: { intents?: boolean } = {}) {
     ),
     agentGrants: sessions,
     authorize,
-    audit: () => Promise.resolve(),
+    audit: ({ functionName }) => {
+      audited.push(functionName);
+      return Promise.resolve();
+    },
   };
   const app = createServeApp(deps);
   const call = async (attachMs = 45_000) => {
@@ -198,7 +207,7 @@ async function bootRoute(options: { intents?: boolean } = {}) {
       }),
     };
   };
-  return { account, call, grant };
+  return { account, call, grant, audited };
 }
 
 /** The account saw no write but the sealed change post: the store itself was never pushed. */
@@ -261,18 +270,40 @@ describe('POST /v1/mcp/call on a grant slice', () => {
     expect(storeUntouched(account)).toBe(true);
   });
 
-  it('hands over what a job changed when the job has ended, once, after the call was answered with it', async () => {
-    const { account, call } = await bootRoute();
+  it.each([
+    ['its job', false, 'job-1'],
+    ['its window passed', true, 'did not finish within'],
+  ])(
+    'hands over what a call changed when it has ended, once, after it was answered with %s',
+    async (_how, jobless, words) => {
+      const { account, call, audited } = await bootRoute();
+      let end = (): void => undefined;
+      dispatchStub.job = new Promise((resolve) => {
+        end = resolve;
+      });
+      dispatchStub.jobless = jobless;
+      dispatchStub.writes = true;
+      const answer = await call(20);
+      expect(answer.text).toContain(words);
+      expect(account.intentPosts).toHaveLength(0);
+      end();
+      await vi.waitFor(() => expect(account.intentPosts).toHaveLength(1));
+      expect(audited).not.toContain(CONFIG_CHANGE_DROPPED);
+    }
+  );
+
+  it('writes a late change that is dropped into the audit, since nobody reads an answer any more', async () => {
+    const { account, call, audited } = await bootRoute();
+    account.failNextIntentsWith = 403;
     let end = (): void => undefined;
     dispatchStub.job = new Promise((resolve) => {
       end = resolve;
     });
     dispatchStub.writes = true;
-    const answer = await call(20);
-    expect(answer.text).toContain('job-1');
-    expect(account.intentPosts).toHaveLength(0);
+    await call(20);
+    expect(audited).not.toContain(CONFIG_CHANGE_DROPPED);
     end();
-    await vi.waitFor(() => expect(account.intentPosts).toHaveLength(1));
+    await vi.waitFor(() => expect(audited).toContain(CONFIG_CHANGE_DROPPED));
   });
 
   it('drops the change of a grant with no intent key, saying so, and posts nothing', async () => {

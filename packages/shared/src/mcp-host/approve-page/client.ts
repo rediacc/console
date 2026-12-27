@@ -164,6 +164,7 @@ export async function runApprovePage(
       list,
       el('p', t('week', { days: facts.keptDays }), { id: 'week', class: 'warn' }),
       el('p', backup, { id: 'backup', class: facts.backup ? '' : 'warn' }),
+      el('p', t('whoAsks'), { id: 'who-asks', class: 'quiet' }),
       el('p', t('ends', { at: date(view.expiresAt) }), { class: 'quiet' }),
     ];
   }

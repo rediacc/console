@@ -128,7 +128,7 @@ interface CallContext {
   attachMs: number;
   /** The agent's secret, for the one request to its person; see the module doc. */
   secret: string;
-  /** The end of a call that was answered with its job: only then is its change of the config whole. */
+  /** The end of a call that was answered while it goes on: only then is its change of the config whole. */
   settled?: Promise<unknown>;
   /** When the call began (epoch ms): waiting for the person takes from the window of the run. */
   startedAt: number;
@@ -147,6 +147,7 @@ function thrownAnswer(error: unknown, call: CallContext): Answer {
     return { job: { jobId: error.jobId, ...(error.machine ? { machine: error.machine } : {}) } };
   }
   if (error instanceof WindowPassed) {
+    call.settled = error.settled;
     const seconds = Math.round(call.attachMs / 1000);
     return {
       result: toolError(
@@ -512,9 +513,22 @@ function withChangeNote(answer: Answer, change: AgentIntentsOutcome) {
   return { result: { ...answer.result, content }, configChange };
 }
 
+/** The audit's word for a change of the config that nobody can approve any more. */
+const CONFIG_CHANGE_DROPPED = 'config_change_dropped';
+
+const recordDropped = ({ deps, handle, entry, requestId }: CallContext) =>
+  Promise.resolve(
+    deps.audit?.({
+      ...{ principal: handle.principal, commandPath: entry.command, requestId },
+      ...{ functionName: CONFIG_CHANGE_DROPPED, params: {}, destructive: false },
+      ...{ success: false, exitCode: 1, durationMs: 0 },
+    })
+  );
+
 /**
- * The answer, with what became of the call's change of the config. A call that was answered with its job goes on and can
- * still change it, so its change is handed over once, whole, when the job has ended.
+ * The answer, with what became of the call's change of the config. A call that was answered with its job, or because its
+ * window had passed, goes on and can still change it, so its change is handed over once, whole, when it has ended. Nobody
+ * reads an answer any more then, so a change that is dropped is written into the audit.
  */
 async function withItsChange(
   call: CallContext,
@@ -535,7 +549,7 @@ async function withItsChange(
   void call.options.busy
     .track(async () => {
       await settled.catch(() => undefined);
-      await handOver();
+      if ((await handOver())?.state === 'dropped') await recordDropped(call);
     })
     .catch(() => undefined);
   return recorder?.intents() ? withChangeNote(answer, CHANGE_FOLLOWS) : answer;

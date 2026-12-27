@@ -757,6 +757,20 @@ describe('the deletion of an original', () => {
     expect(refused.message).toContain('is deleted already');
     expect(refused.message).toContain(until.slice(0, 10));
     expect(requests.rows).toEqual([]);
+
+    // The app is in use there, and what lies aside is an older disk of it: the engine says so for the app or for the entry.
+    for (const said of [
+      { lives: true, deleted: [entry] },
+      { deleted: [{ ...entry, livesHere: true }] },
+    ]) {
+      answers.set('repository_deleted_list', {
+        ...{ success: true, exitCode: 0, durationMs: 1 },
+        stdout: JSON.stringify({ ...said, error: null }),
+      });
+      const asked = await boot(ticked);
+      for (const [name, answer] of answers) asked.answers.set(name, answer);
+      expect((await asked.call(...DELETE)).code).toBe('PENDING_APPROVAL');
+    }
   });
 
   it('a yes covers the app and the connection it was given for, and nothing that took their place', async () => {

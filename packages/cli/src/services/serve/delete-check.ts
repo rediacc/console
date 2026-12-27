@@ -19,6 +19,7 @@ import {
 import type { Executor } from '../executor/types.js';
 import { canKeepDeleted } from '../repo/can-keep-deleted.js';
 import { entryOf, listDeleted } from '../repo/deleted-week.js';
+import { olderDiskOf } from '../repo/two-disks.js';
 import type { AgentGrantHandle } from './agent-grant-session.js';
 import { toolError } from './mcp-call-result.js';
 import { isLimited } from './mcp-call-scope.js';
@@ -31,8 +32,11 @@ interface Refusal {
 /** The end of the week of an app that its machine keeps already; undefined when it does not, or cannot say. */
 async function keptUntil(machine: string, guid: string): Promise<string | undefined> {
   try {
-    const entry = entryOf(await listDeleted(machine, { asIs: true, repository: guid }), guid);
-    return entry && !entry.livesHere ? (entry.earliestEnd ?? entry.until ?? '') : undefined;
+    const list = await listDeleted(machine, { asIs: true, repository: guid });
+    const entry = entryOf(list, guid);
+    // An app that lives there with an older disk of it beside is not deleted.
+    if (!entry || olderDiskOf(list, guid)) return undefined;
+    return entry.earliestEnd ?? entry.until ?? '';
   } catch {
     // The question after this one names what is wrong with the machine.
     return undefined;

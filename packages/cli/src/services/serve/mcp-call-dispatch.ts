@@ -45,7 +45,14 @@ export class HandedBack extends Error {
 }
 
 /** A run that passed the answer window before it started a job. */
-export class WindowPassed extends Error {}
+export class WindowPassed extends Error {
+  constructor(
+    /** Ends with the dispatch, which goes on after the answer. */
+    readonly settled?: Promise<unknown>
+  ) {
+    super('the window passed');
+  }
+}
 
 export interface DispatchCall {
   deps: ServeDeps;
@@ -179,7 +186,7 @@ async function withinWindow(
     if (raced !== 'passed') return raced;
     const started = job();
     if (started) throw new HandedBack(started.jobId, started.machine, settled);
-    throw new WindowPassed();
+    throw new WindowPassed(settled);
   } finally {
     clearTimeout(timer);
   }
