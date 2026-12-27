@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { FenceRedactor } from '../untrusted.js';
 import { fenceUntrusted } from '../untrusted.js';
 import { pageAnswer, searchAnswer } from './answer.js';
+import { appHits } from './apps.js';
 import { NO_PORTAL, portalHits } from './places.js';
 
 /** The tool that looks up CLI commands and docs by words; it runs no command. */
@@ -32,7 +33,7 @@ type Kind = NonNullable<z.infer<typeof SearchInputSchema>['kind']>;
 async function answerOf(query: string, kind: Kind): Promise<string> {
   if (kind === 'page') return pageAnswer(await knowledge.read(query));
   const hits = kind === 'commands' ? NO_PORTAL : portalHits(query);
-  return searchAnswer(await knowledge.search(query, kind), kind, hits);
+  return searchAnswer(await knowledge.search(query, kind), kind, hits, appHits(query));
 }
 
 /**

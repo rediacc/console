@@ -63,6 +63,10 @@ const CHANGE_NOTE =
 const DOCS_NOTE =
   'docs: explain only from these texts and end with the url of the page you used. If they answer it only in part or not, read the best page on (kind page) or search once with other words; only then say that the docs do not say.';
 
+/** Beside the apps, so that the same words need no room in the system prompt. */
+const APP_NOTE =
+  'app: ready-made apps that can be installed here. If the person wants such an app, or what it does, offer it: call blueprint_show with the name before the colon. Otherwise leave it out.';
+
 /** The parts of an answer, each in order of use. */
 interface Parts {
   commands: Shown[];
@@ -70,12 +74,14 @@ interface Parts {
   docs: Shown[];
   portal: string[];
   change: string[];
+  app: string[];
   note?: string;
 }
 
-function written({ commands, also, docs, portal, change, note }: Parts): string {
+function written({ commands, also, docs, portal, change, app, note }: Parts): string {
   return JSON.stringify({
     ...(change.length > 0 ? { change } : {}),
+    ...(app.length > 0 ? { app } : {}),
     ...(portal.length > 0 ? { portal } : {}),
     ...(commands.length > 0 ? { commands } : {}),
     ...(also.length > 0 ? { also } : {}),
@@ -94,10 +100,12 @@ function dropLast({ commands, also, docs }: Parts): boolean {
 function noteOf(
   weak: boolean,
   { places, changes }: PortalHits,
+  hasApps: boolean,
   hasDocs: boolean
 ): { note?: string } {
   const notes = [
     ...(changes.length > 0 ? [CHANGE_NOTE] : []),
+    ...(hasApps ? [APP_NOTE] : []),
     ...(places.length > 0 ? [PLACE_NOTE] : []),
     ...(hasDocs ? [DOCS_NOTE] : []),
     ...(weak ? [WEAK_MATCH] : []),
@@ -106,9 +114,14 @@ function noteOf(
 }
 
 /** What `search` answers the model, as one JSON text within the cap of its kind. */
-export function searchAnswer(found: Found, kind: SearchKind, hits: PortalHits = NO_PORTAL): string {
-  if (found.commands.length + found.docs.length + hits.places.length + hits.changes.length === 0)
-    return JSON.stringify({ note: NO_MATCH });
+export function searchAnswer(
+  found: Found,
+  kind: SearchKind,
+  hits: PortalHits = NO_PORTAL,
+  apps: string[] = []
+): string {
+  const listed = [found.commands, found.docs, hits.places, hits.changes, apps];
+  if (listed.every(({ length }) => length === 0)) return JSON.stringify({ note: NO_MATCH });
   const parts: Parts = {
     commands: found.commands.map(commandShown),
     also: found.also.map((c) => clip(`${c.path}: ${c.purpose}`, ALSO_MAX_CHARS)),
@@ -119,7 +132,8 @@ export function searchAnswer(found: Found, kind: SearchKind, hits: PortalHits = 
     })),
     portal: hits.places,
     change: hits.changes,
-    ...noteOf(found.weak, hits, found.docs.length > 0),
+    app: apps,
+    ...noteOf(found.weak, hits, apps.length > 0, found.docs.length > 0),
   };
   while (written(parts).length > ANSWER_MAX_CHARS[kind] && dropLast(parts));
   return written(parts);
