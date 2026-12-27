@@ -68,6 +68,7 @@ Rediaccは、ISMSにおける技術的な管理策の1つの構成要素です�
 | APIトークンの上限 (日) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | APIトークンに有効期限を必須にする | `token.apiExpiryRequired` | A.5.18 |
 | エージェント許可の上限 (日) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 接続した AI はオリジナルの削除を求められない | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | 無人ウィンドウの上限 (時間) | `console.unattendedMaxHours` | A.8.2 |
 | 必須のセキュリティメール | `notice.mandatorySecurityMails` | A.8.15 |
 | 招待ドメイン | `membership.inviteDomains` | A.5.16 |

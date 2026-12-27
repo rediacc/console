@@ -46,6 +46,10 @@ Un token ne survit jamais à sa autorisation. Les tokens d'actualisation tournen
 
 Une autorisation ne dessert que la configuration qu'elle désigne. Un appel d'outil qui nomme une autre configuration est refusé avec `REDIACC_GRANT_SCOPE` avant toute exécution. Un utilisateur qui a plusieurs configurations autorise une autorisation par configuration. Un outil hors de la liste autorisée, ou un outil d'écriture sous une autorisation en lecture seule, est absent de la liste des outils et refusé lorsqu'il est appelé.
 
+Un agent autorisé à travailler sur les originaux a tout de même besoin d'un oui pour chaque modification. Il montre à la personne qui a créé l'autorisation un lien et un code, et elle approuve la commande exacte avec sa clé d'accès. Les modifications des copies n'en ont pas besoin.
+
+Supprimer un original demande davantage. En créant l'autorisation, une personne peut cocher que l'agent a le droit de le lui demander. Chaque fois, elle voit alors une page dédiée, confirme avec sa clé d'accès et saisit le nom de l'application. Lors de la suppression, l'application s'arrête aussitôt, et la machine garde son disque au moins sept jours. Jusque-là, `rdc repo undelete` la récupère et `rdc repo up` la démarre ; la page de sa machine dans le portail la montre sous « Supprimées ». Ensuite, seule une sauvegarde le permet, s'il en existe une. Une autorisation sans cette case ne supprime jamais un original, et une organisation peut l'interdire à tous ses membres. Sur un serveur auto-hébergé, cette case n'existe pas et aucun agent connecté ne supprime un original.
+
 ## Régions
 
 Un identifiant d'autorisation commence par sa région, par exemple `eu_`. Une requête pour l'autorisation sur le serveur d'une autre région reçoit un code 421 avec la bonne URL :

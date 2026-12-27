@@ -67,6 +67,7 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 | APIトークンの上限 (日) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | APIトークンに有効期限を必須にする | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | エージェント許可の上限 (日) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| 接続した AI はオリジナルの削除を求められない | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | 無人ウィンドウの上限 (時間) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | 必須のセキュリティメール | `notice.mandatorySecurityMails` | CC7.2 |
 | 招待ドメイン | `membership.inviteDomains` | CC6.2 |

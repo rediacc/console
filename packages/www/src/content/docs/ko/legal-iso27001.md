@@ -68,6 +68,7 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 | API 토큰 최대 기간(일) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API 토큰 만료 필수 | `token.apiExpiryRequired` | A.5.18 |
 | 에이전트 권한 최대 기간(일) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 연결된 AI는 원본 삭제를 요청할 수 없음 | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | 무인 실행 구간 최대 시간(시간) | `console.unattendedMaxHours` | A.8.2 |
 | 필수 보안 메일 | `notice.mandatorySecurityMails` | A.8.15 |
 | 초대 도메인 | `membership.inviteDomains` | A.5.16 |

@@ -67,6 +67,7 @@ Proprietari e amministratori impostano questi controlli per l'intera organizzazi
 | Durata massima dei token API (giorni) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | I token API devono scadere | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Durata massima delle autorizzazioni degli agenti (giorni) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Le IA collegate non possono chiedere di eliminare originali | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Durata massima della finestra non presidiata (ore) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Email di sicurezza obbligatorie | `notice.mandatorySecurityMails` | CC7.2 |
 | Domini di invito | `membership.inviteDomains` | CC6.2 |

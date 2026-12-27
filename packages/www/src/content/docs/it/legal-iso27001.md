@@ -68,6 +68,7 @@ Proprietari e amministratori impostano questi controlli per l'intera organizzazi
 | Durata massima dei token API (giorni) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | I token API devono scadere | `token.apiExpiryRequired` | A.5.18 |
 | Durata massima delle autorizzazioni degli agenti (giorni) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Le IA collegate non possono chiedere di eliminare originali | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Durata massima della finestra non presidiata (ore) | `console.unattendedMaxHours` | A.8.2 |
 | Email di sicurezza obbligatorie | `notice.mandatorySecurityMails` | A.8.15 |
 | Domini di invito | `membership.inviteDomains` | A.5.16 |

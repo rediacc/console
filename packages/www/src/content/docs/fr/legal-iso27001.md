@@ -68,6 +68,7 @@ Les propriétaires et les admins règlent ces contrôles pour toute l'organisati
 | Durée maximale des jetons d'API (jours) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | Les jetons d'API doivent expirer | `token.apiExpiryRequired` | A.5.18 |
 | Durée maximale des autorisations d'agent (jours) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Les IA connectées ne peuvent pas demander la suppression d'originaux | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Durée maximale de la fenêtre sans surveillance (heures) | `console.unattendedMaxHours` | A.8.2 |
 | E-mails de sécurité obligatoires | `notice.mandatorySecurityMails` | A.8.15 |
 | Domaines d'invitation | `membership.inviteDomains` | A.5.16 |

@@ -67,6 +67,7 @@ Les propriétaires et les admins règlent ces contrôles pour toute l'organisati
 | Durée maximale des jetons d'API (jours) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | Les jetons d'API doivent expirer | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Durée maximale des autorisations d'agent (jours) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Les IA connectées ne peuvent pas demander la suppression d'originaux | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Durée maximale de la fenêtre sans surveillance (heures) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | E-mails de sécurité obligatoires | `notice.mandatorySecurityMails` | CC7.2 |
 | Domaines d'invitation | `membership.inviteDomains` | CC6.2 |

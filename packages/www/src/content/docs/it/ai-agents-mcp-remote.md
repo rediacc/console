@@ -46,6 +46,10 @@ Un token non sopravvive mai al proprio grant. I token di refresh ruotano, e pres
 
 Un grant serve la sola configurazione che indica. Una chiamata a uno strumento che indica un'altra configurazione viene rifiutata con `REDIACC_GRANT_SCOPE` prima che venga eseguito qualsiasi cosa. Un utente con più configurazioni autorizza un grant per ciascuna. Uno strumento fuori dalla allowlist, o uno strumento di scrittura sotto un grant di sola lettura, non compare nell'elenco degli strumenti e viene rifiutato se chiamato.
 
+Un agente che può lavorare sugli originali ha comunque bisogno di un sì per ogni modifica. Mostra alla persona che ha creato l'autorizzazione un link e un codice, e lei approva il comando esatto con la propria chiave di accesso. Le modifiche alle copie non ne hanno bisogno.
+
+Eliminare un originale richiede di più. Creando l'autorizzazione, una persona può spuntare che l'agente può chiederglielo. Ogni volta vede allora una pagina dedicata, conferma con la propria chiave di accesso e scrive il nome dell'app. Quando viene eliminata, l'app si ferma subito e la macchina ne conserva il disco per almeno sette giorni. Fino ad allora `rdc repo undelete` la recupera e `rdc repo up` la avvia; la pagina della sua macchina nel portale la elenca in "Eliminate". Dopo è possibile solo da un backup, se esiste. Un'autorizzazione senza quella spunta non elimina mai un originale, e un'organizzazione può vietarlo a tutti i membri. Su un server self-hosted quella spunta non c'è e nessun agente collegato elimina un originale.
+
 ## Regioni
 
 L'ID di un grant inizia con la sua regione, per esempio `eu_`. Una richiesta per il grant al server di un'altra regione riceve 421 con l'URL corretto:
