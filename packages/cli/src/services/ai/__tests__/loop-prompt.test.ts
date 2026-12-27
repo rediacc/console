@@ -10,9 +10,9 @@ import { ASK_USER_RULE } from '../ui-tools.js';
 
 /**
  * The most tokens the system prompt may take, by the executor's own estimate. 700 until 2026-12-27; the rule for ready-made
- * apps earned its 60: with it the small model looked at them in every one of 28 requests, without it four never did.
+ * apps earned its 80: with it the small model was right in 28 of 28 requests, in a shorter wording twice in 25.
  */
-const PROMPT_MAX_TOKENS = 760;
+const PROMPT_MAX_TOKENS = 780;
 
 describe('the rules for a question', () => {
   it('are in the prompt, and the retired tool is not', () => {

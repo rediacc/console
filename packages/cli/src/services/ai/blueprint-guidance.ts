@@ -4,4 +4,4 @@
  * its own, also where a ready-made app would have fitted.
  */
 export const BLUEPRINT_RULE =
-  'For an app, or what one does (files, mail, website, code, uptime), also with a compose file, call blueprint_list first and offer the one that fits, else say none is ready-made. Never write a compose file, Dockerfile or docker command.';
+  "When the user wants an app or something an app does (files, mail, a website, code, watching a site), also when they bring a compose file, call blueprint_list first and offer the one that fits, in the user's words; if none fits, say there is no ready-made one. Never write a compose file, Dockerfile or docker command.";

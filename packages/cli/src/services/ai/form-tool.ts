@@ -352,6 +352,7 @@ function lastScheduleProblem(
 
 const knownNames = ({ config }: AiFormToolContext): KnownNames => ({
   apps: formBlueprints.offered(),
+  machines: new Set(Object.keys(config?.resources?.machines ?? {})),
   repositories: new Set(Object.keys(config?.resources?.repositories ?? {})),
 });
 

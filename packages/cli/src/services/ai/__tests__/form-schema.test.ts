@@ -4,7 +4,11 @@ import { asSchema } from 'ai';
 import { describe, expect, it } from 'vitest';
 import { askFormSchemaFor } from '../form-schema.js';
 
-const askFormSchema = askFormSchemaFor(() => ({ apps: [], repositories: new Set() }));
+const askFormSchema = askFormSchemaFor(() => ({
+  apps: [],
+  machines: new Set<string>(),
+  repositories: new Set(),
+}));
 
 describe('the schema of a form', () => {
   it('is the one of the check, word for word', async () => {

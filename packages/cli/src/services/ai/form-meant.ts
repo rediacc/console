@@ -5,6 +5,7 @@
  *   - one install in several parts, each with some of the answers
  *   - a command by the name of its tool (`repo_create`), or with the app behind it (`blueprint install wordpress`)
  *   - an answer with the wrong stroke (`answer_domain`)
+ *   - an answer in a wrapping, `{ value: "mail" }`, or a machine in place of the description of its field
  *   - the description of a field, or `{}`, where its answer belongs, which leaves the field open
  *   - a `repo create` beside the install that makes the same repository
  *   - an install without its app, which its own title or heading names
@@ -15,6 +16,13 @@ import { ANSWER_PREFIX, APP_FIELD, INSTALL_PATH } from '@rediacc/shared/ai/form-
 import { getCommand } from '@rediacc/shared/cli-contract';
 
 type Json = Record<string, unknown>;
+
+/** What the form cannot know by itself: the apps on offer, and the names of the machines and repositories there are. */
+export interface KnownNames {
+  apps: readonly string[];
+  machines: ReadonlySet<string>;
+  repositories: ReadonlySet<string>;
+}
 
 const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -70,20 +78,32 @@ function appInName(pathKey: string): string | undefined {
   return more.length === 0 && app ? app : undefined;
 }
 
-/** The schema of a field, `{ description, type }`, or nothing at all, where its answer belongs. */
-const isDescription = (value: unknown): boolean =>
-  isObject(value) && (typeof value.description === 'string' || Object.keys(value).length === 0);
+/**
+ * The answer in the schema of a field, `{ description, type }`, that stands where the answer belongs: what it wraps as
+ * `value`, or a machine that there is. Undefined for a schema that holds none; every other value stays as it is.
+ */
+function unwrapped(given: unknown, { machines }: KnownNames): unknown {
+  if (!isObject(given)) return given;
+  const { value, description } = given;
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  if (typeof description === 'string') return machines.has(description) ? description : undefined;
+  return Object.keys(given).length === 0 ? undefined : given;
+}
 
-function withoutDescriptions(command: Json): Json {
+function withoutSchemas(command: Json, known: KnownNames): Json {
   if (!isObject(command.values)) return command;
-  const answers = Object.entries(command.values).filter(([, value]) => !isDescription(value));
+  const answers = Object.entries(command.values)
+    .map(([field, given]) => [field, unwrapped(given, known)] as const)
+    .filter(
+      ([field, answer]) => answer !== undefined || isLeftOpen((command.values as Json)[field])
+    );
   return { ...command, values: Object.fromEntries(answers) };
 }
 
 /** A command under its own name, and its answers under the names of their fields. */
-function named(given: unknown): unknown {
+function named(given: unknown, known: KnownNames): unknown {
   if (!isObject(given) || typeof given.pathKey !== 'string') return given;
-  const command = { ...withoutDescriptions(given), pathKey: given.pathKey };
+  const command = { ...withoutSchemas(given, known), pathKey: given.pathKey };
   const spaced = command.pathKey.replaceAll('_', ' ');
   const isKnown = getCommand(command.pathKey) !== undefined || getCommand(spaced) === undefined;
   const app = appInName(spaced);
@@ -104,12 +124,6 @@ function installOf(command: Json, app?: string): Json {
     ...command,
     values: app && isLeftOpen(values[APP_FIELD]) ? { ...values, [APP_FIELD]: app } : values,
   };
-}
-
-/** What the form cannot know by itself: the apps on offer, and the names of the repositories there are. */
-export interface KnownNames {
-  apps: readonly string[];
-  repositories: ReadonlySet<string>;
 }
 
 /** The one app that words name; undefined for none, and for two. */
@@ -145,7 +159,7 @@ function completed(command: unknown, said: readonly unknown[], known: KnownNames
 /** `input` as it was meant; anything that is no form comes back as it is. */
 export function meantForm(input: unknown, known: KnownNames): unknown {
   if (!isObject(input) || !Array.isArray(input.commands)) return input;
-  const parts = input.commands.map(named);
+  const parts = input.commands.map((command) => named(command, known));
   const said = [input.title, ...parts.map((part) => (isObject(part) ? part.heading : undefined))];
   const joined = oneInstall(installAlone(parts));
   const commands = joined.length === 1 ? [completed(joined[0], said, known)] : joined;

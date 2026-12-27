@@ -4,7 +4,7 @@ import { meantForm as meant } from '../form-meant.js';
 import { askFormSchemaFor } from '../form-schema.js';
 
 /** No app is on offer and no repository is there, unless a case says so. */
-const NOTHING = { apps: [], repositories: new Set<string>() };
+const NOTHING = { apps: [], machines: new Set<string>(), repositories: new Set<string>() };
 const meantForm = (input: unknown, known: Parameters<typeof meant>[1] = NOTHING) =>
   meant(input, known);
 const askFormSchema = askFormSchemaFor(() => NOTHING);
@@ -39,7 +39,11 @@ describe('meantForm', () => {
   });
 
   it('makes one of an install in many parts, and takes its app from its own words', () => {
-    const known = { apps: ['uptime-kuma', 'mail'], repositories: new Set(['uptime-kuma']) };
+    const known = {
+      apps: ['uptime-kuma', 'mail'],
+      machines: new Set<string>(),
+      repositories: new Set(['uptime-kuma']),
+    };
     const part = (values: object) => ({ ...install({ ...values }), heading: 'Uptime Kuma' });
     const asked = form([part({ machine: 'prod-1' }), part({ repo: '' }), part({ size: '5G' })]);
     const values = { app: 'uptime-kuma', machine: 'prod-1', repo: 'uptime-kuma-2', size: '5G' };
@@ -47,13 +51,34 @@ describe('meantForm', () => {
   });
 
   it('leaves a field open where its description stands in place of an answer', () => {
-    const known = { apps: ['wordpress'], repositories: new Set<string>() };
+    const known = {
+      apps: ['wordpress'],
+      machines: new Set<string>(),
+      repositories: new Set<string>(),
+    };
     const copied = { description: 'On which machine?', type: 'string' };
     const asked = form([install({ app: copied, machine: copied, repo: copied, size: '5G' })]);
     expect(meantForm({ ...asked, title: 'Set up WordPress' }, known)).toEqual({
       ...form([install({ app: 'wordpress', repo: 'wordpress', size: '5G' })]),
       title: 'Set up WordPress',
     });
+  });
+
+  it('takes an answer out of its wrapping, and a machine out of the description of its field', () => {
+    const known = {
+      apps: ['mail', 'wiki'],
+      machines: new Set(['prod-1']),
+      repositories: new Set<string>(),
+    };
+    const wrapped = install({
+      app: { value: 'mail', label: 'App' },
+      machine: { description: 'prod-1' },
+      repo: { value: 'post' },
+      size: { description: 'prod-9' },
+    });
+    expect(meantForm(form([wrapped]), known)).toEqual(
+      form([install({ app: 'mail', machine: 'prod-1', repo: 'post' })])
+    );
   });
 
   it('drops the making of the repository that the install makes itself', () => {
@@ -76,7 +101,7 @@ describe('meantForm', () => {
   });
 
   it('names a new repository after its app, and leaves a name that is there', () => {
-    const known = { apps: ['mail'], repositories: new Set<string>() };
+    const known = { apps: ['mail'], machines: new Set<string>(), repositories: new Set<string>() };
     expect(meantForm(form([install({ app: 'mail', repo: '' })]), known)).toEqual(
       form([install({ app: 'mail', repo: 'mail' })])
     );
@@ -89,7 +114,11 @@ describe('meantForm', () => {
     ['two apps', 'Mail and Uptime Kuma'],
     ['a part of another word', 'E-mails for all'],
   ])('leaves the app open where the words name %s', (_what, title) => {
-    const known = { apps: ['uptime-kuma', 'mail'], repositories: new Set<string>() };
+    const known = {
+      apps: ['uptime-kuma', 'mail'],
+      machines: new Set<string>(),
+      repositories: new Set<string>(),
+    };
     const asked = { ...form([install({ machine: '' })]), title };
     expect(meantForm(asked, known)).toEqual(asked);
   });
