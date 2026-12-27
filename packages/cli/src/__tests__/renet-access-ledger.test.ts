@@ -35,6 +35,8 @@ const LEDGER: Record<string, string[]> = {
   'commands/job.ts::withJobConnection::connectForJobs': ['<forwarded>'],
   // `job list`, `job status`.
   'commands/job.ts::registerJobCommands::withJobConnection': ['read-only', 'read-only'],
+  // `job status` for a connection with limits.
+  'commands/job.ts::readWithinLimits::withJobConnection': ['read-only'],
   'commands/job.ts::runJobLogs::withJobConnection': ['read-only'],
   'commands/job.ts::runJobCancel::withJobConnection': ['provision'],
   'commands/job.ts::runJobGc::withJobConnection': ['provision'],
