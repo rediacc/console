@@ -219,12 +219,14 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
 /** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
 export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
   de: [
+    '^App$', // the German word for an application, spelled as in English (deletedApps.app)
     '^(Terminal|Repositories)$', // the same words in German (the console terminal pill; the plural German uses for repositories, statements.metric.repositories)
     '^(Version|Website|Bank|Partner|Bonus)$', // ordinary German words, spelled as in English
     '^BIC \\(optional\\)$', // the bank code and the German word for "optional" (earnings tax.bic)
     '^(Tallinn|Berlin)$', // names of cities in German (offers.hours)
   ],
   es: [
+    '^App$', // the Spanish word for an application, spelled as in English (deletedApps.app)
     '^Terminal$', // the same word in Spanish (the console terminal pill)
     '^Partners?$', // the loanword the Spanish portal uses for our partners in every text
     '^Asia$', // the Spanish name of the continent
@@ -240,6 +242,7 @@ export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> 
     '^(Europe|Tallinn|Berlin)$', // the continent and names of cities in French
   ],
   it: [
+    '^App$', // the Italian word for an application, spelled as in English (deletedApps.app)
     '^(Job|Account|Home)$', // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
     '^(Email|Partner|Bonus)$', // the loanwords the Italian portal uses in every text
     '^(Asia|Tallinn)$', // the Italian names of the continent and the city

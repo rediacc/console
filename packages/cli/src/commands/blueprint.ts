@@ -30,7 +30,12 @@ interface InstallOptions {
 }
 
 /** The words of `--reach`, from open to closed. */
-const REACHES: readonly ExposureState[] = ['public', 'login', 'private', 'closed'];
+const REACHES = [
+  'public',
+  'login',
+  'private',
+  'closed',
+] as const satisfies readonly ExposureState[];
 
 /** `id=value` pairs. A refusal never repeats what was typed, since it can be a value in the wrong place. */
 function answersOf(pairs: readonly string[]): Record<string, string> {

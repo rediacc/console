@@ -13,6 +13,9 @@ export const SAYS_NAME = /^(?:name|key|variable)$/i;
 export const isInnerNumber = (text: string, key: string | undefined, below: string): boolean =>
   /^\d{4,}$/.test(text) && !/token/i.test(below) && (key === undefined || HOLDS_VALUE.test(key));
 
+/** The name for a text without a key of its own: it is judged as strictly as a secret. */
+const UNNAMED = 'secret';
+
 /** Whether the text under `key`, somewhere below the name of a secret, is a secret; `named`: its object has a name. */
 export function isInnerSecret(
   value: string,
@@ -20,7 +23,7 @@ export function isInnerSecret(
   named: boolean,
   secretNames: ReadonlySet<string>
 ): boolean {
-  if (value.trim() === '' || isKeptValue(value, secretNames, key ?? 'secret')) return false;
+  if (value.trim() === '' || isKeptValue(value, secretNames, key ?? UNNAMED)) return false;
   if (key === undefined) return true;
   if (describesSecret(key)) return false;
   return !named || HOLDS_VALUE.test(key) || keyNamesSecret(key, value, secretNames);

@@ -47,7 +47,8 @@ vi.mock('../../services/blueprint/catalogue.js', async (original) => {
   const apps = actual.readPackages(
     Object.fromEntries(
       Object.entries(BLUEPRINTS).map(([slug, { manifest, files }]) => {
-        const { notOffered: _, ...source } = JSON.parse(manifest);
+        const source = JSON.parse(manifest);
+        delete source.notOffered;
         const testedOn = { version: '5.0.0', date: '2026-12-27' };
         const secret = { id: 'mail_password', label: 'The password of the mailbox?', secret: true };
         const asks = slug === 'wordpress' ? [...source.asks, secret] : source.asks;
@@ -201,8 +202,7 @@ describe('install', () => {
 
   it('names no publish command for an app that was installed for a sign-in', async () => {
     mocks.format.value = 'table';
-    const { next: _, ...rest } = RESULT;
-    mocks.install.mockResolvedValue({ ...rest, reach: 'login' });
+    mocks.install.mockResolvedValue({ ...RESULT, next: undefined, reach: 'login' });
     await install('--answer', 'admin_email=a@example.com', '--reach', 'login');
     expect(printed()).not.toContain('blueprint publish');
     expect(printed()).toContain('stays private');

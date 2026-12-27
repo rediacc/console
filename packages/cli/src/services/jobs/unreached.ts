@@ -38,16 +38,18 @@ export function abandonedLine(
 /** How long a command waits for the machine of an earlier job that is not its own machine. */
 export const ELSEWHERE_WAIT_MS = 3_000;
 
+const SILENT = 'no-answer' satisfies UnreachedReason;
+
 /** Whether the error says that a machine was not reached, and why; undefined for any other error. */
 export function unreachedReason(error: unknown): UnreachedReason | undefined {
   if (error instanceof HostKeyMismatchError) return 'host-key';
-  return error instanceof SshConnectError ? 'no-answer' : undefined;
+  return error instanceof SshConnectError ? SILENT : undefined;
 }
 
 /** The same for a machine that certainly was not reached: without a better reason it gave no answer. */
 export function reasonOrSilence(error: unknown): UnreachedReason {
   const reason = unreachedReason(error);
-  return reason ?? 'no-answer';
+  return reason ?? SILENT;
 }
 
 /** Hold the machine of a ticket before anything else asks it; undefined, and noted on the ticket, when it does not answer soon. */

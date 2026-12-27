@@ -373,7 +373,7 @@ describe('a failure', () => {
     'start:copy',
     'programs',
     'start:3',
-  ];
+  ] as const;
 
   it('knows every call of a good run', async () => {
     await install();

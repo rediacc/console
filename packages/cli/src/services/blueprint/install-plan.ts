@@ -44,13 +44,16 @@ export interface PlannedProgram {
   mounts: string[];
 }
 
+/** A health check without a start period counts from the first second, as in compose. */
+const NO_START_PERIOD = '0';
+
 export function programsOf(composeText: string): PlannedProgram[] {
   const { services } = parse(composeText) as { services: Record<string, ComposeService> };
   return Object.entries(services).map(([name, service]) => ({
     name,
     isIdle: service.profiles !== undefined,
     hasCheck: service.healthcheck !== undefined,
-    startSeconds: Number.parseInt(service.healthcheck?.start_period ?? '0', 10),
+    startSeconds: Number.parseInt(service.healthcheck?.start_period ?? NO_START_PERIOD, 10),
     mounts: (service.volumes ?? []).map((volume) => volume.split(':')[1]),
   }));
 }

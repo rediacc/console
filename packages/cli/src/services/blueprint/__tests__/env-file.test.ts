@@ -45,7 +45,16 @@ const SAFE = [
   'k=v',
   'ünï-密',
 ];
-const REFUSED = ['', 'two\nlines', 'a\rb', 'a\tb', 'a\0b', 'a\u2028b', "it's `id`", '`end\\'];
+const REFUSED = [
+  '',
+  'two\nlines',
+  'a\rb',
+  'a\tb',
+  'a\0b',
+  'a\u2028b',
+  "it's `id`",
+  '`end\\',
+] as const;
 
 const entry = (value: string) => ({
   ask: 'mail_password',
@@ -63,8 +72,6 @@ function folder(): string {
   made.push(dir);
   return dir;
 }
-
-const hasCompose = spawnSync('docker', ['compose', 'version']).status === 0;
 
 /** Each value once, each followed by a plain line that a wrong quote would swallow. */
 const fileOf = (values: string[]): string =>
@@ -93,28 +100,31 @@ describe('the encoding', () => {
     expect(SAFE.map((_, i) => env[`AFTER_${i}`])).toEqual(SAFE.map(() => '1'));
   });
 
-  it.skipIf(!hasCompose)('reads the same in docker compose, through a setting of a program', () => {
-    const dir = folder();
-    writeFileSync(path.join(dir, '.env'), fileOf(SAFE));
-    const settings = SAFE.flatMap((_, i) => [
-      `      V${i}: "\${SECRET_V${i}}"`,
-      `      A${i}: "\${AFTER_${i}}"`,
-    ]);
-    writeFileSync(
-      path.join(dir, 'docker-compose.yml'),
-      `services:\n  app:\n    image: x\n    environment:\n${settings.join('\n')}\n`
-    );
-    const run = spawnSync('docker', ['compose', '-p', 'env-file', 'config', '--format', 'json'], {
-      cwd: dir,
-      encoding: 'utf8',
-    });
-    expect(run.status).toBe(0);
-    const env = JSON.parse(run.stdout).services.app.environment;
-    // `config` prints a doubled dollar sign for each one.
-    const read = (name: string) => String(env[name]).replaceAll('$$', '$');
-    expect(SAFE.map((_, i) => read(`V${i}`))).toEqual(SAFE);
-    expect(SAFE.map((_, i) => read(`A${i}`))).toEqual(SAFE.map(() => '1'));
-  });
+  it.skipIf(process.platform !== 'linux')(
+    'reads the same in docker compose, through a setting of a program',
+    () => {
+      const dir = folder();
+      writeFileSync(path.join(dir, '.env'), fileOf(SAFE));
+      const settings = SAFE.flatMap((_, i) => [
+        `      V${i}: "\${SECRET_V${i}}"`,
+        `      A${i}: "\${AFTER_${i}}"`,
+      ]);
+      writeFileSync(
+        path.join(dir, 'docker-compose.yml'),
+        `services:\n  app:\n    image: x\n    environment:\n${settings.join('\n')}\n`
+      );
+      const run = spawnSync('docker', ['compose', '-p', 'env-file', 'config', '--format', 'json'], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+      expect(run.status).toBe(0);
+      const env = JSON.parse(run.stdout).services.app.environment;
+      // `config` prints a doubled dollar sign for each one.
+      const read = (name: string) => String(env[name]).replaceAll('$$', '$');
+      expect(SAFE.map((_, i) => read(`V${i}`))).toEqual(SAFE);
+      expect(SAFE.map((_, i) => read(`A${i}`))).toEqual(SAFE.map(() => '1'));
+    }
+  );
 
   it.each(REFUSED)('refuses %j, names the question and not the value', (value) => {
     let message = '';

@@ -21,7 +21,8 @@ import {
 const tested = readPackages(
   Object.fromEntries(
     Object.entries(BLUEPRINTS).map(([slug, { manifest, files }]) => {
-      const { notOffered: _, ...source } = JSON.parse(manifest);
+      const source = JSON.parse(manifest);
+      delete source.notOffered;
       const testedOn = { version: '5.0.0', date: '2026-12-27' };
       return [slug, { files, manifest: JSON.stringify({ ...source, testedOn }) }];
     })

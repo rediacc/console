@@ -62,7 +62,7 @@ const isInside = (folder: string, path: string): boolean =>
   path === folder || path.startsWith(`${folder}/`);
 
 /** What every container may write: process files, and the name cache some images fill at their start. */
-const PASSING_FOLDERS = ['/run', '/var/run', '/var/cache/nscd'];
+const PASSING_FOLDERS = ['/run', '/var/run', '/var/cache/nscd'] as const;
 
 /** Writes that a restart would lose. A folder is no write of its own when the entry only leads to another one or to a kept folder. */
 export function strayWrites(
@@ -78,6 +78,9 @@ export function strayWrites(
   });
 }
 
+/** What a program counts as that has no container. */
+const NOT_THERE = 'stopped';
+
 /**
  * Whether a copy runs. The engine stops the timers and workers of a copy, so that it sends no mail twice; a program without a check that somebody stopped is therefore as it should be. One that crashed is started again and never reads as stopped.
  */
@@ -85,7 +88,7 @@ function copyRuns(programs: readonly PlannedProgram[], states: readonly ProgramS
   return programs
     .filter((program) => !program.isIdle)
     .every(({ name, hasCheck }) => {
-      const state = states.find((one) => one.service === name)?.state ?? 'stopped';
+      const state = states.find((one) => one.service === name)?.state ?? NOT_THERE;
       return hasCheck ? state === 'healthy' : state === 'running' || state === 'stopped';
     });
 }
