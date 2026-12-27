@@ -326,6 +326,66 @@ describe('the target state a form approval records (GR25)', () => {
   });
 });
 
+describe('POST /v1/ai/form/open', () => {
+  const FORM: AskFormInput = {
+    title: 'Stop the trial',
+    commands: [{ pathKey: 'repo down', values: { ref: 'shop:trial' } }],
+  };
+  const run = { pathKey: 'repo down', params: {}, positionals: { ref: 'shop:trial' } };
+  const open = async (hono: Hono, body: unknown) => {
+    const response = await hono.request(AI_ROUTES.formOpen, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${LEG_TOKEN}` },
+      body: JSON.stringify(body),
+    });
+    return {
+      status: response.status,
+      body: (await response.json()) as { formToken?: string; code?: string; error?: string },
+    };
+  };
+
+  it('answers the same token for a form that is held', async () => {
+    const card = asked(FORM);
+    expect(await open(app(), { ...card, form: FORM })).toMatchObject({
+      status: 200,
+      body: { formToken: card.formToken },
+    });
+  });
+
+  it('a form that this container does not know gets a new token, and that one submits', async () => {
+    const old = asked(FORM);
+    // Another container: nothing of the one that showed the card is left.
+    forms = new AiFormLedger();
+    const hono = app();
+    const submit = { commands: [run], stepUpMethod: ['passkey'] };
+    expect(await post(hono, { ...old, ...submit })).toMatchObject({ status: 404 });
+    const opened = await open(hono, { ...old, form: FORM });
+    expect(opened.status).toBe(200);
+    expect(opened.body.formToken).not.toBe(old.formToken);
+    const answer = await post(hono, { ...old, ...submit, formToken: opened.body.formToken });
+    expect(states(answer.body)).toEqual(['approved']);
+  });
+
+  it('refuses a form that was answered, and one that may not be asked any more', async () => {
+    const hono = app();
+    const card = asked(FORM);
+    await post(hono, { ...card, commands: [run], stepUpMethod: ['passkey'] });
+    expect(await open(hono, { ...card, form: FORM })).toMatchObject({
+      status: 409,
+      body: { code: AI_FORM_ANSWERED },
+    });
+    const gone = { ...FORM, commands: [{ pathKey: 'repo down', values: { ref: 'nowhere:x' } }] };
+    const refused = await open(hono, {
+      conversationId: 'conv-1',
+      toolCallId: 'call-2',
+      formToken: 'lost',
+      form: gone,
+    });
+    expect(refused).toMatchObject({ status: 422, body: { code: 'AI_FORM_STALE' } });
+    expect(forms.pendingCount()).toBe(0);
+  });
+});
+
 describe('POST /v1/ai/form', () => {
   const repoDown = (ref: string) => ({ pathKey: 'repo down', values: { ref } });
 

@@ -18,7 +18,8 @@
  * own command, so a tampered take cannot burn the real one. No refusal names the value.
  *
  * Everything is RAM only, with the approval TTL: an executor restart forgets every token and handle,
- * which fails closed (the card asks again and the user types the secret again).
+ * which fails closed. The page asks before each submit that its form is held (`renewForm`), and a form that is not is
+ * checked again and gets a new token (ai-form-routes.ts), so no card stands there with a token that is gone.
  */
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -36,6 +37,10 @@ import { APPROVAL_TTL_MS, argvHashOf } from './approvals.js';
 
 /** The code of a form token that is not pending for the bindings presented. */
 export const AI_FORM_UNKNOWN = 'AI_FORM_UNKNOWN';
+
+/** What a second answer to one form is told. */
+export const FORM_ANSWERED =
+  'This form was already answered; a form is submitted or cancelled once.';
 
 /** Pending forms and live handles kept at once; the oldest is dropped beyond this. */
 const MAX_ENTRIES = 10_000;
@@ -120,6 +125,8 @@ export interface AiForms {
     toolCallId: string,
     form: AskFormInput
   ): string;
+  /** Give a pending form its whole time again: `held`, or why it cannot be (`answered`, or not known here). */
+  renewForm(redeem: FormRedeem): 'held' | 'answered' | 'unknown';
   /** Redeem a form token once: the asked form, or the refusal. */
   redeemForm(redeem: FormRedeem): FormRedeemVerdict;
   /** Keep one secret the user typed and answer its single-use handle. */
@@ -189,14 +196,33 @@ export class AiFormLedger implements AiForms {
     return token;
   }
 
-  redeemForm(redeem: FormRedeem): FormRedeemVerdict {
-    this.sweep();
-    const key = keyOf(redeem.formToken);
-    const bound = (entry: Bindings | undefined): entry is Bindings =>
+  private isBound(redeem: FormRedeem, entry: Bindings | undefined): entry is Bindings {
+    return (
       entry !== undefined &&
       entry.principalKey === principalKeyOf(redeem.principal) &&
       entry.conversationId === redeem.conversationId &&
-      entry.toolCallId === redeem.toolCallId;
+      entry.toolCallId === redeem.toolCallId
+    );
+  }
+
+  renewForm(redeem: FormRedeem): 'held' | 'answered' | 'unknown' {
+    this.sweep();
+    const key = keyOf(redeem.formToken);
+    const entry = this.forms.get(key);
+    if (this.isBound(redeem, entry)) {
+      this.forms.set(key, {
+        ...(entry as PendingForm),
+        expiresAtMs: this.now() + APPROVAL_TTL_MS,
+      });
+      return 'held';
+    }
+    return this.isBound(redeem, this.spent.get(key)) ? 'answered' : 'unknown';
+  }
+
+  redeemForm(redeem: FormRedeem): FormRedeemVerdict {
+    this.sweep();
+    const key = keyOf(redeem.formToken);
+    const bound = (entry: Bindings | undefined): entry is Bindings => this.isBound(redeem, entry);
     const entry = this.forms.get(key);
     if (bound(entry)) {
       this.forms.delete(key);
@@ -206,12 +232,7 @@ export class AiFormLedger implements AiForms {
       return { ok: true, form: (entry as PendingForm).form };
     }
     if (bound(this.spent.get(key))) {
-      return {
-        ok: false,
-        status: 409,
-        code: AI_FORM_ANSWERED,
-        message: 'This form was already answered; a form is submitted or cancelled once.',
-      };
+      return { ok: false, status: 409, code: AI_FORM_ANSWERED, message: FORM_ANSWERED };
     }
     return {
       ok: false,

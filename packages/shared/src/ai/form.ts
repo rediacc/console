@@ -29,6 +29,7 @@ import {
   type AskFormInput,
   AskFormInputSchema,
   contractFields,
+  FORM_TOKEN_MAX,
   type FormCommandEntry,
   fieldOf,
   fitProblem,
@@ -194,5 +195,16 @@ export const AiAskedFormSchema = z.strictObject({
 });
 
 type AiAskedForm = z.infer<typeof AiAskedFormSchema>;
+
+/**
+ * What the page sends before it submits a card: the form as it was asked, so that an executor that no longer holds it
+ * (it expired, or the container was started anew) can check it again and answer a fresh token.
+ */
+export const AiFormOpenSchema = z.strictObject({
+  conversationId: z.string().min(1).max(200),
+  toolCallId: z.string().min(1).max(TOOL_CALL_ID_MAX),
+  formToken: z.string().min(1).max(FORM_TOKEN_MAX),
+  form: AskFormInputSchema,
+});
 
 export type { AiAskedForm };

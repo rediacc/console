@@ -78,6 +78,29 @@ describe('form tokens', () => {
     expect(answer(ledger, token)).toMatchObject({ ok: true });
   });
 
+  it('get their whole time again when the page asks for them, and only by their own bindings', () => {
+    const time = clock();
+    const ledger = new AiFormLedger(time.now);
+    const token = ledger.issueForm(ALICE, 'c1', 'f1', FORM);
+    const ask = (over: Record<string, unknown> = {}) =>
+      ledger.renewForm({
+        principal: ALICE,
+        conversationId: 'c1',
+        toolCallId: 'f1',
+        formToken: token,
+        ...over,
+      });
+    time.advance(APPROVAL_TTL_MS - 1);
+    expect(ask({ principal: BOB })).toBe('unknown');
+    expect(ask()).toBe('held');
+    time.advance(APPROVAL_TTL_MS - 1);
+    expect(ledger.pendingCount()).toBe(1);
+    expect(answer(ledger, token)).toMatchObject({ ok: true });
+    expect(ask()).toBe('answered');
+    time.advance(APPROVAL_TTL_MS + 1);
+    expect(ask()).toBe('unknown');
+  });
+
   it('expire after the approval TTL', () => {
     const time = clock();
     const ledger = new AiFormLedger(time.now);

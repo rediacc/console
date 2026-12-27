@@ -58,6 +58,8 @@ export const AI_SEALED_ROUTES = {
   transcribe: '/v1/ai/transcribe',
   /** A form card's submit or cancel (PLAN-ai-ask-form D6): sealed, since it carries the user's secrets. */
   form: '/v1/ai/form',
+  /** A card asks, before its submit and any passkey, that its form is held; sealed, since it names the form. */
+  formOpen: '/v1/ai/form/open',
 } as const;
 
 /**
@@ -269,6 +271,11 @@ export function aiSummaryOf(
       });
     case AI_SEALED_ROUTES.approval:
       return Promise.resolve().then(() => approvalSummary(json, entryOf, keyed()));
+    case AI_SEALED_ROUTES.formOpen:
+      return Promise.resolve({
+        conversationId: text(json.conversationId) ?? '',
+        toolCallId: text(json.toolCallId) ?? '',
+      });
     case AI_SEALED_ROUTES.form:
       return Promise.resolve().then(() => formSummary(json, entryOf, keyed()));
     default:

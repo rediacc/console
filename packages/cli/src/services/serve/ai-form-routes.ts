@@ -30,8 +30,10 @@
  */
 
 import {
+  AI_FORM_ANSWERED,
   type AiFormAnswerRecord,
   type AiFormCommandRun,
+  AiFormOpenSchema,
   AiFormSubmitSchema,
   type AskFormInput,
   formAnswerRecord,
@@ -45,7 +47,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import { APPROVAL_TTL_MS, type ApprovalState } from '../ai/approvals.js';
-import { type AiForms } from '../ai/form-ledger.js';
+import { type AiForms, FORM_ANSWERED } from '../ai/form-ledger.js';
 import { checkAskForm } from '../ai/form-tool.js';
 import { NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
 import { stateDigest } from '../ai/guards/state.js';
@@ -68,7 +70,10 @@ import { currentRunConfig } from './sliced-config.js';
 const DEFAULT_OUTCOME = 'approved';
 
 /** The form route's path; AI_ROUTES spreads it. */
-export const AI_FORM_ROUTES = { form: '/v1/ai/form' } as const;
+export const AI_FORM_ROUTES = { form: '/v1/ai/form', formOpen: '/v1/ai/form/open' } as const;
+
+/** The code of a form that was asked and may not be put to the person any more, by the config and the rights of now. */
+export const AI_FORM_STALE = 'AI_FORM_STALE';
 
 /** The code of a submit whose commands are not the ones the form asked. */
 export const AI_FORM_MISMATCH = 'AI_FORM_MISMATCH';
@@ -474,18 +479,21 @@ function answerOf(body: FormRequest, plan: readonly PlannedCommand[], cancelled:
   };
 }
 
+/** What a form is checked against: the person's rights and the config as it stands now. */
+const checkContext = (
+  deps: ServeDeps,
+  principal: SessionPrincipal,
+  config: RdcConfig
+): Parameters<typeof checkAskForm>[0] => ({
+  principal,
+  config: currentRunConfig(config),
+  agentGrant: NO_GRANT_OVERRIDES,
+  authorize: deps.authorize,
+});
+
 /** Every command of a submit, judged in form order against the D2 recheck of its final values. */
 async function planForm(sc: SubmitContext, asked: AskFormInput): Promise<PlannedCommand[]> {
-  const checked = await recheck(
-    {
-      principal: sc.principal,
-      config: currentRunConfig(sc.config),
-      agentGrant: NO_GRANT_OVERRIDES,
-      authorize: sc.deps.authorize,
-    },
-    asked,
-    sc.body
-  );
+  const checked = await recheck(checkContext(sc.deps, sc.principal, sc.config), asked, sc.body);
   const plan: PlannedCommand[] = [];
   for (let index = 0; index < sc.body.commands.length; index++) {
     plan.push(await planCommand(sc, asked, index, [...checked.formWide, ...checked.of(index)]));
@@ -561,6 +569,37 @@ export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
     });
     return c.json(answerOf(body, plan, cancelled), 200, { 'Cache-Control': 'no-store' });
   }
+
+  /**
+   * A card asks for its form before the person confirms anything. A form that is held gets its whole time again. One
+   * that this executor does not know (it expired, or another container showed it) is checked as when the model asked
+   * for it, and gets a new token. The page names the form, which gives it no right: whatever it submits is judged on
+   * its own, and the relay admits no form that was answered.
+   */
+  async function open(c: Context): Promise<Response> {
+    const { principal, body, config } = await admit(c, AiFormOpenSchema);
+    const { conversationId, toolCallId, formToken, form } = body;
+    const answer = (token: string) =>
+      c.json({ formToken: token }, 200, { 'Cache-Control': 'no-store' });
+    const state = forms.renewForm({ principal, conversationId, toolCallId, formToken });
+    if (state === 'held') return answer(formToken);
+    if (state === 'answered') return c.json({ error: FORM_ANSWERED, code: AI_FORM_ANSWERED }, 409);
+    const scoped = helpers.requestScopedConfig(config) ?? config;
+    const problems = await checkAskForm(checkContext(deps, principal, scoped), form);
+    if (problems.length > 0) {
+      const why = chatRedactorOf(scoped).redact(problems.join('; '));
+      return c.json({ error: why, code: AI_FORM_STALE }, 422);
+    }
+    return answer(forms.issueForm(principal, conversationId, toolCallId, form));
+  }
+
+  app.post(AI_FORM_ROUTES.formOpen, async (c) => {
+    try {
+      return await open(c);
+    } catch (error) {
+      return refuse(c, error);
+    }
+  });
 
   app.post(AI_FORM_ROUTES.form, async (c) => {
     try {
