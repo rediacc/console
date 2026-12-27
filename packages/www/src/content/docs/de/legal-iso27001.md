@@ -68,6 +68,7 @@ Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal
 | Maximale Laufzeit von API-Token (Tage) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API-Token müssen ablaufen | `token.apiExpiryRequired` | A.5.18 |
 | Maximale Laufzeit von Agent-Freigaben (Tage) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Verbundene KIs dürfen nicht um das Löschen von Originalen bitten | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Maximale Dauer unbeaufsichtigter Zeitfenster (Stunden) | `console.unattendedMaxHours` | A.8.2 |
 | Verpflichtende Sicherheitsmails | `notice.mandatorySecurityMails` | A.8.15 |
 | Einladungsdomains | `membership.inviteDomains` | A.5.16 |

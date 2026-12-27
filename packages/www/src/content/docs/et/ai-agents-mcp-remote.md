@@ -46,6 +46,10 @@ Token ei ela kunagi kauem kui selle luba. Värskendustokenid roteeruvad ja sama 
 
 Luba teenindab ühte seadistust, mille see nimetab. Tööriistakutse, mis nimetab teise seadistuse, lükatakse tagasi veaga `REDIACC_GRANT_SCOPE` enne, kui midagi käivitub. Mitme seadistusega kasutaja autoriseerib ühe loa seadistuse kohta. Tööriist väljaspool lubatud loendit või kirjutustööriist kirjutuskaitstud loa all puudub tööriistaloendist ja lükatakse kutsumisel tagasi.
 
+Agent, kes tohib originaalidega töötada, vajab siiski iga muudatuse jaoks nõusolekut. Ta näitab loa loonud inimesele linki ja koodi ning inimene kinnitab täpselt selle käsu oma pääsuvõtmega. Koopiate muudatused nõusolekut ei vaja.
+
+Originaali kustutamine nõuab rohkem. Luba luues saab inimene märkida, et agent võib teda selleks paluda. Iga kord näeb ta siis eraldi lehte, kinnitab oma pääsuvõtmega ja kirjutab rakenduse nime. Kustutamisel peatub rakendus kohe ja masin hoiab selle ketast vähemalt seitse päeva. Seni toob `rdc repo undelete` selle tagasi ja `rdc repo up` käivitab selle; masina leht portaalis näitab seda jaotises "Kustutatud". Pärast seda on see võimalik ainult varukoopiast, kui see on olemas. Ilma selle märketa luba ei kustuta kunagi originaali ja organisatsioon saab selle kõigile liikmetele keelata. Isemajutatud serveris seda märget ei ole ja ükski ühendatud agent ei kustuta originaali.
+
 ## Regioonid
 
 Loa ID algab selle regiooniga, näiteks `eu_`. Päring loa kohta teise regiooni serverile vastatakse koodiga 421 ja õige URL-iga:

@@ -71,6 +71,7 @@ Owners and admins set these controls for the whole organization on the Org secur
 | API token maximum (days) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API tokens must expire | `token.apiExpiryRequired` | A.5.18 |
 | Agent grant maximum (days) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Connected AIs may not ask to delete originals | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Unattended window maximum (hours) | `console.unattendedMaxHours` | A.8.2 |
 | Mandatory security mails | `notice.mandatorySecurityMails` | A.8.15 |
 | Invite domains | `membership.inviteDomains` | A.5.16 |

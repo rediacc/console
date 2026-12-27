@@ -67,6 +67,7 @@ SOC 2 إطار توثيق من AICPA. يختبر المدقق ما إذا كان
 | الحد الأقصى لرمز API (أيام) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | يجب أن تنتهي صلاحية رموز API | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | الحد الأقصى لإذن الوكيل (أيام) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| لا يجوز للذكاء الاصطناعي المتصل طلب حذف النسخ الأصلية | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | الحد الأقصى لنافذة بلا إشراف (ساعات) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | رسائل الأمان الإلزامية | `notice.mandatorySecurityMails` | CC7.2 |
 | نطاقات الدعوة | `membership.inviteDomains` | CC6.2 |

@@ -68,6 +68,7 @@ Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile p
 | API tokeni maksimaalne kehtivus (päeva) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | API tokenid peavad aeguma | `token.apiExpiryRequired` | A.5.18 |
 | Agendiloa maksimaalne kehtivus (päeva) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Ühendatud tehisarud ei tohi paluda originaalide kustutamist | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | Järelevalveta akna maksimaalne kestus (tundi) | `console.unattendedMaxHours` | A.8.2 |
 | Kohustuslikud turvakirjad | `notice.mandatorySecurityMails` | A.8.15 |
 | Kutsedomeenid | `membership.inviteDomains` | A.5.16 |

@@ -46,6 +46,10 @@ Ein Token überlebt seinen Grant nie. Refresh-Token rotieren, und wer eines zwei
 
 Ein Grant bedient die eine Config, die er nennt. Ein Tool-Aufruf, der eine andere Config nennt, wird mit `REDIACC_GRANT_SCOPE` abgelehnt, bevor etwas läuft. Wer mehrere Configs hat, autorisiert einen Grant pro Config. Ein Tool außerhalb der Allowlist oder ein Schreib-Tool unter einem Nur-Lesen-Grant fehlt in der Tool-Liste und wird beim Aufruf abgelehnt.
 
+Ein Agent, der an Originalen arbeiten darf, braucht trotzdem für jede Änderung ein Ja. Er zeigt der Person, die den Grant erstellt hat, einen Link und einen Code, und sie bestätigt genau diesen Befehl mit ihrem Passkey. Änderungen an Kopien brauchen kein Ja.
+
+Das Löschen eines Originals verlangt mehr. Eine Person kann beim Erstellen des Grants ankreuzen, dass der Agent sie darum bitten darf. Jedes Mal sieht sie dann eine eigene Seite, bestätigt mit ihrem Passkey und gibt den Namen der App ein. Beim Löschen hält die App sofort an, und die Maschine behält ihre Festplatte mindestens sieben Tage. Bis dahin holt `rdc repo undelete` sie zurück, und `rdc repo up` startet sie; die Seite ihrer Maschine im Portal führt sie unter „Gelöscht“. Danach geht das nur noch aus einem Backup, falls es eines gibt. Ein Grant ohne dieses Häkchen löscht nie ein Original, und eine Organisation kann es für alle Mitglieder verbieten. Auf einem selbst gehosteten Server gibt es dieses Häkchen nicht, und kein verbundener Agent löscht ein Original.
+
 ## Regionen
 
 Eine Grant-ID beginnt mit ihrer Region, etwa `eu_`. Eine Anfrage für den Grant auf dem Server einer anderen Region wird mit 421 und der richtigen URL beantwortet:

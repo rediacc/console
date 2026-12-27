@@ -46,6 +46,10 @@ Un token nunca sobrevive a su concesión. Los tokens de refresco se rotan, y pre
 
 Una concesión atiende la única configuración que nombra. Una llamada a una herramienta que nombra otra configuración se rechaza con `REDIACC_GRANT_SCOPE` antes de ejecutar nada. Un usuario con varias configuraciones autoriza una concesión por configuración. Una herramienta fuera de la lista permitida, o una herramienta de escritura bajo una concesión de solo lectura, no aparece en la lista de herramientas y se rechaza si se llama.
 
+Un agente que puede trabajar con originales sigue necesitando un sí para cada cambio. Muestra a la persona que creó la concesión un enlace y un código, y ella aprueba el comando exacto con su llave de acceso. Los cambios en copias no lo necesitan.
+
+Eliminar un original exige más. Al crear la concesión, una persona puede marcar que el agente puede pedírselo. Cada vez ve entonces una página propia, confirma con su llave de acceso y escribe el nombre de la aplicación. Al eliminarla, la aplicación se detiene de inmediato y la máquina conserva su disco al menos siete días. Hasta entonces `rdc repo undelete` la recupera y `rdc repo up` la inicia; la página de su máquina en el portal la muestra en «Eliminadas». Después solo es posible desde una copia de seguridad, si existe. Una concesión sin esa marca nunca elimina un original, y una organización puede prohibirlo a todos sus miembros. En un servidor autoalojado esa marca no existe y ningún agente conectado elimina un original.
+
 ## Regiones
 
 El identificador de una concesión empieza por su región, como `eu_`. Una petición de la concesión al servidor de otra región se responde con 421 y la URL correcta:

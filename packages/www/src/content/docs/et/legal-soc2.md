@@ -67,6 +67,7 @@ Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile p
 | API tokeni maksimaalne kehtivus (päeva) | `token.apiMaxDays` | CC6.1, CC6.2 |
 | API tokenid peavad aeguma | `token.apiExpiryRequired` | CC6.1, CC6.2 |
 | Agendiloa maksimaalne kehtivus (päeva) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Ühendatud tehisarud ei tohi paluda originaalide kustutamist | `token.agentDeletesForbidden` | CC6.1, CC6.3 |
 | Järelevalveta akna maksimaalne kestus (tundi) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
 | Kohustuslikud turvakirjad | `notice.mandatorySecurityMails` | CC7.2 |
 | Kutsedomeenid | `membership.inviteDomains` | CC6.2 |

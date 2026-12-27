@@ -68,6 +68,7 @@ Rediacc مكوّن واحد من الضوابط التقنية في نظام إ�
 | الحد الأقصى لرمز API (أيام) | `token.apiMaxDays` | A.5.17, A.8.5 |
 | يجب أن تنتهي صلاحية رموز API | `token.apiExpiryRequired` | A.5.18 |
 | الحد الأقصى لإذن الوكيل (أيام) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| لا يجوز للذكاء الاصطناعي المتصل طلب حذف النسخ الأصلية | `token.agentDeletesForbidden` | A.5.18, A.8.2 |
 | الحد الأقصى لنافذة بلا إشراف (ساعات) | `console.unattendedMaxHours` | A.8.2 |
 | رسائل الأمان الإلزامية | `notice.mandatorySecurityMails` | A.8.15 |
 | نطاقات الدعوة | `membership.inviteDomains` | A.5.16 |

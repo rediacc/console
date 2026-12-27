@@ -44,6 +44,10 @@ A token never outlives its grant. Refresh tokens rotate, and presenting one twic
 
 A grant serves the one config it names. A tool call that names another config is refused with `REDIACC_GRANT_SCOPE` before anything runs. A user with several configs authorizes one grant per config. A tool outside the allowlist, or a write tool under a read-only grant, is absent from the tool list and refused when called.
 
+An agent that may work on originals still needs a yes for each change. It shows the person who made the grant a link and a code, and they approve the exact command with their passkey. Changes to copies need no yes.
+
+Deleting an original takes more. A person can tick, when they make the grant, that the agent may ask them for one. Each time they then see a page of its own, confirm with their passkey and type the name of the app. When it is deleted, the app stops at once, and the machine keeps its disk for at least seven days. Until then `rdc repo undelete` brings it back and `rdc repo up` starts it; the page of its machine in the portal lists it under "Deleted". After that, only a backup can bring it back, if there is one. A grant without that tick never deletes an original, and an organization can forbid it for all its members. On a self-hosted server this tick is not there, and no connected agent deletes an original.
+
 ## Regions
 
 A grant id starts with its region, such as `eu_`. A request for the grant on another region's server is answered with 421 and the right URL:
