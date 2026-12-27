@@ -1,5 +1,5 @@
 /** Asks the account server for an app by its name (`POST app-lookup`), for the person of a chat. It asks no other site itself. */
-import type { MakerProof } from '@rediacc/shared/app-lookup';
+import type { ImageOrigin } from '@rediacc/shared/app-lookup';
 import { z } from 'zod';
 import { accountServerFetch } from '../account/account-client.js';
 import { type ExecutorPrincipal, withExecutorPrincipal } from '../account/executor-principal.js';
@@ -9,23 +9,24 @@ const TOO_MANY = 429;
 
 const candidateSchema = z.object({
   image: z.string().regex(/^[a-z0-9][a-z0-9._/-]{0,199}$/),
-  version: z.string().regex(/^\w[\w.-]{0,127}$/),
+  version: z
+    .string()
+    .regex(/^\w[\w.-]{0,127}$/)
+    .optional(),
   digest: z.string().regex(/^sha256:[a-f0-9]{64}$/),
   architectures: z.array(z.string().max(20)).max(30),
-  maker: z.discriminatedUnion('isProven', [
-    z.object({
-      isProven: z.literal(true),
-      by: z.enum(['docker_official', 'docker_verified', 'same_owner', 'named_by_project']),
-    }),
-    z.object({
-      isProven: z.literal(false),
-      why: z.enum(['no_source', 'other_source', 'not_named_by_project']),
-    }),
-  ]),
+  origin: z.object({
+    mark: z.enum(['docker_official', 'docker_verified']).optional(),
+    link: z.enum(['same_owner', 'both_directions']).optional(),
+    why: z.enum(['no_source', 'other_source', 'not_named', 'only_named', 'fork']).optional(),
+    needsOwnYes: z.boolean(),
+  }),
   project: z
     .object({
       repository: z.string().regex(/^[\w.-]{1,100}\/[\w.-]{1,100}$/),
-      website: z.string().max(300).optional(),
+      stars: z.number().int().nonnegative(),
+      createdAt: z.iso.date(),
+      website: z.string().max(200).optional(),
     })
     .optional(),
   release: z
@@ -37,11 +38,12 @@ const candidateSchema = z.object({
 export interface FoundApp {
   /** The name of the image without version and digest. */
   image: string;
-  version: string;
+  /** Absent for a digest that the person named without a tag. */
+  version?: string;
   digest: string;
   architectures: string[];
-  maker: MakerProof;
-  project?: { repository: string; website?: string };
+  origin: ImageOrigin;
+  project?: { repository: string; stars: number; createdAt: string; website?: string };
   /** The newest release of the project, when the image is another version. */
   release?: string;
 }

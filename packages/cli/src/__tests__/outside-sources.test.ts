@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { WK_GH_API_BASE, WK_IMAGE_REGISTRY } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
@@ -45,7 +46,7 @@ describe('the sites that limit a shared address', () => {
   });
 
   it.each([
-    "fetch('https://api.github.com/repos/a/b')",
+    `fetch('${WK_GH_API_BASE}/repos/a/b')`,
     'fetch(`https://registry-1.docker.io/v2/${name}/tags/list`)',
     "get('https://hub.docker.com/v2/orgs/a')",
     'fetch(`https://ghcr.io/token`)',
@@ -53,6 +54,6 @@ describe('the sites that limit a shared address', () => {
   ])('would be found in %s', (line) => expect(HOSTS.test(line)).toBe(true));
 
   it('control: the name of an image is no request', () => {
-    expect(HOSTS.test('image: ghcr.io/rediacc/server:latest')).toBe(false);
+    expect(HOSTS.test(`image: ${WK_IMAGE_REGISTRY}/server:latest`)).toBe(false);
   });
 });

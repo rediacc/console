@@ -161,3 +161,19 @@ describe('a text that wants more', () => {
     expect(Object.getPrototypeOf(settingsOf('a=1'))).toBe(Object.prototype);
   });
 });
+
+describe('a text made to hold the service', () => {
+  const LONG = 240_000;
+  it.each([
+    ['empty lines', `services:${'\n'.repeat(LONG)}`],
+    ['line ends of a command', `docker run ${'\\\n'.repeat(LONG / 2)}`],
+    ['prompts', '> '.repeat(LONG / 2)],
+    ['open fences', '```yaml\nservices:\n'.repeat(LONG / 20)],
+    ['a variable without end', `services:\n  a:\n    image: \${${'a'.repeat(LONG)}`],
+    ['quotes', `A=${'"'.repeat(LONG)}x`],
+  ])('is read at once: %s', (_what, text) => {
+    const start = performance.now();
+    readSample(text, text);
+    expect(performance.now() - start).toBeLessThan(800);
+  });
+});

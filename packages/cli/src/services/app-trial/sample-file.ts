@@ -45,12 +45,14 @@ export type SampleReading =
   | { state: 'unclear_program'; programs: string[] }
   | { state: 'none' };
 
+const isText = (value: string | undefined): value is string => value !== undefined;
+const unquoted = (value: string): string =>
+  /^(?:"(.*)"|'(.*)')$/.exec(value)?.slice(1).find(isText) ?? value;
+
 /** The settings of the maker's example, `NAME=value` a line. */
 export function settingsOf(text: string): Record<string, string> {
-  const lines = text.matchAll(/^\s*(?:export\s+)?([A-Za-z_]\w*)=(.*)$/gm);
-  return Object.fromEntries(
-    [...lines].map(([, name, value]) => [name, value.trim().replaceAll(/^["']+|["']+$/g, '')])
-  );
+  const lines = text.matchAll(/^[ \t]*(?:export[ \t]+)?([A-Za-z_]\w*)=(.*)$/gm);
+  return Object.fromEntries([...lines].map(([, name, value]) => [name, unquoted(value.trim())]));
 }
 
 /** Fills `${NAME}` and `${NAME:-text}` from the maker's settings, and notes a name that has no value there. */
@@ -108,8 +110,6 @@ function innerPort(port: unknown, settings: Settings): string | undefined {
   const read = /^(?:.*:)?([\d-]+)(?:\/(\w+))?$/.exec(settings.fill(port));
   return read ? `${read[1]}/${read[2] ?? 'tcp'}` : undefined;
 }
-
-const isText = (value: string | undefined): value is string => value !== undefined;
 
 /** The settings of a database's image that hold the value, and how an app calls the same in its own settings. */
 const PARTS = [

@@ -5,6 +5,7 @@
  * The model reads names of a fixed form and sentences of ours. The website of a project is a free text of a stranger, so it
  * goes to the page alone, as a link for the person.
  */
+import type { ImageOrigin } from '@rediacc/shared/app-lookup';
 import { type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import { type FenceRedactor, fenceUntrusted } from '../ai/untrusted.js';
@@ -13,7 +14,7 @@ import type { FoundApp, LookupAnswer } from './lookup-client.js';
 const APP_LOOKUP_TOOL = 'app_lookup';
 
 const DESCRIPTION =
-  'Finds the image, the version and the maker of an app by its name. Only after blueprint_list had no app that fits. Give the plain name, like "Miniflux", or the image the user named. Installs nothing.';
+  'Finds the image, the version and the origin of an app by its name. Only after blueprint_list had no app that fits. Give the plain name, like "Miniflux", or the image the user named. Installs nothing.';
 
 const inputSchema = z.strictObject({ name: z.string().trim().min(1).max(80) });
 
@@ -26,18 +27,35 @@ const NOT_NOW: Record<Extract<LookupAnswer, { status: 'unavailable' }>['why'], s
 const NOTHING =
   'No image was found under this name. Ask the user for the exact name of the app or of its image.';
 const RULE =
-  'The first one fits best. Say its maker line as it stands here, and never call a maker proven that is not. The user decides whether it is the app they mean.';
+  'Offer them in this order and say the origin line of each as it stands here, never as "safe" or "trusted". The user decides which app they mean.';
 
-const makerLine = ({ maker }: FoundApp): string =>
-  maker.isProven ? 'maker proven' : 'MAKER NOT PROVEN: anybody could have made this image';
+const LINKS: Record<NonNullable<ImageOrigin['link']>, string> = {
+  both_directions: 'the image and its project name each other',
+  same_owner: 'the image and the project have the same owner',
+};
+const MARKS: Record<NonNullable<ImageOrigin['mark']>, string> = {
+  docker_official: 'official image of Docker Hub',
+  docker_verified: 'publisher checked by Docker Hub',
+};
+const UNKNOWN = 'ORIGIN UNKNOWN: anybody could have made this image';
+
+/** What is known, in words that say no more than that. */
+function originLine({ mark, link, needsOwnYes }: ImageOrigin): string {
+  const known = [mark && MARKS[mark], link && LINKS[link]].filter(Boolean);
+  const text = known.length > 0 ? known.join(', ') : UNKNOWN;
+  return needsOwnYes ? `${text} (the user has to accept this image themselves)` : text;
+}
 
 function lineOf(app: FoundApp, at: number): string {
+  const { project } = app;
   const facts = [
     `${at + 1}. ${app.image}`,
-    `version ${app.version}`,
+    ...(app.version ? [`version ${app.version}`] : []),
     ...(app.release ? [`the project itself is at ${app.release}`] : []),
-    makerLine(app),
-    ...(app.project ? [`project github.com/${app.project.repository}`] : []),
+    originLine(app.origin),
+    ...(project
+      ? [`github.com/${project.repository}, ${project.stars} stars, since ${project.createdAt}`]
+      : []),
   ];
   return facts.join(' | ');
 }
