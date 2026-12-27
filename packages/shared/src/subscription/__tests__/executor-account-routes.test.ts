@@ -324,6 +324,7 @@ const SERVED: [string, string, string, string][] = [
   ['feedback list and show', 'GET', '/account/api/v1/feedback', 'feedback'],
   ['feedback list --status', 'GET', '/account/api/v1/feedback?status=new%2Cplanned', 'feedback'],
   ['feedback report', 'POST', '/account/api/v1/feedback', 'feedback'],
+  ['the chat, an app by its name', 'POST', '/account/api/v1/app-lookup', 'app-lookup'],
   ['legal terms', 'GET', '/account/api/v1/terms/status', 'terms/status'],
   [
     'advisory list, show and check',
@@ -422,6 +423,7 @@ describe('table shape', () => {
       'POST action-requests/:uuid/poll',
       'GET feedback',
       'POST feedback',
+      'POST app-lookup',
       'GET terms/status',
       'GET advisories/feed',
       'POST console/forensics/agent-investigations',

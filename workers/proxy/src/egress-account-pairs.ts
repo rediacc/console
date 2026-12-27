@@ -208,6 +208,11 @@ export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
     query: NO_QUERY,
   },
   {
+    method: 'POST',
+    pattern: /^\/account\/api\/v1\/proxy\/account\/app-lookup$/,
+    query: NO_QUERY,
+  },
+  {
     method: 'GET',
     pattern: /^\/account\/api\/v1\/proxy\/account\/terms\/status$/,
     query: NO_QUERY,

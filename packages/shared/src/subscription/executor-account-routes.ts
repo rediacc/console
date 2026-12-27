@@ -37,6 +37,8 @@
  * copy rules name no scope, because their CLI routes take any API token (or, for the feed, none); the forensics reads are held by the ticket
  * and the agent read token, which the account server checks against the person the call names.
  *
+ * `POST app-lookup` finds an app by its name for the chat; no command calls it and no CLI route has it.
+ *
  * packages/cli/src/__tests__/console-account-routes.test.ts holds this table against the commands the console offers: a
  * call such a command can reach and this table does not list fails it.
  */
@@ -207,6 +209,7 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
   },
   { method: 'GET', inner: 'feedback', query: ['status'], scope: null },
   { method: 'POST', inner: 'feedback', query: NONE, scope: null },
+  { method: 'POST', inner: 'app-lookup', query: NONE, scope: null },
   { method: 'GET', inner: 'terms/status', query: NONE, scope: null },
   { method: 'GET', inner: 'advisories/feed', query: ['since'], scope: null },
   { method: 'POST', inner: 'console/forensics/agent-investigations', query: NONE, scope: null },
