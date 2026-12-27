@@ -87,12 +87,13 @@ describe('utils/prompt askConfirm', () => {
       expect(process.env.REDIACC_YES).toBeUndefined();
     });
 
-    it('a yes in the environment of the server is no yes of a served request', () => {
+    it('a yes in the environment of the server is no yes of a served request', async () => {
       vi.stubEnv('REDIACC_YES', '1');
       try {
         expect(yesGiven()).toBe(true);
-        expect(runInRequestContext(request(), yesGiven)).toBe(false);
-        expect(runInRequestContext({ ...request(), confirmed: true }, yesGiven)).toBe(true);
+        const served = () => Promise.resolve(yesGiven());
+        expect(await runInRequestContext(request(), served)).toBe(false);
+        expect(await runInRequestContext({ ...request(), confirmed: true }, served)).toBe(true);
       } finally {
         vi.unstubAllEnvs();
       }
