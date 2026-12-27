@@ -422,7 +422,7 @@ function executorRouteNotServed(method: string, path: string): ValidationError {
 
 /** One line in the executor's log for a call its route table does not list, without the query and with a long segment (a token or a hash) left out. */
 function logNotServed(method: string, path: string): void {
-  const route = path.split('?')[0].replace(/[^/]{40,}/g, '...');
+  const route = path.split('?')[0].replace(/[^/]{24,}/g, '...');
   writeServerLog(`${EXECUTOR_ROUTE_NOT_SERVED} ${method} ${route}`);
 }
 

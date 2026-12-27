@@ -226,7 +226,7 @@ describe('inside a container dispatch: refusals before any network', () => {
 
   it('leaves a token in the path out of the log', async () => {
     const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
-    const secret = 'a'.repeat(60);
+    const secret = 'a'.repeat(24);
     await inDispatch(() => accountServerFetch(`/account/api/v1/x/${secret}/y`)).catch(() => {});
     const logged = log.mock.calls.map(([line]) => String(line)).join('');
     log.mockRestore();
