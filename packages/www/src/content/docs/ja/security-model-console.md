@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: ja
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # セキュリティモデル：コンソール、マシン、ブラウザー
@@ -43,8 +43,8 @@ configは、別々の部分に分けて、暗号化して保存されます。�
 | セルフホストのコマンドサービス、または`--proxy`なしの`rdc` | ホスト型コマンドサービスは使われず、何も開きません。Rediaccがconfigの読み取り可能なキーやシークレットを受け取ることはありません | 該当なし |
 
 - 一部のコマンドは、指定したマシン、データストア、クラスターをconfigの残りの部分と照合するため、それ以外のものも開きます。
-  - すべてのリポジトリとそのシークレット：`machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - まだ保持されている削除済みのリポジトリ：`machine prune`
+  - すべてのリポジトリとそのシークレット：`machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - まだ保持されている削除済みのリポジトリ：`machine prune`, `repo deleted list`, `repo delete --purge-backups`、およびそのうちの1つを元に戻す`repo undelete`
   - すべてのマシン：`cluster create`, `cluster scale`, `cluster destroy`
   - すべてのデータストア：`datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNSトークン：`cluster create`, `cluster destroy`, `machine infra push`

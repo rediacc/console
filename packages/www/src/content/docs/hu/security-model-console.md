@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: hu
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Biztonsági modell: konzol, gépek és böngésző
@@ -43,8 +43,8 @@ A konfiguráció titkosítva, külön részekben tárolódik. A böngésző vagy
 | Saját üzemeltetésű parancsszolgáltatás, vagy `rdc` `--proxy` nélkül | Az üzemeltetett parancsszolgáltatás nincs használatban, és semmit nem nyit meg. A Rediacc nem kapja meg a konfiguráció kulcsait vagy titkait olvasható formában | Nem értelmezhető |
 
 - Néhány parancs többet nyit meg, mint az általa megnevezett gép, datastore vagy fürt, mert összeveti a konfiguráció többi részével:
-  - Minden adattár a titkaival: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - A még megőrzött törölt adattárak: `machine prune`
+  - Minden adattár a titkaival: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - A még megőrzött törölt adattárak: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, valamint a `repo undelete`, amely egyet visszahoz közülük
   - Minden gép: `cluster create`, `cluster scale`, `cluster destroy`
   - Minden datastore: `datastore delete`, `config reconcile`, `cluster destroy`
   - A Cloudflare DNS-token: `cluster create`, `cluster destroy`, `machine infra push`

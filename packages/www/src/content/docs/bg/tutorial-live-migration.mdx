@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: bg
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 Първото копие се прави, докато приложението работи. След това приложението спира, следват промените след първото копие и приложението стартира на новата машина. Прекъсването е изключването на приложението, това последно копие и стартирането на новата машина, обикновено от секунди до няколко минути. Първото копие не е част от него.
 
 ## Стъпка 1: Брояч в RAM
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 В записа броячът се покачва до 5, по един такт на всеки пет секунди. Той живее само в паметта на процеса: когато процесът се рестартира, започва от едно.
 
 ## Стъпка 2: Миграция
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-На източника вече нищо не работи: не е монтирано, няма Docker, нула контейнера. Останалият ред, с GUID вместо име, не е приложението. Това е основата за следващото [делта прехвърляне](/bg/docs/tutorial-delta-transfer), така че при бъдещо връщане да се прехвърли малко.
+На източника вече нищо не работи: не е монтирано, няма Docker, нула контейнера. Редът с GUID вместо име, който се вижда в записа, не е приложението. Това е замразено копие, което прехвърлянето е използвало. Източникът също пази стария диск поне 7 дни и `rdc repo deleted list` го показва. Докато той е там, [преместване обратно](/bg/docs/repositories-migrate#the-old-disk) изпраща само разликите.
 
 ## Стъпка 5: Приложението на новата машина
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

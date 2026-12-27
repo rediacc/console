@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: zh-Hant
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 第一次複製在應用程式執行期間進行。接著應用程式停止，傳送這段期間的變更，然後它在新機器上啟動。停機時間包含應用程式關閉、這最後一次複製，以及在新機器上啟動，通常為數秒到數分鐘。第一次複製不包含在內。
 
 ## 步驟 1：RAM 中的計數器
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 在錄影中，計數器增加到 5，每五秒跳動一次。它只存在於處理程序記憶體中：處理程序重新啟動時，它會從 1 開始。
 
 ## 步驟 2：遷移
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-來源上已經沒有任何東西在執行：未掛載、沒有 Docker、零個容器。留下的那一列以 GUID 為名稱，它並不是應用程式。它是下一次[差異傳輸](/zh-Hant/docs/tutorial-delta-transfer)的基準，因此之後推送回來的成本很低。
+來源上已經沒有任何東西在執行：未掛載、沒有 Docker、零個容器。錄影中以 GUID 為名稱的那一列並不是應用程式。它是傳輸時使用的一份凍結副本。來源端也會將舊磁碟保留至少 7 天，`rdc repo deleted list` 會列出它。只要舊磁碟還在，[搬回去](/zh-Hant/docs/repositories-migrate#the-old-disk)時就只會傳送差異部分。
 
 ## 步驟 5：新機器上的應用程式
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: fr
-sourceHash: "ffc1ffc8326b9148"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "2d3e10a68c8e23cb"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Migrer un dépôt
@@ -26,7 +26,42 @@ rdc repo migrate my-app@server-1 --to server-2
 2. **Bascule.** Le dépôt s'arrête sur la source, un dernier passage synchronise les modifications restantes, et le dépôt démarre sur la cible.
 3. **Commutation.** Le routage pointe vers la nouvelle machine et le DNS est mis à jour, sauf si `--skip-dns` est donné.
 
-Par défaut, les images sources sont supprimées une fois le déplacement réussi. Passez `--keep-source` pour les conserver.
+Une application se déplace avec ses forks. Ils sont tous copiés d'abord, pendant qu'ils tournent. Ensuite chacun s'arrête, se déplace et démarre tout seul, l'application en premier. Quand le disque est chiffré et que la configuration n'en contient pas le mot de passe, celui-ci est demandé avant toute copie.
+
+Les deux machines ont besoin d'une version de Rediacc qui connaît ce déplacement. Quand l'une a une version plus ancienne, rien n'est copié, et la commande nomme la machine à mettre à jour : `rdc machine setup <machine>`.
+
+## L'ancien disque
+
+L'ancienne machine garde le disque de chaque application au moins 7 jours après son démarrage sur la nouvelle machine. Le disque reste plus longtemps quand l'ancienne machine est éteinte entre-temps, car seules les heures où elle fonctionne comptent. Rien ne démarre à partir de ce disque. `rdc repo deleted list` l'affiche avec son échéance. Avec `--keep-source`, il reste jusqu'à ce qu'une personne le supprime, à un terminal : `rdc repo delete my-app@server-1 --now`.
+
+Pour ramener l'application avec tout ce qui a été écrit depuis, utilisez la même commande dans l'autre sens. C'est possible immédiatement. Tant que l'ancien disque est là, seules les différences sont transférées :
+
+```bash
+rdc repo migrate my-app --to server-1
+```
+
+L'ancien disque est seulement lu pour cela. Il garde sa propre échéance, si bien que l'ancienne machine a alors deux disques de l'application : celui qui est utilisé, et le plus ancien. `rdc repo deleted list` nomme les deux. Une personne à un terminal supprime le plus ancien avec `rdc repo delete my-app@server-1 --old-disk`. D'ici là, l'application ne peut être ni supprimée ni déplacée à nouveau.
+
+Pour reprendre l'ancien disque tel quel, sans ce qui a été écrit depuis, supprimez d'abord l'application sur la nouvelle machine, pour que deux exemplaires ne reçoivent jamais de nouvelles données, puis récupérez l'ancien disque :
+
+```bash
+rdc repo delete my-app@server-2
+rdc repo undelete my-app@server-1
+```
+
+Une application qui a des forks est nommée avec son tag dans la suppression, ici `my-app:latest@server-2`.
+
+## Quand un déplacement s'interrompt
+
+La commande dit où se trouvent l'application et chaque fork : sur l'ancienne machine, sur la nouvelle, ou arrêtés entre les deux avec leurs données complètes. À côté de chacun figure la commande qui permet de continuer. Dans la plupart des cas, c'est de nouveau la même commande `rdc repo migrate`, qui interroge les deux machines et reprend là où le déplacement s'est arrêté.
+
+Pour abandonner un déplacement tant que l'application est encore sur l'ancienne machine, nommez la même cible avec `--abandon` :
+
+```bash
+rdc repo migrate my-app --to server-2 --abandon
+```
+
+L'application reste là où elle est, et la copie qui attend sur la cible est supprimée. La commande dit aussi lesquels, parmi l'application et ses forks, sont en cours d'exécution. Un déplacement qui s'interrompt laisse arrêté ce qui l'était avant lui. Juste après une interruption, la machine est peut-être encore en train de redémarrer l'application : la commande demande alors de recommencer dans quelques minutes. Un déplacement plus avancé ne peut plus être abandonné : la commande refuse et indique la commande qui le termine.
 
 ![Migration à chaud d'un dépôt](/img/repo-migrate-flow.svg)
 
@@ -39,7 +74,8 @@ Par défaut, les images sources sont supprimées une fois le déplacement réuss
 | `--checkpoint` | Non accepté dans cette version. L'application démarre à partir de son disque |
 | `--bwlimit <limit>` | Plafond de transfert, par exemple `12.5M`, `12Mi` ou `100Mbps` |
 | `--skip-dns` | Laisser les enregistrements DNS inchangés |
-| `--keep-source` | Conserver les images sources après un déplacement réussi |
+| `--keep-source` | Conserver l'ancien disque jusqu'à ce qu'une personne le supprime. Sans cette option, il est supprimé après au moins 7 jours |
+| `--abandon` | Abandonner un déplacement interrompu, tant que l'application est encore sur l'ancienne machine |
 | `--delta-base <guid>`, `--strategy <strategy>` | Contrôle avancé du delta de bascule. Voir [transfert delta](/fr/docs/repo-branching-delta) |
 
 ## Push ou migrate
@@ -47,7 +83,7 @@ Par défaut, les images sources sont supprimées une fois le déplacement réuss
 | | `repo push` | `repo migrate` |
 |---|---|---|
 | Opération | Copie | Déplacement |
-| Source ensuite | Inchangée | Supprimée sauf avec `--keep-source` |
+| Source ensuite | Inchangée | Arrêtée, son disque conservé au moins 7 jours, ou avec `--keep-source` jusqu'à ce qu'une personne le supprime |
 | Interruption | Aucune | Brève bascule |
 | Mise à jour du DNS | Non | Oui, sauf avec `--skip-dns` |
 | Usage typique | Sauvegarde, clone de préproduction | Remplacement de machine |

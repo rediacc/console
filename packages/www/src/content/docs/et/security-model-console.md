@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: et
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Turvamudel: konsool, masinad ja brauser
@@ -43,8 +43,8 @@ Konfiguratsiooni salvestatakse krüptitult, eraldi osadena. Brauser või `rdc` a
 | Isehostitud käsuteenus või `rdc` ilma `--proxy` liputa | Majutatud käsuteenust ei kasutata ja see ei ava midagi. Rediacc ei saa konfiguratsiooni loetavaid võtmeid ega saladusi | Ei kohaldu |
 
 - Mõni käsk avab rohkem kui masina, andmehoidla või klastri, mida ta nimetab, sest ta võrdleb seda ülejäänud konfiguratsiooniga:
-  - Kõik hoidlad koos saladustega: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Kustutatud hoidlad, mida veel alles hoitakse: `machine prune`
+  - Kõik hoidlad koos saladustega: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Kustutatud hoidlad, mida veel alles hoitakse: `machine prune`, `repo deleted list`, `repo delete --purge-backups` ning `repo undelete`, mis toob ühe neist tagasi
   - Kõik masinad: `cluster create`, `cluster scale`, `cluster destroy`
   - Kõik andmehoidlad: `datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare'i DNS-token: `cluster create`, `cluster destroy`, `machine infra push`

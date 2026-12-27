@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: sv
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Säkerhetsmodell: konsol, maskiner och webbläsare
@@ -43,8 +43,8 @@ En konfiguration lagras krypterad, i separata delar. Webbläsaren eller `rdc` ge
 | Självhostad kommandotjänst, eller `rdc` utan `--proxy` | Den hostade kommandotjänsten används inte och öppnar ingenting. Rediacc får inga läsbara nycklar eller hemligheter från konfigurationen | Inte tillämpligt |
 
 - Vissa kommandon öppnar mer än den maskin, det datalager eller det kluster som de anger, eftersom de jämför det med resten av konfigurationen:
-  - Alla repositoryn med deras hemligheter: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Borttagna repositoryn som fortfarande sparas: `machine prune`
+  - Alla repositoryn med deras hemligheter: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Borttagna repositoryn som fortfarande sparas: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, och `repo undelete`, som hämtar tillbaka ett av dem
   - Alla maskiner: `cluster create`, `cluster scale`, `cluster destroy`
   - Alla datalager: `datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNS-token: `cluster create`, `cluster destroy`, `machine infra push`

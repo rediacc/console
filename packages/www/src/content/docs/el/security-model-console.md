@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: el
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Μοντέλο ασφαλείας: κονσόλα, μηχανήματα και πρόγραμμα περιήγησης
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | Αυτοφιλοξενούμενη υπηρεσία εντολών, ή `rdc` χωρίς `--proxy` | Η φιλοξενούμενη υπηρεσία εντολών δεν χρησιμοποιείται και δεν ανοίγει τίποτα. Η Rediacc δεν λαμβάνει αναγνώσιμα κλειδιά ή μυστικά της διαμόρφωσης | Δεν εφαρμόζεται |
 
 - Ορισμένες εντολές ανοίγουν περισσότερα από το μηχάνημα, το datastore ή το σύμπλεγμα που κατονομάζουν, επειδή το συγκρίνουν με την υπόλοιπη διαμόρφωση:
-  - Όλα τα αποθετήρια με τα μυστικά τους: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Διαγραμμένα αποθετήρια που διατηρούνται ακόμη: `machine prune`
+  - Όλα τα αποθετήρια με τα μυστικά τους: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Διαγραμμένα αποθετήρια που διατηρούνται ακόμη: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, και `repo undelete`, που επαναφέρει ένα από αυτά
   - Όλα τα μηχανήματα: `cluster create`, `cluster scale`, `cluster destroy`
   - Όλα τα datastore: `datastore delete`, `config reconcile`, `cluster destroy`
   - Το token DNS του Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`

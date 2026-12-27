@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: cs
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Model zabezpečení: konzole, stroje a prohlížeč
@@ -43,8 +43,8 @@ Konfigurace je uložená zašifrovaná, v oddělených částech. Prohlížeč n
 | Vlastní (self-hosted) příkazová služba, nebo `rdc` bez `--proxy` | Hostovaná příkazová služba se nepoužívá a nic neotevírá. Rediacc nedostává žádné čitelné klíče ani tajné údaje z konfigurace | Netýká se |
 
 - Některé příkazy otevírají víc než stroj, datové úložiště nebo cluster, který jmenují, protože ho porovnávají se zbytkem konfigurace:
-  - Všechny repozitáře s jejich tajnými údaji: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Smazané repozitáře, které se ještě uchovávají: `machine prune`
+  - Všechny repozitáře s jejich tajnými údaji: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Smazané repozitáře, které se ještě uchovávají: `machine prune`, `repo deleted list`, `repo delete --purge-backups` a `repo undelete`, který jeden z nich vrátí zpět
   - Všechny stroje: `cluster create`, `cluster scale`, `cluster destroy`
   - Všechna datová úložiště: `datastore delete`, `config reconcile`, `cluster destroy`
   - Token DNS Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`

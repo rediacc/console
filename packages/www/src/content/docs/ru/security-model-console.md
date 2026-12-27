@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: ru
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Модель безопасности: консоль, машины и браузер
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | Самостоятельно размещённая служба команд или `rdc` без `--proxy` | Размещённая служба команд не используется и ничего не открывает. Rediacc не получает читаемых ключей или секретов конфигурации | Не применимо |
 
 - Некоторые команды открывают больше, чем указанные в них машину, датастор или кластер, потому что сверяют их с остальной конфигурацией:
-  - Все репозитории с их секретами: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Удалённые репозитории, которые ещё хранятся: `machine prune`
+  - Все репозитории с их секретами: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Удалённые репозитории, которые ещё хранятся: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, а также `repo undelete`, которая возвращает один из них
   - Все машины: `cluster create`, `cluster scale`, `cluster destroy`
   - Все датасторы: `datastore delete`, `config reconcile`, `cluster destroy`
   - Токен Cloudflare DNS: `cluster create`, `cluster destroy`, `machine infra push`

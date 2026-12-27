@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: sl
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Varnostni model: konzola, stroji in brskalnik
@@ -43,8 +43,8 @@ Konfiguracija je shranjena šifrirana, v ločenih delih. Brskalnik ali `rdc` da 
 | Ukazna storitev z lastnim gostovanjem ali `rdc` brez `--proxy` | Gostovana ukazna storitev se ne uporablja in ne odpre ničesar. Rediacc ne prejme nobenih berljivih ključev ali skrivnosti konfiguracije | Se ne uporablja |
 
 - Nekateri ukazi odprejo več kot stroj, shrambo podatkov ali gručo, ki jo navajajo, ker to primerjajo s preostalo konfiguracijo:
-  - Vsi repozitoriji s svojimi skrivnostmi: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Izbrisani repozitoriji, ki se še hranijo: `machine prune`
+  - Vsi repozitoriji s svojimi skrivnostmi: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Izbrisani repozitoriji, ki se še hranijo: `machine prune`, `repo deleted list`, `repo delete --purge-backups` in `repo undelete`, ki enega od njih povrne
   - Vsi stroji: `cluster create`, `cluster scale`, `cluster destroy`
   - Vse shrambe podatkov: `datastore delete`, `config reconcile`, `cluster destroy`
   - Žeton DNS Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`

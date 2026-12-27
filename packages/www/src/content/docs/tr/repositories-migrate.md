@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: tr
-sourceHash: "ffc1ffc8326b9148"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "2d3e10a68c8e23cb"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Bir depoyu taşıma
@@ -26,7 +26,42 @@ rdc repo migrate my-app@server-1 --to server-2
 2. **Geçiş.** Depo kaynakta durur, son bir geçiş kalan değişiklikleri eşitler ve depo hedefte başlar.
 3. **Anahtarlama.** Yönlendirme yeni makineye işaret eder ve `--skip-dns` verilmedikçe DNS güncellenir.
 
-Varsayılan olarak, taşıma başarılı olunca kaynak imajlar silinir. Onları korumak için `--keep-source` verin.
+Bir uygulama, fork'larıyla birlikte taşınır. Önce hepsi, çalışmaya devam ederken kopyalanır. Ardından her biri tek başına durur, taşınır ve başlar; ilk olarak uygulama. Disk şifreliyse ve yapılandırmada onun parolası yoksa, parola herhangi bir şey kopyalanmadan önce sorulur.
+
+Her iki makinede de bu taşımayı bilen bir Rediacc sürümü gerekir. Birinde daha eski bir sürüm varsa hiçbir şey kopyalanmaz ve komut, güncellenmesi gereken makinenin adını verir: `rdc machine setup <machine>`.
+
+## Eski disk
+
+Eski makine, her uygulamanın diskini uygulamanın yeni makinede başlamasından sonra en az 7 gün saklar. Eski makine bu arada kapalı kalırsa süre uzar, çünkü yalnızca makinenin çalıştığı saatler sayılır. O diskten hiçbir şey başlatılmaz. `rdc repo deleted list` onu, en erken ne zaman kaldırılacağıyla birlikte gösterir. `--keep-source` ile, bir kişi onu bir terminalden silene kadar kalır: `rdc repo delete my-app@server-1 --now`.
+
+Uygulamayı, o zamandan beri yazılan her şeyle birlikte geri taşımak için aynı komutu ters yönde kullanın. Bu hemen yapılabilir. Eski disk durduğu sürece yalnızca farklar aktarılır:
+
+```bash
+rdc repo migrate my-app --to server-1
+```
+
+Bunun için eski disk yalnızca okunur. Kendi kaldırılma tarihini korur; dolayısıyla eski makinede o zaman uygulamanın iki diski olur: kullanımda olan ve daha eski olan. `rdc repo deleted list` ikisini de belirtir. Bir terminaldeki kişi, daha eski olanı `rdc repo delete my-app@server-1 --old-disk` ile siler. O zamana kadar uygulama silinemez veya yeniden başka yere taşınamaz.
+
+Eski diski, o zamandan beri yazılanlar olmadan olduğu gibi almak istiyorsanız, iki kopyanın aynı anda asla yeni veri almaması için önce yeni makinedeki uygulamayı silin, ardından eski diski geri getirin:
+
+```bash
+rdc repo delete my-app@server-2
+rdc repo undelete my-app@server-1
+```
+
+Fork'ları olan bir uygulama, silme komutunda etiketiyle birlikte yazılır; burada `my-app:latest@server-2`.
+
+## Taşıma yarıda kesilirse
+
+Komut, uygulamanın ve her fork'un nerede olduğunu söyler: eski makinede, yeni makinede ya da verisi eksiksiz olarak arada durmuş halde. Her birinin yanında devam etmeyi sağlayan komut yazar. Çoğu durumda bu yine aynı `rdc repo migrate` komutudur; her iki makineye de sorar ve taşımaya kaldığı yerden devam eder.
+
+Uygulama hâlâ eski makinedeyken bir taşımadan vazgeçmek için aynı hedefi `--abandon` ile belirtin:
+
+```bash
+rdc repo migrate my-app --to server-2 --abandon
+```
+
+Uygulama olduğu yerde kalır ve hedefte bekleyen kopya silinir. Komut ayrıca uygulama ile fork'larından hangilerinin çalıştığını söyler. Yarıda kesilen bir taşıma, öncesinde kapalı olanı kapalı bırakır. Kesintinin hemen ardından makine uygulamayı hâlâ yeniden başlatıyor olabilir: bu durumda komut, birkaç dakika sonra tekrar çalıştırmanızı ister. Daha ileri bir aşamaya gelmiş bir taşımadan vazgeçme isteği reddedilir ve onu tamamlayan komut bildirilir.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 
@@ -39,7 +74,8 @@ Varsayılan olarak, taşıma başarılı olunca kaynak imajlar silinir. Onları 
 | `--checkpoint` | Bu sürümde kabul edilmiyor. Uygulama kendi diskinden başlar |
 | `--bwlimit <limit>` | `12.5M`, `12Mi` veya `100Mbps` gibi aktarım sınırı |
 | `--skip-dns` | DNS kayıtlarını değiştirmez |
-| `--keep-source` | Başarılı bir taşımadan sonra kaynak imajları korur |
+| `--keep-source` | Eski diski bir kişi silene kadar saklar. Bu seçenek olmadan en az 7 gün sonra kaldırılır |
+| `--abandon` | Uygulama hâlâ eski makinedeyken, yarıda kesilen bir taşımadan vazgeçer |
 | `--delta-base <guid>`, `--strategy <strategy>` | Geçiş deltasının gelişmiş denetimi. Bkz. [delta aktarımı](/tr/docs/repo-branching-delta) |
 
 ## Push mu taşıma mı
@@ -47,7 +83,7 @@ Varsayılan olarak, taşıma başarılı olunca kaynak imajlar silinir. Onları 
 | | `repo push` | `repo migrate` |
 |---|---|---|
 | İşlem | Kopyalama | Taşıma |
-| Sonrasında kaynak | Değişmez | `--keep-source` olmadıkça kaldırılır |
+| Sonrasında kaynak | Değişmez | Durdurulur, diski en az 7 gün, `--keep-source` ile ise bir kişi silene kadar saklanır |
 | Kesinti | Yok | Kısa geçiş |
 | DNS güncellemesi | Hayır | Evet, `--skip-dns` olmadıkça |
 | Tipik kullanım | Yedek, staging klonu | Makine değişimi |

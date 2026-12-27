@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: id
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Model keamanan: konsol, mesin, dan browser
@@ -43,8 +43,8 @@ Konfigurasi disimpan dalam keadaan terenkripsi, dalam bagian-bagian terpisah. Br
 | Layanan perintah yang di-hosting sendiri, atau `rdc` tanpa `--proxy` | Layanan perintah yang di-hosting tidak dipakai dan tidak membuka apa pun. Rediacc tidak menerima kunci atau rahasia konfigurasi yang dapat dibaca | Tidak berlaku |
 
 - Beberapa perintah membuka lebih dari mesin, datastore, atau klaster yang disebutnya, karena perintah itu membandingkannya dengan bagian konfigurasi lainnya:
-  - Semua repositori beserta rahasianya: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Repositori terhapus yang masih disimpan: `machine prune`
+  - Semua repositori beserta rahasianya: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Repositori terhapus yang masih disimpan: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, dan `repo undelete`, yang mengembalikan salah satunya
   - Semua mesin: `cluster create`, `cluster scale`, `cluster destroy`
   - Semua datastore: `datastore delete`, `config reconcile`, `cluster destroy`
   - Token DNS Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`

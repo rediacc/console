@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: et
-sourceHash: "02d49a06a05cba6a"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -29,14 +29,12 @@ Servereid vahetatakse: riistvara vananeb, teenusepakkujad muutuvad, regioonid li
 Esimene koopia tehakse siis, kui rakendus töötab. Seejärel rakendus peatub, järgnevad vahepealsed muudatused ja rakendus käivitub uues masinas. Seisak on rakenduse sulgemine, see viimane koopia ja käivitumine uues masinas, tavaliselt mõnest sekundist mõne minutini. Esimene koopia selle hulka ei kuulu.
 
 ## 1. samm: Loendaja RAM-is
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Salvestisel tõuseb loendaja väärtuseni 5, üks löök iga viie sekundi tagant. Loendaja elab ainult protsessimälus: kui protsess taaskäivitub, alustab see ühest.
 
 ## 2. samm: Migreeri
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,10 +50,9 @@ Sihtmasinas on `pulse` ühendatud, Docker töötab, konteinerid jooksevad.
 
 <TutorialStep number={4} />
 
-Allikal ei tööta enam midagi: ei ole ühendatud, Dockerit pole, null konteinerit. Allesjäänud rida, mille nimeks on GUID, ei ole rakendus. See on järgmise [deltatransferi](/et/docs/tutorial-delta-transfer) alus, nii et hilisem tagasitõuge on odav.
+Allikal ei tööta enam midagi: ei ole ühendatud, Dockerit pole, null konteinerit. Salvestise rida, mille nimeks on GUID, ei ole rakendus. See on külmutatud koopia, mida ülekanne kasutas. Allikas hoiab alles ka vana ketast vähemalt 7 päeva ja `rdc repo deleted list` näitab seda. Kuni see on alles, saadab [tagasiliigutamine](/et/docs/repositories-migrate#the-old-disk) ainult erinevused.
 
 ## 5. samm: Rakendus uues masinas
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

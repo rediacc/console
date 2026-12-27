@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: tr
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Güvenlik modeli: konsol, makineler ve tarayıcı
@@ -43,8 +43,8 @@ Bir yapılandırma, ayrı bölümler halinde şifreli olarak saklanır. Tarayıc
 | Kendi barındırdığınız komut hizmeti veya `--proxy` olmadan `rdc` | Barındırılan komut hizmeti kullanılmaz ve hiçbir şey açmaz. Rediacc, yapılandırmanın okunabilir hiçbir anahtarını veya gizli değerini almaz | Geçerli değil |
 
 - Bazı komutlar, belirttikleri makine, datastore veya kümeyi yapılandırmanın geri kalanıyla karşılaştırdıkları için daha fazlasını açar:
-  - Gizli değerleriyle birlikte tüm depolar: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Hâlâ saklanan silinmiş depolar: `machine prune`
+  - Gizli değerleriyle birlikte tüm depolar: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Hâlâ saklanan silinmiş depolar: `machine prune`, `repo deleted list`, `repo delete --purge-backups` ve bunlardan birini geri getiren `repo undelete`
   - Tüm makineler: `cluster create`, `cluster scale`, `cluster destroy`
   - Tüm datastore'lar: `datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNS token'ı: `cluster create`, `cluster destroy`, `machine infra push`

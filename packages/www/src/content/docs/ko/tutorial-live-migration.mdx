@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: ko
-sourceHash: "02d49a06a05cba6a"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -29,14 +29,12 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 첫 번째 사본은 앱이 실행되는 동안 만들어집니다. 그런 다음 앱이 멈추고, 그 이후의 변경 사항이 뒤따라 전송되며, 새 머신에서 앱이 시작됩니다. 중단 시간은 앱 종료, 이 마지막 복사, 새 머신에서의 시작을 합한 것으로, 보통 수 초에서 몇 분입니다. 첫 번째 복사는 여기에 포함되지 않습니다.
 
 ## 1단계: RAM의 카운터
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 녹화 영상에서 카운터는 5초마다 하나씩 늘어 5까지 올라갑니다. 카운터는 프로세스 메모리에만 존재합니다. 프로세스가 재시작되면 1부터 다시 시작합니다.
 
 ## 2단계: 마이그레이션하기
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,10 +50,9 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-소스에서는 더 이상 아무것도 실행되지 않습니다. 마운트 해제 상태이고, Docker가 없으며, 컨테이너는 0개입니다. 이름 대신 GUID가 붙은 남은 행은 앱이 아닙니다. 다음 [델타 전송](/ko/docs/tutorial-delta-transfer)의 베이스이므로, 나중에 다시 푸시하는 비용이 저렴합니다.
+소스에서는 더 이상 아무것도 실행되지 않습니다. 마운트 해제 상태이고, Docker가 없으며, 컨테이너는 0개입니다. 녹화 영상에서 이름 대신 GUID가 붙은 행은 앱이 아닙니다. 전송에 사용된 고정된 사본입니다. 소스는 이전 디스크도 최소 7일 동안 보관하며, `rdc repo deleted list`에서 확인할 수 있습니다. 이 디스크가 있는 동안에는 [소스로 다시 옮길 때](/ko/docs/repositories-migrate#the-old-disk) 차이점만 전송됩니다.
 
 ## 5단계: 새 머신의 앱
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

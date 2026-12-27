@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: es
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Modelo de seguridad: consola, máquinas y navegador
@@ -43,8 +43,8 @@ Una configuración se guarda cifrada, en partes separadas. El navegador o `rdc` 
 | Servicio de comandos autoalojado, o `rdc` sin `--proxy` | El servicio de comandos alojado no se usa y no abre nada. Rediacc no recibe ninguna clave ni secreto legible de la configuración | No se aplica |
 
 - Algunos comandos abren más que la máquina, el datastore o el clúster que nombran, porque lo comparan con el resto de la configuración:
-  - Todos los repositorios con sus secretos: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Los repositorios eliminados que aún se conservan: `machine prune`
+  - Todos los repositorios con sus secretos: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Los repositorios eliminados que aún se conservan: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, y `repo undelete`, que recupera uno de ellos
   - Todas las máquinas: `cluster create`, `cluster scale`, `cluster destroy`
   - Todos los datastores: `datastore delete`, `config reconcile`, `cluster destroy`
   - El token DNS de Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`

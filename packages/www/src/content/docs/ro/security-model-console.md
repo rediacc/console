@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: ro
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Modelul de securitate: consolă, sisteme și browser
@@ -43,8 +43,8 @@ O configurație este stocată criptat, în părți separate. Browserul sau `rdc`
 | Serviciu de comenzi găzduit de dumneavoastră sau `rdc` fără `--proxy` | Serviciul de comenzi găzduit de Rediacc nu este folosit și nu deschide nimic. Rediacc nu primește nicio cheie și niciun secret lizibil din configurație | Nu se aplică |
 
 - Unele comenzi deschid mai mult decât sistemul, datastore-ul sau clusterul pe care îl numesc, deoarece îl compară cu restul configurației:
-  - Toate depozitele cu secretele lor: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Depozitele șterse care sunt încă păstrate: `machine prune`
+  - Toate depozitele cu secretele lor: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Depozitele șterse care sunt încă păstrate: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, și `repo undelete`, care readuce unul dintre ele
   - Toate sistemele: `cluster create`, `cluster scale`, `cluster destroy`
   - Toate datastore-urile: `datastore delete`, `config reconcile`, `cluster destroy`
   - Tokenul DNS Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`

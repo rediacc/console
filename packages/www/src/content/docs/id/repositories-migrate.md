@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: id
-sourceHash: "ffc1ffc8326b9148"
+sourceHash: "2d3e10a68c8e23cb"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Memigrasikan repositori
@@ -25,7 +26,42 @@ rdc repo migrate my-app@server-1 --to server-2
 2. **Peralihan.** Repositori berhenti di sumber, putaran terakhir menyinkronkan sisa perubahan, lalu repositori dijalankan di target.
 3. **Pengalihan.** Perutean diarahkan ke mesin baru dan DNS diperbarui, kecuali jika `--skip-dns` diberikan.
 
-Secara default, image sumber dihapus setelah pemindahan berhasil. Berikan `--keep-source` untuk mempertahankannya.
+Aplikasi pindah bersama fork-nya. Semuanya disalin lebih dulu, selagi masih berjalan. Lalu masing-masing berhenti, pindah, dan dimulai satu per satu, dengan aplikasi lebih dulu. Jika disk dienkripsi dan konfigurasi tidak menyimpan kata sandinya, kata sandi diminta sebelum apa pun disalin.
+
+Kedua mesin memerlukan versi Rediacc yang mengenal pemindahan ini. Jika salah satunya memakai versi yang lebih lama, tidak ada yang disalin, dan perintah menyebutkan mesin yang harus diperbarui: `rdc machine setup <machine>`.
+
+## Disk lama
+
+Mesin lama menyimpan disk setiap aplikasi selama setidaknya 7 hari sejak aplikasi itu dimulai di mesin baru. Disk disimpan lebih lama jika mesin lama dimatikan di antaranya, karena hanya jam saat mesin itu menyala yang dihitung. Tidak ada yang dijalankan dari disk itu. `rdc repo deleted list` menampilkannya beserta waktu paling cepat disk itu dihapus. Dengan `--keep-source`, disk itu tetap ada sampai seseorang menghapusnya, di terminal: `rdc repo delete my-app@server-1 --now`.
+
+Untuk memindahkan aplikasi kembali beserta semua yang ditulis sejak itu, gunakan perintah yang sama ke arah sebaliknya. Hal ini bisa langsung dilakukan. Selama disk lama masih ada, hanya perbedaannya yang dikirim:
+
+```bash
+rdc repo migrate my-app --to server-1
+```
+
+Disk lama hanya dibaca untuk itu. Waktu penghapusannya tidak berubah, sehingga mesin lama kemudian memiliki dua disk aplikasi tersebut: yang sedang dipakai, dan yang lebih lama. `rdc repo deleted list` menyebutkan keduanya. Orang di terminal menghapus yang lebih lama dengan `rdc repo delete my-app@server-1 --old-disk`. Sebelum itu, aplikasi tidak dapat dihapus atau dipindahkan pergi lagi.
+
+Untuk memakai disk lama apa adanya, tanpa apa yang ditulis sejak itu, hapus dulu aplikasi di mesin baru, agar tidak pernah ada dua salinannya yang menerima data baru secara bersamaan, lalu kembalikan disk lama:
+
+```bash
+rdc repo delete my-app@server-2
+rdc repo undelete my-app@server-1
+```
+
+Aplikasi yang memiliki fork disebut beserta tag-nya dalam perintah hapus, di sini `my-app:latest@server-2`.
+
+## Ketika pemindahan terputus
+
+Perintah menyebutkan di mana aplikasi dan setiap fork berada: di mesin lama, di mesin baru, atau berhenti di tengah jalan dengan datanya lengkap. Di samping masing-masing tercantum perintah untuk melanjutkan. Pada umumnya perintah itu adalah `rdc repo migrate` yang sama sekali lagi, yang bertanya kepada kedua mesin dan melanjutkan dari titik pemindahan berhenti.
+
+Untuk membatalkan pemindahan selagi aplikasi masih di mesin lama, sebutkan target yang sama dengan `--abandon`:
+
+```bash
+rdc repo migrate my-app --to server-2 --abandon
+```
+
+Aplikasi tetap di tempatnya, dan salinan yang menunggu di target dihapus. Perintah itu juga menyebutkan mana di antara aplikasi dan fork-nya yang berjalan. Jika pemindahan terputus, aplikasi atau fork yang sudah berhenti sebelum pemindahan tetap berhenti. Sesaat setelah terputus, mesin mungkin masih memulai aplikasi kembali: perintah lalu meminta Anda mengulanginya beberapa menit lagi. Pembatalan pemindahan yang sudah berjalan lebih jauh ditolak, disertai perintah untuk menyelesaikannya.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 
@@ -38,7 +74,8 @@ Secara default, image sumber dihapus setelah pemindahan berhasil. Berikan `--kee
 | `--checkpoint` | Tidak diterima di versi ini. Aplikasi dimulai dari disknya |
 | `--bwlimit <limit>` | Batas transfer, misalnya `12.5M`, `12Mi`, atau `100Mbps` |
 | `--skip-dns` | Biarkan record DNS tidak berubah |
-| `--keep-source` | Pertahankan image sumber setelah pemindahan berhasil |
+| `--keep-source` | Simpan disk lama sampai seseorang menghapusnya. Tanpa opsi ini, disk dihapus setelah setidaknya 7 hari |
+| `--abandon` | Batalkan pemindahan yang terputus, selagi aplikasi masih di mesin lama |
 | `--delta-base <guid>`, `--strategy <strategy>` | Kendali lanjutan atas delta peralihan. Lihat [transfer delta](/id/docs/repo-branching-delta) |
 
 ## Push atau migrate
@@ -46,7 +83,7 @@ Secara default, image sumber dihapus setelah pemindahan berhasil. Berikan `--kee
 | | `repo push` | `repo migrate` |
 |---|---|---|
 | Operasi | Salin | Pindah |
-| Sumber setelahnya | Tidak berubah | Dihapus kecuali dengan `--keep-source` |
+| Sumber setelahnya | Tidak berubah | Dihentikan, disknya disimpan setidaknya 7 hari, atau dengan `--keep-source` sampai seseorang menghapusnya |
 | Waktu henti | Tidak ada | Peralihan singkat |
 | Pembaruan DNS | Tidak | Ya, kecuali dengan `--skip-dns` |
 | Penggunaan umum | Cadangan, klon staging | Penggantian mesin |

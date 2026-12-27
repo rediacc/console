@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: tr
-sourceHash: "02d49a06a05cba6a"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -29,14 +29,12 @@ Sunucular değiştirilir: donanım eskir, sağlayıcılar değişir, bölgeler t
 İlk kopya, uygulama çalışırken alınır. Ardından uygulama durur, o zamandan beri yapılan değişiklikler aktarılır ve uygulama yeni makinede başlar. Kesinti, uygulamanın kapanmasından, bu son kopyadan ve uygulamanın yeni makinede başlamasından oluşur; genellikle birkaç saniyeden birkaç dakikaya kadar sürer. İlk kopya buna dahil değildir.
 
 ## Adım 1: RAM'de bir sayaç
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Kayıtta sayaç 5'e kadar çıkar, her beş saniyede bir atış. Yalnızca süreç belleğinde yaşar: süreç yeniden başladığında 1'den başlar.
 
 ## Adım 2: Depoyu taşıyın
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,10 +50,9 @@ Hedefte `pulse` bağlı, Docker çalışıyor, container'lar ayakta.
 
 <TutorialStep number={4} />
 
-Kaynakta artık hiçbir şey çalışmıyor: bağlı değil, Docker yok, sıfır container. Geriye kalan, adı bir GUID olan satır uygulama değildir. Bir sonraki [delta aktarımı](/tr/docs/tutorial-delta-transfer) için temeldir; bu sayede daha sonraki bir geri gönderim ucuz olur.
+Kaynakta artık hiçbir şey çalışmıyor: bağlı değil, Docker yok, sıfır container. Kayıtta adı bir GUID olan satır uygulama değildir. Aktarımın kullandığı dondurulmuş bir kopyadır. Kaynak ayrıca eski diski en az 7 gün saklar ve `rdc repo deleted list` onu gösterir. O disk durduğu sürece, [geri taşıma](/tr/docs/repositories-migrate#the-old-disk) yalnızca farkları gönderir.
 
 ## Adım 5: Uygulama yeni makinede
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

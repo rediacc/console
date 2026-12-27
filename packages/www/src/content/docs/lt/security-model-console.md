@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: lt
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Saugumo modelis: konsolė, įrenginiai ir naršyklė
@@ -43,8 +43,8 @@ Konfigūracija saugoma užšifruota, atskiromis dalimis. Naršyklė arba `rdc` p
 | Jūsų pačių vykdoma komandų paslauga arba `rdc` be `--proxy` | Debesijos komandų paslauga nenaudojama ir nieko neatveria. Rediacc negauna jokių skaitomų konfigūracijos raktų ar paslapčių | Netaikoma |
 
 - Kai kurios komandos atveria daugiau nei jose nurodytą įrenginį, duomenų talpyklą ar klasterį, nes palygina jį su likusia konfigūracija:
-  - Visos saugyklos su jų paslaptimis: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Dar laikomos ištrintos saugyklos: `machine prune`
+  - Visos saugyklos su jų paslaptimis: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Dar laikomos ištrintos saugyklos: `machine prune`, `repo deleted list`, `repo delete --purge-backups` ir `repo undelete`, kuri vieną iš jų sugrąžina
   - Visi įrenginiai: `cluster create`, `cluster scale`, `cluster destroy`
   - Visos duomenų talpyklos: `datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNS prieigos raktas: `cluster create`, `cluster destroy`, `machine infra push`

@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: cs
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ Servery se vyměňují: hardware stárne, mění se poskytovatelé, stěhují se
 První kopie vzniká, zatímco aplikace běží. Potom se aplikace zastaví, přenesou se změny od první kopie a aplikace se spustí na novém stroji. Odstávku tvoří vypnutí aplikace, tato poslední kopie a start na novém stroji a obvykle trvá od několika sekund do několika minut. První kopie do ní nepatří.
 
 ## Krok 1: Počítadlo v paměti RAM
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 V záznamu počítadlo vystoupá na 5, jeden tik každých pět sekund. Je jen v paměti procesu: když se proces restartuje, začne od jedničky.
 
 ## Krok 2: Migrace
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ Na cílovém stroji je `pulse` připojený, Docker běží a kontejnery také.
 
 <TutorialStep number={4} />
 
-Na zdroji už nic neběží: není připojený, Docker neběží a kontejnerů je nula. Řádek, který zůstal a má místo názvu GUID, není aplikace. Je to základ pro další [delta přenos](/cs/docs/tutorial-delta-transfer), takže pozdější push zpět přenese jen málo dat.
+Na zdroji už nic neběží: není připojený, Docker neběží a kontejnerů je nula. Řádek v nahrávce, který má místo názvu GUID, není aplikace. Je to zmrazená kopie, kterou použil přenos. Zdroj si také nejméně 7 dní ponechává starý disk a `rdc repo deleted list` ho zobrazuje. Dokud tam je, [přesun zpět](/cs/docs/repositories-migrate#the-old-disk) posílá jen rozdíly.
 
 ## Krok 5: Aplikace na novém stroji
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

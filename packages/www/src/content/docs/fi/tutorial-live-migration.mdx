@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: fi
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ Palvelimia vaihdetaan: laitteisto vanhenee, palveluntarjoajat vaihtuvat, alueet 
 Ensimmäinen kopio tehdään sovelluksen ollessa käynnissä. Sitten sovellus pysähtyy, ensimmäisen kopion jälkeen tehdyt muutokset siirretään perässä, ja sovellus käynnistyy uudella koneella. Käyttökatko koostuu sovelluksen sammutuksesta, tästä viimeisestä kopiosta ja käynnistyksestä uudella koneella ja kestää yleensä muutamasta sekunnista muutamaan minuuttiin. Ensimmäinen kopio ei kuulu siihen.
 
 ## Vaihe 1: Laskuri RAM-muistissa
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Tallenteessa laskuri nousee lukemaan 5, yksi lyönti viiden sekunnin välein. Se on vain prosessin muistissa: kun prosessi käynnistyy uudelleen, se aloittaa ykkösestä.
 
 ## Vaihe 2: Siirrä se
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ Kohteessa `pulse` on liitettynä, Docker on käynnissä ja kontit toimivat.
 
 <TutorialStep number={4} />
 
-Lähteessä ei enää ole mitään käynnissä: ei liitettynä, ei Dockeria, nolla konttia. Jäljelle jäänyt rivi, jonka nimenä on GUID, ei ole sovellus. Se on seuraavan [erotussiirron](/fi/docs/tutorial-delta-transfer) pohja, joten myöhempi lähetys takaisin on kevyt.
+Lähteessä ei enää ole mitään käynnissä: ei liitettynä, ei Dockeria, nolla konttia. Tallenteen rivi, jonka nimenä on GUID, ei ole sovellus. Se on jäädytetty kopio, jota siirto käytti. Lähde säilyttää myös vanhan levyn vähintään 7 päivää, ja `rdc repo deleted list` näyttää sen. Niin kauan kuin se on olemassa, [siirto takaisin](/fi/docs/repositories-migrate#the-old-disk) lähettää vain erot.
 
 ## Vaihe 5: Sovellus uudella koneella
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

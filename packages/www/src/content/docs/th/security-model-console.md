@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: th
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # โมเดลความปลอดภัย: คอนโซล เครื่อง และเบราว์เซอร์
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | บริการคำสั่งที่โฮสต์เอง หรือ `rdc` ที่ไม่ใช้ `--proxy` | ไม่ได้ใช้บริการคำสั่งแบบโฮสต์ และบริการนั้นไม่เปิดสิ่งใดเลย Rediacc ไม่ได้รับคีย์หรือข้อมูลลับของคอนฟิกในรูปที่อ่านได้ | ไม่เกี่ยวข้อง |
 
 - บางคำสั่งเปิดมากกว่าเครื่อง ดาต้าสโตร์ หรือคลัสเตอร์ที่ระบุ เพราะต้องเทียบกับส่วนที่เหลือของคอนฟิก:
-  - ทุกรีโพซิทอรีพร้อมข้อมูลลับ: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - รีโพซิทอรีที่ลบแล้วแต่ยังเก็บไว้: `machine prune`
+  - ทุกรีโพซิทอรีพร้อมข้อมูลลับ: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - รีโพซิทอรีที่ลบแล้วแต่ยังเก็บไว้: `machine prune`, `repo deleted list`, `repo delete --purge-backups` และ `repo undelete` ซึ่งนำรีโพซิทอรีหนึ่งในนั้นกลับมา
   - ทุกเครื่อง: `cluster create`, `cluster scale`, `cluster destroy`
   - ทุกดาต้าสโตร์: `datastore delete`, `config reconcile`, `cluster destroy`
   - โทเค็น DNS ของ Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`

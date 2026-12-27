@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: de
-sourceHash: "02d49a06a05cba6a"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -29,14 +29,12 @@ Server werden ersetzt: Hardware altert, Anbieter wechseln, Regionen verschieben 
 Die erste Kopie entsteht, während die App läuft. Dann stoppt die App, die Änderungen seither folgen, und sie startet auf der neuen Maschine. Die Ausfallzeit besteht aus dem Herunterfahren der App, dieser letzten Kopie und dem Start auf der neuen Maschine, meist Sekunden bis wenige Minuten. Die erste Kopie zählt nicht dazu.
 
 ## Schritt 1: Ein Zähler im RAM
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 In der Aufnahme steigt der Zähler bis 5, ein Herzschlag alle fünf Sekunden. Er lebt nur im Prozessspeicher: Wenn der Prozess neu startet, beginnt er bei eins.
 
 ## Schritt 2: Migrieren
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -52,10 +50,9 @@ Auf dem Ziel ist `pulse` eingehängt, Docker läuft, Container sind aktiv.
 
 <TutorialStep number={4} />
 
-Auf der Quelle läuft nichts mehr: nicht eingehängt, kein Docker, null Container. Die Zeile, die übrig bleibt und eine GUID als Namen hat, ist nicht die App. Sie ist die Basis für den nächsten [Delta Transfer](/de/docs/tutorial-delta-transfer), sodass ein späterer Push zurück günstig ist.
+Auf der Quelle läuft nichts mehr: nicht eingehängt, kein Docker, null Container. Die Zeile in der Aufzeichnung, die eine GUID als Namen hat, ist nicht die App. Sie ist eine eingefrorene Kopie, die die Übertragung verwendet hat. Die Quelle behält außerdem den alten Datenträger mindestens 7 Tage lang, und `rdc repo deleted list` zeigt ihn an. Solange er vorhanden ist, überträgt [ein Umzug zurück](/de/docs/repositories-migrate#the-old-disk) nur die Unterschiede.
 
 ## Schritt 5: Die App auf der neuen Maschine
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: ko
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # 보안 모델: 콘솔, 머신, 브라우저
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | 자체 호스팅 명령 서비스 또는 `--proxy` 없는 `rdc` | 호스팅 명령 서비스는 사용되지 않으며 아무것도 열지 않습니다. Rediacc는 구성의 키나 시크릿을 읽을 수 있는 형태로 받지 않습니다 | 해당 없음 |
 
 - 일부 명령은 지정한 머신, 데이터스토어 또는 클러스터를 구성의 나머지와 대조하므로 그보다 더 많이 엽니다.
-  - 모든 리포지터리와 그 시크릿: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - 아직 보관 중인 삭제된 리포지터리: `machine prune`
+  - 모든 리포지터리와 그 시크릿: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - 아직 보관 중인 삭제된 리포지터리: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, 그리고 그중 하나를 되살리는 `repo undelete`
   - 모든 머신: `cluster create`, `cluster scale`, `cluster destroy`
   - 모든 데이터스토어: `datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNS 토큰: `cluster create`, `cluster destroy`, `machine infra push`

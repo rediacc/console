@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: lv
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Drošības modelis: konsole, ierīces un pārlūks
@@ -43,8 +43,8 @@ Konfigurācija tiek glabāta šifrēta, atsevišķās daļās. Pārlūks vai `rd
 | Pašu uzturēts komandu pakalpojums vai `rdc` bez `--proxy` | Mitinātais komandu pakalpojums netiek izmantots un neatver neko. Rediacc nesaņem nevienu lasāmu konfigurācijas atslēgu vai noslēpumu | Neattiecas |
 
 - Dažas komandas atver vairāk nekā ierīci, datu krātuvi vai klasteri, ko tās norāda, jo salīdzina to ar pārējo konfigurāciju:
-  - Visi repozitoriji ar to noslēpumiem: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Izdzēstie repozitoriji, kas vēl tiek glabāti: `machine prune`
+  - Visi repozitoriji ar to noslēpumiem: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Izdzēstie repozitoriji, kas vēl tiek glabāti: `machine prune`, `repo deleted list`, `repo delete --purge-backups` un `repo undelete`, kas vienu no tiem atgūst
   - Visas ierīces: `cluster create`, `cluster scale`, `cluster destroy`
   - Visas datu krātuves: `datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNS pilnvara: `cluster create`, `cluster destroy`, `machine infra push`

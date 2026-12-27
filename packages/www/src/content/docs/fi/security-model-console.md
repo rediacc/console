@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: fi
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Turvallisuusmalli: konsoli, koneet ja selain
@@ -43,8 +43,8 @@ Konfiguraatio tallennetaan salattuna, erillisinä osina. Selain tai `rdc` antaa 
 | Itse ylläpidetty komentopalvelu tai `rdc` ilman valitsinta `--proxy` | Rediaccin ylläpitämää komentopalvelua ei käytetä, eikä se avaa mitään. Rediacc ei saa konfiguraatiosta luettavia avaimia eikä salaisuuksia | Ei koske tätä |
 
 - Jotkin komennot avaavat enemmän kuin nimeämänsä koneen, tietovaraston tai klusterin, koska ne vertaavat sitä muuhun konfiguraatioon:
-  - Kaikki säilöt salaisuuksineen: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Poistetut säilöt, joita säilytetään yhä: `machine prune`
+  - Kaikki säilöt salaisuuksineen: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Poistetut säilöt, joita säilytetään yhä: `machine prune`, `repo deleted list`, `repo delete --purge-backups` sekä `repo undelete`, joka palauttaa yhden niistä
   - Kaikki koneet: `cluster create`, `cluster scale`, `cluster destroy`
   - Kaikki tietovarastot: `datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflaren DNS-tunnus: `cluster create`, `cluster destroy`, `machine infra push`

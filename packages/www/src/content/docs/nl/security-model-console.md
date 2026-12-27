@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: nl
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Beveiligingsmodel: console, machines en browser
@@ -43,8 +43,8 @@ Een configuratie wordt versleuteld opgeslagen, in afzonderlijke delen. De browse
 | Self-hosted opdrachtdienst, of `rdc` zonder `--proxy` | De gehoste opdrachtdienst wordt niet gebruikt en opent niets. Rediacc ontvangt geen leesbare sleutels of geheimen van de configuratie | Niet van toepassing |
 
 - Sommige opdrachten openen meer dan de machine, de datastore of het cluster dat ze noemen, omdat ze die met de rest van de configuratie vergelijken:
-  - Alle repository's met hun geheimen: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Verwijderde repository's die nog worden bewaard: `machine prune`
+  - Alle repository's met hun geheimen: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Verwijderde repository's die nog worden bewaard: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, en `repo undelete`, dat er een terughaalt
   - Alle machines: `cluster create`, `cluster scale`, `cluster destroy`
   - Alle datastores: `datastore delete`, `config reconcile`, `cluster destroy`
   - Het Cloudflare-DNS-token: `cluster create`, `cluster destroy`, `machine infra push`

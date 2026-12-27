@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: pl
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ Serwery się wymienia: sprzęt się starzeje, zmieniają się dostawcy i regiony
 Pierwsza kopia powstaje, gdy aplikacja działa. Potem aplikacja się zatrzymuje, następnie przesyłane są zmiany, które zaszły od tego czasu, i aplikacja startuje na nowej maszynie. Przestój to zamknięcie aplikacji, ta ostatnia kopia i start na nowej maszynie, zwykle od kilku sekund do kilku minut. Pierwsza kopia się do niego nie wlicza.
 
 ## Krok 1: Licznik w pamięci RAM
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Na nagraniu licznik dochodzi do 5, o jeden co pięć sekund. Istnieje tylko w pamięci procesu: gdy proces uruchomi się ponownie, zaczyna od jedynki.
 
 ## Krok 2: Przenieś repozytorium
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ Na maszynie docelowej `pulse` jest zamontowane, Docker działa, kontenery są ur
 
 <TutorialStep number={4} />
 
-Na maszynie źródłowej nic już nie działa: repozytorium niezamontowane, bez Dockera, zero kontenerów. Wiersz, który został, z identyfikatorem GUID zamiast nazwy, to nie aplikacja. To podstawa dla następnego [przesyłania przyrostowego](/pl/docs/tutorial-delta-transfer), więc późniejsze przesłanie z powrotem będzie tanie.
+Na maszynie źródłowej nic już nie działa: repozytorium niezamontowane, bez Dockera, zero kontenerów. Widoczny na nagraniu wiersz z identyfikatorem GUID zamiast nazwy to nie aplikacja. To zamrożona kopia, z której korzystało przesyłanie. Maszyna źródłowa zachowuje też stary dysk przez co najmniej 7 dni, a `rdc repo deleted list` go pokazuje. Dopóki tam jest, [przeniesienie z powrotem](/pl/docs/repositories-migrate#the-old-disk) przesyła tylko różnice.
 
 ## Krok 5: Aplikacja na nowej maszynie
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

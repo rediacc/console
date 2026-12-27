@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: th
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 สำเนาแรกสร้างขณะที่แอปยังรันอยู่ จากนั้นแอปหยุด ส่งการเปลี่ยนแปลงที่เกิดขึ้นหลังสำเนาแรกตามไป แล้วแอปเริ่มทำงานบนเครื่องใหม่ เวลาที่ระบบหยุดทำงานคือการปิดแอป การคัดลอกรอบสุดท้ายนั้น และการเริ่มแอปบนเครื่องใหม่ ปกติใช้เวลาตั้งแต่ไม่กี่วินาทีถึงไม่กี่นาที สำเนาแรกไม่นับรวมอยู่ในนั้น
 
 ## ขั้นตอนที่ 1: ตัวนับใน RAM
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 ในการบันทึกหน้าจอ ตัวนับเพิ่มขึ้นจนถึง 5 โดยเต้นหนึ่งจังหวะทุกห้าวินาที ตัวนับอยู่ในหน่วยความจำของโปรเซสเท่านั้น เมื่อโปรเซสรีสตาร์ต ตัวนับจะเริ่มที่หนึ่ง
 
 ## ขั้นตอนที่ 2: ย้ายระบบ
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-ไม่มีอะไรรันบนต้นทางอีกแล้ว คือไม่ได้เมานต์ ไม่มี Docker และไม่มีคอนเทนเนอร์เลย แถวที่เหลืออยู่ซึ่งใช้ GUID เป็นชื่อนั้นไม่ใช่แอป แต่เป็นฐานสำหรับ[การรับส่งแบบเฉพาะส่วนต่าง](/th/docs/tutorial-delta-transfer)ครั้งถัดไป การ push กลับในภายหลังจึงใช้ทรัพยากรน้อย
+ไม่มีอะไรรันบนต้นทางอีกแล้ว คือไม่ได้เมานต์ ไม่มี Docker และไม่มีคอนเทนเนอร์เลย แถวในการบันทึกหน้าจอที่ใช้ GUID เป็นชื่อนั้นไม่ใช่แอป แต่เป็นสำเนาที่ถูกตรึงไว้ซึ่งใช้ในการถ่ายโอน ต้นทางยังเก็บดิสก์เดิมไว้อย่างน้อย 7 วันด้วย และ `rdc repo deleted list` จะแสดงดิสก์นั้น ตราบที่ดิสก์ยังอยู่ [การย้ายกลับ](/th/docs/repositories-migrate#the-old-disk)จะส่งเฉพาะส่วนต่างเท่านั้น
 
 ## ขั้นตอนที่ 5: แอปบนเครื่องใหม่
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

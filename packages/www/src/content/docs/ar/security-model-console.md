@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: ar
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # نموذج الأمان: وحدة التحكم والأجهزة والمتصفح
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | خدمة أوامر تستضيفها أنت، أو `rdc` دون `--proxy` | لا تُستخدم خدمة الأوامر المستضافة ولا تفتح شيئاً. ولا تتلقى Rediacc أي مفاتيح أو أسرار مقروءة من الإعدادات | لا ينطبق |
 
 - تفتح بعض الأوامر أكثر من الجهاز أو مخزن البيانات أو العنقود الذي تسمّيه، لأنها تقارنه ببقية الإعدادات:
-  - كل المستودعات مع أسرارها: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - المستودعات المحذوفة التي لا تزال محفوظة: `machine prune`
+  - كل المستودعات مع أسرارها: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - المستودعات المحذوفة التي لا تزال محفوظة: `machine prune`, `repo deleted list`, `repo delete --purge-backups`، و`repo undelete` الذي يعيد أحدها
   - كل الأجهزة: `cluster create`, `cluster scale`, `cluster destroy`
   - كل مخازن البيانات: `datastore delete`, `config reconcile`, `cluster destroy`
   - رمز Cloudflare DNS: `cluster create`, `cluster destroy`, `machine infra push`

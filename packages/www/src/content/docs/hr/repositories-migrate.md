@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4.4
 language: hr
-sourceHash: "ffc1ffc8326b9148"
+sourceHash: "2d3e10a68c8e23cb"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Premještanje repozitorija
@@ -25,7 +26,42 @@ rdc repo migrate my-app@server-1 --to server-2
 2. **Prebacivanje.** Repozitorij se zaustavlja na izvoru, posljednji prolaz sinkronizira preostale promjene i repozitorij se pokreće na cilju.
 3. **Preusmjeravanje.** Usmjeravanje pokazuje na novi stroj i DNS se ažurira, osim ako je naveden `--skip-dns`.
 
-Izvorne slike zadano se brišu nakon uspješnog premještanja. Proslijedite `--keep-source` kako biste ih zadržali.
+Aplikacija se premješta zajedno sa svojim forkovima. Najprije se kopiraju svi, dok rade. Zatim se svaki zasebno zaustavlja, premješta i pokreće, aplikacija prva. Kad je disk šifriran, a u konfiguraciji nema lozinke za njega, lozinka se traži prije nego što se išta kopira.
+
+Oba stroja trebaju verziju Rediacca koja podržava ovo premještanje. Kad jedan ima stariju verziju, ništa se ne kopira, a naredba imenuje stroj koji treba ažurirati: `rdc machine setup <machine>`.
+
+## Stari disk
+
+Stari stroj čuva disk svake aplikacije najmanje 7 dana nakon njezina pokretanja na novom stroju. Disk ostaje dulje kad je stari stroj u međuvremenu isključen, jer se računaju samo sati u kojima radi. Ništa se s njega ne pokreće. `rdc repo deleted list` prikazuje ga zajedno s vremenom kada će najranije biti uklonjen. Uz `--keep-source` ostaje dok ga osoba ne izbriše za terminalom: `rdc repo delete my-app@server-1 --now`.
+
+Da biste aplikaciju premjestili natrag sa svime što je od tada zapisano, upotrijebite istu naredbu u suprotnom smjeru. To je moguće odmah. Dok stari disk postoji, prenose se samo razlike:
+
+```bash
+rdc repo migrate my-app --to server-1
+```
+
+Stari se disk pritom samo čita. Zadržava vlastiti rok uklanjanja, pa stari stroj tada ima dva diska aplikacije: onaj koji se koristi i stariji. `rdc repo deleted list` imenuje oba. Osoba za terminalom briše stariji naredbom `rdc repo delete my-app@server-1 --old-disk`. Do tada se aplikacija ne može izbrisati ni ponovno premjestiti.
+
+Da biste uzeli stari disk kakav jest, bez onoga što je od tada zapisano, najprije izbrišite aplikaciju na novom stroju, kako se novi podaci nikada ne bi istodobno zapisivali u dvije njezine kopije, a zatim vratite stari disk:
+
+```bash
+rdc repo delete my-app@server-2
+rdc repo undelete my-app@server-1
+```
+
+Aplikacija koja ima forkove pri brisanju se navodi sa svojom oznakom, ovdje `my-app:latest@server-2`.
+
+## Kad se premještanje prekine
+
+Naredba kaže gdje su aplikacija i svaki fork: na starom stroju, na novom ili zaustavljeni na pola puta s potpunim podacima. Uz svaki stoji naredba kojom se nastavlja. U većini slučajeva to je ponovno ista naredba `rdc repo migrate`, koja pita oba stroja i nastavlja ondje gdje je premještanje stalo.
+
+Da biste odustali od premještanja dok je aplikacija još na starom stroju, navedite isti cilj uz `--abandon`:
+
+```bash
+rdc repo migrate my-app --to server-2 --abandon
+```
+
+Aplikacija ostaje gdje jest, a kopija koja čeka na cilju briše se. Naredba također kaže što od aplikacije i njezinih forkova radi. Prekinuto premještanje ostavlja zaustavljenim ono što je prije njega bilo zaustavljeno. Neposredno nakon prekida stroj možda još ponovno pokreće aplikaciju: naredba tada traži da je ponovite za nekoliko minuta. Odustajanje od premještanja koje je odmaklo dalje odbija se, a poruka navodi naredbu koja ga dovršava.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 
@@ -38,7 +74,8 @@ Izvorne slike zadano se brišu nakon uspješnog premještanja. Proslijedite `--k
 | `--checkpoint` | U ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska |
 | `--bwlimit <limit>` | Ograničenje prijenosa, na primjer `12.5M`, `12Mi` ili `100Mbps` |
 | `--skip-dns` | Ostavlja DNS zapise nepromijenjenima |
-| `--keep-source` | Zadržava izvorne slike nakon uspješnog premještanja |
+| `--keep-source` | Čuva stari disk dok ga osoba ne izbriše. Bez te opcije uklanja se nakon najmanje 7 dana |
+| `--abandon` | Odustajanje od prekinutog premještanja dok je aplikacija još na starom stroju |
 | `--delta-base <guid>`, `--strategy <strategy>` | Napredno upravljanje prijenosom razlika pri prebacivanju. Pogledajte [prijenos razlika](/hr/docs/repo-branching-delta) |
 
 ## Push ili migrate
@@ -46,7 +83,7 @@ Izvorne slike zadano se brišu nakon uspješnog premještanja. Proslijedite `--k
 | | `repo push` | `repo migrate` |
 |---|---|---|
 | Operacija | Kopiranje | Premještanje |
-| Izvor nakon toga | Nepromijenjen | Uklonjen, osim uz `--keep-source` |
+| Izvor nakon toga | Nepromijenjen | Zaustavljen, njegov se disk čuva najmanje 7 dana, a uz `--keep-source` dok ga osoba ne izbriše |
 | Zastoj | Nema | Kratko prebacivanje |
 | Ažuriranje DNS-a | Ne | Da, osim uz `--skip-dns` |
 | Uobičajena namjena | Sigurnosna kopija, probni klon | Zamjena stroja |

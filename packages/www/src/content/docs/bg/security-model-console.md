@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: bg
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # Модел на сигурност: конзола, машини и браузър
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | Услуга за команди, която поддържате сами, или `rdc` без `--proxy` | Хостваната услуга за команди не се използва и не отваря нищо. Rediacc не получава четими ключове или тайни от конфигурацията | Не се прилага |
 
 - Някои команди отварят повече от машината, хранилището за данни (datastore) или клъстера, които посочват, защото ги сравняват с останалата конфигурация:
-  - Всички хранилища с техните тайни: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - Изтритите хранилища, които още се пазят: `machine prune`
+  - Всички хранилища с техните тайни: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Изтритите хранилища, които още се пазят: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, както и `repo undelete`, която връща едно от тях
   - Всички машини: `cluster create`, `cluster scale`, `cluster destroy`
   - Всички хранилища за данни (datastore): `datastore delete`, `config reconcile`, `cluster destroy`
   - Токенът за Cloudflare DNS: `cluster create`, `cluster destroy`, `machine infra push`

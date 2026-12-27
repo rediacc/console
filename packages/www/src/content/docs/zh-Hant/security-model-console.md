@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: zh-Hant
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # 安全模型：主控台、機器與瀏覽器
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | 自架指令服務，或不帶 `--proxy` 的 `rdc` | 不使用代管指令服務，它不開啟任何內容。Rediacc 不會收到設定檔中任何可讀的金鑰或機密 | 不適用 |
 
 - 有些指令會將其指定的機器、資料儲存區或叢集與設定檔的其餘部分比對，因此開啟的內容更多：
-  - 所有儲存庫及其機密：`machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - 仍保留的已刪除儲存庫：`machine prune`
+  - 所有儲存庫及其機密：`machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - 仍保留的已刪除儲存庫：`machine prune`, `repo deleted list`, `repo delete --purge-backups`，以及可將其中一個還原回來的 `repo undelete`
   - 所有機器：`cluster create`, `cluster scale`, `cluster destroy`
   - 所有資料儲存區：`datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNS 權杖：`cluster create`, `cluster destroy`, `machine infra push`

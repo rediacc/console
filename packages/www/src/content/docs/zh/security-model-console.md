@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: zh
-sourceHash: "59e07f7a77ef1bc0"
-sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
+sourceHash: "366c1d6da1dd2e20"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 # 安全模型：控制台、机器与浏览器
@@ -43,8 +43,8 @@ sourceCommit: "5e782891ed6f86b04991c0a1c9e80b77cd13de61"
 | 自托管命令服务，或不带 `--proxy` 的 `rdc` | 不使用托管命令服务，它什么也不打开。Rediacc 不会收到配置中任何可读的密钥或机密 | 不适用 |
 
 - 有些命令会将其指定的机器、数据存储或集群与配置的其余部分进行核对，因此打开的内容更多：
-  - 所有仓库及其机密：`machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
-  - 仍保留的已删除仓库：`machine prune`
+  - 所有仓库及其机密：`machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - 仍保留的已删除仓库：`machine prune`, `repo deleted list`, `repo delete --purge-backups`，以及可将其中一个恢复回来的 `repo undelete`
   - 所有机器：`cluster create`, `cluster scale`, `cluster destroy`
   - 所有数据存储：`datastore delete`, `config reconcile`, `cluster destroy`
   - Cloudflare DNS 令牌：`cluster create`, `cluster destroy`, `machine infra push`

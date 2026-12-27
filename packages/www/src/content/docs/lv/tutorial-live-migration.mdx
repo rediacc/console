@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: lv
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ Serverus nomaina: aparatūra noveco, pakalpojumu sniedzēji mainās, reģioni p�
 Pirmā kopija tiek veidota, kamēr lietotne darbojas. Pēc tam lietotne apstājas, tiek pārsūtītas pa šo laiku radušās izmaiņas, un lietotne startē jaunajā ierīcē. Dīkstāvi veido lietotnes apturēšana, šī pēdējā kopēšana un startēšana jaunajā ierīcē; parasti tā ilgst no dažām sekundēm līdz dažām minūtēm. Pirmā kopija tajā neietilpst.
 
 ## 1. solis: skaitītājs RAM
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 Ierakstā skaitītājs uzkāpj līdz 5, viens sitiens ik pēc piecām sekundēm. Tas atrodas tikai procesa atmiņā: kad process tiek restartēts, tas sāk no viena.
 
 ## 2. solis: migrējiet
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ Mērķa ierīcē `pulse` ir piemontēts, Docker darbojas, konteineri strādā.
 
 <TutorialStep number={4} />
 
-Avotā vairs nekas nedarbojas: nav piemontēts, Docker nedarbojas, nav neviena konteinera. Atlikusī rinda, kurai nosaukuma vietā ir GUID, nav lietotne. Tā ir bāze nākamajai [delta pārraidei](/lv/docs/tutorial-delta-transfer), tāpēc vēlāka nosūtīšana atpakaļ ir ātra un prasa maz datu.
+Avotā vairs nekas nedarbojas: nav piemontēts, Docker nedarbojas, nav neviena konteinera. Ierakstā redzamā rinda, kurai nosaukuma vietā ir GUID, nav lietotne. Tā ir iesaldēta kopija, ko izmantoja pārraide. Avots arī glabā veco disku vismaz 7 dienas, un `rdc repo deleted list` to parāda. Kamēr tas tur ir, [pārcelšana atpakaļ](/lv/docs/repositories-migrate#the-old-disk) nosūta tikai atšķirības.
 
 ## 5. solis: lietotne jaunajā ierīcē
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 

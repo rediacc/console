@@ -8,7 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: ro
-sourceHash: "02d49a06a05cba6a"
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -28,14 +29,12 @@ Serverele se înlocuiesc: hardware-ul îmbătrânește, furnizorii se schimbă, 
 Prima copie se face cât timp aplicația rulează. Apoi aplicația se oprește, se transferă modificările făcute de la prima copie, iar aplicația pornește pe noul sistem. Indisponibilitatea înseamnă închiderea aplicației, această ultimă copie și pornirea pe noul sistem, de obicei între câteva secunde și câteva minute. Prima copie nu face parte din ea.
 
 ## Pasul 1: un contor în RAM
-{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
 În înregistrare, contorul urcă până la 5, câte o bătaie la fiecare cinci secunde. Există numai în memoria procesului: când procesul repornește, începe de la unu.
 
 ## Pasul 2: migrarea
-{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
@@ -51,10 +50,9 @@ Pe sistemul țintă, `pulse` este montat, Docker este pornit, containerele rulea
 
 <TutorialStep number={4} />
 
-Pe sursă nu mai rulează nimic: nemontat, fără Docker, zero containere. Rândul care rămâne, cu un GUID în loc de nume, nu este aplicația. Este baza pentru următorul [transfer delta](/ro/docs/tutorial-delta-transfer), așa că un push înapoi, mai târziu, costă puțin.
+Pe sursă nu mai rulează nimic: nemontat, fără Docker, zero containere. Rândul din înregistrare cu un GUID în loc de nume nu este aplicația. Este o copie înghețată pe care a folosit-o transferul. Sursa păstrează și discul vechi cel puțin 7 zile, iar `rdc repo deleted list` îl arată. Cât timp acesta există, [o mutare înapoi](/ro/docs/repositories-migrate#the-old-disk) trimite doar diferențele.
 
 ## Pasul 5: aplicația pe noul sistem
-{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 
