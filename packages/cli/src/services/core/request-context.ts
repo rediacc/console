@@ -372,6 +372,11 @@ export function writeStderr(chunk: string | Uint8Array): void {
   process.stderr.write(chunk);
 }
 
+/** One line in the log of the process that serves requests, for whoever runs it. It never reaches the person who sent the request. */
+export function writeServerLog(line: string): void {
+  process.stderr.write(`${line}\n`);
+}
+
 /**
  * Set the exit status without exiting: `process.exitCode` on a laptop, this
  * request's exit code inside a dispatch.

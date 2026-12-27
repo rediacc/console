@@ -70,9 +70,10 @@ class Allowed(NamedTuple):
 # Files that legitimately touch the process streams, each pinned to its exact site count.
 ALLOWED: dict[str, Allowed] = {
     "services/core/request-context.ts": Allowed(
-        3,
+        4,
         "BLOCKER: this file IS the sanctioned seam; writeStdout, writeStderr and setExitCode fall"
-        " through to the process streams only when no request context is bound",
+        " through to the process streams only when no request context is bound, and writeServerLog"
+        " is the one line for the log of the process, never for the caller",
     ),
     "services/core/output.ts": Allowed(
         2,

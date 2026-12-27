@@ -29,7 +29,7 @@ import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { getInstallMethod, getNpmUpdateCommand } from '../../utils/platform.js';
 import { VERSION } from '../../version.js';
-import { writeStderr } from '../core/request-context.js';
+import { writeServerLog, writeStderr } from '../core/request-context.js';
 import { resolveChannel } from '../update/updater.js';
 import { getServerKeyMaterial, ServerInfoStatusError } from './account-client-serverkey.js';
 import { currentExecutorPrincipal, type ExecutorPrincipal } from './executor-principal.js';
@@ -420,9 +420,10 @@ function executorRouteNotServed(method: string, path: string): ValidationError {
   });
 }
 
-/** One line in the executor's log for a call its route table does not list. Written to the process, since the request's own stderr goes to the caller. */
+/** One line in the executor's log for a call its route table does not list, without the query and with a long segment (a token or a hash) left out. */
 function logNotServed(method: string, path: string): void {
-  process.stderr.write(`${EXECUTOR_ROUTE_NOT_SERVED} ${method} ${path.split('?')[0]}\n`);
+  const route = path.split('?')[0].replace(/[^/]{40,}/g, '...');
+  writeServerLog(`${EXECUTOR_ROUTE_NOT_SERVED} ${method} ${route}`);
 }
 
 /** The executor URL suffix (`<executor path>[?query]`) of a call the route table lists; throws the named error for any other call. */

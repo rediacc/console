@@ -224,6 +224,15 @@ describe('inside a container dispatch: refusals before any network', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('leaves a token in the path out of the log', async () => {
+    const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const secret = 'a'.repeat(60);
+    await inDispatch(() => accountServerFetch(`/account/api/v1/x/${secret}/y`)).catch(() => {});
+    const logged = log.mock.calls.map(([line]) => String(line)).join('');
+    log.mockRestore();
+    expect(logged).toBe(`${EXECUTOR_ROUTE_NOT_SERVED} GET /account/api/v1/x/.../y\n`);
+  });
+
   it('a dispatch whose principal carries no token id fails named and sends nothing', async () => {
     await expect(
       inDispatch(() => accountServerFetch('/account/api/v1/backups/usage'), {
