@@ -172,6 +172,9 @@ export const MACHINE_RULE = {
   freeProfessional: FREE_PROFESSIONAL_MACHINES,
 } as const;
 
+/** The licenses that cover so many machines at the same time. */
+export const licensesFor = (machines: number) => Math.ceil(machines / MACHINE_RULE.perLicense);
+
 /** The rule's figures as the texts' placeholders ({{perLicense}}, {{newDays}}, ...), in the page's number format. */
 export function machineRuleParams(number: (n: number) => string) {
   return {

@@ -14,7 +14,7 @@ import { publishedLists } from '../../config/location-switches';
 import en from '../../i18n/translations/en.json';
 import { buildPlans } from '../pricing-plans';
 import { type ListSentence, withPart } from './list-sentence';
-import { MACHINE_RULE, machineRuleParams } from './plan-table';
+import { licensesFor, machineRuleParams } from './plan-table';
 import type { Formatters, Translate } from './plan-table-render';
 
 /** The machine answer's example: 12 machines and the licenses that cover them. */
@@ -43,7 +43,7 @@ export function faqAnswers(
     graceDays: fmt.number(MACHINE_ID_GRACE_PERIOD_DAYS),
     freeGraceHours: fmt.number(LICENSE_RULE_VALUES.freeMachineIdGraceHours),
     exampleMachines: fmt.number(EXAMPLE_MACHINES),
-    exampleLicenses: fmt.number(Math.ceil(EXAMPLE_MACHINES / MACHINE_RULE.perLicense)),
+    exampleLicenses: fmt.number(licensesFor(EXAMPLE_MACHINES)),
     enterpriseFrom: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min),
     enterpriseMachines: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.machines?.min ?? 0),
   };

@@ -13,8 +13,9 @@ import { publishedLists } from '../../config/location-switches';
 import { buildPlans } from '../pricing-plans';
 import { fillAmounts, NO_FIGURE } from './buyer';
 import type { BuyerTexts } from './buyer-prices';
-import { MACHINE_RULE, machineRuleParams } from './plan-table';
+import { licensesFor, machineRuleParams } from './plan-table';
 import { formattersFor } from './plan-table-render';
+import { PAY_EXAMPLES } from './what-you-pay';
 
 interface Props {
   lang: Language;
@@ -43,9 +44,7 @@ const notPaid = [
   t(`${ns}.not.backups`),
 ];
 
-const licensesFor = (servers: number) => Math.ceil(servers / MACHINE_RULE.perLicense);
-const team = { servers: 3, apps: 40, people: 8 };
-const larger = 6;
+const { solo, team, testDays, larger } = PAY_EXAMPLES;
 const paid = (licenses: number, same = false) => ({
   licenses,
   label: same
@@ -56,7 +55,7 @@ const paid = (licenses: number, same = false) => ({
 });
 const examples = [
   {
-    situation: t(`${ns}.examples.solo`, { apps: n(5), copies: n(10) }),
+    situation: t(`${ns}.examples.solo`, { apps: n(solo.apps), copies: n(solo.copies) }),
     licenses: 0,
     label: t('pages.pricing.plans.community.short'),
   },
@@ -69,13 +68,12 @@ const examples = [
     ...paid(licensesFor(team.servers)),
   },
   {
-    // Shorter than the free days of a new machine, so it adds nothing.
-    situation: t(`${ns}.examples.test`, { days: n(MACHINE_RULE.newDays - 2) }),
+    situation: t(`${ns}.examples.test`, { days: n(testDays) }),
     ...paid(licensesFor(team.servers), true),
   },
   {
-    situation: t(`${ns}.examples.larger`, { servers: n(larger) }),
-    ...paid(licensesFor(larger)),
+    situation: t(`${ns}.examples.larger`, { servers: n(larger.servers) }),
+    ...paid(licensesFor(larger.servers)),
   },
 ];
 ---
@@ -90,7 +88,7 @@ const examples = [
   <div class="pay-for-inner">
     <h2>{t(`${ns}.heading`)}</h2>
     <div class="pay-for-columns">
-      <div class="pay-for-text">
+      <div>
         <h3>{t(`${ns}.paid.heading`)}</h3>
         <p class="pay-for-lead"><strong>{t(`${ns}.paid.machines`)}</strong> {t(`${ns}.paid.rule`, rule)}</p>
         <h3>{t(`${ns}.not.heading`)}</h3>
