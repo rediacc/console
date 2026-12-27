@@ -902,8 +902,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 42,
-      "done": 8,
+      "open": 41,
+      "done": 10,
       "open_sigs": [
         "0174a290",
         "0346c951",
@@ -927,6 +927,7 @@
         "7554c6f0",
         "7844789e",
         "7f3b5aa0",
+        "8717c25f",
         "93535b11",
         "a055b663",
         "a5eb1a1b",
@@ -940,12 +941,10 @@
         "cf521cd5",
         "cf6005be",
         "deb17880",
-        "e1b53779",
         "e2acc113",
         "e41394ac",
         "e46e0bb5",
         "fa9bc519",
-        "fb0f046b",
         "fb77caef"
       ],
       "done_sigs": [
@@ -956,7 +955,9 @@
         "90c7aafc",
         "9ec9d9a0",
         "9edc7d92",
-        "f0f4addc"
+        "e1b53779",
+        "f0f4addc",
+        "fb0f046b"
       ]
     },
     "agent/plans/PLAN-chat-surface.md": {
