@@ -61,7 +61,6 @@ vi.mock('../machine/machine-connection.js', () => ({
 vi.mock('../config/config-resources.js', () => ({
   configService: {
     getLocalConfig: () => Promise.resolve(state.config),
-    updateConfigFields: () => Promise.resolve(),
     applyDefaults: () => Promise.resolve({}),
   },
 }));
@@ -74,6 +73,8 @@ import {
   CloudflareUnreadableRefusalError,
 } from '../provision/cloudflare-dns.js';
 import {
+  ensureClusterDnsRecords,
+  ensureRepoDnsRecords,
   pushInfraConfig,
   removeClusterDnsRecords,
   removeMachineDnsRecords,
@@ -81,7 +82,7 @@ import {
 
 const TOKEN = 'stand-in-token';
 const infra = { baseDomain: 'apps.example.com', publicIPv4: '192.0.2.7' };
-const dns = { cfDnsApiToken: TOKEN, cfDnsZoneId: 'z1' };
+const dns = { cfDnsApiToken: TOKEN };
 const server = new CloudflareStandIn();
 const client = new CloudflareDnsClient(TOKEN);
 
@@ -188,6 +189,7 @@ describe('the cleanup of records', () => {
 
   it('names the one that fails, deletes the others and counts only those', async () => {
     server.answer = ({ method, path }) => {
+      if (path === '/zones') return ok([{ id: 'z1' }]);
       if (method === 'GET') return ok(records);
       return path.endsWith('/b') ? REFUSED_RECORD : { body: { result: { id: 'x' } } };
     };
@@ -204,13 +206,72 @@ describe('the cleanup of records', () => {
   });
 });
 
+describe('the zone of a base domain', () => {
+  /** The answer to the search for the zone `name`, in an account that holds `zones`, each with the id `id-<name>`. */
+  const zoneSearch = (zones: string[], name: string): Answer =>
+    ok(zones.includes(name) ? [{ id: `id-${name}` }] : []);
+  const holding =
+    (...zones: string[]) =>
+    ({ method, path, query }: Call): Answer => {
+      if (path === '/zones') return zoneSearch(zones, String(query.get('name')));
+      return method === 'GET' ? ok([]) : ok({ id: 'r1' });
+    };
+  const written = () =>
+    server.calls.filter((call) => call.method === 'POST').map((call) => call.path);
+  const asked = () =>
+    server.calls.filter((call) => call.path === '/zones').map((call) => call.query.get('name'));
+  const address = { publicIPv4: '192.0.2.7', publicIPv6: '2001:db8::7' };
+
+  it('is asked for each base domain, whatever zone id a saved config holds', async () => {
+    server.answer = holding('one.example', 'two.example');
+    // A config saved by an earlier rdc holds the id of the zone it asked for first.
+    const saved = { cfDnsApiToken: TOKEN, cfDnsZoneId: 'id-one.example' };
+    await ensureRepoDnsRecords('m1', 'mail', { ...address, baseDomain: 'one.example' }, saved);
+    await ensureRepoDnsRecords('m2', 'mail', { ...address, baseDomain: 'two.example' }, saved);
+    expect(written()).toEqual([
+      '/zones/id-one.example/dns_records',
+      '/zones/id-one.example/dns_records',
+      '/zones/id-two.example/dns_records',
+      '/zones/id-two.example/dns_records',
+    ]);
+
+    server.calls.length = 0;
+    await removeMachineDnsRecords('m2', { ...address, baseDomain: 'two.example' }, saved);
+    expect(server.calls.at(-1)?.path).toBe('/zones/id-two.example/dns_records');
+  });
+
+  it('is the zone above a base domain that has none of its own, asked once per call', async () => {
+    server.answer = holding('example.com');
+    await ensureClusterDnsRecords(
+      'm1',
+      'c1',
+      { ...address, baseDomain: 'apps.example.com' },
+      { cfDnsApiToken: TOKEN }
+    );
+    expect(written()).toEqual(Array(4).fill('/zones/id-example.com/dns_records'));
+    expect(asked()).toEqual(['apps.example.com', 'example.com']);
+  });
+
+  it('is the closest one when a deeper and a higher zone both exist', async () => {
+    server.answer = holding('example.com', 'apps.example.com');
+    await expect(client.getZoneId('eu.apps.example.com')).resolves.toBe('id-apps.example.com');
+  });
+
+  it('that no label leads to is named by the whole domain', async () => {
+    server.answer = holding();
+    await expect(client.getZoneId('apps.example.com')).rejects.toThrow(
+      'Cloudflare zone not found for "apps.example.com"'
+    );
+    expect(asked()).toEqual(['apps.example.com', 'example.com']);
+  });
+});
+
 describe('the infra push', () => {
   let jobs = 0;
   let restore: () => void;
 
   beforeEach(() => {
     jobs = 0;
-    // The cached zone id is there in every test: it never replaces the question.
     state.config = { sshPrivateKey: 'key', machines: { m1: { infra } }, ...dns };
     restore = installJobDeps(() => {
       jobs += 1;

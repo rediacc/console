@@ -1956,7 +1956,7 @@
     {
       "name": "machine_infra_show",
       "command": "machine infra show",
-      "description": "Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID",
+      "description": "Show infrastructure configuration for a machine (base domain, public IPs, ports), and shared TLS settings (cert email, CF DNS token)",
       "inputSchema": {
         "type": "object",
         "properties": {

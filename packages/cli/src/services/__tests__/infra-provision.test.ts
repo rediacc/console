@@ -11,6 +11,7 @@ const { mockEnsureRecord, mockSearchRecordsBySuffix, mockDeleteRecord } = vi.hoi
 vi.mock('../provision/cloudflare-dns.js', async (actual) => ({
   ...(await actual<typeof import('../provision/cloudflare-dns.js')>()),
   CloudflareDnsClient: class MockCloudflareDnsClient {
+    getZoneId = () => Promise.resolve('zone_abc');
     ensureRecord = mockEnsureRecord;
     mayReadZoneOf = () => Promise.resolve(true);
     searchRecordsBySuffix = mockSearchRecordsBySuffix;
@@ -60,7 +61,6 @@ vi.mock('../machine/machine-connection.js', () => ({
 vi.mock('../config/config-resources.js', () => ({
   configService: {
     getLocalConfig: mockGetLocalConfig,
-    updateConfigFields: vi.fn(),
     applyDefaults: vi.fn().mockResolvedValue({ team: undefined }),
   },
 }));
@@ -88,7 +88,7 @@ const baseInfra: InfraConfig = {
   udpPorts: [],
 };
 
-const dnsConfig = { cfDnsApiToken: 'cf_token', cfDnsZoneId: 'zone_abc' };
+const dnsConfig = { cfDnsApiToken: 'cf_token' };
 
 describe('ensureRepoDnsRecords wildcard hostname', () => {
   beforeEach(() => {

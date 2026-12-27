@@ -80,7 +80,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `machine_deprovision` | yes | Destroy a cloud-provisioned machine and remove it from the config. |
 | `machine_gpu_list` | no | List the GPUs detected on a machine, the CDI device names its specs define, and the repositories each device is granted to. |
 | `machine_health` | no | Check machine health for CI/CD pipelines. |
-| `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID |
+| `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), and shared TLS settings (cert email, CF DNS token) |
 | `machine_infra_tls_status` | no | Show cached certificate inventory |
 | `machine_list` | no | List machines |
 | `machine_provision` | yes | Provision a new machine on a cloud provider using OpenTofu. |

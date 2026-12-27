@@ -80,20 +80,12 @@ function logDnsAction(action: DnsAction, type: string, name: string, content: st
 }
 
 /**
- * Resolve the Cloudflare zone ID for the given base domain.
- * Uses cached cfDnsZoneId if available, otherwise queries the API and caches.
+ * The Cloudflare zone ID for the given base domain. It is asked every time and not kept in the config: the base domains of
+ * one config's machines may lie in different zones.
  */
-async function resolveZoneId(
-  client: CloudflareDnsClient,
-  baseDomain: string,
-  cachedZoneId?: string
-): Promise<string> {
-  if (cachedZoneId) return cachedZoneId;
-
+function resolveZoneId(client: CloudflareDnsClient, baseDomain: string): Promise<string> {
   outputService.info(t('commands.config.infra.push.dnsResolvingZone', { domain: baseDomain }));
-  const zoneId = await client.getZoneId(baseDomain);
-  await configService.updateConfigFields({ cfDnsZoneId: zoneId });
-  return zoneId;
+  return client.getZoneId(baseDomain);
 }
 
 /** Why a machine gets no public DNS records, undefined when it gets them. Without a public domain none are wanted, so that is asked first. */
@@ -170,7 +162,7 @@ function handOnRefusal(error: unknown, { onRefusal }: PushInfraOptions): void {
 async function ensureMachineDnsRecords(
   machineName: string,
   infra: InfraConfig,
-  config: { cfDnsApiToken?: string; cfDnsZoneId?: string },
+  config: { cfDnsApiToken?: string },
   options: PushInfraOptions
 ): Promise<void> {
   if (whyNoDns(infra, config.cfDnsApiToken)) return;
@@ -178,7 +170,7 @@ async function ensureMachineDnsRecords(
   const client = new CloudflareDnsClient(config.cfDnsApiToken!);
 
   try {
-    const zoneId = await resolveZoneId(client, infra.baseDomain!, config.cfDnsZoneId);
+    const zoneId = await resolveZoneId(client, infra.baseDomain!);
     const records = buildMachineDnsRecords(machineName, infra);
 
     for (const { type, name, content } of records) {
@@ -200,7 +192,7 @@ export async function ensureRepoDnsRecords(
   machineName: string,
   repoName: string,
   infra: InfraConfig,
-  config: { cfDnsApiToken?: string; cfDnsZoneId?: string }
+  config: { cfDnsApiToken?: string }
 ): Promise<void> {
   if (!config.cfDnsApiToken) return;
   if (!infra.baseDomain || infra.baseDomain.endsWith('.local')) return;
@@ -209,7 +201,7 @@ export async function ensureRepoDnsRecords(
   const client = new CloudflareDnsClient(config.cfDnsApiToken);
 
   try {
-    const zoneId = await resolveZoneId(client, infra.baseDomain, config.cfDnsZoneId);
+    const zoneId = await resolveZoneId(client, infra.baseDomain);
     const wildcardName = `*.${parentRepoName(repoName)}.${machineName}.${infra.baseDomain}`;
 
     const action = await client.ensureRecord(zoneId, 'A', wildcardName, infra.publicIPv4);
@@ -237,7 +229,7 @@ export async function ensureClusterDnsRecords(
   machineName: string,
   clusterName: string,
   infra: InfraConfig,
-  config: { cfDnsApiToken?: string; cfDnsZoneId?: string }
+  config: { cfDnsApiToken?: string }
 ): Promise<void> {
   if (!config.cfDnsApiToken) return;
   if (!infra.baseDomain || infra.baseDomain.endsWith('.local')) return;
@@ -246,7 +238,7 @@ export async function ensureClusterDnsRecords(
   const client = new CloudflareDnsClient(config.cfDnsApiToken);
 
   try {
-    const zoneId = await resolveZoneId(client, infra.baseDomain, config.cfDnsZoneId);
+    const zoneId = await resolveZoneId(client, infra.baseDomain);
     const clusterBase = `${clusterName}.${machineName}.${infra.baseDomain}`;
     const records: { type: string; name: string; content: string }[] = [
       { type: 'A', name: clusterBase, content: infra.publicIPv4 },
@@ -301,13 +293,13 @@ async function deleteRecordsUnder(
 export async function removeMachineDnsRecords(
   machineName: string,
   infra: InfraConfig,
-  config: { cfDnsApiToken?: string; cfDnsZoneId?: string }
+  config: { cfDnsApiToken?: string }
 ): Promise<number> {
   if (!config.cfDnsApiToken) return 0;
   if (!infra.baseDomain || infra.baseDomain.endsWith('.local')) return 0;
 
   const client = new CloudflareDnsClient(config.cfDnsApiToken);
-  const zoneId = await resolveZoneId(client, infra.baseDomain, config.cfDnsZoneId);
+  const zoneId = await resolveZoneId(client, infra.baseDomain);
   const suffix = `${machineName}.${infra.baseDomain}`;
 
   return deleteRecordsUnder(client, zoneId, suffix);
@@ -324,13 +316,13 @@ export async function removeClusterDnsRecords(
   machineName: string,
   clusterName: string,
   infra: InfraConfig,
-  config: { cfDnsApiToken?: string; cfDnsZoneId?: string }
+  config: { cfDnsApiToken?: string }
 ): Promise<number> {
   if (!config.cfDnsApiToken) return 0;
   if (!infra.baseDomain || infra.baseDomain.endsWith('.local')) return 0;
 
   const client = new CloudflareDnsClient(config.cfDnsApiToken);
-  const zoneId = await resolveZoneId(client, infra.baseDomain, config.cfDnsZoneId);
+  const zoneId = await resolveZoneId(client, infra.baseDomain);
   const suffix = `${clusterName}.${machineName}.${infra.baseDomain}`;
 
   return deleteRecordsUnder(client, zoneId, suffix);
@@ -434,8 +426,7 @@ async function routerToken(
 }
 
 /**
- * Ask Cloudflare about the token before the machine gets it, since the push replaces a token that may work. A cached zone
- * id proves nothing about today's token, so it does not answer the question. The answer covers reading only: whether the
+ * Ask Cloudflare about the token before the machine gets it, since the push replaces a token that may work. The answer covers reading only: whether the
  * token may also edit records shows when they are written, after the push.
  *
  * Without an answer (no internet here) the push goes on. Returns the sentence that says a refusal under `warn`.

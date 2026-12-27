@@ -70,8 +70,9 @@ export type DnsAction = 'created' | 'updated' | 'unchanged';
 export class CloudflareDnsClient {
   constructor(private readonly token: string) {}
 
+  /** The id of the zone `domain` lies in. */
   async getZoneId(domain: string): Promise<string> {
-    const zoneId = await this.findZone(domain);
+    const zoneId = await this.findZoneOf(domain);
     if (!zoneId) throw new Error(`Cloudflare zone not found for "${domain}"`);
     return zoneId;
   }
@@ -81,11 +82,17 @@ export class CloudflareDnsClient {
    * not accept at all is refused with an error. That a token may read a zone does not prove that it may edit its records.
    */
   async mayReadZoneOf(domain: string): Promise<boolean> {
+    return (await this.findZoneOf(domain)) !== undefined;
+  }
+
+  /** The closest zone that is `domain` or lies above it, down to names of two labels. */
+  private async findZoneOf(domain: string): Promise<string | undefined> {
     const labels = domain.split('.');
     for (let i = 0; i === 0 || i <= labels.length - 2; i++) {
-      if (await this.findZone(labels.slice(i).join('.'))) return true;
+      const zoneId = await this.findZone(labels.slice(i).join('.'));
+      if (zoneId) return zoneId;
     }
-    return false;
+    return undefined;
   }
 
   private async findZone(name: string): Promise<string | undefined> {

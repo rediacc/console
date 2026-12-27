@@ -287,7 +287,7 @@ const WRITES: Record<string, { args: Args; write: () => Promise<unknown> }> = {
   },
   'machine infra push': {
     args: { positionals: { machine: 'prod' } },
-    write: () => configService.updateConfigFields({ cfDnsZoneId: 'zone-1' }),
+    write: () => configService.updateConfigFields({ certEmail: 'ops@example.com' }),
   },
   'machine provision': {
     args: { positionals: { name: 'fresh' } },

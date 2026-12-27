@@ -51,7 +51,6 @@ export async function configureControlNodeDns(
     const updated = await configService.getLocalMachine(controlNode);
     await ensureClusterDnsRecords(controlNode, clusterName, updated.infra ?? { baseDomain }, {
       cfDnsApiToken: local.cfDnsApiToken,
-      cfDnsZoneId: local.cfDnsZoneId,
     });
   } catch (error) {
     outputService.warn(
@@ -75,7 +74,6 @@ export async function removeControlNodeDns(
     const local = await configService.getLocalConfig();
     await removeClusterDnsRecords(controlNode, clusterName, machine.infra, {
       cfDnsApiToken: local.cfDnsApiToken,
-      cfDnsZoneId: local.cfDnsZoneId,
     });
   } catch (error) {
     // Best-effort, and said: the records may still be there.

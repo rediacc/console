@@ -129,7 +129,6 @@ function registerInfraCore(infra: Command, program: Command): void {
           { key: 'baseDomain', header: 'Base Domain' },
           { key: 'certEmail', header: 'Cert Email' },
           { key: 'cfDnsApiToken', header: 'CF DNS API Token' },
-          { key: 'cfDnsZoneId', header: 'CF Zone ID' },
           { key: 'tcpPorts', header: 'TCP Ports' },
           { key: 'udpPorts', header: 'UDP Ports' },
         ];
@@ -141,7 +140,6 @@ function registerInfraCore(infra: Command, program: Command): void {
           baseDomain: machine.infra.baseDomain ?? '-',
           certEmail: localConfig.certEmail ?? '-',
           cfDnsApiToken: localConfig.cfDnsApiToken ? '***' : '-',
-          cfDnsZoneId: localConfig.cfDnsZoneId ?? '-',
           tcpPorts: machine.infra.tcpPorts?.join(', ') ?? '-',
           udpPorts: machine.infra.udpPorts?.join(', ') ?? '-',
         };

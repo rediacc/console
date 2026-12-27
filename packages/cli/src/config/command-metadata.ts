@@ -326,7 +326,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       idempotent: true,
       timeout: 'read',
       descriptionOverride:
-        'Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID',
+        'Show infrastructure configuration for a machine (base domain, public IPs, ports), and shared TLS settings (cert email, CF DNS token)',
     },
   },
 

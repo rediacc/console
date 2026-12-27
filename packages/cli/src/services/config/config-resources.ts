@@ -142,7 +142,6 @@ class ConfigService extends ConfigAccessService {
     sshCertificate?: string;
     renetPath: string;
     cfDnsApiToken?: string;
-    cfDnsZoneId?: string;
     certEmail?: string;
     datastoreSize?: string;
   }> {
@@ -190,7 +189,6 @@ class ConfigService extends ConfigAccessService {
       sshCertificate,
       renetPath: config.renetPath ?? DEFAULTS.CONTEXT.RENET_BINARY,
       cfDnsApiToken: decrypted.credentials?.cfDnsApiToken,
-      cfDnsZoneId: config.infra?.cfDnsZoneId,
       certEmail: config.infra?.certEmail,
       datastoreSize: config.defaults?.datastoreSize,
     };
@@ -340,11 +338,7 @@ class ConfigService extends ConfigAccessService {
     }));
   }
 
-  async updateConfigFields(updates: {
-    cfDnsApiToken?: string;
-    cfDnsZoneId?: string;
-    certEmail?: string;
-  }): Promise<void> {
+  async updateConfigFields(updates: { cfDnsApiToken?: string; certEmail?: string }): Promise<void> {
     const name = this.getEffectiveConfigName();
     await this.requireSelfHosted(name);
     await updateSyncedConfig(name, (cfg) => ({
@@ -355,7 +349,6 @@ class ConfigService extends ConfigAccessService {
           : cfg.credentials,
       infra: {
         ...(cfg.infra ?? {}),
-        ...('cfDnsZoneId' in updates ? { cfDnsZoneId: updates.cfDnsZoneId } : {}),
         ...('certEmail' in updates ? { certEmail: updates.certEmail } : {}),
       },
     }));
