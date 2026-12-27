@@ -17,6 +17,7 @@ import {
 import {
   ANSWER_PREFIX,
   ASK_SECRET_MIN,
+  askedProblems,
   askFieldName,
   askValueProblem,
   entryOfForm,
@@ -200,6 +201,18 @@ it('the hints of a question reach the layout, each a sentence, and a label is sh
 });
 
 describe('an install that cannot go on a form', () => {
+  it('says first that the app is missing, and nothing of the fields that would follow from it', () => {
+    const contract = [
+      'command 1 (blueprint install) has no field answer-domain; its fields: app, machine',
+      'command 1 (blueprint install) has no field colour; its fields: app, machine',
+    ];
+    expect(askedProblems(['needs the value app'], contract)).toEqual([
+      'needs the value app',
+      contract[1],
+    ]);
+    expect(askedProblems([], contract)).toEqual(contract);
+  });
+
   const names = ['nextcloud', 'wordpress'];
   it.each([
     ['without an app', form({ machine: 'm1' })],

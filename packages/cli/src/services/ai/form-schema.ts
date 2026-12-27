@@ -6,6 +6,7 @@
 import { type AskFormInput, AskFormInputSchema } from '@rediacc/shared/ai/form';
 import { jsonSchema } from 'ai';
 import { z } from 'zod';
+import { meantForm } from './form-meant.js';
 
 /** Words of a schema that say how a value is checked and not what it is. */
 const RULES = new Set(['$schema', 'pattern', 'minLength', 'maxLength', 'propertyNames']);
@@ -36,7 +37,7 @@ export const askFormSchema = jsonSchema<AskFormInput>(
   plain(z.toJSONSchema(AskFormInputSchema, { io: 'input' })) as Parameters<typeof jsonSchema>[0],
   {
     validate: (value) => {
-      const read = AskFormInputSchema.safeParse(value);
+      const read = AskFormInputSchema.safeParse(meantForm(value));
       return read.success
         ? { success: true, value: read.data }
         : { success: false, error: read.error };

@@ -34,6 +34,7 @@ import {
 } from '@rediacc/shared/ai/form';
 import {
   answerProblems,
+  askedProblems,
   entryOfForm,
   installProblems,
   layoutAsks,
@@ -393,8 +394,10 @@ function contractProblems(
   const asksOf = formAsksOf;
   const isTooOld = ctx.knowsAsks !== true && layoutAsks(input, asksOf).asks !== undefined;
   return [
-    ...formInputProblems(input, entryOfForm(input, entryOf, asksOf), [...CHAT_COMMANDS, ...permit]),
-    ...installProblems(input, asksOf, offered()),
+    ...askedProblems(
+      installProblems(input, asksOf, offered()),
+      formInputProblems(input, entryOfForm(input, entryOf, asksOf), [...CHAT_COMMANDS, ...permit])
+    ),
     ...answerProblems(input, asksOf),
     ...(isTooOld ? [OLD_PAGE] : []),
   ];

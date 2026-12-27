@@ -148,6 +148,22 @@ export function answerProblems(form: Pick<AskFormInput, 'commands'>, asksOf: Ask
   });
 }
 
+/** A problem with a field that only a named app has: `answer-<id>` or `secret-<id>`. */
+const isAboutAsk = (problem: string): boolean =>
+  problem.includes(` ${ANSWER_PREFIX}`) || problem.includes(` ${SECRET_PREFIX}`);
+
+/**
+ * The problems of a form in the order that helps: as long as it is open which app is meant, that comes first, and nothing
+ * is said of the fields that would follow from it. A small model otherwise looks for another command.
+ */
+export const askedProblems = (
+  install: readonly string[],
+  contract: readonly string[]
+): string[] => [
+  ...install,
+  ...(install.length > 0 ? contract.filter((problem) => !isAboutAsk(problem)) : contract),
+];
+
 /** Said in place of a form to a page that is older than these questions: it would draw a secret one as an open field. */
 export const OLD_PAGE =
   'this page is older than the questions of the app: ask the person to reload the page, or to run the install in a terminal';
@@ -168,7 +184,7 @@ export function installProblems(
   if (asksOf(appOf(form)) !== undefined) return [];
   return [
     offered.length > 0
-      ? `${INSTALL_PATH} needs the value ${APP_FIELD}, one of: ${offered.join(', ')}`
+      ? `${INSTALL_PATH} needs the value ${APP_FIELD}, one of: ${offered.join(', ')}. Its other fields follow from it`
       : `no app is offered for ${INSTALL_PATH}`,
   ];
 }
