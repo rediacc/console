@@ -3,7 +3,7 @@
 
 WHAT IT GENERATES. `workers/proxy/wrangler.template.toml` plus `regions.json` give `wrangler.<target>.toml` for the three shared regions, `eu`, `us` and `asia`: one Worker set per region, with no stable and edge pair since the product moved to rediacc.cloud (PLAN-product-domain-rename.md). Each names `proxy-<r>` (regions.json `proxyWorkerName`), routes the custom domain `proxy.<domain>` (the WK_PROXY_*_HOST values of .ci/config/well-known.env), carries `ENVIRONMENT = "edge"` like the account Workers (it picks the CLI's update channel), and binds both ACCOUNT (entrypoint CloudflareInternal) and ISSUER (entrypoint ExecutorIssuer) to the same target's account Worker (agent/plans/PLAN-proxy-cd-six-targets.md Design item 7).
 
-WHAT IT REFUSES. `config_refusals(text, target)` is the generalization of `deploy_proxy.bench_refusals` to every target, the bench and dev configs included: the exact name, routes, `[vars]`, service bindings and their entrypoints, container blocks (the one `OrgExecutor` entry of the `durable_object` scheduling policy, which carries no `max_instances` or `instance_type`), the Durable Object bindings (`ORG_EXECUTOR`, `EXECUTOR_CAPACITY`), the migration list v1, v2, v3 (v3 deletes the retired `ExecutorContainer` class), the `EXECUTOR_CAP` / `EXECUTOR_HEAVY_CAP` vars (caps at most 25 and 5; an `EXECUTOR_BACKEND` var is refused as one no config may carry, and `EGRESS_DRILL_PROBE` as one only bench may carry), telemetry destinations with `persist = false`, the top-level key allowlist, no `[env.*]` table, no EXECUTOR_TOKEN anywhere in the text, and a name, route, service or destination naming another region or channel refused by name (a us config can never carry an eu binding). `--check` runs it over every file, refuses a generated file that differs from what the template generates, a `wrangler*.toml` that is no known target, a WK_PROXY_*_HOST that disagrees with regions.json, and a workers/account config whose EXECUTOR binding is not the same target's proxy.
+WHAT IT REFUSES. `config_refusals(text, target)` is the generalization of `deploy_proxy.bench_refusals` to every target, the bench and dev configs included: the exact name, routes, `[vars]`, service bindings and their entrypoints, container blocks (the one `OrgExecutor` entry of the `durable_object` scheduling policy, which carries no `max_instances` or `instance_type`), the Durable Object bindings (`ORG_EXECUTOR`, `EXECUTOR_CAPACITY`, `SPENT_APPROVALS`), the migration list v1, v2, v3, v4 (v3 deletes the retired `ExecutorContainer` class, v4 adds the memory of used approvals), the `EXECUTOR_CAP` / `EXECUTOR_HEAVY_CAP` vars (caps at most 25 and 5; an `EXECUTOR_BACKEND` var is refused as one no config may carry, and `EGRESS_DRILL_PROBE` as one only bench may carry), telemetry destinations with `persist = false`, the top-level key allowlist, no `[env.*]` table, no EXECUTOR_TOKEN anywhere in the text, and a name, route, service or destination naming another region or channel refused by name (a us config can never carry an eu binding). `--check` runs it over every file, refuses a generated file that differs from what the template generates, a `wrangler*.toml` that is no known target, a WK_PROXY_*_HOST that disagrees with regions.json, and a workers/account config whose EXECUTOR binding is not the same target's proxy.
 
 USAGE.
     PYTHONPATH=.ci python3 -m rediacc_ci.deploy.proxy_configs [generate]   write the three configs
@@ -54,6 +54,8 @@ DEV_ACCOUNT_URL = "http://127.0.0.1:9"
 CONTAINER_CLASS = "ExecutorContainer"
 DURABLE_CLASS = "OrgExecutor"
 CAPACITY_CLASS = "ExecutorCapacity"
+# The memory of the approvals to delete an original that were used already (src/spent-approvals.ts).
+SPENT_CLASS = "SpentApprovals"
 SCHEDULING_POLICY = "durable_object"
 DURABLE_IMAGE_KEY = "executor"
 DURABLE_IMAGE = {"dockerfile": "./Dockerfile", "build_context": "../.."}
@@ -504,7 +506,7 @@ def _optional_var_refusals(variables: dict, optional: frozenset[str]) -> list[st
 
 
 def _executor_refusals(config: dict) -> list[str]:
-    """The container, Durable Object and migration blocks: the one `OrgExecutor` entry, the two bindings, and v1, v2, v3."""
+    """The container, Durable Object and migration blocks: the one `OrgExecutor` entry, the three bindings, and v1 to v4."""
     out: list[str] = []
     raw = config.get("containers")
     # A non-table element of an inline `containers = [...]` array stays in the count, so it matches no entry and refuses.
@@ -545,6 +547,7 @@ def _executor_refusals(config: dict) -> list[str]:
     wanted = [
         {"name": "ORG_EXECUTOR", "class_name": DURABLE_CLASS},
         {"name": "EXECUTOR_CAPACITY", "class_name": CAPACITY_CLASS},
+        {"name": "SPENT_APPROVALS", "class_name": SPENT_CLASS},
     ]
     if bindings != wanted:
         out.append("[[durable_objects.bindings]] is %r, not %r" % (bindings, wanted))
@@ -553,6 +556,7 @@ def _executor_refusals(config: dict) -> list[str]:
         {"tag": "v1", "new_sqlite_classes": [CONTAINER_CLASS]},
         {"tag": "v2", "new_sqlite_classes": [DURABLE_CLASS, CAPACITY_CLASS]},
         {"tag": "v3", "deleted_classes": [CONTAINER_CLASS]},
+        {"tag": "v4", "new_sqlite_classes": [SPENT_CLASS]},
     ]
     migrations = config.get("migrations")
     if migrations != wanted_migrations:

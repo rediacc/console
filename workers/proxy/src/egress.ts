@@ -13,7 +13,7 @@
  *
  * `POST /account/api/v1/tunnel`, the CLI's E2E tunnel, is refused on purpose (`route-not-allowed`). Its bearer is sealed inside the envelope, so the placeholder swap cannot reach it and the account server would refuse the placeholder anyway; and the tunnel re-dispatches to any route, so admitting it would void this allowlist. Every account call a served command makes (the hosted backup reads, verify, repair, restore, reconcile, the lineage orphan and purge, the licence report, machine deactivate, the repository licence activate, batch activate and retire, the approval tap's raise and poll, the trusted machine identity `machine provision` records, a strategy's rules about copies to another store, feedback, the Terms status, the advisory feed and the forensics reads that a read ticket holds) travels instead to the account server's executor router, `/account/api/v1/proxy/account/<inner>` (private/account/src/routes/executor-account.ts), with the principal named in the `X-Rediacc-On-Behalf-Of` header, which is forwarded untouched. The routes are enumerated once in packages/shared/src/subscription/executor-account-routes.ts (`EXECUTOR_ACCOUNT_ROUTES`, read by the CLI's `accountServerFetch` and the account router too); `EXECUTOR_ACCOUNT_PAIRS` (egress-account-pairs.ts) is this worker's literal copy of that table, each pair with its exact admitted query names, held equal to it by the parity test in __tests__/egress-account-routes.test.ts, since the Worker bundle does not import the table at runtime. The CLI's own paths of the same calls (`/account/api/v1/backups/...`, `/account/api/v1/licenses/...`) stay refused. The other tunnel caller seen (bench `wrangler tail`, 2026-10-28), the CLI's core audit flush (packages/cli/src/services/core/audit.ts via accountServerFetch), is skipped in a container, since the container tier's own audit (packages/cli/src/services/serve/audit.ts, the allowlisted `licenses/audit-events`) already covers it. The container's own start asks for its telemetry credential with the plain `GET telemetry/login` below (packages/cli/src/services/telemetry/container-telemetry.ts), so no container call needs the tunnel.
  *
- * One request is answered here rather than forwarded: `AccountEgress` answers the executor's egress-unreachable report (`POST /executor/v1/egress-unreachable`) itself, from its own OrgExecutor.
+ * Two requests are answered here rather than forwarded: `AccountEgress` answers the executor's egress-unreachable report (`POST /executor/v1/egress-unreachable`) from its own OrgExecutor, and `POST /executor/v1/spend-approval` from the organization's SpentApprovals, which no other caller reaches.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
@@ -23,6 +23,8 @@ import type { EgressReportAnswer, ExecutorEgressProps } from './org-executor-sup
 import { executorName, placementOf } from './placement';
 import { type ProbeTarget, probeTarget, type TargetRefusal } from './reachability';
 import { activeSpan } from './span';
+import type { SpentApprovals } from './spent-approvals';
+import { isSeal, spentApprovalsOf } from './spent-approvals-door';
 
 /** The value REDIACC_TOKEN carries in the container. It authenticates nothing anywhere; the egress swaps it for the issued token. */
 export const EXECUTOR_TOKEN_PLACEHOLDER = 'rediacc-executor-placeholder';
@@ -173,6 +175,8 @@ export interface ForwardEnv {
 
 /** The executor's report that it could not reach a machine: a JSON `{ host, port }` body (or none, from an older executor), no query, answered by `AccountEgress` and never forwarded (agent/plans/PLAN-org-executor-connect-timeout-relocate.md Design items 3 and 7, and E13). */
 const EGRESS_UNREACHABLE_PATH = '/executor/v1/egress-unreachable';
+/** Asked right before a delete that a connected AI's person approved: whether this approval is used for the first time. */
+const SPEND_APPROVAL_PATH = '/executor/v1/spend-approval';
 /** The most of a report body read; a longer one is refused as `report-target-invalid`. */
 const MAX_REPORT_BODY_BYTES = 512;
 
@@ -241,6 +245,7 @@ export interface DurableEgressEnv extends ForwardEnv {
     idFromName(name: string): { toString(): string };
     get(id: { toString(): string }): EgressReporter;
   };
+  SPENT_APPROVALS?: DurableObjectNamespace<SpentApprovals>;
 }
 
 /** Log a refusal by reason code, method and path only (never a header or a body), then answer it. */
@@ -305,7 +310,25 @@ export class AccountEgress extends WorkerEntrypoint<
     ) {
       return await this.reportUnreachable(request, self, orgId, valid, url);
     }
+    if (request.method === 'POST' && url.pathname === SPEND_APPROVAL_PATH && url.search === '') {
+      return await this.spendApproval(request, url);
+    }
     return await forwardAccountEgress(request, this.env, orgId);
+  }
+
+  /** `{ first }` from the memory of used approvals. Without a memory, or when it does not answer, a 503: the executor then runs nothing. */
+  private async spendApproval(request: Request, url: URL): Promise<Response> {
+    const bytes = await boundedBytes(request, MAX_REPORT_BODY_BYTES);
+    const seal = bytes && sealIn(bytes);
+    if (!seal) return refuseEgress('approval-invalid', 'POST', url, 400);
+    const namespace = this.env.SPENT_APPROVALS;
+    if (!namespace) return refuseEgress('approval-memory-missing', 'POST', url, 503);
+    try {
+      const memory = await spentApprovalsOf(namespace, seal);
+      return Response.json({ first: await memory.spend(seal) });
+    } catch {
+      return refuseEgress('approval-memory-failed', 'POST', url, 503);
+    }
   }
 
   /** Count the report on the calling instance and answer the executor without `ok`. A refused target is a 400 or 403 with no RPC, a refused report a 403 with its reason, an instance that cannot be reached a 503. */
@@ -338,6 +361,16 @@ export class AccountEgress extends WorkerEntrypoint<
     if (!answer.ok) return refuseEgress(answer.reason, 'POST', url);
     const { count, threshold, relocated, counted, probe } = answer;
     return Response.json({ count, threshold, relocated, counted, probe });
+  }
+}
+
+/** The seal in `{ "seal": ... }`, or undefined for any other body. */
+function sealIn(bytes: Uint8Array): string | undefined {
+  try {
+    const body = JSON.parse(new TextDecoder().decode(bytes)) as { seal?: unknown } | null;
+    return isSeal(body?.seal) ? body.seal : undefined;
+  } catch {
+    return undefined;
   }
 }
 

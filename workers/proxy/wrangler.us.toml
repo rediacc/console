@@ -78,6 +78,10 @@ class_name = "OrgExecutor"
 name = "EXECUTOR_CAPACITY"
 class_name = "ExecutorCapacity"
 
+[[durable_objects.bindings]]
+name = "SPENT_APPROVALS"
+class_name = "SpentApprovals"
+
 # Each Worker script has its own Durable Object namespace, so this migration applies afresh to
 # every target.
 [[migrations]]
@@ -92,6 +96,11 @@ new_sqlite_classes = ["OrgExecutor", "ExecutorCapacity"]
 [[migrations]]
 tag = "v3"
 deleted_classes = ["ExecutorContainer"]
+
+# v4 adds the memory of used approvals (src/spent-approvals.ts).
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["SpentApprovals"]
 
 # Telemetry export: logs and traces go to the region's destination pair, which the account
 # Workers of the region share. Operator ruling 2026-10-23: Cloudflare keeps no copy

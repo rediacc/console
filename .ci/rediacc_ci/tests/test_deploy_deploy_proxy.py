@@ -946,7 +946,7 @@ def test_the_record_carries_what_a_rollback_needs(tmp_path: pathlib.Path) -> Non
         "smoke_rc": 0,
         "rollback": "cd workers/proxy && npx --no-install wrangler rollback %s --config wrangler.us.toml"
         % PREV_ID,
-        "migration_tag": "v3",
+        "migration_tag": "v4",
         "var_overrides": {},
     }
 
@@ -966,9 +966,10 @@ def _previous_config(
 V1 = '[[migrations]]\ntag = "v1"\nnew_sqlite_classes = ["ExecutorContainer"]\n'
 V2 = V1 + '\n[[migrations]]\ntag = "v2"\nnew_sqlite_classes = ["OrgExecutor", "ExecutorCapacity"]\n'
 V3 = V2 + '\n[[migrations]]\ntag = "v3"\ndeleted_classes = ["ExecutorContainer"]\n'
+V4 = V3 + '\n[[migrations]]\ntag = "v4"\nnew_sqlite_classes = ["SpentApprovals"]\n'
 
 
-def test_a_v1_to_v3_deploy_is_forward_only(tmp_path: pathlib.Path) -> None:
+def test_a_v1_to_v4_deploy_is_forward_only(tmp_path: pathlib.Path) -> None:
     root = _fixture_root(tmp_path)
     record = tmp_path / "record.json"
     previous = _previous_config(tmp_path, root, "wrangler.us.toml", V1)
@@ -979,19 +980,19 @@ def test_a_v1_to_v3_deploy_is_forward_only(tmp_path: pathlib.Path) -> None:
         FAKE_PREV_CONFIG=previous,
     )
     assert proc.returncode == 0, proc.stderr
-    want = "forward-only: Durable Object class lifecycle change (v3); fix forward"
+    want = "forward-only: Durable Object class lifecycle change (v4); fix forward"
     written = json.loads(record.read_text())
     assert written["rollback"] == want
-    assert written["migration_tag"] == "v3"
+    assert written["migration_tag"] == "v4"
     assert written["previous_version_id"] == PREV_ID
     assert "Rollback: " + want + "\n" in proc.stderr
     assert "wrangler rollback" not in proc.stderr
 
 
-def test_a_v3_to_v3_deploy_writes_the_rollback_command(tmp_path: pathlib.Path) -> None:
+def test_a_v4_to_v4_deploy_writes_the_rollback_command(tmp_path: pathlib.Path) -> None:
     root = _fixture_root(tmp_path)
     record = tmp_path / "record.json"
-    previous = _previous_config(tmp_path, root, "wrangler.us.toml", V3)
+    previous = _previous_config(tmp_path, root, "wrangler.us.toml", V4)
     proc, _calls = _run(
         tmp_path,
         root,
@@ -1076,12 +1077,12 @@ def test_bench_is_forward_only_when_its_recorded_migration_tag_differs(
     root = _fixture_root(tmp_path)
     record = tmp_path / "record.json"
     args = ("--target", "bench", "--record", str(record))
-    for recorded, forward in (("v1", True), ("v3", False)):
+    for recorded, forward in (("v1", True), ("v4", False)):
         record.write_text(json.dumps({"migration_tag": recorded}), encoding="utf-8")
         proc, _calls = _run(tmp_path, root, args, drop_env=(), **BENCH_PROFILE_ENV)
         assert proc.returncode == 0, proc.stderr
         written = json.loads(record.read_text())
-        assert written["migration_tag"] == "v3"
+        assert written["migration_tag"] == "v4"
         assert written["rollback"].startswith("forward-only:") is forward
 
 
@@ -1511,7 +1512,7 @@ def test_a_bench_rollback_runs_wrangler_rollback_smokes_and_records(
     """The bench config, `wrangler rollback <id> --message --yes`, the listing cross-check, the smoke on that id, and the same record with `rolled_back: true`. Nothing is built, fetched or staged."""
     root = _fixture_root(tmp_path)
     record = tmp_path / "record.json"
-    record.write_text(json.dumps({"migration_tag": "v3", "version_id": PREV_ID}), encoding="utf-8")
+    record.write_text(json.dumps({"migration_tag": "v4", "version_id": PREV_ID}), encoding="utf-8")
     proc, calls = _run(
         tmp_path,
         root,
@@ -1537,7 +1538,7 @@ def test_a_bench_rollback_runs_wrangler_rollback_smokes_and_records(
         "smoke_rc": 0,
         "rollback": "cd workers/proxy && npx --no-install wrangler rollback %s --config wrangler.bench-eu.toml"
         % PREV_ID,
-        "migration_tag": "v3",
+        "migration_tag": "v4",
         "var_overrides": {},
     }
     assert "✓ Rolled back proxy-bench: version %s.\n" % TO_ID in proc.stderr
@@ -1890,11 +1891,11 @@ def test_help_names_the_new_options() -> None:
 # ---- review 4a915178: the rollback's revert line, id case and failure record ----
 
 
-@pytest.mark.parametrize(("recorded", "forward"), [("v1", True), ("v3", False)])
+@pytest.mark.parametrize(("recorded", "forward"), [("v1", True), ("v4", False)])
 def test_a_rollback_consults_the_forward_only_check_for_its_revert_line(
     tmp_path: pathlib.Path, recorded: str, forward: bool
 ) -> None:
-    """The same check a deploy makes: bench's config is at v3, so a record at v1 makes the revert forward-only and a record at v3 leaves the plain command (review 4a915178.2)."""
+    """The same check a deploy makes: bench's config is at v4, so a record at v1 makes the revert forward-only and a record at v4 leaves the plain command (review 4a915178.2)."""
     root = _fixture_root(tmp_path)
     record = tmp_path / "record.json"
     record.write_text(json.dumps({"migration_tag": recorded}), encoding="utf-8")
@@ -1909,7 +1910,7 @@ def test_a_rollback_consults_the_forward_only_check_for_its_revert_line(
     assert proc.returncode == 0, proc.stderr
     written = json.loads(record.read_text())
     if forward:
-        want = "forward-only: Durable Object class lifecycle change (v3); fix forward"
+        want = "forward-only: Durable Object class lifecycle change (v4); fix forward"
         assert written["rollback"] == want
         assert "Rollback: %s\n" % want in proc.stderr
     else:
@@ -1928,9 +1929,9 @@ def test_the_shared_forward_only_check_reads_the_previous_release_off_bench(
     state = port.forward_only_state(
         root, worker, "wrangler.us.toml", bench=False, record_path=None, version=None
     )
-    assert state == (True, "v3")
-    assert port.revert_line("c", PREV_ID, True, "v3").startswith("forward-only:")
-    assert port.revert_line("c", None, True, "v3").startswith("none:")
+    assert state == (True, "v4")
+    assert port.revert_line("c", PREV_ID, True, "v4").startswith("forward-only:")
+    assert port.revert_line("c", None, True, "v4").startswith("none:")
 
 
 UPPER_ID = "ABCDEF01-2345-4678-9ABC-DEF012345678"
@@ -2025,7 +2026,7 @@ def test_an_edge_rollback_asks_the_forward_only_question_about_the_live_release(
     root = _fixture_root(tmp_path)
     record = tmp_path / "record.json"
     record.write_text(
-        json.dumps({"artifacts_version": VERSION, "migration_tag": "v3"}), encoding="utf-8"
+        json.dumps({"artifacts_version": VERSION, "migration_tag": "v4"}), encoding="utf-8"
     )
     previous = _previous_config(tmp_path, root, "wrangler.us.toml", V1)
     proc, _calls = _run(
@@ -2037,7 +2038,7 @@ def test_an_edge_rollback_asks_the_forward_only_question_about_the_live_release(
         FAKE_PREV_CONFIG=previous,
     )
     assert proc.returncode == 0, proc.stderr
-    want = "forward-only: Durable Object class lifecycle change (v3); fix forward"
+    want = "forward-only: Durable Object class lifecycle change (v4); fix forward"
     assert json.loads(record.read_text())["rollback"] == want
 
 
@@ -2083,7 +2084,7 @@ def test_two_consecutive_rollbacks_both_know_the_live_release(tmp_path: pathlib.
                 "version_id": NEW_ID,
                 "artifacts_version": "1.2.4",
                 "release_by_version": {TO_ID: VERSION},
-                "migration_tag": "v3",
+                "migration_tag": "v4",
             }
         ),
         encoding="utf-8",

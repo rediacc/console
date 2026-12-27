@@ -42,6 +42,7 @@ import {
   tierOf,
 } from './sizing';
 import { activeSpan, type RuntimeSpan } from './span';
+import type { SpentApprovals } from './spent-approvals';
 
 // The AI egress, reached through `ctx.exports.AiEgress` by OrgExecutor (agent/plans/PLAN-console-ai-credits.md D1).
 export { AiEgress } from './ai-egress';
@@ -52,10 +53,14 @@ export { ExecutorCapacity } from './capacity';
 export { AccountEgress } from './egress';
 // The per-org executor, bound as ORG_EXECUTOR.
 export { OrgExecutor } from './org-executor';
+// The used approvals to delete an original, bound as SPENT_APPROVALS.
+export { SpentApprovals } from './spent-approvals';
 
 export interface Env {
   /** The per-org executor (src/org-executor.ts). A version deployed without the binding refuses with EXECUTOR_START_FAILED. */
   ORG_EXECUTOR?: DurableObjectNamespace<OrgExecutor>;
+  /** The used approvals to delete an original, one instance per approval (src/spent-approvals.ts). A version deployed without it lets no such delete run. */
+  SPENT_APPROVALS?: DurableObjectNamespace<SpentApprovals>;
   /** The target's cap coordinator (src/capacity.ts); OrgExecutor holds a lease on it for each running container. */
   EXECUTOR_CAPACITY?: DurableObjectNamespace<ExecutorCapacity>;
   /** The coordinator's cap and heavy sub-cap, decimal strings (src/capacity.ts `capFrom`). */

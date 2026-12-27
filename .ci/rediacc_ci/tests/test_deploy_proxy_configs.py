@@ -385,6 +385,17 @@ def test_a_missing_v3_migration_is_refused() -> None:
     assert any("[[migrations]] is" in r and "v3" in r for r in out), out
 
 
+def test_a_missing_memory_of_used_approvals_is_refused() -> None:
+    binding = (
+        '[[durable_objects.bindings]]\nname = "SPENT_APPROVALS"\nclass_name = "SpentApprovals"\n'
+    )
+    out = refusals(plant(real("eu"), binding, ""), "eu")
+    assert any("[[durable_objects.bindings]] is" in r for r in out), out
+    migration = '[[migrations]]\ntag = "v4"\nnew_sqlite_classes = ["SpentApprovals"]\n'
+    out = refusals(plant(real("bench-eu"), migration, ""), "bench-eu")
+    assert any("[[migrations]] is" in r and "v4" in r for r in out), out
+
+
 def test_an_env_table_is_refused() -> None:
     text = real("eu") + '\n[env.x]\nname = "proxy-x"\n'
     out = refusals(text, "eu")
